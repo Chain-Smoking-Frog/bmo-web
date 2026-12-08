@@ -33,16 +33,6 @@ export interface SupplyMe {
   usage: SupplyUsage[];
 }
 
-/** The plan an organisation stands on, as the supply read carries it. */
-export interface SupplyPlanInfo {
-  name: string;
-  price: number;
-  scope: string;
-  period: string;
-  includedCredits: number | null;
-  creditsUsable: boolean;
-}
-
 /** What one member of a unit cost this month on one source, the member named by their id. */
 export interface SupplyMemberUsage {
   user: string;
@@ -57,11 +47,8 @@ export interface SupplyWallet {
   debt: number;
 }
 
-/** A unit's supply (`GET /api/supply/org/{unit}`). Its wallet and usage answer only to a reader who holds the unit's
- * credits; the plan only to one who holds its subscription — a reader who holds the other standing reads those parts
- * as none. */
+/** A unit's supply (`GET /api/supply/org/{unit}`), for a reader who holds the unit's credits. */
 export interface SupplyOrgView {
-  plan: SupplyPlanInfo | null;
   wallet: SupplyWallet | null;
   usage: SupplyMemberUsage[];
 }
@@ -81,20 +68,6 @@ export interface SupplyPlatformView {
   creditsPerDollar: number;
   reservationCredits: number;
   enforce: boolean;
-}
-
-/** A membership plan the platform sells, read whole (`GET /api/supply/plans`), newest first. */
-export interface SupplyPlanEntry {
-  id: number;
-  name: string;
-  // Whole won.
-  price: number;
-  scope: "personal" | "organisation";
-  // `day`, `week`, `month` or `year`.
-  period: string;
-  // The amount quota the plan carries for its supply action; null where it includes none.
-  includedCredits: number | null;
-  creditsUsable: boolean;
 }
 
 /** One entry of the credits ledger: the owner is named by kind and number, as the ledger keeps them. */
@@ -123,7 +96,7 @@ export interface SupplyAuditEntry {
   at: number;
   by: string;
   byName: string;
-  // `grant`, `settings` or `plan`.
+  // `grant` or `settings`, and `plan` in the older entries.
   kind: string;
   subject: string;
   detail: string;
@@ -134,18 +107,16 @@ export interface SupplyAuditPage {
   next: string | null;
 }
 
-/** One company whose supply the reader holds a part of, named for a picker: whether they hold its credits, and
- * whether they hold its plan. */
+/** One company whose credits the reader holds, named for a picker. */
 export interface SupplyUnit {
   id: number;
   name: string;
   parent: number | null;
   credits: boolean;
-  plan: boolean;
 }
 
 export interface SupplyUnitsWire {
-  units?: { id: number; name: string; credits?: boolean; plan?: boolean }[];
+  units?: { id: number; name: string; credits?: boolean }[];
 }
 
 /** A person's own gateway key, as the agency answers it (its `docs/api.md`, 「accounts, rest and usage」). */
@@ -163,7 +134,6 @@ export interface PersonalSupplyKey {
 // answer of the service's supply document; a field the service skips where none stands is optional here.
 export interface SupplyOrgWire {
   unit?: number;
-  plan?: SupplyPlanInfo | null;
   wallet?: SupplyWallet | null;
   usage?: SupplyMemberUsage[];
 }
@@ -188,39 +158,6 @@ export interface SupplyLedgerWire {
 export interface SupplyAuditWire {
   entries?: SupplyAuditEntry[];
   next?: string | null;
-}
-
-export interface SupplyPlansWire {
-  plans?: SupplyPlanEntry[];
-}
-
-/** The plan an organisation runs on: the plan's id, when it was applied and when its period ends, each a moment in
- * epoch milliseconds as the service's other moments are, and the plan whole as the subscription stands on it, whether
- * or not it is still exposed to the organisation or still stands. */
-export interface SupplyAppliedPlan extends SupplyPlanInfo {
-  plan: number;
-  since: number;
-  periodEnd: number;
-}
-
-/** One organisation-scope plan as the administrator reads a unit's plans: the plan whole, and whether it is
- * exposed to the unit. */
-export interface SupplyCataloguePlan extends SupplyPlanEntry {
-  exposed: boolean;
-}
-
-/** An organisation's plans (`GET /api/supply/org/{unit}/plans`), answered afresh by each of its writes: the plans
- * it is shown, the one it runs on, and for the administrator every organisation-scope plan with its exposure. */
-export interface SupplyOrgPlans {
-  exposed: SupplyPlanEntry[];
-  applied: SupplyAppliedPlan | null;
-  catalogue: SupplyCataloguePlan[] | null;
-}
-
-export interface SupplyOrgPlansWire {
-  exposed?: SupplyPlanEntry[];
-  applied?: SupplyAppliedPlan | null;
-  catalogue?: SupplyCataloguePlan[] | null;
 }
 
 /** One member of the agency's model gateway (its `docs/api.md`, 「providers, models and model files」): its name, the

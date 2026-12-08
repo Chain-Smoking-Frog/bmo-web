@@ -5149,10 +5149,6 @@ supply:
     audit: 監査記録
     key_add: 供給キーを追加
     credit_grant: クレジット付与
-    plan_add: プランを追加
-    plan_edit: プランを編集
-    plan_applied: 適用プラン
-    plan_exposed: 公開プラン
     local_ai: "ローカルAI"
     local_ai_add: "ローカルAIを追加"
     accounts_rule: 個人供給
@@ -5163,8 +5159,6 @@ supply:
     platform_keys_none: "ファイルからキーを読む供給元なし"
     note: ログインとキーの値はこの画面に表示されません。名前と状態のみ表示されます。
     tab: 供給
-    plans: プラン
-    plans_none: プランなし
     credits: クレジット
     source_personal: 個人供給
     source_organisation: 組織供給
@@ -5176,12 +5170,6 @@ supply:
     owner_personal: "個人 · {name}"
     owner_unit: 組織
     owner_unit_named: "組織 · {name}"
-    plan_applied_none: 適用プランなし
-    plan_exposed_none: 公開プランなし
-    plan_term: 適用期間
-    plan_term_line: "{since}から{end}まで"
-    plan_applied_locked: 適用中のプランは非公開にできません
-    plan_choice_none: なし
     road: プロバイダー
     road_claude: Claude
     road_claude_key: Claude（Anthropic APIキー）
@@ -5209,19 +5197,6 @@ supply:
     refused: キー拒否
     usage_none: 利用量なし
     credits_count: "{n} クレジット"
-    won: "{n}ウォン"
-    price: 価格
-    price_whole: 1周期の価格（ウォン単位）
-    period: 周期
-    period_day: 毎日
-    period_week: 毎週
-    period_month: 月間
-    period_quarter: 四半期ごと
-    period_year: 年間
-    included: 期間を含む
-    credits_usable: クレジット利用可
-    credits_usable_on: クレジット利用可
-    credits_usable_off: クレジット利用不可
     balance: 残高
     rate: 換算率
     rate_note: コスト 1 US ドルをクレジットに換算する比率です。
@@ -5229,9 +5204,6 @@ supply:
     reservation_note: 実行ごとに予約が開かれ、増えていく量の単位です。
     enforce: 供給制限を適用
     enforce_note: オフにすると利用量の記録のみ行い、供給を理由に実行を止めません。
-    scope: 対象
-    scope_personal: 個人
-    scope_organisation: 組織
     amount: 金額
     words: メモ
     words_placeholder: 任意
@@ -5274,16 +5246,12 @@ supply:
     open_store: シークレット保管庫へ
     credit_grant: クレジット付与
     grant: 付与
-    plan_add: プランを追加
-    plan_change: 変更
-    plan_apply: 適用
     local_ai_add: "ローカルAIを追加"
     local_ai_save: "試して保存"
   aria:
     records: "クレジット記録"
     login_switch: "{name} の供給ログインをオン"
     key_switch: "{name} の供給キーをオン"
-    plan_exposed: "{name} を公開"
     local_ai_switch: "{name}をオン"
     local_ai_remove: "{name}を削除"
   status:
@@ -5297,8 +5265,6 @@ supply:
     login_delete_effect: このログインを使っていた実行は、供給順序の次に従います。
     key_delete: "{name} の供給キーを削除しますか？"
     key_delete_effect: シークレット自体は保管庫に残り、このキーによる供給だけがなくなります。
-    plan_delete: "{name} プランを削除しますか？"
-    plan_delete_effect: 今後このプランを新たに購入する人はいなくなります。
     local_ai_delete: "ローカルAI {name} を削除しますか?"
     local_ai_delete_effect: "このローカルAIを使っていたエージェントは別の供給を探します。キーはシークレット保管庫に残ります。"
   error:
@@ -5308,7 +5274,6 @@ supply:
     signin_failed: ログインを開始できませんでした。
     key_failed: 供給キーを変更できませんでした。
     grant_failed: クレジットを付与できませんでした。
-    plan_failed: プランを保存できませんでした。
     platform_failed: プラットフォームの供給設定を保存できませんでした。
     platform_read_failed: プラットフォームの供給設定を読み込めませんでした。
     ledger_failed: クレジット台帳を読み込めませんでした。

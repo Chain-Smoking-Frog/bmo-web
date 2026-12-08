@@ -577,29 +577,20 @@ last; a source a layer closed names it by `blocked-by-organisation` or `blocked-
 |---|---|---|
 | `POST /supply/hook` | `point` (`supply`) and `ask`: `op` with `order` asking `run` (the agency's supply key for the run, a string), `account` (a number or its digits), `provider`, `model`, `kind`, `job?`, `supervisor?`, `room?`; `reserve` asking `run`, `step`, `account`, `source`, `key`; `extend` asking `run`, `step`, `account`, `source`, `reservation`, `spentUsd`, `key`; `capture` asking `run`, `step`, `account`, `source`, `reservation`, `costUsd`, `key`; `release` asking `run`, `step`, `account`, `source`, `reservation`, `key` | `answer`: `sources` for `order` (each `personal` or `organisation`, `stop` left out); `accepted`, `reservation`, `amountUsd`, `expiresAt` and `reopensAt?` for `reserve`; `accepted`, `amountUsd` (the whole now) and `expiresAt` for `extend`; `taken` for `capture` and `release` |
 | `GET /supply/me` | `Owner-Key` | `order` (the resolved order, `stop` last), `sources` (each source, `organisation` after `personal` and `stop` last: `source`, `allowed` and `reason?` — `blocked-by-organisation`, `blocked-by-administrator`), `usage` (this month per source: `source`, `credits`, `costMicros`) |
-| `GET /supply/units` | `Owner-Key` | `units`: each company whose supply the reader holds a part of, as `id`, `name`, `credits` (they hold its credits, or those of a unit under it: its `credit_manager` or its head) and `plan` (they hold its plan: its `subscription_manager` or its head); every company, both true, for an administrator |
-| `GET /supply/org/{unit}` | `Owner-Key` | `unit`, `plan?` (for a `subscription_manager`: `name`, `price` in whole won, `scope`, `period`, `includedCredits`, `creditsUsable`), `wallet?` (for a credits holder: `balance`, `reserved`, `debt`), `usage` (for a credits holder: this month per member and source, `user`, `source`, `credits`) |
+| `GET /supply/units` | `Owner-Key` | `units`: each company whose credits the reader holds, as `id`, `name` and `credits` (they hold its credits, or those of a unit under it: its `credit_manager` or its head); every company for an administrator |
+| `GET /supply/org/{unit}` | `Owner-Key` | `unit`, `wallet` (`balance`, `reserved`, `debt`), `usage` (this month per member and source, `user`, `source`, `credits`); refused 403 to a reader who holds no credits of the unit |
 | `POST /supply/org/{unit}/credits` | `amount`, `words?` | 200, `balance` and `debt` after the grant |
 | `GET /supply/user/{user}` | `Owner-Key` | `user`, `order` (the person's resolved order), `providers` (the roads their personal supply serves, from the agency; empty where the agency answers none) |
 | `GET /supply/platform` | `Owner-Key` | `creditsPerDollar`, `reservationCredits`, `enforce` |
 | `PUT /supply/platform` | any of `creditsPerDollar`, `reservationCredits`, `enforce` | 200, the money settings as they now stand |
-| `GET /supply/org/{unit}/plans` | `Owner-Key` | `exposed` (the plans the unit is shown, as `/supply/plans` answers each), `applied?` (`plan`, the applied plan's id, `since` and `periodEnd`, and the plan whole as the live subscription stands on it — `name`, `price`, `scope`, `period`, `includedCredits`, `creditsUsable` — whether or not it is still exposed or still stands), `catalogue?` (for an administrator: every organisation-scope plan, each as `/supply/plans` answers it with `exposed`) |
-| `PUT /supply/org/{unit}/plans/exposed` | `plans`, the ids of every plan the unit is shown | 200, the unit's plans as `GET` answers them; a plan that is not organisation-scope 422 `plan-scope`, one retired or unknown 404 `unknown-plan`, the applied plan left out 409 `plan-applied` |
-| `PUT /supply/org/{unit}/plans/applied` | `plan`, the id of an exposed plan or null for none; a body naming no `plan` 400 | 200, the unit's plans as `GET` answers them; a plan not exposed to the unit 409 `plan-not-exposed` |
-| `GET`/`POST /supply/plans` | a read takes nothing; a write takes `name`, `price`, `scope` (`personal` or `organisation`), `period` (`day`, `week`, `month` or `year`), `includedCredits`, `creditsUsable` | `plans`, each `id`, `name`, `price` in whole won, `scope`, `period`, `includedCredits` and `creditsUsable`, newest first; 201 with the plan for a write |
-| `PATCH`/`DELETE /supply/plans/{plan}` | the writable fields to change; a delete retires | 200 with the whole `plans` list as it now stands, for a change and for a retirement alike |
 | `POST /supply/credits` | `ownerKind` (`user` or `organisation`), `ownerId`, `amount`, `words?` | 200, `balance` and `debt` after the grant |
 | `GET /supply/credits/ledger?after=&limit=` | | `entries`, newest first, each `id`, `at`, `ownerKind`, `ownerId`, `kind` (sumida's ledger kind), `amount`, `debtChange`, `balanceAfter`, `words?`, and `next`, the place to ask the page after from or null |
-| `GET /supply/credits/audit?after=&limit=` | | `entries`, newest first, each `id`, `at`, `by`, `byName`, `kind` (`grant`, `settings` or `plan`), `subject` and `detail`, and `next` as the ledger's |
+| `GET /supply/credits/audit?after=&limit=` | | `entries`, newest first, each `id`, `at`, `by`, `byName`, `kind` (`grant` or `settings`, `plan` and `policy` in older entries), `subject` and `detail`, and `next` as the ledger's |
 
 - **The hook is asked by the agency alone,** under the server's own token, and its refusals are in its answer,
   never in its status: a reservation refused for want of room answers 200 with `accepted` false. The service
   registers and unregisters it at the agency (「Calls the server makes」); with no registration the agency runs
   personal supply for a person's runs, and while `enforce` is off no `reserve` is refused.
-- **Plans read and write sumida's membership plans whole:** every plan is a subscription plan carrying the
-  membership action `supply` — `includedCredits` as its amount quota for the `period`, and a credit cost on
-  the action where `creditsUsable` — priced by `price` in whole won at the named `scope`; a delete retires
-  the plan as sumida retires it, the subscriptions standing on it keeping their snapshot.
 - **A grant answers the wallet as it stands after it.** Granting to a person is a platform administrator's;
   to an organisation, its `credit_manager` or `manager`'s or an administrator's, checked by sumida's own
   grant gate as well. The ledger is the membership wallet ledger of this service's database, its grant entries

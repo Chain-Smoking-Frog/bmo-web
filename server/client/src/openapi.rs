@@ -2392,45 +2392,6 @@ pub fn openapi() -> Value {
   );
   add!(
     "GET",
-    "/supply/org/{unit}/plans",
-    "supplyOrgPlans",
-    "Supply",
-    "A unit's plans: the ones it is shown, the one it runs on, and for an administrator every organisation-scope plan with whether the unit is shown it.",
-    params: vec![integer_path("unit"), owner_key()],
-    body: None,
-    answers: vec![(200, json_answer::<SupplyOrgPlans>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "PUT",
-    "/supply/org/{unit}/plans/exposed",
-    "setSupplyOrgExposed",
-    "Supply",
-    "Every plan a unit is shown, written whole by a platform administrator; the applied plan cannot be left out.",
-    params: vec![integer_path("unit"), owner_key()],
-    body: Some(json!(generator.subschema_for::<SupplyExposedAsk>())),
-    answers: vec![(200, json_answer::<SupplyOrgPlans>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "plan-scope", "unknown-plan", "plan-applied", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "PUT",
-    "/supply/org/{unit}/plans/applied",
-    "setSupplyOrgApplied",
-    "Supply",
-    "The plan a unit runs on, one of its exposed plans subscribed through sumida, or none; the plan chosen is subscribed first and only then the standing subscription cancelled. A body naming no `plan` is refused.",
-    params: vec![integer_path("unit"), owner_key()],
-    body: Some(json!(generator.subschema_for::<SupplyAppliedAsk>())),
-    answers: vec![(200, json_answer::<SupplyOrgPlans>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "plan-not-exposed", "not-in-force", "database", "upstream-failed", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "GET",
     "/supply/user/{user}",
     "supplyUser",
     "Supply",
@@ -2465,58 +2426,6 @@ pub fn openapi() -> Value {
     body: Some(json!(generator.subschema_for::<SupplyPlatformAsk>())),
     answers: vec![(200, json_answer::<SupplyPlatform>(&mut generator))],
     codes: vec!["bad-request", "forbidden", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "GET",
-    "/supply/plans",
-    "supplyPlans",
-    "Supply",
-    "Every membership plan that stands, retired ones aside.",
-    params: vec![owner_key()],
-    body: None,
-    answers: vec![(200, json_answer::<SupplyPlans>(&mut generator))],
-    codes: vec!["forbidden", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "POST",
-    "/supply/plans",
-    "addSupplyPlan",
-    "Supply",
-    "A membership plan made.",
-    params: vec![owner_key()],
-    body: Some(json!(generator.subschema_for::<SupplyPlanAsk>())),
-    answers: vec![(201, json_answer::<SupplyPlan>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "not-in-force", "database", "upstream-failed", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "PATCH",
-    "/supply/plans/{plan}",
-    "changeSupplyPlan",
-    "Supply",
-    "A membership plan changed.",
-    params: vec![integer_path("plan"), owner_key()],
-    body: Some(json!(generator.subschema_for::<SupplyPlanPatch>())),
-    answers: vec![(200, json_answer::<SupplyPlan>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "not-found", "not-in-force", "database", "upstream-failed", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "DELETE",
-    "/supply/plans/{plan}",
-    "retireSupplyPlan",
-    "Supply",
-    "A membership plan retired, its exposures taken away and its subscriptions standing on their snapshot until their period ends.",
-    params: vec![integer_path("plan"), owner_key()],
-    body: None,
-    answers: vec![(200, json_answer::<SupplyPlans>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "not-found", "not-in-force", "database", "upstream-failed", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );

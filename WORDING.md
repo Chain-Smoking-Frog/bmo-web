@@ -526,12 +526,10 @@
 - the paid standing of organisation supply and its use → 크레딧: 잔액, 이번 달 사용량, 크레딧을 부여하다 and its noun
   부여, the record of movements 장부 and of the grants and changes 감사 기록, the platform's numbers under 크레딧 설정 —
   the fixed conversion 전환율 and the unit a reservation opens and grows at 예약 크레딧. The movements the 장부 keeps
-  are spoken 부여, 소비, 예약, 사용, 환불 and 차감, and the acts the 감사 기록 keeps 부여, 설정 and 플랜; an owner the
+  are spoken 부여, 소비, 예약, 사용, 환불 and 차감, and the acts the 감사 기록 keeps 부여 and 설정 (정책 and 플랜 in older
+  entries); an owner the
   장부 names stands as 사용자 or 조직 beside their number. Never 포인트, 머니, 잔고, 결제 for
   credits — payments are off and 결제 is one — and never 이력 for the audit.
-- a membership sold on the platform → 플랜: the tab, the add and the row label are 플랜; its fields 가격, 대상
-  (개인 or 조직), 주기, 기간 포함 and the switch 크레딧 사용 가능. Nothing stands on it until the administrator sets
-  it, so a unit without one says 계획 없음. Never 요금제, 상품, 구독 (which is the standing on a plan, not the plan).
 - whether supply limits answer at all → 공급 제한 적용: on and off as 켜짐 and 꺼짐 on the switch; the switch off
   records use but stops nothing. Never 강제, 활성화.
 - a person's own road to a provider → 공급자 (its product's own name, `Claude` and the rest, written as the
@@ -555,10 +553,6 @@
 - whether the people below may run on their own supply beside their organisation's → 개인 공급 사용, under the group
   개인 공급, its choices 허용, 금지 (the organisation's supply alone) and 개인 공급만, a unit's own choice to follow the links above
   위를 따름 ({rule}). Never 개인 계정 for it: a person's own road is 공급자, its key 공급 키.
-- the plans an organisation is offered and the one it runs on → 노출 플랜 and 적용 플랜: a plan offered is 노출, its
-  switch 노출; putting one in force is 적용, the act 적용 and its dialog's way through 적용, none standing as 적용 플랜
-  없음, none offered 노출 플랜 없음; how long it has run and runs on → 적용 기간. 적용 here is the owner's own word for
-  a plan in force and is never the policy act's. Never 구독 for either, 공개 or 표시 for 노출, 할당 or 배정 for 적용.
 - retire, take down → 보관; bringing one back → 복원. Switching a piece in or out of use → 켜기, 끄기.
   Never 내리기, 올리기.
 - fold (a work order) → 종료. 접기 is only ever a panel folding away, and is written as below.

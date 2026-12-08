@@ -11,14 +11,14 @@ import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-c
 // its left with their units under them, searched by name, each chosen as a step of the history that stands in the
 // address, the way down to a unit chosen open and marked, and on a phone the tree rises as a bottom drawer from the
 // button at the start of the tab row carrying the node's name; moving between tabs keeps the node; and a member is
-// listed the companies where they head a unit or hold a part of the supply, with the units they head under them. Its plans tab applies one of the
-// plans shown and switches which are shown; the personal-supply rule is chosen and read back; the providers tab says
+// listed the companies where they head a unit or hold a part of the supply, with the units they head under them. The
+// personal-supply rule is chosen and read back; the providers tab says
 // whose a gateway road and a Claude account are; the platform's ledger and audit stand last, one at a time by their
 // switch, and read their next page as its end comes into view, a failed page read again from its retry; and the
 // reader's own supply tab stands the sources their runs go out on, in order, and the ones a layer closed with the
 // reason. Each is read at a desk's width and a phone's.
 //
-// The account service's plan, unit supply, supply reach, platform and personal supply routes are answered by a
+// The account service's unit supply, supply reach, platform and personal supply routes are answered by a
 // stand-in on the page, so what they hold is the test's own; the organisations are the console's own, made for this
 // run, and the gateway's members and the Claude accounts are the agency stand-in's of tests/support/browser-console.ts.
 //
@@ -325,144 +325,9 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
         expect(await page.locator("[data-organization-add]").count()).toBe(0);
         await page.keyboard.press("Escape");
         await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(member)}`, "DELETE");
-
-        // Heading nothing, the company whose plan they hold, as the account service's supply reach names it, stands
-        // listed with its supply tab, which reads the company's plans, an old plans address landing there.
-        const fresh = await context.newPage();
-
-        await page.close();
-        await fresh.route(/\/api\/supply\/units$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([{ id: alpha, name: `alpha-${RUN}`, parent: null, credits: false, plan: true }]) }));
-        await plansStandIn(fresh, alpha);
-        await open(fresh, "/organization?tab=plans");
-        await fresh.waitForURL((url) => url.searchParams.get("tab") === "supply", { timeout: 15_000 });
-        await companyIs(fresh, alpha);
-        expect(await runRows(await organizationList(fresh, width))).toEqual([`alpha-${RUN}`]);
-        await fresh.keyboard.press("Escape");
-        await fresh.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
-        await fresh.locator("[data-plans-applied-row]").waitFor({ timeout: 20_000 });
-        expect(await platformTabs(fresh)).toEqual(["settings.label.invites", "organization.label.page_supply", "apps.label.tab"].map((key) => wording(key)));
       } finally {
         await context.close();
         await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(member)}`, "DELETE").catch(() => null);
-      }
-    }, 120_000);
-  }
-});
-
-// --- The plans tab, on a stand-in of the organisation's plans ---
-
-interface Plan {
-  id: number;
-  name: string;
-  price: number;
-  scope: "organisation";
-  period: string;
-  includedCredits: number | null;
-  creditsUsable: boolean;
-  exposed: boolean;
-}
-
-// A plan as the applied plan's answer carries it whole, read off the subscription.
-function planCard({ id: _, exposed: __, ...card }: Plan): Omit<Plan, "id" | "exposed"> {
-  return card;
-}
-
-// The organisation's plans as the account service would hold them, answered and written on the page.
-async function plansStandIn(page: Page, unit: number): Promise<{ writes: { path: string; body: unknown }[] }> {
-  const catalogue: Plan[] = [
-    { id: 9001, name: `starter-${RUN}`, price: 10_000, scope: "organisation", period: "month", includedCredits: 5_000, creditsUsable: true, exposed: true },
-    { id: 9002, name: `growth-${RUN}`, price: 30_000, scope: "organisation", period: "month", includedCredits: 20_000, creditsUsable: false, exposed: false }
-  ];
-  let applied: number | null = 9001;
-  const writes: { path: string; body: unknown }[] = [];
-  const answer = () => ({
-    exposed: catalogue.filter((one) => one.exposed).map(({ exposed: _, ...plan }) => plan),
-    applied: applied === null ? null : { ...planCard(catalogue.find((one) => one.id === applied)!), plan: applied, since: Date.UTC(2026, 10, 1), periodEnd: Date.UTC(2026, 11, 1) },
-    catalogue
-  });
-
-  await page.route(new RegExp(`/api/supply/org/${unit}/plans(/(exposed|applied))?$`), async (route: Route) => {
-    const request = route.request();
-    const path = new URL(request.url()).pathname;
-
-    if (request.method() === "PUT") {
-      const body = request.postDataJSON() as { plans?: number[]; plan?: number | null };
-
-      writes.push({ path: path.replace(/^.*\/plans/, "plans"), body });
-      if (path.endsWith("/exposed")) for (const one of catalogue) one.exposed = body.plans!.includes(one.id);
-      else applied = body.plan ?? null;
-    }
-
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer()) });
-  });
-
-  return { writes };
-}
-
-describe.skipIf(!origin || !touchReady())("the plans tab", () => {
-  for (const [width, height] of WIDTHS) {
-    test(`applies one of the plans shown and switches which are shown, the applied one's switch held on, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        const { writes } = await plansStandIn(page, beta);
-
-        await open(page, `/organization?company=${beta}&tab=supply`);
-
-        const appliedRow = page.locator("[data-plans-applied-row]");
-
-        await appliedRow.waitFor({ timeout: 20_000 });
-        expect(await appliedRow.innerText()).toContain(`starter-${RUN}`);
-        expect(await page.locator("[data-plans-term]").innerText()).toContain("2026-11-01");
-
-        // The applied plan's switch stands on and cannot be thrown; its tooltip says why.
-        const held = page.locator("[data-plans-applied-switch]");
-        const heldSwitch = held.getByRole("switch");
-
-        expect(await heldSwitch.getAttribute("aria-checked")).toBe("true");
-        expect(await heldSwitch.isDisabled()).toBe(true);
-        await held.hover();
-        expect(await page.locator('[role="tooltip"]').first().innerText({ timeout: 5_000 })).toBe(wording("supply.label.plan_applied_locked"));
-        await page.mouse.move(0, 0);
-
-        // Another plan's switch shows it as it is thrown.
-        const growth = page.locator('[data-plans-catalogue="9002"]').getByRole("switch");
-
-        expect(await growth.getAttribute("aria-checked")).toBe("false");
-        await growth.click();
-        await page.waitForFunction(() => document.querySelector('[data-plans-catalogue="9002"] [role="switch"]')?.getAttribute("aria-checked") === "true", null, { timeout: 10_000 });
-        expect(writes).toEqual([{ path: "plans/exposed", body: { plans: [9001, 9002] } }]);
-
-        // The change dialog: opened and closed untouched it asks nothing; none first, the plan applied chosen, and its
-        // way through open only once the choice differs.
-        const change = page.locator("[data-plans-change]");
-
-        await change.click();
-
-        let dialog = page.getByRole("dialog").last();
-
-        await dialog.locator("[data-plans-apply-choices]").waitFor({ timeout: 10_000 });
-        expect((await dialog.getByRole("radio").evaluateAll((radios) => radios.map((one) => one.getAttribute("aria-checked"))))).toEqual(["false", "true", "false"]);
-        expect(await dialog.getByRole("radio").first().locator("xpath=ancestor::*[2]").innerText()).toContain(wording("supply.label.plan_choice_none"));
-        expect(await dialog.locator("[data-plans-apply]").isDisabled()).toBe(true);
-        await page.keyboard.press("Escape");
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-
-        await change.click();
-        dialog = page.getByRole("dialog").last();
-        await dialog.getByText(`growth-${RUN}`, { exact: true }).click();
-        expect(await dialog.locator("[data-plans-apply]").isDisabled()).toBe(false);
-        await dialog.locator("[data-plans-apply]").click();
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        await page.waitForFunction((name) => document.querySelector("[data-plans-applied-row]")?.textContent?.includes(name) === true, `growth-${RUN}`, { timeout: 10_000 });
-        expect(writes.at(-1)).toEqual({ path: "plans/applied", body: { plan: 9002 } });
-
-        // The plan now applied holds its switch, and the one before can be switched off again.
-        expect(await page.locator('[data-plans-catalogue="9002"] [data-plans-applied-switch]').count()).toBe(1);
-        expect(await page.locator('[data-plans-catalogue="9001"]').getByRole("switch").isDisabled()).toBe(false);
-      } finally {
-        await context.close();
       }
     }, 120_000);
   }

@@ -1,5 +1,5 @@
 //! The console's supply routes (docs/boundary.md, 「Supply」): the reader's own view, a unit's credits, a person's
-//! view for an administrator, the platform's money settings, the plans, grants and the two ledgers.
+//! view for an administrator, the platform's money settings, grants and the two ledgers.
 //! Every route carries the server's bearer token like the rest of the service's own, names its caller in
 //! `Owner-Key`, and is refused by the permission of docs/accounts.md 「Supply」: only sumida's existing
 //! organisation relations stand behind it.
@@ -7,24 +7,23 @@
 use axum::Json;
 use axum::Router;
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::HeaderMap;
 use axum::routing::{get, post};
 use bmo_web_client::{
-  SupplyAppliedAsk, SupplyAppliedPlan, SupplyAuditPage, SupplyCataloguePlan, SupplyCreditAsk,
-  SupplyExposedAsk, SupplyGrantAsk, SupplyGranted, SupplyLedgerEntry, SupplyLedgerPage,
-  SupplyMemberUsageRow, SupplyOrgPlans, SupplyOrgView, SupplyPlan, SupplyPlans, SupplyPlatform,
-  SupplyUnitReach, SupplyUnits, SupplyUsageRow, SupplyUserView, SupplyView, SupplyWallet,
+  SupplyAuditPage, SupplyCreditAsk, SupplyGrantAsk, SupplyGranted, SupplyLedgerEntry, SupplyLedgerPage,
+  SupplyMemberUsageRow, SupplyOrgView, SupplyPlatform, SupplyUnitReach, SupplyUnits, SupplyUsageRow,
+  SupplyUserView, SupplyView, SupplyWallet,
 };
-use sea_orm::{ConnectionTrait, TransactionTrait};
+use sea_orm::ConnectionTrait;
 use sumida::api::service::membership::credit::{CreditService, dto::GrantCredit};
 
 use super::{
-  Resolution, Source, audit, holds_credit, holds_subscription, home_unit, plans, platform_settings,
-  resolve, session, set_platform, wallet,
+  Resolution, Source, audit, holds_credit, home_unit, platform_settings, resolve, session, set_platform,
+  wallet,
 };
 use crate::readers::{Reader, reader};
 use crate::routes::{Answer, Body, user_in};
-use crate::{Refusal, Service, ids, one};
+use crate::{Refusal, Service, ids};
 
 /// The supply routes, mounted with the service's own.
 pub fn routes() -> Router<Service> {
@@ -34,13 +33,8 @@ pub fn routes() -> Router<Service> {
     .route("/supply/org/{unit}", get(org_read))
     .route("/supply/org/{unit}/credits", post(org_credits))
     .route("/supply/units", get(units_read))
-    .route("/supply/org/{unit}/plans", get(org_plans_read))
-    .route("/supply/org/{unit}/plans/exposed", axum::routing::put(org_exposed_write))
-    .route("/supply/org/{unit}/plans/applied", axum::routing::put(org_applied_write))
     .route("/supply/user/{user}", get(user_read))
     .route("/supply/platform", get(platform_read).put(platform_write))
-    .route("/supply/plans", get(plans_read).post(plans_create))
-    .route("/supply/plans/{plan}", axum::routing::patch(plans_patch).delete(plans_delete))
     .route("/supply/credits", post(credits_grant))
     .route("/supply/credits/ledger", get(ledger_read))
     .route("/supply/credits/audit", get(audit_read))
@@ -140,8 +134,8 @@ async fn holds_credit_within<C: ConnectionTrait>(db: &C, user: i64, company: i64
   Ok(false)
 }
 
-/// `GET /supply/units`: the companies whose supply the reader holds a part of — its credits, its plan, or both —
-/// by sumida's own relations on the company; every company for a platform administrator.
+/// `GET /supply/units`: the companies whose credits the reader holds, by sumida's own relations on the company; every
+/// company for a platform administrator.
 async fn units_read(State(service): State<Service>, headers: HeaderMap) -> Answer<SupplyUnits> {
   let who = caller(&service, &headers).await?;
   let user = i64::from(who.user);
@@ -155,21 +149,13 @@ async fn units_read(State(service): State<Service>, headers: HeaderMap) -> Answe
 
   for row in &rows {
     let id = i64::from(row.try_get::<i32>("", "id")?);
-    let (credits, plan) = if who.administrator {
-      (true, true)
-    } else {
-      (
-        holds_credit_within(&service.db, user, id).await?,
-        holds_subscription(&service.db, user, id).await?,
-      )
-    };
+    let credits = who.administrator || holds_credit_within(&service.db, user, id).await?;
 
-    if credits || plan {
+    if credits {
       units.push(SupplyUnitReach {
         id,
         name: row.try_get("", "name")?,
         credits,
-        plan,
       });
     }
   }
@@ -177,8 +163,7 @@ async fn units_read(State(service): State<Service>, headers: HeaderMap) -> Answe
   Ok(Json(SupplyUnits { units }))
 }
 
-/// `GET /supply/org/{unit}`: the unit's policy as it stands, its plan, its wallet and this month's usage per
-/// member, each read by the hand that may read it.
+/// `GET /supply/org/{unit}`: the unit's wallet and this month's usage per member, its credit manager's.
 async fn org_read(
   State(service): State<Service>,
   headers: HeaderMap,
@@ -187,41 +172,29 @@ async fn org_read(
   let unit = unit_of(&unit)?;
   let who = caller(&service, &headers).await?;
   let credits = who.administrator || holds_credit(&service.db, i64::from(who.user), unit).await?;
-  let plan = who.administrator || holds_subscription(&service.db, i64::from(who.user), unit).await?;
 
-  if !credits && !plan {
-    return Err(Refusal::forbidden(
-      "the unit's supply is its credit manager's or its subscription manager's",
-    ));
+  if !credits {
+    return Err(Refusal::forbidden("the unit's supply is its credit manager's"));
   }
 
-  let mut view = SupplyOrgView {
-    unit,
-    plan: None,
-    wallet: None,
-    usage: Vec::new(),
+  let wallet = match wallet(&service.db, "organization", unit).await? {
+    Some(wallet) => SupplyWallet {
+      balance: wallet.balance,
+      reserved: wallet.reserved,
+      debt: wallet.debt,
+    },
+    None => SupplyWallet {
+      balance: 0,
+      reserved: 0,
+      debt: 0,
+    },
   };
 
-  if credits {
-    view.wallet = Some(match wallet(&service.db, "organization", unit).await? {
-      Some(wallet) => SupplyWallet {
-        balance: wallet.balance,
-        reserved: wallet.reserved,
-        debt: wallet.debt,
-      },
-      None => SupplyWallet {
-        balance: 0,
-        reserved: 0,
-        debt: 0,
-      },
-    });
-    view.usage = member_usage(&service.db, unit).await?;
-  }
-  if plan {
-    view.plan = unit_plan(&service.db, unit).await?;
-  }
-
-  Ok(Json(view))
+  Ok(Json(SupplyOrgView {
+    unit,
+    wallet: Some(wallet),
+    usage: member_usage(&service.db, unit).await?,
+  }))
 }
 
 /// `POST /supply/org/{unit}/credits`: credits into the unit's wallet.
@@ -259,14 +232,6 @@ async fn may_manage(service: &Service, headers: &HeaderMap, unit: i64) -> Result
   Ok(who)
 }
 
-// The plan standing for the unit: its own live subscription's, newest period end first.
-async fn unit_plan<C: ConnectionTrait>(
-  db: &C,
-  unit: i64,
-) -> Result<Option<bmo_web_client::SupplyPlanCard>, Refusal> {
-  Ok(plans::live(db, unit).await?.map(plans::LiveSubscription::card))
-}
-
 // This month's cost of every member of the unit, by source: what stands settled under the unit's wallet.
 async fn member_usage<C: ConnectionTrait>(db: &C, unit: i64) -> Result<Vec<SupplyMemberUsageRow>, Refusal> {
   let rows = crate::all(
@@ -291,113 +256,6 @@ async fn member_usage<C: ConnectionTrait>(db: &C, unit: i64) -> Result<Vec<Suppl
   }
 
   Ok(out)
-}
-
-// ---- an organisation's plans ----
-
-/// `GET /supply/org/{unit}/plans`: the plans the unit is shown and the one it runs on, read by its
-/// subscription manager, its credit manager or head, or an administrator, who reads the catalogue too.
-async fn org_plans_read(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(unit): Path<String>,
-) -> Answer<SupplyOrgPlans> {
-  let unit = unit_of(&unit)?;
-  let who = caller(&service, &headers).await?;
-  let user = i64::from(who.user);
-
-  if !who.administrator
-    && !holds_subscription(&service.db, user, unit).await?
-    && !holds_credit(&service.db, user, unit).await?
-  {
-    return Err(Refusal::forbidden(
-      "the unit's plans are its subscription manager's, its credit manager's or its head's",
-    ));
-  }
-
-  Ok(Json(org_plans(&service.db, unit, who.administrator).await?))
-}
-
-/// `PUT /supply/org/{unit}/plans/exposed`: every plan the unit is shown, a platform administrator's.
-async fn org_exposed_write(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(unit): Path<String>,
-  Body(ask): Body<SupplyExposedAsk>,
-) -> Answer<SupplyOrgPlans> {
-  let unit = unit_of(&unit)?;
-  let who = administrator(&service, &headers).await?;
-
-  plans::set_exposed(&service.db, i64::from(who.user), unit, &ask.plans).await?;
-  Ok(Json(org_plans(&service.db, unit, true).await?))
-}
-
-/// `PUT /supply/org/{unit}/plans/applied`: the plan the unit runs on, its subscription manager's or an
-/// administrator's.
-async fn org_applied_write(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(unit): Path<String>,
-  Body(ask): Body<SupplyAppliedAsk>,
-) -> Answer<SupplyOrgPlans> {
-  let unit = unit_of(&unit)?;
-  let who = caller(&service, &headers).await?;
-
-  if !who.administrator && !holds_subscription(&service.db, i64::from(who.user), unit).await? {
-    return Err(Refusal::forbidden("the plan a unit runs on is its subscription manager's"));
-  }
-
-  plans::apply(&service, who.user, unit, ask.plan).await?;
-  Ok(Json(org_plans(&service.db, unit, who.administrator).await?))
-}
-
-// A unit's plans as every plans route answers them, the catalogue for an administrator alone.
-async fn org_plans<C: ConnectionTrait>(
-  db: &C,
-  unit: i64,
-  catalogue: bool,
-) -> Result<SupplyOrgPlans, Refusal> {
-  let exposed = plans::exposed(db, unit).await?;
-  let mut shown = Vec::with_capacity(exposed.len());
-
-  for plan in &exposed {
-    shown.push(plan_row(db, *plan as i32).await?);
-  }
-
-  let catalogue = if catalogue {
-    let rows = crate::all(
-      db,
-      r#"SELECT "id" FROM "membership_plans"
-          WHERE "deleted_at" IS NULL AND "scope" = 'organization' ORDER BY "id" DESC"#,
-      vec![],
-    )
-    .await?;
-    let mut every = Vec::with_capacity(rows.len());
-
-    for row in &rows {
-      let plan = plan_row(db, row.try_get("", "id")?).await?;
-
-      every.push(SupplyCataloguePlan {
-        exposed: exposed.contains(&plan.id),
-        plan,
-      });
-    }
-
-    Some(every)
-  } else {
-    None
-  };
-
-  Ok(SupplyOrgPlans {
-    exposed: shown,
-    applied: plans::live(db, unit).await?.map(|live| SupplyAppliedPlan {
-      plan: live.plan,
-      since: live.since,
-      period_end: live.period_end,
-      card: live.card(),
-    }),
-    catalogue,
-  })
 }
 
 // ---- a person's policy, an administrator's read ----
@@ -458,249 +316,8 @@ async fn platform_write(
   Ok(Json(platform_view(&service.db).await?))
 }
 
-// ---- the plans ----
-
-/// `GET /supply/plans`: every plan that stands, retired ones aside.
-async fn plans_read(State(service): State<Service>, headers: HeaderMap) -> Answer<SupplyPlans> {
-  administrator(&service, &headers).await?;
-
-  let rows = crate::all(
-    &service.db,
-    r#"SELECT p."id", p."name", p."price", p."scope", p."billing_interval",
-              (a."credit_cost" IS NOT NULL) AS "priced",
-              (s."amount_quotas" ->> 'supply')::bigint AS "quota"
-         FROM "membership_plans" p
-         LEFT JOIN "plan_actions" a ON a."plan_id" = p."id" AND a."action" = 'supply'
-         LEFT JOIN LATERAL (
-           SELECT ss."amount_quotas" FROM "subscriptions" ss
-            WHERE ss."plan_id" = p."id" AND ss."status" = 'active'
-            ORDER BY ss."current_period_end" DESC LIMIT 1
-         ) s ON true
-        WHERE p."deleted_at" IS NULL
-        ORDER BY p."id" DESC"#,
-    vec![],
-  )
-  .await?;
-  let mut plans = Vec::new();
-
-  for row in &rows {
-    plans.push(SupplyPlan {
-      id: row.try_get::<i32>("", "id")? as i64,
-      name: row.try_get("", "name")?,
-      price: row.try_get("", "price")?,
-      scope: match row.try_get::<String>("", "scope")?.as_str() {
-        "personal" => "personal".to_owned(),
-        _ => "organisation".to_owned(),
-      },
-      period: row
-        .try_get::<Option<String>>("", "billing_interval")
-        .ok()
-        .flatten()
-        .unwrap_or_else(|| "month".to_owned()),
-      included_credits: row.try_get::<Option<i64>>("", "quota").ok().flatten(),
-      credits_usable: row.try_get::<Option<bool>>("", "priced").ok().flatten().unwrap_or(false),
-    });
-  }
-
-  Ok(Json(SupplyPlans { plans }))
-}
-
-/// `POST /supply/plans`: a plan made.
-async fn plans_create(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Body(ask): Body<bmo_web_client::SupplyPlanAsk>,
-) -> Result<(StatusCode, Json<SupplyPlan>), Refusal> {
-  let who = administrator(&service, &headers).await?;
-
-  if ask.price < 0 || ask.included_credits.is_some_and(|quota| quota < 0) {
-    return Err(Refusal::bad("a plan's price and its included amount are numbers of zero or more"));
-  }
-
-  let period = period_of(&ask.period)?;
-  let plan = sumida::api::service::membership::plan::PlanService::new(
-    service.clone(),
-    session(&service, who.user).await?,
-  )
-  .create(sumida::api::service::membership::plan::dto::CreatePlan {
-    code: format!("supply-{}", crate::supply::hook::tail()),
-    name: ask.name,
-    description: None,
-    kind: sumida::entity::membership::PlanKind::Subscription,
-    scope: scope_of(&ask.scope)?,
-    price: ask.price,
-    currency: Some("KRW".to_owned()),
-    billing_interval: Some(period.clone()),
-    duration_days: Some(days_of(period.clone())),
-    trial_days: None,
-    credit_amount: None,
-    is_enabled: true,
-    actions: vec![supply_action(ask.included_credits, ask.credits_usable)],
-  })
-  .await?;
-
-  audit(
-    &service.db,
-    i64::from(who.user),
-    "plan",
-    &format!("plan {}", plan.code),
-    &format!("made: {} at {} {}", plan.name, plan.price, plan.currency),
-  )
-  .await?;
-
-  Ok((StatusCode::CREATED, Json(plan_row(&service.db, plan.id).await?)))
-}
-
-/// `PATCH /supply/plans/{plan}`: the plan changed.
-async fn plans_patch(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(plan): Path<String>,
-  Body(ask): Body<bmo_web_client::SupplyPlanPatch>,
-) -> Answer<SupplyPlan> {
-  let who = administrator(&service, &headers).await?;
-  let id = plan_of_path(&plan)?;
-  let standing = plan_row_or_absent(&service.db, id).await?;
-  let period = ask.period.as_deref().map(period_of).transpose()?;
-
-  service
-    .plans(session(&service, who.user).await?)
-    .await?
-    .update(
-      id,
-      sumida::api::service::membership::plan::dto::UpdatePlan {
-        name: ask.name,
-        description: None,
-        price: ask.price,
-        currency: None,
-        billing_interval: period.clone(),
-        duration_days: period.map(days_of),
-        trial_days: None,
-        credit_amount: None,
-        is_enabled: None,
-        actions: (ask.included_credits.is_some() || ask.credits_usable.is_some()).then(|| {
-          vec![supply_action(
-            ask.included_credits.or(standing.included_credits),
-            ask.credits_usable.unwrap_or(standing.credits_usable),
-          )]
-        }),
-      },
-    )
-    .await?;
-
-  audit(&service.db, i64::from(who.user), "plan", &format!("plan {id}"), "changed").await?;
-  Ok(Json(plan_row(&service.db, id).await?))
-}
-
-/// `DELETE /supply/plans/{plan}`: the plan retired and its exposures taken away, its subscriptions standing on
-/// their snapshot until their period ends.
-async fn plans_delete(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(plan): Path<String>,
-) -> Answer<SupplyPlans> {
-  let who = administrator(&service, &headers).await?;
-  let id = plan_of_path(&plan)?;
-
-  // sumida's retirement runs in a transaction of its own; the exposures go after it, with the audit, so a
-  // retirement refused leaves them standing, and a unit's read never names a retired plan meanwhile, since
-  // the exposed plans are read among the standing ones alone.
-  service.plans(session(&service, who.user).await?).await?.delete(id).await?;
-
-  let txn = service.db.begin().await?;
-
-  plans::forget(&txn, i64::from(id)).await?;
-  audit(&txn, i64::from(who.user), "plan", &format!("plan {id}"), "retired").await?;
-  txn.commit().await?;
-  plans_read(State(service), headers).await
-}
-
-// One action row for a supply plan: the amount quota, and the credit cost where credits stand usable.
-fn supply_action(
-  quota: Option<i64>,
-  credits_usable: bool,
-) -> sumida::api::service::membership::plan::dto::PlanActionInput {
-  sumida::api::service::membership::plan::dto::PlanActionInput {
-    action: super::ACTION.to_owned(),
-    credit_cost: credits_usable.then_some(1),
-    quota_per_period: None,
-    amount_quota_per_period: Some(quota.unwrap_or(0)),
-  }
-}
-
-fn period_of(period: &str) -> Result<sumida::entity::membership::BillingInterval, Refusal> {
-  use sumida::entity::membership::BillingInterval as Interval;
-
-  match period {
-    "day" => Ok(Interval::Day),
-    "week" => Ok(Interval::Week),
-    "month" => Ok(Interval::Month),
-    "year" => Ok(Interval::Year),
-    other => Err(Refusal::bad(format!("`{other}` is no billing period"))),
-  }
-}
-
-fn days_of(period: sumida::entity::membership::BillingInterval) -> i32 {
-  use sumida::entity::membership::BillingInterval as Interval;
-
-  match period {
-    Interval::Day => 1,
-    Interval::Week => 7,
-    Interval::Month => 30,
-    Interval::Year => 365,
-  }
-}
-
-fn scope_of(scope: &str) -> Result<sumida::entity::membership::OwnerKind, Refusal> {
-  match scope {
-    "personal" => Ok(sumida::entity::membership::OwnerKind::Personal),
-    "organisation" | "organization" => Ok(sumida::entity::membership::OwnerKind::Organization),
-    other => Err(Refusal::bad(format!("`{other}` is no plan scope"))),
-  }
-}
-
-fn plan_of_path(plan: &str) -> Result<i32, Refusal> {
-  plan.parse::<i32>().map_err(|_| Refusal::bad(format!("`{plan}` is no plan's id")))
-}
-
 fn unit_of(unit: &str) -> Result<i64, Refusal> {
   unit.parse::<i64>().map_err(|_| Refusal::bad(format!("`{unit}` is no unit's id")))
-}
-
-async fn plan_row_or_absent<C: ConnectionTrait>(db: &C, id: i32) -> Result<SupplyPlan, Refusal> {
-  plan_row(db, id).await.map_err(|_| Refusal::absent(format!("no plan {id}")))
-}
-
-async fn plan_row<C: ConnectionTrait>(db: &C, id: i32) -> Result<SupplyPlan, Refusal> {
-  let row = one(
-    db,
-    r#"SELECT p."name", p."price", p."scope", p."billing_interval",
-              (a."credit_cost" IS NOT NULL) AS "priced",
-              (a."amount_quota_per_period") AS "quota"
-         FROM "membership_plans" p
-         LEFT JOIN "plan_actions" a ON a."plan_id" = p."id" AND a."action" = 'supply'
-        WHERE p."id" = $1 AND p."deleted_at" IS NULL"#,
-    vec![id.into()],
-  )
-  .await?
-  .ok_or_else(|| Refusal::absent(format!("no plan {id} stands")))?;
-
-  Ok(SupplyPlan {
-    id: id as i64,
-    name: row.try_get("", "name")?,
-    price: row.try_get("", "price")?,
-    scope: match row.try_get::<String>("", "scope")?.as_str() {
-      "personal" => "personal".to_owned(),
-      _ => "organisation".to_owned(),
-    },
-    period: row
-      .try_get::<Option<String>>("", "billing_interval")
-      .ok()
-      .flatten()
-      .unwrap_or_else(|| "month".to_owned()),
-    included_credits: row.try_get::<Option<i64>>("", "quota").ok().flatten(),
-    credits_usable: row.try_get::<Option<bool>>("", "priced").ok().flatten().unwrap_or(false),
-  })
 }
 
 // ---- grants, the ledger and the audit ----
@@ -866,14 +483,4 @@ fn epoch_ms(row: &sea_orm::QueryResult, column: &str) -> Result<i64, Refusal> {
   let at: chrono::DateTime<chrono::Utc> = row.try_get("", column)?;
 
   Ok(at.timestamp_millis())
-}
-
-// The plans service under a session of the caller's.
-impl Service {
-  async fn plans(
-    &self,
-    session: sumida::infra::session::UserSession,
-  ) -> Result<sumida::api::service::membership::plan::PlanService<Service>, Refusal> {
-    Ok(sumida::api::service::membership::plan::PlanService::new(self.clone(), session))
-  }
 }

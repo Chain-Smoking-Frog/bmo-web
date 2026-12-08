@@ -1676,7 +1676,7 @@ Each is declared by the module that uses it, as the service stands, under the un
   the caller gives no lifetime of its own, and the payment provider `none` — nothing is bought; credits arrive by a
   grant alone. The `serve` process runs one hourly membership pass: sumida's own maintenance — the releasing of
   expired holds, the sweeping of ended lots and the notices, advisory-locked so several instances run each pass
-  once — and then the renewal of the applied plans (「An organisation's plans」).
+  once.
 - **This service alone decides which sources a person's runs may take.** The agency follows the order the hook
   answers and shapes it no further (the agency's `docs/supply.md`, 「The sources a run walks」); every setting that
   opens or closes a source is one this service declares and judges.
@@ -1779,50 +1779,17 @@ Each is declared by the module that uses it, as the service stands, under the un
   `blocked-by-organisation` where a unit closed it or the allowance is spent and by `blocked-by-administrator` where
   the platform does not open it.
 
-### An organisation's plans
-
-- **The plans are designed once, for the whole platform,** by a platform administrator (「Supply」, the plans
-  routes); an organisation never writes one.
-- **Each organisation unit is shown some of them and runs on at most one,** two choices kept apart:
-  - **the exposed plans** are the organisation-scope plans the administrator offers the unit, one row each in
-    `supply_plan_exposures`; none is exposed until the administrator exposes it;
-  - **the applied plan** is the one the unit runs on: its exposure row is marked applied, at most one a unit, and
-    a live organisation subscription of sumida's stands on it. A unit applies only a plan exposed to it, one at a
-    time, and the
-    read of its plans answers the live subscription with the plan whole, so a plan no longer exposed or retired
-    is still answered applied while its subscription lives, and between a period's end and the next pass it
-    names none.
-- **A unit's plans are changed one act at a time:** an exposure, an apply and a renewal of one unit each hold
-  that unit's lock for the whole act, so none of them sees another half done.
-- **Applying is sumida's own subscribe,** for the unit as the owner, with no billing key and no renewal of
-  sumida's, since payments are off. It is asked through sumida's trusted entry, the one for server code that
-  settles the money side itself, so a priced plan starts without a payment captured through sumida; the owner
-  is still judged by the session it is asked under. Applying another plan subscribes to it first and only then cancels the
-  standing subscription and moves the applied mark, so a subscribe that fails leaves the unit as it stood;
-  applying none cancels it and leaves the unit on no plan. A write that names no `plan` at all is refused 400. The service renews an applied plan itself: on its hourly
-  membership pass, a unit whose exposure row is marked applied and whose subscription has reached its period
-  end is subscribed to the same plan again, a subscription sumida still reads as active past its period end
-  cancelled first, under the session of the user who applied it, the exposure's `set_by`, and audited as
-  that renewal, so the plan stays in force until it is changed. It runs under
-  the same advisory lock as sumida's maintenance, so several instances renew once.
-- **A plan stops being exposed only while it is not applied there;** taking away the exposure of the applied
-  plan is refused 409 `plan-applied`. Retiring a plan takes its exposures away, and a unit on it keeps its
-  subscription's snapshot until the period ends, then runs on none.
-- **Every exposure and every apply is audited** as a `plan` act, its subject the unit.
-
 ### Who may change and read what
 
 - **Only sumida's existing organisation relations stand behind the supply routes;** no new relation is
   declared. An organisation's credits are its `credit_manager` or its `manager`'s, a head reaching down the tree
-  as sumida's `manage` does; its plan is its `subscription_manager`'s; everything platform-wide — the conversion
-  rate, the reservation size, `enforce`, the plans and which of them each unit is shown, granting credits to
-  anyone, the ledgers and the audit — is a platform administrator's; applying one of a unit's exposed plans is
-  its `subscription_manager`'s or a platform administrator's, and reading the unit's plans is theirs and its
-  `credit_manager`'s and `manager`'s as well; and reading a person's supply is the `credit_manager` or `manager`
+  as sumida's `manage` does; everything platform-wide — the conversion rate, the reservation size, `enforce`,
+  granting credits to anyone, the ledgers and the audit — is a platform administrator's; and reading a person's
+  supply is the `credit_manager` or `manager`
   of the unit the person stands in, a platform administrator everywhere. The credit allowance is written on the
   delegation chain as every kind is (「Who changes a link」). `GET /supply/units` reads these relations back for the
-  console: each company whose credits — its own or a unit's under it — or whose plan the reader holds, saying
-  which, and every company for a platform administrator.
+  console: each company whose credits — its own or a unit's under it — the reader holds, and every company for a
+  platform administrator.
 - **Of another person's personal supply an administrator reads which providers it serves, never a credential
   and never a secret's value:** the roads come from the agency's own administrator read (`GET
   /personal-supply` under the person's `Owner-Key`), and the credentials stand in the agency and the secret
@@ -1831,7 +1798,7 @@ Each is declared by the module that uses it, as the service stands, under the un
   holds no copy.
 - **The routes the console calls stand in `docs/boundary.md`, 「Supply」;** what each does is the two paragraphs
   above, the refusals they name, and the tables below. The audit (`GET /supply/credits/audit`) is written by
-  the acts it reports: every grant, every change of the rate or `enforce`, and every change of a plan.
+  the acts it reports: every grant and every change of the rate or `enforce`.
 
 ## Account security
 
@@ -2118,11 +2085,11 @@ Beside sumida's own, the schema holds:
 | `chain_groups` | each named group of people: the unit keeping it, its name, and who set it and when |
 | `chain_group_members` | each member of a group |
 | `supply_settings` | the platform's one supply settings row (`id` = 1): `credits_per_dollar`, `reservation_credits`, `enforce`, and who set them and when (「Supply」) |
-| `supply_plan_exposures` | each plan exposed to an organisation unit: `org_id`, `plan_id`, `applied` (the plan the unit runs on, one a unit at most), and who exposed it and when (「An organisation's plans」) |
+| `supply_plan_exposures` | what organisation plans once exposed to a unit and which it ran on, rows no code reads any more and none deletes |
 | `supply_reservations` | every platform reservation this service opened: its `id` as answered to the agency, `run` (the agency's supply key, text), `step`, `user_id`, `source`, `amount_credits`, `spent_credits`, `expires_at`, `state` (`open`, `captured`, `released`), `sumida_reference`, the `key` it was opened on (unique), and its moments (「Supply」) |
 | `supply_costs` | every settled cost, one row per accepted capture and every personal-supply cost recorded: `run` (the agency's supply key, text), `user_id`, `org_id`, `source`, `credits` (0 for personal supply), `cost_micros`, `settled_at` and its `period` (`YYYY-MM`) (「Supply」) |
 | `removals` | each permanent delete (「The removal record」): `what` (`account` or `unit`), `subject` (the user's or the unit's id), `login` and `name` as they stood, `removed_by`, `removed_at`, and `result`, every unit's removed counts as JSON |
-| `supply_audit` | every supply act an outsider must be able to name: each grant of credits, each change of a policy, the conversion rate or `enforce`, and each change of a plan — who, when, what kind, its subject and its detail (「Supply」) |
+| `supply_audit` | every supply act an outsider must be able to name: each grant of credits and each change of the conversion rate or `enforce`, with the policy and plan acts of older entries — who, when, what kind, its subject and its detail (「Supply」) |
 
 ## Tests
 
@@ -2237,14 +2204,9 @@ Beside sumida's own, the schema holds:
   hold that the same key twice moves nothing, that a capture's debt is bounded by one reservation unit, that a
   reservation opens only for a source the order holds, and that with `enforce` off nothing is ever refused while
   every cost still stands; the agency's captured asks are answered. They open every supply route with each relation
-  that opens it and nothing more: a `credit_manager` and a head on the unit's credits, a `subscription_manager` on
-  the unit's plan alone, a member on nothing and an administrator everywhere, and the units read names each company
-  by the part of its supply the reader holds; the kinds no source is left for are taken away as the service stands.
-  They expose plans to a unit and apply one through sumida's subscribe, hold that only an exposed
-  organisation plan is applied, that applying another cancels the first, that a subscribe sumida refuses leaves
-  the unit on the plan it stood on, that the applied plan's exposure is not taken away, that a unit whose applied
-  plan was retired still reads it applied, whole, while its subscription lives, and that an applied plan whose
-  period ended is subscribed again on the membership pass.
+  that opens it and nothing more: a `credit_manager` and a head on the unit's credits, a member and a
+  `subscription_manager` on nothing and an administrator everywhere, and the units read names each company
+  whose credits the reader holds; the kinds no source is left for are taken away as the service stands.
 - **The delegation chain's tests** resolve a kind of each mode over a chain held in memory — the nearest value, a
   lock above cutting what the links below say, a narrowing amount and narrowing keys that no lower link widens, a
   layered kind's words top first, and a person's rule before a group's before a unit's before the link's own value,

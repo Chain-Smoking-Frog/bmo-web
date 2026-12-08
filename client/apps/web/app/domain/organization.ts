@@ -55,11 +55,8 @@ export type LinkNode = typeof PLATFORM_NODE | typeof PERSON_NODE;
 export interface OrganizationReader {
   administrator: boolean;
   roster: boolean;
-  // Whether the reader holds the supply policy and credits of the organisation chosen — their own read, not the
-  // roster's.
+  // Whether the reader holds the supply credits of the organisation chosen — their own read, not the roster's.
   supply: boolean;
-  // Whether the reader holds any part of its supply, its plan alone among them, as a subscription manager does.
-  plans: boolean;
   // Whether the reader writes the org memory of a unit of the organisation chosen, heading it or holding its grant.
   memory: boolean;
   // Whether the reader heads a unit of the organisation chosen, so may invite into it.
@@ -163,14 +160,14 @@ function rosterReaderOpens(reader: OrganizationReader): boolean {
   return reader.administrator || reader.roster;
 }
 
-// The supply tab's readers: the administrator, and a member the account service's read says holds any part of the
-// organisation's supply — its policy and credits, or its plan alone (「System and organisation」, the supply tab).
+// The supply tab's readers: the administrator, and a member the account service's read says holds the organisation's
+// credits (「System and organisation」, the supply tab).
 function supplyReaderOpens(reader: OrganizationReader): boolean {
-  return reader.administrator || reader.supply || reader.plans;
+  return reader.administrator || reader.supply;
 }
 
-// The supply's policy and credentials, apart from its plans: the administrator, and a member who holds the policy and
-// credits of the organisation chosen (「System and organisation」, the supply tab).
+// The supply's policy and credentials: the administrator, and a member who holds the credits of the organisation
+// chosen (「System and organisation」, the supply tab).
 function supplyPolicyOpens(reader: OrganizationReader): boolean {
   return reader.administrator || reader.supply;
 }
@@ -650,7 +647,7 @@ export function organizationTabNamed(key: string): OrganizationTab | null {
 
 // A reader who holds every part of the screen, for asking which tabs stand by their own say at any node: a tab not
 // open to even this reader stands only where a link node's row takes it in.
-const EVERY_REACH: OrganizationReader = { administrator: true, roster: true, supply: true, plans: true, memory: true, heads: true, agents: AGENT_SECTIONS, known: true };
+const EVERY_REACH: OrganizationReader = { administrator: true, roster: true, supply: true, memory: true, heads: true, agents: AGENT_SECTIONS, known: true };
 
 /** The tab that stands at the platform link node alone, where a key names one: an address may name it without naming
  * a node, and the node then comes from here (docs/web.md, 「System and organisation」). */
@@ -730,7 +727,6 @@ export function useOrganizationReader(chosen: () => number | null = () => null):
     administrator: administrator.value,
     roster: covers(companies.value),
     supply: covers(supplied.value.filter((one) => one.credits)),
-    plans: covers(supplied.value),
     memory: covers(memory.units.value.map((one) => one.company)),
     heads: covers(headed.units.value.map((one) => one.company)),
     agents: administrator.value ? AGENT_SECTIONS : sectionsReady.value ? agentSectionsRead(sections.value) : [],

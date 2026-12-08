@@ -100,23 +100,22 @@ describe("the settings dialog", () => {
   });
 });
 
-const ADMINISTRATOR: OrganizationReader = { administrator: true, roster: true, supply: false, plans: false, memory: false, heads: false, agents: AGENT_SECTIONS, known: true };
+const ADMINISTRATOR: OrganizationReader = { administrator: true, roster: true, supply: false, memory: false, heads: false, agents: AGENT_SECTIONS, known: true };
 // A head manages the supply of the company they head, as the account service's read says (docs/web.md, the supply tab).
-const COMPANY_HEAD: OrganizationReader = { administrator: false, roster: true, supply: true, plans: true, memory: true, heads: true, known: true , agents: [] };
+const COMPANY_HEAD: OrganizationReader = { administrator: false, roster: true, supply: true, memory: true, heads: true, known: true , agents: [] };
 // The same head with the agent sections granted, which is what stands the agency tabs at their nodes.
 const COMPANY_SECTIONS: OrganizationReader = { ...COMPANY_HEAD, agents: AGENT_SECTIONS };
 // A subscription manager who heads nothing holds the company's plan alone.
-const PLAN_KEEPER: OrganizationReader = { administrator: false, roster: false, supply: false, plans: true, memory: false, heads: false, known: true , agents: [] };
 // A member granted a unit's org memory write without heading one (docs/web.md, 「System and organisation」, the org memory tab).
-const MEMORY_WRITER: OrganizationReader = { administrator: false, roster: false, supply: false, plans: false, memory: true, heads: false, known: true , agents: [] };
+const MEMORY_WRITER: OrganizationReader = { administrator: false, roster: false, supply: false, memory: true, heads: false, known: true , agents: [] };
 // A member who heads a unit below the company, so writes its memory and sets its agents.
-const UNIT_HEAD: OrganizationReader = { administrator: false, roster: false, supply: false, plans: false, memory: true, heads: true, known: true , agents: [] };
+const UNIT_HEAD: OrganizationReader = { administrator: false, roster: false, supply: false, memory: true, heads: true, known: true , agents: [] };
 const UNIT_SECTIONS: OrganizationReader = { ...UNIT_HEAD, agents: ["repositories"] };
-const MEMBER: OrganizationReader = { administrator: false, roster: false, supply: false, plans: false, memory: false, heads: false, known: true , agents: [] };
+const MEMBER: OrganizationReader = { administrator: false, roster: false, supply: false, memory: false, heads: false, known: true , agents: [] };
 // A plain member granted one agent section: their own link holds their rows, whatever they head nowhere.
 const SECTION_MEMBER: OrganizationReader = { ...MEMBER, agents: ["repositories"] };
 // A member before the people roster has answered, as the server and the browser's first frame see them.
-const UNKNOWN_MEMBER: OrganizationReader = { administrator: false, roster: false, supply: false, plans: false, memory: false, heads: false, known: false , agents: [] };
+const UNKNOWN_MEMBER: OrganizationReader = { administrator: false, roster: false, supply: false, memory: false, heads: false, known: false , agents: [] };
 
 describe("the organisation screen", () => {
   test("stands its sections in their pages' order, the platform's three beside their kin", () => {
@@ -205,8 +204,7 @@ describe("the organisation screen", () => {
     expect(organizationTabsFor(MEMBER).map((tab) => tab.value)).toEqual(["invites", "apps"]);
   });
 
-  test("opens the supply tab to a reader who holds the company's plan alone, and none of the supply's policy or credentials", () => {
-    expect(organizationTabsFor(PLAN_KEEPER).map((tab) => tab.value)).toEqual(["invites", "supply", "apps"]);
+  test("opens the supply tab, its policy and its credentials to the administrator", () => {
     expect(organizationTabsFor(ADMINISTRATOR).map((tab) => tab.value)).toEqual(expect.arrayContaining(["supply", "supply-credentials", "supply-policy"]));
   });
 

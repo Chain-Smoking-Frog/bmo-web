@@ -730,15 +730,15 @@ async fn each_relation_opens_its_own_part_of_a_unit_and_nothing_more() {
   relation(&scratch, "credit_manager", credit_keeper, company).await;
   relation(&scratch, "subscription_manager", plan_keeper, company).await;
 
-  // A plain member opens nothing.
-  for key in [member] {
+  // A plain member opens nothing, and a subscription manager no more than a member.
+  for key in [member, plan_keeper] {
     let (status, said) =
       asked(&app, Method::GET, &format!("/supply/org/{company}"), None, Some(key), "member").await;
 
     assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
   }
 
-  // The credit manager reads the credits, not the plan.
+  // The credit manager reads the credits.
   let (_, said) = asked(
     &app,
     Method::GET,
@@ -749,14 +749,8 @@ async fn each_relation_opens_its_own_part_of_a_unit_and_nothing_more() {
   )
   .await;
   assert!(said.get("wallet").is_some(), "{said}");
-  assert_eq!(said["plan"], Value::Null, "{said}");
 
-  // The subscription manager reads the plan alone, and the wallet stands absent.
-  let (_, said) =
-    asked(&app, Method::GET, &format!("/supply/org/{company}"), None, Some(plan_keeper), "member").await;
-  assert!(said.get("wallet").is_none_or(Value::is_null), "{said}");
-
-  // A head opens both, as `manager` implies every scope on the unit.
+  // A head opens them, as `manager` implies every scope on the unit.
   relation(&scratch, "manager", member, company).await;
   let (status, said) =
     asked(&app, Method::GET, &format!("/supply/org/{company}"), None, Some(member), "member").await;
@@ -783,7 +777,7 @@ async fn each_relation_opens_its_own_part_of_a_unit_and_nothing_more() {
 }
 
 #[tokio::test]
-async fn the_units_read_names_each_company_by_the_part_of_its_supply_the_reader_holds() {
+async fn the_units_read_names_each_company_whose_credits_the_reader_holds() {
   ready();
   let scratch = fresh().await;
   let app = app(&scratch).await;
@@ -811,26 +805,21 @@ async fn the_units_read_names_each_company_by_the_part_of_its_supply_the_reader_
         .as_array()
         .unwrap()
         .iter()
-        .map(|unit| (unit["id"].as_i64().unwrap(), unit["credits"] == true, unit["plan"] == true))
+        .map(|unit| (unit["id"].as_i64().unwrap(), unit["credits"] == true))
         .collect::<Vec<_>>()
     }
   };
   let (company, beside) = (i64::from(company), i64::from(beside));
 
-  assert_eq!(units(credit_keeper, "member").await, [(company, true, false)]);
-  assert_eq!(units(plan_keeper, "member").await, [(company, false, true)]);
-  assert_eq!(units(head, "member").await, [(company, true, true)]);
+  assert_eq!(units(credit_keeper, "member").await, [(company, true)]);
+  assert_eq!(units(head, "member").await, [(company, true)]);
   // A unit below a company is no company: a head below holds the company's listing for their own unit's credits,
-  // and a member holds no company's supply.
-  assert_eq!(units(team_head, "member").await, [(company, true, false)]);
+  // and a member or a subscription manager holds no company's supply.
+  assert_eq!(units(team_head, "member").await, [(company, true)]);
   assert_eq!(units(member, "member").await, []);
+  assert_eq!(units(plan_keeper, "member").await, []);
   let every = units(boss, "administrator").await;
-  assert!(
-    every.contains(&(company, true, true))
-      && every.contains(&(beside, true, true))
-      && every.iter().all(|(_, credits, plan)| *credits && *plan),
-    "{every:?}"
-  );
+  assert!(every.contains(&(company, true)) && every.contains(&(beside, true)), "{every:?}");
 }
 
 #[tokio::test]
@@ -1056,64 +1045,6 @@ async fn the_platform_s_money_settings_carry_the_seeded_defaults_until_the_admin
 }
 
 #[tokio::test]
-async fn plans_are_read_and_written_whole_over_the_membership_plans() {
-  ready();
-  let scratch = fresh().await;
-  let app = app(&scratch).await;
-  let boss = boss(&scratch).await;
-
-  let (status, said) = asked(
-    &app,
-    Method::POST,
-    "/supply/plans",
-    Some(json!({ "name": "team", "price": 50_000, "scope": "organisation", "period": "month", "includedCredits": 3000, "creditsUsable": true })),
-    Some(boss),
-    "administrator",
-  )
-  .await;
-
-  assert_eq!(status, StatusCode::CREATED, "{said}");
-  assert_eq!(said["price"], 50_000, "{said}");
-  assert_eq!(said["scope"], "organisation", "{said}");
-  assert_eq!(said["includedCredits"], 3000, "{said}");
-  assert_eq!(said["creditsUsable"], true, "{said}");
-  let plan = said["id"].as_i64().unwrap();
-
-  let (_, said) = asked(&app, Method::GET, "/supply/plans", None, Some(boss), "administrator").await;
-  assert!(said["plans"].as_array().unwrap().iter().any(|row| row["id"] == plan), "{said}");
-
-  // Changed: the action keeps the quota it is given and the cost it is not given.
-  let (status, said) = asked(
-    &app,
-    Method::PATCH,
-    &format!("/supply/plans/{plan}"),
-    Some(json!({ "name": "team plus", "creditsUsable": false })),
-    Some(boss),
-    "administrator",
-  )
-  .await;
-
-  assert_eq!(status, StatusCode::OK, "{said}");
-  assert_eq!(said["name"], "team plus", "{said}");
-  assert_eq!(said["includedCredits"], 3000, "{said}");
-  assert_eq!(said["creditsUsable"], false, "{said}");
-
-  // Retired: it goes out of the list whole.
-  asked(
-    &app,
-    Method::DELETE,
-    &format!("/supply/plans/{plan}"),
-    None,
-    Some(boss),
-    "administrator",
-  )
-  .await;
-  let (_, said) = asked(&app, Method::GET, "/supply/plans", None, Some(boss), "administrator").await;
-
-  assert!(said["plans"].as_array().unwrap().iter().all(|row| row["id"] != plan), "{said}");
-}
-
-#[tokio::test]
 async fn the_ledger_answers_newest_first_and_paged() {
   ready();
   let scratch = fresh().await;
@@ -1194,370 +1125,6 @@ async fn a_cost_records_the_period_it_falls_in() {
 }
 
 // ---- an organisation's plans ----
-
-/// A plan made through the plans route, as the administrator makes one.
-async fn plan(app: &Router, boss: i32, name: &str, scope: &str) -> i64 {
-  let (status, said) = asked(
-    app,
-    Method::POST,
-    "/supply/plans",
-    Some(json!({ "name": name, "price": 0, "scope": scope, "period": "month", "includedCredits": 1000, "creditsUsable": false })),
-    Some(boss),
-    "administrator",
-  )
-  .await;
-
-  assert_eq!(status, StatusCode::CREATED, "{said}");
-  said["id"].as_i64().unwrap()
-}
-
-/// The unit's subscriptions in sumida, by plan and status, oldest first.
-async fn subscriptions_of(scratch: &Scratch, unit: i32) -> Vec<(i64, String)> {
-  bmo_web_server::all(
-    scratch.db(),
-    r#"SELECT "plan_id", "status" FROM "subscriptions"
-        WHERE "owner_kind" = 'organization' AND "owner_id" = $1 ORDER BY "id""#,
-    vec![unit.into()],
-  )
-  .await
-  .unwrap()
-  .iter()
-  .map(|row| {
-    (
-      i64::from(row.try_get::<i32>("", "plan_id").unwrap()),
-      row.try_get("", "status").unwrap(),
-    )
-  })
-  .collect()
-}
-
-/// A write the administrator makes.
-async fn put(app: &Router, boss: i32, path: &str, body: Value) -> (StatusCode, Value) {
-  asked(app, Method::PUT, path, Some(body), Some(boss), "administrator").await
-}
-
-fn ids_of(list: &Value) -> Vec<i64> {
-  list.as_array().unwrap().iter().map(|plan| plan["id"].as_i64().unwrap()).collect()
-}
-
-#[tokio::test]
-async fn a_unit_runs_on_one_of_its_exposed_plans_applied_through_sumida_s_subscribe() {
-  ready();
-  let scratch = fresh().await;
-  let app = app(&scratch).await;
-  let boss = boss(&scratch).await;
-  let company = org(&scratch, "company-a", None).await;
-  let first = plan(&app, boss, "team", "organisation").await;
-  let second = plan(&app, boss, "team plus", "organisation").await;
-  let personal = plan(&app, boss, "solo", "personal").await;
-  let plans = format!("/supply/org/{company}/plans");
-  let exposed = format!("/supply/org/{company}/plans/exposed");
-  let applied = format!("/supply/org/{company}/plans/applied");
-
-  // Only a standing organisation plan is exposed, and only an exposed one applied.
-  let (status, said) = put(&app, boss, &exposed, json!({ "plans": [personal] })).await;
-  assert_eq!(
-    (status, said["code"].as_str()),
-    (StatusCode::UNPROCESSABLE_ENTITY, Some("plan-scope")),
-    "{said}"
-  );
-  let (status, said) = put(&app, boss, &exposed, json!({ "plans": [first, 999_999] })).await;
-  assert_eq!((status, said["code"].as_str()), (StatusCode::NOT_FOUND, Some("unknown-plan")), "{said}");
-  let (status, said) = put(&app, boss, &applied, json!({ "plan": first })).await;
-  assert_eq!(
-    (status, said["code"].as_str()),
-    (StatusCode::CONFLICT, Some("plan-not-exposed")),
-    "{said}"
-  );
-  let (status, said) = put(&app, boss, &applied, json!({})).await;
-  assert_eq!(status, StatusCode::BAD_REQUEST, "a body naming no plan: {said}");
-
-  let (status, said) = put(&app, boss, &exposed, json!({ "plans": [first, second] })).await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-  assert_eq!(ids_of(&said["exposed"]), [second, first], "{said}");
-  assert!(said["catalogue"].as_array().unwrap().iter().all(|row| row["exposed"] == true), "{said}");
-  assert!(said.get("applied").is_none(), "{said}");
-
-  // Applied: one subscription of sumida's on the plan, which the unit's plan card reads.
-  let (status, said) = put(&app, boss, &applied, json!({ "plan": first })).await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-  assert_eq!(said["applied"]["plan"], first, "{said}");
-  assert!(said["applied"]["periodEnd"].as_i64().unwrap() > said["applied"]["since"].as_i64().unwrap());
-  assert_eq!(subscriptions_of(&scratch, company).await, [(first, "active".to_owned())]);
-  let (_, said) =
-    asked(&app, Method::GET, &format!("/supply/org/{company}"), None, Some(boss), "administrator").await;
-  assert_eq!(said["plan"]["name"], "team", "{said}");
-
-  // Applying another cancels the first; the applied plan stays shown.
-  let (_, said) = put(&app, boss, &applied, json!({ "plan": second })).await;
-  assert_eq!(said["applied"]["plan"], second, "{said}");
-  assert_eq!(
-    subscriptions_of(&scratch, company).await,
-    [(first, "canceled".to_owned()), (second, "active".to_owned())]
-  );
-  let (status, said) = put(&app, boss, &exposed, json!({ "plans": [first] })).await;
-  assert_eq!((status, said["code"].as_str()), (StatusCode::CONFLICT, Some("plan-applied")), "{said}");
-
-  // Applying none leaves the unit on no plan, and the plan may then stop being shown.
-  let (_, said) = put(&app, boss, &applied, json!({ "plan": null })).await;
-  assert!(said.get("applied").is_none(), "{said}");
-  assert_eq!(subscriptions_of(&scratch, company).await[1], (second, "canceled".to_owned()));
-  let (status, said) = put(&app, boss, &exposed, json!({ "plans": [first] })).await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-
-  // Retiring a plan takes its exposures away.
-  asked(
-    &app,
-    Method::DELETE,
-    &format!("/supply/plans/{first}"),
-    None,
-    Some(boss),
-    "administrator",
-  )
-  .await;
-  let (_, said) = asked(&app, Method::GET, &plans, None, Some(boss), "administrator").await;
-  assert_eq!(said["exposed"], json!([]), "{said}");
-
-  // Every exposure and apply stands audited under the unit.
-  let subject = format!("org {company}");
-  let (_, said) =
-    asked(&app, Method::GET, "/supply/credits/audit?limit=50", None, Some(boss), "administrator").await;
-  let acts = said["entries"]
-    .as_array()
-    .unwrap()
-    .iter()
-    .filter(|entry| entry["kind"] == "plan" && entry["subject"] == subject.as_str())
-    .count();
-  assert_eq!(acts, 5, "{said}");
-}
-
-#[tokio::test]
-async fn a_unit_whose_applied_plan_was_retired_reads_it_applied_whole_while_its_subscription_lives() {
-  ready();
-  let scratch = fresh().await;
-  let app = app(&scratch).await;
-  let boss = boss(&scratch).await;
-  let company = org(&scratch, "company-a", None).await;
-  let team = plan(&app, boss, "team", "organisation").await;
-
-  put(&app, boss, &format!("/supply/org/{company}/plans/exposed"), json!({ "plans": [team] })).await;
-  put(&app, boss, &format!("/supply/org/{company}/plans/applied"), json!({ "plan": team })).await;
-  let (status, said) = asked(
-    &app,
-    Method::DELETE,
-    &format!("/supply/plans/{team}"),
-    None,
-    Some(boss),
-    "administrator",
-  )
-  .await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-
-  // Neither shown nor in the catalogue any more, the plan still stands applied, read whole off the subscription.
-  let (_, said) = asked(
-    &app,
-    Method::GET,
-    &format!("/supply/org/{company}/plans"),
-    None,
-    Some(boss),
-    "administrator",
-  )
-  .await;
-  assert_eq!(said["exposed"], json!([]), "{said}");
-  assert!(said["catalogue"].as_array().unwrap().iter().all(|row| row["id"] != team), "{said}");
-  assert_eq!(said["applied"]["plan"], team, "{said}");
-  assert_eq!(
-    (&said["applied"]["name"], &said["applied"]["scope"], &said["applied"]["includedCredits"]),
-    (&json!("team"), &json!("organisation"), &json!(1000)),
-    "{said}"
-  );
-}
-
-#[tokio::test]
-async fn a_subscribe_sumida_refuses_leaves_the_unit_on_the_plan_it_stood_on() {
-  ready();
-  let scratch = fresh().await;
-  let app = app(&scratch).await;
-  let boss = boss(&scratch).await;
-  let company = org(&scratch, "company-a", None).await;
-  let first = plan(&app, boss, "team", "organisation").await;
-  let second = plan(&app, boss, "team plus", "organisation").await;
-  let applied = format!("/supply/org/{company}/plans/applied");
-
-  put(
-    &app,
-    boss,
-    &format!("/supply/org/{company}/plans/exposed"),
-    json!({ "plans": [first, second] }),
-  )
-  .await;
-  put(&app, boss, &applied, json!({ "plan": first })).await;
-
-  // sumida refuses a plan that is switched off; the plan stays exposed, so the apply reaches the subscribe.
-  scratch
-    .run(
-      r#"UPDATE "membership_plans" SET "is_enabled" = false WHERE "id" = $1"#,
-      vec![(second as i32).into()],
-    )
-    .await;
-  let (status, said) = put(&app, boss, &applied, json!({ "plan": second })).await;
-  assert!(status.is_client_error() || status.is_server_error(), "{status} {said}");
-
-  assert_eq!(subscriptions_of(&scratch, company).await, [(first, "active".to_owned())]);
-  let (_, said) = asked(
-    &app,
-    Method::GET,
-    &format!("/supply/org/{company}/plans"),
-    None,
-    Some(boss),
-    "administrator",
-  )
-  .await;
-  assert_eq!(said["applied"]["plan"], first, "{said}");
-  assert_eq!(
-    scratch
-      .count(
-        r#"SELECT COUNT(*) FROM "supply_plan_exposures" WHERE "org_id" = $1 AND "applied" AND "plan_id" = $2"#,
-        vec![i64::from(company).into(), first.into()],
-      )
-      .await,
-    1
-  );
-}
-
-#[tokio::test]
-async fn an_applied_plan_whose_period_ended_is_subscribed_again_on_the_membership_pass() {
-  ready();
-  let scratch = fresh().await;
-  let app = app(&scratch).await;
-  let boss = boss(&scratch).await;
-  let company = org(&scratch, "company-a", None).await;
-  let team = plan(&app, boss, "team", "organisation").await;
-
-  for (path, body) in [("exposed", json!({ "plans": [team] })), ("applied", json!({ "plan": team }))] {
-    let (status, said) = asked(
-      &app,
-      Method::PUT,
-      &format!("/supply/org/{company}/plans/{path}"),
-      Some(body),
-      Some(boss),
-      "administrator",
-    )
-    .await;
-
-    assert_eq!(status, StatusCode::OK, "{said}");
-  }
-
-  // The clock moved past the period's end, as the rows read it.
-  scratch
-    .run(
-      r#"UPDATE "subscriptions"
-             SET "current_period_start" = now() - interval '31 days', "current_period_end" = now() - interval '1 hour'
-           WHERE "owner_kind" = 'organization' AND "owner_id" = $1"#,
-      vec![company.into()],
-    )
-    .await;
-
-  let renewal = bmo_web_server::supply::plans::membership_pass(&scratch.service).await.unwrap();
-  assert_eq!((renewal.renewed, renewal.failed.len()), (1, 0), "{renewal:?}");
-  assert_eq!(
-    subscriptions_of(&scratch, company).await,
-    [(team, "expired".to_owned()), (team, "active".to_owned())]
-  );
-  let (_, said) = asked(
-    &app,
-    Method::GET,
-    &format!("/supply/org/{company}/plans"),
-    None,
-    Some(boss),
-    "administrator",
-  )
-  .await;
-  assert_eq!(said["applied"]["plan"], team, "{said}");
-
-  // A plan still live is left as it stands.
-  let renewal = bmo_web_server::supply::plans::membership_pass(&scratch.service).await.unwrap();
-  assert_eq!(renewal.renewed, 0, "{renewal:?}");
-
-  // A period ended that sumida's own pass has not yet seen: the subscription still reads active, and the
-  // renewal cancels it before subscribing again.
-  scratch
-    .run(
-      r#"UPDATE "subscriptions"
-             SET "current_period_start" = now() - interval '31 days', "current_period_end" = now() - interval '1 hour'
-           WHERE "owner_kind" = 'organization' AND "owner_id" = $1 AND "status" = 'active'"#,
-      vec![company.into()],
-    )
-    .await;
-
-  let renewal = bmo_web_server::supply::plans::renew_applied(&scratch.service).await.unwrap();
-  assert_eq!((renewal.renewed, renewal.failed.len()), (1, 0), "{renewal:?}");
-  assert_eq!(
-    subscriptions_of(&scratch, company).await,
-    [(team, "expired".to_owned()), (team, "canceled".to_owned()), (team, "active".to_owned())]
-  );
-}
-
-#[tokio::test]
-async fn each_relation_opens_its_own_part_of_a_unit_s_plans() {
-  ready();
-  let scratch = fresh().await;
-  let app = app(&scratch).await;
-  let boss = boss(&scratch).await;
-  let company = org(&scratch, "company-a", None).await;
-  let member = person(&scratch, "plain-member", company).await;
-  let credit_keeper = person(&scratch, "credit-keeper", company).await;
-  let plan_keeper = person(&scratch, "plan-keeper", company).await;
-  relation(&scratch, "credit_manager", credit_keeper, company).await;
-  relation(&scratch, "subscription_manager", plan_keeper, company).await;
-  let team = plan(&app, boss, "team", "organisation").await;
-  let plans = format!("/supply/org/{company}/plans");
-  let exposed = format!("/supply/org/{company}/plans/exposed");
-  let applied = format!("/supply/org/{company}/plans/applied");
-
-  // Exposure is the administrator's alone, and so is the catalogue.
-  for key in [plan_keeper, credit_keeper] {
-    let (status, said) =
-      asked(&app, Method::PUT, &exposed, Some(json!({ "plans": [team] })), Some(key), "member").await;
-    assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
-  }
-  let (status, said) = asked(
-    &app,
-    Method::PUT,
-    &exposed,
-    Some(json!({ "plans": [team] })),
-    Some(boss),
-    "administrator",
-  )
-  .await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-  assert!(said["catalogue"].is_array(), "{said}");
-
-  // The subscription manager and the credit manager read the unit's plans; a plain member does not.
-  for key in [plan_keeper, credit_keeper] {
-    let (status, said) = asked(&app, Method::GET, &plans, None, Some(key), "member").await;
-    assert_eq!(status, StatusCode::OK, "{said}");
-    assert!(said.get("catalogue").is_none(), "{said}");
-  }
-  let (status, said) = asked(&app, Method::GET, &plans, None, Some(member), "member").await;
-  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
-
-  // Applying is the subscription manager's, not the credit manager's.
-  let (status, said) = asked(
-    &app,
-    Method::PUT,
-    &applied,
-    Some(json!({ "plan": team })),
-    Some(credit_keeper),
-    "member",
-  )
-  .await;
-  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
-  let (status, said) =
-    asked(&app, Method::PUT, &applied, Some(json!({ "plan": team })), Some(plan_keeper), "member").await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-  assert_eq!(said["applied"]["plan"], team, "{said}");
-}
 
 // ---- the agency's captured asks ----
 

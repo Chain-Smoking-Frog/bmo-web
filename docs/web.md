@@ -10652,23 +10652,20 @@ Its parts stand on three pages by their kind, each reading the same routes below
 the plans on 모델·공급 as 공급; 조직 공급 and the accounts' rule on 정책 as 공급 정책, the platform's credit settings
 among them at 플랫폼 전체; and every login and key a road may name on 자격 증명 as 공급 로그인·키 — a unit's own supply
 keys, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at 플랫폼 전체. The
-policy sections and the credentials section stand for a reader holding the unit's credits, and the administrator; a
-reader holding the plan alone reads 공급 alone.
+policy sections and the credentials section stand for a reader holding the unit's credits, and the administrator.
 The same settings stand at every link: a company's or a unit's view here, the platform's at 플랫폼 전체 and the reader's
 own at 나 (both below), the sidebar's 조직 entry being how a reader reaches their own (「Sidebar」). The account service holds every one of these and owns every refusal (`docs/accounts.md`); the tab
 is read and written on its routes through the console's relay (`/api/supply/org/{unit}` and its `credits`, and
 `/api/supply/units` for the units the tab may stand for — the companies the account service's `GET /supply/units`
-says the reader holds a part of the supply of: every company for the administrator, and for anyone else each company
-whose credits they hold, as its credit manager or its head, or whose plan they hold, as its subscription manager or
-its head, each saying which).
-The unit read carries the plan, the wallet and the members' spend, each of those read by the hand that may read it and
-none for the hand that may not. No credential and no secret value stands on it.
+says the reader holds the credits of: every company for the administrator, and for anyone else each company whose
+credits they hold, as its credit manager or its head).
+The unit read carries the wallet and the members' spend, for a reader holding the unit's credits. No credential and no
+secret value stands on it.
 
-- **The unit is the node chosen in the tree,** the company where none is; the tab chooses none of its own. A unit's
-  plan lies over its company's for everyone at or under it, so a head or a credit manager of a unit below the company
-  sets theirs at their own node. Each group stands for the reader who holds its part — the credits and the spend for
-  one holding the unit's credits, 조직 공급 for its heads, the plans for its subscription manager as well — and reads
-  on its own.
+- **The unit is the node chosen in the tree,** the company where none is; the tab chooses none of its own, so a head or a
+  credit manager of a unit below the company reads theirs at their own node. Each group stands for the reader who holds
+  its part — the credits and the spend for one holding the unit's credits, 조직 공급 for its heads — and reads on its
+  own.
 - **A Claude login is numbered within the list it stands in,** wherever the tab, the title bar and its panel, the
   providers list or a road's choices name one, so no two logins of one list share a number. The agency names a login
   it is asked to name in one of two ways: the
@@ -10743,26 +10740,6 @@ none for the hand that may not. No credential and no secret value stands on it.
   supply (「Settings」, AI 계정·키); it changes nothing and stands for nobody the read refuses.
 - The tab's groups read on their own, each keeping its place with a skeleton while it is first read and saying its
   reason with 새로고침 where its read failed, as every tab of this screen does (「System and organisation」).
-- **The plans** the unit chosen is shown and the one it runs on follow (`docs/accounts.md`, 「An organisation's plans」).
-  The plans themselves are designed at 플랫폼 전체 (below); a unit only chooses among them. The groups read `GET
-  /api/supply/org/{unit}/plans` and write `PUT /api/supply/org/{unit}/plans/exposed` and `/applied`.
-
-- **적용 플랜**: the plan applied, one row as the platform's 플랜 rows stand — its name as the label, its scope
-  and period, its price and its included credits under it, and whether 크레딧 may be used on it — with 적용 기간, when
-  it was applied and when its period ends, under it; 적용 플랜 없음 where none is. The row is read off the applied
-  plan the service answers, so a plan no longer exposed or retired stands here as long as its subscription lives.
-  변경 at the heading's right end opens a dialog listing the exposed plans as one choice each, 없음 first and the
-  plan applied after it where it is no longer exposed, the plan applied chosen, with 적용 at its foot, open only
-  while the choice differs from what stands. With no plan exposed and none applied the dialog says 노출 플랜 없음
-  and 적용 stays off. A refusal is said in the dialog.
-- **노출 플랜** stands under it. The administrator sees every organisation-scope plan, one row each as above, each
-  with a switch at its end saying whether it is exposed here, set as it is thrown; the switch of the plan applied
-  stands on and disabled, its tooltip saying 적용 중인 플랜은 노출을 끌 수 없습니다. A refusal turns the switch back and
-  says why under the row. A reader who is not the administrator sees the exposed plans alone, read only. With no
-  organisation-scope plan designed it says 플랜 없음.
-- **Who sets the plans.** The administrator exposes and applies; the unit's subscription manager applies one of its
-  exposed plans and exposes none; any other reader of the groups reads them alone, and 변경 is refused them by the
-  account service, said in the dialog.
 
 ##### 플랫폼 전체
 
@@ -10782,23 +10759,6 @@ The providers themselves, switched on and off with what they have left, stand on
   name.
 - **A grant is made at the wallet it fills:** an organisation's on its own node's 크레딧 (above).
 - No balance is shown for anyone here, and no top-up control stands: payments are off.
-- **플랜** is the membership plans the platform sells (`docs/accounts.md`): who pays, for what period, and what the
-  period includes. Every plan the service holds stands one row each, newest first, and the administrator writes them.
-  A plan is made whole and answered as the plan it became; a change carries the fields that moved and is answered
-  with the plan whole; a retirement is answered with the plans as they now stand. The group reads `GET`/`POST
-  /api/supply/plans` and `PATCH`/`DELETE /api/supply/plans/{plan}`.
-
-- **The plans stand one row each,** newest first: the plan's name as the row's label, its scope —
-  개인 or 조직 — and its period, its price in whole won and its included credits under it, — where the plan carries
-  no included amount that place stands —, whether 크레딧 may be used
-  on it, and its more-menu of 편집 and 삭제 at the row's end. 삭제 asks first, naming the plan; a plan people stand
-  on is refused and the refusal is said under the row. A platform holding none says 플랜 없음.
-- **플랜 추가**, at the group heading's end, and 편집 open the plan's form, a dialog of its own (「Forms」): 이름; 가격, whole
-  won, what a period costs; 대상, 개인 or 조직; 주기, the period the plan runs on and is bought over; 기간 포함, the
-  크레딧 each period brings, none where the box is left at nothing; and 크레딧 사용 가능, a switch for whether credits
-  may pay on the plan at all. A plan's 대상 does not move once the plan is made: an edit names it and does not
-  offer it as a field. 저장 is
-  open only while a field differs from what stands, and a rule the service breaks is said in the dialog.
 - **플랫폼 공급 키**: each provider that reads its own key from a file of the platform administrator's secret space —
   the agency's `keyFile`, OpenRouter's and DeepSeek's — one row, its name, under it whether that file stands, 키 있음
   with when it last changed or 키 없음, and 키 설정, a link to 비밀 보관함 at 나 with the secret form open on the
@@ -10859,8 +10819,9 @@ The providers themselves, switched on and off with what they have left, stand on
 - **장부** lists every credit movement the service answers, newest first, the console's shared list read a page at
   a time the way 사용자's list is (「사용자」): one row each, the owner as the ledger keeps them — 사용자 or 조직 and
   their number —, the kind, when, and the words kept with it or nothing under it, and the amount signed at its end.
-- **감사 기록**, the switch's other choice, lists every grant, every change of a policy, of the 전환율 or the 예약 size or
-  of 공급 제한 적용, and every plan act, newest first — one row each, the act's kind — 부여, 정책, 설정 or 플랜 — and
+- **감사 기록**, the switch's other choice, lists every grant and every change of the 전환율 or the 예약 size or of 공급
+  제한 적용, the policy and plan acts of older entries among them, newest first — one row each, the act's kind — 부여,
+  설정, and 정책 or 플랜 for the older — and
   its subject, then the moment, whose act and what it changed. The service audits each of these in its own table
   as it takes the write, and this one route answers the whole record.
 - **장부 and 감사 기록 stand last on the tab, one at a time,** chosen by a view switch at their group's head (bmo-ui's

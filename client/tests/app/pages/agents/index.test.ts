@@ -61,7 +61,7 @@ describe("the screen's sections", () => {
 
     // The roles and the model files are the platform's presets and files: they stand at the platform node alone,
     // and open for no reader at a company however their sections read.
-    const head = { administrator: false, roster: true, supply: true, plans: true, memory: true, heads: true, known: true };
+    const head = { administrator: false, roster: true, supply: true, memory: true, heads: true, known: true };
 
     for (const value of ["roles", "model-files"]) expect(rows.find((one) => one.value === value)!.opens({ ...head, agents: ["roles", "model-files"] })).toBe(false);
 

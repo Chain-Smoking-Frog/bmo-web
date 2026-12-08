@@ -216,15 +216,8 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         await chooseNode(page, "string:platform", viewport.phone);
         await page.waitForURL((url) => url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === "supply", { timeout: 15_000 });
         await page.locator("[data-org-platform-supply]").waitFor({ timeout: 10_000 });
-        await page.locator("[data-platform-plans]").waitFor({ timeout: 20_000 });
         expect(await page.locator("[data-platform-settings], [data-platform-keys], #accounts").count()).toBe(0);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
-
-        // The plans' own add opens the plan's form at the group's heading.
-        await press(page, page.locator("[data-plan-add]"), viewport.phone);
-        await page.getByRole("dialog").waitFor({ timeout: 10_000 });
-        await page.keyboard.press("Escape");
-        await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
 
         // The platform's credit settings stand on the policies page, its keys and Claude accounts on the credentials page.
         await page.goto(`${origin}/organization?company=platform&tab=supply-policy`, { waitUntil: "load" });

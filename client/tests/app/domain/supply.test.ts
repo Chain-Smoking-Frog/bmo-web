@@ -1,18 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  NO_PLAN,
-  accountKeyStatus,
-  accountOwnerLine,
-  applyChoices,
-  loginStatus,
-  ownerText,
-  planChoice,
-  planTermText,
-  roadOwner,
-  sourceRows,
-  withExposure
-} from "../../../apps/web/app/domain/supply";
+import { accountKeyStatus, accountOwnerLine, loginStatus, ownerText, roadOwner, sourceRows } from "../../../apps/web/app/domain/supply";
 
 import { globalsRestoredAfter } from "../../support/globals";
 
@@ -20,8 +8,7 @@ import type { ClaudeAccountView } from "../../../apps/web/shared/types";
 import type { GatewayMember, SupplySourceState } from "../../../apps/web/shared/supply";
 
 // Supply as the console's screens read it (docs/web.md, 「System and organisation」, the supply tab at the reader's own
-// node and the plans tab, and the providers and credits groups): how the reader's sources stand, whose a road or an
-// account is, and an organisation's plans.
+// node, and the providers and credits groups): how the reader's sources stand, and whose a road or an account is.
 
 // The host's zone a plan's days are read in, as the app's settings carry it.
 globalsRestoredAfter(["useAppConfig"]);
@@ -110,43 +97,6 @@ describe("whose supply is", () => {
     expect(accountKeyStatus(t, { ...key, restUntil: 200 }, 100).label).toBe("supply.label.usage_exhausted");
     expect(accountKeyStatus(t, { ...key, restUntil: 50 }, 100).label).toBe("supply.label.usable");
     expect(accountKeyStatus(t, { ...key, enabled: false, restUntil: 200 }, 100).label).toBe("supply.label.login_off");
-  });
-});
-
-describe("an organisation's plans", () => {
-  test("choose the plan applied in the dialog, none where none is", () => {
-    expect(planChoice({ plan: 3 })).toBe("3");
-    expect(planChoice(null)).toBe(NO_PLAN);
-  });
-
-  test("list the plan applied among the dialog's choices, read off the answer, where it is shown no longer", () => {
-    const shown = { id: 2, name: "shown", price: 10, scope: "organisation" as const, period: "month", includedCredits: 5, creditsUsable: true };
-    const applied = { plan: 7, since: 0, periodEnd: 1, name: "retired", price: 20, scope: "organisation", period: "year", includedCredits: null, creditsUsable: false };
-
-    expect(applyChoices({ exposed: [shown], applied }).map((one) => [one.id, one.name, one.period])).toEqual([
-      [7, "retired", "year"],
-      [2, "shown", "month"]
-    ]);
-    expect(applyChoices({ exposed: [shown], applied: { ...applied, plan: 2, name: "shown" } }).map((one) => one.id)).toEqual([2]);
-    expect(applyChoices({ exposed: [shown], applied: null }).map((one) => one.id)).toEqual([2]);
-  });
-
-  test("write the plans shown with one switch thrown and the rest as they stand", () => {
-    const catalogue = [
-      { id: 1, exposed: true },
-      { id: 2, exposed: false },
-      { id: 3, exposed: true }
-    ];
-
-    expect(withExposure(catalogue, 2, true)).toEqual([1, 2, 3]);
-    expect(withExposure(catalogue, 3, false)).toEqual([1]);
-  });
-
-  test("say how long the plan applied runs, day to day", () => {
-    const since = Date.UTC(2026, 10, 1, 12);
-    const end = Date.UTC(2026, 11, 1, 12);
-
-    expect(planTermText(t, { since, periodEnd: end })).toBe('supply.label.plan_term_line{"since":"2026-11-01","end":"2026-12-01"}');
   });
 });
 

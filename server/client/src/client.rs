@@ -660,46 +660,6 @@ impl AccountClient {
       .await
   }
 
-  /// `GET /supply/org/{unit}/plans`.
-  pub async fn supply_org_plans(&self, unit: i64, key: &str) -> Answer<SupplyOrgPlans> {
-    Self::answered(
-      self
-        .request(Method::GET, &["supply", "org", &unit.to_string(), "plans"])
-        .header(OWNER_KEY, key),
-    )
-    .await
-  }
-
-  /// `PUT /supply/org/{unit}/plans/exposed`.
-  pub async fn set_supply_org_exposed(
-    &self,
-    unit: i64,
-    key: &str,
-    ask: &SupplyExposedAsk,
-  ) -> Answer<SupplyOrgPlans> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["supply", "org", &unit.to_string(), "plans", "exposed"], ask)
-        .header(OWNER_KEY, key),
-    )
-    .await
-  }
-
-  /// `PUT /supply/org/{unit}/plans/applied`.
-  pub async fn set_supply_org_applied(
-    &self,
-    unit: i64,
-    key: &str,
-    ask: &SupplyAppliedAsk,
-  ) -> Answer<SupplyOrgPlans> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["supply", "org", &unit.to_string(), "plans", "applied"], ask)
-        .header(OWNER_KEY, key),
-    )
-    .await
-  }
-
   /// `POST /supply/org/{unit}/credits`.
   pub async fn grant_org_credits(
     &self,
@@ -728,41 +688,6 @@ impl AccountClient {
   /// `PUT /supply/platform`.
   pub async fn set_supply_platform(&self, key: &str, ask: &SupplyPlatformAsk) -> Answer<SupplyPlatform> {
     Self::answered(self.send(Method::PUT, &["supply", "platform"], ask).header(OWNER_KEY, key)).await
-  }
-
-  /// `GET /supply/plans`.
-  pub async fn supply_plans(&self, key: &str) -> Answer<SupplyPlans> {
-    Self::answered(self.request(Method::GET, &["supply", "plans"]).header(OWNER_KEY, key)).await
-  }
-
-  /// `POST /supply/plans`.
-  pub async fn add_supply_plan(&self, key: &str, ask: &SupplyPlanAsk) -> Answer<SupplyPlan> {
-    Self::answered(self.send(Method::POST, &["supply", "plans"], ask).header(OWNER_KEY, key)).await
-  }
-
-  /// `PATCH /supply/plans/{plan}`.
-  pub async fn change_supply_plan(
-    &self,
-    plan: i64,
-    key: &str,
-    ask: &SupplyPlanPatch,
-  ) -> Answer<SupplyPlan> {
-    Self::answered(
-      self
-        .send(Method::PATCH, &["supply", "plans", &plan.to_string()], ask)
-        .header(OWNER_KEY, key),
-    )
-    .await
-  }
-
-  /// `DELETE /supply/plans/{plan}`.
-  pub async fn retire_supply_plan(&self, plan: i64, key: &str) -> Answer<SupplyPlans> {
-    Self::answered(
-      self
-        .request(Method::DELETE, &["supply", "plans", &plan.to_string()])
-        .header(OWNER_KEY, key),
-    )
-    .await
   }
 
   /// `POST /supply/credits`.

@@ -115,18 +115,6 @@ pub struct SupplyView {
   pub usage: Vec<SupplyUsageRow>,
 }
 
-/// The plan standing for a unit, as its `subscription_manager` reads it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyPlanCard {
-  pub name: String,
-  pub price: i64,
-  pub scope: String,
-  pub period: String,
-  pub included_credits: Option<i64>,
-  pub credits_usable: bool,
-}
-
 /// What a credit wallet holds.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -151,13 +139,11 @@ pub struct SupplyMemberUsageRow {
 pub struct SupplyOrgView {
   pub unit: i64,
   #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub plan: Option<SupplyPlanCard>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
   pub wallet: Option<SupplyWallet>,
   pub usage: Vec<SupplyMemberUsageRow>,
 }
 
-/// One company whose supply the reader holds a part of: its credits, its plan, or both.
+/// One company whose credits the reader holds.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SupplyUnitReach {
@@ -165,11 +151,9 @@ pub struct SupplyUnitReach {
   pub name: String,
   /// Whether the reader holds the company's credits: its credit manager or its head.
   pub credits: bool,
-  /// Whether the reader holds the company's plan: its subscription manager or its head.
-  pub plan: bool,
 }
 
-/// The companies whose supply the reader holds a part of, every one for a platform administrator.
+/// The companies whose credits the reader holds, every one for a platform administrator.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SupplyUnits {
@@ -206,116 +190,6 @@ pub struct SupplyPlatformAsk {
   pub reservation_credits: Option<i64>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub enforce: Option<bool>,
-}
-
-/// One membership plan whole, as the platform's plan screen reads and writes it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyPlan {
-  pub id: i64,
-  pub name: String,
-  /// Whole won.
-  pub price: i64,
-  /// `personal` or `organisation`.
-  pub scope: String,
-  /// `day`, `week`, `month` or `year`.
-  pub period: String,
-  /// The amount quota the plan carries for its supply action; null where it includes none.
-  pub included_credits: Option<i64>,
-  pub credits_usable: bool,
-}
-
-/// A plan made whole.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyPlanAsk {
-  pub name: String,
-  pub price: i64,
-  pub scope: String,
-  pub period: String,
-  pub included_credits: Option<i64>,
-  pub credits_usable: bool,
-}
-
-/// A plan changed in part.
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyPlanPatch {
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub name: Option<String>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub price: Option<i64>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub period: Option<String>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub included_credits: Option<i64>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub credits_usable: Option<bool>,
-}
-
-/// The plans, newest first.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-pub struct SupplyPlans {
-  pub plans: Vec<SupplyPlan>,
-}
-
-/// One plan of the platform's catalogue as an administrator reads it for a unit: the plan, and whether the
-/// unit is shown it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyCataloguePlan {
-  #[serde(flatten)]
-  pub plan: SupplyPlan,
-  pub exposed: bool,
-}
-
-/// The plan a unit runs on: the plan's id, its subscription's period, in epoch milliseconds, and the plan whole as
-/// the subscription stands on it, whether or not it is still exposed to the unit or still stands.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyAppliedPlan {
-  pub plan: i64,
-  pub since: i64,
-  pub period_end: i64,
-  #[serde(flatten)]
-  pub card: SupplyPlanCard,
-}
-
-/// An organisation unit's plans: the ones it is shown, the one it runs on, and for an administrator every
-/// organisation-scope plan with whether the unit is shown it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyOrgPlans {
-  pub exposed: Vec<SupplyPlan>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub applied: Option<SupplyAppliedPlan>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub catalogue: Option<Vec<SupplyCataloguePlan>>,
-}
-
-/// Every plan a unit is shown, written whole.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyExposedAsk {
-  pub plans: Vec<i64>,
-}
-
-/// The plan a unit runs on, one of its exposed plans, or none. The key is named even for none: a body naming
-/// no `plan` at all does not read.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyAppliedAsk {
-  #[serde(deserialize_with = "named_even_as_null")]
-  #[schemars(required, with = "Option<i64>")]
-  pub plan: Option<i64>,
-}
-
-// A value read where the key must stand, null among what it may hold: serde reads a missing `Option` as
-// none unless the field is read through a function of its own.
-fn named_even_as_null<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(
-  deserializer: D,
-) -> Result<Option<T>, D::Error> {
-  Option::<T>::deserialize(deserializer)
 }
 
 /// Credits granted to a unit's wallet.

@@ -12,7 +12,7 @@ import { sectionAccessOf } from "./section-access";
 
 import { wording } from "#shared/wording";
 
-import type { SupplyAuditWire, SupplyLedgerWire, SupplyMe, SupplyOrgPlans, SupplyOrgPlansWire, SupplyOrgView, SupplyOrgWire, SupplyPlatformView, SupplyPlatformWire, SupplyPlansWire, SupplyUnit, SupplyUnitsWire, SupplyUserView, SupplyUserWire } from "#shared/supply";
+import type { SupplyAuditWire, SupplyLedgerWire, SupplyMe, SupplyOrgView, SupplyOrgWire, SupplyPlatformView, SupplyPlatformWire, SupplyUnit, SupplyUnitsWire, SupplyUserView, SupplyUserWire } from "#shared/supply";
 import type { PersonalSupplyKey } from "#shared/supply";
 import type { ClaudeLoginStarted, FallbackChanged, FallbackView } from "#shared/types";
 import type { H3Event } from "h3";
@@ -25,7 +25,7 @@ import type { H3Event } from "h3";
 // reader's own accounts and keys (its `docs/api.md`, 「Who a caller acts for」). No credential and no secret value
 // crosses here: what a read says of a key is its name, and of a login the path it is reached by.
 //
-// The service answers the wire whole and camelCase, and a plan write is answered with the view as it now stands, so the relay hands that answer on rather than reading the view again. What a screen may not read of
+// The service answers the wire whole and camelCase, and a write is answered with the view as it now stands, so the relay hands that answer on rather than reading the view again. What a screen may not read of
 // a unit it does not hold stands as none in the answer, and the screen says so rather than guessing.
 //
 // The paths under `/api/supply/`, by method:
@@ -45,17 +45,11 @@ import type { H3Event } from "h3";
 //                                   the body names none, or a standing login by its id
 //   POST signin/{login}/code        the code the sign-in page showed, handed back
 //   DELETE signin/{login}           a sign-in given up
-//   GET  org/{unit}                 a unit's plan, wallet and members' spend
+//   GET  org/{unit}                 a unit's wallet and members' spend
 //   POST org/{unit}/credits         credits granted to its wallet, with the words kept
-//   GET  org/{unit}/plans           the plans it is shown, the one it runs on, and for the administrator every
-//                                   organisation-scope plan with its exposure
-//   PUT  org/{unit}/plans/exposed   the plans it is shown, written whole;  PUT .../applied the one it runs on, or
-//                                   none; each answered as GET answers
 //   GET  user/{user}                a person's providers' names and their resolved order
 //   GET  platform                   the conversion, the reservation, the switch
 //   PUT  platform                   any of them changed, answered as the row now stands
-//   GET  plans                      every plan;  POST adds one and answers it
-//   PATCH plans/{plan}              a plan changed in part, answered whole;  DELETE retires it and answers the list
 //   POST credits                    credits granted to a person or an organisation
 //   GET  credits/ledger             the ledger, newest first, after a cursor
 //   GET  credits/audit              every grant and every change of a rate or the switch, newest first
@@ -64,7 +58,7 @@ import type { H3Event } from "h3";
  * Every call the supply screens make, relayed: the guard below answers each head as absent to the login it
  * does not belong to, and what stands open passes on to the unit that owns it. The relay stands as one spread of
  * route files under `/api/supply`, one method each (docs/web.md, 「Access」), so the guard reads the path itself
- * rather than a route entry: the platform row, the plans and the credits are the administrator's; the reader's
+ * rather than a route entry: the platform row and the credits are the administrator's; the reader's
  * own supply heads are the account section's, an administrator's passing as they pass everywhere; the unit and
  * person reads belong to any signed-in login, the account service judging each one. No path here answers the
  * guard with anything but a whole call or a silence; the refusal of a call itself belongs to its unit.
@@ -80,7 +74,7 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
 
   const signed = await signedInUser(event);
 
-  if (head === "platform" || head === "plans" || head === "credits") {
+  if (head === "platform" || head === "credits") {
     if (!signed.administrator) throw absent();
   } else if (head === "me" || head === "logins" || head === "signin" || head === "personal" || head === "local-ai") {
     if (!signed.administrator) {
@@ -106,13 +100,12 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
   if (head === "units") {
     if (method !== "GET" || parts.length !== 0) throw absent();
 
-    // The companies whose supply the reader holds a part of, as the account service judges them by its own
-    // relations (docs/web.md, 「System and organisation」, the supply and plans tabs): every company for the administrator, and
-    // for anyone else each company whose credits they hold — its credit manager or its head — or whose plan they
-    // hold — its subscription manager or its head —, each saying which.
+    // The companies whose credits the reader holds, as the account service judges them by its own relations
+    // (docs/web.md, 「System and organisation」, the supply tab): every company for the administrator, and for anyone
+    // else each company whose credits they hold — its credit manager or its head.
     const answer = await supplyService<SupplyUnitsWire>(event, "GET", "/units");
 
-    return (answer.units ?? []).map((one): SupplyUnit => ({ id: one.id, name: one.name, parent: null, credits: one.credits === true, plan: one.plan === true }));
+    return (answer.units ?? []).map((one): SupplyUnit => ({ id: one.id, name: one.name, parent: null, credits: one.credits === true }));
   }
 
   if (head === "personal") return await keys(event, method, parts, body);
@@ -122,7 +115,6 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
   if (head === "org") return await org(event, method, parts, body);
   if (head === "user") return await person(event, method, parts);
   if (head === "platform" && parts.length === 0) return await platform(event, method, body);
-  if (head === "plans") return await plans(event, method, parts, body);
   if (head === "credits") return await credits(event, method, parts, body);
 
   throw absent();
@@ -379,8 +371,6 @@ async function org(event: H3Event, method: string, parts: string[], body: Record
     throw absent();
   }
 
-  if (parts[1] === "plans") return await orgPlans(event, unit, method, parts.slice(2), body);
-
   if (parts.length === 2 && parts[1] === "credits" && method === "POST") {
     const amount = wholeValue(body.amount);
 
@@ -396,48 +386,9 @@ async function org(event: H3Event, method: string, parts: string[], body: Record
   throw absent();
 }
 
-// One unit's plans: read, or one of its two choices written — the plans it is shown, written whole, and the one it runs
-// on, a plan's id or none — every write answered with the plans as they now stand.
-async function orgPlans(event: H3Event, unit: number, method: string, rest: string[], body: Record<string, unknown>): Promise<SupplyOrgPlans> {
-  if (rest.length === 0 && method === "GET") return orgPlansView(await supplyService<SupplyOrgPlansWire>(event, "GET", `/org/${unit}/plans`));
-
-  if (rest.length !== 1 || method !== "PUT") throw absent();
-
-  if (rest[0] === "exposed") {
-    const plans = planIds(body.plans);
-
-    if (plans === null) throw bad();
-
-    return orgPlansView(await supplyService<SupplyOrgPlansWire>(event, "PUT", `/org/${unit}/plans/exposed`, { plans }));
-  }
-
-  if (rest[0] === "applied") {
-    const plan = body.plan === null ? null : wholeValue(body.plan);
-
-    if (plan === null && body.plan !== null) throw bad();
-
-    return orgPlansView(await supplyService<SupplyOrgPlansWire>(event, "PUT", `/org/${unit}/plans/applied`, { plan }));
-  }
-
-  throw absent();
-}
-
-// The plan ids a body names, each a whole number and none twice; anything else is none.
-function planIds(value: unknown): number[] | null {
-  if (!Array.isArray(value)) return null;
-
-  const ids = value.map(wholeValue);
-
-  return ids.every((one): one is number => one !== null) && new Set(ids).size === ids.length ? ids : null;
-}
-
-function orgPlansView(wire: SupplyOrgPlansWire): SupplyOrgPlans {
-  return { exposed: wire.exposed ?? [], applied: wire.applied ?? null, catalogue: wire.catalogue ?? null };
-}
-
 // The unit's view as the screens stand on it: what the service answered none of stands as none.
 function orgView(wire: SupplyOrgWire): SupplyOrgView {
-  return { plan: wire.plan ?? null, wallet: wire.wallet ?? null, usage: wire.usage ?? [] };
+  return { wallet: wire.wallet ?? null, usage: wire.usage ?? [] };
 }
 
 // One person's supply, as the readers who may read it see it. A deployment that names no agency is refused
@@ -491,85 +442,6 @@ function platformView(wire: SupplyPlatformWire): SupplyPlatformView {
     reservationCredits: wire.reservationCredits,
     enforce: wire.enforce === true
   };
-}
-
-// The plans: read whole, made whole, changed in part, retired — a retirement answered with the list as it now
-// stands, newest first.
-async function plans(event: H3Event, method: string, parts: string[], body: Record<string, unknown>): Promise<unknown> {
-  if (parts.length === 0) {
-    if (method === "GET") return await readPlans(event);
-
-    if (method === "POST") {
-      const name = textValue(body.name);
-      const scope = sourceScope(body.scope);
-      const period = textValue(body.period);
-      const price = body.price === undefined ? null : wholeValue(body.price) ?? (body.price === 0 ? 0 : null);
-      const included = body.includedCredits === undefined ? null : wholeValue(body.includedCredits) ?? (body.includedCredits === 0 ? 0 : null);
-
-      if (name === null || scope === null || period === null || price === null || included === null || typeof body.creditsUsable !== "boolean") throw bad();
-
-      setResponseStatus(event, 201);
-
-      return await supplyService<unknown>(event, "POST", "/plans", { name, price, scope, includedCredits: included === 0 ? null : included, period, creditsUsable: body.creditsUsable });
-    }
-
-    throw absent();
-  }
-
-  const plan = textValue(parts[0]);
-
-  if (parts.length !== 1 || plan === null) throw absent();
-
-  if (method === "PATCH") {
-    const asked: Record<string, unknown> = {};
-
-    if (body.name !== undefined) {
-      const name = textValue(body.name);
-      if (name === null) throw bad();
-      asked.name = name;
-    }
-
-    if (body.price !== undefined) {
-      const price = wholeValue(body.price) ?? (body.price === 0 ? 0 : null);
-      if (price === null) throw bad();
-      asked.price = price;
-    }
-
-    if (body.period !== undefined) {
-      const period = textValue(body.period);
-      if (period === null) throw bad();
-      asked.period = period;
-    }
-
-    if (body.includedCredits !== undefined) {
-      const included = body.includedCredits === null ? null : wholeValue(body.includedCredits) ?? (body.includedCredits === 0 ? 0 : null);
-      if (included === null && body.includedCredits !== null) throw bad();
-      asked.includedCredits = included === 0 ? null : included;
-    }
-
-    if (body.creditsUsable !== undefined) {
-      if (typeof body.creditsUsable !== "boolean") throw bad();
-      asked.creditsUsable = body.creditsUsable;
-    }
-
-    if (Object.keys(asked).length === 0) throw bad();
-
-    return await supplyService<unknown>(event, "PATCH", `/plans/${encodeURIComponent(plan)}`, asked);
-  }
-
-  if (method === "DELETE") {
-    return await supplyService<SupplyPlansWire>(event, "DELETE", `/plans/${encodeURIComponent(plan)}`).then(plansOf);
-  }
-
-  throw absent();
-}
-
-async function readPlans(event: H3Event): Promise<unknown> {
-  return plansOf(await supplyService<SupplyPlansWire>(event, "GET", "/plans"));
-}
-
-function plansOf(answer: SupplyPlansWire | unknown[]): unknown {
-  return Array.isArray(answer) ? answer : answer.plans ?? [];
 }
 
 // Grants and the two records: the ledger, newest first after a cursor, and the audit beside it.

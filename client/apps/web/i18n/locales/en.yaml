@@ -5127,10 +5127,6 @@ supply:
     audit: Audit log
     key_add: Add supply key
     credit_grant: Grant credits
-    plan_add: Add plan
-    plan_edit: Edit plan
-    plan_applied: Applied plan
-    plan_exposed: Visible plans
     local_ai: "Local AI"
     local_ai_add: "Add local AI"
     accounts_rule: Personal supply
@@ -5141,8 +5137,6 @@ supply:
     platform_keys_none: "No provider reads its key from a file"
     note: Login and key values never appear on this screen. Only names and statuses are shown.
     tab: Supply
-    plans: Plans
-    plans_none: No plans
     credits: Credits
     source_personal: Personal supply
     source_organisation: Organization supply
@@ -5154,12 +5148,6 @@ supply:
     owner_personal: "Personal · {name}"
     owner_unit: Organisation
     owner_unit_named: "Organisation · {name}"
-    plan_applied_none: No applied plan
-    plan_exposed_none: No visible plans
-    plan_term: Term
-    plan_term_line: "From {since} to {end}"
-    plan_applied_locked: "A plan in use can't be hidden"
-    plan_choice_none: None
     road: Provider
     road_claude: Claude
     road_claude_key: Claude (Anthropic API key)
@@ -5187,19 +5175,6 @@ supply:
     refused: Key refused
     usage_none: No usage
     credits_count: "{n} credits"
-    won: "₩{n}"
-    price: Price
-    price_whole: "Price per period, in won"
-    period: Period
-    period_day: Daily
-    period_week: Weekly
-    period_month: Monthly
-    period_quarter: Quarterly
-    period_year: Yearly
-    included: Term included
-    credits_usable: Credits usable
-    credits_usable_on: Credits usable
-    credits_usable_off: Credits not usable
     balance: Balance
     rate: Conversion rate
     rate_note: The rate at which 1 US dollar of cost converts to credits.
@@ -5207,9 +5182,6 @@ supply:
     reservation_note: The unit by which each run opens and grows its reservation.
     enforce: Enforce supply limits
     enforce_note: "When off, usage is only recorded and no run is stopped by supply."
-    scope: Target
-    scope_personal: Personal
-    scope_organisation: Organization
     amount: Amount
     words: Note
     words_placeholder: Optional
@@ -5252,16 +5224,12 @@ supply:
     open_store: Go to secret store
     credit_grant: Grant credits
     grant: Grant
-    plan_add: Add plan
-    plan_change: Change
-    plan_apply: Apply
     local_ai_add: "Add local AI"
     local_ai_save: "Test and save"
   aria:
     records: "Credit records"
     login_switch: "Turn on supply login {name}"
     key_switch: "Turn on supply key {name}"
-    plan_exposed: "Show {name}"
     local_ai_switch: "Turn {name} on"
     local_ai_remove: "Delete {name}"
   status:
@@ -5275,8 +5243,6 @@ supply:
     login_delete_effect: Runs that used this login will move to the next in the supply order.
     key_delete: "Delete supply key {name}?"
     key_delete_effect: The secret itself stays in the store; only the supply this key provided goes away.
-    plan_delete: "Delete plan {name}?"
-    plan_delete_effect: No one new will be able to buy this plan.
     local_ai_delete: "Delete local AI {name}?"
     local_ai_delete_effect: "Your agents that used it look for another supply. Its key stays in your secret store."
   error:
@@ -5286,7 +5252,6 @@ supply:
     signin_failed: "Couldn't start the login."
     key_failed: "Couldn't change the supply key."
     grant_failed: "Couldn't grant credits."
-    plan_failed: "Couldn't save the plan."
     platform_failed: "Couldn't save platform supply settings."
     platform_read_failed: "Couldn't load platform supply settings."
     ledger_failed: "Couldn't load the credit ledger."

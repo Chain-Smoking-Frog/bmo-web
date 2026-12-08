@@ -1,9 +1,7 @@
-import { dayKey, toUnixSeconds } from "bmo-ui/app/domain/time";
-
 import { accountName } from "./nodes";
 import { countText } from "./numbers";
 
-import type { GatewayMember, PersonalSupplyKey, SupplyAppliedPlan, SupplyCataloguePlan, SupplyMe, SupplyOrgPlans, SupplyPlanEntry, SupplyReason, SupplySource, SupplyUnit } from "#shared/supply";
+import type { GatewayMember, PersonalSupplyKey, SupplyMe, SupplyReason, SupplySource, SupplyUnit } from "#shared/supply";
 import type { ClaudeAccountView } from "#shared/types";
 import type { Translate } from "#shared/wording";
 import type { ComputedRef } from "vue";
@@ -118,11 +116,6 @@ export function costText(micros: number): string {
   return `US$${(micros / 1_000_000).toFixed(2)}`;
 }
 
-/** A price in whole won, and the console's own word after it. */
-export function wonText(t: Translate, price: number): string {
-  return t("supply.label.won", { n: countText(price) });
-}
-
 // The units a supply tab may stand for, read once where a screen needs to know whether to stand one at all
 // (docs/web.md, 「System and organisation」, the supply tab): the companies the account service's roster read gives the reader —
 // every one for the administrator, the companies whose own unit they head for anyone else, none for the rest. The
@@ -159,14 +152,6 @@ export function useSupplyReader(): ComputedRef<SupplyReaderStanding> {
   );
 
   return computed(() => ({ opens: units.value.length > 0, known: answered.value }));
-}
-
-/** A plan's period, in the console's words where they are known; another stands as the service wrote it. */
-export function periodLabel(t: Translate, period: string): string {
-  const keys: Record<string, string> = { day: "supply.label.period_day", week: "supply.label.period_week", month: "supply.label.period_month", quarter: "supply.label.period_quarter", year: "supply.label.period_year" };
-  const key = keys[period];
-
-  return key === undefined ? period : t(key);
 }
 
 /** A unit named for a picker: its own name with the names above it, the path the reader's list can see. */
@@ -261,37 +246,4 @@ export function roadOwnerLine(t: Translate, owner: RoadOwner | null | undefined,
   if (owner.kind === "unit") return owner.name === null ? t("supply.label.owner_unit") : t("supply.label.owner_unit_named", { name: owner.name });
 
   return ownerText(t, owner.id, names);
-}
-
-// An organisation's plans (docs/web.md, 「System and organisation」, the plans tab): the one it runs on and those it is shown.
-
-/** The choice of none among a dialog's plans, since a choice's value is never empty. */
-export const NO_PLAN = "none";
-
-/** The dialog's choice the plan applied stands as: its id, or none. */
-export function planChoice(applied: Pick<SupplyAppliedPlan, "plan"> | null): string {
-  return applied === null ? NO_PLAN : String(applied.plan);
-}
-
-/** The plan applied as a plan row shows it, read off the answer itself, whatever its exposure. */
-export function appliedPlanEntry(applied: SupplyAppliedPlan): SupplyPlanEntry {
-  return { id: applied.plan, name: applied.name, price: applied.price, scope: applied.scope === "personal" ? "personal" : "organisation", period: applied.period, includedCredits: applied.includedCredits, creditsUsable: applied.creditsUsable };
-}
-
-/** The plans an apply dialog lists after none: the plan applied first where it is shown no longer, so the dialog opens
- * on a choice it holds, then the plans shown. */
-export function applyChoices(plans: Pick<SupplyOrgPlans, "exposed" | "applied">): SupplyPlanEntry[] {
-  const applied = plans.applied;
-
-  return applied === null || plans.exposed.some((one) => one.id === applied.plan) ? [...plans.exposed] : [appliedPlanEntry(applied), ...plans.exposed];
-}
-
-/** How long the plan applied has run and runs on: the day it was applied to the day its period ends. */
-export function planTermText(t: Translate, applied: Pick<SupplyAppliedPlan, "since" | "periodEnd">): string {
-  return t("supply.label.plan_term_line", { since: dayKey(toUnixSeconds(applied.since)), end: dayKey(toUnixSeconds(applied.periodEnd)) });
-}
-
-/** The plans an organisation is shown once one plan's switch is thrown, the rest as they stand, in the list's order. */
-export function withExposure(catalogue: readonly Pick<SupplyCataloguePlan, "id" | "exposed">[], plan: number, on: boolean): number[] {
-  return catalogue.filter((one) => (one.id === plan ? on : one.exposed)).map((one) => one.id);
 }

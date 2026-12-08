@@ -1400,93 +1400,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/supply/org/{unit}/plans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A unit's plans: the ones it is shown, the one it runs on, and for an administrator every organisation-scope plan with whether the unit is shown it. */
-        get: operations["supplyOrgPlans"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/supply/org/{unit}/plans/applied": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** The plan a unit runs on, one of its exposed plans subscribed through sumida, or none; the plan chosen is subscribed first and only then the standing subscription cancelled. A body naming no `plan` is refused. */
-        put: operations["setSupplyOrgApplied"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/supply/org/{unit}/plans/exposed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Every plan a unit is shown, written whole by a platform administrator; the applied plan cannot be left out. */
-        put: operations["setSupplyOrgExposed"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/supply/plans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every membership plan that stands, retired ones aside. */
-        get: operations["supplyPlans"];
-        put?: never;
-        /** A membership plan made. */
-        post: operations["addSupplyPlan"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/supply/plans/{plan}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** A membership plan retired, its exposures taken away and its subscriptions standing on their snapshot until their period ends. */
-        delete: operations["retireSupplyPlan"];
-        options?: never;
-        head?: never;
-        /** A membership plan changed. */
-        patch: operations["changeSupplyPlan"];
-        trace?: never;
-    };
     "/supply/platform": {
         parameters: {
             query?: never;
@@ -4415,34 +4328,6 @@ export interface components {
             picture?: string | null;
             shortName?: string | null;
         };
-        /**
-         * @description The plan a unit runs on, one of its exposed plans, or none. The key is named even for none: a body naming
-         *     no `plan` at all does not read.
-         */
-        SupplyAppliedAsk: {
-            /** Format: int64 */
-            plan: number;
-        };
-        /**
-         * @description The plan a unit runs on: the plan's id, its subscription's period, in epoch milliseconds, and the plan whole as
-         *     the subscription stands on it, whether or not it is still exposed to the unit or still stands.
-         */
-        SupplyAppliedPlan: {
-            creditsUsable: boolean;
-            /** Format: int64 */
-            includedCredits: number | null;
-            name: string;
-            period: string;
-            /** Format: int64 */
-            periodEnd: number;
-            /** Format: int64 */
-            plan: number;
-            /** Format: int64 */
-            price: number;
-            scope: string;
-            /** Format: int64 */
-            since: number;
-        };
         /** @description One audited supply act. */
         SupplyAuditEntry: {
             /** Format: int64 */
@@ -4461,31 +4346,6 @@ export interface components {
             entries: components["schemas"]["SupplyAuditEntry"][];
             next: string | null;
         };
-        /**
-         * @description One plan of the platform's catalogue as an administrator reads it for a unit: the plan, and whether the
-         *     unit is shown it.
-         */
-        SupplyCataloguePlan: {
-            creditsUsable: boolean;
-            exposed: boolean;
-            /** Format: int64 */
-            id: number;
-            /**
-             * Format: int64
-             * @description The amount quota the plan carries for its supply action; null where it includes none.
-             */
-            includedCredits: number | null;
-            name: string;
-            /** @description `day`, `week`, `month` or `year`. */
-            period: string;
-            /**
-             * Format: int64
-             * @description Whole won.
-             */
-            price: number;
-            /** @description `personal` or `organisation`. */
-            scope: string;
-        };
         /** @description Credits granted to anyone. */
         SupplyCreditAsk: {
             /** Format: int64 */
@@ -4495,10 +4355,6 @@ export interface components {
             /** @description `user` or `organisation`. */
             ownerKind: string;
             words?: string | null;
-        };
-        /** @description Every plan a unit is shown, written whole. */
-        SupplyExposedAsk: {
-            plans: number[];
         };
         /** @description Credits granted to a unit's wallet. */
         SupplyGrantAsk: {
@@ -4596,79 +4452,12 @@ export interface components {
             source: string;
             user: string;
         };
-        /**
-         * @description An organisation unit's plans: the ones it is shown, the one it runs on, and for an administrator every
-         *     organisation-scope plan with whether the unit is shown it.
-         */
-        SupplyOrgPlans: {
-            applied?: components["schemas"]["SupplyAppliedPlan"] | null;
-            catalogue?: components["schemas"]["SupplyCataloguePlan"][] | null;
-            exposed: components["schemas"]["SupplyPlan"][];
-        };
         /** @description A unit's supply view. */
         SupplyOrgView: {
-            plan?: components["schemas"]["SupplyPlanCard"] | null;
             /** Format: int64 */
             unit: number;
             usage: components["schemas"]["SupplyMemberUsageRow"][];
             wallet?: components["schemas"]["SupplyWallet"] | null;
-        };
-        /** @description One membership plan whole, as the platform's plan screen reads and writes it. */
-        SupplyPlan: {
-            creditsUsable: boolean;
-            /** Format: int64 */
-            id: number;
-            /**
-             * Format: int64
-             * @description The amount quota the plan carries for its supply action; null where it includes none.
-             */
-            includedCredits: number | null;
-            name: string;
-            /** @description `day`, `week`, `month` or `year`. */
-            period: string;
-            /**
-             * Format: int64
-             * @description Whole won.
-             */
-            price: number;
-            /** @description `personal` or `organisation`. */
-            scope: string;
-        };
-        /** @description A plan made whole. */
-        SupplyPlanAsk: {
-            creditsUsable: boolean;
-            /** Format: int64 */
-            includedCredits: number | null;
-            name: string;
-            period: string;
-            /** Format: int64 */
-            price: number;
-            scope: string;
-        };
-        /** @description The plan standing for a unit, as its `subscription_manager` reads it. */
-        SupplyPlanCard: {
-            creditsUsable: boolean;
-            /** Format: int64 */
-            includedCredits: number | null;
-            name: string;
-            period: string;
-            /** Format: int64 */
-            price: number;
-            scope: string;
-        };
-        /** @description A plan changed in part. */
-        SupplyPlanPatch: {
-            creditsUsable?: boolean | null;
-            /** Format: int64 */
-            includedCredits?: number | null;
-            name?: string | null;
-            period?: string | null;
-            /** Format: int64 */
-            price?: number | null;
-        };
-        /** @description The plans, newest first. */
-        SupplyPlans: {
-            plans: components["schemas"]["SupplyPlan"][];
         };
         /**
          * @description The platform's money settings: the credits a US dollar is, the size of one reservation, and whether a source
@@ -4699,17 +4488,15 @@ export interface components {
             reason?: string | null;
             source: string;
         };
-        /** @description One company whose supply the reader holds a part of: its credits, its plan, or both. */
+        /** @description One company whose credits the reader holds. */
         SupplyUnitReach: {
             /** @description Whether the reader holds the company's credits: its credit manager or its head. */
             credits: boolean;
             /** Format: int64 */
             id: number;
             name: string;
-            /** @description Whether the reader holds the company's plan: its subscription manager or its head. */
-            plan: boolean;
         };
-        /** @description The companies whose supply the reader holds a part of, every one for a platform administrator. */
+        /** @description The companies whose credits the reader holds, every one for a platform administrator. */
         SupplyUnits: {
             units: components["schemas"]["SupplyUnitReach"][];
         };
@@ -8404,256 +8191,6 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: bad-request, forbidden, not-in-force, database, upstream-failed, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    supplyOrgPlans: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                unit: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyOrgPlans"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    setSupplyOrgApplied: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                unit: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplyAppliedAsk"];
-            };
-        };
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyOrgPlans"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, plan-not-exposed, not-in-force, database, upstream-failed, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    setSupplyOrgExposed: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                unit: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplyExposedAsk"];
-            };
-        };
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyOrgPlans"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, plan-scope, unknown-plan, plan-applied, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    supplyPlans: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyPlans"];
-                };
-            };
-            /** @description A refusal or failure: forbidden, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    addSupplyPlan: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplyPlanAsk"];
-            };
-        };
-        responses: {
-            /** @description Made. */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyPlan"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, not-in-force, database, upstream-failed, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    retireSupplyPlan: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                plan: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyPlans"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, not-found, not-in-force, database, upstream-failed, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    changeSupplyPlan: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                plan: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplyPlanPatch"];
-            };
-        };
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyPlan"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, not-found, not-in-force, database, upstream-failed, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

@@ -11,7 +11,6 @@
 //! service's own data: nothing here names a unit, an agent or a person.
 
 pub mod hook;
-pub mod plans;
 pub mod routes;
 
 use std::collections::BTreeMap;
@@ -25,8 +24,7 @@ use crate::chain::{self, Link, Subject};
 use crate::users::user_subject;
 use crate::{Refusal, one, run};
 
-/// The membership action every supply ask is metered under: the plan's amount quota, the quota ledger and
-/// the credit cost all stand on it.
+/// The membership action every supply ask is metered under: the credit cost and the ledger stand on it.
 pub const ACTION: &str = "supply";
 
 /// Every source key as a person's view lists them, `stop` last.
@@ -543,6 +541,12 @@ pub fn order_with_stop(order: &[Source]) -> Vec<Source> {
   out
 }
 
+/// The service's hourly membership pass: sumida's own maintenance — the releasing of expired holds, the sweeping of
+/// ended lots and the notices — which organisation supply's credit holds stand on.
+pub async fn membership_pass(service: &crate::Service) {
+  sumida::api::service::membership::maintenance::run_once::<crate::Service>(&service.db).await;
+}
+
 /// The platform's money settings changed, whole or in part, by a platform administrator.
 pub async fn set_platform(
   db: &(impl ConnectionTrait + TransactionTrait),
@@ -673,21 +677,6 @@ pub async fn holds_credit<C: ConnectionTrait>(db: &C, user: i64, unit: i64) -> R
     Authz::check("organization", unit as i32, "manage_credit", &user_subject(db, user as i32).await?, db)
       .await
       .is_ok_and(|held| held),
-  )
-}
-
-/// Whether a user may read and change an organisation's plan, by sumida's `manage_subscription`.
-pub async fn holds_subscription<C: ConnectionTrait>(db: &C, user: i64, unit: i64) -> Result<bool, Refusal> {
-  Ok(
-    Authz::check(
-      "organization",
-      unit as i32,
-      "manage_subscription",
-      &user_subject(db, user as i32).await?,
-      db,
-    )
-    .await
-    .is_ok_and(|held| held),
   )
 }
 

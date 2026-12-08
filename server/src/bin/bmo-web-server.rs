@@ -229,8 +229,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
     .sending_mail(mail)
     .in_zone(settings.time.zone()?);
   // The membership domain's expiry, renewal and notices, run hourly on this service's own state and its
-  // own advisory lock, as sumida's membership guide asks, and every applied plan whose period ended subscribed
-  // again after them (docs/accounts.md, 「Supply」, 「An organisation's plans」).
+  // own advisory lock, as sumida's membership guide asks (docs/accounts.md, 「Supply」).
   let scheduler = tokio::spawn(membership(service.clone()));
   let app = in_force(service, token.clone()).await.map_err(|why| why.to_string())?;
   let address = settings.server.address();
@@ -256,17 +255,14 @@ async fn serve(settings: Settings) -> Result<(), String> {
   Ok(())
 }
 
-/// The hourly membership pass, the first at once, each failure said and the next pass run all the same.
+/// The hourly membership pass, the first at once.
 async fn membership(service: bmo_web_server::Service) {
   let mut ticker = tokio::time::interval(std::time::Duration::from_secs(3600));
 
   ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
   loop {
     ticker.tick().await;
-    match bmo_web_server::supply::plans::membership_pass(&service).await {
-      Ok(renewal) => renewal.failed.iter().for_each(|why| eprintln!("bmo-web-server: {why}")),
-      Err(why) => eprintln!("bmo-web-server: the applied plans were not renewed: {why}"),
-    }
+    bmo_web_server::supply::membership_pass(&service).await;
   }
 }
 

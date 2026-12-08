@@ -5149,10 +5149,6 @@ supply:
     audit: 审计记录
     key_add: 添加供给密钥
     credit_grant: 发放积分
-    plan_add: 添加套餐
-    plan_edit: 编辑套餐
-    plan_applied: 已应用套餐
-    plan_exposed: 可见套餐
     local_ai: "本地 AI"
     local_ai_add: "添加本地 AI"
     accounts_rule: 个人供给
@@ -5163,8 +5159,6 @@ supply:
     platform_keys_none: "没有从文件读取密钥的供应商"
     note: 登录和密钥的值不会显示在此页面，只显示名称和状态。
     tab: 供给
-    plans: 套餐
-    plans_none: 无套餐
     credits: 积分
     source_personal: 个人供给
     source_organisation: 组织供给
@@ -5176,12 +5170,6 @@ supply:
     owner_personal: "个人 · {name}"
     owner_unit: 组织
     owner_unit_named: "组织 · {name}"
-    plan_applied_none: 无已应用套餐
-    plan_exposed_none: 无可见套餐
-    plan_term: 适用期间
-    plan_term_line: "{since} 至 {end}"
-    plan_applied_locked: 正在应用的套餐无法隐藏
-    plan_choice_none: 无
     road: 提供商
     road_claude: Claude
     road_claude_key: Claude（Anthropic API 密钥）
@@ -5209,19 +5197,6 @@ supply:
     refused: 密钥被拒绝
     usage_none: 无用量
     credits_count: "{n} 积分"
-    won: "{n} 韩元"
-    price: 价格
-    price_whole: 每周期价格，以韩元计
-    period: 周期
-    period_day: 每天
-    period_week: 每周
-    period_month: 每月
-    period_quarter: 每季度
-    period_year: 每年
-    included: 含期限
-    credits_usable: 可用积分
-    credits_usable_on: 可用积分
-    credits_usable_off: 不可用积分
     balance: 余额
     rate: 换算率
     rate_note: 将 1 美元成本换算为积分的比率。
@@ -5229,9 +5204,6 @@ supply:
     reservation_note: 每次运行开启并扩大预留时所用的单位。
     enforce: 启用供给限制
     enforce_note: 关闭后仅记录用量，不会因供给而阻止任何运行。
-    scope: 对象
-    scope_personal: 个人
-    scope_organisation: 组织
     amount: 金额
     words: 备注
     words_placeholder: 可选
@@ -5274,16 +5246,12 @@ supply:
     open_store: 前往密钥库
     credit_grant: 发放积分
     grant: 发放
-    plan_add: 添加套餐
-    plan_change: 更改
-    plan_apply: 应用
     local_ai_add: "添加本地 AI"
     local_ai_save: "测试后保存"
   aria:
     records: "积分记录"
     login_switch: "开启 {name} 供给登录"
     key_switch: "开启 {name} 供给密钥"
-    plan_exposed: "显示 {name}"
     local_ai_switch: "开启 {name}"
     local_ai_remove: "删除 {name}"
   status:
@@ -5297,8 +5265,6 @@ supply:
     login_delete_effect: 使用此登录的运行将按供给顺序转到下一项。
     key_delete: "要删除 {name} 供给密钥吗？"
     key_delete_effect: 密钥本身仍保留在密钥库中，只移除由此密钥提供的供给。
-    plan_delete: "要删除 {name} 套餐吗？"
-    plan_delete_effect: 此后不会再有人新购买此套餐。
     local_ai_delete: "要删除本地 AI {name} 吗?"
     local_ai_delete_effect: "使用它的智能体会寻找其他供给。密钥仍保留在机密保管库中。"
   error:
@@ -5308,7 +5274,6 @@ supply:
     signin_failed: 无法开始登录。
     key_failed: 无法更改供给密钥。
     grant_failed: 无法发放积分。
-    plan_failed: 无法保存套餐。
     platform_failed: 无法保存平台供给设置。
     platform_read_failed: 无法加载平台供给设置。
     ledger_failed: 无法加载积分账本。
