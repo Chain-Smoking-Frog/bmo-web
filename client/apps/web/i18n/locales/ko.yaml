@@ -1610,6 +1610,9 @@ todo:
     standing_checkout_wait: 지정된 체크아웃 대기
     standing_start_kept: 실행 준비 중
     standing_since: "{since}부터"
+    reason_close_wait: 닫힘을 기다림
+    reason_job_stopped: 마지막 Job이 중지됨
+    reason_hold_released: 보류 해제됨
     wait_condition: 기다리는 조건
     wait_note: 적어 둔 사정
     wait_none: 조건이 적히지 않음

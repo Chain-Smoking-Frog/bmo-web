@@ -7865,6 +7865,18 @@ Four bounds keep it from growing forever.
     found in its instruction does. The testbed command line
     below is outside the search on purpose, being the machine's live queue; this phrase is the console's own and
     stands until the reason changes.
+    Where the queue's own reading says nothing of a row — the standing lists the queue's open items alone, so a lease
+    with no job of the agency's under way for it stands outside it — the next line says **why the item itself waits**:
+    one quiet line in muted type with the hourglass, the note whoever ordered the item left under `적어 둔 사정`
+    standing as it was written, and where it left none, the reason agency keeps on the item itself, worded by the
+    console's own pack per the code the agency answers as a `waiting` item's `waitReason` (its `docs/api.md`,
+    「item states」): `닫힘을 기다림` where its job ended and the item is not closed, its close ending it,
+    `마지막 Job이 중지됨` where a job ended any other way and the item went back to the queue for a rerun, and
+    `보류 해제됨` where this console took the item off its hold and back to the queue. The reason is kept on the item
+    at the moment its job's end was delivered or its hold taken off, and derived of the item's last ended job where no
+    label stands, so the line stands as soon as the board reads the item again, without waiting on the queue's minute
+    look; an item raised and never run says its reason once the queue's standing first reads it. The agency's own
+    sentence is never shown, and a code the console has no words for yet is left unsaid.
     A stopped
     item does not leave the line but stands in its priority place, and standing first in its worker line it carries under its
     title, above its chips, the first line of the stop reason, the reason not yet resumed and the counted failure count — reading the bot's

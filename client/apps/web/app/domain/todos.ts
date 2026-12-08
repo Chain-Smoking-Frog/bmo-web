@@ -6,7 +6,7 @@ import { heldLabel } from "~/domain/queue-place";
 import { queueTurnWord } from "~/domain/queue-place";
 import { jobWaitParts, jobWaitWords } from "#shared/job-wait";
 import { heldForDeploy, jobAtWork, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "#shared/item-place";
-import { standingLine, waitingWords } from "#shared/queue-standing";
+import { standingLine, waitReasonWords, waitingWords } from "#shared/queue-standing";
 import { CONVERSATION_HEAD, instructionSegments, orderedSegments, PART_ORDER, SAID_LABELS } from "#shared/todo-blocks";
 import { tokenText } from "./usage";
 import { itemRanModel } from "#shared/ran-model";
@@ -220,6 +220,21 @@ export function waitConditionText(t: Translate, item: TodoItem): string | null {
 // The line a running row carries while a backlog deployment holds the queue waiting for its job.
 export function deployWaitsLine(t: Translate, item: TodoItem): string | null {
   return item.deployWaits ? t("todo.label.deploy_waits") : null;
+}
+
+// Why an item in the queue with no job of it under way waits, on the row's own line (docs/web.md, the TODO panel's
+// section): the note its orderer left, standing as it was written, ahead of the reason the agency kept on the item
+// at the moment a job of it ended or a hold was taken off, in the console's own words for the code. Null wherever
+// the item is not at the queue's `waiting`, and where neither of the two stands, so the row's standing line and the
+// job's own wait keep saying what they say.
+export function waitReasonLine(t: Translate, item: TodoItem): string | null {
+  if (item.place.state !== "waiting") return null;
+
+  const note = item.place.wait?.reason;
+
+  if (note !== null && note !== undefined) return note;
+
+  return waitReasonWords(t, item.place.waitReason);
 }
 
 // The sentence of the line a running row carries while its job stands in the testbed's queue: the command holding a

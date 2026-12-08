@@ -263,6 +263,12 @@
   `이루어졌는지 알 수 없음`. The state inside the brackets is the word the row of that item already wears (진행 중,
   대기, 완료, 배포 대기), never a second vocabulary for one item. The waiting badge's own short words stay
   `지정한 조건 대기`. Never a bare seat name with no 자리 beside it.
+- why an item in the queue with no job of it under way waits, kept on the item itself where the queue's standing
+  names none of it, read off the agency's one answer of where an item stands → one fixed phrase of the console's
+  own per reason, on the row: `close-wait` → `닫힘을 기다림`, `job-stopped` → `마지막 Job이 중지됨`,
+  `hold-released` → `보류 해제됨`. The 적어 둔 사정 the orderer left stands on the same row ahead of the codes,
+  its own words as written. A code the console has no phrase for yet is left unsaid, and the agency's own sentence
+  is never shown. Never 잡 for Job (above), and never 이유, 사유 followed by the agency's words.
 - where an item stands, in the one word the console wears for each place the agency answers it by (its
   `docs/api.md`, 「item states」), the same word on the list, the item's own page and the job's page: `unread` →
   상태 확인 안 됨, `dropped` → 버림, `merged` → 병합됨, `reporting` → 결과 보고 중, `done` → 완료, `stopping` →

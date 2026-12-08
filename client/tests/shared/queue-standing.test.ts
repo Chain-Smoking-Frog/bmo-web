@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { standingBlocks, standingLine, standingTip, waitedItems, waitingWords } from "../../apps/web/shared/queue-standing";
+import { standingBlocks, standingLine, standingTip, waitReasonWords, waitedItems, waitingWords } from "../../apps/web/shared/queue-standing";
 
 import type { ItemPlaceState, ItemWait, QueueReason, WaitedItem, WaitPart } from "../../apps/web/shared/types";
 import type { Translate } from "../../apps/web/shared/wording";
@@ -48,6 +48,19 @@ describe("the standing line", () => {
     expect(standingBlocks(of("agent_refused"))).toBe(true);
     expect(standingBlocks(of("seat-wait"))).toBe(false);
     expect(standingBlocks(null)).toBe(false);
+  });
+});
+
+describe("the reason an item waits under, kept on the item itself", () => {
+  // The code the agency answers beside a `waiting` item's `waitReason`, kept on the item at the moment a job's
+  // end was delivered or a hold taken off (the agency's `docs/api.md`, 「item states」).
+  test("is the console's short word for a code it has words for, and nothing for one it has not", () => {
+    expect(waitReasonWords(said, "close-wait")).toBe("todo.label.reason_close_wait");
+    expect(waitReasonWords(said, "job-stopped")).toBe("todo.label.reason_job_stopped");
+    expect(waitReasonWords(said, "hold-released")).toBe("todo.label.reason_hold_released");
+    expect(waitReasonWords(said, "a-reason-the-agency-adds-later")).toBeNull();
+    expect(waitReasonWords(said, null)).toBeNull();
+    expect(waitReasonWords(said, undefined)).toBeNull();
   });
 });
 

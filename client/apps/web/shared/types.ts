@@ -902,6 +902,11 @@ export interface ItemPlace {
   // nothing answers neither, and a wait's words are made from these parts (`#shared/queue-standing`), never by
   // reading the named thing's own words again.
   wait: ItemWait | null;
+  // Why an item in the queue with no job of it under way waits, answered beside `waiting` alone: one code the
+  // console has fixed words for, kept on the item at the moment a job's end was delivered or a hold taken off, and
+  // derived of its last ended job where no label stands (the agency's `docs/api.md`, 「item states」). Null at every
+  // other place and where nothing of the item holds a reason.
+  waitReason: string | null;
   // What the job of it under way waits on, and null where it waits on nothing or where the row names no job of the
   // item. The same answer `GET /jobs` gives beside the job, so a row, an item's page and an agent's row say one wait in
   // one way (`#shared/job-wait`).

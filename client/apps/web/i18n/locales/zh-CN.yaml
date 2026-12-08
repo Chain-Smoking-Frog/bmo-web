@@ -1599,6 +1599,9 @@ todo:
     standing_checkout_wait: 等待指定的检出
     standing_start_kept: 正在执行答复
     standing_since: 自{since}起
+    reason_close_wait: 等待关闭
+    reason_job_stopped: 最后一个 Job 已停止
+    reason_hold_released: 已解除暂缓
     wait_condition: 等待的条件
     wait_note: 留下的说明
     wait_none: 没有写明条件

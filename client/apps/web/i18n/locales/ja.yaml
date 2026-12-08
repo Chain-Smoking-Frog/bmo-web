@@ -1599,6 +1599,9 @@ todo:
     standing_checkout_wait: 指定したチェックアウト待ち
     standing_start_kept: 実行を進めています
     standing_since: "{since}から"
+    reason_close_wait: 完了処理待ち
+    reason_job_stopped: 最後の Job が停止済み
+    reason_hold_released: 保留解除済み
     wait_condition: 待っている条件
     wait_note: 記された事情
     wait_none: 条件が記されていません

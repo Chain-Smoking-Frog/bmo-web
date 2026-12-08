@@ -73,6 +73,12 @@ const ACTIONS: readonly TodoAction[] = [
   "agent"
 ];
 
+// The label an item keeps its waiting reason under, and the code this console keeps on it when it takes an item
+// off its hold: the agency answers the reason as the `waitReason` of an item in the queue with no job of it under
+// way, so the row is never left without one (the agency's `docs/api.md`, 「item states」).
+const WAIT_REASON_LABEL = "wait-reason";
+const HOLD_RELEASED = "hold-released";
+
 // Changing one row of the TODO. The table is bmo-job's to write, so the console asks and
 // bmo-job writes; a bmo-job that is not there changes nothing. Filing from nothing is not among the
 // verbs — an item carries the exchange it came from, and that happens in a chat — but raising
@@ -233,7 +239,7 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
       await holdItem(id, (why as string).trim());
       break;
     case "release":
-      await patchItem(id, { state: "open" });
+      await releaseItem(id);
       break;
     case "notices_off":
       await patchItem(id, { noticesOff: { reason: (why as string).trim() } });
@@ -317,6 +323,15 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
 // held report itself (docs/web.md, the TODO panel's section).
 async function holdItem(id: number, reason: string): Promise<void> {
   await patchItem(id, { state: "held", reason });
+}
+
+// Taking an item off its hold and back to the queue: the item goes open again, and the reason it waits is kept on
+// it under the agency's `wait-reason` label in the same change, so the row is never left in the queue without one
+// (the agency's `docs/api.md`, 「item states」). Every other label stands as it stands.
+async function releaseItem(id: number): Promise<void> {
+  const labels = (await readItem(id)).labels;
+
+  await patchItem(id, { state: "open", labels: { ...labels, [WAIT_REASON_LABEL]: HOLD_RELEASED } });
 }
 
 // Resolving a finished item's unfinished note: the moment and the line saying why written into the item's labels in

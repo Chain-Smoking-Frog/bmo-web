@@ -40,6 +40,26 @@ export function standingLine(t: Translate, reason: QueueReason | undefined | nul
   return reason === undefined || reason === null ? null : reasonWords(t, reason.code);
 }
 
+// The reasons an item waits under, kept on the item itself where the queue's standing names none of it (the
+// agency's `docs/api.md`, 「item states」): one code standing here is said on the row, one not here is left
+// unsaid, as the standing's own codes are.
+const WAITED: Readonly<Record<string, string>> = {
+  "close-wait": "todo.label.reason_close_wait",
+  "job-stopped": "todo.label.reason_job_stopped",
+  "hold-released": "todo.label.reason_hold_released"
+};
+
+/** One of the item's own waiting reasons in the console's own words, read off the code the agency answers beside
+ * `waiting`; nothing for a code this console has no words for yet, so a reason the agency adds later never reaches
+ * a Korean screen as an English sentence. */
+export function waitReasonWords(t: Translate, code: string | null | undefined): string | null {
+  if (code === null || code === undefined) return null;
+
+  const key = WAITED[code];
+
+  return key === undefined ? null : t(key);
+}
+
 /** One of the agency's reason codes in the console's own words, wherever the agency names it — the queue's standing
  * or what a room's turn waits for; nothing for a code this console has no words for yet. */
 export function reasonWords(t: Translate, code: string): string | null {

@@ -100,6 +100,7 @@ function agencyRow(id: number, state = "unread"): Record<string, unknown> {
     commit: null,
     waitingCommits: [],
     wait: null,
+    waitReason: null,
     jobWaiting: null,
     heldBy: null,
     at: null

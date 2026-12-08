@@ -60,6 +60,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["todo-job-wait", "fixture-password-6127"],
   ["todo-seat-standing", "fixture-password-3971"],
   ["todo-standing-tip", "fixture-password-4712"],
+  ["todo-wait-reason", "fixture-password-4791"],
   ["bubble-wrap", "fixture-password-1477"],
   ["composer-view", "fixture-password-2170"],
   ["console-ids", "fixture-password-789"],
@@ -805,7 +806,7 @@ const STATE_WORD_ITEMS = [
 
 const PLACE_BASE = {
   job: null, stage: null, stages: null, liveStage: null, reviewWaits: null,
-  repository: null, commit: null, waitingCommits: [], wait: null, jobWaiting: null, heldBy: null, at: null
+  repository: null, commit: null, waitingCommits: [], wait: null, waitReason: null, jobWaiting: null, heldBy: null, at: null
 };
 
 const STATE_WORD_PLACES: Record<number, Record<string, unknown>> = {

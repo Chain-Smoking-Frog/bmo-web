@@ -165,6 +165,23 @@ describe("holding an item from the console", () => {
     expect(job.asked[1]?.body).toEqual({ state: "held", reason: "wrong direction" });
   });
 
+  // Taking an item off its hold sends it back to the queue, and the reason it waits is kept on it under the
+  // agency's `wait-reason` label in the same change, so the row is never left in the queue without one (the
+  // agency's `docs/api.md`, 「item states」). Every other label stands as it stands.
+  test("a release keeps the waiting reason on the item in the change that opens it", async () => {
+    fresh();
+    itemLabels = { model: "model-a" };
+
+    expect(await post({ action: "release", id: 7 })).toEqual({ status: 200, message: "" });
+    expect(job.asked.map((one) => `${one.method} ${one.path}`)).toEqual(["GET /items/7", "PATCH /items/7"]);
+    expect(job.asked[1]?.body).toEqual({
+      state: "open",
+      labels: { model: "model-a", "wait-reason": "hold-released" }
+    });
+
+    itemLabels = {};
+  });
+
   // bmo-job closes an item only from the lease of the job doing it, and keeps an approval once given (its
   // docs/api.md, 「States and moves」), so neither is a verb here.
   test("closing an item and taking an approval back are not verbs the route takes", async () => {

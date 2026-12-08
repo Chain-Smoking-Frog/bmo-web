@@ -54,6 +54,7 @@ import {
   stopDetail,
   stoppedLine,
   deployWaitsLine,
+  waitReasonLine,
   testbedLineKey,
   todoSearchFields,
   waitingLine,
@@ -1781,6 +1782,30 @@ describe("a row whose work order stopped", () => {
       failures: 2
     });
     expect(stopDetail(wording, item(4, { stopped: stop(null) }))).toBeNull();
+  });
+});
+
+// Why an item in the queue with no job of it under way waits, on the row's own line (docs/web.md, the TODO panel's
+// section): the note its orderer left, as it was written, ahead of the reason the agency kept on the item itself.
+describe("why an item in the queue waits, on the row's own line", () => {
+  test("says the note the orderer left ahead of the code the agency kept, and the code where the note is none", () => {
+    const noted = item(5, { place: place(5, "waiting", { wait: { named: null, reason: "the door is fixed first" } }) });
+
+    expect(waitReasonLine(wording, noted)).toBe("the door is fixed first");
+
+    const kept = item(6, { place: place(6, "waiting", { waitReason: "close-wait" }) });
+
+    expect(waitReasonLine(wording, kept)).toBe(wording("todo.label.reason_close_wait"));
+
+    const both = item(7, { place: place(7, "waiting", { wait: { named: null, reason: "its own note" }, waitReason: "job-stopped" }) });
+
+    expect(waitReasonLine(wording, both)).toBe("its own note");
+  });
+
+  test("says nothing where the row is not at the queue's waiting, or neither reason stands", () => {
+    expect(waitReasonLine(wording, item(8, { place: place(8, "working", { waitReason: "close-wait" }) }))).toBeNull();
+    expect(waitReasonLine(wording, item(9, { place: place(9, "waiting") }))).toBeNull();
+    expect(waitReasonLine(wording, item(10, { place: place(10, "waiting", { waitReason: "a-code-with-no-word-yet" }) }))).toBeNull();
   });
 });
 

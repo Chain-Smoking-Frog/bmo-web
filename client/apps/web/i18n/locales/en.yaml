@@ -1599,6 +1599,9 @@ todo:
     standing_checkout_wait: Waiting for the named checkout
     standing_start_kept: Carrying out the answer
     standing_since: Since {since}
+    reason_close_wait: Waiting for its close
+    reason_job_stopped: Its last Job stopped
+    reason_hold_released: Hold taken off
     wait_condition: Waiting for
     wait_note: Note left
     wait_none: No condition was named

@@ -30,6 +30,20 @@
          and what they stand for comes up over them, so the row says one thing in one length. -->
     <TodoStandingLine v-if="standing !== null" key="standing" :reason="standing" :item="item" :query="query" />
 
+    <!-- Why the item itself waits where no job of it is under way: the note its orderer left, standing as it was
+         written, or the reason the agency kept on the item at the moment a job of it ended or a hold was taken
+         off, in the console's own words for the code (docs/web.md, the TODO panel's section). It stands under the
+         line above, whose queue reading says nothing of an item no seat of the queue reads. -->
+    <p
+      v-if="waitReasonLine($t, item) !== null"
+      key="wait-reason"
+      class="flex items-start gap-1 pt-1 text-sm break-words text-muted"
+      data-item-wait-reason
+    >
+      <UIcon name="i-material-symbols-hourglass-top" class="mt-0.5 size-4 shrink-0" />
+      <SearchText class="min-w-0" :text="waitReasonLine($t, item) ?? ''" :query="query" />
+    </p>
+
     <!-- What the job under way waits for, as the agency answered it, which reads the panel's clock on its own. It
          stands before the wait the job marked for itself, whose words the job chose. -->
     <JobWaitLine v-if="jobWaits(item.place.jobWaiting)" key="job-wait" :item="item" :query="query" />
@@ -201,7 +215,8 @@ import {
   stateLabel,
   stoppedLine,
   testbedLineKey,
-  unfinishedLabel
+  unfinishedLabel,
+  waitReasonLine
 } from "~/domain/todos";
 
 import type { ItemTestbedTurn, JobQuestion, QueueReason, RoomSummary, TodoItem } from "#shared/types";
