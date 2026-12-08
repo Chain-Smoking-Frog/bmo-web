@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { agentFacesOf, agentPicture, roomFace, wearsFace, withAgentFaces } from "../../../apps/web/app/domain/agent-face";
+import { agentFacesOf, agentPicture, profiledBmo, roomFace, wearsFace, withAgentFaces } from "../../../apps/web/app/domain/agent-face";
 import { avatarIndex } from "../../../apps/web/app/domain/avatars";
 
 // Every chat agent stands as its own face, decided in one place (docs/web.md, 「Profile photos」): the picture set for it
@@ -68,5 +68,13 @@ describe("a room's face", () => {
 
   test("is the room's own picture in any other room", () => {
     expect(roomFace(faces, { chatId: -900, title: "Room A", agent: null }).src).toBe("/api/avatars/room/-900?v=1");
+  });
+});
+
+describe("an account's own BMO", () => {
+  test("is the agent named u and the account's number alone, whose picture is never set on its own page", () => {
+    expect(profiledBmo("u7")).toBe(true);
+    expect(profiledBmo("u7-claude-01")).toBe(false);
+    expect(profiledBmo("agent-a")).toBe(false);
   });
 });
