@@ -55,6 +55,7 @@ describe("reading the research settings", () => {
     expect(got.answer?.keys).toEqual([{ key: "search:basic", branches: 0, minutes: 5 }]);
     expect(got.answer?.engines?.[0]?.name).toBe("engine-a");
     expect(research.asked.at(-1)?.headers?.authorization).toBe("Bearer research-token");
+    expect(research.asked.at(-1)?.headers?.["owner-key"]).toBe("1");
     expect(agency.asked.some((call) => call.path === "/research-settings")).toBe(false);
   });
 

@@ -3936,6 +3936,7 @@ research:
     follow_conflict: "The same item is already waiting, running or stuck, or the research to follow up has no document yet."
     follow_missing: The research unit has no such category or research to follow up.
     follow_refused: "The research unit didn't accept this name, address or research to follow up."
+    forbidden: "You don't have permission to change this in research."
     front_conflict: "This item can't be moved to the front in its current state."
     front_failed: "Couldn't move it to the front."
     no_category: The research unit has no such category.

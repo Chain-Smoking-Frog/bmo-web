@@ -1,6 +1,10 @@
 import { wording } from "#shared/wording";
 
+import { signedInUser } from "./accounts";
+import { ownerHeaders } from "./owner-key";
 import { unitFetch } from "./units";
+
+import type { H3Event } from "h3";
 
 import type {
   ResearchAsk,
@@ -27,7 +31,8 @@ import type {
 // The research unit, bmo-research, as the console reaches it: its state, its categories, its queue and an item's
 // research run and its sources, for the research screen (its `docs/api.md`; docs/web.md, 「Research screen」). The unit publishes no
 // TypeScript client, so it is called by its documented paths, at the address and with the token `RESEARCH_ADDRESS`
-// and `RESEARCH_TOKEN` name.
+// and `RESEARCH_TOKEN` name. Every call carries the signed-in login's owner headers: the unit judges what the caller
+// reaches by its relations on the account service, so a call carrying no `Owner-Key` reads nothing and makes nothing.
 
 const UNIT = "RESEARCH";
 
@@ -38,8 +43,13 @@ const FAILED: Readonly<Record<string, string>> = {
   "no-route": "research.error.failed",
   failed: "research.error.failed",
   "upstream-failed": "research.error.failed",
-  unavailable: "research.error.failed"
+  unavailable: "research.error.failed",
+  forbidden: "research.error.forbidden"
 };
+
+// A change the caller holds no editor relation for is answered as refused, not as the unit failing, so the screen
+// says it may not rather than that research broke.
+const PASSED: readonly number[] = [403];
 
 // What each call's refusals say, by what was asked.
 const READ = { ...FAILED, "not-found": "research.error.no_item" };
@@ -56,10 +66,20 @@ const SOURCE_READ = FAILED;
 const SOURCE_ADD = { ...FAILED, "bad-request": "research.error.source_refused", "not-found": "research.error.no_category" };
 const SOURCE_CHANGE = { ...FAILED, "bad-request": "research.error.source_refused", "not-found": "research.error.no_source" };
 
-/** A call on the research unit, its refusals said in the pack's words by the table given; a unit not reached — no address named, or nothing took the call — is said as the research unit not answering. */
-export async function researchFetch<T>(path: string, init: RequestInit | undefined, codes: Readonly<Record<string, string>>): Promise<T> {
+/** The owner headers a research call is made with: the signed-in login's (`ownerHeaders`). */
+export type ResearchOwner = Record<string, string>;
+
+/** The owner headers of the login an event is signed in with, for the research calls made on its behalf. */
+export async function researchOwnerOf(event: H3Event): Promise<ResearchOwner> {
+  return ownerHeaders(await signedInUser(event));
+}
+
+/** A call on the research unit for `owner`, its refusals said in the pack's words by the table given; a unit not reached — no address named, or nothing took the call — is said as the research unit not answering. */
+export async function researchFetch<T>(owner: ResearchOwner, path: string, init: RequestInit | undefined, codes: Readonly<Record<string, string>>): Promise<T> {
+  const headers = { ...((init?.headers as Record<string, string> | undefined) ?? {}), ...owner };
+
   try {
-    return await unitFetch<T>(UNIT, path, init, { codes });
+    return await unitFetch<T>(UNIT, path, { ...init, headers }, { codes, passStatus: [...PASSED] });
   } catch (error) {
     throw unreached(error) ? fail(503, wording("research.error.unreachable")) : error;
   }
@@ -144,21 +164,21 @@ function stateOf(state: UnitState, categories: readonly UnitCategory[]): Researc
 }
 
 // The categories page holds every one the unit keeps: it registers a handful, never past one page's most.
-async function categories(): Promise<UnitCategory[]> {
-  return (await researchFetch<{ items: UnitCategory[] }>("/categories?limit=200", undefined, READ)).items;
+async function categories(owner: ResearchOwner): Promise<UnitCategory[]> {
+  return (await researchFetch<{ items: UnitCategory[] }>(owner, "/categories?limit=200", undefined, READ)).items;
 }
 
-export async function readResearchState(): Promise<ResearchStateView> {
-  const [state, held] = await Promise.all([researchFetch<UnitState>("/state", undefined, READ), categories()]);
+export async function readResearchState(owner: ResearchOwner): Promise<ResearchStateView> {
+  const [state, held] = await Promise.all([researchFetch<UnitState>(owner, "/state", undefined, READ), categories(owner)]);
 
   return stateOf(state, held);
 }
 
 // The state as the unit answers the change, with the categories read again for the state each now stands in.
-export async function changeResearchState(change: ResearchStateChange): Promise<ResearchStateView> {
-  const state = await researchFetch<UnitState>("/state", json("PATCH", change), STATE);
+export async function changeResearchState(owner: ResearchOwner, change: ResearchStateChange): Promise<ResearchStateView> {
+  const state = await researchFetch<UnitState>(owner, "/state", json("PATCH", change), STATE);
 
-  return stateOf(state, await categories());
+  return stateOf(state, await categories(owner));
 }
 
 // A topic's fields read off a body, each of its own shape where it stands: null where one is of another shape.
@@ -221,27 +241,27 @@ export function researchTopicNameOf(value: string | undefined): string | null {
 }
 
 // The topic a call names must be a topic: the other shapes' categories are not this screen's to change.
-async function topicNamed(name: string): Promise<void> {
-  const held = await researchFetch<UnitCategory>(`/categories/${encodeURIComponent(name)}`, undefined, TOPIC_CHANGE);
+async function topicNamed(owner: ResearchOwner, name: string): Promise<void> {
+  const held = await researchFetch<UnitCategory>(owner, `/categories/${encodeURIComponent(name)}`, undefined, TOPIC_CHANGE);
 
   if (held.shape !== "topic") throw fail(404, wording("research.error.no_category"));
 }
 
 /** A topic registered with the unit, a category of the shape `topic`. */
-export async function addResearchTopic(topic: ResearchNewTopic): Promise<void> {
-  await researchFetch<UnitCategory>("/categories", json("POST", { ...topic, shape: "topic" }), TOPIC_ADD);
+export async function addResearchTopic(owner: ResearchOwner, topic: ResearchNewTopic): Promise<void> {
+  await researchFetch<UnitCategory>(owner, "/categories", json("POST", { ...topic, shape: "topic" }), TOPIC_ADD);
 }
 
 /** A topic changed, every field the change leaves out kept. */
-export async function changeResearchTopic(name: string, change: ResearchTopicChange): Promise<void> {
-  await topicNamed(name);
-  await researchFetch<UnitCategory>(`/categories/${encodeURIComponent(name)}`, json("PATCH", change), TOPIC_CHANGE);
+export async function changeResearchTopic(owner: ResearchOwner, name: string, change: ResearchTopicChange): Promise<void> {
+  await topicNamed(owner, name);
+  await researchFetch<UnitCategory>(owner, `/categories/${encodeURIComponent(name)}`, json("PATCH", change), TOPIC_CHANGE);
 }
 
 /** A topic taken away with its recipients. */
-export async function removeResearchTopic(name: string): Promise<void> {
-  await topicNamed(name);
-  await researchFetch<null>(`/categories/${encodeURIComponent(name)}`, { method: "DELETE" }, TOPIC_CHANGE);
+export async function removeResearchTopic(owner: ResearchOwner, name: string): Promise<void> {
+  await topicNamed(owner, name);
+  await researchFetch<null>(owner, `/categories/${encodeURIComponent(name)}`, { method: "DELETE" }, TOPIC_CHANGE);
 }
 
 /** A state change the console sends, read off a body: a state of the two, and a category's name where it names one. */
@@ -330,7 +350,7 @@ export function researchQueueQueryOf(query: Record<string, unknown>): ResearchQu
   return { categoryName, states, after, limit };
 }
 
-export async function readResearchQueue(query: ResearchQueueQuery): Promise<ResearchQueuePage> {
+export async function readResearchQueue(owner: ResearchOwner, query: ResearchQueueQuery): Promise<ResearchQueuePage> {
   const params = new URLSearchParams();
 
   if (query.categoryName !== null) params.set("categoryName", query.categoryName);
@@ -339,7 +359,7 @@ export async function readResearchQueue(query: ResearchQueueQuery): Promise<Rese
   if (query.limit !== null) params.set("limit", String(query.limit));
 
   const asked = params.size === 0 ? "" : `?${params.toString()}`;
-  const page = await researchFetch<{ items: UnitItem[]; more: boolean }>(`/queue${asked}`, undefined, READ);
+  const page = await researchFetch<{ items: UnitItem[]; more: boolean }>(owner, `/queue${asked}`, undefined, READ);
 
   return { items: page.items.map(itemOf), more: page.more === true };
 }
@@ -387,10 +407,10 @@ export function researchAskOf(body: unknown): ResearchAsk | null {
 
 // A follow-up's refusals also speak of its parent: one the unit does not hold, did not take, or that has filed no
 // document yet.
-export async function askResearch(ask: ResearchAsk): Promise<ResearchItem> {
+export async function askResearch(owner: ResearchOwner, ask: ResearchAsk): Promise<ResearchItem> {
   const follows = ask.followsItemId !== undefined || ask.followsDocumentId !== undefined;
 
-  return itemOf(await researchFetch<UnitItem>("/queue", json("POST", ask), follows ? FOLLOW : ASK));
+  return itemOf(await researchFetch<UnitItem>(owner, "/queue", json("POST", ask), follows ? FOLLOW : ASK));
 }
 
 /**
@@ -414,8 +434,8 @@ function changeCodes(change: ResearchItemChange): Readonly<Record<string, string
   return change.state === "waiting" ? REASK : DISMISS;
 }
 
-export async function changeResearchItem(itemId: number, change: ResearchItemChange): Promise<ResearchItem> {
-  return itemOf(await researchFetch<UnitItem>(`/queue/${itemId}`, json("PATCH", change), changeCodes(change)));
+export async function changeResearchItem(owner: ResearchOwner, itemId: number, change: ResearchItemChange): Promise<ResearchItem> {
+  return itemOf(await researchFetch<UnitItem>(owner, `/queue/${itemId}`, json("PATCH", change), changeCodes(change)));
 }
 
 type UnitRun = ResearchRunView & Record<string, unknown>;
@@ -439,10 +459,10 @@ function runOf(run: UnitRun): ResearchRunView {
   };
 }
 
-export async function readResearchRun(runId: number): Promise<ResearchRunDetail> {
+export async function readResearchRun(owner: ResearchOwner, runId: number): Promise<ResearchRunDetail> {
   const [run, log] = await Promise.all([
-    researchFetch<UnitRun>(`/research-runs/${runId}`, undefined, RUN),
-    researchFetch<{ items: ResearchLogLine[] }>(`/research-runs/${runId}/log-lines`, undefined, RUN)
+    researchFetch<UnitRun>(owner, `/research-runs/${runId}`, undefined, RUN),
+    researchFetch<{ items: ResearchLogLine[] }>(owner, `/research-runs/${runId}/log-lines`, undefined, RUN)
   ]);
 
   return { run: runOf(run), lines: log.items.map((line) => ({ id: line.id, at: line.at, kind: line.kind, text: line.text })) };
@@ -477,13 +497,13 @@ function sourceOf(source: UnitSource): ResearchSource {
 const SOURCE_PAGES = 10;
 
 /** Every registered source, by id, read page after page. */
-export async function readResearchSources(): Promise<ResearchSource[]> {
+export async function readResearchSources(owner: ResearchOwner): Promise<ResearchSource[]> {
   const sources: ResearchSource[] = [];
   let after: number | null = null;
 
   for (let page = 0; page < SOURCE_PAGES; page += 1) {
     const asked: string = after === null ? "/sources?limit=200" : `/sources?limit=200&after=${after}`;
-    const answered: { items: UnitSource[]; more: boolean } = await researchFetch(asked, undefined, SOURCE_READ);
+    const answered: { items: UnitSource[]; more: boolean } = await researchFetch(owner, asked, undefined, SOURCE_READ);
 
     sources.push(...answered.items.map(sourceOf));
 
@@ -578,14 +598,14 @@ export function researchSourceChangeOf(body: unknown): ResearchSourceChange | nu
   return change === null || Object.keys(change).length === 0 ? null : change;
 }
 
-export async function addResearchSource(source: ResearchNewSource): Promise<ResearchSource> {
-  return sourceOf(await researchFetch<UnitSource>("/sources", json("POST", source), SOURCE_ADD));
+export async function addResearchSource(owner: ResearchOwner, source: ResearchNewSource): Promise<ResearchSource> {
+  return sourceOf(await researchFetch<UnitSource>(owner, "/sources", json("POST", source), SOURCE_ADD));
 }
 
-export async function changeResearchSource(sourceId: number, change: ResearchSourceChange): Promise<ResearchSource> {
-  return sourceOf(await researchFetch<UnitSource>(`/sources/${sourceId}`, json("PATCH", change), SOURCE_CHANGE));
+export async function changeResearchSource(owner: ResearchOwner, sourceId: number, change: ResearchSourceChange): Promise<ResearchSource> {
+  return sourceOf(await researchFetch<UnitSource>(owner, `/sources/${sourceId}`, json("PATCH", change), SOURCE_CHANGE));
 }
 
-export async function removeResearchSource(sourceId: number): Promise<void> {
-  await researchFetch<null>(`/sources/${sourceId}`, { method: "DELETE" }, SOURCE_CHANGE);
+export async function removeResearchSource(owner: ResearchOwner, sourceId: number): Promise<void> {
+  await researchFetch<null>(owner, `/sources/${sourceId}`, { method: "DELETE" }, SOURCE_CHANGE);
 }

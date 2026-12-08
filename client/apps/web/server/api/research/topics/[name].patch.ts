@@ -1,6 +1,6 @@
 import { wording } from "#shared/wording";
 
-import { changeResearchTopic, readResearchState, researchTopicChangeOf, researchTopicNameOf } from "../../../utils/research";
+import { changeResearchTopic, readResearchState, researchOwnerOf, researchTopicChangeOf, researchTopicNameOf } from "../../../utils/research";
 
 import type { ResearchStateView } from "#shared/research";
 
@@ -8,14 +8,14 @@ import type { ResearchStateView } from "#shared/research";
 // 「Research screen」, the topics tab). A category of another shape is not this route's to change. Answers the categories as they
 // now stand.
 export default defineEventHandler(async (event): Promise<ResearchStateView> => {
-  await requireUserSession(event);
+  const owner = await researchOwnerOf(event);
 
   const name = researchTopicNameOf(getRouterParam(event, "name"));
   const change = researchTopicChangeOf(await readBody<unknown>(event));
 
   if (name === null || change === null) throw fail(400, wording("common.error.bad_action"));
 
-  await changeResearchTopic(name, change);
+  await changeResearchTopic(owner, name, change);
 
-  return await readResearchState();
+  return await readResearchState(owner);
 });

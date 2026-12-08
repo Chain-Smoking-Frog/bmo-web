@@ -3953,6 +3953,7 @@ research:
     follow_conflict: 같은 항목이 이미 대기 중이거나 실행 중이거나 막혀 있거나, 후속할 조사에 아직 문서가 없습니다.
     follow_missing: 리서치 유닛에 이 분류나 후속할 조사가 없습니다.
     follow_refused: 리서치 유닛이 이 이름이나 주소, 또는 후속할 조사를 받아들이지 않았습니다.
+    forbidden: 리서치에서 이것을 바꿀 권한이 없습니다.
     front_conflict: 이 항목은 지금 상태에서 맨 앞으로 옮길 수 없습니다.
     front_failed: 맨 앞으로 옮기지 못했습니다.
     no_category: 리서치 유닛에 이 분류가 없습니다.

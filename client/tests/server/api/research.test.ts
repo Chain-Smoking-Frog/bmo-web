@@ -96,6 +96,7 @@ const research = standIn("RESEARCH", (call) => {
   if (path === "/queue/6" && call.method === "PATCH" && call.body?.state === "waiting") return answer(itemOf(6, "waiting", { tries: 0 }));
   if (path === "/queue/6" && call.method === "PATCH" && call.body?.front === true) return answer(itemOf(6, "stuck", { priority: 2, tries: 4, repairItemId: 812 }));
   if (path === "/queue/8" && call.method === "PATCH") return answer({ code: "conflict", error: "only a stuck item is asked again or moved so" }, 409);
+  if (path === "/queue/9" && call.method === "PATCH") return answer({ code: "forbidden", error: "the caller holds no editor relation on that item" }, 403);
 
   if (path === "/research-runs/41") return answer(RUN);
   if (path === "/research-runs/41/log-lines") return answer({ items: [{ id: 1, runId: 41, at: 11, kind: "asked", text: "asked" }, { id: 2, runId: 41, at: 12, kind: "seated", text: "seated" }] });
@@ -353,6 +354,21 @@ describe("reading an item's run", () => {
 
   test("says a run the unit does not hold in the pack's words", async () => {
     expect(await asked(readRun, { params: { runId: "99" } })).toMatchObject({ status: 404, message: wording("research.error.no_run") });
+  });
+});
+
+describe("whom each call acts for", () => {
+  test("carries the signed-in login's owner key on every call, which the unit judges what it reaches by", async () => {
+    await asked(readState, {});
+    await asked(readQueue, {});
+
+    expect(research.asked.length).toBeGreaterThan(0);
+    expect(research.asked.every((call) => call.headers?.["owner-key"] === "1")).toBe(true);
+  });
+
+  test("says a change the caller may not make as refused, in the pack's words", async () => {
+    expect(await asked(changeItem, { params: { id: "9" }, body: { state: "dismissed" } })).toMatchObject({ status: 403, message: wording("research.error.forbidden") });
+    expect(research.asked.at(-1)?.headers?.["owner-key"]).toBe("1");
   });
 });
 

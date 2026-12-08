@@ -1,6 +1,7 @@
 import { readRoles } from "./axes";
 import { researchFetch } from "./research";
 
+import type { ResearchOwner } from "./research";
 import type { ResearchKeySettings, ResearchSettingsChange, ResearchSettingsView, SearchEngineState } from "#shared/research";
 
 // The settings every research run is held to and the search engines' state (bmo-research's `docs/api.md`,
@@ -15,7 +16,8 @@ const RESEARCH_CODES: Readonly<Record<string, string>> = {
   unauthorized: "research.error.failed",
   "no-route": "research.error.failed",
   failed: "research.error.failed",
-  "upstream-failed": "research.error.failed"
+  "upstream-failed": "research.error.failed",
+  forbidden: "research.error.forbidden"
 };
 
 // One research key as the unit answers it, its page budgets among what it holds.
@@ -61,21 +63,21 @@ async function branchRoles(): Promise<ResearchSettingsView["roles"]> {
 }
 
 // A call on the research unit, its refusals said in the pack's words.
-async function research<T>(path: string, init?: RequestInit): Promise<T> {
-  return await researchFetch<T>(path, init, RESEARCH_CODES);
+async function research<T>(owner: ResearchOwner, path: string, init?: RequestInit): Promise<T> {
+  return await researchFetch<T>(owner, path, init, RESEARCH_CODES);
 }
 
-export async function readResearchSettings(): Promise<ResearchSettingsView> {
-  const [settings, roles] = await Promise.all([research<UnitResearchSettings>("/research-settings"), branchRoles()]);
+export async function readResearchSettings(owner: ResearchOwner): Promise<ResearchSettingsView> {
+  const [settings, roles] = await Promise.all([research<UnitResearchSettings>(owner, "/research-settings"), branchRoles()]);
 
   return viewOf(settings, roles);
 }
 
 // One change sent as it stands: the unit keeps every field the change leaves out, and every key's page budgets with
 // them, so a gap sent as null alone goes back to the web tools' default.
-export async function changeResearchSettings(change: ResearchSettingsChange): Promise<ResearchSettingsView> {
+export async function changeResearchSettings(owner: ResearchOwner, change: ResearchSettingsChange): Promise<ResearchSettingsView> {
   const init = { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(change) };
-  const [settings, roles] = await Promise.all([research<UnitResearchSettings>("/research-settings", init), branchRoles()]);
+  const [settings, roles] = await Promise.all([research<UnitResearchSettings>(owner, "/research-settings", init), branchRoles()]);
 
   return viewOf(settings, roles);
 }

@@ -3952,6 +3952,7 @@ research:
     follow_conflict: 相同条目已在等待、运行或卡住，或者要跟进的调查还没有文档。
     follow_missing: 研究单元中没有此分类或要跟进的调查。
     follow_refused: 研究单元未接受此名称、地址或要跟进的调查。
+    forbidden: 你没有权限在研究中更改此项。
     front_conflict: 此条目在当前状态下无法移到最前。
     front_failed: 无法移到最前。
     no_category: 研究单元中没有此分类。
