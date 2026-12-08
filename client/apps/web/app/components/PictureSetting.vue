@@ -1,7 +1,8 @@
 <template>
   <!-- One picture the console sets (docs/web.md, 「Profile photos」, a picture set in the console): the one standing
        now, a file picked and shown in its place until it is saved or let go, and the way back: to the provider's for a
-       picture the receiver keeps, for a BMO profile's to the company's or to none, and for a unit's to its mark. -->
+       room's, to none for an agent's and one's own, for a BMO profile's to the company's or to none, and for a
+       unit's to its mark. -->
   <div class="flex min-w-0 items-center gap-4" :data-picture-setting="props.kind">
     <UAvatar v-bind="shown" size="3xl" class="shrink-0" />
 

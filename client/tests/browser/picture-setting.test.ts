@@ -9,7 +9,7 @@ import type { Browser } from "playwright-core";
 
 // A picture set in the console (docs/web.md, 「Profile photos」): one's own in the account settings and a room's from the room's
 // menu, each a file picked, shown in its place, saved to the receiver's kept pictures through the console's own picture
-// route, and cleared back to the provider's. That route's answers are served through the page's own routes. It drives the console
+// route, and taken away: one's own to no picture, since nothing stands in for it, a room's back to the provider's. That route's answers are served through the page's own routes. It drives the console
 // tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
@@ -44,13 +44,22 @@ describe.skipIf(!origin || !touchReady())("a picture set in the console", () => 
       const at = cookie.indexOf("=");
       const asked: string[] = [];
 
+      let ownSet = false;
+
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+      // One's own picture, once saved, stands in the list every screen reads, so its delete is offered.
+      await context.route(/\/api\/avatars(?:\?.*)?$/, async (route) => {
+        const kept = (await (await route.fetch()).json()) as unknown[];
+
+        await route.fulfill({ json: ownSet ? [...kept, { kind: "person", id: OWN_SENDER, url: `/api/avatars/person/${OWN_SENDER}?v=1` }] : kept });
+      });
       await context.route(/\/api\/avatars\/(?:person|room)\//, async (route) => {
         const request = route.request();
 
         // A picture is read at the same address it is set at, and only what sets or drops one is answered here.
         if (request.method() === "GET") return await route.fallback();
         asked.push(`${request.method()} ${new URL(request.url()).pathname.replace(/^.*\/api/, "")}`);
+        ownSet = request.method() === "PUT" ? true : request.method() === "DELETE" ? false : ownSet;
         await route.fulfill({ json: { items: [] } });
       });
       // The room's picture stands for whoever governs the room, which the receiver of the console under test judges
@@ -69,7 +78,7 @@ describe.skipIf(!origin || !touchReady())("a picture set in the console", () => 
         await own.locator("[data-picture-save]").click();
         await page.getByText(wording("picture.message.saved")).waitFor({ timeout: 10_000 });
         await own.locator("[data-picture-clear]").click();
-        await page.getByText(wording("picture.message.cleared")).waitFor({ timeout: 10_000 });
+        await page.getByText(wording("picture.message.removed")).waitFor({ timeout: 10_000 });
 
         await page.goto(`${origin}/rooms/${RECORD_CHAT}`, { waitUntil: "load" });
         await page.locator("[data-message]").first().waitFor({ timeout: 30_000 });
