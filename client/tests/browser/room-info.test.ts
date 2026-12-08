@@ -26,7 +26,7 @@ const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "room-info", password: "fixture-password-3755" };
 const RECORD_CHAT = -9_000_000_000_099;
 
-const MEMBERS = { members: [{ person: 9_000_000_000_101, name: "member-a", status: null, account: null, inConsole: false, muted: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
+const MEMBERS = { members: [{ person: 9_000_000_000_101, name: "member-a", status: null, account: null, inConsole: false, muted: null, supervisor: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
 
 // A one-pixel picture, for the media tab's square.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -126,6 +126,8 @@ interface RoomSetUp {
     off?: string[];
     // Why the owner's account cannot answer the room, where it cannot.
     ownerVoice?: RoomOwnerVoice | null;
+    // The member number each supervisor's bot stands under among the room's people, where its bot is one of them.
+    bots?: Record<string, number>;
   };
 }
 
@@ -142,9 +144,26 @@ async function roomOpen(width: number, height: number, phone: boolean, setUp: Ro
   // The supervisors the members read carries, as the receiver holds the room at the moment of the read.
   let standingNow = (): RoomSupervisorStanding[] => [];
 
-  await page.route(`**/api/rooms/${RECORD_CHAT}/members`, (route) => route.fulfill({
-    json: setUp.services ? { ...MEMBERS, entry: { letIn: false, takeOut: false, messenger: true, leaves: true }, supervisors: standingNow() } : MEMBERS
-  }));
+  // The members read as the server answers it: a supervisor whose bot is among the people is that bot's row, where
+  // the reader may set the people's do-not-wake, and every other supervisor stands after them.
+  const membersNow = (): RoomMembersView => {
+    if (!setUp.services) return MEMBERS;
+
+    const bots = setUp.services.bots ?? {};
+    const standing = standingNow();
+    const botRows = standing.flatMap((one) => (bots[one.name] === undefined ? [] : [{ person: bots[one.name]!, name: one.label, status: null, account: null, inConsole: false, muted: false, supervisor: one }]));
+    const people = Object.keys(bots).length === 0 ? MEMBERS.members : MEMBERS.members.map((member) => ({ ...member, muted: false }));
+
+    return {
+      ...MEMBERS,
+      members: [...people, ...botRows],
+      entry: { letIn: false, takeOut: false, messenger: true, leaves: true },
+      mayMute: Object.keys(bots).length > 0,
+      supervisors: standing.filter((one) => bots[one.name] === undefined)
+    };
+  };
+
+  await page.route(`**/api/rooms/${RECORD_CHAT}/members`, (route) => route.fulfill({ json: membersNow() }));
   if (setUp.services) {
     const services = setUp.services;
 
@@ -352,12 +371,13 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
       }
     }, 90_000);
 
-    test(`lists the room's supervisors in the members list marked as supervisors, turns one off, takes a named one out and names another through the add-dialog, ${width}px wide`, async () => {
+    test(`lists each of a messenger room's supervisors once marked as a supervisor, its bot's own row where its bot is a member, turns one off, takes a named one out and names another through the add-dialog, ${width}px wide`, async () => {
       const services: NonNullable<RoomSetUp["services"]> = {
         providers: { on: [PROVIDER_A] },
         supervisors: ["agent-a"],
         labels: { "agent-a": "Agent A", "agent-b": "Agent B" },
-        byAccount: [{ name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" }]
+        byAccount: [{ name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" }],
+        bots: { "agent-c": 9_000_000_000_131 }
       };
       const { page, close } = await roomOpen(width, height, phone, { services });
 
@@ -365,17 +385,25 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
         const sheet = await openRoomInfo(page, wording("room_info.label.members"));
         const list = sheet.locator("[data-room-members]");
         const named = list.locator('[data-room-supervisor="agent-a"]');
-        const byAccount = list.locator('[data-room-supervisor="agent-c"]');
+        const byAccount = list.locator('[data-room-member="9000000000131"]');
+        const person = list.locator('[data-room-member="9000000000101"]');
 
         await named.waitFor({ timeout: 10_000 });
 
-        // The supervisors stand after the people, each by its label and marked as a supervisor; the tab carries no
-        // section of its own and no line on how the room's supervisors answer or where people are added.
-        expect((await list.locator("[data-room-member], [data-room-supervisor]").evaluateAll((rows) => rows.map((row) => row.getAttribute("data-room-supervisor") ?? "member")))).toEqual(["member", "agent-a", "agent-c"]);
+        // Each supervisor stands once, by its label and marked as a supervisor: the one whose bot is a member as that
+        // bot's row among the people, the named one after them; the tab carries no section of its own and no line on
+        // how the room's supervisors answer or where people are added.
+        expect((await list.locator("[data-room-member], [data-room-supervisor]").evaluateAll((rows) => rows.map((row) => row.getAttribute("data-room-supervisor") ?? `member:${row.getAttribute("data-room-member")}`)))).toEqual(["member:9000000000101", "member:9000000000131", "agent-a"]);
+        expect(await list.getByText("Agent C", { exact: true }).count()).toBe(1);
         expect(await named.innerText()).toContain("Agent A");
         expect(await named.locator("[data-member-supervisor]").innerText()).toBe(wording("members.label.supervisor"));
         expect(await byAccount.locator("[data-member-supervisor]").innerText()).toBe(wording("members.label.supervisor"));
+        expect(await person.locator("[data-member-supervisor]").count()).toBe(0);
         expect(await sheet.locator("[data-room-supervisors], [data-room-supervisor-voice], [data-room-owner-voice], [data-room-messenger-members]").count()).toBe(0);
+        // A person carries the do-not-wake switch; a supervisor, its bot's row among them, the answering one alone.
+        expect(await person.locator("[data-member-no-wake]").count()).toBe(1);
+        expect(await person.locator("[data-member-answers]").count()).toBe(0);
+        expect(await byAccount.locator("[data-member-no-wake]").count()).toBe(0);
         expect(await sheet.locator("[data-room-supervisor] [data-member-no-wake]").count()).toBe(0);
         // The one whose bot is in the room leaves only as the bot leaves the messenger's room.
         expect(await byAccount.locator("[data-room-supervisor-remove]").count()).toBe(0);

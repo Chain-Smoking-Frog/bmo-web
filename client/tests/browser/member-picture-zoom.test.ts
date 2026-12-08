@@ -24,7 +24,7 @@ const FACE_URL = "/api/images/member-face.png";
 
 // The one member, no console user, so the row is the member alone rather than a link to a person's page.
 const MEMBERS = {
-  members: [{ ...MEMBER, status: null, account: null, inConsole: false, muted: null }],
+  members: [{ ...MEMBER, status: null, account: null, inConsole: false, muted: null, supervisor: null }],
   chatMembers: "listed",
   entry: { letIn: false, takeOut: false, messenger: false, leaves: true },
   mayMute: false,

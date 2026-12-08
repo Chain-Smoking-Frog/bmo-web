@@ -6,7 +6,7 @@ import { roomAccounts, roomMute } from "./console-rooms";
 import { fail } from "./fail";
 import { RECEIVER_CODES } from "./receiver";
 import { roomEntry } from "./room-entry";
-import { roomStandingSupervisors } from "./room-supervisors";
+import { roomStandingSupervisors, supervisorBotNumbers } from "./room-supervisors";
 import { unitFetch } from "./units";
 
 import type { SignedIn } from "./accounts";
@@ -34,7 +34,7 @@ const NO_CHAT_MEMBERS: Readonly<Record<string, Exclude<RoomChatMembers, "listed"
 };
 
 // A member as the two roads give them, before their mute is read beside them.
-type ListedMember = Omit<RoomMember, "muted">;
+type ListedMember = Omit<RoomMember, "muted" | "supervisor">;
 
 /** One member row, beside every mute the receiver keeps under the numbers that stand in it. A person the chat service
  * lists under two numbers is one row, and both of those numbers' mutes belong to it (docs/web.md, the room screen's
@@ -249,26 +249,37 @@ async function memberMutes(signed: SignedIn, roomId: number, members: readonly M
 
 /** A room's members with what its chat service gave of them, what the reader may do to its people, whose words
  * stand held back from waking a supervisor there where the reader may change it, and the supervisors standing in the
- * room, which the tab lists among its people. */
+ * room: one whose bot is among the people is that member's own, matched by the number its bot account stands under,
+ * and every other one is listed after the people. */
 export async function roomMembersView(signed: SignedIn, roomId: number): Promise<RoomMembersView> {
   const listed = roomMembers(roomId);
-  const [{ members, chatMembers }, entry, supervisors] = await Promise.all([listed, roomEntry(signed, roomId, listed), roomStandingSupervisors(roomId)]);
+  const standing = roomStandingSupervisors(roomId);
+  const [{ members, chatMembers }, entry, supervisors, bots] = await Promise.all([
+    listed,
+    roomEntry(signed, roomId, listed),
+    standing,
+    standing.then(supervisorBotNumbers)
+  ]);
   const mutes = await memberMutes(signed, roomId, members, entry);
+  const supervisorOf = (member: MemberRow) => (member.person === null ? null : (bots.get(String(member.person)) ?? null));
+  const rows = members.map((member) => ({
+    person: member.person,
+    name: member.name,
+    status: member.status,
+    account: member.account,
+    inConsole: member.inConsole,
+    // The row stands muted wherever the receiver holds a mute under any of the numbers in it; a row none of whose
+    // mutes could be read says nothing, as a check that cannot be made offers nothing.
+    muted: mutedOf(member, mutes.byRoute, roomId),
+    supervisor: supervisorOf(member)
+  }));
+  const asMembers = new Set(rows.flatMap((row) => (row.supervisor === null ? [] : [row.supervisor.name])));
 
   return {
-    members: members.map((member) => ({
-      person: member.person,
-      name: member.name,
-      status: member.status,
-      account: member.account,
-      inConsole: member.inConsole,
-      // The row stands muted wherever the receiver holds a mute under any of the numbers in it; a row none of whose
-      // mutes could be read says nothing, as a check that cannot be made offers nothing.
-      muted: mutedOf(member, mutes.byRoute, roomId)
-    })),
+    members: rows,
     chatMembers,
     entry,
     mayMute: mutes.mayMute,
-    supervisors
+    supervisors: supervisors.filter((one) => !asMembers.has(one.name))
   };
 }

@@ -114,7 +114,7 @@ async function open(viewport: (typeof WIDTHS)[number], thinking: number, writing
   });
   await context.route(new RegExp(`/api/rooms/${CHAT}/members$`), async (route) => {
     await route.fulfill({
-      json: { members: [{ person: WRITER.person, name: WRITER.name, status: null, account: null, inConsole: false }], chatMembers: "listed", entry: { letIn: false, takeOut: false } }
+      json: { members: [{ person: WRITER.person, name: WRITER.name, status: null, account: null, inConsole: false, muted: null, supervisor: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false } }
     });
   });
 

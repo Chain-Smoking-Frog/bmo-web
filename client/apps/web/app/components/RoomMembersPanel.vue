@@ -7,10 +7,10 @@
        reader who may take members out, from their row (the room screen's section on opening a room and letting people
        in). Under each member who has a number of their own in the room stands the do-not-wake switch the receiver
        keeps, which a reader the receiver would take such a writing from sets there, and nobody else sees — in a
-       messenger's room as in one the console made, since it is the receiver's own setting. After the people stand the
-       supervisors standing in the room, each marked as a supervisor; under each, for the owner in a room he may
-       change, its switch that answers the room's messages in place of the do-not-wake one, and beside a supervisor
-       the room names, the take-out that names it no more. -->
+       messenger's room as in one the console made, since it is the receiver's own setting. A supervisor stands once,
+       marked as a supervisor: as its bot's own row where its bot is among the people, after the people otherwise.
+       Under it, for the owner in a room he may change, stands its switch that answers the room's messages in place
+       of the do-not-wake one, and beside a supervisor the room names, the take-out that names it no more. -->
   <div class="flex min-w-0 flex-col">
     <div v-if="loaded && addsSomething" class="mb-2 flex justify-end">
       <UButton size="sm" icon="i-material-symbols-person-add-outline" :label="$t('members.action.let_in')" data-room-let-in @click="letInOpen = true" />
@@ -74,13 +74,21 @@
             @click="void takeOut(member.account)"
           />
         </div>
-        <!-- Whether this member's words may wake a supervisor in the room: the receiver's mute, stood here in a
-             messenger's room as in one the console made, the change going as it is made and standing as the receiver
-             keeps it. The line stands under the member it names, on the member's own column, where the member has a
-             number of their own to mute, the reader's own row never carries one, and only the receiver would take
-             this reader's writing of it. -->
+        <!-- A member who is a supervisor's bot carries, for the owner in a room he may change, the supervisor's switch
+             that answers the room's messages, and no do-not-wake one. Any other member carries whether their words
+             may wake a supervisor in the room: the receiver's mute, stood here in a messenger's room as in one the
+             console made, the change going as it is made and standing as the receiver keeps it. The line stands under
+             the member it names, on the member's own column, where the member has a number of their own to mute, the
+             reader's own row never carries one, and only the receiver would take this reader's writing of it. -->
+        <RoomSupervisorAnswers
+          v-if="member.supervisor !== null && props.manages"
+          :supervisor="member.supervisor"
+          :writing="answering === member.supervisor.name"
+          :busy="answering !== ''"
+          @turn="(on: boolean) => void setAnswering(member.supervisor!, on)"
+        />
         <div
-          v-if="mayMute && member.muted !== null && !(member.account !== null && member.account === mine)"
+          v-else-if="member.supervisor === null && mayMute && member.muted !== null && !(member.account !== null && member.account === mine)"
           class="flex items-center gap-2 pb-2 pl-13"
           data-member-no-wake
         >
@@ -95,9 +103,10 @@
           />
         </div>
       </li>
-      <!-- A supervisor standing in the room, by its face and label and the supervisor mark; for the owner in a room he
-           may change, its switch that answers the room's messages, and the take-out of one the room names, since one
-           whose bot is in the room leaves only as its bot leaves the messenger's room. -->
+      <!-- A supervisor standing in the room whose bot is none of its people, by its face and label and the supervisor
+           mark; for the owner in a room he may change, its switch that answers the room's messages, and the take-out
+           of one the room names, since one whose bot is in the room leaves only as its bot leaves the messenger's
+           room. -->
       <li v-for="supervisor in supervisors" :key="`supervisor:${supervisor.name}`" class="flex min-w-0 flex-col" :data-room-supervisor="supervisor.name">
         <div class="flex min-w-0 items-start gap-1">
           <div :class="[ROW, 'min-w-0 flex-1']">
@@ -120,17 +129,13 @@
             @click="void unname(supervisor.name)"
           />
         </div>
-        <div v-if="props.manages" class="flex items-center gap-2 pb-2 pl-13" data-member-answers>
-          <span class="text-sm text-toned">{{ $t("members.label.answers") }}</span>
-          <USwitch
-            :model-value="supervisor.on"
-            :aria-label="$t('members.aria.answers', { name: supervisor.label })"
-            :loading="answering === supervisor.name"
-            :disabled="answering !== ''"
-            data-room-supervisor-switch
-            @update:model-value="(on: boolean) => void setAnswering(supervisor, on)"
-          />
-        </div>
+        <RoomSupervisorAnswers
+          v-if="props.manages"
+          :supervisor="supervisor"
+          :writing="answering === supervisor.name"
+          :busy="answering !== ''"
+          @turn="(on: boolean) => void setAnswering(supervisor, on)"
+        />
       </li>
     </ul>
     <p v-if="actFailure !== ''" role="alert" class="mt-2 text-sm text-error">{{ actFailure }}</p>

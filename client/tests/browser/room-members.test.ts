@@ -30,9 +30,9 @@ const LONG = "member-c-with-a-name-far-longer-than-any-row-of-the-room-informati
 // so no row carries more than the line it names.
 const MEMBERS = {
   members: [
-    { person: 9_000_000_000_101, name: "member-a", status: "status-a", account: "7", inConsole: false, muted: null },
-    { person: 9_000_000_000_102, name: "member-b", status: null, account: null, inConsole: false, muted: null },
-    { person: null, name: LONG, status: "status-c", account: null, inConsole: false, muted: null }
+    { person: 9_000_000_000_101, name: "member-a", status: "status-a", account: "7", inConsole: false, muted: null, supervisor: null },
+    { person: 9_000_000_000_102, name: "member-b", status: null, account: null, inConsole: false, muted: null, supervisor: null },
+    { person: null, name: LONG, status: "status-c", account: null, inConsole: false, muted: null, supervisor: null }
   ],
   chatMembers: "listed",
   entry: { letIn: false, takeOut: false, messenger: false, leaves: true },
@@ -109,7 +109,7 @@ async function muteSheet(width: number, height: number, phone: boolean, kept: Ke
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        members: kept.map((one) => ({ person: null, name: one.name, status: null, account: one.account, inConsole: true, muted: one.muted })),
+        members: kept.map((one) => ({ person: null, name: one.name, status: null, account: one.account, inConsole: true, muted: one.muted, supervisor: null })),
         chatMembers: "listed",
         entry: { letIn: true, takeOut: true, messenger: false, leaves: true },
         mayMute: true,
@@ -260,9 +260,9 @@ describe.skipIf(!origin || !touchReady())("a room's members", () => {
       const carriedView = {
         ...MEMBERS,
         members: [
-          { person: 9_000_000_000_101, name: "member-a", status: "status-a", account: null, inConsole: false, muted: false },
-          { person: 9_000_000_000_102, name: "member-b", status: null, account: null, inConsole: false, muted: true },
-          { person: null, name: LONG, status: "status-c", account: null, inConsole: false, muted: null }
+          { person: 9_000_000_000_101, name: "member-a", status: "status-a", account: null, inConsole: false, muted: false, supervisor: null },
+          { person: 9_000_000_000_102, name: "member-b", status: null, account: null, inConsole: false, muted: true, supervisor: null },
+          { person: null, name: LONG, status: "status-c", account: null, inConsole: false, muted: null, supervisor: null }
         ],
         entry: { letIn: false, takeOut: false, messenger: true, leaves: true },
         mayMute: true,

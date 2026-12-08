@@ -3246,7 +3246,8 @@ export interface RoomWindow {
 // taken out there. `muted` is the room's do-not-wake setting of the member, which stills the waking of a supervisor
 // on their words there; it is told only where this reader may change it, and is none where the member has no number
 // of their own for the receiver to mute or the receiver answers no mute read. Nothing else is told of a member the
-// platform does not know.
+// platform does not know. `supervisor` is the supervisor whose bot account the member is, matched by the number that
+// account stands under, none for anyone else.
 export interface RoomMember {
   person: number | null;
   name: string;
@@ -3254,6 +3255,7 @@ export interface RoomMember {
   account: string | null;
   inConsole: boolean;
   muted: boolean | null;
+  supervisor: RoomSupervisorStanding | null;
 }
 
 // What a room's chat service gave of its members (docs/web.md, the room screen's members entry): its list, or none
@@ -3280,7 +3282,8 @@ export interface RoomGovernance {
 
 // A room's members, what its chat service gave of them, what the reader may do to them, whether the reader may
 // change the members' do-not-wake setting in the room, and the supervisors standing in the room as the receiver
-// answers them, none where it does not, which the tab lists among the people marked as supervisors.
+// answers them, none where it does not, less the ones whose bot is among the members, which the tab lists after the
+// people marked as supervisors.
 export interface RoomMembersView {
   members: RoomMember[];
   chatMembers: RoomChatMembers;

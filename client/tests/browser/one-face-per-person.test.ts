@@ -82,7 +82,7 @@ const AVATARS: AvatarRef[] = [
 // The room's people as its server gives them once one account's numbers stand in one row: that person once, under the
 // first number their chat service listed, holding the mute read of every number in the row.
 const PEOPLE = {
-  members: [{ person: FIRST, name: "Carol", status: null, account: ACCOUNT_ID, inConsole: true, muted: true }],
+  members: [{ person: FIRST, name: "Carol", status: null, account: ACCOUNT_ID, inConsole: true, muted: true, supervisor: null }],
   chatMembers: "listed",
   entry: { letIn: false, takeOut: false, messenger: false, leaves: true },
   mayMute: true,

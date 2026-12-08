@@ -6814,12 +6814,17 @@ Four bounds keep it from growing forever.
   (the receiver's `docs/wake.md`, 「Who reaches the session」; the account service's `docs/accounts.md`, 「A room's
   callers」). No screen lists who may call or changes it: letting a person in gives the right, and leaving or being
   taken out ends it.
-- **The supervisors that answer the room stand in 대화상대's list after its people,** for every reader of the room:
-  every supervisor standing in the room, named by the room or called in by its own account being one of the room's
-  members (the receiver's `docs/wake.md`, 「Who reaches the session」), as the receiver answers them
-  (`GET /rooms/{roomId}/answerers`), carried in the members read itself. Each is a row with its face, its label and
-  the mark 감독관; a receiver that does not answer leaves none, and an agency that does not answer leaves each by its
-  name. The tab carries no section, account line or rule line about them.
+- **Each supervisor that answers the room stands once in 대화상대's list,** for every reader of the room: every
+  supervisor standing in the room, named by the room or called in by its own account being one of the room's members
+  (the receiver's `docs/wake.md`, 「Who reaches the session」), as the receiver answers them
+  (`GET /rooms/{roomId}/answerers`), carried in the members read itself. Each carries the mark 감독관; a receiver that
+  does not answer leaves none, and an agency that does not answer leaves each by its name. The tab carries no
+  section, account line or rule line about them.
+  - **One whose bot is among the people is that bot's member row.** The supervisors the receiver says stand by an
+    account of their own are matched by the numbers their bot accounts stand under (the agency's
+    `GET /supervisors/{supervisorName}/accounts`) against the people's member numbers; an agency that does not
+    answer matches none.
+  - **Every other supervisor stands after the people,** a row with its face and its label.
   - **For the owner in a room he may change, each row carries 메시지에 응답하기** in place of the do-not-wake switch:
     on while the supervisor answers there, and turning it off has it answer nothing in the room while it stays (the
     receiver's `PUT /rooms/{roomId}/supervisors/{supervisorName}/answering`); it stands as pressed while it is
@@ -6827,8 +6832,6 @@ Four bounds keep it from growing forever.
   - **A supervisor the room names carries 내보내기** for that owner, which writes the room's names without it (the
     receiver's `PUT /rooms/{roomId}/supervisors`). One whose own account is in the room has none: inviting its bot is
     what called it, so it leaves as the bot leaves the messenger's room.
-  - **The receiver names no member number for a supervisor,** so one whose bot is a member of a messenger's room also
-    stands as that bot's own member row among the people.
   - One more supervisor is called in on 대화상대 추가 (「방 만들기와 대화상대 추가」).
   - A refusal is said under the list by the pack's sentence for the receiver's code, and every row stands as the
     receiver last answered.

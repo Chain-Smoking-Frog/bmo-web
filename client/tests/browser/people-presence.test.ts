@@ -136,7 +136,7 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
   }, BROWSER_HOOK_MS);
 
   test("the members sheet draws the dot and the words on the reader's company's person alone", async () => {
-    const member = (who: Who) => ({ person: null, name: NAMES[who], status: null, account: ids[who], inConsole: true, muted: null });
+    const member = (who: Who) => ({ person: null, name: NAMES[who], status: null, account: ids[who], inConsole: true, muted: null, supervisor: null });
     const opened = await context({ members: [member("here"), member("hidden"), member("other")], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] });
 
     try {

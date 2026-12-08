@@ -71,6 +71,33 @@ export async function roomStandingSupervisors(roomId: number): Promise<RoomSuper
   return standingOf(answerers, supervisors);
 }
 
+/** The numbers a supervisor's bot accounts stand under on the chat services, as the agency holds them: the number a
+ * room's members show each under (docs/web.md, the supervisor's bot accounts). None where the agency does not
+ * answer. */
+async function botNumbersOf(name: string): Promise<string[]> {
+  const accounts = await orElse(
+    async () => (await agencyCall(agency().GET("/supervisors/{supervisorName}/accounts", { params: { path: { supervisorName: name } } }))).items,
+    [] as { number: string }[]
+  );
+
+  return accounts.map((account) => account.number.trim()).filter((number) => number !== "");
+}
+
+/** Each supervisor standing in a room by one of its own accounts, by the member numbers its bot accounts stand under,
+ * so its bot's row among the room's people is the supervisor's own. Only those the receiver says have an account in
+ * the room are asked. */
+export async function supervisorBotNumbers(standing: readonly RoomSupervisorStanding[]): Promise<Map<string, RoomSupervisorStanding>> {
+  const byAccount = standing.filter((one) => one.byAccount);
+  const numbers = await Promise.all(byAccount.map((one) => botNumbersOf(one.name)));
+  const held = new Map<string, RoomSupervisorStanding>();
+
+  for (const [place, supervisor] of byAccount.entries()) {
+    for (const number of numbers[place]!) if (!held.has(number)) held.set(number, supervisor);
+  }
+
+  return held;
+}
+
 /** The room's list of supervisors and the candidates to choose among, for the administrator who reads it. */
 export async function roomSupervisors(roomId: number): Promise<RoomSupervisorsView> {
   const [room, supervisors, answerers] = await Promise.all([

@@ -19,6 +19,7 @@ Object.assign(globalThis, { computed });
 
 const Line = ((await import(appFile("components", "RoomMemberLine.vue"))) as { default: Component }).default;
 const sheet = await Bun.file(appFile("components", "RoomMembersPanel.vue")).text();
+const answers = await Bun.file(appFile("components", "RoomSupervisorAnswers.vue")).text();
 
 // The avatar the member line's face is drawn in. The line hands its face to the one profile-photo component, so the
 // picture or letter the line computes stands under that component here as the avatar it hands the same face.
@@ -56,7 +57,7 @@ async function rendered(member: RoomMember, avatars: AvatarIndex = new Map(), pr
 
 describe("a member of a room", () => {
   test("says their presence under their name where it is shown, and nothing where it is not", async () => {
-    const member: RoomMember = { person: 9_000_000_000_103, name: "member-c", status: "status-c", account: null, inConsole: false, muted: null };
+    const member: RoomMember = { person: 9_000_000_000_103, name: "member-c", status: "status-c", account: null, inConsole: false, muted: null, supervisor: null };
     const shown = await rendered(member, new Map(), { chip: { show: true, color: "success", position: "bottom-right", size: "md" }, line: "presence-line" });
 
     expect(shown).toMatch(/<span[^>]*data-member-presence[^>]*>presence-line<\/span>/);
@@ -65,15 +66,24 @@ describe("a member of a room", () => {
   });
 
   test("known as an account carries the console user's mark under their name and status line", async () => {
-    const html = await rendered({ person: 9_000_000_000_101, name: "member-a", status: "status-a", account: "7", inConsole: false, muted: null });
+    const html = await rendered({ person: 9_000_000_000_101, name: "member-a", status: "status-a", account: "7", inConsole: false, muted: null, supervisor: null });
 
     expect(html).toContain("member-a");
     expect(html).toContain("status-a");
     expect(html).toMatch(new RegExp(`<span data-badge[^>]*>${wording("members.label.console_user")}</span>`));
   });
 
+  test("who is a supervisor's bot carries the supervisor mark, before the console user's mark where it has both", async () => {
+    const supervisor = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const };
+    const html = await rendered({ person: 9_000_000_000_105, name: "bot-c", status: null, account: "8", inConsole: false, muted: null, supervisor });
+    const marks = [...html.matchAll(/<span data-badge[^>]*>([^<]*)<\/span>/g)].map((mark) => mark[1]);
+
+    expect(marks).toEqual([wording("members.label.supervisor"), wording("members.label.console_user")]);
+    expect(await rendered({ person: 9_000_000_000_105, name: "bot-c", status: null, account: null, inConsole: false, muted: null, supervisor })).toContain("data-member-supervisor");
+  });
+
   test("the platform does not know stands as a member alone, with no mark and no status line it was not given", async () => {
-    const html = await rendered({ person: 9_000_000_000_102, name: "member-b", status: null, account: null, inConsole: false, muted: null });
+    const html = await rendered({ person: 9_000_000_000_102, name: "member-b", status: null, account: null, inConsole: false, muted: null, supervisor: null });
 
     expect(html).toContain("member-b");
     expect(html).not.toContain("data-badge");
@@ -83,8 +93,8 @@ describe("a member of a room", () => {
   test("wears the picture the receiver keeps for their number, and their letter where it keeps none", async () => {
     const avatars: AvatarIndex = new Map([["person:9000000000103", "/api/avatars/person/9000000000103?v=1"]]);
 
-    expect(await rendered({ person: 9_000_000_000_103, name: "member-c", status: null, account: null, inConsole: false, muted: null }, avatars)).toContain('data-avatar="/api/avatars/person/9000000000103?v=1"');
-    expect(await rendered({ person: 9_000_000_000_104, name: "member-d", status: null, account: null, inConsole: false, muted: null }, avatars)).toContain('data-avatar="M"');
+    expect(await rendered({ person: 9_000_000_000_103, name: "member-c", status: null, account: null, inConsole: false, muted: null, supervisor: null }, avatars)).toContain('data-avatar="/api/avatars/person/9000000000103?v=1"');
+    expect(await rendered({ person: 9_000_000_000_104, name: "member-d", status: null, account: null, inConsole: false, muted: null, supervisor: null }, avatars)).toContain('data-avatar="M"');
   });
 });
 
@@ -117,7 +127,7 @@ describe("the members tab", () => {
   });
 
   test("stands a member's do-not-wake switch under their row for a reader the receiver would take a writing from, in a messenger's room as in one the console made, never on the reader's own row and nowhere else", () => {
-    expect(sheet).toContain('v-if="mayMute && member.muted !== null && !(member.account !== null && member.account === mine)"');
+    expect(sheet).toContain('v-else-if="member.supervisor === null && mayMute && member.muted !== null && !(member.account !== null && member.account === mine)"');
     expect(sheet).toContain(':model-value="member.muted === true"');
     expect(sheet).toContain('await $fetch<{ muted: boolean }>(at, { method: "PUT" })');
     expect(sheet).toContain('await $fetch(at, { method: "DELETE" });');
@@ -126,10 +136,12 @@ describe("the members tab", () => {
     expect(sheet).toContain('`/api/rooms/${props.chatId}/${key.family}/${key.key}/mutes`');
   });
 
-  test("lists the supervisors standing in the room after its people, each marked as one, with the answering switch in place of the do-not-wake one for the owner who may change the room", () => {
+  test("stands each supervisor once, marked as one: its bot's own row where its bot is among the people, after the people otherwise, with the answering switch in place of the do-not-wake one for the owner who may change the room", () => {
     expect(sheet).toContain('<li v-for="supervisor in supervisors"');
     expect(sheet).toContain(":label=\"$t('members.label.supervisor')\"");
-    expect(sheet).toContain(":aria-label=\"$t('members.aria.answers', { name: supervisor.label })\"");
+    expect(sheet).toContain('<RoomSupervisorAnswers\n          v-if="member.supervisor !== null && props.manages"');
+    expect(sheet).toContain('<RoomSupervisorAnswers\n          v-if="props.manages"');
+    expect(answers).toContain(":aria-label=\"$t('members.aria.answers', { name: props.supervisor.label })\"");
     expect(sheet).toContain("`/api/rooms/${props.chatId}/supervisors/${encodeURIComponent(supervisor.name)}/answering`");
     expect(sheet).toContain('v-if="loaded && members.length === 0 && supervisors.length === 0"');
   });

@@ -20,13 +20,32 @@ const GRANTED = 9_000_000_000_103;
 // A second number the same chat service gives one person.
 const SECOND = 9_000_000_000_111;
 
-// The agency registers agent-a under a label and agent-b under none.
+// The number agent-c's bot account stands under on chat-a, a member of -17; agent-d's stands under one no member of
+// it carries.
+const BOT = 9_000_000_000_131;
+const ELSEWHERE = 9_000_000_000_132;
+
+// The agency registers agent-a under a label and agent-b under none, and holds the bot accounts of agent-c and
+// agent-d.
 let agencyAnswers = true;
-standIn("AGENCY", (one) =>
-  agencyAnswers && one.path === "/supervisors"
-    ? answer({ items: [{ name: "agent-a", label: "Agent A", ownerAccount: 1 }, { name: "agent-b", label: null, ownerAccount: 1 }], more: false })
-    : answer({ code: "failed", error: "Not served here." }, 500)
-);
+const agencyUnit = standIn("AGENCY", (one) => {
+  if (!agencyAnswers) return answer({ code: "failed", error: "Not served here." }, 500);
+  if (one.path === "/supervisors") {
+    return answer({
+      items: [
+        { name: "agent-a", label: "Agent A", ownerAccount: 1 },
+        { name: "agent-b", label: null, ownerAccount: 1 },
+        { name: "agent-c", label: "Agent C", ownerAccount: 1 },
+        { name: "agent-d", label: "Agent D", ownerAccount: 1 }
+      ],
+      more: false
+    });
+  }
+  if (one.path === "/supervisors/agent-c/accounts") return answer({ items: [{ service: "chat-a", number: ` ${BOT} `, secret: "bot.agent-c.chat-a" }] });
+  if (one.path === "/supervisors/agent-d/accounts") return answer({ items: [{ service: "chat-a", number: String(ELSEWHERE), secret: "bot.agent-d.chat-a" }] });
+
+  return answer({ code: "failed", error: "Not served here." }, 500);
+});
 
 const receiver = standIn("RECEIVER", (one) => {
   // The supervisors standing in -12, a room on the record alone: the one it names, and one more it names, turned off.
@@ -40,6 +59,30 @@ const receiver = standIn("RECEIVER", (one) => {
       ],
       more: false,
       ownerVoice: null
+    });
+  }
+  // The supervisors standing in -17, a messenger's room: agent-c by its bot, one of the room's people; agent-d by an
+  // account of its own the room's list does not show; and agent-a, which the room names and which answers in the
+  // owner's account.
+  if (one.path === "/rooms/-17/answerers") {
+    return answer({
+      default: "agent-a",
+      voice: "agent-a",
+      items: [
+        { agentName: "agent-c", defaultAnswerer: false, named: false, byAccount: true, on: true, voice: "own-account" },
+        { agentName: "agent-d", defaultAnswerer: false, named: false, byAccount: true, on: false, voice: "own-account" },
+        { agentName: "agent-a", defaultAnswerer: true, named: true, byAccount: false, on: true, voice: "owner-account" }
+      ],
+      more: false,
+      ownerVoice: null
+    });
+  }
+  if (one.path === "/rooms/-17/members") {
+    return answer({
+      members: [
+        { person: KNOWN, name: "member-a", statusMessage: null },
+        { person: BOT, name: "bot-c", statusMessage: null }
+      ]
     });
   }
   if (one.path === `/rooms/${ROOM}/accounts`) return answer({ accounts: [{ account: "7", addedBy: null, addedAt: 1 }, { account: "12", addedBy: "7", addedAt: 2 }] });
@@ -119,7 +162,7 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => ({ user: { name: "account-1", id: 1 }, sid: "bmo.sid=1", administrator: true });
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const read = readingIn([ROOM, -8, -9, -10, -11, -12, -14, -15, -16], await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get"));
+const read = readingIn([ROOM, -8, -9, -10, -11, -12, -14, -15, -16, -17], await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get"));
 
 describe("a room's members", () => {
   test("stand in the receiver's order with their status lines, a known account marked and everyone else not", async () => {
@@ -127,11 +170,11 @@ describe("a room's members", () => {
 
     expect((await asked(read, { params: { chatId: String(ROOM) } })).answer).toEqual({
       members: [
-        { person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: null },
-        { person: UNKNOWN, name: "member-b", status: null, account: null, inConsole: false, muted: null },
-        { person: GRANTED, name: "member-c", status: null, account: null, inConsole: false, muted: null },
-        { person: null, name: "member-d", status: "status-d", account: null, inConsole: false, muted: null },
-        { person: null, name: "person-12", status: null, account: "12", inConsole: true, muted: null }
+        { person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: null, supervisor: null },
+        { person: UNKNOWN, name: "member-b", status: null, account: null, inConsole: false, muted: null, supervisor: null },
+        { person: GRANTED, name: "member-c", status: null, account: null, inConsole: false, muted: null, supervisor: null },
+        { person: null, name: "member-d", status: "status-d", account: null, inConsole: false, muted: null, supervisor: null },
+        { person: null, name: "person-12", status: null, account: "12", inConsole: true, muted: null, supervisor: null }
       ],
       chatMembers: "listed",
       // A messenger carries the room: its people are let in there, never here.
@@ -158,8 +201,8 @@ describe("a room's members", () => {
   test("of a room no chat service carries are its accounts alone, each by its person's name, its login where none stands, with the supervisors standing in it beside them", async () => {
     expect((await asked(read, { params: { chatId: "-12" } })).answer).toEqual({
       members: [
-        { person: null, name: "person-12", status: null, account: "12", inConsole: true, muted: null },
-        { person: null, name: "account-13", status: null, account: "13", inConsole: true, muted: null }
+        { person: null, name: "person-12", status: null, account: "12", inConsole: true, muted: null, supervisor: null },
+        { person: null, name: "account-13", status: null, account: "13", inConsole: true, muted: null, supervisor: null }
       ],
       chatMembers: "no-service",
       entry: { letIn: true, takeOut: true, messenger: false, leaves: true },
@@ -213,12 +256,47 @@ describe("one account in a room's member list", () => {
 
     const { answer } = await asked(read, { params: { chatId: "-16" } });
 
-    expect(answer?.members).toEqual([{ person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: true }]);
+    expect(answer?.members).toEqual([{ person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: true, supervisor: null }]);
     expect(answer?.mayMute).toBe(true);
 
     // The person is asked under each number the row holds: one of them held back is enough to stand muted.
     const reads = receiver.asked.filter((one) => one.path.includes("/mutes")).map((one) => new URL(`http://x${one.path}`).pathname);
 
     expect(reads).toEqual([`/rooms/-16/members/${KNOWN}/mutes`, `/rooms/-16/members/${SECOND}/mutes`]);
+  });
+});
+
+describe("a supervisor whose bot is one of a room's people", () => {
+  test("stands once, as its bot's row marked with the supervisor, matched by the number its bot account stands under", async () => {
+    agencyUnit.asked.length = 0;
+
+    const { answer } = await asked(read, { params: { chatId: "-17" } });
+    const agentC = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const };
+
+    expect(answer?.members).toEqual([
+      { person: KNOWN, name: "member-a", status: null, account: "7", inConsole: false, muted: null, supervisor: null },
+      { person: BOT, name: "bot-c", status: null, account: null, inConsole: false, muted: null, supervisor: agentC }
+    ]);
+    // agent-c stands no second time after the people; agent-d, whose bot is none of the people listed, and agent-a,
+    // which answers in the owner's account, stand there.
+    expect(answer?.supervisors.map((one) => one.name)).toEqual(["agent-d", "agent-a"]);
+
+    // Only the supervisors standing by an account of their own are asked for their bot accounts.
+    const accounts = agencyUnit.asked.filter((one) => one.path.endsWith("/accounts")).map((one) => one.path).sort();
+
+    expect(accounts).toEqual(["/supervisors/agent-c/accounts", "/supervisors/agent-d/accounts"]);
+  });
+
+  test("stands after the people where the agency does not say its bot accounts", async () => {
+    agencyAnswers = false;
+
+    try {
+      const { answer } = await asked(read, { params: { chatId: "-17" } });
+
+      expect(answer?.members.map((one) => one.supervisor)).toEqual([null, null]);
+      expect(answer?.supervisors.map((one) => one.name)).toEqual(["agent-c", "agent-d", "agent-a"]);
+    } finally {
+      agencyAnswers = true;
+    }
   });
 });
