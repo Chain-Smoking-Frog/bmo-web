@@ -259,7 +259,8 @@ const PLAIN_SECRET = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 async function logins(event: H3Event, method: string, body: Record<string, unknown>): Promise<FallbackView | FallbackChanged> {
   if (method === "GET") {
-    const fallback = await supplyAgency<Partial<FallbackView>>(event, "GET", "/fallback");
+    // The reader's own logins alone, as the relations answer them `owner`, the administrator's no different.
+    const fallback = await supplyAgency<Partial<FallbackView>>(event, "GET", "/fallback?owned=true");
     const empty = emptyFallbackView();
 
     return { active: fallback.active ?? empty.active, accounts: Array.isArray(fallback.accounts) ? fallback.accounts : empty.accounts };

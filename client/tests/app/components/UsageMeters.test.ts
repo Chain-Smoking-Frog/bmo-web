@@ -153,10 +153,10 @@ describe("what the popover holds", () => {
 
   // A mark that stands on every screen leads to what it is about, and a panel opened from one
   // carries the way to that thing's own page. What these figures are read against is the list of
-  // logins, their order and their switches: the platform's at their group on the administrator's screen, and a
-  // member's own on their own supply.
+  // logins, their order and their switches: the reader's own on their own supply, the administrator's as well,
+  // since these figures are their own logins alone.
   test("and the way to the accounts the figures are of", () => {
-    expect(tagOf(':to="administrator ? ACCOUNTS_ADDRESS : OWN_ACCOUNTS_ADDRESS"')).toContain(`:label="$t('usage.label.claude_accounts')"`);
+    expect(tagOf(':to="OWN_ACCOUNTS_ADDRESS"')).toContain(`:label="$t('usage.label.claude_accounts')"`);
   });
 
   test("a window says how long is left of it, and keeps the hour behind that", () => {

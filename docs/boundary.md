@@ -771,7 +771,9 @@ acts for」). A call made for a person carries, beside the console's token, the 
 person:
 
 - **A person's own view of the Claude accounts:** the fallback read and changed, and the fallback and the accounts
-  the usage view reads, so the agency keeps a member to their own accounts.
+  the usage view and the supply tab's own list read, so the agency keeps a member to their own accounts. The usage
+  view and the own list read them `owned`, which the agency answers with the accounts the relations say the person
+  owns, the administrator's included.
 - **Agent management:** every agency call the routes of its five tabs make (에이전트, 역할, 저장소, 등록 모델 and
   모델 파일, each read and each change), the agent list those tabs share with the runs its roles hold now, and what
   an agent's own page reads of the supervisors and the roles, the check of whose agent it is among them. The
@@ -1173,9 +1175,10 @@ for it, and no file or table of that unit is read meanwhile.
   share and reset its `PATCH /accounts/{accountId}` records, and answers none today; the provider the chat agent runs
   on is the `provider` of the supervisor the receiver's default answerer setting names, and each account's name stands in its `GET /fallback` answer (below). So the
   account the chat runs on reads its figures and every other account reads as having no reading, never a figure
-  borrowed from another. No unit counts a login within the account that owns it — the number a screen calls it by is
-  the console's own, counted over that same `GET /fallback` answer of every login the reader is told of, so an account
-  the panel leaves out of its groups is counted all the same (docs/web.md, 「System and organisation」, 「공급」). `GET /usage` grouped by `agent` counts the jobs of each checkout and the tokens they spent, with
+  borrowed from another. No unit numbers a login for a screen — the number a screen calls it by is
+  the console's own, counted once over the whole list it shows, out of that same `GET /fallback` answer of every login
+  the reader is told of, so no two logins of one list share a number and an account the panel leaves out of its groups
+  is counted all the same (docs/web.md, 「System and organisation」, 「공급」). `GET /usage` grouped by `agent` counts the jobs of each checkout and the tokens they spent, with
   the four kinds summed over the jobs that reported them apart and how many jobs, and how many tokens, reported none;
   a checkout whose jobs carry no tokens holds no figure rather than a nought, and a group that names no kinds reads
   as wholly not split. No unit serves a tally by user or the context of a session a

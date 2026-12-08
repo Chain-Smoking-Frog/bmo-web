@@ -3,8 +3,9 @@ import type { Translate } from "./wording";
 // What a Claude login is called on a screen (docs/web.md, 「System and organisation」, the supply tab). The agency names a login
 // it is asked to name in one of two ways: the platform's `claude-NN`, one number past every login the platform holds,
 // and a person's own `u<account>-claude-NN`, their account in front and one past their own. Either is the agency's
-// code, never a word a person reads: a screen numbers the logins of one account against each other instead, from 01,
-// and a name the agency made never stands as it is written. Only a name a person gave stands as they wrote it.
+// code, never a word a person reads: a screen numbers the logins of one list against each other instead, from 01, so
+// no two rows of a list ever read alike, and a name the agency made never stands as it is written. Only a name a
+// person gave stands as they wrote it.
 //
 // This changes nothing of what a login is called inside the agency or how it is addressed: the name, the id and the
 // credential path are read as the agency wrote them and go back as they came. Only the label a person reads is
@@ -46,24 +47,16 @@ export function loginOwnerKey(login: LoginRow): string | null {
   return login.userId === null ? PLATFORM_OWNER : `user:${String(login.userId)}`;
 }
 
-/** The logins of one account, which is what a number is counted against. */
-export function loginsOfOwner(logins: readonly LoginRow[], owner: string | null): LoginRow[] {
-  if (owner === null) return [];
-
-  return logins.filter((one) => loginOwnerKey(one) === owner);
-}
-
-/** Each numbered login's own number, by its id: the logins of one account stood in the order the agency's numbers
- * run and counted from one. A login whose name numbers nothing, and one whose owning account is untold, holds no
- * number here. */
+/** Each numbered login's own number, by its id, counted once over the whole list so that no two of its rows share
+ * one: the logins of one account stand together, the accounts in the order they first appear in the list, each
+ * account's own in the order the agency's numbers run. A login whose name numbers nothing holds no number here. */
 export function loginNumbers(logins: readonly LoginRow[]): Map<string, number> {
-  const ofOwner = new Map<string, LoginRow[]>();
+  const ofOwner = new Map<string | null, LoginRow[]>();
 
   for (const login of logins) {
+    if (namedLoginNumber(login.name) === null) continue;
+
     const owner = loginOwnerKey(login);
-
-    if (owner === null || namedLoginNumber(login.name) === null) continue;
-
     const own = ofOwner.get(owner);
 
     if (own === undefined) ofOwner.set(owner, [login]);
@@ -74,26 +67,26 @@ export function loginNumbers(logins: readonly LoginRow[]): Map<string, number> {
 
   for (const own of ofOwner.values()) {
     own.sort((one, other) => (namedLoginNumber(one.name) ?? 0) - (namedLoginNumber(other.name) ?? 0) || one.name.localeCompare(other.name));
-    own.forEach((login, index) => numbers.set(login.id, index + 1));
+
+    for (const login of own) numbers.set(login.id, numbers.size + 1);
   }
 
   return numbers;
 }
 
-/** The number a login the agency has just named would hold among the logins it stands beside: one past every one of
- * them numbered below it. Null where the name it answered numbers nothing, which leaves the name standing. */
-export function nextLoginNumber(peers: readonly LoginRow[], name: string): number | null {
-  const named = namedLoginNumber(name);
+// The id a login the agency has just named stands under while its number is counted, which no login of the agency's
+// carries.
+const NEW_LOGIN = "\u0000new";
 
-  if (named === null) return null;
+/** The number a login the agency has just named would hold in the list it joins, `owner` being the account it is
+ * added to as a row's `userId` says it. Null where the name it answered numbers nothing, which leaves the name
+ * standing. */
+export function nextLoginNumber(logins: readonly LoginRow[], name: string, owner?: LoginRow["userId"]): number | null {
+  if (namedLoginNumber(name) === null) return null;
 
-  const below = peers.filter((one) => {
-    const own = namedLoginNumber(one.name);
+  const joining: LoginRow = owner === undefined ? { id: NEW_LOGIN, name } : { id: NEW_LOGIN, name, userId: owner };
 
-    return own !== null && own < named;
-  }).length;
-
-  return below + 1;
+  return loginNumbers([...logins, joining]).get(NEW_LOGIN) ?? null;
 }
 
 /** What a screen calls a login: its number within the account that owns it, in the pack's words. A name the agency

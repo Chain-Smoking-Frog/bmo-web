@@ -73,12 +73,12 @@
         <div class="flex flex-col gap-2">
           <!-- Where these figures are settled: which logins the road walks, in what order and
                which of them are on. A mark standing on every screen leads to the page it is
-               about: the platform's accounts at their group for the administrator, and a member's own
-               logins on their own supply page, the figures being each reader's own. -->
+               about: the reader's own logins on their own supply page, the figures being each
+               reader's own, an administrator's no different. -->
           <div class="flex items-center justify-between gap-2">
             <p class="text-sm font-medium text-muted">{{ $t("usage.title.remaining") }}</p>
             <UButton
-              :to="administrator ? ACCOUNTS_ADDRESS : OWN_ACCOUNTS_ADDRESS"
+              :to="OWN_ACCOUNTS_ADDRESS"
               size="sm"
               color="neutral"
               variant="link"
@@ -110,8 +110,7 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { ACCOUNTS_ADDRESS, OWN_ACCOUNTS_ADDRESS } from "~/domain/accounts";
-import { useAdministrator } from "~/domain/access";
+import { OWN_ACCOUNTS_ADDRESS } from "~/domain/accounts";
 import { useReadFailure } from "~/domain/events";
 import { useTitleBarShort } from "~/domain/title-bar";
 import { modeLabel } from "~/domain/status";
@@ -153,8 +152,6 @@ const usageFailure = useReadFailure({
 
 // Each account as a group of its own, and the slot the chat runs on where it is no account.
 const groups = computed(() => usageGroups(usage.value));
-// The administrator reads the platform's accounts; a member reads their own logins alone.
-const administrator = useAdministrator();
 
 // Whose figures the title's are is the agency's answer: the provider the road answers on and the login it walks to
 // now, not the head of the account order.

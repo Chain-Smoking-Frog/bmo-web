@@ -9,7 +9,7 @@ import type { Browser, Locator, Page, Route } from "playwright-core";
 
 // What a reader is told their Claude logins are called (docs/web.md, 「System and organisation」, the supply tab). The agency numbers
 // every login it names one past every login the platform holds, so a person's first login can carry a third number;
-// the screen numbers the logins of one account against each other from 01 and names them in the console's own words.
+// the screen numbers the logins of one list from 01, each account's together, and names them in the console's own words.
 // A reader's own list is read at their node, the platform's at the platform node, and a new sign-in's box is titled by the
 // number the name the agency answered gives the login among the reader's own. The identifiers the agency answers with
 // are what the rows are keyed by and what every write carries, unchanged. Read at a desk's width and a phone's. The
@@ -202,14 +202,14 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
       }
     }, 120_000);
 
-    test(`numbers the platform's own logins apart from another account's on one list, at ${width}px`, async () => {
+    test(`numbers the platform's own logins and another account's on one list with no number twice, at ${width}px`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
 
       try {
         const page = await context.newPage();
 
         // The platform's own three and one person's one, with the platform's second switched off: it is counted all
-        // the same, and each account's own count begins at 01.
+        // the same, the platform's stand together, and the person's one takes the number after them.
         await page.route(/\/api\/fallback$/, (route) =>
           json(route, {
             active: { provider: "claude-code", account: null, accountName: "", accounts: 4, session: null, week: null },
@@ -223,7 +223,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
         );
         await open(page, "/organization?company=platform&tab=supply-credentials#accounts");
 
-        for (const [id, number] of [["acct-a", "01"], ["acct-c", "02"], ["acct-d", "03"], ["acct-b", "01"]] as const) {
+        for (const [id, number] of [["acct-a", "01"], ["acct-c", "02"], ["acct-d", "03"], ["acct-b", "04"]] as const) {
           const row = page.locator(`[data-account="${id}"]`);
 
           await row.waitFor({ timeout: 30_000 });

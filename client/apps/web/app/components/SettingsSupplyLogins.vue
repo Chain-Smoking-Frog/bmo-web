@@ -212,8 +212,9 @@ const shownLogins = computed(() => (logins.value ?? []).filter((one) => one.cred
 const claudeKeys = computed(() => (logins.value ?? []).filter((one) => one.credentialKind === "api-key"));
 const shownKeys = computed(() => (keys.value ?? []).slice().sort((one, other) => (one.road === other.road ? one.place - other.place : one.road.localeCompare(other.road))));
 
-// What the screen calls one of the reader's logins: its number counted among their own, never the number the agency
-// put in its name, which counts every other account's logins among them (docs/web.md, 「System and organisation」, the supply tab).
+// What the screen calls one of the reader's logins: its number counted once over their own list, so no two rows read
+// alike, never the number the agency put in its name, which counts every other account's logins among them
+// (docs/web.md, 「System and organisation」, the supply tab).
 const ownNumbers = computed(() => loginNumbers(shownLogins.value));
 
 function labelOf(login: ClaudeAccountView): string {

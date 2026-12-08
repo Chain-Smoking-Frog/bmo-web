@@ -17,8 +17,8 @@ function providerWord(t: Translate, provider: string): string {
   return roadLabel(t, provider === CLAUDE_CODE ? "claude" : provider);
 }
 
-/** Each Claude login's number within the account that owns it, counted only where the read holds that owner's
- * every login: a person's own, and the platform's in the platform's own read. Every other keeps its stored name. */
+/** Each Claude login's number, counted once over the logins of the read that hold one, so no two read alike: a person's
+ * own, and the platform's in the platform's own read. Every other keeps its stored name. */
 export function credentialNumbers(items: readonly CredentialView[], holder: CredentialHolder): Map<string, number> {
   const logins = items.flatMap((one) => {
     if (one.provider !== CLAUDE_CODE || one.kind === "api-key" || one.name === null) return [];
@@ -31,7 +31,7 @@ export function credentialNumbers(items: readonly CredentialView[], holder: Cred
   return loginNumbers(logins);
 }
 
-/** A credential's label: a Claude login by its number within its owner's, an API key account by its name, a gateway
+/** A credential's label: a Claude login by its number in the read, an API key account by its name, a gateway
  * key as its provider's key at its place — the provider left out where the screen already names it. */
 export function credentialLabel(t: Translate, one: CredentialView, numbers: ReadonlyMap<string, number>, withProvider = true): string {
   if (one.provider === CLAUDE_CODE) return loginText(t, one.name ?? one.reference, numbers.get(one.reference));

@@ -1371,8 +1371,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 ### Usage in the title bar
 
 - **On any screen, what the slot the chat runs on has left stands at the right of the header.** The slot is
-  named — its provider, and the login where the provider holds more than one, by its number within the account that
-  owns it (「System and organisation」, 「공급」) — and beside it stand two
+  named — its provider, and the login where the provider holds more than one, by its number within the list it stands
+  in (「System and organisation」, 「공급」) — and beside it stand two
   windows, **session** (a 5-hour window) and **weekly** (a 7-day window), each as the share remaining, read
   yellow at 40% or under and red at 10% or under.
 - **The slot is the agency's answer, not the screen's pick.** The agency names the agent serving the chat now:
@@ -1399,7 +1399,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   there is nowhere else on the bar to say it.
 - **The panel is each account's remaining usage, then the reader's own usage items.** Every Claude account that is switched
   on, on a provider that is switched on, stands as a group of its own, in the order the agency lists them and
-  under its numbered name, counted within the account that owns it (「System and organisation」, 「공급」) — a group whose login
+  under its numbered name, counted within the list (「System and organisation」, 「공급」) — a group whose login
   the panel is not told the owner of stands under the name it holds — an account or a provider the owner switched
   off answers nothing, so its
   figures are not shown, whichever of them the road last ran on —
@@ -1425,16 +1425,16 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   that does not scroll is drawn where nothing can reach it.
 - **It leads to the accounts.** The panel's own heading carries the way to the Claude 계정 list,
   where the logins and their switches are — what the figures are read against, and the
-  only place any of it is changed. The way is 플랫폼's 공급 with 플랫폼 전체 chosen, at its Claude 계정 group,
-  `/organization?company=platform&tab=supply#accounts`, which opens with that group brought to the top of the body
-  (「System and organisation」, 「공급」), for the administrator; for a member it is their own supply,
-  `/organization?company=me&tab=supply`, where their own logins are, so no member meets a way that would take them
-  home.
-- **A member reads their own logins alone.** The agency answers a person their own Claude logins and nothing of the
-  platform's (its `docs/api.md`, 「accounts」), so a member's bar names the first of their own logins, the one their
-  work goes out on first, with its session and weekly windows, and the panel holds a group for each of their logins;
-  no slot of the platform's, no other account, no road's balance and no worker's spend stand for them. A member who
-  holds no login reads no figure but their own usage items.
+  only place any of it is changed. The way is the reader's own supply, `/organization?company=me&tab=supply`, where
+  their own logins are, for every reader, since the figures are of their own logins alone.
+- **Every reader reads their own logins alone, the administrator too.** The view reads the agency's fallback and
+  accounts `owned` (its `docs/api.md`, 「Who a caller acts for」): the logins the account service's relations say the
+  reader owns, and nothing of the platform's or of another person's, with no exception for the administrator. So
+  the bar names the first of the reader's own logins, the one their work goes out on first, with its session and
+  weekly windows, and the panel holds a group for each of their logins; no slot of the platform's, no other account,
+  no road's balance and no worker's spend stand in it. A reader who holds no login reads no figure but their own
+  usage items. For the administrator the view carries the platform's supply apart — the slot the chat runs on, the
+  roads and every account, as the bullets above read them — and only the platform's screens (플랫폼 계정, 공급자) show it.
 - **A person's own usage items stand under the accounts, for every reader.** A usage item is an address the person
   added that answers usage in the agency's fixed form (the agency's `docs/usage-sources.md`); the platform knows no
   service behind it. Each stands as a group under its name, in the order added: every meter its last reading states
@@ -4150,7 +4150,7 @@ table.
 - **The title bar's limit follows the provider the chat agent runs on.** It shows the provider the default
   answerer's last turn went out on, the login it walks to where that provider holds more than one, and that
   provider's own session and weekly windows as the agency states them; the expanded panel holds a group for every
-  registered Claude account, in the order the agency lists them, each headed by its numbered name and holding its
+  registered Claude account, in the order the agency lists them, each headed by its name numbered within that list and holding its
   own session and weekly figures and reset times (「Usage in the title bar」). An account with no reading still has
   its group, saying so, and a provider that reports no window stands as its name with 「—」.
 - **A privileged Codex is YOLO and never-ask.** A room and job worker allowed all four tools in Claude
@@ -10664,12 +10664,14 @@ none for the hand that may not. No credential and no secret value stands on it.
   sets theirs at their own node. Each group stands for the reader who holds its part — the credits and the spend for
   one holding the unit's credits, 조직 공급 for its heads, the plans for its subscription manager as well — and reads
   on its own.
-- **A Claude login is numbered within the account that owns it,** wherever the tab, the title bar and its panel, the
-  providers list or a road's choices name one. The agency names a login it is asked to name in one of two ways: the
+- **A Claude login is numbered within the list it stands in,** wherever the tab, the title bar and its panel, the
+  providers list or a road's choices name one, so no two logins of one list share a number. The agency names a login
+  it is asked to name in one of two ways: the
   platform's `claude-NN`, one past every login the platform holds, so its number counts other people's logins among
   them, and a person's own `u<account>-claude-NN`, their account in front. Either is the agency's code and never a word
-  a person reads: the screen counts that account's own from 01 instead, in the order those numbers run, and names one
-  「Claude 01번 계정」. The account a login belongs to is the agency's word for it: the person's own number, or the
+  a person reads: the screen counts the list's logins from 01 instead, each owner's together in the order those
+  numbers run and the owners in the order the list first names them, and names one 「Claude 01번 계정」. The account a
+  login belongs to is the agency's word for it: the person's own number, or the
   platform where no person owns it; where the screen is not told, a person's login is theirs by the account its name
   carries. A name the agency made whose account is still untold reads by the number it carries, and only a name a
   person gave stands as they wrote it. What the login is called inside the agency, how it is addressed, and where its

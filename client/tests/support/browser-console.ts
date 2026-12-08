@@ -877,11 +877,13 @@ function gatewayMembers(): Record<string, unknown> {
   };
 }
 
-// Whether an agency call is a person's who does not administer: their own logins alone answer them.
+// Whether an agency call is a person's own logins alone: a person's who does not administer, or anyone's read asked
+// `owned`, which holds what the relations say they own and nothing the administrator sees besides.
 function personAsking(request: Request): string | null {
   const asker = request.headers.get("owner-key");
+  const owned = new URL(request.url).searchParams.get("owned") === "true";
 
-  return asker !== null && !adminUsers.has(asker) ? asker : null;
+  return asker !== null && (owned || !adminUsers.has(asker)) ? asker : null;
 }
 
 // A person's own Claude logins as the agency answers them, under the names it gives a person's: their account in front
@@ -2636,7 +2638,6 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
       return Response.json({ name: CREDENTIAL_AGENT, roads: credentialRoads });
     }
-    if (path === "/fallback" && guideAdministrator !== null && request.headers.get("owner-key") === guideAdministrator) return Response.json({ ...usageFallback(), accounts: [] });
     if (path === "/fallback" && personAsking(request) !== null) {
       const person = personAsking(request)!;
 
@@ -2647,6 +2648,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
         accounts: ownLogins(person).map((one, at) => ({ id: one.id, name: one.name, place: at + 1, enabled: true, credentialKind: "directory", credentialPath: `/srv/claude/${one.id}`, login: "standing", loginEndsAt: null, restUntil: null, userId: Number(person) }))
       });
     }
+    if (path === "/fallback" && guideAdministrator !== null && request.headers.get("owner-key") === guideAdministrator) return Response.json({ ...usageFallback(), accounts: [] });
     if (path === "/fallback") return Response.json(usageFallback());
     if (path === "/gateway-members") return Response.json(gatewayMembers());
     if (path === "/accounts") return Response.json(usageAccounts(personAsking(request)));

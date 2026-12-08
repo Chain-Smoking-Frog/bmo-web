@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { accountUsages, accountWindows, activeUsage, headlineOf, personUsageView, roadUsages, usageView, workerContexts, workerUsages } from "../../../apps/web/server/utils/usage";
+import { accountUsages, accountWindows, activeUsage, headlineOf, personUsageView, platformUsage, roadUsages, workerContexts, workerUsages } from "../../../apps/web/server/utils/usage";
 
 // An entry of the agency's account list, as the mapping takes it.
 type Account = Parameters<typeof accountUsages>[1][number];
@@ -27,8 +27,7 @@ function account(id: string, window: unknown = null): Account {
     models: null,
     basePrompt: null,
     userId: null,
-    node: null,
-    lendable: false
+    node: null
   };
 }
 
@@ -93,8 +92,8 @@ describe("the slot the chat runs on", () => {
   });
 });
 
-// A person who does not administer the platform reads their own logins alone (docs/web.md, 「Usage in the title bar」): the
-// agency answers them their own, the first standing as the slot their work goes out on, and nothing of the platform's.
+// Everyone reads their own logins alone, an administrator included (docs/web.md, 「Usage in the title bar」): the agency
+// answers them their own, the first standing as the slot their work goes out on, and nothing of the platform's.
 describe("a person's own usage", () => {
   test("stands their own logins, the first as their slot with its windows, and no worker, road or other slot", () => {
     // A person's fallback answer names no slot of the platform's and lists their own logins alone.
@@ -105,11 +104,11 @@ describe("a person's own usage", () => {
     expect(view.active?.session?.utilization).toBe(0.42);
     expect(view.active?.week?.utilization).toBe(0.99);
     expect(view.accounts.map((one) => one.id)).toEqual(["own-1"]);
-    expect([view.roads, view.agents, view.contexts]).toEqual([[], [], []]);
+    expect([view.roads, view.agents, view.contexts, view.platform]).toEqual([[], [], [], null]);
   });
 
   test("names no slot where the person holds no login", () => {
-    expect(personUsageView({ routes: [], active: null, accounts: [] }, [])).toEqual({ active: null, roads: [], accounts: [], agents: [], contexts: [] });
+    expect(personUsageView({ routes: [], active: null, accounts: [] }, [])).toEqual({ active: null, roads: [], accounts: [], agents: [], contexts: [], platform: null });
   });
 });
 
@@ -164,13 +163,13 @@ describe("each account's windows", () => {
     expect(accountUsages(answer, [account("a"), account("b"), account("c")], null).map((one) => one.id)).toEqual(["a", "c"]);
     expect(accountUsages(answer, [account("a"), account("b"), account("c")], null, new Set(["claude-code"]))).toEqual([]);
     expect(accountUsages(answer, [account("a")], null, new Set(["provider-x"])).map((one) => one.id)).toEqual(["a"]);
-    expect(usageView(answer, [account("a"), account("b")], { groups: [], after: 0, before: 1 }, null, new Set()).accounts.map((one) => one.id)).toEqual(["a"]);
+    expect(platformUsage(answer, [account("a"), account("b")], null, new Set()).accounts.map((one) => one.id)).toEqual(["a"]);
   });
 
-  // The number the screen gives a login is counted within the account that owns it, over every login the reader is
-  // told of — a login whose figures are left out is counted all the same, so the number never moves with the panel
-  // (docs/web.md, 「System and organisation」, the supply tab).
-  test("each account carries the number its own account counts it as", () => {
+  // The number the screen gives a login is counted once over every login the reader is told of, so no two read alike —
+  // a login whose figures are left out is counted all the same, so the number never moves with the panel (docs/web.md,
+  // 「System and organisation」, the supply tab).
+  test("each account carries the number the list counts it as", () => {
     const answer = {
       routes: [],
       active: { provider: "claude-code", account: "p3", accountName: "claude-07", accounts: 4 },
@@ -186,12 +185,12 @@ describe("each account's windows", () => {
     expect(accounts.map((one) => [one.id, one.name, one.loginNumber])).toEqual([
       ["p1", "claude-01", 1],
       ["p3", "claude-07", 3],
-      ["o1", "claude-03", 1]
+      ["o1", "claude-03", 4]
     ]);
     expect(activeUsage(answer)?.loginNumber).toBe(3);
   });
 
-  test("a login whose owner the answer does not state, or whose name numbers nothing, is numbered as nothing", () => {
+  test("a login whose name numbers nothing is numbered as nothing, and one whose owner is untold by its place", () => {
     const answer = {
       routes: [],
       accounts: [
@@ -200,7 +199,7 @@ describe("each account's windows", () => {
       ]
     };
 
-    expect(accountUsages(answer, [account("untold"), account("hand")], null).map((one) => one.loginNumber)).toEqual([null, null]);
+    expect(accountUsages(answer, [account("untold"), account("hand")], null).map((one) => one.loginNumber)).toEqual([1, null]);
   });
 
   test("an account the fallback does not name stands under its id", () => {
@@ -271,8 +270,8 @@ describe("a provider's own road", () => {
   });
 });
 
-describe("the whole view", () => {
+describe("the platform's supply", () => {
   test("with nothing answered is empty, and says nothing of any figure", () => {
-    expect(usageView({ routes: [], answering: false }, [], { groups: [], after: 0, before: 1 })).toEqual({ active: null, roads: [], accounts: [], agents: [], contexts: [] });
+    expect(platformUsage({ routes: [], answering: false }, [])).toEqual({ active: null, roads: [], accounts: [] });
   });
 });

@@ -87,7 +87,7 @@ export function accountLoginText(t: Translate, account: ClaudeAccountView, now: 
 }
 
 // The logins a work key may be put on: the automatic choice, which walks the account order, then every account
-// under the name its screen gives it — its number within the account that owns it, where the console counts one
+// under the name its screen gives it — its number in the list, where the console counts one
 // (docs/web.md, 「System and organisation」, the supply tab). One they turned off stands disabled with that as its reason.
 export function accountChoices(t: Translate, accounts: readonly ClaudeAccountView[]): CellChoice[] {
   const numbers = loginNumbers(accounts);

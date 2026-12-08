@@ -4,7 +4,6 @@ import {
   loginNumbers,
   loginOwnerKey,
   loginText,
-  loginsOfOwner,
   namedLoginNumber,
   nextLoginNumber,
   PLATFORM_OWNER
@@ -15,9 +14,9 @@ import type { LoginRow } from "../../apps/web/shared/claude-logins";
 
 // What the console calls one of a reader's Claude logins (docs/web.md, 「System and organisation」, the supply tab). The agency names
 // a login it names itself in one of two ways: the platform's `claude-NN`, one past every login the platform holds, and
-// a person's own `u<account>-claude-NN`, their account in front. The screen counts the logins of one account against
-// each other from one; a name the agency made is never a word a reader is shown, and only a name a person gave stands
-// as it is written. Nothing of the name, the id or the owner is changed here.
+// a person's own `u<account>-claude-NN`, their account in front. The screen counts the logins of one list from one, so
+// no two rows of it read alike; a name the agency made is never a word a reader is shown, and only a name a person gave
+// stands as it is written. Nothing of the name, the id or the owner is changed here.
 
 function login(id: string, name: string, userId: number | null = null): LoginRow {
   return { id, name, userId };
@@ -25,63 +24,55 @@ function login(id: string, name: string, userId: number | null = null): LoginRow
 
 const UNTOLD: LoginRow = { id: "untold", name: "claude-04" };
 
-describe("a login's number within its own account", () => {
+describe("a login's number within its list", () => {
   test("runs in the order the agency's numbers stand, not the order the rows walk", () => {
     const rows = [login("a", "claude-07", 7), login("b", "claude-03", 7), login("c", "claude-05", 7)];
 
     expect([...loginNumbers(rows).entries()]).toEqual([["b", 1], ["c", 2], ["a", 3]]);
   });
 
-  test("counts the platform's own logins apart from a person's, though one list carries both", () => {
-    const rows = [login("p1", "claude-01"), login("o1", "claude-02", 1), login("p2", "claude-03")];
+  test("never gives two logins of one list the same number, whoever owns each", () => {
+    const rows = [login("p1", "claude-01"), login("o1", "claude-01", 1), login("p2", "claude-03"), login("u70", "u70-claude-01", 70), login("u72", "u72-claude-01", 72)];
     const numbers = loginNumbers(rows);
 
-    expect(numbers.get("p1")).toBe(1);
-    expect(numbers.get("p2")).toBe(2);
-    expect(numbers.get("o1")).toBe(1);
+    // The accounts stand in the order they first appear, each one's own logins together.
+    expect([...numbers.entries()]).toEqual([["p1", 1], ["p2", 2], ["o1", 3], ["u70", 4], ["u72", 5]]);
+    expect(new Set(rows.map((one) => loginText(wording, one.name, numbers.get(one.id)))).size).toBe(rows.length);
   });
 
-  test("counts nothing for a login whose name numbers nothing, nor for one whose owner the screen is not told", () => {
+  test("counts nothing for a login whose name numbers nothing, and counts one whose owner is untold among the rest", () => {
     const rows = [login("kept", "work-machine"), UNTOLD, login("first", "claude-01")];
     const numbers = loginNumbers(rows);
 
     expect(numbers.has("kept")).toBe(false);
-    expect(numbers.has("untold")).toBe(false);
-    expect(numbers.get("first")).toBe(1);
+    expect([numbers.get("untold"), numbers.get("first")]).toEqual([1, 2]);
     expect(loginText(wording, "work-machine", numbers.get("kept") ?? null)).toBe("work-machine");
-    // The one whose owner is untold still reads by the number its name carries, never by the name.
-    expect(loginText(wording, UNTOLD.name, numbers.get("untold") ?? null)).toBe(wording("supply.label.login_numbered", { number: "04" }));
   });
 
-  test("tells the platform's own logins apart as one account and hands them to a box that adds one", () => {
-    const rows = [login("p1", "claude-01"), login("o1", "claude-02", 1), login("p2", "claude-03")];
-
+  test("tells the platform's own logins apart from a person's", () => {
     expect(loginOwnerKey(login("p1", "claude-01"))).toBe(PLATFORM_OWNER);
+    expect(loginOwnerKey(login("o1", "claude-02", 1))).toBe("user:1");
     expect(loginOwnerKey(UNTOLD)).toBeNull();
-    expect(loginsOfOwner(rows, PLATFORM_OWNER).map((one) => one.id)).toEqual(["p1", "p2"]);
-    expect(loginsOfOwner(rows, loginOwnerKey(login("o1", "claude-02", 1)))).toEqual([login("o1", "claude-02", 1)]);
-    expect(loginsOfOwner(rows, null)).toEqual([]);
   });
 });
 
 describe("a person's own login, which the agency names with their account in front", () => {
-  test("reads by its number among that person's own, whatever id it is addressed by", () => {
+  test("reads by its number in the list, whatever id it is addressed by", () => {
     const rows = [login("u5-claude-02", "u5-claude-02", 5), login("claude-04", "u5-claude-01", 5), login("p1", "claude-01"), login("u9-claude-01", "u9-claude-01", 9)];
     const numbers = loginNumbers(rows);
 
-    expect([numbers.get("claude-04"), numbers.get("u5-claude-02"), numbers.get("p1"), numbers.get("u9-claude-01")]).toEqual([1, 2, 1, 1]);
-    expect(rows.map((one) => loginText(wording, one.name, numbers.get(one.id)))).toEqual(["02", "01", "01", "01"].map((number) => wording("supply.label.login_numbered", { number })));
+    expect([numbers.get("claude-04"), numbers.get("u5-claude-02"), numbers.get("p1"), numbers.get("u9-claude-01")]).toEqual([1, 2, 3, 4]);
+    expect(rows.map((one) => loginText(wording, one.name, numbers.get(one.id)))).toEqual(["02", "01", "03", "04"].map((number) => wording("supply.label.login_numbered", { number })));
   });
 
-  test("is counted among its person's own by the account its name carries where the screen is not told whose it is", () => {
-    const rows: LoginRow[] = [{ id: "later", name: "u5-claude-03" }, { id: "first", name: "u5-claude-01" }, { id: "other", name: "u9-claude-02" }];
+  test("stands beside its person's own by the account its name carries where the screen is not told whose it is", () => {
+    const rows: LoginRow[] = [{ id: "later", name: "u5-claude-03" }, { id: "other", name: "u9-claude-02" }, { id: "first", name: "u5-claude-01" }];
 
     expect(loginOwnerKey(rows[0]!)).toBe("user:5");
-    expect([...loginNumbers(rows).entries()]).toEqual([["first", 1], ["later", 2], ["other", 1]]);
-    expect(loginsOfOwner(rows, "user:5").map((one) => one.id)).toEqual(["later", "first"]);
+    expect([...loginNumbers(rows).entries()]).toEqual([["first", 1], ["later", 2], ["other", 3]]);
   });
 
-  test("gives a new sign-in's name its number among the person's own", () => {
+  test("gives a new sign-in's name its number in the list it joins", () => {
     const own = [login("a", "u5-claude-01", 5), login("b", "u5-claude-02", 5)];
 
     expect(nextLoginNumber(own, "u5-claude-03")).toBe(3);
@@ -97,9 +88,15 @@ describe("a sign-in the agency has just named", () => {
   test("takes the number its name gives it among the logins it will stand beside", () => {
     const own = [login("a", "claude-03", 7), login("b", "claude-05", 7)];
 
-    expect(nextLoginNumber(own, "claude-07")).toBe(3);
-    expect(nextLoginNumber(own, "claude-04")).toBe(2);
+    expect(nextLoginNumber(own, "claude-07", 7)).toBe(3);
+    expect(nextLoginNumber(own, "claude-04", 7)).toBe(2);
     expect(nextLoginNumber([], "claude-03")).toBe(1);
+  });
+
+  test("a platform login added among a list counts past every login standing ahead of the platform's", () => {
+    const rows = [login("p1", "claude-01"), login("o1", "claude-01", 1)];
+
+    expect(nextLoginNumber(rows, "claude-02", null)).toBe(2);
   });
 
   test("has no number when its name carries none, which leaves the name standing", () => {

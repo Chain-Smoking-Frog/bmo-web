@@ -146,7 +146,7 @@ function windowsOf(slot: { session: HeadlineWindow | null; week: HeadlineWindow 
 // Every registered account as a group of its own, in the agency's order, each with its own windows. Where the chat
 // runs on a provider that holds no login, that slot is a group of its own ahead of them; and each provider's own
 // road that keeps a balance stands after them, under the provider's label.
-export function usageGroups(view: UsageView): UsageGroup[] {
+export function usageGroups(view: Pick<UsageView, "active" | "roads" | "accounts">): UsageGroup[] {
   const active = view.active;
   const slot: UsageGroup[] =
     active === null || active.account !== null
@@ -178,6 +178,12 @@ export interface UsageFiguresRead {
 }
 
 /** The group of one account, by its id; none where the panel holds no figures for it. */
+/** The platform's supply as groups, for the administrator's platform screens: its slot, every account it lists and
+ * each road that keeps a balance; none where the read carries no platform part, as a member's does not. */
+export function platformGroups(view: UsageView): UsageGroup[] {
+  return view.platform === null ? [] : usageGroups(view.platform);
+}
+
 export function accountGroup(groups: readonly UsageGroup[], account: string): UsageGroup | null {
   return groups.find((group) => group.account === account) ?? null;
 }
@@ -537,5 +543,5 @@ export function unsplitText(t: Translate, tallies: readonly UsageTally[]): strin
 }
 
 export function emptyUsage(): UsageView {
-  return { active: null, roads: [], accounts: [], agents: [], contexts: [] };
+  return { active: null, roads: [], accounts: [], agents: [], contexts: [], platform: null };
 }

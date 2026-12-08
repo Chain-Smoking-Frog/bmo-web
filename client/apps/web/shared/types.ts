@@ -2049,16 +2049,31 @@ export interface UsageSource {
   failedAt: number | null;
 }
 
-export interface UsageView {
+// The platform's supply as a platform screen reads it: the slot the chat runs on, each provider's road that keeps a
+// balance, and every account the platform lists.
+export interface PlatformUsage {
   // Null where the agency names no slot.
   active: ActiveUsage | null;
   // Each provider's own road that keeps a balance, in the order the agency lists the providers.
   roads: RoadUsage[];
   // In the order the agency lists them.
   accounts: AccountUsage[];
+}
+
+// What the reader's own usage is: the logins the relations answer them owner of and nothing of anyone else's, an
+// administrator's the same, with the platform's supply apart for the administrator's platform screens.
+export interface UsageView {
+  // The first of the reader's own logins, the slot their own work goes out on; null where they hold none.
+  active: ActiveUsage | null;
+  // The reader's own roads that keep a balance; none, since a road is the platform's.
+  roads: RoadUsage[];
+  // The reader's own logins, in the order the agency lists them.
+  accounts: AccountUsage[];
   // What each worker's jobs have spent over the week, only where the agency carries a figure.
   agents: AgentTokenUsage[];
   contexts: AgentContext[];
+  // The platform's supply, for an administrator alone; null for anyone else.
+  platform: PlatformUsage | null;
 }
 
 // Every answer that depends on the bot's control API says whether the bot answered at all,

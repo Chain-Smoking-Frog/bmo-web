@@ -2,7 +2,7 @@ import { loginNumbers } from "#shared/claude-logins";
 
 import type { components } from "@agency/client/schema";
 import type { LoginRow } from "#shared/claude-logins";
-import type { AccountUsage, ActiveUsage, AgentContext, AgentTokenUsage, HeadlineWindow, RoadUsage, UsageBalance, UsageSource, UsageSourceMeter, UsageView } from "#shared/types";
+import type { AccountUsage, ActiveUsage, AgentContext, AgentTokenUsage, HeadlineWindow, PlatformUsage, RoadUsage, UsageBalance, UsageSource, UsageSourceMeter, UsageView } from "#shared/types";
 
 type Schemas = components["schemas"];
 
@@ -303,9 +303,9 @@ export function workerContexts(usage: Schemas["Usage"]): AgentContext[] {
   });
 }
 
-/** What a person who does not administer the platform reads in the title bar (docs/web.md, 「Usage in the title bar」): their
- * own logins alone, as the agency answers a person, the first of them standing as the slot their own work goes out on,
- * and no other account, no worker's spend and no road of the platform's. */
+/** What anyone reads as their own usage in the title bar (docs/web.md, 「Usage in the title bar」): their own logins
+ * alone, as the agency answers a person's `owned` read, the first of them standing as the slot their own work goes out
+ * on, and no other account, no worker's spend and no road of the platform's. */
 export function personUsageView(fallback: unknown, accounts: readonly Schemas["Account"][]): UsageView {
   const own = accountUsages(fallback, accounts, null);
   const first = own[0];
@@ -318,27 +318,26 @@ export function personUsageView(fallback: unknown, accounts: readonly Schemas["A
     roads: [],
     accounts: own,
     agents: [],
-    contexts: []
+    contexts: [],
+    platform: null
   };
 }
 
-/** The whole view out of the three answers, the provider the chat agent runs on and the providers switched off. */
-export function usageView(
+/** The platform's supply out of the platform's answers, the provider the chat agent runs on and the providers switched
+ * off. */
+export function platformUsage(
   fallback: unknown,
   accounts: readonly Schemas["Account"][],
-  usage: Schemas["Usage"],
   chatProvider: string | null = null,
   providersOff: ReadonlySet<string> = new Set(),
   providers: readonly unknown[] = []
-): UsageView {
+): PlatformUsage {
   const active = activeUsage(fallback, chatProvider);
 
   return {
     active,
     roads: roadUsages(providers, active),
-    accounts: accountUsages(fallback, accounts, active, providersOff),
-    agents: workerUsages(usage),
-    contexts: workerContexts(usage)
+    accounts: accountUsages(fallback, accounts, active, providersOff)
   };
 }
 

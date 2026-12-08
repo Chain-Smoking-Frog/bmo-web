@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { agentUsage, figureText, kindFigures, kindsKnown, usageOver, knownMode, limitless, liveWindow, loudestTone, resetClock, resetDay, resetText, shareText, shareTone, slotLoginText, titleAccountLabel, titleWindows, tokenText, totalText, unsplitText, untilText, usageBar, usageGroups, windowLabel, moneyText, requestsLabel, requestsText, accountGroup, providerGroups, requestsPercent } from "../../../apps/web/app/domain/usage";
+import { agentUsage, figureText, kindFigures, kindsKnown, usageOver, knownMode, limitless, liveWindow, loudestTone, resetClock, resetDay, resetText, shareText, shareTone, slotLoginText, titleAccountLabel, titleWindows, tokenText, totalText, unsplitText, untilText, usageBar, usageGroups, platformGroups, windowLabel, moneyText, requestsLabel, requestsText, accountGroup, providerGroups, requestsPercent } from "../../../apps/web/app/domain/usage";
 
 import type { AccountUsage, ActiveUsage, AgentTokenUsage, HeadlineWindow, UsageView } from "../../../apps/web/shared/types";
 import type { UsageBar, UsageSegment } from "../../../apps/web/app/domain/usage";
@@ -352,7 +352,7 @@ describe("the panel's groups", () => {
   }
 
   function view(over: Partial<UsageView> = {}): UsageView {
-    return { active: null, roads: [], accounts: [], agents: [], contexts: [], ...over };
+    return { active: null, roads: [], accounts: [], agents: [], contexts: [], platform: null, ...over };
   }
 
   test("each account holds its own windows alone, session first, in the agency's order", () => {
@@ -382,6 +382,16 @@ describe("the panel's groups", () => {
 
   test("nothing at all where the agency names no slot and lists no account", () => {
     expect(usageGroups(view())).toEqual([]);
+  });
+
+  // The platform's screens read the platform's part alone, never the reader's own logins.
+  test("of the platform stand on the platform's part, and are none for a reader who has none", () => {
+    const own = [account("own")];
+
+    expect(platformGroups(view({ accounts: own }))).toEqual([]);
+    expect(platformGroups(view({ accounts: own, platform: { active: null, roads: [], accounts: [account("a")] } }))).toEqual(
+      usageGroups(view({ accounts: [account("a")] }))
+    );
   });
 
   // The providers tab stands each group where it belongs: an account's on that account's row of the list beside it,
@@ -502,7 +512,7 @@ describe("a balance", () => {
 
   test("stands in the slot's group of the panel", () => {
     const balance = { amount: 1, currency: "USD", seenAt: 0, requests: null };
-    const groups = usageGroups({ active: { provider: "provider-x", label: "Provider X", account: null, accountName: null, loginNumber: null, logins: 0, session: null, week: null, balance }, roads: [], accounts: [], agents: [], contexts: [] });
+    const groups = usageGroups({ active: { provider: "provider-x", label: "Provider X", account: null, accountName: null, loginNumber: null, logins: 0, session: null, week: null, balance }, roads: [], accounts: [] });
 
     expect(groups[0]?.balance).toEqual(balance);
   });
@@ -510,7 +520,7 @@ describe("a balance", () => {
   test("of a provider's own road stands as a group of its own after the accounts, under the provider's label", () => {
     const balance = { amount: 9.55, currency: "USD", seenAt: 0, requests: { used: 12, limit: 1000, left: 988, scope: "free-models" } };
     const account = { id: "a", name: "Account A", loginNumber: null, provider: "claude-code", label: "Claude Code", session: null, week: null, balance: null };
-    const groups = usageGroups({ active: null, roads: [{ provider: "provider-y", label: "Provider Y", balance }], accounts: [account], agents: [], contexts: [] });
+    const groups = usageGroups({ active: null, roads: [{ provider: "provider-y", label: "Provider Y", balance }], accounts: [account] });
 
     expect(groups.map((group) => group.id)).toEqual(["a", "road:provider-y"]);
     expect(groups[1]).toMatchObject({ provider: "provider-y", label: "Provider Y", name: null, windows: [], balance });

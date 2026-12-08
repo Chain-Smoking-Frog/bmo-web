@@ -9,10 +9,11 @@ import type { UsageView } from "../../../apps/web/shared/types";
 // The tester signed in is a platform administrator, as the relation store answers it.
 testerAdministers();
 
-// The usage view as the agency answers it: the fallback for the slot the chat runs on and the accounts' names, the
-// account list for each account's window, and the usage grouped by worker over the last week. The fallback and the
-// account list are read for the person signed in, and every other read as the deployment's own (docs/boundary.md,
-// 「Calls the console makes」).
+// The usage view as the agency answers it: the reader's own logins out of the fallback and the account list read
+// `owned`, and for the administrator the platform's part apart: the fallback for the slot the chat runs on and the
+// accounts' names, the account list for each account's window, and the usage grouped by worker over the last week.
+// The fallback and the account list are read for the person signed in, and every other read as the deployment's own
+// (docs/boundary.md, 「Calls the console makes」).
 
 const globals: Record<string, unknown> = globalThis;
 
@@ -22,7 +23,23 @@ let empty = false;
 // The provider the default answerer runs on now, which is the provider the chat runs on.
 let chatProvider = "provider-x";
 
+// Whether a read asks for the reader's own accounts alone.
+const owned = (path: string): boolean => new URL(`http://unit${path}`).searchParams.get("owned") === "true";
+
 const agency = standIn("AGENCY", (call) => {
+  if (call.path.startsWith("/fallback") && owned(call.path)) {
+    return answer(empty ? { routes: [], answering: false } : { routes: [], answering: false, active: null, accounts: [{ id: "own", name: "u1-claude-01", userId: 1 }] });
+  }
+
+  if (call.path.startsWith("/accounts") && owned(call.path)) {
+    return answer({
+      items: empty
+        ? []
+        : [{ id: "own", provider: "claude-code", userName: 1, held: true, home: "/logins/own", window: null, restUntil: null, credentialKind: "directory", endpointUrl: null, keyFile: null, models: null, basePrompt: null }],
+      more: false
+    });
+  }
+
   if (call.path.startsWith("/fallback")) {
     return answer(
       empty
@@ -81,14 +98,22 @@ const WEEK_B = {
 };
 
 describe("the usage view", () => {
-  test("names the slot the chat runs on and every account, and borrows no figure for an account with none", async () => {
+  // The administrator's own part is their own logins alone, as every person's is: no login of the platform's or of
+  // another person's stands in it, and the platform's supply stands apart for the platform screens.
+  test("stands the administrator's own logins alone, and the platform's slot and every account apart", async () => {
     empty = false;
 
-    expect((await asked(handler, {})).answer).toMatchObject({
-      active: { provider: "provider-x", label: "Provider X", account: null, accountName: null, logins: 0, session: null, week: null, balance: null },
+    const view = (await asked(handler, {})).answer;
+
+    expect(view?.accounts.map((one) => one.id)).toEqual(["own"]);
+    expect(view).toMatchObject({
       roads: [],
-      accounts: [{ id: "a", name: "Account A", provider: "claude-code", label: "claude-code", session: null, week: null, balance: null }],
-      contexts: []
+      contexts: [],
+      platform: {
+        active: { provider: "provider-x", label: "Provider X", account: null, accountName: null, logins: 0, session: null, week: null, balance: null },
+        roads: [],
+        accounts: [{ id: "a", name: "Account A", provider: "claude-code", label: "claude-code", session: null, week: null, balance: null }]
+      }
     });
   });
 
@@ -103,7 +128,7 @@ describe("the usage view", () => {
     chatProvider = "provider-y";
 
     try {
-      expect((await asked(handler, {})).answer?.active).toEqual({
+      expect((await asked(handler, {})).answer?.platform?.active).toEqual({
         provider: "provider-y", label: "provider-y", account: null, accountName: null, loginNumber: null, logins: 0, session: null, week: null, balance: null
       });
     } finally {
@@ -128,11 +153,19 @@ describe("the usage view", () => {
   test("with nothing to name stands empty", async () => {
     empty = true;
 
-    expect((await asked(handler, {})).answer).toEqual({ active: null, roads: [], accounts: [], agents: [], contexts: [] });
+    expect((await asked(handler, {})).answer).toEqual({
+      active: null,
+      roads: [],
+      accounts: [],
+      agents: [],
+      contexts: [],
+      platform: { active: null, roads: [], accounts: [] }
+    });
   });
 
-  // A member reads their own logins alone, as the agency answers a person (docs/web.md, 「Usage in the title bar」): the
-  // fallback and the accounts are read as the member, and nothing of the platform's is read for them at all.
+  // A member reads their own logins alone, as the agency answers a person's `owned` read (docs/web.md, 「Usage in the
+  // title bar」): the fallback and the accounts are read as the member, and nothing of the platform's is read for them
+  // at all.
   test("reads the fallback and the accounts as the member signed in, and nothing of the platform's", async () => {
     empty = false;
     globals.requireUserSession = async () => ({ sid: "session-a", user: { id: 12, name: "member-d" }, administrator: false });
@@ -151,7 +184,8 @@ describe("the usage view", () => {
       usage: []
     });
     // No worker's spend, no road of the platform's, and the slot is the first of the logins the agency answered them.
-    expect([view?.agents, view?.roads]).toEqual([[], []]);
+    expect([view?.agents, view?.roads, view?.platform]).toEqual([[], [], null]);
+    expect(agency.asked.every((call) => owned(call.path))).toBe(true);
     expect(view?.active?.account ?? null).toBe(view?.accounts[0]?.id ?? null);
   });
 });

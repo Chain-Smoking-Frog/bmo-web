@@ -36,7 +36,7 @@ import { useProviders } from "~/domain/axes";
 import { ORGANIZATION_UNITS_KEY, PERSON_NODE, organizationLinkAddress } from "~/domain/organization";
 import { API_KEY_KIND } from "~/domain/secret-form";
 import { useAccountNames } from "~/domain/nodes";
-import { usageGroups } from "~/domain/usage";
+import { platformGroups } from "~/domain/usage";
 import { useUsageRead } from "~/domain/usage-read";
 
 import type { FallbackView, SecretList } from "#shared/types";
@@ -53,9 +53,10 @@ async function rereadFallback(): Promise<void> {
   await refreshFallback();
 }
 
-// What each account has left, read as the title bar's panel reads it and under the same key.
+// What each of the platform's accounts has left, read under the title bar's panel's key: the platform's part of it,
+// which the administrator alone is answered.
 const { usage, now, initial } = useUsageRead();
-const accountsUsage = computed<UsageFiguresRead>(() => ({ groups: usageGroups(usage.value), now: now.value, initial: initial.value }));
+const accountsUsage = computed<UsageFiguresRead>(() => ({ groups: platformGroups(usage.value), now: now.value, initial: initial.value }));
 
 // The providers that read their own key from a file of the platform administrator's space.
 const keyed = computed(() => (providers.value ?? []).filter((one) => one.keyFile !== null));

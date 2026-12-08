@@ -110,7 +110,7 @@ import { CELL_TEXT, CELL_TEXT_LINE } from "~/domain/settings-cells";
 import { useReadFailure } from "~/domain/events";
 import { useAccountNames } from "~/domain/nodes";
 import { roadOwner, roadOwnerLine } from "~/domain/supply";
-import { providerGroups, usageGroups } from "~/domain/usage";
+import { platformGroups, providerGroups } from "~/domain/usage";
 import { useUsageRead } from "~/domain/usage-read";
 
 import type { ProviderFormView, ProviderView } from "#shared/axes";
@@ -143,10 +143,10 @@ const owners = computed(() => new Map((providers.value ?? []).flatMap((one) => {
 const { data: fallback } = useFetch<FallbackView>("/api/fallback", { key: "fallback", lazy: true, server: false, default: emptyFallbackView });
 
 
-// What every provider and account has left, read as the title bar's panel reads it and under the same key, so both
-// stand the same figures; a failed read is said once above the groups and keeps what was read last.
+// What every provider and account of the platform's has left, read under the title bar's panel's key as its platform
+// part; a failed read is said once above the groups and keeps what was read last.
 const { usage, now, refresh: rereadUsage, error: usageError, reading: usageReading } = useUsageRead();
-const groups = computed(() => usageGroups(usage.value));
+const groups = computed(() => platformGroups(usage.value));
 // The accounts the Claude accounts list carries, on the organisation screen's supply tab.
 const listedAccounts = computed(() => new Set(fallback.value.accounts.map((account) => account.id)));
 const usageFailureText = computed(() => failureText(usageError.value, t("usage.error.read_failed")));

@@ -145,7 +145,7 @@
 
 <script setup lang="ts">
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
-import { loginNumbers, loginText, loginsOfOwner, nextLoginNumber, PLATFORM_OWNER } from "#shared/claude-logins";
+import { loginNumbers, loginText, nextLoginNumber } from "#shared/claude-logins";
 import { ACCOUNT_KINDS, ACCOUNTS_GROUP, SIGN_IN_KIND, accountLoginText, accountMark } from "~/domain/accounts";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { usePolling } from "~/domain/polling";
@@ -241,9 +241,8 @@ function standingText(account: ClaudeAccountView): string {
   return accountLoginText(t, account, now.value);
 }
 
-// What the screen calls one of the accounts: its number counted among the logins of the account that owns it, the
-// platform's own apart from the administrator's, never the number the agency put in its name (docs/web.md,
-// 「System and organisation」, the supply tab).
+// What the screen calls one of the accounts: its number counted once over the whole list, so no two rows read alike,
+// never the number the agency put in its name (docs/web.md, 「System and organisation」, the supply tab).
 const ownNumbers = computed(() => loginNumbers(shown.value));
 
 // A unit by its path from its company, itself last, as a move's destination reads; none where no read holds it.
@@ -264,11 +263,11 @@ function labelOf(account: ClaudeAccountView): string {
 }
 
 // The number a sign-in's answered name gives the login: a re-sign-in keeps its own, and a login added here is the
-// platform's own, counted against the platform's own logins.
+// platform's own, counted into the list it joins.
 function signInNumber(body: { account: string } | { name: string } | Record<string, never>, answered: string): number | null {
   const pinned = "account" in body ? props.accounts.find((one) => one.id === body.account) ?? null : null;
 
-  return (pinned === null ? nextLoginNumber(loginsOfOwner(shown.value, PLATFORM_OWNER), answered) : ownNumbers.value.get(pinned.id)) ?? null;
+  return (pinned === null ? nextLoginNumber(shown.value, answered, null) : ownNumbers.value.get(pinned.id)) ?? null;
 }
 
 function menuOf(account: ClaudeAccountView): DropdownMenuItem[] {
