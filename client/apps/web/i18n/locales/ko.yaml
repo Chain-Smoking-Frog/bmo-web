@@ -739,7 +739,6 @@ room:
     quote_edit: 덧붙인 말 수정
     quote_delete: 인용 삭제
   label:
-    bot_in_room: "이 방에 봇이 있음 · 봇으로 답함"
     presence_away: 자리 비움
     presence_last_seen: "최근 접속 {ago} 전"
     presence_online: 온라인
@@ -2491,7 +2490,6 @@ members:
   title:
     let_in: 대화상대 추가
   label:
-    messenger_room: 대화상대는 메신저에서 직접 추가합니다.
     console_user: 콘솔 사용자
     none: 대화상대 없음
     no_service: 채팅 서비스가 없는 방입니다.

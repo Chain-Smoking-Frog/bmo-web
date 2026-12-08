@@ -732,7 +732,6 @@ room:
     quote_edit: Edit comment
     quote_delete: Delete quote
   label:
-    bot_in_room: "Its bot is in this room · Answers as its bot"
     presence_away: Away
     presence_last_seen: "Last seen {ago} ago"
     presence_online: Online
@@ -2470,7 +2469,6 @@ members:
   title:
     let_in: Add members
   label:
-    messenger_room: People are added to this room in the messenger itself.
     console_user: Console user
     none: No members
     no_service: This room has no chat service.

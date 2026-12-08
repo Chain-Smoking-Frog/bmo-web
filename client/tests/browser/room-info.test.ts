@@ -427,22 +427,21 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
         expect(services.writes).toEqual([[]]);
 
         // One more is called in on the tab's add-dialog, which a messenger's room opens for the administrator with
-        // supervisors alone to choose, and shows the one whose bot is in the room with its mark, never chosen.
+        // supervisors alone to choose, with no line about the people or the bots; the one whose bot is in the room
+        // stands in the list and is no choice.
         await press(sheet.locator("[data-room-let-in]"), phone);
         const dialog = page.getByRole("dialog", { name: wording("members.title.let_in") });
 
         await dialog.waitFor({ timeout: 10_000 });
-        expect(await dialog.locator("[data-let-in-messenger]").innerText()).toBe(wording("members.label.messenger_room"));
+        expect(await dialog.locator("form p").count()).toBe(0);
         await press(dialog.getByLabel(wording("members.label.choice"), { exact: true }).first(), phone);
         if (phone) await press(page.locator("[data-reka-popper-content-wrapper] input").first(), phone);
 
-        const withBot = page.getByRole("option").filter({ hasText: "Agent C" });
+        const other = page.getByRole("option").filter({ hasText: "Agent B" }).first();
 
-        await withBot.waitFor({ timeout: 10_000 });
-        expect(await withBot.innerText()).toContain(wording("room.label.bot_in_room"));
-        // A list marks a choice it will not take with `data-disabled`.
-        expect(await withBot.getAttribute("data-disabled")).not.toBeNull();
-        await press(page.getByRole("option").filter({ hasText: "Agent B" }).first(), phone);
+        await other.waitFor({ timeout: 10_000 });
+        expect(await page.getByRole("option").filter({ hasText: "Agent C" }).count()).toBe(0);
+        await press(other, phone);
         await page.keyboard.press("Escape");
         await dialog.locator("[data-room-chosen]").filter({ hasText: "Agent B" }).waitFor({ timeout: 10_000 });
         await press(dialog.getByRole("button", { name: wording("common.action.add"), exact: true }), phone);

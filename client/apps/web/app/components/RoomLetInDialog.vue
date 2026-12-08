@@ -8,14 +8,11 @@
        shows as a chip each, an organisation's wearing its mark. Each person let in may call their own BMO into the
        room from then on, membership being the call right; a supervisor named here answers the room from then on. The
        account service says who may let people in and the receiver who may name supervisors; a refusal is said here
-       and nothing changes. Where a messenger carries the room the dialog holds no people and no organisations: the
-       line that people are added in the messenger stands in their place, and the choice is supervisors alone. Where
-       the owner's account cannot answer the room, every supervisor candidate stands disabled and one line under the
-       field says why. -->
+       and nothing changes. Where a messenger carries the room the dialog holds no people and no organisations, and
+       the choice is supervisors alone. Where the owner's account cannot answer the room, every supervisor candidate
+       stands disabled and one line under the field says why. -->
   <SettingsDialog :key="openings" v-model:open="open" :title="$t('members.title.let_in')" :description="props.title" :dirty="changes">
     <form id="room-let-in-form" class="flex min-w-0 flex-col gap-3" @submit.prevent="void letIn()">
-      <!-- The people are the messenger's to add where a messenger carries the room; the supervisors are the receiver's. -->
-      <p v-if="props.messenger" class="text-sm text-muted" data-let-in-messenger>{{ $t("members.label.messenger_room") }}</p>
       <UFormField :label="$t('members.label.choice')" name="choice">
         <RoomChoicePicker
           v-model="picked"
@@ -57,7 +54,7 @@ interface Props {
   // The accounts already members, left out of what the search offers.
   members: readonly string[];
   // Whether a messenger carries the room, whose people are the messenger's to add: the dialog then offers
-  // supervisors alone, with the line that says so standing in place of the people.
+  // supervisors alone.
   messenger?: boolean;
   // Whether the reader is the administrator in a room he may change, who alone sees supervisors offered.
   canCallIn?: boolean;
@@ -159,27 +156,18 @@ function offeredPeople(people: readonly PersonView[]): RoomChoice[] {
 
 // A supervisor the room may still call in, offered by its label with its name under it, narrowed by the words
 // where any were typed. None of the candidates has its own account in the room, so each would answer in the owner's
-// account, and every one stands disabled where that account cannot answer. A supervisor whose bot is in the room and
-// that the room does not name answers through the bot and is held there rather than by the room's names, so it shows
-// with that mark and is never chosen.
+// account, and every one stands disabled where that account cannot answer. A supervisor already standing in the room,
+// its bot among them, is none of the candidates: it stands in the members list.
 function offeredSupervisors(words: string): RoomChoice[] {
   const said = roomSupervisorsView.value;
   if (said === null) return [];
 
   const words_ = words.trim().toLowerCase();
   const blocked = said.ownerVoice != null;
-  const held = t("room.label.bot_in_room");
-  const found = (label: string, name: string, mark = "") =>
-    words_ === "" || [label, name, mark].some((one) => one.toLowerCase().includes(words_));
 
-  return [
-    ...said.candidates
-      .filter((one) => found(one.label, one.name))
-      .map((one) => offerAgent(one, "", blocked)),
-    ...said.standing
-      .filter((one) => one.byAccount && !one.named && found(one.label, one.name, held))
-      .map((one) => offerAgent(one, held, true))
-  ];
+  return said.candidates
+    .filter((one) => words_ === "" || [one.label, one.name].some((part) => part.toLowerCase().includes(words_)))
+    .map((one) => offerAgent(one, "", blocked));
 }
 
 // The people this reader may let in, narrowed by the words typed, and the organisations of the reader's company,

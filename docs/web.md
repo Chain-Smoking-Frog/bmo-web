@@ -6921,9 +6921,8 @@ Four bounds keep it from growing forever.
     belongs to its leader's unit (`docs/accounts.md`, 「A room's callers」). The console goes to the room once it
     stands. Closing the dialog while it holds a name or a choice of the reader's asks first.
 - **People are let in only in a room the console made.** A room a messenger carries — any chat service on its list
-  beside the record — takes its people from that messenger: its dialog shows no people to choose and says in their
-  place 대화상대는 메신저에서 직접 추가합니다, and the console's server refuses a letting in there however it is
-  asked. A room whose list of chat services cannot be read offers no letting in either.
+  beside the record — takes its people from that messenger: its dialog shows no people to choose and no line about
+  them, and the console's server refuses a letting in there however it is asked. A room whose list of chat services cannot be read offers no letting in either.
 - **대화상대 추가 lets people in and calls supervisors in, several at once.** The dialog is open to a reader where it
   holds something for him to add: people, where every reader who may write in the room may let them in — each
   member, the administrator among them, whose rooms section writes, in any room the console made but a private room
@@ -6952,12 +6951,11 @@ Four bounds keep it from growing forever.
     mark; pressing a chosen one again lets it go.
     A person already a member is not offered. The supervisors offered are the ones the agency registers less the ones
     standing in the room, as the receiver's answerers say who stands
-    (「대화상대」). Where a messenger carries the room the dialog holds no people and no organisations at all: the
-    people guide line stands in their place, and the choice is supervisors alone.
-  - **A supervisor whose bot is in the room and that the room does not name** stands among the choices marked
-    이 방에 봇이 있음 · 봇으로 답함 and is never chosen: inviting its bot called it. Every other candidate would answer in
-    the owner's own account; where that account cannot answer the room, the receiver's `ownerVoice` says why (its
-    `docs/api.md`, 「Rooms」), every candidate stands disabled, and the reason stands as one line in the dialog.
+    (「대화상대」), its bot among them. Where a messenger carries the room the dialog holds no people and no
+    organisations at all, and the choice is supervisors alone.
+  - **Every candidate would answer in the owner's own account;** where that account cannot answer the room, the
+    receiver's `ownerVoice` says why (its `docs/api.md`, 「Rooms」), every candidate stands disabled, and the reason
+    stands as one line in the dialog.
   - The words searched for are marked where a row shows them, as every list's search marks them (「List search」), and a
     row found by what it does not show — a person's title, rank, position, duty or contact, an organisation's short
     name — names that field at the end of the line under it, the match marked.

@@ -305,13 +305,13 @@ describe.skipIf(!origin || !touchReady())("a room's members", () => {
         // The tab itself carries no line on where people are added: the list stands alone.
         expect(await page.locator("[data-room-messenger-members]").count()).toBe(0);
 
-        // The add-dialog of a messenger's room says people are added in the messenger, asks for none, and offers
-        // supervisors alone.
+        // The add-dialog of a messenger's room carries no line about where people are added, asks for none, and
+        // offers supervisors alone.
         await page.locator("[data-room-let-in]").click();
         const dialog = page.getByRole("dialog", { name: wording("members.title.let_in") });
 
         await dialog.waitFor({ timeout: 10_000 });
-        expect(await dialog.locator("[data-let-in-messenger]").innerText()).toBe(wording("members.label.messenger_room"));
+        expect(await dialog.locator("form p").count()).toBe(0);
         if (phone) await dialog.getByLabel(wording("members.label.choice"), { exact: true }).first().tap();
         else await dialog.getByLabel(wording("members.label.choice"), { exact: true }).first().click();
         if (phone) await page.locator("[data-reka-popper-content-wrapper] input").first().tap();

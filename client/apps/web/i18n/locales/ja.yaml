@@ -732,7 +732,6 @@ room:
     quote_edit: コメントを編集
     quote_delete: 引用を削除
   label:
-    bot_in_room: "このルームにボットがいます · ボットで応答"
     presence_away: 離席中
     presence_last_seen: "最終アクセス {ago}前"
     presence_online: オンライン
@@ -2482,7 +2481,6 @@ members:
   title:
     let_in: メンバーを追加
   label:
-    messenger_room: メンバーはメッセンジャーで直接追加します。
     console_user: コンソールユーザー
     none: メンバーなし
     no_service: チャットサービスのないルームです。

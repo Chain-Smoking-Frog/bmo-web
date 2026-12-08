@@ -732,7 +732,6 @@ room:
     quote_edit: 编辑评论
     quote_delete: 删除引用
   label:
-    bot_in_room: "此房间有其机器人 · 用机器人回复"
     presence_away: 离开
     presence_last_seen: "最近在线 {ago}前"
     presence_online: 在线
@@ -2482,7 +2481,6 @@ members:
   title:
     let_in: 添加成员
   label:
-    messenger_room: 成员请直接在即时通讯应用中添加。
     console_user: 控制台用户
     none: 无成员
     no_service: 此房间没有聊天服务。
