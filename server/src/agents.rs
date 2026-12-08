@@ -279,7 +279,7 @@ pub fn default_kinds() -> [ChainKind; 3] {
     ),
     kind(
       PICTURE_KIND,
-      "Whether the BMOs of the people here show the picture this link keeps, where they set none of their own.",
+      "Whether this link keeps a picture of its own; no BMO wears it, a BMO wearing its own picture or none.",
       ChainShape::Flag,
     ),
   ]
@@ -289,7 +289,7 @@ pub fn default_kinds() -> [ChainKind; 3] {
 pub const NAME_KIND: &str = "agent-profile.name";
 /// The default's call names on the chain, a list judged here.
 pub const CALL_NAMES_KIND: &str = "agent-profile.call-names";
-/// Whether a link's own picture stands as the default; the bytes are kept beside the chain by the unit.
+/// Whether a link keeps a picture of its own, the bytes kept beside the chain by the unit; no BMO wears it.
 pub const PICTURE_KIND: &str = "agent-profile.picture";
 
 fn default_kind(key: &str) -> ChainKind {
@@ -572,13 +572,12 @@ async fn set_permission<C: ConnectionTrait>(
 // The profile standing for a person
 
 /// What a person's profile is read from: whether they may personalise their BMO, their company, its default and
-/// their own parts.
+/// their own parts. The default lends a name and call names alone: a BMO wears its own picture or none, never a
+/// company's (docs/accounts.md, 「A person's BMO profile」).
 struct Standing {
   personalize: bool,
   company: Option<UnitRef>,
   default: CompanyAgent,
-  /// The unit whose kept picture is the default's, where one is.
-  picture_unit: Option<i32>,
   own: OwnAgent,
 }
 
@@ -599,15 +598,10 @@ impl Standing {
     };
     let name = nearest(NAME_KIND).await?;
     let call_names = nearest(CALL_NAMES_KIND).await?;
-    let picture = nearest(PICTURE_KIND).await?;
-    let picture_unit = match (picture.value.as_ref().and_then(serde_json::Value::as_bool), picture.from) {
-      (Some(true), Some(Link::Unit(unit))) => Some(unit),
-      _ => None,
-    };
     let default = CompanyAgent {
       name: name.value.as_ref().and_then(|name| name.as_str().map(str::to_owned)),
       call_names: listed_names(call_names.value.as_ref()),
-      picture: picture_unit.is_some(),
+      picture: false,
     };
     let own = own_agent(db, user).await?;
 
@@ -615,17 +609,14 @@ impl Standing {
       personalize,
       company,
       default,
-      picture_unit,
       own,
     })
   }
 
-  /// Which picture stands: the person's own, their company's, or the deployment's.
+  /// Which picture stands: the person's own, or none, the deployment's mark; a company's never stands in.
   fn picture_from(&self) -> AgentSource {
     if self.personalize && self.own.picture {
       AgentSource::Own
-    } else if self.default.picture {
-      AgentSource::Company
     } else {
       AgentSource::Deployment
     }
@@ -700,11 +691,7 @@ async fn profile_picture<C: ConnectionTrait>(
 
   match standing.picture_from() {
     AgentSource::Own => picture_kept(db, OWN_PICTURE, user).await,
-    AgentSource::Company => match standing.picture_unit {
-      Some(unit) => picture_kept(db, COMPANY_PICTURE, unit).await,
-      None => Ok(None),
-    },
-    AgentSource::Deployment => Ok(None),
+    AgentSource::Company | AgentSource::Deployment => Ok(None),
   }
 }
 

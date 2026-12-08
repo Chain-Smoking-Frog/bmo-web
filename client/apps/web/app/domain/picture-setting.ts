@@ -5,7 +5,7 @@
 
 import type { OwnerChat } from "#shared/types";
 
-export type PictureKind = "room" | "person" | "agent" | "company-bmo" | "own-bmo" | "unit";
+export type PictureKind = "room" | "person" | "agent" | "own-bmo" | "unit";
 
 /**
  * Whose picture is one's own: the sender the account's console words stand under, the owner's own sender for his
@@ -16,11 +16,9 @@ export function ownSenderOf(owner: OwnerChat): number | null {
   return owner.senderId ?? owner.senders[0] ?? null;
 }
 
-/** The console's route a subject's picture is set at (`PUT`) and dropped at (`DELETE`): a company's default for its
- * people's BMOs by the company, one's own BMO's at one route, a unit's own by the unit, and a room's, a person's or an
+/** The console's route a subject's picture is set at (`PUT`) and dropped at (`DELETE`): one's own BMO's at one route, a unit's own by the unit, and a room's, a person's or an
  * agent's on the receiver's kept pictures. */
 export function pictureRoute(kind: PictureKind, subject: number | string): string {
-  if (kind === "company-bmo") return `/api/organization/companies/${encodeURIComponent(String(subject))}/agent/picture`;
   if (kind === "own-bmo") return "/api/account/agent/picture";
   if (kind === "unit") return `/api/organization/units/${encodeURIComponent(String(subject))}/picture`;
 
@@ -37,16 +35,12 @@ export interface PictureWords {
   clearIcon?: string;
 }
 
-/** The words of a kind: a BMO profile's picture drops to the company's or to none, a unit's to its icon, an agent's and
- * a console user's own to none, since nothing stands in for either (docs/web.md, 「Profile photos」), and a room's to
+/** The words of a kind: a BMO profile's picture, an agent's and a console user's own drop to none, a unit's to its
+ * icon, since nothing stands in for either (docs/web.md, 「Profile photos」), and a room's to
  * the provider's. */
 export function pictureWords(kind: PictureKind): PictureWords {
-  if (kind === "company-bmo") {
-    return { note: "bmo_profile.label.company_picture_note", clear: "bmo_profile.action.picture_remove", cleared: "bmo_profile.message.picture_removed" };
-  }
-
   if (kind === "own-bmo") {
-    return { note: "bmo_profile.label.own_picture_note", clear: "bmo_profile.action.picture_company", cleared: "bmo_profile.message.picture_company" };
+    return { note: "bmo_profile.label.own_picture_note", clear: "picture.action.remove", cleared: "picture.message.removed", toNone: true, clearIcon: "i-material-symbols-delete-outline" };
   }
 
   if (kind === "unit") {
@@ -66,5 +60,5 @@ export function pictureWords(kind: PictureKind): PictureWords {
 export function pictureReads(kind: PictureKind): string[] {
   if (kind === "unit") return [];
 
-  return kind === "company-bmo" || kind === "own-bmo" ? ["avatars", "agent-faces", "bmo-profile"] : ["avatars", "agent-faces"];
+  return kind === "own-bmo" ? ["avatars", "agent-faces", "bmo-profile"] : ["avatars", "agent-faces"];
 }

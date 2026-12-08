@@ -1477,21 +1477,6 @@ export async function setCompanyBmo(company: number, ask: { name: string | null;
   return { name: answer.name ?? null, callNames: answer.callNames, picture: answer.picture };
 }
 
-/** A company's default picture. */
-export async function companyBmoPictureOf(company: number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<PictureBytes> {
-  return (await pictureCall(`/companies/${company}/agent/picture`, caller, { method: "GET" }, options))!;
-}
-
-/** A company's default picture set from its bytes. */
-export async function setCompanyBmoPicture(company: number, picture: PictureBytes, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
-  await pictureCall(`/companies/${company}/agent/picture`, caller, { method: "PUT", picture }, options);
-}
-
-/** A company's default picture taken away. */
-export async function dropCompanyBmoPicture(company: number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
-  await pictureCall(`/companies/${company}/agent/picture`, caller, { method: "DELETE" }, options);
-}
-
 /** A unit's own picture (docs/accounts.md, 「A unit's picture」). */
 export async function unitPictureOf(unit: number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<PictureBytes> {
   return (await pictureCall(`/units/${unit}/picture`, caller, { method: "GET" }, options))!;

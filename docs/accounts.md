@@ -687,9 +687,10 @@ section states what each does.
   may make one, and answers the profile that stands for a person. The agency keeps the supervisor's label and call
   names, and the receiver its picture, as the console applies them from this answer (`docs/web.md`,
   「A person's BMO profile on the agency and the receiver」); neither decides one.
-- **An organisation sets a default for its people's BMOs:** a name, the names that call it, and a picture, each a
-  setting of the delegation chain (「The delegation chain」): `agent-profile.name`, a text; `agent-profile.call-names`,
-  a list this service judges; and `agent-profile.picture`, a flag saying the link's own kept picture stands. Each is
+- **An organisation sets a default for its people's BMOs:** a name and the names that call it, each a setting of the
+  delegation chain (「The delegation chain」): `agent-profile.name`, a text, and `agent-profile.call-names`, a list
+  this service judges. A default lends no picture: `agent-profile.picture` only says a link keeps one of its own, and
+  no BMO wears it. Each is
   held at the platform's link and a unit's, resolved nearest first down the person's units, so a unit below the
   company sets its own where the company leaves it open and a company's lock holds its own for every unit below
   it. Any part may stand empty. The company's own default is set on the company's routes below by the company's
@@ -705,8 +706,9 @@ section states what each does.
 - **Each part of the profile stands by one order:**
   1. the person's own part, where they may personalise their BMO and the part is set;
   2. the organisation's default part, the nearest unit's of the person's path that sets it;
-  3. the deployment's own: the name the language pack gives a BMO, the label alone and no further names to call it by, no
-     picture of the console's (the receiver's own or the initials stand).
+  3. the deployment's own: the name the language pack gives a BMO, the label alone and no further names to call it by.
+  The picture stands by the person's own alone: their own where they may personalise their BMO and set one, and none
+  otherwise, the BMO then shown by its letter; an organisation's picture never stands in.
   The account's administrators are no exception for their own BMO, and nothing of one person's profile reaches another.
 - **Whether a person is given a BMO as they sign up is set on a unit or for the platform.** It is the delegation
   chain's `agent-profile.given`, a flag resolved nearest first down the person's path, given where nothing is set, so an
@@ -743,8 +745,8 @@ section states what each does.
     `own`, `company` (the organisation's default, whichever unit of the person's path set it) or `deployment`, and the value where it is text (`name?`, `callNames`; the
     deployment's name is null, for the console's pack to say); and `own`, the person's own parts as kept, `name?`,
     `callNames` and `picture`. For the user themselves and a head of the user's unit.
-  - **`GET /users/{user}/agent/picture`** answers the bytes of the picture standing for the user, their own or their
-    organisation's, 404 `not-found` where the deployment's stands, for the same callers.
+  - **`GET /users/{user}/agent/picture`** answers the bytes of the picture standing for the user, their own, 404
+    `not-found` where none stands, for the same callers.
   - **`PUT /users/{user}/agent`** with `name?` and `callNames` replaces the person's own parts and answers
     the profile as it stands; **`PUT` and `DELETE /users/{user}/agent/picture`** set and take away their own picture
     as the company's are. For the user themselves alone, 403 `personalize-withheld` where they may not personalise
@@ -1578,7 +1580,7 @@ Each is declared by the module that uses it, as the service stands, under the un
 | `supply.organisation` | whether a person may run on their organisation's own supply (「Organisation supply」) | a flag, `narrowing`, off by default, with rules | the platform and units; `manage`, `heads` |
 | `agent-profile.name` | the name an organisation's default gives its people's BMOs (「A person's BMO profile」) | a text, `nearest` | the platform and units; `manage` |
 | `agent-profile.call-names` | the names that call them | `json`, a list this service judges, `nearest` | the platform and units; `manage` |
-| `agent-profile.picture` | whether the link's own kept picture stands as theirs | a flag, `nearest` | the platform and units; `manage` |
+| `agent-profile.picture` | whether the link keeps a picture of its own, which no BMO wears | a flag, `nearest` | the platform and units; `manage` |
 | `secret.kinds` | which secret kinds the links below may keep (「Secret kinds」) | keys, `narrowing`, every registered kind by default, with rules | the platform and units; `manage` |
 | `mail.system` | a link's system outgoing mail (「The platform's own mail」) | `json`, `nearest`, judged and written by this service | the platform and units; `manage` |
 | `chat.services` | which chat services the links below may use (「A person's messenger accounts」) | keys, `narrowing`, every chat service the receiver lists by default, with rules | the platform and units; `manage` |
@@ -2225,8 +2227,8 @@ Beside sumida's own, the schema holds:
   set on the company, a unit, the unit below it and the person, each read nearest first, none set withheld, and the
   administrator always permitted; the list of a company's units and people with each setting and what it resolves
   to; each refusal, a member setting what they may not, a head setting their unit and below and not above, a value
-  out of shape, bytes that are no picture and a picture over 10 MB; and the company's picture standing for the
-  member until their own takes its place while permitted.
+  out of shape, bytes that are no picture and a picture over 10 MB; and a member's BMO wearing its own picture while
+  permitted and none otherwise, the company's never.
 - **The unit tests** stand a company with units under it, read a user's unit, company and path, read a unit's
   children, heads and members, and check that a head of a unit heads the units below it and not the one above.
 - **The role and kind tests** write a company's roles and kinds whole as the administrator and as a head of the

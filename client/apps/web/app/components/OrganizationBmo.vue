@@ -1,7 +1,7 @@
 <template>
   <!-- The BMO groups of the agents tab (docs/web.md, 「System and organisation」, the agents tab): the default for the people's
        BMOs at the node chosen — a company's, for the administrator and the company's own heads, its text parts changed in
-       a form and its picture set in place, or the platform's own, its name and call names alone — and, at a unit, who
+       a form, or the platform's own; a default lends no picture, a BMO wearing its own or its letter — and, at a unit, who
        may personalise their BMO: the unit's own row and each person standing in it, each a choice saved as it is made. -->
   <div class="flex flex-col gap-4" data-org-bmo>
     <template v-if="platform">
@@ -9,7 +9,6 @@
         :defaults="companyDefault"
         :failure="defaultFailure"
         :editable="true"
-        :picture="null"
         :persona="props.persona"
         :persona-items="props.personaItems"
         :delegation-items="props.delegationItems"
@@ -31,7 +30,6 @@
       :defaults="mayDefault && node === Number(company) ? companyDefault : null"
       :failure="defaultFailure"
       :editable="mayDefault && node === Number(company)"
-      :picture="mayDefault && node === Number(company) ? { kind: 'company-bmo', subject: company, avatar: defaultPicture } : null"
       :persona="props.persona"
       :persona-items="props.personaItems"
       :delegation-items="props.delegationItems"
@@ -162,7 +160,6 @@ const headsNode = computed(() => administrator.value || (units.value ?? []).some
 
 const companyDefault = ref<CompanyBmoView | null>(null);
 const defaultFailure = ref("");
-const pictureAt = ref(Date.now());
 
 const tree = ref<PermissionTree | null>(null);
 const treeFailure = ref("");
@@ -174,10 +171,6 @@ function rowPicture(row: PermissionRow): AvatarProps | undefined {
 }
 const rows = computed<PermissionRow[]>(() => (tree.value === null ? [] : nodeRows(tree.value, node.value)));
 
-const defaultPicture = computed<AvatarProps>(() => ({
-  src: companyDefault.value?.picture === true ? `/api/organization/companies/${company.value}/agent/picture?at=${pictureAt.value}` : undefined,
-  alt: nameShown(t, companyDefault.value?.name ?? null)
-}));
 
 watch([company, node], () => void (props.platform ? readPlatform() : readCompany()), { immediate: true });
 
@@ -252,6 +245,5 @@ async function saveDefault(parts: OwnBmoParts): Promise<void> {
   const path = props.platform ? "/api/organization/platform/agent" : `/api/organization/companies/${company.value}/agent`;
 
   companyDefault.value = await $fetch<CompanyBmoView>(path, { method: "PUT", body: { name: parts.name, callNames: parts.callNames } });
-  pictureAt.value = Date.now();
 }
 </script>

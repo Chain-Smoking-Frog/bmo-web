@@ -4755,7 +4755,6 @@ bmo_profile:
     follows_allowed: 상위 조직을 따라 허용
     follows_denied: 상위 조직을 따라 막음
     no_call_names: 부르는 이름 없음
-    company_picture_note: 저장하면 이 사진이 회사 사람들의 감독관 사진이 됩니다.
     own_picture_note: 저장하면 이 사진이 내 감독관 사진이 됩니다.
     reset_title: 내 감독관을 초기화할까요?
     reset_description: 직접 정한 이름, 부르는 이름, 사진, 페르소나를 지우고 회사 설정을 따릅니다.
@@ -4766,16 +4765,12 @@ bmo_profile:
     signup_supervisor_remove: "가입 시 감독관 주지 않기"
     signup_supervisor_add: "감독관 추가"
     reset: 초기화
-    picture_remove: 사진 지우기
-    picture_company: 회사 사진으로 되돌리기
   status:
     signup_supervisors_none: "여기 사람들은 가입할 때 감독관을 받지 않습니다."
     loading: 감독관 설정 불러오는 중…
   message:
     saved: 저장했습니다.
     reset: 초기화했습니다.
-    picture_removed: 사진을 지웠습니다.
-    picture_company: 회사 사진으로 되돌렸습니다.
   error:
     withheld: 감독관을 직접 설정할 권한이 없습니다.
     bad_profile: 이름, 부르는 이름이나 페르소나의 형식이 맞지 않습니다.

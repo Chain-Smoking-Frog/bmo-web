@@ -4738,7 +4738,6 @@ bmo_profile:
     follows_allowed: "Allowed, following parent organization"
     follows_denied: "Blocked, following parent organization"
     no_call_names: No call names
-    company_picture_note: "Once saved, this photo becomes the supervisor photo for people in the company."
     own_picture_note: "Once saved, this photo becomes your supervisor's photo."
     reset_title: Reset your supervisor?
     reset_description: "Clears the name, call names, photo and persona you set, and follows the company settings."
@@ -4749,16 +4748,12 @@ bmo_profile:
     signup_supervisor_remove: "Give no supervisor at sign-up"
     signup_supervisor_add: "Add supervisor"
     reset: Reset
-    picture_remove: Remove photo
-    picture_company: Revert to company photo
   status:
     signup_supervisors_none: "People here are given no supervisor as they sign up."
     loading: Loading supervisor settings…
   message:
     saved: Saved.
     reset: Reset.
-    picture_removed: Photo removed.
-    picture_company: Reverted to the company photo.
   error:
     withheld: "You don't have permission to set up your own supervisor."
     bad_profile: "The name, call names or persona isn't in the right format."

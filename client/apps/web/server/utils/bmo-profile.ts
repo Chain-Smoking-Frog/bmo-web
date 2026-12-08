@@ -55,10 +55,10 @@ export function callNamesOn(aliases: string | null | undefined): string[] {
     .filter((name) => name !== "");
 }
 
-/** What the picture asks of the receiver: set from the profile's own or company picture, or dropped where the
- * deployment's stands. */
+/** What the picture asks of the receiver: set from the profile's own picture, or dropped where none of its own stands,
+ * since nothing lends a BMO a picture (docs/web.md, 「Profile photos」). */
 export function pictureAct(from: ProfileSource): "set" | "drop" {
-  return from === "deployment" ? "drop" : "set";
+  return from === "own" ? "set" : "drop";
 }
 
 // The calls on the receiver's kept pictures carry the person whose BMO it is in `Owner-Key`, and that person's own
@@ -134,9 +134,7 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
     const path = `/avatars/agent/${encodeURIComponent(own.name)}`;
 
     if (pictureAct(standing.picture.from) === "drop") {
-      await receiverRoute(path, { method: "DELETE", headers: await pictureGrant(user) }).catch((error: unknown) => {
-        if ((error as { statusCode?: number }).statusCode !== 404) throw error;
-      });
+      await dropPicture(user, path);
 
       return;
     }
@@ -146,6 +144,13 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
 
     form.set("picture", new Blob([new Uint8Array(picture.bytes)], { type: picture.type }), "bmo");
     await receiverRoute(path, { method: "PUT", body: form, headers: await pictureGrant(user) });
+  });
+}
+
+// A BMO's picture taken off the receiver, none standing there already being the same.
+async function dropPicture(user: number, path: string): Promise<void> {
+  await receiverRoute(path, { method: "DELETE", headers: await pictureGrant(user) }).catch((error: unknown) => {
+    if ((error as { statusCode?: number }).statusCode !== 404) throw error;
   });
 }
 
@@ -168,4 +173,34 @@ export function standOwnBmos(users: readonly number[]): void {
       await standOwnBmo(user, { profile: true }).catch((error: unknown) => console.error(`account ${user}: its BMO could not take its profile: ${String(error)}`));
     }
   })();
+}
+
+/**
+ * Every account's own BMO that wears no picture of its own taken off the receiver: a company's default picture was once
+ * applied to a BMO with none, and nothing lends one now. Answers how many were read and dropped; a BMO whose profile
+ * cannot be read is left as it is and counted.
+ */
+export async function dropLentPictures(): Promise<{ dropped: number; failed: number }> {
+  const page = await agencyCall(agency().GET("/supervisors"));
+  const tally = { dropped: 0, failed: 0 };
+
+  for (const supervisor of page.items) {
+    const user = filedAccount(supervisor);
+
+    if (user === null || supervisor.name !== `u${user}`) continue;
+
+    try {
+      const standing = await standingBmoOf(user);
+
+      if (pictureAct(standing.picture.from) === "set") continue;
+
+      await dropPicture(user, `/avatars/agent/${encodeURIComponent(supervisor.name)}`);
+      tally.dropped += 1;
+    } catch (error) {
+      console.error(`account ${user}: its BMO's lent picture could not be dropped: ${String(error)}`);
+      tally.failed += 1;
+    }
+  }
+
+  return tally;
 }

@@ -645,8 +645,10 @@ async fn a_keyless_call_reads_as_the_deployment_and_writes_nothing() {
   assert_eq!(tree.profile(tree.person).await, before);
 }
 
+// docs/accounts.md, 「A person's BMO profile」: a BMO wears the picture set on it or none; a company's picture lends
+// it nothing.
 #[tokio::test]
-async fn the_company_picture_stands_for_a_member_until_their_own_takes_its_place() {
+async fn a_member_s_bmo_wears_its_own_picture_or_none_never_the_company_s() {
   ready();
   let tree = tree().await;
   let app = &tree.app;
@@ -654,18 +656,14 @@ async fn the_company_picture_stands_for_a_member_until_their_own_takes_its_place
   let default_picture = format!("/companies/{}/agent/picture", tree.company);
   let own_picture = format!("/users/{}/agent/picture", person.0);
 
-  assert_eq!(tree.picture().await, Err(StatusCode::NOT_FOUND), "the deployment's stands");
+  assert_eq!(tree.picture().await, Err(StatusCode::NOT_FOUND), "none stands");
 
   let (status, _, _) =
     sent(app, Method::PUT, &default_picture, Some(("image/png", PNG.to_vec())), tree.admin).await;
 
   assert_eq!(status, StatusCode::NO_CONTENT);
-
-  let (status, kind, bytes) = sent(app, Method::GET, &default_picture, None, person).await;
-
-  assert_eq!((status, kind.as_str(), bytes.as_slice()), (StatusCode::OK, "image/png", PNG));
-  assert_eq!(tree.picture().await, Ok(("image/png".to_owned(), PNG.to_vec())));
-  assert_eq!(tree.profile(person).await["picture"]["from"], "company");
+  assert_eq!(tree.picture().await, Err(StatusCode::NOT_FOUND), "the company's lends nothing");
+  assert_eq!(tree.profile(person).await["picture"]["from"], "deployment");
 
   // The person's own, while permitted.
   tree.permit(None, Some(person.0), "allow").await;
@@ -685,21 +683,16 @@ async fn the_company_picture_stands_for_a_member_until_their_own_takes_its_place
 
   tree.permit(None, Some(person.0), "deny").await;
 
-  assert_eq!(tree.picture().await, Ok(("image/png".to_owned(), PNG.to_vec())));
+  assert_eq!(tree.picture().await, Err(StatusCode::NOT_FOUND), "not permitted, none stands");
 
-  // Taken away, the company's stands again, and with that gone the deployment's.
+  // Taken away, none stands, whatever the company keeps.
   tree.permit(None, Some(person.0), "allow").await;
 
   let (status, _, _) = sent(app, Method::DELETE, &own_picture, None, person).await;
 
   assert_eq!(status, StatusCode::NO_CONTENT);
-  assert_eq!(tree.picture().await, Ok(("image/png".to_owned(), PNG.to_vec())));
-
-  let (status, _, _) = sent(app, Method::DELETE, &default_picture, None, tree.admin).await;
-
-  assert_eq!(status, StatusCode::NO_CONTENT);
   assert_eq!(tree.picture().await, Err(StatusCode::NOT_FOUND));
-  assert_eq!(sent(app, Method::GET, &default_picture, None, person).await.0, StatusCode::NOT_FOUND);
+  assert_eq!(tree.profile(person).await["picture"]["from"], "deployment");
 }
 
 #[test]

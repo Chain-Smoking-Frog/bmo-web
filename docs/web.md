@@ -1708,9 +1708,9 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     receiver's `picture-forbidden` said in the pack's sentence;
   - **one's own,** in 설정 › 계정, 프로필 사진: the account's own identity on the record road, which its console words
     stand under, else the first sender linked to it, the administrator's as anyone's.
-  Two more stand in the same shape but are kept by the account service rather than the receiver (`docs/accounts.md`,
-  「A person's BMO profile」): a company's default for its people's BMOs, on 플랫폼's 에이전트 at the company, its way back 사진 지우기, and
-  one's own BMO's, on 플랫폼's 에이전트 at 나, its way back 회사 사진으로 되돌리기. Neither is a receiver's picture until the
+  One more stands in the same shape but is kept by the account service rather than the receiver (`docs/accounts.md`,
+  「A person's BMO profile」): one's own BMO's, on 플랫폼's 에이전트 at 나, its way back 사진 삭제. A company's
+  default sets no picture: no BMO wears one it did not have set on itself. It is no receiver's picture until the
   console's server applies it to a person's BMO (「A person's BMO profile on the agency and the receiver」).
   A unit's own picture, a company's or any unit's under it, is kept by the account service too (`docs/accounts.md`,
   「A unit's picture」): set in the unit's 편집 on the chart, 조직 사진, by whoever edits the unit there, through the
@@ -9949,11 +9949,12 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   moves. Each is written only where it differs, and the label and the title only where the console made them (the
   titles' rule above, a label made from any of the person's names with any profile's name being one the console made).
 - **The picture follows the profile alone:** as the account is made ready, at every sign-in, and as the person's own
-  profile, the company's default or a permission reaching them is saved, so a BMO whose sign-up met its supervisor, its
-  sender number or its company's picture not yet in place takes it at the person's next sign-in. The persona is no part of the profile: it is the
-  supervisor's own, set on its pieces, and the console writes none. The picture is the profile's: set from the person's own or the company's, and taken
-  away where the deployment's stands, so a picture set on the agent's own page gives way to the profile's at the next
-  of those moments.
+  profile, the company's default or a permission reaching them is saved, so a BMO whose sign-up met its supervisor or
+  its sender number not yet in place takes it at the person's next sign-in. The persona is no part of the profile: it is the
+  supervisor's own, set on its pieces, and the console writes none. The picture is the profile's: set from the person's own, and taken
+  away where none of their own stands, since a company lends none, so a picture set on the agent's own page gives way
+  to the profile's at the next of those moments. Each time the console's server starts, every own BMO wearing no
+  picture of its own has the picture taken off the receiver, so one a company once lent it goes.
 - **A part the agency or the receiver refuses is written to the console's log,** and the act that set it off goes on;
   the call names and the label are written apart, so a refusal of one leaves the other standing. The next of those
   moments applies it again.
@@ -10015,10 +10016,10 @@ it, are the account service's word.
   table may stand empty: the row's 가입 시 감독관 주지 않기 takes it out, the link's `agent-profile.given` written false
   (`docs/accounts.md`, 「A person's BMO profile」), so a person here signs up with no BMO, and the table says 여기
   사람들은 가입할 때 감독관을 받지 않습니다 with 감독관 추가 at its head, which writes it true again; each is open to
-  whoever writes that link, a head of the unit or the administrator. The row's settings button opens one form
+  whoever writes that link, a head of the unit or the administrator. The row leads with the name's letter: a default
+  sets no picture (「Profile photos」). The row's settings button opens one form
   (「Forms」) of what the reader may change of it: the name and the call names — each call name a chip with its own
-  remove and a field adding the name typed on Enter, a name refused there said under the field —, the picture, set in
-  place in the one shape every picture of the console is set in (「Profile photos」), its way back 사진 지우기, and the
+  remove and a field adding the name typed on Enter, a name refused there said under the field —, and the
   persona's choice with what the units below may do with it; 저장 at the form's foot, open only while one differs,
   writes the name and the call names first and then the choices.
 - **BMO 설정 권한** is who under the node may personalise their BMO, for the administrator and a reader who heads the node: the unit's own row
@@ -10143,10 +10144,10 @@ it, are the account service's word.
   따름 where they set nothing; where a unit above locks it, 조직이 정함 · and the locking unit's name, the switch
   disabled showing what the lock holds. Off, the BMO keeps its name and picture and is given no tone or character
   instruction, the persona above it standing kept and unread.
-- **프로필 사진** is set in the picture shape, its way back 회사 사진으로 되돌리기, which drops the person's own picture
-  so the company's, or none, stands again.
+- **프로필 사진** is set in the picture shape, its way back 사진 삭제, offered only while a picture stands, which
+  drops the person's own picture so the BMO stands as its letter; a company lends none.
 - **초기화** empties the person's own parts and picture after the console's question dialog asks (「Messages」), so
-  the company's default stands for each again; it stands off while the person has set nothing.
+  the company's default name and call names stand again and no picture; it stands off while the person has set nothing.
 
 ##### 내 에이전트
 

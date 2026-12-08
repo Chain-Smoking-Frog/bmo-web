@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { globalsRestoredAfter } from "../../support/globals";
 import { answer, standIn } from "../../support/units";
 
-import { callNamesOn, consoleMadeLabel, ownTitles, standOwnBmo } from "../../../apps/web/server/utils/bmo-profile";
+import { callNamesOn, consoleMadeLabel, dropLentPictures, ownTitles, standOwnBmo } from "../../../apps/web/server/utils/bmo-profile";
 import { wording } from "../../../apps/web/shared/wording";
 
 import type { OwnBmoView } from "../../../apps/web/shared/bmo-profile";
@@ -73,7 +73,9 @@ function fresh(): void {
 const writes = (unit: { asked: { method: string; path: string; body: unknown }[] }) => unit.asked.filter((one) => one.method !== "GET").map((one) => [one.method, one.path, one.body]);
 
 describe("a company's default applied to a person's BMO", () => {
-  test("titles it with the person's name and the company's name, gives it the call names and wears the company's picture", async () => {
+  // docs/web.md, 「Profile photos」: a BMO wears the picture set on it or its letter; a company lends none, so a picture
+  // standing from anything but the BMO's own is taken off the receiver.
+  test("titles it with the person's name and the company's name, gives it the call names and lends it no picture", async () => {
     fresh();
     supervisors = [own(ownTitles("Person D").label)];
     profile = standing();
@@ -86,8 +88,8 @@ describe("a company's default applied to a person's BMO", () => {
       ["PATCH", "/supervisors/u12", { aliases: ["Dear", "dear-b"] }]
     ]);
     expect(ownTitles("Person D", "Dear").label).toBe(wording("account.label.own_bmo", { name: "Person D", agent: "Dear" }));
-    // The picture is set for the person whose BMO it is, named in `Owner-Key`.
-    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([["PUT", "12", "member"]]);
+    // The picture is dropped for the person whose BMO it is, named in `Owner-Key`.
+    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([["DELETE", "12", "member"]]);
     // No persona is written: it is the supervisor's own.
     expect(agency.asked.some((one) => one.method === "PATCH" && one.path.endsWith("/settings"))).toBe(false);
   });
@@ -112,6 +114,16 @@ describe("a company's default applied to a person's BMO", () => {
 
     expect(writes(agency)).toEqual([]);
     expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => one.method)).toEqual(["DELETE"]);
+  });
+
+  test("wears the picture set on the BMO itself, for the person whose BMO it is", async () => {
+    fresh();
+    supervisors = [own(ownTitles("Person D", "Dear").label, "Dear,dear-b")];
+    profile = standing({ personalize: true, picture: { from: "own" }, own: { callNames: [], picture: true } });
+
+    await standOwnBmo(12, { profile: true });
+
+    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"]])).toEqual([["PUT", "12"]]);
   });
 
   test("writes no persona on the agency: the persona is the supervisor's own", async () => {
@@ -163,5 +175,22 @@ describe("the parts of the apply", () => {
   test("the agency's call names are read off its comma-separated text", () => {
     expect(callNamesOn("Dear, dear-b ,")).toEqual(["Dear", "dear-b"]);
     expect(callNamesOn(null)).toEqual([]);
+  });
+});
+
+describe("pictures once lent to the BMOs", () => {
+  test("are taken off every own BMO wearing none of its own, and a BMO's own and other supervisors are left", async () => {
+    fresh();
+    supervisors = [own("Person D"), { ...own("Another"), name: "agent-b" }, { name: "agent-c", label: "agent-c", aliases: null, provider: "codex", model: "model-a" }];
+    profile = standing();
+
+    expect(await dropLentPictures()).toEqual({ dropped: 1, failed: 0 });
+    expect(writes(receiver)).toEqual([["DELETE", "/avatars/agent/u12", null]]);
+
+    fresh();
+    profile = standing({ personalize: true, picture: { from: "own" }, own: { callNames: [], picture: true } });
+
+    expect(await dropLentPictures()).toEqual({ dropped: 0, failed: 0 });
+    expect(writes(receiver)).toEqual([]);
   });
 });

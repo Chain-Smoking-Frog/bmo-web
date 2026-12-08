@@ -82,9 +82,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "DELETE", path: /^\/api\/invites\/[0-9a-f]+$/, scope: "user" },
   // A company's default for its people's BMOs and who under a unit may personalise theirs: every signed-in login asks,
   // and the account service decides who heads what (docs/accounts.md, 「A person's BMO profile」).
-  { method: "GET", path: /^\/api\/organization\/companies\/\d+\/agent(?:\/picture)?$/, scope: "user" },
-  { method: "PUT", path: /^\/api\/organization\/companies\/\d+\/agent(?:\/picture)?$/, scope: "user" },
-  { method: "DELETE", path: /^\/api\/organization\/companies\/\d+\/agent\/picture$/, scope: "user" },
+  { method: "GET", path: /^\/api\/organization\/companies\/\d+\/agent$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/organization\/companies\/\d+\/agent$/, scope: "user" },
   { method: "GET", path: /^\/api\/organization\/units\/\d+\/agent-permissions$/, scope: "user" },
   { method: "PUT", path: /^\/api\/organization\/(?:units|users)\/\d+\/agent-permission$/, scope: "user" },
   // The apps standing on under a unit and for the reader alone: every signed-in login asks, and the account service

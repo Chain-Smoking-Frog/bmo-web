@@ -4756,7 +4756,6 @@ bmo_profile:
     follows_allowed: 上位組織に従い許可
     follows_denied: 上位組織に従いブロック
     no_call_names: 呼び名なし
-    company_picture_note: 保存すると、この写真が会社のメンバーのスーパーバイザーの写真になります。
     own_picture_note: 保存すると、この写真があなたのスーパーバイザーの写真になります。
     reset_title: あなたのスーパーバイザーをリセットしますか？
     reset_description: 自分で設定した名前、呼び名、写真、ペルソナを消去し、会社の設定に従います。
@@ -4767,16 +4766,12 @@ bmo_profile:
     signup_supervisor_remove: "登録時に監督者を付けない"
     signup_supervisor_add: "監督者を追加"
     reset: リセット
-    picture_remove: 写真を削除
-    picture_company: 会社の写真に戻す
   status:
     signup_supervisors_none: "ここの人は登録時に監督者を受け取りません。"
     loading: スーパーバイザーの設定を読み込み中…
   message:
     saved: 保存しました。
     reset: リセットしました。
-    picture_removed: 写真を削除しました。
-    picture_company: 会社の写真に戻しました。
   error:
     withheld: スーパーバイザーを自分で設定する権限がありません。
     bad_profile: 名前、呼び名、またはペルソナの形式が正しくありません。

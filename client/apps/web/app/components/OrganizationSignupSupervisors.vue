@@ -2,7 +2,7 @@
   <!-- The supervisors a person under the node is given as they sign up (docs/web.md, 「System and organisation」, the
        agents tab): one settings table, a row a supervisor, each value a cell that shows it — its picture and name, its
        call names, whether it keeps its persona and what the units below may do with that. The row's settings button
-       opens one form of them, saved at its foot, the picture set in place in it. A node that sets none of a row's
+       opens one form of them, saved at its foot; a default lends no picture, so the row shows its letter. A node that sets none of a row's
        values shows it as it stands above. -->
   <section class="flex min-w-0 flex-col" :aria-label="$t('bmo_profile.title.signup_supervisors')" data-signup-supervisors>
     <div class="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
@@ -32,7 +32,7 @@
       <template #supervisor-cell>
         <span :class="CELL_TEXT" class="ps-4" data-signup-supervisor-name>
           <span class="flex min-w-0 items-center gap-2">
-            <UAvatar v-bind="props.picture?.avatar ?? { alt: shownName }" size="sm" class="shrink-0" />
+            <UAvatar :alt="shownName" size="sm" class="shrink-0" />
             <span class="truncate text-sm font-medium" :class="props.defaults === null ? 'text-muted' : 'text-highlighted'">{{ shownName }}</span>
           </span>
         </span>
@@ -79,7 +79,7 @@
     </SettingsTable>
 
     <!-- The row's settings in one form: the name and the call names where the node keeps its own, the persona's choice and
-         what the units below may do with it, saved at the foot; the picture is set in place. -->
+         what the units below may do with it, saved at the foot. -->
     <SettingsDialog v-model:open="settingsOpen" :title="shownName" :description="props.whose" :dirty="changes" data-signup-supervisor-settings>
       <form :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
         <template v-if="profileSettable">
@@ -90,10 +90,6 @@
             <CallNamesField v-model="draft.callNames" />
           </UFormField>
         </template>
-        <div v-if="props.picture !== null" class="flex flex-col gap-1" data-signup-supervisor-picture>
-          <span class="text-sm font-medium text-highlighted">{{ $t("bmo_profile.label.picture") }}</span>
-          <PictureSetting :key="props.picture.subject" :kind="props.picture.kind" :subject="props.picture.subject" :avatar="props.picture.avatar" />
-        </div>
         <div v-if="personaSettable" class="grid gap-4 sm:grid-cols-2">
           <UFormField :label="$t('org_agents.title.persona')" name="persona" :description="props.personaLine === '' ? undefined : props.personaLine">
             <ChoiceSelect v-model="draft.persona" :items="props.personaItems" value-key="value" class="w-full" :aria-label="$t('org_agents.title.persona')" data-org-persona-field />
@@ -121,7 +117,6 @@ import { nameShown } from "~/domain/bmo-profile";
 import { CELL_TEXT } from "~/domain/settings-cells";
 import { PROFILE_LIMITS } from "#shared/bmo-profile";
 
-import type { AvatarProps } from "@nuxt/ui";
 import type { CompanyBmoView, OwnBmoParts } from "#shared/bmo-profile";
 import type { PersonaChoice, UnitChainSetting } from "#shared/organisation-agents";
 import type { SettingsColumn } from "~/domain/settings-columns";
@@ -130,10 +125,8 @@ interface Props {
   // The node's own default for the supervisor, null where the node sets none of it or it is still being read.
   defaults: CompanyBmoView | null;
   failure: string;
-  // Whether the reader changes the name, the call names and the picture here.
+  // Whether the reader changes the name and the call names here.
   editable: boolean;
-  // The picture's subject where the node keeps one of its own, with what it shows now.
-  picture: { kind: "company-bmo"; subject: string; avatar: AvatarProps } | null;
   persona: UnitChainSetting<PersonaChoice> | null;
   personaItems: { value: string; label: string }[];
   delegationItems: { value: string; label: string }[];
@@ -162,11 +155,11 @@ function wordOf(items: { value: string; label: string }[], value: string): strin
   return items.find((one) => one.value === value)?.label ?? value;
 }
 
-// What the row's settings form may change: the name and the call names where the node keeps its own, the picture, and
-// the persona's choice where the reader may write it.
+// What the row's settings form may change: the name and the call names where the node keeps its own, and the persona's
+// choice where the reader may write it.
 const profileSettable = computed(() => props.editable && props.defaults !== null && props.saveProfile !== null);
 const personaSettable = computed(() => props.persona !== null && props.persona.writable);
-const settable = computed(() => profileSettable.value || personaSettable.value || props.picture !== null);
+const settable = computed(() => profileSettable.value || personaSettable.value);
 
 const settingsOpen = ref(false);
 const saving = ref(false);
