@@ -72,7 +72,6 @@ const held = {
   queues: [{ name: "default", state: "open", holds: [] as Record<string, unknown>[], leasedCount: 0, openCount: 0, changedAt: 0 }],
   jobs: [] as { id?: number; itemId: number; state: string; heldFor: string | null; agentName?: string | null }[],
   questions: [] as { id: number; itemId: number | null; addressee: "person" | "supervisor"; state: string }[],
-  standing: null as { subject: string; code: string; source: string; since: number }[] | null,
   // Where the agency says each item stands, by its number, and the calls that asked for it. An item the test says
   // nothing of is answered as one nothing was read of.
   places: new Map<number, Record<string, unknown>>(),
@@ -196,10 +195,6 @@ const job = standIn("JOB", (asked: Asked) => {
 const agency = standIn("AGENCY", async (asked: Asked) => {
   const url = new URL(asked.path, "http://agency");
 
-  if (url.pathname === "/queue/standing") {
-    return held.standing === null ? answer({ code: "no-route", error: "no route" }, 404) : answer({ readAt: 1_790_000_000_000, reasons: held.standing });
-  }
-
   // Every item the call named is answered once, as the agency answers them; an item nothing was laid down for is
   // answered as one nothing was read of.
   if (url.pathname === "/item-states") {
@@ -235,7 +230,6 @@ function waits(named: string, parts: { kind: string; raw: string; item?: number;
 
 afterEach(() => {
   held.jobs = [];
-  held.standing = null;
   held.places.clear();
   held.asks = [];
   held.placesDown = false;
@@ -459,8 +453,8 @@ describe("the lists each item stands in", () => {
 
     expect((await readTodoBoard()).queue[0]?.place.jobWaiting).toEqual(waiting);
     expect((await readTodoItem(7))?.place.jobWaiting).toEqual(waiting);
-    // An item nothing answered for waits on nothing as far as the console knows, which is the case a row says its
-    // standing word for with no wait line under it.
+    // An item nothing answered for waits on nothing as far as the console knows, and its row says no wait of its
+    // own for.
     expect((await readTodoItem(8))?.place.jobWaiting).toBeNull();
   });
 
@@ -1117,13 +1111,14 @@ describe("the board narrowed", () => {
     expect(board.doneTotal).toBe(1);
   });
 
-  // A word read on a row is searchable (docs/web.md, the TODO panel's section): the reason the queue's standing
-  // puts on the row is the console's own fixed phrase, so the search reads it the row reads it.
-  test("by a search, over the reason the queue's standing says on the row", async () => {
+  // A word read on a row is searchable (docs/web.md, the TODO panel's section): the note the orderer left, which
+  // the row says on its face as the item's waiting reason, is reached by the search the way the row reads it.
+  test("by a search, over the note the row says on its face", async () => {
     stand([item(1), item(2)]);
-    held.standing = [{ subject: "item:1", code: "server-concurrency", source: "system", since: 1_790_000_000 }];
+    stands(1, "waiting", { wait: { named: null, reason: "the door is fixed before the release is cut" } });
+    stands(2, "waiting", { waitReason: "close-wait" });
 
-    const board = await readTodoBoard({ query: wording("todo.label.standing_server") });
+    const board = await readTodoBoard({ query: "the door is fixed" });
 
     expect(ids(board.queue)).toEqual([1]);
   });

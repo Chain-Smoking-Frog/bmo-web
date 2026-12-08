@@ -25,15 +25,10 @@
        folds it, each holding the space above it as its own top padding so that space folds with it (docs/web.md,
        「Motion」). -->
   <MovingList tag="div" filling="unfolds" class="flex flex-col" data-item-lines>
-    <!-- Why this row is not starting, as the agency's last look at its queue read it: a seat asking its supervisor,
-         an answer that set it aside, a server holding every run its model serves. Its short words stand on the line
-         and what they stand for comes up over them, so the row says one thing in one length. -->
-    <TodoStandingLine v-if="standing !== null" key="standing" :reason="standing" :item="item" :query="query" />
-
     <!-- Why the item itself waits where no job of it is under way: the note its orderer left, standing as it was
-         written, or the reason the agency kept on the item at the moment a job of it ended or a hold was taken
-         off, in the console's own words for the code (docs/web.md, the TODO panel's section). It stands under the
-         line above, whose queue reading says nothing of an item no seat of the queue reads. -->
+         written, or the reason the job service keeps on the item at the moment the event that put it in the queue
+         happened, in the console's own words for the code (docs/web.md, the TODO panel's section). It is the first
+         line under the title, and the row's reason for waiting wherever the item is at the queue's `waiting`. -->
     <p
       v-if="waitReasonLine($t, item) !== null"
       key="wait-reason"
@@ -219,7 +214,7 @@ import {
   waitReasonLine
 } from "~/domain/todos";
 
-import type { ItemTestbedTurn, JobQuestion, QueueReason, RoomSummary, TodoItem } from "#shared/types";
+import type { ItemTestbedTurn, JobQuestion, RoomSummary, TodoItem } from "#shared/types";
 import type { ItemWayLive } from "~/domain/deploy";
 import type { SearchMatch } from "bmo-ui/shared/search";
 import type { RowOverlap } from "#shared/workspace";
@@ -239,9 +234,6 @@ const props = defineProps<{
   match: SearchMatch | null;
   // The rooms a request may have come from, by which its line names the room; none until they are read.
   rooms: RoomSummary[] | null | undefined;
-  // Why this line is not starting, as the panel's one reading of the agency's queue standing has it; none where
-  // the standing says nothing of it.
-  standing: QueueReason | null;
   // The other items at work changing the same files, and whether git could not merge them; none where none does.
   overlap: RowOverlap | null;
 }>();

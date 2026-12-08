@@ -164,8 +164,7 @@ describe.skipIf(!origin || !modeFile || !touchReady())("where an item stands, re
 
         // A finger takes a row open and the item's page stands beside the same answer, then lets go of it.
         // The board hands out its rows once more as it settles; a press on a node that was put back answers
-        // nothing, so the row is pressed again when the first press met no dialog (tests/browser/
-        // todo-seat-standing.test.ts knows the same settling).
+        // nothing, so the row is pressed again when the first press met no dialog.
         const chip = page.getByRole("dialog").locator("[data-item-state]").first();
 
         // The row is opened by its title button, which stands at its head; a press on the row's middle hits

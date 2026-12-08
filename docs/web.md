@@ -7845,38 +7845,21 @@ Four bounds keep it from growing forever.
     with no job of the agency's starting, running or reviewing for it is **대기**: a launch leases its item in bmo-job
     before the agency writes its job, so the job's state, not the lease, says whether anything works on it, and a
     launch whose agent is busy reads 대기 from the lease on, never 진행 중 first.
-    The first line under a title is **why the line is not starting**, where the agency's queue standing has a reason for
-    it (its `docs/api.md`, 「queue」): one quiet line in muted type, worded by the console's own pack per reason code, an
-    hourglass where it waits on an answer, a seat or a moment and a mark where a launch was stopped. It says
-    `서버 동접 한계 도달` where every agent that could take it serves all of its runs at once already, `감독관 답 대기` while a
-    seat's ask stands open, `지정한 조건 대기` while what a `wait` answer named has not come, and `지금 시작 가능` where a
-    free agent could take it and none has asked yet. The agency's own sentence is never shown: it is English of the
-    agency's, and a code the console has no words for yet is left unsaid, so a line with nothing to say shows nothing.
-    What those short words stand for is read **over them, in the console's one shared tooltip** (「Tooltips」): the parts
-    of the condition the item waits on, in the same lines and the same words the item's window says them, then the
-    note whoever set the item waiting left under `적어 둔 사정`, then since when this reason has held, `<시각>부터`,
-    every moment read to the minute. A pointer brings it up on hover; a keyboard reaches it because the line's words
-    take a focus stop of their own, nothing else on that line being pressed; a finger rests on them, the row being one
-    a finger taps to open. A reason whose phrase is the whole of what the console knows carries no tooltip at all, and
-    the line keeps its short words whatever the tooltip holds, so a row never says its condition twice. The board's
-    search reaches these words as it reaches every text the row shows: the console server reads the standing beside
-    the items it narrows, and reads each row's condition and its note beside them, so a word read on a row or named in
-    its tooltip is a way to the row, and a row found only in the tooltip's words says so under itself the way one
-    found in its instruction does. The testbed command line
-    below is outside the search on purpose, being the machine's live queue; this phrase is the console's own and
-    stands until the reason changes.
-    Where the queue's own reading says nothing of a row — the standing lists the queue's open items alone, so a lease
-    with no job of the agency's under way for it stands outside it — the next line says **why the item itself waits**:
-    one quiet line in muted type with the hourglass, the note whoever ordered the item left under `적어 둔 사정`
-    standing as it was written, and where it left none, the reason agency keeps on the item itself, worded by the
-    console's own pack per the code the agency answers as a `waiting` item's `waitReason` (its `docs/api.md`,
-    「item states」): `닫힘을 기다림` where its job ended and the item is not closed, its close ending it,
-    `마지막 Job이 중지됨` where a job ended any other way and the item went back to the queue for a rerun, and
-    `보류 해제됨` where this console took the item off its hold and back to the queue. The reason is kept on the item
-    at the moment its job's end was delivered or its hold taken off, and derived of the item's last ended job where no
-    label stands, so the line stands as soon as the board reads the item again, without waiting on the queue's minute
-    look; an item raised and never run says its reason once the queue's standing first reads it. The agency's own
-    sentence is never shown, and a code the console has no words for yet is left unsaid.
+    The first line under a title is **why the item waits**, where the item is in the queue with no job of it under way
+    (its `docs/api.md`, 「item states」; the job service's docs, "Its waiting reason"): one quiet line in muted type
+    with the hourglass, the note whoever ordered the item left under `적어 둔 사정` standing as it was written, and
+    where it left none, the reason the job service keeps on the item itself, worded by the console's own pack per the
+    code the agency answers as a `waiting` item's `waitReason`: `새로 올려짐` where the raise opened it,
+    `결재되어 대기 중` where an approval opened it, `닫힘을 기다림` where its job ended and the item is not closed,
+    its close ending it, `마지막 Job이 중지됨` where a job ended any other way and the item went back to the queue
+    for a rerun, `보류 해제됨` where this console took the item off its hold and back to the queue, `임대가 반납됨`
+    or `임대가 만료됨` where its lease was given back or ran out, and `대기열에서 대기 중` where the item stood in
+    the queue before its reason was kept. The reason is kept on the item at the moment the event that put it in the
+    queue happened, so the line stands as soon as the board reads the item again and no clock's look is waited on;
+    the agency's own sentence is never shown, and a code the console has no words for yet is left unsaid. The board's
+    search reaches the note as it reaches every text the row shows, so a word read on the row is a way to the row,
+    and a row found only in its note says so under itself the way one found in its instruction does. The testbed
+    command line below is outside the search on purpose, being the machine's live queue.
     A stopped
     item does not leave the line but stands in its priority place, and standing first in its worker line it carries under its
     title, above its chips, the first line of the stop reason, the reason not yet resumed and the counted failure count — reading the bot's
@@ -7967,14 +7950,14 @@ Four bounds keep it from growing forever.
     place in the order a drop saves, and opening it has no button to press.
   - **What an item was set to wait for is read part by part, never off its labels** (the agency's `docs/api.md`,
     「item states」). Its one answer of where an item stands carries the `waiting-for` label split into its parts and
-    says of each whether the thing it names has come; the console words those parts where it words the standing's
-    short words, in its shared half, so the row, the board and the item's page say one thing in one language, and the
+    says of each whether the thing it names has come; the console words those parts in its shared half, so the
+    item's page and the board's search say one thing in one language, and the
     label's own words are split nowhere else. A part naming an item says its number, its title and where it stands,
     in the state words the row of that item wears, and its number is pressed for the item itself; an item the job
     service holds none of says `없음`, which is an item gone, and `읽지 못함` is an item this read could not reach,
     which is a different saying and never read as gone. The items a wait names are read beside every row that is about
     to be drawn, not for the window alone, in one read of their titles and one of where each stands for the whole set
-    of rows, so the row's tooltip and the item's window say one item in one way and a row waiting on no item costs no
+    of rows, so the item's window and the board's search say one item in one way and a row waiting on no item costs no
     read at all. A part naming a seat says 「<seat> 자리 비기」, the seat by the
     name the agency gives it. A part naming a moment says that moment in the reader's own date and clock. A part
     written in no form the agency knows says 「알 수 없는 조건」 with the words it was written in, and never whether it
@@ -7984,9 +7967,8 @@ Four bounds keep it from growing forever.
     the item waiting left stands under **적어 둔 사정** as it was written, in the orderer's own language and never in
     the agency's sentence. An agency that answers no parts, being older than the list, leaves that note to stand
     alone. The window's line is `data-item-wait`, each part a `data-item-wait-line`, and a named item's number a
-    `data-item-wait-open`. On a row the same lines stand in the tooltip over the standing's short words: the line is
-    `data-item-standing`, and the words the tooltip stands on, which take the keyboard's focus, are
-    `data-item-standing-tip`.
+    `data-item-wait-open`. On a row the note stands on the row's own line under the title, `data-item-wait-reason`,
+    and the parts stand in the item's window alone.
   - **A running line says what its job under way waits for,** read of the kind the agency answers beside where the item
     stands (its `docs/api.md`, 「item states」 and 「assignments and jobs」): one line under the title, above the chips,
     behind the pending mark, which stands still, in the row's quiet tone as every waiting line of it is. Only a run

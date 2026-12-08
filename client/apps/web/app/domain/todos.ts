@@ -6,7 +6,7 @@ import { heldLabel } from "~/domain/queue-place";
 import { queueTurnWord } from "~/domain/queue-place";
 import { jobWaitParts, jobWaitWords } from "#shared/job-wait";
 import { heldForDeploy, jobAtWork, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "#shared/item-place";
-import { standingLine, waitReasonWords, waitingWords } from "#shared/queue-standing";
+import { waitReasonWords, waitingWords } from "#shared/queue-standing";
 import { CONVERSATION_HEAD, instructionSegments, orderedSegments, PART_ORDER, SAID_LABELS } from "#shared/todo-blocks";
 import { tokenText } from "./usage";
 import { itemRanModel } from "#shared/ran-model";
@@ -15,7 +15,7 @@ import { todoModelPlan } from "./todo-models";
 import { countText } from "./numbers";
 
 import type { SearchField } from "bmo-ui/shared/search";
-import type { ItemPlace, ItemPlaceState, ItemTestbedTurn, JobChosenBy, QueueReason, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
+import type { ItemPlace, ItemPlaceState, ItemTestbedTurn, JobChosenBy, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
 import type { JobWaitPart } from "#shared/job-wait";
 import type { BarColor } from "bmo-ui/app/domain/bars";
 import type { Translate } from "#shared/wording";
@@ -200,9 +200,9 @@ export function jobWaitDetail(t: Translate, item: TodoItem, now: number): JobWai
   });
 }
 
-// A moment an item was set to wait for, or a moment a standing reason began to hold, in the reader's own date and
-// clock to the minute: the seconds of neither say anything. Every part that names such a moment reads it here, so the
-// row's tooltip, the item's window and the board's search say one time one way.
+// A moment an item was set to wait for, in the reader's own date and clock to the minute: the seconds of it say
+// nothing. Every part that names such a moment reads it here, so the item's window and the board's search say one
+// time one way.
 export function waitingMoment(at: number): string {
   return formatDateClock(Math.floor(at / 1000));
 }
@@ -223,10 +223,9 @@ export function deployWaitsLine(t: Translate, item: TodoItem): string | null {
 }
 
 // Why an item in the queue with no job of it under way waits, on the row's own line (docs/web.md, the TODO panel's
-// section): the note its orderer left, standing as it was written, ahead of the reason the agency kept on the item
-// at the moment a job of it ended or a hold was taken off, in the console's own words for the code. Null wherever
-// the item is not at the queue's `waiting`, and where neither of the two stands, so the row's standing line and the
-// job's own wait keep saying what they say.
+// section): the note its orderer left, standing as it was written, ahead of the reason the job service keeps on the
+// item at the moment the event that put it in the queue happened, in the console's own words for the code. Null
+// wherever the item is not at the queue's `waiting`, and where neither of the two stands.
 export function waitReasonLine(t: Translate, item: TodoItem): string | null {
   if (item.place.state !== "waiting") return null;
 
@@ -1543,10 +1542,7 @@ export function todoSearchFields(
   t: Translate,
   item: TodoItem,
   rooms: RoomSummary[],
-  now: number = toUnixSeconds(Date.now()),
-  // Why this row is not starting, as the queue's standing read it; its words stand on the row, so the search
-  // reaches them the same way it reaches every other line shown there.
-  standing: QueueReason | null = null
+  now: number = toUnixSeconds(Date.now())
 ): SearchField[] {
   const pending = item.place.state === "awaiting-approval";
 
@@ -1567,10 +1563,9 @@ export function todoSearchFields(
     { label: t("todo.label.field_waiting"), text: waitingLine(t, item, now), shown: true },
     // What the job under way waits for, which the row says on a line of its own.
     { label: t("todo.label.field_job_wait"), text: jobWaitLine(t, item, now), shown: true },
-    { label: t("todo.label.field_standing"), text: standingLine(t, standing), shown: true },
-    // What the standing's short words stand for, which the row says in the tooltip over them rather than on its face:
-    // the parts of the condition it waits on, and the note whoever set it waiting left. A row found by one of these
-    // says so under itself, the way a row found in its instruction or its report does.
+    // What the item waits for, read part by part in the item's window, and the note whoever set it waiting left,
+    // which the row also says on its face. A row found by one of these says so under itself, the way a row found
+    // in its instruction or its report does.
     { label: t("todo.label.wait_condition"), text: waitConditionText(t, item), shown: false },
     { label: t("todo.label.wait_note"), text: item.place?.wait?.reason ?? null, shown: false },
     { label: t("todo.label.field_deploy_waits"), text: deployWaitsLine(t, item), shown: true },

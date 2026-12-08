@@ -1598,10 +1598,14 @@ todo:
     standing_machine_room: The machine has no room
     standing_checkout_wait: Waiting for the named checkout
     standing_start_kept: Carrying out the answer
-    standing_since: Since {since}
+    reason_raised: Newly raised
+    reason_approved: Approved and waiting
     reason_close_wait: Waiting for its close
     reason_job_stopped: Its last Job stopped
     reason_hold_released: Hold taken off
+    reason_lease_released: Lease given back
+    reason_lease_expired: Lease expired
+    reason_queued: Waiting in the queue
     wait_condition: Waiting for
     wait_note: Note left
     wait_none: No condition was named
@@ -1639,7 +1643,6 @@ todo:
     field_unfinished: Open issues
     field_question: Question
     field_waiting: Waiting
-    field_standing: Queue standing
     field_worker: Repository
     agent_unnamed: Unassigned
     model_unnamed: Unassigned

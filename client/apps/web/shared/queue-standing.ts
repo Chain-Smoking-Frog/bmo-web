@@ -1,52 +1,43 @@
-import type { ItemPlaceState, ItemWait, QueueReason, WaitedItem, WaitPart } from "./types";
+import type { ItemPlaceState, ItemWait, WaitedItem, WaitPart } from "./types";
 import type { Translate } from "./wording";
 
-// The console's fixed words for the agency's queue standing (its `docs/api.md`, 「queue」), read the same way by
-// the row that shows a reason and by the board's search that a word on the screen must reach. Kept here, in the
-// shared half, so the server narrowing the board and the screen drawing the row say one thing in one language.
-// A code standing here is said on the row; one not here is left unsaid, so a reason the agency adds later never
+// The console's fixed words for the agency's reason codes, read the same way by every screen that shows one. A
+// code standing here is said in those words; one not here is left unsaid, so a reason the agency adds later never
 // reaches a Korean screen as an English sentence.
 
-interface StandingCode {
-  key: string;
-  // Whether the reason keeps a launch from happening rather than waiting for a thing to come.
-  blocks: boolean;
-}
-
-const CODED: Readonly<Record<string, StandingCode>> = {
-  "supervisor-answer": { key: "todo.label.standing_answer", blocks: false },
-  "launch-refused": { key: "todo.label.standing_refused", blocks: true },
-  "machine-room-held": { key: "todo.label.standing_machine_room", blocks: false },
-  "checkout-held": { key: "todo.label.standing_checkout_wait", blocks: false },
-  "start-kept": { key: "todo.label.standing_start_kept", blocks: false },
-  "seat-wait": { key: "todo.label.standing_wait", blocks: false },
-  "server-concurrency": { key: "todo.label.standing_server", blocks: false },
-  "no-seat-of-place": { key: "todo.label.standing_no_seat", blocks: true },
-  paused: { key: "todo.label.standing_paused", blocks: true },
-  unlaunchable: { key: "todo.label.standing_unlaunchable", blocks: true },
-  role_unknown: { key: "todo.label.standing_role", blocks: true },
-  agent_refused: { key: "todo.label.standing_agent_refused", blocks: true },
-  no_checkout: { key: "todo.label.standing_no_checkout", blocks: true },
-  agents_busy: { key: "todo.label.standing_agents_busy", blocks: false },
-  agents_unusable: { key: "todo.label.standing_agents_unusable", blocks: true },
-  agents_resting: { key: "todo.label.standing_agents_resting", blocks: true },
-  "take-failed": { key: "todo.label.standing_take_failed", blocks: true },
-  could_start: { key: "todo.label.standing_could_start", blocks: false }
+const CODED: Readonly<Record<string, string>> = {
+  "supervisor-answer": "todo.label.standing_answer",
+  "launch-refused": "todo.label.standing_refused",
+  "machine-room-held": "todo.label.standing_machine_room",
+  "checkout-held": "todo.label.standing_checkout_wait",
+  "start-kept": "todo.label.standing_start_kept",
+  "seat-wait": "todo.label.standing_wait",
+  "server-concurrency": "todo.label.standing_server",
+  "no-seat-of-place": "todo.label.standing_no_seat",
+  paused: "todo.label.standing_paused",
+  unlaunchable: "todo.label.standing_unlaunchable",
+  role_unknown: "todo.label.standing_role",
+  agent_refused: "todo.label.standing_agent_refused",
+  no_checkout: "todo.label.standing_no_checkout",
+  agents_busy: "todo.label.standing_agents_busy",
+  agents_unusable: "todo.label.standing_agents_unusable",
+  agents_resting: "todo.label.standing_agents_resting",
+  "take-failed": "todo.label.standing_take_failed",
+  could_start: "todo.label.standing_could_start"
 };
 
-/** Why one item does not start, in the console's own words; nothing where the agency has no reason for it, or one
- * this console has no words for yet. */
-export function standingLine(t: Translate, reason: QueueReason | undefined | null): string | null {
-  return reason === undefined || reason === null ? null : reasonWords(t, reason.code);
-}
-
-// The reasons an item waits under, kept on the item itself where the queue's standing names none of it (the
-// agency's `docs/api.md`, 「item states」): one code standing here is said on the row, one not here is left
-// unsaid, as the standing's own codes are.
+// The reasons an item waits under, kept on the item itself at the moment the event that put it in the queue
+// happened (the job service's `docs/api.md`, "Its waiting reason"; the agency's `docs/api.md`, 「item states」):
+// one code standing here is said on the row, one not here is left unsaid.
 const WAITED: Readonly<Record<string, string>> = {
+  raised: "todo.label.reason_raised",
+  approved: "todo.label.reason_approved",
   "close-wait": "todo.label.reason_close_wait",
   "job-stopped": "todo.label.reason_job_stopped",
-  "hold-released": "todo.label.reason_hold_released"
+  "hold-released": "todo.label.reason_hold_released",
+  "lease-released": "todo.label.reason_lease_released",
+  "lease-expired": "todo.label.reason_lease_expired",
+  queued: "todo.label.reason_queued"
 };
 
 /** One of the item's own waiting reasons in the console's own words, read off the code the agency answers beside
@@ -60,17 +51,12 @@ export function waitReasonWords(t: Translate, code: string | null | undefined): 
   return key === undefined ? null : t(key);
 }
 
-/** One of the agency's reason codes in the console's own words, wherever the agency names it — the queue's standing
- * or what a room's turn waits for; nothing for a code this console has no words for yet. */
+/** One of the agency's reason codes in the console's own words, read off what holds a room's or an agent's turn
+ * back; nothing for a code this console has no words for yet. */
 export function reasonWords(t: Translate, code: string): string | null {
-  const coded = CODED[code];
+  const key = CODED[code];
 
-  return coded === undefined ? null : t(coded.key);
-}
-
-/** Whether a reason stops a launch from being carried out at all, rather than waiting for a thing to come. */
-export function standingBlocks(reason: QueueReason | null | undefined): boolean {
-  return reason === null || reason === undefined ? false : (CODED[reason.code]?.blocks ?? false);
+  return key === undefined ? null : t(key);
 }
 
 // What a place is called is asked of the caller (`placeWord`): the console wears one word for each place the agency
@@ -139,27 +125,6 @@ export function waitingWords(
   if (met) lines.push(line("", t("todo.label.wait_all_come"), null, null));
 
   return { lines, note };
-}
-
-/** What the badge's tooltip holds beyond the short words the badge itself wears: the parts of the condition and the
- * note left beside them, where the item carries a wait, and since when this reason has held, where the standing
- * knows the moment. Nothing else: the standing answer holds a code, who told it and a moment, and the agency's own
- * sentence of why is never shown, so a reason the reading gives no more than that has only its moment to add. */
-export function standingTip(
-  t: Translate,
-  reason: QueueReason,
-  wait: ItemWait | null | undefined,
-  named: readonly WaitedItem[],
-  moment: (at: number) => string,
-  placeWord: (state: ItemPlaceState) => string
-): string[] {
-  const words = waitingWords(t, wait, named, moment, placeWord);
-  const lines = (words?.lines ?? []).map((one) => one.text);
-
-  if (words !== null && words !== undefined && words.note !== null) lines.push(`${t("todo.label.wait_note")}: ${words.note}`);
-  if (reason.since > 0) lines.push(t("todo.label.standing_since", { since: moment(reason.since) }));
-
-  return lines;
 }
 
 function partLine(t: Translate, part: WaitPart, known: Map<number, WaitedItem>, moment: (at: number) => string, met: boolean, placeWord: (state: ItemPlaceState) => string): WaitingLine {

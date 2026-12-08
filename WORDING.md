@@ -229,22 +229,22 @@
   differently. A seat at rest still takes a run named for it, so its row never says it is off; switched off is
   `enabled`, another thing. Never 자동 수령, 대기, 유휴.
 - a job or a seat waiting because the model's own server refused it for the runs it serves at once → exactly
-  `서버 동접 한계 도달`, on the waiting item's reason line, on the agent's row whose road it is and on a room's working
+  `서버 동접 한계 도달`, on the agent's row whose road it is and on a room's working
   line while a turn's request waits on that server, with nothing added
   and nothing taken away. Its kind is the agency's reason code `server-concurrency`. Never 동시 접속 초과, 서버
   대기, 처리량 한도.
 - the place an agent takes work of its own from, the supervisors' own queue or one project → 소속, its values
   `전체 대기열`, `프로젝트 · {번호}` and `직접 지정한 일감만` for an agent of no place, which takes only the jobs named
   for it. Never 소속 큐, 담당 or 영역. The word for the seat itself stays 자리.
-- why a waiting item is not starting, read from the agency's queue standing → one fixed phrase of the console's
-  own per reason, on the row: `감독관 답 대기`, `실행하지 못해 대기`, `기기 여유 없음`, `빈 체크아웃 대기`,
+- an agency reason code, read off what holds a room's or an agent's turn back → one fixed phrase of the console's
+  own per reason: `감독관 답 대기`, `실행하지 못해 대기`, `기기 여유 없음`, `빈 체크아웃 대기`,
   `실행 준비 중`, `지정한 조건 대기`, `서버 동접 한계 도달`, `맡을 에이전트 없음`, `대기열이 멈춤`,
   `시작할 수 없는 저장소`, `일을 받을 저장소 없음`, `알 수 없는 역할`,
   `지정한 에이전트가 거부함`, `빈 체크아웃 없음`, `에이전트 모두 사용 중`, `에이전트 모두 휴식`,
   `에이전트를 쓸 수 없음`, `대기열이 처리하지 못함`, `지금 시작 가능`.
-  Where the queue's own ordered take could not work the item the row says `대기열이 처리하지 못함`
+  Where the queue's own ordered take could not work an item the line says `대기열이 처리하지 못함`
   (`take-failed`), which is the platform's fault to mend and not the item's wait; what the job service said of why
-  is never shown, only its code. Where every seat that could take the item is resting the row says
+  is never shown, only its code. Where every seat that could take the item is resting the line says
   `에이전트 모두 휴식` (`agents_resting`), in the owner's own word for the switch (above), never `사용 중`, which
   says a run stands on the seat. The machine's
   own lack of room is `기기 여유 없음` (`machine-room-held`), which is where the machine is, never `서버`; a kept
@@ -261,14 +261,16 @@
   the item has not been taken up, the line under them says `조건은 모두 이루어졌고 아직 시작되지 않음`; where only some
   have, each of those carries `이루어짐`, and a part whose having come could not be read says
   `이루어졌는지 알 수 없음`. The state inside the brackets is the word the row of that item already wears (진행 중,
-  대기, 완료, 배포 대기), never a second vocabulary for one item. The waiting badge's own short words stay
-  `지정한 조건 대기`. Never a bare seat name with no 자리 beside it.
-- why an item in the queue with no job of it under way waits, kept on the item itself where the queue's standing
-  names none of it, read off the agency's one answer of where an item stands → one fixed phrase of the console's
-  own per reason, on the row: `close-wait` → `닫힘을 기다림`, `job-stopped` → `마지막 Job이 중지됨`,
-  `hold-released` → `보류 해제됨`. The 적어 둔 사정 the orderer left stands on the same row ahead of the codes,
-  its own words as written. A code the console has no phrase for yet is left unsaid, and the agency's own sentence
-  is never shown. Never 잡 for Job (above), and never 이유, 사유 followed by the agency's words.
+  대기, 완료, 배포 대기), never a second vocabulary for one item. Never a bare seat name with no 자리 beside it.
+- why an item in the queue with no job of it under way waits, kept on the item itself at the moment the event that
+  put it in the queue happened (the job service's docs, "Its waiting reason"; the agency's docs, 「item states」),
+  read off the agency's one answer of where an item stands → one fixed phrase of the console's own per reason, on
+  the row: `raised` → `새로 올려짐`, `approved` → `결재되어 대기 중`, `close-wait` → `닫힘을 기다림`,
+  `job-stopped` → `마지막 Job이 중지됨`, `hold-released` → `보류 해제됨`, `lease-released` → `임대가 반납됨`,
+  `lease-expired` → `임대가 만료됨`, `queued` → `대기열에서 대기 중`. The 적어 둔 사정 the orderer left stands
+  on the same row ahead of the codes, its own words as written. A code the console has no phrase for yet is left
+  unsaid, and the agency's own sentence is never shown. Never 잡 for Job (above), and never 이유, 사유 followed by
+  the agency's words.
 - where an item stands, in the one word the console wears for each place the agency answers it by (its
   `docs/api.md`, 「item states」), the same word on the list, the item's own page and the job's page: `unread` →
   상태 확인 안 됨, `dropped` → 버림, `merged` → 병합됨, `reporting` → 결과 보고 중, `done` → 완료, `stopping` →
@@ -292,10 +294,6 @@
   shell commands, is told apart from 작업 중 by its line's mark, which turns none: only a run under way spins its own,
   and the hourglass stays the wait the job marked for itself. Never 대기 중 for a kind the console names, which says
   only that something waits, and never 자리 대기, which names the seat rather than the agent the job waits for.
-- what the short waiting words on a row stand for, read over them in the shared tooltip → the same lines the item's
-  window says, in the same words, then the note as `적어 둔 사정: <사정>` and since when the reason has held as
-  `<시각>부터`, the time read to the minute. A reason with nothing more to say than its own phrase carries no tooltip;
-  the row's face keeps its short words and never repeats them in the tooltip.
 - a repository the agency runs jobs in → 저장소: 저장소, 저장소 추가. Never 리포지토리, 레포, 워커 for the place.
 - a supervisor's road, the one provider and model its turns go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
   생각 and 답변 상한; a session's compaction threshold → 압축 기준; keeping a prefix warm → 캐시 유지;

@@ -1598,10 +1598,14 @@ todo:
     standing_machine_room: 设备没有空间
     standing_checkout_wait: 等待指定的检出
     standing_start_kept: 正在执行答复
-    standing_since: 自{since}起
+    reason_raised: 新创建
+    reason_approved: 已批准
     reason_close_wait: 等待关闭
     reason_job_stopped: 最后一个 Job 已停止
     reason_hold_released: 已解除暂缓
+    reason_lease_released: 租约已归还
+    reason_lease_expired: 租约已过期
+    reason_queued: 队列中等待
     wait_condition: 等待的条件
     wait_note: 留下的说明
     wait_none: 没有写明条件
@@ -1639,7 +1643,6 @@ todo:
     field_unfinished: 待决事项
     field_question: 问题
     field_waiting: 等待
-    field_standing: 队列状态
     field_worker: 仓库
     agent_unnamed: 未指定
     model_unnamed: 未指定

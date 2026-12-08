@@ -8,7 +8,6 @@ import { NO_CONDITIONS, NO_ROOM, todoSearchFields, unfinishedState } from "../..
 import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";
 import { job, jobCall, ownersWaitingQuestions } from "./job";
 import { namedLabel } from "./todo-assignment";
-import { readQueueStanding } from "./queue-standing";
 import { ACCOUNT_LABEL, itemOfAccount } from "./todo-reach";
 
 import type { components, Note, Item, Report, Queue } from "bmo-job-client";
@@ -918,13 +917,11 @@ export async function readTodoBoard(
   const conditions = input.conditions ?? NO_CONDITIONS;
   const account = input.account ?? null;
   // A member's board holds the items their own supervisors filed alone (docs/web.md, the TODO panel's section).
-  const [read, queues, underWay, awaiting, queueStanding] = await Promise.all([
+  const [read, queues, underWay, awaiting] = await Promise.all([
     account === null ? allItems() : allItems({ label: `${ACCOUNT_LABEL}=${account}` }),
     readQueues(),
     jobsUnderWay(),
-    awaitingItems(conditions),
-    // A word read on a row is searchable, so the search reads why each row is not starting as the row says it.
-    query === null ? Promise.resolve(null) : readQueueStanding()
+    awaitingItems(conditions)
   ]);
   const items = account === null ? read : read.filter((item) => itemOfAccount(item.labels, account));
   const all = byNumber(items);
@@ -958,7 +955,7 @@ export async function readTodoBoard(
 
     if (row !== undefined) row.dropReason = reason;
   }
-  const found = (row: TodoItem) => query === null || filterRecords([row], (one) => todoSearchFields(wording, one, [], undefined, queueStanding?.items[one.id] ?? null), query).length > 0;
+  const found = (row: TodoItem) => query === null || filterRecords([row], (one) => todoSearchFields(wording, one, [], undefined), query).length > 0;
   const listed = (name: List, from: readonly Item[]) =>
     from.filter((item) => rowList(item, all, places) === name).flatMap((item) => rows.get(item.id) ?? []).filter(found);
   const choices: TodoChoices = {

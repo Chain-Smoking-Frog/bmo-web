@@ -1598,10 +1598,14 @@ todo:
     standing_machine_room: 機器に余裕がありません
     standing_checkout_wait: 指定したチェックアウト待ち
     standing_start_kept: 実行を進めています
-    standing_since: "{since}から"
+    reason_raised: 新たに作成した
+    reason_approved: 承認済み
     reason_close_wait: 完了処理待ち
     reason_job_stopped: 最後の Job が停止済み
     reason_hold_released: 保留解除済み
+    reason_lease_released: リース返却済み
+    reason_lease_expired: リース期限切れ
+    reason_queued: キューで待機中
     wait_condition: 待っている条件
     wait_note: 記された事情
     wait_none: 条件が記されていません
@@ -1639,7 +1643,6 @@ todo:
     field_unfinished: 未決事項
     field_question: 質問
     field_waiting: 待機
-    field_standing: キューの状況
     field_worker: リポジトリ
     agent_unnamed: 未指定
     model_unnamed: 未指定

@@ -1851,16 +1851,6 @@ describe("a running row standing on a wait", () => {
     expect(todoSearchFields(wording, item(6), [], now).some((field) => field.text === "known")).toBe(false);
   });
 
-  test("a row's queue-standing reason is found by a search, in the words the row shows it in", () => {
-    const held = item(7);
-    const reason = { code: "server-concurrency", source: "system", since: now };
-
-    expect(todoSearchFields(wording, held, [], now, reason).some((field) => field.text === wording("todo.label.standing_server") && field.shown)).toBe(true);
-    expect(todoSearchFields(wording, held, [], now).some((field) => field.text === wording("todo.label.standing_server"))).toBe(false);
-    // A code the console has no words for yet stays unsaid on the row, and out of the search with it.
-    expect(todoSearchFields(wording, held, [], now, { code: "unknown-reason", source: "system", since: now }).some((field) => field.text === "unknown-reason")).toBe(false);
-  });
-
   test("a row's condition and the note left beside it are found by a search, and stand outside the row's face", () => {
     const waiting = item(8, {
       place: {

@@ -1,14 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
-import { standingBlocks, standingLine, standingTip, waitReasonWords, waitedItems, waitingWords } from "../../apps/web/shared/queue-standing";
+import { waitReasonWords, waitedItems, waitingWords } from "../../apps/web/shared/queue-standing";
 
-import type { ItemPlaceState, ItemWait, QueueReason, WaitedItem, WaitPart } from "../../apps/web/shared/types";
+import type { ItemPlaceState, ItemWait, WaitedItem, WaitPart } from "../../apps/web/shared/types";
 import type { Translate } from "../../apps/web/shared/wording";
 
-// The console's own words for why a row is not starting and for what it waits for (docs/web.md, the TODO panel's
-// section): the standing's short word, and the condition read part by part off the answer the agency made of the
-// item's two labels. Each line is read here as the pack key its form chose and the values handed to it, so one check
-// says what every one of the four languages will say; the packs' own shape is the i18n tests' to hold.
+// The console's own words for why an item in the queue waits and for what it waits for (docs/web.md, the TODO
+// panel's section): the reason kept on the item itself, and the condition read part by part off the answer the
+// agency made of the item's two labels. Each line is read here as the pack key its form chose and the values handed
+// to it, so one check says what every one of the four languages will say; the packs' own shape is the i18n tests'
+// to hold.
 
 // A Translate that answers a key with the key, and its values after it.
 // The console's one table of places is the caller's policy, so this test hands in a reading of its own: a place is
@@ -33,31 +34,19 @@ function wait(parts: WaitPart[] | undefined, reason: string | null = null, named
 
 const texts = (words: { lines: { text: string }[] } | null): string[] => (words?.lines ?? []).map((one) => one.text);
 
-describe("the standing line", () => {
-  const of = (code: string): QueueReason => ({ code, source: "queue", since: 1 });
-
-  test("is the console's short word for a reason it has words for, and nothing for one it has not", () => {
-    expect(standingLine(said, of("seat-wait"))).toBe("todo.label.standing_wait");
-    expect(standingLine(said, of("server-concurrency"))).toBe("todo.label.standing_server");
-    expect(standingLine(said, of("a-reason-the-agency-adds-later"))).toBeNull();
-    expect(standingLine(said, null)).toBeNull();
-    expect(standingLine(said, undefined)).toBeNull();
-  });
-
-  test("tells a reason that stops a launch from one that waits for a thing to come", () => {
-    expect(standingBlocks(of("agent_refused"))).toBe(true);
-    expect(standingBlocks(of("seat-wait"))).toBe(false);
-    expect(standingBlocks(null)).toBe(false);
-  });
-});
-
 describe("the reason an item waits under, kept on the item itself", () => {
-  // The code the agency answers beside a `waiting` item's `waitReason`, kept on the item at the moment a job's
-  // end was delivered or a hold taken off (the agency's `docs/api.md`, 「item states」).
+  // The code the job service answers beside a `waiting` item's `waitReason`, kept on the item at the moment the
+  // event that put it in the queue happened (the job service's `docs/api.md`, "Its waiting reason"; the agency's
+  // `docs/api.md`, 「item states」).
   test("is the console's short word for a code it has words for, and nothing for one it has not", () => {
+    expect(waitReasonWords(said, "raised")).toBe("todo.label.reason_raised");
+    expect(waitReasonWords(said, "approved")).toBe("todo.label.reason_approved");
     expect(waitReasonWords(said, "close-wait")).toBe("todo.label.reason_close_wait");
     expect(waitReasonWords(said, "job-stopped")).toBe("todo.label.reason_job_stopped");
     expect(waitReasonWords(said, "hold-released")).toBe("todo.label.reason_hold_released");
+    expect(waitReasonWords(said, "lease-released")).toBe("todo.label.reason_lease_released");
+    expect(waitReasonWords(said, "lease-expired")).toBe("todo.label.reason_lease_expired");
+    expect(waitReasonWords(said, "queued")).toBe("todo.label.reason_queued");
     expect(waitReasonWords(said, "a-reason-the-agency-adds-later")).toBeNull();
     expect(waitReasonWords(said, null)).toBeNull();
     expect(waitReasonWords(said, undefined)).toBeNull();
@@ -194,65 +183,6 @@ describe("what an item waits for", () => {
   test("carries the note beside the parts, and none where the orderer left none", () => {
     expect(waitingWords(said, wait([part({ kind: "seat", seat: "a", raw: "@a", come: false })], null, "@a"), [], moment, placeWord)!.note).toBeNull();
     expect(waitingWords(said, wait([part({ kind: "seat", seat: "a", raw: "@a", come: false })], "until the release is cut", "@a"), [], moment, placeWord)!.note).toBe("until the release is cut");
-  });
-});
-
-describe("the tooltip over the standing's short words", () => {
-  const known: WaitedItem[] = [
-    { item: 9, title: "fix the door", state: "working" },
-    { item: 7, title: null, state: "unread" }
-  ];
-  const since = (code: string, at: number): QueueReason => ({ code, source: "queue", since: at });
-  const held = 1_700_000_000_000;
-
-  test("says the parts the short words stand for, the note left beside them and since when the reason holds", () => {
-    expect(standingTip(said, since("seat-wait", held), wait([part({ item: 9, raw: "#9" }), part({ kind: "item-deploy", item: 7, raw: "#7:deploy" })], "until the release is cut", "#9,#7:deploy"), known, moment, placeWord)).toEqual([
-      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "place:working" })} todo.label.wait_form_end`,
-      `todo.label.wait_ref_gone ${JSON.stringify({ id: 7 })} todo.label.wait_form_deploy`,
-      `todo.label.wait_note: until the release is cut`,
-      `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
-    ]);
-  });
-
-  test("adds only since when it has held where the item carries no wait at all", () => {
-    expect(standingTip(said, since("server-concurrency", held), null, [], moment, placeWord)).toEqual([`todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`]);
-  });
-
-  test("says nothing where the standing knows neither a condition nor a moment", () => {
-    expect(standingTip(said, since("agents_busy", 0), null, [], moment, placeWord)).toEqual([]);
-  });
-
-  test("says a wait with no condition named rather than leaving the tooltip blank beside a wait", () => {
-    expect(standingTip(said, since("seat-wait", 0), wait([], null), [], moment, placeWord)).toEqual(["todo.label.wait_none"]);
-  });
-
-  test("leaves the note to stand alone where the agency answers no list, which is an agency older than the list", () => {
-    expect(standingTip(said, since("seat-wait", held), wait(undefined, "the change before this one goes live", "#4483"), [], moment, placeWord)).toEqual([
-      `todo.label.wait_note: the change before this one goes live`,
-      `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
-    ]);
-  });
-
-  test("says a met wait once, and keeps the words of a form it does not know and of an item it never reached", () => {
-    expect(standingTip(said, since("seat-wait", held), wait([part({ item: 9, raw: "#9", come: true }), part({ kind: "moment", at: 5, raw: "5", come: true })], null, "#9,5"), known, moment, placeWord)).toEqual([
-      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "place:working" })} todo.label.wait_form_end`,
-      `todo.label.wait_form_moment ${JSON.stringify({ at: "at:5" })}`,
-      "todo.label.wait_all_come",
-      `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
-    ]);
-    expect(standingTip(said, since("seat-wait", held), wait([part({ kind: "unknown", raw: "seven-ish" }), part({ item: 11, raw: "#11" })], null, "seven-ish,#11"), known, moment, placeWord)).toEqual([
-      `todo.label.wait_form_unknown ${JSON.stringify({ said: "seven-ish" })}`,
-      `todo.label.wait_ref_unread ${JSON.stringify({ id: 11 })} todo.label.wait_form_end`,
-      `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
-    ]);
-  });
-
-  test("says the wait's own words where nothing was named, so an empty condition is a truth rather than a blank", () => {
-    expect(standingTip(said, since("seat-wait", held), wait([], "the orderer's own reason"), [], moment, placeWord)).toEqual([
-      "todo.label.wait_none",
-      `todo.label.wait_note: the orderer's own reason`,
-      `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
-    ]);
   });
 });
 
