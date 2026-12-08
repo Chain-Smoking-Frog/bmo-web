@@ -12830,7 +12830,7 @@ journalctl --user -u <unit> -f
 - **A console user's picture once set on the receiver is moved to the account service.** Each time the console's
   server starts it reads the receiver's person pictures marked as set in the console under a number linked to an
   account that may sign in, leaving any number the agency names as a chat agent's; an account that registered none takes the newest of them, and each is then let go on the receiver, as the
-  account, so its chat service's picture stands there again and nothing is moved twice. A pass that cannot read the
+  account, which the receiver lets through as one who edits the person it is, so its chat service's picture stands there again and nothing is moved twice. A pass that cannot read the
   receiver or the account service is tried again on a growing wait. A picture the receiver already displaced with a
   newer chat service picture is served by no route and cannot be moved.
 - **An account with no registered photo has no face at all.** Every one of its numbers stands as its letter,

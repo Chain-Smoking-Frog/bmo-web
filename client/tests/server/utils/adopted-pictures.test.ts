@@ -57,6 +57,14 @@ const receiver = standIn(
       return new Response(id === BARE_NEWER ? PNG : JPEG, { headers: { "content-type": id === BARE_NEWER ? "image/png" : "image/jpeg" } });
     }
     if (dropped !== null && asked.method === "DELETE") {
+      // As the receiver judges a person's picture: the account the number is linked to edits the person it is and is
+      // let through, any other account named is refused.
+      const linkedTo = service.users.find((one) => one.senders?.includes(Number(dropped[1])))?.id;
+
+      if (asked.headers?.["owner-key"] !== undefined && asked.headers["owner-key"] !== String(linkedTo)) {
+        return answer({ error: "forbidden", code: "picture-forbidden" }, 403);
+      }
+
       // Let go, the picture its chat service handed in stands again.
       const row = kept.find((one) => one.kind === "person" && one.id === Number(dropped[1]));
 
