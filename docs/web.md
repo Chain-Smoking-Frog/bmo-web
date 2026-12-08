@@ -7343,7 +7343,8 @@ Four bounds keep it from growing forever.
   narrow screen's panel button.
 - **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
   the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A
-  share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded room does.
+  share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded room does. Its head copies
+  the page's address and opens the page in a new tab; a link marked `data-leaves-side` is left to the browser.
 - **The artifacts tab keeps a width of its own:** half the window until it is dragged, then as dragged, kept in the
   browser apart from the width the notices and TODO share, from 360 pixels to all of the window but 360.
 - **A screen a unit brings may lend the panel tabs of its own** under the key `bmo-console-side-panel` (bmo-ui's

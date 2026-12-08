@@ -5750,6 +5750,7 @@ side:
     collapse: "Close panel"
     close: "Close panel"
     open_new: "Open in a new tab"
+    copy_address: "Copy address"
     back: "Back"
     check_done: "Checked"
     reply: "Reply"
@@ -5773,5 +5774,7 @@ side:
   status:
     no_notices: "No notices."
     no_artifact: "Press an artifact link in a conversation to open it here."
+    address_copied: "Address copied."
   error:
     check_failed: "Couldn't mark it checked."
+    address_copy_failed: "Couldn't copy the address."

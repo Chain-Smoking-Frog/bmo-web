@@ -5772,6 +5772,7 @@ side:
     collapse: "パネルを閉じる"
     close: "パネルを閉じる"
     open_new: "新しいタブで開く"
+    copy_address: "アドレスをコピー"
     back: "戻る"
     check_done: "確認済み"
     reply: "返信"
@@ -5795,5 +5796,7 @@ side:
   status:
     no_notices: "通知はありません。"
     no_artifact: "会話のアーティファクトのリンクを押すとここに開きます。"
+    address_copied: "アドレスをコピーしました。"
   error:
     check_failed: "確認済みにできませんでした。"
+    address_copy_failed: "アドレスをコピーできませんでした。"

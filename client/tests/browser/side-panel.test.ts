@@ -215,6 +215,26 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
         expect(await frame.getAttribute("src")).toBe(`${origin}/some-unit/share/abc123`);
         expect(await shown()).toContain("Artifacts");
         expect(page.url()).not.toContain("/share/");
+
+        // The head's copy button puts the page's address on the clipboard and the island says so.
+        await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(origin!).origin });
+
+        const copy = page.locator('button[aria-label="Copy address"]:visible').last();
+
+        expect(await copy.evaluate((button) => button.getBoundingClientRect().height)).toBeGreaterThanOrEqual(24);
+        await copy.click();
+        await page.getByText("Address copied.").first().waitFor({ state: "visible", timeout: 20_000 });
+        expect(await page.evaluate(async () => await navigator.clipboard.readText())).toBe(`${origin}/some-unit/share/abc123`);
+
+        // The head's new-tab link opens the page in a tab of its own, the console left as it stood.
+        const [opened] = await Promise.all([
+          context.waitForEvent("page", { timeout: 20_000 }),
+          page.locator('a[aria-label="Open in a new tab"]:visible').last().click()
+        ]);
+
+        expect(opened.url()).toBe(`${origin}/some-unit/share/abc123`);
+        expect(page.url()).not.toContain("/share/");
+        expect(await shown()).toContain("Artifacts");
       } finally {
         await context.close();
       }

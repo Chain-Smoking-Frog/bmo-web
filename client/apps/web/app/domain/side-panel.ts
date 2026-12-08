@@ -117,6 +117,10 @@ export function sharePage(href: string, origin: string, base: string): boolean {
  * and `title` beside it (docs/web.md, 「A room embedded」). */
 export const SHARE_MESSAGE = "bmo-share-page";
 
+/** The attribute that leaves a link to a share page to the browser, as a link meant to leave the side panel does,
+ * such as one that opens the page in a new tab. */
+export const SHARE_LEAVES_SIDE = "data-leaves-side";
+
 /** A press on a link to a share page anywhere in the console opens it in the artifacts tab, the drawer opened for it
  * where the side panel is not beside the page; so does one an embedded room hands up. */
 export function useShareLinksInSide(openDrawer: () => void): void {
@@ -144,7 +148,7 @@ export function useShareLinksInSide(openDrawer: () => void): void {
 
     const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
 
-    if (link === null || !sharePage(link.href, window.location.origin, base)) return;
+    if (link === null || link.hasAttribute(SHARE_LEAVES_SIDE) || !sharePage(link.href, window.location.origin, base)) return;
 
     event.preventDefault();
     open(link.href, link.textContent?.trim() || link.href);

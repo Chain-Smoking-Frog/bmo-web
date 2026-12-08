@@ -8,6 +8,16 @@
           <UButton icon="i-material-symbols-arrow-back" color="neutral" variant="ghost" size="sm" :aria-label="$t('side.action.back')" @click="emit('back')" />
         </UTooltip>
         <span class="min-w-0 flex-1 truncate text-sm text-highlighted">{{ share.title }}</span>
+        <UTooltip :text="$t('side.action.copy_address')">
+          <UButton
+            icon="i-material-symbols-content-copy-outline"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            :aria-label="$t('side.action.copy_address')"
+            @click="copyAddress"
+          />
+        </UTooltip>
         <UTooltip :text="$t('side.action.open_new')">
           <UButton
             icon="i-material-symbols-open-in-new"
@@ -16,6 +26,7 @@
             size="sm"
             :to="share.href"
             target="_blank"
+            :[SHARE_LEAVES_SIDE]="''"
             :aria-label="$t('side.action.open_new')"
           />
         </UTooltip>
@@ -26,11 +37,24 @@
 </template>
 
 <script setup lang="ts">
-import { useSideShare } from "~/domain/side-panel";
+import { useIsland } from "bmo-ui/app/domain/island";
+
+import { copyText } from "~/domain/copy";
+import { SHARE_LEAVES_SIDE, useSideShare } from "~/domain/side-panel";
 
 // `back` gives the head a way back, for a share read over the list of the lent tab it was opened from.
 const props = defineProps<{ back?: boolean }>();
 const emit = defineEmits<{ back: [] }>();
 
 const share = useSideShare();
+const { t } = useI18n();
+const island = useIsland(t);
+
+// The address the head stands for is put on the clipboard, and the island says whether it went there.
+async function copyAddress(): Promise<void> {
+  if (share.value === null) return;
+
+  if (await copyText(share.value.href)) island.say({ title: t("side.status.address_copied") });
+  else island.say({ title: t("side.error.address_copy_failed"), tone: "error" });
+}
 </script>

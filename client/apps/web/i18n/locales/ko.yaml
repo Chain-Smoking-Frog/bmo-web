@@ -5774,6 +5774,7 @@ side:
     collapse: "패널 닫기"
     close: "패널 닫기"
     open_new: "새 탭에서 열기"
+    copy_address: "주소 복사"
     back: "뒤로"
     check_done: "확인 완료"
     reply: "답하기"
@@ -5797,5 +5798,7 @@ side:
   status:
     no_notices: "알림이 없어요."
     no_artifact: "대화의 아티팩트 링크를 누르면 여기에 열려요."
+    address_copied: "주소를 복사했습니다."
   error:
     check_failed: "확인 완료로 바꾸지 못했습니다."
+    address_copy_failed: "주소를 복사하지 못했습니다."

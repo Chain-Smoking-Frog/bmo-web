@@ -403,7 +403,8 @@
 - a code block's language that colours nothing → 일반 텍스트. Never 평문, nor 본문, which is a text block's kind.
 - when a note or a database row was made → 만든 날짜, a database's column of it the same; when its words last changed →
   최근 수정, `{time} 수정`, 방금 수정됨. Never 생성 시간, 생성일, 편집됨.
-- copy, paste → 복사, 붙여넣기: 복사, 복사했습니다, 클립보드에 복사했습니다, 복사하지 못했습니다; 붙여넣기, 붙여넣은,
+- copy, paste → 복사, 붙여넣기: 복사, 복사했습니다, 클립보드에 복사했습니다, 복사하지 못했습니다, and for a page's
+  address 주소 복사, 주소를 복사했습니다, 주소를 복사하지 못했습니다; 붙여넣기, 붙여넣은,
   붙여넣을 링크를 입력해 주세요, 링크를 붙여넣거나 입력해 주세요. Never 카피, 붙이기 or 페이스트 for a paste; 붙이기
   keeps its own sense where a thing is attached rather than pasted.
 - rename → 이름 변경, the act on a menu. Never 이름 바꾸기, 이름 수정, 리네임.

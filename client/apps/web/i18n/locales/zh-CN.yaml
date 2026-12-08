@@ -5772,6 +5772,7 @@ side:
     collapse: "关闭面板"
     close: "关闭面板"
     open_new: "在新标签页中打开"
+    copy_address: "复制地址"
     back: "返回"
     check_done: "已确认"
     reply: "回复"
@@ -5795,5 +5796,7 @@ side:
   status:
     no_notices: "没有通知。"
     no_artifact: "点击对话中的工件链接即可在此打开。"
+    address_copied: "地址已复制。"
   error:
     check_failed: "未能标记为已确认。"
+    address_copy_failed: "复制地址失败。"
