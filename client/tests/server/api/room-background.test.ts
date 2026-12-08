@@ -13,7 +13,7 @@ import type { BackgroundOutput, BackgroundStopped, BackgroundView } from "../../
 testerAdministers();
 
 // What is under way for a room (docs/web.md, the room screen's list of what is under way): the tool host's running
-// asynchronous calls whose wake is for the room, read on its console face as the administrator, each a watch, a
+// asynchronous calls whose wake is for the room, read on its console face in the reader's own key and role, each a watch, a
 // reminder or another call; the background work a supervisor's program still runs for the room, each a subagent, a
 // shell command or another kind by its name; and the jobs the room launched that are under way. The administrator and
 // whoever governs the room read it and act on it, each act reaching only a line the room's list holds, through the

@@ -275,6 +275,26 @@ describe("an administrator the service no longer names one", () => {
     }
   });
 
+  test("holds no standing while the relation check cannot be asked, an administrator's route refused as the service's silence", async () => {
+    const address = process.env.WEB_SERVER_ADDRESS;
+
+    const unanswered = { user: { name: `account-${BOSS}`, id: BOSS }, sid: "bmo.sid=boss-unanswered" };
+
+    session = unanswered;
+    process.env.WEB_SERVER_ADDRESS = "";
+
+    try {
+      expect(await signedInOf(unanswered)).toEqual({ name: `account-${BOSS}`, id: BOSS, administrator: false, unanswered: true });
+
+      for (const [method, path] of ADMINISTRATOR_ROUTES) expect({ path, status: await guarded(method, path) }).toEqual({ path, status: 503 });
+
+      expect(await asked(await route("organization/units.get"), {})).toMatchObject({ status: 503, message: wording("common.error.administrator_unanswered") });
+    } finally {
+      process.env.WEB_SERVER_ADDRESS = address;
+      forgetSession("bmo.sid=boss-unanswered");
+    }
+  });
+
   test("loses an open stream at its next read", async () => {
     session = AS_SECOND;
 

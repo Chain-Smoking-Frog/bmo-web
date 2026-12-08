@@ -1,5 +1,7 @@
 import { agencyClient } from "@agency/client";
 
+import { platformAdministrator } from "./account-service";
+import { ownerHeaders } from "./owner-key";
 import { unitAt } from "./units";
 import { roadFetch } from "./road";
 
@@ -12,11 +14,13 @@ export async function agentLoginNeeded(user: number): Promise<boolean> {
 
   if (unit === null) return false;
 
+  // The person's own role as the relation check answers it; a check that cannot be asked holds none.
+  const administrator = await platformAdministrator(user).catch(() => false);
+  const owner = ownerHeaders({ name: `u${user}`, id: user, administrator });
   const client = agencyClient(unit.address, unit.token ?? "", async (request) => {
     const headers = new Headers(request.headers);
 
-    headers.set("Owner-Key", String(user));
-    headers.set("Owner-Role", "member");
+    for (const [name, value] of Object.entries(owner)) headers.set(name, value);
 
     return await roadFetch(new Request(request, { headers }));
   });

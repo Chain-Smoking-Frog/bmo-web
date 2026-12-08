@@ -645,7 +645,8 @@ nothing.
   change reaches the first request after the window. A user the service holds none of holds no relation; where
   the service cannot be asked, the session holds no administrator's standing at all, since the relation store is
   the only place it stands: an administrator's route is refused 503 with the pack's sentence saying the service
-  did not answer, and a member's route goes on as a member's. The seal keeps no word of it. A bundle's role and the role the console hands a unit in
+  did not answer, and a member's route goes on as a member's. The seal keeps no word of it: the browser's own read of
+  its session is filled with the same answer each time, so a screen's administrator's controls follow the store too. A bundle's role and the role the console hands a unit in
   `Owner-Role` are this answer. A seal that names no sumida session is a console login, which stands only before
   the model and is the administrator's, as the routes read it.
 - **Each screen says which section it belongs to, and a member opens the ones their permission reads.** A

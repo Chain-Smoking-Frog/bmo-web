@@ -260,7 +260,7 @@ common:
     preview_note: 회의록
   error:
     administrator_only: 플랫폼 관리자만 할 수 있습니다.
-    administrator_unanswered: 계정 서비스가 응답하지 않아 관리자인지 확인할 수 없습니다.
+    administrator_unanswered: 계정 서비스에 연결되지 않아 플랫폼 관리자인지 확인할 수 없습니다.
     attachments_too_large: "한 파일에 {size}까지, 한 번에 {n}개까지 보낼 수 있습니다."
     attachments_too_many: "한 번에 {n}개까지 보낼 수 있습니다."
     bad_action: 요청한 동작이 올바르지 않습니다.
@@ -588,7 +588,7 @@ room:
     message_deleted: 삭제된 메시지입니다.
     message_forbidden: 이 메시지에는 그 일을 할 수 없습니다.
     message_unknown: 그 메시지가 기록에 없습니다.
-    no_agent: 이 요청에 에이전트가 지정되지 않아 채팅 서비스가 처리하지 않았습니다.
+    no_agent: 에이전트가 지정되지 않은 요청이라 이 방의 채팅 서비스가 받지 않았습니다.
     no_caller: 이 계정에는 이 방에서 쓸 발신자가 없습니다.
     pin_message_direction: 메시지를 고정할지 고정 해제할지 정해 주세요.
     pin_message_failed: 메시지를 고정하지 못했습니다.

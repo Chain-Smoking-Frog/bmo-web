@@ -136,8 +136,8 @@ const standings = new Map<string, { at: number; address: string; user: number; a
 
 /**
  * Whether a session's user holds `admin` on `platform:root`, asked of the account service's relation check
- * (docs/accounts.md, 「Relations」), at most once a window for a session. A service that does not answer, or holds no such
- * user, says nothing: null, held nowhere, and asked again on the next request.
+ * (docs/accounts.md, 「Relations」), at most once a window for a session. A user the service holds none of holds no
+ * relation, false; a service that does not answer says nothing: null, held nowhere, and asked again on the next request.
  */
 export async function administratorStanding(sid: string, user: number, now: number = Date.now()): Promise<boolean | null> {
   const address = process.env.WEB_SERVER_ADDRESS ?? "";

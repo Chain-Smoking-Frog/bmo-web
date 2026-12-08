@@ -20,7 +20,8 @@ declare module "#auth-utils" {
     // The sumida session this seal holds, as the cookie the account service hands back, where the
     // sign-in was the service's; a console login carries none.
     sid?: string;
-    // Whether that user is the platform administrator, read at the sign-in.
+    // Whether that user is the platform administrator, as the relation check answers it each time the browser reads
+    // its session; the seal never keeps it.
     administrator?: boolean;
   }
 }

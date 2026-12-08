@@ -259,7 +259,7 @@ common:
     preview_note: Meeting notes
   error:
     administrator_only: Only an administrator can do this.
-    administrator_unanswered: The account service is not answering, so administrator standing cannot be confirmed.
+    administrator_unanswered: The account service is not connected, so platform administrator access cannot be confirmed.
     attachments_too_large: "You can send up to {size} per file and up to {n} files at a time."
     attachments_too_many: "You can send up to {n} files at a time."
     bad_action: "The requested action isn't valid."
@@ -581,7 +581,7 @@ room:
     message_deleted: This message was deleted.
     message_forbidden: "You can't do that with this message."
     message_unknown: "That message isn't in the records."
-    no_agent: The chat service did not take this request because it names no agent.
+    no_agent: This room's chat service did not take the request because it names no agent.
     no_caller: This account has no sender to use in this room.
     pin_message_direction: Choose whether to pin or unpin the message.
     pin_message_failed: "Couldn't pin the message."

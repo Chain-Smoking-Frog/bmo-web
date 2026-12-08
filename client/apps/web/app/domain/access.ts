@@ -24,8 +24,9 @@ export const MEMBER_HOME = "/rooms";
 
 /**
  * Whether the one signed in is the platform administrator, read off the session the browser holds.
- * A sign-in on the account service names it in the seal; a seal that does not is a console login or
- * one written before the model, and the routes read both as the administrator's.
+ * For a sign-in on the account service the server fills it on every read of the session from the relation
+ * check, false where the check cannot be asked; a session that names none is a console login, which the
+ * routes read as the administrator's.
  */
 export function isAdministrator(session: { administrator?: boolean } | null): boolean {
   return session?.administrator !== false;

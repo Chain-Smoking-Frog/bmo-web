@@ -259,7 +259,7 @@ common:
     preview_note: 議事録
   error:
     administrator_only: 管理者のみ実行できます。
-    administrator_unanswered: アカウントサービスが応答しないため、管理者かどうかを確認できません。
+    administrator_unanswered: アカウントサービスに接続できないため、プラットフォーム管理者かどうかを確認できません。
     attachments_too_large: "1ファイルにつき{size}まで、一度に{n}件まで送信できます。"
     attachments_too_many: "一度に{n}件まで送信できます。"
     bad_action: リクエストされた操作が正しくありません。
@@ -581,7 +581,7 @@ room:
     message_deleted: 削除されたメッセージです。
     message_forbidden: このメッセージにはその操作を行えません。
     message_unknown: そのメッセージは記録にありません。
-    no_agent: エージェントが指定されていないため、チャットサービスはこのリクエストを処理しませんでした。
+    no_agent: エージェントが指定されていないリクエストのため、このルームのチャットサービスは受け付けませんでした。
     no_caller: このアカウントには、このルームで使える送信者がいません。
     pin_message_direction: メッセージを固定するか固定を解除するかを選んでください。
     pin_message_failed: メッセージを固定できませんでした。

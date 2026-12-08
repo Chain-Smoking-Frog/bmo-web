@@ -103,7 +103,7 @@ export default defineEventHandler(async (event) => {
   const opened = openedRoute(event.method, path);
 
   // An administrator's route asked while the relation check could not be asked is refused as the service's silence.
-  if (opened?.administrator === true && signed?.unanswered === true) throw notAdministrator(signed);
+  if ((opened === null || opened.administrator === true) && signed?.unanswered === true) throw notAdministrator(signed);
 
   if (opened === null || opened.administrator === true) {
     throw createError({ statusCode: 404, statusMessage: "Not Found" });
