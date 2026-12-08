@@ -60,7 +60,7 @@ export function credentialOwner(t: Translate, one: Pick<CredentialView, "owner" 
 const OWNER_SOURCES: Readonly<Record<CredentialOwner, string>> = {
   person: "supply.label.source_personal",
   unit: "supply.label.source_organisation",
-  platform: "supply.label.source_global"
+  platform: "supply.label.source_platform"
 };
 
 /** What it can do now, with the tone its words stand in. */

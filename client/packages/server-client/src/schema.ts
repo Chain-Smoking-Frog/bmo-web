@@ -1356,10 +1356,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The reader's own supply: the resolved order and whether the platform locks it, each source's standing, reason, lock and the reader's own choice of it, this month's usage, the plan's remaining included amount and the personal credit balance. */
+        /** The reader's own supply: the resolved order, each source's standing and the layer that closed it, and this month's usage. */
         get: operations["supplyMe"];
-        /** The reader's own setting written whole, its order not read while the platform locks it; a source an earlier layer closed is refused by the closer's code, a source switched against a value the platform locks by `locked-by-platform`, and a source named both on and off by `bad-request`. */
-        put: operations["setSupplyMe"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1374,13 +1373,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A unit's supply: the policy standing for it, its plan, its wallet and this month's usage per member, each read by the hand that may read it. */
+        /** A unit's supply: its plan, its wallet and this month's usage per member, each read by the hand that may read it. */
         get: operations["supplyOrg"];
-        /** A unit's supply policy written whole, by its credit manager or its head. */
-        put: operations["setSupplyOrg"];
+        put?: never;
         post?: never;
-        /** A unit's supply policy taken away, the unit inheriting again. */
-        delete: operations["clearSupplyOrg"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1497,9 +1494,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The platform's policy — the sources it turns on, the ones a person may switch and whether their order is read — and its money settings. */
+        /** The platform's money settings: the credits a US dollar is, the size of one reservation, and whether a spent source refuses a run. */
         get: operations["supplyPlatform"];
-        /** Any part of the platform's policy and money settings changed. */
+        /** Any of the platform's money settings changed. */
         put: operations["setSupplyPlatform"];
         post?: never;
         delete?: never;
@@ -1515,7 +1512,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The companies whose supply the reader holds a part of, each saying whether they hold its policy and credits and whether they hold its plan; every company for a platform administrator. */
+        /** The companies whose supply the reader holds a part of, each saying whether they hold its credits and whether they hold its plan; every company for a platform administrator. */
         get: operations["supplyUnits"];
         put?: never;
         post?: never;
@@ -1532,13 +1529,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A person's supply as an administrator reads it: their per-user policy, the roads their personal supply serves, and their resolved order. */
+        /** A person's supply as an administrator reads it: the roads their personal supply serves, and their resolved order. */
         get: operations["supplyUser"];
-        /** A person's per-user policy written whole, narrowing within their organisation. */
-        put: operations["setSupplyUser"];
+        put?: never;
         post?: never;
-        /** A person's per-user policy taken away, the person following their organisation's again. */
-        delete: operations["clearSupplyUser"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4612,21 +4607,7 @@ export interface components {
         };
         /** @description A unit's supply view. */
         SupplyOrgView: {
-            /**
-             * @description For a policy holder, the sources the platform makes available to an organisation's policy: those it turns
-             *     on or leaves to a person's own setting. Empty for anyone else.
-             * @default []
-             */
-            available: string[];
-            inherits: boolean;
             plan?: components["schemas"]["SupplyPlanCard"] | null;
-            policy?: components["schemas"]["SupplyPolicyView"] | null;
-            /**
-             * @description For a policy holder, the sources a link above keeps open, which the unit's own policy must allow. Empty for
-             *     anyone else.
-             * @default []
-             */
-            required: string[];
             /** Format: int64 */
             unit: number;
             usage: components["schemas"]["SupplyMemberUsageRow"][];
@@ -4690,113 +4671,43 @@ export interface components {
             plans: components["schemas"]["SupplyPlan"][];
         };
         /**
-         * @description The platform's policy and money settings. `allowed` holds the sources the platform turns on, `overridable`
-         *     the ones a person's own setting may switch against that default; a source in neither is closed everywhere.
+         * @description The platform's money settings: the credits a US dollar is, the size of one reservation, and whether a source
+         *     spent out refuses a run.
          */
         SupplyPlatform: {
-            allowed: string[];
-            /**
-             * @description The sources the platform keeps open for every organisation and every person, each one it turns on.
-             * @default []
-             */
-            bound: string[];
             /** Format: int64 */
             creditsPerDollar: number;
             enforce: boolean;
-            order: string[];
-            orderOverridable: boolean;
-            overridable: string[];
             /** Format: int64 */
             reservationCredits: number;
         };
-        /** @description Any part of the platform row changed. */
+        /** @description Any of the platform's money settings changed. */
         SupplyPlatformAsk: {
-            allowed?: string[] | null;
-            bound?: string[] | null;
             /** Format: int64 */
             creditsPerDollar?: number | null;
             enforce?: boolean | null;
-            order?: string[] | null;
-            orderOverridable?: boolean | null;
-            overridable?: string[] | null;
             /** Format: int64 */
             reservationCredits?: number | null;
         };
-        /** @description An organisation's or a person's policy written whole. */
-        SupplyPolicyAsk: {
-            allowed: string[];
-            /**
-             * @description The sources the policy keeps open for every link below it, each one it allows; none where absent.
-             * @default []
-             */
-            bound: string[];
-            /** Format: int64 */
-            memberCreditCredits?: number | null;
-            order: string[];
-        };
-        /** @description One policy as it stands for a unit or a person: whose row it is where it stands above. */
-        SupplyPolicyView: {
-            allowed: string[];
-            /**
-             * @description The sources the policy keeps open for every link below it.
-             * @default []
-             */
-            bound: string[];
-            /**
-             * Format: int64
-             * @description The unit whose row stands, where the unit inherits one from above.
-             */
-            from?: number | null;
-            /** Format: int64 */
-            memberCreditCredits?: number | null;
-            order: string[];
-        };
         /**
-         * @description The reader's own setting written whole: their order, not read while the platform locks it, and the
-         *     overridable sources they switch off and on against the platform's default.
-         */
-        SupplySettingAsk: {
-            off: string[];
-            on: string[];
-            order: string[];
-            /** Format: int64 */
-            personalCreditCredits?: number | null;
-        };
-        /**
-         * @description One source as the reader's view stands it: whether the layers above allow it, whether the reader has it
-         *     switched off, whether the platform locks it, and where it is not allowed, which layer closed it.
+         * @description One source as the reader's view stands it: whether it is open to them, and where it is not, which layer closed
+         *     it.
          */
         SupplySourceState: {
             allowed: boolean;
-            /**
-             * @description The link keeping the source open for everyone below it, `platform`, `unit:<id>` or `person:<id>`; absent where
-             *     none does.
-             */
-            boundBy?: string | null;
-            /**
-             * @description Whether the source stands as a layer above says for everyone, so the reader's own setting cannot change
-             *     it — the platform's lock, or a link keeping it open; `stop` is always locked.
-             */
-            locked: boolean;
-            off: boolean;
-            /**
-             * @description The reader's own choice of the source, `on` or `off`; absent where they made none and the platform's
-             *     default stands.
-             */
-            own?: string | null;
-            /** @description `not-in-plan`, `blocked-by-organisation` or `blocked-by-administrator`. */
+            /** @description `blocked-by-organisation` or `blocked-by-administrator`. */
             reason?: string | null;
             source: string;
         };
-        /** @description One company whose supply the reader holds a part of: its policy and credits, its plan, or both. */
+        /** @description One company whose supply the reader holds a part of: its credits, its plan, or both. */
         SupplyUnitReach: {
+            /** @description Whether the reader holds the company's credits: its credit manager or its head. */
+            credits: boolean;
             /** Format: int64 */
             id: number;
             name: string;
             /** @description Whether the reader holds the company's plan: its subscription manager or its head. */
             plan: boolean;
-            /** @description Whether the reader holds the company's supply policy and credits: its credit manager or its head. */
-            policy: boolean;
         };
         /** @description The companies whose supply the reader holds a part of, every one for a platform administrator. */
         SupplyUnits: {
@@ -4812,24 +4723,14 @@ export interface components {
         };
         /** @description A person's supply as an administrator reads it. */
         SupplyUserView: {
-            inherits: boolean;
             order: string[];
-            policy?: components["schemas"]["SupplyPolicyView"] | null;
             /** @description The roads the person's personal supply serves; never a credential, never a secret's value. */
             providers: string[];
             user: string;
         };
         /** @description The reader's own supply view. */
         SupplyView: {
-            /** Format: int64 */
-            globalRemaining?: number | null;
             order: string[];
-            /** @description Whether the platform locks the order, so the reader's own order is not read. */
-            orderLocked: boolean;
-            /** Format: int64 */
-            personalCreditCredits?: number | null;
-            /** Format: int64 */
-            personalCredits?: number | null;
             sources: components["schemas"]["SupplySourceState"][];
             usage: components["schemas"]["SupplyUsageRow"][];
         };
@@ -8441,115 +8342,7 @@ export interface operations {
             };
         };
     };
-    setSupplyMe: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplySettingAsk"];
-            };
-        };
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyView"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, source-not-allowed, not-in-plan, blocked-by-organisation, blocked-by-administrator, locked-by-platform, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
     supplyOrg: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                unit: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyOrgView"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    setSupplyOrg: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                unit: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplyPolicyAsk"];
-            };
-        };
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyOrgView"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, source-not-allowed, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    clearSupplyOrg: {
         parameters: {
             query?: never;
             header: {
@@ -8972,78 +8765,6 @@ export interface operations {
         };
     };
     supplyUser: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                user: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyUserView"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, not-in-force, no-agency, upstream-failed, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    setSupplyUser: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                user: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplyPolicyAsk"];
-            };
-        };
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplyUserView"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, source-not-allowed, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    clearSupplyUser: {
         parameters: {
             query?: never;
             header: {

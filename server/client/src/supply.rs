@@ -1,7 +1,7 @@
 //! Every body the supply routes carry (`docs/boundary.md`, 「Supply」; `docs/accounts.md`, 「Supply」): the
 //! hook ask and its answer, the console's view of a person's supply, the policies of each layer, the
-//! platform's settings and plans, and the two ledgers. A source key is one of `personal`, `global`,
-//! `org_credits`, `personal_credits` and `stop`; a policy's `order` holds `stop` last.
+//! platform's settings and plans, and the two ledgers. A source key is `personal`, `organisation` or `stop`; a
+//! policy's `order` holds `stop` last.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -85,26 +85,14 @@ pub struct SupplyHookReply {
   pub taken: Option<bool>,
 }
 
-/// One source as the reader's view stands it: whether the layers above allow it, whether the reader has it
-/// switched off, whether the platform locks it, and where it is not allowed, which layer closed it.
+/// One source as the reader's view stands it: whether it is open to them, and where it is not, which layer closed
+/// it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SupplySourceState {
   pub source: String,
   pub allowed: bool,
-  pub off: bool,
-  /// Whether the source stands as a layer above says for everyone, so the reader's own setting cannot change
-  /// it — the platform's lock, or a link keeping it open; `stop` is always locked.
-  pub locked: bool,
-  /// The link keeping the source open for everyone below it, `platform`, `unit:<id>` or `person:<id>`; absent where
-  /// none does.
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub bound_by: Option<String>,
-  /// The reader's own choice of the source, `on` or `off`; absent where they made none and the platform's
-  /// default stands.
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub own: Option<String>,
-  /// `not-in-plan`, `blocked-by-organisation` or `blocked-by-administrator`.
+  /// `blocked-by-organisation` or `blocked-by-administrator`.
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub reason: Option<String>,
 }
@@ -123,44 +111,8 @@ pub struct SupplyUsageRow {
 #[serde(rename_all = "camelCase")]
 pub struct SupplyView {
   pub order: Vec<String>,
-  /// Whether the platform locks the order, so the reader's own order is not read.
-  pub order_locked: bool,
   pub sources: Vec<SupplySourceState>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub personal_credit_credits: Option<i64>,
   pub usage: Vec<SupplyUsageRow>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub global_remaining: Option<i64>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub personal_credits: Option<i64>,
-}
-
-/// The reader's own setting written whole: their order, not read while the platform locks it, and the
-/// overridable sources they switch off and on against the platform's default.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplySettingAsk {
-  pub order: Vec<String>,
-  pub off: Vec<String>,
-  pub on: Vec<String>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub personal_credit_credits: Option<i64>,
-}
-
-/// One policy as it stands for a unit or a person: whose row it is where it stands above.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyPolicyView {
-  pub allowed: Vec<String>,
-  pub order: Vec<String>,
-  /// The sources the policy keeps open for every link below it.
-  #[serde(default)]
-  pub bound: Vec<String>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub member_credit_credits: Option<i64>,
-  /// The unit whose row stands, where the unit inherits one from above.
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub from: Option<i64>,
 }
 
 /// The plan standing for a unit, as its `subscription_manager` reads it.
@@ -198,32 +150,21 @@ pub struct SupplyMemberUsageRow {
 #[serde(rename_all = "camelCase")]
 pub struct SupplyOrgView {
   pub unit: i64,
-  pub inherits: bool,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub policy: Option<SupplyPolicyView>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub plan: Option<SupplyPlanCard>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub wallet: Option<SupplyWallet>,
-  /// For a policy holder, the sources the platform makes available to an organisation's policy: those it turns
-  /// on or leaves to a person's own setting. Empty for anyone else.
-  #[serde(default)]
-  pub available: Vec<String>,
-  /// For a policy holder, the sources a link above keeps open, which the unit's own policy must allow. Empty for
-  /// anyone else.
-  #[serde(default)]
-  pub required: Vec<String>,
   pub usage: Vec<SupplyMemberUsageRow>,
 }
 
-/// One company whose supply the reader holds a part of: its policy and credits, its plan, or both.
+/// One company whose supply the reader holds a part of: its credits, its plan, or both.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SupplyUnitReach {
   pub id: i64,
   pub name: String,
-  /// Whether the reader holds the company's supply policy and credits: its credit manager or its head.
-  pub policy: bool,
+  /// Whether the reader holds the company's credits: its credit manager or its head.
+  pub credits: bool,
   /// Whether the reader holds the company's plan: its subscription manager or its head.
   pub plan: bool,
 }
@@ -235,63 +176,30 @@ pub struct SupplyUnits {
   pub units: Vec<SupplyUnitReach>,
 }
 
-/// An organisation's or a person's policy written whole.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SupplyPolicyAsk {
-  pub allowed: Vec<String>,
-  pub order: Vec<String>,
-  /// The sources the policy keeps open for every link below it, each one it allows; none where absent.
-  #[serde(default)]
-  pub bound: Vec<String>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub member_credit_credits: Option<i64>,
-}
-
 /// A person's supply as an administrator reads it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SupplyUserView {
   pub user: String,
-  pub inherits: bool,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub policy: Option<SupplyPolicyView>,
   pub order: Vec<String>,
   /// The roads the person's personal supply serves; never a credential, never a secret's value.
   pub providers: Vec<String>,
 }
 
-/// The platform's policy and money settings. `allowed` holds the sources the platform turns on, `overridable`
-/// the ones a person's own setting may switch against that default; a source in neither is closed everywhere.
+/// The platform's money settings: the credits a US dollar is, the size of one reservation, and whether a source
+/// spent out refuses a run.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SupplyPlatform {
-  pub allowed: Vec<String>,
-  pub order: Vec<String>,
-  pub overridable: Vec<String>,
-  /// The sources the platform keeps open for every organisation and every person, each one it turns on.
-  #[serde(default)]
-  pub bound: Vec<String>,
-  pub order_overridable: bool,
   pub credits_per_dollar: i64,
   pub reservation_credits: i64,
   pub enforce: bool,
 }
 
-/// Any part of the platform row changed.
+/// Any of the platform's money settings changed.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SupplyPlatformAsk {
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub allowed: Option<Vec<String>>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub order: Option<Vec<String>>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub overridable: Option<Vec<String>>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub bound: Option<Vec<String>>,
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub order_overridable: Option<bool>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub credits_per_dollar: Option<i64>,
   #[serde(default, skip_serializing_if = "Option::is_none")]

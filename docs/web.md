@@ -2382,7 +2382,7 @@ Four groups.
 
 - **Where a list stands an order the reader changes, it is the layer's sortable list** (`SortableList`, bmo-ui's
   `docs/components.md`, 「Sortable lists」), carried by the drag handle at each row's left (`SortableHandle`): the
-  reader's own **공급 순서** and **공급 키**, the supply policy form, a repository's **프리픽스 문서**, a supervisor's
+  reader's own **공급 키**, a repository's **프리픽스 문서**, a supervisor's
   **지시 단계**, an organisation's catalogue, a row's **경로**, and the queue lines of the TODO panel. What a row is
   stays at the row's end: its switch, its menu, its own controls. The reader's gateway keys are ordered within their
   provider alone, and a key is carried no other provider's place. The handle stands compact, its 16px mark in a 24px
@@ -2399,9 +2399,8 @@ Four groups.
 - **A row whose place is settled stands no handle, only the room one would take,** so the rows' names start on one
   line down the list; where nothing in the group may be carried at all, the room goes with the handles. Such a row
   never slides and nothing lands on it, and it stands before or after the rows that move, never between them.
-- **A set-down sends the whole order as it lands,** wherever that list keeps it: the account service for a person's
-  own supply order, the agency for the platform's Claude accounts, the logins and keys a person brings and a row's
-  roads, the form's one save for a supply policy, a repository's prefix documents, a supervisor's stage chain and
+- **A set-down sends the whole order as it lands,** wherever that list keeps it: the agency for the platform's Claude
+  accounts, the logins and keys a person brings and a row's roads, a repository's prefix documents, a supervisor's stage chain and
   an organisation's catalogue, the bot for a queue line of the TODO panel. The rows stand in the new order while the
   write is on its way; a write the service refuses puts them back where they stood.
 
@@ -3880,7 +3879,7 @@ table.
   the supervisor's owner, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a
   credential」): 공급에 맡김, naming none, first, then
   that provider's Claude accounts or 공급 키 grouped under 나, the unit and 공용, each by its label, one that is
-  not open or that the reader's supply order keeps them off disabled with its reason in its words. A road names a
+  not open or that the reader's supply keeps them off disabled with its reason in its words. A road names a
   Claude account by its id and a key as `key:<id>`; the agency's refusal `road-choice-withheld` stands in the pack's
   words. The line under
   the heading says a run takes the first road that can answer and a lower one only where those above clearly
@@ -9705,15 +9704,10 @@ account's rooms or agents (「Access」).
   dialog that only reads; BMO 설정 권한, 허용 or 막음 as it resolves for them, with what it follows; and 공급자 · 모델,
   the road of their supervisor as the agency answers it, in the words of agent management's cell. A person with no BMO
   says BMO 없음.
-- **공급**, for a reader who may set the person's supply (`GET`/`PUT`/`DELETE /api/supply/user/{user}`, every one of
-  them answered with the person as they now stand): the per-user policy or, where none stands, one row saying the
-  person follows their organisation's — what the organisation's policy holds shows on the person only as their
-  resolved order; 정책 설정 and, of a standing policy, the 편집 and the 정책 삭제 asked first — the same form and the
-  same asking as the screen's 공급 tab (「공급」) — and a policy naming a source the layers above close refused with
-  the reason the service gives. Under it, 개인 공급: which providers the person's own credentials serve, by their
-  names alone — never a credential, a secret's name or a value — and 개인 공급 없음 where they bring nothing; where
-  the deployment names no agency the read itself is refused and the pane says so in one line rather than fail. And
-  their resolved 공급 순서 as one line of the sources in order, read only.
+- **공급**, for a reader who manages the person's unit (`GET /api/supply/user/{user}`): 개인 공급, which providers the
+  person's own credentials serve, by their names alone — never a credential, a secret's name or a value — and 개인
+  공급 없음 where they bring nothing; where the deployment names no agency the read itself is refused and the pane says
+  so in one line rather than fail. And their resolved order as one line of the sources in order, read only.
 - **에이전트**, the administrator's alone, is where he reads and removes the agents of any account: one settings table of
   the agents filed under the person's account, their supervisors and then their role agents, read through `GET
   /api/organization/people/{user}/agents`. A row's cells are 에이전트 (a supervisor's picture, a role agent's mark, and
@@ -10650,28 +10644,26 @@ does not hold the people list, the head of a unit below its company.
 
 The supply of the node chosen: what runs there go out on, the plan it stands on, and the credits that pay for them.
 Its parts stand on three pages by their kind, each reading the same routes below: the credits, the members' spend and
-the plans on 모델·공급 as 공급; the policy, 조직 공급 and the accounts' rule on 정책 as 공급 정책, the platform's credit
-grant among them at 플랫폼 전체; and every login and key a road may name on 자격 증명 as 공급 로그인·키 — a unit's own
-supply keys, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at
-플랫폼 전체. The policy sections and the credentials section stand for a reader holding the unit's policy and credits,
-and the administrator; a reader holding the plan alone reads 공급 alone.
+the plans on 모델·공급 as 공급; 조직 공급 and the accounts' rule on 정책 as 공급 정책, the platform's credit settings
+among them at 플랫폼 전체; and every login and key a road may name on 자격 증명 as 공급 로그인·키 — a unit's own supply
+keys, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at 플랫폼 전체. The
+policy sections and the credentials section stand for a reader holding the unit's credits, and the administrator; a
+reader holding the plan alone reads 공급 alone.
 The same settings stand at every link: a company's or a unit's view here, the platform's at 플랫폼 전체 and the reader's
 own at 나 (both below), the sidebar's 조직 entry being how a reader reaches their own (「Sidebar」). The account service holds every one of these and owns every refusal (`docs/accounts.md`); the tab
 is read and written on its routes through the console's relay (`/api/supply/org/{unit}` and its `credits`, and
 `/api/supply/units` for the units the tab may stand for — the companies the account service's `GET /supply/units`
 says the reader holds a part of the supply of: every company for the administrator, and for anyone else each company
-whose policy and credits they hold, as its credit manager or its head, or whose plan they hold, as its subscription
-manager or its head, each saying which).
-The unit read carries the policy standing for the unit, own or inherited from above, the plan, the wallet and the
-members' spend, each of those read by the hand that may read it and none for the hand that may not; the policy
-write and the policy's taking-away are answered with the unit as it now stands. No credential and no secret value
-stands on it.
+whose credits they hold, as its credit manager or its head, or whose plan they hold, as its subscription manager or
+its head, each saying which).
+The unit read carries the plan, the wallet and the members' spend, each of those read by the hand that may read it and
+none for the hand that may not. No credential and no secret value stands on it.
 
 - **The unit is the node chosen in the tree,** the company where none is; the tab chooses none of its own. A unit's
-  policy, cap and plan lie over its company's for everyone at or under it, so a head or a credit manager of a unit
-  below the company sets theirs at their own node. Each group stands for the reader who holds its part — the policy,
-  the credits and the spend for one holding the unit's policy and credits, 조직 공급 for its heads, the plans for its
-  subscription manager as well — and reads on its own.
+  plan lies over its company's for everyone at or under it, so a head or a credit manager of a unit below the company
+  sets theirs at their own node. Each group stands for the reader who holds its part — the credits and the spend for
+  one holding the unit's credits, 조직 공급 for its heads, the plans for its subscription manager as well — and reads
+  on its own.
 - **A Claude login is numbered within the account that owns it,** wherever the tab, the title bar and its panel, the
   providers list or a road's choices name one. The agency names a login it is asked to name in one of two ways: the
   platform's `claude-NN`, one past every login the platform holds, so its number counts other people's logins among
@@ -10683,27 +10675,9 @@ stands on it.
   person gave stands as they wrote it. What the login is called inside the agency, how it is addressed, and where its
   credential is reached are untouched: the stored name, its id and its path stand on the row's edit box and under the
   platform's row, which only the administrator reads.
-- **공급 정책** stands under its heading: where the unit sets no policy of its own, the row says it follows the
-  unit above, muted under the name, and the policy actually in force from above stands as the rows' values, the
-  allowed sources in order; 정책 설정 at the heading's end opens the form (「Forms」). Where a policy stands, its
-  allowed sources and its order stand as its rows, the per-person monthly cap on organisation credits among them
-  or 상한 없음, and 편집 opens the form on it while 정책 삭제, asked first, takes it away so the unit follows the
-  unit above again. The form is the unit's policy written whole: a switch on each source it may set as it allows —
-  개인 공급, 전역 공급, 조직 크레딧, 개인 크레딧 —, the order of those allowed carried by the handle at each source's
-  left (「Changing an order」), with 중단 standing last and unasked for, and 월 상한. A source the
-  platform makes available to no layer below — off, and not left to a
-  person's own setting — stands with its switch off and disabled and 전역 설정으로 꺼짐 under it, as the person's own
-  supply stands a source the platform locks; the unit read names what the platform makes available. The platform's
-  per-source lock binds a person's own setting alone: a source the platform turns off but leaves to a person, and
-  one it locks on, stand open here, and the unit's policy narrows them as it narrows every source. Beside each
-  allowed source a second switch, 하위에서 유지, keeps it on for every unit and person below; a source the platform or a
-  unit above keeps on stands with its switch on and disabled and 상위 조직이 유지 under it, the unit read naming those
-  sources (`docs/accounts.md`, 「How an order is resolved」). Any refusal is the service's, its reason said in the
-  dialog.
-- **월 상한** stands under the policy whatever it follows: the organisation credits one person under the unit may spend
-  in a calendar month, the unit's credit allowance (`docs/accounts.md`, 「How an order is resolved」), 상한 없음 where
-  none stands, muted 위를 따름 under it where the unit follows the unit above. The policy form writes it with the
-  policy, and taking the policy away takes it with it.
+- **월 상한**, the organisation credits one person under the unit may spend in a calendar month, is the unit's credit
+  allowance on the delegation chain, `supply.credit-allowance` (`docs/accounts.md`, 「How an order is resolved」),
+  written through the chain's routes as every kind is; no supply form writes it.
 - **조직 공급** is whether the people under the unit may run on their organisation's own supply (`docs/accounts.md`,
   「Organisation supply」), for the unit's heads and the administrator: one row, 조직 공급, its switch saying whether it
   stands open there and closing it at the unit, or opening it again to follow above, beside its select of what the
@@ -10785,28 +10759,21 @@ stands on it.
 
 ##### 플랫폼 전체
 
-With 플랫폼 전체 chosen, the tab is the platform's own supply, the administrator's: its default policy and the numbers it
-runs on, its ledger and audit, the plans it sells, and its own keys and Claude accounts. Each group reads on its own.
+With 플랫폼 전체 chosen, the tab is the platform's own supply, the administrator's: the numbers credits run on, its ledger
+and audit, the plans it sells, and its own keys and Claude accounts. Each group reads on its own.
 The providers themselves, switched on and off with what they have left, stand on this screen's 공급자 tab with 플랫폼 전체 chosen (「공급자」).
 
 - **The groups of the platform's supply** read and write `GET`/`PUT /api/supply/platform`,
   `/api/supply/credits/ledger` and `/api/supply/credits/audit`.
-- **플랫폼 기본 정책** stands first: each source on or off by default, whether a person's own setting may change it, and
-  their order, edited through the same policy form a unit's view uses (above), so the platform's default is one policy written like any other and stands with the numbers below. Its
-  rows say each source's value and, under it in one muted line, 개인 설정 허용 or 고정; the order's row says the
-  same of the order. The form for the platform carries, beside each source's switch, a second switch, 개인 설정 허용,
-  and under the sources one more row of it for 순서; the organisation's form carries neither (`docs/accounts.md`,
-  「How an order is resolved」). Both forms carry 하위에서 유지 beside each allowed source.
+- **크레딧 설정** stands first, its rows taking effect as they are changed: 전환율, the fixed 크레딧 one US
+  dollar of cost converts to, and 예약 크레딧, the size every reservation opens at and grows by.
 - **개인 공급** stands under it, the platform's own personal-account rule as a unit's row stands (above), without 위를
   따름, read and written at `GET`/`PUT /api/organization/platform/accounts`.
-- **전환율 and 예약** stand under it, each a row that takes effect as it is changed: 전환율, the fixed 크레딧 one US
-  dollar of cost converts to, and 예약 크레딧, the size every reservation opens at and grows by.
 - **공급 제한 적용** is the enforcement switch, on its own row with one muted line saying what it does: while it is
   off nothing is refused and every cost is only recorded, so no run is ever stopped by its supply. Turning it on
   makes every limit real. The row carries it as a switch, refused at once if it is refused, its reason under the
   name.
-- **A grant is made at the wallet it fills:** an organisation's on its own node's 크레딧 (above), a person's on 사용자's
-  공급 for that person (「사용자」).
+- **A grant is made at the wallet it fills:** an organisation's on its own node's 크레딧 (above).
 - No balance is shown for anyone here, and no top-up control stands: payments are off.
 - **플랜** is the membership plans the platform sells (`docs/accounts.md`): who pays, for what period, and what the
   period includes. Every plan the service holds stands one row each, newest first, and the administrator writes them.
@@ -10825,8 +10792,6 @@ The providers themselves, switched on and off with what they have left, stand on
   may pay on the plan at all. A plan's 대상 does not move once the plan is made: an edit names it and does not
   offer it as a field. 저장 is
   open only while a field differs from what stands, and a rule the service breaks is said in the dialog.
-- **A plan changed or added takes effect on what the service resolves from it onward** — the supply orders every
-  person's falls through — and nothing here re-reads anyone's standing.
 - **플랫폼 공급 키**: each provider that reads its own key from a file of the platform administrator's secret space —
   the agency's `keyFile`, OpenRouter's and DeepSeek's — one row, its name, under it whether that file stands, 키 있음
   with when it last changed or 키 없음, and 키 설정, a link to 비밀 보관함 at 나 with the secret form open on the
@@ -10954,7 +10919,7 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   filed under their own account, which the console lets through with no section of agent management (「Access」).
 - **로컬 AI** lists the reader's own local AIs (the agency's `docs/supply.md`, 「A person's local AI」), one row each:
   the name they gave it as the label, its address in the monospace face and its model under it, and its switch and
-  its 삭제, asked first. A local AI is their own supply, so it goes out where 개인 공급 stands in 공급 순서, for an
+  its 삭제, asked first. A local AI is their own supply, so it goes out where 개인 공급 stands open, for an
   agent of theirs whose road names it. 로컬 AI 추가 at the heading's end opens a form of 이름 — lowercase letters,
   digits and hyphens —, 주소, the OpenAI-compatible base address as their own PC reaches it, `localhost` being the
   PC's own, the chat completions path added where it does not end in it, 모델, and 키 (선택), one of the reader's
@@ -10964,37 +10929,17 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   the reader add one, the add stands disabled and one muted line under the group says their organisation does not
   allow it; their rows stand as they are. The rows and the add read `GET`, `PUT`, `PATCH` and `DELETE
   /api/supply/local-ai`, relayed to the agency's `/personal-models` in the reader's name.
-- **공급 순서** stands the sources a run may fall through, in the order resolved for the reader, while that order is
-  the reader's to change: the platform leaves it open to them and at least two sources stand that they may place.
-  Where the chain settles the order instead — the platform holds it, or one source is left standing — no order
-  stands: no handle stands anywhere among the same rows and no line says the order is fixed, the group is titled
-  **공급원**, and 중단, the end of a fall nobody may order, stands with the order alone. Every source keeps its
-  switch there, and 개인 크레딧 its 월 상한. 조직 공급 stands among the sources where the platform offers it to the
-  reader's company — in the order while it stands open, its switch disabled and its handle carrying it nowhere,
-  since the account service places it before every platform source; among the closed rows, with its reason, where
-  a unit or the allowance closes it: each usable source a row behind the handle that carries it (「Changing an order」)
-  and its switch, and a source the reader themselves closed
-  stands among them with its switch off, ready back in; a source a layer above closes stands greyed under them
-  all, its reason in one line — 계획에
-  없음, 조직에서 막힘 or 플랫폼 관리자가 막힘 — and it carries no control, a write that opened it back standing refused 403
-  with that closer's reason. 중단 stands last in the order and moves as nothing. A source the platform locks stands
-  with its switch disabled and 전역 설정으로 고정 under it, on or off as the platform holds it; one an organisation's
-  or the reader's own policy keeps on stands on and disabled with 조직이 유지 under it. Every other
-  source stands as the platform's default until the reader switches it the other way, 개인 크레딧 among them, whose
-  월 상한 row under it takes the credits a month may go out on it, 상한 없음 by default — the cap the person sets,
-  never above what the organisation's cap leaves; the source reads closed while the cap is spent as well as while
-  its switch is off. Each change is written whole as it is made and answered with the view as it
-  now stands: the order of the sources standing open, and every choice the reader holds, on or off, a choice of a
-  source a layer closes or the platform locks sent back as it stands, so a write never erases one; the account service is the owner of every refusal, and a refused write leaves the section as it stood,
-  its reason under the group.
-- **이번 달 사용량** lists what went out this month, one row per source with its credits and its cost, and beneath
-  them 계획 남은 공급, the plan's included usage still left, and 개인 크레딧 잔액, the reader's own credit balance,
-  each `—` where it holds none. No top-up control stands anywhere: payments are off, and a balance low reads as a
-  figure, never as a way to fill it.
+- **공급원** stands the sources a run of the reader's goes out on, in the order a run walks them: 개인 공급 first, then
+  조직 공급 where it stands open for them, and under them, greyed, a source a layer closed with its reason in one line —
+  조직에서 막힘 or 플랫폼 관리자가 막힘. 조직 공급 stands only where the platform offers it to the reader's company. Nothing
+  here is switched or carried: whether the reader runs on their own supply is the personal-account rule's, and
+  whether on their organisation's is the chain's (`docs/accounts.md`, 「How an order is resolved」).
+- **이번 달 사용량** lists what went out this month, one row per source with its credits and its cost. No top-up
+  control stands anywhere: payments are off.
 - **AI 계정·키** stands last: every credential the reader's own rows' roads may name (`GET /api/credentials`), their
   own, their units' and the platform's shared ones, one row each by its label — a key's naming its kind, a Claude
   account's kind beside it — with its owner and its state, and `{source} 꺼짐` after it for an open one the reader's
-  supply order keeps them off. It changes nothing; a road names one in the agent's settings (「Agent management
+  supply keeps them off. It changes nothing; a road names one in the agent's settings (「Agent management
   screen」).
 - A read that failed says its reason in the section with 새로고침; the groups read on their own, and one that came
   stands while another waits. The names of the reader's own secrets are read on their own too, and a failed read of

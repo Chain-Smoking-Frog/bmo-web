@@ -1,5 +1,5 @@
-//! The console's supply routes (docs/boundary.md, 「Supply」): the reader's own view and setting, a unit's
-//! policy and credits, a person's per-user policy, the platform row, the plans, grants and the two ledgers.
+//! The console's supply routes (docs/boundary.md, 「Supply」): the reader's own view, a unit's credits, a person's
+//! view for an administrator, the platform's money settings, the plans, grants and the two ledgers.
 //! Every route carries the server's bearer token like the rest of the service's own, names its caller in
 //! `Owner-Key`, and is refused by the permission of docs/accounts.md 「Supply」: only sumida's existing
 //! organisation relations stand behind it.
@@ -13,18 +13,15 @@ use bmo_web_client::{
   SupplyAppliedAsk, SupplyAppliedPlan, SupplyAuditPage, SupplyCataloguePlan, SupplyCreditAsk,
   SupplyExposedAsk, SupplyGrantAsk, SupplyGranted, SupplyLedgerEntry, SupplyLedgerPage,
   SupplyMemberUsageRow, SupplyOrgPlans, SupplyOrgView, SupplyPlan, SupplyPlans, SupplyPlatform,
-  SupplyPolicyView, SupplySettingAsk, SupplyUnitReach, SupplyUnits, SupplyUsageRow, SupplyUserView,
-  SupplyView, SupplyWallet,
+  SupplyUnitReach, SupplyUnits, SupplyUsageRow, SupplyUserView, SupplyView, SupplyWallet,
 };
 use sea_orm::{ConnectionTrait, TransactionTrait};
 use sumida::api::service::membership::credit::{CreditService, dto::GrantCredit};
 
 use super::{
-  Depth, OwnSetting, Resolution, Source, audit, clear_org_policy, clear_user_policy, holds_credit,
-  holds_subscription, home_unit, org_policy, plans, platform_policy, platform_settings, resolve_to,
-  session, set_org_policy, set_own_setting, set_platform, set_user_policy, user_policy, wallet,
+  Resolution, Source, audit, holds_credit, holds_subscription, home_unit, plans, platform_settings,
+  resolve, session, set_platform, wallet,
 };
-use crate::chain::Link;
 use crate::readers::{Reader, reader};
 use crate::routes::{Answer, Body, user_in};
 use crate::{Refusal, Service, ids, one};
@@ -33,14 +30,14 @@ use crate::{Refusal, Service, ids, one};
 pub fn routes() -> Router<Service> {
   Router::new()
     .route("/supply/hook", post(super::hook::ask))
-    .route("/supply/me", get(me_read).put(me_write))
-    .route("/supply/org/{unit}", get(org_read).put(org_write).delete(org_delete))
+    .route("/supply/me", get(me_read))
+    .route("/supply/org/{unit}", get(org_read))
     .route("/supply/org/{unit}/credits", post(org_credits))
     .route("/supply/units", get(units_read))
     .route("/supply/org/{unit}/plans", get(org_plans_read))
     .route("/supply/org/{unit}/plans/exposed", axum::routing::put(org_exposed_write))
     .route("/supply/org/{unit}/plans/applied", axum::routing::put(org_applied_write))
-    .route("/supply/user/{user}", get(user_read).put(user_write).delete(user_delete))
+    .route("/supply/user/{user}", get(user_read))
     .route("/supply/platform", get(platform_read).put(platform_write))
     .route("/supply/plans", get(plans_read).post(plans_create))
     .route("/supply/plans/{plan}", axum::routing::patch(plans_patch).delete(plans_delete))
@@ -73,21 +70,7 @@ async fn administrator(service: &Service, headers: &HeaderMap) -> Result<Reader,
 /// `GET /supply/me`: the reader's own view (docs/boundary.md, 「Supply」).
 async fn me_read(State(service): State<Service>, headers: HeaderMap) -> Answer<SupplyView> {
   let who = caller(&service, &headers).await?;
-  let resolved = resolve_to(&service.db, i64::from(who.user), Depth::Own).await?;
-
-  Ok(Json(view(&service, &resolved).await?))
-}
-
-/// `PUT /supply/me`: the reader's own setting written whole.
-async fn me_write(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Body(ask): Body<SupplySettingAsk>,
-) -> Answer<SupplyView> {
-  let who = caller(&service, &headers).await?;
-
-  set_own_setting(&service.db, i64::from(who.user), &ask).await?;
-  let resolved = resolve_to(&service.db, i64::from(who.user), Depth::Own).await?;
+  let resolved = resolve(&service.db, i64::from(who.user)).await?;
 
   Ok(Json(view(&service, &resolved).await?))
 }
@@ -95,15 +78,11 @@ async fn me_write(
 // The answer both of the reader's routes give.
 async fn view(service: &Service, resolved: &Resolution) -> Result<SupplyView, Refusal> {
   let user = user_of(resolved);
-  let setting = super::own_setting(&service.db, user).await?;
   let usage = super::usage(&service.db, user).await?;
-  let personal = wallet(&service.db, "personal", user).await?;
 
   Ok(SupplyView {
     order: keys(&resolved.order),
-    order_locked: resolved.order_locked,
-    sources: sources(resolved, &setting),
-    personal_credit_credits: setting.personal_credit_credits,
+    sources: sources(resolved),
     usage: usage
       .iter()
       .map(|(source, credits, micros)| SupplyUsageRow {
@@ -112,8 +91,6 @@ async fn view(service: &Service, resolved: &Resolution) -> Result<SupplyView, Re
         cost_micros: *micros,
       })
       .collect(),
-    global_remaining: resolved.plan.remaining,
-    personal_credits: personal.map(|wallet| wallet.balance),
   })
 }
 
@@ -126,28 +103,16 @@ fn keys(order: &[Source]) -> Vec<String> {
   order.iter().map(|source| source.key().to_owned()).collect()
 }
 
-// Every source's standing, `stop` last, with the person's own choice of it beside, so a write sends back what
-// they chose.
-fn sources(resolved: &Resolution, setting: &OwnSetting) -> Vec<bmo_web_client::SupplySourceState> {
+// Every source's standing, `stop` last.
+fn sources(resolved: &Resolution) -> Vec<bmo_web_client::SupplySourceState> {
   super::ALL
     .into_iter()
     .map(|source| {
       let state = resolved.of(source);
-      let own = if setting.on.contains(&source) {
-        Some("on")
-      } else if setting.off.contains(&source) {
-        Some("off")
-      } else {
-        None
-      };
 
       bmo_web_client::SupplySourceState {
         source: source.key().to_owned(),
         allowed: state.allowed,
-        off: state.off,
-        locked: state.locked,
-        bound_by: state.bound_by.map(|link| link.to_string()),
-        own: own.map(str::to_owned),
         reason: state.closed_by.map(|closed| closed.code().to_owned()),
       }
     })
@@ -175,8 +140,8 @@ async fn holds_credit_within<C: ConnectionTrait>(db: &C, user: i64, company: i64
   Ok(false)
 }
 
-/// `GET /supply/units`: the companies whose supply the reader holds a part of — its policy and credits, its plan,
-/// or both — by sumida's own relations on the company; every company for a platform administrator.
+/// `GET /supply/units`: the companies whose supply the reader holds a part of — its credits, its plan, or both —
+/// by sumida's own relations on the company; every company for a platform administrator.
 async fn units_read(State(service): State<Service>, headers: HeaderMap) -> Answer<SupplyUnits> {
   let who = caller(&service, &headers).await?;
   let user = i64::from(who.user);
@@ -190,7 +155,7 @@ async fn units_read(State(service): State<Service>, headers: HeaderMap) -> Answe
 
   for row in &rows {
     let id = i64::from(row.try_get::<i32>("", "id")?);
-    let (policy, plan) = if who.administrator {
+    let (credits, plan) = if who.administrator {
       (true, true)
     } else {
       (
@@ -199,11 +164,11 @@ async fn units_read(State(service): State<Service>, headers: HeaderMap) -> Answe
       )
     };
 
-    if policy || plan {
+    if credits || plan {
       units.push(SupplyUnitReach {
         id,
         name: row.try_get("", "name")?,
-        policy,
+        credits,
         plan,
       });
     }
@@ -232,23 +197,12 @@ async fn org_read(
 
   let mut view = SupplyOrgView {
     unit,
-    inherits: true,
-    policy: None,
     plan: None,
     wallet: None,
-    available: Vec::new(),
-    required: Vec::new(),
     usage: Vec::new(),
   };
 
   if credits {
-    let above = super::above_unit(&service.db, unit).await?;
-
-    view.available = keys(&above.available);
-    view.required = above.required.iter().map(|(source, _)| source.key().to_owned()).collect();
-    let resolved = org_policy(&service.db, unit).await?;
-    view.inherits = resolved.as_ref().is_none_or(|policy| policy.from != Some(unit));
-    view.policy = org_policy_of(&service.db, unit).await?;
     view.wallet = Some(match wallet(&service.db, "organization", unit).await? {
       Some(wallet) => SupplyWallet {
         balance: wallet.balance,
@@ -268,33 +222,6 @@ async fn org_read(
   }
 
   Ok(Json(view))
-}
-
-/// `PUT /supply/org/{unit}`: the unit's policy, by its credit manager or its head.
-async fn org_write(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(unit): Path<String>,
-  Body(ask): Body<bmo_web_client::SupplyPolicyAsk>,
-) -> Answer<SupplyOrgView> {
-  let unit = unit_of(&unit)?;
-  may_manage(&service, &headers, unit).await?;
-  set_org_policy(&service.db, caller(&service, &headers).await?.user as i64, unit, &ask).await?;
-
-  org_read(State(service), headers, Path(unit.to_string())).await
-}
-
-/// `DELETE /supply/org/{unit}`: the policy taken away, the unit inheriting again.
-async fn org_delete(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(unit): Path<String>,
-) -> Answer<SupplyOrgView> {
-  let unit = unit_of(&unit)?;
-  let who = may_manage(&service, &headers, unit).await?;
-
-  clear_org_policy(&service.db, i64::from(who.user), unit).await?;
-  org_read(State(service), headers, Path(unit.to_string())).await
 }
 
 /// `POST /supply/org/{unit}/credits`: credits into the unit's wallet.
@@ -330,40 +257,6 @@ async fn may_manage(service: &Service, headers: &HeaderMap, unit: i64) -> Result
   }
 
   Ok(who)
-}
-
-/// The unit's policy as it stands, its own row or the nearest above, named by the unit whose it is.
-async fn org_policy_of<C: ConnectionTrait>(db: &C, unit: i64) -> Result<Option<SupplyPolicyView>, Refusal> {
-  let standing = super::org_policy(db, unit).await?;
-
-  let Some(standing) = standing else {
-    // With no row anywhere above, the platform's policy stands: the answer names what it opens — on or
-    // overridable — as the inherited policy of a unit that sets nothing of its own.
-    let platform = super::platform_policy(db).await?;
-    let open = |source: &&Source| !source.payable() || platform.available(**source);
-
-    return Ok(Some(SupplyPolicyView {
-      allowed: super::PAYABLE.iter().filter(open).map(|source| source.key().to_owned()).collect(),
-      order: platform.order.iter().filter(open).map(|source| source.key().to_owned()).collect(),
-      bound: keys(&platform.bound),
-      member_credit_credits: super::unit_allowance(db, unit).await?,
-      from: None,
-    }));
-  };
-
-  Ok(Some(SupplyPolicyView {
-    allowed: standing.allowed.iter().map(|source| source.key().to_owned()).collect(),
-    order: standing.order.iter().map(|source| source.key().to_owned()).collect(),
-    bound: keys(&standing.bound),
-    // The cap is the credit allowance: the unit's own beside its own policy, the one standing from above beside
-    // a policy it follows.
-    member_credit_credits: if standing.from == Some(unit) {
-      super::allowance_at(db, Link::Unit(unit as i32)).await?
-    } else {
-      super::unit_allowance(db, unit).await?
-    },
-    from: standing.from.filter(|from| *from != unit),
-  }))
 }
 
 // The plan standing for the unit: its own live subscription's, newest period end first.
@@ -509,8 +402,7 @@ async fn org_plans<C: ConnectionTrait>(
 
 // ---- a person's policy, an administrator's read ----
 
-/// `GET /supply/user/{user}`: the person's per-user policy, the roads their personal supply serves, and
-/// their resolved order.
+/// `GET /supply/user/{user}`: the roads the person's personal supply serves, and their resolved order.
 async fn user_read(
   State(service): State<Service>,
   headers: HeaderMap,
@@ -522,83 +414,17 @@ async fn user_read(
 
   if !who.administrator && !holds_credit(&service.db, i64::from(who.user), unit).await? {
     return Err(Refusal::forbidden(
-      "a person's supply policy is the credit manager's of the unit they stand in",
+      "a person's supply is the credit manager's of the unit they stand in",
     ));
   }
 
-  let mut view = person_view(&service, user).await?;
-  // Only a read of another person's personal supply reaches the agency for the roads it serves; a policy
-  // write answers the view without them, so it stands whether or not an agency is named.
-  view.providers = service.agency.supply_roads(&user.to_string()).await?;
+  let resolved = resolve(&service.db, user).await?;
 
-  Ok(Json(view))
-}
-
-// A person's supply view, the agency's roads aside: what a write and a read both answer.
-async fn person_view(service: &Service, user: i64) -> Result<bmo_web_client::SupplyUserView, Refusal> {
-  let resolved = resolve_to(&service.db, user, Depth::Own).await?;
-
-  Ok(bmo_web_client::SupplyUserView {
+  Ok(Json(bmo_web_client::SupplyUserView {
     user: ids::shown(user as i32),
-    inherits: user_policy(&service.db, user).await?.is_none(),
-    policy: policy_view(&service.db, user).await?,
     order: keys(&resolved.order),
-    providers: Vec::new(),
-  })
-}
-
-async fn policy_view<C: ConnectionTrait>(db: &C, user: i64) -> Result<Option<SupplyPolicyView>, Refusal> {
-  let Some(policy) = user_policy(db, user).await? else { return Ok(None) };
-
-  Ok(Some(SupplyPolicyView {
-    allowed: policy.allowed.iter().map(|source| source.key().to_owned()).collect(),
-    order: policy.order.iter().map(|source| source.key().to_owned()).collect(),
-    bound: keys(&policy.bound),
-    member_credit_credits: super::allowance_at(db, Link::Person(user as i32)).await?,
-    from: None,
+    providers: service.agency.supply_roads(&user.to_string()).await?,
   }))
-}
-
-/// `PUT /supply/user/{user}`: the person's per-user policy written whole.
-async fn user_write(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(user): Path<String>,
-  Body(ask): Body<bmo_web_client::SupplyPolicyAsk>,
-) -> Answer<SupplyUserView> {
-  let user = i64::from(user_in(&user)?);
-  let who = may_over(&service, &headers, user).await?;
-
-  set_user_policy(&service.db, i64::from(who.user), user, &ask).await?;
-  Ok(Json(person_view(&service, user).await?))
-}
-
-/// `DELETE /supply/user/{user}`: the policy taken away, the person following their organisation's again.
-async fn user_delete(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(user): Path<String>,
-) -> Answer<SupplyUserView> {
-  let user = i64::from(user_in(&user)?);
-  let who = may_over(&service, &headers, user).await?;
-
-  clear_user_policy(&service.db, i64::from(who.user), user).await?;
-  Ok(Json(person_view(&service, user).await?))
-}
-
-// The caller, refused where they are no platform administrator and no credit manager of the unit the person
-// stands in.
-async fn may_over(service: &Service, headers: &HeaderMap, user: i64) -> Result<Reader, Refusal> {
-  let who = caller(service, headers).await?;
-  let unit = home_unit(&service.db, user).await?;
-
-  if !who.administrator && !holds_credit(&service.db, i64::from(who.user), unit).await? {
-    return Err(Refusal::forbidden(
-      "a person's supply policy is the credit manager's of the unit they stand in",
-    ));
-  }
-
-  Ok(who)
 }
 
 // ---- the platform ----
@@ -611,22 +437,16 @@ async fn platform_read(State(service): State<Service>, headers: HeaderMap) -> An
 }
 
 async fn platform_view<C: ConnectionTrait>(db: &C) -> Result<SupplyPlatform, Refusal> {
-  let policy = platform_policy(db).await?;
   let settings = platform_settings(db).await?;
 
   Ok(SupplyPlatform {
-    allowed: keys(&policy.allowed),
-    order: keys(&policy.order),
-    overridable: keys(&policy.overridable),
-    bound: keys(&policy.bound),
-    order_overridable: policy.order_overridable,
     credits_per_dollar: settings.credits_per_dollar,
     reservation_credits: settings.reservation_credits,
     enforce: settings.enforce,
   })
 }
 
-/// `PUT /supply/platform`: any part of the platform row changed.
+/// `PUT /supply/platform`: any of the platform's money settings changed.
 async fn platform_write(
   State(service): State<Service>,
   headers: HeaderMap,

@@ -52,14 +52,10 @@ const json = (route: Route, body: unknown, status = 200) => route.fulfill({ stat
 const OWN_VIEW = {
   order: ["personal", "stop"],
   sources: [
-    { source: "personal", allowed: true, off: false, locked: false },
-    { source: "stop", allowed: true, off: false, locked: true }
+    { source: "personal", allowed: true },
+    { source: "stop", allowed: true }
   ],
-  orderLocked: true,
-  personalCreditCredits: null,
-  usage: [],
-  globalRemaining: null,
-  personalCredits: null
+  usage: []
 };
 
 // A gateway key the reader already carries: its row stands on the agency's answer alone, whatever the secret

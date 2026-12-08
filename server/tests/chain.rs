@@ -510,8 +510,6 @@ async fn a_kind_is_declared_by_its_unit_and_held_to_its_shape() {
       "supply.accounts",
       "supply.credit-allowance",
       "supply.organisation",
-      "supply.own",
-      "supply.policy",
       "test.limit"
     ]
   );
@@ -743,7 +741,7 @@ async fn who_writes_which_link_and_a_lock_withholds_every_link_below_it_from_eve
   assert_eq!(said["value"], json!("own"), "{said}");
 
   // A json kind's value is its consumer's alone; its delegation is the chain's.
-  let path = "/chain/kinds/supply.policy/links/platform";
+  let path = "/chain/kinds/mail.system/links/platform";
   let (status, said) = tree
     .ask(Method::PUT, &format!("{path}/value"), Some(json!({ "value": {} })), tree.admin)
     .await;

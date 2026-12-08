@@ -5138,19 +5138,17 @@ app_permissions:
 
 supply:
   title:
+    platform_settings: クレジット設定
     ledger: "台帳"
     platform_keys: "プラットフォーム供給キー"
     logins: 供給ログイン
     keys: 供給キー
-    order: 供給順序
     sources: 供給元
     usage: 今月の利用量
     policy: 供給ポリシー
-    platform_policy: プラットフォームの基本ポリシー
     audit: 監査記録
     key_add: 供給キーを追加
     credit_grant: クレジット付与
-    policy_set: 供給ポリシー設定
     plan_add: プランを追加
     plan_edit: プランを編集
     plan_applied: 適用プラン
@@ -5160,32 +5158,19 @@ supply:
     accounts_rule: 個人供給
     credentials: "AI アカウント・キー"
   label:
-    cap_follows: "上位に従う"
+    sources_none: 供給元なし
+    source_platform: プラットフォーム自身
     platform_keys_none: "ファイルからキーを読む供給元なし"
-    personal_credits: "個人クレジット"
-    personal_granted: "{amount}を付与しました。"
     note: ログインとキーの値はこの画面に表示されません。名前と状態のみ表示されます。
     tab: 供給
     plans: プラン
     plans_none: プランなし
     credits: クレジット
     source_personal: 個人供給
-    source_global: 全体供給
-    source_org_credits: 組織クレジット
-    source_personal_credits: 個人クレジット
     source_organisation: 組織供給
     source_stop: 停止
-    reason_not_in_plan: プランにない
     reason_blocked_by_organisation: 組織でブロック
     reason_blocked_by_administrator: 管理者がブロック
-    locked: 全体設定で固定
-    platform_off: 全体設定でオフ
-    overridable: 個人設定を許可
-    fixed: 固定
-    order: 順序
-    source_on: オン
-    source_off: オフ
-    monthly_cap: 月間上限
     owner_shared: 共用
     owner_personal: "個人 · {name}"
     owner_unit: 組織
@@ -5221,18 +5206,9 @@ supply:
     login_none: 未ログイン
     usage_exhausted: 使用量をすべて消費
     refused: キー拒否
-    personal_credit_cap: 個人クレジットの月間上限
-    cap_none: 上限なし
     usage_none: 利用量なし
-    global_remaining: プランの残り供給
-    personal_balance: 個人クレジット残高
-    plan_none: プランなし
     credits_count: "{n} クレジット"
     won: "{n}ウォン"
-    policy: ポリシー
-    follows_above: 上位組織に従う
-    follows_unit: 組織に従う
-    member_credit_cap: 個人クレジットの月間上限
     price: 価格
     price_whole: 1周期の価格（ウォン単位）
     period: 周期
@@ -5280,9 +5256,6 @@ supply:
     local_ai_withheld: "組織がローカルAIの追加を許可していません。"
     local_ai_address_note: "自分のPCから届くアドレスです。localhostは自分のPCを指します。"
     local_ai_no_key: "キーなし"
-    keep_open: 下位で維持
-    kept_open_above: 上位組織が維持
-    kept_open: 組織が維持
     accounts_rule: 個人供給の利用
     accounts_both: 許可
     accounts_shared: 禁止
@@ -5298,8 +5271,6 @@ supply:
     login_again: ログイン
     key_add: 供給キーを追加
     open_store: シークレット保管庫へ
-    policy_set: ポリシー設定
-    policy_delete: ポリシー削除
     credit_grant: クレジット付与
     grant: 付与
     plan_add: プランを追加
@@ -5311,13 +5282,9 @@ supply:
     records: "クレジット記録"
     login_switch: "{name} の供給ログインをオン"
     key_switch: "{name} の供給キーをオン"
-    source_switch: "{name} の供給を使用"
-    source_overridable: "{name} の個人設定を許可"
-    order_overridable: 順序の個人設定を許可
     plan_exposed: "{name} を公開"
     local_ai_switch: "{name}をオン"
     local_ai_remove: "{name}を削除"
-    source_keep_open: "{name} を下位で維持"
   status:
     loading: 供給情報を読み込み中…
     secrets_loading: あなたのシークレットを読み込み中…
@@ -5329,9 +5296,6 @@ supply:
     login_delete_effect: このログインを使っていた実行は、供給順序の次に従います。
     key_delete: "{name} の供給キーを削除しますか？"
     key_delete_effect: シークレット自体は保管庫に残り、このキーによる供給だけがなくなります。
-    policy_delete: 供給ポリシーを削除しますか？
-    policy_delete_effect: この組織は上位組織のポリシーに従います。
-    policy_delete_effect_user: この人は所属組織のポリシーに従います。
     plan_delete: "{name} プランを削除しますか？"
     plan_delete_effect: 今後このプランを新たに購入する人はいなくなります。
     local_ai_delete: "ローカルAI {name} を削除しますか?"
@@ -5342,8 +5306,6 @@ supply:
     logins_failed: 供給ログインを変更できませんでした。
     signin_failed: ログインを開始できませんでした。
     key_failed: 供給キーを変更できませんでした。
-    order_failed: 供給設定を保存できませんでした。
-    policy_failed: 供給ポリシーを保存できませんでした。
     grant_failed: クレジットを付与できませんでした。
     plan_failed: プランを保存できませんでした。
     platform_failed: プラットフォームの供給設定を保存できませんでした。

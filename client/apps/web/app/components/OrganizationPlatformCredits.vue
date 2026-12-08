@@ -1,8 +1,8 @@
 <template>
-  <!-- The supply tab's platform policy and credits (docs/web.md, 「System and organisation」, the supply tab with the platform
-       chosen): the platform's own supply standing — the default policy, the conversion, the reservation and the switch
-       that makes limits refuse; its ledger and audit stand last on the tab (OrganizationPlatformRecords). No balance of anyone's is shown, and no top-up stands:
-       payments are off, and every credit here is the platform's own; a grant is made at the wallet it fills. -->
+  <!-- The platform's credit settings (docs/web.md, 「System and organisation」, the policies page with the platform chosen):
+       the conversion, the reservation and the switch that makes limits refuse; its ledger and audit stand last on the
+       supply tab (OrganizationPlatformRecords). No balance of anyone's is shown, and no top-up stands: payments are off,
+       and a grant is made at the wallet it fills. -->
   <div class="flex flex-col gap-4">
     <ContentSkeleton v-if="platform === null && failure === ''" :rows="4" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
       <div class="flex items-center gap-4 py-3">
@@ -20,17 +20,7 @@
     </div>
 
     <template v-else>
-      <SettingsGroup :title="$t('supply.title.platform_policy')">
-        <template #aside>
-          <IconButton size="sm" icon="i-material-symbols-edit" :label="$t('common.action.edit')" :disabled="busy" @click="editing = true" />
-        </template>
-        <!-- Each source's value, and under it whether a person's own setting may change it; the order the same. -->
-        <SettingsRow v-for="one in POLICY_SOURCES" :key="one.value" :label="$t(one.label)" :description="overridableText(platform.overridable.includes(one.value))" :data-platform-source="one.value">
-          <span class="text-sm text-highlighted">{{ platform.policy.allowed.includes(one.value) ? $t("supply.label.source_on") : $t("supply.label.source_off") }}</span>
-        </SettingsRow>
-        <SettingsRow :label="$t('supply.label.order')" :description="overridableText(platform.orderOverridable)" data-platform-order>
-          <span class="text-sm text-highlighted" data-platform-allowed>{{ policyLine(platform.policy) }}</span>
-        </SettingsRow>
+      <SettingsGroup :title="$t('supply.title.platform_settings')" data-platform-settings>
         <SettingsRow :label="$t('supply.label.rate')" :description="$t('supply.label.rate_note')">
           <UInput v-model="rateWords" class="w-28 text-end tabular-nums" inputmode="numeric" :aria-label="$t('supply.label.rate')" :disabled="busy" @keyup.enter="saveField('creditsPerDollar')" @blur="saveField('creditsPerDollar')" />
         </SettingsRow>
@@ -45,21 +35,16 @@
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
 
-    <SupplyPolicyDialog v-model:open="editing" :title="$t('supply.title.platform_policy')" :draft="draft" :cap="false" overrides :send="writePolicy" @saved="void read()" />
-
   </div>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { POLICY_SOURCES, policyDraft, sourceLabel } from "~/domain/supply";
+import type { SupplyPlatformView } from "#shared/supply";
 
-import type { PolicyDraft, PolicyWrite } from "~/domain/supply";
-import type { SupplyPlatformView, SupplyPolicy } from "#shared/supply";
-
-// The platform's supply standing, the administrator's (docs/web.md, 「System and organisation」,
-// the supply tab with the platform chosen). Every switch and field here takes effect as it is changed; the service is the owner of each
+// The platform's credit settings, the administrator's (docs/web.md, 「System and organisation」, the policies page with the
+// platform chosen). Every switch and field here takes effect as it is changed; the service is the owner of each
 // refusal, which is said under the group.
 
 const { t } = useI18n();
@@ -67,28 +52,12 @@ const { t } = useI18n();
 const platform = ref<SupplyPlatformView | null>(null);
 const failure = ref("");
 const reading = ref(false);
-const editing = ref(false);
 const rateWords = ref("");
 const reservationWords = ref("");
 const busy = computed(() => reading.value);
 
-
-const draft = computed<PolicyDraft>(() => policyDraft(platform.value?.policy ?? null, platform.value ?? undefined));
-
 function whole(value: string): boolean {
   return /^[1-9][0-9]*$/.test(value.trim());
-}
-
-// The order a run falls through the sources on, the end of the fall alone where none is.
-function policyLine(policy: SupplyPolicy): string {
-  const open = policy.order.filter((one) => one !== "stop" && policy.allowed.includes(one));
-
-  return (open.length === 0 ? ["stop" as const] : open).map((one) => sourceLabel(t, one)).join(", ");
-}
-
-// Whether a person's own setting may change a source or the order, in the one muted line under its row.
-function overridableText(overridable: boolean): string {
-  return overridable ? t("supply.label.overridable") : t("supply.label.fixed");
 }
 
 async function read(): Promise<void> {
@@ -103,10 +72,6 @@ async function read(): Promise<void> {
   } finally {
     reading.value = false;
   }
-}
-
-async function writePolicy(policy: PolicyWrite): Promise<void> {
-  await $fetch("/api/supply/platform", { method: "PUT", body: { allowed: policy.allowed, order: policy.order, bound: policy.bound, overridable: policy.overridable, orderOverridable: policy.orderOverridable } });
 }
 
 // One number field, written when it is done being written: an unchanged or unreadable value is let go in silence,

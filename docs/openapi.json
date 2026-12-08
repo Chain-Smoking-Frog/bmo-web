@@ -5954,17 +5954,6 @@
       "SupplyOrgView": {
         "description": "A unit's supply view.",
         "properties": {
-          "available": {
-            "default": [],
-            "description": "For a policy holder, the sources the platform makes available to an organisation's policy: those it turns\non or leaves to a person's own setting. Empty for anyone else.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "inherits": {
-            "type": "boolean"
-          },
           "plan": {
             "anyOf": [
               {
@@ -5974,24 +5963,6 @@
                 "type": "null"
               }
             ]
-          },
-          "policy": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SupplyPolicyView"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "required": {
-            "default": [],
-            "description": "For a policy holder, the sources a link above keeps open, which the unit's own policy must allow. Empty for\nanyone else.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
           },
           "unit": {
             "format": "int64",
@@ -6016,9 +5987,6 @@
         },
         "required": [
           "unit",
-          "inherits",
-          "available",
-          "required",
           "usage"
         ],
         "type": "object"
@@ -6197,22 +6165,8 @@
         "type": "object"
       },
       "SupplyPlatform": {
-        "description": "The platform's policy and money settings. `allowed` holds the sources the platform turns on, `overridable`\nthe ones a person's own setting may switch against that default; a source in neither is closed everywhere.",
+        "description": "The platform's money settings: the credits a US dollar is, the size of one reservation, and whether a source\nspent out refuses a run.",
         "properties": {
-          "allowed": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "bound": {
-            "default": [],
-            "description": "The sources the platform keeps open for every organisation and every person, each one it turns on.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
           "creditsPerDollar": {
             "format": "int64",
             "type": "integer"
@@ -6220,32 +6174,12 @@
           "enforce": {
             "type": "boolean"
           },
-          "order": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "orderOverridable": {
-            "type": "boolean"
-          },
-          "overridable": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
           "reservationCredits": {
             "format": "int64",
             "type": "integer"
           }
         },
         "required": [
-          "allowed",
-          "order",
-          "overridable",
-          "bound",
-          "orderOverridable",
           "creditsPerDollar",
           "reservationCredits",
           "enforce"
@@ -6253,26 +6187,8 @@
         "type": "object"
       },
       "SupplyPlatformAsk": {
-        "description": "Any part of the platform row changed.",
+        "description": "Any of the platform's money settings changed.",
         "properties": {
-          "allowed": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "bound": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
           "creditsPerDollar": {
             "format": "int64",
             "type": [
@@ -6286,30 +6202,6 @@
               "null"
             ]
           },
-          "order": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "orderOverridable": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "overridable": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
           "reservationCredits": {
             "format": "int64",
             "type": [
@@ -6320,155 +6212,14 @@
         },
         "type": "object"
       },
-      "SupplyPolicyAsk": {
-        "description": "An organisation's or a person's policy written whole.",
-        "properties": {
-          "allowed": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "bound": {
-            "default": [],
-            "description": "The sources the policy keeps open for every link below it, each one it allows; none where absent.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "memberCreditCredits": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "order": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "allowed",
-          "order",
-          "bound"
-        ],
-        "type": "object"
-      },
-      "SupplyPolicyView": {
-        "description": "One policy as it stands for a unit or a person: whose row it is where it stands above.",
-        "properties": {
-          "allowed": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "bound": {
-            "default": [],
-            "description": "The sources the policy keeps open for every link below it.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "from": {
-            "description": "The unit whose row stands, where the unit inherits one from above.",
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "memberCreditCredits": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "order": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "allowed",
-          "order",
-          "bound"
-        ],
-        "type": "object"
-      },
-      "SupplySettingAsk": {
-        "description": "The reader's own setting written whole: their order, not read while the platform locks it, and the\noverridable sources they switch off and on against the platform's default.",
-        "properties": {
-          "off": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "on": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "order": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "personalCreditCredits": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "order",
-          "off",
-          "on"
-        ],
-        "type": "object"
-      },
       "SupplySourceState": {
-        "description": "One source as the reader's view stands it: whether the layers above allow it, whether the reader has it\nswitched off, whether the platform locks it, and where it is not allowed, which layer closed it.",
+        "description": "One source as the reader's view stands it: whether it is open to them, and where it is not, which layer closed\nit.",
         "properties": {
           "allowed": {
             "type": "boolean"
-          },
-          "boundBy": {
-            "description": "The link keeping the source open for everyone below it, `platform`, `unit:<id>` or `person:<id>`; absent where\nnone does.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "locked": {
-            "description": "Whether the source stands as a layer above says for everyone, so the reader's own setting cannot change\nit — the platform's lock, or a link keeping it open; `stop` is always locked.",
-            "type": "boolean"
-          },
-          "off": {
-            "type": "boolean"
-          },
-          "own": {
-            "description": "The reader's own choice of the source, `on` or `off`; absent where they made none and the platform's\ndefault stands.",
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "reason": {
-            "description": "`not-in-plan`, `blocked-by-organisation` or `blocked-by-administrator`.",
+            "description": "`blocked-by-organisation` or `blocked-by-administrator`.",
             "type": [
               "string",
               "null"
@@ -6480,15 +6231,17 @@
         },
         "required": [
           "source",
-          "allowed",
-          "off",
-          "locked"
+          "allowed"
         ],
         "type": "object"
       },
       "SupplyUnitReach": {
-        "description": "One company whose supply the reader holds a part of: its policy and credits, its plan, or both.",
+        "description": "One company whose supply the reader holds a part of: its credits, its plan, or both.",
         "properties": {
+          "credits": {
+            "description": "Whether the reader holds the company's credits: its credit manager or its head.",
+            "type": "boolean"
+          },
           "id": {
             "format": "int64",
             "type": "integer"
@@ -6499,16 +6252,12 @@
           "plan": {
             "description": "Whether the reader holds the company's plan: its subscription manager or its head.",
             "type": "boolean"
-          },
-          "policy": {
-            "description": "Whether the reader holds the company's supply policy and credits: its credit manager or its head.",
-            "type": "boolean"
           }
         },
         "required": [
           "id",
           "name",
-          "policy",
+          "credits",
           "plan"
         ],
         "type": "object"
@@ -6553,24 +6302,11 @@
       "SupplyUserView": {
         "description": "A person's supply as an administrator reads it.",
         "properties": {
-          "inherits": {
-            "type": "boolean"
-          },
           "order": {
             "items": {
               "type": "string"
             },
             "type": "array"
-          },
-          "policy": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SupplyPolicyView"
-              },
-              {
-                "type": "null"
-              }
-            ]
           },
           "providers": {
             "description": "The roads the person's personal supply serves; never a credential, never a secret's value.",
@@ -6585,7 +6321,6 @@
         },
         "required": [
           "user",
-          "inherits",
           "order",
           "providers"
         ],
@@ -6594,36 +6329,11 @@
       "SupplyView": {
         "description": "The reader's own supply view.",
         "properties": {
-          "globalRemaining": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
           "order": {
             "items": {
               "type": "string"
             },
             "type": "array"
-          },
-          "orderLocked": {
-            "description": "Whether the platform locks the order, so the reader's own order is not read.",
-            "type": "boolean"
-          },
-          "personalCreditCredits": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "personalCredits": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
           },
           "sources": {
             "items": {
@@ -6640,7 +6350,6 @@
         },
         "required": [
           "order",
-          "orderLocked",
           "sources",
           "usage"
         ],
@@ -13390,79 +13099,12 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The reader's own supply: the resolved order and whether the platform locks it, each source's standing, reason, lock and the reader's own choice of it, this month's usage, the plan's remaining included amount and the personal credit balance.",
+        "summary": "The reader's own supply: the resolved order, each source's standing and the layer that closed it, and this month's usage.",
         "tags": [
           "Supply"
         ],
         "x-codes": [
           "forbidden",
-          "not-in-force",
-          "database",
-          "failed"
-        ]
-      },
-      "put": {
-        "operationId": "setSupplyMe",
-        "parameters": [
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SupplySettingAsk"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupplyView"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, forbidden, source-not-allowed, not-in-plan, blocked-by-organisation, blocked-by-administrator, locked-by-platform, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "The reader's own setting written whole, its order not read while the platform locks it; a source an earlier layer closed is refused by the closer's code, a source switched against a value the platform locks by `locked-by-platform`, and a source named both on and off by `bad-request`.",
-        "tags": [
-          "Supply"
-        ],
-        "x-codes": [
-          "bad-request",
-          "forbidden",
-          "source-not-allowed",
-          "not-in-plan",
-          "blocked-by-organisation",
-          "blocked-by-administrator",
-          "locked-by-platform",
           "not-in-force",
           "database",
           "failed"
@@ -13470,67 +13112,6 @@
       }
     },
     "/supply/org/{unit}": {
-      "delete": {
-        "operationId": "clearSupplyOrg",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "unit",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupplyOrgView"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, forbidden, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "A unit's supply policy taken away, the unit inheriting again.",
-        "tags": [
-          "Supply"
-        ],
-        "x-codes": [
-          "bad-request",
-          "forbidden",
-          "not-in-force",
-          "database",
-          "failed"
-        ]
-      },
       "get": {
         "operationId": "supplyOrg",
         "parameters": [
@@ -13580,85 +13161,13 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A unit's supply: the policy standing for it, its plan, its wallet and this month's usage per member, each read by the hand that may read it.",
+        "summary": "A unit's supply: its plan, its wallet and this month's usage per member, each read by the hand that may read it.",
         "tags": [
           "Supply"
         ],
         "x-codes": [
           "bad-request",
           "forbidden",
-          "not-in-force",
-          "database",
-          "failed"
-        ]
-      },
-      "put": {
-        "operationId": "setSupplyOrg",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "unit",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SupplyPolicyAsk"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupplyOrgView"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, forbidden, source-not-allowed, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "A unit's supply policy written whole, by its credit manager or its head.",
-        "tags": [
-          "Supply"
-        ],
-        "x-codes": [
-          "bad-request",
-          "forbidden",
-          "source-not-allowed",
           "not-in-force",
           "database",
           "failed"
@@ -14248,7 +13757,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The platform's policy — the sources it turns on, the ones a person may switch and whether their order is read — and its money settings.",
+        "summary": "The platform's money settings: the credits a US dollar is, the size of one reservation, and whether a spent source refuses a run.",
         "tags": [
           "Supply"
         ],
@@ -14309,7 +13818,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Any part of the platform's policy and money settings changed.",
+        "summary": "Any of the platform's money settings changed.",
         "tags": [
           "Supply"
         ],
@@ -14363,7 +13872,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The companies whose supply the reader holds a part of, each saying whether they hold its policy and credits and whether they hold its plan; every company for a platform administrator.",
+        "summary": "The companies whose supply the reader holds a part of, each saying whether they hold its credits and whether they hold its plan; every company for a platform administrator.",
         "tags": [
           "Supply"
         ],
@@ -14376,68 +13885,6 @@
       }
     },
     "/supply/user/{user}": {
-      "delete": {
-        "operationId": "clearSupplyUser",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "user",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupplyUserView"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, forbidden, not-in-force, no-agency, upstream-failed, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "A person's per-user policy taken away, the person following their organisation's again.",
-        "tags": [
-          "Supply"
-        ],
-        "x-codes": [
-          "bad-request",
-          "forbidden",
-          "not-in-force",
-          "no-agency",
-          "upstream-failed",
-          "database",
-          "failed"
-        ]
-      },
       "get": {
         "operationId": "supplyUser",
         "parameters": [
@@ -14486,7 +13933,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A person's supply as an administrator reads it: their per-user policy, the roads their personal supply serves, and their resolved order.",
+        "summary": "A person's supply as an administrator reads it: the roads their personal supply serves, and their resolved order.",
         "tags": [
           "Supply"
         ],
@@ -14496,77 +13943,6 @@
           "not-in-force",
           "no-agency",
           "upstream-failed",
-          "database",
-          "failed"
-        ]
-      },
-      "put": {
-        "operationId": "setSupplyUser",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "user",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SupplyPolicyAsk"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupplyUserView"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, forbidden, source-not-allowed, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "A person's per-user policy written whole, narrowing within their organisation.",
-        "tags": [
-          "Supply"
-        ],
-        "x-codes": [
-          "bad-request",
-          "forbidden",
-          "source-not-allowed",
-          "not-in-force",
           "database",
           "failed"
         ]

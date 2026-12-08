@@ -1,8 +1,7 @@
 <template>
   <!-- The reader's own supply (docs/web.md, 「System and organisation」, the supply tab with the reader's own node chosen): their
-       own local AIs, each with its switch, then the order a run of theirs falls through every source, the
-       organisation's own among them, this month's spend and what their supply has left. Their logins and keys stand on
-       the credentials page (SettingsSupplyLogins). -->
+       own local AIs, each with its switch, then the sources a run of theirs goes out on, in the order it walks them,
+       and this month's spend. Their logins and keys stand on the credentials page (SettingsSupplyLogins). -->
   <div class="flex flex-col gap-6">
     <div v-if="me === null && failure === ''" class="flex flex-col gap-6" aria-busy="true">
       <ContentSkeleton v-for="group in 2" :key="group" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
@@ -59,49 +58,17 @@
         </div>
       </SettingsGroup>
 
-      <!-- The order, or the sources where the chain has settled their order: each source the reader may shape stands
-           behind the handle that carries it and its switch, one the platform locks with its switch disabled and the
-           words saying so, the end of the fall last, and the sources a later layer closed greyed under them all with
-           their reason. The rows stand in the layer's sortable list: a source the reader shapes is carried by its
-           handle, lifted and following the pointer while the others slide to make room, or with the handle focused
-           Space or Enter picks it up and sets it down, the arrows move it a place and Escape puts it back, and where
-           it lands is written at once. The personal credits' monthly cap stands under their row inside the same item,
-           so it travels with them. Where the order is the reader's, every row that moves nothing keeps the room a
-           handle would take; where it is not, no row stands a handle or its room. -->
-      <SettingsGroup :title="$t(orderOverridable ? 'supply.title.order' : 'supply.title.sources')">
-        <SortableList
-          :items="shownRows"
-          :item-key="(row: OrderRow) => row.source"
-          :item-label="(row: OrderRow) => sourceLabel(t, row.source)"
-          :movable="carried"
-          :disabled="busy !== ''"
-          tag="div"
-          item-tag="div"
-          list-class="flex flex-col divide-y divide-default"
-          @move="(from: number, to: number) => moveSource(from, to)"
-        >
-          <template #row="{ item: row, index }">
-            <div class="flex min-w-0 flex-col divide-y divide-default">
-              <div class="flex min-w-0 items-center gap-x-2">
-                <SortableHandle v-if="orderOverridable" :index="index" />
-                <SettingsRow class="min-w-0 flex-1" :label="sourceLabel(t, row.source)" :class="row.kind === 'closed' ? 'opacity-60' : ''" :data-supply-source="row.source" :data-supply-locked="row.locked ? '' : undefined">
-                  <template #description>
-                    <span v-if="row.reason !== null" class="text-sm text-muted">{{ sourceReasonText(t, row.reason) }}</span>
-                    <span v-else-if="row.kind === 'live' && row.kept" class="text-sm text-muted" data-supply-kept>{{ $t("supply.label.kept_open") }}</span>
-                    <span v-else-if="row.kind === 'live' && row.locked" class="text-sm text-muted">{{ $t("supply.label.locked") }}</span>
-                  </template>
-                  <USwitch v-if="row.kind === 'live'" :model-value="row.on" :loading="busy === `source:${row.source}`" :disabled="busy !== '' || row.locked" :aria-label="$t('supply.aria.source_switch', { name: sourceLabel(t, row.source) })" @update:model-value="(on: boolean) => void setSource(row.source, on)" />
-                </SettingsRow>
-              </div>
-              <div v-if="row.source === 'personal_credits' && row.kind === 'live'" class="flex min-w-0 items-center gap-x-2">
-                <SortableHandle v-if="orderOverridable" />
-                <SettingsRow class="min-w-0 flex-1" :label="$t('supply.label.monthly_cap')" data-supply-cap>
-                  <UInput v-model="capWords" class="w-32 text-end tabular-nums" inputmode="numeric" :placeholder="$t('supply.label.cap_none')" :aria-label="$t('supply.label.personal_credit_cap')" :disabled="busy !== ''" @keyup.enter="saveCap" @blur="saveCap" />
-                </SettingsRow>
-              </div>
-            </div>
+      <!-- The sources a run of the reader's goes out on, in the order it walks them: their own first, then their
+           organisation's where it stands open for them, and under them, greyed, the ones a layer closed with its
+           reason. Nothing here is the reader's to switch or move: the personal-account rule and the organisation's
+           supply stand on the delegation chain. -->
+      <SettingsGroup :title="$t('supply.title.sources')">
+        <EmptyState v-if="rows.length === 0" :text="$t('supply.label.sources_none')" />
+        <SettingsRow v-for="row in rows" v-else :key="row.source" :label="sourceLabel(t, row.source)" :class="row.open ? '' : 'opacity-60'" :data-supply-source="row.source">
+          <template #description>
+            <span v-if="row.reason !== null" class="text-sm text-muted">{{ sourceReasonText(t, row.reason) }}</span>
           </template>
-        </SortableList>
+        </SettingsRow>
       </SettingsGroup>
 
       <SettingsGroup :title="$t('supply.title.usage')">
@@ -111,12 +78,6 @@
             <span class="text-sm tabular-nums text-highlighted" data-supply-usage>{{ creditsText(t, one.credits) }} · {{ costText(one.costMicros) }}</span>
           </SettingsRow>
         </template>
-        <SettingsRow :label="$t('supply.label.global_remaining')">
-          <span class="text-sm tabular-nums text-highlighted">{{ me.globalRemaining === null ? $t('supply.label.plan_none') : creditsText(t, me.globalRemaining) }}</span>
-        </SettingsRow>
-        <SettingsRow :label="$t('supply.label.personal_balance')">
-          <span class="text-sm tabular-nums text-highlighted">{{ me.personalCredits === null ? '—' : creditsText(t, me.personalCredits) }}</span>
-        </SettingsRow>
       </SettingsGroup>
 
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-supply-failure>{{ failure }}</p>
@@ -157,12 +118,11 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { useConfirm } from "~/domain/confirm";
 import { useOwnSecretNames } from "~/domain/own-secret-names";
-import { costText, creditsText, meSetting, movedSourceOrder, orderIsOverridable, orderRows, sourceLabel, sourceReasonText } from "~/domain/supply";
+import { costText, creditsText, sourceLabel, sourceReasonText, sourceRows } from "~/domain/supply";
 
 import { localAiNamed } from "#shared/local-ai";
 
-import type { OrderRow } from "~/domain/supply";
-import type { SupplyMe, SupplyMeSetting, SpentSource } from "#shared/supply";
+import type { SupplyMe } from "#shared/supply";
 import type { LocalAi, LocalAiView } from "#shared/local-ai";
 
 // The reader's own supply, read as the tab opens and written one setting at a time (docs/web.md,
@@ -191,7 +151,6 @@ async function load(): Promise<void> {
     me.value = ownView;
     void loadSecrets();
     void loadLocal();
-    capWords.value = ownView.personalCreditCredits === null ? "" : String(ownView.personalCreditCredits);
   } catch (error) {
     failure.value = failureText(error, t("supply.error.read_failed"));
   } finally {
@@ -288,67 +247,11 @@ async function removeLocal(one: LocalAi): Promise<void> {
   }
 }
 
-// --- The reader's own order, its switches and the personal-credit cap, at the account service ---
+// --- The reader's own sources, at the account service ---
 
-// The order as its rows stand (docs/web.md, 「Settings」, the supply section): what the reader shapes, on and off, the
-// sources the platform locks among them, the end of the fall, and what a later layer closed.
-const rows = computed(() => (me.value === null ? [] : orderRows(me.value)));
-
-// Whether the order is the reader's to change: the chain leaves it to them and at least two sources stand open for
-// them to place. Where it isn't, the group stands as their sources and the end of the fall — which nothing moves —
-// stands with the order alone.
-const orderOverridable = computed(() => (me.value === null ? false : orderIsOverridable(me.value)));
-const shownRows = computed(() => (orderOverridable.value ? rows.value : rows.value.filter((one) => one.kind !== "stop")));
-
-// Which rows the reader carries: the sources they shape, which stand first and hold the places a carry moves among
-// them. Everything else under them — the end of the fall, what a later layer closed — keeps its place, and the cap
-// moves with the personal credits' row it stands in.
-function carried(row: OrderRow): boolean {
-  return orderOverridable.value && row.kind === "live";
-}
-
-// Every write carries the section's whole setting, and the view the service answers with stands in its place; a
-// refusal says its own sentence under the groups and nothing moved.
-async function saveSetting(setting: SupplyMeSetting, mark = "setting"): Promise<void> {
-  if (me.value === null || busy.value !== "") return;
-
-  busy.value = mark;
-  try {
-    me.value = await $fetch<SupplyMe>("/api/supply/me", { method: "PUT", body: setting });
-  } catch (error) {
-    failure.value = failureText(error, t("supply.error.order_failed"));
-  } finally {
-    busy.value = "";
-  }
-}
-
-// The order's rows are carried one at a time and the whole order is written where one lands. A move's places are in
-// the rows as they stand, which are the order's own: the sources the reader shapes stand first.
-async function moveSource(from: number, to: number): Promise<void> {
-  await saveSetting(meSetting(rows.value, me.value?.personalCreditCredits ?? null, { order: movedSourceOrder(rows.value, from, to) }));
-}
-
-async function setSource(source: SpentSource, on: boolean): Promise<void> {
-  await saveSetting(meSetting(rows.value, me.value?.personalCreditCredits ?? null, { source, on }), `source:${source}`);
-}
-
-const capWords = ref("");
-
-// The cap is a field of the section, and the section takes effect as it is changed: an unchanged or empty box
-// stands the cap off, a whole number writes it, and a refusal puts the number back as it stood.
-async function saveCap(): Promise<void> {
-  const written = capWords.value.trim();
-  const standing = me.value?.personalCreditCredits ?? null;
-  const kept = standing === null ? "" : String(standing);
-
-  if (written === kept || !/^[1-9][0-9]*$/.test(written)) {
-    capWords.value = kept;
-    return;
-  }
-
-  await saveSetting(meSetting(rows.value, standing, { cap: Number(written) }));
-  capWords.value = me.value?.personalCreditCredits === null ? "" : String(me.value?.personalCreditCredits ?? "");
-}
+// The sources as their rows stand (docs/web.md, 「Settings」, the supply section): the open ones in the order a run walks
+// them, then what a layer closed.
+const rows = computed(() => (me.value === null ? [] : sourceRows(me.value)));
 
 onMounted(() => void load());
 </script>

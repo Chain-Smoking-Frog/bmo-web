@@ -5138,19 +5138,17 @@ app_permissions:
 
 supply:
   title:
+    platform_settings: 积分设置
     ledger: "账本"
     platform_keys: "平台供应密钥"
     logins: 供给登录
     keys: 供给密钥
-    order: 供给顺序
     sources: 供给来源
     usage: 本月用量
     policy: 供给策略
-    platform_policy: 平台默认策略
     audit: 审计记录
     key_add: 添加供给密钥
     credit_grant: 发放积分
-    policy_set: 设置供给策略
     plan_add: 添加套餐
     plan_edit: 编辑套餐
     plan_applied: 已应用套餐
@@ -5160,32 +5158,19 @@ supply:
     accounts_rule: 个人供给
     credentials: "AI 账号与密钥"
   label:
-    cap_follows: "遵循上级"
+    sources_none: 无供给来源
+    source_platform: 平台自有
     platform_keys_none: "没有从文件读取密钥的供应商"
-    personal_credits: "个人积分"
-    personal_granted: "已发放 {amount}。"
     note: 登录和密钥的值不会显示在此页面，只显示名称和状态。
     tab: 供给
     plans: 套餐
     plans_none: 无套餐
     credits: 积分
     source_personal: 个人供给
-    source_global: 全局供给
-    source_org_credits: 组织积分
-    source_personal_credits: 个人积分
     source_organisation: 组织供给
     source_stop: 停止
-    reason_not_in_plan: 不在套餐内
     reason_blocked_by_organisation: 已被组织禁止
     reason_blocked_by_administrator: 已被管理员禁止
-    locked: 由全局设置固定
-    platform_off: 由全局设置关闭
-    overridable: 允许个人设置
-    fixed: 固定
-    order: 顺序
-    source_on: 已开启
-    source_off: 已关闭
-    monthly_cap: 每月上限
     owner_shared: 共用
     owner_personal: "个人 · {name}"
     owner_unit: 组织
@@ -5221,18 +5206,9 @@ supply:
     login_none: 未登录
     usage_exhausted: 用量已全部用完
     refused: 密钥被拒绝
-    personal_credit_cap: 个人积分每月上限
-    cap_none: 无上限
     usage_none: 无用量
-    global_remaining: 套餐剩余供给
-    personal_balance: 个人积分余额
-    plan_none: 无套餐
     credits_count: "{n} 积分"
     won: "{n} 韩元"
-    policy: 策略
-    follows_above: 遵循上级组织
-    follows_unit: 遵循组织
-    member_credit_cap: 个人积分每月上限
     price: 价格
     price_whole: 每周期价格，以韩元计
     period: 周期
@@ -5280,9 +5256,6 @@ supply:
     local_ai_withheld: "你的组织不允许添加本地 AI。"
     local_ai_address_note: "你的电脑能访问的地址。localhost 指你的电脑。"
     local_ai_no_key: "无密钥"
-    keep_open: 对下级保持
-    kept_open_above: 由上级组织保持
-    kept_open: 由组织保持
     accounts_rule: 个人供给的使用
     accounts_both: 允许
     accounts_shared: 禁止
@@ -5298,8 +5271,6 @@ supply:
     login_again: 登录
     key_add: 添加供给密钥
     open_store: 前往密钥库
-    policy_set: 设置策略
-    policy_delete: 删除策略
     credit_grant: 发放积分
     grant: 发放
     plan_add: 添加套餐
@@ -5311,13 +5282,9 @@ supply:
     records: "积分记录"
     login_switch: "开启 {name} 供给登录"
     key_switch: "开启 {name} 供给密钥"
-    source_switch: "使用 {name} 供给"
-    source_overridable: "允许 {name} 个人设置"
-    order_overridable: 允许顺序个人设置
     plan_exposed: "显示 {name}"
     local_ai_switch: "开启 {name}"
     local_ai_remove: "删除 {name}"
-    source_keep_open: "对下级保持 {name}"
   status:
     loading: 正在加载供给信息…
     secrets_loading: 正在加载你的密钥…
@@ -5329,9 +5296,6 @@ supply:
     login_delete_effect: 使用此登录的运行将按供给顺序转到下一项。
     key_delete: "要删除 {name} 供给密钥吗？"
     key_delete_effect: 密钥本身仍保留在密钥库中，只移除由此密钥提供的供给。
-    policy_delete: 要删除供给策略吗？
-    policy_delete_effect: 该组织将遵循上级组织的策略。
-    policy_delete_effect_user: 此人将遵循所属组织的策略。
     plan_delete: "要删除 {name} 套餐吗？"
     plan_delete_effect: 此后不会再有人新购买此套餐。
     local_ai_delete: "要删除本地 AI {name} 吗?"
@@ -5342,8 +5306,6 @@ supply:
     logins_failed: 无法更改供给登录。
     signin_failed: 无法开始登录。
     key_failed: 无法更改供给密钥。
-    order_failed: 无法保存供给设置。
-    policy_failed: 无法保存供给策略。
     grant_failed: 无法发放积分。
     plan_failed: 无法保存套餐。
     platform_failed: 无法保存平台供给设置。

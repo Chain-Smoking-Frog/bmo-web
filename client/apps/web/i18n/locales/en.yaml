@@ -5116,19 +5116,17 @@ app_permissions:
 
 supply:
   title:
+    platform_settings: Credit settings
     ledger: "Ledger"
     platform_keys: "Platform supply keys"
     logins: Supply logins
     keys: Supply keys
-    order: Supply order
     sources: Supply sources
     usage: Usage this month
     policy: Supply policy
-    platform_policy: Platform default policy
     audit: Audit log
     key_add: Add supply key
     credit_grant: Grant credits
-    policy_set: Set supply policy
     plan_add: Add plan
     plan_edit: Edit plan
     plan_applied: Applied plan
@@ -5138,32 +5136,19 @@ supply:
     accounts_rule: Personal supply
     credentials: "AI accounts and keys"
   label:
-    cap_follows: "Follows above"
+    sources_none: No source
+    source_platform: "Platform's own"
     platform_keys_none: "No provider reads its key from a file"
-    personal_credits: "Personal credits"
-    personal_granted: "Granted {amount}."
     note: Login and key values never appear on this screen. Only names and statuses are shown.
     tab: Supply
     plans: Plans
     plans_none: No plans
     credits: Credits
     source_personal: Personal supply
-    source_global: Global supply
-    source_org_credits: Organization credits
-    source_personal_credits: Personal credits
     source_organisation: Organization supply
     source_stop: Stop
-    reason_not_in_plan: Not in plan
     reason_blocked_by_organisation: Blocked by organization
     reason_blocked_by_administrator: Blocked by administrator
-    locked: Fixed by global settings
-    platform_off: Off by global settings
-    overridable: Allow personal settings
-    fixed: Fixed
-    order: Order
-    source_on: "On"
-    source_off: "Off"
-    monthly_cap: Monthly cap
     owner_shared: Shared
     owner_personal: "Personal · {name}"
     owner_unit: Organisation
@@ -5199,18 +5184,9 @@ supply:
     login_none: Not signed in
     usage_exhausted: All usage exhausted
     refused: Key refused
-    personal_credit_cap: Personal credit monthly cap
-    cap_none: No cap
     usage_none: No usage
-    global_remaining: Supply left on plan
-    personal_balance: Personal credit balance
-    plan_none: No plan
     credits_count: "{n} credits"
     won: "₩{n}"
-    policy: Policy
-    follows_above: Follows parent organization
-    follows_unit: Follows organization
-    member_credit_cap: Personal credit monthly cap
     price: Price
     price_whole: "Price per period, in won"
     period: Period
@@ -5258,9 +5234,6 @@ supply:
     local_ai_withheld: "Your organization does not allow adding a local AI."
     local_ai_address_note: "The address as your PC reaches it. localhost means your PC."
     local_ai_no_key: "No key"
-    keep_open: Keep on below
-    kept_open_above: Kept on by a parent organization
-    kept_open: Kept on by organization
     accounts_rule: Use of personal supply
     accounts_both: Allowed
     accounts_shared: Not allowed
@@ -5276,8 +5249,6 @@ supply:
     login_again: Log in
     key_add: Add supply key
     open_store: Go to secret store
-    policy_set: Set policy
-    policy_delete: Delete policy
     credit_grant: Grant credits
     grant: Grant
     plan_add: Add plan
@@ -5289,13 +5260,9 @@ supply:
     records: "Credit records"
     login_switch: "Turn on supply login {name}"
     key_switch: "Turn on supply key {name}"
-    source_switch: "Use {name} supply"
-    source_overridable: "Allow personal settings for {name}"
-    order_overridable: Allow personal settings for order
     plan_exposed: "Show {name}"
     local_ai_switch: "Turn {name} on"
     local_ai_remove: "Delete {name}"
-    source_keep_open: "Keep {name} on below"
   status:
     loading: Loading supply info…
     secrets_loading: Loading your secrets…
@@ -5307,9 +5274,6 @@ supply:
     login_delete_effect: Runs that used this login will move to the next in the supply order.
     key_delete: "Delete supply key {name}?"
     key_delete_effect: The secret itself stays in the store; only the supply this key provided goes away.
-    policy_delete: Delete the supply policy?
-    policy_delete_effect: "This organization will follow its parent organization's policy."
-    policy_delete_effect_user: "This person will follow their organization's policy."
     plan_delete: "Delete plan {name}?"
     plan_delete_effect: No one new will be able to buy this plan.
     local_ai_delete: "Delete local AI {name}?"
@@ -5320,8 +5284,6 @@ supply:
     logins_failed: "Couldn't change the supply login."
     signin_failed: "Couldn't start the login."
     key_failed: "Couldn't change the supply key."
-    order_failed: "Couldn't save supply settings."
-    policy_failed: "Couldn't save the supply policy."
     grant_failed: "Couldn't grant credits."
     plan_failed: "Couldn't save the plan."
     platform_failed: "Couldn't save platform supply settings."

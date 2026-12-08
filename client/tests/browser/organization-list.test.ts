@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
-import { carryByMouse, carryMarks, centre, leaveFocus, past, pickUp } from "./row-carry";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { choosePage, platformTabs } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
@@ -13,14 +12,11 @@ import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-c
 // address, the way down to a unit chosen open and marked, and on a phone the tree rises as a bottom drawer from the
 // button at the start of the tab row carrying the node's name; moving between tabs keeps the node; and a member is
 // listed the companies where they head a unit or hold a part of the supply, with the units they head under them. Its plans tab applies one of the
-// plans shown and switches which are shown; its supply tab's policy form stands a source the platform has off with its
-// switch disabled and carries an allowed source by its handle, by the mouse or by the keys (Space, an arrow, Space),
-// the order going out with the form's save, and stands a source kept on above as fixed while sending the sources it
-// keeps on below; the personal-supply rule is chosen and read back; the platform's policy form says what a person's own setting may change; the providers tab says
+// plans shown and switches which are shown; the personal-supply rule is chosen and read back; the providers tab says
 // whose a gateway road and a Claude account are; the platform's ledger and audit stand last, one at a time by their
 // switch, and read their next page as its end comes into view, a failed page read again from its retry; and the
-// reader's own supply tab stands what the platform locks, and carries a source the order leaves to the reader, the
-// rows it passes sliding to make room while the mouse holds it, the order written as it is set down. Each is read at a desk's width and a phone's.
+// reader's own supply tab stands the sources their runs go out on, in order, and the ones a layer closed with the
+// reason. Each is read at a desk's width and a phone's.
 //
 // The account service's plan, unit supply, supply reach, platform and personal supply routes are answered by a
 // stand-in on the page, so what they hold is the test's own; the organisations are the console's own, made for this
@@ -335,7 +331,7 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
         const fresh = await context.newPage();
 
         await page.close();
-        await fresh.route(/\/api\/supply\/units$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([{ id: alpha, name: `alpha-${RUN}`, parent: null, policy: false, plan: true }]) }));
+        await fresh.route(/\/api\/supply\/units$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([{ id: alpha, name: `alpha-${RUN}`, parent: null, credits: false, plan: true }]) }));
         await plansStandIn(fresh, alpha);
         await open(fresh, "/organization?tab=plans");
         await fresh.waitForURL((url) => url.searchParams.get("tab") === "supply", { timeout: 15_000 });
@@ -472,253 +468,10 @@ describe.skipIf(!origin || !touchReady())("the plans tab", () => {
   }
 });
 
-// --- The supply tab, on a stand-in of the organisation's supply ---
-
-// An organisation's supply as the account service would answer it: no policy of its own, the platform's in force from
-// above, and the platform making the person's own supply and the organisation's credits available, the global supply
-// and the personal credits off and left to no person. A policy write naming a source the platform keeps off is
-// refused as the service refuses it.
-async function supplyStandIn(page: Page, unit: number, required: string[] = []): Promise<{ writes: unknown[]; refusals: unknown[] }> {
-  const available = ["personal", "org_credits"];
-  let view = { inherits: true, policy: { allowed: available, order: [...available, "stop"], memberCreditCredits: null as number | null, from: null }, plan: null, wallet: { balance: 0, reserved: 0, debt: 0 }, available, required, usage: [] };
-  const writes: unknown[] = [];
-  const refusals: unknown[] = [];
-
-  await page.route(new RegExp(`/api/supply/org/${unit}$`), async (route: Route) => {
-    if (route.request().method() === "PUT") {
-      const body = route.request().postDataJSON() as { allowed: string[]; order: string[]; memberCreditCredits: number | null };
-
-      if (body.allowed.some((one) => !available.includes(one))) {
-        refusals.push(body);
-
-        return await route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "source-not-allowed" }) });
-      }
-
-      writes.push(body);
-      view = { ...view, inherits: false, policy: { allowed: body.allowed, order: body.order, memberCreditCredits: body.memberCreditCredits, from: null } };
-    }
-
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(view) });
-  });
-
-  return { writes, refusals };
-}
+// --- The supply tab's personal-account rule, on the delegation chain ---
 
 describe.skipIf(!origin || !touchReady())("the supply tab", () => {
-  // Where the allowed sources stand in the form's order, and the handle that carries one of them.
-  const allowedOrder = async (dialog: Locator): Promise<string[]> => (await dialog.locator("[data-supply-policy-row]").evaluateAll((held) => held.map((one) => one.getAttribute("data-supply-policy-row")!))).filter((one) => one === "personal" || one === "org_credits");
-  const carried = (dialog: Locator, word: string) => dialog.getByRole("button", { name: wording("common.aria.move_named", { name: wording(word) }), exact: true });
-  // The allowed sources' order once it stands as `want`, read again a bounded while, since a set-down lands a frame on.
-  const allowedSettles = async (dialog: Locator, want: string[]): Promise<string[]> => {
-    const end = Date.now() + 10_000;
-    let now = await allowedOrder(dialog);
-
-    while (now.join(",") !== want.join(",") && Date.now() < end) {
-      await new Promise((next) => setTimeout(next, 100));
-      now = await allowedOrder(dialog);
-    }
-
-    return now;
-  };
-
-  // The policy form the unit's own, opened from its heading.
-  async function openPolicy(page: Page): Promise<Locator> {
-    await page.locator('[data-supply-policy="inherits"]').waitFor({ timeout: 20_000 });
-    await page.getByRole("button", { name: wording("supply.action.policy_set"), exact: true }).click();
-
-    const dialog = page.getByRole("dialog").last();
-
-    await dialog.locator('[data-supply-policy-row="personal"]').waitFor({ timeout: 10_000 });
-
-    return dialog;
-  }
-
   for (const [width, height] of WIDTHS) {
-    test(`stands a source the platform has off with its switch disabled and the words saying so, and saves the rest, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        const { writes, refusals } = await supplyStandIn(page, beta);
-
-        await open(page, `/organization?company=${beta}&tab=supply-policy`);
-
-        const dialog = await openPolicy(page);
-        const row = (source: string) => dialog.locator(`[data-supply-policy-row="${source}"]`);
-        const toggle = (source: string) => row(source).getByRole("switch", { name: wording("supply.aria.source_switch", { name: wording(`supply.label.source_${source}`) }), exact: true });
-
-        // The sources the platform keeps off: off, their switch disabled, and the words under their name.
-        for (const source of ["global", "personal_credits"]) {
-          expect({ source, checked: await toggle(source).getAttribute("aria-checked"), disabled: await toggle(source).isDisabled() }).toEqual({ source, checked: "false", disabled: true });
-          expect(await row(source).locator("[data-supply-policy-platform-off]").innerText()).toBe(wording("supply.label.platform_off"));
-        }
-        // The source it makes available stands as the policy in force has it, switched as the reader likes.
-        expect({ checked: await toggle("org_credits").getAttribute("aria-checked"), disabled: await toggle("org_credits").isDisabled() }).toEqual({ checked: "true", disabled: false });
-        expect(await row("org_credits").locator("[data-supply-policy-platform-off]").count()).toBe(0);
-        // The person's own supply is the personal-account rule's to open or close: its row holds no switch.
-        expect(await row("personal").getByRole("switch").count()).toBe(0);
-
-        // A source switched off is saved, and the save is not refused for anything the platform keeps off.
-        const save = dialog.getByRole("button", { name: wording("common.action.save"), exact: true });
-
-        expect(await save.isDisabled()).toBe(true);
-        await toggle("org_credits").click();
-        await save.click();
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect({ refusals, writes }).toMatchObject({ refusals: [], writes: [{ allowed: ["personal"], order: ["personal", "stop"] }] });
-        await page.locator('[data-supply-policy="own"]').waitFor({ timeout: 10_000 });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
-    // The order a run falls through the allowed sources is a field of the form: the handle at each source's left
-    // carries it, and the form's one save sends it with everything else (docs/web.md, 「Changing an order」).
-    test(`carries an allowed source onto another's place by its handle and saves the order with the policy, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        const { writes, refusals } = await supplyStandIn(page, beta);
-
-        await open(page, `/organization?company=${beta}&tab=supply-policy`);
-        const dialog = await openPolicy(page);
-
-        expect(await allowedOrder(dialog)).toEqual(["personal", "org_credits"]);
-        expect(await carried(dialog, "supply.label.source_personal").count()).toBe(1);
-        expect(await carried(dialog, "supply.label.source_global").count()).toBe(0);
-
-        // The handle stands at the row's left, ahead of the source's name, and one measure down the list.
-        const held = await carried(dialog, "supply.label.source_personal").boundingBox();
-        const named = await dialog.locator('[data-supply-policy-row="personal"] > span.grow').boundingBox();
-
-        expect(Math.round(held!.width)).toBe(24);
-        expect(held!.x).toBeLessThan(named!.x);
-
-        await dialog.locator('[data-supply-policy-row="personal"]').scrollIntoViewIfNeeded();
-        await carryByMouse(page, await centre(carried(dialog, "supply.label.source_personal")), await past(dialog.locator('[data-supply-policy-row="org_credits"]'), 1), async () => null);
-        await page.waitForFunction(() => document.querySelector("[data-sortable-carried]") === null, null, { timeout: 10_000 });
-        expect(await allowedOrder(dialog)).toEqual(["org_credits", "personal"]);
-
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-
-        await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect({ refusals, writes }).toMatchObject({ refusals: [], writes: [{ allowed: ["org_credits", "personal"], order: ["org_credits", "personal", "stop"] }] });
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
-    test(`carries an allowed source a place on the keys its handle answers, closes asking nothing once it is carried back, asks while it stands moved, and saves it with the policy, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        const { writes, refusals } = await supplyStandIn(page, beta);
-
-        await open(page, `/organization?company=${beta}&tab=supply-policy`);
-        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
-        let dialog = await openPolicy(page);
-
-        // Opened and closed untouched, it asks nothing.
-        await page.keyboard.press("Escape");
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect(await discard.count()).toBe(0);
-
-        // Carried down a place and set down, then carried back up and set down: the order stands as the form opened
-        // with it, so Escape closes it asking nothing.
-        dialog = await openPolicy(page);
-        await pickUp(carried(dialog, "supply.label.source_personal"));
-        await page.keyboard.press("ArrowDown");
-        await page.keyboard.press("Space");
-        expect(await allowedSettles(dialog, ["org_credits", "personal"])).toEqual(["org_credits", "personal"]);
-        await pickUp(carried(dialog, "supply.label.source_personal"));
-        await page.keyboard.press("ArrowUp");
-        await page.keyboard.press("Space");
-        expect(await allowedSettles(dialog, ["personal", "org_credits"])).toEqual(["personal", "org_credits"]);
-        await leaveFocus(page);
-        await page.keyboard.press("Escape");
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect(await discard.count()).toBe(0);
-
-        // Picked up with Space, down a place with the arrow, and down once more: the allowed sources end there, the
-        // sources switched off after them being no place it lands on, so it holds; Space sets it down.
-        dialog = await openPolicy(page);
-        await pickUp(carried(dialog, "supply.label.source_personal"));
-        await page.keyboard.press("ArrowDown");
-        await page.keyboard.press("ArrowDown");
-        await page.keyboard.press("Space");
-        await page.waitForFunction(() => document.querySelector('[data-sortable-handle][aria-pressed="true"]') === null, null, { timeout: 10_000 });
-        expect(await allowedOrder(dialog)).toEqual(["org_credits", "personal"]);
-
-        // Closed with the order changed, it asks; Back on the question keeps the form and the order the carry left.
-        await leaveFocus(page);
-        await page.keyboard.press("Escape");
-        await discard.waitFor({ timeout: 10_000 });
-        await page.keyboard.press("Escape");
-        await discard.waitFor({ state: "detached", timeout: 10_000 });
-        expect(await dialog.locator('[data-supply-policy-row="personal"]').count()).toBe(1);
-        expect(await allowedOrder(dialog)).toEqual(["org_credits", "personal"]);
-
-        await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect({ refusals, writes }).toMatchObject({ refusals: [], writes: [{ allowed: ["org_credits", "personal"], order: ["org_credits", "personal", "stop"] }] });
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
-    // A source a layer above keeps on stands on and disabled with the words saying so, and a source the policy itself
-    // keeps on for the layers below goes out with the save (docs/web.md, 「System and organisation」, the supply tab).
-    test(`stands a source kept on above as on and fixed, and saves the sources the policy keeps on below, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        const { writes, refusals } = await supplyStandIn(page, beta, ["org_credits"]);
-
-        await open(page, `/organization?company=${beta}&tab=supply-policy`);
-        const dialog = await openPolicy(page);
-        const row = (source: string) => dialog.locator(`[data-supply-policy-row="${source}"]`);
-        const toggle = (source: string) => row(source).getByRole("switch", { name: wording("supply.aria.source_switch", { name: wording(`supply.label.source_${source}`) }), exact: true });
-        const keep = (source: string) => row(source).getByRole("switch", { name: wording("supply.aria.source_keep_open", { name: wording(`supply.label.source_${source}`) }), exact: true });
-
-        expect({ checked: await toggle("org_credits").getAttribute("aria-checked"), disabled: await toggle("org_credits").isDisabled() }).toEqual({ checked: "true", disabled: true });
-        expect(await row("org_credits").locator("[data-supply-policy-kept-above]").innerText()).toBe(wording("supply.label.kept_open_above"));
-        // A source the platform keeps off is not the policy's to keep on, and the person's own supply no policy's.
-        expect(await keep("global").isDisabled()).toBe(true);
-        expect(await keep("personal").count()).toBe(0);
-
-        await keep("org_credits").click();
-        expect(await keep("org_credits").getAttribute("aria-checked")).toBe("true");
-
-        // Closed with a source kept on, it asks; Back on the question keeps the form with the switch as it was left.
-        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
-
-        await leaveFocus(page);
-        await page.keyboard.press("Escape");
-        await discard.waitFor({ timeout: 10_000 });
-        await page.keyboard.press("Escape");
-        await discard.waitFor({ state: "detached", timeout: 10_000 });
-        expect(await keep("org_credits").getAttribute("aria-checked")).toBe("true");
-
-        // The row's two switches and its name stand inside the dialog at every width, and nothing scrolls sideways.
-        const box = await dialog.boundingBox();
-        const kept = await keep("org_credits").boundingBox();
-
-        expect(kept!.x + kept!.width).toBeLessThanOrEqual(box!.x + box!.width);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-
-        await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect({ refusals, writes }).toMatchObject({ refusals: [], writes: [{ allowed: ["personal", "org_credits"], bound: ["org_credits"] }] });
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
     // The personal-supply rule is written on the delegation chain as it is chosen, and read back as it stands.
     test(`chooses whether the company's people may run on their own supply, and reads the choice back, at ${width}px`, async () => {
       const context = await contextFor(ADMINISTRATOR.name, width, height);
@@ -829,82 +582,6 @@ describe.skipIf(!origin || !touchReady())("the providers tab", () => {
   }
 });
 
-// --- The platform's policy form, on a stand-in of the platform's supply ---
-
-describe.skipIf(!origin || !touchReady())("the platform's policy form", () => {
-  for (const [width, height] of WIDTHS) {
-    test(`says beside each source and the order whether a person's own setting may change it, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        let platform = { allowed: ["personal", "global"], order: ["personal", "global", "stop"], overridable: ["personal"], orderOverridable: true, creditsPerDollar: 1_500, reservationCredits: 200, enforce: false };
-        const writes: unknown[] = [];
-
-        await page.route(/\/api\/supply\/platform$/, async (route) => {
-          if (route.request().method() === "PUT") {
-            const body = route.request().postDataJSON() as Partial<typeof platform>;
-            const next = { ...platform, ...body };
-            // As the account service judges it: the order names every source the platform opens — on or left to a
-            // person — each once and nothing else, `stop` allowed only trailing.
-            const order = (next.order.at(-1) === "stop" ? next.order.slice(0, -1) : next.order).filter((one) => one !== undefined);
-            const open = ["personal", "global", "org_credits", "personal_credits"].filter((one) => next.allowed.includes(one) || next.overridable.includes(one));
-
-            if (body.order !== undefined && (order.includes("stop") || new Set(order).size !== order.length || order.length !== open.length || open.some((one) => !order.includes(one)))) {
-              writes.push({ refused: body });
-
-              return await route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ code: "bad-request" }) });
-            }
-
-            writes.push(body);
-            platform = { ...next, order: [...order, "stop"] };
-          }
-
-          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ policy: { allowed: platform.allowed, order: platform.order, memberCreditCredits: null }, overridable: platform.overridable, orderOverridable: platform.orderOverridable, creditsPerDollar: platform.creditsPerDollar, reservationCredits: platform.reservationCredits, enforce: platform.enforce }) });
-        });
-
-        await open(page, "/organization?company=platform&tab=supply-policy");
-
-        const row = (source: string) => page.locator(`[data-platform-source="${source}"]`);
-
-        await row("personal").waitFor({ timeout: 20_000 });
-        expect(await row("personal").innerText()).toContain(wording("supply.label.overridable"));
-        expect(await row("personal").innerText()).toContain(wording("supply.label.source_on"));
-        expect(await row("global").innerText()).toContain(wording("supply.label.fixed"));
-        expect(await row("org_credits").innerText()).toContain(wording("supply.label.source_off"));
-        expect(await page.locator("[data-platform-order]").innerText()).toContain(wording("supply.label.overridable"));
-
-        // The form carries the second switch beside each source and one for the order, and saves both.
-        await page.locator("[data-platform-order]").locator("xpath=ancestor::section[1]").getByRole("button", { name: wording("common.action.edit"), exact: true }).click();
-
-        const dialog = page.getByRole("dialog").last();
-        const allow = dialog.locator("[data-supply-policy-overridable]");
-
-        await allow.first().waitFor({ timeout: 10_000 });
-        expect(await allow.count()).toBe(5);
-        expect(await dialog.locator('[data-supply-policy-row="order"]').count()).toBe(1);
-
-        const save = dialog.getByRole("button", { name: wording("common.action.save"), exact: true });
-
-        expect(await save.isDisabled()).toBe(true);
-        await dialog.getByRole("switch", { name: wording("supply.aria.source_overridable", { name: wording("supply.label.source_global") }), exact: true }).click();
-        // A source off but left to a person stands in the order the platform writes.
-        await dialog.getByRole("switch", { name: wording("supply.aria.source_overridable", { name: wording("supply.label.source_org_credits") }), exact: true }).click();
-        await dialog.getByRole("switch", { name: wording("supply.aria.order_overridable"), exact: true }).click();
-        expect(await save.isDisabled()).toBe(false);
-        await save.click();
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect(writes).toEqual([{ allowed: ["personal", "global"], order: ["personal", "global", "org_credits", "stop"], bound: [], overridable: ["personal", "global", "org_credits"], orderOverridable: false }]);
-        await page.waitForFunction((words) => document.querySelector('[data-platform-source="global"]')?.textContent?.includes(words) === true, wording("supply.label.overridable"), { timeout: 10_000 });
-        expect(await row("global").innerText()).toContain(wording("supply.label.overridable"));
-        expect(await page.locator("[data-platform-order]").innerText()).toContain(wording("supply.label.fixed"));
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-  }
-});
-
 // --- The platform's ledger and audit, read a page at a time, on a stand-in of the platform's credits ---
 
 describe.skipIf(!origin || !touchReady())("the platform's ledger and audit", () => {
@@ -921,7 +598,7 @@ describe.skipIf(!origin || !touchReady())("the platform's ledger and audit", () 
         const entry = (n: number) => ({ id: n, at: 1_795_000_000_000 - n, ownerKind: "organisation", ownerId: 7, kind: "grant", amount: 100 + n, debtChange: 0, balanceAfter: n, words: `paged entry ${n}` });
 
         await page.route(/\/api\/supply\/platform$/, async (route) => {
-          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ policy: { allowed: ["personal"], order: ["personal", "stop"], memberCreditCredits: null }, overridable: [], orderOverridable: false, creditsPerDollar: 1_500, reservationCredits: 200, enforce: false }) });
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ creditsPerDollar: 1_500, reservationCredits: 200, enforce: false }) });
         });
         await page.route(/\/api\/supply\/credits\/ledger(\?.*)?$/, async (route) => {
           const after = new URL(route.request().url()).searchParams.get("after");
@@ -1008,278 +685,52 @@ describe.skipIf(!origin || !touchReady())("the platform's ledger and audit", () 
 
 // --- The reader's own supply tab, on a stand-in of their own supply ---
 
-interface MeSource {
-  source: string;
-  allowed: boolean;
-  off: boolean;
-  locked: boolean;
-  own?: "on" | "off";
-  reason?: string;
-  boundBy?: string;
-}
-
-// A person's own write judged as the account service judges it (docs/accounts.md, 「How an order is resolved」;
-// docs/boundary.md, 「Supply」): a source named both on and off is refused; a choice the person already holds passes as
-// it stands, while one newly switched against a locked platform value, or newly switched on where a layer above
-// closed it, is refused; while the order is read it names every source the layers above leave to the person, each
-// once, `stop` allowed only trailing, and every open source switched off stands in it. The refusal, where there is
-// one, is answered with its status and code; none is null.
-function judgedWrite(sources: readonly MeSource[], orderLocked: boolean, body: { order: string[]; off: string[]; on: string[] }): { status: number; code: string } | null {
-  const state = (key: string) => sources.find((one) => one.source === key);
-  const payable = sources.filter((one) => one.source !== "stop");
-  const allowed = payable.filter((one) => one.allowed).map((one) => one.source);
-
-  if (body.on.some((one) => body.off.includes(one))) return { status: 400, code: "bad-request" };
-
-  for (const [list, to] of [[body.on, true], [body.off, false]] as const) {
-    for (const key of list) {
-      const one = state(key);
-
-      if (one === undefined || key === "stop") return { status: 400, code: "bad-request" };
-      if (one.own === (to ? "on" : "off")) continue;
-      if (one.locked && !one.off !== to) return { status: 403, code: "locked-by-platform" };
-      if (to && !one.allowed) return { status: 403, code: one.reason ?? "source-not-allowed" };
-    }
-  }
-
-  if (orderLocked) return null;
-
-  const order = body.order.at(-1) === "stop" ? body.order.slice(0, -1) : body.order;
-
-  if (order.includes("stop") || new Set(order).size !== order.length) return { status: 400, code: "bad-request" };
-  if (order.some((one) => !allowed.includes(one)) || allowed.some((one) => !order.includes(one))) return { status: 400, code: "bad-request" };
-  if (body.off.some((one) => allowed.includes(one) && !order.includes(one))) return { status: 400, code: "bad-request" };
-
-  return null;
-}
-
-// The reader's own supply tab at their own node, on a stand-in of the account service's view: the order of the
-// sources stands only where the reader may change it — the platform leaves the order to them and at least two
-// sources stand open for them to place. Where the platform holds the order, or the chain above leaves one source
-// standing, the order stands nowhere: no handles, no end of the fall, no line saying the order is fixed, and the
-// group takes the sources' own name. The switches and the personal credits' cap keep their place throughout.
-describe.skipIf(!origin || !touchReady())("the reader's own supply order", () => {
-  const ME_SOURCES: MeSource[] = [
-    { source: "personal", allowed: true, off: false, locked: false },
-    { source: "global", allowed: false, off: true, locked: false, own: "on", reason: "not-in-plan" },
-    { source: "org_credits", allowed: true, off: false, locked: false },
-    { source: "personal_credits", allowed: true, off: true, locked: false, own: "off" },
-    { source: "stop", allowed: true, off: false, locked: true }
-  ];
-
-  // The reader's own supply as the account service answers it, the order standing as the layers above leave it.
-  interface OwnView {
-    order: string[];
-    sources: MeSource[];
-    orderLocked: boolean;
-    personalCreditCredits: number | null;
-    usage: unknown[];
-    globalRemaining: number | null;
-    personalCredits: number | null;
-  }
-
-  function ownSupply(order: string[], sources: readonly MeSource[], orderLocked: boolean): OwnView {
-    return { order, sources: [...sources], orderLocked, personalCreditCredits: null, usage: [], globalRemaining: null, personalCredits: null };
-  }
-
-  // The whole section read through one stand-in the test holds in its hand, so one change of the view is one line.
-  async function standIn(page: Page, me: { view: OwnView }): Promise<{ writes: unknown[]; refusals: unknown[] }> {
-    const writes: unknown[] = [];
-    const refusals: unknown[] = [];
-
-    await page.route(/\/api\/supply\/me$/, async (route) => {
-      if (route.request().method() === "PUT") {
-        const body = route.request().postDataJSON() as { order: string[]; off: string[]; on: string[] };
-        const refused = judgedWrite(me.view.sources, me.view.orderLocked, body);
-
-        if (refused !== null) {
-          refusals.push({ body, refused });
-
-          return await route.fulfill({ status: refused.status, contentType: "application/json", body: JSON.stringify({ code: refused.code }) });
-        }
-
-        writes.push(body);
-      }
-
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(me.view) });
-    });
-    await page.route(/\/api\/supply\/logins$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ active: null, accounts: [] }) }));
-    await page.route(/\/api\/supply\/personal$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
-
-    return { writes, refusals };
-  }
-
+// The reader's own supply tab at their own node, on a stand-in of the account service's view: the sources a run of
+// theirs goes out on stand in the order it walks them, their own first and their organisation's after it, and under
+// them, greyed, the ones a layer closed with the reason; nothing there is the reader's to switch or move.
+describe.skipIf(!origin || !touchReady())("the reader's own supply sources", () => {
   const sourceRow = (page: Page, name: string) => page.locator(`[data-supply-source="${name}"]`);
-  // The handle that carries one source's row, named for the source it carries.
-  const carried = (page: Page, word: string) => page.getByRole("button", { name: wording("common.aria.move_named", { name: wording(word) }), exact: true });
-  // The sortable list the order's rows stand in.
-  const orderList = (page: Page): Locator => page.locator("[data-sortable-list]", { has: page.locator("[data-supply-source]") });
-  // The group holding the source rows, named by its own heading.
-  // The group's own heading: the section a source row stands in, which the section around the whole panel is not.
-  const groupName = async (page: Page): Promise<string> => (await page.locator("[data-supply-source]").first().locator("xpath=ancestor::section[1]").locator("h3").innerText()).trim();
 
   for (const [width, height] of WIDTHS) {
-    test(`stands the order with a handle on each source it leaves to the reader and its end last, and carries one down, at ${width}px`, async () => {
+    test(`stands the open sources in the order a run walks them and the closed one under them with its reason, at ${width}px`, async () => {
       const context = await contextFor(MEMBER.name, width, height);
 
       try {
         const page = await context.newPage();
-        const me = { view: ownSupply(["personal", "org_credits", "stop"], ME_SOURCES, false) };
-        const { writes, refusals } = await standIn(page, me);
+        const view = {
+          order: ["organisation", "stop"],
+          sources: [
+            { source: "personal", allowed: false, reason: "blocked-by-organisation" },
+            { source: "organisation", allowed: true },
+            { source: "stop", allowed: true }
+          ],
+          usage: []
+        };
+
+        await page.route(/\/api\/supply\/me$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(view) }));
+        await page.route(/\/api\/supply\/logins$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ active: null, accounts: [] }) }));
+        await page.route(/\/api\/supply\/personal$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
 
         await open(page, "/organization?company=me&tab=supply");
-        await sourceRow(page, "personal").waitFor({ timeout: 20_000 });
+        await sourceRow(page, "organisation").waitFor({ timeout: 20_000 });
 
-        expect(await groupName(page)).toBe(wording("supply.title.order"));
-        // The end of the fall stands last, and every source left open stands before it with its switch.
-        const rows = await page.locator("[data-supply-source], [data-supply-cap]").evaluateAll((held) => held.map((one) => one.getAttribute("data-supply-source") ?? "cap"));
+        // The open source first, the closed one after it with the layer that closed it, and no end of the fall.
+        const rows = await page.locator("[data-supply-source]").evaluateAll((held) => held.map((one) => one.getAttribute("data-supply-source")));
 
-        expect(rows).toEqual(["personal", "org_credits", "personal_credits", "cap", "stop", "global"]);
+        expect(rows).toEqual(["organisation", "personal"]);
+        expect(await sourceRow(page, "personal").innerText()).toContain(wording("supply.label.reason_blocked_by_organisation"));
+        expect(await sourceRow(page, "organisation").innerText()).not.toContain(wording("supply.label.reason_blocked_by_organisation"));
 
-        // One handle stands, on each source the reader places; the end of the fall, what a layer closed and the cap
-        // stand its room and no handle.
-        expect(await orderList(page).locator("[data-sortable-handle]").count()).toBe(3);
-        expect(await orderList(page).locator("[data-sortable-room]").count()).toBe(3);
-        for (const word of ["supply.label.source_personal", "supply.label.source_org_credits", "supply.label.source_personal_credits"] as const) {
-          expect(await carried(page, word).count()).toBe(1);
-        }
+        // Nothing here is switched or carried: no switch and no handle stands in the sources' group.
+        const group = sourceRow(page, "personal").locator("xpath=ancestor::section[1]");
 
-        // The handles stand at the rows' left on one column, ahead of the sources' names.
-        const places = await Promise.all(["supply.label.source_personal", "supply.label.source_org_credits", "supply.label.source_personal_credits"].map(async (word) => (await carried(page, word).boundingBox())!.x));
-        const firstRow = await sourceRow(page, "personal").boundingBox();
+        expect(await group.locator("[role=switch], [data-sortable-handle]").count()).toBe(0);
 
-        expect(places.map((x) => Math.round(x))).toEqual(places.map(() => Math.round(places[0]!)));
-        expect(places[0]).toBeLessThan(firstRow!.x);
+        // The rows stand whole inside the screen's width, the reason under the source's name.
+        const box = await sourceRow(page, "personal").boundingBox();
 
-        // Carried down past the next source: while it is held it alone stands carried, below its own place, and the
-        // source it passed has slid up to make room, the rows that never move standing still; the whole order as it
-        // lands is what the write carries.
-        const moved = page.waitForResponse((response) => response.url().endsWith("/api/supply/me") && response.request().method() === "PUT");
-        const want = { carried: [0], shifts: [1, -1, 0, 0, 0] };
-        const held = await carryByMouse(page, await centre(carried(page, "supply.label.source_personal")), await past(sourceRow(page, "org_credits"), 1), async () => await carryMarks(orderList(page), want));
-
-        expect(held).toEqual(want);
-        await moved;
-        expect({ refusals, write: writes.at(-1) }).toEqual({ refusals: [], write: { order: ["org_credits", "personal", "personal_credits"], off: ["personal_credits"], on: ["global"], personalCreditCredits: null } });
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
-    test(`carries a source a place on the keys its handle answers, at ${width}px`, async () => {
-      const context = await contextFor(MEMBER.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        const me = { view: ownSupply(["personal", "org_credits", "stop"], ME_SOURCES, false) };
-        const { writes, refusals } = await standIn(page, me);
-
-        await open(page, "/organization?company=me&tab=supply");
-        await sourceRow(page, "personal").waitFor({ timeout: 20_000 });
-
-        const moved = page.waitForResponse((response) => response.url().endsWith("/api/supply/me") && response.request().method() === "PUT");
-
-        await carried(page, "supply.label.source_personal").focus();
-        await page.keyboard.press("Space");
-        await page.keyboard.press("ArrowDown");
-        await page.keyboard.press("Space");
-        await moved;
-        expect({ refusals, write: writes.at(-1) }).toEqual({ refusals: [], write: { order: ["org_credits", "personal", "personal_credits"], off: ["personal_credits"], on: ["global"], personalCreditCredits: null } });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
-    test(`leaves the order out where the platform holds it, with the switches and the cap in place, at ${width}px`, async () => {
-      const context = await contextFor(MEMBER.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        const me = { view: ownSupply(["personal", "org_credits", "stop"], ME_SOURCES, true) };
-        const { writes, refusals } = await standIn(page, me);
-
-        await open(page, "/organization?company=me&tab=supply");
-        await sourceRow(page, "personal").waitFor({ timeout: 20_000 });
-
-        // The group takes the sources' own name, and no handle, no handle's room and no end of the fall stands anywhere.
-        expect(await groupName(page)).toBe(wording("supply.title.sources"));
-        expect(await orderList(page).locator("[data-sortable-handle], [data-sortable-room]").count()).toBe(0);
-        expect(await sourceRow(page, "stop").count()).toBe(0);
-        const rows = await page.locator("[data-supply-source], [data-supply-cap]").evaluateAll((held) => held.map((one) => one.getAttribute("data-supply-source") ?? "cap"));
-
-        expect(rows).toEqual(["personal", "org_credits", "personal_credits", "cap", "global"]);
-        // The locked source still says who holds it, and the others still switch.
-        expect(await sourceRow(page, "personal").getByRole("switch").isDisabled()).toBe(false);
-        expect(await sourceRow(page, "global").innerText()).toContain(wording("supply.label.reason_not_in_plan"));
-        expect(await sourceRow(page, "global").getByRole("switch").count()).toBe(0);
-
-        // A switch thrown still writes, the order left as the layers above settled it.
-        const written = page.waitForRequest((request) => request.url().endsWith("/api/supply/me") && request.method() === "PUT");
-
-        await sourceRow(page, "org_credits").getByRole("switch").click();
-        await written;
-        expect({ refusals, writes }).toEqual({ refusals: [], writes: [{ order: ["personal", "org_credits", "personal_credits"], off: ["org_credits", "personal_credits"], on: ["global"], personalCreditCredits: null }] });
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
-    test(`leaves the order out where the chain leaves one source standing, at ${width}px`, async () => {
-      const context = await contextFor(MEMBER.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        // The company's own policy allows personal supply alone: the rest stand closed with the reason that closed them.
-        const forced: MeSource[] = [
-          { source: "personal", allowed: true, off: false, locked: false },
-          { source: "global", allowed: false, off: true, locked: true, reason: "blocked-by-organisation" },
-          { source: "org_credits", allowed: false, off: true, locked: true, reason: "blocked-by-organisation" },
-          { source: "personal_credits", allowed: false, off: true, locked: true, reason: "blocked-by-organisation" },
-          { source: "stop", allowed: true, off: false, locked: true }
-        ];
-        const me = { view: ownSupply(["personal", "stop"], forced, false) };
-        const { writes, refusals } = await standIn(page, me);
-
-        await open(page, "/organization?company=me&tab=supply");
-        await sourceRow(page, "personal").waitFor({ timeout: 20_000 });
-
-        expect(await groupName(page)).toBe(wording("supply.title.sources"));
-        expect(await page.locator("[data-supply-source]").getByRole("button", { name: /./ }).count()).toBe(0);
-        expect(await sourceRow(page, "stop").count()).toBe(0);
-        expect(await sourceRow(page, "org_credits").innerText()).toContain(wording("supply.label.reason_blocked_by_organisation"));
-
-        // The one source left stands with its switch, and the source the company closed opens to nothing.
-        expect(await sourceRow(page, "personal").getByRole("switch").getAttribute("aria-checked")).toBe("true");
-        expect(await sourceRow(page, "personal").getByRole("switch").isDisabled()).toBe(false);
-
-        const written = page.waitForRequest((request) => request.url().endsWith("/api/supply/me") && request.method() === "PUT");
-
-        await sourceRow(page, "personal").getByRole("switch").click();
-        await written;
-        expect({ refusals, writes }).toEqual({ refusals: [], writes: [{ order: ["personal"], off: ["personal"], on: [], personalCreditCredits: null }] });
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
-    // A source an organisation keeps open says so and stands fixed; one the platform keeps says nothing of a unit.
-    test(`says which source the organisation keeps open, and holds its switch, at ${width}px`, async () => {
-      const context = await contextFor(MEMBER.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        const sources = ME_SOURCES.map((one): MeSource => (one.source === "org_credits" ? { ...one, locked: true, boundBy: "unit:1" } : one.source === "personal" ? { ...one, locked: true, boundBy: "platform" } : one));
-
-        await standIn(page, { view: ownSupply(["personal", "org_credits", "stop"], sources, false) });
-        await open(page, "/organization?company=me&tab=supply");
-        await sourceRow(page, "org_credits").waitFor({ timeout: 20_000 });
-
-        expect(await sourceRow(page, "org_credits").locator("[data-supply-kept]").innerText()).toBe(wording("supply.label.kept_open"));
-        expect(await sourceRow(page, "org_credits").getByRole("switch").isDisabled()).toBe(true);
-        expect(await sourceRow(page, "personal").locator("[data-supply-kept]").count()).toBe(0);
-        expect(await sourceRow(page, "personal").innerText()).toContain(wording("supply.label.locked"));
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
       } finally {
         await context.close();
       }

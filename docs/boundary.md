@@ -569,32 +569,20 @@ resolution answer any caller.
 ### Supply
 
 The service answers who pays for a run (docs/accounts.md, 「Supply」). The hook route is the agency's ask; the
-rest are the console's, every one under the server's token with the signed-in login in `Owner-Key`, and refused 403 by the permission docs/accounts.md names. A source key is one of `personal`,
-`global`, `org_credits`, `personal_credits` and `stop`; a policy's `order` holds `stop` last. A policy answers
-`personal` allowed and kept open by none, and a write naming it in `allowed` or `bound` passes over it, since the
-personal-account rule alone governs it (docs/accounts.md, 「The personal-account rule」). The hook's money asks
-take `organisation` as well, the organisation's own supply the agency takes on its own reading of the chain, which no
-policy or order names (docs/accounts.md, 「Supply」). A write naming a
-source an earlier layer closed is refused 403 `source-not-allowed`, or — for a person's own write naming a
-source closed below the platform — by the code of the layer that closed it: `not-in-plan`,
-`blocked-by-organisation` or `blocked-by-administrator`. A person's own write switching a source the platform
-locks against its value is refused 403 `locked-by-platform`.
+rest are the console's, every one under the server's token with the signed-in login in `Owner-Key`, and refused 403 by
+the permission docs/accounts.md names. A source key is `personal`, `organisation` or `stop`, an order holding `stop`
+last; a source a layer closed names it by `blocked-by-organisation` or `blocked-by-administrator`.
 
 | Route | Request | Answer |
 |---|---|---|
-| `POST /supply/hook` | `point` (`supply`) and `ask`: `op` with `order` asking `run` (the agency's supply key for the run, a string), `account` (a number or its digits), `provider`, `model`, `kind`, `job?`, `supervisor?`, `room?`; `reserve` asking `run`, `step`, `account`, `source`, `key`; `extend` asking `run`, `step`, `account`, `source`, `reservation`, `spentUsd`, `key`; `capture` asking `run`, `step`, `account`, `source`, `reservation`, `costUsd`, `key`; `release` asking `run`, `step`, `account`, `source`, `reservation`, `key` | `answer`: `sources` for `order` (each `personal` or a platform key, `stop` left out); `accepted`, `reservation`, `amountUsd`, `expiresAt` and `reopensAt?` for `reserve`; `accepted`, `amountUsd` (the whole now) and `expiresAt` for `extend`; `taken` for `capture` and `release` |
-| `GET /supply/me` | `Owner-Key` | `order` (the resolved order, `stop` last), `orderLocked`, `sources` (each source, `organisation` after `personal` and `stop` last: `source`, `allowed`, `off`, `locked`, `own?` — the person's own choice, `on` or `off`, absent where they made none — and `reason?` — `not-in-plan`, `blocked-by-organisation`, `blocked-by-administrator`), `personalCreditCredits?`, `usage` (this month per source: `source`, `credits`, `costMicros`), `globalRemaining?` (the plan's remaining included credits), `personalCredits?` (the person's wallet balance) |
-| `PUT /supply/me` | `order` (not read while the order is locked), `off`, `on`, `personalCreditCredits?` | 200, the view as it now stands; refused 403 by the closing layer's code or `locked-by-platform`, 400 for a source named both on and off |
-| `GET /supply/units` | `Owner-Key` | `units`: each company whose supply the reader holds a part of, as `id`, `name`, `policy` (they hold its policy and credits, or those of a unit under it: its `credit_manager` or its head) and `plan` (they hold its plan: its `subscription_manager` or its head); every company, both true, for an administrator |
-| `GET /supply/org/{unit}` | `Owner-Key` | `unit`, `inherits` (true where the unit sets no policy), `policy?` (the row standing for the unit, own or nearest above, with `allowed`, `order`, `memberCreditCredits?` — the credit allowance standing for the unit, `docs/accounts.md`, 「Who may change and read what」 — and `from` — the unit whose row it is), `plan?` (for a `subscription_manager`: `name`, `price` in whole won, `scope`, `period`, `includedCredits`, `creditsUsable`), `wallet?` (for a policy holder: `balance`, `reserved`, `debt`), `available` (for a policy holder: the sources the platform makes available, those it turns on or leaves to a person's own setting, in the contract's order; empty for anyone else), `usage` (this month per member: `user`, `source`, `credits`) |
-| `PUT /supply/org/{unit}` | `allowed`, `order`, `memberCreditCredits?` | 200, the policy as it now stands |
-| `DELETE /supply/org/{unit}` | the same | 200, the unit as it now stands, the row taken away and the unit inheriting again |
+| `POST /supply/hook` | `point` (`supply`) and `ask`: `op` with `order` asking `run` (the agency's supply key for the run, a string), `account` (a number or its digits), `provider`, `model`, `kind`, `job?`, `supervisor?`, `room?`; `reserve` asking `run`, `step`, `account`, `source`, `key`; `extend` asking `run`, `step`, `account`, `source`, `reservation`, `spentUsd`, `key`; `capture` asking `run`, `step`, `account`, `source`, `reservation`, `costUsd`, `key`; `release` asking `run`, `step`, `account`, `source`, `reservation`, `key` | `answer`: `sources` for `order` (each `personal` or `organisation`, `stop` left out); `accepted`, `reservation`, `amountUsd`, `expiresAt` and `reopensAt?` for `reserve`; `accepted`, `amountUsd` (the whole now) and `expiresAt` for `extend`; `taken` for `capture` and `release` |
+| `GET /supply/me` | `Owner-Key` | `order` (the resolved order, `stop` last), `sources` (each source, `organisation` after `personal` and `stop` last: `source`, `allowed` and `reason?` — `blocked-by-organisation`, `blocked-by-administrator`), `usage` (this month per source: `source`, `credits`, `costMicros`) |
+| `GET /supply/units` | `Owner-Key` | `units`: each company whose supply the reader holds a part of, as `id`, `name`, `credits` (they hold its credits, or those of a unit under it: its `credit_manager` or its head) and `plan` (they hold its plan: its `subscription_manager` or its head); every company, both true, for an administrator |
+| `GET /supply/org/{unit}` | `Owner-Key` | `unit`, `plan?` (for a `subscription_manager`: `name`, `price` in whole won, `scope`, `period`, `includedCredits`, `creditsUsable`), `wallet?` (for a credits holder: `balance`, `reserved`, `debt`), `usage` (for a credits holder: this month per member and source, `user`, `source`, `credits`) |
 | `POST /supply/org/{unit}/credits` | `amount`, `words?` | 200, `balance` and `debt` after the grant |
-| `GET /supply/user/{user}` | the same | `user`, `inherits`, `policy?` (as the organisation's `policy`, without `from`), `order` (the person's resolved order), `providers` (the roads their personal supply serves, from the agency; empty where the agency answers none) |
-| `PUT /supply/user/{user}` | `allowed`, `order`, `memberCreditCredits?` | 200, the person as `GET /supply/user/{user}` answers it |
-| `DELETE /supply/user/{user}` | the same | 200, the person as `GET /supply/user/{user}` answers it, the policy taken away and the person following their organisation's again |
-| `GET /supply/platform` | the same | `allowed`, `order`, `overridable`, `orderOverridable`, `creditsPerDollar`, `reservationCredits`, `enforce` |
-| `PUT /supply/platform` | any of `allowed`, `order`, `overridable`, `orderOverridable`, `creditsPerDollar`, `reservationCredits`, `enforce` | 200, the platform row as it now stands |
+| `GET /supply/user/{user}` | `Owner-Key` | `user`, `order` (the person's resolved order), `providers` (the roads their personal supply serves, from the agency; empty where the agency answers none) |
+| `GET /supply/platform` | `Owner-Key` | `creditsPerDollar`, `reservationCredits`, `enforce` |
+| `PUT /supply/platform` | any of `creditsPerDollar`, `reservationCredits`, `enforce` | 200, the money settings as they now stand |
 | `GET /supply/org/{unit}/plans` | `Owner-Key` | `exposed` (the plans the unit is shown, as `/supply/plans` answers each), `applied?` (`plan`, the applied plan's id, `since` and `periodEnd`, and the plan whole as the live subscription stands on it — `name`, `price`, `scope`, `period`, `includedCredits`, `creditsUsable` — whether or not it is still exposed or still stands), `catalogue?` (for an administrator: every organisation-scope plan, each as `/supply/plans` answers it with `exposed`) |
 | `PUT /supply/org/{unit}/plans/exposed` | `plans`, the ids of every plan the unit is shown | 200, the unit's plans as `GET` answers them; a plan that is not organisation-scope 422 `plan-scope`, one retired or unknown 404 `unknown-plan`, the applied plan left out 409 `plan-applied` |
 | `PUT /supply/org/{unit}/plans/applied` | `plan`, the id of an exposed plan or null for none; a body naming no `plan` 400 | 200, the unit's plans as `GET` answers them; a plan not exposed to the unit 409 `plan-not-exposed` |
@@ -602,7 +590,7 @@ locks against its value is refused 403 `locked-by-platform`.
 | `PATCH`/`DELETE /supply/plans/{plan}` | the writable fields to change; a delete retires | 200 with the whole `plans` list as it now stands, for a change and for a retirement alike |
 | `POST /supply/credits` | `ownerKind` (`user` or `organisation`), `ownerId`, `amount`, `words?` | 200, `balance` and `debt` after the grant |
 | `GET /supply/credits/ledger?after=&limit=` | | `entries`, newest first, each `id`, `at`, `ownerKind`, `ownerId`, `kind` (sumida's ledger kind), `amount`, `debtChange`, `balanceAfter`, `words?`, and `next`, the place to ask the page after from or null |
-| `GET /supply/credits/audit?after=&limit=` | | `entries`, newest first, each `id`, `at`, `by`, `byName`, `kind` (`grant`, `policy`, `settings` or `plan`), `subject` and `detail`, and `next` as the ledger's |
+| `GET /supply/credits/audit?after=&limit=` | | `entries`, newest first, each `id`, `at`, `by`, `byName`, `kind` (`grant`, `settings` or `plan`), `subject` and `detail`, and `next` as the ledger's |
 
 - **The hook is asked by the agency alone,** under the server's own token, and its refusals are in its answer,
   never in its status: a reservation refused for want of room answers 200 with `accepted` false. The service

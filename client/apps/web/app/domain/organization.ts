@@ -729,7 +729,7 @@ export function useOrganizationReader(chosen: () => number | null = () => null):
   return computed(() => ({
     administrator: administrator.value,
     roster: covers(companies.value),
-    supply: covers(supplied.value.filter((one) => one.policy)),
+    supply: covers(supplied.value.filter((one) => one.credits)),
     plans: covers(supplied.value),
     memory: covers(memory.units.value.map((one) => one.company)),
     heads: covers(headed.units.value.map((one) => one.company)),

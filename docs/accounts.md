@@ -1583,9 +1583,7 @@ Each is declared by the module that uses it, as the service stands, under the un
 |---|---|---|---|
 | `agent-profile.personalize` | the BMO setting permission (「A person's BMO profile」) | a flag, `nearest`, withheld by default | the platform, units and people; `manage`, `heads` |
 | `agent-profile.given` | whether a person is given a BMO at sign-up (「A person's BMO profile」) | a flag, `nearest`, given by default | the platform and units; `manage`, `heads` |
-| `supply.policy` | the platform's, an organisation's and the per-user supply policy (「Supply」) | `json`, `layered` | the platform, units and people; `manage_credit`, `heads` |
-| `supply.own` | a person's own supply setting (「Supply」) | `json`, `nearest` | people; `self` |
-| `supply.credit-allowance` | a person's monthly limit of organisation credits: the organisation credits one person may spend in a calendar month, the 월 상한 of a unit's and a per-user policy (「How an order is resolved」) | an amount, `narrowing`, `unlimited` by default, with rules | the platform, units and people; `manage_credit`, `heads` |
+| `supply.credit-allowance` | a person's monthly limit of organisation credits: the organisation credits one person may spend in a calendar month (「How an order is resolved」) | an amount, `narrowing`, `unlimited` by default, with rules | the platform, units and people; `manage_credit`, `heads` |
 | `supply.organisation` | whether a person may run on their organisation's own supply (「Organisation supply」) | a flag, `narrowing`, off by default, with rules | the platform and units; `manage`, `heads` |
 | `agent-profile.name` | the name an organisation's default gives its people's BMOs (「A person's BMO profile」) | a text, `nearest` | the platform and units; `manage` |
 | `agent-profile.call-names` | the names that call them | `json`, a list this service judges, `nearest` | the platform and units; `manage` |
@@ -1640,111 +1638,56 @@ Each is declared by the module that uses it, as the service stands, under the un
 ## Supply
 
 - **Supply is who pays for a run, and on whose credential it goes out** (the agency's `docs/supply.md`). The
-  agency measures what a run costs and knows nothing of plans or credits: this service is the consumer that
-  answers, through the agency's `supply` hook point, which sources a run may take and whether a source the
-  platform pays for takes it. A run's provider and model never change with its source, and the agency is the
-  only consumer of an order.
+  agency measures what a run costs; this service is the consumer that answers, through the agency's `supply` hook
+  point, which sources a run may take and whether its organisation's supply takes it. A run's provider and model
+  never change with its source, and the agency is the only consumer of an order.
 - **The sources, keyed everywhere by these keys:**
 
   | Key | What it is |
   |---|---|
   | `personal` | the person's own credential, paid to the provider |
   | `organisation` | the credential of a unit on the person's path, its cost counted as organisation credits (「Organisation supply」) |
-  | `global` | the platform's credential, paid from the plan's included usage |
-  | `org_credits` | the platform's credential, paid from the organisation's credit wallet |
-  | `personal_credits` | the platform's credential, paid from the person's own credit wallet |
   | `stop` | nothing left; always last in every order, never answered to the agency |
 
+  No source is the platform's: what the whole platform shares is a unit at the top of the chain supplying everyone
+  under it.
 - **The service stands on sumida's membership domain for it,** with the `membership` and `mail-form` features
-  on, sumida's membership tables standing in the service's schema (「The tables」), and
-  sumida's `[membership]` settings written beside the service as sumida reads them: the default currency, a
-  one-hour lifetime for a hold the caller gives no lifetime of its own, and the payment provider `none` —
-  nothing is bought; credits arrive by a grant alone. A plan includes global supply as its amount quota on
-  the membership action `supply`, and credits stand usable for the holder of a live subscription to a plan
-  whose `supply` action carries a credit cost, a retired plan's subscription among them until its period ends. The `serve` process runs one hourly membership
-  pass: sumida's own maintenance — the releasing of expired holds, the sweeping of ended lots and the notices,
-  advisory-locked so several instances run each pass once — and then the renewal of the applied plans
-  (「An organisation's plans」).
+  on, sumida's membership tables standing in the service's schema (「The tables」), and sumida's `[membership]`
+  settings written beside the service as sumida reads them: the default currency, a one-hour lifetime for a hold
+  the caller gives no lifetime of its own, and the payment provider `none` — nothing is bought; credits arrive by a
+  grant alone. The `serve` process runs one hourly membership pass: sumida's own maintenance — the releasing of
+  expired holds, the sweeping of ended lots and the notices, advisory-locked so several instances run each pass
+  once — and then the renewal of the applied plans (「An organisation's plans」).
 - **This service alone decides which sources a person's runs may take.** The agency follows the order the hook
   answers and shapes it no further (the agency's `docs/supply.md`, 「The sources a run walks」); every setting that
   opens or closes a source is one this service declares and judges.
-- **What each source stands on** (「The tables」): the platform default policy, an organisation's policy and a
-  person's administrator-set policy on the delegation chain as the links of `supply.policy` — the platform's link,
-  a unit's and the person's —, the monthly limit of organisation credits as the links of `supply.credit-allowance`,
-  whether organisation supply is open as the links of `supply.organisation`, the personal-account rule as the links of `supply.accounts`, and a person's own setting as their
-  link of `supply.own` (「The delegation chain」);
-  the platform's money settings in their one row; every platform reservation this service opens in
-  `supply_reservations`; and every settled cost in `supply_costs`. The supply routes judge each policy and write it
-  on the chain; the chain's own route writes no supply value, a policy being `json` the supply judges. The seeded defaults are the platform policy of `allowed` =
-  `personal`, `order` = `personal, stop`, `overridable` = `personal` and the order overridable, so every
-  platform source stays off until the administrator turns it on; and the settings `credits_per_dollar` 1500,
-  `reservation_credits` 200 and `enforce` false. The first values an organisation policy takes are `allowed`
-  = `personal, global, org_credits` and that order with `stop`; they are the form's starting point, not a
-  default the service writes.
+- **What each source stands on** (「The tables」): the monthly limit of organisation credits as the links of
+  `supply.credit-allowance`, whether organisation supply is open as the links of `supply.organisation` and the
+  personal-account rule as the links of `supply.accounts` (「The delegation chain」); the platform's money settings in
+  their one row, seeded `credits_per_dollar` 1500, `reservation_credits` 200 and `enforce` false; every reservation
+  of organisation supply this service opens in `supply_reservations`; and every settled cost in `supply_costs`. The
+  kinds `supply.policy` and `supply.own`, which no source is left for, are taken away with their links and rules as
+  the service stands.
 
 ### How an order is resolved
 
-- **The platform policy stands above every other layer, and says for each source whether a person's own
-  setting may change it.** Each source carries the platform's value, on or off, and whether it is overridable.
-  That lock binds the person's own setting alone; what binds the organisations is a source kept open (below).
-  - **What the platform makes available** to the layers below is every source it turns on or leaves
-    overridable. A source it turns off and locks is closed everywhere: an organisation's or a per-user policy
-    naming it is refused 403 `source-not-allowed`, and the console's policy forms show it with its switch
-    disabled;
-  - **a locked source** holds the platform's value for every person: on, it stays in their order wherever the
-    organisation's and the per-user policy leave it, and no person switches it off; off, no person switches it on;
-  - **an overridable source** is the person's to switch, and the platform's value is only the default a person
-    starts from: on, it stands in their order until they switch it off; off, it stands out of it until they
-    switch it on;
-  - **the order** is overridable or locked the same way: locked, a person's own order is neither read nor
-    refused, and their order stands as the layers above leave it.
-- **Five layers narrow what a person may use, each only narrowing what the layers above allow:**
-  1. the platform policy: the sources it turns on or leaves overridable;
-  2. the plan's inclusion — the person's personal subscription where one runs, else the live subscription of
-     the nearest unit going up from theirs that holds one. A plan includes global supply with an amount quota
-     for its period and says whether credits may be used at all: `global` drops out where the plan includes
-     none or its quota is spent, and `org_credits` and `personal_credits` where the plan forbids credits;
-  3. every organisation policy on the person's path, top first, each narrowing what the units above it leave — a
-     unit setting none adds nothing, and a unit's policy never opens what a unit above closed —, then the
-     personal-account rule (「The personal-account rule」);
-  4. the administrator's per-user policy, where one stands, and the person's credit allowance;
-     then organisation supply, placed where it stands open (「Organisation supply」);
-  5. the person's own setting, which reorders where the order is overridable and switches an overridable
-     source on or off against the platform's default; a source it names neither way stands as the default
-     says, and a locked source stands as the platform says whatever the setting holds.
-- **A policy opens, closes and keeps open every source but `personal`,** which the personal-account rule alone
-  governs (「The personal-account rule」): every policy allows it, a policy write naming it in `allowed` or
-  `bound` passes over it, and an order leaving it out has it placed last. A policy places it in the order and
-  nothing more.
-- **A link may keep sources open for every link below it** (`bound`): the platform's policy any source it turns on,
-  a unit's or a per-user policy any source it allows, `personal` never. No policy below closes a kept source, the
-  personal-account rule below does not close it, and no person switches it off: it stands locked in their view
-  with `boundBy` naming the link. The plan's inclusion and the credit allowance still close it, since they are
-  money, not policy. A policy write leaving out a source a link above keeps open is refused 403 `kept-open-above`;
-  a person's write switching off one a unit keeps open answers 403 `locked-by-organisation`, one the platform keeps
-  `locked-by-platform`; a policy naming a kept source it does not allow is refused 400. A unit's view names what
-  the links above leave its policy: `available`, and `required`, the sources kept open above it.
-- **`stop` is appended to every stored order last and cannot be removed;** a hook answer leaves it out, since
-  the agency says the stop itself when no source is left. A write may name it last, as every order is read, and
-  it is dropped; named anywhere else it is refused 400. A person's own cap takes `personal_credits` out of their
-  order once their spend of it in the calendar month has reached it.
-- **A person's credit allowance is their monthly limit of organisation credits,** the one 월 상한 a unit's and a
-  per-user policy show: the delegation chain's `supply.credit-allowance` resolved for them, `unlimited` or the
-  organisation credits they may spend in a calendar month, set at the platform, at any unit and on the person, for
-  one person, a named group or a unit by rules, each link narrowing what stands above it. A policy holds no cap of
-  its own: the policy routes read and write the link's allowance beside the policy (「Who may change and read
-  what」). Once their organisation-credit spend of the month reaches it, `org_credits` and `organisation` leave
-  their order, closed by `blocked-by-administrator` where the person's own link set the smallest allowance and by
-  `blocked-by-organisation` otherwise. Where nothing is set it is `unlimited` and closes nothing.
-- **A write naming a source its earlier layers do not allow is refused.** A policy write closed by the
-  platform answers 403 `source-not-allowed`; a person's own write answers the code of the layer that closed
-  it — `not-in-plan`, `blocked-by-organisation` or `blocked-by-administrator` — so the screen can say the
-  reason; a person's own write that would switch a locked source against the platform's value answers 403
-  `locked-by-platform`. A person's own write is judged by what it changes: a choice they already hold for a source
-  a layer has since closed passes as it stands, and their order keeps the sources standing open alone, a closed
-  one it names dropped rather than refused. `GET /supply/me` answers the same reason beside each source it does not allow, says of
-  each source and of the order whether it is locked, and names the person's own choice of each source, on,
-  off or none, so a write sends back what the person chose and leaves the rest to the defaults.
+- **A person's order is their own supply, then their organisation's, then `stop`:**
+  - `personal` first, unless the personal-account rule closes it (「The personal-account rule」);
+  - `organisation` after it where the platform opens organisation supply for the person and no unit below closes it,
+    the personal-account rule leaves supplied accounts open and their credit allowance is not spent (「Organisation
+    supply」).
+
+  Each closed source names the layer that closed it, `blocked-by-administrator` or `blocked-by-organisation`.
+- **A person's credit allowance is their monthly limit of organisation credits:** the delegation chain's
+  `supply.credit-allowance` resolved for them, `unlimited` or the organisation credits they may spend in a calendar
+  month, set at the platform, at any unit and on the person, for one person, a named group or a unit by rules,
+  each link narrowing what stands above it. Once their organisation supply's spend of the month reaches it,
+  `organisation` leaves their order, closed by `blocked-by-administrator` where the person's own link set the
+  smallest allowance and by `blocked-by-organisation` otherwise.
+- **`stop` stands last in every order;** a hook answer leaves it out, since the agency says the stop itself when no
+  source is left.
+- **`GET /supply/me` answers the resolved order and each source's standing,** the reason beside each it does not
+  allow. Nothing of it is the person's to switch or to reorder.
 - **The order is asked afresh for every run;** nothing of one is cached.
 
 ### The personal-account rule
@@ -1752,21 +1695,14 @@ Each is declared by the module that uses it, as the service stands, under the un
 - **Whether a person may run on their own accounts, on supplied ones, or both, is the chain's `supply.accounts`
   alone**, a `keys` kind this service declares, `narrowing`, with rules, held at the platform's link and a unit's,
   of the choices `personal` (the person's own accounts and keys) and `shared` (every account and key their
-  organisation or the platform supplies). Both stand by default: allowed. `shared` alone forbids personal accounts;
-  `personal` alone keeps a person to their own.
+  organisation supplies). Both stand by default: allowed. `shared` alone forbids personal accounts; `personal`
+  alone keeps a person to their own.
 - **Each link narrows what the links above allow;** a lock at a link keeps every link below from narrowing it
   further, and a unit's head writes their unit's link as with every kind (「Who changes a link」).
-- **In the resolution** (「How an order is resolved」, layer 3) a missing `personal` closes `personal`, and a
-  missing `shared` closes `global`, `org_credits`, `personal_credits` and organisation supply, each by
-  `blocked-by-administrator` where the platform's link left it out and `blocked-by-organisation` where a unit's
-  did; a source a link keeps open stays open, and no link keeps `personal` open. A person's local AI is personal
-  supply and goes out only where their order reaches `personal` (the agency's `docs/supply.md`, 「A person's local
-  AI」). The platform policy's `overridable` says whether a person may switch their own accounts off.
-- **A policy stored leaving `personal` out is moved onto the rule as the service stands** (`supply::fold`): the
-  platform's narrows the platform's link, or, where it left `personal` to each person, switches it off in each
-  person's own setting that names it neither way; a unit's narrows the unit's link, or the locking link by a rule
-  naming the unit; a per-user policy becomes a rule at the platform's link naming the person. Each policy is then
-  stored allowing `personal`, keeping it open nowhere, so a second start moves nothing.
+- **In the resolution** a missing `personal` closes `personal`, and a missing `shared` closes organisation supply,
+  each by `blocked-by-administrator` where the platform's link left it out and `blocked-by-organisation` where a
+  unit's did. A person's local AI is personal supply and goes out only where their order reaches `personal` (the
+  agency's `docs/supply.md`, 「A person's local AI」).
 
 ### The hook
 
@@ -1776,13 +1712,13 @@ Each is declared by the module that uses it, as the service stands, under the un
   key for the run, a string (the agency's `docs/api.md`, 「Hook points」), and the `key` of every ask
   that moves money is `<run>:<step>:<op>`, taken once end to end: the key is carried into sumida's own
   idempotency and kept unique here, so a repeated ask answers what the first did and moves nothing twice.
-  - **`order`** answers `sources`: the resolved order of the ask's `account`, each entry `personal` or a
-    platform source's key, `stop` left out.
-  - **`reserve`** opens a reservation of `reservation_credits` credits for a platform source, at the ask's
+  - **`order`** answers `sources`: the resolved order of the ask's `account`, each entry `personal` or
+    `organisation`, `stop` left out.
+  - **`reserve`** opens a reservation of `reservation_credits` credits for organisation supply, at the ask's
     `account` and `step`, and answers `accepted`, the `reservation` id opened (an opaque text the service
     generates and keeps in `supply_reservations`), its `amountUsd` and its `expiresAt`. When it refuses it
-    answers `accepted` false and `reopensAt` where a moment is known: the period end of a spent global quota,
-    or the expiry of the standing hold that holds the room down.
+    answers `accepted` false and `reopensAt` where a moment is known: the expiry of the standing hold that holds
+    the room down.
   - **`extend`** grows the standing reservation by one reservation unit at a time and answers its whole
     `amountUsd` now and its new `expiresAt`.
   - **`capture`** settles the ask's `costUsd` against the source, answers `taken`, and writes the cost to
@@ -1790,31 +1726,24 @@ Each is declared by the module that uses it, as the service stands, under the un
     reservation unit of debt, what stands over the ceiling is captured to it and the overage recorded in
     `supply_costs` and charged nowhere, and a capture of a reservation already past its expiry is taken as a
     direct charge of that amount. `release` answers `taken` and gives the reservation back unspent.
-- **While `enforce` is on, a reservation is opened only for a source the person's resolved order holds:** one
-  closed by a layer, switched off by the person, left off by an overridable default or past the person's own cap
-  is refused.
-- **What a reservation runs against:** `global` against the plan's amount quota on the subscription the person's
-  supply stands under — their own, or their unit's or the nearest unit's above (「How an order is resolved」) —
-  (sumida's quota holds), `org_credits` against the wallet of the ask account's own organisation and
-  `personal_credits` against the person's own wallet (sumida's holds, captures and releases). Every platform
-  source reserves and settles in credits, converted at the standing `credits_per_dollar`.
-- **Organisation supply is reserved through the hook as a platform source is,** under `organisation` (「Organisation
-  supply」). Its cost counts as organisation credits: it is recorded in `supply_costs` under `organisation`, counts
-  toward the person's month of organisation-credit spend that their credit allowance holds, and, while `enforce` is
-  on, is refused where the person's resolved order does not hold it and reserved against the wallet of the person's
-  organisation as `org_credits` is. Where that organisation keeps no credit wallet, the cost cannot be charged
-  anywhere and is recorded alone.
+- **While `enforce` is on, a reservation is opened only for a source the person's resolved order holds;** one a
+  layer closed is refused.
+- **Organisation supply is reserved through the hook,** under `organisation` (「Organisation supply」), in credits
+  converted at the standing `credits_per_dollar`. Its cost counts as organisation credits: it is recorded in
+  `supply_costs` under `organisation`, counts toward the person's month of organisation-credit spend that their
+  credit allowance holds, and, while `enforce` is on, is reserved against the wallet of the person's organisation
+  (sumida's holds, captures and releases). Where that organisation keeps no credit wallet, the cost cannot be
+  charged anywhere and is recorded alone.
 - **While `enforce` is false** every ask records and answers as though the source were unlimited: the order
   is resolved and answered, a `reserve` is accepted at the full size and opens no sumida hold, nothing is ever
   refused, and so a run is never stopped by supply. `capture` and `release` still answer taken, still move
-  their reservation's state, and still write `supply_costs`; the wallets and quotas stand untouched. Turning
-  `enforce` on is the owner's call, made on the 플랫폼's 공급 tab with the platform chosen, with `PUT /supply/platform`.
+  their reservation's state, and still write `supply_costs`; the wallets stand untouched. Turning `enforce` on is
+  the owner's call, made with `PUT /supply/platform`.
 - **Registration:** as the server starts, where its settings name the agency, it answers `PUT
   /hooks/supply` at the agency with its own address plus `/supply/hook` as the `url` and its own token as the
   `token`, the same tolerance the receiver declaration has — a start where the agency is unknown or refuses
   goes on, the agency's rule for that case being that a person's run then takes personal supply alone.
-  `DELETE /hooks/supply` takes the registration away. The `order` answer never names a platform source the
-  service would refuse a reservation for.
+  `DELETE /hooks/supply` takes the registration away.
 
 ### Organisation supply
 
@@ -1825,12 +1754,11 @@ Each is declared by the module that uses it, as the service stands, under the un
   platform's own link says so for them — its value, or a rule naming them, a group of theirs or a unit on their path,
   as the platform administrator opens it for one company — and no link below closes it. A head writes their unit's
   link; a lock keeps the units below from closing it further.
-- **No policy names it, and a person's own setting does not switch it.** Where it stands open and the person's credit
-  allowance is not spent, the resolution places `organisation` in the order before every platform source — after
-  `personal` wherever the order puts that first — and the hook answers it there; the agency takes the credential of
-  the nearest unit of the person's path that holds one for the run's road. `GET /supply/me` answers its standing
-  beside the other sources, locked, closed by `blocked-by-organisation` where a unit closed it or the allowance is
-  spent and by `blocked-by-administrator` where the platform does not open it.
+- **Where it stands open and the person's credit allowance is not spent, the resolution places `organisation` after
+  `personal`,** and the hook answers it there; the agency takes the credential of the nearest unit of the person's
+  path that holds one for the run's road. `GET /supply/me` answers its standing beside `personal`, closed by
+  `blocked-by-organisation` where a unit closed it or the allowance is spent and by `blocked-by-administrator` where
+  the platform does not open it.
 
 ### An organisation's plans
 
@@ -1840,8 +1768,8 @@ Each is declared by the module that uses it, as the service stands, under the un
   - **the exposed plans** are the organisation-scope plans the administrator offers the unit, one row each in
     `supply_plan_exposures`; none is exposed until the administrator exposes it;
   - **the applied plan** is the one the unit runs on: its exposure row is marked applied, at most one a unit, and
-    a live organisation subscription of sumida's stands on it, which the resolution's plan layer reads as it
-    reads any (「How an order is resolved」). A unit applies only a plan exposed to it, one at a time, and the
+    a live organisation subscription of sumida's stands on it. A unit applies only a plan exposed to it, one at a
+    time, and the
     read of its plans answers the live subscription with the plan whole, so a plan no longer exposed or retired
     is still answered applied while its subscription lives, and between a period's end and the next pass it
     names none.
@@ -1866,20 +1794,16 @@ Each is declared by the module that uses it, as the service stands, under the un
 ### Who may change and read what
 
 - **Only sumida's existing organisation relations stand behind the supply routes;** no new relation is
-  declared. An organisation's supply policy and its credits are its `credit_manager` or its `manager`'s, a
-  head reaching down the tree as sumida's `manage` does; its plan is its `subscription_manager`'s;
-  everything platform-wide — the platform default policy, the conversion rate, the reservation size,
-  `enforce`, which sources are overridable, the plans and which of them each unit is shown, granting credits to
+  declared. An organisation's credits are its `credit_manager` or its `manager`'s, a head reaching down the tree
+  as sumida's `manage` does; its plan is its `subscription_manager`'s; everything platform-wide — the conversion
+  rate, the reservation size, `enforce`, the plans and which of them each unit is shown, granting credits to
   anyone, the ledgers and the audit — is a platform administrator's; applying one of a unit's exposed plans is
   its `subscription_manager`'s or a platform administrator's, and reading the unit's plans is theirs and its
-  `credit_manager`'s and `manager`'s as well;
-  a person's own setting is the person's alone; and a per-user policy is the `credit_manager` or `manager` of
-  the unit the person stands in, a platform administrator everywhere. A unit's and a per-user policy's routes
-  carry the link's credit allowance beside the policy as `memberCreditCredits`: a read answers the link's own
-  allowance where the policy is its own and the one standing from above otherwise, a write writes the link's
-  allowance (none taking its own away), and a policy taken away takes the link's allowance with it. `GET /supply/units` reads these relations
-  back for the console: each company whose policy and credits — its own or a unit's under it — or whose plan the
-  reader holds, saying which, and every company for a platform administrator.
+  `credit_manager`'s and `manager`'s as well; and reading a person's supply is the `credit_manager` or `manager`
+  of the unit the person stands in, a platform administrator everywhere. The credit allowance is written on the
+  delegation chain as every kind is (「Who changes a link」). `GET /supply/units` reads these relations back for the
+  console: each company whose credits — its own or a unit's under it — or whose plan the reader holds, saying
+  which, and every company for a platform administrator.
 - **Of another person's personal supply an administrator reads which providers it serves, never a credential
   and never a secret's value:** the roads come from the agency's own administrator read (`GET
   /personal-supply` under the person's `Owner-Key`), and the credentials stand in the agency and the secret
@@ -1888,8 +1812,7 @@ Each is declared by the module that uses it, as the service stands, under the un
   holds no copy.
 - **The routes the console calls stand in `docs/boundary.md`, 「Supply」;** what each does is the two paragraphs
   above, the refusals they name, and the tables below. The audit (`GET /supply/credits/audit`) is written by
-  the acts it reports: every grant, every change of a policy, the rate or `enforce`, and every change of a
-  plan.
+  the acts it reports: every grant, every change of the rate or `enforce`, and every change of a plan.
 
 ## Account security
 
@@ -2288,20 +2211,17 @@ Beside sumida's own, the schema holds:
 - **The secret kind tests** read the seeded defaults with their fields, add, change and remove a kind as the
   administrator, refuse each rule a kind can break and a key that does not match its path, read the kinds as a
   member, and refuse a member every change.
-- **The supply tests** stand sumida's membership domain on the scratch database and resolve orders through
-  every layer: each layer only narrowing what the layers above allow, a later layer never switching a source
-  on, `stop` always last, an organisation policy inherited by walking up the tree until one stands, an
-  overridable source standing as the platform's default until the person switches it the other way, a locked
-  source standing as the platform says with the person's write against it refused, a locked order
-  standing as the layers above leave it with the person's order unread, and the
-  refusal of a write that names a source an earlier layer closed, said by which layer closed it. They drive the hook against sumida's own
-  reservations and quotas — reserve, extend, capture and release — and hold that the same key twice moves
-  nothing, that a capture's debt is bounded by one reservation unit, and that with `enforce` off nothing is
-  ever refused while every cost still stands. They open every supply route with each relation that opens it
-  and nothing more: a `credit_manager` and a head on the unit's policy and credits, a `subscription_manager`
-  on the unit's plan alone, a member on nothing, an administrator everywhere, and a person on their own
-  setting alone, and the units read names each company by the part of its supply the reader holds. The unit read
-  names what the platform makes available to a policy holder alone. They expose plans to a unit and apply one through sumida's subscribe, hold that only an exposed
+- **The supply tests** stand sumida's membership domain on the scratch database and resolve orders: a person's
+  own supply first and their organisation's after it, each closed by the personal-account rule under a lock, the
+  organisation's opened by the platform for one company and closed by a unit below or a spent credit allowance,
+  `stop` always last. They drive the hook against sumida's own holds — reserve, extend, capture and release — and
+  hold that the same key twice moves nothing, that a capture's debt is bounded by one reservation unit, that a
+  reservation opens only for a source the order holds, and that with `enforce` off nothing is ever refused while
+  every cost still stands; the agency's captured asks are answered. They open every supply route with each relation
+  that opens it and nothing more: a `credit_manager` and a head on the unit's credits, a `subscription_manager` on
+  the unit's plan alone, a member on nothing and an administrator everywhere, and the units read names each company
+  by the part of its supply the reader holds; the kinds no source is left for are taken away as the service stands.
+  They expose plans to a unit and apply one through sumida's subscribe, hold that only an exposed
   organisation plan is applied, that applying another cancels the first, that a subscribe sumida refuses leaves
   the unit on the plan it stood on, that the applied plan's exposure is not taken away, that a unit whose applied
   plan was retired still reads it applied, whole, while its subscription lives, and that an applied plan whose

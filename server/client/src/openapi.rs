@@ -2343,7 +2343,7 @@ pub fn openapi() -> Value {
     "/supply/me",
     "supplyMe",
     "Supply",
-    "The reader's own supply: the resolved order and whether the platform locks it, each source's standing, reason, lock and the reader's own choice of it, this month's usage, the plan's remaining included amount and the personal credit balance.",
+    "The reader's own supply: the resolved order, each source's standing and the layer that closed it, and this month's usage.",
     params: vec![owner_key()],
     body: None,
     answers: vec![(200, json_answer::<SupplyView>(&mut generator))],
@@ -2352,24 +2352,11 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
-    "PUT",
-    "/supply/me",
-    "setSupplyMe",
-    "Supply",
-    "The reader's own setting written whole, its order not read while the platform locks it; a source an earlier layer closed is refused by the closer's code, a source switched against a value the platform locks by `locked-by-platform`, and a source named both on and off by `bad-request`.",
-    params: vec![owner_key()],
-    body: Some(json!(generator.subschema_for::<SupplySettingAsk>())),
-    answers: vec![(200, json_answer::<SupplyView>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "source-not-allowed", "not-in-plan", "blocked-by-organisation", "blocked-by-administrator", "locked-by-platform", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
     "GET",
     "/supply/org/{unit}",
     "supplyOrg",
     "Supply",
-    "A unit's supply: the policy standing for it, its plan, its wallet and this month's usage per member, each read by the hand that may read it.",
+    "A unit's supply: its plan, its wallet and this month's usage per member, each read by the hand that may read it.",
     params: vec![integer_path("unit"), owner_key()],
     body: None,
     answers: vec![(200, json_answer::<SupplyOrgView>(&mut generator))],
@@ -2382,37 +2369,11 @@ pub fn openapi() -> Value {
     "/supply/units",
     "supplyUnits",
     "Supply",
-    "The companies whose supply the reader holds a part of, each saying whether they hold its policy and credits and whether they hold its plan; every company for a platform administrator.",
+    "The companies whose supply the reader holds a part of, each saying whether they hold its credits and whether they hold its plan; every company for a platform administrator.",
     params: vec![owner_key()],
     body: None,
     answers: vec![(200, json_answer::<SupplyUnits>(&mut generator))],
     codes: vec!["forbidden", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "PUT",
-    "/supply/org/{unit}",
-    "setSupplyOrg",
-    "Supply",
-    "A unit's supply policy written whole, by its credit manager or its head.",
-    params: vec![integer_path("unit"), owner_key()],
-    body: Some(json!(generator.subschema_for::<SupplyPolicyAsk>())),
-    answers: vec![(200, json_answer::<SupplyOrgView>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "source-not-allowed", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "DELETE",
-    "/supply/org/{unit}",
-    "clearSupplyOrg",
-    "Supply",
-    "A unit's supply policy taken away, the unit inheriting again.",
-    params: vec![integer_path("unit"), owner_key()],
-    body: None,
-    answers: vec![(200, json_answer::<SupplyOrgView>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );
@@ -2473,33 +2434,7 @@ pub fn openapi() -> Value {
     "/supply/user/{user}",
     "supplyUser",
     "Supply",
-    "A person's supply as an administrator reads it: their per-user policy, the roads their personal supply serves, and their resolved order.",
-    params: vec![string_path("user"), owner_key()],
-    body: None,
-    answers: vec![(200, json_answer::<SupplyUserView>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "not-in-force", "no-agency", "upstream-failed", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "PUT",
-    "/supply/user/{user}",
-    "setSupplyUser",
-    "Supply",
-    "A person's per-user policy written whole, narrowing within their organisation.",
-    params: vec![string_path("user"), owner_key()],
-    body: Some(json!(generator.subschema_for::<SupplyPolicyAsk>())),
-    answers: vec![(200, json_answer::<SupplyUserView>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "source-not-allowed", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "DELETE",
-    "/supply/user/{user}",
-    "clearSupplyUser",
-    "Supply",
-    "A person's per-user policy taken away, the person following their organisation's again.",
+    "A person's supply as an administrator reads it: the roads their personal supply serves, and their resolved order.",
     params: vec![string_path("user"), owner_key()],
     body: None,
     answers: vec![(200, json_answer::<SupplyUserView>(&mut generator))],
@@ -2512,7 +2447,7 @@ pub fn openapi() -> Value {
     "/supply/platform",
     "supplyPlatform",
     "Supply",
-    "The platform's policy — the sources it turns on, the ones a person may switch and whether their order is read — and its money settings.",
+    "The platform's money settings: the credits a US dollar is, the size of one reservation, and whether a spent source refuses a run.",
     params: vec![owner_key()],
     body: None,
     answers: vec![(200, json_answer::<SupplyPlatform>(&mut generator))],
@@ -2525,7 +2460,7 @@ pub fn openapi() -> Value {
     "/supply/platform",
     "setSupplyPlatform",
     "Supply",
-    "Any part of the platform's policy and money settings changed.",
+    "Any of the platform's money settings changed.",
     params: vec![owner_key()],
     body: Some(json!(generator.subschema_for::<SupplyPlatformAsk>())),
     answers: vec![(200, json_answer::<SupplyPlatform>(&mut generator))],

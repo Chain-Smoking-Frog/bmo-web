@@ -13,14 +13,10 @@ use axum::Json;
 use axum::extract::State;
 use sea_orm::{ConnectionTrait, DatabaseConnection, TransactionTrait};
 use sumida::api::service::membership::credit::{CaptureRequest, Cost, CreditService, HoldRequest};
-use sumida::api::service::membership::quota::QuotaService;
 use sumida::entity::membership::OwnerKind;
 use sumida::error::SumidaError;
 
-use super::{
-  Depth, PlatformSettings, Resolution, Source, home_unit, platform_settings, record_cost, resolve_to,
-  wallet,
-};
+use super::{PlatformSettings, Source, home_unit, platform_settings, record_cost, resolve, wallet};
 use crate::routes::{Answer, Body};
 use crate::{Refusal, Service, one, run};
 
@@ -77,13 +73,13 @@ async fn order(
   ask: &bmo_web_client::SupplyHookOp,
 ) -> Result<bmo_web_client::SupplyHookReply, Refusal> {
   let user = account(ask)?;
-  let resolved = resolve_to(&service.db, user, Depth::Own).await?;
+  let resolved = resolve(&service.db, user).await?;
   let settings = platform_settings(&service.db).await?;
   let unit = home_unit(&service.db, user).await?;
   let mut sources = Vec::new();
 
   for source in resolved.answer() {
-    if settings.enforce && !could_reserve(service, user, unit, source, &settings).await? {
+    if settings.enforce && !could_reserve(service, unit, source, &settings).await? {
       continue;
     }
 
@@ -99,28 +95,12 @@ async fn order(
 // Whether a source could take a full reservation right now.
 async fn could_reserve(
   service: &Service,
-  user: i64,
   unit: i64,
   source: Source,
   settings: &PlatformSettings,
 ) -> Result<bool, Refusal> {
   match source {
     Source::Personal => Ok(true),
-    Source::Global => Ok(
-      super::subscription_of(&service.db, user, unit)
-        .await?
-        .is_some_and(|plan| plan.remaining.is_none_or(|left| left >= settings.reservation_credits)),
-    ),
-    Source::OrgCredits => Ok(
-      wallet(&service.db, "organization", unit)
-        .await?
-        .is_some_and(|wallet| wallet.spendable() >= settings.reservation_credits),
-    ),
-    Source::PersonalCredits => Ok(
-      wallet(&service.db, "personal", user)
-        .await?
-        .is_some_and(|wallet| wallet.spendable() >= settings.reservation_credits),
-    ),
     // Organisation supply is reserved against the organisation's wallet where it keeps one, and recorded alone
     // where it keeps none; the resolution has already closed it once the person's allowance is spent.
     Source::Organisation => Ok(
@@ -250,12 +230,10 @@ pub(crate) fn kind_text(kind: &OwnerKind) -> &'static str {
   }
 }
 
-/// The wallet a source pays from: the person's organisation for its credits, the person for their own.
-fn wallet_owner(source: Source, user: i64, unit: i64) -> (OwnerKind, i32) {
-  match source {
-    Source::OrgCredits | Source::Organisation => (OwnerKind::Organization, unit as i32),
-    _ => (OwnerKind::Personal, user as i32),
-  }
+/// The wallet a reservation pays from: the person's organisation's, which organisation supply counts against; a
+/// person's own supply pays no wallet.
+fn wallet_owner(unit: i64) -> (OwnerKind, i32) {
+  (OwnerKind::Organization, unit as i32)
 }
 
 /// When the first live hold on a wallet ends, freeing room.
@@ -299,7 +277,7 @@ async fn reserve(
 
   let settings = platform_settings(&service.db).await?;
   let unit = home_unit(&service.db, user).await?;
-  let resolved = resolve_to(&service.db, user, Depth::Own).await?;
+  let resolved = resolve(&service.db, user).await?;
   let id = format!("res_{}", tail());
 
   // Nothing is refused while nothing is enforced. Enforced, a source the resolved order does not hold — closed
@@ -336,7 +314,7 @@ async fn reserve(
 
   let txn = service.db.begin().await?;
 
-  let held = match reserve_source(&txn, &resolved, unit, source, settings.reservation_credits, key).await {
+  let held = match reserve_source(&txn, unit, source, settings.reservation_credits, key).await {
     Ok(held) => held,
     Err(reopens_at) => {
       txn.rollback().await?;
@@ -403,44 +381,18 @@ async fn open<C: ConnectionTrait>(db: &C, row: &Opening<'_>) -> Result<(), Refus
   Ok(())
 }
 
-// What a source is reserved against: the amount quota of the subscription the person's supply stands under
-// for `global` — their own, or their unit's or the nearest unit's above — and the owner's credit wallet for the
-// credit sources. The refusal names when the source may be asked again where a moment is known.
+// What a source is reserved against: the organisation's credit wallet for its own supply. The refusal names when
+// the source may be asked again where a moment is known.
 async fn reserve_source<C: ConnectionTrait>(
   txn: &C,
-  resolved: &Resolution,
   unit: i64,
   source: Source,
   amount: i64,
   key: &str,
 ) -> Result<(String, i64), Option<i64>> {
-  let user = resolved.user;
-
   match source {
-    Source::Global => {
-      let Some((kind, owner)) = &resolved.plan.owner else {
-        return Err(None);
-      };
-
-      match QuotaService::<crate::Service>::reserve_in_txn(
-        kind,
-        *owner,
-        super::ACTION,
-        amount,
-        None,
-        Some(key),
-        None,
-        txn,
-      )
-      .await
-      {
-        Ok(held) => Ok((held.reservation_id.to_string(), millis(held.expires_at))),
-        Err(SumidaError::QuotaExceeded { .. }) => Err(resolved.plan.reopens_at),
-        Err(_) => Err(None),
-      }
-    }
-    source @ (Source::OrgCredits | Source::PersonalCredits | Source::Organisation) => {
-      let (kind, owner) = wallet_owner(source, user, unit);
+    Source::Organisation => {
+      let (kind, owner) = wallet_owner(unit);
 
       match CreditService::<crate::Service>::reserve_in_txn(
         &kind,
@@ -502,28 +454,15 @@ async fn extend(
 
   let grew = match held.sumida_id()? {
     Some(id) => {
-      let grew = match held.source {
-        Source::Global => QuotaService::<crate::Service>::extend_in_txn(
-          id,
-          settings.reservation_credits,
-          Some(key),
-          None,
-          &service.db,
-        )
-        .await
-        .map(|held| (held.amount, millis(held.expires_at))),
-        _ => CreditService::<crate::Service>::extend_in_txn(
-          id,
-          settings.reservation_credits,
-          Some(key),
-          None,
-          &service.db,
-        )
-        .await
-        .map(|held| {
-          (held.amount, held.expires_at.map(millis).unwrap_or_else(|| crate::now_ms() + ttl_ms()))
-        }),
-      };
+      let grew = CreditService::<crate::Service>::extend_in_txn(
+        id,
+        settings.reservation_credits,
+        Some(key),
+        None,
+        &service.db,
+      )
+      .await
+      .map(|held| (held.amount, held.expires_at.map(millis).unwrap_or_else(|| crate::now_ms() + ttl_ms())));
 
       match grew {
         Ok(grew) => grew,
@@ -582,7 +521,7 @@ async fn capture(
   // What the source pays: the whole for personal supply and for every reservation opened while nothing was
   // enforced — nothing was held against them — and the settled part alone where a sumida hold stands.
   let paid = match held.sumida_id()? {
-    Some(id) => settle(&service.db, &held, unit, id, credits, settings.reservation_credits, key).await?,
+    Some(id) => settle(&service.db, unit, id, credits, settings.reservation_credits, key).await?,
     None => credits,
   };
 
@@ -612,31 +551,20 @@ async fn capture(
 // a hold sumida no longer holds — swept at its expiry between the reads — is taken as a direct charge.
 async fn settle(
   db: &DatabaseConnection,
-  held: &Held,
   unit: i64,
   id: i32,
   actual: i64,
   ceiling: i64,
   key: &str,
 ) -> Result<i64, Refusal> {
-  match settle_once(db, held, id, actual, ceiling, key).await {
+  match settle_once(db, id, actual, ceiling, key).await {
     Ok(()) => Ok(actual),
     Err(why) if refuses(&why) => {
-      let room = room_of(db, held.source, held.user, unit, held.amount, ceiling).await?;
+      let room = room_of(db, unit, ceiling).await?;
 
-      match settle_once(db, held, id, room.min(actual), ceiling, key).await {
+      match settle_once(db, id, room.min(actual), ceiling, key).await {
         Ok(()) => Ok(room.min(actual)),
-        Err(_) => {
-          direct(
-            db,
-            held.source,
-            held.user,
-            unit,
-            actual,
-            spendable(db, held.source, held.user, unit).await?,
-          )
-          .await
-        }
+        Err(_) => direct(db, unit, actual, spendable(db, unit).await?).await,
       }
     }
     Err(why) => Err(why.into()),
@@ -646,31 +574,23 @@ async fn settle(
 // One capture ask of sumida, in a transaction of its own.
 async fn settle_once(
   db: &DatabaseConnection,
-  held: &Held,
   id: i32,
   amount: i64,
   ceiling: i64,
   key: &str,
 ) -> Result<(), SumidaError> {
   let txn = db.begin().await.map_err(|why| SumidaError::InternalServerError(why.to_string()))?;
-  let took = match held.source {
-    Source::Global => {
-      QuotaService::<crate::Service>::capture_in_txn(id, Some(amount), ceiling, Some(key), &txn)
-        .await
-        .map(|_| ())
-    }
-    _ => CreditService::<crate::Service>::capture_in_txn(
-      id,
-      CaptureRequest {
-        amount: Some(amount),
-        debt_limit: ceiling,
-        idempotency_key: Some(key),
-      },
-      &txn,
-    )
-    .await
-    .map(|_| ()),
-  };
+  let took = CreditService::<crate::Service>::capture_in_txn(
+    id,
+    CaptureRequest {
+      amount: Some(amount),
+      debt_limit: ceiling,
+      idempotency_key: Some(key),
+    },
+    &txn,
+  )
+  .await
+  .map(|_| ());
 
   match took {
     Ok(()) => txn.commit().await.map_err(|why| SumidaError::InternalServerError(why.to_string())),
@@ -681,40 +601,22 @@ async fn settle_once(
   }
 }
 
-// What the source can pay within its ceiling now: the quota's room plus the debt room, or the wallet's
-// spendable with the standing hold counted as freed, plus the debt room.
-async fn room_of(
-  db: &DatabaseConnection,
-  source: Source,
-  user: i64,
-  unit: i64,
-  held_amount: i64,
-  ceiling: i64,
-) -> Result<i64, Refusal> {
-  match source {
-    Source::Global => Ok(
-      super::subscription_of(db, user, unit)
-        .await?
-        .and_then(|plan| plan.remaining)
-        .map(|left| left + held_amount + ceiling)
-        .unwrap_or(i64::MAX / 4),
-    ),
-    _ => {
-      let (kind, owner) = wallet_owner(source, user, unit);
+// What the source can pay within its ceiling now: the wallet's spendable with the standing hold counted as freed,
+// plus the debt room.
+async fn room_of(db: &DatabaseConnection, unit: i64, ceiling: i64) -> Result<i64, Refusal> {
+  let (kind, owner) = wallet_owner(unit);
 
-      Ok(
-        wallet(db, kind_text(&kind), owner as i64)
-          .await?
-          .map(|wallet| (wallet.balance - wallet.debt).max(0) + ceiling)
-          .unwrap_or(0),
-      )
-    }
-  }
+  Ok(
+    wallet(db, kind_text(&kind), owner as i64)
+      .await?
+      .map(|wallet| (wallet.balance - wallet.debt).max(0) + ceiling)
+      .unwrap_or(0),
+  )
 }
 
 // What the source holds right now, outside every hold.
-async fn spendable(db: &DatabaseConnection, source: Source, user: i64, unit: i64) -> Result<i64, Refusal> {
-  let (kind, owner) = wallet_owner(source, user, unit);
+async fn spendable(db: &DatabaseConnection, unit: i64) -> Result<i64, Refusal> {
+  let (kind, owner) = wallet_owner(unit);
 
   Ok(
     wallet(db, kind_text(&kind), owner as i64)
@@ -726,19 +628,12 @@ async fn spendable(db: &DatabaseConnection, source: Source, user: i64, unit: i64
 
 // A charge of the amount with no hold to capture: up to what the source can pay plus the ceiling, then what
 // it can pay, and nothing at all where it can pay nothing — the cost stands recorded either way.
-async fn direct(
-  db: &DatabaseConnection,
-  source: Source,
-  user: i64,
-  unit: i64,
-  actual: i64,
-  free: i64,
-) -> Result<i64, Refusal> {
-  let (kind, owner) = wallet_owner(source, user, unit);
+async fn direct(db: &DatabaseConnection, unit: i64, actual: i64, free: i64) -> Result<i64, Refusal> {
+  let (kind, owner) = wallet_owner(unit);
 
   // The charge is what the source can pay now, and where that read raced, what it can pay at the second
   // reading; a source that can pay nothing is owed the whole as a recorded cost alone.
-  for amount in [actual.min(free), actual.min(spendable(db, source, user, unit).await?)] {
+  for amount in [actual.min(free), actual.min(spendable(db, unit).await?)] {
     if amount <= 0 {
       break;
     }
@@ -794,14 +689,9 @@ async fn release(
   if let Some(id) = held.sumida_id()? {
     // A hold sumida already moved — captured by a racing settle, or released by its expiry — is let go here
     // all the same; anything else is a failure of the call.
-    let let_go = match held.source {
-      Source::Global => QuotaService::<crate::Service>::release_in_txn(id, Some(key), &service.db)
-        .await
-        .map(|_| ()),
-      _ => CreditService::<crate::Service>::release_in_txn(id, Some(key), &service.db)
-        .await
-        .map(|_| ()),
-    };
+    let let_go = CreditService::<crate::Service>::release_in_txn(id, Some(key), &service.db)
+      .await
+      .map(|_| ());
 
     if let Err(why) = let_go
       && !matches!(why, SumidaError::BadRequest(_))

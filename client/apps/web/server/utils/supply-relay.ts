@@ -2,7 +2,7 @@ import { withoutBase } from "ufo";
 
 import { emptyFallbackView } from "../../app/domain/agent-settings";
 
-import { policyBody, sourceList, sourceOwner, sourceScope, supplyAgency, supplyService, textValue, wholeValue } from "./supply";
+import { sourceOwner, sourceScope, supplyAgency, supplyService, textValue, wholeValue } from "./supply";
 import { signedInUser } from "./accounts";
 import { carryOwnOnto } from "./own-road";
 import { keepLocalAi, localAiAsked, localAiIncomplete, localAis, removeLocalAi, switchLocalAi, tryLocalAi } from "./local-ai";
@@ -12,27 +12,24 @@ import { sectionAccessOf } from "./section-access";
 
 import { wording } from "#shared/wording";
 
-import type { SupplyAuditWire, SupplyLedgerWire, SupplyMe, SupplyOrgPlans, SupplyOrgPlansWire, SupplyOrgView, SupplyOrgWire, SupplyPlatformView, SupplyPlatformWire, SupplyPolicy, SupplyPlansWire, SupplyUnit, SupplyUnitsWire, SupplyUserView, SupplyUserWire } from "#shared/supply";
+import type { SupplyAuditWire, SupplyLedgerWire, SupplyMe, SupplyOrgPlans, SupplyOrgPlansWire, SupplyOrgView, SupplyOrgWire, SupplyPlatformView, SupplyPlatformWire, SupplyPlansWire, SupplyUnit, SupplyUnitsWire, SupplyUserView, SupplyUserWire } from "#shared/supply";
 import type { PersonalSupplyKey } from "#shared/supply";
 import type { ClaudeLoginStarted, FallbackChanged, FallbackView } from "#shared/types";
 import type { H3Event } from "h3";
 
 // One relay for everything the supply screens ask of the account service and the agency (docs/web.md, the supply
 // sections). Every call carries the signed-in login's Owner headers, and each unit owns its own refusals; the
-// account service holds the policy, the caps, the usage and the balances at its `/supply/...` routes, a person's
+// account service holds the order, the allowances, the usage and the balances at its `/supply/...` routes, a person's
 // own logins and keys stand at the agency's `/fallback` and `/personal-supply` and `/claude-logins` routes, and
 // the person's role is written on the agency's personal calls whoever signs in, so the agency keeps those to the
 // reader's own accounts and keys (its `docs/api.md`, 「Who a caller acts for」). No credential and no secret value
 // crosses here: what a read says of a key is its name, and of a login the path it is reached by.
 //
-// The service answers the wire whole and camelCase, and a policy or a plan write is answered with the view as it
-// now stands, so the relay hands that answer on rather than reading the view again. What a screen may not read of
+// The service answers the wire whole and camelCase, and a plan write is answered with the view as it now stands, so the relay hands that answer on rather than reading the view again. What a screen may not read of
 // a unit it does not hold stands as none in the answer, and the screen says so rather than guessing.
 //
 // The paths under `/api/supply/`, by method:
 //   GET  me                         the reader's own view; units answers the units a supply tab may stand for alone
-//   PUT  me                         the reader's own setting — the order, the sources switched off and on, the
-//                                   cap — written whole, answered as the view now stands
 //   GET  personal                   the reader's own gateway keys
 //   POST personal                   a key added: a road and the name of one of the reader's own secrets
 //   PATCH personal/{key}            one key's place or switch
@@ -48,25 +45,20 @@ import type { H3Event } from "h3";
 //                                   the body names none, or a standing login by its id
 //   POST signin/{login}/code        the code the sign-in page showed, handed back
 //   DELETE signin/{login}           a sign-in given up
-//   GET  org/{unit}                 a unit's policy, plan, wallet and members' spend
-//   PUT  org/{unit}                 its policy written whole, answered as it now stands; DELETE takes the row away
-//                                   and answers the unit inheriting again
+//   GET  org/{unit}                 a unit's plan, wallet and members' spend
 //   POST org/{unit}/credits         credits granted to its wallet, with the words kept
 //   GET  org/{unit}/plans           the plans it is shown, the one it runs on, and for the administrator every
 //                                   organisation-scope plan with its exposure
 //   PUT  org/{unit}/plans/exposed   the plans it is shown, written whole;  PUT .../applied the one it runs on, or
 //                                   none; each answered as GET answers
-//   GET  user/{user}                a person's policy, their providers' names and their resolved order
-//   PUT  user/{user}                their per-user policy, answered as it now stands;  DELETE returns them to
-//                                   their organisation's and answers the same view
-//   GET  platform                   the platform default, the conversion, the reservation, the switch
-//   PUT  platform                   any part of them changed — the sources and the order a person's own setting
-//                                   may change among them — answered as the row now stands
+//   GET  user/{user}                a person's providers' names and their resolved order
+//   GET  platform                   the conversion, the reservation, the switch
+//   PUT  platform                   any of them changed, answered as the row now stands
 //   GET  plans                      every plan;  POST adds one and answers it
 //   PATCH plans/{plan}              a plan changed in part, answered whole;  DELETE retires it and answers the list
 //   POST credits                    credits granted to a person or an organisation
 //   GET  credits/ledger             the ledger, newest first, after a cursor
-//   GET  credits/audit              every grant and every change of a policy, a rate or the switch, newest first
+//   GET  credits/audit              every grant and every change of a rate or the switch, newest first
 
 /**
  * Every call the supply screens make, relayed: the guard below answers each head as absent to the login it
@@ -106,10 +98,7 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
   if (head === "me") {
     if (parts.length !== 0) throw absent();
 
-    // Optional fields are absent on the wire where they stand as none, so the read is normalized as the write is.
-    if (method === "GET") return meView(await supplyService<SupplyMeWire>(event, "GET", "/me"));
-
-    if (method === "PUT") return await writeMe(event, body);
+    if (method === "GET") return meView(await supplyService<Partial<SupplyMe>>(event, "GET", "/me"));
 
     throw absent();
   }
@@ -119,11 +108,11 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
 
     // The companies whose supply the reader holds a part of, as the account service judges them by its own
     // relations (docs/web.md, 「System and organisation」, the supply and plans tabs): every company for the administrator, and
-    // for anyone else each company whose policy and credits they hold — its credit manager or its head — or whose
-    // plan they hold — its subscription manager or its head —, each saying which.
+    // for anyone else each company whose credits they hold — its credit manager or its head — or whose plan they
+    // hold — its subscription manager or its head —, each saying which.
     const answer = await supplyService<SupplyUnitsWire>(event, "GET", "/units");
 
-    return (answer.units ?? []).map((one): SupplyUnit => ({ id: one.id, name: one.name, parent: null, policy: one.policy === true, plan: one.plan === true }));
+    return (answer.units ?? []).map((one): SupplyUnit => ({ id: one.id, name: one.name, parent: null, credits: one.credits === true, plan: one.plan === true }));
   }
 
   if (head === "personal") return await keys(event, method, parts, body);
@@ -131,7 +120,7 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
   if (head === "logins" && parts.length === 0) return await logins(event, method, body);
   if (head === "signin") return await signIn(event, method, parts, body);
   if (head === "org") return await org(event, method, parts, body);
-  if (head === "user") return await person(event, method, parts, body);
+  if (head === "user") return await person(event, method, parts);
   if (head === "platform" && parts.length === 0) return await platform(event, method, body);
   if (head === "plans") return await plans(event, method, parts, body);
   if (head === "credits") return await credits(event, method, parts, body);
@@ -147,42 +136,9 @@ function bad(): Error {
   return fail(400, wording("supply.error.bad_request"));
 }
 
-// The reader's own setting, written whole: the order, the sources switched off and those switched on against the
-// platform's default. The service answers the write with the view as it now stands; where it answers nothing, the
-// view is read again rather than left half-drawn.
-async function writeMe(event: H3Event, body: Record<string, unknown>): Promise<SupplyMe> {
-  const order = sourceList(body.order);
-  const off = sourceList(body.off);
-  const on = sourceList(body.on);
-
-  if (order === null || off === null || on === null) throw bad();
-  if (body.personalCreditCredits !== undefined && body.personalCreditCredits !== null && wholeValue(body.personalCreditCredits) === null) throw bad();
-
-  const cap = body.personalCreditCredits === undefined ? undefined : wholeValue(body.personalCreditCredits);
-  const written = await supplyService<SupplyMeWire>(event, "PUT", "/me", {
-    order,
-    off,
-    on,
-    ...(cap === undefined ? {} : { personalCreditCredits: cap })
-  });
-
-  return Array.isArray(written.sources) ? meView(written) : meView(await supplyService<SupplyMeWire>(event, "GET", "/me"));
-}
-
-type SupplyMeWire = Omit<SupplyMe, "sources" | "orderLocked"> & { orderLocked?: boolean; sources?: (Omit<SupplyMe["sources"][number], "locked"> & { locked?: boolean })[] };
-
-// The view as the reader's screens stand on it, the service's own lists kept as it gave them; a source or an order
-// the answer says nothing of locking is one the reader's own setting changes.
-function meView(wire: SupplyMeWire): SupplyMe {
-  return {
-    order: wire.order ?? [],
-    orderLocked: wire.orderLocked === true,
-    sources: (wire.sources ?? []).map((one) => ({ ...one, locked: one.locked === true })),
-    personalCreditCredits: wire.personalCreditCredits ?? null,
-    usage: wire.usage ?? [],
-    globalRemaining: wire.globalRemaining ?? null,
-    personalCredits: wire.personalCredits ?? null
-  };
+// The view as the reader's screens stand on it, the service's own lists kept as it gave them.
+function meView(wire: Partial<SupplyMe>): SupplyMe {
+  return { order: wire.order ?? [], sources: wire.sources ?? [], usage: wire.usage ?? [] };
 }
 
 // The reader's own gateway keys, at the agency.
@@ -417,17 +373,7 @@ async function org(event: H3Event, method: string, parts: string[], body: Record
   const unit = unitOf(parts);
 
   if (parts.length === 1) {
-    if (method === "GET" || method === "PUT" || method === "DELETE") {
-      if (method === "PUT") {
-        const policy = policyBody(body);
-
-        if (policy === null) throw bad();
-
-        return orgView(await supplyService<SupplyOrgWire>(event, "PUT", `/org/${unit}`, policy));
-      }
-
-      return orgView(await supplyService<SupplyOrgWire>(event, method, `/org/${unit}`));
-    }
+    if (method === "GET") return orgView(await supplyService<SupplyOrgWire>(event, "GET", `/org/${unit}`));
 
     throw absent();
   }
@@ -488,93 +434,33 @@ function orgPlansView(wire: SupplyOrgPlansWire): SupplyOrgPlans {
   return { exposed: wire.exposed ?? [], applied: wire.applied ?? null, catalogue: wire.catalogue ?? null };
 }
 
-// The unit's view as the screens stand on it: what the service answered none of stands as none, and a unit with no
-// policy row of its own inherits whatever the answer carries from above.
+// The unit's view as the screens stand on it: what the service answered none of stands as none.
 function orgView(wire: SupplyOrgWire): SupplyOrgView {
-  return {
-    inherits: wire.inherits !== false,
-    policy: policyOf(wire.policy ?? null),
-    plan: wire.plan ?? null,
-    wallet: wire.wallet ?? null,
-    available: wire.available ?? [],
-    required: wire.required ?? [],
-    usage: wire.usage ?? []
-  };
+  return { plan: wire.plan ?? null, wallet: wire.wallet ?? null, usage: wire.usage ?? [] };
 }
 
-function policyOf(policy: SupplyOrgWire["policy"]): SupplyPolicy | null {
-  if (policy === null || policy === undefined || !Array.isArray(policy.allowed) || !Array.isArray(policy.order)) return null;
-
-  return { allowed: policy.allowed, order: policy.order, memberCreditCredits: policy.memberCreditCredits ?? null, bound: policy.bound ?? [], from: policy.from ?? null };
-}
-
-// One person's supply, as the readers who may set it see it: read, written whole or taken away, every one of those
-// answered with the person as they now stand. A deployment that names no agency is refused `no-agency`, and the
-// refusal travels on for the tab to say in one line rather than fail.
-async function person(event: H3Event, method: string, parts: string[], body: Record<string, unknown>): Promise<unknown> {
+// One person's supply, as the readers who may read it see it. A deployment that names no agency is refused
+// `no-agency`, and the refusal travels on for the tab to say in one line rather than fail.
+async function person(event: H3Event, method: string, parts: string[]): Promise<unknown> {
   const user = parts.length >= 1 ? wholePathLike(parts[0]) : null;
 
-  if (user === null || parts.length !== 1) throw absent();
+  if (user === null || parts.length !== 1 || method !== "GET") throw absent();
 
-  if (method === "GET" || method === "PUT" || method === "DELETE") {
-    if (method === "PUT") {
-      const policy = policyBody(body);
-
-      if (policy === null) throw bad();
-
-      return userView(await supplyService<SupplyUserWire>(event, "PUT", `/user/${user}`, policy));
-    }
-
-    return userView(await supplyService<SupplyUserWire>(event, method, `/user/${user}`));
-  }
-
-  throw absent();
+  return userView(await supplyService<SupplyUserWire>(event, "GET", `/user/${user}`));
 }
 
 function userView(wire: SupplyUserWire): SupplyUserView {
-  return {
-    inherits: wire.inherits !== false,
-    policy: policyOf(wire.policy ?? null),
-    providers: wire.providers ?? [],
-    order: wire.order ?? []
-  };
+  return { providers: wire.providers ?? [], order: wire.order ?? [] };
 }
 
-// The platform's standing, read whole and changed in part; every change is answered with the row as it now stands.
+// The platform's money settings, read whole and changed in part; every change is answered with them as they now
+// stand.
 async function platform(event: H3Event, method: string, body: Record<string, unknown>): Promise<unknown> {
   if (method === "GET") return platformView(await supplyService<SupplyPlatformWire>(event, "GET", "/platform"));
 
   if (method !== "PUT") throw absent();
 
   const asked: Record<string, unknown> = {};
-
-  if (body.allowed !== undefined || body.order !== undefined) {
-    const policy = body.allowed === undefined || body.order === undefined ? null : policyBody({ allowed: body.allowed, order: body.order });
-
-    if (policy === null) throw bad();
-
-    asked.allowed = policy.allowed;
-    asked.order = policy.order;
-  }
-
-  if (body.bound !== undefined) {
-    const bound = sourceList(body.bound);
-
-    if (bound === null) throw bad();
-    asked.bound = bound;
-  }
-
-  if (body.overridable !== undefined) {
-    const overridable = sourceList(body.overridable);
-
-    if (overridable === null) throw bad();
-    asked.overridable = overridable;
-  }
-
-  if (body.orderOverridable !== undefined) {
-    if (typeof body.orderOverridable !== "boolean") throw bad();
-    asked.orderOverridable = body.orderOverridable;
-  }
 
   for (const field of ["creditsPerDollar", "reservationCredits"] as const) {
     const value = wholeValue(body[field]);
@@ -593,17 +479,13 @@ async function platform(event: H3Event, method: string, body: Record<string, unk
   return platformView(await supplyService<SupplyPlatformWire>(event, "PUT", "/platform", asked));
 }
 
-// The platform row as the screen stands on it: the default policy under one name, what a person's own setting may
-// change of it — none where the answer names none — and the money settings beside it.
+// The platform's money settings as the screen stands on them.
 function platformView(wire: SupplyPlatformWire): SupplyPlatformView {
-  if (!Array.isArray(wire.allowed) || !Array.isArray(wire.order) || wire.creditsPerDollar === undefined || wire.reservationCredits === undefined) {
+  if (wire.creditsPerDollar === undefined || wire.reservationCredits === undefined) {
     throw createError({ statusCode: 502, message: wording("supply.error.platform_read_failed") });
   }
 
   return {
-    policy: { allowed: wire.allowed, order: wire.order, memberCreditCredits: null, bound: wire.bound ?? [] },
-    overridable: wire.overridable ?? [],
-    orderOverridable: wire.orderOverridable === true,
     creditsPerDollar: wire.creditsPerDollar,
     reservationCredits: wire.reservationCredits,
     enforce: wire.enforce === true

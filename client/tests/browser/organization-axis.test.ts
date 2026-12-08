@@ -217,7 +217,7 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         await page.waitForURL((url) => url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === "supply", { timeout: 15_000 });
         await page.locator("[data-org-platform-supply]").waitFor({ timeout: 10_000 });
         await page.locator("[data-platform-plans]").waitFor({ timeout: 20_000 });
-        expect(await page.locator("[data-platform-source], [data-platform-keys], #accounts").count()).toBe(0);
+        expect(await page.locator("[data-platform-settings], [data-platform-keys], #accounts").count()).toBe(0);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
         // The plans' own add opens the plan's form at the group's heading.
@@ -226,10 +226,10 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         await page.keyboard.press("Escape");
         await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
 
-        // The platform's default policy stands on the policies page, its keys and Claude accounts on the credentials page.
+        // The platform's credit settings stand on the policies page, its keys and Claude accounts on the credentials page.
         await page.goto(`${origin}/organization?company=platform&tab=supply-policy`, { waitUntil: "load" });
         await standing(page);
-        await page.locator("[data-platform-source]").first().waitFor({ timeout: 20_000 });
+        await page.locator("[data-platform-settings]").waitFor({ timeout: 20_000 });
         expect(await overflow(page)).toBeLessThanOrEqual(0);
         await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
         await standing(page);

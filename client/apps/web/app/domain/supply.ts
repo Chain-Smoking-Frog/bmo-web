@@ -3,26 +3,21 @@ import { dayKey, toUnixSeconds } from "bmo-ui/app/domain/time";
 import { accountName } from "./nodes";
 import { countText } from "./numbers";
 
-import type { GatewayMember, PersonalSupplyKey, SupplyAppliedPlan, SupplyCataloguePlan, SupplyMe, SupplyMeSetting, SupplyOrgPlans, SupplyPlanEntry, SupplyPolicy, SpentSource, SupplyReason, SupplySource, SupplyUnit } from "#shared/supply";
+import type { GatewayMember, PersonalSupplyKey, SupplyAppliedPlan, SupplyCataloguePlan, SupplyMe, SupplyOrgPlans, SupplyPlanEntry, SupplyReason, SupplySource, SupplyUnit } from "#shared/supply";
 import type { ClaudeAccountView } from "#shared/types";
 import type { Translate } from "#shared/wording";
 import type { ComputedRef } from "vue";
 
-// Supply as the console's screens read it (docs/web.md, the supply sections): the five sources and the words each is
+// Supply as the console's screens read it (docs/web.md, the supply sections): the two sources and the words each is
 // shown by, the states a row carries, and the numbers as a person sees them. Every refusal of a write belongs to
 // the account service or the agency, and is said by the pack's sentence for its code; nothing here decides.
 
-/** The five sources, in the order the contract keys them and the screens list them; `stop` always last. */
+/** The sources, in the order a run walks them and the screens list them; `stop` always last. */
 export const SUPPLY_SOURCES: readonly { value: SupplySource; label: string }[] = [
   { value: "personal", label: "supply.label.source_personal" },
-  { value: "global", label: "supply.label.source_global" },
-  { value: "org_credits", label: "supply.label.source_org_credits" },
-  { value: "personal_credits", label: "supply.label.source_personal_credits" },
+  { value: "organisation", label: "supply.label.source_organisation" },
   { value: "stop", label: "supply.label.source_stop" }
 ];
-
-/** The sources a policy may hold, which is every one but the end of the fall. */
-export const POLICY_SOURCES: readonly { value: SupplySource; label: string }[] = SUPPLY_SOURCES.filter((one) => one.value !== "stop");
 
 /** The provider names a person's own supply stands under: the gateway roads' products, as they name themselves. */
 export const SUPPLY_ROADS: readonly { value: string; label: string }[] = [
@@ -32,23 +27,14 @@ export const SUPPLY_ROADS: readonly { value: string; label: string }[] = [
   { value: "openrouter", label: "supply.label.road_openrouter" }
 ];
 
-/** The word a source is shown by, whole from the pack; the organisation's own supply, which a run's usage names and
- * no policy does, among them. */
-export function sourceLabel(t: Translate, source: SupplySource | SpentSource): string {
-  if (source === "organisation") return t("supply.label.source_organisation");
-
+/** The word a source is shown by, whole from the pack. */
+export function sourceLabel(t: Translate, source: SupplySource): string {
   return t(SUPPLY_SOURCES.find((one) => one.value === source)?.label ?? "supply.label.source_stop");
-}
-
-/** The words for a source a policy form may set: every source but `stop`, with the order kept. */
-export function policySourceItems(t: Translate): { value: SupplySource; label: string }[] {
-  return POLICY_SOURCES.map((one) => ({ value: one.value, label: t(one.label) }));
 }
 
 /** The one line a closed source is given: which layer closed it, in the pack's words. */
 export function sourceReasonText(t: Translate, reason: SupplyReason): string {
   const keys: Record<SupplyReason, string> = {
-    "not-in-plan": "supply.label.reason_not_in_plan",
     "blocked-by-organisation": "supply.label.reason_blocked_by_organisation",
     "blocked-by-administrator": "supply.label.reason_blocked_by_administrator"
   };
@@ -137,56 +123,6 @@ export function wonText(t: Translate, price: number): string {
   return t("supply.label.won", { n: countText(price) });
 }
 
-/** The policy a form opened with, as whole values, so a save writes it as one. The platform's form carries what a
- * person's own setting may change as well: the sources left to it and whether the order is. */
-export interface PolicyDraft {
-  allowed: SupplySource[];
-  order: SupplySource[];
-  memberCreditCredits: number | null;
-  // The allowed sources the policy keeps open for every layer below it.
-  bound: SupplySource[];
-  overridable: SupplySource[];
-  orderOverridable: boolean;
-}
-
-/** The policy a form writes: the policy, and for the platform's form what a person's own setting may change of it. */
-export interface PolicyWrite extends SupplyPolicy {
-  bound: SupplySource[];
-  overridable: SupplySource[];
-  orderOverridable: boolean;
-}
-
-/** The policy a unit's or a person's form opens on: the row standing for them as it is, own or inherited — where
- * none stands at all, the contract's own opening: every payable source, in that order. The platform's form opens on
- * what its row leaves to a person as well; another's leaves nothing. */
-export function policyDraft(policy: SupplyPolicy | null, overrides: { overridable: SupplySource[]; orderOverridable: boolean } = { overridable: [], orderOverridable: false }): PolicyDraft {
-  return {
-    allowed: policy === null ? ["personal", "global", "org_credits", "personal_credits"] : [...policy.allowed],
-    order: policy === null ? ["personal", "global", "org_credits", "personal_credits", "stop"] : [...policy.order],
-    memberCreditCredits: policy?.memberCreditCredits ?? null,
-    bound: [...(policy?.bound ?? [])],
-    overridable: [...overrides.overridable],
-    orderOverridable: overrides.orderOverridable
-  };
-}
-
-/** Every source the form holds a row for, in the order it stands: the allowed first, each where the draft's own
- * order puts it, the closed after them in that order too, and `stop` last whatever the draft says. */
-export function draftRows(draft: Pick<PolicyDraft, "allowed" | "order">): SupplySource[] {
-  const named = POLICY_SOURCES.map((one) => one.value);
-  const inDraft = (order: readonly SupplySource[]): SupplySource[] => order.filter((one) => named.includes(one));
-  const rest = named.filter((one) => !draft.order.includes(one));
-  const open = new Set(draft.allowed);
-
-  return [
-    ...inDraft(draft.order).filter((one) => open.has(one)),
-    ...inDraft(draft.order).filter((one) => !open.has(one)),
-    ...rest.filter((one) => open.has(one)),
-    ...rest.filter((one) => !open.has(one)),
-    "stop"
-  ];
-}
-
 // The units a supply tab may stand for, read once where a screen needs to know whether to stand one at all
 // (docs/web.md, 「System and organisation」, the supply tab): the companies the account service's roster read gives the reader —
 // every one for the administrator, the companies whose own unit they head for anyone else, none for the rest. The
@@ -249,100 +185,28 @@ export function unitPathLabel(units: readonly SupplyUnit[], unit: SupplyUnit): s
   return names.join(" › ");
 }
 
-// The settings' supply order (docs/web.md, 「Settings」, the supply section): every source the reader's order may fall
-// through, each standing as the view says it does.
+// The settings' supply sources (docs/web.md, 「Settings」, the supply section): every source the reader's runs may go out
+// on, each standing as the view says it does.
 
-/** One row of the reader's order: a source, and how it stands. `live` rows are the order the reader shapes, on or
- * off; a locked one stands on or off as the platform holds it, its switch disabled; `stop` closes the order; a
- * `closed` row is one a layer below the platform closes, with its reason, greyed under them all. `allowed` says
- * whether the layers above the reader leave it to them at all — a source the platform locks off is not. */
-export interface OrderRow {
-  source: SpentSource;
-  kind: "live" | "stop" | "closed";
-  on: boolean;
-  locked: boolean;
-  allowed: boolean;
-  // The reader's own choice of it, where they made one.
-  own: "on" | "off" | null;
+/** One source as the reader's screen shows it: open, in the order a run walks it, or closed with the layer that
+ * closed it. */
+export interface SourceRow {
+  source: SupplySource;
+  open: boolean;
   reason: SupplyReason | null;
-  // Whether an organisation or the reader's own policy keeps the source open for them, so it stands on and locked; a
-  // source the platform keeps open reads as one the global settings fix.
-  kept: boolean;
 }
 
-/** The reader's order as its rows stand: the resolved order first, then the sources out of it the reader or the
- * platform's default leaves off — a locked one among them where the platform holds it off — then `stop`, then the
- * sources a later layer closed. The organisation's own supply stands only where the platform offers it to the reader's
- * company: in the order while it stands open, locked, and among the closed rows where a unit or the allowance closes
- * it. */
-function keptBelowPlatform(boundBy: string | undefined): boolean {
-  return boundBy !== undefined && boundBy !== "platform";
-}
-
-export function orderRows(me: Pick<SupplyMe, "order" | "sources">): OrderRow[] {
-  const states = me.sources.filter((one) => one.source !== "stop" && !(one.source === "organisation" && !one.allowed && one.reason === "blocked-by-administrator"));
-  const stateOf = (source: SpentSource) => states.find((one) => one.source === source);
-  // A source closed with no reason of a later layer's is one the platform holds off for everyone.
-  const closedByLayer = (source: SpentSource) => {
-    const one = stateOf(source);
-
-    return one !== undefined && !one.allowed && one.reason !== undefined;
-  };
-  const open = me.order.filter((one) => one !== "stop" && !closedByLayer(one));
-  const off = states.filter((one) => !open.includes(one.source) && !closedByLayer(one.source)).map((one) => one.source);
-  const ownOf = (source: SpentSource) => stateOf(source)?.own ?? null;
-  const live = (source: SpentSource, on: boolean): OrderRow => ({ source, kind: "live", on, locked: stateOf(source)?.locked === true, allowed: stateOf(source)?.allowed === true, own: ownOf(source), reason: null, kept: keptBelowPlatform(stateOf(source)?.boundBy) });
+/** The reader's sources as their rows stand: the open ones in the order a run walks them, then the ones a layer
+ * closed, each with its reason. The organisation's own supply stands only where the platform offers it to the
+ * reader's company. */
+export function sourceRows(me: Pick<SupplyMe, "order" | "sources">): SourceRow[] {
+  const shown = me.sources.filter((one) => one.source !== "stop" && !(one.source === "organisation" && !one.allowed && one.reason === "blocked-by-administrator"));
+  const open: SupplySource[] = me.order.filter((one) => one !== "stop");
 
   return [
-    ...open.map((one) => live(one, true)),
-    ...off.map((one) => live(one, false)),
-    { source: "stop", kind: "stop", on: true, locked: false, allowed: true, own: null, reason: null, kept: false },
-    ...states.filter((one) => closedByLayer(one.source)).map((one): OrderRow => ({ source: one.source, kind: "closed", on: false, locked: one.locked, allowed: false, own: one.own ?? null, reason: one.reason ?? null, kept: false }))
+    ...open.map((source): SourceRow => ({ source, open: true, reason: null })),
+    ...shown.filter((one) => !open.includes(one.source)).map((one): SourceRow => ({ source: one.source, open: false, reason: one.reason ?? null }))
   ];
-}
-
-/** Whether the order is the reader's to change: the platform leaves the order to them, and at least two sources
- * stand that their own write may name. Where the order is locked, or the layers above leave one source standing,
- * the order is settled and no control over it stands. The organisation's own supply is counted out: the service
- * places it and no write names it, so it never gives a reader an order to set. */
-export function orderIsOverridable(me: Pick<SupplyMe, "order" | "sources" | "orderLocked">): boolean {
-  if (me.orderLocked) return false;
-
-  return orderRows(me).filter((one) => one.kind === "live" && one.allowed && one.source !== "organisation").length > 1;
-}
-
-/** The reader's whole setting as its rows stand, with one change laid over it, as the account service takes it
- * (docs/boundary.md, 「Supply」; docs/accounts.md, 「How an order is resolved」): the order of every source the layers
- * above leave to them, each once and `stop` left for the service to append; and every choice they hold, on or off —
- * the one just switched among them — so a source they never chose keeps following the platform's default. The
- * service writes the choices whole, so a choice of a source a layer above closes, or one the platform locks, is sent
- * back as it stands: the service passes a choice already held, and leaving it out would erase it. Only a source the
- * reader may switch takes the change. */
-export function meSetting(rows: readonly OrderRow[], cap: number | null, change: { order?: SpentSource[]; source?: SpentSource; on?: boolean; cap?: number | null } = {}): SupplyMeSetting {
-  // The organisation's own supply is placed by the service and named in no write.
-  const named = (source: SpentSource): source is SupplySource => source !== "organisation";
-  const open = new Set(rows.filter((one) => one.kind === "live" && one.allowed).map((one) => one.source));
-  const switchable = (row: OrderRow) => open.has(row.source) && !row.locked;
-  const choiceOf = (row: OrderRow): "on" | "off" | null => (row.source === change.source && change.on !== undefined && switchable(row) ? (change.on ? "on" : "off") : row.own);
-  const held = rows.filter((one) => one.kind !== "stop" && named(one.source));
-
-  return {
-    order: (change.order ?? rows.filter((one) => one.kind === "live").map((one) => one.source)).filter((one) => open.has(one)).filter(named),
-    off: held.filter((one) => choiceOf(one) === "off").map((one) => one.source).filter(named),
-    on: held.filter((one) => choiceOf(one) === "on").map((one) => one.source).filter(named),
-    personalCreditCredits: change.cap === undefined ? cap : change.cap
-  };
-}
-
-/** A source of the order moved one place among the live rows, the order the write then carries. */
-export function movedSourceOrder(rows: readonly OrderRow[], from: number, to: number): SpentSource[] {
-  const order = rows.filter((one) => one.kind === "live").map((one) => one.source);
-  const [moved] = order.splice(from, 1);
-
-  if (moved === undefined || to < 0 || to > order.length) return rows.filter((one) => one.kind === "live").map((one) => one.source);
-  order.splice(to, 0, moved);
-
-  return order;
 }
 
 // Whose a piece of supply is (docs/web.md, 「System and organisation」, the providers tab): the platform's, one person's,

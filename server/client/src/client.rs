@@ -649,11 +649,6 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["supply", "me"]).header(OWNER_KEY, key)).await
   }
 
-  /// `PUT /supply/me`, the reader's own setting written whole.
-  pub async fn set_supply_me(&self, key: &str, ask: &SupplySettingAsk) -> Answer<SupplyView> {
-    Self::answered(self.send(Method::PUT, &["supply", "me"], ask).header(OWNER_KEY, key)).await
-  }
-
   /// `GET /supply/units`, the companies whose supply the reader holds a part of.
   pub async fn supply_units(&self, key: &str) -> Answer<SupplyUnits> {
     Self::answered(self.request(Method::GET, &["supply", "units"]).header(OWNER_KEY, key)).await
@@ -663,26 +658,6 @@ impl AccountClient {
   pub async fn supply_org(&self, unit: i64, key: &str) -> Answer<SupplyOrgView> {
     Self::answered(self.request(Method::GET, &["supply", "org", &unit.to_string()]).header(OWNER_KEY, key))
       .await
-  }
-
-  /// `PUT /supply/org/{unit}`.
-  pub async fn set_supply_org(&self, unit: i64, key: &str, ask: &SupplyPolicyAsk) -> Answer<SupplyOrgView> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["supply", "org", &unit.to_string()], ask)
-        .header(OWNER_KEY, key),
-    )
-    .await
-  }
-
-  /// `DELETE /supply/org/{unit}`: the policy taken away, the unit inheriting again.
-  pub async fn clear_supply_org(&self, unit: i64, key: &str) -> Answer<SupplyOrgView> {
-    Self::answered(
-      self
-        .request(Method::DELETE, &["supply", "org", &unit.to_string()])
-        .header(OWNER_KEY, key),
-    )
-    .await
   }
 
   /// `GET /supply/org/{unit}/plans`.
@@ -743,21 +718,6 @@ impl AccountClient {
   /// `GET /supply/user/{user}`.
   pub async fn supply_user(&self, user: &str, key: &str) -> Answer<SupplyUserView> {
     Self::answered(self.request(Method::GET, &["supply", "user", user]).header(OWNER_KEY, key)).await
-  }
-
-  /// `PUT /supply/user/{user}`.
-  pub async fn set_supply_user(
-    &self,
-    user: &str,
-    key: &str,
-    ask: &SupplyPolicyAsk,
-  ) -> Answer<SupplyUserView> {
-    Self::answered(self.send(Method::PUT, &["supply", "user", user], ask).header(OWNER_KEY, key)).await
-  }
-
-  /// `DELETE /supply/user/{user}`.
-  pub async fn clear_supply_user(&self, user: &str, key: &str) -> Answer<SupplyUserView> {
-    Self::answered(self.request(Method::DELETE, &["supply", "user", user]).header(OWNER_KEY, key)).await
   }
 
   /// `GET /supply/platform`.

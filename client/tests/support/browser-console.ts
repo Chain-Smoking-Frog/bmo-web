@@ -1405,7 +1405,7 @@ function credentialsAnswer(request: Request): Record<string, unknown> {
   const unit = Number(new URL(request.url).searchParams.get("unit") ?? "");
   const person = Number(new URL(request.url).searchParams.get("account") ?? "") || Number(request.headers.get("owner-key") ?? "") || null;
   const item = (reference: string, provider: string, kind: string, name: string | null, place: number, state: string, owner: Record<string, unknown>, closed: string | null = null) => ({
-    reference, provider, kind, name, place, lendable: false, state, ownerAccount: null, ownerUnit: null, ...owner, closed
+    reference, provider, kind, name, place, state, ownerAccount: null, ownerUnit: null, ...owner, closed
   });
   const ofUnit = { owner: "unit", ownerUnit: CREDENTIAL_UNIT };
 

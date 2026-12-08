@@ -123,35 +123,6 @@ export function textValue(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
 }
 
-// The source keys, and the policy a body names: an array of these keys, `stop` last where it stands.
-const SUPPLY_SOURCES = ["personal", "global", "org_credits", "personal_credits", "stop"] as const;
-
-export function sourceList(value: unknown): string[] | null {
-  if (!Array.isArray(value) || !value.every((one) => typeof one === "string" && (SUPPLY_SOURCES as readonly string[]).includes(one))) return null;
-
-  const seen = new Set<string>(value);
-
-  return seen.size === value.length ? (value as string[]) : null;
-}
-
-// The policy a `PUT` of a unit's or a person's policy or the platform's takes: `allowed` and `order`, which must
-// both stand, and the cap — written as a whole number or as nothing at all. Anything else is a bad request that
-// reaches no service; whether a named source is allowed at all is the service's call, not this relay's, and the
-// service passes over `personal` in `allowed` and `bound`, which the personal-account rule alone governs.
-export function policyBody(body: Record<string, unknown>): { allowed: string[]; order: string[]; bound: string[]; memberCreditCredits: number | null } | null {
-  const allowed = sourceList(body.allowed);
-  const order = sourceList(body.order);
-  const bound = body.bound === undefined ? [] : sourceList(body.bound);
-
-  if (allowed === null || order === null || bound === null) return null;
-
-  if (body.memberCreditCredits === undefined || body.memberCreditCredits === null) return { allowed, order, bound, memberCreditCredits: null };
-
-  const cap = wholeValue(body.memberCreditCredits);
-
-  return cap === null ? null : { allowed, order, bound, memberCreditCredits: cap };
-}
-
 /** The kind a plan is sold to, read from a body; anything else is none. */
 export function sourceScope(value: unknown): "personal" | "organisation" | null {
   return value === "personal" || value === "organisation" ? value : null;

@@ -5140,19 +5140,17 @@ app_permissions:
 # credential stands in, and the sentences every refusal and question is said in.
 supply:
   title:
+    platform_settings: 크레딧 설정
     ledger: "장부"
     platform_keys: "플랫폼 공급 키"
     logins: 공급 로그인
     keys: 공급 키
-    order: 공급 순서
     sources: 공급원
     usage: 이번 달 사용량
     policy: 공급 정책
-    platform_policy: 플랫폼 기본 정책
     audit: 감사 기록
     key_add: 공급 키 추가
     credit_grant: 크레딧 부여
-    policy_set: 공급 정책 설정
     plan_add: 플랜 추가
     plan_edit: 플랜 편집
     plan_applied: 적용 플랜
@@ -5162,32 +5160,19 @@ supply:
     accounts_rule: 개인 공급
     credentials: "AI 계정·키"
   label:
-    cap_follows: "위를 따름"
+    sources_none: 공급원 없음
+    source_platform: 플랫폼 자체
     platform_keys_none: "파일에서 키를 읽는 공급자 없음"
-    personal_credits: "개인 크레딧"
-    personal_granted: "{amount}를 부여했습니다."
     note: 로그인과 키의 값은 이 화면에 나타나지 않습니다. 이름과 상태만 보입니다.
     tab: 공급
     plans: 플랜
     plans_none: 플랜 없음
     credits: 크레딧
     source_personal: 개인 공급
-    source_global: 전역 공급
-    source_org_credits: 조직 크레딧
-    source_personal_credits: 개인 크레딧
     source_organisation: 조직 공급
     source_stop: 중단
-    reason_not_in_plan: 계획에 없음
     reason_blocked_by_organisation: 조직에서 막음
     reason_blocked_by_administrator: 플랫폼 관리자가 막힘
-    locked: 전역 설정으로 고정
-    platform_off: 전역 설정으로 꺼짐
-    overridable: 개인 설정 허용
-    fixed: 고정
-    order: 순서
-    source_on: 켜짐
-    source_off: 꺼짐
-    monthly_cap: 월 상한
     owner_shared: 공용
     owner_personal: "개인 · {name}"
     owner_unit: 조직
@@ -5223,18 +5208,9 @@ supply:
     login_none: 로그인 안 됨
     usage_exhausted: 사용량 전부 소진됨
     refused: 키 거부됨
-    personal_credit_cap: 개인 크레딧 월 상한
-    cap_none: 상한 없음
     usage_none: 사용량 없음
-    global_remaining: 계획 남은 공급
-    personal_balance: 개인 크레딧 잔액
-    plan_none: 계획 없음
     credits_count: "{n} 크레딧"
     won: "{n}원"
-    policy: 정책
-    follows_above: 상위 조직을 따름
-    follows_unit: 조직을 따름
-    member_credit_cap: 개인 크레딧 월 상한
     price: 가격
     price_whole: 한 주기 가격, 원 단위
     period: 주기
@@ -5282,9 +5258,6 @@ supply:
     local_ai_withheld: "조직에서 로컬 AI 추가를 허용하지 않습니다."
     local_ai_address_note: "내 PC에서 닿는 주소입니다. localhost는 내 PC를 뜻합니다."
     local_ai_no_key: "키 없음"
-    keep_open: 하위에서 유지
-    kept_open_above: 상위 조직이 유지
-    kept_open: 조직이 유지
     accounts_rule: 개인 공급 사용
     accounts_both: 허용
     accounts_shared: 금지
@@ -5300,8 +5273,6 @@ supply:
     login_again: 로그인
     key_add: 공급 키 추가
     open_store: 비밀 보관함으로
-    policy_set: 정책 설정
-    policy_delete: 정책 삭제
     credit_grant: 크레딧 부여
     grant: 부여
     plan_add: 플랜 추가
@@ -5313,13 +5284,9 @@ supply:
     records: "크레딧 기록"
     login_switch: "{name} 공급 로그인 켜기"
     key_switch: "{name} 공급 키 켜기"
-    source_switch: "{name} 공급 사용"
-    source_overridable: "{name} 개인 설정 허용"
-    order_overridable: 순서 개인 설정 허용
     plan_exposed: "{name} 노출"
     local_ai_switch: "{name} 켜기"
     local_ai_remove: "{name} 삭제"
-    source_keep_open: "{name} 하위에서 유지"
   status:
     loading: 공급 정보 불러오는 중…
     secrets_loading: 내 비밀 불러오는 중…
@@ -5331,9 +5298,6 @@ supply:
     login_delete_effect: 이 로그인을 쓰던 실행은 공급 순서의 다음을 따릅니다.
     key_delete: "{name} 공급 키를 삭제할까요?"
     key_delete_effect: 비밀 자체는 보관함에 남고, 이 키로 서던 공급만 사라집니다.
-    policy_delete: 공급 정책을 삭제할까요?
-    policy_delete_effect: 이 조직은 상위 조직의 정책을 따릅니다.
-    policy_delete_effect_user: 이 사람은 소속 조직의 정책을 따릅니다.
     plan_delete: "{name} 플랜을 삭제할까요?"
     plan_delete_effect: 새로 이 플랜을 사는 사람은 없습니다.
     local_ai_delete: "로컬 AI {name}을(를) 삭제할까요?"
@@ -5344,8 +5308,6 @@ supply:
     logins_failed: 공급 로그인을 변경하지 못했습니다.
     signin_failed: 로그인을 시작하지 못했습니다.
     key_failed: 공급 키를 변경하지 못했습니다.
-    order_failed: 공급 설정을 저장하지 못했습니다.
-    policy_failed: 공급 정책을 저장하지 못했습니다.
     grant_failed: 크레딧을 부여하지 못했습니다.
     plan_failed: 플랜을 저장하지 못했습니다.
     platform_failed: 플랫폼 공급 설정을 저장하지 못했습니다.
