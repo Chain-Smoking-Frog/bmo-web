@@ -3067,7 +3067,6 @@ desktop:
     server_address: BMO サーバーのアドレス
   action:
     change_server: 変更
-    reconnect: このPCを接続し直す
     download: ダウンロード
     minimize: 最小化
     maximize: 最大化
@@ -3080,8 +3079,6 @@ desktop:
     server_change: "サーバーを変更するとアプリが再起動し、新しいサーバーでもう一度ログインするとこのPCが接続されます。"
     server_restarting: アプリを再起動します。
     update_install: "バージョン {version} をインストールしてアプリを再起動します。"
-    reconnect_ask: このPCの接続を切って最初から接続し直しますか？
-    reconnect_effect: "アプリが再起動し、アプリでもう一度ログインするとこのPCが再び接続されます。"
     step_install: インストーラーをダウンロードしてインストールします。
     step_open: "デスクトップアプリを開くと、アプリのウィンドウにログイン画面が開きます。"
     step_sign_in: "アプリのウィンドウで自分のアカウントにログインすると、このPCが自分のアカウントのデバイスとして接続されます。"
@@ -3103,7 +3100,6 @@ desktop:
     settings_failed: デスクトップアプリの設定を読み込めませんでした。
     settings_unreadable: 設定ファイルを読み取れないため、変更できません。
     change_failed: 変更できませんでした。
-    reconnect_unsupported: このバージョンのアプリでは接続し直せません。アプリを最新版に更新してください。
 secrets:
   title:
     add: シークレットを追加

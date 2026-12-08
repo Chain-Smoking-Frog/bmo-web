@@ -765,14 +765,10 @@ nothing.
 - **The login screen asked for another account, `/login?account=other`,** stands for a reader signed in, signs that
   account out through the console's own sign-out and drops the ask from its address, so the login stands for the next
   account; the desktop app opens it from its 다른 계정으로 로그인 (jake's `docs/desktop.md`, 「Signing in on the app」).
-- **In the desktop app's window the login screen also offers, under the fields,** so nobody at a PC whose app stands
-  on the sign-in is left without a way on:
-  - 이 PC 다시 연결, which asks first and has the app forget this PC's connection to the server and start again on it,
-    the next sign-in connecting it anew (jake's `docs/desktop.md`, 「Connecting this PC again」); an app too old to
-    offer it is said so, with the update as the way on;
-  - 서버 변경, which opens the server's address as the app holds it, changed with 변경 as the settings' 데스크탑 row
-    changes it, the app starting again on the new server.
-  In a browser none of this stands.
+- **In the desktop app's window the login screen also offers 서버 변경, under the fields,** so nobody at a PC whose
+  app stands on the sign-in is left without a way on: it opens the server's address as the app holds it, changed with
+  변경 as the settings' 데스크탑 row changes it, the app starting again on the new server. In a browser it does not
+  stand.
 - **A login named in the login screen's address, as `name`, stands filled in 아이디,** as the join page hands over
   the login it just made (「The join page」); the password is never carried in an address.
 - **The next login returns to the screen the tab was on,** its address carried in the login screen's
@@ -11315,7 +11311,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
   channel, `updateChannel`, with `value`, `stable`, `preview` or `nightly`, and the server, `consoleUrl`, with
   `value`, the address as entered; `desktop_pairing`, which answers the code of the pairing the app holds open, none
   where it holds none; `desktop_session`, which tells the app which account is signed in, by its user id, or that
-  nobody is; `reconnect`; `update`, which reads the version of the update the app keeps, null while it keeps none;
+  nobody is; `update`, which reads the version of the update the app keeps, null while it keeps none;
   `install_update`, which has the app install it now; and the window's own minimise, maximise toggle, close, start
   dragging and maximised state.
 - **The app connects the account signed in on it** (jake's `docs/desktop.md`, 「Signing in on the app」). On every

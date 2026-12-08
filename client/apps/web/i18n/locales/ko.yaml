@@ -3072,7 +3072,6 @@ desktop:
     server_address: BMO 서버 주소
   action:
     change_server: 변경
-    reconnect: 이 PC 다시 연결
     download: 다운로드
     minimize: 최소화
     maximize: 최대화
@@ -3085,8 +3084,6 @@ desktop:
     server_change: "서버를 변경하면 앱을 다시 시작하고, 새 서버에서 다시 로그인하면 이 PC가 연결됩니다."
     server_restarting: 앱을 다시 시작합니다.
     update_install: "{version} 버전을 설치하고 앱을 다시 시작합니다."
-    reconnect_ask: 이 PC의 연결을 끊고 처음부터 다시 연결할까요?
-    reconnect_effect: "앱이 다시 시작되고, 앱에서 다시 로그인하면 이 PC가 다시 연결됩니다."
     step_install: 설치 파일을 다운로드해 설치합니다.
     step_open: "데스크탑 앱을 열면 앱 창에 로그인 화면이 열립니다."
     step_sign_in: "앱 창에서 내 계정으로 로그인하면 이 PC가 내 계정의 기기로 연결됩니다."
@@ -3106,7 +3103,6 @@ desktop:
     settings_failed: 데스크탑 앱 설정을 불러오지 못했습니다.
     settings_unreadable: 설정 파일을 읽을 수 없어 변경할 수 없습니다.
     change_failed: 변경하지 못했습니다.
-    reconnect_unsupported: 이 버전의 앱에서는 다시 연결할 수 없습니다. 앱을 최신 버전으로 업데이트해 주세요.
 secrets:
   title:
     add: 비밀 추가

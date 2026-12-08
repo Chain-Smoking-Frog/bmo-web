@@ -117,13 +117,6 @@ export function changeDesktopServer(address: string): Promise<DesktopSettings> {
   return call<DesktopSettings>("change_setting", { setting: "consoleUrl", value: address });
 }
 
-/** This PC connected again through the bridge: the app forgets its connections to the server and starts again on it,
- *  connecting once an account signs in on it (jake's docs/desktop.md, 「Connecting this PC again」); an app too old to
- *  offer it refuses. */
-export function reconnectDesktop(): Promise<void> {
-  return call<void>("reconnect");
-}
-
 /** What the app answers of a pairing: the code of the one it holds open for this PC, none where it holds none. */
 interface PairingAnswer {
   pairing?: string | null;

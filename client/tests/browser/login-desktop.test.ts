@@ -8,8 +8,8 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 // The login screen in the desktop app's window (docs/web.md, 「Access」, the login screen): no code anywhere, the app
 // told nobody is signed in, and the sign-in kept and carrying the code of the pairing the app holds open, none from an
-// app too old to offer one; asked for another account, the account signed in signed out first; connecting this PC again, asked first, calling the app's reconnect, and an app too old to offer it
-// said so; the server change, the address changed through the app; and none of it in a browser. The app's bridge is stood in before the console's first script, answering as the app does and
+// app too old to offer one; asked for another account, the account signed in signed out first; no way to connect this
+// PC again offered; the server change, the address changed through the app; and none of it in a browser. The app's bridge is stood in before the console's first script, answering as the app does and
 // keeping every call. Read at a desk's width and a phone's, each press landing on what it names.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
@@ -35,13 +35,13 @@ afterAll(async () => {
 }, BROWSER_HOOK_MS);
 
 // The login screen, signed out unless `cookie` holds a session, in a browser, or in the app where `bridge` stands: the
-// app offering its pairing and the reconnect, or neither, as an older app does. Every sign-in is kept and refused, so
+// app offering its pairing, or none, as an older app does. Every sign-in is kept and refused, so
 // the screen stays.
 async function loginPage(
   width: number,
   height: number,
   phone: boolean,
-  bridge: { pairing: boolean; reconnects: boolean } | null,
+  bridge: { pairing: boolean } | null,
   opened: { path: string; cookie: string | null } = { path: "/login", cookie: null }
 ): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
@@ -54,7 +54,7 @@ async function loginPage(
 
   if (bridge !== null) {
     await context.addInitScript(
-      ([pairing, reconnects, code, server]) => {
+      ([pairing, code, server]) => {
         const calls: [string, unknown][] = [];
         let consoleUrl: string = server;
         const view = () => ({ switches: [], updateChannel: "preview", consoleUrl, version: "1.0.0-beta.4", unreadable: null, windowControls: "console" });
@@ -73,9 +73,6 @@ async function loginPage(
                 case "desktop_session":
                   if (!pairing) throw "Command desktop_session not found";
                   return { pairing: null };
-                case "reconnect":
-                  if (!reconnects) throw "Command reconnect not found";
-                  return null;
                 case "change_setting":
                   if (args?.setting === "consoleUrl") consoleUrl = String(args.value);
                   return view();
@@ -86,7 +83,7 @@ async function loginPage(
           }
         });
       },
-      [bridge.pairing, bridge.reconnects, CODE, SERVER] as const
+      [bridge.pairing, CODE, SERVER] as const
     );
   }
 
@@ -119,8 +116,8 @@ async function press(page: Page, target: Locator, phone: boolean): Promise<void>
 
 describe.skipIf(!origin || !touchReady())("the login screen in the desktop app's window", () => {
   for (const [width, height, phone] of SIZES) {
-    test(`signs in with the app's pairing, shows no code, and connects this PC again once asked, at ${width}px`, async () => {
-      const { context, page } = await loginPage(width, height, phone, { pairing: true, reconnects: true });
+    test(`signs in with the app's pairing, shows no code, and offers no reconnecting of this PC, at ${width}px`, async () => {
+      const { context, page } = await loginPage(width, height, phone, { pairing: true });
 
       try {
         await page.locator("[data-login-desktop]").waitFor({ timeout: 15_000 });
@@ -136,13 +133,7 @@ describe.skipIf(!origin || !touchReady())("the login screen in the desktop app's
         // In the app the login is kept, so a start the app's update makes keeps the PC attached.
         expect(signIns).toEqual([{ name: "tester", password: "fixture-password-1", remember: true, desktopPairing: CODE }]);
 
-        await press(page, page.locator("[data-login-reconnect]"), phone);
-
-        const asked = page.getByRole("dialog");
-
-        await asked.getByText(wording("desktop.message.reconnect_ask"), { exact: true }).waitFor({ timeout: 10_000 });
-        await press(page, asked.getByRole("button", { name: wording("desktop.action.reconnect"), exact: true }), phone);
-        await page.waitForFunction(() => ((window as Window & { __testCalls?: [string, unknown][] }).__testCalls ?? []).some(([command]) => command === "reconnect"), null, { timeout: 10_000 });
+        expect(await page.locator("[data-login-reconnect]").count()).toBe(0);
         expect(await page.locator("[data-login-desktop-failure]").count()).toBe(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       } finally {
@@ -150,8 +141,8 @@ describe.skipIf(!origin || !touchReady())("the login screen in the desktop app's
       }
     }, 90_000);
 
-    test(`says an app too old to connect again so, and changes the server through the app, at ${width}px`, async () => {
-      const { context, page } = await loginPage(width, height, phone, { pairing: false, reconnects: false });
+    test(`changes the server through an app too old to pair, at ${width}px`, async () => {
+      const { context, page } = await loginPage(width, height, phone, { pairing: false });
 
       try {
         await page.locator("[data-login-desktop]").waitFor({ timeout: 15_000 });
@@ -163,12 +154,6 @@ describe.skipIf(!origin || !touchReady())("the login screen in the desktop app's
         await press(page, page.getByRole("button", { name: wording("app.action.login"), exact: true }), phone);
         await page.getByText(wording("app.error.wrong_credentials"), { exact: true }).waitFor({ timeout: 10_000 });
         expect(signIns).toEqual([{ name: "tester", password: "fixture-password-1", remember: true }]);
-
-        await press(page, page.locator("[data-login-reconnect]"), phone);
-        await press(page, page.getByRole("dialog").getByRole("button", { name: wording("desktop.action.reconnect"), exact: true }), phone);
-        await page.locator("[data-login-desktop-failure]").getByText(wording("desktop.error.reconnect_unsupported"), { exact: true }).waitFor({ timeout: 10_000 });
-        // The question gone from over the page, as a hand waits for it to go before pressing on.
-        await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
 
         await press(page, page.locator("[data-login-server]"), phone);
 
@@ -196,7 +181,7 @@ describe.skipIf(!origin || !touchReady())("the login screen in the desktop app's
     expect(answer.ok).toBe(true);
 
     const cookie = answer.headers.get("set-cookie")!.split(";")[0]!;
-    const { context, page } = await loginPage(412, 915, true, { pairing: true, reconnects: true }, { path: "/login?account=other&to=%2Fsettings", cookie });
+    const { context, page } = await loginPage(412, 915, true, { pairing: true }, { path: "/login?account=other&to=%2Fsettings", cookie });
 
     try {
       await page.waitForURL((url) => url.pathname.endsWith("/login") && !url.searchParams.has("account"), { timeout: 15_000 });
