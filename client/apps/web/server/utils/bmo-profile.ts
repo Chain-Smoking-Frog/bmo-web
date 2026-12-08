@@ -2,11 +2,12 @@ import sharp from "sharp";
 
 import { wording } from "#shared/wording";
 
-import { AccountRefusal, bmoPictureOf, dropLentPicture, lentPictureOf, lentPictures, setOwnBmoPicture, shownName, standingBmoOf, userOf } from "./account-service";
+import { AccountRefusal, bmoPictureOf, dropLentPicture, lentPictureOf, lentPictures, platformAdministrator, setOwnBmoPicture, shownName, standingBmoOf, userOf } from "./account-service";
 import { agency, agencyCall } from "./agency";
 import { agentNumbers } from "./agent-numbers";
 import { filedAccount } from "./agent-ownership";
 import { avatarRows, receiverNamed, receiverPicture } from "./avatars";
+import { ownerHeaders } from "./owner-key";
 import { receiver, receiverCall, receiverRoute } from "./receiver";
 
 import type { OwnBmoView, ProfileSource } from "#shared/bmo-profile";
@@ -62,6 +63,15 @@ export function callNamesOn(aliases: string | null | undefined): string[] {
  * since nothing lends a BMO a picture (docs/web.md, 「Profile photos」). */
 export function pictureAct(from: ProfileSource): "set" | "drop" {
   return from === "own" ? "set" : "drop";
+}
+
+// A person's change to their BMO's picture carries that person in `Owner-Key`, with their own role as the relation
+// check answers it, and the receiver lets it through where they hold `editor` on the BMO's supervisor, as its owner
+// does. A check that cannot be asked holds no administrator's role.
+async function pictureGrant(user: number): Promise<Record<string, string>> {
+  const administrator = await platformAdministrator(user).catch(() => false);
+
+  return ownerHeaders({ name: `u${user}`, id: user, administrator });
 }
 
 function personName(user: number, person: { name: string; fullName: string } | null): string {
@@ -128,7 +138,7 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
     const path = `/avatars/agent/${encodeURIComponent(own.name)}`;
 
     if (pictureAct(standing.picture.from) === "drop") {
-      await dropPicture(path);
+      await dropPicture(path, await pictureGrant(user));
 
       return;
     }
@@ -137,19 +147,14 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
     const form = new FormData();
 
     form.set("picture", new Blob([new Uint8Array(picture.bytes)], { type: picture.type }), "bmo");
-    // Under the deployment's own grant, as `dropPicture` says.
-    await receiverRoute(path, { method: "PUT", body: form });
+    await receiverRoute(path, { method: "PUT", body: form, headers: await pictureGrant(user) });
   });
 }
 
-// A BMO's picture taken off the receiver, none standing there already being the same. The calls on the receiver's kept
-// BMO pictures name no account: they are the deployment's own platform grant, which the receiver judges by no one's
-// standing (its docs/receiver.md, 「Who governs a room」). The account service has already decided what a person's BMO
-// wears, and the picture is the console's to apply to that BMO. Naming the person would be refused: the receiver lets
-// an agent's picture be set by whoever holds `admin` on `agency/supervisor:<name>`, and the owner tuple the agency
-// writes gives the person `owner` alone, `admin` being held only by whoever governs them.
-async function dropPicture(path: string): Promise<void> {
-  await receiverRoute(path, { method: "DELETE" }).catch((error: unknown) => {
+// A BMO's picture taken off the receiver, none standing there already being the same, under the headers given: the
+// person's own grant for their change, or none for the move at start, which acts for no person.
+async function dropPicture(path: string, headers: Record<string, string>): Promise<void> {
+  await receiverRoute(path, { method: "DELETE", headers }).catch((error: unknown) => {
     if ((error as { statusCode?: number }).statusCode !== 404) throw error;
   });
 }
@@ -262,7 +267,9 @@ export async function carryBmoPictures(): Promise<BmoPictureTally> {
       if (worn === null) throw new Error(`the receiver serves no picture under ${number}`);
 
       if ((await Promise.all(lent.map((one) => samePicture(worn.bytes, one.bytes)))).some(Boolean)) {
-        await dropPicture(`/avatars/agent/${encodeURIComponent(supervisor.name)}`);
+        // The one call on a BMO's picture that names no account: this move acts for no person, so it goes under the
+        // deployment's own platform grant (docs/web.md, 「A person's BMO profile on the agency and the receiver」).
+        await dropPicture(`/avatars/agent/${encodeURIComponent(supervisor.name)}`, {});
         tally.dropped += 1;
         continue;
       }

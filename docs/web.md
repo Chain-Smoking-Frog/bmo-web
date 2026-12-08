@@ -9949,16 +9949,18 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   its sender number not yet in place takes it at the person's next sign-in. The persona is no part of the profile: it is the
   supervisor's own, set on its pieces, and the console writes none. The picture is the profile's: set from the person's own, and taken
   away where none of their own stands, since a company lends none, so a picture set on the agent's own page gives way
-  to the profile's at the next of those moments. The console sets and takes it away on the receiver as the deployment's
-  own grant, naming no account, since the account service has already decided it and the person owns their BMO
-  without governing it, which the receiver's picture rule asks.
+  to the profile's at the next of those moments. The console sets and takes it away on the receiver for the person
+  it applies to, named in `Owner-Key`, whom the receiver lets through as one who edits the BMO, which its owner
+  does.
 - **Each time the console's server starts, a picture set on a person's own BMO's agent page moves into the profile.**
   The picture the receiver keeps under the BMO's number, marked as the console's, is compared by its pixels with each
   company's once lent picture the account service still keeps (`docs/accounts.md`, 「A person's BMO profile」): one
   alike is taken off the receiver; any other is registered as the person's own BMO picture, so it stays worn. Where
   the person may not personalise their BMO, the picture cannot stand in the profile and is left on the receiver as
   it is. A BMO whose own picture already stands is left alone. The lent pictures are taken away after a pass in
-  which nothing failed. The log reads `bmo pictures:` with the counts carried, dropped, withheld and failed.
+  which nothing failed. The log reads `bmo pictures:` with the counts carried, dropped, withheld and failed. This
+  move acts for no person, so a picture it takes off the receiver goes as the deployment's own grant, naming no
+  account: the one call on a BMO's picture that does.
 - **A part the agency or the receiver refuses is written to the console's log,** and the act that set it off goes on;
   the call names and the label are written apart, so a refusal of one leaves the other standing. The next of those
   moments applies it again.

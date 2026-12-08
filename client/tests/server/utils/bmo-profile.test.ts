@@ -64,10 +64,12 @@ const agency = standIn("AGENCY", (call) => {
 const receiver = standIn("RECEIVER", (call) => {
   if (call.method === "GET" && call.path === "/default-answerer") return answer({ supervisor: "agent-a" });
   if (call.method === "GET" && call.path === "/supervisors/u12/rooms") return answer({ items: [{ id: 42, title: "Person D", named: false, alone: true }], more: false });
-  // As the receiver judges an agent's picture: a call naming an account is refused, the person owning their BMO
-  // without governing it, and the deployment's own grant, naming none, is taken.
+  // As the receiver judges an agent's picture: account 12 owns u12, so edits it, and is let through; any other
+  // account named is refused; a call naming none is the deployment's own grant.
   if (call.path === "/avatars/agent/u12") {
-    return call.headers?.["owner-key"] === undefined ? new Response(null, { status: 204 }) : answer({ code: "picture-forbidden", error: "forbidden" }, 403);
+    const key = call.headers?.["owner-key"];
+
+    return key === undefined || key === "12" ? new Response(null, { status: 204 }) : answer({ code: "picture-forbidden", error: "forbidden" }, 403);
   }
   if (call.method === "GET" && call.path === "/rooms") return answer({ items: [{ id: 42 }], more: false });
   if (call.method === "GET" && call.path === "/rooms/42/own-number?agentName=u12") return answer({ number: 77 });
@@ -114,9 +116,8 @@ describe("a company's default applied to a person's BMO", () => {
       ["PATCH", "/supervisors/u12", { aliases: ["Dear", "dear-b"] }]
     ]);
     expect(ownTitles("Person D", "Dear").label).toBe(wording("account.label.own_bmo", { name: "Person D", agent: "Dear" }));
-    // The picture is dropped under the deployment's own grant, naming no account: the person owns their BMO without
-    // governing it, so the receiver would refuse a call naming them.
-    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([["DELETE", undefined, undefined]]);
+    // The picture is dropped for the person whose BMO it is, named in `Owner-Key` under their own role.
+    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([["DELETE", "12", "member"]]);
     // No persona is written: it is the supervisor's own.
     expect(agency.asked.some((one) => one.method === "PATCH" && one.path.endsWith("/settings"))).toBe(false);
   });
@@ -143,14 +144,14 @@ describe("a company's default applied to a person's BMO", () => {
     expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => one.method)).toEqual(["DELETE"]);
   });
 
-  test("wears the picture set on the BMO itself, set under the deployment's own grant", async () => {
+  test("wears the picture set on the BMO itself, for the person whose BMO it is", async () => {
     fresh();
     supervisors = [own(ownTitles("Person D", "Dear").label, "Dear,dear-b")];
     profile = standing({ personalize: true, picture: { from: "own" }, own: { callNames: [], picture: true } });
 
     await standOwnBmo(12, { profile: true });
 
-    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([["PUT", undefined, undefined]]);
+    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([["PUT", "12", "member"]]);
   });
 
   test("writes no persona on the agency: the persona is the supervisor's own", async () => {
@@ -247,6 +248,8 @@ describe("each own BMO's picture moved at the start", () => {
 
     expect(await carryBmoPictures()).toEqual({ carried: 0, dropped: 1, withheld: 0, failed: 0 });
     expect(writes(receiver)).toEqual([["DELETE", "/avatars/agent/u12", null]]);
+    // The move acts for no person: the one call on a BMO's picture under the deployment's own grant.
+    expect(receiver.asked.find((one) => one.method === "DELETE")?.headers?.["owner-key"]).toBeUndefined();
     expect(writes(service).filter(([method]) => method === "DELETE")).toEqual([["DELETE", "/lent-pictures/3", null]]);
   });
 
