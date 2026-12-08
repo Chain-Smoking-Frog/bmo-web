@@ -5582,7 +5582,6 @@ removal:
       unit_attributes: 组织属性
       unit_pictures: "组织照片"
       unit_kinds: 组织类型
-      company_agents: 公司主管头像
       supervisors: 主管
       role_agents: 角色智能体
       repositories: 仓库

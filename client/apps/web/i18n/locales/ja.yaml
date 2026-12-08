@@ -5582,7 +5582,6 @@ removal:
       unit_attributes: 組織の属性
       unit_pictures: "組織の写真"
       unit_kinds: 組織の種類
-      company_agents: 会社のスーパーバイザー写真
       supervisors: スーパーバイザー
       role_agents: 役割エージェント
       repositories: リポジトリ

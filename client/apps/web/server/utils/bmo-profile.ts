@@ -1,8 +1,12 @@
+import sharp from "sharp";
+
 import { wording } from "#shared/wording";
 
-import { bmoPictureOf, platformAdministrator, shownName, standingBmoOf, userOf } from "./account-service";
+import { AccountRefusal, bmoPictureOf, dropLentPicture, lentPictureOf, lentPictures, platformAdministrator, setOwnBmoPicture, shownName, standingBmoOf, userOf } from "./account-service";
+import { agentFaces } from "./agent-faces";
 import { agency, agencyCall } from "./agency";
 import { filedAccount } from "./agent-ownership";
+import { avatarRows, receiverNamed, receiverPicture } from "./avatars";
 import { ownerHeaders } from "./owner-key";
 import { receiver, receiverCall, receiverRoute } from "./receiver";
 
@@ -175,31 +179,118 @@ export function standOwnBmos(users: readonly number[]): void {
   })();
 }
 
+/** What the start pass did with the pictures the persons' own BMOs wore on the receiver. */
+export interface BmoPictureTally {
+  // Set on the BMO's agent page and now registered in the person's BMO profile.
+  carried: number;
+  // A company's once lent picture, taken off the receiver.
+  dropped: number;
+  // Set on the BMO's agent page for a person who may not personalise their BMO, so it cannot stand in the profile and
+  // is left on the receiver as it is.
+  withheld: number;
+  // Not read or not written; the lent pictures are kept for the next start.
+  failed: number;
+}
+
+// How far apart two pictures' pixels may be, on average over every channel of every pixel out of 255, and still be
+// one picture: the receiver keeps a picture re-encoded, so the bytes differ though the pixels barely do.
+const ALIKE = 8;
+
+interface Pixels {
+  data: Uint8Array;
+  width: number;
+  height: number;
+}
+
+// A picture's pixels laid on white, as the receiver lays a picture before it keeps it; null where it is no picture.
+async function pixelsOf(bytes: Uint8Array): Promise<Pixels | null> {
+  try {
+    const { data, info } = await sharp(bytes).flatten({ background: "#ffffff" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+
+    return { data, width: info.width, height: info.height };
+  } catch {
+    return null;
+  }
+}
+
+/** Whether two pictures show the same pixels, one perhaps re-encoded. */
+export async function samePicture(one: Uint8Array, two: Uint8Array): Promise<boolean> {
+  const [a, b] = await Promise.all([pixelsOf(one), pixelsOf(two)]);
+
+  if (a === null || b === null || a.width !== b.width || a.height !== b.height || a.data.length !== b.data.length) return false;
+
+  let apart = 0;
+
+  for (let at = 0; at < a.data.length; at += 1) apart += Math.abs(a.data[at]! - b.data[at]!);
+
+  return apart / a.data.length <= ALIKE;
+}
+
 /**
- * Every account's own BMO that wears no picture of its own taken off the receiver: a company's default picture was once
- * applied to a BMO with none, and nothing lends one now. Answers how many were read and dropped; a BMO whose profile
- * cannot be read is left as it is and counted.
+ * Each account's own BMO's picture moved to where it now lives, once at every start (docs/web.md, 「Profile photos」).
+ * A picture set on the BMO's agent page stood only on the receiver, under the BMO's person number; one that is a
+ * company's once lent picture is taken off, and any other is registered in the person's BMO profile, so a BMO wears
+ * the picture registered for it and nothing else. A BMO whose profile's own picture stands is left as it is. The lent
+ * pictures are taken away after a pass in which nothing failed, and not before, so a later start still tells them.
+ * Throws where the supervisors, the receiver's pictures or the lent pictures cannot be read at all.
  */
-export async function dropLentPictures(): Promise<{ dropped: number; failed: number }> {
+export async function carryBmoPictures(): Promise<BmoPictureTally> {
+  const tally: BmoPictureTally = { carried: 0, dropped: 0, withheld: 0, failed: 0 };
+
+  if (!receiverNamed()) return tally;
+
+  const companies = await lentPictures();
+  const lent = await Promise.all(companies.map((company) => lentPictureOf(company)));
   const page = await agencyCall(agency().GET("/supervisors"));
-  const tally = { dropped: 0, failed: 0 };
+  // The receiver answers whether it is reached here, since its list of pictures read below stops at the first failure.
+  await receiverCall(receiver().GET("/avatars", { params: { query: { limit: 1 } } }));
+  const set = new Set((await avatarRows()).filter((row) => row.kind === "person" && row.set).map((row) => row.id));
+  const faces = await agentFaces();
 
   for (const supervisor of page.items) {
     const user = filedAccount(supervisor);
 
     if (user === null || supervisor.name !== `u${user}`) continue;
 
+    const number = faces.find((face) => face.name === supervisor.name)?.personId ?? null;
+
+    if (number === null || !set.has(number)) continue;
+
     try {
       const standing = await standingBmoOf(user);
 
       if (pictureAct(standing.picture.from) === "set") continue;
 
-      await dropPicture(user, `/avatars/agent/${encodeURIComponent(supervisor.name)}`);
-      tally.dropped += 1;
+      const worn = await receiverPicture("person", number);
+
+      if (worn === null) throw new Error(`the receiver serves no picture under ${number}`);
+
+      if ((await Promise.all(lent.map((one) => samePicture(worn.bytes, one.bytes)))).some(Boolean)) {
+        await dropPicture(user, `/avatars/agent/${encodeURIComponent(supervisor.name)}`);
+        tally.dropped += 1;
+        continue;
+      }
+
+      if (!standing.personalize) {
+        tally.withheld += 1;
+        continue;
+      }
+
+      await setOwnBmoPicture(user, { bytes: worn.bytes, type: worn.type }, { key: String(user) });
+      tally.carried += 1;
     } catch (error) {
-      console.error(`account ${user}: its BMO's lent picture could not be dropped: ${String(error)}`);
+      if (error instanceof AccountRefusal && error.code === "personalize-withheld") {
+        tally.withheld += 1;
+        continue;
+      }
+
+      console.error(`account ${user}: its BMO's picture could not be moved: ${String(error)}`);
       tally.failed += 1;
     }
+  }
+
+  if (tally.failed === 0) {
+    for (const company of companies) await dropLentPicture(company);
   }
 
   return tally;

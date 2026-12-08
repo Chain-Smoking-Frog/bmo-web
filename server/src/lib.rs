@@ -19,6 +19,7 @@ pub mod import;
 pub mod invites;
 pub mod issued;
 pub mod lang;
+pub mod lent_pictures;
 pub mod lines;
 pub mod machine_shares;
 pub mod machines;

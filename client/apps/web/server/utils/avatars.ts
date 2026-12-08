@@ -20,8 +20,8 @@ export function isAvatarKind(value: unknown): value is AvatarKind {
 // page of this size walks it in a few calls.
 const AVATAR_PAGE = 200;
 
-// Whether the settings name the receiver: where they do not, no call is made and every screen stands its letters.
-function receiverNamed(): boolean {
+/** Whether the settings name the receiver: where they do not, no call is made and every screen stands its letters. */
+export function receiverNamed(): boolean {
   return unitAt("RECEIVER") !== null;
 }
 

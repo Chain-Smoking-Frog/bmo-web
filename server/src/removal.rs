@@ -246,10 +246,6 @@ fn unit_kinds(ids: &[i32]) -> Vec<Kind> {
     kind("roles", vec![Rows::new("company_roles", format!(r#""company_id" IN ({numbers})"#))]),
     kind("unit-kinds", vec![Rows::new("unit_kinds", format!(r#""company_id" IN ({numbers})"#))]),
     kind(
-      "company-agents",
-      vec![Rows::new("company_agents", format!(r#""company_id" IN ({numbers})"#))],
-    ),
-    kind(
       "unit-tree-edits",
       vec![Rows::new("unit_tree_edits", format!(r#""unit_id" IN ({numbers})"#))],
     ),

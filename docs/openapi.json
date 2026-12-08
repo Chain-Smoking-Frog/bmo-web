@@ -976,7 +976,7 @@
         "type": "object"
       },
       "CompanyAgent": {
-        "description": "A company's default for its people's BMOs (docs/accounts.md, 「A person's BMO profile」): its name, the names\nthat call it and whether it keeps a picture. A name absent and no call names are none set.",
+        "description": "A company's default for its people's BMOs (docs/accounts.md, 「A person's BMO profile」): its name, the names\nthat call it; it lends no picture. A name absent and no call names are none set.",
         "properties": {
           "callNames": {
             "items": {
@@ -989,14 +989,10 @@
               "string",
               "null"
             ]
-          },
-          "picture": {
-            "type": "boolean"
           }
         },
         "required": [
-          "callNames",
-          "picture"
+          "callNames"
         ],
         "type": "object"
       },
@@ -2119,6 +2115,22 @@
         "required": [
           "key",
           "name"
+        ],
+        "type": "object"
+      },
+      "LentPictures": {
+        "description": "The companies whose picture, once lent their people's BMOs, is still kept for the console to tell from one set on a\nBMO itself (docs/accounts.md, 「A person's BMO profile」).",
+        "properties": {
+          "companies": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies"
         ],
         "type": "object"
       },
@@ -9047,197 +9059,6 @@
         ]
       }
     },
-    "/companies/{company}/agent/picture": {
-      "delete": {
-        "operationId": "deleteCompanyAgentPicture",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "company",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done; no content."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Takes a company's default picture away, by the company's heads. No BMO wears a company's picture.",
-        "tags": [
-          "BMO profiles"
-        ],
-        "x-codes": [
-          "bad-request",
-          "unauthorized",
-          "forbidden",
-          "not-found",
-          "not-in-force",
-          "database",
-          "failed"
-        ]
-      },
-      "get": {
-        "operationId": "companyAgentPicture",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "company",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "image/*": {
-                "schema": {
-                  "format": "binary",
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "The bytes of a company's default picture with their type, for the callers of the default's read; 404 where none is kept.",
-        "tags": [
-          "BMO profiles"
-        ],
-        "x-codes": [
-          "bad-request",
-          "unauthorized",
-          "forbidden",
-          "not-found",
-          "not-in-force",
-          "database",
-          "failed"
-        ]
-      },
-      "put": {
-        "operationId": "setCompanyAgentPicture",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "company",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "image/*": {
-              "schema": {
-                "format": "binary",
-                "type": "string"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Done; no content."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, not-a-picture, picture-too-large, unauthorized, forbidden, not-found, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Sets a company's default picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the company's heads.",
-        "tags": [
-          "BMO profiles"
-        ],
-        "x-codes": [
-          "bad-request",
-          "not-a-picture",
-          "picture-too-large",
-          "unauthorized",
-          "forbidden",
-          "not-found",
-          "not-in-force",
-          "database",
-          "failed"
-        ]
-      }
-    },
     "/companies/{company}/roles": {
       "get": {
         "operationId": "companyRoles",
@@ -10577,6 +10398,181 @@
           "no-hub",
           "upstream-failed",
           "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/lent-pictures": {
+      "get": {
+        "operationId": "lentPictures",
+        "parameters": [
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LentPictures"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: unauthorized, forbidden, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The companies whose picture, once lent their people's BMOs, is still kept for the console to tell from one set on a BMO itself, for a unit's own call alone.",
+        "tags": [
+          "BMO profiles"
+        ],
+        "x-codes": [
+          "unauthorized",
+          "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/lent-pictures/{company}": {
+      "delete": {
+        "operationId": "deleteLentPicture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Takes away the picture a company once lent, once the console has told it from the pictures set on BMOs, for a unit's own call alone.",
+        "tags": [
+          "BMO profiles"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "get": {
+        "operationId": "lentPicture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The bytes of the picture a company once lent its people's BMOs, with their type, for a unit's own call alone; 404 where none is kept.",
+        "tags": [
+          "BMO profiles"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-found",
           "not-in-force",
           "database",
           "failed"

@@ -5584,7 +5584,6 @@ removal:
       unit_attributes: 조직 속성
       unit_pictures: "조직 사진"
       unit_kinds: 조직 종류
-      company_agents: 회사 감독관 사진
       supervisors: 감독관
       role_agents: 역할 에이전트
       repositories: 저장소

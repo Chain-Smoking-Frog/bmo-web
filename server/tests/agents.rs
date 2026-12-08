@@ -208,7 +208,7 @@ async fn each_part_stands_from_the_persons_own_then_the_company_then_the_deploym
   .await;
 
   assert_eq!(status, StatusCode::OK, "{default}");
-  assert_eq!(default, json!({ "name": "Helper", "callNames": ["helper", "hey"], "picture": false }));
+  assert_eq!(default, json!({ "name": "Helper", "callNames": ["helper", "hey"] }));
 
   let said = tree.profile(person).await;
 
@@ -545,6 +545,23 @@ async fn who_may_set_what_and_what_is_refused() {
 
 /// A unit's own call, naming no user in an empty `Owner-Key`, and the status it is answered with; `Owner-Role:
 /// administrator` rides along to show that no route reads it.
+/// A unit's own call's answer, read as JSON.
+async fn keyless_body(app: &Router, method: Method, path: &str) -> Value {
+  let request = Request::builder()
+    .method(method)
+    .uri(path)
+    .header("x-real-ip", "127.0.0.1")
+    .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+    .header("owner-key", "")
+    .body(Body::empty())
+    .unwrap();
+  let answer = app.clone().oneshot(request).await.unwrap();
+
+  assert_eq!(answer.status(), StatusCode::OK, "{path}");
+
+  serde_json::from_slice(&answer.into_body().collect().await.unwrap().to_bytes()).unwrap()
+}
+
 async fn keyless(app: &Router, method: Method, path: &str, body: Option<(&str, Vec<u8>)>) -> StatusCode {
   let request = Request::builder()
     .method(method)
@@ -617,8 +634,6 @@ async fn a_keyless_call_reads_as_the_deployment_and_writes_nothing() {
     (Method::PUT, format!("{profile}/picture"), Some(("image/jpeg", JPEG.to_vec()))),
     (Method::DELETE, format!("{profile}/picture"), None),
     (Method::PUT, default.clone(), json(json!({ "name": "Helper", "callNames": [] }))),
-    (Method::PUT, format!("{default}/picture"), Some(("image/png", PNG.to_vec()))),
-    (Method::DELETE, format!("{default}/picture"), None),
     (
       Method::PUT,
       "/platform/agent".to_owned(),
@@ -645,10 +660,10 @@ async fn a_keyless_call_reads_as_the_deployment_and_writes_nothing() {
   assert_eq!(tree.profile(tree.person).await, before);
 }
 
-// docs/accounts.md, 「A person's BMO profile」: a BMO wears the picture set on it or none; a company's picture lends
-// it nothing.
+// docs/accounts.md, 「A person's BMO profile」: a BMO wears the picture set on it or none; a company keeps no picture
+// to lend it.
 #[tokio::test]
-async fn a_member_s_bmo_wears_its_own_picture_or_none_never_the_company_s() {
+async fn a_member_s_bmo_wears_its_own_picture_or_none_and_a_company_keeps_none() {
   ready();
   let tree = tree().await;
   let app = &tree.app;
@@ -658,12 +673,16 @@ async fn a_member_s_bmo_wears_its_own_picture_or_none_never_the_company_s() {
 
   assert_eq!(tree.picture().await, Err(StatusCode::NOT_FOUND), "none stands");
 
-  let (status, _, _) =
-    sent(app, Method::PUT, &default_picture, Some(("image/png", PNG.to_vec())), tree.admin).await;
+  // No route keeps a company's picture.
+  for method in [Method::GET, Method::PUT, Method::DELETE] {
+    let body = (method == Method::PUT).then(|| ("image/png", PNG.to_vec()));
+    let (status, _, _) = sent(app, method.clone(), &default_picture, body, tree.admin).await;
 
-  assert_eq!(status, StatusCode::NO_CONTENT);
-  assert_eq!(tree.picture().await, Err(StatusCode::NOT_FOUND), "the company's lends nothing");
-  assert_eq!(tree.profile(person).await["picture"]["from"], "deployment");
+    assert!(
+      status == StatusCode::NOT_FOUND || status == StatusCode::METHOD_NOT_ALLOWED,
+      "{method} answered {status}"
+    );
+  }
 
   // The person's own, while permitted.
   tree.permit(None, Some(person.0), "allow").await;
@@ -685,7 +704,7 @@ async fn a_member_s_bmo_wears_its_own_picture_or_none_never_the_company_s() {
 
   assert_eq!(tree.picture().await, Err(StatusCode::NOT_FOUND), "not permitted, none stands");
 
-  // Taken away, none stands, whatever the company keeps.
+  // Taken away, none stands.
   tree.permit(None, Some(person.0), "allow").await;
 
   let (status, _, _) = sent(app, Method::DELETE, &own_picture, None, person).await;
@@ -693,6 +712,46 @@ async fn a_member_s_bmo_wears_its_own_picture_or_none_never_the_company_s() {
   assert_eq!(status, StatusCode::NO_CONTENT);
   assert_eq!(tree.picture().await, Err(StatusCode::NOT_FOUND));
   assert_eq!(tree.profile(person).await["picture"]["from"], "deployment");
+}
+
+// docs/accounts.md, 「A person's BMO profile」: a picture a company once lent is listed, read and taken away by a unit's
+// own call alone, and goes with its company.
+#[tokio::test]
+async fn a_lent_picture_is_a_unit_s_own_call_s_alone_and_goes_once_taken_away() {
+  ready();
+  let tree = tree().await;
+  let app = &tree.app;
+  let company = tree.other;
+  let path = format!("/lent-pictures/{company}");
+
+  tree
+    .scratch
+    .run(
+      r#"INSERT INTO "lent_pictures" ("company_id", "picture", "picture_type") VALUES ($1, $2, 'image/png')"#,
+      vec![company.into(), PNG.to_vec().into()],
+    )
+    .await;
+
+  for path in ["/lent-pictures".to_owned(), path.clone()] {
+    let (status, _, _) = sent(app, Method::GET, &path, None, tree.admin).await;
+
+    assert_eq!(status, StatusCode::FORBIDDEN, "an administrator reads no {path}");
+  }
+
+  let (status, _, _) = sent(app, Method::DELETE, &path, None, tree.admin).await;
+
+  assert_eq!(status, StatusCode::FORBIDDEN);
+
+  let listed = keyless_body(app, Method::GET, "/lent-pictures").await;
+
+  assert!(listed["companies"].as_array().unwrap().contains(&json!(company)), "{listed}");
+  assert_eq!(keyless(app, Method::GET, &path, None).await, StatusCode::OK);
+  assert_eq!(keyless(app, Method::DELETE, &path, None).await, StatusCode::NO_CONTENT);
+  assert_eq!(keyless(app, Method::GET, &path, None).await, StatusCode::NOT_FOUND);
+
+  let listed = keyless_body(app, Method::GET, "/lent-pictures").await;
+
+  assert!(!listed["companies"].as_array().unwrap().contains(&json!(company)), "{listed}");
 }
 
 #[test]

@@ -235,17 +235,17 @@ which the bearer token alone stands for: it reads a profile to apply it and writ
 
 | Route | Request | Answer |
 |---|---|---|
-| `GET /companies/{company}/agent` | the login's user in `Owner-Key` | `name?`, `callNames`, `picture` (whether one is kept): the company's default for its people's BMOs; for a platform administrator and anyone of the company |
+| `GET /companies/{company}/agent` | the login's user in `Owner-Key` | `name?`, `callNames`: the company's default for its people's BMOs; for a platform administrator and anyone of the company |
 | `PUT /companies/{company}/agent` | the same headers, and `name?`, `callNames` | 200, the default as it now stands; for the company's heads; 400 `bad-agent-profile` for a value out of shape |
-| `GET /platform/agent` | the same headers | `name?`, `callNames`, `picture` (always false): the platform's own default, which every company setting none follows; for any caller |
+| `GET /platform/agent` | the same headers | `name?`, `callNames`: the platform's own default, which every company setting none follows; for any caller |
 | `PUT /platform/agent` | the same headers, and `name?`, `callNames` | 200, the platform's default as it now stands; for the platform administrator alone; 400 `bad-agent-profile` for a value out of shape |
-| `GET /companies/{company}/agent/picture` | the same headers | the default picture's bytes, `Content-Type` its type; 404 where none is kept; for the callers of the default's `GET` |
-| `PUT /companies/{company}/agent/picture` | the same headers, and the picture's bytes as the body | 204; for the callers of the default's `PUT`; 400 `not-a-picture` for bytes that are no PNG, JPEG, WebP or GIF, 413 `picture-too-large` for more than 10 MB |
-| `DELETE /companies/{company}/agent/picture` | the same headers | 204: the default picture taken away; for the callers of the default's `PUT` |
+| `GET /lent-pictures` | a unit's own call, no user in `Owner-Key` | `companies`: the companies whose once lent picture is still kept; 403 for any other caller |
+| `GET /lent-pictures/{company}` | the same | the picture's bytes, `Content-Type` its type; 404 where none is kept; 403 for any other caller |
+| `DELETE /lent-pictures/{company}` | the same | 204: the lent picture taken away once the console has told it from the pictures set on BMOs; 403 for any other caller |
 | `GET /users/{user}/agent` | the same headers | `personalize`, whether the user may personalise their BMO; `company?`, their company as a unit reference; `name` (`from`, `name?`), `callNames` (`from`, `callNames`), `persona` (`from`, `persona?`) and `picture` (`from`), each `from` being `own`, `company` or `deployment`; and `own`, the person's own parts as kept, `name?`, `callNames`, `persona?` and `picture` (whether one is kept); for the user themselves and a head of the user's unit |
-| `GET /users/{user}/agent/picture` | the same headers | the bytes of the user's own BMO picture, `Content-Type` its type; 404 where none of their own stands, a company's picture being worn by no BMO; for the same callers |
+| `GET /users/{user}/agent/picture` | the same headers | the bytes of the user's own BMO picture, `Content-Type` its type; 404 where none of their own stands; for the same callers |
 | `PUT /users/{user}/agent` | the same headers, and `name?`, `callNames`, `persona?` | 200, the profile as `GET /users/{user}/agent` answers it; for the user themselves alone; 403 `personalize-withheld` where they may not personalise their BMO, 400 `bad-agent-profile` for a value out of shape |
-| `PUT /users/{user}/agent/picture` | the same headers, and the picture's bytes as the body | 204; for the user themselves alone; 403 `personalize-withheld`, 400 `not-a-picture` and 413 `picture-too-large` as above |
+| `PUT /users/{user}/agent/picture` | the same headers, and the picture's bytes as the body | 204; for the user themselves alone; 403 `personalize-withheld` as above, 400 `not-a-picture` for bytes that are no PNG, JPEG, WebP or GIF and 413 `picture-too-large` for more than 10 MB |
 | `DELETE /users/{user}/agent/picture` | the same headers | 204: their own picture taken away; for the user themselves alone; 403 `personalize-withheld` as above |
 | `GET /users/{user}/picture` | the same headers, or none for a unit's own call | the bytes of the picture the person registered, `Content-Type` its type; 404 where none stands or there is no such user; for a unit's own call, a platform administrator and the person themselves, 403 for anyone else (`docs/accounts.md`, 「A person's picture」) |
 | `PUT /users/{user}/picture` | the same headers, and the picture's bytes as the body | 204; for the person themselves and a platform administrator, 403 `forbidden` for anyone else; 400 `not-a-picture` and 413 `picture-too-large` as above; 404 where there is no such user |

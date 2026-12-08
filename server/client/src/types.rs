@@ -422,14 +422,13 @@ pub struct ProfileAsk {
 }
 
 /// A company's default for its people's BMOs (docs/accounts.md, 「A person's BMO profile」): its name, the names
-/// that call it and whether it keeps a picture. A name absent and no call names are none set.
+/// that call it; it lends no picture. A name absent and no call names are none set.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CompanyAgent {
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub name: Option<String>,
   pub call_names: Vec<String>,
-  pub picture: bool,
 }
 
 /// A company's default name and call names, replaced whole; an empty name is none.
@@ -781,6 +780,13 @@ pub struct UserPicture {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct UserPictures {
   pub items: Vec<UserPicture>,
+}
+
+/// The companies whose picture, once lent their people's BMOs, is still kept for the console to tell from one set on a
+/// BMO itself (docs/accounts.md, 「A person's BMO profile」).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct LentPictures {
+  pub companies: Vec<i64>,
 }
 
 /// A picture this service keeps, as it hands it back: its bytes and their type.

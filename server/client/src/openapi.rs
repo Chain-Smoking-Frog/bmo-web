@@ -705,10 +705,23 @@ pub fn openapi() -> Value {
   );
   add!(
     "GET",
-    "/companies/{company}/agent/picture",
-    "companyAgentPicture",
+    "/lent-pictures",
+    "lentPictures",
     "BMO profiles",
-    "The bytes of a company's default picture with their type, for the callers of the default's read; 404 where none is kept.",
+    "The companies whose picture, once lent their people's BMOs, is still kept for the console to tell from one set on a BMO itself, for a unit's own call alone.",
+    params: vec![owner_key()],
+    body: None,
+    answers: vec![(200, json_answer::<LentPictures>(&mut generator))],
+    codes: vec!["unauthorized", "forbidden", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "GET",
+    "/lent-pictures/{company}",
+    "lentPicture",
+    "BMO profiles",
+    "The bytes of the picture a company once lent its people's BMOs, with their type, for a unit's own call alone; 404 where none is kept.",
     params: vec![integer_path("company"), owner_key()],
     body: None,
     answers: vec![(200, picture_answer())],
@@ -717,29 +730,15 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
-    "PUT",
-    "/companies/{company}/agent/picture",
-    "setCompanyAgentPicture",
-    "BMO profiles",
-    "Sets a company's default picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the company's heads.",
-    params: vec![integer_path("company"), owner_key()],
-    body: Some(picture()),
-    media: PICTURE,
-    answers: vec![(204, no_answer())],
-    codes: vec!["bad-request", "not-a-picture", "picture-too-large", "unauthorized", "forbidden", "not-found", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
     "DELETE",
-    "/companies/{company}/agent/picture",
-    "deleteCompanyAgentPicture",
+    "/lent-pictures/{company}",
+    "deleteLentPicture",
     "BMO profiles",
-    "Takes a company's default picture away, by the company's heads. No BMO wears a company's picture.",
+    "Takes away the picture a company once lent, once the console has told it from the pictures set on BMOs, for a unit's own call alone.",
     params: vec![integer_path("company"), owner_key()],
     body: None,
     answers: vec![(204, no_answer())],
-    codes: vec!["bad-request", "unauthorized", "forbidden", "not-found", "not-in-force", "database", "failed"],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );

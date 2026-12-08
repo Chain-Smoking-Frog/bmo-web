@@ -1450,7 +1450,7 @@ export async function companyBmoOf(company: number, caller: ProfileCaller, optio
   const reply = await sent(options, clientOf(options).GET("/companies/{company}/agent", { params: { path: { company }, header: profileHeaders(caller) } }));
   const answer = answered(reply);
 
-  return { name: answer.name ?? null, callNames: answer.callNames, picture: answer.picture };
+  return { name: answer.name ?? null, callNames: answer.callNames };
 }
 
 /** The platform's own default for every company's people's BMOs, which a company setting none follows. */
@@ -1458,7 +1458,7 @@ export async function platformBmoOf(caller: ProfileCaller, options: ServiceOptio
   const reply = await sent(options, clientOf(options).GET("/platform/agent", { params: { header: profileHeaders(caller) } }));
   const answer = answered(reply);
 
-  return { name: answer.name ?? null, callNames: answer.callNames, picture: false };
+  return { name: answer.name ?? null, callNames: answer.callNames };
 }
 
 /** The platform's own default name and call names replaced, the platform administrator's; answered as they now stand. */
@@ -1466,7 +1466,7 @@ export async function setPlatformBmo(ask: { name: string | null; callNames: stri
   const reply = await sent(options, clientOf(options).PUT("/platform/agent", { params: { header: profileHeaders(caller) }, body: ask }));
   const answer = answered(reply);
 
-  return { name: answer.name ?? null, callNames: answer.callNames, picture: false };
+  return { name: answer.name ?? null, callNames: answer.callNames };
 }
 
 /** A company's default name and call names replaced, answered as they now stand. */
@@ -1474,7 +1474,7 @@ export async function setCompanyBmo(company: number, ask: { name: string | null;
   const reply = await sent(options, clientOf(options).PUT("/companies/{company}/agent", { params: { path: { company }, header: profileHeaders(caller) }, body: ask }));
   const answer = answered(reply);
 
-  return { name: answer.name ?? null, callNames: answer.callNames, picture: answer.picture };
+  return { name: answer.name ?? null, callNames: answer.callNames };
 }
 
 /** A unit's own picture (docs/accounts.md, 「A unit's picture」). */
@@ -1532,7 +1532,7 @@ export async function setOwnBmo(user: UserId | number, parts: OwnBmoParts, calle
   return standingOf(answered(reply));
 }
 
-/** The picture standing for a person, their own or their company's, read as the administrator where no caller is
+/** The picture standing for a person, their own where it stands, read as the administrator where no caller is
  * named. */
 export async function bmoPictureOf(user: UserId | number, caller: ProfileCaller = APPLYING, options: ServiceOptions = {}): Promise<PictureBytes> {
   return (await pictureCall(`/users/${encodeURIComponent(userPath(user))}/agent/picture`, caller, { method: "GET" }, options))!;
@@ -1546,6 +1546,24 @@ export async function setOwnBmoPicture(user: UserId | number, picture: PictureBy
 /** A person's own picture taken away. */
 export async function dropOwnBmoPicture(user: UserId | number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
   await pictureCall(`/users/${encodeURIComponent(userPath(user))}/agent/picture`, caller, { method: "DELETE" }, options);
+}
+
+/** The companies whose picture, once lent their people's BMOs, is still kept (docs/accounts.md, 「A person's BMO
+ * profile」), read as a unit's own call. */
+export async function lentPictures(options: ServiceOptions = {}): Promise<number[]> {
+  const reply = await sent(options, clientOf(options).GET("/lent-pictures", { params: { header: profileHeaders(APPLYING) } }));
+
+  return answered(reply).companies;
+}
+
+/** The picture a company once lent its people's BMOs, read as a unit's own call; refused 404 where none is kept. */
+export async function lentPictureOf(company: number, options: ServiceOptions = {}): Promise<PictureBytes> {
+  return (await pictureCall(`/lent-pictures/${company}`, APPLYING, { method: "GET" }, options))!;
+}
+
+/** A company's once lent picture taken away, as a unit's own call. */
+export async function dropLentPicture(company: number, options: ServiceOptions = {}): Promise<void> {
+  await pictureCall(`/lent-pictures/${company}`, APPLYING, { method: "DELETE" }, options);
 }
 
 /** Who under a unit may personalise their BMO, read as the administrator where no caller is named. */

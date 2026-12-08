@@ -5560,7 +5560,6 @@ removal:
       unit_attributes: Organization attributes
       unit_pictures: "Organization photos"
       unit_kinds: Organization kinds
-      company_agents: Company supervisor pictures
       supervisors: Supervisors
       role_agents: Role agents
       repositories: Repositories

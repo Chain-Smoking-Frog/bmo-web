@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import sharp from "sharp";
 
 import { globalsRestoredAfter } from "../../support/globals";
 import { answer, standIn } from "../../support/units";
 
-import { callNamesOn, consoleMadeLabel, dropLentPictures, ownTitles, standOwnBmo } from "../../../apps/web/server/utils/bmo-profile";
+import { callNamesOn, carryBmoPictures, consoleMadeLabel, ownTitles, samePicture, standOwnBmo } from "../../../apps/web/server/utils/bmo-profile";
 import { wording } from "../../../apps/web/shared/wording";
 
 import type { OwnBmoView } from "../../../apps/web/shared/bmo-profile";
@@ -26,17 +27,34 @@ const deployment = { from: "deployment" as const };
 let profile: Record<string, unknown> = {};
 let supervisors: Record<string, unknown>[] = [];
 let persona: string | null = null;
+// The pictures once lent, by company, the picture the receiver keeps under the BMO's number, whether it is marked as
+// set by the console, and what the service answers a person's own picture being set.
+let lent: Record<number, Uint8Array> = {};
+let worn: Uint8Array | null = null;
+let wornSet = true;
+let ownPictureAnswer: () => Response = () => new Response(null, { status: 204 });
 
 const service = standIn("WEB_SERVER", (call) => {
   if (call.method === "GET" && call.path === "/users/12") return answer({ user: "12", name: "member-d", fullName: "Person D", administrator: false, senders: [] });
   if (call.method === "GET" && call.path === "/users/12/agent") return answer(profile);
   if (call.method === "GET" && call.path === "/users/12/agent/picture") return new Response(PNG, { headers: { "content-type": "image/png" } });
+  if (call.method === "PUT" && call.path === "/users/12/agent/picture") return ownPictureAnswer();
+  if (call.method === "GET" && call.path === "/lent-pictures") return answer({ companies: Object.keys(lent).map(Number) });
+
+  const company = /^\/lent-pictures\/(\d+)$/.exec(call.path)?.[1];
+
+  if (company !== undefined && lent[Number(company)] !== undefined) {
+    if (call.method === "DELETE") return new Response(null, { status: 204 });
+
+    return new Response(new Blob([new Uint8Array(lent[Number(company)]!)]), { headers: { "content-type": "image/png" } });
+  }
 
   return answer({ code: "not-found", error: "no route" }, 404);
-});
+}, { headers: true });
 
 const agency = standIn("AGENCY", (call) => {
   if (call.method === "GET" && call.path === "/supervisors") return answer({ items: supervisors, more: false });
+  if (call.method === "GET" && call.path === "/supervisors/u12/rooms") return answer({ items: [{ roomId: 42 }], more: false });
   if (call.method === "GET" && call.path === "/supervisors/u12/settings") return answer({ agent: "u12", settings: { persona }, personaFile: "", system: {}, sessions: [] });
   if (call.method === "PATCH") return answer({ ...supervisors[0], ...call.body });
 
@@ -47,6 +65,10 @@ const receiver = standIn("RECEIVER", (call) => {
   if (call.method === "GET" && call.path === "/default-answerer") return answer({ supervisor: "agent-a" });
   if (call.method === "GET" && call.path === "/supervisors/u12/rooms") return answer({ items: [{ id: 42, title: "Person D", named: false, alone: true }], more: false });
   if (call.path === "/avatars/agent/u12") return new Response(null, { status: 204 });
+  if (call.method === "GET" && call.path === "/rooms") return answer({ items: [{ id: 42 }], more: false });
+  if (call.method === "GET" && call.path === "/rooms/42/own-number?agentName=u12") return answer({ number: 77 });
+  if (call.method === "GET" && call.path.startsWith("/avatars?")) return answer({ items: worn === null ? [] : [{ kind: "person", id: 77, takenAt: 1, set: wornSet }], more: false });
+  if (call.method === "GET" && call.path === "/people/77/avatar" && worn !== null) return new Response(new Blob([new Uint8Array(worn)]), { headers: { "content-type": "image/jpeg" } });
 
   return answer({ code: "no-route", error: "no route" }, 404);
 }, { headers: true });
@@ -178,19 +200,99 @@ describe("the parts of the apply", () => {
   });
 });
 
-describe("pictures once lent to the BMOs", () => {
-  test("are taken off every own BMO wearing none of its own, and a BMO's own and other supervisors are left", async () => {
+// A plain picture of one colour, as a person sets one.
+async function picture(red: number, green: number, blue: number): Promise<Uint8Array> {
+  return new Uint8Array(await sharp({ create: { width: 16, height: 12, channels: 3, background: { r: red, g: green, b: blue } } }).png().toBuffer());
+}
+
+// The picture as the receiver keeps it: laid on white and re-encoded.
+async function kept(bytes: Uint8Array): Promise<Uint8Array> {
+  return new Uint8Array(await sharp(bytes).flatten({ background: "#ffffff" }).jpeg({ quality: 80 }).toBuffer());
+}
+
+describe("each own BMO's picture moved at the start", () => {
+  // docs/web.md, 「Profile photos」: a picture set on a person's own BMO's agent page is registered in their BMO profile,
+  // a company's once lent picture is taken off, and the lent pictures go once a pass has failed nowhere.
+  const others = [{ ...own("Another"), name: "agent-b" }, { name: "agent-c", label: "agent-c", aliases: null, provider: "codex", model: "model-a" }];
+
+  test("a picture set on the agent page is carried into the person's profile and stays worn", async () => {
     fresh();
-    supervisors = [own("Person D"), { ...own("Another"), name: "agent-b" }, { name: "agent-c", label: "agent-c", aliases: null, provider: "codex", model: "model-a" }];
+    supervisors = [own("Person D"), ...others];
+    profile = standing({ personalize: true, picture: { from: "none" } });
+    lent = { 3: await picture(200, 0, 0) };
+    worn = await kept(await picture(0, 0, 200));
+    wornSet = true;
+    ownPictureAnswer = () => new Response(null, { status: 204 });
+
+    expect(await carryBmoPictures()).toEqual({ carried: 1, dropped: 0, withheld: 0, failed: 0 });
+    expect(service.asked.filter((one) => one.method !== "GET").map((one) => [one.method, one.path])).toEqual([
+      ["PUT", "/users/12/agent/picture"],
+      ["DELETE", "/lent-pictures/3"]
+    ]);
+    expect(service.asked.find((one) => one.method === "PUT")?.headers?.["owner-key"]).toBe("12");
+    expect(writes(receiver)).toEqual([]);
+  });
+
+  test("a company's once lent picture, re-encoded by the receiver, is taken off", async () => {
+    fresh();
+    supervisors = [own("Person D"), ...others];
     profile = standing();
+    lent = { 3: await picture(200, 0, 0) };
+    worn = await kept(lent[3]!);
 
-    expect(await dropLentPictures()).toEqual({ dropped: 1, failed: 0 });
+    expect(await carryBmoPictures()).toEqual({ carried: 0, dropped: 1, withheld: 0, failed: 0 });
     expect(writes(receiver)).toEqual([["DELETE", "/avatars/agent/u12", null]]);
+    expect(writes(service).filter(([method]) => method === "DELETE")).toEqual([["DELETE", "/lent-pictures/3", null]]);
+  });
+
+  test("a picture set for a person who may not personalise is left worn and counted", async () => {
+    fresh();
+    profile = standing({ personalize: false, picture: { from: "none" } });
+    lent = {};
+    worn = await kept(await picture(0, 0, 200));
+
+    expect(await carryBmoPictures()).toEqual({ carried: 0, dropped: 0, withheld: 1, failed: 0 });
 
     fresh();
+    profile = standing({ personalize: true, picture: { from: "none" } });
+    ownPictureAnswer = () => answer({ code: "personalize-withheld", error: "withheld" }, 403);
+
+    expect(await carryBmoPictures()).toEqual({ carried: 0, dropped: 0, withheld: 1, failed: 0 });
+    expect(writes(receiver)).toEqual([]);
+  });
+
+  test("a carry that fails keeps the lent pictures for the next start", async () => {
+    fresh();
+    profile = standing({ personalize: true, picture: { from: "none" } });
+    lent = { 3: await picture(200, 0, 0) };
+    worn = await kept(await picture(0, 0, 200));
+    ownPictureAnswer = () => answer({ code: "failed", error: "failed" }, 500);
+
+    expect(await carryBmoPictures()).toEqual({ carried: 0, dropped: 0, withheld: 0, failed: 1 });
+    expect(service.asked.some((one) => one.method === "DELETE")).toBe(false);
+  });
+
+  test("a BMO whose own picture stands, or whose receiver picture is the chat service's, is left alone", async () => {
+    fresh();
+    lent = { 3: await picture(200, 0, 0) };
+    worn = await kept(lent[3]!);
     profile = standing({ personalize: true, picture: { from: "own" }, own: { callNames: [], picture: true } });
 
-    expect(await dropLentPictures()).toEqual({ dropped: 0, failed: 0 });
+    expect(await carryBmoPictures()).toEqual({ carried: 0, dropped: 0, withheld: 0, failed: 0 });
+
+    profile = standing();
+    wornSet = false;
+
+    expect(await carryBmoPictures()).toEqual({ carried: 0, dropped: 0, withheld: 0, failed: 0 });
     expect(writes(receiver)).toEqual([]);
+    wornSet = true;
+  });
+
+  test("pictures are told apart by their pixels, not their bytes", async () => {
+    const red = await picture(200, 0, 0);
+
+    expect(await samePicture(red, await kept(red))).toBe(true);
+    expect(await samePicture(red, await kept(await picture(0, 0, 200)))).toBe(false);
+    expect(await samePicture(red, PNG)).toBe(false);
   });
 });

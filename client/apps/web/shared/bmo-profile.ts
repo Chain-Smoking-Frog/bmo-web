@@ -34,7 +34,6 @@ export interface OwnBmoParts {
 export interface CompanyBmoView {
   name: string | null;
   callNames: string[];
-  picture: boolean;
 }
 
 /** One unit of the permission tree, each after its parent. */

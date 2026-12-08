@@ -266,25 +266,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/companies/{company}/agent/picture": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The bytes of a company's default picture with their type, for the callers of the default's read; 404 where none is kept. */
-        get: operations["companyAgentPicture"];
-        /** Sets a company's default picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the company's heads. */
-        put: operations["setCompanyAgentPicture"];
-        post?: never;
-        /** Takes a company's default picture away, by the company's heads. No BMO wears a company's picture. */
-        delete: operations["deleteCompanyAgentPicture"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/companies/{company}/roles": {
         parameters: {
             query?: never;
@@ -591,6 +572,41 @@ export interface paths {
         /** The invitation's waiting account asks to share a machine another agent holds; bound at once where the asking browser's account is bound to it. */
         post: operations["askInviteShare"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lent-pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The companies whose picture, once lent their people's BMOs, is still kept for the console to tell from one set on a BMO itself, for a unit's own call alone. */
+        get: operations["lentPictures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lent-pictures/{company}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The bytes of the picture a company once lent its people's BMOs, with their type, for a unit's own call alone; 404 where none is kept. */
+        get: operations["lentPicture"];
+        put?: never;
+        post?: never;
+        /** Takes away the picture a company once lent, once the console has told it from the pictures set on BMOs, for a unit's own call alone. */
+        delete: operations["deleteLentPicture"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2937,12 +2953,11 @@ export interface components {
         };
         /**
          * @description A company's default for its people's BMOs (docs/accounts.md, 「A person's BMO profile」): its name, the names
-         *     that call it and whether it keeps a picture. A name absent and no call names are none set.
+         *     that call it; it lends no picture. A name absent and no call names are none set.
          */
         CompanyAgent: {
             callNames: string[];
             name?: string | null;
-            picture: boolean;
         };
         /** @description A company's default name and call names, replaced whole; an empty name is none. */
         CompanyAgentAsk: {
@@ -3259,6 +3274,13 @@ export interface components {
         KindRef: {
             key: string;
             name: string;
+        };
+        /**
+         * @description The companies whose picture, once lent their people's BMOs, is still kept for the console to tell from one set on a
+         *     BMO itself (docs/accounts.md, 「A person's BMO profile」).
+         */
+        LentPictures: {
+            companies: number[];
         };
         /** @description A head of a step of a line. */
         LineHead: {
@@ -5925,108 +5947,6 @@ export interface operations {
             };
         };
     };
-    companyAgentPicture: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                company: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "image/*": string;
-                };
-            };
-            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    setCompanyAgentPicture: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                company: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "image/*": string;
-            };
-        };
-        responses: {
-            /** @description Done; no content. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description A refusal or failure: bad-request, not-a-picture, picture-too-large, unauthorized, forbidden, not-found, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    deleteCompanyAgentPicture: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
-                "Owner-Key": string;
-            };
-            path: {
-                company: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Done; no content. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
     companyRoles: {
         parameters: {
             query?: never;
@@ -6770,6 +6690,104 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: bad-request, not-found, no-machine, invite-open, account-active, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    lentPictures: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LentPictures"];
+                };
+            };
+            /** @description A refusal or failure: unauthorized, forbidden, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    lentPicture: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
+            };
+            path: {
+                company: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    deleteLentPicture: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
+            };
+            path: {
+                company: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

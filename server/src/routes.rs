@@ -60,7 +60,6 @@ pub async fn stand(
     crate::agents::given_kind(),
     crate::agents::default_kinds()[0].clone(),
     crate::agents::default_kinds()[1].clone(),
-    crate::agents::default_kinds()[2].clone(),
     crate::supply::policy_kind(),
     crate::supply::own_kind(),
     crate::supply::allowance_kind(),
@@ -262,6 +261,7 @@ fn own() -> Router<Service> {
     .merge(crate::tree_edits::routes())
     .merge(crate::unit_pictures::routes())
     .merge(crate::user_pictures::routes())
+    .merge(crate::lent_pictures::routes())
     .merge(crate::catalogue::routes())
     .merge(crate::acting::routes())
     .merge(crate::messengers::routes())

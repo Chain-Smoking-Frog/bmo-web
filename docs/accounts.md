@@ -701,17 +701,14 @@ section states what each does.
   「A person's BMO profile on the agency and the receiver」); neither decides one.
 - **An organisation sets a default for its people's BMOs:** a name and the names that call it, each a setting of the
   delegation chain (「The delegation chain」): `agent-profile.name`, a text, and `agent-profile.call-names`, a list
-  this service judges. A default lends no picture: `agent-profile.picture` only says a link keeps one of its own, and
-  no BMO wears it. Each is
+  this service judges. A default carries no picture. Each is
   held at the platform's link and a unit's, resolved nearest first down the person's units, so a unit below the
   company sets its own where the company leaves it open and a company's lock holds its own for every unit below
   it. Any part may stand empty. The company's own default is set on the company's routes below by the company's
   heads — a head of the company unit itself, by sumida's `manage` on it, a platform administrator only where he heads
-  it so — and a
-  unit's below it on the chain's own routes by that unit's heads, its picture's bytes kept beside the chain under
-  the unit whose link holds the flag. The platform's own name and call names, the default of every company that sets
-  none, are the platform administrator's, on the platform's route below; a picture stands at a unit alone, since its
-  bytes are kept under the unit.
+  it so — and a unit's below it on the chain's own routes by that unit's heads. The platform's own name and call
+  names, the default of every company that sets none, are the platform administrator's, on the platform's route
+  below.
 - **A person may set their own,** where they may personalise their BMO: a name, the names that call it and a
   picture. Each part may stand empty. What they set is kept whether or not they may use it, so a permission taken
   away and given back finds it as it was.
@@ -741,17 +738,17 @@ section states what each does.
   head — is sumida's word on that user; a call naming no user is a unit's own, which the bearer token alone stands
   for: the console reads a profile with it to apply it, and it reads what a head reads and changes nothing. A caller the route does not name is refused 403 `forbidden`, a company or unit that does not stand 404
   `not-found`, and a unit that is no company where a company is named 404 `not-found` as well.
-  - **`GET /companies/{company}/agent`** answers the company's own default, `name?`, `callNames` and `picture`
-    (whether one is kept), its own link's values, for a platform administrator and anyone of the company; **`PUT`**
+  - **`GET /companies/{company}/agent`** answers the company's own default, `name?` and `callNames`, its own link's
+    values, for a platform administrator and anyone of the company; **`PUT`**
     with `name?` and `callNames` writes them on the company's link and answers the default as it stands, for the
     company's heads, refused 409 `locked` where the platform locks them.
-  - **`GET /platform/agent`** answers the platform's own default the same way, `name?` and `callNames`, its `picture`
-    always false, for any caller; **`PUT`** with `name?` and `callNames` writes them on the platform's link and answers
+  - **`GET /platform/agent`** answers the platform's own default the same way, `name?` and `callNames`, for any
+    caller; **`PUT`** with `name?` and `callNames` writes them on the platform's link and answers
     it as it stands, for the platform administrator alone.
-  - **`GET`, `PUT` and `DELETE /companies/{company}/agent/picture`**: the default picture's bytes with their type, 404
-    `not-found` where none is kept, read by the callers of the default's `GET`; set from the request's body, the
-    bytes as they are, and taken away by the callers of its `PUT`, both answering 204. Bytes that are no PNG, JPEG, WebP or GIF are
-    refused 400 `not-a-picture`, and more than 10 MB 413 `picture-too-large`.
+  - **`GET /lent-pictures`**, **`GET`** and **`DELETE /lent-pictures/{company}`**, for a unit's own call alone: the
+    pictures companies once lent their people's BMOs, kept by the migration that ended the company picture only until
+    the console has told them from a picture set on a BMO itself (`docs/web.md`, 「Profile photos」). The list answers
+    `companies`; a picture's read its bytes with their type, 404 `not-found` where none is kept; the delete 204.
   - **`GET /users/{user}/agent`** answers the profile standing for the user: `personalize`, whether they may
     personalise their BMO; `company?`, their company as a unit reference; `name`, `callNames` and `picture`, each with `from`,
     `own`, `company` (the organisation's default, whichever unit of the person's path set it) or `deployment`, and the value where it is text (`name?`, `callNames`; the
@@ -1113,8 +1110,7 @@ section states what each does.
   - `unit-attributes`: their kinds, short names and the units they report to;
   - `unit-pictures`: their pictures (「A unit's picture」);
   - `unit-tree-edits`: their openings to tree editing;
-  - `roles`, `unit-kinds` and `company-agents`: a removed company's roles, unit kinds and its default picture for its
-    people's BMOs;
+  - `roles` and `unit-kinds`: a removed company's roles and unit kinds;
   - `secrets`: the files standing in the units' secret spaces.
 - **What it refuses,** each 409: `unit-holds-administrator` where a platform administrator's home unit stands in
   the subtree, and `unit-holds-people` where any other person's does. The read answers the code as `refusal`.
@@ -1593,7 +1589,6 @@ Each is declared by the module that uses it, as the service stands, under the un
 | `supply.organisation` | whether a person may run on their organisation's own supply (「Organisation supply」) | a flag, `narrowing`, off by default, with rules | the platform and units; `manage`, `heads` |
 | `agent-profile.name` | the name an organisation's default gives its people's BMOs (「A person's BMO profile」) | a text, `nearest` | the platform and units; `manage` |
 | `agent-profile.call-names` | the names that call them | `json`, a list this service judges, `nearest` | the platform and units; `manage` |
-| `agent-profile.picture` | whether the link keeps a picture of its own, which no BMO wears | a flag, `nearest` | the platform and units; `manage` |
 | `secret.kinds` | which secret kinds the links below may keep (「Secret kinds」) | keys, `narrowing`, every registered kind by default, with rules | the platform and units; `manage` |
 | `mail.system` | a link's system outgoing mail (「The platform's own mail」) | `json`, `nearest`, judged and written by this service | the platform and units; `manage` |
 | `chat.services` | which chat services the links below may use (「A person's messenger accounts」) | keys, `narrowing`, every chat service the receiver lists by default, with rules | the platform and units; `manage` |
@@ -2155,7 +2150,7 @@ Beside sumida's own, the schema holds:
 | `recovery_codes` | each account's recovery codes, hashed, and when each was used |
 | `remembered_devices` | each browser remembered for the second factor: the token hashed, the user and when it stands until |
 | `account_devices` | each session the sign-in made: its id hashed, the user, the address, the user agent, when it was made, last seen and ended |
-| `company_agents` | the picture of an organisation's default for its people's BMOs, by the unit whose link of `agent-profile.picture` holds it: the bytes with their type, and who set it and when (「A person's BMO profile」) |
+| `lent_pictures` | each company's picture once lent its people's BMOs, the bytes with their type, kept until the console has told them from the pictures set on BMOs and gone with the company (「A person's BMO profile」) |
 | `node_services` | each service a unit reads on a person's own node: its key, its name, its probe and when it was last declared (「Node services」) |
 | `unit_pictures` | each unit's own picture: the bytes with their type, and who set it and when (「A unit's picture」) |
 | `user_pictures` | the picture each person registered: the bytes with their type, and who set it and when (「A person's picture」) |

@@ -424,3 +424,60 @@ async fn the_baseline_taken_down_leaves_the_database_blank() {
     ["0"]
   );
 }
+
+#[tokio::test]
+async fn a_company_s_kept_picture_moves_to_the_lent_pictures_and_its_chain_kind_goes() {
+  let blank = Blank::new().await;
+
+  installed_with(&blank, &[BASELINE]).await;
+  let before = LATER
+    .iter()
+    .position(|(name, _)| *name == bmo_web_server::migration::m20261209_000016_lent_pictures::NAME)
+    .unwrap();
+  Migrator::up(&blank.db, Some(before as u32)).await.unwrap();
+  blank
+    .db
+    .execute_unprepared(
+      r#"INSERT INTO "organizations" ("id", "name") VALUES (41, 'company-a'), (42, 'company-b');
+         INSERT INTO "company_agents" ("company_id", "picture", "picture_type", "set_at")
+         VALUES (41, '\x0102'::bytea, 'image/png', 1), (42, NULL, NULL, 2);
+         INSERT INTO "chain_kinds" ("key", "declared_by", "declaration", "declared_at")
+         VALUES ('agent-profile.picture', 'tester', '{}', 1);
+         INSERT INTO "chain_links" ("kind", "link", "value", "set_at")
+         VALUES ('agent-profile.picture', 'platform', '"x"', 1)"#,
+    )
+    .await
+    .unwrap();
+  up(&blank.db).await.unwrap();
+
+  assert_eq!(
+    texts(
+      &blank.db,
+      r#"SELECT "company_id"::text || ' ' || encode("picture", 'hex') || ' ' || "picture_type"
+         FROM "lent_pictures" ORDER BY "company_id""#
+    )
+    .await,
+    ["41 0102 image/png"]
+  );
+  assert_eq!(
+    texts(
+      &blank.db,
+      r#"SELECT "key" FROM "chain_kinds" WHERE "key" = 'agent-profile.picture'
+         UNION ALL SELECT "kind" FROM "chain_links" WHERE "kind" = 'agent-profile.picture'
+         UNION ALL SELECT "table_name"::text FROM information_schema.tables WHERE "table_name" = 'company_agents'"#
+    )
+    .await,
+    Vec::<String>::new()
+  );
+
+  Migrator::down(&blank.db, Some((LATER.len() - before) as u32)).await.unwrap();
+
+  assert_eq!(
+    texts(
+      &blank.db,
+      r#"SELECT "company_id"::text || ' ' || encode("picture", 'hex') FROM "company_agents" ORDER BY "company_id""#
+    )
+    .await,
+    ["41 0102"]
+  );
+}

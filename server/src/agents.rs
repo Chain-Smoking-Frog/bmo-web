@@ -41,13 +41,6 @@ pub fn routes() -> Router<Service> {
   Router::new()
     .route("/companies/{company}/agent", get(company_route).put(set_company_route))
     .route("/platform/agent", get(platform_route).put(set_platform_route))
-    .route(
-      "/companies/{company}/agent/picture",
-      get(company_picture_route)
-        .put(set_company_picture_route)
-        .delete(drop_company_picture_route)
-        .layer(DefaultBodyLimit::max(PICTURE_MOST)),
-    )
     .route("/users/{user}/agent", get(profile_route).put(set_own_route))
     .route(
       "/users/{user}/agent/picture",
@@ -247,9 +240,9 @@ fn names_in(row: &QueryResult) -> Result<Vec<String>, Refusal> {
 // A company's default
 
 /// The kinds an organisation's default for its people's BMOs stands as on the delegation chain (docs/accounts.md,
-/// 「A person's BMO profile」): the name, the names that call it, and whether the link keeps a picture, each
-/// resolved nearest first down a person's units, set at a unit by its heads and locked there for the units below.
-pub fn default_kinds() -> [ChainKind; 3] {
+/// 「A person's BMO profile」): the name and the names that call it, each resolved nearest first down a person's
+/// units, set at a unit by its heads and locked there for the units below. A default lends no picture.
+pub fn default_kinds() -> [ChainKind; 2] {
   let kind = |key: &str, description: &str, shape: ChainShape| ChainKind {
     key: key.to_owned(),
     declared_by: crate::UNIT.to_owned(),
@@ -277,11 +270,6 @@ pub fn default_kinds() -> [ChainKind; 3] {
       "The names that call the BMOs of the people here in a room, where they set none of their own.",
       ChainShape::Json,
     ),
-    kind(
-      PICTURE_KIND,
-      "Whether this link keeps a picture of its own; no BMO wears it, a BMO wearing its own picture or none.",
-      ChainShape::Flag,
-    ),
   ]
 }
 
@@ -289,8 +277,6 @@ pub fn default_kinds() -> [ChainKind; 3] {
 pub const NAME_KIND: &str = "agent-profile.name";
 /// The default's call names on the chain, a list judged here.
 pub const CALL_NAMES_KIND: &str = "agent-profile.call-names";
-/// Whether a link keeps a picture of its own, the bytes kept beside the chain by the unit; no BMO wears it.
-pub const PICTURE_KIND: &str = "agent-profile.picture";
 
 fn default_kind(key: &str) -> ChainKind {
   default_kinds()
@@ -304,17 +290,14 @@ pub async fn company_agent<C: ConnectionTrait>(db: &C, company: i32) -> Result<C
   link_agent(db, Link::Unit(company)).await
 }
 
-/// A link's own default as it holds it, every part empty where none is set: a company's, or the platform's, which
-/// keeps no picture.
+/// A link's own default as it holds it, every part empty where none is set: a company's, or the platform's.
 async fn link_agent<C: ConnectionTrait>(db: &C, link: Link) -> Result<CompanyAgent, Refusal> {
   let name = chain::value_at(db, NAME_KIND, link).await?;
   let call_names = chain::value_at(db, CALL_NAMES_KIND, link).await?;
-  let picture = chain::value_at(db, PICTURE_KIND, link).await?;
 
   Ok(CompanyAgent {
     name: name.and_then(|name| name.as_str().map(str::to_owned)),
     call_names: listed_names(call_names.as_ref()),
-    picture: picture.and_then(|on| on.as_bool()).unwrap_or(false),
   })
 }
 
@@ -351,36 +334,6 @@ async fn set_link_agent<C: ConnectionTrait>(
   chain::put_value(db, &default_kind(CALL_NAMES_KIND), link, names.as_ref(), by).await
 }
 
-async fn set_company_picture<C: ConnectionTrait>(
-  db: &C,
-  company: i32,
-  by: Option<i32>,
-  picture: Option<(Vec<u8>, &'static str)>,
-) -> Result<(), Refusal> {
-  let kept = picture.is_some();
-
-  match picture {
-    Some((bytes, kind)) => {
-      run(
-        db,
-        r#"INSERT INTO "company_agents" ("company_id", "picture", "picture_type", "set_by", "set_at")
-           VALUES ($1, $2, $3, $4, $5)
-           ON CONFLICT ("company_id") DO UPDATE SET
-             "picture" = $2, "picture_type" = $3, "set_by" = $4, "set_at" = $5"#,
-        vec![company.into(), bytes.into(), kind.into(), by.into(), now_ms().into()],
-      )
-      .await?;
-    }
-    None => {
-      run(db, r#"DELETE FROM "company_agents" WHERE "company_id" = $1"#, vec![company.into()]).await?;
-    }
-  }
-
-  let on = kept.then_some(serde_json::Value::Bool(true));
-
-  chain::put_value(db, &default_kind(PICTURE_KIND), Link::Unit(company), on.as_ref(), by).await
-}
-
 /// The bytes of a picture a row keeps, with their type.
 async fn picture_kept<C: ConnectionTrait>(
   db: &C,
@@ -396,8 +349,6 @@ async fn picture_kept<C: ConnectionTrait>(
   Ok(bytes.zip(kind))
 }
 
-const COMPANY_PICTURE: &str =
-  r#"SELECT "picture", "picture_type" FROM "company_agents" WHERE "company_id" = $1"#;
 const OWN_PICTURE: &str = r#"SELECT "picture", "picture_type" FROM "own_agents" WHERE "user_id" = $1"#;
 
 // ---------------------------------------------------------------------------------------------------------
@@ -601,7 +552,6 @@ impl Standing {
     let default = CompanyAgent {
       name: name.value.as_ref().and_then(|name| name.as_str().map(str::to_owned)),
       call_names: listed_names(call_names.value.as_ref()),
-      picture: false,
     };
     let own = own_agent(db, user).await?;
 
@@ -762,57 +712,6 @@ async fn set_company_route(
   set_company_agent(db, company, caller.user, &ask).await?;
 
   Ok(Json(company_agent(db, company).await?))
-}
-
-async fn company_picture_route(
-  State(service): State<Service>,
-  Path(company): Path<String>,
-  headers: HeaderMap,
-) -> Result<Response, Refusal> {
-  let db = &service.db;
-  let company = company_in(db, &company).await?;
-
-  if !of_company(db, &caller(&headers), company).await? {
-    return Err(Refusal::forbidden(
-      "a company's default is read by the administrator or anyone of the company",
-    ));
-  }
-
-  let (bytes, kind) = picture_kept(db, COMPANY_PICTURE, company)
-    .await?
-    .ok_or_else(|| Refusal::absent(format!("company {company} keeps no picture")))?;
-
-  Ok(picture_answer(bytes, kind))
-}
-
-async fn set_company_picture_route(
-  State(service): State<Service>,
-  Path(company): Path<String>,
-  headers: HeaderMap,
-  body: Result<Bytes, BytesRejection>,
-) -> Result<StatusCode, Refusal> {
-  let db = &service.db;
-  let caller = caller(&headers);
-  let company = company_set_by(db, &company, &caller).await?;
-  let picture = picture_in(body)?;
-
-  set_company_picture(db, company, caller.user, Some(picture)).await?;
-
-  Ok(StatusCode::NO_CONTENT)
-}
-
-async fn drop_company_picture_route(
-  State(service): State<Service>,
-  Path(company): Path<String>,
-  headers: HeaderMap,
-) -> Result<StatusCode, Refusal> {
-  let db = &service.db;
-  let caller = caller(&headers);
-  let company = company_set_by(db, &company, &caller).await?;
-
-  set_company_picture(db, company, caller.user, None).await?;
-
-  Ok(StatusCode::NO_CONTENT)
 }
 
 /// The person a read of a profile names, once the caller is found to be them, the deployment's own call or a head

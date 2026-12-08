@@ -7,7 +7,7 @@ export interface Asked {
   method: string;
   path: string;
   body: Record<string, unknown> | null;
-  // The body as it was sent, where it is no JSON: a multipart form's frame and its fields among it.
+  // The body as it was sent, where it is no JSON: a multipart form's frame and its fields among it, or a picture.
   raw?: string;
   // The request's headers, by lower-case name, which a call a person makes carries the owner it acts for in.
   headers?: Record<string, string>;
@@ -39,7 +39,8 @@ export function standIn(name: string, reply: (asked: Asked) => Response | Promis
     async fetch(request) {
       const url = new URL(request.url);
       const text = await request.text();
-      const json = (request.headers.get("content-type") ?? "").includes("multipart/") ? null : text;
+      const type = request.headers.get("content-type") ?? "";
+      const json = type.includes("multipart/") || type.startsWith("image/") ? null : text;
       const one: Asked = {
         method: request.method,
         path: `${url.pathname}${url.search}`,
