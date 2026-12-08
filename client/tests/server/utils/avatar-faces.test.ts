@@ -6,10 +6,10 @@ import { linkSender, removeAccount } from "../../../apps/web/server/utils/accoun
 import { standInAccountService } from "../../support/account-service";
 import { answer, standIn } from "../../support/units";
 
-// The one place the console answers what face a numbered person wears (docs/web.md, 「Profile photos」): one account's
-// newest photo set in the console, worn by every number the account holds, and a one-to-one wearing the photo its
-// person set. No chat service is named or asked; a number linked to no account, and every number of an account that set
-// no photo, are left standing on their own picture or their letter.
+// The one place the console answers what face a numbered person wears (docs/web.md, 「Profile photos」): a console
+// user's newest photo set in the console, worn by every number the account holds, and nothing else; anyone else's chat
+// service picture; an agent's number only the picture set for the agent in the console; and a one-to-one with a console
+// user wearing the photo they set or none. No chat service is named or asked, and no picture stands in for another.
 
 // An account that set a photo of its own, wearing it beside a second number a chat service gave a newer photo of and
 // a third a chat service has handed nothing in for.
@@ -24,6 +24,8 @@ const PLAIN_BARE = 6_003;
 // Two people no account holds.
 const NOBODYS = 7_001;
 const STRAYS = 7_002;
+// The number a chat agent's words stand under.
+const AGENTS = 8_001;
 // The rooms: two the console names from the person it is with, one with a title of its own standing under the same
 // number as a person, another room, and the owner's private room.
 const SETTERS_ROOM = 6_101;
@@ -67,8 +69,12 @@ const receiver = standIn("RECEIVER", (asked) => {
     });
   }
 
+  if (/^\/rooms\/-?\d+\/own-number$/.test(path)) return answer({ number: AGENTS });
+
   return answer({ error: "no such route", code: "not-found" }, 404);
 });
+
+standIn("AGENCY", (asked) => (asked.path.startsWith("/supervisors/") ? answer({ items: [] }) : answer({ items: [{ name: "agent-a", label: "Agent A" }] })));
 
 process.env.RECEIVER_TOKEN = "the receiver's token";
 
@@ -111,7 +117,8 @@ beforeEach(() => {
     { kind: "person", id: PLAIN_ONE, takenAt: 100 },
     { kind: "person", id: PLAIN_TWO, takenAt: 200 },
     { kind: "person", id: NOBODYS, takenAt: 400 },
-    { kind: "person", id: STRAYS, takenAt: 500 }
+    { kind: "person", id: STRAYS, takenAt: 500 },
+    { kind: "person", id: AGENTS, takenAt: 950 }
   ];
 });
 
@@ -125,9 +132,9 @@ describe("the face one account wears", () => {
     expect(await shown("person", SETTERS_NEW)).toBe(face(300));
   });
 
-  test("is none where the account set none, so each number keeps its own chat service's picture", async () => {
-    expect(await shown("person", PLAIN_ONE)).toBe("/api/avatars/person/6001?v=100");
-    expect(await shown("person", PLAIN_TWO)).toBe("/api/avatars/person/6002?v=200");
+  test("is none where the account set none, never a chat service's picture of one of its numbers", async () => {
+    expect(await shown("person", PLAIN_ONE)).toBeUndefined();
+    expect(await shown("person", PLAIN_TWO)).toBeUndefined();
   });
 
   test("leaves a number of an account that set none, carrying no picture, unlisted, so it stands as its letter", async () => {
@@ -138,9 +145,21 @@ describe("the face one account wears", () => {
     expect(await shown("person", NOBODYS)).toBe("/api/avatars/person/7001?v=400");
   });
 
-  test("is a room's own picture for a one-to-one whose person set none", async () => {
-    expect(await shown("room", PLAIN_ROOM)).toBe("/api/avatars/room/6001?v=70");
+  test("is none for a one-to-one whose console user set none, never the room's chat service picture", async () => {
+    expect(await shown("room", PLAIN_ROOM)).toBeUndefined();
     expect(await shown("room", TEAM_ROOM)).toBeUndefined();
+  });
+});
+
+describe("an agent's number", () => {
+  test("wears no picture a chat service handed in under it", async () => {
+    expect(await shown("person", AGENTS)).toBeUndefined();
+  });
+
+  test("wears the picture set for the agent in the console", async () => {
+    kept.find((row) => row.id === AGENTS)!.set = true;
+
+    expect(await shown("person", AGENTS)).toBe("/api/avatars/person/8001?v=950");
   });
 });
 
@@ -162,11 +181,11 @@ describe("a one-to-one", () => {
     expect(await shown("room", SETTERS_ROOM, new Set([PLAIN_ROOM]))).toBe("/api/avatars/room/6101?v=60");
   });
 
-  test("asks the receiver for no room list where nobody wears a photo the console set", async () => {
-    kept = kept.filter((row) => row.set !== true);
+  test("asks the receiver for no room list where no room read stands under a console user's number", async () => {
+    await shown("room", TEAM_ROOM);
     receiver.asked.length = 0;
 
-    expect(await shown("room", SETTERS_ROOM)).toBe("/api/avatars/room/6101?v=60");
+    expect(await shown("room", TEAM_ROOM, new Set([TEAM_ROOM]))).toBeUndefined();
     expect(receiver.asked.map((one) => one.path.split("?")[0])).toEqual(["/avatars"]);
   });
 });
@@ -179,13 +198,13 @@ describe("a picture set again or let go", () => {
     expect(await shown("person", SETTERS_NEW)).toBe(face(350));
   });
 
-  test("hands each number back to its own chat service's picture or its letter, and the one-to-one with it", async () => {
+  test("leaves every number of the account, and the one-to-one with it, as its letter", async () => {
     kept = kept.filter((row) => row.set !== true);
 
-    expect(await shown("person", SETTERS_MESSENGER)).toBe("/api/avatars/person/6102?v=900");
+    expect(await shown("person", SETTERS_MESSENGER)).toBeUndefined();
     expect(await shown("person", SETTERS_CONSOLE)).toBeUndefined();
     expect(await shown("person", SETTERS_NEW)).toBeUndefined();
-    expect(await shown("room", SETTERS_ROOM)).toBe("/api/avatars/room/6101?v=60");
+    expect(await shown("room", SETTERS_ROOM)).toBeUndefined();
   });
 
   test("leaves an account with nothing to wear unlisted, so each of its numbers stands as a letter", async () => {
@@ -207,11 +226,12 @@ describe("a link made or undone", () => {
     expect(words).toEqual([SENDERS_WORD]);
   });
 
-  test("leaves the number on its own picture where the account it joins set no photo", async () => {
+  test("takes the number's chat service picture away where the account it joins set no photo", async () => {
+    expect(await shown("person", STRAYS)).toBe("/api/avatars/person/7002?v=500");
+
     await linkSender(PLAIN, STRAYS, String(ADMINISTRATOR));
 
-    expect(await shown("person", STRAYS)).toBe("/api/avatars/person/7002?v=500");
-    expect(await shown("person", PLAIN_ONE)).toBe("/api/avatars/person/6001?v=100");
+    expect(await shown("person", STRAYS)).toBeUndefined();
   });
 
   test("leaves the number to its own picture again when the account holding it is removed, and says the word", async () => {

@@ -1661,20 +1661,22 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 
 ### Profile photos
 
-- Rooms and people stand with the photo the receiver keeps for them, whichever chat service handed it in or the
-  console set it: the console reads every picture from the receiver alone and asks no chat service for one (the
-  section 「Profile photos」 near this document's end). A person who set a photo in the console wears it across every
-  number they speak from, so the same face stands beside their bubbles, in the member list and wherever else they are
-  drawn; a person who set none stands, under each number, on the picture that number's chat service gave. The room in the sidebar and that room's
-  the chat agent, the room header and beside a bubble are all the same photo. The chat agent stands with its own photo too. The
-  photo beside a bubble attaches to the side that bubble stands on — words on the left on the left, words on
-  the right on the right.
+- **A face follows two rules, and nothing stands in for either** (the section 「Profile photos」 near this
+  document's end):
+  - an agent stands with the picture set for it in the console, and nothing else: never a room's picture, nor one a
+    chat service handed in under its number;
+  - a person who is a console user stands with the photo they set in the console, across every number they speak
+    from, and nothing else; anyone else stands with the picture their chat service shows, under each number.
+  The console reads every picture from the receiver alone and asks no chat service for one. Where a face has no
+  picture by its rule it stands as its letter. The same face stands beside a bubble, in the member list and wherever
+  else that person or agent is drawn, and the photo beside a bubble attaches to the side that bubble stands on —
+  words on the left on the left, words on the right on the right.
 - **Every chat agent stands the same way, wherever it stands.** The chat agents are equal, so each stands as its
   own face on the agents page, in the sidebar's agent branch, in the search, in its own screen's bar, in a room's
-  header and beside its bubbles: the picture kept for the person number its words stand under, as the receiver
-  names that number in the owner's room, in a room it speaks in (the agency's `GET /supervisors/{name}/rooms`) or in
-  any other room, or else the picture of the newest room it speaks in that keeps one and is no one's private room,
-  whose picture is its person's; failing both, the first letter of its label on its identity's colour.
+  header and beside its bubbles: the picture set for it in the console, kept under the person number its words stand
+  under, as the receiver names that number in a room it speaks in (the agency's `GET /supervisors/{name}/rooms`) or in
+  any other room; where none is set, the first letter of its label on its identity's colour. No room's picture and no
+  picture a chat service handed in stands for an agent.
 - **An agent's private room stands as its agent.** A room the receiver names someone's private room (its
   `privateOf`), the owner's as anyone's, is named and drawn by the agent that answers it wherever a room
   stands: the sidebar and its search, the room list, the home screen, the agents' lists, a notification, the room's
@@ -1691,8 +1693,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 - **An agent's words wear the agent's face in every room.** The receiver names the agent whose words a message is
   on every send it makes, so each agent that speaks in a room — every supervisor alike — stands with its own
   face beside its lines, on a chat service's road and on the record road alike, where its words stand under no
-  number of their own. A notice the receiver says in a room's voice wears the face of the agent the room answers as. A room's own session wears that
-  room's picture. Where a chat agent stands as a mark instead, it is the mark the agency answers for its kind,
+  number of their own. A notice the receiver says in a room's voice wears the face of the agent the room answers as. A room's own session wears its
+  agent's face. Where a chat agent stands as a mark instead, it is the mark the agency answers for its kind,
   as every other agent's is (「Fonts」).
 - **A picture is set in the console as readily as a provider hands one in.** A picture is the receiver's to keep,
   filled by a chat service handing a person's or a room's photo in and by the console setting one (the receiver's
@@ -1722,8 +1724,9 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   chosen, and a unit's row of BMO 설정 권한. Where a unit keeps none it stands as its mark: a company's building, a
   unit's people.
   Each is one shape: the picture standing now, 사진 고르기 picking a file, the picked one shown in its place with
-  저장 and 취소, and 제공자 사진으로 되돌리기, which drops the console's picture so the provider's stands again (the
-  receiver's `DELETE`). A refusal is said in the pack's words for its code — too large, not a picture, an agent
+  저장 and 취소, and the way back (the receiver's `DELETE`): for a room 제공자 사진으로 되돌리기, which drops the
+  console's picture so the provider's stands again; for an agent and one's own 사진 삭제, offered only while a picture
+  stands, after which the face stands as its letter, since nothing stands in for it. A refusal is said in the pack's words for its code — too large, not a picture, an agent
   with no number yet. A dialog holding the shape, the room's and the agent's, asks before it closes while a picked
   picture waits unsaved, as every form does (「Forms」). Every screen takes a changed picture as the receiver tells
   of it, and the screen that set it at once.
@@ -12858,16 +12861,20 @@ journalctl --user -u <unit> -f
   every number of the account, though another number's chat service gave a newer picture and the numbers carrying no
   picture of their own among them, and every one of those addresses names the number the face is kept under, so a
   person is known by one face however many messengers they spoke from and a browser holds one copy of it.
-- **An account with no picture set in the console has no face of its own.** Each of its numbers keeps the picture its
-  own chat service gave it, a number with none stands as its letter, and no number's picture is taken as the face of
-  another; a number linked to no account stands the same way. The choice reads only what
+- **An account with no picture set in the console has no face at all.** Every one of its numbers stands as its letter,
+  and no picture a chat service handed in under any of them stands in for the photo. A number linked to no account is
+  no console user: it wears the picture its own chat service gave it, or its letter where it gave none, and no
+  number's picture is taken as the face of another.
+- **A chat agent's number wears only the picture set for the agent in the console.** A picture a chat service handed
+  in under the person number an agent's words stand under is left out of the list, so neither the agent's own face
+  nor a line standing under that number shows it. The choice reads only what
   the receiver says of each picture and never which chat service a number came from, so a chat service added to the
   system adds nothing here, and a picture a chat service handed over is never overwritten nor sent anywhere.
-- **A one-to-one wears the person's own photo where the person set one.** A room the console names from a person (its
-  title gone and the owner's private chat excepted, 「Sidebar」) stands in the sidebar, the room list, its own bar and
-  the rest under the room's number; where the person it is with wears a photo set in the console, the console answers
-  that photo for the room as well, so the list and the conversation read alike. Where the person set none, the room
-  wears the picture its chat service gave the room, as it does today.
+- **A one-to-one with a console user wears that user's face.** A room the console names from a person (its title
+  gone and every private room excepted, 「Sidebar」) stands in the sidebar, the room list, its own bar and the rest
+  under the room's number; where the person it is with is a console user, the console answers the photo they set for
+  the room, or no picture where they set none, so the list and the conversation read alike and the picture the chat
+  service gave the room never stands for them. A one-to-one with anyone else keeps the picture its chat service gave.
 - **A reader sees the pictures of what they share, and no other.** Every reader, the administrator alike, sees those
   of the rooms they read (「Access」) and of the people they share one of those rooms with — every sender that has
   stood in it and every account that is its member, by the identities linked to it — beside their own identities and
@@ -12884,7 +12891,7 @@ journalctl --user -u <unit> -f
   shares is read again at most every thirty seconds.
 - **A picker shows the faces of the people it offers.** A person the reader's own directory holds is one the reader
   already finds by name and unit, so the roads that offer people to let into a room or to open one with hand each
-  person's face with them, the photo standing under the first of the account's numbers that keeps one, and its address
+  person's face with them, the photo the account set in the console where it set one, and its address
   answers that reader too, though no room is shared yet. The list of what a reader shares stays as it is.
 - When a photo is added, changed or deleted the receiver's stream carries a refresh event and the left room list and
   conversation profiles re-read the common list. While disconnected it checks at one-minute intervals, and re-reads at

@@ -278,14 +278,11 @@ export interface WornPicture {
   takenAt: number;
 }
 
-// The person number a chat agent's own words stand under, by which it wears that person's picture (docs/web.md,
-// 「Profile photos」).
-// The person number a chat agent's own words stand under, none where the receiver names none, and the rooms it speaks
-// in, newest first, whose pictures stand for it where its number keeps none.
+// The person number a chat agent's own words stand under, none where the receiver names none. The picture set for the
+// agent in the console stands under it, and nothing else is the agent's face (docs/web.md, 「Profile photos」).
 export interface AgentFace {
   name: string;
   personId: number | null;
-  rooms: number[];
 }
 
 export interface MessageAttachment {

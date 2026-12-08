@@ -4705,6 +4705,7 @@ picture:
   label:
     agent: Agent photo
     own: Profile photo
+    face_note: "Once saved, this photo is shown as the profile photo."
     preview_note: "Once saved, this photo is shown instead of the provider's photo."
     room: Room photo
     unit: "Organization photo"

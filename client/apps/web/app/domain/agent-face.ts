@@ -1,4 +1,4 @@
-import { agentKey, avatarFor, avatarKey, useAvatars } from "./avatars";
+import { agentKey, avatarFor, useAvatars } from "./avatars";
 import { chatAgent } from "#shared/agent-names";
 import { chatIdOf } from "./agents";
 import { agentAvatar } from "./room";
@@ -16,12 +16,11 @@ import type { ComputedRef } from "vue";
 /** What an agent's mark is drawn from. */
 export type AgentMarkSubject = Pick<AgentMeta, "name" | "label" | "chatId" | "group" | "icon">;
 
-/** The person number each chat agent's own words stand under and the rooms it speaks in that are no one's private
- * room, by its name. */
-export type AgentFaces = ReadonlyMap<string, Pick<AgentFace, "personId" | "rooms">>;
+/** The person number each chat agent's own words stand under, by its name. */
+export type AgentFaces = ReadonlyMap<string, Pick<AgentFace, "personId">>;
 
 export function agentFacesOf(faces: readonly AgentFace[]): AgentFaces {
-  return new Map(faces.map((face) => [face.name, { personId: face.personId, rooms: face.rooms }]));
+  return new Map(faces.map((face) => [face.name, { personId: face.personId }]));
 }
 
 /** Whether an agent stands as a face: every supervisor alike. */
@@ -31,23 +30,18 @@ export function wearsFace(agent: Pick<AgentMeta, "group">): boolean {
 
 
 /**
- * An agent's picture wherever a screen names it (docs/web.md, 「Profile photos」): the picture of the person number its
- * words stand under — the agent's own face, whichever row of the catalogue it stands in, a session registered for one
- * room among them — then of the newest room it speaks in that keeps one and is no one's private room, and failing both
- * its label's letter on its identity's colour.
+ * An agent's picture wherever a screen names it (docs/web.md, 「Profile photos」): the picture set for it in the console,
+ * which the index holds under the person number its words stand under and nothing else under it — the agent's own
+ * face, whichever row of the catalogue it stands in, a session registered for one room among them. Where none is set
+ * it stands as its label's letter on its identity's colour; no room's picture stands in for it.
  */
 export function agentPicture(agent: Pick<AgentMeta, "name" | "label" | "chatId">, avatars: AvatarIndex, faces: AgentFaces): AvatarProps {
   // A session the chat agent keeps for one room is that agent serving it, and wears the agent's own face.
   const session = chatIdOf(agent.name);
   const name = session !== null || agent.name === chatAgent().name ? chatAgent().name : agent.name;
   const face = faces.get(name);
-  const person = face?.personId ?? null;
 
-  if (person !== null && avatars.has(avatarKey("person", person))) return avatarFor(avatars, "person", person, agent.label);
-
-  const room = face?.rooms.find((one) => avatars.has(avatarKey("room", one)));
-
-  return room === undefined ? avatarFor(avatars, "person", person, agent.label) : avatarFor(avatars, "room", room, agent.label);
+  return avatarFor(avatars, "person", face?.personId ?? null, agent.label);
 }
 
 /** The face each agent wears on this screen, or none where it stands as its group's mark. */
@@ -60,8 +54,8 @@ export function useAgentFace(): ComputedRef<(agent: Pick<AgentMeta, "name" | "la
 }
 
 /**
- * The avatar index with every chat agent's face laid in under its name beside the rooms and people: the picture of
- * the person number its words stand under, or of a room it speaks in.
+ * The avatar index with every chat agent's face laid in under its name beside the rooms and people: the picture set
+ * for it in the console.
  */
 export function withAgentFaces(avatars: AvatarIndex, faces: AgentFaces): AvatarIndex {
   const index = new Map(avatars);

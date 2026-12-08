@@ -4722,6 +4722,7 @@ picture:
   label:
     agent: 에이전트 사진
     own: 프로필 사진
+    face_note: "저장하면 이 사진이 프로필 사진으로 보입니다."
     preview_note: 저장하면 이 사진이 제공자 사진 대신 보입니다.
     room: 방 사진
     unit: "조직 사진"

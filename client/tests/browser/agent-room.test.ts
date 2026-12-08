@@ -27,8 +27,8 @@ const OWN_BMO_NAME = "Dear";
 const AGENT_A_NUMBER = 9_005_000_000_001;
 const OWN_BMO_NUMBER = 9_005_000_000_002;
 const FACES: AgentFace[] = [
-  { name: "agent-a", personId: AGENT_A_NUMBER, rooms: [] },
-  { name: "agent-room-bmo", personId: OWN_BMO_NUMBER, rooms: [] }
+  { name: "agent-a", personId: AGENT_A_NUMBER },
+  { name: "agent-room-bmo", personId: OWN_BMO_NUMBER }
 ];
 // Each agent's picture under its number, and the room's own picture, which the room may not wear: it stands as its
 // agent.

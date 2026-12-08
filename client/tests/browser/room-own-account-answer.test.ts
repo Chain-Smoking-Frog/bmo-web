@@ -62,7 +62,7 @@ const AVATARS: AvatarRef[] = [
   { kind: "person", id: OWNER_SENDER, url: OWNER_FACE },
   { kind: "person", id: AGENT_NUMBER, url: AGENT_FACE }
 ];
-const FACES: AgentFace[] = [{ name: "agent-a", personId: AGENT_NUMBER, rooms: [] }];
+const FACES: AgentFace[] = [{ name: "agent-a", personId: AGENT_NUMBER }];
 
 let browser: Browser | null = null;
 let cookie = "";

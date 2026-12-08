@@ -5,8 +5,8 @@ import { ownerKeyOf } from "./owner-key";
 import type { SignedIn } from "./accounts";
 import type { PersonView } from "#shared/people";
 
-// The faces of the people a picker offers (docs/web.md, 「Profile photos」): each account wears the picture kept under
-// the first of its numbers that keeps one, the photo it set in the console standing under every number alike. A
+// The faces of the people a picker offers (docs/web.md, 「Profile photos」): each account wears the photo it set in the
+// console, which stands under every number it holds alike, and none where it set none. A
 // person the reader's directory holds is one the reader may already find and see by name and unit, so their face is
 // theirs to see too, wherever no room is shared yet.
 

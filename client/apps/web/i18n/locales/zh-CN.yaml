@@ -4723,6 +4723,7 @@ picture:
   label:
     agent: 智能体照片
     own: 头像
+    face_note: "保存后，此照片将作为头像显示。"
     preview_note: 保存后，将显示此照片而非提供方照片。
     room: 房间照片
     unit: "组织照片"

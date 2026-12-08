@@ -37,8 +37,9 @@ export interface PictureWords {
   clearIcon?: string;
 }
 
-/** The words of a kind: a BMO profile's picture drops to the company's or to none, a unit's to its icon, every other one
- * to the provider's. */
+/** The words of a kind: a BMO profile's picture drops to the company's or to none, a unit's to its icon, an agent's and
+ * a console user's own to none, since nothing stands in for either (docs/web.md, 「Profile photos」), and a room's to
+ * the provider's. */
 export function pictureWords(kind: PictureKind): PictureWords {
   if (kind === "company-bmo") {
     return { note: "bmo_profile.label.company_picture_note", clear: "bmo_profile.action.picture_remove", cleared: "bmo_profile.message.picture_removed" };
@@ -50,6 +51,10 @@ export function pictureWords(kind: PictureKind): PictureWords {
 
   if (kind === "unit") {
     return { note: "picture.label.unit_note", clear: "picture.action.remove", cleared: "picture.message.removed", toNone: true, clearIcon: "i-material-symbols-delete-outline" };
+  }
+
+  if (kind === "agent" || kind === "person") {
+    return { note: "picture.label.face_note", clear: "picture.action.remove", cleared: "picture.message.removed", toNone: true, clearIcon: "i-material-symbols-delete-outline" };
   }
 
   return { note: "picture.label.preview_note", clear: "picture.action.clear", cleared: "picture.message.cleared" };

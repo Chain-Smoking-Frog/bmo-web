@@ -77,13 +77,17 @@ const accounts = new Map<number, number[]>([
   [WIDENERS_ROOM, [COLLEAGUE]]
 ]);
 const numbers: Record<string, number> = { bmo: BOSS_BMO, u60: MEMBERS_BMO, u61: STRANGERS_BMO };
+// The pictures set in the console: every console user's and every agent's but the widener's, whose other numbers carry
+// chat services' pictures alone, since neither a console user nor an agent wears any other (docs/web.md, 「Profile
+// photos」).
+const SET = new Set([MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, BOSS_BMO, MEMBERS_BMO, STRANGERS_BMO, WIDENERS_FACE]);
 const pictures = [
   ...rooms.map((room) => ({ kind: "room", id: room.id })),
   ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, BOSS_BMO, MEMBERS_BMO, STRANGERS_BMO, NOBODYS_SENDER, NOBODYS_LONE, WIDENERS_SENDER, WIDENERS_FACE, WIDENERS_MESSENGER].map((id) => ({
     kind: "person",
     id
   }))
-].map((picture, at) => ({ ...picture, takenAt: at + 1, set: picture.id === WIDENERS_FACE }));
+].map((picture, at) => ({ ...picture, takenAt: at + 1, set: SET.has(picture.id) }));
 
 standIn("RECEIVER", (asked) => {
   const path = asked.path.split("?")[0]!;

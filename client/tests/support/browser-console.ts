@@ -3232,7 +3232,8 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     }
     if (path === `/rooms/${RECORD_CHAT}/answerers`) return Response.json({ default: "agent-a", items: [{ agentName: "agent-a", defaultAnswerer: true }], more: false, voice: "agent-a" });
     if (path === `/rooms/${OWNER_CHAT}/own-number`) return Response.json({ number: new URL(request.url).searchParams.get("agentName") === "agent-a" ? AGENT_FACE : null });
-    if (path === "/avatars") return Response.json({ items: [{ kind: "person", id: AGENT_FACE, takenAt: LINE_AT }], more: false });
+    // The picture set for agent-a in the console, the only face an agent wears (docs/web.md, 「Profile photos」).
+    if (path === "/avatars") return Response.json({ items: [{ kind: "person", id: AGENT_FACE, takenAt: LINE_AT, set: true }], more: false });
     if (path === `/people/${AGENT_FACE}/avatar`) return new Response(PIXEL, { headers: { "content-type": "image/png" } });
     if (path === `/rooms/${UNREAD_CHAT}/messages`) {
       const query = new URL(request.url).searchParams;

@@ -98,6 +98,12 @@ describe("a unit's picture setting", () => {
     expect(pictureWords("room").toNone).toBeUndefined();
   });
 
+  test("of an agent and of one's own leads back to no picture, since nothing stands in for either", () => {
+    for (const kind of ["agent", "person"] as const) {
+      expect(pictureWords(kind)).toMatchObject({ note: "picture.label.face_note", clear: "picture.action.remove", cleared: "picture.message.removed", toNone: true });
+    }
+  });
+
   test("refreshes no shared read, the screen holding the unit reading the units again itself", () => {
     expect(pictureReads("unit")).toEqual([]);
   });

@@ -56,8 +56,9 @@
   삭제했습니다 and a failure 삭제하지 못했습니다.
 - delete → 삭제: 삭제, 삭제했습니다, 삭제하지 못했습니다, 삭제된, 삭제할까요. Never 지우다, 지우기, 지운,
   지워진, 지움; taking one entry out of a list is 삭제 or 제거, never 빼기.
-- the picture a person, a room or a unit stands with → 사진: 프로필 사진, 방 사진, 조직 사진, 사진 고르기; a unit's
-  taken away → 사진 삭제, 사진을 삭제했습니다, after which the unit stands as its icon. Never 이미지, 로고, 아바타.
+- the picture a person, a room or a unit stands with → 사진: 프로필 사진, 방 사진, 조직 사진, 사진 고르기; a unit's,
+  an agent's or one's own taken away → 사진 삭제, 사진을 삭제했습니다, after which the unit stands as its icon and an
+  agent or a person as its letter. Never 이미지, 로고, 아바타.
 - edit a message → 수정: 수정, 수정됨, 수정했습니다, 수정하지 못했습니다. A message's words are 수정 and never
   편집, which stays for a setting's or an instruction's text where this guide already says so.
 - react, reaction → 반응: 반응, 반응을 남겼습니다, 반응을 뺐습니다, 반응하지 못했습니다. Never 이모지 달기,
