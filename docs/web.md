@@ -9949,7 +9949,9 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   its sender number not yet in place takes it at the person's next sign-in. The persona is no part of the profile: it is the
   supervisor's own, set on its pieces, and the console writes none. The picture is the profile's: set from the person's own, and taken
   away where none of their own stands, since a company lends none, so a picture set on the agent's own page gives way
-  to the profile's at the next of those moments.
+  to the profile's at the next of those moments. The console sets and takes it away on the receiver as the deployment's
+  own grant, naming no account, since the account service has already decided it and the person owns their BMO
+  without governing it, which the receiver's picture rule asks.
 - **Each time the console's server starts, a picture set on a person's own BMO's agent page moves into the profile.**
   The picture the receiver keeps under the BMO's number, marked as the console's, is compared by its pixels with each
   company's once lent picture the account service still keeps (`docs/accounts.md`, 「A person's BMO profile」): one
