@@ -102,6 +102,11 @@ const accounts = standIn("WEB_SERVER", (one) => {
   const user = one.path.match(/^\/users\/(\d+)$/)?.[1];
 
   if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: "", administrator: user === administrator, senders: user === String(INVITED) ? [INVITED_SENDER] : [] });
+  // The relation check: `admin` on `platform:root` is held by the administrator alone.
+  if (one.path === "/relations/check") {
+    return answer({ allowed: one.body?.relation === "admin" && one.body?.object === "platform:root" && one.body?.subject === `user:${administrator}` });
+  }
+
   if (one.path === "/checks/entry") {
     const allowed = one.body?.actor === String(INVITED) && [String(INVITED), String(COLLEAGUE)].includes(String(one.body?.user));
 

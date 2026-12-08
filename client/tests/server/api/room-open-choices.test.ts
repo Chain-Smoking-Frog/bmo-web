@@ -47,6 +47,11 @@ const server = standIn("WEB_SERVER", (one) => {
   const user = path.match(/^\/users\/(\d+)$/)?.[1];
 
   if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: "", administrator: user === String(ADMINISTRATOR), senders: [] });
+  // The relation check: `admin` on `platform:root` is held by the administrator alone.
+  if (path === "/relations/check") {
+    return answer({ allowed: one.body?.relation === "admin" && one.body?.object === "platform:root" && one.body?.subject === `user:${ADMINISTRATOR}` });
+  }
+
   if (path === "/users/members") {
     return answer({
       members: [

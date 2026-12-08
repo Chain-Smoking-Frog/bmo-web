@@ -113,6 +113,11 @@ const accounts = standIn("WEB_SERVER", (one) => {
   const user = one.path.match(/^\/users\/(\d+)$/)?.[1];
 
   if (user !== undefined) return answer({ user, name: `account-${user}`, administrator: user === String(ADMINISTRATOR), senders: [] });
+  // The relation check: `admin` on `platform:root` is held by the administrator alone.
+  if (one.path === "/relations/check") {
+    return answer({ allowed: one.body?.relation === "admin" && one.body?.object === "platform:root" && one.body?.subject === `user:${ADMINISTRATOR}` });
+  }
+
   if (one.path === "/checks/entry") return answer({ allowed: true, grant: "bmo_room:0#entry", user: one.body?.user });
 
   return answer({ code: "failed", error: "Not served here." }, 500);
@@ -179,7 +184,8 @@ const ADMINISTRATOR_ACTS: WriteAct[] = [
 const REMOVE: WriteAct = { name: "remove it", handler: await route("rooms/[chatId]/remove.post"), event: (room) => roomOnly(room), unit: "receiver" };
 
 // The changes asked of a unit; the account service's read of whose senders are linked goes by POST and changes nothing.
-const writes = (stood: { asked: Asked[] }) => stood.asked.filter((one) => one.method !== "GET" && one.path !== "/senders/users");
+// What a call wrote; the reads that go by POST, the senders' links and the relation check, write nothing.
+const writes = (stood: { asked: Asked[] }) => stood.asked.filter((one) => one.method !== "GET" && one.path !== "/senders/users" && one.path !== "/relations/check");
 
 async function act(one: WriteAct, room: number, as: Record<string, unknown>, rooms?: number[]) {
   session = as;

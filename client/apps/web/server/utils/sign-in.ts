@@ -1,7 +1,7 @@
 import { getRequestHeader, getRequestURL } from "h3";
 import { joinURL } from "ufo";
 
-import { AccountRefusal, AccountServiceDown, approvePairing, sessionUser, userNode, userOf } from "./account-service";
+import { AccountRefusal, AccountServiceDown, approvePairing, platformAdministrator, sessionUser, userNode, userOf } from "./account-service";
 import { HeldRefusal } from "./account-security";
 import { standOwnBmo } from "./bmo-profile";
 import { browserAddress, forgetSession } from "./accounts";
@@ -149,10 +149,12 @@ export async function sealSignIn(event: H3Event, signed: SignInAnswer, remember:
   if (session === null || user === null) throw fail(401, wording("app.error.wrong_credentials"));
 
   const paired = desktopPairing !== null && (await pairDesktop(String(user.id), desktopPairing));
+  // Whether the account is a platform administrator is the relation check's, `admin` on `platform:root`.
+  const administrator = await platformAdministrator(user.id).catch(() => false);
 
   // An account bound to a machine is used only while the hub holds that machine (docs/accounts.md, 「Invitations and
   // a person's machine」).
-  if (!user.administrator) {
+  if (!administrator) {
     const node = await userNode(user.id);
 
     if (node.agent !== undefined && !node.attached && !paired) {
@@ -178,7 +180,7 @@ export async function sealSignIn(event: H3Event, signed: SignInAnswer, remember:
 
   await setUserSession(
     event,
-    { user: { name: session.name, id: Number(user.id), ...fullName }, sid, administrator: user.administrator, loggedInAt: Date.now(), remember },
+    { user: { name: session.name, id: Number(user.id), ...fullName }, sid, administrator, loggedInAt: Date.now(), remember },
     sessionWrite(event, remember)
   );
 }

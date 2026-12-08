@@ -118,7 +118,7 @@ describe("a room's members", () => {
     // One lookup for every member with a number, and none for the member without one or the row with no name; then
     // the name of the one account let in that the chat service does not list. The reader's own standing and entry
     // checks are asked beside them.
-    const lookups = server.asked.filter((one) => one.path !== "/users/1" && one.path !== "/checks/entry");
+    const lookups = server.asked.filter((one) => one.path !== "/users/1" && one.path !== "/relations/check" && one.path !== "/checks/entry");
 
     expect(lookups.map((one) => [one.method, one.path, one.body])).toEqual([
       ["POST", "/senders/users", { senders: [KNOWN, UNKNOWN, GRANTED] }],

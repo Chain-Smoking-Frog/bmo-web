@@ -1,4 +1,4 @@
-import { unitSubtree, userOf } from "./account-service";
+import { platformAdministrator, unitSubtree } from "./account-service";
 import { callerOf, organizationFailure } from "./organization";
 
 import type { SignedIn } from "./accounts";
@@ -33,7 +33,7 @@ export async function unitPeople(unit: number, signed: SignedIn): Promise<UnitPe
     for (const post of one.concurrent) place(post.user, post.name, at, false);
   }
 
-  const administrators = await Promise.all([...people.keys()].map(async (user) => [user, await userOf(user).then((found) => found?.administrator === true, () => false)] as const));
+  const administrators = await Promise.all([...people.keys()].map(async (user) => [user, await platformAdministrator(user).catch(() => false)] as const));
   const administrator = new Map(administrators);
 
   return [...people]

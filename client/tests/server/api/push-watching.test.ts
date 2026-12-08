@@ -24,7 +24,8 @@ globals.roomWatchers = roomWatchers;
 const watching = await routeOf<{ ok: true }>("../../apps/web/server/api/push/watching.post");
 
 // What the tab's report changed on the account service; the reads that ask who the login is change nothing.
-const reported = () => accounts.asked.filter((one) => one.method !== "GET");
+// What the tab's report writes; the relation check the console asks of the signed-in account reads nothing here.
+const reported = () => accounts.asked.filter((one) => one.method !== "GET" && one.path !== "/relations/check");
 
 // The member reads the one room, as their room list holds it before the route runs.
 const report = async (chatId: number | null) =>

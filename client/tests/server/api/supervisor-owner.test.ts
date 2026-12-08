@@ -16,7 +16,7 @@ import type { RouteEvent } from "../../support/nitro";
 
 const MEMBER = 7;
 
-const service = standInAccountService({ users: [{ id: MEMBER, name: "member" }] });
+const service = standInAccountService({ users: [{ id: 1, name: "boss", administrator: true }, { id: MEMBER, name: "member" }] });
 
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;

@@ -759,9 +759,11 @@ unit carries. A browser call to one of them reaches its fixed path through the r
 
 Every call to another unit that carries `Owner-Role` for a person carries their user in `Owner-Key` beside it, so
 the unit judges by the key, asking this service's relation check, and not by the role: the role is the relation
-check's own answer for that user (`admin` on `platform:root`), kept only while a unit still reads it. A call made
-for nobody signed in, as the console's read of a unit's event stream, is the console's own on the unit's token and
-carries no key.
+check's own answer for that user (`admin` on `platform:root`), kept only while a unit still reads it. Two calls
+keep the administrator's role whoever the key names, as the unit read them before: the tool host's list and cancel
+of running calls, asked for the reader who keeps a room's list, and the receiver's BMO picture, set for the person
+whose BMO it is. A call made for nobody signed in, as the console's read of a unit's event stream, is the console's
+own on the unit's token and carries no key.
 
 The console calls the agency for a person or as the deployment's own (the agency's `docs/api.md`, 「Who a caller
 acts for」). A call made for a person carries, beside the console's token, the signed-in login's user in
