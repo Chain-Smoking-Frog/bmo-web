@@ -5,6 +5,7 @@ import { signedInUser } from "../utils/accounts";
 import { supervisorsOwnedBy } from "../utils/axes";
 import { acting, openRecordRoom } from "../utils/console-rooms";
 import { letChosenIn } from "../utils/room-opening";
+import { ownerHeaders } from "../utils/owner-key";
 import { roomReachChanged } from "../utils/room-reach";
 import { unitsPeople } from "../utils/room-units";
 
@@ -98,15 +99,18 @@ export default defineEventHandler(async (event): Promise<RoomAdded> => {
   }
 
   // A start goes out in the account its contacts were listed in: the signed-in person's own where the model gives
-  // them a user, else the service's own, which is the owner's too.
+  // them a user, else the service's own, which is the owner's too. Every add names the signed-in person who adds it in
+  // `Owner-Key`, so the receiver writes them its owner; a room added by its id is still read through the account it
+  // always was.
+  const adder = { headers: ownerHeaders(signed) };
   let room;
 
   if (isId(body.roomId)) {
-    room = await receiverCall(receiver().POST("/rooms", { body: { provider, roomId: body.roomId, title } }));
+    room = await receiverCall(receiver().POST("/rooms", { body: { provider, roomId: body.roomId, title }, ...adder }));
   } else if (isId(body.contactId)) {
-    room = await receiverCall(receiver().POST("/rooms", { body: { provider, contactId: body.contactId, ...(await chatAccountOf(signed)), ...(title === null ? {} : { title }) } }));
+    room = await receiverCall(receiver().POST("/rooms", { body: { provider, contactId: body.contactId, ...(await chatAccountOf(signed)), ...(title === null ? {} : { title }) }, ...adder }));
   } else if (groupContacts !== null) {
-    room = await receiverCall(receiver().POST("/rooms", { body: { provider, contactIds: groupContacts, title, ...(await chatAccountOf(signed)) } }));
+    room = await receiverCall(receiver().POST("/rooms", { body: { provider, contactIds: groupContacts, title, ...(await chatAccountOf(signed)) }, ...adder }));
   } else {
     return refused();
   }

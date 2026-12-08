@@ -142,7 +142,7 @@ describe("what is under way for a room", () => {
     expect(agencyUnit.asked.some((one) => one.path === `/background-work?roomId=${ROOM}`)).toBe(true);
     expect(agencyUnit.asked.some((one) => one.path.startsWith("/jobs?") && one.path.includes(`roomId=${ROOM}`) && one.path.includes("running=true"))).toBe(true);
     expect(pocket.asked[0]?.path).toBe("/uses?state=running");
-    expect(pocket.asked[0]?.headers?.["owner-role"]).toBe("administrator");
+    expect([pocket.asked[0]?.headers?.["owner-key"], pocket.asked[0]?.headers?.["owner-role"]]).toEqual(["1", "administrator"]);
   });
 
   test("reads a reminder by its moment, and a watch with no every as checking each minute", () => {
@@ -230,13 +230,13 @@ describe("a line's stop", () => {
     expect(agencyUnit.asked.filter((one) => one.method !== "GET")).toEqual([]);
   });
 
-  test("cancels a call on the tool host as the administrator, the agent woken with its reason", async () => {
+  test("cancels a call on the tool host for the reader who keeps the list, the agent woken with its reason", async () => {
     const stopped = await asked(stop, { params: params("early"), body: { reason: "no longer needed" } });
     const cancel = pocket.asked.at(-1);
 
     expect(stopped.answer).toEqual({ ended: [{ id: "early", kind: "reminder", tool: "bmo/wait", note: "look again" }] });
     expect(cancel).toMatchObject({ method: "POST", path: "/uses/early/cancel", body: { reason: "no longer needed" } });
-    expect(cancel?.headers?.["owner-role"]).toBe("administrator");
+    expect([cancel?.headers?.["owner-key"], cancel?.headers?.["owner-role"]]).toEqual(["1", "administrator"]);
   });
 
   test("says nothing ended where the call had already ended", async () => {

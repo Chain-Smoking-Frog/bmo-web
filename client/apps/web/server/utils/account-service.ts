@@ -320,6 +320,20 @@ export async function userOf(id: UserId | number, options: ServiceOptions = {}):
   return { id: said.user, name: said.name, fullName: said.fullName ?? "", administrator: said.administrator, senders: said.senders };
 }
 
+/** Whether a subject holds a relation on an object, as the account service's relations answer it (docs/accounts.md,
+ * 「Relations」): `subject` is `user:<id>` or `unit:<id>`, `object` `<service>/<kind>:<id>` or `platform:root`. */
+export async function relationHolds(subject: string, relation: string, object: string, options: ServiceOptions = {}): Promise<boolean> {
+  const client = clientOf(options);
+  const reply = await sent(options, client.POST("/relations/check", { body: { subject, relation, object } }));
+
+  return answered(reply).allowed;
+}
+
+/** Whether a user is a platform administrator: `admin` on `platform:root`, the one relation that standing is. */
+export async function platformAdministrator(user: UserId | number, options: ServiceOptions = {}): Promise<boolean> {
+  return await relationHolds(`user:${user}`, "admin", "platform:root", options);
+}
+
 /** The senders among `senders` linked to a user, each with that user and whether they may sign in; a sender linked
  * to none is absent. */
 export async function senderLinks(senders: readonly number[], options: ServiceOptions = {}): Promise<SenderLink[]> {

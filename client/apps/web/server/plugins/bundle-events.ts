@@ -44,8 +44,9 @@ async function follow(attached: AttachedBundle, duty: StreamDuty, words: NoticeW
 
   while (!stopping()) {
     try {
-      // Nobody is signed in to this read: it is the console's own, on its credential, naming no account, in the role
-      // that reads the whole stream; the notices it raises are each the reader's own to see.
+      // Nobody is signed in to this read: it is the console's own, on the unit's credential, naming no account and so
+      // carrying no `Owner-Key`, in the role the unit still reads the whole stream by; the notices it raises are each
+      // the reader's own to see, each reader's standing asked of the relation check (`NoticeHearers`).
       const response = await roadFetch(`${unit.address}/events`, {
         headers: { ...unitHeaders(unit), [OWNER_ROLE_HEADER]: "administrator", accept: "text/event-stream" },
         signal: letGo

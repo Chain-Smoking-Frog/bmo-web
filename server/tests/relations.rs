@@ -132,7 +132,8 @@ async fn a_unit_writes_relations_and_asks_them_through_ownership_and_the_unit_tr
   .await;
   assert_eq!((status, said), (StatusCode::OK, json!({ "allowed": [true, false, false] })));
 
-  // Who holds a relation is listed as written, owning counted as viewing, users before units.
+  // Who holds a relation is listed as check answers it, owning counted as viewing and the platform administrator
+  // viewing every object, users before units; the written owners alone are asked as `owner`.
   let (status, said) = asked(
     &app,
     Method::POST,
@@ -143,8 +144,21 @@ async fn a_unit_writes_relations_and_asks_them_through_ownership_and_the_unit_tr
   .await;
   assert_eq!(
     (status, said),
-    (StatusCode::OK, json!({ "subjects": [lead, format!("unit:{company}")] }))
+    (
+      StatusCode::OK,
+      json!({ "subjects": [format!("user:{administrator}"), lead, format!("unit:{company}")] })
+    )
   );
+  assert!(holds(&app, &format!("user:{administrator}"), "viewer", AGENT).await);
+  let (_, said) = asked(
+    &app,
+    Method::POST,
+    "/relations/subjects",
+    TOKEN,
+    json!({ "relation": "owner", "object": AGENT }),
+  )
+  .await;
+  assert_eq!(said, json!({ "subjects": [lead] }));
   let (_, said) = asked(
     &app,
     Method::POST,
@@ -270,24 +284,31 @@ async fn a_room_is_administered_by_the_heads_above_its_owner_and_by_the_platform
   assert!(holds(&app, &owner, "owner", room).await);
   assert!(!holds(&app, &owner, "admin", room).await);
 
-  // Who administers a room is listed: the platform administrator and the heads above the owner, people first.
-  let (status, said) = asked(
-    &app,
-    Method::POST,
-    "/relations/subjects",
-    TOKEN,
-    json!({ "relation": "admin", "object": room }),
-  )
-  .await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-  let mut listed: Vec<String> = said["subjects"]
-    .as_array()
-    .unwrap()
-    .iter()
-    .map(|one| one.as_str().unwrap().to_owned())
-    .collect();
-  listed.sort();
-  let mut wanted = vec![administrator.clone(), head.clone()];
-  wanted.sort();
-  assert_eq!(listed, wanted);
+  // Who holds a relation on a room is listed exactly as check answers it: the platform administrator and the heads
+  // above the owner administer it, and so edit and view it beside the owner.
+  for (name, mut wanted) in [
+    ("admin", vec![administrator.clone(), head.clone()]),
+    ("editor", vec![administrator.clone(), head.clone(), owner.clone()]),
+    ("viewer", vec![administrator.clone(), head.clone(), owner.clone()]),
+    ("owner", vec![owner.clone()]),
+  ] {
+    let (status, said) = asked(
+      &app,
+      Method::POST,
+      "/relations/subjects",
+      TOKEN,
+      json!({ "relation": name, "object": room }),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{said}");
+    let mut listed: Vec<String> = said["subjects"]
+      .as_array()
+      .unwrap()
+      .iter()
+      .map(|one| one.as_str().unwrap().to_owned())
+      .collect();
+    listed.sort();
+    wanted.sort();
+    assert_eq!(listed, wanted, "{name}");
+  }
 }

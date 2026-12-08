@@ -29,7 +29,7 @@ describe("the console's translating route", () => {
     expect(openedRoute("POST", "/api/translations")?.sections).toBeUndefined();
   });
 
-  test("reads a member's text into their language, asking the gate as a member", async () => {
+  test("reads a member's text into their language, asking the gate for the member by their key", async () => {
     globals.signedInUser = async () => ({ id: 7, name: "member-a", administrator: false });
 
     for (const language of ["ja", "zh-CN"]) {
@@ -38,7 +38,7 @@ describe("the console's translating route", () => {
       const read = await asked(translations, { body: { language, originals: ["Weekly summary"] } });
 
       expect(read.answer).toEqual({ readings: [{ text: `${language}:Weekly summary`, whole: true }] });
-      expect(gate.asked.map((call) => [call.path, call.body?.language, call.headers?.["owner-role"]])).toEqual([["/translations", language, "member"]]);
+      expect(gate.asked.map((call) => [call.path, call.body?.language, call.headers?.["owner-key"], call.headers?.["owner-role"]])).toEqual([["/translations", language, "7", "member"]]);
     }
   });
 
@@ -47,7 +47,7 @@ describe("the console's translating route", () => {
     gate.asked.length = 0;
 
     await asked(translations, { body: { language: "ko", originals: ["Weekly summary"] } });
-    expect(gate.asked.map((call) => call.headers?.["owner-role"])).toEqual(["administrator"]);
+    expect(gate.asked.map((call) => [call.headers?.["owner-key"], call.headers?.["owner-role"]])).toEqual([["1", "administrator"]]);
   });
 
   test("refuses a call naming no language or no original", async () => {

@@ -2,14 +2,16 @@ import type { SignedIn } from "./accounts";
 
 // The owner a unit acts for, as the console hands it on (docs/boundary.md, 「Calls the console makes」): the
 // header `Owner-Key`, holding the signed-in login's user on the account service, its id written as a decimal
-// number, and the header `Owner-Role`, `administrator` or `member`, what that login is on the platform. The
-// browser never chooses either: the console sets them on every call and socket it relays, in place of any the
-// browser sent. A login with no user carries no key, and still its role.
+// number, and the header `Owner-Role`, `administrator` or `member`, what that login is on the platform as the
+// account service's relation check answers it for that user (`admin` on `platform:root`). The key is what a unit
+// judges by, asking the account service itself; the role stays for a unit that still reads it. The browser never
+// chooses either: the console sets them on every call and socket it relays, in place of any the browser sent. A
+// login with no user carries no key, and still its role.
 
 export const OWNER_KEY_HEADER = "owner-key";
 export const OWNER_ROLE_HEADER = "owner-role";
 
-/** The role a signed-in login acts in. */
+/** The role a signed-in login acts in: the relation check's answer for its user, as `signedInOf` holds it. */
 export function ownerRoleOf(signed: SignedIn): "administrator" | "member" {
   return signed.administrator ? "administrator" : "member";
 }

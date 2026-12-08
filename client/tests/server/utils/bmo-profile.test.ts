@@ -49,7 +49,7 @@ const receiver = standIn("RECEIVER", (call) => {
   if (call.path === "/avatars/agent/u12") return new Response(null, { status: 204 });
 
   return answer({ code: "no-route", error: "no route" }, 404);
-});
+}, { headers: true });
 
 process.env.WEB_SERVER_TOKEN = "token";
 
@@ -86,7 +86,8 @@ describe("a company's default applied to a person's BMO", () => {
       ["PATCH", "/supervisors/u12", { aliases: ["Dear", "dear-b"] }]
     ]);
     expect(ownTitles("Person D", "Dear").label).toBe(wording("account.label.own_bmo", { name: "Person D", agent: "Dear" }));
-    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => one.method)).toEqual(["PUT"]);
+    // The picture is set for the person whose BMO it is, named in `Owner-Key`.
+    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"]])).toEqual([["PUT", "12"]]);
     // No persona is written: it is the supervisor's own.
     expect(agency.asked.some((one) => one.method === "PATCH" && one.path.endsWith("/settings"))).toBe(false);
   });

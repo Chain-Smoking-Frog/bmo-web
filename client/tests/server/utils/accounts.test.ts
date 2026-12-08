@@ -95,7 +95,7 @@ describe("whether a seal's login stands", () => {
     expect(asked).toEqual([["bmo.sid=boss", 1], ["bmo.sid=boss", 1], ["bmo.sid=boss", 1], ["bmo.sid=boss", 1]]);
   });
 
-  test("every platform administrator the service names is one, held for a session's window and asked again after it", async () => {
+  test("every user the relation check holds `admin` on `platform:root` for is one, held for a session's window and asked again after it", async () => {
     service.users.push({ id: 6, name: "second-administrator", administrator: true });
     const at = later();
 
@@ -110,9 +110,9 @@ describe("whether a seal's login stands", () => {
       expect(await administratorStanding("bmo.sid=second", 6, at + 1_000)).toBe(true);
       expect(await administratorStanding("bmo.sid=second", 6, at + 30_000)).toBe(false);
 
-      // A member stays one, and a user the service holds none of says nothing.
+      // A member stays one, and a user the service holds none of holds no relation.
       expect(await administratorStanding("bmo.sid=member", 2, at)).toBe(false);
-      expect(await administratorStanding("bmo.sid=nobody", 99, at)).toBeNull();
+      expect(await administratorStanding("bmo.sid=nobody", 99, at)).toBe(false);
     } finally {
       service.users.splice(service.users.findIndex((user) => user.id === 6), 1);
       for (const sid of ["bmo.sid=second", "bmo.sid=second-sealed", "bmo.sid=member"]) forgetSession(sid);

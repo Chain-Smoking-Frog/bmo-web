@@ -23,5 +23,5 @@ export default defineEventHandler(async (event): Promise<BackgroundStopped> => {
 
   if (line.call.stop === null) throw fail(404, wording("room.error.background_gone"));
 
-  return await line.source.stop(line.call, reason);
+  return await line.source.stop(line.call, reason, reader);
 });

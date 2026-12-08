@@ -35,7 +35,9 @@ definition bmo_org_memory {
 // above their own, so a grant to a unit reaches the units below it. Owning is also editing and viewing, and
 // editing is also viewing. Administering is also editing and viewing: the platform administrator administers every
 // object, and the account service also counts a head of the unit an owner stands in, or of any unit above it, an
-// administrator of it, since the owner's unit is not on the object for a rule to walk.
+// administrator, editor and viewer of it. That rule cannot be written here: sumida walks `->` only through a
+// relation read off the object's own table row, a `bmo_object` has no table, and a written relation such as
+// `owner` cannot be walked through; nor does a subject's unit membership reach upward to a head.
 definition bmo_object {
   relation owner:  user | organization#member
   relation editor: user | organization#member

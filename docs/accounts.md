@@ -125,7 +125,9 @@ section states what each does.
 - **`admin` on an object is also held by whoever governs its owner:** every platform administrator, and a head of
   the unit an owning user stands in, or of the owning unit, or of any unit above either. So one `admin` check
   answers who may govern a room or an agent. Nobody but a written owner holds `owner`, a platform administrator
-  neither.
+  neither. The rules name the platform administrator; the heads above an owner are counted by this service, since
+  sumida walks an arrow only through a relation read off the object's own table row, a `bmo_object` has no table,
+  and a written relation, such as an owner, cannot be walked through.
 - **A unit's relation reaches the people of the units below it.** A person is checked as themselves, their role
   and every unit from their own up to their company, a unit as itself and every unit above it.
 - **The platform administrator's standing is `admin` on `platform:root`,** asked here as sumida's `superuser` on the
@@ -134,11 +136,11 @@ section states what each does.
   the order asked; a subject that does not stand holds nothing. **`PUT /relations`** writes one, again changing
   nothing, and **`DELETE /relations`** removes one, a relation that does not stand changing nothing. A write names
   a user or unit that stands.
-- **`POST /relations/subjects`** lists who holds a relation on an object, as written: users, then units, a unit's
-  people not spelled out, owning and administering counted as editing and viewing and editing as viewing. For
-  `admin` it also lists the platform administrators and the heads above the owner; for `editor` and `viewer` it
-  lists only what is written, so a unit telling an object's viewers does not tell every administrator. On `platform:root` it lists
-  every platform administrator, so a unit finds whom to tell of something the whole deployment must hear.
+- **`POST /relations/subjects`** lists exactly who `POST /relations/check` answers yes for: users, then units, a
+  unit standing for its people and the people of the units below it, owning and administering counted as editing
+  and viewing and editing as viewing, and for `admin`, `editor` and `viewer` the platform administrators and the
+  heads above the owner too. A unit that wants only the written owners asks for `owner`. On `platform:root` it
+  lists every platform administrator, so a unit finds whom to tell of something the whole deployment must hear.
 
 ### A room's callers
 

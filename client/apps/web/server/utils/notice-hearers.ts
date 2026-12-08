@@ -3,7 +3,7 @@ import { roleAllows } from "bmo-ui/shared/console-manifest";
 import { ROOM_REACH_REFRESH_MS } from "#shared/config";
 
 import { AppGate, CHAIN_DEPS } from "./app-gate";
-import { LoginAccounts, usersForRinging } from "./login-accounts";
+import { administersForRinging, LoginAccounts, usersForRinging } from "./login-accounts";
 import { ownerKeyOf, ownerRoleOf } from "./owner-key";
 
 import type { SignedIn } from "./accounts";
@@ -13,7 +13,8 @@ import type { ConsoleManifest, NoticeReaders } from "bmo-ui/shared/console-manif
 
 // Whose devices a bundle's notice rings (docs/web.md, 「Notifications」; bmo-ui's `docs/console-bundles.md`, 「Who a
 // notice rings」): the readers bmo-ui's `noticeReaders` names for its kind. Readers holding a role are every account
-// whose role allows it, so `administrator` is the platform administrators alone and `member` every account; one account
+// whose role allows it, so `administrator` is the platform administrators alone — each account the notice is for
+// asked of the account service's relation check, `admin` on `platform:root` — and `member` every account; one account
 // is the account whose owner key the member's field holds, and none where it holds no key; and the readers the
 // manifest's role allows are every account whose role allows that one.
 
@@ -51,7 +52,8 @@ export class NoticeHearers {
   }
 }
 
-/** The hearers the bundles' notices ring by, reading the users as the administrator. */
+/** The hearers the bundles' notices ring by: the users read on the console's own token, and each account's standing
+ * asked of the relation check for that account. */
 export function noticeHearers(): NoticeHearers {
-  return new NoticeHearers({ users: usersForRinging, now: Date.now, holdMs: ROOM_REACH_REFRESH_MS });
+  return new NoticeHearers({ users: usersForRinging, administers: administersForRinging, now: Date.now, holdMs: ROOM_REACH_REFRESH_MS });
 }

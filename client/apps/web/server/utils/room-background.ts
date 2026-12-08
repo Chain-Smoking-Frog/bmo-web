@@ -21,7 +21,7 @@ import type { H3Event } from "h3";
  * lines or all of it. */
 export interface BackgroundSource {
   read(room: number, reader: SignedIn): Promise<BackgroundCall[] | null>;
-  stop(call: BackgroundCall, reason: string): Promise<BackgroundStopped>;
+  stop(call: BackgroundCall, reason: string, reader: SignedIn): Promise<BackgroundStopped>;
   output?(call: BackgroundCall, all: boolean): Promise<BackgroundOutput>;
 }
 

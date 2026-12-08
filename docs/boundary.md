@@ -757,6 +757,12 @@ and each generated from that unit's OpenAPI document. The console's server calls
 their `./schema` types, and reads a response into the screen's own shape where the screen needs more than the
 unit carries. A browser call to one of them reaches its fixed path through the relay (below).
 
+Every call to another unit that carries `Owner-Role` for a person carries their user in `Owner-Key` beside it, so
+the unit judges by the key, asking this service's relation check, and not by the role: the role is the relation
+check's own answer for that user (`admin` on `platform:root`), kept only while a unit still reads it. A call made
+for nobody signed in, as the console's read of a unit's event stream, is the console's own on the unit's token and
+carries no key.
+
 The console calls the agency for a person or as the deployment's own (the agency's `docs/api.md`, 「Who a caller
 acts for」). A call made for a person carries, beside the console's token, the signed-in login's user in
 `Owner-Key` and role in `Owner-Role`, and a call made for nobody signed in carries neither. These are made for a

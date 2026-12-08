@@ -1,6 +1,6 @@
 import { ROOM_REACH_REFRESH_MS } from "#shared/config";
 
-import { LoginAccounts, usersForRinging } from "./login-accounts";
+import { administersForRinging, LoginAccounts, usersForRinging } from "./login-accounts";
 import { roomsReadBy } from "./room-reach";
 
 import type { SignedIn } from "./accounts";
@@ -44,10 +44,12 @@ export class RoomHearers {
   }
 }
 
-/** The hearers the console's own ear rings by, reading the users as the administrator. */
+/** The hearers the console's own ear rings by: the users read on the console's own token, and each account's
+ * standing asked of the relation check for that account. */
 export function roomHearers(): RoomHearers {
   return new RoomHearers({
     users: usersForRinging,
+    administers: administersForRinging,
     listed: listedRoomsOf,
     now: Date.now,
     holdMs: ROOM_REACH_REFRESH_MS

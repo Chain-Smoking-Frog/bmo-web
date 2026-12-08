@@ -1,3 +1,4 @@
+import { ownerHeaders } from "../../../utils/owner-key";
 import { skipReasonsOf } from "../../../utils/skip-reasons";
 
 import type { SkipReasonPage } from "#shared/types";
@@ -21,8 +22,10 @@ export default defineEventHandler(async (event): Promise<SkipReasonPage> => {
 
   // A member reads the conversation; the verdicts recorded on it, their reasons among them, are the administrator's
   // (docs/web.md, 「Access」).
-  if (!(await signedInUser(event)).administrator) return { reasons: {} };
+  const signed = await signedInUser(event);
+
+  if (!signed.administrator) return { reasons: {} };
 
   // A verdict's time is held in whole seconds, so the second after the last is read too.
-  return { reasons: await skipReasonsOf(chatId, ids, { from, to: to + 1 }, language) };
+  return { reasons: await skipReasonsOf(chatId, ids, { from, to: to + 1 }, language, ownerHeaders(signed)) };
 });

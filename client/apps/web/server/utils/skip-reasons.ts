@@ -14,9 +14,6 @@ import type { Judgement, LatestSkipReason, SkipReason } from "#shared/types";
 // The receiver's words for a skip that named no reason (the receiver's `docs/instruction.md`, 「What it is」).
 export const NO_REASON_GIVEN = "none given";
 
-// The role the translator is asked for: the reasons are a verdict's words, which the administrator alone reads.
-const READER_ROLE = "administrator";
-
 // How many translations are kept at once; the one kept first goes first.
 const MOST_KEPT = 1_000;
 
@@ -32,8 +29,8 @@ function keep(key: string, text: string): void {
   kept.set(key, text);
 }
 
-/** Each reason as the reader reads it in `language`, by the reason as the receiver wrote it. */
-export async function readReasons(reasons: readonly string[], language: string): Promise<Map<string, SkipReason>> {
+/** Each reason as the reader the owner headers name reads it in `language`, by the reason as the receiver wrote it. */
+export async function readReasons(reasons: readonly string[], language: string, owner: Record<string, string>): Promise<Map<string, SkipReason>> {
   const read = new Map<string, SkipReason>();
   const asking: string[] = [];
 
@@ -47,7 +44,7 @@ export async function readReasons(reasons: readonly string[], language: string):
 
   for (let at = 0; at < asking.length; at += READINGS_PER_CALL) {
     const part = asking.slice(at, at + READINGS_PER_CALL);
-    const readings = await gateReadings(language, part, READER_ROLE).catch(() => []);
+    const readings = await gateReadings(language, part, owner).catch(() => []);
 
     part.forEach((reason, place) => {
       const reading = readings[place];
@@ -70,24 +67,24 @@ function reasonOf(judgement: Judgement): string | null {
 
 /** The reasons of a room's silent turns `ids` names, written within `span`, by their verdicts' numbers; a verdict
  * carrying no reason, or one the gate does not hold within the span, is left out. */
-export async function skipReasonsOf(chatId: number, ids: readonly number[], span: JudgementSpan, language: string): Promise<Record<string, SkipReason>> {
+export async function skipReasonsOf(chatId: number, ids: readonly number[], span: JudgementSpan, language: string, owner: Record<string, string>): Promise<Record<string, SkipReason>> {
   const asked = new Set(ids);
   const reasoned = (await judgementsWithin(chatId, span, SKIPPED_STAGE)).flatMap((judgement) => {
     const reason = reasonOf(judgement);
 
     return asked.has(judgement.id) && reason !== null ? [{ id: judgement.id, reason }] : [];
   });
-  const read = await readReasons(reasoned.map((one) => one.reason), language);
+  const read = await readReasons(reasoned.map((one) => one.reason), language, owner);
 
   return Object.fromEntries(reasoned.map((one) => [String(one.id), read.get(one.reason)!]));
 }
 
 /** The reason of a room's newest silent turn, or none where the room has none or that turn carries none. */
-export async function latestSkipReason(chatId: number, language: string): Promise<LatestSkipReason> {
+export async function latestSkipReason(chatId: number, language: string, owner: Record<string, string>): Promise<LatestSkipReason> {
   const newest = (await judgementsOf(chatId, null, 1, undefined, SKIPPED_STAGE)).judgements[0];
   const reason = newest === undefined ? null : reasonOf(newest);
 
   if (newest === undefined || reason === null) return { latest: null };
 
-  return { latest: { id: newest.id, reason: (await readReasons([reason], language)).get(reason)! } };
+  return { latest: { id: newest.id, reason: (await readReasons([reason], language, owner)).get(reason)! } };
 }

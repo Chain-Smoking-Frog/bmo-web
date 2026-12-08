@@ -84,7 +84,7 @@ const receiver = standIn("RECEIVER", (call) => {
   }
 
   return answer({ code: "not-found", error: "no route" }, 404);
-});
+}, { headers: true });
 
 const services = await routeOf<unknown>("../../apps/web/server/api/room-add/index.get");
 const page = await routeOf<unknown>("../../apps/web/server/api/room-add/[key]/index.get");
@@ -164,11 +164,13 @@ describe("adding a room", () => {
     expect(unsearched.message).toBe(wording("room.error.room_add_people_unsearched"));
   });
 
-  test("adds a room with an empty title left out, and answers the room's number", async () => {
+  test("adds a room with an empty title left out, naming the person who adds it, and answers the room's number", async () => {
     const read = await asked(add, { body: { provider: "service-a", roomId: 7, title: "  " } });
 
     expect(read.answer).toEqual({ chatId: 7, title: "room-a" });
+    // The adder goes in `Owner-Key`, so the receiver writes them its owner; the body names no account to read it through.
     expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", roomId: 7, title: null });
+    expect(receiver.asked.at(-1)?.headers?.["owner-key"]).toBe("1");
   });
 
   test("starts a one-to-one with a contact in the owner's own account and answers the room it came to", async () => {

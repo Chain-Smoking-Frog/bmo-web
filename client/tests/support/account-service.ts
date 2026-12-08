@@ -324,6 +324,14 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
       }
 
       if (path === "/health") return json({ ok: true, version: "0.0.0", inForce: state.inForce });
+      // The relation check, as far as the console asks it: `admin` on `platform:root` is a platform administrator's
+      // standing, and a subject that does not stand holds nothing.
+      if (path === "/relations/check" && request.method === "POST") {
+        const ask = (body ?? {}) as { subject?: unknown; relation?: unknown; object?: unknown };
+        const user = typeof ask.subject === "string" ? /^user:(\d+)$/.exec(ask.subject)?.[1] : undefined;
+
+        return json({ allowed: ask.relation === "admin" && ask.object === "platform:root" && user !== undefined && userNamed(user)?.administrator === true });
+      }
       const unitOf = /^\/users\/([^/]+)\/unit$/.exec(path);
       if (unitOf !== null && request.method === "GET") {
         const unit = seed.units?.[Number(unitOf[1])];

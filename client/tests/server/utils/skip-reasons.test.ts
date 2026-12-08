@@ -55,13 +55,16 @@ const translated = () => gate.asked.filter((one) => one.path === "/translations"
 
 const { latestSkipReason, skipReasonsOf } = await import("../../../apps/web/server/utils/skip-reasons");
 
+// The owner headers of the reader the reasons are read for.
+const READER = { "owner-key": "1", "owner-role": "administrator" };
+
 const SPAN = { from: AT / 1000 - 1, to: AT / 1000 + 10 };
 
 describe("a silent turn's reason", () => {
   test("is read from its verdict in the reader's language, a skip naming none said as such, one with no words left out", async () => {
     gate.asked.length = 0;
 
-    const reasons = await skipReasonsOf(ROOM, [901, 902, 903, 904], SPAN, "ko");
+    const reasons = await skipReasonsOf(ROOM, [901, 902, 903, 904], SPAN, "ko", READER);
 
     expect(reasons).toEqual({
       "901": { kind: "named", text: "ko:nothing new for the owner" },
@@ -70,15 +73,15 @@ describe("a silent turn's reason", () => {
     });
     expect(new URL(gate.asked[0]!.path, "http://gate").searchParams.get("gateName")).toBe("skipped");
     // One call for the two reasons, newest first as the gate pages them, in the reader's language, for the
-    // administrator's role; `none given` is not asked.
+    // reader the owner headers name; `none given` is not asked.
     expect(translated()).toEqual([{ language: "ko", originals: ["the person is still talking to someone else", "nothing new for the owner"] }]);
-    expect(gate.asked.find((one) => one.path === "/translations")?.headers?.["owner-role"]).toBe("administrator");
+    expect(gate.asked.find((one) => one.path === "/translations")?.headers?.["owner-key"]).toBe("1");
   });
 
   test("is translated once by its words and language, and the newest turn's is the room's latest", async () => {
     gate.asked.length = 0;
 
-    expect(await latestSkipReason(ROOM, "ko")).toEqual({ latest: { id: 905, reason: { kind: "named", text: "ko:nothing new for the owner" } } });
+    expect(await latestSkipReason(ROOM, "ko", READER)).toEqual({ latest: { id: 905, reason: { kind: "named", text: "ko:nothing new for the owner" } } });
     expect(translated()).toEqual([]);
   });
 
@@ -87,14 +90,14 @@ describe("a silent turn's reason", () => {
     held = [skipped(910, "a reason the translator is busy for", AT + 5_000), skipped(909, "a reason read in part", AT + 5_000)];
     translate = () => answer({ code: "busy", error: "busy" }, 503);
 
-    expect(await skipReasonsOf(ROOM, [909, 910], SPAN, "ko")).toEqual({
+    expect(await skipReasonsOf(ROOM, [909, 910], SPAN, "ko", READER)).toEqual({
       "909": { kind: "named", text: "a reason read in part" },
       "910": { kind: "named", text: "a reason the translator is busy for" }
     });
 
     translate = (originals) => answer({ readings: originals.map((original) => ({ text: `ko:${original}`, whole: !original.includes("in part") })) });
 
-    expect(await skipReasonsOf(ROOM, [909, 910], SPAN, "ko")).toEqual({
+    expect(await skipReasonsOf(ROOM, [909, 910], SPAN, "ko", READER)).toEqual({
       "909": { kind: "named", text: "a reason read in part" },
       "910": { kind: "named", text: "ko:a reason the translator is busy for" }
     });
@@ -108,7 +111,7 @@ describe("a silent turn's reason", () => {
     gate.asked.length = 0;
     held = Array.from({ length: 20 }, (_, at) => skipped(1_000 + at, `reason number ${at}`, AT + 6_000));
 
-    const reasons = await skipReasonsOf(ROOM, held.map((one) => one.id), SPAN, "ko");
+    const reasons = await skipReasonsOf(ROOM, held.map((one) => one.id), SPAN, "ko", READER);
 
     expect(Object.keys(reasons)).toHaveLength(20);
     expect(translated().map((one) => (one!.originals as string[]).length)).toEqual([16, 4]);
@@ -117,6 +120,6 @@ describe("a silent turn's reason", () => {
   test("of a room whose newest turn named nothing at all is none", async () => {
     held = [skipped(1_100, null, AT + 7_000), skipped(1_099, "an older reason", AT + 6_000)];
 
-    expect(await latestSkipReason(ROOM, "ko")).toEqual({ latest: null });
+    expect(await latestSkipReason(ROOM, "ko", READER)).toEqual({ latest: null });
   });
 });

@@ -154,10 +154,11 @@ fn implying(relation: &'static str) -> &'static [&'static str] {
   }
 }
 
-/// The subjects holding a relation on an object: `user:<id>` and `unit:<id>`, people first, each by number, as the
-/// tuples hold them, and for `admin` also every person administering it by standing, as `holds` counts them. A
-/// unit's people are not spelled out. On `platform:root` it is every platform administrator: a user
-/// holding sumida's `admin` on the root, or one its rules flag one by `users.is_admin`.
+/// The subjects holding a relation on an object, exactly those `holds` answers yes for: `user:<id>` and `unit:<id>`,
+/// people first, each by number, as the tuples hold them, and for `admin`, `editor` and `viewer` also every person
+/// administering it by standing, since administering is also editing and viewing. A unit stands for its people and
+/// the people of the units below it, who are not spelled out. On `platform:root` it is every platform
+/// administrator: a user holding sumida's `admin` on the root, or one its rules flag one by `users.is_admin`.
 async fn holders<C: ConnectionTrait>(
   db: &C,
   relation: &'static str,
@@ -203,7 +204,7 @@ async fn holders<C: ConnectionTrait>(
     };
   }
 
-  if let (ADMIN, Object::Kept(name)) = (relation, object) {
+  if let (ADMIN | "editor" | "viewer", Object::Kept(name)) = (relation, object) {
     users.extend(administrators_of(db, name).await?);
   }
 

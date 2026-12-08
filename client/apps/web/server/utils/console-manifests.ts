@@ -258,7 +258,8 @@ export interface Reader {
   keyed: boolean;
 }
 
-/** What a signed-in login holds as a reader. */
+/** What a signed-in login holds as a reader: its role the account service's relation check for its user, `admin` on
+ * `platform:root`, as `signedInOf` asked it. */
 export function readerOf(signed: SignedIn): Reader {
   return { role: ownerRoleOf(signed), keyed: ownerKeyOf(signed) !== null };
 }

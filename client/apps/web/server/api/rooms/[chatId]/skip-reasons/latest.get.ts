@@ -1,3 +1,4 @@
+import { ownerHeaders } from "../../../../utils/owner-key";
 import { latestSkipReason } from "../../../../utils/skip-reasons";
 
 import type { LatestSkipReason } from "#shared/types";
@@ -16,7 +17,9 @@ export default defineEventHandler(async (event): Promise<LatestSkipReason> => {
   const language = requireLanguage(getQuery(event).language);
 
   // The reason is a verdict's words, which a member does not read (docs/web.md, 「Access」).
-  if (!(await signedInUser(event)).administrator) return { latest: null };
+  const signed = await signedInUser(event);
 
-  return await latestSkipReason(chatId, language);
+  if (!signed.administrator) return { latest: null };
+
+  return await latestSkipReason(chatId, language, ownerHeaders(signed));
 });

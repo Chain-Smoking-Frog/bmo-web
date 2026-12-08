@@ -3,29 +3,38 @@ import { wording } from "#shared/wording";
 
 import { fail } from "./fail";
 import { ownerChat } from "./owner";
-import { OWNER_ROLE_HEADER } from "./owner-key";
+import { OWNER_KEY_HEADER, OWNER_ROLE_HEADER, ownerKeyOf } from "./owner-key";
 import { unitAt, unitHeaders } from "./units";
 
+import type { SignedIn } from "./accounts";
 import type { BackgroundSource } from "./room-background";
 import type { BackgroundCall, BackgroundStopped } from "#shared/types";
 import { roadFetch } from "./road";
 
-// The tool host's console face (bmo-pocket's `docs/api.md`, 「The console face」), asked under its console token as the
-// administrator: the asynchronous calls it keeps running, which the room screen's list of what is under way shows,
-// and the cancel of one (docs/web.md, the room screen's list of what is under way).
+// The tool host's console face (bmo-pocket's `docs/api.md`, 「The console face」), asked under its console token for the
+// reader who keeps the room's list, their user in `Owner-Key`, and in the administrator's role the face still reads:
+// the asynchronous calls it keeps running, which the room screen's list of what is under way shows, and the cancel of
+// one (docs/web.md, the room screen's list of what is under way).
+
+// The owner headers the console face is asked with for a reader.
+function faceHeaders(reader: SignedIn): Record<string, string> {
+  const key = ownerKeyOf(reader);
+
+  return { ...(key === null ? {} : { [OWNER_KEY_HEADER]: key }), [OWNER_ROLE_HEADER]: "administrator" };
+}
 
 // The tool whose calls are the agents' reminders and watches; any other tool's call stands by its own name.
 const WAIT_TOOL = "bmo/wait";
 
 /** The calls the tool host keeps running, as its console face answers them; null where it cannot be read. */
-export async function runningCalls(): Promise<unknown[] | null> {
+export async function runningCalls(reader: SignedIn): Promise<unknown[] | null> {
   const unit = unitAt("POCKET");
 
   if (unit === null) return null;
 
   try {
     const answered = await roadFetch(`${unit.address}/uses?state=running`, {
-      headers: { ...unitHeaders(unit), [OWNER_ROLE_HEADER]: "administrator" }
+      headers: { ...unitHeaders(unit), ...faceHeaders(reader) }
     });
 
     if (!answered.ok) return null;
@@ -96,14 +105,14 @@ export function backgroundCall(call: unknown, room: number, ownersChat: number |
 
 /** Cancels one running call on the console face, the agent that set it woken with the cancel as with any end: the
  * call in what ended, or nothing where it had already ended. An id the tool host does not hold is refused 404. */
-export async function cancelCall(call: BackgroundCall, reason: string): Promise<BackgroundStopped> {
+export async function cancelCall(call: BackgroundCall, reason: string, reader: SignedIn): Promise<BackgroundStopped> {
   const unit = unitAt("POCKET");
 
   if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
 
   const answered = await roadFetch(`${unit.address}/uses/${encodeURIComponent(call.id)}/cancel`, {
     method: "POST",
-    headers: { ...unitHeaders(unit), [OWNER_ROLE_HEADER]: "administrator", "content-type": "application/json" },
+    headers: { ...unitHeaders(unit), ...faceHeaders(reader), "content-type": "application/json" },
     body: JSON.stringify({ reason })
   }).catch(() => null);
 
@@ -120,8 +129,8 @@ export async function cancelCall(call: BackgroundCall, reason: string): Promise<
 /** The tool host's calls as a source of a room's list of what is under way: those whose wake is for the room, a call
  * naming no room standing in the owner's private chat where its wake goes, each stopped by its cancel. */
 export const toolHostCalls: BackgroundSource = {
-  async read(room) {
-    const calls = await runningCalls();
+  async read(room, reader) {
+    const calls = await runningCalls(reader);
 
     if (calls === null) return null;
 

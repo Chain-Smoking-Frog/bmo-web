@@ -47,6 +47,12 @@ const accounts = standIn(
     // The service judges the user the call names, as sumida holds them.
     const administers = administrators.has(Number(one.headers?.["owner-key"]));
 
+    // The relation check: `admin` on `platform:root` is held by the users sumida holds administrators.
+    if (path === "/relations/check") {
+      const subject = /^user:(\d+)$/.exec(String(one.body?.subject ?? ""))?.[1];
+
+      return answer({ allowed: one.body?.relation === "admin" && one.body?.object === "platform:root" && subject !== undefined && administrators.has(Number(subject)) });
+    }
     // A member here holds no section, so a route a section opens stands closed to them.
     if (/^\/users\/\d+\/sections$/.test(path)) return answer({ sections: [] });
     if (Number.isSafeInteger(user)) {

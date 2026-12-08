@@ -180,13 +180,14 @@ export interface GateReading {
 // The most originals one call to the translator carries, the gate's own bound.
 export const READINGS_PER_CALL = 16;
 
-/** The gate's readings of `originals` in `language`, one for each in order, asked for a reader of `role`. The gate's
- * own 503, a translator too busy, passes on as it is; any other refusal as the console's. */
-export async function gateReadings(language: string, originals: readonly string[], role: string): Promise<GateReading[]> {
+/** The gate's readings of `originals` in `language`, one for each in order, asked for the reader the owner headers
+ * name (`ownerHeaders`). The gate's own 503, a translator too busy, passes on as it is; any other refusal as the
+ * console's. */
+export async function gateReadings(language: string, originals: readonly string[], owner: Record<string, string>): Promise<GateReading[]> {
   const answer = await unitFetch<{ readings?: { text?: unknown; whole?: unknown }[] }>(
     "GATE",
     "/translations",
-    { method: "POST", headers: { "content-type": "application/json", "owner-role": role }, body: JSON.stringify({ language, originals }) },
+    { method: "POST", headers: { "content-type": "application/json", ...owner }, body: JSON.stringify({ language, originals }) },
     { passStatus: [503] }
   );
 

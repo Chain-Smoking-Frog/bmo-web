@@ -635,14 +635,16 @@ console page. No answer says which framework drew it. Strict transport is the re
 permission reads.** The routes refuse them either way; what this adds is that no screen opens onto
 nothing.
 
-- **Whether the one signed in is the administrator is the account service's word, asked each time** for the
-  user the session's seal names (its `GET /users/{user}`; `docs/accounts.md`, 「The platform administrators」):
+- **Whether the one signed in is the administrator is the account service's relation check, asked each time** for
+  the user the session's seal names (`POST /relations/check`, `admin` on `platform:root`; `docs/accounts.md`,
+  「Relations」):
   every platform administrator is the administrator here, the user the data move made and every one made since
   alike, and a user stops being it once the service says so, whatever the seal recorded at sign-in. The route
   guard asks it as every route does, so the guard and the route never read two answers. The word is held for a
   session thirty seconds, as the session's own standing is, so a screen's burst of requests asks once and a
-  change reaches the first request after the window. Where the service cannot be asked, or holds no such user,
-  the seal's own word stands. A seal that names no sumida session is a console login, which stands only before
+  change reaches the first request after the window. A user the service holds none of holds no relation; where
+  the service cannot be asked, the seal's own word stands. A bundle's role and the role the console hands a unit in
+  `Owner-Role` are this answer. A seal that names no sumida session is a console login, which stands only before
   the model and is the administrator's, as the routes read it.
 - **Each screen says which section it belongs to, and a member opens the ones their permission reads.** A
   console screen belongs to the section its address names, agent management's and the monitor's as their parts
@@ -1980,7 +1982,9 @@ Four groups.
       of the signed-in person's own supervisors or 감독관 없음, said under the choice. The group carries only that
       supervisor, never another person's; added with none it carries none, and the default answerer answers it.
     추가 posts the choices, the receiver asking the service to start a conversation first where one was chosen
-    from the contacts, in the same account the contacts were listed in, and the room stands in the list at once;
+    from the contacts, in the same account the contacts were listed in, and the room stands in the list at once.
+    Every add names the signed-in person who adds it in `Owner-Key`, so the receiver writes them the room's owner;
+    a room chosen from 기존 방 is still read through the account it always was;
     a group's chosen supervisor is named on it as it stands, and a naming the receiver refuses leaves the group standing without one. A refusal the receiver
     answers with a code is said in the pack's sentence under the dialog: a service
     that lists no rooms or no contacts, a conversation of a kind the service does not start, a contact it does
@@ -6702,7 +6706,8 @@ Four bounds keep it from growing forever.
   set for this room is under way,** as the room's own list of background work, the way a coding agent lists its
   background tasks. It holds three sources:
   - the tool host's asynchronous calls that stand running with their wake for this room (the tool host's
-    `GET /uses`, read on its console face): a watch an agent set, a reminder, a call still running;
+    `GET /uses`, read on its console face for the reader who keeps the list, their user in `Owner-Key`): a watch an
+    agent set, a reminder, a call still running;
   - the background work a supervisor's program still runs for this room after the turn that launched it, a
     subagent or workflow, or a shell command or other long command (the agency's `GET /background-work`, by the room);
   - the jobs launched from this room that are still under way, starting, running or under review (the agency's
@@ -7686,8 +7691,9 @@ Four bounds keep it from growing forever.
       names no gate offers no reading, and its line stands disabled, saying why.
     - **The road is every signed-in reader's.** A text read on view stands before a member as much as before the
       administrator — a store item's title and description, a 내 앱 name in the sidebar, the search and the user
-      menu — so the route answers every signed-in login, of no section, and asks the gate with the reader's own
-      role in `Owner-Role`, `administrator` for the platform administrator and `member` for anyone else. It carries
+      menu — so the route answers every signed-in login, of no section, and asks the gate for the reader: their
+      user in `Owner-Key`, and their role in `Owner-Role`, `administrator` for the platform administrator and
+      `member` for anyone else. It carries
       only the texts the browser hands it, at most as many as one gate call takes, and reads nothing the reader
       could not: the gate keeps a translation under its original and its language alone, whoever asked, so a reading
       one reader made is answered to the next without the translator, and a member asking for a text learns nothing
@@ -11905,9 +11911,9 @@ so a reader sees and does what their own account may alone, and the agency's wor
   address where the name is empty. A field that is absent or empty takes with it the text beside it that holds no
   letter or digit, so a separator never stands alone: `{from}: {subject}` with no subject reads as the sender
   alone. A title that comes out empty is the bundle's own screen title in its words. Notices of the same thread, or
-  else of the same member, share one tag, so a later one replaces the earlier in the tray. That stream is read for nobody signed in, so it carries the
-  platform administrator's owner key, in the administrator's role: the user the account service names its
-  administrator, its id as a decimal number (`docs/boundary.md`, 「Calls the console makes」).
+  else of the same member, share one tag, so a later one replaces the earlier in the tray. That stream is read for nobody signed in: it is the console's own call on
+  the unit's token, carrying no `Owner-Key`, in the administrator's role the unit still reads its whole stream by
+  (`docs/boundary.md`, 「Calls the console makes」).
 - **A bundle's notice rings the readers its manifest names for its kind** (bmo-ui's `docs/console-bundles.md`,
   「Who a notice rings」), as bmo-ui's `noticeReaders` reads them from the manifest and the event's member, and
   never every device:
@@ -11917,10 +11923,11 @@ so a reader sees and does what their own account may alone, and the agency's wor
     owner key writes it, and a member whose field holds no key rings nobody;
   - a kind the manifest names no readers for rings every account whose role the manifest's role allows;
   - and of those, none for whom the bundle's app stands off (「Screens a unit brings」).
-  Whether an account is a platform administrator is the account service's word, read as the rooms' ringing reads
-  each login (`GET /users`, held a minute); a login the held answer does not name has the service asked again, so an
-  account made within the minute is read as itself, and only a login the fresh answer does not name stands as the
-  administrator's. Readers holding the member's role are every login, rung with no read of the account service, so
+  Each login is read as the account it signs in as from the users the console reads on its own token, naming no
+  user (`GET /users`, held a minute), and whether that account is a platform administrator is the relation check
+  asked for that account (`POST /relations/check`, `admin` on `platform:root`, held a minute); a login the held
+  answer does not name has the service asked again, so an account made within the minute is read as itself, and a
+  login the fresh answer does not name is no administrator. Readers holding the member's role are every login, rung with no read of the account service, so
   its absence silences no such notice. A device's own refusals hold over all of it.
 - **A device receives a kind unless it was turned off there.** What a device stores is what it refused, so a kind added
   after the device subscribed reaches it too.

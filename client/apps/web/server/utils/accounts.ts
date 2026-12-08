@@ -1,6 +1,6 @@
 import { getRequestHeader } from "h3";
 
-import { AccountServiceDown, modelState, sessionUser, userOf } from "./account-service";
+import { AccountServiceDown, modelState, platformAdministrator, sessionUser } from "./account-service";
 import { sessionLapsed, sessionWrite, sessionRemembers } from "./session-life";
 import { wording } from "#shared/wording";
 
@@ -79,9 +79,9 @@ export type AdministratorStanding = (sid: string, user: number) => Promise<boole
  * sumida session is a console login, which names no user and so holds no relation: it is no administrator. Whether
  * the seal still stands is `sealState`'s to say, asked before the seal is read: by the session middleware for a
  * request, by the relay for a socket.
- * Whether a sumida login is the administrator is the account service's word each time (docs/web.md, 「Access」):
- * every platform administrator is, whatever the seal recorded at sign-in; where the service cannot say, the
- * seal's own word stands.
+ * Whether a sumida login is the administrator is the account service's relation check each time (docs/web.md,
+ * 「Access」): `admin` on `platform:root` for its user, whatever the seal recorded at sign-in; where the service
+ * cannot say, the seal's own word, the service's answer at sign-in, stands.
  */
 export async function signedInOf(session: Sealed, standing: AdministratorStanding = administratorStanding): Promise<SignedIn> {
   if (session.sid !== undefined) {
@@ -123,8 +123,8 @@ const asked = new Map<string, { at: number; user: { id: string; name: string } |
 const standings = new Map<string, { at: number; address: string; user: number; administrator: boolean }>();
 
 /**
- * Whether the account service names a session's user a platform administrator (docs/accounts.md, 「The platform
- * administrators」), asked at most once a window for a session. A service that does not answer, or holds no such
+ * Whether a session's user holds `admin` on `platform:root`, asked of the account service's relation check
+ * (docs/accounts.md, 「Relations」), at most once a window for a session. A service that does not answer, or holds no such
  * user, says nothing: null, held nowhere, and asked again on the next request.
  */
 export async function administratorStanding(sid: string, user: number, now: number = Date.now()): Promise<boolean | null> {
@@ -133,13 +133,13 @@ export async function administratorStanding(sid: string, user: number, now: numb
 
   if (held !== undefined && held.address === address && held.user === user && now - held.at < sessionHoldMs) return held.administrator;
 
-  const named = await userOf(user).catch(() => null);
+  const administrator = await platformAdministrator(user).catch(() => null);
 
-  if (named === null) return null;
+  if (administrator === null) return null;
 
-  standings.set(sid, { at: now, address, user, administrator: named.administrator });
+  standings.set(sid, { at: now, address, user, administrator });
 
-  return named.administrator;
+  return administrator;
 }
 
 export type SessionState = "stands" | "gone" | "unanswered";

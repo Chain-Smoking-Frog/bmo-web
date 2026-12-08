@@ -3,7 +3,7 @@ import { wording } from "#shared/wording";
 import { bmoPictureOf, shownName, standingBmoOf, userOf } from "./account-service";
 import { agency, agencyCall } from "./agency";
 import { filedAccount } from "./agent-ownership";
-import { OWNER_ROLE_HEADER } from "./owner-key";
+import { OWNER_KEY_HEADER, OWNER_ROLE_HEADER } from "./owner-key";
 import { receiver, receiverCall, receiverRoute } from "./receiver";
 
 import type { OwnBmoView, ProfileSource } from "#shared/bmo-profile";
@@ -61,9 +61,11 @@ export function pictureAct(from: ProfileSource): "set" | "drop" {
   return from === "deployment" ? "drop" : "set";
 }
 
-// The calls on the receiver's kept pictures carry the keyless platform grant, the deployment's own call naming no user
-// in the administrator's role: a person's BMO wears the picture its profile stands with, whoever changed the profile.
-const PLATFORM_GRANT = { [OWNER_ROLE_HEADER]: "administrator" };
+// The calls on the receiver's kept pictures carry the person whose BMO it is in `Owner-Key`, and the administrator's
+// role the receiver still reads: a person's BMO wears the picture its profile stands with, whoever changed the profile.
+function pictureGrant(user: number): Record<string, string> {
+  return { [OWNER_KEY_HEADER]: String(user), [OWNER_ROLE_HEADER]: "administrator" };
+}
 
 function personName(user: number, person: { name: string; fullName: string } | null): string {
   if (person === null) return `u${user}`;
@@ -129,7 +131,7 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
     const path = `/avatars/agent/${encodeURIComponent(own.name)}`;
 
     if (pictureAct(standing.picture.from) === "drop") {
-      await receiverRoute(path, { method: "DELETE", headers: PLATFORM_GRANT }).catch((error: unknown) => {
+      await receiverRoute(path, { method: "DELETE", headers: pictureGrant(user) }).catch((error: unknown) => {
         if ((error as { statusCode?: number }).statusCode !== 404) throw error;
       });
 
@@ -140,7 +142,7 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
     const form = new FormData();
 
     form.set("picture", new Blob([new Uint8Array(picture.bytes)], { type: picture.type }), "bmo");
-    await receiverRoute(path, { method: "PUT", body: form, headers: PLATFORM_GRANT });
+    await receiverRoute(path, { method: "PUT", body: form, headers: pictureGrant(user) });
   });
 }
 

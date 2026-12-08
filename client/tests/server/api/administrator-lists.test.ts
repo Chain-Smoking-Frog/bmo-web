@@ -132,7 +132,8 @@ describe("the administrator's room list", () => {
 
 describe("a room message rings", () => {
   const hearers = new RoomHearers({
-    users: async () => [ADMIN, MEMBER].map((id) => ({ user: String(id), name: `account-${id}`, administrator: id === ADMIN })),
+    users: async () => [ADMIN, MEMBER].map((id) => ({ user: String(id), name: `account-${id}` })),
+    administers: async (user) => user === ADMIN,
     listed: listedRoomsOf,
     now: () => 0,
     holdMs: 60_000
