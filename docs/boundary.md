@@ -1093,6 +1093,12 @@ for it, and no file or table of that unit is read meanwhile.
   from the run's end on, before its job ended and naming that job or none, names the stage it worked. A run none
   places counts to the whole and to no stage, and such runs are summed apart with their count, so the item's line
   says what of the whole no stage holds.
+- **The seat each stage took.** The agency answers `review.stageSeats` on a job — every stage of its plan in order,
+  each with the role, agent, provider and model its own turn took, `taken`, and the `part`, `partIndex` and `parts`
+  of a stage that works one (its `docs/job-review.md`, 「Stages」) — and the client the console vendors was generated
+  before it did, so the console reads the array off the job's answer field by field, a row that is no row leaving
+  its stage with no seat rather than shifting the seats after it, and an agency that answers none leaving every
+  stage seatless (`docs/web.md`, 「Where the log comes from」).
 - **What a job has called and spent so far.** The agency's `GET /jobs` answers a job's usage only once its turn
   has ended, and no count of its calls. Each line of a job's run keeps the metadata its writer filed, and a line a
   model's request produced carries that request's id and its usage there, the same usage on every line of one

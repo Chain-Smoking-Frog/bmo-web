@@ -2226,6 +2226,63 @@ export interface LogStretch {
   to: number | null;
 }
 
+// The seat one stage's own turn took, as the job's review answers it (the agency's `docs/job-review.md`,
+// 「Stages」): what it runs as, and what it settled on once its turn opened. Every field is null where the answer
+// names none, which is what an agency that answers no per-stage seat leaves every stage with.
+export interface JobStageSeat {
+  // The kind of stage it is — `investigation`, `implementation` or `verification` — as the agency's plan names it.
+  key: string | null;
+  role: string | null;
+  agent: string | null;
+  provider: string | null;
+  model: string | null;
+  // Whether its turn has settled a seat yet; false for a stage the job has not reached.
+  taken: boolean;
+  // The part it works where the work was divided into parts, its place among them counted from 1, and how many
+  // there are; each null where it works no part.
+  part: string | null;
+  partIndex: number | null;
+  parts: number | null;
+}
+
+// What a stage's turn last reported, off the item's review: its words, who wrote them and when, in epoch seconds.
+export interface JobStageReport {
+  body: string;
+  actor: string;
+  at: number;
+}
+
+// Where one stage of a job stands: over and done, its turn going or its report under review, or not come to yet.
+export type JobStageState = "done" | "running" | "waiting";
+
+// One stage of a job's plan, as the console server folds the job's own review, the runs its turns left on the
+// ledger and its item's review into it, for the job modal's stage list (docs/web.md, 「Where the log comes
+// from」).
+export interface JobStage {
+  // The stage's place in the plan, counted from 1.
+  n: number;
+  // The plan's own sentence for the stage; null where the plan left it blank.
+  label: string | null;
+  seat: JobStageSeat | null;
+  state: JobStageState;
+  // What its turns took, in seconds, summed over the ledger's spans and counted to the reading while one runs;
+  // null where neither the ledger nor the review says how long it stood.
+  seconds: number | null;
+  // How many times its work was sent back, counted from the item's review.
+  rejections: number;
+  report: JobStageReport | null;
+  // The stretch of the job's own log the stage wrote, in the seconds a log read is asked with; both ends null
+  // where nothing is known to bound the stage's lines, which leaves the screen reading the job whole.
+  stretch: LogStretch;
+}
+
+// One job's stages, in its plan's order, as `GET /api/jobs/{jobId}/stages` answers them.
+export interface JobStages {
+  job: number;
+  // Empty where the job runs no plan of stages, which is what a job of one stage does.
+  stages: JobStage[];
+}
+
 export interface AgentLogPage {
   lines: AgentLogLine[];
   // Whether another page waits on the side this one was read towards: older lines for the page

@@ -4613,6 +4613,17 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   asked again rather than kept; where a line was found, the answer stands, since a line once written is never
   rewritten and where a moment stood never moves. A stretch's close is asked as the first line past it, so the
   lines of its last second stand inside it.
+- **A job's stages, their seats, spans and stretches are answered in one read.** The job modal stands the stages of
+  a job that ran several, and asks them of `GET /api/jobs/{jobId}/stages`: the console server folds the job's own
+  review — the plan's sentence for each stage and, where the agency answers them, the seat each stage's turn took
+  (docs/boundary.md, 「The seat each stage took」) — the spans the job's turns hold on the run ledger, each stamped
+  with the stage it worked, and the item's review — each stage's newest report and its rejections — into one list,
+  and tells each stage the stretch of the job's own lines it wrote, which the screen hands back to the job's log
+  route to stand the reader within that stage's lines alone. Where the ledger stamps no stage, the review's moments
+  bound the stretch — the turn before reported at one end, its own report at the other, and no end while its turn
+  runs on; where neither speaks, or the work has not come to the stage, it is answered with no stretch, and the
+  screen reads the job whole rather than a span the console made up. A job of one stage runs no plan of stages and
+  is answered with none.
 - **A turn picked up across the agency's restart is logged as it goes.** The agency files what its program's
   record gained while the turn was carried, so the log a screen follows follows that turn rather than standing
   at the last line the process before it wrote. A line of the log marks where the agency takes the turn up, and

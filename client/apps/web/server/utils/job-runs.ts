@@ -253,9 +253,9 @@ const RUNS_PAGES = 10;
 // absent from one that does not yet (the agency's `docs/api.md`, 「runs」), which reads as a run working no stage.
 type LedgerRow = components["schemas"]["Run"] & { stage?: number | null };
 
-// The runs the item's jobs left, newest first over the pages: every run whose unit is one of their names, in one
-// read of the ledger.
-async function ledgerRuns(names: readonly string[]): Promise<LedgerRun[]> {
+/** The runs the item's jobs left, newest first over the pages: every run whose unit is one of their names, in one
+ * read of the ledger. */
+export async function ledgerRuns(names: readonly string[]): Promise<LedgerRun[]> {
   const unique = [...new Set(names)];
   const rows: LedgerRow[] = [];
   let before: number | undefined;
