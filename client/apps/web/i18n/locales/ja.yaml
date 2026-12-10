@@ -3210,6 +3210,7 @@ agents:
     follow_release: "リリース版に戻す"
     to_end: 一番下へ
     to_page: ページで開く
+    full_log: 全体のログ
     account_add: アカウントを追加
     key_set: キーを設定
     use_model: このモデルに変更
@@ -3455,6 +3456,11 @@ agents:
     job_running: "実行中 {time}"
     job_took: "所要 {time}"
     job_tools: "ツール {n} 回"
+    stage_investigation: 調査
+    stage_implementation: 実装
+    stage_verification: 検証
+    stage_numbered: "ステージ {n}"
+    stage_state_waiting: 開始前
     key: キー
     chat_document_opening: プロンプトの冒頭
     chat_document_absolute_rules: 絶対ルール
@@ -3711,6 +3717,8 @@ agents:
     log_of_agent: このエージェントのログ
     log_of_watch: このウォッチの待機対象と記録
     log_start: ログの先頭です。
+    stage_not_started: まだ始まっていない段階です。
+    stage_no_report: この段階はまだ報告していません。
     registry_delete_confirm: この登録モデルを削除しますか？
     supervisor_seeded: デプロイが設定したスーパーバイザーのため削除できません。
     supervisor_is_default_answerer: デフォルト応答スーパーバイザーのため削除できません。

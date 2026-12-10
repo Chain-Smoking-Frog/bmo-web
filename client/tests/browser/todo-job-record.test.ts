@@ -6,10 +6,11 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { AgentLogLine, AgentLogPage, ItemRuns, TodoBoard, TodoItem } from "../../apps/web/shared/types";
+import type { AgentLogLine, AgentLogPage, ItemRuns, JobStages, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // A finished item's jobs (docs/web.md, the TODO modal's job record): a dropped item stands every job that carried it on
-// its progress tab, each opening its own log.
+// its progress tab, each opening its own log — and the job modal that opens stands that job's own stages where its
+// answer holds a plan of them, each pressing open its report and its stretch of the log alone (「The work view」).
 //
 // It drives the console tests/support/browser-console.ts stands up, serving what the dialog reads through the page's
 // own routes; the suite stands up no console, so there it skips.
@@ -41,6 +42,34 @@ const RUNS: ItemRuns = {
   ]
 };
 
+// The two stages of the older job's plan, each with the seat its turn took, its newest report and the stretch of
+// the job's lines it wrote (docs/web.md, 「Where the log comes from」).
+const STAGES: JobStages = {
+  job: OLDER,
+  stages: [
+    {
+      n: 1,
+      label: "read the failing tests",
+      seat: { key: "investigation", role: "scout", agent: AGENT, provider: "prov-a", model: "model-x", taken: true, part: null, partIndex: null, parts: null },
+      state: "done",
+      seconds: 120,
+      rejections: 0,
+      report: { body: "fixture-report-one", actor: "tester", at: NOW - 1_600 },
+      stretch: { from: NOW - 1_800, to: NOW - 1_680 }
+    },
+    {
+      n: 2,
+      label: "mend the parser",
+      seat: { key: "implementation", role: "coder", agent: AGENT, provider: "prov-a", model: "model-y", taken: true, part: "mend the parser", partIndex: 1, parts: 2 },
+      state: "done",
+      seconds: 300,
+      rejections: 1,
+      report: { body: "fixture-report-two", actor: "tester", at: NOW - 1_300 },
+      stretch: { from: NOW - 1_680, to: NOW - 1_200 }
+    }
+  ]
+};
+
 function logOf(job: number): AgentLogPage {
   const line: AgentLogLine = {
     id: job, agent: AGENT, run: `job-${job}`, chatId: null, at: NOW - 1_000, kind: "text", name: null, tool: null, parent: null,
@@ -67,8 +96,13 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function open(): Promise<BrowserContext> {
-  const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+async function open(stages: JobStages | null = null, logRequests: string[] = [], phone = false): Promise<BrowserContext> {
+  const context = await browser!.newContext({
+    viewport: phone ? { width: 360, height: 780 } : { width: 1280, height: 900 },
+    ...(phone ? { isMobile: true, hasTouch: true } : {}),
+    serviceWorkers: "block",
+    reducedMotion: "reduce"
+  });
   const at = cookie.indexOf("=");
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
@@ -84,10 +118,17 @@ async function open(): Promise<BrowserContext> {
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
   await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
   await context.route(/\/api\/jobs\/(\d+)\/log(\?|$)/, (route) => {
-    const job = Number(/\/api\/jobs\/(\d+)\/log/.exec(route.request().url())![1]);
+    const url = route.request().url();
+
+    logRequests.push(url);
+
+    const job = Number(/\/api\/jobs\/(\d+)\/log/.exec(url)![1]);
 
     return route.fulfill({ json: logOf(job) });
   });
+  if (stages !== null) {
+    await context.route(new RegExp(`/api/jobs/${stages.job}/stages(\\?|$)`), (route) => route.fulfill({ json: stages }));
+  }
 
   return context;
 }
@@ -125,4 +166,80 @@ describe.skipIf(!origin || !touchReady())("a finished item's jobs and steps", ()
       await context.close();
     }
   }, 60_000);
+
+  for (const phone of [false, true]) {
+    test(`the job modal stands the job's own stages, and pressing one reads its report and its lines alone, ${phone ? "at a phone's width" : "on a wide screen"}`, async () => {
+      const logRequests: string[] = [];
+      const context = await open(STAGES, logRequests, phone);
+
+      try {
+        const page = await opened(context);
+        const lines = page.locator("[data-item-job-record]:visible [data-item-job-line]");
+
+        await lines.nth(1).click();
+
+        // The job's stages take the progress stepper's place, each with its kind and the plan's sentence, its agent
+        // and model, its time and its sendings-back (docs/web.md, 「The work view」).
+        const stepper = page.locator("[data-work-stages]:visible");
+
+        await stepper.waitFor({ timeout: 20_000 });
+
+        const rows = stepper.locator("[data-stage]");
+
+        // The place keeps step heads while the stages are read for the first time; the rows are waited for.
+        await rows.first().waitFor({ timeout: 10_000 });
+
+        expect(await rows.count()).toBe(2);
+
+        // The title button carries the kind, its part among the parts and the plan's sentence; the line under it
+        // carries the seat — the agent and the model its turn took — and the sendings-back chip.
+        expect(await rows.nth(0).innerText()).toContain(`${wording("agents.label.stage_investigation")} · read the failing tests`);
+        expect(await rows.nth(1).innerText()).toContain(`${wording("agents.label.stage_implementation")} 1/2 · mend the parser`);
+
+        const said = await stepper.innerText();
+
+        expect(said).toContain(`${AGENT} · model-x`);
+        expect(said).toContain(`${AGENT} · model-y`);
+        expect(said).toContain(wording("todo.label.step_rejections", { n: 1 }));
+
+        // Pressing a stage stands its report in the result place and narrows the log to the stretch it wrote —
+        // with a real finger where the context is a phone.
+        if (phone) await rows.nth(1).tap();
+        else await rows.nth(1).click();
+        await page.locator("[data-stage-report]").getByText("fixture-report-two").first().waitFor({ timeout: 10_000 });
+        await page.locator("[data-work-full-log]:visible").waitFor({ timeout: 10_000 });
+        await until(() => logRequests.find((url) => url.includes("from=")) ?? null, (url) => url !== null);
+
+        const params = new URL(logRequests.find((url) => url.includes("from="))!).searchParams;
+
+        expect(params.get("from")).toBe(String(NOW - 1_680));
+        expect(params.get("to")).toBe(String(NOW - 1_200));
+
+        // The full-log button lets the stage go: its report comes down and the log reads the job whole again.
+        logRequests.length = 0;
+        if (phone) await page.locator("[data-work-full-log]:visible").tap();
+        else await page.locator("[data-work-full-log]:visible").click();
+        await page.locator("[data-stage-report]").waitFor({ state: "detached", timeout: 10_000 });
+        await until(() => logRequests.length, (n) => n > 0);
+
+        expect(logRequests.some((url) => !url.includes("from="))).toBe(true);
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+  }
 });
+
+async function until<T>(read: () => Promise<T> | T, holds: (value: T) => boolean, ms = 10_000): Promise<T> {
+  const end = Date.now() + ms;
+  let value = await read();
+
+  while (!holds(value) && Date.now() < end) {
+    await Bun.sleep(100);
+    value = await read();
+  }
+
+  if (!holds(value)) throw new Error("the wait ran out before the read held");
+
+  return value;
+}

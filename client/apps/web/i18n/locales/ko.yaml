@@ -3213,6 +3213,7 @@ agents:
     follow_release: "배포 버전으로 되돌리기"
     to_end: 맨 아래로
     to_page: 페이지로
+    full_log: 전체 로그
     account_add: 계정 추가
     key_set: 키 설정
     use_model: 이 모델로 변경
@@ -3458,6 +3459,11 @@ agents:
     job_running: "실행 중 {time}"
     job_took: "{time} 소요"
     job_tools: "툴 {n}회"
+    stage_investigation: 조사
+    stage_implementation: 구현
+    stage_verification: 검증
+    stage_numbered: "단계 {n}"
+    stage_state_waiting: 시작 전
     key: 키
     chat_document_opening: 프롬프트 여는 글
     chat_document_absolute_rules: 절대 규칙
@@ -3712,6 +3718,8 @@ agents:
     log_of_agent: 이 에이전트의 로그
     log_of_watch: 이 워치의 대기 대상과 기록
     log_start: 로그의 처음입니다.
+    stage_not_started: 아직 시작 전입니다.
+    stage_no_report: 이 단계는 아직 보고하지 않았습니다.
     registry_delete_confirm: 등록 모델을 삭제할까요?
     supervisor_seeded: 배포가 세운 감독관이라 삭제할 수 없습니다.
     supervisor_is_default_answerer: 기본 응답 감독관이라 삭제할 수 없습니다.

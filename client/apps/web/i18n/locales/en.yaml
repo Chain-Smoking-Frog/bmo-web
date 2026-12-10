@@ -3196,6 +3196,7 @@ agents:
     follow_release: "Revert to the release"
     to_end: Jump to bottom
     to_page: Open as page
+    full_log: Full log
     account_add: Add account
     key_set: Set key
     use_model: Switch to this model
@@ -3441,6 +3442,11 @@ agents:
     job_running: "Running {time}"
     job_took: "Took {time}"
     job_tools: "Tools: {n}"
+    stage_investigation: Investigation
+    stage_implementation: Implementation
+    stage_verification: Verification
+    stage_numbered: "Stage {n}"
+    stage_state_waiting: Not started
     key: Key
     chat_document_opening: Prompt opening
     chat_document_absolute_rules: Absolute rules
@@ -3695,6 +3701,8 @@ agents:
     log_of_agent: "This agent's log"
     log_of_watch: "What this watch is waiting on, and its record"
     log_start: This is the start of the log.
+    stage_not_started: The work has not come to this stage yet.
+    stage_no_report: This stage has not reported yet.
     registry_delete_confirm: Delete this registered model?
     supervisor_seeded: "This supervisor was set up by the deployment and can't be deleted."
     supervisor_is_default_answerer: "This is the default supervisor and can't be deleted."

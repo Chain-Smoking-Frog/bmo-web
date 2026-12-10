@@ -30,7 +30,9 @@
         <button
           type="button"
           class="flex min-h-8 w-full min-w-0 flex-col justify-center gap-1 rounded-md px-2 py-1 text-start text-sm transition-colors hover:bg-elevated active:bg-accented"
+          :class="stageOf(item).key === props.selected ? 'bg-elevated' : ''"
           :data-stage="stageOf(item).state"
+          :aria-current="stageOf(item).key === props.selected ? 'true' : undefined"
           :aria-label="ariaLabel(stageOf(item))"
           @click="emit('open', stageOf(item).key)"
         >
@@ -104,9 +106,12 @@ interface Props {
   stages: readonly Stage[];
   // What the list is, read out to a reader who cannot see it.
   label: string;
+  // The key of the stage the place holds open, where pressing a stage stands its reading in the place rather than
+  // opening another; null where the place holds none open.
+  selected?: string | null;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { selected: null });
 const emit = defineEmits<{ open: [key: string] }>();
 const { t } = useI18n();
 

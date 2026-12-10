@@ -168,7 +168,7 @@ describe("the stage stepper", () => {
 
   test("stands in an item's progress and in the work view, and a log is no stepper", () => {
     expect(detail).toContain('<StageStepper v-if="plannedStages.length > 0"');
-    expect(workView).toContain("<StageStepper :stages=\"stages\"");
+    expect(workView).toContain(':stages="stages"');
     expect(logView).not.toContain("Stepper");
   });
 });

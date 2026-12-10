@@ -911,6 +911,11 @@
   no stage of the list is the work's current one. Never {n}개 단계, {n}단계 중, nor a sentence naming a stage in progress.
 - a step of a work order the work has not come to → 시작 전, and its empty log place says 아직 시작 전 · 로그 없음; the
   state line of such a step keeps its own word 대기 beside 진행 중 and 완료. Never 아직 시작하지 않음 for that place.
+- the kinds a job's plan runs its stages under, on the job's own stage lines → 조사, 구현 and 검증, each with the plan's
+  own sentence for the stage beside it; a stage working one of the parts the work was divided into carries its place
+  among them as `1/2` after the kind, the two counts and nothing else, and a stage of a kind the console has no word
+  for is named 단계 {n}. Never 탐색 for the first or 테스트 for the last, which are the research's and the gate's words.
+- the whole of a job's log, pressed back from one stage's part of it → 전체 로그.
 - what the runs of an item's stages worked, beside each stage and over all of them → 실행 time, 토큰 and 툴, the tokens
   standing whole with their kinds apart under them: the stage line reads `토큰 {tokens} · 툴 {n}회` under its owner and
   model, under it the kinds' bar names 읽기, 쓰기, 캐시읽기 and 캐시쓰기 each beside its figure, a kind no run reported

@@ -99,22 +99,51 @@
     </div>
 
     <!-- The stages and what the job left, at the top of the body the log scrolls in. -->
-    <div v-if="(props.stepper && stages.length > 0) || $slots.result" class="flex flex-col gap-4 px-4 pt-4 sm:px-6">
-      <section v-if="props.stepper && stages.length > 0" class="flex min-w-0 flex-col gap-1" data-work-stages>
-        <h3 class="text-sm font-medium text-muted">{{ $t("agents.title.work_stages") }}</h3>
-        <StageStepper :stages="stages" :label="$t('agents.title.work_stages')" @open="openStage" />
+    <div v-if="(props.stepper && (stages.length > 0 || stagesPending)) || $slots.result || selectedStage !== null" class="flex flex-col gap-4 px-4 pt-4 sm:px-6">
+      <section v-if="props.stepper && (stages.length > 0 || stagesPending)" class="flex min-w-0 flex-col gap-1" data-work-stages>
+        <div class="flex min-w-0 items-center gap-2">
+          <h3 class="min-w-0 truncate text-sm font-medium text-muted">{{ $t("agents.title.work_stages") }}</h3>
+          <!-- The way back to the whole job's log while the reader stands within one stage's lines. -->
+          <UButton
+            v-if="selectedStage !== null"
+            size="xs"
+            color="neutral"
+            variant="subtle"
+            icon="i-material-symbols-format-list-bulleted"
+            :label="$t('agents.action.full_log')"
+            class="ms-auto shrink-0"
+            data-work-full-log
+            @click="selected = null"
+          />
+        </div>
+        <div v-if="stages.length === 0" class="flex flex-col gap-1" data-stage-skeleton>
+          <ProgressStepSkeleton v-for="one in 3" :key="one" detail />
+        </div>
+        <StageStepper v-else :stages="stages" :selected="selectedStage === null ? null : `job-${selectedStage.n}`" :label="$t('agents.title.work_stages')" @open="openStage" />
       </section>
 
-      <section v-if="$slots.result" class="flex min-w-0 flex-col gap-1" data-work-result>
+      <section v-if="$slots.result || selectedStage !== null" class="flex min-w-0 flex-col gap-1" data-work-result>
         <h3 class="text-sm font-medium text-muted">{{ $t("agents.title.work_result") }}</h3>
-        <slot name="result" />
+        <slot name="result">
+          <!-- The held-open stage's own account: what its turn last reported, or that the work has not come to it
+               or it has reported nothing yet. -->
+          <article v-if="selectedStage !== null" class="rounded-md border border-default bg-elevated/40 p-3" data-stage-report>
+            <p v-if="selectedStage.report !== null" class="flex flex-wrap items-center gap-x-2 text-sm">
+              <span v-if="selectedStage.report.actor !== ''" class="break-all text-muted">{{ selectedStage.report.actor }}</span>
+              <span class="text-muted tabular-nums">{{ formatStamp(selectedStage.report.at) }}</span>
+            </p>
+            <TranslatedText v-if="selectedStage.report !== null" :text="selectedStage.report.body" class="mt-1" />
+            <p v-else class="text-sm text-muted">{{ selectedStage.state === "waiting" ? $t("agents.message.stage_not_started") : $t("agents.message.stage_no_report") }}</p>
+          </article>
+        </slot>
       </section>
     </div>
 
     <!-- The log, or whatever the screen holding the view puts where the log would stand: a co-work step the work
-         has not come to has no lines of its own, and says so here (docs/web.md, 「The co-work step dialog」). -->
+         has not come to has no lines of its own, and says so here (docs/web.md, 「The co-work step dialog」). It
+         stands the whole job, or the stretch of its lines the held-open stage wrote. -->
     <slot name="log">
-      <AgentLogView ref="log" :name="props.agent" :place="props.place" :end="props.end" :live="props.live" :only="props.only" @rows="rows = $event" @lines="lines = $event" />
+      <AgentLogView ref="log" :key="logKey" :name="props.agent" :place="logPlace" :end="props.end" :live="props.live" :only="props.only" @rows="rows = $event" @lines="lines = $event" />
     </slot>
 
   </div>
@@ -122,6 +151,7 @@
 
 <script setup lang="ts">
 import { CHIP_ICONS, CHIP_LABELS } from "~/domain/chips";
+import { jobStageSteps, useJobStages } from "~/domain/job-stages";
 import { jobLineView, useJobLine, useJobPrompt } from "~/domain/job-line";
 import { usePolling } from "~/domain/polling";
 import { planStages } from "~/domain/stepper";
@@ -129,8 +159,9 @@ import { logFigures } from "~/domain/log";
 import { countText } from "~/domain/numbers";
 import { callDescription, planOf } from "~/domain/tool-view";
 import { tokenText } from "~/domain/usage";
+import { formatStamp } from "bmo-ui/app/domain/time";
 
-import type { AgentLogLine, RunProgress } from "#shared/types";
+import type { AgentLogLine, JobStage, RunProgress } from "#shared/types";
 import type { LogPlace, LogRow } from "~/domain/log";
 import type { Stage } from "~/domain/stepper";
 
@@ -172,6 +203,46 @@ const job = computed(() => (props.job && (props.only === null || jobRead.value?.
 const view = computed(() => (job.value === null ? null : jobLineView(t, job.value, clock.value)));
 const running = computed(() => job.value !== null && job.value.finishedAt === null);
 
+// The job's own stages, where the screen stands a job by its number and its answer holds a plan of them: they take
+// the progress stepper's place, and the plan the worker laid out with its tool stands wherever they are none
+// (docs/web.md, 「The work view」).
+const stagesJobId = computed(() => (props.stepper ? jobId.value : null));
+const { stages: jobStages, asking: stagesAsking, readAt: stagesReadAt } = useJobStages(stagesJobId, running);
+const usingJobStages = computed(() => jobStages.value.length >= 2);
+
+// The stage the reader pressed, whose report stands in the result place and whose stretch of the job's lines the
+// log stands within; null while the log reads the job whole. Pressing the stage again lets it go, as does the
+// full-log button.
+const selected = ref<number | null>(null);
+
+watch(stagesJobId, () => {
+  selected.value = null;
+});
+
+const selectedStage = computed<JobStage | null>(() =>
+  usingJobStages.value && selected.value !== null ? (jobStages.value.find((one) => one.n === selected.value) ?? null) : null
+);
+
+// Where the log stands: the whole job, or the stretch of its lines the selected stage wrote. A stage no read
+// bounds is read within the job whole rather than a span the console guessed.
+const logPlace = computed<LogPlace | null>(() => {
+  const stage = selectedStage.value;
+  const job = jobId.value;
+
+  if (stage === null || job === null || (stage.stretch.from === null && stage.stretch.to === null)) return props.place;
+
+  return { job, from: stage.stretch.from, to: stage.stretch.to };
+});
+
+// The log view is read once for the place it stands at, so changing the stretch builds a view of its own.
+const logKey = computed(() => `${props.agent}:${JSON.stringify(logPlace.value)}`);
+
+// Whether the log below stands within one stage's lines: the head speaks of the job whole, so its live figures
+// come from the job line alone while a read narrowed to a stage could only say what that stage wrote.
+const narrowed = computed(
+  () => selectedStage.value !== null && (selectedStage.value.stretch.from !== null || selectedStage.value.stretch.to !== null)
+);
+
 // The job's prompt, read once the job is known; a stage's view hands its own work order instead.
 const promptRun = computed(() => (slots.order === undefined && job.value !== null ? job.value.run : null));
 const { prompt, loaded: promptLoaded, failed: promptFailed } = useJobPrompt(props.agent, promptRun, ref(true), jobId);
@@ -183,13 +254,14 @@ const lines = ref<AgentLogLine[]>([]);
 const figures = computed(() => logFigures(lines.value, job.value?.run ?? jobRun.value));
 const calls = computed(() => {
   if (view.value === null) return "";
-  if (!running.value || figures.value.calls === 0) return view.value.tools;
+  if (!running.value || figures.value.calls === 0 || narrowed.value) return view.value.tools;
 
   return t("agents.label.job_tools", { n: countText(Math.max(job.value?.tools ?? 0, figures.value.calls)) });
 });
 // While the job runs: the newest usage record its log holds, else what its run's requests have reported so far.
+// While the log stands within one stage's lines, only the job line's own figures speak of the job whole.
 const tokens = computed(() => {
-  const usage = figures.value.usage ?? job.value?.spent ?? null;
+  const usage = (narrowed.value ? null : figures.value.usage) ?? job.value?.spent ?? null;
 
   if (view.value === null) return "";
   if (!running.value || usage === null) return view.value.written;
@@ -203,7 +275,7 @@ const tokens = computed(() => {
     .join(" · ");
 });
 const contextShare = computed(() => {
-  const context = figures.value.context;
+  const context = narrowed.value ? null : figures.value.context;
 
   return running.value && context !== null ? `${Math.round((context.used / context.size) * 100)}%` : null;
 });
@@ -240,12 +312,32 @@ const plan = computed(() => {
   return null;
 });
 
-const stages = computed<Stage[]>(() => planStages(t, plan.value?.steps ?? [], props.agent));
+// The stepper's stages: the job's own where it ran a plan of them, else the newest plan the worker laid out.
+const stages = computed<Stage[]>(() =>
+  usingJobStages.value ? jobStageSteps(t, jobStages.value, Math.max(0, clock.value - stagesReadAt.value)) : planStages(t, plan.value?.steps ?? [], props.agent)
+);
+
+// The stepper's first-read placeholder: step heads stand while the job's stages are being read for the first
+// time and nothing else has come to the place yet; a re-read keeps the stages on the screen (docs/web.md,
+// 「The progress stepper」, docs/skeleton-loading.md).
+const stagesPending = computed(
+  () => stagesJobId.value !== null && stagesAsking.value && jobStages.value.length === 0 && (plan.value?.steps.length ?? 0) === 0
+);
 
 const hasHead = computed(() => slots.order !== undefined || slots.result !== undefined || job.value !== null || (props.stepper && stages.value.length > 0));
 
-// A plan's step brings the call that laid the plan out into view, since the plan is this session's own work.
-function openStage(): void {
+// Pressing a stage of the job's plan holds it open — its report in the result place, its stretch in the log — and
+// pressing it again lets it go. A plan's step brings the call that laid the plan out into view, since the plan is
+// this session's own work.
+function openStage(key: string): void {
+  if (usingJobStages.value) {
+    const n = Number(/^job-(\d+)$/.exec(key)?.[1]);
+
+    if (Number.isFinite(n)) selected.value = selected.value === n ? null : n;
+
+    return;
+  }
+
   if (plan.value !== null) document.querySelector(`[data-log-row="${plan.value.row.key}"]`)?.scrollIntoView({ block: "center" });
 }
 

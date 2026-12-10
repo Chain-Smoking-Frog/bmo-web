@@ -3210,6 +3210,7 @@ agents:
     follow_release: "恢复为发布版本"
     to_end: 跳到底部
     to_page: 在页面中打开
+    full_log: 全部日志
     account_add: 添加账号
     key_set: 设置密钥
     use_model: 切换到此模型
@@ -3455,6 +3456,11 @@ agents:
     job_running: "运行中 {time}"
     job_took: "耗时 {time}"
     job_tools: "工具 {n} 次"
+    stage_investigation: 调查
+    stage_implementation: 实现
+    stage_verification: 验证
+    stage_numbered: "阶段 {n}"
+    stage_state_waiting: 未开始
     key: 密钥
     chat_document_opening: 提示词开头
     chat_document_absolute_rules: 绝对规则
@@ -3711,6 +3717,8 @@ agents:
     log_of_agent: 此智能体的日志
     log_of_watch: 此监视的等待对象和记录
     log_start: 这是日志的开头。
+    stage_not_started: 该阶段尚未开始。
+    stage_no_report: 该阶段尚未报告。
     registry_delete_confirm: 要删除此注册模型吗？
     supervisor_seeded: 这是由部署创建的主管，无法删除。
     supervisor_is_default_answerer: 这是默认回复主管，无法删除。

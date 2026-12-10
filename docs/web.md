@@ -4486,9 +4486,22 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   3. **The figures are read off the log as it grows** while the job runs: the tool calls are the calls whose result
      has come back, and the tokens are what the job's run has reported spending so far, as 입력, 출력 and 캐시
      읽기 (the job line, above); once the job has ended its own figures stand. 「—」 stands only where no spend is
-     known yet. How full the session stands follows, where its record says.
-  4. **The stages**, where the job is a co-work item or the worker laid out a plan, and **결과**, what the stage or the
-     job left — its result, its failure, or why it was skipped — stand at the top of the body, above the log.
+     known yet. How full the session stands follows, where its record says. While the log below stands within one
+     stage's lines, these live figures come from the job line alone, since the narrowed read says only what that
+     stage wrote and the head speaks of the job whole.
+  4. **The stages** stand at the top of the body, above the log. Where the screen speaks of a job by its number and
+     the job's answer holds two or more of them, they are the job's own stages, read from
+     `GET /api/jobs/{jobId}/stages` (「Where the log comes from」) and re-read while the job runs: each on the
+     stepper with the kind it is (조사, 구현, 검증) and its part among the parts, the plan's own sentence for it,
+     the agent and the model its turn took, the time it took and the times its work was sent back. Elsewhere — the
+     job is a co-work item, or the worker laid out a plan of its own — the plan's steps stand, as before. Pressing a
+     stage of the job's plan holds it open: its newest report stands in **결과** whole, with who wrote it and when
+     above it, and the log narrows to the stretch of the job's lines that stage wrote, which is what every stage
+     view does (「The co-work step dialog」); **전체 로그**, standing beside the stages' title while one is held
+     open, lets it go and reads the job whole again, as pressing the held-open stage again does. A stage the work
+     has not come to holds open with its result place saying it has not started and the log whole, and so does a
+     stage no read bounds to a stretch of its own — the screen never stands a span it did not get. **결과** is what
+     the stage or the job left — its result, its failure, or why it was skipped.
   5. **로그** — the session's log, flat, a co-work stage's narrowed to that stage's own part of it — the one run's
      lines where the stage ran outside a job, one stretch of a job's lines where a job carried several stages
      (「The co-work step dialog」) — the one part that scrolls. Whoever holds the view may put its own words where
