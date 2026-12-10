@@ -1963,14 +1963,15 @@ Four groups.
       next page read as the reader reaches the list's end inside its own scroll — skeleton rows where it will land
       while it comes, and 방 목록 끝 once a list that took more than one page has no more — each
       with its title or number and kind; a room the receiver already holds is marked, as 이미 추가한 방 where it was
-      added (and not chosen again) and as 이미 있는 방 where the receiver holds it otherwise. 새 대화, where the
+      added (and not chosen again) and as 이미 있는 방 where the receiver holds it otherwise. A read that failed
+      says so under the list and is never shown as an account holding no rooms. 새 대화, where the
       service lists
       its contacts, holds every contact with a search over their names, each marked 사람 or 봇 and, where the
-      account already has a one-to-one with it, marked as that room is. The contacts are the signed-in person's
-      own account's: the listing and a start from it name that person's user id as the account they are for
-      (bmo-chat's `docs/contract.md`, 「The account a call is for」), taken from the session and never from the
-      dialog. The owner's account is the deployment's own, as agency holds it (its
-      `docs/person-nodes.md`), so the owner's listing and start name none, as a person the account model names no
+      account already has a one-to-one with it, marked as that room is. The rooms and the contacts are the signed-in
+      person's own account's: the listing of either and a start from the contacts name that person's user id as the
+      account they are for (bmo-chat's `docs/contract.md`, 「The account a call is for」), taken from the session
+      and never from the dialog. The owner's account is the deployment's own, as agency holds it (its
+      `docs/person-nodes.md`), so the owner's listings and start name none, as a person the account model names no
       user for names none, and the service's own account answers; any other administrator's name their own user,
       as a member's do (`docs/accounts.md`, 「The owner's account」). A service that holds its own account alone answers that account's whichever is named. Under its
       label the list says in a few words whose contacts these are, the reader's own (내 계정 연락처) or, where
@@ -1994,7 +1995,7 @@ Four groups.
     추가 posts the choices, the receiver asking the service to start a conversation first where one was chosen
     from the contacts, in the same account the contacts were listed in, and the room stands in the list at once.
     Every add names the signed-in person who adds it in `Owner-Key`, so the receiver writes them the room's owner;
-    a room chosen from 기존 방 is still read through the account it always was;
+    a room chosen from 기존 방 is added through the signed-in person's own account, the one its rooms were listed in;
     a group's chosen supervisor is named on it as it stands, and a naming the receiver refuses leaves the group standing without one. A refusal the receiver
     answers with a code is said in the pack's sentence under the dialog: a service
     that lists no rooms or no contacts, a conversation of a kind the service does not start, a contact it does

@@ -99,7 +99,7 @@ describe("adding a room", () => {
     ]);
   });
 
-  test("reads a page of a service's rooms past the one given, each marked held or not", async () => {
+  test("reads a page of a service's rooms past the one given, in the owner's own account, each marked held or not", async () => {
     const read = await asked(page, { params: { key: "service-a" }, query: { after: "5", limit: "50" } });
 
     expect(read.answer).toEqual({
@@ -110,7 +110,8 @@ describe("adding a room", () => {
       ],
       more: true
     });
-    expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/rooms?after=5&limit=50");
+    // The listing names the owner's own account, whatever the query says.
+    expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/rooms?after=5&limit=50&accountId=1");
   });
 
   test("reads a page of the owner's own account's contacts, each with its one-to-one held or not", async () => {
@@ -167,8 +168,9 @@ describe("adding a room", () => {
     const read = await asked(add, { body: { provider: "service-a", roomId: 7, title: "  " } });
 
     expect(read.answer).toEqual({ chatId: 7, title: "room-a" });
-    // The adder goes in `Owner-Key`, so the receiver writes them its owner; the body names no account to read it through.
-    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", roomId: 7, title: null });
+    // The adder goes in `Owner-Key`, so the receiver writes them its owner; the body names the owner's own account,
+    // the one the room was listed in.
+    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", roomId: 7, title: null, accountId: 1 });
     expect(receiver.asked.at(-1)?.headers?.["owner-key"]).toBe("1");
   });
 
@@ -194,8 +196,14 @@ describe("adding a room", () => {
     globals.requireAdministrator = async () => ({ id: null, name: "tester", administrator: true });
 
     try {
+      await asked(page, { params: { key: "service-a" }, query: { limit: "50" } });
+      expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/rooms?limit=50");
+
       await asked(contacts, { params: { key: "service-a" }, query: { limit: "200" } });
       expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/contacts?limit=200");
+
+      await asked(add, { body: { provider: "service-a", roomId: 7 } });
+      expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", roomId: 7, title: null });
 
       await asked(add, { body: { provider: "service-a", contactId: 52 } });
       expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52 });
@@ -204,7 +212,7 @@ describe("adding a room", () => {
     }
   });
 
-  test("names another administrator's own account, never the owner's, for the contacts, a search and a start", async () => {
+  test("names another administrator's own account, never the owner's, for the rooms, the contacts, a search and a start", async () => {
     const globals: Record<string, unknown> = globalThis;
     const administrator = globals.requireAdministrator;
     const signed = globals.signedInUser;
@@ -214,11 +222,17 @@ describe("adding a room", () => {
     globals.signedInUser = second;
 
     try {
+      await asked(page, { params: { key: "service-a" }, query: { limit: "50" } });
+      expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/rooms?limit=50&accountId=6");
+
       await asked(contacts, { params: { key: "service-a" }, query: { limit: "200" } });
       expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/contacts?limit=200&accountId=6");
 
       await asked(people, { params: { key: "service-a" }, query: { name: "Far Person", accountId: "1" } });
       expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/people?name=Far%20Person&accountId=6");
+
+      await asked(add, { body: { provider: "service-a", roomId: 7 } });
+      expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", roomId: 7, title: null, accountId: 6 });
 
       await asked(add, { body: { provider: "service-a", contactId: 52 } });
       expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52, accountId: 6 });

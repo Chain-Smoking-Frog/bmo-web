@@ -25,6 +25,15 @@ describe("the rooms' next pages", () => {
   });
 });
 
+describe("a failed read of the rooms", () => {
+  test("says the failure under the list and never that the account has no rooms", () => {
+    const empty = template.split("\n").find((line) => line.includes("room.status.room_add_no_rooms")) ?? "";
+
+    expect(empty).toContain("rooms.length === 0 && !roomsReading");
+    expect(empty).toContain("roomsFailed === ''");
+  });
+});
+
 describe("the contacts' account", () => {
   test("is said under the contacts' label, the reader's own where the session names their user and the service's own where not", () => {
     expect(template).toContain(':description="contactsAccount"');

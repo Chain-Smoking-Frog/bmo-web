@@ -41,8 +41,8 @@
         <ContentSkeleton v-if="roomsReading && rooms.length === 0" :rows="3" listClass="flex flex-col gap-1" :label="$t('room.status.room_add_loading')">
           <SkeletonBar class="h-9 w-full rounded-md" />
         </ContentSkeleton>
-        <EmptyState v-else-if="rooms.length === 0 && !roomsReading" :text="$t('room.status.room_add_no_rooms')" />
-        <ul v-else role="listbox" :aria-label="$t('room.label.room_add_room')" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
+        <EmptyState v-else-if="rooms.length === 0 && !roomsReading && roomsFailed === ''" :text="$t('room.status.room_add_no_rooms')" />
+        <ul v-else-if="rooms.length > 0" role="listbox" :aria-label="$t('room.label.room_add_room')" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
           <li v-for="room in rooms" :key="room.id" role="option" :aria-selected="room.id === roomId" :aria-disabled="room.added">
             <button
               type="button"

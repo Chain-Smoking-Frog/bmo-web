@@ -98,15 +98,14 @@ export default defineEventHandler(async (event): Promise<RoomAdded> => {
     throw fail(400, wording("room.error.room_add_supervisor"));
   }
 
-  // A start goes out in the account its contacts were listed in: the signed-in person's own where the model gives
-  // them a user, else the service's own, which is the owner's too. Every add names the signed-in person who adds it in
-  // `Owner-Key`, so the receiver writes them its owner; a room added by its id is still read through the account it
-  // always was.
+  // A room is read, and a start goes out, in the account it was listed in: the signed-in person's own where the model
+  // gives them a user, else the service's own, which is the owner's too. Every add names the signed-in person who adds
+  // it in `Owner-Key`, so the receiver writes them its owner.
   const adder = { headers: ownerHeaders(signed) };
   let room;
 
   if (isId(body.roomId)) {
-    room = await receiverCall(receiver().POST("/rooms", { body: { provider, roomId: body.roomId, title }, ...adder }));
+    room = await receiverCall(receiver().POST("/rooms", { body: { provider, roomId: body.roomId, title, ...(await chatAccountOf(signed)) }, ...adder }));
   } else if (isId(body.contactId)) {
     room = await receiverCall(receiver().POST("/rooms", { body: { provider, contactId: body.contactId, ...(await chatAccountOf(signed)), ...(title === null ? {} : { title }) }, ...adder }));
   } else if (groupContacts !== null) {
