@@ -352,14 +352,15 @@ which the bearer token alone stands for: it reads a profile to apply it and writ
 |---|---|---|
 | `POST /relations/check` | `subject`, `relation`, `object` | `allowed`: whether the relation holds |
 | `POST /relations/checks` | `checks`: each a `subject`, `relation`, `object` | `allowed`: each answer in the order asked |
-| `POST /relations/subjects` | `relation`, `object` | `subjects`: each `user:<id>` or `unit:<id>` holding it, users first |
+| `POST /relations/subjects` | `relation`, `object` | `subjects`: each `user:<id>`, `unit:<id>` or `system:root` holding it, users first |
 | `POST /relations/objects` | `subject`, `relation`, `kind` | `every`: whether every object of the kind is held; `objects`: those held otherwise |
 | `PUT /relations` | `subject`, `relation`, `object` | 204; 403 on `platform:root`; 404 where the user or unit does not stand |
 | `DELETE /relations` | `subject`, `relation`, `object` | 204; 403 on `platform:root` |
 
-- **The shapes** (`docs/accounts.md`, 「Relations」): `subject` is `user:<id>` or `unit:<id>`, `relation` one of
-  `owner`, `editor`, `viewer`, `member` and `admin`, `object` `<service>/<kind>:<id>` or `platform:root`, which takes
-  `admin` alone. Any other is 400 `bad-request`. Every route is under the server's token, as the checks are.
+- **The shapes** (`docs/accounts.md`, 「Relations」): `subject` is `user:<id>`, `unit:<id>` or `system:root`, which
+  always stands and takes `owner` alone, `relation` one of `owner`, `editor`, `viewer`, `member` and `admin`, `object`
+  `<service>/<kind>:<id>` or `platform:root`, which takes `admin` alone. Any other is 400 `bad-request`. Every route
+  is under the server's token, as the checks are.
 
 ### Phone keys
 

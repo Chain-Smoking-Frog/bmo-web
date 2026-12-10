@@ -64,6 +64,8 @@ pub fn routes() -> Router<Service> {
 enum Subject {
   User(i32),
   Unit(i32),
+  /// The platform's own subject, `system:root`, which owns an object no person or unit owns.
+  System,
 }
 
 /// What a relation is on.
@@ -81,8 +83,14 @@ struct Asked {
 }
 
 fn subject_in(text: &str) -> Result<Subject, Refusal> {
-  let bad = || Refusal::bad(format!("`{text}` is no subject; one is `user:<id>` or `unit:<id>`"));
+  let bad =
+    || Refusal::bad(format!("`{text}` is no subject; one is `user:<id>`, `unit:<id>` or `system:root`"));
   let (kind, id) = text.split_once(':').ok_or_else(bad)?;
+
+  if kind == "system" {
+    return if id == "root" { Ok(Subject::System) } else { Err(bad()) };
+  }
+
   let id: i32 = id.parse().map_err(|_| bad())?;
 
   match kind {
@@ -170,11 +178,11 @@ fn implying(relation: &'static str) -> &'static [&'static str] {
   }
 }
 
-/// The subjects holding a relation on an object, exactly those `holds` answers yes for: `user:<id>` and `unit:<id>`,
-/// people first, each by number, as the tuples hold them, and for `admin`, `editor` and `viewer` also every person
-/// administering it by standing, since administering is also editing and viewing. A unit stands for its people and
-/// the people of the units below it, who are not spelled out. On `platform:root` it is every platform
-/// administrator: a user holding sumida's `admin` on the root, or one its rules flag one by `users.is_admin`.
+/// The subjects holding a relation on an object, exactly those `holds` answers yes for: `user:<id>`, `unit:<id>` and
+/// `system:root`, people first, each by number, as the tuples hold them, and for `admin`, `editor` and `viewer`
+/// also every person administering it by standing, since administering is also editing and viewing. A unit stands
+/// for its people and the people of the units below it, who are not spelled out. On `platform:root` it is every
+/// platform administrator: a user holding sumida's `admin` on the root, or one its rules flag one by `users.is_admin`.
 async fn holders<C: ConnectionTrait>(
   db: &C,
   relation: &'static str,
@@ -192,13 +200,16 @@ async fn holders<C: ConnectionTrait>(
         db,
         &format!(
           r#"SELECT DISTINCT
-               CASE WHEN t."subject_type" = 'user' THEN 'user' ELSE 'unit' END AS "kind",
-               t."subject_id"::int AS "id"
+               CASE WHEN t."subject_type" = 'user' THEN 'user'
+                    WHEN t."subject_type" = 'system' THEN 'system'
+                    ELSE 'unit' END AS "kind",
+               CASE WHEN t."subject_type" = 'system' THEN NULL ELSE t."subject_id"::int END AS "id"
              FROM "relation_tuples" t
              WHERE t."resource_type" = '{OBJECT}' AND t."resource_id" = $1 AND t."relation" IN ({places})
                AND ((t."subject_type" = 'user' AND t."subject_relation" = '')
-                 OR (t."subject_type" = 'organization' AND t."subject_relation" = 'member'))
-               AND t."subject_id" ~ '^[0-9]+$'
+                 OR (t."subject_type" = 'organization' AND t."subject_relation" = 'member')
+                 OR (t."subject_type" = 'system' AND t."subject_relation" = '' AND t."subject_id" = 'root'))
+               AND (t."subject_id" ~ '^[0-9]+$' OR (t."subject_type" = 'system' AND t."subject_id" = 'root'))
                AND (t."expires_at" IS NULL OR t."expires_at" > now())
              ORDER BY "kind" DESC, "id""#
         ),
@@ -210,13 +221,17 @@ async fn holders<C: ConnectionTrait>(
 
   let mut users = std::collections::BTreeSet::new();
   let mut units = std::collections::BTreeSet::new();
+  let mut system = false;
 
   for row in &rows {
-    let id: i32 = row.try_get("", "id")?;
-
     match row.try_get::<String>("", "kind")?.as_str() {
-      "user" => users.insert(id),
-      _ => units.insert(id),
+      "user" => {
+        users.insert(row.try_get::<i32>("", "id")?);
+      }
+      "system" => system = true,
+      _ => {
+        units.insert(row.try_get::<i32>("", "id")?);
+      }
     };
   }
 
@@ -224,13 +239,16 @@ async fn holders<C: ConnectionTrait>(
     users.extend(administrators_of(db, name).await?);
   }
 
-  Ok(
-    users
-      .into_iter()
-      .map(|id| format!("user:{id}"))
-      .chain(units.into_iter().map(|id| format!("unit:{id}")))
-      .collect(),
-  )
+  let mut listed: Vec<String> = users
+    .into_iter()
+    .map(|id| format!("user:{id}"))
+    .chain(units.into_iter().map(|id| format!("unit:{id}")))
+    .collect();
+  if system {
+    listed.push("system:root".to_owned());
+  }
+
+  Ok(listed)
 }
 
 /// The people administering an object beyond its own `admin` tuples: every platform administrator, and every head
@@ -285,9 +303,11 @@ async fn units_up<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Vec<String>, 
 }
 
 /// The tuple subjects a subject is checked as: a person as themselves, their role and every unit from their own up;
-/// a unit as itself and every unit above it. None for a person who does not stand.
+/// a unit as itself and every unit above it; the system as `system:root` alone. None for a person who does not
+/// stand.
 async fn subject_keys<C: ConnectionTrait>(db: &C, subject: Subject) -> Result<Vec<String>, Refusal> {
   match subject {
+    Subject::System => Ok(vec!["system:root".to_owned()]),
     Subject::User(user) => {
       let row = one(
         db,
@@ -316,7 +336,7 @@ async fn subject_set<C: ConnectionTrait>(db: &C, subject: Subject) -> Result<Sub
   match subject {
     _ if keys.is_empty() => Ok(SubjectSet::anonymous()),
     Subject::User(user) => Ok(SubjectSet::from_parts(keys, vec![user])),
-    Subject::Unit(_) => Ok(SubjectSet::from_parts(keys, Vec::new())),
+    Subject::Unit(_) | Subject::System => Ok(SubjectSet::from_parts(keys, Vec::new())),
   }
 }
 
@@ -331,7 +351,7 @@ async fn holds<C: ConnectionTrait>(db: &C, asked: &Asked) -> Result<bool, Refusa
   match &asked.object {
     Object::Platform => match asked.subject {
       Subject::User(_) => Ok(Authz::is_superuser(&subject, db).await?),
-      Subject::Unit(_) => Ok(false),
+      Subject::Unit(_) | Subject::System => Ok(false),
     },
     Object::Kept(object) => {
       let permission = format!("has_{}", asked.relation);
@@ -515,6 +535,16 @@ async fn subject_key<C: ConnectionTrait>(db: &C, subject: Subject) -> Result<Sub
 
       Ok(SubjectKey::userset("organization", &unit.to_string(), "member"))
     }
+    Subject::System => Ok(system_key()),
+  }
+}
+
+/// The system's own subject, `system:root`.
+fn system_key() -> SubjectKey {
+  SubjectKey {
+    ty: "system".to_owned(),
+    id: "root".to_owned(),
+    relation: String::new(),
   }
 }
 
@@ -579,6 +609,9 @@ async fn write_route(
 ) -> Result<StatusCode, Refusal> {
   let asked = asked(&ask)?;
   let object = kept(&asked)?;
+  if asked.subject == Subject::System && asked.relation != "owner" {
+    return Err(Refusal::bad("`system:root` takes the relation `owner` alone"));
+  }
   let subject = subject_key(&service.db, asked.subject).await?;
 
   Authz::write_unchecked(TupleWrite::new(OBJECT, object, asked.relation, subject), GIVER, &service.db)
@@ -596,6 +629,7 @@ async fn remove_route(
   let subject = match asked.subject {
     Subject::User(user) => SubjectKey::user(user),
     Subject::Unit(unit) => SubjectKey::userset("organization", &unit.to_string(), "member"),
+    Subject::System => system_key(),
   };
 
   Authz::revoke_unchecked(

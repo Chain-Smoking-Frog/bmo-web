@@ -3692,7 +3692,7 @@
         "type": "object"
       },
       "Relation": {
-        "description": "One relation between a subject and an object (docs/accounts.md, 「Relations」): the subject `user:<id>` or\n`unit:<id>`, the relation `owner`, `editor`, `viewer`, `member` or `admin`, and the object\n`<service>/<kind>:<id>`, or `platform:root` for the platform administrator's standing.",
+        "description": "One relation between a subject and an object (docs/accounts.md, 「Relations」): the subject `user:<id>`,\n`unit:<id>` or `system:root`, the relation `owner`, `editor`, `viewer`, `member` or `admin`, and the object\n`<service>/<kind>:<id>`, or `platform:root` for the platform administrator's standing.",
         "properties": {
           "object": {
             "type": "string"
@@ -3773,7 +3773,7 @@
         "type": "object"
       },
       "RelationObjectsAsk": {
-        "description": "The objects of one kind a subject holds a relation on, asked: the subject `user:<id>` or `unit:<id>`, the\nrelation, and the kind `<service>/<kind>` whose objects are listed.",
+        "description": "The objects of one kind a subject holds a relation on, asked: the subject `user:<id>`, `unit:<id>` or\n`system:root`, the relation, and the kind `<service>/<kind>` whose objects are listed.",
         "properties": {
           "kind": {
             "type": "string"
@@ -3793,7 +3793,7 @@
         "type": "object"
       },
       "RelationSubjects": {
-        "description": "The subjects holding a relation on an object, each `user:<id>` or `unit:<id>`, users first.",
+        "description": "The subjects holding a relation on an object, each `user:<id>`, `unit:<id>` or `system:root`, users first.",
         "properties": {
           "subjects": {
             "items": {
@@ -11762,7 +11762,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The subjects holding a relation on an object, exactly those the check answers yes for: user:<id> and unit:<id>, a unit standing for its people and the units below it, owning and administering counted as editing and viewing, and the platform administrators and the heads above the owner as administering; on platform:root, every platform administrator.",
+        "summary": "The subjects holding a relation on an object, exactly those the check answers yes for: user:<id>, unit:<id> and system:root, a unit standing for its people and the units below it, owning and administering counted as editing and viewing, and the platform administrators and the heads above the owner as administering; on platform:root, every platform administrator.",
         "tags": [
           "Relations"
         ],

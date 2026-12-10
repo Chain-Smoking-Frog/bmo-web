@@ -7,6 +7,9 @@
 // memory write is the grant's alone: the account service counts the administrator a writer of their own
 // company's units as it counts a head, and of no other company's.
 
+// The platform's own subject on an object it keeps for no person or unit: `system:root` alone.
+definition system { }
+
 // One console section, by its id (docs/accounts.md, 「Console sections」): whether a user may open it and
 // whether they may change what it holds. A write is also a read, so `may_read` takes the write relation too;
 // the administrator passes both.
@@ -38,8 +41,9 @@ definition bmo_org_memory {
 // administrator, editor and viewer of it. That rule cannot be written here: sumida walks `->` only through a
 // relation read off the object's own table row, a `bmo_object` has no table, and a written relation such as
 // `owner` cannot be walked through; nor does a subject's unit membership reach upward to a head.
+// An object the platform itself keeps names `system:root` as its owner; no person or unit stands behind it.
 definition bmo_object {
-  relation owner:  user | organization#member
+  relation owner:  user | organization#member | system
   relation editor: user | organization#member
   relation viewer: user | organization#member
   relation member: user | organization#member

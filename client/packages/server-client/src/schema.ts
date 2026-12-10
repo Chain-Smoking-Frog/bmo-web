@@ -1101,7 +1101,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** The subjects holding a relation on an object, exactly those the check answers yes for: user:<id> and unit:<id>, a unit standing for its people and the units below it, owning and administering counted as editing and viewing, and the platform administrators and the heads above the owner as administering; on platform:root, every platform administrator. */
+        /** The subjects holding a relation on an object, exactly those the check answers yes for: user:<id>, unit:<id> and system:root, a unit standing for its people and the units below it, owning and administering counted as editing and viewing, and the platform administrators and the heads above the owner as administering; on platform:root, every platform administrator. */
         post: operations["relationSubjects"];
         delete?: never;
         options?: never;
@@ -3748,8 +3748,8 @@ export interface components {
             recoveryCodes: string[];
         };
         /**
-         * @description One relation between a subject and an object (docs/accounts.md, 「Relations」): the subject `user:<id>` or
-         *     `unit:<id>`, the relation `owner`, `editor`, `viewer`, `member` or `admin`, and the object
+         * @description One relation between a subject and an object (docs/accounts.md, 「Relations」): the subject `user:<id>`,
+         *     `unit:<id>` or `system:root`, the relation `owner`, `editor`, `viewer`, `member` or `admin`, and the object
          *     `<service>/<kind>:<id>`, or `platform:root` for the platform administrator's standing.
          */
         Relation: {
@@ -3779,15 +3779,15 @@ export interface components {
             objects: string[];
         };
         /**
-         * @description The objects of one kind a subject holds a relation on, asked: the subject `user:<id>` or `unit:<id>`, the
-         *     relation, and the kind `<service>/<kind>` whose objects are listed.
+         * @description The objects of one kind a subject holds a relation on, asked: the subject `user:<id>`, `unit:<id>` or
+         *     `system:root`, the relation, and the kind `<service>/<kind>` whose objects are listed.
          */
         RelationObjectsAsk: {
             kind: string;
             relation: string;
             subject: string;
         };
-        /** @description The subjects holding a relation on an object, each `user:<id>` or `unit:<id>`, users first. */
+        /** @description The subjects holding a relation on an object, each `user:<id>`, `unit:<id>` or `system:root`, users first. */
         RelationSubjects: {
             subjects: string[];
         };

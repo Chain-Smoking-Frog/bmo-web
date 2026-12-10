@@ -23,8 +23,8 @@ pub struct ModelState {
   pub why: Option<String>,
 }
 
-/// One relation between a subject and an object (docs/accounts.md, 「Relations」): the subject `user:<id>` or
-/// `unit:<id>`, the relation `owner`, `editor`, `viewer`, `member` or `admin`, and the object
+/// One relation between a subject and an object (docs/accounts.md, 「Relations」): the subject `user:<id>`,
+/// `unit:<id>` or `system:root`, the relation `owner`, `editor`, `viewer`, `member` or `admin`, and the object
 /// `<service>/<kind>:<id>`, or `platform:root` for the platform administrator's standing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Relation {
@@ -52,14 +52,14 @@ pub struct RelationSubjectsAsk {
   pub object: String,
 }
 
-/// The subjects holding a relation on an object, each `user:<id>` or `unit:<id>`, users first.
+/// The subjects holding a relation on an object, each `user:<id>`, `unit:<id>` or `system:root`, users first.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct RelationSubjects {
   pub subjects: Vec<String>,
 }
 
-/// The objects of one kind a subject holds a relation on, asked: the subject `user:<id>` or `unit:<id>`, the
-/// relation, and the kind `<service>/<kind>` whose objects are listed.
+/// The objects of one kind a subject holds a relation on, asked: the subject `user:<id>`, `unit:<id>` or
+/// `system:root`, the relation, and the kind `<service>/<kind>` whose objects are listed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct RelationObjectsAsk {
   pub subject: String,

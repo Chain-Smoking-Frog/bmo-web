@@ -132,7 +132,9 @@ section states what each does.
 - **The account service is the one sumida authority of the platform.** Every unit writes here who stands in what
   relation to an object it keeps, and asks here whether a person or a unit holds one; no unit keeps permission
   rules of its own.
-- **A relation is `{subject, relation, object}`.** The subject is `user:<id>` or `unit:<id>`, an organisation unit.
+- **A relation is `{subject, relation, object}`.** The subject is `user:<id>`, `unit:<id>`, an organisation unit, or
+  `system:root`, the platform's own subject, which holds `owner` alone on an object the platform keeps for no person
+  or unit (a system-owned node, for example).
   The object is `<service>/<kind>:<id>`, the service and kind lowercase letters, digits, `-` and `_` (for example
   `agency/supervisor:<name>`, `agency/agent:<name>`, `agency/claude-login:<name>`, `agency/key:<id>`,
   `agency/model:<name>`, `agency/repository:<name>`, `agency/node:<name>`), or `platform:root`. The relation is
@@ -153,9 +155,9 @@ section states what each does.
 - **`POST /relations/check`** answers whether one relation holds, **`POST /relations/checks`** each of several in
   the order asked; a subject that does not stand holds nothing. **`PUT /relations`** writes one, again changing
   nothing, and **`DELETE /relations`** removes one, a relation that does not stand changing nothing. A write names
-  a user or unit that stands.
-- **`POST /relations/subjects`** lists exactly who `POST /relations/check` answers yes for: users, then units, a
-  unit standing for its people and the people of the units below it, owning and administering counted as editing
+  a user or unit that stands; `system:root` always stands and takes `owner` alone.
+- **`POST /relations/subjects`** lists exactly who `POST /relations/check` answers yes for: users, then units, then
+  `system:root` where it owns the object, a unit standing for its people and the people of the units below it, owning and administering counted as editing
   and viewing and editing as viewing, and for `admin`, `editor` and `viewer` the platform administrators and the
   heads above the owner too. A unit that wants only the written owners asks for `owner`. On `platform:root` it
   lists every platform administrator, so a unit finds whom to tell of something the whole deployment must hear.

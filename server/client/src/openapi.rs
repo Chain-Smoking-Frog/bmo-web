@@ -1455,7 +1455,7 @@ pub fn openapi() -> Value {
     "/relations/subjects",
     "relationSubjects",
     "Relations",
-    "The subjects holding a relation on an object, exactly those the check answers yes for: user:<id> and unit:<id>, a unit standing for its people and the units below it, owning and administering counted as editing and viewing, and the platform administrators and the heads above the owner as administering; on platform:root, every platform administrator.",
+    "The subjects holding a relation on an object, exactly those the check answers yes for: user:<id>, unit:<id> and system:root, a unit standing for its people and the units below it, owning and administering counted as editing and viewing, and the platform administrators and the heads above the owner as administering; on platform:root, every platform administrator.",
     params: vec![],
     body: Some(json!(generator.subschema_for::<RelationSubjectsAsk>())),
     answers: vec![(200, json_answer::<RelationSubjects>(&mut generator))],

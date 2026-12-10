@@ -185,6 +185,91 @@ async fn a_unit_writes_relations_and_asks_them_through_ownership_and_the_unit_tr
 }
 
 #[tokio::test]
+async fn a_system_subject_owns_an_object_and_the_platform_administrator_governs_it() {
+  ready();
+  let scratch = Scratch::new().await;
+
+  scratch.console_account("boss", &console_hash("the password")).await;
+  let administrator = run_move(scratch.db(), MoveAsk::default()).await.unwrap().administrator.unwrap();
+  let administrator = format!("user:{administrator}");
+
+  let company = unit(&scratch, "company-a", None).await;
+  let person = placed(&scratch, "member-a", company).await;
+  let person = format!("user:{person}");
+  let node = "agency/node:n2";
+  let app = in_force(scratch.service.clone(), TOKEN.into()).await.unwrap();
+
+  // Nothing owns it before the system's ownership is written.
+  assert!(!holds(&app, "system:root", "owner", node).await);
+
+  written(&app, Method::PUT, "system:root", "owner", node).await;
+  written(&app, Method::PUT, "system:root", "owner", node).await;
+
+  // The system owns it, and owning is also editing and viewing; it is never a member.
+  for name in ["owner", "editor", "viewer"] {
+    assert!(holds(&app, "system:root", name, node).await, "{name}");
+  }
+  assert!(!holds(&app, "system:root", "member", node).await);
+
+  // The written owners alone are listed, the system among them, and the system also counts as viewing it.
+  let (status, said) = asked(
+    &app,
+    Method::POST,
+    "/relations/subjects",
+    TOKEN,
+    json!({ "relation": "owner", "object": node }),
+  )
+  .await;
+  assert_eq!((status, said), (StatusCode::OK, json!({ "subjects": ["system:root"] })));
+  let (status, said) = asked(
+    &app,
+    Method::POST,
+    "/relations/subjects",
+    TOKEN,
+    json!({ "relation": "viewer", "object": node }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let mut listed: Vec<String> = said["subjects"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .map(|one| one.as_str().unwrap().to_owned())
+    .collect();
+  listed.sort();
+  let mut wanted = vec![administrator.clone(), "system:root".to_owned()];
+  wanted.sort();
+  assert_eq!(listed, wanted);
+
+  // The platform administrator administers it, and so edits and views it, owning none of it; a person holds nothing.
+  for name in ["admin", "editor", "viewer"] {
+    assert!(holds(&app, &administrator, name, node).await, "{name}");
+  }
+  assert!(!holds(&app, &administrator, "owner", node).await);
+  assert!(!holds(&app, &person, "viewer", node).await);
+
+  // The system takes `owner` alone, and only `system:root` is a subject.
+  for name in ["viewer", "editor", "member", "admin"] {
+    let (status, said) =
+      asked(&app, Method::PUT, "/relations", TOKEN, relation("system:root", name, node)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{name}: {said}");
+  }
+  for subject in ["system:other", "system:1"] {
+    let (status, said) =
+      asked(&app, Method::POST, "/relations/check", TOKEN, relation(subject, "owner", node)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{subject}: {said}");
+  }
+
+  // The objects the system owns are listed, and the removal takes its ownership.
+  assert_eq!(
+    objects(&app, "system:root", "owner", "agency/node").await,
+    json!({ "every": false, "objects": [node] })
+  );
+  written(&app, Method::DELETE, "system:root", "owner", node).await;
+  assert!(!holds(&app, "system:root", "owner", node).await);
+}
+
+#[tokio::test]
 async fn a_relation_out_of_shape_or_without_the_token_is_refused() {
   ready();
   let scratch = Scratch::new().await;
