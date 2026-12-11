@@ -4,6 +4,7 @@
 mod road;
 mod support;
 
+mod admission;
 mod agents;
 mod baseline;
 mod callers;

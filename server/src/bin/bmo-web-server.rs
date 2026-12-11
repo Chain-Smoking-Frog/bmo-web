@@ -213,6 +213,16 @@ async fn serve(settings: Settings) -> Result<(), String> {
     Some(nodes) => service.with_nodes(nodes),
     None => service,
   };
+  // This service holds its own relations, so it writes them into its own store, the way a declaration made to it is
+  // written; one it cannot write is said, and the service stands on the relations already written.
+  if let Err(why) = bmo_web_server::designed::declare_own(&service).await {
+    eprintln!("bmo-web-server: the service's own relations were not written: {}", why.detail);
+  }
+  // The links made before tuples stood are given theirs, once.
+  if let Err(why) = bmo_web_server::link_grants::backfill(&service.db).await {
+    eprintln!("bmo-web-server: the links standing were not given their relations: {}", why.detail);
+  }
+
   let mail_token = settings.mail.credential()?;
   let mail = bmo_web_server::security::mail::named(settings.mail.base.as_ref(), mail_token.as_ref())?;
   let probe: Arc<dyn bmo_web_server::node_probe::NodeProbe> =

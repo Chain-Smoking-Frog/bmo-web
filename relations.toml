@@ -1,0 +1,446 @@
+# The relations bmo-web's design holds that no person gave (docs/accounts.md, 「Relations」), declared under its own
+# key as the server starts, as every unit declares its own. Each object stands in `web/`: what another unit keeps is
+# that unit's to declare, and the line a caller needs on it (`act_for` on `<unit>/user:*`, a grant on its objects) is
+# the callee's. A `# no relation:` comment keeps an access of the design that is no relation between two principals,
+# is written at run time, or is another unit's to declare, so the list stays whole.
+
+# The account service's callers: each unit calling it under its own key is a member of its door, reads the account
+# model on a call that names no person, and acts for the people it names in Owner-Key.
+
+[[relation]]
+subject = "service:agency"
+relation = "member"
+object = "web/account-service:root"
+why = "agency calls the account service under its own key"
+
+[[relation]]
+subject = "service:approval"
+relation = "member"
+object = "web/account-service:root"
+why = "approval calls the account service under its own key"
+
+[[relation]]
+subject = "service:artifact"
+relation = "member"
+object = "web/account-service:root"
+why = "artifact calls the account service under its own key"
+
+[[relation]]
+subject = "service:brain"
+relation = "member"
+object = "web/account-service:root"
+why = "brain calls the account service under its own key"
+
+[[relation]]
+subject = "service:calendar"
+relation = "member"
+object = "web/account-service:root"
+why = "calendar calls the account service under its own key"
+
+[[relation]]
+subject = "service:discord"
+relation = "member"
+object = "web/account-service:root"
+why = "discord calls the account service under its own key"
+
+[[relation]]
+subject = "service:job"
+relation = "member"
+object = "web/account-service:root"
+why = "job calls the account service under its own key"
+
+[[relation]]
+subject = "service:node"
+relation = "member"
+object = "web/account-service:root"
+why = "node calls the account service under its own key"
+
+[[relation]]
+subject = "service:receiver"
+relation = "member"
+object = "web/account-service:root"
+why = "receiver calls the account service under its own key"
+
+[[relation]]
+subject = "service:web"
+relation = "member"
+object = "web/account-service:root"
+why = "web calls the account service under its own key"
+
+[[relation]]
+subject = "service:agency"
+relation = "viewer"
+object = "web/account-model:root"
+why = "agency reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:approval"
+relation = "viewer"
+object = "web/account-model:root"
+why = "approval reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:artifact"
+relation = "viewer"
+object = "web/account-model:root"
+why = "artifact reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:brain"
+relation = "viewer"
+object = "web/account-model:root"
+why = "brain reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:calendar"
+relation = "viewer"
+object = "web/account-model:root"
+why = "calendar reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:discord"
+relation = "viewer"
+object = "web/account-model:root"
+why = "discord reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:job"
+relation = "viewer"
+object = "web/account-model:root"
+why = "job reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:node"
+relation = "viewer"
+object = "web/account-model:root"
+why = "node reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:receiver"
+relation = "viewer"
+object = "web/account-model:root"
+why = "receiver reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:web"
+relation = "viewer"
+object = "web/account-model:root"
+why = "web reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:agency"
+relation = "act_for"
+object = "web/user:*"
+why = "agency acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:approval"
+relation = "act_for"
+object = "web/user:*"
+why = "approval acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:artifact"
+relation = "act_for"
+object = "web/user:*"
+why = "artifact acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:brain"
+relation = "act_for"
+object = "web/user:*"
+why = "brain acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:calendar"
+relation = "act_for"
+object = "web/user:*"
+why = "calendar acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:discord"
+relation = "act_for"
+object = "web/user:*"
+why = "discord acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:job"
+relation = "act_for"
+object = "web/user:*"
+why = "job acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:node"
+relation = "act_for"
+object = "web/user:*"
+why = "node acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:receiver"
+relation = "act_for"
+object = "web/user:*"
+why = "receiver acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:web"
+relation = "act_for"
+object = "web/user:*"
+why = "web acts for the people it names in Owner-Key"
+
+
+# The routes that answer a call apart from the door.
+
+[[relation]]
+subject = "public:anyone"
+relation = "viewer"
+object = "web/health:root"
+why = "the health route answers before any key"
+
+[[relation]]
+subject = "service:testbed"
+relation = "viewer"
+object = "web/health:root"
+why = "the testbed asks the health route of a release it deploys"
+
+[[relation]]
+subject = "service:web"
+relation = "member"
+object = "web/account-move:root"
+why = "the console reads the model's state and runs the one-time move"
+
+[[relation]]
+subject = "public:anyone"
+relation = "viewer"
+object = "web/sign-in:root"
+why = "anyone may try to sign in; the console puts the attempt"
+
+[[relation]]
+subject = "service:agency"
+relation = "editor"
+object = "web/supply-hook:root"
+why = "the agency asks the supply hook before it spends"
+
+[[relation]]
+subject = "user:*"
+relation = "viewer"
+object = "web/platform-agent:root"
+why = "every signed-in person reads the platform's agent default"
+
+[[relation]]
+subject = "user:*"
+relation = "viewer"
+object = "web/secret-kinds:root"
+why = "every signed-in person reads the secret kinds on offer"
+
+[[relation]]
+subject = "service:web"
+relation = "editor"
+object = "web/watching:root"
+why = "the console reports the rooms its open tabs show"
+
+[[relation]]
+subject = "service:receiver"
+relation = "viewer"
+object = "web/watching:root"
+why = "the receiver reads the rooms open now as it restarts"
+
+[[relation]]
+subject = "service:web"
+relation = "editor"
+object = "web/node-installs:root"
+why = "the console serves the install, desktop pairing and machine routes"
+
+[[relation]]
+subject = "service:web"
+relation = "editor"
+object = "web/room-reads:root"
+why = "the console moves a room's read marks to its new number"
+
+[[relation]]
+subject = "service:receiver"
+relation = "editor"
+object = "web/room-reads:root"
+why = "the receiver writes the read marks of a room"
+
+
+# The console's shell: what it opens with no sign-in, and what every signed-in person opens.
+
+[[relation]]
+subject = "public:anyone"
+relation = "viewer"
+object = "web/console-route:public-auth"
+why = "the sign-in, logout, reset, verification, join, pairing and install routes open with no session"
+
+[[relation]]
+subject = "public:anyone"
+relation = "viewer"
+object = "web/console-route:manifest"
+why = "the web app manifest is public"
+
+[[relation]]
+subject = "public:anyone"
+relation = "viewer"
+object = "web/console-route:wording"
+why = "the wording shapes are public"
+
+[[relation]]
+subject = "public:anyone"
+relation = "viewer"
+object = "web/console-page:public"
+why = "the sign-in, forgot-password, reset-password and verify-email pages need no account"
+
+[[relation]]
+subject = "public:anyone"
+relation = "viewer"
+object = "web/desktop-release:current"
+why = "the desktop release is read with no sign-in"
+
+[[relation]]
+subject = "public:anyone"
+relation = "viewer"
+object = "web/desktop-pairing:*"
+why = "a desktop app asks for a pairing with no sign-in"
+
+[[relation]]
+subject = "public:anyone"
+relation = "viewer"
+object = "web/bundle:*"
+why = "a unit's bundle module and stylesheet are served to readers not signed in"
+
+[[relation]]
+subject = "user:*"
+relation = "viewer"
+object = "web/console-route:signed-in"
+why = "the routes open to every signed-in login leave the refusal to the service"
+
+[[relation]]
+subject = "user:*"
+relation = "viewer"
+object = "web/console-page:start"
+why = "every signed-in login opens the start and agent-login pages"
+
+[[relation]]
+subject = "user:*"
+relation = "viewer"
+object = "web/console-screen:organization"
+why = "the organisation screen stands for every reader"
+
+[[relation]]
+subject = "user:*"
+relation = "viewer"
+object = "web/console-screen:store"
+why = "the catalogue screen stands for every reader"
+
+[[relation]]
+subject = "user:*"
+relation = "viewer"
+object = "web/notice:member"
+why = "a member-role notice rings every login"
+
+
+# The rows of the design, one by one. A line above stands for each that names one; the rest are kept here.
+
+# Rust account service
+# no relation: the shared bearer's callers are the member lines on web/account-service:root, one per unit
+# no relation: the health route is the public:anyone and testbed lines on web/health:root
+# no relation: the model's state, the move and the fixed lines are the web/account-move:root line and the account-service member lines
+# no relation: the administrator the data move writes is a tuple on platform:root written by the move, an object outside web/
+# no relation: an invitation link's holder is judged by a tuple the server writes when the link is made, (link:<hash>, viewer, web/invite:<id>), expiring with the invitation
+# no relation: an invitation holder's machine share ask and pairing approval are judged by the invitation's link tuple and the account the invitation made, per invitation at run time
+# no relation: a password reset or email verification link is judged by a tuple written when the link is made, (link:<hash>, viewer, web/reset:<id> or web/verify:<id>), expiring with the link
+# no relation: the sign-in routes are the public:anyone line on web/sign-in:root
+# no relation: the supply hook is the service:agency line on web/supply-hook:root
+# no relation: the deployment-wide reads are the user:* lines on web/platform-agent:root and web/secret-kinds:root, and the account-service member lines for the units that read the chain kinds
+# no relation: the watching routes are the lines on web/watching:root
+# no relation: the install, settle and script routes are the line on web/node-installs:root; the jake hub is no unit of the migrated set and stays on the server's bearer until it is
+# no relation: the platform's secret space is the secret store's, declared there as (service:<unit>, viewer, secret/space:root)
+
+# Console server utils a-m
+
+# no relation: the console's call on the agency as the deployment's own is the agency's to declare, (service:web, ..., agency/...)
+# no relation: provider writes after the route's administrator check are the agency's to declare on agency/provider:*
+# no relation: the catalogue and attachments the console asks for the signed-in account are the agency's, agency/catalogue and agency/attachments
+# no relation: the console's keyless profile and user reads are the service:web lines on web/account-model:root
+# no relation: the console's chain kind declaration and resolution are inside web/account-service:root, which service:web is a member of
+# no relation: the console's own job is the job unit's to declare for service:web
+# no relation: the console linking a sender as the account is service:web acting for web/user:*
+# no relation: the receiver's kept pictures written as the profile's person are the receiver's, receiver/avatar
+# no relation: co-ownership records written in the agency are the agency's, agency/node
+# no relation: the brain's base memory writes are the brain's, brain/base
+# no relation: the gate's index and pieces reads are the gate's, gate/reference
+# no relation: the receiver's room members and openers are the receiver's, receiver/room
+# no relation: a bundle's module and stylesheet to anonymous readers are the public:anyone line on web/bundle:*; a share page is judged by its own link
+# no relation: the job lines read as the deployment's own are the agency's, agency/job
+# no relation: the node list and ownership changes are the node unit's to declare for service:web
+# no relation: the receiver reads with the web token are the receiver's, receiver/...
+# no relation: the talk turns run on the owner's session are the receiver's, receiver/session
+# no relation: the link preview through the console's tool session is the explorer's, explorer/tool
+
+# Console server utils n-z
+
+# no relation: the opened routes with no sign-in are the public:anyone line on web/console-route:public-auth
+# no relation: the routes open to every signed-in login are the user:* line on web/console-route:signed-in
+# no relation: the console's standing on every unit is each unit's own declaration for service:web
+# no relation: the console's call that lists every unit is the service:web line on web/account-model:root
+# no relation: the person node records written in the agency are the agency's, agency/person-nodes
+# no relation: the node folds on the console's token are the agency's, agency/person-nodes
+# no relation: the stream-frame classification reads are the job's and the agency's
+# no relation: the deployment-wide agency reads are the agency's
+# no relation: a broadcast notice is the user:* line on web/notice:member
+# no relation: the deletion cascade's authority is each content unit's own declaration for service:web
+# no relation: the receiver reads on the console token are the receiver's, receiver/rooms
+
+# Console API routes, middleware, plugins, scripts, tools
+
+# no relation: the sign-in, second factor, reset and verification pages are the public:anyone lines on web/sign-in:root and web/console-route:public-auth
+# no relation: an invitation link read, accepted, paired or shared is judged by the invitation's link tuple at run time
+# no relation: the desktop release and the pairing calls are the public:anyone lines on web/desktop-release:current and web/desktop-pairing:*; a pairing is polled by its id, held in memory
+# no relation: a node install script is fetched by its code, which the server judges; the route is the public line on web/console-route:public-auth
+# no relation: the GitHub delivery forwarded to the agency is the agency's to declare
+# no relation: the manifest is the public:anyone line on web/console-route:manifest
+# no relation: the wording shapes are the public:anyone line on web/console-route:wording
+# no relation: a share read and a bundle file with no session are the web/bundle:* line and a share's own link
+# no relation: the console's read of every bundle unit's events is each unit's own declaration for service:web
+# no relation: the deployment's own agency, job and receiver calls are each unit's own declaration for service:web
+# no relation: the tool host's capabilities are held by supervisor records in the tool host, and the node-install session's person by the install route
+# no relation: the console's event reads of the receiver, the job and the translator are each unit's own declaration for service:web
+# no relation: the console listing every account at start is the service:web line on web/account-model:root
+
+# Console app (browser) and shared
+
+# no relation: a share link under a bundle's screen opens on the share's own token, which the unit that made it judges
+# no relation: an invitation link opens with no account and is judged by its tuple at run time
+# no relation: the forgot-password, reset-password and verify-email pages are the public:anyone line on web/console-page:public
+# no relation: the start and agent-login pages are the user:* line on web/console-page:start
+# no relation: a person's own supervisor page rests on the agency's owner relation, agency/supervisor
+# no relation: a path outside the console's sections passes the section check; a unit's screen opens by its manifest's role, which the console judges
+# no relation: the organisation and catalogue screens are the user:* lines on web/console-screen:organization and web/console-screen:store
+# no relation: a tab open for every reader who reaches its screen is judged by the route it calls, which asks the account service per person
+# no relation: the acts the roster offers any reader are judged by the routes they call, which ask the account service per person
+
+# Documents
+
+# no relation: the units' calls with the server token are the member lines on web/account-service:root
+# no relation: a unit's read of the account model is the viewer lines on web/account-model:root
+# no relation: the console's standing in the agency's nodes is the agency's to declare
+# no relation: the console's reads of unit streams and manifests are each unit's to declare for service:web
+# no relation: the console's writes to the organisation brain are the brain's to declare
+# no relation: the open health route is the public:anyone line on web/health:root
+# no relation: a share page with no account is judged by the document's share link in the artifact unit
+# no relation: the GitHub deliveries are the agency's to declare
+# no relation: the desktop pairing calls are the public:anyone line on web/desktop-pairing:*
+# no relation: a node install script by its code is judged by the code, which the server holds
+# no relation: the desktop release read is the public:anyone line on web/desktop-release:current
+# no relation: a reset or verification page is judged by its link's tuple at run time
+# no relation: an invitation's read, accept, proof, approval and share by its token are judged by its link tuple at run time
+# no relation: the fixed-line render is the account-service member lines, which every calling unit holds
+# no relation: the receiver's read marks are the service:receiver line on web/room-reads:root
+# no relation: the console's tool session for link cards is the explorer's, explorer/tool
+# no relation: the routes open to every signed-in login are the user:* line on web/console-route:signed-in
+# no relation: presence to every reader of the company is the receiver's, receiver/presence
+# no relation: the store and catalogue for everyone with a user are the agency's, agency/catalogue
+# no relation: the platform mail servers offered to everyone are the mail unit's, mail/server
+# no relation: a room's membership as the call right is the receiver's, receiver/room
+# no relation: the default sections are written to each account as it is made and once at start, as the rules' own tuples
+# no relation: the platform agent read is the user:* line on web/platform-agent:root
+# no relation: the first administrator the data move or the account command makes is written to platform:root by them, an object outside web/

@@ -8,7 +8,7 @@
 
 use axum::Json;
 use axum::Router;
-use axum::extract::{Path, State};
+use axum::extract::{Extension, Path, State};
 use axum::http::HeaderMap;
 use axum::routing::get;
 use bmo_web_client::{SectionRow, Sections, UserList, UserSummary};
@@ -16,6 +16,7 @@ use sea_orm::{ConnectionTrait, TransactionTrait};
 use sumida::api::authz::Authz;
 use sumida::api::authz::write::{SubjectKey, TupleFilter, TupleWrite};
 
+use crate::admission::OwnCall;
 use crate::routes::{Answer, Body, user_in};
 use crate::users::user_subject;
 use crate::{Refusal, Service, one, run};
@@ -346,8 +347,12 @@ fn caller(headers: &HeaderMap) -> Option<i32> {
 
 /// Every user, with their login, the person's name and whether they are the platform administrator, for the
 /// administrator alone.
-async fn users(State(service): State<Service>, headers: HeaderMap) -> Answer<UserList> {
-  if !crate::readers::reads_model(&service.db, &headers).await? {
+async fn users(
+  State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
+  headers: HeaderMap,
+) -> Answer<UserList> {
+  if !crate::readers::reads_model(&service.db, &headers, own).await? {
     return Err(Refusal::forbidden("the users are a platform administrator's"));
   }
 

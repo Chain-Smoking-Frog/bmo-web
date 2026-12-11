@@ -1150,3 +1150,71 @@ async fn the_role_a_caller_names_opens_nothing_and_the_key_sumida_holds_an_admin
     assert!(answered.status.is_success(), "{method} {path}: {} {}", answered.status, answered.body);
   }
 }
+
+/// Whether the link of a token holds its relation on a reset or verification link's object.
+async fn link_opens(world: &World, token: &str, object: &str) -> bool {
+  let allowed = ask(
+    &world.app,
+    Method::POST,
+    "/relations/check",
+    Some(json!({ "subject": format!("link:{}", hashed(token)), "relation": "viewer", "object": object })),
+    &[],
+  )
+  .await;
+
+  assert_eq!(allowed.status, StatusCode::OK, "{}", allowed.body);
+
+  allowed.body["allowed"].as_bool().unwrap()
+}
+
+async fn reset_object(world: &World, token: &str) -> String {
+  let id = world
+    .scratch
+    .count(
+      r#"SELECT "id" FROM "account_links" WHERE "token_hash" = $1"#,
+      vec![hashed(token).into()],
+    )
+    .await;
+
+  format!("web/reset:{id}")
+}
+
+#[tokio::test]
+async fn a_reset_link_holds_its_relation_until_it_is_replaced_or_used() {
+  let world = world().await;
+  let path = format!("/users/{}/password-reset", world.member);
+  let made = async |world: &World| {
+    let handed =
+      ask(&world.app, Method::POST, &path, Some(json!({ "linkBase": BASE })), &by(world.boss)).await;
+
+    assert_eq!(handed.status, StatusCode::OK, "{}", handed.body);
+
+    handed.body["link"].as_str().unwrap().split_once("token=").unwrap().1.to_owned()
+  };
+
+  let first = made(&world).await;
+  let first_object = reset_object(&world, &first).await;
+
+  assert!(link_opens(&world, &first, &first_object).await);
+
+  // A second link replaces the first, and the first's relation goes with it.
+  let second = made(&world).await;
+  let second_object = reset_object(&world, &second).await;
+
+  assert!(!link_opens(&world, &first, &first_object).await);
+  assert!(link_opens(&world, &second, &second_object).await);
+  assert!(!link_opens(&world, &second, &first_object).await);
+
+  // The password set by the link uses it up.
+  let set = ask(
+    &world.app,
+    Method::POST,
+    &format!("/password-resets/{second}"),
+    Some(json!({ "password": "a new password" })),
+    &[],
+  )
+  .await;
+
+  assert_eq!(set.status, StatusCode::NO_CONTENT, "{}", set.body);
+  assert!(!link_opens(&world, &second, &second_object).await);
+}

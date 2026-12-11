@@ -4,6 +4,7 @@
 //! with an answer is its caller's.
 
 pub mod acting;
+pub mod admission;
 pub mod agency;
 pub mod agents;
 pub mod attributes;
@@ -23,6 +24,7 @@ pub mod issued;
 pub mod lang;
 pub mod lent_pictures;
 pub mod lines;
+pub mod link_grants;
 pub mod machine_shares;
 pub mod machines;
 pub mod marks;

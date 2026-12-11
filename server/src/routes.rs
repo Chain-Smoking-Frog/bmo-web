@@ -25,6 +25,7 @@ use serde_json::{Map, Value};
 use sumida::api::Sumida;
 use sumida::api::authz::Authz;
 
+use crate::admission::{Gate, admit, identify};
 use crate::data_move::{MoveAsk, moved, run_move};
 use crate::ids::{parsed, shown};
 use crate::receiver::Receiver;
@@ -118,16 +119,16 @@ pub async fn in_force(service: Service, token: String) -> Result<Router, Refusal
     .await
     .map_err(|why| Refusal::new(StatusCode::SERVICE_UNAVAILABLE, format!("the session layer: {why}")))?
     .with_always_save(true);
-  let token: Arc<str> = token.into();
+  let gate = Gate {
+    service: service.clone(),
+    token: token.into(),
+  };
+  // Outermost the key is read, then the call is admitted, then the model's gate; the health stands outside all three.
   let guarded = own()
     .route_layer(from_fn_with_state(service.clone(), model_gate))
     .merge(model())
-    .route_layer(from_fn_with_state(service.clone(), crate::callers::identify))
-    .route_layer(from_fn(move |request: Request, next: Next| {
-      let token = token.clone();
-
-      async move { bearer(&token, request, next).await }
-    }));
+    .route_layer(from_fn_with_state(gate.clone(), admit))
+    .route_layer(from_fn_with_state(gate, identify));
 
   Ok(
     Router::new()
@@ -159,22 +160,6 @@ pub async fn spoken_language(request: Request, next: Next) -> Response {
     .unwrap_or(crate::lang::Language::SOURCE);
 
   crate::lang::speaking(language, next.run(request)).await
-}
-
-// The bearer token every route but the health takes. An empty token configured matches nothing, an empty one
-// presented among it.
-async fn bearer(token: &str, request: Request, next: Next) -> Response {
-  let presented = request
-    .headers()
-    .get(header::AUTHORIZATION)
-    .and_then(|value| value.to_str().ok())
-    .and_then(|value| value.strip_prefix("Bearer "));
-
-  if !token.trim().is_empty() && presented == Some(token) {
-    next.run(request).await
-  } else {
-    Refusal::new(StatusCode::UNAUTHORIZED, "the token is missing or wrong").into_response()
-  }
 }
 
 /// Whether the model is in force: the data move has been written, which once seen stays.

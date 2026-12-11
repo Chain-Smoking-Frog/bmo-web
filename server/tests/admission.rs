@@ -1,0 +1,437 @@
+//! Who may call the service (docs/accounts.md, 「Where it answers」), and the relations the service declares for itself
+//! (`relations.toml`): the server's token and a unit's key both admit a call, a key admits it only by the relation its
+//! declaration holds, a call naming no person is the account model's reader only where its key holds it, and a link made
+//! holds its relation until it is used or taken back.
+
+use std::path::Path;
+
+use crate::support::{Scratch, console_hash, ready};
+use axum::Router;
+use axum::body::Body;
+use axum::http::{Method, Request, StatusCode, header};
+use bmo_web_client::InviteAsk;
+use bmo_web_server::data_move::{MoveAsk, run_move};
+use bmo_web_server::designed::{OWN, declare_own, read_lines};
+use bmo_web_server::invites::make;
+use bmo_web_server::link_grants::{backfill, invite_object, revoke_invite};
+use bmo_web_server::routes::in_force;
+use bmo_web_server::users::set_sign_in;
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use tower::ServiceExt;
+
+const TOKEN: &str = "the server's token";
+const AGENCY_KEY: &str = "key of the agency";
+const STRANGER_KEY: &str = "key of a stranger";
+
+/// How a test presents itself: the server's token, a key as `Caller-Key`, a key as the bearer, a person.
+#[derive(Default, Clone)]
+struct Presented {
+  token: bool,
+  caller_key: Option<&'static str>,
+  bearer_key: Option<&'static str>,
+  person: Option<i32>,
+}
+
+fn kept(folder: &Path, namespace: &str, key: &str) {
+  std::fs::write(folder.join(format!("{namespace}.token")), format!("{key}\n")).unwrap();
+}
+
+struct World {
+  scratch: Scratch,
+  app: Router,
+  boss: i32,
+  member: i32,
+  _folder: tempfile::TempDir,
+}
+
+/// A service with the model in force, its own relations declared, and two units' keys: one a unit `relations.toml`
+/// names, one it does not.
+async fn world() -> World {
+  ready();
+  let scratch = Scratch::new().await;
+  let folder = tempfile::tempdir().unwrap();
+
+  scratch.console_account("boss", &console_hash("the password")).await;
+  let moved = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
+  let boss = moved.administrator.expect("the move names the administrator");
+  let member = set_sign_in(scratch.db(), "member-a", "member password", false).await.unwrap().user;
+
+  kept(folder.path(), "agency", AGENCY_KEY);
+  kept(folder.path(), "agent-a", STRANGER_KEY);
+
+  let service = scratch.service.clone().reading_identities(folder.path().to_owned());
+
+  declare_own(&service).await.expect("the service's own relations are written");
+
+  let app = in_force(service, TOKEN.into()).await.unwrap();
+
+  World {
+    scratch,
+    app,
+    boss,
+    member,
+    _folder: folder,
+  }
+}
+
+async fn send(
+  app: &Router,
+  method: Method,
+  path: &str,
+  presented: &Presented,
+  body: Value,
+) -> (StatusCode, Value) {
+  let mut request = Request::builder()
+    .method(method)
+    .uri(path)
+    .header("x-real-ip", "127.0.0.1")
+    .header(header::CONTENT_TYPE, "application/json");
+
+  if presented.token {
+    request = request.header(header::AUTHORIZATION, format!("Bearer {TOKEN}"));
+  }
+  if let Some(key) = presented.bearer_key {
+    request = request.header(header::AUTHORIZATION, format!("Bearer {key}"));
+  }
+  if let Some(key) = presented.caller_key {
+    request = request.header("caller-key", key);
+  }
+  if let Some(person) = presented.person {
+    request = request.header("owner-key", person.to_string());
+  }
+
+  let answer = app.clone().oneshot(request.body(Body::from(body.to_string())).unwrap()).await.unwrap();
+  let status = answer.status();
+  let bytes = answer.into_body().collect().await.unwrap().to_bytes();
+
+  (
+    status,
+    if bytes.is_empty() {
+      Value::Null
+    } else {
+      serde_json::from_slice(&bytes).unwrap_or(Value::Null)
+    },
+  )
+}
+
+fn token() -> Presented {
+  Presented {
+    token: true,
+    ..Presented::default()
+  }
+}
+
+fn key_alone(key: &'static str) -> Presented {
+  Presented {
+    caller_key: Some(key),
+    ..Presented::default()
+  }
+}
+
+async fn holds(app: &Router, subject: &str, relation: &str, object: &str) -> bool {
+  let (status, said) = send(
+    app,
+    Method::POST,
+    "/relations/check",
+    &token(),
+    json!({ "subject": subject, "relation": relation, "object": object }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  said["allowed"].as_bool().unwrap()
+}
+
+/// What `hashed` makes of a token: its SHA-256 in lower-case hex.
+fn hash(token: &str) -> String {
+  Sha256::digest(token.as_bytes()).iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+#[test]
+fn the_service_s_own_relations_read_in_its_namespace_with_subjects_a_declaration_takes() {
+  let lines = read_lines(OWN).expect("relations.toml reads");
+
+  assert!(!lines.is_empty());
+
+  for line in &lines {
+    assert!(line.object.starts_with("web/"), "{} {} {}", line.subject, line.relation, line.object);
+    assert!(!line.why.trim().is_empty(), "{} says no why", line.object);
+
+    let taken = matches!(line.subject.as_str(), "public:anyone" | "user:*" | "system:root")
+      || line.subject.starts_with("service:")
+      || line.subject.contains('/');
+
+    assert!(taken, "{} is no subject a declaration takes", line.subject);
+  }
+}
+
+#[tokio::test]
+async fn the_service_writes_its_own_relations_as_a_declaration_does_and_again_changes_nothing() {
+  let world = world().await;
+
+  assert!(holds(&world.app, "service:agency", "member", "web/account-service:root").await);
+  assert!(holds(&world.app, "service:agency", "act_for", "web/user:7").await);
+  assert!(holds(&world.app, "service:receiver", "viewer", "web/watching:root").await);
+  assert!(!holds(&world.app, "service:receiver", "editor", "web/watching:root").await);
+  assert!(holds(&world.app, "service:agent-a", "viewer", "web/health:root").await);
+  assert!(!holds(&world.app, "service:agent-a", "member", "web/account-service:root").await);
+
+  let before = world.scratch.count(r#"SELECT count(*) FROM "relation_tuples""#, vec![]).await;
+
+  declare_own(&world.scratch.service).await.unwrap();
+
+  assert_eq!(world.scratch.count(r#"SELECT count(*) FROM "relation_tuples""#, vec![]).await, before);
+}
+
+#[tokio::test]
+async fn the_server_s_token_still_admits_and_a_call_with_neither_token_nor_key_is_refused() {
+  let world = world().await;
+
+  let (status, _) = send(&world.app, Method::GET, "/users", &token(), Value::Null).await;
+  assert_eq!(status, StatusCode::OK);
+
+  let (status, _) = send(&world.app, Method::GET, "/users", &Presented::default(), Value::Null).await;
+  assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+  let wrong = Presented {
+    bearer_key: Some("a key nobody holds"),
+    ..Presented::default()
+  };
+  let (status, _) = send(&world.app, Method::GET, "/users", &wrong, Value::Null).await;
+  assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn a_key_the_declaration_holds_passes_by_header_or_as_the_bearer_and_one_it_does_not_is_refused() {
+  let world = world().await;
+
+  for presented in [
+    key_alone(AGENCY_KEY),
+    Presented {
+      bearer_key: Some(AGENCY_KEY),
+      ..Presented::default()
+    },
+  ] {
+    let (status, said) = send(&world.app, Method::GET, "/users", &presented, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{said}");
+  }
+
+  // A key known to the service whose unit holds nothing is refused, with the token or without it.
+  let (status, _) = send(&world.app, Method::GET, "/users", &key_alone(STRANGER_KEY), Value::Null).await;
+  assert_eq!(status, StatusCode::FORBIDDEN);
+  let (status, _) =
+    send(&world.app, Method::GET, "/accounts/model", &key_alone(STRANGER_KEY), Value::Null).await;
+  assert_eq!(status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn a_route_of_a_class_asks_its_class_and_not_the_door() {
+  let world = world().await;
+
+  // The agency is a member of the door, which the watching's route does not ask: it asks the watching's own class.
+  let (status, _) = send(&world.app, Method::GET, "/watching", &key_alone(AGENCY_KEY), Value::Null).await;
+  assert_eq!(status, StatusCode::FORBIDDEN);
+
+  // A unit written to read the watching, as the receiver's relation is, passes.
+  let (status, said) = send(
+    &world.app,
+    Method::PUT,
+    "/relations",
+    &token(),
+    json!({ "subject": "service:agent-a", "relation": "viewer", "object": "web/watching:root" }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+
+  let (status, said) =
+    send(&world.app, Method::GET, "/watching", &key_alone(STRANGER_KEY), Value::Null).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let (status, _) =
+    send(&world.app, Method::PUT, "/watching", &key_alone(STRANGER_KEY), json!({ "rooms": [] })).await;
+  assert_eq!(status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn a_call_naming_no_person_reads_the_account_model_only_where_its_key_holds_it() {
+  let world = world().await;
+  let stranger_with_token = Presented {
+    token: true,
+    caller_key: Some(STRANGER_KEY),
+    ..Presented::default()
+  };
+  let agency_with_token = Presented {
+    token: true,
+    caller_key: Some(AGENCY_KEY),
+    ..Presented::default()
+  };
+
+  // The token with a key whose unit does not hold the model is no unit's own call, and an administrator it is not.
+  let (status, _) = send(&world.app, Method::GET, "/users", &stranger_with_token, Value::Null).await;
+  assert_eq!(status, StatusCode::FORBIDDEN);
+  let (status, said) = send(&world.app, Method::GET, "/users", &agency_with_token, Value::Null).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let (status, _) = send(&world.app, Method::GET, "/units", &stranger_with_token, Value::Null).await;
+  assert_eq!(status, StatusCode::FORBIDDEN);
+
+  // A unit that may act for the people and names the administrator reads as that person does.
+  let (status, _) = send(
+    &world.app,
+    Method::GET,
+    "/users",
+    &Presented {
+      person: Some(world.boss),
+      ..agency_with_token.clone()
+    },
+    Value::Null,
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn a_key_acts_for_the_people_it_was_given_and_for_no_one_where_it_was_given_none() {
+  let world = world().await;
+  let agency = Presented {
+    token: true,
+    caller_key: Some(AGENCY_KEY),
+    person: Some(world.member),
+    ..Presented::default()
+  };
+  let stranger = Presented {
+    token: true,
+    caller_key: Some(STRANGER_KEY),
+    person: Some(world.member),
+    ..Presented::default()
+  };
+  let path = format!("/users/{}/profile", world.member);
+
+  let (status, said) = send(&world.app, Method::GET, &path, &agency, Value::Null).await;
+  assert_ne!(status, StatusCode::FORBIDDEN, "{said}");
+  let (status, said) = send(&world.app, Method::GET, &path, &stranger, Value::Null).await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert!(said["error"].as_str().unwrap().contains("act_for"), "{said}");
+
+  // The server's token with no key stands as before, naming any person.
+  let (status, said) = send(
+    &world.app,
+    Method::GET,
+    &path,
+    &Presented {
+      token: true,
+      person: Some(world.member),
+      ..Presented::default()
+    },
+    Value::Null,
+  )
+  .await;
+  assert_ne!(status, StatusCode::FORBIDDEN, "{said}");
+}
+
+#[tokio::test]
+async fn an_invitation_s_link_holds_its_relation_until_the_invitation_is_renewed_or_taken_back() {
+  let world = world().await;
+  let db = world.scratch.db();
+  let unit: i64 = world
+    .scratch
+    .count(
+      r#"SELECT "organization_id"::bigint FROM "users" WHERE "id" = $1"#,
+      vec![world.member.into()],
+    )
+    .await;
+  let invite = make(
+    db,
+    world.boss,
+    true,
+    &InviteAsk {
+      unit,
+      head: false,
+      hours: Some(1),
+      full_name: None,
+    },
+  )
+  .await
+  .unwrap();
+  let object = invite_object(&invite.token);
+  let link = format!("link:{}", hash(&invite.token));
+
+  assert!(holds(&world.app, &link, "viewer", &object).await);
+  assert!(!holds(&world.app, &link, "editor", &object).await);
+  assert!(!holds(&world.app, &format!("link:{}", hash("another token")), "viewer", &object).await);
+
+  // A renewal gives the new link the relation and takes the old one's away.
+  let (status, renewed) = send(
+    &world.app,
+    Method::POST,
+    &format!("/invites/{}/renewal", invite.token),
+    &Presented {
+      token: true,
+      person: Some(world.boss),
+      ..Presented::default()
+    },
+    Value::Null,
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK, "{renewed}");
+
+  let fresh = renewed["token"].as_str().unwrap().to_owned();
+
+  assert!(!holds(&world.app, &link, "viewer", &object).await);
+  assert!(holds(&world.app, &format!("link:{}", hash(&fresh)), "viewer", &invite_object(&fresh)).await);
+
+  // Taking it back takes its relation.
+  let (status, _) = send(
+    &world.app,
+    Method::DELETE,
+    &format!("/invites/{fresh}"),
+    &Presented {
+      token: true,
+      person: Some(world.boss),
+      ..Presented::default()
+    },
+    Value::Null,
+  )
+  .await;
+  assert_eq!(status, StatusCode::NO_CONTENT);
+  assert!(!holds(&world.app, &format!("link:{}", hash(&fresh)), "viewer", &invite_object(&fresh)).await);
+}
+
+#[tokio::test]
+async fn the_links_standing_before_relations_stood_are_given_theirs_once_at_the_start() {
+  let world = world().await;
+  let db = world.scratch.db();
+  let unit: i64 = world
+    .scratch
+    .count(
+      r#"SELECT "organization_id"::bigint FROM "users" WHERE "id" = $1"#,
+      vec![world.member.into()],
+    )
+    .await;
+  let invite = make(
+    db,
+    world.boss,
+    true,
+    &InviteAsk {
+      unit,
+      head: false,
+      hours: None,
+      full_name: None,
+    },
+  )
+  .await
+  .unwrap();
+  let link = format!("link:{}", hash(&invite.token));
+  let object = invite_object(&invite.token);
+
+  // A link made before the relation stood has none; the row alone admits it, as it did.
+  revoke_invite(db, &invite.token).await.unwrap();
+  assert!(!holds(&world.app, &link, "viewer", &object).await);
+  let (status, _) =
+    send(&world.app, Method::GET, &format!("/invites/{}", invite.token), &token(), Value::Null).await;
+  assert_eq!(status, StatusCode::OK);
+
+  assert_eq!(backfill(db).await.unwrap(), 1);
+  assert!(holds(&world.app, &link, "viewer", &object).await);
+  assert_eq!(backfill(db).await.unwrap(), 0);
+}

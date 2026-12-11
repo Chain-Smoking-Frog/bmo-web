@@ -4,15 +4,15 @@
 
 use axum::Json;
 use axum::Router;
-use axum::extract::{Path, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::extract::{Extension, Path, State};
+use axum::http::StatusCode;
 use axum::response::Response;
 use axum::routing::get;
 use bmo_web_client::LentPictures;
 use sea_orm::ConnectionTrait;
 
+use crate::admission::OwnCall;
 use crate::pictures::picture_answer;
-use crate::readers::unit_call;
 use crate::routes::Answer;
 use crate::{Refusal, Service, all, one, run};
 
@@ -24,8 +24,8 @@ pub fn routes() -> Router<Service> {
 }
 
 /// The call, refused 403 to anyone but a unit's own.
-fn unit_alone(headers: &HeaderMap) -> Result<(), Refusal> {
-  if unit_call(headers) {
+fn unit_alone(own: OwnCall) -> Result<(), Refusal> {
+  if own.0 {
     return Ok(());
   }
 
@@ -40,8 +40,11 @@ fn company_in(path: &str) -> Result<i64, Refusal> {
     .map_err(|_| Refusal::bad(format!("`{path}` is no company's number")))
 }
 
-async fn list_route(State(service): State<Service>, headers: HeaderMap) -> Answer<LentPictures> {
-  unit_alone(&headers)?;
+async fn list_route(
+  State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
+) -> Answer<LentPictures> {
+  unit_alone(own)?;
 
   let rows =
     all(&service.db, r#"SELECT "company_id" FROM "lent_pictures" ORDER BY "company_id""#, vec![]).await?;
@@ -52,10 +55,10 @@ async fn list_route(State(service): State<Service>, headers: HeaderMap) -> Answe
 
 async fn picture_route(
   State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
   Path(company): Path<String>,
-  headers: HeaderMap,
 ) -> Result<Response, Refusal> {
-  unit_alone(&headers)?;
+  unit_alone(own)?;
 
   let company = company_in(&company)?;
   let row = kept(&service.db, company)
@@ -67,10 +70,10 @@ async fn picture_route(
 
 async fn drop_route(
   State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
   Path(company): Path<String>,
-  headers: HeaderMap,
 ) -> Result<StatusCode, Refusal> {
-  unit_alone(&headers)?;
+  unit_alone(own)?;
 
   let company = company_in(&company)?;
 

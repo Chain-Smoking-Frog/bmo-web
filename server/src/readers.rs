@@ -8,6 +8,7 @@ use bmo_web_client::OWNER_KEY;
 use sea_orm::ConnectionTrait;
 use sumida::api::authz::Authz;
 
+use crate::admission::OwnCall;
 use crate::units::{HEAD_GRANT, HEADS, UNIT, company_of, unit_in};
 use crate::users::user_subject;
 use crate::{Refusal, one};
@@ -153,13 +154,18 @@ pub async fn administrator<C: ConnectionTrait>(
   }
 }
 
-/// Whether the call is a unit's own, naming no user in `Owner-Key` (none, or an empty one): the server's bearer token alone stands for it,
-/// and the routes that take one answer it the account model's reads and never an administrator's write.
-pub fn unit_call(headers: &HeaderMap) -> bool {
+/// Whether the call names no user in `Owner-Key`: the header is absent or empty.
+pub fn names_no_person(headers: &HeaderMap) -> bool {
   headers.get(OWNER_KEY).is_none_or(|key| key.as_bytes().trim_ascii().is_empty())
 }
 
-/// Whether the call reads the whole account model: a unit's own call, or a platform administrator's.
-pub async fn reads_model<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<bool, Refusal> {
-  Ok(unit_call(headers) || administers(db, headers).await?)
+/// Whether the call reads the whole account model: a unit's own call, which the admission marked (a call naming no
+/// user, standing on the server's token alone or by a key that holds the account model), or a platform
+/// administrator's.
+pub async fn reads_model<C: ConnectionTrait>(
+  db: &C,
+  headers: &HeaderMap,
+  own: OwnCall,
+) -> Result<bool, Refusal> {
+  Ok(own.0 || administers(db, headers).await?)
 }

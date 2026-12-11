@@ -25,6 +25,23 @@ use crate::{Refusal, Service, all, one, run};
 /// What a tuple a declaration writes records as its giver.
 const GIVER: &str = "designed";
 
+/// The service's own declaration, `relations.toml` at the repository's root, compiled in.
+pub const OWN: &str = include_str!("../../relations.toml");
+
+/// The file a declaration is read from: its `[[relation]]` tables.
+#[derive(serde::Deserialize)]
+struct Declaration {
+  #[serde(default)]
+  relation: Vec<DesignedRelation>,
+}
+
+/// The lines a declaration's text holds, as the wire carries them.
+pub fn read_lines(text: &str) -> Result<Vec<DesignedRelation>, String> {
+  toml::from_str::<Declaration>(text)
+    .map(|declaration| declaration.relation)
+    .map_err(|why| format!("the relations do not read: {why}"))
+}
+
 /// The routes of this module.
 pub fn routes() -> Router<Service> {
   Router::new().route("/relations/designed", put(put_route).get(get_route))
@@ -191,6 +208,19 @@ async fn declare(service: &Service, namespace: &str, lines: &[Line]) -> Result<(
   transaction.commit().await?;
 
   Ok(())
+}
+
+/// The service's own relations written into its own store as it starts, through the code `PUT /relations/designed`
+/// runs for any service: no call is made, since this service is the one that holds them. A line the rules do not
+/// take refuses the whole declaration.
+pub async fn declare_own(service: &Service) -> Result<(), Refusal> {
+  let lines = read_lines(OWN)
+    .map_err(Refusal::bad)?
+    .iter()
+    .map(|line| line_in(crate::UNIT, line))
+    .collect::<Result<Vec<_>, _>>()?;
+
+  declare(service, crate::UNIT, &lines).await
 }
 
 /// A subject as it is written on the wire.

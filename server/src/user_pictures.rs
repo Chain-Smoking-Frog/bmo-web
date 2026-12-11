@@ -7,13 +7,14 @@ use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::rejection::BytesRejection;
-use axum::extract::{DefaultBodyLimit, Path, State};
+use axum::extract::{DefaultBodyLimit, Extension, Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 use axum::routing::get;
 use bmo_web_client::{UserPicture, UserPictures};
 use sea_orm::ConnectionTrait;
 
+use crate::admission::OwnCall;
 use crate::pictures::{PICTURE_MOST, picture_answer, picture_in};
 use crate::readers::{actor, administers, reads_model};
 use crate::routes::{Answer, user_in};
@@ -67,13 +68,14 @@ async fn changed_by<C: ConnectionTrait>(db: &C, headers: &HeaderMap, path: &str)
 
 async fn picture_route(
   State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
   Path(user): Path<String>,
   headers: HeaderMap,
 ) -> Result<Response, Refusal> {
   let db = &service.db;
   let user = standing(db, &user).await?;
 
-  if !(reads_model(db, &headers).await? || actor(&headers) == Some(user)) {
+  if !(reads_model(db, &headers, own).await? || actor(&headers) == Some(user)) {
     return Err(Refusal::forbidden(
       "a person's picture is read by the person, an administrator or a unit",
     ));
@@ -126,10 +128,14 @@ async fn drop_route(
   Ok(StatusCode::NO_CONTENT)
 }
 
-async fn list_route(State(service): State<Service>, headers: HeaderMap) -> Answer<UserPictures> {
+async fn list_route(
+  State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
+  headers: HeaderMap,
+) -> Answer<UserPictures> {
   let db = &service.db;
 
-  if !reads_model(db, &headers).await? {
+  if !reads_model(db, &headers, own).await? {
     return Err(Refusal::forbidden("the registered pictures are listed for an administrator or a unit"));
   }
 

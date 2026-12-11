@@ -11,7 +11,7 @@ use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::rejection::BytesRejection;
-use axum::extract::{DefaultBodyLimit, Path, State};
+use axum::extract::{DefaultBodyLimit, Extension, Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 use axum::routing::{get, put};
@@ -24,6 +24,7 @@ use sea_orm::{ConnectionTrait, QueryResult, Value};
 use sumida::api::authz::Authz;
 use sumida::api::authz::subject::SubjectSet;
 
+use crate::admission::OwnCall;
 use crate::chain::{self, Link};
 use crate::ids::shown;
 use crate::pictures::{PICTURE_MOST, picture_answer, picture_in};
@@ -66,10 +67,18 @@ struct Caller {
   deployment: bool,
 }
 
-fn caller(headers: &HeaderMap) -> Caller {
+fn caller(headers: &HeaderMap, own: OwnCall) -> Caller {
   Caller {
     user: crate::readers::actor(headers),
-    deployment: crate::readers::unit_call(headers),
+    deployment: own.0,
+  }
+}
+
+/// The login a call is made for, taking no part of it as the deployment's own: a change is made by a user alone.
+fn person(headers: &HeaderMap) -> Caller {
+  Caller {
+    user: crate::readers::actor(headers),
+    deployment: false,
   }
 }
 
@@ -688,13 +697,14 @@ async fn profile_picture<C: ConnectionTrait>(
 
 async fn company_route(
   State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
   Path(company): Path<String>,
   headers: HeaderMap,
 ) -> Answer<CompanyAgent> {
   let db = &service.db;
   let company = company_in(db, &company).await?;
 
-  if !of_company(db, &caller(&headers), company).await? {
+  if !of_company(db, &caller(&headers, own), company).await? {
     return Err(Refusal::forbidden(
       "a company's default is read by the administrator or anyone of the company",
     ));
@@ -726,7 +736,7 @@ async fn set_platform_route(
   Body(ask): Body<CompanyAgentAsk>,
 ) -> Answer<CompanyAgent> {
   let db = &service.db;
-  let caller = caller(&headers);
+  let caller = person(&headers);
 
   if !administers(db, &caller).await? {
     return Err(Refusal::forbidden("the platform's default is set by the platform administrator"));
@@ -744,7 +754,7 @@ async fn set_company_route(
   Body(ask): Body<CompanyAgentAsk>,
 ) -> Answer<CompanyAgent> {
   let db = &service.db;
-  let caller = caller(&headers);
+  let caller = person(&headers);
   let company = company_set_by(db, &company, &caller).await?;
 
   set_company_agent(db, company, caller.user, &ask).await?;
@@ -758,10 +768,11 @@ async fn profile_read_by<C: ConnectionTrait>(
   db: &C,
   path: &str,
   headers: &HeaderMap,
+  own: OwnCall,
 ) -> Result<(i32, i32), Refusal> {
   let (user, unit) = person_in(db, path).await?;
 
-  if !reads_profile(db, &caller(headers), user, unit).await? {
+  if !reads_profile(db, &caller(headers, own), user, unit).await? {
     return Err(Refusal::forbidden("a BMO profile is read by its person or a head of the person's unit"));
   }
 
@@ -777,7 +788,7 @@ async fn own_set_by<C: ConnectionTrait>(
 ) -> Result<(i32, i32), Refusal> {
   let (user, unit) = person_in(db, path).await?;
 
-  let Some(subject) = caller_subject(db, &caller(headers)).await? else {
+  let Some(subject) = caller_subject(db, &person(headers)).await? else {
     return Err(Refusal::forbidden(
       "a person's own BMO profile is set by the person or the administrator",
     ));
@@ -800,11 +811,12 @@ async fn own_set_by<C: ConnectionTrait>(
 
 async fn profile_route(
   State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
   Path(user): Path<String>,
   headers: HeaderMap,
 ) -> Answer<AgentProfile> {
   let db = &service.db;
-  let (user, unit) = profile_read_by(db, &user, &headers).await?;
+  let (user, unit) = profile_read_by(db, &user, &headers, own).await?;
 
   Ok(Json(profile(db, user, unit).await?))
 }
@@ -825,11 +837,12 @@ async fn set_own_route(
 
 async fn profile_picture_route(
   State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
   Path(user): Path<String>,
   headers: HeaderMap,
 ) -> Result<Response, Refusal> {
   let db = &service.db;
-  let (user, unit) = profile_read_by(db, &user, &headers).await?;
+  let (user, unit) = profile_read_by(db, &user, &headers, own).await?;
   let (bytes, kind) = profile_picture(db, user, unit)
     .await?
     .ok_or_else(|| Refusal::absent(format!("the deployment's picture stands for user {user}")))?;
@@ -872,7 +885,7 @@ async fn set_unit_permission_route(
   Body(ask): Body<AgentPermissionAsk>,
 ) -> Result<StatusCode, Refusal> {
   let db = &service.db;
-  let caller = caller(&headers);
+  let caller = person(&headers);
   let unit = unit_in(db, &unit).await?;
 
   if !sets_permission(db, &caller, unit).await? {
@@ -893,7 +906,7 @@ async fn set_user_permission_route(
   Body(ask): Body<AgentPermissionAsk>,
 ) -> Result<StatusCode, Refusal> {
   let db = &service.db;
-  let caller = caller(&headers);
+  let caller = person(&headers);
   let (user, unit) = person_in(db, &user).await?;
 
   if !sets_permission(db, &caller, unit).await? {
@@ -983,13 +996,14 @@ pub async fn permissions<C: ConnectionTrait>(db: &C, unit: i32) -> Result<AgentP
 
 async fn permissions_route(
   State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
   Path(unit): Path<String>,
   headers: HeaderMap,
 ) -> Answer<AgentPermissions> {
   let db = &service.db;
   let unit = unit_in(db, &unit).await?;
 
-  let caller = caller(&headers);
+  let caller = caller(&headers, own);
 
   if !(caller.deployment || sets_permission(db, &caller, unit).await?) {
     return Err(Refusal::forbidden(

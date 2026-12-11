@@ -139,6 +139,14 @@ if ! grep -q '[^[:space:]]' "$mode" 2>/dev/null; then
 fi
 '''
 
+# The key the console calls the account service and the units it reaches under (`service:web`), made once under the
+# data root's `env/identity/` and left as it stands. The account service reads the folder to know which unit a key
+# names, and writes the relations of `relations.toml` into its own store as it starts.
+[[deploy.step]]
+id = "identity"
+phase = "before-flip"
+command = "bmo-testbed identity web"
+
 # The server's settings held to what it stands on before the flip: a release is never put live on settings that
 # name no token or no chat agent (docs/boundary.md, 「Settings」), since `serve` refuses to stand without either.
 [[deploy.step]]

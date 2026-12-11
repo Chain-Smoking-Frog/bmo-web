@@ -9,12 +9,9 @@ use std::sync::Mutex;
 
 use axum::Json;
 use axum::Router;
-use axum::extract::{Request, State};
-use axum::http::StatusCode;
-use axum::middleware::Next;
-use axum::response::{IntoResponse, Response};
+use axum::extract::State;
 use axum::routing::post;
-use bmo_web_client::{CALLER_KEY, CallerAnswer, CallerCheck, Relation};
+use bmo_web_client::{CallerAnswer, CallerCheck, Relation};
 use sha2::{Digest, Sha256};
 
 use crate::relations::{Asked, Object, Subject, asked, holds, named, subject_in};
@@ -93,24 +90,6 @@ fn read(folder: &std::path::Path) -> HashMap<[u8; 32], String> {
 /// The routes of this module.
 pub fn routes() -> Router<Service> {
   Router::new().route("/callers/check", post(check_route))
-}
-
-/// Reads the `Caller-Key` header into the request's `Caller`: none where the header is absent, the unit the key
-/// belongs to where it names one, and a refusal where it names none the service knows.
-pub async fn identify(State(service): State<Service>, mut request: Request, next: Next) -> Response {
-  let caller = match request.headers().get(CALLER_KEY) {
-    None => None,
-    Some(value) => match value.to_str().ok().and_then(|key| service.identities.caller(key)) {
-      Some(namespace) => Some(namespace),
-      None => {
-        return Refusal::new(StatusCode::UNAUTHORIZED, "the caller's key is not known").into_response();
-      }
-    },
-  };
-
-  request.extensions_mut().insert(Caller(caller));
-
-  next.run(request).await
 }
 
 /// The relation `service:<caller>` asks for, as the relation read off the wire.

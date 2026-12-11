@@ -6,7 +6,7 @@
 
 use axum::Json;
 use axum::Router;
-use axum::extract::{Path, Query, State};
+use axum::extract::{Extension, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post, put};
 use bmo_web_client::{
@@ -18,6 +18,7 @@ use serde::Deserialize;
 use sumida::api::authz::Authz;
 use sumida::api::authz::write::{SubjectKey, TupleFilter, TupleWrite};
 
+use crate::admission::OwnCall;
 use crate::catalogue::{Entry, Roles, named};
 use crate::history::{Change, record};
 use crate::ids::{parsed, shown};
@@ -831,10 +832,11 @@ pub struct UnitsAsk {
 
 async fn units_route(
   State(service): State<Service>,
+  Extension(own): Extension<OwnCall>,
   headers: HeaderMap,
   Query(ask): Query<UnitsAsk>,
 ) -> Answer<Units> {
-  if !crate::readers::reads_model(&service.db, &headers).await? {
+  if !crate::readers::reads_model(&service.db, &headers, own).await? {
     return Err(Refusal::forbidden("the units are a platform administrator's to list"));
   }
 

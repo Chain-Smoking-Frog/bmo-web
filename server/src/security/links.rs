@@ -20,8 +20,9 @@ use super::{
   link_base, login_of, token,
 };
 use crate::history::{Change, record};
+use crate::link_grants::{account_object, grant, revoke};
 use crate::routes::{Answer, Body, user_in};
-use crate::{Refusal, Service, now_ms, one, run};
+use crate::{Refusal, Service, all, now_ms, one, run};
 
 /// The kinds of link.
 const RESET: &str = "reset";
@@ -59,16 +60,28 @@ async fn made<C: ConnectionTrait>(
   let token = token();
   let now = now_ms();
 
-  run(
+  let replaced = all(
     db,
-    r#"UPDATE "account_links" SET "used_at" = $3 WHERE "user_id" = $1 AND "kind" = $2 AND "used_at" IS NULL"#,
+    r#"UPDATE "account_links" SET "used_at" = $3 WHERE "user_id" = $1 AND "kind" = $2 AND "used_at" IS NULL
+       RETURNING "id", "token_hash""#,
     vec![user.into(), kind.into(), now.into()],
   )
   .await?;
-  run(
+
+  for row in replaced {
+    revoke(
+      db,
+      &account_object(kind, row.try_get("", "id")?),
+      &row.try_get::<String>("", "token_hash")?,
+    )
+    .await?;
+  }
+
+  let expires_at = now + minutes * 60_000;
+  let id: i64 = one(
     db,
     r#"INSERT INTO "account_links" ("kind", "user_id", "token_hash", "address", "made_by", "made_at", "expires_at")
-       VALUES ($1, $2::bigint, $3, $4, $5::bigint, $6, $7)"#,
+       VALUES ($1, $2::bigint, $3, $4, $5::bigint, $6, $7) RETURNING "id""#,
     vec![
       kind.into(),
       user.into(),
@@ -76,10 +89,14 @@ async fn made<C: ConnectionTrait>(
       address.into(),
       by.into(),
       now.into(),
-      (now + minutes * 60_000).into(),
+      expires_at.into(),
     ],
   )
-  .await?;
+  .await?
+  .ok_or_else(|| Refusal::absent("the link was not kept"))?
+  .try_get("", "id")?;
+
+  grant(db, &account_object(kind, id), &hashed(&token), expires_at).await?;
 
   Ok(token)
 }
@@ -230,12 +247,24 @@ async fn set_route(
   .await?;
   // Every other reset link of the account goes, the ones replaced before it among them, so an hour's share of mailed
   // links counts from the password set.
-  run(
+  revoke(&txn, &account_object(RESET, id), &hashed(&token)).await?;
+
+  let others = all(
     &txn,
-    r#"DELETE FROM "account_links" WHERE "user_id" = $1 AND "kind" = 'reset' AND "id" <> $2"#,
+    r#"DELETE FROM "account_links" WHERE "user_id" = $1 AND "kind" = 'reset' AND "id" <> $2
+       RETURNING "id", "token_hash""#,
     vec![user.into(), id.into()],
   )
   .await?;
+
+  for row in others {
+    revoke(
+      &txn,
+      &account_object(RESET, row.try_get("", "id")?),
+      &row.try_get::<String>("", "token_hash")?,
+    )
+    .await?;
+  }
   run(
     &txn,
     r#"UPDATE "users" SET "password" = $2, "updated_at" = now() WHERE "id" = $1"#,
@@ -385,6 +414,7 @@ async fn verified_route(
 
   let now = now_ms();
 
+  revoke(&txn, &account_object(VERIFY, id), &hashed(&token)).await?;
   run(
     &txn,
     r#"UPDATE "account_links" SET "used_at" = $2 WHERE "id" = $1"#,

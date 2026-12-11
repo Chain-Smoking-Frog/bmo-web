@@ -182,6 +182,7 @@ pub async fn make<C: ConnectionTrait>(
     ],
   )
   .await?;
+  crate::link_grants::grant_invite(db, &token, now + hours * 3_600_000).await?;
 
   as_invite(db, &stored(db, &token).await?).await
 }
@@ -591,13 +592,16 @@ async fn renewal_route(
   }
 
   let renewed = fresh_token();
+  let expires_at = now_ms() + DEFAULT_HOURS * 3_600_000;
 
   run(
     &service.db,
     r#"UPDATE "user_invites" SET "token" = $1, "expires_at" = $2 WHERE "token" = $3"#,
-    vec![renewed.clone().into(), (now_ms() + DEFAULT_HOURS * 3_600_000).into(), token.into()],
+    vec![renewed.clone().into(), expires_at.into(), token.clone().into()],
   )
   .await?;
+  crate::link_grants::revoke_invite(&service.db, &token).await?;
+  crate::link_grants::grant_invite(&service.db, &renewed, expires_at).await?;
 
   Ok(Json(as_invite(&service.db, &stored(&service.db, &renewed).await?).await?))
 }
@@ -616,7 +620,13 @@ async fn drop_route(
     ));
   }
 
-  run(&service.db, r#"DELETE FROM "user_invites" WHERE "token" = $1"#, vec![token.into()]).await?;
+  run(
+    &service.db,
+    r#"DELETE FROM "user_invites" WHERE "token" = $1"#,
+    vec![token.clone().into()],
+  )
+  .await?;
+  crate::link_grants::revoke_invite(&service.db, &token).await?;
 
   Ok(StatusCode::NO_CONTENT)
 }

@@ -38,15 +38,25 @@ flowchart TD
 
 ## Where it answers
 
-- **On the listen address its settings name,** over HTTP, every route under the server's bearer token
-  (`docs/boundary.md`, 「Wire conventions」). The console's server, the receiver and bmo-job are its callers,
-  each with the server's base address and token in its own settings.
+- **On the listen address its settings name,** over HTTP, every route but the health under the server's bearer token
+  or a unit's key (`docs/boundary.md`, 「Wire conventions」). The console's server, the receiver and bmo-job are its
+  callers, each with the server's base address and token in its own settings.
 - **A unit may also call under a key of its own, `Caller-Key`.** The key is a file in the data root,
-  `env/identity/<namespace>.token`, and the unit it names stands as `service:<namespace>`. The service reads the
-  folder as it starts and again whenever a key it does not know arrives, so a key made later is taken at its first
-  use. A call that names no key stands on the bearer token alone, as every call did before keys; that is taken for now,
-  while the units move to keys, and a call that names a key the service does not know is refused 401. The key is
-  held as a hash and is no replacement for the bearer token, which every call still carries.
+  `env/identity/<namespace>.token`, made by `bmo-testbed identity <namespace>` before the unit's release goes live, and
+  the unit it names stands as `service:<namespace>`. The service reads the folder as it starts and again whenever a key
+  it does not know arrives, so a key made later is taken at its first use. A key is held as a hash.
+- **Two roads admit a call, and a key is judged by a relation.** The server's bearer token admits a call as every call
+  was admitted before keys, while the units move to keys. A key, sent as `Caller-Key` or as the bearer itself, admits it
+  where `service:<caller>` holds `member` on `web/account-service:root`, or the relation the route's class asks: the
+  model's state and the move `member` on `web/account-move:root`, the supply hook `editor` on `web/supply-hook:root`, the
+  watching `viewer` or `editor` on `web/watching:root`, a room's moved marks `editor` on `web/room-reads:root`, and the
+  machine, install and pairing routes `viewer` or `editor` on `web/node-installs:root`. A key the service does not know
+  is refused 401, one it knows that holds no such relation 403, and a call carrying neither token nor key 401.
+- **A key acts for a person only where it was given the right.** A call by a key that names a person in `Owner-Key`
+  is refused 403 unless `service:<caller>` holds `act_for` on `web/user:*` or on that person.
+- **A call naming no person is a unit's own, and reads the account model,** the users, the units and the profiles to
+  apply, only where its key holds `viewer` on `web/account-model:root`, or a platform administrator is named. A call
+  on the bearer token alone, naming neither key nor person, stands as before, until the old token is taken away.
 - **No browser and no phone reaches it.** The console's server is the only caller on the web side, and sumida's
   session routes are reached through it alone.
 - **Its user unit** is the server's own, `deploy/bmo-web-server.service`, linked and restarted by the deployment
@@ -205,6 +215,18 @@ section states what each does.
   do not take. A new line is written as a tuple given by `designed` where none stands; a line the list leaves out is
   taken away where its tuple was given by `designed` and no other service declares it, so a tuple a call wrote at
   run time is never taken. **`GET /relations/designed`** lists every service's declaration, services in name order.
+- **This service declares its own relations as it starts,** from `relations.toml` at the repository's root, compiled
+  in: each `[[relation]]` has a `subject`, `relation`, `object` and `why`, every object in `web/`. It writes them into
+  its own store by the code `PUT /relations/designed` runs, with no call, and the whole list replaces what it declared
+  before. What the design allows that is no relation between two principals, is written at run time, or is another
+  unit's to declare stays in the file as a `# no relation:` comment. A unit that calls another acting for its
+  people is named by the callee, which declares `act_for` for it on its own people; this file names the callers of
+  this service the same way.
+- **A bearer link is judged as `link:<sha256 of its token>`.** An invitation's link holds `viewer` on
+  `web/invite:<id>`, the id the first sixteen hex digits of that hash, and a password reset or email verification link
+  `viewer` on `web/reset:<id>` or `web/verify:<id>`, the id its row's number. The tuple ends when the link does, and is
+  taken away when the link is used, renewed, replaced or dropped. A link made before tuples stood has none and is
+  admitted by its row as it was; the service writes the tuples of the links that stand as it starts.
 
 ### A room's callers
 
@@ -286,7 +308,8 @@ section states what each does.
   background work runs as him. Work the console does for nobody signed in is the console's own call, naming no
   account.
 - **Only the user `Owner-Key` names is an administrator.** No header the caller sets, a role among them, grants
-  the standing. A call naming no user is a unit's own, which the bearer token alone stands for: it reads the account
+  the standing. A call naming no user is a unit's own, which the bearer token alone or a key holding the account model
+  stands for (「Where it answers」): it reads the account
   model — the users, the units and a BMO profile to apply — and writes nothing.
 
 ### Users and senders
@@ -805,8 +828,8 @@ section states what each does.
   which removes it. Where a unit above locks the setting on the chain, a change below the lock is refused 409
   `locked`, whoever makes it, and what was set below it stands unread.
 - **The routes.** Each takes the login it is made for in `Owner-Key`, whose standing — a platform administrator, a
-  head — is sumida's word on that user; a call naming no user is a unit's own, which the bearer token alone stands
-  for: the console reads a profile with it to apply it, and it reads what a head reads and changes nothing. A caller the route does not name is refused 403 `forbidden`, a company or unit that does not stand 404
+  head — is sumida's word on that user; a call naming no user is a unit's own, which the bearer token alone or a key holding the account model
+  stands for: the console reads a profile with it to apply it, and it reads what a head reads and changes nothing. A caller the route does not name is refused 403 `forbidden`, a company or unit that does not stand 404
   `not-found`, and a unit that is no company where a company is named 404 `not-found` as well.
   - **`GET /companies/{company}/agent`** answers the company's own default, `name?` and `callNames`, its own link's
     values, for a platform administrator and anyone of the company; **`PUT`**
@@ -1785,8 +1808,8 @@ Each is declared by the module that uses it, as the service stands, under the un
 
 ### The hook
 
-- **One route, `POST /supply/hook`,** reached only by a caller presenting the server's bearer token — the same
-  token every deployment caller presents, no new secret. The body is `{ point, ask }` with the ask's `op`, and
+- **One route, `POST /supply/hook`,** reached only by a caller presenting the server's bearer token, or a key that holds `editor`
+  on `web/supply-hook:root` (the agency's). The body is `{ point, ask }` with the ask's `op`, and
   the answer is `{ answer }`. Amounts are US dollars, times epoch milliseconds, `run` is the agency's supply
   key for the run, a string (the agency's `docs/api.md`, 「Hook points」), and the `key` of every ask
   that moves money is `<run>:<step>:<op>`, taken once end to end: the key is carried into sumida's own
