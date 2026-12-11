@@ -3,6 +3,7 @@ import { defineWebSocket, unsealSession } from "h3";
 import { proxiedAddress, sealState, signedInOf } from "./accounts";
 import { AppGate } from "./app-gate";
 import { attachedService, readerMay, readerOf, relayedPath } from "./console-manifests";
+import { openUpstream } from "./old-token";
 import { ownerHeaders, ownerKeyOf } from "./owner-key";
 import { unitHeaders } from "./units";
 
@@ -162,22 +163,22 @@ export const socketRelay = defineWebSocket({
     const target = new URL(`${unit.address}/${asked.rest}${asked.search}`);
     target.protocol = target.protocol === "https:" ? "wss:" : "ws:";
 
-    // bun's WebSocket takes a `headers` option, but the checker reads the web platform's constructor, which takes protocols.
-    const Socket = WebSocket as new (url: URL, options: string | string[] | Bun.WebSocketOptions) => WebSocket;
-    const socket = new Socket(target, { headers: { ...unitHeaders(unit), ...ownerHeaders(signed) } });
-    socket.binaryType = "arraybuffer";
-    held.upstream = socket;
-
-    socket.addEventListener("open", () => {
-      for (const frame of held.waiting?.splice(0) ?? []) socket.send(frame);
-    });
-    socket.addEventListener("message", (message) => {
-      if (peer.websocket.readyState === OPEN) peer.send(message.data as string | ArrayBuffer);
-    });
-    socket.addEventListener("close", (close) => {
-      if (close.code === NO_STATUS) peer.close(1000, close.reason);
-      else if (BROKEN.includes(close.code)) peer.close(1011, "the service failed");
-      else peer.close(close.code, close.reason);
+    openUpstream(target, new Headers({ ...unitHeaders(unit), ...ownerHeaders(signed) }), `${unit.address}/${asked.rest}`, {
+      socket: (socket) => {
+        socket.binaryType = "arraybuffer";
+        held.upstream = socket;
+      },
+      open: (socket) => {
+        for (const frame of held.waiting?.splice(0) ?? []) socket.send(frame);
+      },
+      message: (message) => {
+        if (peer.websocket.readyState === OPEN) peer.send(message.data as string | ArrayBuffer);
+      },
+      close: (close) => {
+        if (close.code === NO_STATUS) peer.close(1000, close.reason);
+        else if (BROKEN.includes(close.code)) peer.close(1011, "the service failed");
+        else peer.close(close.code, close.reason);
+      }
     });
   },
 

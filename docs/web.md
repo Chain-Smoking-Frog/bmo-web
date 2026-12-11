@@ -12746,7 +12746,12 @@ server reads it once per process and sends it as the bearer of every call to a u
 (`KEYED_UNITS` in `server/utils/console-key.ts`): the agency, the receiver, bmo-job, the gate, the brain, the node
 service, the tool host, approval, attendance, the calendar, the artifact, the arbiter, the cache units and discord. A
 unit outside that list is called with the token its `<NAME>_TOKEN` names; so is a keyed unit while the key's file
-stands nowhere. A call made for a person carries the person in the header the unit already reads (`Acting-Account`,
+stands nowhere. A keyed unit still on a release that knows only its old token refuses the key 401 or 403; the call
+is then made once more, the same request, under the token its `<NAME>_TOKEN` setting names, and that answer stands
+(`server/utils/old-token.ts`, reached through `roadFetch`, so every call, event stream and socket has it). A unit with
+no such setting, a request whose body cannot be sent twice (a stream of unknown or large length) and a call not made
+under the key are made once. The retry is told once per unit and process, and neither credential is written.
+A call made for a person carries the person in the header the unit already reads (`Acting-Account`,
 `Owner-Key`), and the unit judges that `service:web` holds `act_for` on the people of its namespace; a call made for
 nobody is `service:web` alone, judged by the relations that unit declares for it. Every call to the account service
 carries the key as `Caller-Key` beside its bearer. The key is never logged and never reaches the browser.

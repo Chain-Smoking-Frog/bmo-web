@@ -127,7 +127,7 @@ describe("what goes over the wire", () => {
   test("a unit's refusal reaches the caller without the key", async () => {
     const error = await unitFetch("JOB", "/items").catch((thrown: Error) => thrown);
 
-    expect(refusing.asked.at(-1)?.headers?.authorization).toBe(`Bearer ${KEY}`);
+    expect(refusing.asked[0]?.headers?.authorization).toBe(`Bearer ${KEY}`);
     expect(JSON.stringify({ message: (error as Error).message, data: (error as { data?: unknown }).data })).not.toContain(KEY);
   });
 });

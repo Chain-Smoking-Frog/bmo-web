@@ -11,6 +11,7 @@ import { APP_OFF, appGateOf } from "../utils/app-gate";
 import { relayedRest, socketRelay } from "../utils/bundle-relay";
 import { attachedService, bundleFile, bundleFiles, bundleOfPage, pageReaches, pageTranslates, readManifestAgain, readerMay, readerOf, relayedCall, translatorAsk } from "../utils/console-manifests";
 import { ACTING_ACCOUNT_HEADER, actingAccountOf } from "../utils/job";
+import { bodyToReplay } from "../utils/old-token";
 import { ownerHeaders } from "../utils/owner-key";
 import { personalName, personalPageService, readerScreen, relayPersonal } from "../utils/personal-screens";
 import { requestStream } from "../utils/streamed-forms";
@@ -192,15 +193,17 @@ async function relayed(event: H3Event): Promise<Response> {
   if (acting !== null) headers[ACTING_ACCOUNT_HEADER] = String(acting);
 
   // The body goes as the bytes it came as and as they come, so a bundle's file upload is neither read as text on the
-  // way nor held whole in this process.
-  const body = reading ? undefined : requestStream(event);
+  // way nor held whole in this process; only a body of declared length that a unit's old token may need it sent
+  // again (`old-token.ts`) is held, up to a bound.
+  const target = `${unit.address}/${rest}${queryOf(event)}`;
+  const body = reading ? undefined : await bodyToReplay(target, new Headers(headers), requestStream(event), getRequestHeader(event, "content-length"));
   // The call waits for the service's answer however long it takes to begin; it ends only on that answer or on
   // its connection refused or broken (docs/web.md, 「Screens a unit brings」).
   const waiting = new AbortController();
   let response: Response;
 
   try {
-    response = await roadFetch(`${unit.address}/${rest}${queryOf(event)}`, { method, headers, body, duplex: "half", signal: waiting.signal } as RequestInit);
+    response = await roadFetch(target, { method, headers, body, duplex: "half", signal: waiting.signal } as RequestInit);
   } catch {
     throw fail(503, wording(CONTROL_UNREACHABLE));
   }
