@@ -6038,6 +6038,8 @@ Four bounds keep it from growing forever.
   - **메시지에 추가** stands the passage as a chip at the head of the input box, its words or else the passage on one
     line, pressed to go to its message, with an x taking it out. Chips pile up across messages, are kept for the room
     while the console stands, and all go with the next send as one message, with whatever is typed or attached.
+    Adding, by Enter or the button, hands the keyboard to the input box, so the next Enter sends, chips alone
+    included; a touch screen keeps its keyboard down.
   - **답장 보내기** sends that one passage at once as a reply to its message, leaving the box as it stands.
   - **One message carries them** (`domain/passage-quotes.ts`): the typed words first, then each passage as a line
     naming its message by speaker and id (「{name}의 #{id} 메시지에서 인용」), the passage as a markdown quote under it,

@@ -496,7 +496,7 @@
        message menu). -->
   <!-- Words chosen in a bubble quoted with words of the reader's own, and the marks every quoted passage leaves
        (docs/web.md, the room screen's section on quoting passages). -->
-  <RoomQuoting v-if="writable" v-model:quotes="passageQuotes" :root="feedRef?.$el" :items="items" @send="sendQuote" @rewrite="rewriteQuote" />
+  <RoomQuoting v-if="writable" v-model:quotes="passageQuotes" :root="feedRef?.$el" :items="items" @send="sendQuote" @added="quoteAdded" @rewrite="rewriteQuote" />
 
   <RoomMessageEditDialog v-model:open="editingOpen" :text="editing?.text ?? ''" :description="editing?.senderName ?? ''" :save="saveEdit" />
 
@@ -551,6 +551,7 @@ import { useConfirm } from "~/domain/confirm";
 import { homedJudgements, judgedNow, judgementsByMessage } from "~/domain/judgements";
 import { CHOOSE_GUTTER, chosenRuns } from "bmo-ui/app/domain/chooseall";
 import { NARROW_MAX_PX, STABLE_GUTTER, useNarrow, useScrollGutter } from "bmo-ui/app/domain/screen";
+import { TOUCH_QUERY } from "bmo-ui/app/domain/prompt";
 import { useTitleBarShort } from "~/domain/title-bar";
 import { stepsLanded, useBackClose } from "bmo-ui/app/domain/layers";
 import { ROOM_PICTURES } from "~/domain/gallery";
@@ -1203,6 +1204,7 @@ const { data: roomOverlay } = useFetch<RoomOverlay>(() => `/api/rooms/${chatId}/
 const overlayStands = computed<boolean>(() => roomOverlay.value.stands);
 
 const narrow = useNarrow();
+const touch = useNarrow(TOUCH_QUERY);
 const short = useTitleBarShort();
 // What is under way for this room: whether its list stands open, and how many, for the menu's entry on a narrow screen.
 const backgroundOpen = ref(false);
@@ -1994,6 +1996,12 @@ function quotesReply(quotes: readonly PassageQuote[]): ReplyQuote | null {
   const item = sources.size === 1 ? items.value.find((held): held is ArchivedItem => held.messageId === only) : undefined;
 
   return item === undefined ? null : replyOf(item);
+}
+
+// A passage added to the message hands the keyboard back to the box, so the next Enter sends; not on a touch screen,
+// where focusing the box raises the keyboard.
+function quoteAdded(): void {
+  if (!touch.value) void nextTick(() => composer.value?.focus());
 }
 
 // Sending words just chosen as a reply: the one passage goes at once as a reply to its message, leaving the box and

@@ -80,7 +80,11 @@ const quotes = defineModel<PassageQuote[]>("quotes", { required: true });
 
 // `send` is a passage sent at once as a reply; `rewrite` a passage of the reader's own sent message given new words,
 // or taken out where they are null.
-const emit = defineEmits<{ send: [quote: PassageQuote]; rewrite: [rowKey: string, at: number, note: string | null] }>();
+const emit = defineEmits<{
+  send: [quote: PassageQuote];
+  added: [];
+  rewrite: [rowKey: string, at: number, note: string | null];
+}>();
 
 const { t } = useI18n();
 
@@ -427,6 +431,8 @@ function addToMessage(): void {
   quotes.value = [...quotes.value, quote];
   getSelection()?.removeAllRanges();
   close();
+  // The screen hands focus back to its input, so the next Enter sends.
+  emit("added");
 }
 
 function sendNow(): void {
