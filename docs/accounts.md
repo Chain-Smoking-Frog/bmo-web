@@ -42,7 +42,7 @@ flowchart TD
   or a unit's key (`docs/boundary.md`, 「Wire conventions」). The console's server, the receiver and bmo-job are its
   callers, each with the server's base address and token in its own settings.
 - **A unit may also call under a key of its own, `Caller-Key`.** The key is a file in the data root,
-  `env/identity/<namespace>.token`, made by `bmo-testbed identity <namespace>` before the unit's release goes live, and
+  `env/identity/<namespace>.token`, made by each unit's `identity` deploy step (a script that makes the same key as the testbed's `identity` verb) before the unit's release goes live, and
   the unit it names stands as `service:<namespace>`. The service reads the folder as it starts and again whenever a key
   it does not know arrives, so a key made later is taken at its first use. A key is held as a hash.
 - **Two roads admit a call, and a key is judged by a relation.** The server's bearer token admits a call as every call

@@ -145,7 +145,15 @@ fi
 [[deploy.step]]
 id = "identity"
 phase = "before-flip"
-command = "bmo-testbed identity web"
+command = '''
+set -eu
+key="${BMO_DATA_DIR:-$HOME/.local/share/bmo/data}/env/identity/web.token"
+if [ ! -s "$key" ]; then
+  mkdir -p "${key%/*}"
+  ( umask 077; printf 'sk-bmo-%s\n' "$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')" > "$key.writing" )
+  mv "$key.writing" "$key"
+fi
+'''
 
 # The server's settings held to what it stands on before the flip: a release is never put live on settings that
 # name no token or no chat agent (docs/boundary.md, 「Settings」), since `serve` refuses to stand without either.
