@@ -133,16 +133,19 @@ export type AccountServiceClient = Client<paths>;
  * route of the OpenAPI document, typed by it: `client.GET("/users/{user}", { params: { path: { user } } })`.
  * A client given no token sends no `Authorization` header, which is what sumida's own session routes need:
  * one sent there is read as a token and refused before the session cookie. A client given a language asks in it,
- * as `Accept-Language`, so the words the service answers with are said in it.
+ * as `Accept-Language`, so the words the service answers with are said in it. A client given a caller key sends it as
+ * `Caller-Key`, the key of the unit the call is made under, which the service judges the call by.
  */
 export function accountServiceClient(
   baseUrl: string,
   token: string,
   fetcher?: typeof globalThis.fetch,
-  language?: string
+  language?: string,
+  callerKey?: string | null
 ): AccountServiceClient {
   const headers = {
     ...(token === "" ? {} : { Authorization: `Bearer ${token}` }),
+    ...(callerKey === undefined || callerKey === null ? {} : { "Caller-Key": callerKey }),
     ...(language === undefined ? {} : { "Accept-Language": language })
   };
 

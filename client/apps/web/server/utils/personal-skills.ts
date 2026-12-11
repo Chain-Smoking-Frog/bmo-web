@@ -11,7 +11,7 @@ import type { AgencyCall } from "./agency";
 import type { PersonalSkill, PersonalSkills, SkillForm, SkillReference, SkillSave } from "#shared/personal-skills";
 
 // The reader's skills, read, written and deleted through the agency (docs/web.md, 「Settings」, the skills section; the
-// agency's `docs/api.md`, 「personal-skills」): asked as the deployment's own for the account the signed-in login is, so
+// agency's `docs/api.md`, 「personal-skills」): asked as `service:web` for the account the signed-in login is, so
 // a reader reaches their own skills alone. The form's description and body are written into `SKILL.md` here, its front
 // matter read and written as YAML by confbox, every other key of it kept as it stood.
 

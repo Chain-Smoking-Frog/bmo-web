@@ -16,7 +16,7 @@ import type { H3Event } from "h3";
 // the hub name the desktop app installs under, whether the hub holds it and its proof. The two meet at the node
 // service's list, which names each node and the hub agent it stands under, so the bound machine's node is the listed
 // node whose agent the binding names. A change a person asks for on a screen is made in agency in their name, handed
-// the request it is made for, so agency judges who may; a set made as bookkeeping is the deployment's own.
+// the request it is made for, so agency judges who may; a set made as bookkeeping is made as `service:web`.
 
 /** An account's machines as the screens read them: its binding beside agency's records. */
 export type PersonMachine = UserNode & PersonNodes;
@@ -147,7 +147,7 @@ export async function putRecord(
 
 /**
  * Agency's record of the account on `node` taken away, its records of other nodes standing; in the name of the
- * person signed in on `madeFor`, whom agency judges as it judges a set, else as the deployment's own. A record agency
+ * person signed in on `madeFor`, whom agency judges as it judges a set, else as `service:web`. A record agency
  * does not hold has nothing to take. The vendored agency client names no query on the route (docs/boundary.md,
  * 「Gaps the console meets」), so the query is handed over apart from its types.
  */
@@ -414,7 +414,7 @@ export async function settleMachine(user: number | string): Promise<UserNode> {
  * service hold the machine already, its record is set in agency at once in the name of the administrator signed in,
  * co-owned where `coOwned` asks it or another account stands on it, and where agency refuses, the binding is put back
  * as it stood and the refusal answered. The record of the machine it was bound to before leaves agency with the
- * binding, as the deployment's own; a refusal of that goes to the log, since the binding has moved.
+ * binding, as `service:web`; a refusal of that goes to the log, since the binding has moved.
  */
 export async function rebindJudged(user: string, agent: string | null, coOwned: boolean, caller: ProfileCaller, madeFor: H3Event): Promise<Rebound> {
   const before = await userNode(user);
@@ -451,7 +451,7 @@ export async function rebindJudged(user: string, agent: string | null, coOwned: 
 /**
  * The account's machine taken away, by the administrator or by the account itself (docs/accounts.md, 「Invitations
  * and a person's machine」). Agency's record of the bound node goes first and the binding next, so a refusal from
- * either leaves both as they stood: agency's record is set back as it stood, as the deployment's own. Then, where the
+ * either leaves both as they stood: agency's record is set back as it stood, as `service:web`. Then, where the
  * record was not co-owned, the machine's hub agent, as the node service names it, is revoked at the hub through the
  * account service, so the machine is told to leave now or at its next hello and the desktop app asks to be connected
  * again; the binding is gone whatever the revoke meets, so a refused revoke goes to the log.

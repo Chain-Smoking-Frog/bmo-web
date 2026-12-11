@@ -48,7 +48,7 @@ export async function followShare(answer: ShareAnswer): Promise<void> {
  * An ask to share a machine approved, agency judging first (docs/accounts.md, 「A machine shared at an invitation's
  * ask」): every holder's record of the machine is set co-owned in the decider's name, which agency accepts on the
  * holder's own call alone; only once it accepts every one is the share bound in the account service. A refusal, from
- * agency or from the account service, sets back each record already set, as the deployment's own, and is answered, so
+ * agency or from the account service, sets back each record already set, as `service:web`, and is answered, so
  * the share stands nowhere. An ask the decider cannot read is left to the account service to refuse.
  */
 export async function approveShare(user: string, caller: ProfileCaller, madeFor: H3Event): Promise<ShareAnswer> {

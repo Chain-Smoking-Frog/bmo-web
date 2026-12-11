@@ -177,7 +177,7 @@ export async function changeAgentSetting(at: AgentsLink, setting: AgentSettingKe
 }
 
 /** The repositories a unit owns, for a reader the chain answers the unit's link of repository management to: its
- * heads and the administrator. The agency's list is read as the deployment's own, since a head need hold no part of
+ * heads and the administrator. The agency's list is read as `service:web`, since a head need hold no part of
  * agent management to read their unit's. */
 export async function unitRepositories(unit: number, signed: SignedIn): Promise<UnitRepository[]> {
   if ((await entryOrNone(KINDS.repositories, `unit:${unit}`, signed)) === null) throw fail(403, wording("org_agents.error.forbidden"));
@@ -239,7 +239,7 @@ export async function removeUnitRepository(event: H3Event, unit: number, name: s
 
 // --- A person's own repositories ---
 
-/** The repositories filed under the signed-in reader's account, read from the agency as the deployment's own, and
+/** The repositories filed under the signed-in reader's account, read from the agency as `service:web`, and
  * whether the chain's repository management stands allowed for them (docs/web.md, 「Settings」, the own repositories). */
 export async function ownRepositories(signed: SignedIn): Promise<OwnRepositories> {
   const person = ownerKeyOf(signed);

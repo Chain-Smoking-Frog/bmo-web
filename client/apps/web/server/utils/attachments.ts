@@ -11,7 +11,7 @@ import type { AttachableItem, AttachedKind, AttachmentChange, AttachmentHolder, 
 import type { OwnPermission } from "#shared/own-agents";
 
 // What the reader attached to each of their agents, read and written through the agency (docs/web.md, 「System and organisation」,
-// the agents tab at the reader's own node; the agency's `docs/api.md`, 「attachments」): asked as the deployment's own for the account the
+// the agents tab at the reader's own node; the agency's `docs/api.md`, 「attachments」): asked as `service:web` for the account the
 // signed-in login is, so a reader reaches their own agents alone.
 
 // A refusal that the holder's line takes none of a kind names the kind, and is said by that kind's own sentence.

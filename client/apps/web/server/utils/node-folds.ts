@@ -6,7 +6,7 @@ import type { HeldRecord } from "./person-node";
 import type { NodeFold } from "@web/server-client";
 
 // The fold of what the console kept of a person's nodes into agency's records, which hold them alone now
-// (docs/accounts.md, 「Invitations and a person's machine」). Two things are folded, each as the deployment's own and
+// (docs/accounts.md, 「Invitations and a person's machine」). Two things are folded, each as `service:web` and
 // each once: agency's records filed under a sender's number rather than an account are filed again under the account
 // the sender is linked to, and the rows the account service kept from before are each set in agency where agency holds
 // no record of their node for the account, agency's record winning where it holds one. Each kept row is then marked

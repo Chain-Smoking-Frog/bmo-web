@@ -24,7 +24,7 @@ export interface UnitRoomReads {
   sessionRoom(session: string, signal?: AbortSignal): Promise<number | null>;
 }
 
-/** The reads made on bmo-job and the agency themselves, as the deployment's own. */
+/** The reads made on bmo-job and the agency themselves, as `service:web`. */
 export function unitRoomReads(): UnitRoomReads {
   return {
     itemScope: async (item, signal) => (await jobCall(deploymentJob().GET("/items/{itemId}", { params: { path: { itemId: item } }, signal }))).scope ?? null,

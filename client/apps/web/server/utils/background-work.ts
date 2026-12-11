@@ -78,7 +78,7 @@ const WORK_CODES: Readonly<Record<string, string>> = {
   "no-output": "room.error.background_no_output"
 };
 
-/** Stops one task through the agency's verb, as the deployment's own; never a process ended from here. */
+/** Stops one task through the agency's verb, as `service:web`; never a process ended from here. */
 export async function stopWork(task: string, reason: string): Promise<WorkStopped> {
   return await agencyRoute<WorkStopped>("POST", `/background-work/${encodeURIComponent(task)}/stop`, { reason }, { codes: WORK_CODES });
 }

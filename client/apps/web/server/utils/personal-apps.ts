@@ -10,7 +10,7 @@ import type { AgencyCall } from "./agency";
 import type { PersonalApp, PersonalAppEntry, PersonalApps } from "#shared/personal-apps";
 
 // The reader's personal apps, read, sent back and deleted through the agency (docs/web.md, 「Settings」, the personal
-// apps section; the agency's `docs/api.md`, 「personal-apps」): asked as the deployment's own for the account the
+// apps section; the agency's `docs/api.md`, 「personal-apps」): asked as `service:web` for the account the
 // signed-in login is, so a reader reaches their own apps alone.
 
 // The agency's refusals of these routes, each with the pack's key for its sentence.

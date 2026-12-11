@@ -4,7 +4,7 @@ import type { RouteLocationRaw } from "vue-router";
 // 「Access」).
 
 /** The pages that stand with no sign-in: a forgotten password asked and set by its link, and an email's link used
- * (docs/web.md, 「Pages with no sign-in」). */
+ * (docs/web.md, 「Pages with no sign-in」). They stand by `public:anyone` on `web/console-page:public`. */
 export const NO_SIGN_IN_PAGES: readonly string[] = ["/forgot-password", "/reset-password", "/verify-email"];
 
 /**

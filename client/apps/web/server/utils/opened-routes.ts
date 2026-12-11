@@ -199,7 +199,7 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "DELETE", path: /^\/api\/organization\/units\/\d+\/(?:posts\/\d+|acting)$/, scope: "user" },
   // A person's machines and an organisation unit's nodes: every signed-in login asks, and agency, asked first in the
   // person's name, judges who may set a node record — a node's owners, the heads of a unit holding it, the account
-  // itself on its own record — the account service following as the deployment's own; a machine read is a member's
+  // itself on its own record — the account service following as `service:web`; a machine read is a member's
   // for a person the people roster lets them look through, and a designation taken away the account's own or the
   // administrator's (docs/accounts.md, 「Invitations and a person's machine」; agency's docs/person-nodes.md, 「An
   // organisation's nodes」).
@@ -459,44 +459,61 @@ export function openedRoute(method: string, path: string): OpenedRoute | null {
   return openedRoutes.find((route) => route.method === method.toUpperCase() && route.path.test(bare)) ?? null;
 }
 
-/** A call the console takes with no sign-in: its method and path, judged by what the call itself carries. */
+/**
+ * Who a call taken with no sign-in is judged as: `public:anyone`, whoever asks, or a `link`, the holder of a bearer link
+ * whose SHA-256 is the subject (`link:<hash>`) and which the unit that made it keeps. The `public:anyone` calls are the
+ * subject of lines the repository's `relations.toml` declares on the console's own objects, and each stands by `viewer`;
+ * a `link` is no subject a declaration may name, since the link is made at run time, so it has no declared line. No call
+ * reaches the door open by default: a route the list does not name is refused with no sign-in.
+ */
+export type NoSignInSubject = "public:anyone" | "link";
+
+/** A call the console takes with no sign-in: its method and path, and the standing it is judged by. */
 export interface NoSignInRoute {
   method: string;
   path: RegExp;
+  subject: NoSignInSubject;
+  // The object of the console's own namespace the standing is on.
+  object: string;
 }
 
+const SIGN_IN = "web/sign-in:root";
+const PUBLIC_AUTH = "web/console-route:public-auth";
+const PAIRING = "web/desktop-pairing:*";
+const RELEASE = "web/desktop-release:current";
+const PUBLIC_PAGE = "web/console-page:public";
+
 // The calls the console takes with no sign-in, one list beside the opened routes and held to it the same way. Each
-// stands outside the door because it is judged by the token it carries — an invitation's, a pairing's, an install
-// code's, GitHub's signature — or because it answers what stands before any login: the session the browser reads for
-// every page, and what the pages that stand with no sign-in fetch (docs/web.md, 「Access」 and 「Pages with no
-// sign-in」; docs/boundary.md, 「The public address」). Every other `/api/` call of a request nobody signed in the
-// door refuses with 401 and one sentence from the pack, before any route runs. The relay's share reads and a
-// bundle's module and stylesheet are not here: the manifest names them, and the relay judges them as it always has.
+// stands outside the door because it answers what stands before any login (`public:anyone`) or is judged by the link
+// it carries (`link`): an invitation's, a reset's or an email's (docs/web.md, 「Access」 and 「Pages with no sign-in」;
+// docs/boundary.md, 「The public address」). A pairing, an install code and a webhook's signature are judged by the
+// server or unit the route reaches, and the route is open to anyone. Every other `/api/` call of a request nobody
+// signed in the door refuses with 401 and one sentence from the pack, before any route runs.
 export const noSignInRoutes: readonly NoSignInRoute[] = [
-  // The sign-in's own calls and the three pages' — a reset asked, a reset link read and used, an email's link used.
-  { method: "POST", path: /^\/api\/auth\/(?:login|second-factor)$/ },
-  { method: "POST", path: /^\/api\/auth\/password-resets$/ },
-  { method: "GET", path: /^\/api\/auth\/password-resets\/[^/]+$/ },
-  { method: "POST", path: /^\/api\/auth\/password-resets\/[^/]+$/ },
-  { method: "POST", path: /^\/api\/auth\/email-verifications\/[^/]+$/ },
-  // The session the browser reads for every page, which the sign-in's own module answers.
-  { method: "GET", path: /^\/api\/_auth\/session$/ },
-  // The join page's reads and acts, each judged by the invitation's token (docs/web.md, 「The join page」).
-  { method: "GET", path: /^\/api\/join\/[0-9a-f]+(?:\/share)?$/ },
-  { method: "POST", path: /^\/api\/join\/[0-9a-f]+\/(?:accept|connection|pair|proof|share)$/ },
+  // The sign-in's own calls, and the session the browser reads for every page, which the sign-in's own module answers.
+  { method: "POST", path: /^\/api\/auth\/(?:login|second-factor)$/, subject: "public:anyone", object: SIGN_IN },
+  { method: "GET", path: /^\/api\/_auth\/session$/, subject: "public:anyone", object: SIGN_IN },
+  // The three pages' calls: a reset asked, a reset link read and used, an email's link used.
+  { method: "POST", path: /^\/api\/auth\/password-resets$/, subject: "public:anyone", object: PUBLIC_AUTH },
+  { method: "GET", path: /^\/api\/auth\/password-resets\/[^/]+$/, subject: "link", object: PUBLIC_AUTH },
+  { method: "POST", path: /^\/api\/auth\/password-resets\/[^/]+$/, subject: "link", object: PUBLIC_AUTH },
+  { method: "POST", path: /^\/api\/auth\/email-verifications\/[^/]+$/, subject: "link", object: PUBLIC_AUTH },
+  // The join page's reads and acts, each judged by the invitation's link (docs/web.md, 「The join page」).
+  { method: "GET", path: /^\/api\/join\/[0-9a-f]+(?:\/share)?$/, subject: "link", object: PUBLIC_AUTH },
+  { method: "POST", path: /^\/api\/join\/[0-9a-f]+\/(?:accept|connection|pair|proof|share)$/, subject: "link", object: PUBLIC_AUTH },
   // The desktop app's pairing asked and read, and its release read, which the app checks a server by
   // (docs/web.md, 「Access」).
-  { method: "POST", path: /^\/api\/desktop\/pairings$/ },
-  { method: "GET", path: /^\/api\/desktop\/pairings\/[A-Za-z0-9_-]+$/ },
-  { method: "GET", path: /^\/api\/desktop\/release$/ },
-  // A node install's script, fetched by the install line (docs/web.md, 「Access」).
-  { method: "GET", path: /^\/api\/node-installs\/[^/]+\/[^/]+$/ },
+  { method: "POST", path: /^\/api\/desktop\/pairings$/, subject: "public:anyone", object: PAIRING },
+  { method: "GET", path: /^\/api\/desktop\/pairings\/[A-Za-z0-9_-]+$/, subject: "public:anyone", object: PAIRING },
+  { method: "GET", path: /^\/api\/desktop\/release$/, subject: "public:anyone", object: RELEASE },
+  // A node install's script, fetched by the install line by its code (docs/web.md, 「Access」).
+  { method: "GET", path: /^\/api\/node-installs\/[^/]+\/[^/]+$/, subject: "public:anyone", object: PUBLIC_AUTH },
   // GitHub's webhook deliveries, judged by their signature (docs/web.md, 「Access」).
-  { method: "POST", path: /^\/api\/github\/deliveries$/ },
+  { method: "POST", path: /^\/api\/github\/deliveries$/, subject: "public:anyone", object: PUBLIC_AUTH },
   // What stands before any login: the bundle a share page asked for stands under, and the icon collections the
   // cards on no shell draw.
-  { method: "GET", path: /^\/api\/console-bundles$/ },
-  { method: "GET", path: /^\/api\/_nuxt_icon\/[^/]+\.json$/ }
+  { method: "GET", path: /^\/api\/console-bundles$/, subject: "public:anyone", object: PUBLIC_PAGE },
+  { method: "GET", path: /^\/api\/_nuxt_icon\/[^/]+\.json$/, subject: "public:anyone", object: PUBLIC_PAGE }
 ];
 
 /** The no-sign-in call a request asks, or null where nobody signed in may not reach it. */
@@ -504,4 +521,28 @@ export function noSignInRoute(method: string, path: string): NoSignInRoute | nul
   const bare = path.split("?")[0] ?? path;
 
   return noSignInRoutes.find((route) => route.method === method.toUpperCase() && route.path.test(bare)) ?? null;
+}
+
+/** What the reads with no sign-in the relay lets through stand by, which the manifest names and the relay judges
+ * again: a share read is the holder of its link, and a bundle's module and stylesheet are read by anyone. */
+export const relayNoSignIn: Readonly<Record<"share" | "bundle-file", { subject: NoSignInSubject; object: string }>> = {
+  share: { subject: "link", object: PUBLIC_AUTH },
+  "bundle-file": { subject: "public:anyone", object: "web/bundle:*" }
+};
+
+/** Whatever else the console serves with no sign-in outside the door's `/api/`: the web app's manifest. */
+const OUTSIDE_THE_DOOR: readonly { subject: "public:anyone"; object: string }[] = [{ subject: "public:anyone", object: "web/console-route:manifest" }];
+
+/**
+ * The distinct lines the console declares for what it serves with no sign-in, as `relations.toml` states them
+ * (subject, relation, object), in a stable order: those whose subject is `public:anyone`, each `viewer`.
+ */
+export function noSignInLines(): { subject: "public:anyone"; relation: "viewer"; object: string }[] {
+  const objects = new Set<string>();
+
+  for (const one of [...noSignInRoutes, ...Object.values(relayNoSignIn), ...OUTSIDE_THE_DOOR]) {
+    if (one.subject === "public:anyone") objects.add(one.object);
+  }
+
+  return [...objects].sort().map((object) => ({ subject: "public:anyone", relation: "viewer", object }));
 }

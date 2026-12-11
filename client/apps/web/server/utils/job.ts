@@ -35,7 +35,7 @@ export function job(): JobClient {
   return jobActingFor(actingAccount());
 }
 
-/** bmo-job asked as the deployment's own, for the console's own passes that act for no person. */
+/** bmo-job asked as `service:web`, for the console's own passes that act for no person. */
 export function deploymentJob(): JobClient {
   return jobActingFor(null);
 }

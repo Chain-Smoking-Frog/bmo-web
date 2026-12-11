@@ -17,8 +17,8 @@ import type { RemovalCounts, RemovalFailure, RemovalOutcome, RemovalStep, Remova
 import { roadFetch } from "./road";
 
 /** One content unit the cascade asks: its name, the key its result is kept under; the settings prefix its address
- * and token stand under; the path its account removal stands at; and whether it reads the administrator from the
- * call's `Owner-Key` and `Owner-Role` or takes its token alone as his. */
+ * stands under; the path its account removal stands at; and whether it reads the administrator from the call's
+ * `Owner-Key` and `Owner-Role` or judges the call by the relation the console's key, `service:web`, holds. */
 export interface ContentUnit {
   name: string;
   setting: string;

@@ -3,6 +3,7 @@
 // session routes under `/sumida`, which take the session cookie instead. The service holds the decisions;
 // this module only asks, through the client generated from the service's OpenAPI document.
 
+import { CALLER_KEY_HEADER, consoleKey } from "./console-key";
 import { SENDERS_WORD, publishConsoleEvent } from "./console-events";
 import { roadFetch } from "./road";
 
@@ -121,7 +122,15 @@ function clientOf(options: ServiceOptions): AccountServiceClient {
 
   if (address === "") throw new AccountServiceDown("(no address)", "no address is set for the server");
 
-  return accountServiceClient(address, tokenOf(options, address), undefined, spokenLanguage());
+  return accountServiceClient(address, tokenOf(options, address), undefined, spokenLanguage(), consoleKey());
+}
+
+// The console's key as the headers a call to the account service carries beside its bearer: the service judges the
+// call by it, as `service:web`, where the bearer alone would be the shared token.
+function callerKeyHeaders(): Record<string, string> {
+  const key = consoleKey();
+
+  return key === null ? {} : { [CALLER_KEY_HEADER]: key };
 }
 
 // sumida's own session routes take the session cookie, and a bearer sent there is read as a token and refused
@@ -204,7 +213,7 @@ export async function renderedLine(line: KeptLine, language: string, options: Se
   try {
     const response = await roadFetch(`${address}/words/render`, {
       method: "POST",
-      headers: { authorization: `Bearer ${tokenOf(options, address)}`, "content-type": "application/json" },
+      headers: { authorization: `Bearer ${tokenOf(options, address)}`, ...callerKeyHeaders(), "content-type": "application/json" },
       body: JSON.stringify({ ...line.fields, code: line.code, language })
     });
 
@@ -425,7 +434,7 @@ export async function renameUser(
 }
 
 /** The login a call is made for, as the console hands it on: its user id written as a decimal, or empty for the
- * console's own call, which the server's token alone stands for and which reads the account model and writes none.
+ * console's own call, made under the console's key as `service:web`, which reads the account model and writes none.
  * Whether the login is a platform administrator is the account service's word on that user, never the console's. */
 export interface ProfileCaller {
   key: string;
@@ -1465,6 +1474,7 @@ async function pictureCall(path: string, caller: ProfileCaller, init: { method: 
       method: init.method,
       headers: {
         authorization: `Bearer ${tokenOf(options, address)}`,
+        ...callerKeyHeaders(),
         ...profileHeaders(caller),
         ...(init.picture === undefined ? {} : { "content-type": init.picture.type })
       },
@@ -1753,7 +1763,7 @@ export async function chainKinds(options: ServiceOptions = {}): Promise<ChainKin
   return answered(await sent(options, clientOf(options).GET("/chain/kinds"))).kinds;
 }
 
-/** A kind declared on the chain as its consumer states it, as the deployment's own; a kind declared again is replaced
+/** A kind declared on the chain as its consumer states it, as `service:web`; a kind declared again is replaced
  * by the declaration given. */
 export async function declareChainKind(key: string, declaration: unknown, options: ServiceOptions = {}): Promise<void> {
   const reply = await sent(

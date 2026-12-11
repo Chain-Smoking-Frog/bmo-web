@@ -12741,6 +12741,21 @@ A unit's address and token are read by name on the console's server, `<NAME>_ADD
 whose address is not set is a unit the console does not reach. A name beginning `NUXT_` is one of the console's own
 runtime settings, never a unit's address.
 
+The console is the principal `service:web`, and its key stands in `env/identity/web.token` under the data root. The
+server reads it once per process and sends it as the bearer of every call to a unit that judges callers by their key
+(`KEYED_UNITS` in `server/utils/console-key.ts`): the agency, the receiver, bmo-job, the gate, the brain, the node
+service, the tool host, approval, attendance, the calendar, the artifact, the arbiter, the cache units and discord. A
+unit outside that list is called with the token its `<NAME>_TOKEN` names; so is a keyed unit while the key's file
+stands nowhere. A call made for a person carries the person in the header the unit already reads (`Acting-Account`,
+`Owner-Key`), and the unit judges that `service:web` holds `act_for` on the people of its namespace; a call made for
+nobody is `service:web` alone, judged by the relations that unit declares for it. Every call to the account service
+carries the key as `Caller-Key` beside its bearer. The key is never logged and never reaches the browser.
+
+What the console takes with no sign-in stands by one declared list, `noSignInRoutes` in
+`server/utils/opened-routes.ts`, each call a `public:anyone` standing or a `link` (an invitation's, a reset's or an
+email's, judged by the link it carries); the `public:anyone` lines are the ones `relations.toml` declares on the
+console's own objects, and a call the list does not name is refused 401 with no sign-in.
+
 Make a key like this:
 
 ```

@@ -1,19 +1,23 @@
 import { CONTROL_UNREACHABLE } from "#shared/config";
 import { wording } from "#shared/wording";
 
+import { ACCOUNT_SERVICE_UNIT, CALLER_KEY_HEADER, KEYED_UNITS, consoleKey } from "./console-key";
 import { exactJson } from "./exact-json";
 import { roadFetch } from "./road";
 
-// Where another unit is reached (docs/boundary.md, 「Settings」): each by the base address and the token its
-// settings name, `<NAME>_ADDRESS` and `<NAME>_TOKEN` in the console's environment. A caller names the unit it
-// calls; a unit whose address is not set is none, and the screen that needs it stands as for a unit not yet
-// split, making no call. Every call is made here on the console's server: the browser only ever talks to this
-// app's own routes, and no address or token reaches it.
+// Where another unit is reached (docs/boundary.md, 「Settings」): each by the base address its settings name,
+// `<NAME>_ADDRESS` in the console's environment. A unit that judges callers by their key is called under the
+// console's own key as the bearer (`console-key.ts`); any other unit with the token `<NAME>_TOKEN` names. A caller
+// names the unit it calls; a unit whose address is not set is none, and the screen that needs it stands as for a
+// unit not yet split, making no call. Every call is made here on the console's server: the browser only ever talks
+// to this app's own routes, and no address, token or key reaches it.
 
-/** A unit's base address, without a trailing slash, and the token it is called with where it takes one. */
+/** A unit's base address, without a trailing slash, the bearer it is called with where it takes one, and the key
+ * the account service reads beside its bearer. */
 export interface UnitAddress {
   address: string;
   token: string | null;
+  callerKey?: string | null;
 }
 
 /** The unit the environment names under `name`, such as `AGENCY` or `CACHE_SIREN`, or null where none is set. */
@@ -22,14 +26,34 @@ export function unitAt(name: string, environment: Record<string, string | undefi
 
   if (address === "") return null;
 
-  const token = environment[`${name}_TOKEN`]?.trim() ?? "";
-
-  return { address: address.replace(/\/+$/, ""), token: token === "" ? null : token };
+  return {
+    address: address.replace(/\/+$/, ""),
+    token: bearerOf(name, environment),
+    ...(name === ACCOUNT_SERVICE_UNIT ? { callerKey: consoleKey(environment) } : {})
+  };
 }
 
-/** The headers a unit is called with: its token as a bearer, where it takes one. */
+/**
+ * The bearer a unit is called with: the console's key for a unit that judges callers by their key. Where the key's
+ * file stands nowhere the unit's own setting names the token, which such a unit still takes until the tokens are
+ * taken away; every other unit is called with its setting's token alone.
+ */
+export function bearerOf(name: string, environment: Record<string, string | undefined> = process.env): string | null {
+  const key = KEYED_UNITS.has(name) ? consoleKey(environment) : null;
+
+  if (key !== null) return key;
+
+  const token = environment[`${name}_TOKEN`]?.trim() ?? "";
+
+  return token === "" ? null : token;
+}
+
+/** The headers a unit is called with: its bearer, where it takes one, and the console's key for the account service. */
 export function unitHeaders(unit: UnitAddress): Record<string, string> {
-  return unit.token === null ? {} : { Authorization: `Bearer ${unit.token}` };
+  return {
+    ...(unit.token === null ? {} : { Authorization: `Bearer ${unit.token}` }),
+    ...(unit.callerKey === undefined || unit.callerKey === null ? {} : { [CALLER_KEY_HEADER]: unit.callerKey })
+  };
 }
 
 // How a call is made beyond the request itself: whether a refusal the unit wrote for a person travels on in its

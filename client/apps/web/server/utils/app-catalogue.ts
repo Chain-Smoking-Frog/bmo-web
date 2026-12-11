@@ -28,7 +28,7 @@ import type {
 } from "#shared/app-catalogue";
 
 // The reader's company's catalogue of shared personal apps, read and changed through the agency (docs/web.md, 「App
-// catalogue」; the agency's `docs/api.md`, 「catalogue」): asked as the deployment's own for the account the signed-in
+// catalogue」; the agency's `docs/api.md`, 「catalogue」): asked as `service:web` for the account the signed-in
 // login is, so a reader sees and changes what their own account may alone. The names of the people and the units the
 // screen shows are read from the account service in the reader's name.
 

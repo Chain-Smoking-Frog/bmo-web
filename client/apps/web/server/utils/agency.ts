@@ -42,8 +42,10 @@ const AGENCY_PASSED: readonly number[] = [403];
 // Whom a call acts for (the agency's `docs/api.md`, 「Who a caller acts for」; docs/boundary.md, 「Calls the console
 // makes」). A call handed the request it is made for carries the person signed in on it, read once for the request,
 // so the agency keeps a member to their own supply and to the parts of agent management their console sections
-// grant; a request with nobody signed in is refused before the call goes out. A call handed no request is the deployment's own and carries
-// no owner: the console's own bookkeeping and set-up, which no person's sections bound.
+// grant; a request with nobody signed in is refused before the call goes out. A call handed no request is the
+// console's own, made under its key as `service:web` and carrying no owner: the console's own bookkeeping and set-up,
+// which no person's sections bound, and which the agency judges by the relations `service:web` holds (a person's call
+// holds `act_for` besides, for the people it acts for).
 const OWNER = "agencyOwner";
 
 async function ownerOf(event: H3Event): Promise<Record<string, string>> {
@@ -65,7 +67,7 @@ async function guardedOf(request: Request): Promise<{ method: string; path: stri
   return { method: request.method, path: new URL(request.url).pathname, body: body !== null && typeof body === "object" ? (body as Record<string, unknown>) : null };
 }
 
-// Whether the row an agent management route names is an organisation unit's, read as the deployment's own; a row the
+// Whether the row an agent management route names is an organisation unit's, read as `service:web`; a row the
 // agency does not answer is none.
 async function rowIsUnits(root: string, name: string): Promise<boolean> {
   const held = await rowOf(root, name);
@@ -76,7 +78,7 @@ async function rowIsUnits(root: string, name: string): Promise<boolean> {
 // The part whose rows the agency answers in a list alone, serving no read of one (its `docs/api.md`, 「roles」).
 const LISTED_ROWS = "/role-agents";
 
-// The row an agent management route names, read as the deployment's own; none where the agency does not answer it.
+// The row an agent management route names, read as `service:web`; none where the agency does not answer it.
 async function rowOf(root: string, name: string): Promise<Record<string, unknown>> {
   const unit = unitAt("AGENCY");
 
@@ -123,8 +125,8 @@ function carryingOwnerOf(event: H3Event): AgencyFetch {
 }
 
 /**
- * The agency at the address its setting names, asked with its token: as the deployment's own, or, handed the request
- * a call is made for, as the person signed in on it.
+ * The agency at the address its setting names, asked under the console's key: as `service:web`, or, handed the
+ * request a call is made for, as the person signed in on it, for whom `service:web` acts.
  */
 export function agency(madeFor?: H3Event): AgencyClient {
   const unit = unitAt("AGENCY");
@@ -138,7 +140,7 @@ export function agency(madeFor?: H3Event): AgencyClient {
 
 /**
  * One call on an agency route the published client the console vendors names no type for, by the path the agency's
- * `docs/api.md` documents, made as the deployment's own, or, handed the request it is made for, as the person signed
+ * `docs/api.md` documents, made as `service:web`, or, handed the request it is made for, as the person signed
  * in on it, and answered and refused as every other agency call is.
  */
 export async function agencyRoute<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, call: AgencyCall = {}, madeFor?: H3Event): Promise<T> {

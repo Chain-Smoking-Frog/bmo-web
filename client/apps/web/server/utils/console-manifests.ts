@@ -2,7 +2,7 @@ import { CONSOLE_MANIFEST_ROUTE, LAYER_BOUND, LAYER_VERSION, consoleManifest, mi
 
 import { ownerKeyOf, ownerRoleOf } from "./owner-key";
 import { personalName, personalPath } from "./personal-screens";
-import { unitHeaders } from "./units";
+import { bearerOf, unitHeaders } from "./units";
 
 import type { SignedIn } from "./accounts";
 import type { UnitAddress } from "./units";
@@ -68,9 +68,7 @@ export function namedUnits(environment: Record<string, string | undefined> = pro
 
     if (name === undefined || name.startsWith(CONSOLE_SETTING_PREFIX) || address === "") continue;
 
-    const token = environment[`${name}_TOKEN`]?.trim() ?? "";
-
-    named.push({ name, unit: { address: address.replace(/\/+$/, ""), token: token === "" ? null : token } });
+    named.push({ name, unit: { address: address.replace(/\/+$/, ""), token: bearerOf(name, environment) } });
   }
 
   return named;

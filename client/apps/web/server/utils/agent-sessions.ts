@@ -18,7 +18,7 @@ import type { H3Event } from "h3";
 // standing in a unit they head or below it, as the account service's unit check answers; anyone else is answered as
 // if the agent did not stand, and so is every reader of a supervisor the agency files under no account, whose session
 // no one is asked to act on (docs/accounts.md, 「Whose BMO a supervisor is」). The units are then
-// asked as the deployment's own. Both acts touch the session alone, never a room's record.
+// asked as `service:web`. Both acts touch the session alone, never a room's record.
 
 /** A supervisor as an ask on its session reads it: its name, whom the agency files it under and where it keeps its
  * session — one across its rooms (`agent`) or one in each room (`room`). */

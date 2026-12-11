@@ -13,7 +13,7 @@ import type { ProviderModelsView, RepositoryView, UnitRepositoryDetail } from "#
 // A unit's repository on the organisation screen (docs/web.md, 「System and organisation」, the agents tab, the unit's repositories): the same
 // dialog as agent management's repository tab, read and saved through the unit's own routes, so a head needs no part of
 // agent management. The console stands each call on the unit's link of repository management, which the chain answers
-// the unit's heads and the administrator; the agency's list and its choices are read as the deployment's own, and a
+// the unit's heads and the administrator; the agency's list and its choices are read as `service:web`, and a
 // change is asked in the reader's name, the agency judging by whether they head the unit.
 
 // The unit's repository by its name, refused where the reader holds no link of the unit or the unit owns none so named.

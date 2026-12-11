@@ -7,7 +7,7 @@
 // needs the read of a section it stands under: the agent list is read under any of the agent sections, since the
 // screen opens on any one of them, and the models and the model files under their own alone. The platform
 // administrator is not judged here; a call made for a person that names no user is refused, since the agency would
-// take it as the deployment's own.
+// take it as `service:web`.
 //
 // A change of a row an organisation unit owns, or an add naming a unit, asks no section: heading the unit is the
 // whole of who may, which the chain judges for that change.
