@@ -28,6 +28,7 @@ use crate::admission::OwnCall;
 use crate::chain::{self, Link};
 use crate::ids::shown;
 use crate::pictures::{PICTURE_MOST, picture_answer, picture_in};
+use crate::relations::read_by_named_person;
 use crate::routes::{Answer, Body, user_in};
 use crate::unit_pictures;
 use crate::units::{UNIT, company_of, heads, path_of, unit_of_user};
@@ -725,7 +726,9 @@ async fn company_set_by<C: ConnectionTrait>(db: &C, path: &str, caller: &Caller)
 }
 
 /// `GET /platform/agent`: the platform's own default, which every company setting none follows; any caller.
-async fn platform_route(State(service): State<Service>) -> Answer<CompanyAgent> {
+async fn platform_route(State(service): State<Service>, headers: HeaderMap) -> Answer<CompanyAgent> {
+  read_by_named_person(&service.db, &headers, "web/platform-agent:root").await?;
+
   Ok(Json(link_agent(&service.db, Link::Platform).await?))
 }
 

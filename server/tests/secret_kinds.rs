@@ -10,6 +10,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
 use bmo_web_server::data_move::{MoveAsk, run_move};
+use bmo_web_server::designed::declare_own;
 use bmo_web_server::lang::secret_kinds::SECRET_KINDS;
 use bmo_web_server::secret_kinds;
 use bmo_web_server::users::set_sign_in;
@@ -30,6 +31,7 @@ async fn app() -> (Scratch, Router) {
   scratch.console_account("admin-a", &support::console_hash("the password")).await;
   assert_eq!(run_move(scratch.db(), MoveAsk::default()).await.unwrap().administrator, Some(1));
   assert_eq!(set_sign_in(scratch.db(), "member-a", "the password", false).await.unwrap().user, 2);
+  declare_own(&scratch.service).await.expect("the service's own relations are written");
 
   let app = secret_kinds::routes().with_state(scratch.service.clone());
 

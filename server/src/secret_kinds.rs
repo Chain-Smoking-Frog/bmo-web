@@ -17,6 +17,7 @@ use bmo_web_client::{
 use sea_orm::{ConnectionTrait, DatabaseConnection, QueryResult};
 use serde_json::Value;
 
+use crate::relations::read_by_named_person;
 use crate::routes::{Answer, Body};
 use crate::secrets::administrator;
 use crate::{Refusal, Service, all, now_ms, one, run};
@@ -325,7 +326,9 @@ pub async fn offered<C: ConnectionTrait>(
 
 /// `GET /secret-kinds`: every kind, in the order they were added, for any call, since every person's form asks
 /// in them.
-async fn list(State(service): State<Service>) -> Answer<SecretKinds> {
+async fn list(State(service): State<Service>, headers: HeaderMap) -> Answer<SecretKinds> {
+  read_by_named_person(&service.db, &headers, "web/secret-kinds:root").await?;
+
   Ok(Json(SecretKinds {
     kinds: kept(&service.db).await?,
   }))

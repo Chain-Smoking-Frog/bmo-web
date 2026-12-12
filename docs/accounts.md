@@ -50,7 +50,7 @@ flowchart TD
 - **Two roads admit a call, and a key is judged by a relation.** The server's bearer token admits a call as every call
   was admitted before keys, while the units move to keys. A key, sent as `Caller-Key` or as the bearer itself, admits it
   where `service:<caller>` holds `member` on `web/account-service:root`, or the relation the route's class asks: the
-  model's state and the move `member` on `web/account-move:root`, the supply hook `editor` on `web/supply-hook:root`, the
+  move `member` on `web/account-move:root`, the supply hook `editor` on `web/supply-hook:root`, the
   watching `viewer` or `editor` on `web/watching:root`, a room's moved marks `editor` on `web/room-reads:root`, and the
   machine, install and pairing routes `viewer` or `editor` on `web/node-installs:root`. A key the service does not know
   is refused 401, one it knows that holds no such relation 403, and a call carrying neither token nor key 401.

@@ -369,6 +369,7 @@ async fn the_agent_verb_makes_the_line_for_the_sessions_account_alone() {
     address,
     token: TOKEN.into(),
     console: Some(CONSOLE.into()),
+    agency_key: None,
   };
 
   let owner = stood.member.to_string();

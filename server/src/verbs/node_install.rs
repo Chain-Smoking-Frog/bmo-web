@@ -58,7 +58,7 @@ pub async fn install(env: &VerbsEnv, owner: Option<&str>) -> Result<Value, Refus
         .into(),
     )
   })?;
-  let web = Web::as_owner(&env.address, &env.token, &account);
+  let web = Web::as_owner(&env.address, &env.token, &account).keyed(env.agency_key.clone());
 
   web
     .call(

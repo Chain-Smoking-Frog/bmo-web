@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use axum::Json;
 use axum::Router;
 use axum::extract::{Extension, State};
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{post, put};
 use bmo_web_client::{
   Relation, RelationAnswer, RelationAnswers, RelationChecks, RelationObjects, RelationObjectsAsk,
@@ -480,6 +480,31 @@ pub(crate) async fn holds<C: ConnectionTrait>(db: &C, asked: &Asked) -> Result<b
         _ => Ok(false),
       }
     }
+  }
+}
+
+/// Refused where the call names a person in `Owner-Key` who holds no `viewer` on `object`; a call naming no person is
+/// a unit's own, judged as it was admitted.
+pub(crate) async fn read_by_named_person<C: ConnectionTrait>(
+  db: &C,
+  headers: &HeaderMap,
+  object: &str,
+) -> Result<(), Refusal> {
+  let Some(user) = crate::readers::actor(headers) else {
+    return Ok(());
+  };
+  let asked = Asked {
+    subject: Subject::User(user),
+    relation: "viewer",
+    object: Object::Kept(object.to_owned()),
+  };
+
+  if holds(db, &asked).await? {
+    Ok(())
+  } else {
+    Err(Refusal::forbidden(format!(
+      "the person `Owner-Key` names holds no `viewer` on `{object}`"
+    )))
   }
 }
 

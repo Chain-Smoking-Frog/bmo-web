@@ -266,7 +266,7 @@ why = "the testbed asks the health route of a release it deploys"
 subject = "service:web"
 relation = "member"
 object = "web/account-move:root"
-why = "the console reads the model's state and runs the one-time move"
+why = "the console runs the one-time move"
 
 [[relation]]
 subject = "public:anyone"
@@ -340,12 +340,6 @@ why = "the web app manifest is public"
 [[relation]]
 subject = "public:anyone"
 relation = "viewer"
-object = "web/console-route:wording"
-why = "the wording shapes are public"
-
-[[relation]]
-subject = "public:anyone"
-relation = "viewer"
 object = "web/console-page:public"
 why = "the sign-in, forgot-password, reset-password and verify-email pages need no account"
 
@@ -367,43 +361,13 @@ relation = "viewer"
 object = "web/bundle:*"
 why = "a unit's bundle module and stylesheet are served to readers not signed in"
 
-[[relation]]
-subject = "user:*"
-relation = "viewer"
-object = "web/console-route:signed-in"
-why = "the routes open to every signed-in login leave the refusal to the service"
-
-[[relation]]
-subject = "user:*"
-relation = "viewer"
-object = "web/console-page:start"
-why = "every signed-in login opens the start and agent-login pages"
-
-[[relation]]
-subject = "user:*"
-relation = "viewer"
-object = "web/console-screen:organization"
-why = "the organisation screen stands for every reader"
-
-[[relation]]
-subject = "user:*"
-relation = "viewer"
-object = "web/console-screen:store"
-why = "the catalogue screen stands for every reader"
-
-[[relation]]
-subject = "user:*"
-relation = "viewer"
-object = "web/notice:member"
-why = "a member-role notice rings every login"
-
 
 # The rows of the design, one by one. A line above stands for each that names one; the rest are kept here.
 
 # Rust account service
 # no relation: the shared bearer's callers are the member lines on web/account-service:root, one per unit
 # no relation: the health route is the public:anyone and testbed lines on web/health:root
-# no relation: the model's state, the move and the fixed lines are the web/account-move:root line and the account-service member lines
+# no relation: the move is the web/account-move:root line; the model's state and the fixed lines are the account-service member lines
 # no relation: the administrator the data move writes is a tuple on platform:root written by the move, an object outside web/
 # no relation: an invitation link's holder is judged by the invitation's row; the server also writes (link:<hash>, viewer, web/invite:<id>) while it stands, at run time, which no route reads
 # no relation: an invitation holder's machine share ask and pairing approval are judged by the invitation's row and the account the invitation made, per invitation at run time
@@ -439,14 +403,14 @@ why = "a member-role notice rings every login"
 # Console server utils n-z
 
 # no relation: the opened routes with no sign-in are the public:anyone line on web/console-route:public-auth
-# no relation: the routes open to every signed-in login are the user:* line on web/console-route:signed-in
+# no relation: the routes open to every signed-in login are admitted by the sealed session the console's door reads, and the service each calls judges the person; the console asks no relation for them
 # no relation: the console's standing on every unit is each unit's own declaration for service:web
 # no relation: the console's call that lists every unit is the service:web line on web/account-model:root
 # no relation: the person node records written in the agency are the agency's, agency/person-nodes
 # no relation: the node folds on the console's token are the agency's, agency/person-nodes
 # no relation: the stream-frame classification reads are the job's and the agency's
 # no relation: the deployment-wide agency reads are the agency's
-# no relation: a broadcast notice is the user:* line on web/notice:member
+# no relation: a broadcast notice is a delivery, not an access anyone asks for: a member-role notice rings every login with no account read, so an account service that is away never silences it
 # no relation: the deletion cascade's authority is each content unit's own declaration for service:web
 # no relation: the receiver reads on the console token are the receiver's, receiver/rooms
 
@@ -458,7 +422,7 @@ why = "a member-role notice rings every login"
 # no relation: a node install script is fetched by its code, which the server judges; the route is the public line on web/console-route:public-auth
 # no relation: the GitHub delivery forwarded to the agency is the agency's to declare
 # no relation: the manifest is the public:anyone line on web/console-route:manifest
-# no relation: the wording shapes are the public:anyone line on web/console-route:wording
+# no relation: the wording shapes of quoted passages are answered to a signed-in login alone, by the console's door; they are not public
 # no relation: a share read and a bundle file with no session are the web/bundle:* line and a share's own link
 # no relation: the console's read of every bundle unit's events is each unit's own declaration for service:web
 # no relation: the deployment's own agency, job and receiver calls are each unit's own declaration for service:web
@@ -471,10 +435,10 @@ why = "a member-role notice rings every login"
 # no relation: a share link under a bundle's screen opens on the share's own token, which the unit that made it judges
 # no relation: an invitation link opens with no account and is judged by its row at run time
 # no relation: the forgot-password, reset-password and verify-email pages are the public:anyone line on web/console-page:public
-# no relation: the start and agent-login pages are the user:* line on web/console-page:start
+# no relation: the start and agent-login pages are screens of the browser, which hold nothing of their own: each call they make is judged by the service it reaches
 # no relation: a person's own supervisor page rests on the agency's owner relation, agency/supervisor
 # no relation: a path outside the console's sections passes the section check; a unit's screen opens by its manifest's role, which the console judges
-# no relation: the organisation and catalogue screens are the user:* lines on web/console-screen:organization and web/console-screen:store
+# no relation: the organisation and catalogue screens stand for every reader and hold nothing of their own: each call they make is judged by the service it reaches, per person
 # no relation: a tab open for every reader who reaches its screen is judged by the route it calls, which asks the account service per person
 # no relation: the acts the roster offers any reader are judged by the routes they call, which ask the account service per person
 
@@ -496,7 +460,7 @@ why = "a member-role notice rings every login"
 # no relation: the fixed-line render is the account-service member lines, which every calling unit holds
 # no relation: the receiver's read marks are the service:receiver line on web/room-reads:root
 # no relation: the console's tool session for link cards is the explorer's, explorer/tool
-# no relation: the routes open to every signed-in login are the user:* line on web/console-route:signed-in
+# no relation: the routes open to every signed-in login are admitted by the sealed session, as above
 # no relation: presence to every reader of the company is the receiver's, receiver/presence
 # no relation: the store and catalogue for everyone with a user are the agency's, agency/catalogue
 # no relation: the platform mail servers offered to everyone are the mail unit's, mail/server

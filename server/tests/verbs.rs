@@ -7,6 +7,7 @@ use std::sync::Arc;
 use crate::support::secret_store::Secrets;
 use crate::support::{Scratch, console_hash, ready};
 use bmo_web_server::data_move::{MoveAsk, run_move};
+use bmo_web_server::designed::declare_own;
 use bmo_web_server::routes::in_force;
 use bmo_web_server::users::set_sign_in;
 use bmo_web_server::verbs::command::{asked, command, noun_lines};
@@ -64,6 +65,7 @@ async fn stood() -> Stood {
   let secrets = Secrets::standing().await;
   let mut service = scratch.service.clone();
   service.secrets = Some(Arc::new(secrets.client()));
+  declare_own(&service).await.expect("the service's own relations are written");
   let app = in_force(service, TOKEN.into()).await.unwrap();
   let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
   let address = format!("http://{}", listener.local_addr().unwrap());
@@ -694,4 +696,33 @@ async fn an_invitation_is_listed_and_dropped_never_changed_and_a_unit_is_named_t
   assert!(refusal(step(&stood, "invite", Step::Set, &keyed("a-token")).await).contains("invite remove"));
   let why = refusal(step(&stood, "invite", Step::Show, &keyed("no-such-token")).await);
   assert!(why.contains("(404"), "{why}");
+}
+
+#[tokio::test]
+async fn the_verbs_call_under_the_agency_s_key_and_under_the_token_where_the_key_is_refused() {
+  let stood = stood().await;
+  let folder = tempfile::tempdir().unwrap();
+  let env = folder.path().join("env");
+  std::fs::create_dir_all(env.join("identity")).unwrap();
+  std::fs::write(env.join("identity/agency.token"), "key of the agency\n").unwrap();
+  let known = tempfile::tempdir().unwrap();
+  std::fs::write(known.path().join("agency.token"), "key of the agency\n").unwrap();
+
+  let service = stood.scratch.service.clone().reading_identities(known.path().to_owned());
+  let app = in_force(service, TOKEN.into()).await.unwrap();
+  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+  let address = format!("http://{}", listener.local_addr().unwrap());
+  tokio::spawn(async move { axum::serve(listener, app).await });
+  let administrator = stood.administrator.to_string();
+  let reach = |token: &str| {
+    std::fs::write(env.join("web-verbs.env"), format!("WEB_ADDRESS={address}\nWEB_TOKEN={token}\n"))
+      .unwrap();
+    Web::from_data_root(folder.path(), &administrator)
+  };
+
+  assert!(reach("no token of the server's").await.is_ok());
+
+  std::fs::write(env.join("identity/agency.token"), "a key the service does not know\n").unwrap();
+  assert!(reach(TOKEN).await.is_ok());
+  assert!(reach("no token of the server's").await.is_err());
 }

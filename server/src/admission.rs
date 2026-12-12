@@ -20,7 +20,7 @@ use crate::{Refusal, Service};
 pub const DOOR: &str = "web/account-service:root";
 /// The account model, which a call naming no person reads where its key holds `viewer` on it.
 pub const MODEL: &str = "web/account-model:root";
-/// The model's state and the one-time move.
+/// The one-time move; the model's state is read at the door.
 const MOVE: &str = "web/account-move:root";
 const SUPPLY_HOOK: &str = "web/supply-hook:root";
 const WATCHING: &str = "web/watching:root";
@@ -52,7 +52,7 @@ pub fn class_of(method: &Method, path: &str) -> Class {
   let reading = method == Method::GET || method == Method::HEAD;
   let by_method = || if reading { "viewer" } else { "editor" };
 
-  if under("/accounts/model") || under("/accounts/move") {
+  if under("/accounts/move") {
     Class {
       object: MOVE,
       relation: "member",

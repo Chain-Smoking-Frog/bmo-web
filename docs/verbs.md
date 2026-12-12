@@ -86,6 +86,8 @@ delete of an account or a unit.
   server's settings by `bmo-web-server verbs-env` into the same data root, holding `WEB_ADDRESS`, the address the service answers on, and
   `WEB_TOKEN`, its token, mode 600, and `WEB_CONSOLE_ADDRESS`, the console's public address, where the deployment's
   console environment names one as `NUXT_PUBLIC_CONSOLE_ADDRESS`. Each line's key is read before its first `=` and its value verbatim after it.
+  Each call goes under the agency's key, `env/identity/agency.token` of the same data root, and once more under
+  `WEB_TOKEN` where no key stands or the service refuses it.
   The data root is `BMO_DATA_DIR`, else `~/.local/share/bmo/data`; with neither variable set the verb refuses,
   naming both.
 

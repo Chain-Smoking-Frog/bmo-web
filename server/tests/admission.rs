@@ -24,6 +24,7 @@ use tower::ServiceExt;
 const TOKEN: &str = "the server's token";
 const AGENCY_KEY: &str = "key of the agency";
 const STRANGER_KEY: &str = "key of a stranger";
+const RECEIVER_KEY: &str = "key of the receiver";
 
 /// How a test presents itself: the server's token, a key as `Caller-Key`, a key as the bearer, a person.
 #[derive(Default, Clone)]
@@ -60,6 +61,7 @@ async fn world() -> World {
 
   kept(folder.path(), "agency", AGENCY_KEY);
   kept(folder.path(), "agent-a", STRANGER_KEY);
+  kept(folder.path(), "receiver", RECEIVER_KEY);
 
   let service = scratch.service.clone().reading_identities(folder.path().to_owned());
 
@@ -494,5 +496,46 @@ async fn the_gate_s_and_the_attendance_s_calls_pass_on_the_declared_lines() {
     let (status, said) =
       send(&world.app, Method::GET, &format!("/units/{company}"), &key_alone(key), Value::Null).await;
     assert_eq!(status, StatusCode::OK, "{key} {said}");
+  }
+}
+
+#[tokio::test]
+async fn the_receiver_reads_the_model_s_state_under_its_key_alone_and_runs_no_move() {
+  let world = world().await;
+
+  let (status, said) =
+    send(&world.app, Method::GET, "/accounts/model", &key_alone(RECEIVER_KEY), Value::Null).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["inForce"], true);
+
+  let (status, said) =
+    send(&world.app, Method::POST, "/accounts/move", &key_alone(RECEIVER_KEY), json!({})).await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+}
+
+#[tokio::test]
+async fn a_named_person_reads_the_platform_s_default_and_the_secret_kinds_by_their_lines_alone() {
+  let world = world().await;
+  let person = Presented {
+    person: Some(world.member),
+    ..token()
+  };
+
+  for (path, object) in [
+    ("/platform/agent", "web/platform-agent:root"),
+    ("/secret-kinds", "web/secret-kinds:root"),
+  ] {
+    let (status, said) = send(&world.app, Method::GET, path, &person, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{said}");
+
+    world
+      .scratch
+      .run(r#"DELETE FROM "relation_tuples" WHERE "resource_id" = $1"#, vec![object.into()])
+      .await;
+
+    let (status, said) = send(&world.app, Method::GET, path, &person, Value::Null).await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+    let (status, said) = send(&world.app, Method::GET, path, &token(), Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{said}");
   }
 }

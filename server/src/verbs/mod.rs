@@ -262,10 +262,12 @@ pub async fn act(noun: &dyn Noun, web: &Web, step: Step, ask: &Ask) -> Result<Va
   }
 }
 
-/// The account service as the verbs reach it: its address, its token, and the account they act as.
+/// The account service as the verbs reach it: its address, its token, the agency's key where the data root holds
+/// one, and the account they act as.
 pub struct Web {
   address: String,
   token: String,
+  agency_key: Option<String>,
   key: String,
   administrator: bool,
   http: reqwest::Client,
@@ -278,6 +280,8 @@ pub struct VerbsEnv {
   pub token: String,
   /// The console's public address, none where the deployment named none.
   pub console: Option<String>,
+  /// The agency's key, `env/identity/agency.token`, under which the hosted tool and the command call.
+  pub agency_key: Option<String>,
 }
 
 impl VerbsEnv {
@@ -304,6 +308,7 @@ impl VerbsEnv {
         .ok_or_else(|| Refused(format!("{} names no {ADDRESS_KEY}", path.display())))?,
       token: value(TOKEN_KEY).ok_or_else(|| Refused(format!("{} names no {TOKEN_KEY}", path.display())))?,
       console: value(CONSOLE_KEY).filter(|console| !console.is_empty()),
+      agency_key: crate::keyed::key_of(data_root, "agency"),
     })
   }
 }
@@ -312,24 +317,34 @@ impl Web {
   /// The service at `address` under `token`, acting as the account `account` names; the platform administrator's
   /// role is claimed only where sumida holds that account one, asked of the service at once.
   pub async fn reach(address: &str, token: &str, account: &str) -> Result<Self, Refused> {
-    let account = account.trim();
+    Web::as_owner(address, token, account.trim()).standing().await
+  }
 
-    if account.is_empty() {
+  async fn standing(mut self) -> Result<Self, Refused> {
+    if self.key.is_empty() {
       return Err(Refused("no account is named for the step to act as".into()));
     }
 
-    let mut web = Web::as_owner(address, token, account);
-    let standing = web.call(Method::GET, &format!("/users/{account}"), None).await?;
-    web.administrator = standing["administrator"] == true;
+    let standing = self.call(Method::GET, &format!("/users/{}", self.key), None).await?;
+    self.administrator = standing["administrator"] == true;
 
-    Ok(web)
+    Ok(self)
   }
 
   /// The service the data root's `env/web-verbs.env` names (docs/verbs.md, 「The two roads」), acting as `account`.
   pub async fn from_data_root(data_root: &Path, account: &str) -> Result<Self, Refused> {
     let env = VerbsEnv::read(data_root)?;
 
-    Web::reach(&env.address, &env.token, account).await
+    Web::as_owner(&env.address, &env.token, account.trim())
+      .keyed(env.agency_key)
+      .standing()
+      .await
+  }
+
+  /// The same, calling under `agency_key` and once more under the token where the service refuses the key.
+  pub fn keyed(mut self, agency_key: Option<String>) -> Self {
+    self.agency_key = agency_key;
+    self
   }
 
   /// The service at `address` under `token`, acting as the account `owner` names and claiming no role, so each
@@ -343,6 +358,7 @@ impl Web {
         .expect("a client with no TLS always builds"),
       address,
       token: token.to_owned(),
+      agency_key: None,
       key: owner.to_owned(),
       administrator: false,
     }
@@ -355,10 +371,7 @@ impl Web {
 
   /// One call of the service's route, as the account the verbs act as; its answer, or its refusal in words.
   pub async fn call(&self, method: Method, path: &str, body: Option<Value>) -> Result<Value, Refused> {
-    let mut request = self
-      .http
-      .request(method.clone(), format!("{}{path}", self.address))
-      .bearer_auth(&self.token);
+    let mut request = self.http.request(method.clone(), format!("{}{path}", self.address));
 
     if !self.key.is_empty() {
       request = request.header("owner-key", &self.key);
@@ -371,8 +384,7 @@ impl Web {
       request = request.json(&body);
     }
 
-    let answer = request
-      .send()
+    let answer = crate::keyed::send(request, self.agency_key.as_deref(), &self.token)
       .await
       .map_err(|why| Refused(format!("the account service did not answer {method} {path}: {why}")))?;
     let status = answer.status();

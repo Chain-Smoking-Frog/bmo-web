@@ -10,7 +10,12 @@ use crate::callers::FOLDER;
 /// The key this service calls under, `env/identity/web.token` of the data root; none where the file does not stand,
 /// cannot be read or is empty.
 pub fn own_key(data_root: &Path) -> Option<String> {
-  let key = std::fs::read_to_string(data_root.join(FOLDER).join("web.token")).ok()?;
+  key_of(data_root, "web")
+}
+
+/// The key `env/identity/<namespace>.token` of the data root holds, under the same rule as the service's own.
+pub(crate) fn key_of(data_root: &Path, namespace: &str) -> Option<String> {
+  let key = std::fs::read_to_string(data_root.join(FOLDER).join(format!("{namespace}.token"))).ok()?;
   let key = key.trim();
 
   (!key.is_empty()).then(|| key.to_owned())
