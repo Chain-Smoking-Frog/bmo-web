@@ -103,14 +103,23 @@ impl MailService for NoMail {
   }
 }
 
-/// bmo-mail over HTTP, at its base address with the credential its settings name for the account service.
+/// bmo-mail over HTTP, at its base address: called under the service's own key where one is held, and with the
+/// credential its settings name for the account service.
 pub struct MailClient {
   base: String,
   token: String,
+  key: Option<String>,
   http: reqwest::Client,
 }
 
 impl MailClient {
+  /// The same client calling under the service's own `key`, where one is held.
+  #[must_use]
+  pub fn keyed(mut self, key: Option<String>) -> Self {
+    self.key = key;
+    self
+  }
+
   pub fn new(base: &str, token: &str) -> Result<Self, String> {
     if !base.starts_with("http://") {
       return Err(format!("bmo-mail's address {base} is not an http: address"));
@@ -127,6 +136,7 @@ impl MailClient {
     Ok(Self {
       base,
       token: token.to_owned(),
+      key: None,
       http,
     })
   }
@@ -186,13 +196,13 @@ fn unreached(why: impl std::fmt::Display) -> Refusal {
 #[async_trait::async_trait]
 impl MailService for MailClient {
   async fn servers(&self) -> Result<Vec<MailServer>, Refusal> {
-    let answer = self
-      .http
-      .get(format!("{}/outgoing-servers", self.base))
-      .bearer_auth(&self.token)
-      .send()
-      .await
-      .map_err(unreached)?;
+    let answer = crate::keyed::send(
+      self.http.get(format!("{}/outgoing-servers", self.base)),
+      self.key.as_deref(),
+      &self.token,
+    )
+    .await
+    .map_err(unreached)?;
 
     if !answer.status().is_success() {
       return Err(unreached(format!("it answered {}", answer.status())));
@@ -211,14 +221,13 @@ impl MailService for MailClient {
   }
 
   async fn send(&self, mail: &Outgoing) -> Result<(), Refusal> {
-    let answer = self
-      .http
-      .post(format!("{}/system-mails", self.base))
-      .bearer_auth(&self.token)
-      .json(&wire(mail))
-      .send()
-      .await
-      .map_err(unreached)?;
+    let answer = crate::keyed::send(
+      self.http.post(format!("{}/system-mails", self.base)).json(&wire(mail)),
+      self.key.as_deref(),
+      &self.token,
+    )
+    .await
+    .map_err(unreached)?;
 
     if answer.status().is_success() {
       return Ok(());
@@ -623,9 +632,13 @@ pub fn plausible_address(text: &str) -> bool {
 }
 
 /// The service's bmo-mail, as the settings name it.
-pub fn named(base: Option<&String>, token: Option<&String>) -> Result<Arc<dyn MailService>, String> {
+pub fn named(
+  base: Option<&String>,
+  token: Option<&String>,
+  key: Option<String>,
+) -> Result<Arc<dyn MailService>, String> {
   match (base, token) {
-    (Some(base), Some(token)) => Ok(Arc::new(MailClient::new(base, token)?)),
+    (Some(base), Some(token)) => Ok(Arc::new(MailClient::new(base, token)?.keyed(key))),
     (None, None) => Ok(Arc::new(NoMail)),
     _ => Err("bmo-mail's settings name its address and its token together, or neither".to_owned()),
   }

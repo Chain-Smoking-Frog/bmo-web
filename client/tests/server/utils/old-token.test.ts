@@ -61,7 +61,7 @@ const job = standIn("JOB", oldRelease(403), { headers: true });
 const gate = standIn("GATE", newRelease, { headers: true });
 const brain = standIn("BRAIN", refusingAll(403), { headers: true });
 const receiver = standIn("RECEIVER", refusingAll(401), { headers: true });
-const mail = standIn("MAIL", refusingAll(401), { headers: true });
+const unlisted = standIn("UNLISTED", refusingAll(401), { headers: true });
 
 const bearers = (unit: { asked: { headers?: Record<string, string> }[] }): (string | undefined)[] => unit.asked.map(bearerOf);
 
@@ -69,7 +69,7 @@ beforeEach(() => {
   forgetConsoleKeys();
   forgetRetryNotes();
 
-  for (const unit of [agency, job, gate, brain, receiver, mail]) unit.asked.length = 0;
+  for (const unit of [agency, job, gate, brain, receiver, unlisted]) unit.asked.length = 0;
 
   for (const name of touched) oldTokenIs(name, OLD);
 });
@@ -156,7 +156,7 @@ describe("a relayed body", () => {
   test("a body of no declared length, a body past the bound and a call that cannot be retried stream on", async () => {
     expect(await bodyToReplay(`${agency.address}/agents`, keyed(), stream(), undefined)).toBeInstanceOf(ReadableStream);
     expect(await bodyToReplay(`${agency.address}/agents`, keyed(), stream(), String(REPLAY_LIMIT_BYTES + 1))).toBeInstanceOf(ReadableStream);
-    expect(await bodyToReplay(`${mail.address}/servers`, keyed(), stream(), "7")).toBeInstanceOf(ReadableStream);
+    expect(await bodyToReplay(`${unlisted.address}/servers`, keyed(), stream(), "7")).toBeInstanceOf(ReadableStream);
   });
 });
 
@@ -202,10 +202,10 @@ describe("a call that carries no key", () => {
   });
 
   test("a refusal is not repeated where the address is no keyed unit's", async () => {
-    const response = await roadFetch(`${mail.address}/servers`, { headers: { authorization: `Bearer ${KEY}` } });
+    const response = await roadFetch(`${unlisted.address}/servers`, { headers: { authorization: `Bearer ${KEY}` } });
 
     expect(response.status).toBe(401);
-    expect(mail.asked).toHaveLength(1);
+    expect(unlisted.asked).toHaveLength(1);
   });
 });
 

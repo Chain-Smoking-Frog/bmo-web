@@ -76,8 +76,8 @@ describe("the bearer a unit is called with", () => {
   });
 
   test("any other unit keeps the token its setting names", () => {
-    expect(unitAt("MAIL", { ...environment, MAIL_ADDRESS: "http://[::1]:1", MAIL_TOKEN: "mail-token" })?.token).toBe("mail-token");
-    expect(unitAt("MAIL", { ...environment, MAIL_ADDRESS: "http://[::1]:1" })?.token).toBeNull();
+    expect(unitAt("UNLISTED", { ...environment, UNLISTED_ADDRESS: "http://[::1]:1", UNLISTED_TOKEN: "unlisted-token" })?.token).toBe("unlisted-token");
+    expect(unitAt("UNLISTED", { ...environment, UNLISTED_ADDRESS: "http://[::1]:1" })?.token).toBeNull();
   });
 
   test("the unit's setting token is the bearer only where the key's file stands nowhere", () => {
@@ -98,7 +98,7 @@ describe("the bearer a unit is called with", () => {
 
 describe("what goes over the wire", () => {
   const agency = standIn("AGENCY", () => answer({ ok: true }), { headers: true });
-  const mail = standIn("MAIL", () => answer({ ok: true }), { headers: true });
+  const unlisted = standIn("UNLISTED", () => answer({ ok: true }), { headers: true });
   const refusing = standIn("JOB", () => answer({ error: `no, ${KEY}` }, 403), { headers: true });
   const accounts = standIn("WEB_SERVER", () => answer({ inForce: true }), { headers: true });
 
@@ -109,10 +109,10 @@ describe("what goes over the wire", () => {
   });
 
   test("a call to an unkeyed unit carries its own token and never the key", async () => {
-    await unitFetch("MAIL", "/servers");
+    await unitFetch("UNLISTED", "/servers");
 
-    expect(mail.asked.at(-1)?.headers?.authorization).toBe("Bearer stand-in-mail");
-    expect(JSON.stringify(mail.asked.at(-1)?.headers)).not.toContain(KEY);
+    expect(unlisted.asked.at(-1)?.headers?.authorization).toBe("Bearer stand-in-unlisted");
+    expect(JSON.stringify(unlisted.asked.at(-1)?.headers)).not.toContain(KEY);
   });
 
   test("a call to the account service carries Caller-Key beside its bearer", async () => {

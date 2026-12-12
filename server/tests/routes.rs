@@ -12,6 +12,7 @@ use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::issued::marked;
 use bmo_web_server::receiver::{Receiver, ReceiverClient};
 use bmo_web_server::routes::in_force;
+use bmo_web_server::security::mail::{MailClient, MailService, Outgoing};
 use bmo_web_server::users::{link, set_sign_in, user_for_sender};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -766,4 +767,57 @@ fn the_service_s_own_key_is_read_from_the_identity_folder_and_an_empty_one_is_no
   assert_eq!(bmo_web_server::keyed::own_key(root.path()), None);
   std::fs::write(root.path().join("env/identity/web.token"), "the key\n").unwrap();
   assert_eq!(bmo_web_server::keyed::own_key(root.path()).as_deref(), Some("the key"));
+}
+
+#[tokio::test]
+async fn the_mail_client_presents_its_key_first_and_the_token_once_where_the_key_is_refused() {
+  ready();
+  let heard = std::sync::Arc::<std::sync::Mutex<Vec<String>>>::default();
+  let seen = heard.clone();
+  let app = Router::new().fallback(move |uri: axum::http::Uri, headers: axum::http::HeaderMap| {
+    let seen = seen.clone();
+
+    async move {
+      let bearer = headers.get("authorization").and_then(|value| value.to_str().ok()).unwrap_or_default();
+
+      seen.lock().unwrap().push(format!("{} {bearer}", uri.path()));
+
+      if bearer == "Bearer a key the unit does not know" {
+        return (StatusCode::UNAUTHORIZED, axum::Json(json!({})));
+      }
+
+      (StatusCode::OK, axum::Json(json!({ "items": [] })))
+    }
+  });
+  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+  let address = format!("http://{}", listener.local_addr().unwrap());
+
+  tokio::spawn(async move { axum::serve(listener, app).await });
+
+  let client = |key: &str| MailClient::new(&address, "the token").unwrap().keyed(Some(key.to_owned()));
+  let mail = Outgoing {
+    server: "1".to_owned(),
+    from: "a@example.com".to_owned(),
+    from_name: "A".to_owned(),
+    secret: None,
+    to: "b@example.com".to_owned(),
+    subject: "A subject".to_owned(),
+    text: "text".to_owned(),
+    html: "<p>text</p>".to_owned(),
+    kind: "test".to_owned(),
+  };
+
+  client("the key").send(&mail).await.unwrap();
+  client("a key the unit does not know").send(&mail).await.unwrap();
+  assert!(client("a key the unit does not know").servers().await.unwrap().is_empty());
+  assert_eq!(
+    heard.lock().unwrap().as_slice(),
+    [
+      "/system-mails Bearer the key",
+      "/system-mails Bearer a key the unit does not know",
+      "/system-mails Bearer the token",
+      "/outgoing-servers Bearer a key the unit does not know",
+      "/outgoing-servers Bearer the token"
+    ]
+  );
 }

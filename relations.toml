@@ -482,3 +482,209 @@ subject = "service:update"
 relation = "member"
 object = "web/account-service:root"
 why = "update calls the account service under its own key"
+
+# --- #4922
+
+[[relation]]
+subject = "service:drive"
+relation = "member"
+object = "web/account-service:root"
+why = "drive calls the account service under its own key"
+
+[[relation]]
+subject = "service:drive"
+relation = "viewer"
+object = "web/account-model:root"
+why = "drive reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:drive"
+relation = "act_for"
+object = "web/user:*"
+why = "drive acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:mail"
+relation = "member"
+object = "web/account-service:root"
+why = "mail calls the account service under its own key"
+
+[[relation]]
+subject = "service:mail"
+relation = "viewer"
+object = "web/account-model:root"
+why = "mail reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:mail"
+relation = "act_for"
+object = "web/user:*"
+why = "mail acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:note"
+relation = "member"
+object = "web/account-service:root"
+why = "note calls the account service under its own key"
+
+[[relation]]
+subject = "service:note"
+relation = "viewer"
+object = "web/account-model:root"
+why = "note reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:note"
+relation = "act_for"
+object = "web/user:*"
+why = "note acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:project"
+relation = "member"
+object = "web/account-service:root"
+why = "project calls the account service under its own key"
+
+[[relation]]
+subject = "service:project"
+relation = "viewer"
+object = "web/account-model:root"
+why = "project reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:project"
+relation = "act_for"
+object = "web/user:*"
+why = "project acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:schedule"
+relation = "member"
+object = "web/account-service:root"
+why = "schedule calls the account service under its own key"
+
+[[relation]]
+subject = "service:schedule"
+relation = "viewer"
+object = "web/account-model:root"
+why = "schedule reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:schedule"
+relation = "act_for"
+object = "web/user:*"
+why = "schedule acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:research"
+relation = "member"
+object = "web/account-service:root"
+why = "research calls the account service under its own key"
+
+[[relation]]
+subject = "service:research"
+relation = "viewer"
+object = "web/account-model:root"
+why = "research reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:research"
+relation = "act_for"
+object = "web/user:*"
+why = "research acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:review"
+relation = "member"
+object = "web/account-service:root"
+why = "review calls the account service under its own key"
+
+[[relation]]
+subject = "service:review"
+relation = "viewer"
+object = "web/account-model:root"
+why = "review reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:review"
+relation = "act_for"
+object = "web/user:*"
+why = "review acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:work"
+relation = "member"
+object = "web/account-service:root"
+why = "work calls the account service under its own key"
+
+[[relation]]
+subject = "service:work"
+relation = "viewer"
+object = "web/account-model:root"
+why = "work reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:work"
+relation = "act_for"
+object = "web/user:*"
+why = "work acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:remote"
+relation = "member"
+object = "web/account-service:root"
+why = "remote calls the account service under its own key"
+
+[[relation]]
+subject = "service:theater"
+relation = "member"
+object = "web/account-service:root"
+why = "theater calls the account service under its own key"
+
+[[relation]]
+subject = "service:theater"
+relation = "viewer"
+object = "web/account-model:root"
+why = "theater reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:theater"
+relation = "act_for"
+object = "web/user:*"
+why = "theater acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:voc"
+relation = "member"
+object = "web/account-service:root"
+why = "voc calls the account service under its own key"
+
+[[relation]]
+subject = "service:voc"
+relation = "viewer"
+object = "web/account-model:root"
+why = "voc reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:voc"
+relation = "act_for"
+object = "web/user:*"
+why = "voc acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:voice"
+relation = "member"
+object = "web/account-service:root"
+why = "voice calls the account service under its own key"
+
+[[relation]]
+subject = "service:voice"
+relation = "viewer"
+object = "web/account-model:root"
+why = "voice reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:voice"
+relation = "act_for"
+object = "web/user:*"
+why = "voice acts for the people it names in Owner-Key"

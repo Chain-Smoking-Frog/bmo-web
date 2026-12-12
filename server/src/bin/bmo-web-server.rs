@@ -231,7 +231,8 @@ async fn serve(settings: Settings) -> Result<(), String> {
   }
 
   let mail_token = settings.mail.credential()?;
-  let mail = bmo_web_server::security::mail::named(settings.mail.base.as_ref(), mail_token.as_ref())?;
+  let mail =
+    bmo_web_server::security::mail::named(settings.mail.base.as_ref(), mail_token.as_ref(), own_key())?;
   let probe: Arc<dyn bmo_web_server::node_probe::NodeProbe> =
     match (&settings.node_service.base, &settings.node_service.token) {
       (Some(base), Some(token)) => Arc::new(

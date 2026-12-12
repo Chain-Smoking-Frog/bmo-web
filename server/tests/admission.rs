@@ -557,3 +557,43 @@ async fn a_named_person_reads_the_platform_s_default_and_the_secret_kinds_by_the
     assert_eq!(status, StatusCode::OK, "{said}");
   }
 }
+
+#[tokio::test]
+async fn the_work_units_keys_pass_in_a_person_s_name_and_the_remote_s_passes_the_door_alone() {
+  const UNITS: [&str; 11] = [
+    "drive", "mail", "note", "project", "schedule", "research", "review", "work", "theater", "voc", "voice",
+  ];
+
+  let world = world().await;
+  let folder = world._folder.path();
+  let path = format!("/users/{}/posts", world.member);
+  let user = format!("web/user:{}", world.member);
+  let calling = |key: &'static str, person: Option<i32>| Presented {
+    token: true,
+    caller_key: Some(key),
+    person,
+    ..Presented::default()
+  };
+
+  for unit in UNITS {
+    let key: &'static str = format!("key of the {unit}").leak();
+    kept(folder, unit, key);
+
+    let (status, said) =
+      send(&world.app, Method::GET, &path, &calling(key, Some(world.member)), Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{unit} {said}");
+    let (status, said) = send(&world.app, Method::GET, "/users", &calling(key, None), Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{unit} {said}");
+  }
+
+  let key = "key of the remote";
+  kept(folder, "remote", key);
+
+  assert!(holds(&world.app, "service:remote", "member", "web/account-service:root").await);
+  assert!(!holds(&world.app, "service:remote", "act_for", &user).await);
+  let (status, _) =
+    send(&world.app, Method::GET, &path, &calling(key, Some(world.member)), Value::Null).await;
+  assert_eq!(status, StatusCode::FORBIDDEN);
+  let (status, _) = send(&world.app, Method::GET, "/users", &calling(key, None), Value::Null).await;
+  assert_eq!(status, StatusCode::FORBIDDEN);
+}

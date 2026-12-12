@@ -32,7 +32,19 @@ export const KEYED_UNITS: ReadonlySet<string> = new Set([
   "ARBITER",
   "CACHE_SIREN",
   "CACHE_WARMER",
-  "DISCORD"
+  "DISCORD",
+  "DRIVE",
+  "MAIL",
+  "NOTE",
+  "PROJECT",
+  "SCHEDULE",
+  "RESEARCH",
+  "REVIEW",
+  "WORK",
+  "REMOTE",
+  "THEATER",
+  "VOC",
+  "VOICE"
 ]);
 
 // The setting prefix of the account service, which takes the key as the header `Caller-Key` beside its own bearer.
