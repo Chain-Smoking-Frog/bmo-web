@@ -1,9 +1,8 @@
-//! The relation a bearer link holds (docs/accounts.md, 「Relations」): an invitation's link and a password reset or
-//! email verification link are each judged as `link:<sha256 of the token>`, and the service writes the tuple when it
-//! makes the link: `(link:<hash>, viewer, web/invite:<id>)`, `web/reset:<id>` or `web/verify:<id>`, ending when the link
-//! does. A tuple is taken away when the link is used, renewed, replaced or dropped. A link made before tuples stood has
-//! none, and the row it was kept as still admits it, as it did; at its start the service writes the tuples of the links
-//! that stand.
+//! The relation a bearer link holds (docs/accounts.md, 「Relations」): the service writes
+//! `(link:<sha256 of the token>, viewer, web/invite:<id>)`, `web/reset:<id>` or `web/verify:<id>` when it makes an
+//! invitation, password reset or email verification link, ending when the link does, and takes it away when the link is
+//! used, renewed, replaced or dropped. Whether such a link opens is judged by the row it is kept as, not by the tuple;
+//! at its start the service writes the tuples of the links that stand.
 
 use std::collections::BTreeSet;
 

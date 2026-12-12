@@ -222,11 +222,11 @@ section states what each does.
   unit's to declare stays in the file as a `# no relation:` comment. A unit that calls another acting for its
   people is named by the callee, which declares `act_for` for it on its own people; this file names the callers of
   this service the same way.
-- **A bearer link is judged as `link:<sha256 of its token>`.** An invitation's link holds `viewer` on
+- **A bearer link holds a tuple as `link:<sha256 of its token>`.** An invitation's link holds `viewer` on
   `web/invite:<id>`, the id the first sixteen hex digits of that hash, and a password reset or email verification link
   `viewer` on `web/reset:<id>` or `web/verify:<id>`, the id its row's number. The tuple ends when the link does, and is
-  taken away when the link is used, renewed, replaced or dropped. A link made before tuples stood has none and is
-  admitted by its row as it was; the service writes the tuples of the links that stand as it starts.
+  taken away when the link is used, renewed, replaced or dropped. Whether the link opens is judged by the row it is kept
+  as; the service writes the tuples of the links that stand as it starts.
 
 ### A room's callers
 
