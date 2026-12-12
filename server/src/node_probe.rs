@@ -32,10 +32,18 @@ impl NodeProbe for NoProbe {
 pub struct NodeService {
   base: String,
   token: String,
+  key: Option<String>,
   http: reqwest::Client,
 }
 
 impl NodeService {
+  /// The same client calling under the service's own `key`, where one is held.
+  #[must_use]
+  pub fn keyed(mut self, key: Option<String>) -> Self {
+    self.key = key;
+    self
+  }
+
   pub fn new(base: &str, token: &str) -> Result<Self, Refusal> {
     let base = base.trim_end_matches('/').to_owned();
     // The road is the base's: the node service's socket where one answers beside its port here.
@@ -49,6 +57,7 @@ impl NodeService {
       })?;
     Ok(Self {
       token: token.to_owned(),
+      key: None,
       base,
       http,
     })
@@ -63,14 +72,16 @@ impl NodeProbe for NodeService {
       (None, Some(command)) => ("linux", command),
       (None, None) => return None,
     };
-    let answer = self
-      .http
-      .post(format!("{}/nodes/{node}/runs", self.base))
-      .bearer_auth(&self.token)
-      .json(&json!({ "account": account.to_string(), "command": command, "shell": shell }))
-      .send()
-      .await
-      .ok()?;
+    let answer = crate::keyed::send(
+      self
+        .http
+        .post(format!("{}/nodes/{node}/runs", self.base))
+        .json(&json!({ "account": account.to_string(), "command": command, "shell": shell })),
+      self.key.as_deref(),
+      &self.token,
+    )
+    .await
+    .ok()?;
 
     if !answer.status().is_success() {
       return None;

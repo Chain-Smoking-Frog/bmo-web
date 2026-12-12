@@ -712,3 +712,58 @@ async fn a_room_move_naming_one_room_or_one_message_twice_is_refused_and_a_long_
   assert_eq!(room_moved(&app, old, new, long.into()).await, 1);
   assert_eq!(marks_in(&scratch, [old, new]).await, ["a/-731/1000000000060000"]);
 }
+
+#[tokio::test]
+async fn a_keyed_client_presents_its_key_first_and_the_token_once_where_the_key_is_refused() {
+  ready();
+  let heard = std::sync::Arc::<std::sync::Mutex<Vec<String>>>::default();
+  let seen = heard.clone();
+  let app = Router::new().fallback(move |headers: axum::http::HeaderMap| {
+    let seen = seen.clone();
+
+    async move {
+      let bearer = headers.get("authorization").and_then(|value| value.to_str().ok()).unwrap_or_default();
+      let bearer = bearer.to_owned();
+
+      seen.lock().unwrap().push(bearer.clone());
+
+      if bearer == "Bearer a key the unit does not know" {
+        return (StatusCode::FORBIDDEN, axum::Json(json!({})));
+      }
+
+      (StatusCode::OK, axum::Json(json!({ "leaders": [42] })))
+    }
+  });
+  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+  let address = format!("http://{}", listener.local_addr().unwrap());
+
+  tokio::spawn(async move { axum::serve(listener, app).await });
+
+  let client =
+    |key: Option<&str>| ReceiverClient::new(&address, "the token").unwrap().keyed(key.map(str::to_owned));
+
+  assert_eq!(client(Some("the key")).leaders_of(ROOM).await.unwrap(), vec![42]);
+  assert_eq!(client(Some("a key the unit does not know")).leaders_of(ROOM).await.unwrap(), vec![42]);
+  assert_eq!(client(None).leaders_of(ROOM).await.unwrap(), vec![42]);
+  assert_eq!(
+    heard.lock().unwrap().as_slice(),
+    [
+      "Bearer the key",
+      "Bearer a key the unit does not know",
+      "Bearer the token",
+      "Bearer the token"
+    ]
+  );
+}
+
+#[test]
+fn the_service_s_own_key_is_read_from_the_identity_folder_and_an_empty_one_is_none() {
+  let root = tempfile::tempdir().unwrap();
+
+  assert_eq!(bmo_web_server::keyed::own_key(root.path()), None);
+  std::fs::create_dir_all(root.path().join("env/identity")).unwrap();
+  std::fs::write(root.path().join("env/identity/web.token"), " \n").unwrap();
+  assert_eq!(bmo_web_server::keyed::own_key(root.path()), None);
+  std::fs::write(root.path().join("env/identity/web.token"), "the key\n").unwrap();
+  assert_eq!(bmo_web_server::keyed::own_key(root.path()).as_deref(), Some("the key"));
+}

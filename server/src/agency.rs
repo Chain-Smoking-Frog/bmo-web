@@ -62,10 +62,18 @@ pub struct PersonNode {
 pub struct AgencyClient {
   base: String,
   token: String,
+  key: Option<String>,
   http: reqwest::Client,
 }
 
 impl AgencyClient {
+  /// The same client calling under the service's own `key`, where one is held.
+  #[must_use]
+  pub fn keyed(mut self, key: Option<String>) -> Self {
+    self.key = key;
+    self
+  }
+
   /// A client of the agency at a plain `http:` base address; any other address is refused.
   pub fn new(base: &str, token: &str) -> Result<Self, String> {
     if !base.starts_with("http://") {
@@ -81,6 +89,7 @@ impl AgencyClient {
         .expect("a client with no TLS always builds"),
       base,
       token: token.to_owned(),
+      key: None,
     })
   }
 }
@@ -150,14 +159,16 @@ fn unreached(call: &str, why: impl std::fmt::Display) -> Refusal {
 impl Agency for AgencyClient {
   async fn register_supply(&self, url: &str, token: &str) -> Result<(), Refusal> {
     let call = "the registration of the supply hook";
-    let answer = self
-      .http
-      .put(format!("{}/hooks/supply", self.base))
-      .bearer_auth(&self.token)
-      .json(&json!({ "url": url, "token": token }))
-      .send()
-      .await
-      .map_err(|why| unreached(call, why))?;
+    let answer = crate::keyed::send(
+      self
+        .http
+        .put(format!("{}/hooks/supply", self.base))
+        .json(&json!({ "url": url, "token": token })),
+      self.key.as_deref(),
+      &self.token,
+    )
+    .await
+    .map_err(|why| unreached(call, why))?;
 
     if answer.status().is_success() {
       Ok(())
@@ -168,13 +179,13 @@ impl Agency for AgencyClient {
 
   async fn supply_roads(&self, user: &str) -> Result<Vec<String>, Refusal> {
     let call = "a person's personal supply roads";
-    let answer = self
-      .http
-      .get(format!("{}/personal-supply", self.base))
-      .bearer_auth(&self.token)
-      .send()
-      .await
-      .map_err(|why| unreached(call, why))?;
+    let answer = crate::keyed::send(
+      self.http.get(format!("{}/personal-supply", self.base)),
+      self.key.as_deref(),
+      &self.token,
+    )
+    .await
+    .map_err(|why| unreached(call, why))?;
 
     if !answer.status().is_success() {
       return Err(unreached(call, format!("it answered {}", answer.status())));
@@ -202,14 +213,13 @@ impl Agency for AgencyClient {
     address.path_segments_mut().ok()?.push(agent);
 
     // A line is never held up by the agency: one that does not answer in time names the agent by its key.
-    let answer = self
-      .http
-      .get(address)
-      .bearer_auth(&self.token)
-      .timeout(std::time::Duration::from_secs(3))
-      .send()
-      .await
-      .ok()?;
+    let answer = crate::keyed::send(
+      self.http.get(address).timeout(std::time::Duration::from_secs(3)),
+      self.key.as_deref(),
+      &self.token,
+    )
+    .await
+    .ok()?;
 
     if !answer.status().is_success() {
       return None;
@@ -223,13 +233,13 @@ impl Agency for AgencyClient {
 
   async fn person_nodes(&self, account: &str) -> Result<Vec<PersonNode>, Refusal> {
     let call = "the nodes a person reaches";
-    let answer = self
-      .http
-      .get(format!("{}/person-nodes", self.base))
-      .bearer_auth(&self.token)
-      .send()
-      .await
-      .map_err(|why| unreached(call, why))?;
+    let answer = crate::keyed::send(
+      self.http.get(format!("{}/person-nodes", self.base)),
+      self.key.as_deref(),
+      &self.token,
+    )
+    .await
+    .map_err(|why| unreached(call, why))?;
 
     if !answer.status().is_success() {
       return Err(unreached(call, format!("it answered {}", answer.status())));
@@ -254,14 +264,13 @@ impl Agency for AgencyClient {
 
   async fn node_labels(&self) -> Option<HashMap<String, String>> {
     // A label only names a node, so a screen is never held up for it: one that does not come in time shows names.
-    let answer = self
-      .http
-      .get(format!("{}/nodes", self.base))
-      .bearer_auth(&self.token)
-      .timeout(std::time::Duration::from_secs(3))
-      .send()
-      .await
-      .ok()?;
+    let answer = crate::keyed::send(
+      self.http.get(format!("{}/nodes", self.base)).timeout(std::time::Duration::from_secs(3)),
+      self.key.as_deref(),
+      &self.token,
+    )
+    .await
+    .ok()?;
 
     if !answer.status().is_success() {
       return None;

@@ -76,10 +76,18 @@ pub trait Receiver: Send + Sync {
 pub struct ReceiverClient {
   base: String,
   token: String,
+  key: Option<String>,
   http: reqwest::Client,
 }
 
 impl ReceiverClient {
+  /// The same client calling under the service's own `key`, where one is held.
+  #[must_use]
+  pub fn keyed(mut self, key: Option<String>) -> Self {
+    self.key = key;
+    self
+  }
+
   /// A client of the receiver at a plain `http:` base address; any other address is refused.
   pub fn new(base: &str, token: &str) -> Result<Self, String> {
     if !base.starts_with("http://") {
@@ -95,6 +103,7 @@ impl ReceiverClient {
         .expect("a client with no TLS always builds"),
       base,
       token: token.to_owned(),
+      key: None,
     })
   }
 }
@@ -130,13 +139,10 @@ fn unreached(call: &str, why: impl std::fmt::Display) -> Refusal {
 impl ReceiverClient {
   /// One read of the receiver's, `call` naming it where the receiver does not answer.
   async fn read<T: serde::de::DeserializeOwned>(&self, path: &str, call: &str) -> Result<T, Refusal> {
-    let answer = self
-      .http
-      .get(format!("{}{path}", self.base))
-      .bearer_auth(&self.token)
-      .send()
-      .await
-      .map_err(|why| unreached(call, why))?;
+    let answer =
+      crate::keyed::send(self.http.get(format!("{}{path}", self.base)), self.key.as_deref(), &self.token)
+        .await
+        .map_err(|why| unreached(call, why))?;
 
     if !answer.status().is_success() {
       return Err(unreached(call, format!("it answered {}", answer.status())));
@@ -150,14 +156,16 @@ impl ReceiverClient {
   /// does not answer is not a refusal of the save, which stands; the word is best-effort, for the service also
   /// re-reads where a call names an account the last list does not read.
   pub async fn notify_messenger_changed(&self, service: &str) -> Result<(), Refusal> {
-    let answer = self
-      .http
-      .post(format!("{}{}", self.base, "/messenger-changed"))
-      .bearer_auth(&self.token)
-      .json(&serde_json::json!({ "service": service }))
-      .send()
-      .await
-      .map_err(|why| unreached("the word that the messenger accounts changed", why))?;
+    let answer = crate::keyed::send(
+      self
+        .http
+        .post(format!("{}{}", self.base, "/messenger-changed"))
+        .json(&serde_json::json!({ "service": service })),
+      self.key.as_deref(),
+      &self.token,
+    )
+    .await
+    .map_err(|why| unreached("the word that the messenger accounts changed", why))?;
 
     if !answer.status().is_success() {
       return Err(unreached(

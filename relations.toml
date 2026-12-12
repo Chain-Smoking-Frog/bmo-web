@@ -68,6 +68,42 @@ object = "web/account-service:root"
 why = "web calls the account service under its own key"
 
 [[relation]]
+subject = "service:arbiter"
+relation = "member"
+object = "web/account-service:root"
+why = "arbiter calls the account service under its own key"
+
+[[relation]]
+subject = "service:attendance"
+relation = "member"
+object = "web/account-service:root"
+why = "attendance calls the account service under its own key"
+
+[[relation]]
+subject = "service:cache-siren"
+relation = "member"
+object = "web/account-service:root"
+why = "cache-siren calls the account service under its own key"
+
+[[relation]]
+subject = "service:cache-warmer"
+relation = "member"
+object = "web/account-service:root"
+why = "cache-warmer calls the account service under its own key"
+
+[[relation]]
+subject = "service:gate"
+relation = "member"
+object = "web/account-service:root"
+why = "gate calls the account service under its own key"
+
+[[relation]]
+subject = "service:pocket"
+relation = "member"
+object = "web/account-service:root"
+why = "pocket calls the account service under its own key"
+
+[[relation]]
 subject = "service:agency"
 relation = "viewer"
 object = "web/account-model:root"
@@ -128,6 +164,18 @@ object = "web/account-model:root"
 why = "web reads the account model on a call that names no person"
 
 [[relation]]
+subject = "service:attendance"
+relation = "viewer"
+object = "web/account-model:root"
+why = "attendance reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:gate"
+relation = "viewer"
+object = "web/account-model:root"
+why = "gate reads the account model on a call that names no person"
+
+[[relation]]
 subject = "service:agency"
 relation = "act_for"
 object = "web/user:*"
@@ -186,6 +234,18 @@ subject = "service:web"
 relation = "act_for"
 object = "web/user:*"
 why = "web acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:attendance"
+relation = "act_for"
+object = "web/user:*"
+why = "attendance acts for the people it names in Owner-Key"
+
+[[relation]]
+subject = "service:gate"
+relation = "act_for"
+object = "web/user:*"
+why = "gate acts for the people it names in Owner-Key"
 
 
 # The routes that answer a call apart from the door.

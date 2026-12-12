@@ -127,10 +127,17 @@ fn settle_sumida(settings: &Settings) -> io::Result<()> {
   Ok(())
 }
 
+/// The key the service calls the other units under, where the data root holds one.
+fn own_key() -> Option<String> {
+  bmo_web_server::verbs::data_root()
+    .ok()
+    .and_then(|root| bmo_web_server::keyed::own_key(&root))
+}
+
 /// The receiver the settings name, or one naming no room's leader where they name none.
 fn receiver(settings: &Settings) -> Result<Arc<dyn Receiver>, String> {
   match (&settings.receiver.base, &settings.receiver.token) {
-    (Some(base), Some(token)) => Ok(Arc::new(ReceiverClient::new(base, token)?)),
+    (Some(base), Some(token)) => Ok(Arc::new(ReceiverClient::new(base, token)?.keyed(own_key()))),
     (None, None) => Ok(Arc::new(NoReceiver)),
     _ => Err("the receiver's settings name its address and its token together, or neither".to_owned()),
   }
@@ -227,9 +234,11 @@ async fn serve(settings: Settings) -> Result<(), String> {
   let mail = bmo_web_server::security::mail::named(settings.mail.base.as_ref(), mail_token.as_ref())?;
   let probe: Arc<dyn bmo_web_server::node_probe::NodeProbe> =
     match (&settings.node_service.base, &settings.node_service.token) {
-      (Some(base), Some(token)) => {
-        Arc::new(bmo_web_server::node_probe::NodeService::new(base, token).map_err(|why| why.to_string())?)
-      }
+      (Some(base), Some(token)) => Arc::new(
+        bmo_web_server::node_probe::NodeService::new(base, token)
+          .map_err(|why| why.to_string())?
+          .keyed(own_key()),
+      ),
       (None, None) => Arc::new(bmo_web_server::node_probe::NoProbe),
       _ => {
         return Err(
@@ -279,7 +288,7 @@ async fn membership(service: bmo_web_server::Service) {
 /// The agency the settings name, or one that registers nothing and refuses every read where they name none.
 fn agency(settings: &Settings) -> Result<Arc<dyn Agency>, String> {
   match (&settings.agency.base, &settings.agency.token) {
-    (Some(base), Some(token)) => Ok(Arc::new(AgencyClient::new(base, token)?)),
+    (Some(base), Some(token)) => Ok(Arc::new(AgencyClient::new(base, token)?.keyed(own_key()))),
     (None, None) => Ok(Arc::new(NoAgency)),
     _ => Err("the agency's settings name its address and its token together, or neither".to_owned()),
   }

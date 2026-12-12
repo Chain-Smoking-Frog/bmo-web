@@ -21,6 +21,7 @@ pub mod ids;
 pub mod import;
 pub mod invites;
 pub mod issued;
+pub mod keyed;
 pub mod lang;
 pub mod lent_pictures;
 pub mod lines;

@@ -435,3 +435,64 @@ async fn the_links_standing_before_relations_stood_are_given_theirs_once_at_the_
   assert!(holds(&world.app, &link, "viewer", &object).await);
   assert_eq!(backfill(db).await.unwrap(), 0);
 }
+
+#[tokio::test]
+async fn the_gate_s_and_the_attendance_s_calls_pass_on_the_declared_lines() {
+  let world = world().await;
+  let folder = world._folder.path();
+
+  kept(folder, "gate", "key of the gate");
+  kept(folder, "attendance", "key of the attendance");
+
+  let administrator = Presented {
+    person: Some(world.boss),
+    ..token()
+  };
+  let (status, company) =
+    send(&world.app, Method::POST, "/units", &administrator, json!({ "name": "A company" })).await;
+  assert!(status.is_success(), "{status} {company}");
+
+  let company = company["id"].clone();
+  let company = company
+    .as_i64()
+    .map_or_else(|| company.as_str().unwrap().to_owned(), |id| id.to_string());
+
+  for key in ["key of the gate", "key of the attendance"] {
+    for person in [None, Some(world.member)] {
+      let caller = Presented {
+        token: true,
+        caller_key: Some(key),
+        person,
+        ..Presented::default()
+      };
+      let (status, said) =
+        send(&world.app, Method::GET, &format!("/units/{company}"), &caller, Value::Null).await;
+      assert_eq!(status, StatusCode::OK, "{key} {person:?} {said}");
+    }
+
+    let member = Presented {
+      token: true,
+      caller_key: Some(key),
+      person: Some(world.member),
+      ..Presented::default()
+    };
+    let path = format!("/users/{}/posts", world.member);
+    let (status, said) = send(&world.app, Method::GET, &path, &member, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{key} {said}");
+
+    // Every company is the administrator's to list, asked in their name as the attendance asks it.
+    let boss = Presented {
+      token: true,
+      caller_key: Some(key),
+      person: Some(world.boss),
+      ..Presented::default()
+    };
+    let (status, said) = send(&world.app, Method::GET, "/units", &boss, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{key} {said}");
+
+    // The key alone holds the door, as it will once the token is taken away.
+    let (status, said) =
+      send(&world.app, Method::GET, &format!("/units/{company}"), &key_alone(key), Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{key} {said}");
+  }
+}
