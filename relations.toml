@@ -345,9 +345,9 @@ why = "a member-role notice rings every login"
 # no relation: the health route is the public:anyone and testbed lines on web/health:root
 # no relation: the model's state, the move and the fixed lines are the web/account-move:root line and the account-service member lines
 # no relation: the administrator the data move writes is a tuple on platform:root written by the move, an object outside web/
-# no relation: an invitation link's holder is judged by a tuple the server writes when the link is made, (link:<hash>, viewer, web/invite:<id>), expiring with the invitation
-# no relation: an invitation holder's machine share ask and pairing approval are judged by the invitation's link tuple and the account the invitation made, per invitation at run time
-# no relation: a password reset or email verification link is judged by a tuple written when the link is made, (link:<hash>, viewer, web/reset:<id> or web/verify:<id>), expiring with the link
+# no relation: an invitation link's holder is judged by the invitation's row; the server also writes (link:<hash>, viewer, web/invite:<id>) while it stands, at run time, which no route reads
+# no relation: an invitation holder's machine share ask and pairing approval are judged by the invitation's row and the account the invitation made, per invitation at run time
+# no relation: a password reset or email verification link is judged by the row it is kept as; the server also writes (link:<hash>, viewer, web/reset:<id> or web/verify:<id>) while it stands, at run time, which no route reads
 # no relation: the sign-in routes are the public:anyone line on web/sign-in:root
 # no relation: the supply hook is the service:agency line on web/supply-hook:root
 # no relation: the deployment-wide reads are the user:* lines on web/platform-agent:root and web/secret-kinds:root, and the account-service member lines for the units that read the chain kinds
@@ -393,7 +393,7 @@ why = "a member-role notice rings every login"
 # Console API routes, middleware, plugins, scripts, tools
 
 # no relation: the sign-in, second factor, reset and verification pages are the public:anyone lines on web/sign-in:root and web/console-route:public-auth
-# no relation: an invitation link read, accepted, paired or shared is judged by the invitation's link tuple at run time
+# no relation: an invitation link read, accepted, paired or shared is judged by the invitation's row at run time
 # no relation: the desktop release and the pairing calls are the public:anyone lines on web/desktop-release:current and web/desktop-pairing:*; a pairing is polled by its id, held in memory
 # no relation: a node install script is fetched by its code, which the server judges; the route is the public line on web/console-route:public-auth
 # no relation: the GitHub delivery forwarded to the agency is the agency's to declare
@@ -409,7 +409,7 @@ why = "a member-role notice rings every login"
 # Console app (browser) and shared
 
 # no relation: a share link under a bundle's screen opens on the share's own token, which the unit that made it judges
-# no relation: an invitation link opens with no account and is judged by its tuple at run time
+# no relation: an invitation link opens with no account and is judged by its row at run time
 # no relation: the forgot-password, reset-password and verify-email pages are the public:anyone line on web/console-page:public
 # no relation: the start and agent-login pages are the user:* line on web/console-page:start
 # no relation: a person's own supervisor page rests on the agency's owner relation, agency/supervisor
@@ -431,8 +431,8 @@ why = "a member-role notice rings every login"
 # no relation: the desktop pairing calls are the public:anyone line on web/desktop-pairing:*
 # no relation: a node install script by its code is judged by the code, which the server holds
 # no relation: the desktop release read is the public:anyone line on web/desktop-release:current
-# no relation: a reset or verification page is judged by its link's tuple at run time
-# no relation: an invitation's read, accept, proof, approval and share by its token are judged by its link tuple at run time
+# no relation: a reset or verification page is judged by its link's row at run time
+# no relation: an invitation's read, accept, proof, approval and share by its token are judged by the invitation's row at run time
 # no relation: the fixed-line render is the account-service member lines, which every calling unit holds
 # no relation: the receiver's read marks are the service:receiver line on web/room-reads:root
 # no relation: the console's tool session for link cards is the explorer's, explorer/tool

@@ -14,6 +14,7 @@ use axum::http::{Method, Request, StatusCode, header};
 use bmo_web_client::MachineRevoked;
 use bmo_web_server::Refusal;
 use bmo_web_server::data_move::{MoveAsk, run_move};
+use bmo_web_server::link_grants::{backfill, invite_object};
 use bmo_web_server::nodes::{AttachedAgent, NodeHub, Nodes};
 use bmo_web_server::routes::in_force;
 use bmo_web_server::users::{ORGANIZATION, set_sign_in};
@@ -219,6 +220,16 @@ async fn accepted_as(stood: &Stood, token: &str, name: &str) -> i32 {
   )
   .await;
   assert_eq!(status, StatusCode::CREATED, "{accepted}");
+
+  backfill(stood.scratch.db()).await.unwrap();
+  let held = stood
+    .scratch
+    .count(
+      r#"SELECT count(*) FROM "relation_tuples" WHERE "resource_id" = $1"#,
+      vec![invite_object(token).into()],
+    )
+    .await;
+  assert_eq!(held, 0, "an accepted invitation's link holds no relation, written at the start or not");
 
   accepted["user"].as_str().unwrap().parse().unwrap()
 }

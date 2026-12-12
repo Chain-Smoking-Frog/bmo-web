@@ -262,6 +262,7 @@ pub async fn accept<C: ConnectionTrait + TransactionTrait>(
     vec![user.into(), now_ms().into(), token.into()],
   )
   .await?;
+  crate::link_grants::revoke_invite(&txn, token).await?;
   txn.commit().await?;
 
   let (linux, windows) = nodes.installs(&agent);

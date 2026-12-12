@@ -85,15 +85,15 @@ pub async fn opens<C: ConnectionTrait>(db: &C, object: &str, hash: &str) -> Resu
   .await
 }
 
-/// The tuples of the links that stand and have none, written once as the service starts: the invitations not past their
-/// time, and the reset and verification links unused and not past theirs. Answers how many were written.
+/// The tuples of the links that stand and have none, written once as the service starts: the invitations, reset links and
+/// verification links unused and not past their time. Answers how many were written.
 pub async fn backfill<C: ConnectionTrait>(db: &C) -> Result<usize, Refusal> {
   let now = now_ms();
   let mut links = BTreeSet::new();
 
   for row in all(
     db,
-    r#"SELECT "token", "expires_at" FROM "user_invites" WHERE "expires_at" > $1"#,
+    r#"SELECT "token", "expires_at" FROM "user_invites" WHERE "used_at" IS NULL AND "expires_at" > $1"#,
     vec![now.into()],
   )
   .await?
