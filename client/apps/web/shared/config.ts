@@ -81,9 +81,10 @@ export const SIREN_POLL_MS = 5_000;
 // the keys of what the account screen calls it and of what its switch's note says, and whether a
 // device that has just subscribed hears it; what rings it is that kind's owner on the server —
 // the plugin reading the bot's stream for the queue's news and the rooms' words, the mail watcher
-// for mail. The kinds differ because the owner acts on each differently: a question stops a job dead and
-// runs out in a minute, a room message is an agent speaking where they may not be looking, and mail is
-// someone outside writing in. Each is theirs to switch off on one device alone. A job's end is no kind:
+// for mail, the login watcher for the system's news. The kinds differ because the owner acts on each differently: a
+// question stops a job dead and runs out in a minute, a room message is an agent speaking where they may not be
+// looking, mail is someone outside writing in, and the system's news is a login that needs signing in. Each is theirs
+// to switch off on one device alone. A job's end is no kind:
 // its report reaches them only as the chat agent's own answer in their room, which rings as a room message
 // (docs/web.md, 「Notifications」).
 export interface PushKindDefinition {
@@ -114,8 +115,15 @@ export const MAIL_PUSH = {
   onForNewDevice: true
 } as const satisfies PushKindDefinition;
 
+export const SYSTEM_PUSH = {
+  id: "system",
+  label: "push.label.system",
+  note: "push.message.system",
+  onForNewDevice: true
+} as const satisfies PushKindDefinition;
+
 // Every kind there is, in the order the account screen lists them.
-export const PUSH_KIND_LIST = [QUESTION_PUSH, ROOM_PUSH, MAIL_PUSH] as const;
+export const PUSH_KIND_LIST = [QUESTION_PUSH, ROOM_PUSH, MAIL_PUSH, SYSTEM_PUSH] as const;
 
 export type PushKind = (typeof PUSH_KIND_LIST)[number]["id"];
 

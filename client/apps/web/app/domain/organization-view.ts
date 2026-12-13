@@ -1,4 +1,5 @@
-import { ORGANIZATION_KEY, ORGANIZATION_PAGES, PERSON_NODE, PLATFORM_NODE, UNIT_KEY, organizationAddress } from "./organization";
+import { ORGANIZATION_KEY, ORGANIZATION_PAGES, PERSON_NODE, UNIT_KEY, organizationAddress } from "./organization";
+import { PLATFORM_NODE } from "#shared/paths";
 
 import type { LinkNode } from "./organization";
 

@@ -1,11 +1,12 @@
 import { MONITOR_TABS } from "./hardware";
-import { ORGANIZATION_PATH, ORGANIZATION_TABS } from "./organization";
+import { ORGANIZATION_TABS } from "./organization";
 
 import { roomFace } from "./agent-face";
 import { COUNT_BADGE, countText } from "./numbers";
 import { presenceChip, roomPresence, typingPeople } from "./presence";
 import { unreadLabel, unreadShown } from "./room-list";
 import { screenMayRead, sectionsOfPath } from "#shared/sections";
+import { ORGANIZATION_PATH } from "#shared/paths";
 
 import type { SectionAccessMap } from "#shared/sections";
 import type { AvatarIndex } from "./avatars";

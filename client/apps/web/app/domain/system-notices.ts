@@ -5,6 +5,7 @@ import { useAdministrator } from "./access";
 import { holdsLogin } from "./accounts";
 import { useLiveRefresh } from "./events";
 import { sameKept } from "./same-kept";
+import { systemNoticeLine } from "./system-notice-text";
 import { untilText } from "./usage";
 
 import type { ClaudeAccountView, FallbackView } from "#shared/types";
@@ -69,21 +70,11 @@ export function systemNotices(accounts: readonly ClaudeAccountView[]): SystemNot
   });
 }
 
-const NODE_TOKEN_LINES = { gone: "side.status.token_gone", missing: "side.status.token_missing" } as const;
-
 /** What a system notice says: the account, then how long is left or that it has ended. */
 export function systemNoticeText(t: Translate, notice: SystemNotice, now: number): string {
-  const name = loginText(t, notice.accountName, notice.accountNumber);
-  const left = notice.stands === "ending" && notice.endsAt !== null ? notice.endsAt - now : 0;
-  const ending = left > 0 ? { name, time: untilText(t, left) } : null;
+  const left = notice.endsAt === null ? 0 : notice.endsAt - now;
 
-  if (notice.login === "here") {
-    return ending === null ? t("side.status.login_gone", { name }) : t("side.status.login_ending", ending);
-  }
-
-  if (ending !== null) return t("side.status.token_ending", ending);
-
-  return t(NODE_TOKEN_LINES[notice.stands === "missing" ? "missing" : "gone"], { name });
+  return systemNoticeLine(t, loginText(t, notice.accountName, notice.accountNumber), notice.login, notice.stands, left);
 }
 
 /** That the account runs on its token for the work nodes meanwhile, how long the token has left and the day it ends,

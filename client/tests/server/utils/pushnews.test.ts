@@ -55,7 +55,7 @@ describe("which news is worth ringing about", () => {
   // which rings as a room message; an item closing rings nothing of its own, and a device that
   // refused the kind it once was hears exactly what it heard before.
   test("a job's end is no kind of notification of its own", () => {
-    expect(PUSH_KIND_LIST.map((kind) => kind.id)).toEqual(["question", "room", "mail"]);
+    expect(PUSH_KIND_LIST.map((kind) => kind.id)).toEqual(["question", "room", "mail", "system"]);
     expect(readKinds("report,room")).toEqual(["room"]);
   });
 

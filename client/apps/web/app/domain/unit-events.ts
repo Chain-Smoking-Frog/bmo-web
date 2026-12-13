@@ -127,7 +127,7 @@ export function agencyEvent(data: Fields): BotEvent | null {
     return { id, at, type: "agency-background", chatId: number(work.roomId) ?? 0, messageId: null };
   }
 
-  if (kind === "account.changed") return { id, at, type: "agency-account", chatId: 0, messageId: null };
+  if (kind === "account.changed" || kind === "account-login-notice") return { id, at, type: "agency-account", chatId: 0, messageId: null };
 
   if (kind === "supervisor.changed" || kind === "role.changed" || kind === "repository.changed" || kind === "repository.deleted" || kind === "slot-request.changed") {
     return { id, at, type: "agency-catalogue", chatId: 0, messageId: null };

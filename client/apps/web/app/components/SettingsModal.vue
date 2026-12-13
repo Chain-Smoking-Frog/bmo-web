@@ -60,9 +60,10 @@
 import { useAdministrator, useSignedUser } from "~/domain/access";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useOpenings } from "bmo-ui/app/domain/openings";
-import { ORGANIZATION_PATH, organizationMovedAway, organizationTabNamed } from "~/domain/organization";
+import { organizationMovedAway, organizationTabNamed } from "~/domain/organization";
 import { SETTINGS_SECTIONS, openSettings, sectionOf, sectionsFor, settingsAsked, useSettings } from "~/domain/settings-dialog";
 import { useNarrow } from "bmo-ui/app/domain/screen";
+import { ORGANIZATION_PATH } from "#shared/paths";
 
 import type { NavigationMenuItem } from "@nuxt/ui";
 import type { Component } from "vue";

@@ -146,12 +146,13 @@
 <script setup lang="ts">
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { loginNumbers, loginText, nextLoginNumber } from "#shared/claude-logins";
-import { ACCOUNT_KINDS, ACCOUNTS_GROUP, SIGN_IN_KIND, accountLoginText, accountMark } from "~/domain/accounts";
+import { ACCOUNT_KINDS, SIGN_IN_KIND, accountLoginText, accountMark } from "~/domain/accounts";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { usePolling } from "~/domain/polling";
 import { chosenLead, unitLead, unitPath } from "~/domain/organization";
 import { accountOwnerLine } from "~/domain/supply";
 import { accountGroup } from "~/domain/usage";
+import { ACCOUNTS_GROUP } from "#shared/paths";
 
 import type { ClaudeAccountView, ClaudeLoginStarted } from "#shared/types";
 import type { UsageFiguresRead } from "~/domain/usage";

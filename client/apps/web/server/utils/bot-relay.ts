@@ -61,7 +61,8 @@ export const AGENCY_KINDS = [
   "slot-request.changed",
   "background-work.created",
   "background-work.ended",
-  "account.changed"
+  "account.changed",
+  "account-login-notice"
 ] as const;
 
 // The voice engine's kinds the screens read (its `docs/boundary-api.md`, 「Events」): a briefing taken in, ended, or

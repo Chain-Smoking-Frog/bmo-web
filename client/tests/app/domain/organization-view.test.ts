@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { ORGANIZATION_PATH } from "../../../apps/web/app/domain/organization";
 import { keptOrganizationAddress, organizationViewOf } from "../../../apps/web/app/domain/organization-view";
+import { ORGANIZATION_PATH } from "../../../apps/web/shared/paths";
 
 describe("the kept organisation view", () => {
   test("takes a node, its unit where it is a company's, and a page", () => {

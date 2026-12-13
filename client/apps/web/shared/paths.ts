@@ -4,6 +4,17 @@ import { exactMessageIdOf } from "./message-ids";
 
 import type { ExactMessageId } from "./types";
 
+export const ORGANIZATION_PATH = "/organization";
+
+/** The node of the administrator's tree standing for the platform itself, above every company, and the value of
+ * `?company=` that chooses it (docs/web.md, 「System and organisation」). */
+export const PLATFORM_NODE = "platform";
+
+// The name the accounts group answers to in an address: the organisation screen's credentials page with the platform chosen,
+// at that group (docs/web.md, 「System and organisation」, the credentials page).
+export const ACCOUNTS_GROUP = "accounts";
+export const ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PLATFORM_NODE}&tab=supply-credentials#${ACCOUNTS_GROUP}`;
+
 // Where a notification goes when it is pressed. The server writes these into a push and the
 // browser opens them, so both sides read the one set of rules rather than each spelling out
 // paths of its own.

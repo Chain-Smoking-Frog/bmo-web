@@ -18,6 +18,7 @@ import { useRosterCompanies } from "./roster";
 import { useSectionAccess, useSectionAccessReady } from "./section-access";
 import { useSupplyReader, useSupplyUnits } from "./supply";
 import { SETTINGS_QUERY } from "./settings-dialog";
+import { ORGANIZATION_PATH, PLATFORM_NODE } from "#shared/paths";
 
 import { AGENT_SECTIONS, agentSectionsRead } from "#shared/sections";
 
@@ -27,18 +28,12 @@ import { AGENT_SECTIONS, agentSectionsRead } from "#shared/sections";
 // order they stand in, what each is called and who may open it, the trees, and which scope and page the address
 // chooses.
 
-export const ORGANIZATION_PATH = "/organization";
-
 /** The key of the address the organisation chosen stands in, kept as the reader moves between tabs. */
 export const ORGANIZATION_KEY = "company";
 
 /** The key of the address a unit chosen in the tree stands in beside its company, kept as the reader moves between
  * tabs; absent where the company itself is chosen. */
 export const UNIT_KEY = "unit";
-
-/** The node of the administrator's tree standing for the platform itself, above every company, and the value of
- * `?company=` that chooses it (docs/web.md, 「System and organisation」). */
-export const PLATFORM_NODE = "platform";
 
 /** The node of every tree of a reader with a user standing for the reader's own link, and the value of `?company=`
  * that chooses it. */

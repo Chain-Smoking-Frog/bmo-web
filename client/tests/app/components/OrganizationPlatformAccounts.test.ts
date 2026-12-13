@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { ACCOUNTS_ADDRESS } from "../../../apps/web/app/domain/accounts";
-import { ORGANIZATION_TABS, PLATFORM_NODE, organizationLinkAddress } from "../../../apps/web/app/domain/organization";
+import { ORGANIZATION_TABS, organizationLinkAddress } from "../../../apps/web/app/domain/organization";
+import { ACCOUNTS_ADDRESS, PLATFORM_NODE } from "../../../apps/web/shared/paths";
 
 // The platform's own keys and Claude accounts on the organisation screen's supply tab with the platform chosen, and the
 // way a key is set, read from the files that ship (docs/web.md, 「System and organisation」, the supply tab).

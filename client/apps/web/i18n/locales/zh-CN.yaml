@@ -375,15 +375,18 @@ push:
     question: "条目 #{id} 的 Job 提问"
     question_titled: "#{id} {title} · Job 提问"
     room_bundled: "{room} · {n}条新消息"
+    system: 重要 · 系统通知
   label:
     mail: 新邮件
     question: Job 提问
     room: 房间消息
+    system: 系统通知
   message:
     mail: 收件箱收到新邮件且尚未读取时通知。被过滤器移走或标为已读的邮件不会通知。
     room: 通知主管发到房间的消息和报告。正在查看该房间时不通知，同一房间的消息合并为一条。
     room_line: "{sender}: {line}"
     question: Job 正停下等待回答，1分钟后将采用推荐答案。可以在控制台暂停计时器。
+    system: Claude 账号的登录或节点令牌即将过期或无法使用时通知。仅通知平台管理员的设备。
     test_body: 通知将发送到此设备。
     test_nowhere: 没有设置接收通知的设备，因此未发送。
     test_sent: "已发送到{n}台设备。"

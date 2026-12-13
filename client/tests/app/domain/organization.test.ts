@@ -2,10 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import {
   ORGANIZATION_GROUPS,
-  ORGANIZATION_PATH,
   ORGANIZATION_TABS,
   PERSON_NODE,
-  PLATFORM_NODE,
   administratorTreeUnits,
   branchesAbove,
   chosenOrganization,
@@ -42,6 +40,7 @@ import type { OrganizationReader, UnitBranch, UnitPlace, UnitStanding } from "..
 import type { SideNode } from "bmo-ui/app/domain/side-parts";
 import { SETTINGS_SECTIONS, sectionsFor } from "../../../apps/web/app/domain/settings-dialog";
 import { SCREENS, tabAddress } from "../../../apps/web/app/domain/screens";
+import { ORGANIZATION_PATH, PLATFORM_NODE } from "../../../apps/web/shared/paths";
 
 // The settings dialog holds what a person sets for themselves alone, their own apps and skills and the voice briefing
 // among it, and the organisation screen what is set for other people and for the reader's own link of the delegation

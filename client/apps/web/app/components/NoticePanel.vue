@@ -185,10 +185,9 @@
 </template>
 
 <script setup lang="ts">
-import { roomRoute } from "#shared/paths";
+import { ACCOUNTS_ADDRESS, roomRoute } from "#shared/paths";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useNowSeconds } from "bmo-ui/app/domain/time";
-import { ACCOUNTS_ADDRESS } from "~/domain/accounts";
 import { copyText } from "~/domain/copy";
 import { useComposerCall, useDraftSeed } from "~/domain/drafts";
 import { waitEnded } from "~/domain/held-items";

@@ -1,5 +1,6 @@
 import { loginNumbers, loginText } from "#shared/claude-logins";
-import { ORGANIZATION_PATH, PERSON_NODE, PLATFORM_NODE } from "./organization";
+import { PERSON_NODE } from "./organization";
+import { ORGANIZATION_PATH } from "#shared/paths";
 import { AUTO_LABEL } from "./agent-settings";
 import { untilText } from "./usage";
 
@@ -11,10 +12,6 @@ import type { Translate } from "#shared/wording";
 // reached and how its login stands; nothing here has a credential to show, because nothing the bot
 // answers with carries one.
 
-// The name the accounts group answers to in an address: the organisation screen's credentials page with the platform chosen,
-// at that group (docs/web.md, 「System and organisation」, the credentials page).
-export const ACCOUNTS_GROUP = "accounts";
-export const ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PLATFORM_NODE}&tab=supply-credentials#${ACCOUNTS_GROUP}`;
 // A member's own logins: the credentials page with their own node chosen (docs/web.md, 「System and organisation」).
 export const OWN_ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PERSON_NODE}&tab=supply-credentials`;
 

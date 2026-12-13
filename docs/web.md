@@ -7425,6 +7425,15 @@ Four bounds keep it from growing forever.
   the slide, which the compositor runs alone, is not held back by it. What the server draws or the page hydrates
   stands at once. The sidebar's drawer, a lazy component of the library's, is resolved once the page stands, so the
   first press mounts it at once like every later one.
+- **The notices tab of a platform administrator begins with the system's notices:** a Claude login near its end or
+  ended, and an account's token for the work nodes near its end, gone or never made, each saying the account and how it
+  stands, with the command that puts it right on a line that copies and a link to the accounts. They are worked out from
+  the accounts as they stand (`GET /api/fallback`), read again on agency's login ends and every few minutes, so one
+  leaves once its login is signed in again. A system notice is always important and wears a filled star that is no
+  button.
+- **The reader marks any other notice important** by its star; marked rows stand first under their own heading, and the
+  count does not change. The marks are kept per account in the tab state `notice-marks`, and writing them drops the
+  marks of notices no longer listed.
 - **The notices tab lists the questions put to the reader,** the owner's to him and a member's to them, each opening
   their own room where it is answered, **and the checks left to the reader:** an item whose work is done and whose
   rest only its reader can look at, decide or do is closed, not held, and the supervisor that took its report leaves
@@ -7439,7 +7448,8 @@ Four bounds keep it from growing forever.
   link to the item waited on and marked once it came or can no longer come; a member reads the holds of their own
   items alone. A held item is no question and carries no reply button. **Each notice not yet read wears a dot,** and the count
   — on the tab, on the folded strip's notices icon and on the narrow screen's panel button — is the unread
-  notices alone: the questions, the checks and the held items whose every awaited moment has ended. It reads
+  notices alone: the system's notices, the questions, the checks and the held items whose every awaited moment has
+  ended. It reads
   nothing until the reader's kept marks have come. **A read-all button** marks every notice in the list read: the
   dots and the count go at once, the notices stay in the list, and a notice says how many were marked.
   The marks are kept per account in the tab state `notice-reads`, read once for the page, so another tab or
@@ -11947,10 +11957,11 @@ so a reader sees and does what their own account may alone, and the agency's wor
 - **A notification comes even when the console is not watched.** An installed app or a browser, even with the tab
   closed — the browser receives a notification not on the screen but in the service worker, so even with the console
   not up the worker wakes and stands the notification.
-- **Three things are notified.** What a job asked, what an agent said in a room, and new mail in one of the
-  console's mail accounts (the mail unit's documents). Split because the owner acts differently on each — a question stands a job
+- **Four things are notified.** What a job asked, what an agent said in a room, new mail in one of the
+  console's mail accounts (the mail unit's documents), and the system's news, a Claude login or its node token that
+  needs signing in. Split because the owner acts differently on each — a question stands a job
   stopped and goes to the recommendation in a minute, a room message is an agent speaking where they may not be looking,
-  and mail is someone outside writing in. A newly attached device receives all three: since they said they want room notifications by browser, none is quietly excluded; instead what to
+  mail is someone outside writing in, and a login is signed in by a command on the host. A newly attached device receives all four: since they said they want room notifications by browser, none is quietly excluded; instead what to
   receive is turned off per device in the settings' 알림 section. A phone questions only, a desk all, and so on.
 - **A job's end rings nothing of its own.** A job's report is written to the chat agent in English, and reaches the owner only as
   the chat agent's own Korean answer in its room (the agency's `docs/worker-language.md`), which rings as a room message. An item closing is
@@ -11987,6 +11998,12 @@ so a reader sees and does what their own account may alone, and the agency's wor
 - **A question names its item by number and title together** in the notification's title, then what it asked. A
   number alone says nothing on a lock screen to somebody who does not keep every number in mind; a question whose
   item cannot be read names the number alone.
+- **A login's end rings the platform administrators' devices.** The console is the consumer of the login ends agency
+  publishes, `account.changed` from its server and `account-login-notice` from its TypeScript side, both read off its
+  `GET /events` by a plugin of the built console alone, resumed after the last event read while this server runs. The
+  notification says in the console's own words the account and how long its login or node token has left, or that it
+  has ended or is missing; a later one of the same login replaces the earlier in the tray, and pressing it opens the
+  accounts. Agency's words and command are not carried, and nothing is said in a room.
 - **Each kind declares itself.** A kind carries its own name, its note in the settings' 알림 section, whether a new device
   receives it, and the path that rings it; the 알림 section and the delivery filter read the list of kinds and
   nothing else, so a kind added later changes no file but its own and that list. The two kinds of the bot's stream
@@ -12046,7 +12063,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
   A window on a screen of another density registers the worker again under its own.
 - **A subscription binds to the logged-in account.** One device is one subscription, and that line belongs to the account
   that made it. A browser not logged in cannot subscribe, so there is no road for just anyone to receive room content.
-  What a notification carries is only a question a job put to them, the first line an agent said in a room with the room and the speaker, and for mail the account, the sender and the subject — never a mail's
+  What a notification carries is only a question a job put to them, the first line an agent said in a room with the room and the speaker, for mail the account, the sender and the subject, and for the system's news the login's name and how it stands — never a mail's
   body, this machine's paths, tokens or an agent's insides. The carried content itself is sealed with a key the browser made so the push service in
   between cannot read it.
 - **A subscription another account holds stays that account's.** Subscribing with an endpoint already bound to

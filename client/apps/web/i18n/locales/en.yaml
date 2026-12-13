@@ -375,15 +375,18 @@ push:
     question: "Question from the Job for item #{id}"
     question_titled: "#{id} {title} · Question from the Job"
     room_bundled: "{room} · {n} new messages"
+    system: Important · System notice
   label:
     mail: New mail
     question: Job questions
     room: Room messages
+    system: System notices
   message:
     mail: "Notifies you when new mail arrives in the inbox and is still unread. Mail moved by a filter or marked as read isn't notified."
     room: "Notifies you of messages and reports supervisors send to rooms. Nothing is sent while you're viewing that room, and messages from one room are bundled into one."
     room_line: "{sender}: {line}"
     question: "The Job has stopped to wait for an answer, and after 1 minute the recommended answer is chosen. You can pause the timer in the console."
+    system: "Notifies you when a Claude account's login or node token is about to expire or can no longer be used. Only platform administrators' devices are notified."
     test_body: Notifications will arrive on this device.
     test_nowhere: "No device is set to receive notifications, so nothing was sent."
     test_sent: "Sent to {n} devices."

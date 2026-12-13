@@ -585,6 +585,8 @@
   notice out of the count; it stays in the list. Never 전체 읽음, 일괄 읽음 or 모두 확인, which is 확인 완료's.
 - marking a notice in the side panel's notices tab as important → 중요 표시: the star 중요 표시, the mark a system
   notice always carries 중요, and 중요 표시를 저장하지 못했습니다 where it could not be kept. Never 별표, 즐겨찾기 or 고정.
+- the push kind of the system's news, a login to sign in again → 시스템 알림: the switch 시스템 알림, the notification's
+  title 중요 · 시스템 알림. Never 시스템 메시지 or 경고.
 - what the system itself tells in that tab → 시스템: the heading 시스템, `{name} 로그인이 {time} 만료돼요` or 로그인이
   만료됐어요 of a Claude account, its token for the work nodes → 노드용 토큰, the command shown → 서버에서 실행할 명령
   with 명령 복사 and 명령을 복사했어요, and the way to the accounts → 계정 화면 열기. Never 호스트 or 갱신.

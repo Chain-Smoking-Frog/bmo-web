@@ -35,7 +35,7 @@ const endpoints = (rows: { endpoint: string }[]) => rows.map((row) => row.endpoi
 
 test("a device hears every kind it has not refused, a kind added since it subscribed among them", async () => {
   // A refusal of a kind since retired is no longer named, and the room kind came after all of them.
-  expect((await devicesOf("owner")).map((device) => device.kinds)).toEqual([["question", "room", "mail"], ["question", "room", "mail"], ["room", "mail"]]);
+  expect((await devicesOf("owner")).map((device) => device.kinds)).toEqual([["question", "room", "mail", "system"], ["question", "room", "mail", "system"], ["room", "mail", "system"]]);
 });
 
 test("a kind reaches every device that has not refused it", async () => {
@@ -52,10 +52,10 @@ test("the test ring reaches every device of the account and no other, whatever t
 });
 
 test("a device saying what it wants is stored as what it refuses", async () => {
-  await saveDevice({ user: "owner", endpoint: "https://push/phone", p256dh: "k", auth: "a", kinds: ["mail", "room"], now: 5 });
+  await saveDevice({ user: "owner", endpoint: "https://push/phone", p256dh: "k", auth: "a", kinds: ["mail", "room", "system"], now: 5 });
 
   expect(await useWebSql().get("SELECT refused FROM web_push_devices WHERE endpoint = $1", "https://push/phone")).toEqual({ refused: "question" });
-  expect((await devicesOf("owner"))[0]!.kinds).toEqual(["room", "mail"]);
+  expect((await devicesOf("owner"))[0]!.kinds).toEqual(["room", "mail", "system"]);
 });
 
 test("a subscription another account holds is not moved to the one asking, and stays as it was", async () => {
@@ -119,8 +119,8 @@ test("an endpoint is a push service's address on the open internet", () => {
 
 test("the kinds asked for, heard and refused", () => {
   expect(askedKinds(undefined)).toEqual(newDevicePushKinds());
-  expect(newDevicePushKinds()).toEqual(["question", "room", "mail"]);
+  expect(newDevicePushKinds()).toEqual(["question", "room", "mail", "system"]);
   expect(askedKinds(["mail", "weather", "mail"])).toEqual(["mail"]);
-  expect(receivedKinds(["question", "mail"])).toEqual(["room"]);
-  expect(refusedKinds(["question", "mail"])).toEqual(["room"]);
+  expect(receivedKinds(["question", "mail"])).toEqual(["room", "system"]);
+  expect(refusedKinds(["question", "mail"])).toEqual(["room", "system"]);
 });

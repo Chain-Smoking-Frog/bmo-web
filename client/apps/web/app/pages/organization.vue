@@ -236,9 +236,7 @@ import {
   COMPANY_ICON,
   LINK_NODES,
   ORGANIZATION_KEY,
-  ORGANIZATION_PATH,
   PERSON_NODE,
-  PLATFORM_NODE,
   UNIT_KEY,
   chosenOrganization,
   companyOfNode,
@@ -268,6 +266,7 @@ import { ensureSectionAccess, useSectionAccess, useSectionAccessReady } from "~/
 import { PERSON_PANE_KEY } from "~/domain/person-panes";
 import { TAB_ADD_ICON, sectionAdd } from "~/domain/tab-create";
 import { AGENT_SECTIONS, mayRead, mayWrite } from "#shared/sections";
+import { ORGANIZATION_PATH, PLATFORM_NODE } from "#shared/paths";
 
 import type { AgentTab, SettingsEntry, SettingsHit } from "~/domain/agent-settings";
 import type { LinkNode, OrganizationTab, TreeDrop } from "~/domain/organization";

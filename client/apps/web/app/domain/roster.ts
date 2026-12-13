@@ -1,8 +1,7 @@
 import { matchFields } from "bmo-ui/shared/search";
 
 import { ROSTER_ROLES, ROSTER_STATES } from "#shared/roster";
-
-import { ORGANIZATION_PATH } from "./organization";
+import { ORGANIZATION_PATH } from "#shared/paths";
 
 import type { RosterAsk, RosterDetail, RosterPerson, RosterRole, RosterRun, RosterState, RosterUnit } from "#shared/roster";
 import type { ComputedRef, Ref } from "vue";

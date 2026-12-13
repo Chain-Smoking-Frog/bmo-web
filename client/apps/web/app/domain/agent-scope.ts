@@ -4,9 +4,10 @@
 // company or a unit of one — and a row added at a node is filed under it. The address is the whole of what decides
 // the scope, so the list components read it here rather than being handed it.
 
-import { ORGANIZATION_KEY, PERSON_NODE, PLATFORM_NODE, UNIT_KEY } from "./organization";
+import { ORGANIZATION_KEY, PERSON_NODE, UNIT_KEY } from "./organization";
 
 import { useSignedUser } from "~/domain/access";
+import { PLATFORM_NODE } from "#shared/paths";
 
 import type { LocationQuery } from "vue-router";
 
