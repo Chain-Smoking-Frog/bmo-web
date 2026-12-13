@@ -23,7 +23,7 @@ const ROAD = { provider: "claude-code", model: "claude-opus-5-5", effort: "high"
 const READER = 1;
 const SUPERVISOR = {
   name: "agent-a", label: null, ownerAccount: READER, aliases: null, icon: null, sessionScope: "agent", turnShape: "window", brainFolder: null,
-  repository: null, ...ROAD, warming: {}, foldRatio: 0.8, gates: null, voice: null, sampling: null, seeded: false, resetPoint: null
+  repository: null, ...ROAD, warming: {}, foldRatio: 0.8, gates: null, voice: null, sampling: null, seeded: false, resetPoint: null, roads: [], roadInUse: 0
 };
 // A supervisor on another provider, which answers through the rest, and one filed under another account.
 const OTHER_ROAD = { ...SUPERVISOR, name: "agent-b", provider: "deepseek", model: "deepseek-v4-pro" };

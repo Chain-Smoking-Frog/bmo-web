@@ -3391,6 +3391,7 @@ agents:
     most_runs_of: "地址 {number} 的并发请求"
     provider_models: "模型"
     road_new: "新路径"
+    road_in_use: "正在使用"
     road_account: "账号或密钥"
     road_account_none: "交给供给决定"
     road_advisor: "顾问 {advisor}"
@@ -3717,7 +3718,7 @@ agents:
     provider_key_line: "按名称选择保存在密钥库中的密钥。"
     provider_addresses_line: "并发请求留空表示不限制。"
     provider_delete_confirm: "要删除此提供方吗？"
-    roads_hint: "运行从上往下走第一条能应答的路径。只有上面的路径明确无法使用时才用下面的：提供方已关闭、没有密钥、余额或登录，或因访问或额度被阻止；运行遇到错误不会换路径。每条路径可以指定一个 Claude 账号或供给密钥。"
+    roads_hint: "先走正在使用的路径，它被阻止时从上往下使用其他路径。\n点“立即使用”不会改变顺序。"
     account_secret_hint: "密钥在密钥库中保存的名称。密钥本身不在这里输入。"
     account_workspace_hint: "留空时，请求记在该密钥的默认工作区。"
     account_owner_hint: 账号归所选组织所有。

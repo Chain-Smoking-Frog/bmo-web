@@ -1,7 +1,7 @@
 <template>
   <!-- A supervisor's own settings as a block of its settings form (docs/web.md, 「Agent management screen」, the supervisors tab):
-       its label, its name tag, the names it is called by in a room — where its profile does not hold them — its road,
-       its warming on its road's provider, its compaction threshold and the repository its TODO items go to. Every change waits for the form's one save; a refusal stands under the field
+       its label, its name tag, the names it is called by in a room — where its profile does not hold them — its roads,
+       its warming on the provider of the road in use, its compaction threshold and the repository its TODO items go to. Every change waits for the form's one save; a refusal stands under the field
        it names, every field kept as written. -->
   <div class="flex min-w-0 flex-col gap-4">
     <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
@@ -23,11 +23,16 @@
       <CallNamesField v-model="draft.callNames" />
     </UFormField>
 
-    <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :refusal="refusal" :disabled="busy" :runs-as-owner="props.supervisor.runsAsOwner" data-supervisor-road-field />
-
-    <!-- Its roads in their order, the road above first, each naming its account; each change is the agency's at once,
-         and its first road stands above as the agency answers it. -->
-    <AgentRoads :name="props.supervisor.name" :line="SUPERVISOR_LINE" :roads="props.supervisor.roads" :account="props.supervisor.ownerAccount" @changed="(roads) => void roadsChanged(roads)" />
+    <!-- Its roads by rank, each naming its account; each change is the agency's at once. -->
+    <AgentRoads
+      :name="props.supervisor.name"
+      :line="SUPERVISOR_LINE"
+      :roads="props.supervisor.roads"
+      :in-use="props.supervisor.roadInUse"
+      :runs-as-owner="props.supervisor.runsAsOwner"
+      :account="props.supervisor.ownerAccount"
+      @changed="() => void roadsChanged()"
+    />
 
     <!-- The road the researches it asks go out on: the research agents' own, its own roads, or one chosen here, whose
          provider and model open under the choice. -->
@@ -48,7 +53,7 @@
 
     <UFormField :label="$t('agents.label.column_warming')" name="warming" :error="errorAt('warming')">
       <div class="flex flex-col divide-y divide-default">
-        <div v-for="entry in roadOf(draft)" :key="entry.provider" class="flex min-h-10 items-center justify-between gap-3">
+        <div v-for="entry in warmingRoads" :key="entry.provider" class="flex min-h-10 items-center justify-between gap-3">
           <span class="text-sm text-toned">{{ providerWord(providers, entry.provider) }}</span>
           <USwitch
             :model-value="draft.warming[entry.provider] === true"
@@ -68,7 +73,7 @@
           :max="100"
           :step="1"
           :digits="3"
-          :unit="markedDefault($t, '%', isDefaultThreshold(draft.threshold, defaultThreshold(providers, draft.road.provider === '' ? null : draft.road.provider)))"
+          :unit="markedDefault($t, '%', isDefaultThreshold(draft.threshold, defaultThreshold(providers, roadInUse?.provider ?? null)))"
           :disabled="busy"
           :aria-label="$t('agents.label.column_threshold')"
         />
@@ -85,10 +90,10 @@
 <script setup lang="ts">
 import { useFormPart, useOpenedWith } from "bmo-ui/app/domain/form-save";
 
-import { defaultThreshold, emptyRoad, fractionOf, isDefaultThreshold, markedDefault, percentOf, providerWord, refusalOf, RESEARCH_LINE, ROAD_FIELDS, SUPERVISOR_LINE, useProviders } from "~/domain/axes";
+import { defaultThreshold, emptyRoad, fractionOf, isDefaultThreshold, markedDefault, percentOf, providerWord, refusalOf, RESEARCH_LINE, SUPERVISOR_LINE, useProviders } from "~/domain/axes";
 import { sameValue } from "~/domain/form-values";
 
-import type { AgentRoadView, RepositoryView, ResearchRoadKind, ResearchRoadView, RoadView, SupervisorView } from "#shared/axes";
+import type { RepositoryView, ResearchRoadKind, ResearchRoadView, RoadView, SupervisorView } from "#shared/axes";
 
 // `callNames` stands the names it is called by among its fields; the reader's own BMO holds them in its profile instead.
 const props = withDefaults(defineProps<{ supervisor: SupervisorView; callNames?: boolean }>(), { callNames: true });
@@ -98,7 +103,7 @@ const { t } = useI18n();
 const { data: providers } = useProviders();
 const { data: repositories } = useFetch<RepositoryView[]>("/api/repositories", { key: "repositories", lazy: true, server: false });
 
-const FIELDS = new Set(["label", "nameTag", "aliases", "warming", "foldRatio", "repository", "researchRoad", ...ROAD_FIELDS]);
+const FIELDS = new Set(["label", "nameTag", "aliases", "warming", "foldRatio", "repository", "researchRoad"]);
 
 interface Draft {
   label: string;
@@ -106,8 +111,6 @@ interface Draft {
   nameTag: string;
   // The names it is called by, in its row's order.
   callNames: string[];
-  // Its road, one whose provider is empty where it names none.
-  road: RoadView;
   warming: Record<string, boolean>;
   threshold: number;
   repository: string;
@@ -119,7 +122,6 @@ function draftOf(supervisor: SupervisorView): Draft {
     label: supervisor.label,
     nameTag: supervisor.nameTag ?? "",
     callNames: (supervisor.aliases ?? "").split(",").map((name) => name.trim()).filter((name) => name !== ""),
-    road: { ...(supervisor.road ?? emptyRoad()) },
     warming: { ...supervisor.warming },
     threshold: percentOf(supervisor.foldRatio),
     repository: supervisor.repository ?? "",
@@ -133,10 +135,9 @@ const busy = ref(false);
 const refusal = ref<{ field: string | null; text: string } | null>(null);
 
 const repositoryItems = computed(() => (repositories.value ?? []).map((one) => ({ label: one.label, value: one.name, description: one.name })));
+const roadInUse = computed(() => props.supervisor.roads[props.supervisor.roadInUse]);
 // The road its warming is switched on, none while it names none.
-function roadOf(held: Draft): RoadView[] {
-  return held.road.provider === "" ? [] : [held.road];
-}
+const warmingRoads = computed(() => (roadInUse.value === undefined ? [] : [roadInUse.value]));
 
 const researchRoadItems = computed(() => [
   { label: markedDefault(t, t("agents.label.research_road_agent"), true), value: "agent" as const },
@@ -169,8 +170,6 @@ function changed(): Record<string, unknown> {
   if (draft.value.label.trim() !== saved.value.label) body.label = draft.value.label.trim();
   if (draft.value.nameTag.trim() !== saved.value.nameTag) body.nameTag = draft.value.nameTag.trim() === "" ? null : draft.value.nameTag.trim();
   if (props.callNames && !sameValue(draft.value.callNames, saved.value.callNames)) body.aliases = draft.value.callNames;
-  // A road is sent whole once it names its provider and model.
-  if (!sameValue(draft.value.road, saved.value.road) && draft.value.road.model !== "") body.road = draft.value.road;
   if (!sameValue(draft.value.warming, saved.value.warming)) body.warming = draft.value.warming;
   if (draft.value.threshold !== saved.value.threshold) body.foldRatio = fractionOf(draft.value.threshold);
   if (draft.value.repository !== saved.value.repository) body.repository = draft.value.repository === "" ? null : draft.value.repository;
@@ -183,15 +182,12 @@ function changed(): Record<string, unknown> {
   return body;
 }
 
-// A change of its roads reads the supervisor again, so its first road stands above as the list now holds it; a field
-// of its own the form holds unsaved is kept.
-async function roadsChanged(_roads: AgentRoadView[]): Promise<void> {
+// A change of its roads reads the supervisor again, so what follows the road in use stands as the list now holds it;
+// a field of its own the form holds unsaved is kept.
+async function roadsChanged(): Promise<void> {
   const answered = await $fetch<SupervisorView>(`/api/supervisors/${encodeURIComponent(props.supervisor.name)}`).catch(() => null);
 
-  if (answered === null) return;
-
-  draft.value = { ...draft.value, road: { ...(answered.road ?? emptyRoad()) } };
-  emit("saved", answered);
+  if (answered !== null) emit("saved", answered);
 }
 
 async function save(): Promise<boolean> {

@@ -1,16 +1,17 @@
 <template>
   <!-- A supervisor's roads (docs/web.md, 「Agent management screen」, the supervisors; the agency's
        docs/role-agents.md, 「An agent's roads」, and its docs/provider-order.md, 「A row's roads, in their order」): the
-       roads in the order a run asks them, its own road first, each carried to another place by its drag handle or put
-       first at once by its use-now button, which the next run then goes out on, its credential chosen beside it where the
-       owner may name one of its provider, and taken away by its remove button; a road added at the end under them. A
+       roads by rank, its own road first, each carried to another place by its drag handle or put in use by its use-now
+       button, which leaves the rank as it is and which the next run then goes out on, the road in use marked, its
+       credential chosen beside it where the owner may name one of its provider, and taken away by its remove button; a
+       road added at the end under them. A
        road names the credential it goes out on — a Claude account, a subscription login or an API key, on Claude Code,
        or a gateway road's key — from those the agency answers the row's owner may name (the agency's docs/supply.md,
        「A road naming a credential」), so a list may run one subscription, one key, another subscription, another key. Each change is the agency's at
        once, one road at a time, and the list as it answers stands; the dialog's own save does not wait on it. -->
   <section class="flex min-w-0 flex-col gap-2" data-agent-roads :aria-busy="busy">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.label.roads") }}</h3>
-    <p class="text-sm text-muted">{{ $t("agents.message.roads_hint") }}</p>
+    <p class="whitespace-pre-line break-keep text-sm text-muted">{{ $t("agents.message.roads_hint") }}</p>
 
     <SortableList
       v-if="roads.length > 0"
@@ -36,8 +37,9 @@
             data-agent-road-account
             @update:model-value="(value: string) => void accountPicked(index, value)"
           />
+          <UBadge v-if="index === inUse" color="primary" variant="soft" :label="$t('agents.label.road_in_use')" data-agent-road-in-use />
           <UButton
-            v-if="index > 0"
+            v-else
             size="sm"
             color="neutral"
             variant="soft"
@@ -46,7 +48,7 @@
             :aria-label="$t('agents.aria.road_use_now', { road: wordsOf(item as AgentRoadView) })"
             :disabled="busy"
             data-agent-road-use-now
-            @click="void moved(index, 0)"
+            @click="void used(index)"
           />
           <IconButton
             size="sm"
@@ -61,9 +63,13 @@
     </SortableList>
     <EmptyState v-else data-agent-roads-none :text="$t('agents.message.roads_none')" />
 
+    <!-- A supervisor that runs as the owner's own user, holding a road on a provider whose engine is not the owner's:
+         any road of the list may answer its turns. -->
+    <p v-for="outside in outsideProviders" :key="outside" role="note" class="whitespace-pre-line break-words break-keep text-sm text-warning">{{ $t("agents.message.road_outside_owner", { provider: outside }) }}</p>
+
     <div class="flex min-w-0 flex-col gap-2 rounded-md border border-dashed border-default p-2" data-agent-road-new>
       <span class="text-sm text-muted">{{ $t("agents.label.road_new") }}</span>
-      <RoadField v-model="draft" :line="props.line" :disabled="busy" />
+      <RoadField v-model="draft" :line="props.line" :disabled="busy" :runs-as-owner="props.runsAsOwner" />
       <UFormField v-if="credentialsOf(draft.provider).length > 0" :label="$t('agents.label.road_account')" name="account">
         <ChoiceSelect v-model="draftAccount" :items="credentialItems(draft.provider, null)" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" data-agent-road-new-account />
       </UFormField>
@@ -78,6 +84,7 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
+import { useProviders } from "~/domain/axes";
 import { credentialLabel, credentialNumbers, credentialOwner, credentialReason } from "~/domain/credentials";
 
 import type { AgentRoadView, RoadView } from "#shared/axes";
@@ -89,6 +96,10 @@ interface Props {
   // The line the row's runs go out on, which a road must carry.
   line: string;
   roads: AgentRoadView[];
+  // The place in `roads` of the road in use.
+  inUse: number;
+  // Whether the supervisor runs as the owner's own user on this machine.
+  runsAsOwner: boolean;
   // The person the row is filed under, whose credentials its roads may name where an administrator reads another
   // person's row; none for the reader's own rows and the platform's.
   account?: number | null;
@@ -96,8 +107,8 @@ interface Props {
 
 const props = defineProps<Props>();
 
-// The roads as the agency answers them after each change.
-const emit = defineEmits<{ changed: [roads: AgentRoadView[]] }>();
+// The roads, and the place of the one in use, as the agency answers them after each change.
+const emit = defineEmits<{ changed: [roads: AgentRoadView[], roadInUse: number] }>();
 
 // The choice that names no credential and leaves it to the supply. No credential's reference starts with a colon: an
 // account's id holds none, and a key's starts with `key:`.
@@ -119,12 +130,25 @@ const { data: credentials } = useFetch<CredentialsView>("/api/credentials", {
 const busy = ref(false);
 const failed = ref("");
 const roads = ref<AgentRoadView[]>([...props.roads]);
+const inUse = ref(props.inUse);
+const { data: providers } = useProviders();
 const draft = ref<RoadView>(emptyRoad());
 const draftAccount = ref(NONE);
 
 watch(
   () => props.roads,
   (next) => (roads.value = [...next])
+);
+
+watch(
+  () => props.inUse,
+  (next) => (inUse.value = next)
+);
+
+// The words of the listed roads' providers whose engine is not the owner's own, for a supervisor that runs as the
+// owner's user; none otherwise, and none while the provider list is not read.
+const outsideProviders = computed(() =>
+  props.runsAsOwner ? (providers.value ?? []).filter((one) => !one.ownersEngine && roads.value.some((road) => road.provider === one.name)).map((one) => one.label) : []
 );
 
 // A credential chosen for the new road is its provider's alone, so another provider chosen lets it go.
@@ -200,7 +224,12 @@ function keyOf(road: unknown): string {
   return `${held.provider}/${held.account ?? ""}/${held.model}/${held.effort ?? ""}`;
 }
 
-async function changed(call: () => Promise<{ roads: AgentRoadView[] }>): Promise<void> {
+interface RoadsAnswer {
+  roads: AgentRoadView[];
+  roadInUse: number;
+}
+
+async function changed(call: () => Promise<RoadsAnswer>): Promise<void> {
   busy.value = true;
   failed.value = "";
 
@@ -208,7 +237,8 @@ async function changed(call: () => Promise<{ roads: AgentRoadView[] }>): Promise
     const answer = await call();
 
     roads.value = [...answer.roads];
-    emit("changed", answer.roads);
+    inUse.value = answer.roadInUse;
+    emit("changed", answer.roads, answer.roadInUse);
   } catch (error) {
     failed.value = failureText(error, t("agents.error.road_failed"));
   } finally {
@@ -225,7 +255,7 @@ async function added(): Promise<void> {
   const account = credentialsOf(road.provider).length > 0 ? picked(draftAccount.value) : null;
 
   await changed(() =>
-    $fetch<{ roads: AgentRoadView[] }>(at(), {
+    $fetch<RoadsAnswer>(at(), {
       method: "POST",
       body: { provider: road.provider, account, model: road.model, effort: road.effort, thinking: road.thinking, answerTokens: road.answerTokens, advisor: road.advisor }
     })
@@ -237,22 +267,31 @@ async function added(): Promise<void> {
 }
 
 async function accountPicked(index: number, value: string): Promise<void> {
-  await changed(() => $fetch<{ roads: AgentRoadView[] }>(at(`/${index}`), { method: "PATCH", body: { account: picked(value) } }));
+  await changed(() => $fetch<RoadsAnswer>(at(`/${index}`), { method: "PATCH", body: { account: picked(value) } }));
   if (failed.value !== "") roads.value = [...props.roads];
 }
 
+async function used(index: number): Promise<void> {
+  await changed(() => $fetch<RoadsAnswer>(at(`/${index}/use`), { method: "POST" }));
+}
+
 async function removed(index: number): Promise<void> {
-  await changed(() => $fetch<{ roads: AgentRoadView[] }>(at(`/${index}`), { method: "DELETE" }));
+  await changed(() => $fetch<RoadsAnswer>(at(`/${index}`), { method: "DELETE" }));
 }
 
 // The list stands in its new order at once, and goes back to the agency's where the move is refused.
 async function moved(from: number, to: number): Promise<void> {
   const next = [...roads.value];
+  const held = next[inUse.value]!;
   const [road] = next.splice(from, 1);
 
   next.splice(to, 0, road!);
   roads.value = next;
-  await changed(() => $fetch<{ roads: AgentRoadView[] }>(at(`/${from}/move`), { method: "POST", body: { to } }));
-  if (failed.value !== "") roads.value = [...props.roads];
+  inUse.value = next.indexOf(held);
+  await changed(() => $fetch<RoadsAnswer>(at(`/${from}/move`), { method: "POST", body: { to } }));
+  if (failed.value !== "") {
+    roads.value = [...props.roads];
+    inUse.value = props.inUse;
+  }
 }
 </script>

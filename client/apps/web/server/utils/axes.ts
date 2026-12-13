@@ -193,8 +193,9 @@ export function supervisorViewOf(supervisor: Supervisor, answerer: string | null
     defaultAnswerer: supervisor.name === answerer,
     seeded: supervisor.seeded,
     repository: supervisor.repository,
-    road: roadOf(supervisor),
+    road: roadOf(supervisor.roads[supervisor.roadInUse]),
     roads: agentRoadsOf(supervisor.roads),
+    roadInUse: supervisor.roadInUse,
     warming,
     foldRatio: supervisor.foldRatio,
     researchRoad: researchRoadOf(supervisor.researchRoad)
@@ -597,35 +598,45 @@ export async function removeRole(name: string, madeFor: H3Event): Promise<void> 
 /** The roads a supervisor holds after the change, as the agency answered it. */
 export interface RoadsChanged {
   roads: AgentRoadView[];
+  roadInUse: number;
 }
+
+const roadsChangedOf = (supervisor: Supervisor): RoadsChanged => ({ roads: agentRoadsOf(supervisor.roads), roadInUse: supervisor.roadInUse });
 
 /** One road added to a supervisor's list at `position`, last where none is named (the agency's
  * `docs/supervisors.md`). */
 export async function addRoad(name: string, road: Schemas["RoadAdd"], madeFor?: H3Event): Promise<RoadsChanged> {
   const answer = await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads", { params: { path: { supervisorName: name } }, body: road }), { fields: ROAD_REFUSALS });
 
-  return { roads: agentRoadsOf(answer.roads) };
+  return roadsChangedOf(answer);
 }
 
 /** The road at `position` of a supervisor's list changed by the fields named. */
 export async function changeRoad(name: string, position: number, change: Schemas["RoadChange"], madeFor?: H3Event): Promise<RoadsChanged> {
   const answer = await agencyCall(agency(madeFor).PATCH("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: name, position } }, body: change }), { fields: ROAD_REFUSALS });
 
-  return { roads: agentRoadsOf(answer.roads) };
+  return roadsChangedOf(answer);
 }
 
 /** The road at `position` of a supervisor's list removed. */
 export async function removeRoad(name: string, position: number, madeFor?: H3Event): Promise<RoadsChanged> {
   const answer = await agencyCall(agency(madeFor).DELETE("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: name, position } } }));
 
-  return { roads: agentRoadsOf(answer.roads) };
+  return roadsChangedOf(answer);
 }
 
 /** The road at `position` of a supervisor's list moved to `to`. */
 export async function moveRoad(name: string, position: number, to: number, madeFor?: H3Event): Promise<RoadsChanged> {
   const answer = await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads/{position}/move", { params: { path: { supervisorName: name, position } }, body: { to } }));
 
-  return { roads: agentRoadsOf(answer.roads) };
+  return roadsChangedOf(answer);
+}
+
+/** The road at `position` of a supervisor's list put in use, its place in the list left as it is. */
+export async function useRoad(name: string, position: number, madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads/{position}/use", { params: { path: { supervisorName: name, position } } }));
+
+  return roadsChangedOf(answer);
 }
 
 function roleSessionOf(session: Schemas["RoleSession"]): RoleSessionView {

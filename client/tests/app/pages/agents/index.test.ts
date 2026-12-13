@@ -202,9 +202,10 @@ describe("a supervisor's road", () => {
     }
   });
 
-  test("stands in its cell as one line and is changed in the supervisor's settings form, sent whole", () => {
+  test("stands in its cell as one line and is changed in the road list of the supervisor's settings", () => {
     expect(templateOf(ownAgents)).toContain("roadText(providers, row.original.supervisor.road)");
-    expect(templateOf(supervisorFields)).toContain("<RoadField");
+    expect(templateOf(supervisorFields)).toContain("<AgentRoads");
+    expect(scriptOf(supervisorFields)).not.toContain("body.road");
     // A role holds no road of its own: its agents stand on theirs.
     expect(templateOf(roles)).not.toContain("#road-cell");
   });

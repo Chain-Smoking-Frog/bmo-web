@@ -3800,14 +3800,15 @@ archive and this week's tokens remain. That is all that can actually be known th
     field is said under that field of the row, every row kept as written.
   - The agent's own verbs on the same accounts are the agency's (its `docs/api.md`), so the console and an agent
     change one list.
-- **A supervisor stands on one road** (the agency's `docs/supervisors.md` and `docs/provider-order.md`): a
-  provider, a model on it, an effort, thinking, on the registry's provider an answer ceiling, and, on a provider
-  that takes one, an advisor: a second model the road's own model consults when it chooses. Every turn of it goes
-  out on that road; no other provider stands in for it and nothing is forced over it. What the road is
-  is the agency's word, never worked out here.
-- **A road is one field, edited in the supervisor's settings dialog,** a supervisor's alone. Its cell, 공급자 ·
-  모델, is one line: the provider by the pack's word for its code, the model whole and its effort, joined by middle
-  dots; a row whose road names no provider stands as a dash. The field holds the road:
+- **A supervisor holds roads by rank, one of them in use** (the agency's `docs/supervisors.md` and
+  `docs/provider-order.md`): each a provider, a model on it, an effort, thinking, on the registry's provider an
+  answer ceiling, and, on a provider that takes one, an advisor: a second model the road's own model consults when it
+  chooses. Its turns go out on the road in use and, where that one clearly cannot answer, on the others from the top.
+  Which road is in use is the agency's word, never worked out here.
+- **Its cell, 공급자 · 모델, is the road in use on one line:** the provider by the pack's word for its code, the model
+  whole and its effort, joined by middle dots; a supervisor with no road stands as a dash.
+- **A road is one field of a form,** in 감독관 추가 and as the new road under a settings dialog's list. The field
+  holds the road:
   - 공급자, a choice of every provider whose program carries the supervisor's line, a provider that cannot answer
     now standing with the pack's sentence for its reason; a provider picked stands on the first model its
     catalogue serves;
@@ -3833,13 +3834,10 @@ archive and this week's tokens remain. That is all that can actually be known th
     leaves thinking to the provider, and picking it leaves it so; an emptied ceiling box is the registration's
     own, its placeholder the declared `answerTokens` with `(기본값)`. A model of a catalogue that declares neither
     marks none;
-  - the save sends the road whole through `PATCH /supervisors/{name}` — its provider, model, effort, thinking,
-    answer ceiling and advisor, each null the road leaves to the provider or the registration, the advisor null
-    for none — so a changed provider or model never carries a level, a switch, a ceiling or an advisor over from
-    the one before: picking another provider or another model sets the advisor back to 끔. A refusal keeps every
-    field as written with the pack's sentence for the agency's code under the field its `field` names; an advisor
-    the agency refuses, one ranking below the road's model among them, is said under 어드바이저 in the pack's
-    sentence for a refused advisor.
+  - a road is sent whole — its provider, model, effort, thinking, answer ceiling and advisor, each null the road
+    leaves to the provider or the registration, the advisor null for none — so picking another provider or another
+    model never carries a level, a switch, a ceiling or an advisor over from the one before. A refusal keeps every
+    field as written.
 - **A road whose engine is not the owner's own carries a warning under the road's fields for a supervisor that runs as the
   owner's own user** (the agency's `docs/supervisors.md`, 「What confines a session allowed files」). Such a supervisor
   is one the agency files under no account (「The owner's account」 in `docs/accounts.md`); an account's supervisor
@@ -3851,7 +3849,8 @@ archive and this week's tokens remain. That is all that can actually be known th
   that with `program.files`, `program.shell` or `room.tools` in its tool limit, or no limit, everything that user
   reads, the data root and every unit's token and settings files under `env/` among them, can go to that provider;
   and that such a supervisor stands on an outside road only on the owner's word, or with a tool limit leaving those
-  three out. It stands in the road's own dialog, in the settings dialog's road and in 감독관 추가, follows the
+  three out. It stands in the road's own dialog, in the settings dialog under the road list for each outside
+  provider a listed road names, under the new road there and in 감독관 추가, follows the
   provider as it is picked, and is a state of the form, never a notice; it holds nothing back from a save.
 - **What each agent is doing now** stands in the 상태 column of every table of an account's agents — 내 에이전트 and the
   people tab's 에이전트: who works where now, at a glance, with no conversation, whose place is the agent's page.
@@ -3885,10 +3884,9 @@ A supervisor answers rooms (the agency's `docs/supervisors.md`). Its row at the 
 its own screen (「Agent screen」) open its settings dialog; the administrator adds and removes supervisors from that
 table.
 
-- **캐시 유지** is set in the settings dialog by the switch of its road's provider, by the provider's word, sent with
-  `warming` whole; **압축 기준** takes a whole percent from 1 to 100.
-- **경로** stands in the settings dialog under the road: the supervisor's roads in the order a run asks
-  them, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
+- **캐시 유지** is set in the settings dialog by the switch of the provider of the road in use, by the provider's word,
+  sent with `warming` whole; **압축 기준** takes a whole percent from 1 to 100.
+- **경로** stands in the settings dialog: the supervisor's roads by rank, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
   drag handle at the left and its remove button at the right; a road whose provider holds a credential the row's
   owner may name carries beside it the select of the one it goes out on (`GET /api/credentials`, `?account=` for
   the supervisor's owner, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a
@@ -3897,19 +3895,19 @@ table.
   not open or that the reader's supply keeps them off disabled with its reason in its words. A road names a
   Claude account by its id and a key as `key:<id>`; the agency's refusal `road-choice-withheld` stands in the pack's
   words. The line under
-  the heading says a run takes the first road that can answer and a lower one only where those above clearly
-  cannot, never for an error a run met (the agency's `docs/role-agents.md`, 「An agent's roads」), so a list may
+  the heading says a run goes out on the road in use first, on the others from the top while it is blocked, and
+  that 지금 사용 leaves the order; a lower road is taken only where the one before clearly cannot answer, never for
+  an error a run met (the agency's `docs/role-agents.md`, 「An agent's roads」), so a list may
   run one subscription, one key, another subscription, another key; 경로가 없습니다 stands where it holds none, and
   under the list 새 경로, a road field of its own with its account select on Claude Code and 경로 추가. The order is
   the shared sortable list's (bmo-ui's `docs/components.md`, 「Sortable lists」): carried by its handle, the road
-  lifts and follows the pointer, the others slide to make room, and a drop sends the one move. Every road below the
-  first carries **지금 사용**, which moves it first at once — the owner's words: 「수동으로 특정 공급사로 즉시 활성화도
-  가능하게」 — so the supervisor's next turn goes out on it, the agency handing a supervisor's session over as its first road
-  moves (its `docs/supervisors.md`). A road added, one removed, one moved and one's account chosen each go to the
-  agency at once, one at a time, without the dialog's save, and the list stands as the agency answers; a refusal
-  stands under it, and the road above stands as the list's first once a change is answered.
-- **The settings dialog** is one form with one 저장 at its foot: 표시 이름; 공급자, 모델, 강도, 생각, 답변 상한 and 어드바이저, the
-  road's editor in place; 부르는 이름, the names that call it in a room, each a chip with its own remove and a field
+  lifts and follows the pointer, the others slide to make room, and a drop sends the one move. The road in use is
+  marked 지금 사용 중, and every other road carries **지금 사용**, which puts it in use at once with the order left as it
+  is, so the supervisor's next turn goes out on it, the agency handing a supervisor's session over as the road in use
+  changes (its `docs/supervisors.md`). A road added, one removed, one moved, one put in use and one's account chosen
+  each go to the agency at once, one at a time, without the dialog's save, and the list stands as the agency answers;
+  a refusal stands under it.
+- **The settings dialog** is one form with one 저장 at its foot: 표시 이름; 부르는 이름, the names that call it in a room, each a chip with its own remove and a field
   adding one, for every supervisor but the reader's own BMO, whose profile above holds them; 캐시 유지 and 압축 기준;
   작업 저장소, the repository its TODO items go to,
   a list of the repositories; 수면, whether it sleeps each night (매일 밤 수면) and at what hour (수면 시각), each hour of the

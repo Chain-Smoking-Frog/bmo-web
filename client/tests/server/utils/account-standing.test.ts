@@ -22,7 +22,7 @@ import { wording } from "../../../apps/web/shared/wording";
 
 // The platform's own supervisor, which the agency files under the administrator's account (the agency's
 // `docs/agent-ownership.md`, 「What the supervisor's row carries」).
-const ANSWERER = { name: "agent-a", label: "Agent A", ownerAccount: 1, provider: "codex", model: "model-a", effort: "high", thinking: "off", answerTokens: null, warming: {} };
+const ANSWERER = { name: "agent-a", label: "Agent A", ownerAccount: 1, provider: "codex", model: "model-a", effort: "high", thinking: "off", answerTokens: null, warming: {}, roads: [{ provider: "codex", model: "model-a", effort: "high", thinking: "off", answerTokens: null }], roadInUse: 0 };
 const AGENT = { name: "worker-01", role: "worker", ownerAccount: null, provider: "deepseek", model: "model-w", effort: "high", thinking: null, answerTokens: null, enabled: true, keepsCache: true, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null, followsSupervisor: false, carries: false, roads: [] };
 const role = (name: string, agents: unknown[]) => ({ name, code: name, label: name, prompt: null, description: null, bundles: [], skills: null, line: "worker", agents, maxConcurrent: agents.length, followsSupervisor: false, running: 0, waiting: 0, provider: null, waitingFor: null });
 

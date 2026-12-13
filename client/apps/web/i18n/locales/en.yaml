@@ -3377,6 +3377,7 @@ agents:
     most_runs_of: "Most requests at once at address {number}"
     provider_models: "Models"
     road_new: "New road"
+    road_in_use: "In use"
     road_account: "Account or key"
     road_account_none: "Left to supply"
     road_advisor: "advisor {advisor}"
@@ -3703,7 +3704,7 @@ agents:
     provider_key_line: "Choose a key saved in the secret store by its name."
     provider_addresses_line: "Leave the most requests at once empty for no limit."
     provider_delete_confirm: "Remove this provider?"
-    roads_hint: "A run takes the first road from the top that can answer. A road below is used only where those above clearly cannot: the provider off, no key, balance or login, or blocked for access or a limit; an error a run met never moves it. A road may name one Claude account or supply key."
+    roads_hint: "Runs go out on the road in use first, then on the others from the top while it is blocked.\nUse now does not change the order."
     account_secret_hint: "The name the key is saved under in the secret store. The key itself is never typed here."
     account_workspace_hint: "Left empty, its requests are spent in the key's default workspace."
     account_owner_hint: The account becomes the chosen unit's.

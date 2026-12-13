@@ -3,8 +3,8 @@ import { wording } from "#shared/wording";
 import type { RoadsChanged } from "./axes";
 import type { H3Event } from "h3";
 
-// The four changes of a supervisor's roads (the agency's `docs/supervisors.md`): one road added, changed, removed or
-// moved at a time. This reads the browser's request for shape alone; the agency owns every refusal, the account a road
+// The changes of a supervisor's roads (the agency's `docs/supervisors.md`): one road added, changed, removed, moved
+// or put in use at a time. This reads the browser's request for shape alone; the agency owns every refusal, the account a road
 // names among them.
 
 function supervisorOf(event: H3Event): string {
@@ -94,4 +94,11 @@ export async function roadMoved(event: H3Event): Promise<RoadsChanged> {
   if (to === null) throw fail(400, wording("common.error.bad_action"));
 
   return await moveRoad(supervisor, position, to, event);
+}
+
+/** The road at a position put in use. */
+export async function roadUsed(event: H3Event): Promise<RoadsChanged> {
+  await signedInUser(event);
+
+  return await useRoad(supervisorOf(event), positionOf(event), event);
 }

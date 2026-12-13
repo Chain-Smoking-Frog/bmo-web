@@ -89,9 +89,9 @@ onMounted(async () => {
 
     supervisor.value = answerer.supervisor;
     providers.value = listed.filter((one) => one.enabled && one.reason === null);
-    provider.value = providers.value.some((one) => one.name === held.road?.provider) ? (held.road?.provider ?? "") : (providers.value[0]?.name ?? "");
-    if (provider.value !== "") await readModels(provider.value, held.road?.model ?? "");
-    standing.value = { provider: held.road?.provider ?? "", model: held.road?.model ?? "" };
+    provider.value = providers.value.some((one) => one.name === held.roads[0]?.provider) ? (held.roads[0]?.provider ?? "") : (providers.value[0]?.name ?? "");
+    if (provider.value !== "") await readModels(provider.value, held.roads[0]?.model ?? "");
+    standing.value = { provider: held.roads[0]?.provider ?? "", model: held.roads[0]?.model ?? "" };
   } catch (error) {
     failure.value = failureText(error, t("guide.error.read_failed"));
   } finally {

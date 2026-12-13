@@ -132,11 +132,14 @@ export interface SupervisorView {
   // Whether the deployment seeds it or it is the default answerer, either of which the agency never removes.
   seeded: boolean;
   repository: string | null;
-  // The one road every turn of it goes out on; none where its row names no road.
+  // The road in use, which its turns go out on; none where its row names no road.
   road: RoadView | null;
-  // Its roads in their order, its own road first, each a run's next where those above cannot answer for a clear reason
-  // (the agency's `docs/provider-order.md`, 「A row's roads, in their order」).
+  // Its roads in their order, its own road first (the agency's `docs/provider-order.md`, 「A row's roads, in their
+  // order」).
   roads: AgentRoadView[];
+  // The place in `roads` of the road in use, asked first; the others are asked from the top where it clearly cannot
+  // answer.
+  roadInUse: number;
   warming: Record<string, boolean>;
   foldRatio: number;
   // The road the researches it asks go out on (the agency's `docs/supervisors.md`, 「The road its researches take」).

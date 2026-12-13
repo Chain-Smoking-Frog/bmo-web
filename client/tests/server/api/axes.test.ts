@@ -18,12 +18,14 @@ testerAdministers();
 // only where its body reads as one.
 
 const ENTRY = { provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: null };
+// A road ranked under it, which a supervisor may be running on.
+const SECOND = { provider: "deepseek", model: "deepseek-v4-pro", effort: null, thinking: null, answerTokens: null, advisor: null, account: "key:2" };
 // The reader's own account, which the two supervisors the lists below hold are filed under.
 const READER = 1;
 const SUPERVISOR = {
   name: "agent-a", label: null, ownerAccount: READER, aliases: null, icon: null, sessionScope: "agent", turnShape: "window",
   brainFolder: null, repository: "repo-a", ...ENTRY, warming: { "claude-code": true, deepseek: "yes" }, foldRatio: 0.8, gates: null, voice: null,
-  sampling: null, seeded: false, resetPoint: null
+  sampling: null, seeded: false, resetPoint: null, roads: [ENTRY], roadInUse: 0
 };
 const ROLE = {
   name: "worker", code: "worker", label: "Worker", prompt: null, description: null, bundles: [{ name: "web.read", code: "web-read", label: "Web reading" }],
@@ -98,8 +100,9 @@ const FILED = [
 ];
 
 const agency = standIn("AGENCY", (call) => {
-  if (call.path === "/supervisors") return answer({ items: [SUPERVISOR, { ...SUPERVISOR, name: "agent-b", provider: null, model: null, effort: null }, ...FILED], more: false });
-  if (call.path === "/supervisors/agent-a" && call.method === "PATCH") return answer({ ...SUPERVISOR, ...call.body });
+  if (call.path === "/supervisors") return answer({ items: [SUPERVISOR, { ...SUPERVISOR, name: "agent-b", provider: null, model: null, effort: null, roads: [] }, ...FILED], more: false });
+  if (call.path === "/supervisors/agent-a" && call.method === "PATCH") return answer({ ...SUPERVISOR, ...call.body, roads: [{ ...ENTRY, ...call.body }] });
+  if (call.path === "/supervisors/agent-a/roads/1/use") return answer({ ...SUPERVISOR, roads: [ENTRY, SECOND], roadInUse: 1 });
   if (call.path === "/supervisors/agent-b" && call.method === "PATCH") return answer({ code: "bad-request", error: "The advisor ranks below the model.", field: "advisor" }, 400);
   if (call.path === "/roles/worker" && call.method === "PATCH") return answer({ ...ROLE, ...call.body });
   if (call.path === "/roles" && call.method === "POST") return answer({ ...ROLE, ...call.body }, 201);
@@ -171,6 +174,7 @@ const made = () => calls.filter((one) => !(one.method === "GET" && (one.path.spl
 
 const supervisors = await routeOf<SupervisorView[]>("../../apps/web/server/api/supervisors.get");
 const supervisorChange = await routeOf<SupervisorView>("../../apps/web/server/api/supervisors/[name].patch");
+const roadUse = await routeOf<unknown>("../../apps/web/server/api/supervisors/[name]/roads/[position]/use.post");
 const roles = await routeOf<RolesView>("../../apps/web/server/api/roles.get");
 const roleChange = await routeOf<unknown>("../../apps/web/server/api/roles/[name].patch");
 const roleAdd = await routeOf<unknown>("../../apps/web/server/api/roles.post");
@@ -194,8 +198,23 @@ describe("the supervisors", () => {
     expect(got.status).toBe(200);
     expect(got.answer?.[0]).toEqual({
       name: "agent-a", label: "agent-a", ownerAccount: 1, runsAsOwner: false, icon: null, aliases: null, nameTag: null, sessionScope: "agent", turnShape: "window", defaultAnswerer: false,
-      seeded: false, repository: "repo-a", road: ENTRY, roads: [], warming: { "claude-code": true }, foldRatio: 0.8, researchRoad: { kind: "agent", provider: "", model: "" }
+      seeded: false, repository: "repo-a", road: ENTRY, roads: [{ ...ENTRY, account: null }], roadInUse: 0, warming: { "claude-code": true }, foldRatio: 0.8, researchRoad: { kind: "agent", provider: "", model: "" }
     });
+  });
+
+  test("put a road in use with the list's order as it was, and stand on that road", async () => {
+    calls.length = 0;
+
+    const got = await asked(roadUse, { params: { name: "agent-a", position: "1" } });
+
+    expect(got).toMatchObject({ status: 200, answer: { roads: [{ ...ENTRY, account: null }, SECOND], roadInUse: 1 } });
+    expect(made()).toMatchObject([{ method: "POST", path: "/supervisors/agent-a/roads/1/use" }]);
+
+    const { supervisorViewOf } = await import("../../../apps/web/server/utils/axes");
+    const view = supervisorViewOf({ ...SUPERVISOR, roads: [ENTRY, SECOND], roadInUse: 1 } as never, null);
+    const { account: _account, ...road } = SECOND;
+
+    expect(view.road).toEqual(road);
   });
 
   test("stand on no road where their row names none", async () => {

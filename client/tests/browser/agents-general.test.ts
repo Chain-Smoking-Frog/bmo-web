@@ -777,20 +777,22 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
   }
 });
 
-// A supervisor's roads in its settings (docs/web.md, 「Agent management screen」, the supervisors): its own road first,
-// then the rest in the order a run asks them, each Claude Code road naming its account; one carried by its drag handle
-// to another place, one's account chosen beside it, one taken away by its remove button and one added from the road
-// field under them with its account, each change sent to the agency at once and the list standing as it answers; worked
-// with a mouse at a desk's width and with a finger at a phone's.
+// A supervisor's roads in its settings (docs/web.md, 「Agent management screen」, the supervisors), which hold no road
+// field of their own: its roads by rank, each Claude Code road naming its account, the one in use marked; one carried by
+// its drag handle to another place, one put in use with the order left as it is, one's account chosen beside it, one
+// taken away by its remove button and one added from the road field under them with its account, each change sent to the
+// agency at once and the list standing as it answers; worked with a mouse at a desk's width and with a finger at a
+// phone's.
 describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
   for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
-    test(`are added, carried, given an account and removed, each sent at once, ${width}px wide`, async () => {
+    test(`are added, carried, put in use, given an account and removed, each sent at once, ${width}px wide`, async () => {
       const context = phone
         ? await browser!.newContext({ ...devices["Pixel 5"], serviceWorkers: "block" })
         : await browser!.newContext({ viewport: { width, height }, serviceWorkers: "block" });
       const at = cookie.indexOf("=");
       const road = (provider: string, model: string, account: string | null = null) => ({ provider, account, model, effort: null, thinking: null, answerTokens: null, advisor: null });
       let roads = [road("claude-code", "claude-opus-5-5", "acct-a"), road("deepseek", "deepseek-flash"), road("claude-code", "claude-opus-5-5", "acct-b")];
+      let roadInUse = 0;
       // The platform's shared logins, kept by their stored names, since a person's read holds no other owner's every login.
       const account = (reference: string, name: string, kind: string) => ({
         reference, provider: "claude-code", kind, name, place: 1, state: "open", owner: "none", ownerAccount: null, ownerUnit: null, ownerUnitName: null, closed: false
@@ -803,7 +805,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
       await context.route(/\/api\/supervisors(\/agent-a)?$/, async (route) => {
         if (route.request().method() !== "GET") return await route.fallback();
 
-        const withRoads = (one: Record<string, unknown>) => (one.name === "agent-a" ? { ...one, roads } : one);
+        const withRoads = (one: Record<string, unknown>) => (one.name === "agent-a" ? { ...one, roads, roadInUse } : one);
 
         try {
           const answer = (await (await route.fetch()).json()) as Record<string, unknown> | Record<string, unknown>[];
@@ -819,9 +821,11 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
       await context.route(/\/api\/supervisors\/agent-a\/roads/, async (route) => {
         const request = route.request();
         const path = new URL(request.url()).pathname.replace(/^.*\/roads/, "");
-        const body = request.method() === "DELETE" ? null : (request.postDataJSON() as Record<string, unknown>);
+        const body = request.method() === "DELETE" ? null : (request.postDataJSON() as Record<string, unknown> | null);
 
         sent.push({ method: request.method(), path, body });
+
+        const used = roads[roadInUse]!;
 
         if (request.method() === "POST" && path === "") roads = [...roads, road(body!.provider as string, body!.model as string, (body!.account as string | null) ?? null)];
         if (request.method() === "DELETE") roads = roads.filter((_, index) => `/${index}` !== path);
@@ -837,7 +841,13 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
           roads = next;
         }
 
-        return await route.fulfill({ json: { roads } });
+        const using = /^\/(\d+)\/use$/.exec(path);
+
+        if (using) roadInUse = Number(using[1]);
+        // The mark stays on its road as the list changes around it.
+        else if (request.method() !== "PATCH") roadInUse = Math.max(roads.indexOf(used), 0);
+
+        return await route.fulfill({ json: { roads, roadInUse } });
       });
 
       try {
@@ -858,6 +868,15 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
           "claude-code · claude-opus-5-5 · Key"
         ]);
         expect(await section.locator("[data-agent-road-account]").count()).toBe(2);
+        // The dialog's one provider field is the new road's, and the road in use is marked, carrying no use-now button.
+        const provider = { name: wording("agents.label.agent_provider"), exact: true } as const;
+        const inUse = (index: number) => section.locator(`[data-agent-road='${index}'] [data-agent-road-in-use]`);
+        const useNow = (index: number) => section.locator(`[data-agent-road='${index}'] [data-agent-road-use-now]`);
+
+        expect(await page.getByRole("dialog").getByRole("button", provider).count()).toBe(1);
+        expect(await section.locator("[data-agent-road-new]").getByRole("button", provider).count()).toBe(1);
+        expect(await inUse(0).count()).toBe(1);
+        expect(await useNow(0).count()).toBe(0);
 
         // The second carried above the first by its handle: sent at once as one move, and the list stands so.
         // The finger is put on the page before anything is measured: opening it moves the page a hair, and a finger
@@ -882,25 +901,34 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         expect(sent[0]).toEqual({ method: "POST", path: "/1/move", body: { to: 0 } });
         expect(await until(listed, (now) => now[0] === "deepseek · deepseek-flash")).toHaveLength(3);
 
-        // A road below the first put first at once by its use-now button, which the first carries none of: sent as one
-        // move, the list standing so, and the next run going out on it.
-        expect(await section.locator("[data-agent-road='0'] [data-agent-road-use-now]").count()).toBe(0);
-        await section.locator("[data-agent-road='2'] [data-agent-road-use-now]").click();
-        expect(await until(async () => sent.length, (count) => count === 2)).toBe(2);
-        expect(sent[1]).toEqual({ method: "POST", path: "/2/move", body: { to: 0 } });
-        expect(await until(listed, (now) => now[0] === "claude-code · claude-opus-5-5 · Key")).toHaveLength(3);
+        // The mark stayed on the road it was on, now second.
+        expect(await until(async () => await inUse(1).count(), (count) => count === 1)).toBe(1);
 
-        // The key's road, now first, given another account in its place, chosen beside it where a finger reaches it.
-        await section.locator("[data-agent-road='0'] [data-agent-road-account]").click();
+        // A road put in use by its use-now button, which the first road carries too: sent as that, the order as it was,
+        // and the road marked.
+        const frame = (await page.getByRole("dialog").boundingBox())!;
+        const button = (await useNow(2).boundingBox())!;
+
+        expect(button.x >= frame.x && button.x + button.width <= frame.x + frame.width).toBe(true);
+        await useNow(2).click();
+        expect(await until(async () => sent.length, (count) => count === 2)).toBe(2);
+        expect(sent[1]).toEqual({ method: "POST", path: "/2/use", body: null });
+        expect(await until(async () => await inUse(2).count(), (count) => count === 1)).toBe(1);
+        expect(await useNow(0).count()).toBe(1);
+        expect(await listed()).toEqual(["deepseek · deepseek-flash", "claude-code · claude-opus-5-5 · Subscription", "claude-code · claude-opus-5-5 · Key"]);
+
+        // The key's road given another account in its place, chosen beside it where a finger reaches it.
+        await section.locator("[data-agent-road='2'] [data-agent-road-account]").click();
         await page.getByRole("option", { name: "Spare" }).click();
         expect(await until(async () => sent.length, (count) => count === 3)).toBe(3);
-        expect(sent[2]).toEqual({ method: "PATCH", path: "/0", body: { account: "acct-c" } });
+        expect(sent[2]).toEqual({ method: "PATCH", path: "/2", body: { account: "acct-c" } });
 
-        // The first taken away by its remove button.
+        // The first taken away by its remove button, the mark staying on its road.
         await section.locator("[data-agent-road-remove]").first().click();
         expect(await until(async () => sent.length, (count) => count === 4)).toBe(4);
         expect(sent[3]).toEqual({ method: "DELETE", path: "/0", body: null });
         expect(await until(listed, (now) => now.length === 2)).toHaveLength(2);
+        expect(await inUse(1).count()).toBe(1);
 
         // A Claude Code road chosen in the field under the list, on the key, is added at its end.
         const fresh = section.locator("[data-agent-road-new]");

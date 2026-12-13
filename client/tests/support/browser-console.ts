@@ -1247,12 +1247,19 @@ async function unitSpan(unit: number, subtree: boolean, request: Request): Promi
 }
 
 function supervisor(name: string, label: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
+  return onItsRoad({
     name, label, ownerAccount: null, aliases: null, icon: null, sessionScope: "room", turnShape: "pieces",
     brainFolder: `agents/${name}`, repository: "repo-a", provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null,
     answerTokens: null, warming: { "claude-code": true, deepseek: false }, foldRatio: 0.8, gates: null, voice: null, sampling: null, seeded: false,
     resetPoint: null, researchRoad: { kind: "agent" }, ...extra
-  };
+  });
+}
+
+// A row's list as the agency answers it: the one road its own fields name, in use, or none.
+function onItsRoad(row: Record<string, unknown>): Record<string, unknown> {
+  const { provider, model, effort, thinking, answerTokens, advisor = null } = row;
+
+  return { ...row, roads: provider === null ? [] : [{ provider, account: null, model, effort, thinking, answerTokens, advisor }], roadInUse: 0 };
 }
 
 // What the tests changed of a supervisor through the agency's `PATCH /supervisors/{name}`, laid over the row the
@@ -1269,7 +1276,7 @@ function heldSupervisor(name: string, request?: Request): Record<string, unknown
     ? supervisor("agent-c", "Agent C", { foldRatio: 0.85, provider: "deepseek", model: "deepseek-v4-pro", effort: null })
     : supervisor(name, name === "agent-a" ? "Agent A" : name, { sessionScope: "agent", turnShape: "window" });
 
-  return { ...base, ownerAccount: administratorAsking(request), ...supervisorChanges.get(name) };
+  return onItsRoad({ ...base, ownerAccount: administratorAsking(request), ...supervisorChanges.get(name) });
 }
 
 // The administrator a read is made for: the account its `Owner-Key` names, else the first fixture account.

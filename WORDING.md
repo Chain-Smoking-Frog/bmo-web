@@ -304,7 +304,7 @@
   and the hourglass stays the wait the job marked for itself. Never 대기 중 for a kind the console names, which says
   only that something waits, and never 자리 대기, which names the seat rather than the agent the job waits for.
 - a repository the agency runs jobs in → 저장소: 저장소, 저장소 추가. Never 리포지토리, 레포, 워커 for the place.
-- a supervisor's road, the one provider and model its turns go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
+- a supervisor's road in use, the provider and model its turns go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
   생각 and 답변 상한; a session's compaction threshold → 압축 기준; keeping a prefix warm → 캐시 유지;
   a role's sessions kept or opened anew → 유지, 새로. Never 라우트, 라우팅, 우선순위 목록.
 - the second model a road's own model consults when it chooses → 어드바이저: 어드바이저, 어드바이저 모델, 어드바이저 호출;
@@ -322,8 +322,9 @@
 - a value the service settles itself rather than one fixed → 자동, `자동 (기본값)` among the choices. Never 오토, 알아서.
 - the road a role's next run goes out on → 지금. What chose a job's road → 항목 지정 (the
   item's own model), 강제 지정, 고정 모델 or 공급자 순서. Never 고정 for a force, which is a repository's pin.
-- putting one road of a row's list first at once, so its next run goes out on it → 지금 사용, its button's name
-  `{road} 지금 사용`. Never 즉시 활성화, 우선 사용, 강제 사용.
+- putting one road of a supervisor's list in use at once, its place in the list kept, so its next turn goes out on it
+  → 지금 사용, its button's name `{road} 지금 사용`; the mark on the road in use → 지금 사용 중. Never 즉시 활성화,
+  우선 사용, 강제 사용.
 - the button at a table row's trailing edge opening that row's settings → `{name} 설정`, a gear with no words; a
   switch shown in a cell → 켬 or 끔.
 - a value equal to the default a service states → `<value> (기본값)`, after the value and never in its place; a

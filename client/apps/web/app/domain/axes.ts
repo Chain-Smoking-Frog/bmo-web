@@ -22,9 +22,6 @@ export const RESEARCH_LINE = "search";
 // carrying it.
 export const JOB_LINE = "worker";
 
-// The fields of a road a form holds, by the names a refusal carries them under.
-export const ROAD_FIELDS: ReadonlySet<string> = new Set(["provider", "model", "effort", "thinking", "answerTokens", "advisor"]);
-
 /** A road that names no provider yet, as a form opens on one. */
 export function emptyRoad(): RoadView {
   return { provider: "", model: "", effort: null, thinking: null, answerTokens: null, advisor: null };

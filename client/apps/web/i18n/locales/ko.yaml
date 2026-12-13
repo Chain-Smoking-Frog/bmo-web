@@ -3394,6 +3394,7 @@ agents:
     most_runs_of: "{number}번 주소의 동시 요청"
     provider_models: "모델"
     road_new: "새 경로"
+    road_in_use: "지금 사용 중"
     road_account: "계정·키"
     road_account_none: "공급에 맡김"
     road_advisor: "어드바이저 {advisor}"
@@ -3718,7 +3719,7 @@ agents:
     provider_key_line: "비밀 보관함에 저장한 키를 이름으로 고릅니다."
     provider_addresses_line: "동시 요청을 비워 두면 제한이 없습니다."
     provider_delete_confirm: "이 공급자를 삭제할까요?"
-    roads_hint: "실행은 위에서부터 응답할 수 있는 첫 경로로 나갑니다. 아래 경로는 위 경로를 명확히 쓸 수 없을 때만 씁니다. 공급자가 꺼졌거나 키·잔액·로그인이 없거나 접근·한도로 막힌 때이고, 에러가 났다고 넘어가지 않습니다. 경로마다 Claude 계정이나 공급 키 하나를 지정할 수 있습니다."
+    roads_hint: "지금 사용 중인 경로로 먼저 실행하고, 그 경로가 막히면 나머지를 위에서부터 씁니다.\n지금 사용을 눌러도 순서는 바뀌지 않습니다."
     account_secret_hint: "비밀 저장소에 키를 저장한 이름입니다. 키 자체는 여기에 입력하지 않습니다."
     account_workspace_hint: "비워 두면 키의 기본 워크스페이스에서 씁니다."
     account_owner_hint: 고른 조직의 계정이 됩니다.
