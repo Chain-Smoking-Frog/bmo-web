@@ -228,12 +228,12 @@ async function ownAgentRead(path: string, reader: number): Promise<boolean> {
 }
 
 // Whether a route is the list of supervisors, narrowed by its route to the reader's own alone, or a read or a change
-// of a supervisor filed under the reader's account: its row, its settings, its sleep, its stages and its roads.
+// of a supervisor filed under the reader's account: its row, its settings, its sleep and its roads.
 async function ownSupervisorRoute(method: string, path: string, reader: number): Promise<boolean> {
   if (!Number.isSafeInteger(reader)) return false;
   if (method === "GET" && path === "/api/supervisors") return true;
 
-  const name = /^\/api\/supervisors\/([^/]+)(?:\/(?:settings|sleep|instruction-stages|road|roads(?:\/.*)?))?$/.exec(path)?.[1];
+  const name = /^\/api\/supervisors\/([^/]+)(?:\/(?:settings|sleep|road|roads(?:\/.*)?))?$/.exec(path)?.[1];
 
   if (name === undefined || !["GET", "PATCH", "PUT", "POST"].includes(method.toUpperCase())) return false;
 

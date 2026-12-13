@@ -613,10 +613,10 @@ console page. No answer says which framework drew it. Strict transport is the re
     the number is what its parts are kept under, and the agent, the checkout and the turn behind it are three names
     the agency may each change. Every other agent's — another
   person's BMO, a shared role agent, a repository's worker — answers them as if it did not stand, its supervisor's
-  page, road, rooms, settings and draft among them. What runs for them on the shared engines is read there; what
+  page, road, rooms and settings among them. What runs for them on the shared engines is read there; what
   runs for another account is not.
 - **A supervisor is changed and removed by its owner and the administrator alone.** A member whose supervisors
-  section writes changes the fields, the settings and the draft of their own account's BMO, and removes it, by the
+  section writes changes the fields and the settings of their own account's BMO, and removes it, by the
   same judge of whose a supervisor is (`docs/accounts.md`, 「Whose BMO a supervisor is」); every other supervisor
   answers them as if it did not stand, and one filed under no account answers everyone so, the
   administrator included.
@@ -2395,8 +2395,8 @@ Four groups.
 
 - **Where a list stands an order the reader changes, it is the layer's sortable list** (`SortableList`, bmo-ui's
   `docs/components.md`, 「Sortable lists」), carried by the drag handle at each row's left (`SortableHandle`): the
-  reader's own **공급 키**, a repository's **프리픽스 문서**, a supervisor's
-  **지시 단계**, an organisation's catalogue, a row's **경로**, and the queue lines of the TODO panel. What a row is
+  reader's own **공급 키**, a repository's **프리픽스 문서**, an organisation's
+  catalogue, a row's **경로**, and the queue lines of the TODO panel. What a row is
   stays at the row's end: its switch, its menu, its own controls. The reader's gateway keys are ordered within their
   provider alone, and a key is carried no other provider's place. The handle stands compact, its 16px mark in a 24px
   box, the least a finger presses, so a row keeps the density it has without one.
@@ -3924,37 +3924,6 @@ table.
   the owner's own text or put back to its file (the agency's `docs/api.md`, 「chat-documents」). A save sends the
   supervisor's change and then the rest, and a refusal keeps every field as written with the reason under the one it
   names.
-- **드래프트 is a block of that dialog, a supervisor's own:** the chain of instruction stages its message passes before
-  it goes out, and their texts, as the receiver keeps them for that supervisor alone (the receiver's
-  `docs/instruction.md`, 「The stage chain and its texts」 and 「The routes」). On each stage the agent reprints the
-  whole revised message or answers that it changes nothing, and after the last the message is sent. Nothing set here
-  stands for another supervisor, and no screen sets a chain for all of them: a supervisor the console has set none
-  for follows the receiver's policy, and the block's title then carries `(기본값)`.
-  - **지시 단계** is the chain in order: each stage a row of its handle, its place, its name with `(기본값)` after one
-    whose text is the policy's, and its text on one line; then a press that takes it out of the chain, an icon
-    with its tooltip. A stage is carried by its handle to another stage's place, by the pointer, the pen, the finger
-    or the keys (「Changing an order」); one let go where it went down, or outside the list, stays where it was. A chain with no stage says 지시 단계 없음, and its message then goes out
-    unchecked.
-  - **사용하지 않는 단계** follows where the catalogue holds stages the chain does not name, each the same line with a
-    press that adds it at the chain's end.
-  - **Pressing a stage's line opens its text** in a box under it, at most 4,000 characters and never empty. Under the
-    box, a stage the console added carries 삭제, which takes it out of the chain and the catalogue, and a stage of the
-    policy's whose text the console changed carries 기본 내용으로 되돌리기, which stands the policy's text again.
-  - **단계 추가**, an icon with its tooltip at the end of 지시 단계's title row, opens the add form right under that row: a
-    new name, a lowercase letter followed by lowercase letters, digits and dashes, at most 40 characters, that no
-    stage holds and that is none of the names the round's fixed turns go by (`message`, `arrived`, `audit`), and
-    its text; 추가 puts the stage in the catalogue and at the chain's end. What is typed in the form
-    is a change of the dialog: closing asks, and the save adds the stage before it sends, or, where its name or text
-    cannot be sent, refuses with the reason and keeps the form.
-  - **기본값으로** stands beside the block's title where the supervisor has a chain of its own, and puts the chain back
-    to the policy's; the texts stand as they are.
-  - **Every change of the block waits for the dialog's one save,** which sends the texts set, then the chain, then the
-    texts taken away, so a chain never names a stage the receiver does not yet hold, and a stage the console added
-    is never taken away while a chain still names it. A chain put back to the policy's takes the supervisor's own
-    away. Whether the block holds a change is read from what it would have the receiver hold, so a text put back and
-    typed again, or a chain put back to the policy's and ordered again, is no change. What the receiver refuses is
-    said under the block in the pack's sentence for its code, every field kept as written; the block then reads the
-    stages again, so what the save wrote before the refusal stands as saved and the next save sends only the rest.
 - **감독관 추가** is 감독관 chosen in 에이전트 추가's window at the head of the administrator's own agents table: 이름,
   표시 이름, 방 이름, 공급자, 모델 and 작업 저장소 with the window's skills and MCP servers, sent as the receiver's `POST /supervisors` adds one (its `docs/api.md`, 「Supervisors」): the receiver makes a
   room of the console's own under 방 이름 that names the new supervisor alone, and the agency registers the supervisor
