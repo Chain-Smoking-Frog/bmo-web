@@ -3240,9 +3240,6 @@ agents:
     key_set: Set key
     use_model: Switch to this model
     role_settings: Role settings
-    draft_to_default: Reset to default
-    stage_add: Add stage
-    stage_to_default: Reset to default text
   aria:
     road_remove: "Remove road {road}"
     road_use_now: "Use {road} now"
@@ -3268,9 +3265,6 @@ agents:
     search_depth: Search depth
     switch_on: "Turn on {name}"
     vitals: Agent metrics
-    stage_in: "Add {name} to instruction stages"
-    stage_out: "Remove {name} from instruction stages"
-    stage_text_of: "{name} text"
   error:
     provider_name_taken: "A provider with this name already exists."
     provider_built_in: "A built-in provider can only be switched on and off."
@@ -3372,18 +3366,6 @@ agents:
     deploy_flush_refused: Enter a whole number of 1 minute or more.
     notice_settings_read_failed: "Couldn't load the job notice settings."
     notice_setting_refused: Enter a whole number at or above the minimum.
-    stage_chain_missing: This supervisor has no instruction stages of its own.
-    stage_in_chain: This stage is still in the instruction stages. Remove it from the instruction stages first.
-    stage_name_reserved: "This name is used by rounds and can't be a stage name."
-    stage_name_taken: A stage with this name already exists.
-    stage_text: "The text must be non-empty and up to {max} characters."
-    stage_text_missing: "This stage wasn't added or changed in the console."
-    stages_read_failed: "Couldn't load instruction stages."
-    stages_unsound: The draft settings need fixing.
-    stage_text_refused: "The receiver unit didn't accept this stage. The name must be one word of up to {name} lowercase letters, digits and dashes, starting with a lowercase letter, and the text must be non-empty and up to {text} characters."
-    stage_chain_refused: "The receiver unit didn't accept this instruction stage order. It includes stages this supervisor doesn't have."
-    stage_name: "The name is one word of up to {max} lowercase letters, digits and dashes, starting with a lowercase letter."
-    stage_add_unfinished: "Check the new stage's name and text, or cancel adding it."
     workspace_failed: "The workspace could not be saved."
   label:
     provider_protocol: "Protocol"
@@ -3714,10 +3696,6 @@ agents:
     notice_no_limit: No limit
     key_held: "Key set · {time}"
     key_missing: No key
-    stage_text: Text
-    stages: Instruction stages
-    stages_none: No instruction stages
-    stages_unused: Unused stages
     workspace: "Workspace"
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
@@ -3859,7 +3837,6 @@ agents:
     secret_settings_loading: Loading provider secrets…
     deploy_flush_loading: Loading batch deploy interval…
     notice_settings_loading: Loading job notice settings…
-    stages_loading: Loading instruction stages…
   title:
     provider_add: "Add provider"
     notices: "Notices"
@@ -3879,11 +3856,9 @@ agents:
     work_result: Result
     work_stages: Progress stages
     role_add: Add role
-    draft: Draft
     secret_settings: Provider secrets
     deploy: Deploy
     job_notices: Job notices
-    stage_add: Add stage
 gates:
   label:
     classifier: Reference classifier

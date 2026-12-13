@@ -3254,9 +3254,6 @@ agents:
     key_set: キーを設定
     use_model: このモデルに変更
     role_settings: ロール設定
-    draft_to_default: デフォルトに戻す
-    stage_add: ステージを追加
-    stage_to_default: デフォルトの内容に戻す
   aria:
     road_remove: "{road} の経路を外す"
     road_use_now: "{road}を今すぐ使う"
@@ -3282,9 +3279,6 @@ agents:
     search_depth: 検索の深さ
     switch_on: "{name} をオン"
     vitals: エージェントの指標
-    stage_in: "{name} を指示ステージに追加"
-    stage_out: "{name} を指示ステージから削除"
-    stage_text_of: "{name} の内容"
   error:
     provider_name_taken: "同じ名前のプロバイダーがすでにあります。"
     provider_built_in: "組み込みのプロバイダーはオン・オフの切り替えのみできます。"
@@ -3386,18 +3380,6 @@ agents:
     deploy_flush_refused: 1 分以上の整数で入力してください。
     notice_settings_read_failed: Job 通知の設定を読み込めませんでした。
     notice_setting_refused: 最小値以上の整数で入力してください。
-    stage_chain_missing: このスーパーバイザーが独自に定めた指示ステージはありません。
-    stage_in_chain: まだ指示ステージにあるステージです。先に指示ステージから削除してください。
-    stage_name_reserved: ラウンドが使う名前のため、ステージ名には使えません。
-    stage_name_taken: すでにあるステージ名です。
-    stage_text: "内容は空でない {max} 文字以内にしてください。"
-    stage_text_missing: コンソールで追加または変更したステージではありません。
-    stages_read_failed: 指示ステージを読み込めませんでした。
-    stages_unsound: 下書きの設定に直すところがあります。
-    stage_text_refused: "受信ユニットがこのステージを受け付けませんでした。名前は小文字で始まり、小文字・数字・ダッシュからなる {name} 文字以内の 1 語、内容は空でない {text} 文字以内にしてください。"
-    stage_chain_refused: 受信ユニットがこの指示ステージの順序を受け付けませんでした。このスーパーバイザーにないステージが含まれています。
-    stage_name: "名前は小文字で始まり、小文字・数字・ダッシュからなる {max} 文字以内の 1 語です。"
-    stage_add_unfinished: 追加するステージの名前と内容を確認するか、追加をキャンセルしてください。
     workspace_failed: "ワークスペースを保存できませんでした。"
   label:
     provider_protocol: "プロトコル"
@@ -3728,10 +3710,6 @@ agents:
     notice_no_limit: 制限なし
     key_held: "キーあり · {time}"
     key_missing: キーなし
-    stage_text: 内容
-    stages: 指示ステージ
-    stages_none: 指示ステージなし
-    stages_unused: 使用していないステージ
     workspace: "ワークスペース"
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
@@ -3875,7 +3853,6 @@ agents:
     secret_settings_loading: プロバイダーのシークレットを読み込み中…
     deploy_flush_loading: 一括デプロイの間隔を読み込み中…
     notice_settings_loading: Job 通知の設定を読み込み中…
-    stages_loading: 指示ステージを読み込み中…
   title:
     provider_add: "プロバイダーを追加"
     notices: "通知"
@@ -3895,11 +3872,9 @@ agents:
     work_result: 結果
     work_stages: 進行ステージ
     role_add: ロールを追加
-    draft: 下書き
     secret_settings: プロバイダーのシークレット
     deploy: デプロイ
     job_notices: Job 通知
-    stage_add: ステージを追加
 gates:
   label:
     classifier: 参照分類器

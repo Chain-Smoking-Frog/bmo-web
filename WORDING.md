@@ -346,11 +346,9 @@
   over) or 작업 알림 (the program's own notice); never 판, which reads as 판정.
 - a round's record on its answer → 판정 기록: 판정 기록, 기록, 펼치기, 접기. The one press carrying the turn's
   brain, calls, drafts and judgement; its parts say 브레인, 툴 사용, 드래프트, 판정.
-- one of the system instructions a supervisor's message passes in order before it goes out → 지시 단계: 지시 단계,
-  지시 단계 없음, 지시 단계에 추가, 지시 단계에서 제거, 단계 추가, 사용하지 않는 단계, and on a running turn `{name} 단계
-  확인 중`; the settings block that holds them keeps the feature's word, 드래프트. A stage stands under its own name, a
-  kebab-case key never translated; its text → 내용, put back by 기본 내용으로 되돌리기. Never 질문, 검토 단계 or 체크리스트
-  for a stage.
+- one of the system instructions a supervisor's message passes in order before it goes out → 지시 단계, the kind its
+  record stands under, and on a running turn `{name} 단계 확인 중`. A stage stands under its own name, a kebab-case key
+  never translated. Never 질문, 검토 단계 or 체크리스트 for a stage.
 - the fixed check before the stages of how a message addresses the people it answers → 호칭 확인, and on a running turn
   호칭 확인 중. Never 감사, 오디트 or 이름 점검.
 - the check of the words that arrived while a round worked → 도착 확인, and on a running turn 도착한 메시지 확인 중. Never

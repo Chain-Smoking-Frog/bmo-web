@@ -39,8 +39,6 @@ const popover = await read("../../components/SettingsPopoverCell.vue");
 const input = await read("../../components/SettingsInputCell.vue");
 const generation = await read("../../components/GenerationFields.vue");
 const cells = await Bun.file(new URL("../../../../apps/web/app/domain/settings-cells.ts", import.meta.url)).text();
-const stagesFields = await read("../../components/SupervisorStagesFields.vue");
-const supervisorDialog = await read("../../components/SupervisorSettingsDialog.vue");
 const settingsTable = await read("../../components/SettingsTable.vue");
 
 const sections = [roles, repositories, registry, catalogue];
@@ -239,14 +237,6 @@ describe("a supervisor", () => {
     expect(templateOf(ownAgents)).toContain('<AgentAddDialog');
     expect(templateOf(ownAgents)).toContain(':supervisor="administrator"');
     expect(templateOf(agentAdd)).toContain('v-model="draft.room"');
-  });
-
-  test("keeps a supervisor's instruction stages in its own settings dialog, a block of the form's one save, and none on the tab", () => {
-    expect(templateOf(supervisorDialog)).toContain('<SupervisorStagesFields v-else :name="props.name" :view="stages"');
-    expect(scriptOf(supervisorDialog)).toContain("`/api/supervisors/${encodeURIComponent(props.name)}/instruction-stages`");
-    expect(scriptOf(stagesFields)).toContain("useFormPart({");
-    expect(scriptOf(stagesFields)).toContain('{ method: "PATCH", body: stagesChange(props.view, form.value) }');
-    expect(templateOf(stagesFields)).toContain('v-model:text="stage.text"');
   });
 });
 

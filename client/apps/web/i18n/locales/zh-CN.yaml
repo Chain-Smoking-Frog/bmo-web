@@ -3254,9 +3254,6 @@ agents:
     key_set: 设置密钥
     use_model: 切换到此模型
     role_settings: 角色设置
-    draft_to_default: 恢复默认
-    stage_add: 添加阶段
-    stage_to_default: 恢复默认内容
   aria:
     road_remove: "移除路径 {road}"
     road_use_now: "立即使用 {road}"
@@ -3282,9 +3279,6 @@ agents:
     search_depth: 搜索深度
     switch_on: "开启 {name}"
     vitals: 智能体指标
-    stage_in: "将 {name} 添加到指令阶段"
-    stage_out: "从指令阶段中移除 {name}"
-    stage_text_of: "{name} 的内容"
   error:
     provider_name_taken: "已有同名的提供方。"
     provider_built_in: "内置提供方只能开启或关闭。"
@@ -3386,18 +3380,6 @@ agents:
     deploy_flush_refused: 请输入不少于 1 分钟的整数。
     notice_settings_read_failed: 无法加载 Job 通知设置。
     notice_setting_refused: 请输入不小于最小值的整数。
-    stage_chain_missing: 此主管没有单独设定的指令阶段。
-    stage_in_chain: 该阶段仍在指令阶段中。请先将其从指令阶段中移除。
-    stage_name_reserved: 此名称由轮次使用，不能用作阶段名称。
-    stage_name_taken: 阶段名称已存在。
-    stage_text: "内容不能为空，且不超过 {max} 个字符。"
-    stage_text_missing: 这不是在控制台中添加或更改的阶段。
-    stages_read_failed: 无法加载指令阶段。
-    stages_unsound: 草稿设置中有需要修正的地方。
-    stage_text_refused: "接收单元未接受此阶段。名称须为以小写字母开头、由小写字母、数字和短横线组成、不超过 {name} 个字符的单个词，内容不能为空且不超过 {text} 个字符。"
-    stage_chain_refused: 接收单元未接受此指令阶段顺序。其中包含此主管没有的阶段。
-    stage_name: "名称须为以小写字母开头、由小写字母、数字和短横线组成、不超过 {max} 个字符的单个词。"
-    stage_add_unfinished: 请确认要添加的阶段名称和内容，或取消添加。
     workspace_failed: "无法保存工作区。"
   label:
     provider_protocol: "协议"
@@ -3728,10 +3710,6 @@ agents:
     notice_no_limit: 无限制
     key_held: "已有密钥 · {time}"
     key_missing: 没有密钥
-    stage_text: 内容
-    stages: 指令阶段
-    stages_none: 没有指令阶段
-    stages_unused: 未使用的阶段
     workspace: "工作区"
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
@@ -3875,7 +3853,6 @@ agents:
     secret_settings_loading: 正在加载提供商机密…
     deploy_flush_loading: 正在加载批量部署间隔…
     notice_settings_loading: 正在加载 Job 通知设置…
-    stages_loading: 正在加载指令阶段…
   title:
     provider_add: "添加提供方"
     notices: "通知"
@@ -3895,11 +3872,9 @@ agents:
     work_result: 结果
     work_stages: 进行阶段
     role_add: 添加角色
-    draft: 草稿
     secret_settings: 提供商机密
     deploy: 部署
     job_notices: Job 通知
-    stage_add: 添加阶段
 gates:
   label:
     classifier: 参考分类器
