@@ -3,7 +3,7 @@
        whole first and then each role and model that ran it. Read each time the dialog opens; what the last read
        answered stands while it is read again. -->
   <SettingsDialog v-model:open="open" :title="$t('agents.title.stage_statistics')">
-    <FailedRead v-if="statistics === null && failure !== null" :message="failure" :reading="reading" @retry="void read()" />
+    <FailedRead v-if="failure !== null" :message="failure" :reading="reading" @retry="void read()" />
     <ContentSkeleton v-else-if="statistics === null" :rows="4" listClass="flex flex-col gap-2" :label="$t('agents.status.statistics_loading')">
       <SkeletonBar class="h-10 w-full sm:h-5" />
     </ContentSkeleton>
