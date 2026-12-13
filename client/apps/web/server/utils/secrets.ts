@@ -3,12 +3,13 @@ import { fail } from "./fail";
 import { ownerKeyOf } from "./owner-key";
 
 import { SECRET_INPUTS } from "#shared/secret-kinds";
-import { SECRET_NAME_MAX } from "#shared/secrets";
+import { SECRET_NAME_MAX, secretNameIsPlain } from "#shared/secrets";
 import { wording } from "#shared/wording";
 
 import type { SecretField, SecretInput, SecretKind } from "#shared/secret-kinds";
 import type { ProfileCaller } from "./account-service";
 import type { SignedIn } from "./accounts";
+import type { H3Event } from "h3";
 
 // The secret store's refusals as the console says them (docs/web.md, the secret store section): the server's codes
 // (docs/boundary.md, 「The secret store」, 「Secret kinds」) to the pack's keys. No refusal of the server carries a
@@ -107,4 +108,25 @@ export function offeredKinds(kinds: readonly SecretKind[], value: unknown): Secr
   const offered = new Set(value.filter((one): one is string => typeof one === "string"));
 
   return kinds.filter((kind) => offered.has(kind.key));
+}
+
+/** A secret a request writes: its name, its value with how it is written, and whether it replaces one standing. */
+export interface SecretWrite {
+  name: string;
+  written: { value: string; encoding: "text" | "base64" };
+  replace: boolean;
+}
+
+// The secret a request's body writes: the name travels in the body with the value, never in the address, so nothing
+// typed into the form stands in an address a proxy logs, and nothing here logs the body. A file that is not text comes
+// as base64, which the server decodes. Refused 400 where the name is not plain or the value is empty.
+export async function secretWriteOf(event: H3Event): Promise<SecretWrite> {
+  const body = await readBody<{ name?: unknown; value?: unknown; replace?: unknown; encoding?: unknown }>(event);
+  const name = typeof body?.name === "string" ? body.name : "";
+
+  if (!secretNameIsPlain(name)) throw fail(400, wording("secrets.error.bad_name", { max: SECRET_NAME_MAX }));
+
+  if (typeof body?.value !== "string" || body.value === "") throw fail(400, wording("secrets.error.empty_value"));
+
+  return { name, written: { value: body.value, encoding: body.encoding === "base64" ? "base64" : "text" }, replace: body.replace === true };
 }

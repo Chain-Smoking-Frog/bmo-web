@@ -188,7 +188,27 @@ export async function unitRepositories(unit: number, signed: SignedIn): Promise<
 }
 
 /** A repository added under the unit, in the reader's name: the agency judges whether they head it and may. */
-export async function addUnitRepository(event: H3Event, unit: number, ask: { name: string; label: string | null; path: string }): Promise<void> {
+/** A repository a request adds: its name, its label or none, and the base checkout's directory. */
+export interface RepositoryAsk {
+  name: string;
+  label: string | null;
+  path: string;
+}
+
+// The repository a request's body adds: `name`, `path`, the base checkout's directory, and `label`, or none; refused 400
+// where the name or the path is missing.
+export async function repositoryAskOf(event: H3Event): Promise<RepositoryAsk> {
+  const body = await readBody<{ name?: unknown; label?: unknown; path?: unknown }>(event).catch(() => ({}) as Record<string, unknown>);
+  const name = typeof body?.name === "string" ? body.name.trim() : "";
+  const path = typeof body?.path === "string" ? body.path.trim() : "";
+  const label = typeof body?.label === "string" && body.label.trim() !== "" ? body.label.trim() : null;
+
+  if (name === "" || path === "") throw fail(400, wording("organization.error.bad_request"));
+
+  return { name, label, path };
+}
+
+export async function addUnitRepository(event: H3Event, unit: number, ask: RepositoryAsk): Promise<void> {
   await agencyCall(agency(event).POST("/repositories", { body: { name: ask.name, label: ask.label, path: ask.path, ownerUnit: unit } }), { codes: REPOSITORY_CODES, fields: REPOSITORY_FIELDS });
 }
 
@@ -237,7 +257,7 @@ export async function ownRepositories(signed: SignedIn): Promise<OwnRepositories
 
 /** A repository added under the reader's own account, in the reader's name: the agency judges whether the chain lets
  * them. */
-export async function addOwnRepository(event: H3Event, ask: { name: string; label: string | null; path: string }): Promise<void> {
+export async function addOwnRepository(event: H3Event, ask: RepositoryAsk): Promise<void> {
   await agencyCall(agency(event).POST("/repositories", { body: { name: ask.name, label: ask.label, path: ask.path } }), { codes: REPOSITORY_CODES, fields: REPOSITORY_FIELDS });
 }
 

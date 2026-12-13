@@ -3,6 +3,7 @@ import { wording } from "#shared/wording";
 
 import { signedInUser } from "./accounts";
 import { agencyCall } from "./agency";
+import { CLAUDE_LOGIN_CALL } from "./claude-logins";
 import { ownerHeaders } from "./owner-key";
 import { unitAt, unitFetch, unitHeaders } from "./units";
 
@@ -46,15 +47,9 @@ export const PERSONAL_SUPPLY_CALL: AgencyCall = {
     "node-not-attached": "supply.error.node_off",
     "node-not-ready": "supply.error.node_setting_up",
     "no-cli": "supply.error.node_setting_up",
-    "not-a-directory": "agents.error.login_not_directory",
-    "directory-taken": "agents.error.login_directory_taken",
-    "no-sign-in": "agents.error.login_gone",
-    "sign-in-refused": "agents.error.login_refused",
-    "name-taken": "agents.error.login_name_taken",
-    "no-link": "agents.error.login_no_link",
-    "unknown-account": "agents.error.login_unknown",
-    "login-elsewhere": "agents.error.login_elsewhere",
-    "account-or-name": "agents.error.login_which"
+    // A person's own sign-in answers the codes a sign-in from the console does, and one of its own.
+    ...CLAUDE_LOGIN_CALL.codes,
+    "login-elsewhere": "agents.error.login_elsewhere"
   },
   fields: { secret: "supply.error.secret_name", code: "agents.error.login_code_needed", name: "agents.error.login_name_refused" }
 };

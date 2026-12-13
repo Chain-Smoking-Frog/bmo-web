@@ -60,3 +60,16 @@ export function idParam(event: H3Event, name: string): number {
 
   return Number(raw);
 }
+
+// The default name and call names a request's body saves: a name, or none where it names none, and the call names that
+// are text; refused 400 where the call names are no list.
+export async function bmoNamesOf(event: H3Event): Promise<{ name: string | null; callNames: string[] }> {
+  const body = await readBody<{ name?: unknown; callNames?: unknown }>(event);
+
+  if (typeof body !== "object" || body === null || !Array.isArray(body.callNames)) throw fail(400, wording("bmo_profile.error.bad_profile"));
+
+  return {
+    name: typeof body.name === "string" && body.name.trim() !== "" ? body.name.trim() : null,
+    callNames: body.callNames.filter((one): one is string => typeof one === "string"),
+  };
+}

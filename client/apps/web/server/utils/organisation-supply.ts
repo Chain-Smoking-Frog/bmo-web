@@ -1,6 +1,7 @@
 import { wording } from "#shared/wording";
 import { standsOnItsOwnRoad } from "#shared/axes";
-import { DECLARATION_GROUPS } from "#shared/organisation-supply";
+import { DECLARATION_GROUPS, isDeclarationGroups } from "#shared/organisation-supply";
+import { isOwnRoad } from "#shared/own-agents";
 
 import { AccountRefusal, chainEntry, keepUnitSecret, resolveChain, setChainDelegation, setChainRules, setChainValue } from "./account-service";
 import { agency, agencyCall, agencyRoute } from "./agency";
@@ -386,6 +387,33 @@ export async function declare(event: H3Event, unit: number | null, role: string)
 
 /** A link's declaration changed; the agency lays it on every agent given of it in the groups it holds fixed, and refuses
  * it where a link above locks its role. */
+// A declaration of a unit, or of the platform where `unit` is null, changed as the request's body names it: `road` — a
+// provider, a model and an effort, or null to follow the asker —, `enabled`, `fixed`, the groups its people may not
+// change, and `locked`, whether it locks its role against the links below, any of them; refused 400 where it names
+// none of them, or one that does not read.
+export async function patchDeclaration(event: H3Event, unit: number | null): Promise<{ ok: true }> {
+  const name = getRouterParam(event, "name") ?? "";
+  const body = await readBody<{ road?: unknown; enabled?: unknown; fixed?: unknown; locked?: unknown }>(event).catch(() => ({}) as Record<string, unknown>);
+  const change: DeclarationChange = {};
+
+  if (body?.road === null) change.road = null;
+  else if (isOwnRoad(body?.road)) change.road = { provider: body.road.provider, model: body.road.model, effort: body.road.effort ?? null };
+  else if (body?.road !== undefined) throw fail(400, wording("organization.error.bad_request"));
+  if (typeof body?.enabled === "boolean") change.enabled = body.enabled;
+  if (isDeclarationGroups(body?.fixed)) change.fixed = [...new Set(body.fixed)];
+  else if (body?.fixed !== undefined) throw fail(400, wording("organization.error.bad_request"));
+  if (typeof body?.locked === "boolean") change.locked = body.locked;
+  if (name === "" || Object.keys(change).length === 0) throw fail(400, wording("organization.error.bad_request"));
+
+  try {
+    await changeDeclaration(event, unit, name, change);
+  } catch (error) {
+    throw orgAgentsFailure(error);
+  }
+
+  return { ok: true };
+}
+
 export async function changeDeclaration(event: H3Event, unit: number | null, name: string, change: DeclarationChange): Promise<void> {
   await unitHolds(event, unit, name);
   await agencyRoute("PATCH", `/declarations/${encodeURIComponent(name)}`, declarationBody(change), { codes: CODES, passStatus: [422] }, event);
