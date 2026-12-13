@@ -48,8 +48,8 @@ const receiver = standIn("RECEIVER", (call) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-const read = await routeOf<UserProfile>("../../apps/web/server/api/users/[user]/profile.get");
-const write = await routeOf<UserProfile>("../../apps/web/server/api/users/[user]/profile.put");
+const read = await routeOf<UserProfile>(import("../../../apps/web/server/api/users/[user]/profile.get"));
+const write = await routeOf<UserProfile>(import("../../../apps/web/server/api/users/[user]/profile.put"));
 
 const globals = globalThis as Record<string, unknown>;
 const standing = globals.signedInUser;

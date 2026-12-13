@@ -50,7 +50,7 @@ const receiver = standIn("RECEIVER", (call) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-const add = await routeOf<RoomAdded>("../../apps/web/server/api/rooms.post");
+const add = await routeOf<RoomAdded>(import("../../../apps/web/server/api/rooms.post"));
 
 // What the add asked the receiver to change; the read of whose the owner's account is changes nothing.
 const changes = () => receiver.asked.filter((one) => one.method !== "GET");

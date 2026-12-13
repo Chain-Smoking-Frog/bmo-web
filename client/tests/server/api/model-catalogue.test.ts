@@ -16,8 +16,8 @@ const catalogue = { entries: [], uses: [] };
 const agency = standIn("AGENCY", () => answer(catalogue));
 const calls = agency.asked;
 
-const read = await routeOf<unknown>("../../apps/web/server/api/model-catalogue.get");
-const change = await routeOf<unknown>("../../apps/web/server/api/model-catalogue.post");
+const read = await routeOf<unknown>(import("../../../apps/web/server/api/model-catalogue.get"));
+const change = await routeOf<unknown>(import("../../../apps/web/server/api/model-catalogue.post"));
 
 describe("listing the model files", () => {
   test("reads the agency's catalogue resource and answers it as it came", async () => {

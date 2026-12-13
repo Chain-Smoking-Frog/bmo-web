@@ -72,9 +72,9 @@ const ADMINISTRATOR = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", admi
 // A seal with no sumida session: the console login standing before the account model.
 const CONSOLE_LOGIN = { user: { name: "boss" } };
 
-const say = readingIn([GROUP, OWNER_ROOM], await routeOf<SentMessage>("../../apps/web/server/api/rooms/[chatId]/say.post"));
-const attach = await routeOf<SentAttachments>("../../apps/web/server/api/rooms/[chatId]/attach.post");
-const voice = await routeOf<SentMessage>("../../apps/web/server/api/rooms/[chatId]/voice.post");
+const say = readingIn([GROUP, OWNER_ROOM], await routeOf<SentMessage>(import("../../../apps/web/server/api/rooms/[chatId]/say.post")));
+const attach = await routeOf<SentAttachments>(import("../../../apps/web/server/api/rooms/[chatId]/attach.post"));
+const voice = await routeOf<SentMessage>(import("../../../apps/web/server/api/rooms/[chatId]/voice.post"));
 const { accountShownName } = await import("../../../apps/web/server/utils/console-rooms");
 
 const file = (name: string) => ({ name: "file", filename: name, type: "text/plain", data: new TextEncoder().encode("words") });

@@ -85,11 +85,11 @@ const receiver = standIn("RECEIVER", (call) => {
   return answer({ code: "not-found", error: "no route" }, 404);
 }, { headers: true });
 
-const services = await routeOf<unknown>("../../apps/web/server/api/room-add/index.get");
-const page = await routeOf<unknown>("../../apps/web/server/api/room-add/[key]/index.get");
-const contacts = await routeOf<unknown>("../../apps/web/server/api/room-add/[key]/contacts.get");
-const people = await routeOf<unknown>("../../apps/web/server/api/room-add/[key]/people.get");
-const add = await routeOf<unknown>("../../apps/web/server/api/rooms.post");
+const services = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/index.get"));
+const page = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/[key]/index.get"));
+const contacts = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/[key]/contacts.get"));
+const people = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/[key]/people.get"));
+const add = await routeOf<unknown>(import("../../../apps/web/server/api/rooms.post"));
 
 describe("adding a room", () => {
   test("offers every chat service, by its name in the pack, with what it lists and starts, the record left out", async () => {

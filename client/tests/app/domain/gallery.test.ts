@@ -1,11 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
+import { globalsRestoredAfter } from "../../support/globals";
 
 import { PICTURE_LEAD, pictureProperties, sideToRead, stretchAround, widened } from "../../../apps/web/app/domain/gallery";
 
 import type { RoomPicture, RoomPicturePage } from "../../../apps/web/shared/types";
 import KO from "../../fixtures/app/domain/gallery.test.ko.json";
+
+globalsRestoredAfter(["useAppConfig"]);
+Object.assign(globalThis, { useAppConfig: () => ({ bmoUi: { zone: "Asia/Seoul", locale: "ko-KR", dateLocale: "ko" } }) });
 
 function picture(messageId: number, text = KO.line_9): RoomPicture {
   return { messageId: String(messageId), place: 0, album: null, senderName: "agent-a", sentAt: 1_790_000_000, text, file: { name: `${messageId}.jpg`, bytes: 2048, type: "image/jpeg" } };

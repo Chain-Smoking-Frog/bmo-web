@@ -99,9 +99,9 @@ const jobUnit = standIn("JOB", (one) =>
 
 // The rooms the reader reads, their own private room among them; which rooms those are is the room reach's own test.
 const READ = [ROOM, -5];
-const list = readingIn(READ, await routeOf<BackgroundView>("../../apps/web/server/api/rooms/[chatId]/background.get"));
-const stop = readingIn(READ, await routeOf<BackgroundStopped>("../../apps/web/server/api/rooms/[chatId]/background/[id]/stop.post"));
-const output = readingIn(READ, await routeOf<BackgroundOutput>("../../apps/web/server/api/rooms/[chatId]/background/[id]/output.get"));
+const list = readingIn(READ, await routeOf<BackgroundView>(import("../../../apps/web/server/api/rooms/[chatId]/background.get")));
+const stop = readingIn(READ, await routeOf<BackgroundStopped>(import("../../../apps/web/server/api/rooms/[chatId]/background/[id]/stop.post")));
+const output = readingIn(READ, await routeOf<BackgroundOutput>(import("../../../apps/web/server/api/rooms/[chatId]/background/[id]/output.get")));
 
 const params = (id?: string): Record<string, string> => ({ chatId: String(ROOM), ...(id === undefined ? {} : { id: encodeURIComponent(id) }) });
 

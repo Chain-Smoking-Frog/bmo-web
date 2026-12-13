@@ -8,38 +8,38 @@ import { ORGANIZATION_TABS } from "../../../../apps/web/app/domain/organization"
 // These source checks hold the browser boundary to what the document promises; the behaviour behind it is the
 // agency's and its tests'.
 
-const read = async (name: string) => await Bun.file(new URL(name, new URL("../../../../apps/web/app/pages/agents/", import.meta.url))).text();
+const read = async (path: string) => await Bun.file(new URL(path, import.meta.url)).text();
 const templateOf = (source: string) => source.slice(0, source.indexOf("<script"));
 const scriptOf = (source: string) => source.slice(source.indexOf("<script"));
 // A section's table alone, without the dialogs the section holds under it.
 const tableOf = (source: string) => source.slice(source.indexOf("<SettingsTable"), source.indexOf("</SettingsTable>"));
 
-const ownAgents = await read("../../components/SettingsOwnAgents.vue");
-const agentAdd = await read("../../components/AgentAddDialog.vue");
-const roles = await read("../../components/AgentsRoles.vue");
-const roleDialog = await read("../../components/RoleSettingsDialog.vue");
-const history = await read("../../components/RoleSessionHistory.vue");
-const repositories = await read("../../components/AgentsRepositories.vue");
-const repositoryDialog = await read("../../components/RepositorySettingsDialog.vue");
-const registry = await read("../../components/AgentsRegistry.vue");
-const catalogue = await read("../../components/AgentsCatalogue.vue");
-const roadField = await read("../../components/RoadField.vue");
-const supervisorFields = await read("../../components/SupervisorFields.vue");
-const providersSection = await read("../../components/OrganizationProviders.vue");
-const platformCredentials = await read("../../components/OrganizationPlatformAccounts.vue");
-const accounts = await read("../../components/AgentsAccounts.vue");
+const ownAgents = await read("../../../../apps/web/app/components/SettingsOwnAgents.vue");
+const agentAdd = await read("../../../../apps/web/app/components/AgentAddDialog.vue");
+const roles = await read("../../../../apps/web/app/components/AgentsRoles.vue");
+const roleDialog = await read("../../../../apps/web/app/components/RoleSettingsDialog.vue");
+const history = await read("../../../../apps/web/app/components/RoleSessionHistory.vue");
+const repositories = await read("../../../../apps/web/app/components/AgentsRepositories.vue");
+const repositoryDialog = await read("../../../../apps/web/app/components/RepositorySettingsDialog.vue");
+const registry = await read("../../../../apps/web/app/components/AgentsRegistry.vue");
+const catalogue = await read("../../../../apps/web/app/components/AgentsCatalogue.vue");
+const roadField = await read("../../../../apps/web/app/components/RoadField.vue");
+const supervisorFields = await read("../../../../apps/web/app/components/SupervisorFields.vue");
+const providersSection = await read("../../../../apps/web/app/components/OrganizationProviders.vue");
+const platformCredentials = await read("../../../../apps/web/app/components/OrganizationPlatformAccounts.vue");
+const accounts = await read("../../../../apps/web/app/components/AgentsAccounts.vue");
 const axes = await Bun.file(new URL("../../../../apps/web/app/domain/axes.ts", import.meta.url)).text();
 const organization = await Bun.file(new URL("../../../../apps/web/app/domain/organization.ts", import.meta.url)).text();
 const organizationPage = await Bun.file(new URL("../../../../apps/web/app/pages/organization.vue", import.meta.url)).text();
 const css = await Bun.file(new URL("../../../../apps/web/app/assets/css/main.css", import.meta.url)).text();
 const dialog = await Bun.file(new URL(import.meta.resolve("bmo-ui/app/components/SettingsDialog.vue"))).text();
 const table = await Bun.file(new URL(import.meta.resolve("bmo-ui/app/components/DataTable.vue"))).text();
-const choice = await read("../../components/SettingsChoiceCell.vue");
-const popover = await read("../../components/SettingsPopoverCell.vue");
-const input = await read("../../components/SettingsInputCell.vue");
-const generation = await read("../../components/GenerationFields.vue");
+const choice = await read("../../../../apps/web/app/components/SettingsChoiceCell.vue");
+const popover = await read("../../../../apps/web/app/components/SettingsPopoverCell.vue");
+const input = await read("../../../../apps/web/app/components/SettingsInputCell.vue");
+const generation = await read("../../../../apps/web/app/components/GenerationFields.vue");
 const cells = await Bun.file(new URL("../../../../apps/web/app/domain/settings-cells.ts", import.meta.url)).text();
-const settingsTable = await read("../../components/SettingsTable.vue");
+const settingsTable = await read("../../../../apps/web/app/components/SettingsTable.vue");
 
 const sections = [roles, repositories, registry, catalogue];
 

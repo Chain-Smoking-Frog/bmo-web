@@ -16,22 +16,21 @@ const globals: Record<string, unknown> = globalThis;
 
 globalsRestoredAfter(["requireUserSession"]);
 
-const base = "../../apps/web/server/api/organization/units/[unit]";
-const routes: [string, RouteEvent][] = [
-  ["declarations.get", { params: { unit: "1" } }],
-  ["declarations.post", { params: { unit: "1" }, body: { role: "role-a" } }],
-  ["declarations/[name].patch", { params: { unit: "1", name: "agent-a" }, body: { enabled: true } }],
-  ["declarations/[name].delete", { params: { unit: "1", name: "agent-a" } }],
-  ["declarations/models/[provider].get", { params: { unit: "1", provider: "provider-a" } }],
-  ["repositories.post", { params: { unit: "1" }, body: { name: "repo-a", path: "/srv/repo-a" } }],
-  ["supply/keys/[item].patch", { params: { unit: "1", item: "key-a" }, body: { enabled: false } }],
-  ["supply/keys/[item].delete", { params: { unit: "1", item: "key-a" } }]
+const routes: [string, Promise<{ default: unknown }>, RouteEvent][] = [
+  ["declarations.get", import("../../../apps/web/server/api/organization/units/[unit]/declarations.get"), { params: { unit: "1" } }],
+  ["declarations.post", import("../../../apps/web/server/api/organization/units/[unit]/declarations.post"), { params: { unit: "1" }, body: { role: "role-a" } }],
+  ["declarations/[name].patch", import("../../../apps/web/server/api/organization/units/[unit]/declarations/[name].patch"), { params: { unit: "1", name: "agent-a" }, body: { enabled: true } }],
+  ["declarations/[name].delete", import("../../../apps/web/server/api/organization/units/[unit]/declarations/[name].delete"), { params: { unit: "1", name: "agent-a" } }],
+  ["declarations/models/[provider].get", import("../../../apps/web/server/api/organization/units/[unit]/declarations/models/[provider].get"), { params: { unit: "1", provider: "provider-a" } }],
+  ["repositories.post", import("../../../apps/web/server/api/organization/units/[unit]/repositories.post"), { params: { unit: "1" }, body: { name: "repo-a", path: "/srv/repo-a" } }],
+  ["supply/keys/[item].patch", import("../../../apps/web/server/api/organization/units/[unit]/supply/keys/[item].patch"), { params: { unit: "1", item: "key-a" }, body: { enabled: false } }],
+  ["supply/keys/[item].delete", import("../../../apps/web/server/api/organization/units/[unit]/supply/keys/[item].delete"), { params: { unit: "1", item: "key-a" } }]
 ];
 
 describe("a unit's agent routes with nobody signed in", () => {
-  for (const [route, event] of routes) {
+  for (const [route, loading, event] of routes) {
     test(`${route} refuses 401 and asks the agency nothing`, async () => {
-      const handler = await routeOf<unknown>(`${base}/${route}`);
+      const handler = await routeOf<unknown>(loading);
       const signedIn = globals.requireUserSession;
 
       agency.asked.length = 0;

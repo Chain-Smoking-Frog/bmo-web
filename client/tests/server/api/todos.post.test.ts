@@ -71,7 +71,7 @@ const agency = standIn("AGENCY", (one) => one.path.startsWith("/roles")
   ? answer({ roles: ROLES, bundles: [], skills: [], lines: ["default"] })
   : answer({ items: runningJobs, more: false }));
 
-const handler = await routeOf<{ ok: true; raised?: number; stopped?: number }>("../../apps/web/server/api/todos.post");
+const handler = await routeOf<{ ok: true; raised?: number; stopped?: number }>(import("../../../apps/web/server/api/todos.post"));
 
 async function post(body: unknown): Promise<{ status: number; message: string }> {
   const { status, message } = await asked(handler, { body });

@@ -48,7 +48,7 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-const drafts = await routeOf<{ rows: DraftRow[] }>("../../apps/web/server/api/rooms/[chatId]/drafts.get");
+const drafts = await routeOf<{ rows: DraftRow[] }>(import("../../../apps/web/server/api/rooms/[chatId]/drafts.get"));
 
 describe("a round's summary", () => {
   test("counts the stages and the arrived check, never the message turn or the agent's judgement before the round, and carries the end's reads and running count", async () => {

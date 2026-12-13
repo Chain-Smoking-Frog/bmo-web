@@ -75,9 +75,9 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "no-route", error: "Not served here." }, 404);
 });
 
-const read = readingIn([-7], await routeOf<RoomSupervisorsView>("../../apps/web/server/api/rooms/[chatId]/supervisors.get"));
-const write = readingIn([-7], await routeOf<RoomNamedSupervisors>("../../apps/web/server/api/rooms/[chatId]/supervisors.put"));
-const answering = readingIn([-7], await routeOf<RoomSupervisorAnswering>("../../apps/web/server/api/rooms/[chatId]/supervisors/[name]/answering.put"));
+const read = readingIn([-7], await routeOf<RoomSupervisorsView>(import("../../../apps/web/server/api/rooms/[chatId]/supervisors.get")));
+const write = readingIn([-7], await routeOf<RoomNamedSupervisors>(import("../../../apps/web/server/api/rooms/[chatId]/supervisors.put")));
+const answering = readingIn([-7], await routeOf<RoomSupervisorAnswering>(import("../../../apps/web/server/api/rooms/[chatId]/supervisors/[name]/answering.put")));
 
 describe("a room's supervisors", () => {
   test("reads the list the room names off the room itself", async () => {

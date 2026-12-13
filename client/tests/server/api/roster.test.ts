@@ -109,7 +109,6 @@ globals.getUserSession = async () => session;
 globals.signedInUser = signedIn.signedInUser;
 
 const as = (user: number) => ({ user: { name: `account-${user}`, id: user }, sid: `bmo.sid=${user}`, administrator: user === ADMIN });
-const route = async <T>(path: string) => await routeOf<T>(`../../apps/web/server/api/organization/people/${path}`);
 const person = { params: { user: String(PERSON) } };
 const NOT_FOUND = { status: 404, message: wording("people.error.not_found") };
 
@@ -118,7 +117,7 @@ describe("the people tab's routes", () => {
     session = as(HEAD);
     accounts.asked.length = 0;
 
-    const page = await asked(await route<RosterPage>("index.get"), { query: { q: " person ", unit: "11", role: "boss", after: "cursor", limit: "x" } });
+    const page = await asked(await routeOf<RosterPage>(import("../../../apps/web/server/api/organization/people/index.get")), { query: { q: " person ", unit: "11", role: "boss", after: "cursor", limit: "x" } });
 
     expect(page).toMatchObject({ status: 200, answer: { people: [ROW], total: 1, next: null } });
 
@@ -131,36 +130,41 @@ describe("the people tab's routes", () => {
   test("answer a reader who looks through no company with no companies, and nothing found past that", async () => {
     session = as(MEMBER);
 
-    expect((await asked(await route<RosterUnit[]>("companies.get"), {})).answer).toEqual([]);
-    expect(await asked(await route<RosterPage>("index.get"), {})).toMatchObject(NOT_FOUND);
-    expect(await asked(await route("[user].get"), person)).toMatchObject(NOT_FOUND);
+    expect((await asked(await routeOf<RosterUnit[]>(import("../../../apps/web/server/api/organization/people/companies.get")), {})).answer).toEqual([]);
+    expect(await asked(await routeOf<RosterPage>(import("../../../apps/web/server/api/organization/people/index.get")), {})).toMatchObject(NOT_FOUND);
+    expect(await asked(await routeOf<unknown>(import("../../../apps/web/server/api/organization/people/[user].get")), person)).toMatchObject(NOT_FOUND);
   });
 
   test("give a head the person without the contact details, and nothing of what is theirs", async () => {
     session = as(HEAD);
 
-    const read = await asked(await route<RosterDetail>("[user].get"), person);
+    const read = await asked(await routeOf<RosterDetail>(import("../../../apps/web/server/api/organization/people/[user].get")), person);
 
     expect(read.status).toBe(200);
     expect(read.answer?.email).toBeUndefined();
 
-    for (const group of ["rooms", "agents", "sessions", "runs"]) {
-      expect({ group, ...(await asked(await route(`[user]/${group}.get`), person)) }).toMatchObject({ group, ...NOT_FOUND });
+    for (const [group, loading] of [
+      ["rooms", import("../../../apps/web/server/api/organization/people/[user]/rooms.get")],
+      ["agents", import("../../../apps/web/server/api/organization/people/[user]/agents.get")],
+      ["sessions", import("../../../apps/web/server/api/organization/people/[user]/sessions.get")],
+      ["runs", import("../../../apps/web/server/api/organization/people/[user]/runs.get")]
+    ] as const) {
+      expect({ group, ...(await asked(await routeOf<unknown>(loading), person)) }).toMatchObject({ group, ...NOT_FOUND });
     }
   });
 
   test("give the administrator the person's rooms, agents and runs, and nothing of a person he does not look through", async () => {
     session = as(ADMIN);
 
-    expect((await asked(await route("[user].get"), person)).answer).toMatchObject({ email: "person-a@example.com" });
-    expect(((await asked(await route<RosterRoom[]>("[user]/rooms.get"), person)).answer ?? []).map((room) => [room.chatId, room.kind])).toEqual([[-22, "group"], [-21, "private"]]);
-    expect(((await asked(await route<RosterAgent[]>("[user]/agents.get"), person)).answer ?? []).map((agent) => [agent.name, agent.kind, agent.enabled, agent.kept])).toEqual([
+    expect((await asked(await routeOf<unknown>(import("../../../apps/web/server/api/organization/people/[user].get")), person)).answer).toMatchObject({ email: "person-a@example.com" });
+    expect(((await asked(await routeOf<RosterRoom[]>(import("../../../apps/web/server/api/organization/people/[user]/rooms.get")), person)).answer ?? []).map((room) => [room.chatId, room.kind])).toEqual([[-22, "group"], [-21, "private"]]);
+    expect(((await asked(await routeOf<RosterAgent[]>(import("../../../apps/web/server/api/organization/people/[user]/agents.get")), person)).answer ?? []).map((agent) => [agent.name, agent.kind, agent.enabled, agent.kept])).toEqual([
       [`u${PERSON}`, "supervisor", true, null],
       ["their-seeded", "supervisor", true, "seeded"],
       ["their-answerer", "supervisor", true, "default-answerer"],
       ["worker-07", "role", false, null]
     ]);
-    expect(((await asked(await route<RosterRun[]>("[user]/runs.get"), person)).answer ?? []).map((run) => [run.agent, run.startedAt])).toEqual([["worker-07", 200], [`u${PERSON}`, 100]]);
-    expect(await asked(await route("[user]/rooms.get"), { params: { user: "99" } })).toMatchObject(NOT_FOUND);
+    expect(((await asked(await routeOf<RosterRun[]>(import("../../../apps/web/server/api/organization/people/[user]/runs.get")), person)).answer ?? []).map((run) => [run.agent, run.startedAt])).toEqual([["worker-07", 200], [`u${PERSON}`, 100]]);
+    expect(await asked(await routeOf<unknown>(import("../../../apps/web/server/api/organization/people/[user]/rooms.get")), { params: { user: "99" } })).toMatchObject(NOT_FOUND);
   });
 });

@@ -57,18 +57,17 @@ let session: Record<string, unknown> = {};
 globalsRestoredAfter(["requireUserSession"]);
 globals.requireUserSession = async () => session;
 
-const route = async (path: string) => await routeOf<unknown>(`../../apps/web/server/api/${path}`);
 
 // Every read keyed by an agent's name, each with the request that reads it.
 const READS: { name: string; handler: (event: RouteEvent) => Promise<unknown>; params: (agent: string) => Record<string, string> }[] = [
-  { name: "log", handler: await route("agents/[name]/log.get"), params: (agent) => ({ name: agent }) },
-  { name: "turns", handler: await route("agents/[name]/turns.get"), params: (agent) => ({ name: agent }) },
-  { name: "job line", handler: await route("agents/[name]/job.get"), params: (agent) => ({ name: agent }) },
-  { name: "job prompt", handler: await route("agents/[name]/job-prompt.get"), params: (agent) => ({ name: agent }) },
-  { name: "supervisor", handler: await route("supervisors/[name].get"), params: (agent) => ({ name: agent }) },
-  { name: "supervisor's road", handler: await route("supervisors/[name]/road.get"), params: (agent) => ({ name: agent }) },
-  { name: "supervisor's rooms", handler: await route("supervisors/[name]/rooms.get"), params: (agent) => ({ name: agent }) },
-  { name: "supervisor's settings", handler: await route("supervisors/[name]/settings.get"), params: (agent) => ({ name: agent }) }
+  { name: "log", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents/[name]/log.get")), params: (agent) => ({ name: agent }) },
+  { name: "turns", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents/[name]/turns.get")), params: (agent) => ({ name: agent }) },
+  { name: "job line", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents/[name]/job.get")), params: (agent) => ({ name: agent }) },
+  { name: "job prompt", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents/[name]/job-prompt.get")), params: (agent) => ({ name: agent }) },
+  { name: "supervisor", handler: await routeOf<unknown>(import("../../../apps/web/server/api/supervisors/[name].get")), params: (agent) => ({ name: agent }) },
+  { name: "supervisor's road", handler: await routeOf<unknown>(import("../../../apps/web/server/api/supervisors/[name]/road.get")), params: (agent) => ({ name: agent }) },
+  { name: "supervisor's rooms", handler: await routeOf<unknown>(import("../../../apps/web/server/api/supervisors/[name]/rooms.get")), params: (agent) => ({ name: agent }) },
+  { name: "supervisor's settings", handler: await routeOf<unknown>(import("../../../apps/web/server/api/supervisors/[name]/settings.get")), params: (agent) => ({ name: agent }) }
 ];
 
 // The calls a read made beyond asking whose agents are whose.

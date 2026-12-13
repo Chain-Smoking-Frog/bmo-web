@@ -30,7 +30,7 @@ const LISTED = [
 ];
 
 const job = standIn("JOB", (one) => (one.method === "GET" && one.path.startsWith("/items?") ? answer({ items: LISTED, more: false }) : answer({}, 404)));
-const handler = await routeOf<OwnerCheck[]>("../../apps/web/server/api/todos/checks.get");
+const handler = await routeOf<OwnerCheck[]>(import("../../../apps/web/server/api/todos/checks.get"));
 
 describe("the checks left to the reader", () => {
   test("lists every item's check under its label for the whole board, the newest first, a blank one left out", async () => {

@@ -43,7 +43,7 @@ globalsRestoredAfter(["signedInUser", "requireUserSession"]);
 globals.signedInUser = async () => reader;
 globals.requireUserSession = async () => ({ sid: `session-${reader.name}`, user: { id: reader.id ?? undefined, name: reader.name }, administrator: reader.administrator });
 
-const route = await routeOf<GuideTest>("../../apps/web/server/api/me/guide/test.post");
+const route = await routeOf<GuideTest>(import("../../../apps/web/server/api/me/guide/test.post"));
 const patches = () => agency.asked.filter((one) => one.method === "PATCH").map((one) => [one.path, one.body]);
 
 describe("the start guide's test step", () => {

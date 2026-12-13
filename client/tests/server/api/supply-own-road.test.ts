@@ -53,7 +53,7 @@ globalsRestoredAfter(["requireUserSession", "useRuntimeConfig"]);
 globals.requireUserSession = async () => session;
 globals.useRuntimeConfig = () => ({ app: { baseURL: "/" } });
 
-const post = await routeOf<unknown>("../../apps/web/server/api/supply/[...path].post");
+const post = await routeOf<unknown>(import("../../../apps/web/server/api/supply/[...path].post"));
 
 const call = (path: string, body: unknown) => asked(post, { method: "POST", path: `/api/supply/${path}`, body } as RouteEvent);
 const patches = () => agency.asked.filter((one) => one.method === "PATCH" && one.path !== "/fallback").map((one) => [one.path, one.body]);

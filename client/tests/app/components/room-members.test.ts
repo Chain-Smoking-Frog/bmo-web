@@ -3,7 +3,7 @@ import { computed, createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { appFile } from "../../support/render-page";
+import "../../support/render-page";
 
 import type { Component } from "vue";
 import type { AvatarIndex } from "../../../apps/web/app/domain/avatars";
@@ -17,9 +17,9 @@ import type { RoomMember } from "../../../apps/web/shared/types";
 
 Object.assign(globalThis, { computed });
 
-const Line = ((await import(appFile("components", "RoomMemberLine.vue"))) as { default: Component }).default;
-const sheet = await Bun.file(appFile("components", "RoomMembersPanel.vue")).text();
-const answers = await Bun.file(appFile("components", "RoomSupervisorAnswers.vue")).text();
+const Line = ((await import(new URL("../../../apps/web/app/components/RoomMemberLine.vue", import.meta.url).pathname)) as { default: Component }).default;
+const sheet = await Bun.file(new URL("../../../apps/web/app/components/RoomMembersPanel.vue", import.meta.url)).text();
+const answers = await Bun.file(new URL("../../../apps/web/app/components/RoomSupervisorAnswers.vue", import.meta.url)).text();
 
 // The avatar the member line's face is drawn in. The line hands its face to the one profile-photo component, so the
 // picture or letter the line computes stands under that component here as the avatar it hands the same face.

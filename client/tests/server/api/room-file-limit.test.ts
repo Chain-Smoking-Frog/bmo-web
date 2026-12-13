@@ -23,7 +23,7 @@ standIn("RECEIVER", (one) => {
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
 
-const limit = await routeOf<RoomFileLimit>("../../apps/web/server/api/rooms/[chatId]/file-limit.get");
+const limit = await routeOf<RoomFileLimit>(import("../../../apps/web/server/api/rooms/[chatId]/file-limit.get"));
 
 afterEach(() => {
   roomProviders = () => answer({ providers: ["chat-a"], chosen: false, fileLimit: { provider: "chat-a", bytes: 50_000_000 } });

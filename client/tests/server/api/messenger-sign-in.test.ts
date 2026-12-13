@@ -29,8 +29,8 @@ const globals: Record<string, unknown> = globalThis;
 globalsRestoredAfter(["signedInUser"]);
 globals.signedInUser = async () => ({ id: READER, name: "reader", administrator: true });
 
-const list = await routeOf<{ items: { signIn?: { kept?: boolean } | null }[] }>("../../apps/web/server/api/account/messengers.get");
-const set = await routeOf<{ ok: true }>("../../apps/web/server/api/account/messengers/[service].put");
+const list = await routeOf<{ items: { signIn?: { kept?: boolean } | null }[] }>(import("../../../apps/web/server/api/account/messengers.get"));
+const set = await routeOf<{ ok: true }>(import("../../../apps/web/server/api/account/messengers/[service].put"));
 
 const secretCalls = () => accounts.asked.filter((one) => one.path.includes("/secrets")).map((one) => [one.method, one.path]);
 

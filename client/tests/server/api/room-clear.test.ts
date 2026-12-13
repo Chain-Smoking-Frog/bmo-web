@@ -54,7 +54,7 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => ({ user: { name: `account-${reader}`, id: reader }, sid: `bmo.sid=${reader}`, administrator: false });
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const clear = await routeOf<RoomCleared>("../../apps/web/server/api/rooms/[chatId]/clear.post");
+const clear = await routeOf<RoomCleared>(import("../../../apps/web/server/api/rooms/[chatId]/clear.post"));
 const roomOnly = { params: { chatId: String(ROOM) }, context: { readableRooms: new Set([ROOM]) } };
 
 describe("clearing a room's record", () => {

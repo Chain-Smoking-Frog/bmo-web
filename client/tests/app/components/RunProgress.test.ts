@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { computed, createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
-import { appFile } from "../../support/render-page";
+import "../../support/render-page";
 
 import type { Component } from "vue";
 import type { RunState } from "../../../apps/web/app/domain/events";
@@ -261,7 +261,7 @@ describe("a picture holding drafts of the turn's message", () => {
 
   // Rendered as the server renders it, the stand-ins in place and the pack read by its keys.
   async function rendered(shown: RunState): Promise<HTMLElement> {
-    const Progress = ((await import(appFile("components", "RunProgress.vue"))) as { default: Component }).default;
+    const Progress = ((await import(new URL("../../../apps/web/app/components/RunProgress.vue", import.meta.url).pathname)) as { default: Component }).default;
     const app = createSSRApp({ render: () => h(Progress, { run: shown }) });
 
     for (const [name, component] of Object.entries(standIns)) app.component(name, component);

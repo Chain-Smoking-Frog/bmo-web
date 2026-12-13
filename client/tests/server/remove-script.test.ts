@@ -13,7 +13,7 @@ import { scratchWebDatabase } from "../support/web-database";
 // `--as` names and reads no command without one, prints what a dry run would take and changes nothing, deletes nothing
 // without `--yes` where no terminal answers, runs the cascade with `--yes`, and says a removal already finished as done.
 
-const SCRIPT = join(import.meta.dir, "..", "..", "apps", "web", "scripts", "remove.ts");
+const SCRIPT = new URL("../../apps/web/scripts/remove.ts", import.meta.url).pathname;
 const WEB = join(import.meta.dir, "..", "..", "apps", "web");
 const PERSON = "5";
 const ADMINISTRATOR = "17";

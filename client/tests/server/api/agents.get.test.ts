@@ -158,7 +158,7 @@ standIn("RECEIVER", (call) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-const handler = await routeOf<AgentList>("../../apps/web/server/api/agents.get");
+const handler = await routeOf<AgentList>(import("../../../apps/web/server/api/agents.get"));
 
 describe("the agent list", () => {
   test("is the agency's supervisors, roles and repositories, each its own entry", async () => {

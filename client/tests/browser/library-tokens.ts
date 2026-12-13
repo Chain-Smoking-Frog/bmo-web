@@ -8,8 +8,7 @@ import tailwind from "tailwindcss/colors";
 
 (globalThis as { defineAppConfig?: unknown }).defineAppConfig = (config: unknown) => config;
 
-const appConfig = "../../apps/web/app/app.config";
-const { ui } = (await import(appConfig)).default as { ui: { colors: Record<string, string> } };
+const { ui } = (await import(new URL("../../apps/web/app/app.config.ts", import.meta.url).pathname)).default as { ui: { colors: Record<string, string> } };
 
 const colors: Record<string, string> = { secondary: "blue", success: "green", info: "blue", warning: "yellow", error: "red", ...ui.colors };
 const shades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;

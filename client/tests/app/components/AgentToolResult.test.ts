@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { computed, createSSRApp, defineComponent, h, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { renderToString } from "vue/server-renderer";
 
-import { appFile } from "../../support/render-page";
+import "../../support/render-page";
 
 import type { Component } from "vue";
 
@@ -14,7 +14,7 @@ import type { Component } from "vue";
 
 Object.assign(globalThis, { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, useColorMode: () => ref("light") });
 
-const Result = ((await import(appFile("components", "AgentToolResult.vue"))) as { default: Component }).default;
+const Result = ((await import(new URL("../../../apps/web/app/components/AgentToolResult.vue", import.meta.url).pathname)) as { default: Component }).default;
 
 const UButton = defineComponent({
   props: { label: { type: String, required: true } },

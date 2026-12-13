@@ -25,7 +25,7 @@ const job = standIn("JOB", (one) => {
   return answer(queue(name, (heldQueues.find((q) => q.name === name)?.holds ?? []).filter((hold) => !one.path.endsWith(`/${hold.id}`))));
 });
 
-const handler = await routeOf<DeployHoldReleased>("../../apps/web/server/api/deploy-hold-release.post");
+const handler = await routeOf<DeployHoldReleased>(import("../../../apps/web/server/api/deploy-hold-release.post"));
 
 describe("releasing the deployment's hold", () => {
   test("lets go the one hold the panel shows, by its queue and key, and no other", async () => {

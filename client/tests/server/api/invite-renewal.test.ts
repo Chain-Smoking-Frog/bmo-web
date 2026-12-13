@@ -39,7 +39,7 @@ afterAll(() => {
   delete process.env.WEB_SERVER_TOKEN;
 });
 
-const renewal = await routeOf<Invite>("../../apps/web/server/api/invites/[token]/renewal.post");
+const renewal = await routeOf<Invite>(import("../../../apps/web/server/api/invites/[token]/renewal.post"));
 
 describe("an invitation given a fresh link", () => {
   test("is asked in the reader's name and answered as the service renewed it", async () => {

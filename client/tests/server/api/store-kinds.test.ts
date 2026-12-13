@@ -85,14 +85,14 @@ const agency = standIn("AGENCY", (call) => {
   return answer({ code: "not-found", error: "no route" }, 404);
 });
 
-const listSkills = await routeOf<PersonalSkills>("../../apps/web/server/api/account/personal-skills.get");
-const readSkill = await routeOf<SkillForm>("../../apps/web/server/api/account/personal-skills/[name].get");
-const writeSkill = await routeOf<SkillForm>("../../apps/web/server/api/account/personal-skills/[name].put");
-const removeSkill = await routeOf<null>("../../apps/web/server/api/account/personal-skills/[name].delete");
-const readAttachments = await routeOf<Attachments>("../../apps/web/server/api/account/attachments.get");
-const writeAttachments = await routeOf<AttachmentHolder>("../../apps/web/server/api/account/attachments/[kind]/[name].put");
-const share = await routeOf<CatalogueApp>("../../apps/web/server/api/account/app-catalogue.post");
-const translate = await routeOf<CatalogueApp>("../../apps/web/server/api/account/app-catalogue/[id]/translate.post");
+const listSkills = await routeOf<PersonalSkills>(import("../../../apps/web/server/api/account/personal-skills.get"));
+const readSkill = await routeOf<SkillForm>(import("../../../apps/web/server/api/account/personal-skills/[name].get"));
+const writeSkill = await routeOf<SkillForm>(import("../../../apps/web/server/api/account/personal-skills/[name].put"));
+const removeSkill = await routeOf<null>(import("../../../apps/web/server/api/account/personal-skills/[name].delete"));
+const readAttachments = await routeOf<Attachments>(import("../../../apps/web/server/api/account/attachments.get"));
+const writeAttachments = await routeOf<AttachmentHolder>(import("../../../apps/web/server/api/account/attachments/[kind]/[name].put"));
+const share = await routeOf<CatalogueApp>(import("../../../apps/web/server/api/account/app-catalogue.post"));
+const translate = await routeOf<CatalogueApp>(import("../../../apps/web/server/api/account/app-catalogue/[id]/translate.post"));
 
 describe("the reader's skills", () => {
   test("are listed by name, own and installed, every field read as its type", async () => {

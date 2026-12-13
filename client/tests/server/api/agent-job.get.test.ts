@@ -165,9 +165,9 @@ const jobs = standIn("JOB", (one) => (
 // The paths the agency was asked, the read of whose agent this is — which the route asks before any other — apart.
 const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => !["/supervisors", "/roles"].includes(path.split("?")[0] ?? ""));
 
-const line = await routeOf<{ job: JobLine | null }>("../../apps/web/server/api/agents/[name]/job.get");
-const prompt = await routeOf<{ prompt: JobPrompt | null }>("../../apps/web/server/api/agents/[name]/job-prompt.get");
-const status = await routeOf<StatusView>("../../apps/web/server/api/status.get");
+const line = await routeOf<{ job: JobLine | null }>(import("../../../apps/web/server/api/agents/[name]/job.get"));
+const prompt = await routeOf<{ prompt: JobPrompt | null }>(import("../../../apps/web/server/api/agents/[name]/job-prompt.get"));
+const status = await routeOf<StatusView>(import("../../../apps/web/server/api/status.get"));
 
 describe("a worker's job line", () => {
   test("is the job the agency names for the run the screen was opened at, in seconds", async () => {

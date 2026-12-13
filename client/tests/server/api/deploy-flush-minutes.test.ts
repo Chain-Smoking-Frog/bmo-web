@@ -29,8 +29,8 @@ const agency = standIn("AGENCY", (call) => {
   return answer(held);
 });
 
-const read = await routeOf<DeployFlushView>("../../apps/web/server/api/deploy-flush-minutes.get");
-const change = await routeOf<DeployFlushView>("../../apps/web/server/api/deploy-flush-minutes.put");
+const read = await routeOf<DeployFlushView>(import("../../../apps/web/server/api/deploy-flush-minutes.get"));
+const change = await routeOf<DeployFlushView>(import("../../../apps/web/server/api/deploy-flush-minutes.put"));
 
 describe("the deploy flush minutes", () => {
   test("are read off the agency's settings by their field, an answer without minutes read as none", async () => {

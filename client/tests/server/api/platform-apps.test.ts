@@ -63,11 +63,10 @@ const service = standIn("WEB_SERVER", (call) => {
 
 process.env.WEB_SERVER_TOKEN = "token";
 
-const api = "../../apps/web/server/api/organization/platform/apps";
-const list = await routeOf(`${api}.get`);
-const change = await routeOf(`${api}/[app].put`);
-const recall = await routeOf(`${api}/[app]/recall.post`);
-const lift = await routeOf(`${api}/[app]/recall.delete`);
+const list = await routeOf(import("../../../apps/web/server/api/organization/platform/apps.get"));
+const change = await routeOf(import("../../../apps/web/server/api/organization/platform/apps/[app].put"));
+const recall = await routeOf(import("../../../apps/web/server/api/organization/platform/apps/[app]/recall.post"));
+const lift = await routeOf(import("../../../apps/web/server/api/organization/platform/apps/[app]/recall.delete"));
 
 const writes = () => service.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body]);
 

@@ -52,7 +52,7 @@ afterAll(() => {
   delete process.env.WEB_SERVER_TOKEN;
 });
 
-const share = await routeOf<ShareAnswer>("../../apps/web/server/api/join/[token]/share.post");
+const share = await routeOf<ShareAnswer>(import("../../../apps/web/server/api/join/[token]/share.post"));
 
 describe("the join page's ask to share a machine", () => {
   test("asks with no owner where the browser holds no session, and follows nothing into agency while it waits", async () => {

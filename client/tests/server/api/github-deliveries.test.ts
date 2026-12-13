@@ -45,7 +45,7 @@ afterAll(async () => {
   delete process.env.AGENCY_TOKEN;
 });
 
-const handler = await routeOf<Response>("../../apps/web/server/api/github/deliveries.post");
+const handler = await routeOf<Response>(import("../../../apps/web/server/api/github/deliveries.post"));
 
 const BODY = JSON.stringify({ action: "opened", repository: { full_name: "org-a/repo-a" } });
 

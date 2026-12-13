@@ -12,7 +12,7 @@ import { answer, standIn } from "../../support/units";
 const agency = standIn("AGENCY", () => answer({ ok: true }));
 const sent = agency.asked;
 
-const handler = await routeOf<{ ok: true }>("../../apps/web/server/api/fallback.post");
+const handler = await routeOf<{ ok: true }>(import("../../../apps/web/server/api/fallback.post"));
 
 async function post(body: unknown): Promise<{ status: number; message: string }> {
   const { status, message } = await asked(handler, { body });

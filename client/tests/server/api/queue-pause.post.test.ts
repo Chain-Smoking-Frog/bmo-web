@@ -16,7 +16,7 @@ const job = standIn("JOB", (one) =>
     : answer({ name: one.path.split("/")[2] ?? "default", state: one.body?.state, holds: [], leasedCount: 0, openCount: 0, changedAt: 0 })
 );
 
-const handler = await routeOf<QueuePauseChanged>("../../apps/web/server/api/queue-pause.post");
+const handler = await routeOf<QueuePauseChanged>(import("../../../apps/web/server/api/queue-pause.post"));
 
 describe("pausing the auto-progression", () => {
   test("a press reaches every queue as its new state", async () => {

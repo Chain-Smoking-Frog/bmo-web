@@ -49,7 +49,7 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => ({ user: { name: "member-a", id: 7 }, sid: "bmo.sid=member", administrator: false });
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const attach = await routeOf<SentAttachments>("../../apps/web/server/api/rooms/[chatId]/attach.post");
+const attach = await routeOf<SentAttachments>(import("../../../apps/web/server/api/rooms/[chatId]/attach.post"));
 
 const file = (name: string) => ({ name: "file", filename: name, type: "image/png", data: new Uint8Array([137, 80, 78, 71]) });
 

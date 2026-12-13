@@ -1,16 +1,21 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { createApp, eventHandler, toWebHandler } from "h3";
+import { createApp, createError, eventHandler, toWebHandler } from "h3";
 
 import { signIn } from "../../../apps/web/server/utils/account-service";
 import { administratorStanding, browserAddress, forgetSession, notAdministrator, proxiedAddress, sealState, signedInOf } from "../../../apps/web/server/utils/accounts";
 import { standInAccountService } from "../../support/account-service";
 import { wording } from "../../../apps/web/shared/wording";
+import { globalsRestoredAfter } from "../../support/globals";
 
 // What the console hands the account service of a browser, and whether a seal's login stands (docs/accounts.md,
 // 「sumida's own routes」; docs/web.md, 「Access」). What they are held to: the address is the one the reverse proxy
 // named in `X-Real-IP`, never one the browser wrote into `X-Forwarded-For`; a seal past its span is gone; a seal
 // holding a sumida session stands while the service says so; and a seal holding none stands only while the model is
 // not in force.
+
+// The refusals are built with the helper Nitro imports by itself.
+globalsRestoredAfter(["createError"]);
+Object.assign(globalThis, { createError });
 
 const service = standInAccountService({ users: [{ id: 2, name: "member-a", password: "a password" }] });
 

@@ -113,16 +113,16 @@ function picture(): Record<string, unknown> {
   };
 }
 
-const nodes = await routeOf<MonitorNode[]>("../../apps/web/server/api/nodes.get");
-const machines = await routeOf<MachineHardware[]>("../../apps/web/server/api/hardware/machines.get");
-const machine = await routeOf<MachineHardware>("../../apps/web/server/api/hardware/machines/[name].get");
-const history = await routeOf<HistoryRange>("../../apps/web/server/api/hardware/machines/[name]/history.get");
-const live = await routeOf<LiveRange>("../../apps/web/server/api/hardware/machines/[name]/live.get");
-const tracking = await routeOf<{ machine: string; on: boolean }>("../../apps/web/server/api/hardware/tracking.post");
-const cards = await routeOf<CardsState>("../../apps/web/server/api/cards/state.get");
-const removal = await routeOf<null>("../../apps/web/server/api/nodes/[name].delete");
-const ownership = await routeOf<MonitorNode>("../../apps/web/server/api/nodes/[name].patch");
-const cardEvents = await routeOf<Response>("../../apps/web/server/api/cards/events.get");
+const nodes = await routeOf<MonitorNode[]>(import("../../../apps/web/server/api/nodes.get"));
+const machines = await routeOf<MachineHardware[]>(import("../../../apps/web/server/api/hardware/machines.get"));
+const machine = await routeOf<MachineHardware>(import("../../../apps/web/server/api/hardware/machines/[name].get"));
+const history = await routeOf<HistoryRange>(import("../../../apps/web/server/api/hardware/machines/[name]/history.get"));
+const live = await routeOf<LiveRange>(import("../../../apps/web/server/api/hardware/machines/[name]/live.get"));
+const tracking = await routeOf<{ machine: string; on: boolean }>(import("../../../apps/web/server/api/hardware/tracking.post"));
+const cards = await routeOf<CardsState>(import("../../../apps/web/server/api/cards/state.get"));
+const removal = await routeOf<null>(import("../../../apps/web/server/api/nodes/[name].delete"));
+const ownership = await routeOf<MonitorNode>(import("../../../apps/web/server/api/nodes/[name].patch"));
+const cardEvents = await routeOf<Response>(import("../../../apps/web/server/api/cards/events.get"));
 
 describe("the machines", () => {
   test("are the node list's, page after page, each by its name, label, kind, whether it is this machine, its check and whose it is", async () => {

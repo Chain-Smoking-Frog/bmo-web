@@ -30,7 +30,7 @@ const LISTED = [
 ];
 
 const job = standIn("JOB", (one) => (one.method === "GET" && one.path.startsWith("/items?") ? answer({ items: LISTED, more: false }) : answer({}, 404)));
-const handler = await routeOf<HeldItem[]>("../../apps/web/server/api/todos/held.get");
+const handler = await routeOf<HeldItem[]>(import("../../../apps/web/server/api/todos/held.get"));
 
 describe("the held items in the notices tab", () => {
   test("lists every held item with its reason and what its hold waits for, the newest first", async () => {

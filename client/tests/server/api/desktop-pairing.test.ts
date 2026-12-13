@@ -95,11 +95,11 @@ globals.setUserSession = async (_event: unknown, data: Record<string, unknown>) 
   sealed = data;
 };
 
-const ask = await routeOf<{ pairing: string; code: string; pollAfterSeconds: number }>("../../apps/web/server/api/desktop/pairings/index.post");
-const read = await routeOf<PairingCredential | null>("../../apps/web/server/api/desktop/pairings/[pairing].get");
-const approve = await routeOf<PairingApproved>("../../apps/web/server/api/desktop/pair/[code]/approve.post");
-const prove = await routeOf<UserNode>("../../apps/web/server/api/me/machine/proof.post");
-const ownMachine = await routeOf<UserNode>("../../apps/web/server/api/me/machine/index.get");
+const ask = await routeOf<{ pairing: string; code: string; pollAfterSeconds: number }>(import("../../../apps/web/server/api/desktop/pairings/index.post"));
+const read = await routeOf<PairingCredential | null>(import("../../../apps/web/server/api/desktop/pairings/[pairing].get"));
+const approve = await routeOf<PairingApproved>(import("../../../apps/web/server/api/desktop/pair/[code]/approve.post"));
+const prove = await routeOf<UserNode>(import("../../../apps/web/server/api/me/machine/proof.post"));
+const ownMachine = await routeOf<UserNode>(import("../../../apps/web/server/api/me/machine/index.get"));
 
 beforeEach(() => {
   status = 200;

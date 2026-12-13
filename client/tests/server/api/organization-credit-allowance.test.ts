@@ -65,13 +65,12 @@ const service = standIn(
 
 process.env.WEB_SERVER_TOKEN = "token";
 
-const api = "../../apps/web/server/api/organization";
-const platformRead = await routeOf<CreditAllowanceView>(`${api}/platform/allowance.get`);
-const platformChange = await routeOf<CreditAllowanceView>(`${api}/platform/allowance.put`);
-const unitRead = await routeOf<CreditAllowanceView>(`${api}/units/[unit]/supply/allowance.get`);
-const unitChange = await routeOf<CreditAllowanceView>(`${api}/units/[unit]/supply/allowance.put`);
-const personRead = await routeOf<CreditAllowanceView>(`${api}/people/[user]/allowance.get`);
-const personChange = await routeOf<CreditAllowanceView>(`${api}/people/[user]/allowance.put`);
+const platformRead = await routeOf<CreditAllowanceView>(import("../../../apps/web/server/api/organization/platform/allowance.get"));
+const platformChange = await routeOf<CreditAllowanceView>(import("../../../apps/web/server/api/organization/platform/allowance.put"));
+const unitRead = await routeOf<CreditAllowanceView>(import("../../../apps/web/server/api/organization/units/[unit]/supply/allowance.get"));
+const unitChange = await routeOf<CreditAllowanceView>(import("../../../apps/web/server/api/organization/units/[unit]/supply/allowance.put"));
+const personRead = await routeOf<CreditAllowanceView>(import("../../../apps/web/server/api/organization/people/[user]/allowance.get"));
+const personChange = await routeOf<CreditAllowanceView>(import("../../../apps/web/server/api/organization/people/[user]/allowance.put"));
 
 const headed = (params: Record<string, string>, body?: unknown, key = HEAD): RouteEvent => ({ params, body, context: { agencyOwner: { "owner-key": key, "owner-role": "member" } } }) as RouteEvent;
 const unit = (body?: unknown, key = HEAD) => headed({ unit: String(UNIT) }, body, key);

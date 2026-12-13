@@ -97,8 +97,8 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => ({ user: { name: `account-${READER}`, id: READER }, sid: `bmo.sid=${READER}`, administrator: false });
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const letInMany = await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/accounts/index.post");
-const findUnits = await routeOf<UnitChoice[]>("../../apps/web/server/api/people/units.get");
+const letInMany = await routeOf<void>(import("../../../apps/web/server/api/rooms/[chatId]/accounts/index.post"));
+const findUnits = await routeOf<UnitChoice[]>(import("../../../apps/web/server/api/people/units.get"));
 
 const writes = () => receiver.asked.filter((one) => one.method !== "GET").map((one) => [one.method, one.path, one.body]);
 

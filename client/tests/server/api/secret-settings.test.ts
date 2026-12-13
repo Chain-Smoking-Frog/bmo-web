@@ -24,8 +24,8 @@ const agency = standIn("AGENCY", (call) => {
   return answer(held);
 });
 
-const read = await routeOf<SecretSettingsView>("../../apps/web/server/api/secret-settings.get");
-const change = await routeOf<SecretSettingsView>("../../apps/web/server/api/secret-settings.put");
+const read = await routeOf<SecretSettingsView>(import("../../../apps/web/server/api/secret-settings.get"));
+const change = await routeOf<SecretSettingsView>(import("../../../apps/web/server/api/secret-settings.put"));
 
 describe("the secret settings", () => {
   test("are read off the agency's settings by their fields, a value that is no name read as none", async () => {

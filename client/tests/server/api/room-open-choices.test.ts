@@ -66,8 +66,8 @@ const server = standIn("WEB_SERVER", (one) => {
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
 
-const people = await routeOf<PersonView[]>("../../apps/web/server/api/rooms/open-people.get");
-const supervisors = await routeOf<RoomOpenSupervisor[]>("../../apps/web/server/api/rooms/open-supervisors.get");
+const people = await routeOf<PersonView[]>(import("../../../apps/web/server/api/rooms/open-people.get"));
+const supervisors = await routeOf<RoomOpenSupervisor[]>(import("../../../apps/web/server/api/rooms/open-supervisors.get"));
 
 describe("what a room is opened with", () => {
   test("the people are the reader's company with no room named, the reader left out, each with their unit", async () => {

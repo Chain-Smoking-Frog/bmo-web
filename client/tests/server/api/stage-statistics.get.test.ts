@@ -45,7 +45,7 @@ const agency = standIn("AGENCY", (one) => {
   return answer({ code: "not-found", error: "no route" }, 404);
 });
 
-const statistics = await routeOf<StageStatistics>("../../apps/web/server/api/stage-statistics.get");
+const statistics = await routeOf<StageStatistics>(import("../../../apps/web/server/api/stage-statistics.get"));
 
 describe("the stage time statistics", () => {
   test("sums and averages each kind of stage, by the role and model that ran it", async () => {

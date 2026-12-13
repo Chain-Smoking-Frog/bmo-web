@@ -15,7 +15,7 @@ const ACCOUNT = { id: "account-a", name: "Account A", kind: "directory", path: "
 let held: Record<string, unknown> = {};
 
 standIn("AGENCY", () => answer(held));
-const handler = await routeOf<FallbackView>("../../apps/web/server/api/fallback.get");
+const handler = await routeOf<FallbackView>(import("../../../apps/web/server/api/fallback.get"));
 
 test("carries the accounts, and none of the other fields the agency answers", async () => {
   held = { active: ACTIVE, accounts: [ACCOUNT], codexPresent: true, keyPresent: true, services: [], order: [], profiles: [] };

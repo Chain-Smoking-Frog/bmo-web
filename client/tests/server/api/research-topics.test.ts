@@ -38,10 +38,10 @@ const research = standIn("RESEARCH", (call) => {
   return answer({ code: "not-found", error: "no category" }, 404);
 });
 
-const state = await routeOf<ResearchStateView>("../../apps/web/server/api/research/state.get");
-const add = await routeOf<ResearchStateView>("../../apps/web/server/api/research/topics.post");
-const change = await routeOf<ResearchStateView>("../../apps/web/server/api/research/topics/[name].patch");
-const remove = await routeOf<ResearchStateView>("../../apps/web/server/api/research/topics/[name].delete");
+const state = await routeOf<ResearchStateView>(import("../../../apps/web/server/api/research/state.get"));
+const add = await routeOf<ResearchStateView>(import("../../../apps/web/server/api/research/topics.post"));
+const change = await routeOf<ResearchStateView>(import("../../../apps/web/server/api/research/topics/[name].patch"));
+const remove = await routeOf<ResearchStateView>(import("../../../apps/web/server/api/research/topics/[name].delete"));
 
 const writes = (): { method: string; path: string; body: Record<string, unknown> | null }[] => research.asked.filter((one) => one.method !== "GET").map((one) => ({ method: one.method, path: one.path, body: one.body }));
 

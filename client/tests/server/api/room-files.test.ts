@@ -98,11 +98,11 @@ globals.requireReadableRoom = async () => undefined;
 globals.useAppConfig = () => ({ bmoUi: { zone: "Asia/Seoul" } });
 
 const { wording } = await import("../../../apps/web/shared/wording");
-const media = await routeOf<Response>("../../apps/web/server/api/media/[kind]/[chatId]/[messageId].get.ts");
-const photo = await routeOf<Response>("../../apps/web/server/api/images/[chatId]/[messageId].get.ts");
-const pictures = await routeOf<RoomPicturePage>("../../apps/web/server/api/rooms/[chatId]/pictures.get.ts");
-const window = await routeOf<RoomWindow>("../../apps/web/server/api/rooms/[chatId]/window.get.ts");
-const stats = await routeOf<RoomStats>("../../apps/web/server/api/rooms/[chatId]/stats.get.ts");
+const media = await routeOf<Response>(import("../../../apps/web/server/api/media/[kind]/[chatId]/[messageId].get.ts"));
+const photo = await routeOf<Response>(import("../../../apps/web/server/api/images/[chatId]/[messageId].get.ts"));
+const pictures = await routeOf<RoomPicturePage>(import("../../../apps/web/server/api/rooms/[chatId]/pictures.get.ts"));
+const window = await routeOf<RoomWindow>(import("../../../apps/web/server/api/rooms/[chatId]/window.get.ts"));
+const stats = await routeOf<RoomStats>(import("../../../apps/web/server/api/rooms/[chatId]/stats.get.ts"));
 
 const last = () => heard.at(-1)!;
 const at = (kind: string, query: Record<string, string> = {}, headers: Record<string, string> = {}) => ({ params: { kind, chatId: "-7", messageId: "9" }, query, headers });

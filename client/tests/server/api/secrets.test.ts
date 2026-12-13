@@ -42,9 +42,9 @@ afterAll(() => {
   delete process.env.WEB_SERVER_ADDRESS;
 });
 
-const list = await routeOf<SecretList>("../../apps/web/server/api/secrets.get");
-const keep = await routeOf<KeptSecret>("../../apps/web/server/api/secrets.post");
-const drop = await routeOf<{ name: string }>("../../apps/web/server/api/secrets/[name].delete");
+const list = await routeOf<SecretList>(import("../../../apps/web/server/api/secrets.get"));
+const keep = await routeOf<KeptSecret>(import("../../../apps/web/server/api/secrets.post"));
+const drop = await routeOf<{ name: string }>(import("../../../apps/web/server/api/secrets/[name].delete"));
 
 describe("the secret store's routes", () => {
   test("a value is kept under its name in the administrator's own space, and no answer carries it", async () => {

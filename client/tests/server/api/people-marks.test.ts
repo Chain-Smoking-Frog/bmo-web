@@ -42,7 +42,7 @@ const server = standIn("WEB_SERVER", (one) => {
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
 
-const marks = await routeOf<PersonMark[]>("../../apps/web/server/api/people/marks.get");
+const marks = await routeOf<PersonMark[]>(import("../../../apps/web/server/api/people/marks.get"));
 
 describe("the marks of the reader's company", () => {
   test("name each person's unit and the picture their account wears", async () => {

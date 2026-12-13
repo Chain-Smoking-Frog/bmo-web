@@ -32,7 +32,7 @@ const agency = standIn(
   { headers: true }
 );
 
-const handler = await routeOf<{ ok: true }>("../../apps/web/server/api/worker-word.post");
+const handler = await routeOf<{ ok: true }>(import("../../../apps/web/server/api/worker-word.post"));
 
 const FORM = { "content-type": "multipart/form-data; boundary=test" };
 const text = (value: string): Uint8Array => new TextEncoder().encode(value);

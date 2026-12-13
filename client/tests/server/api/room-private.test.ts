@@ -135,7 +135,6 @@ const { roomPrivacies } = await import("../../../apps/web/server/utils/room-priv
 const AS_ADMINISTRATOR = { user: { name: "boss", id: ADMINISTRATOR }, sid: "bmo.sid=boss", administrator: true };
 const AS_OWNER = { user: { name: `account-${OWNER}`, id: OWNER }, sid: "bmo.sid=owner", administrator: false };
 
-const route = async (path: string) => await routeOf<unknown>(`../../apps/web/server/api/${path}`);
 const file = { name: "file", filename: "note.txt", type: "text/plain", data: new TextEncoder().encode("words") };
 
 // Every change of a room the console makes for a person, each with the request that makes it in a room.
@@ -151,21 +150,21 @@ const message = (room: number, extra: Omit<RouteEvent, "params"> = {}): RouteEve
 const person = (room: number, extra: Omit<RouteEvent, "params"> = {}): RouteEvent => ({ params: { chatId: String(room), user: "10" }, ...extra });
 
 const PERSON_ACTS: WriteAct[] = [
-  { name: "say", handler: await route("rooms/[chatId]/say.post"), event: (room) => ({ params: { chatId: String(room) }, body: { text: "hello" } }), unit: "receiver" },
-  { name: "attach", handler: await route("rooms/[chatId]/attach.post"), event: (room) => ({ params: { chatId: String(room) }, parts: [file] }), unit: "receiver" },
-  { name: "voice", handler: await route("rooms/[chatId]/voice.post"), event: (room) => ({ params: { chatId: String(room) }, parts: [file] }), unit: "receiver" },
-  { name: "sticker", handler: await route("rooms/[chatId]/stickers.post"), event: (room) => ({ params: { chatId: String(room) }, body: { emoji: "x" } }), unit: "receiver" },
-  { name: "react", handler: await route("rooms/[chatId]/messages/[messageId]/reaction.put"), event: (room) => message(room, { body: { emoji: "x" } }), unit: "receiver" },
-  { name: "unreact", handler: await route("rooms/[chatId]/messages/[messageId]/reaction.delete"), event: (room) => message(room), unit: "receiver" },
-  { name: "edit", handler: await route("rooms/[chatId]/messages/[messageId]/edit.patch"), event: (room) => message(room, { body: { text: "changed" } }), unit: "receiver" },
-  { name: "pin a message", handler: await route("rooms/[chatId]/messages/[messageId]/pin.put"), event: (room) => message(room, { body: { on: true } }), unit: "receiver" },
-  { name: "delete", handler: await route("rooms/[chatId]/messages/[messageId]/remove.delete"), event: (room) => message(room), unit: "receiver" },
-  { name: "read aloud", handler: await route("rooms/[chatId]/messages/[messageId]/reading.post"), event: (room) => message(room), unit: "receiver" },
-  { name: "let in", handler: await route("rooms/[chatId]/accounts/[user].put"), event: (room) => person(room), unit: "receiver" },
-  { name: "take out", handler: await route("rooms/[chatId]/accounts/[user].delete"), event: (room) => person(room), unit: "receiver" }
+  { name: "say", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/say.post")), event: (room) => ({ params: { chatId: String(room) }, body: { text: "hello" } }), unit: "receiver" },
+  { name: "attach", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/attach.post")), event: (room) => ({ params: { chatId: String(room) }, parts: [file] }), unit: "receiver" },
+  { name: "voice", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/voice.post")), event: (room) => ({ params: { chatId: String(room) }, parts: [file] }), unit: "receiver" },
+  { name: "sticker", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/stickers.post")), event: (room) => ({ params: { chatId: String(room) }, body: { emoji: "x" } }), unit: "receiver" },
+  { name: "react", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reaction.put")), event: (room) => message(room, { body: { emoji: "x" } }), unit: "receiver" },
+  { name: "unreact", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reaction.delete")), event: (room) => message(room), unit: "receiver" },
+  { name: "edit", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/edit.patch")), event: (room) => message(room, { body: { text: "changed" } }), unit: "receiver" },
+  { name: "pin a message", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/pin.put")), event: (room) => message(room, { body: { on: true } }), unit: "receiver" },
+  { name: "delete", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/remove.delete")), event: (room) => message(room), unit: "receiver" },
+  { name: "read aloud", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reading.post")), event: (room) => message(room), unit: "receiver" },
+  { name: "let in", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/accounts/[user].put")), event: (room) => person(room), unit: "receiver" },
+  { name: "take out", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/accounts/[user].delete")), event: (room) => person(room), unit: "receiver" }
 ];
 
-const forward = await route("rooms/[chatId]/messages/[messageId]/forward.post");
+const forward = await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/forward.post"));
 const picture = { name: "picture", filename: "face.png", type: "image/png", data: new Uint8Array([137, 80, 78, 71]) };
 const roomOnly = (room: number, extra: Omit<RouteEvent, "params"> = {}): RouteEvent => ({ params: { chatId: String(room) }, ...extra });
 const roomPicture = (room: number, extra: Omit<RouteEvent, "params"> = {}): RouteEvent => ({ params: { kind: "room", id: String(room) }, ...extra });
@@ -174,13 +173,13 @@ const roomPicture = (room: number, extra: Omit<RouteEvent, "params"> = {}): Rout
 const ADMINISTRATOR_ACTS: WriteAct[] = [
   { name: "forward into", handler: forward, event: (room) => message(GROUP, { body: { to: room } }), unit: "receiver" },
   { name: "forward out of", handler: forward, event: (room) => message(room, { body: { to: GROUP } }), unit: "receiver" },
-  { name: "pin the room", handler: await route("rooms/[chatId]/pin.post"), event: (room) => roomOnly(room, { body: { pinned: true } }), unit: "receiver" },
-  { name: "set its picture", handler: await route("avatars/[kind]/[id].put"), event: (room) => roomPicture(room, { parts: [picture] }), unit: "receiver" },
-  { name: "drop its picture", handler: await route("avatars/[kind]/[id].delete"), event: (room) => roomPicture(room), unit: "receiver" }
+  { name: "pin the room", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/pin.post")), event: (room) => roomOnly(room, { body: { pinned: true } }), unit: "receiver" },
+  { name: "set its picture", handler: await routeOf<unknown>(import("../../../apps/web/server/api/avatars/[kind]/[id].put")), event: (room) => roomPicture(room, { parts: [picture] }), unit: "receiver" },
+  { name: "drop its picture", handler: await routeOf<unknown>(import("../../../apps/web/server/api/avatars/[kind]/[id].delete")), event: (room) => roomPicture(room), unit: "receiver" }
 ];
 
 // A room's removal, which the administrator makes in every room he reads (docs/web.md, the room menu's removal of its registration).
-const REMOVE: WriteAct = { name: "remove it", handler: await route("rooms/[chatId]/remove.post"), event: (room) => roomOnly(room), unit: "receiver" };
+const REMOVE: WriteAct = { name: "remove it", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/remove.post")), event: (room) => roomOnly(room), unit: "receiver" };
 
 // The changes asked of a unit; the account service's read of whose senders are linked goes by POST and changes nothing.
 // What a call wrote; the reads that go by POST, the senders' links and the relation check, write nothing.
@@ -240,14 +239,14 @@ describe("removing a room, the administrator", () => {
 
   test("is refused a room he reads that no account and no unit leads, which nobody governs, before the receiver is asked", async () => {
     expect((await act(REMOVE, GROUP, AS_ADMINISTRATOR)).status).toBe(403);
-    expect((await asked(await route("rooms/[chatId]/remove.get"), roomOnly(GROUP))).message).toBe(wording("room.error.not_room_leader"));
+    expect((await asked(await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/remove.get")), roomOnly(GROUP))).message).toBe(wording("room.error.not_room_leader"));
     expect(receiver.asked.filter((one) => one.path.startsWith(`/rooms/${GROUP}?`))).toEqual([]);
   });
 
   for (const [what, room] of [["another account's private room", PRIVATE], ["a sealed room", SEALED]] as const) {
     test(`is answered as if it did not stand, previewing or removing ${what}, and nothing is asked of the receiver for it`, async () => {
       expect((await act(REMOVE, room, AS_ADMINISTRATOR)).status).toBe(404);
-      expect((await asked(await route("rooms/[chatId]/remove.get"), roomOnly(room))).status).toBe(404);
+      expect((await asked(await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/remove.get")), roomOnly(room))).status).toBe(404);
       expect(receiver.asked.filter((one) => one.path.startsWith(`/rooms/${room}?`))).toEqual([]);
     });
   }
@@ -324,7 +323,7 @@ describe("a room's picture", () => {
     session = AS_OWNER;
     receiver.asked.length = 0;
 
-    const picture = await route("avatars/[kind]/[id].get");
+    const picture = await routeOf<unknown>(import("../../../apps/web/server/api/avatars/[kind]/[id].get"));
     const room = (chat: number) => ({ params: { kind: "room", id: String(chat) }, context: { readableRooms: new Set([PRIVATE]) } });
 
     expect((await asked(picture, room(GROUP))).status).toBe(404);

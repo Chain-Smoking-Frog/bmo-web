@@ -115,7 +115,7 @@ globals.getUserSession = async () => session;
 globals.signedInUser = signedIn.signedInUser;
 
 const as = (user: number) => ({ user: { name: `account-${user}`, id: user }, sid: `bmo.sid=${user}`, administrator: user === ADMIN });
-const machines = await routeOf<PersonMachineRow[]>("../../apps/web/server/api/organization/people/[user]/machines.get");
+const machines = await routeOf<PersonMachineRow[]>(import("../../../apps/web/server/api/organization/people/[user]/machines.get"));
 const of = (user: number) => ({ params: { user: String(user) } });
 const NOT_FOUND = { status: 404, message: wording("people.error.not_found") };
 const checkCalls = () => accounts.asked.filter((call) => call.path === "/relations/checks");

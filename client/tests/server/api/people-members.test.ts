@@ -29,7 +29,7 @@ globals.signedInUser = async () => {
 globals.useRuntimeConfig = () => ({ app: { baseURL: "/web/" } });
 
 const server = standIn("WEB_SERVER", () => answer({ members: [{ user: "7", name: "member-a" }, { user: "8", name: "member-b" }] }), { headers: true });
-const handler = await routeOf<{ members: { user: string; name: string }[] }>("../../apps/web/server/api/people/members.get");
+const handler = await routeOf<{ members: { user: string; name: string }[] }>(import("../../../apps/web/server/api/people/members.get"));
 
 const named = (name: string, calls: string[] = []) => ({
   manifest: manifestOf(name, { bundle: "/console/bundle/module-a.js", apiPrefix: "/console", calls }),

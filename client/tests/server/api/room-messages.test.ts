@@ -71,8 +71,8 @@ const accounts = standInAccountService({ users: [{ id: 1, name: "boss", administ
 process.env.WEB_SERVER_ADDRESS = accounts.address;
 process.env.WEB_SERVER_TOKEN = accounts.token;
 
-const page = await routeOf<MessagePage>("../../apps/web/server/api/rooms/[chatId]/messages.get");
-const past = await routeOf<RoomPast>("../../apps/web/server/api/rooms/[chatId]/past.get");
+const page = await routeOf<MessagePage>(import("../../../apps/web/server/api/rooms/[chatId]/messages.get"));
+const past = await routeOf<RoomPast>(import("../../../apps/web/server/api/rooms/[chatId]/past.get"));
 
 // The cursors the route handed the receiver, each as the query it wrote.
 function cursors(): string[] {

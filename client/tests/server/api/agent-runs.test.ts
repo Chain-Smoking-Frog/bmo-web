@@ -100,7 +100,7 @@ standIn("AGENCY", (call) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-const handler = await routeOf<AgentRunsView>("../../apps/web/server/api/agent-runs.get");
+const handler = await routeOf<AgentRunsView>(import("../../../apps/web/server/api/agent-runs.get"));
 
 const runsOf = async (): Promise<AgentRun[]> => {
   const { answer: view, status } = await asked(handler, {});

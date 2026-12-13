@@ -69,9 +69,9 @@ const service = standIn("WEB_SERVER", (call) => {
 
 process.env.WEB_SERVER_TOKEN = "token";
 
-const supervisors = await routeOf<SupervisorView[]>("../../apps/web/server/api/supervisors.get");
-const ownAgents = await routeOf<OwnAgentsView>("../../apps/web/server/api/account/own-agents.get");
-const ownBmo = await routeOf<OwnBmoView>("../../apps/web/server/api/account/agent.get");
+const supervisors = await routeOf<SupervisorView[]>(import("../../../apps/web/server/api/supervisors.get"));
+const ownAgents = await routeOf<OwnAgentsView>(import("../../../apps/web/server/api/account/own-agents.get"));
+const ownBmo = await routeOf<OwnBmoView>(import("../../../apps/web/server/api/account/agent.get"));
 
 describe("the administrator's own-agents screen", () => {
   test("lists the supervisors his account owns, and none another person's or filed under no account", async () => {

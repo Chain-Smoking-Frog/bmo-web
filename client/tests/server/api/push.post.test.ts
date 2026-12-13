@@ -13,7 +13,7 @@ const { useWebSql } = await import("../../../apps/web/server/utils/db");
 
 Object.assign(globals, await import("../../../apps/web/server/utils/push"), { useWebSql });
 
-const handler = await routeOf<unknown>("../../apps/web/server/api/push.post");
+const handler = await routeOf<unknown>(import("../../../apps/web/server/api/push.post"));
 const keys = { p256dh: "k", auth: "a" };
 // An address of a private network, put together as the test runs so no tracked file holds one.
 const privateAddress = [192, 168, 0, 1].join(".");

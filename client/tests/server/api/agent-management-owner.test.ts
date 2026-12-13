@@ -55,24 +55,23 @@ const globals: Record<string, unknown> = globalThis;
 globalsRestoredAfter(["requireUserSession"]);
 globals.requireUserSession = async () => ({ sid: "session-a", user: { id: MEMBER, name: "member-a" }, administrator: false });
 
-const route = async (path: string) => await routeOf<unknown>(`../../apps/web/server/api/${path}`);
 
 // One read or change of each tab, with the request that makes it.
 const CALLS: { name: string; handler: (event: RouteEvent) => Promise<unknown>; event: RouteEvent }[] = [
-  { name: "the agent list", handler: await route("agents.get"), event: {} },
-  { name: "the roles' runs", handler: await route("agent-runs.get"), event: {} },
-  { name: "the supervisors", handler: await route("supervisors.get"), event: {} },
-  { name: "a supervisor's settings saved", handler: await route("supervisors/[name]/settings.patch"), event: { params: { name: `u${MEMBER}` }, body: { referenceOn: true } } },
-  { name: "the roles", handler: await route("roles.get"), event: {} },
-  { name: "a role's sessions", handler: await route("roles/[name]/sessions.get"), event: { params: { name: "role-a" } } },
-  { name: "a role removed", handler: await route("roles/[name].delete"), event: { params: { name: "role-a" } } },
-  { name: "the repositories", handler: await route("repositories.get"), event: {} },
+  { name: "the agent list", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents.get")), event: {} },
+  { name: "the roles' runs", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agent-runs.get")), event: {} },
+  { name: "the supervisors", handler: await routeOf<unknown>(import("../../../apps/web/server/api/supervisors.get")), event: {} },
+  { name: "a supervisor's settings saved", handler: await routeOf<unknown>(import("../../../apps/web/server/api/supervisors/[name]/settings.patch")), event: { params: { name: `u${MEMBER}` }, body: { referenceOn: true } } },
+  { name: "the roles", handler: await routeOf<unknown>(import("../../../apps/web/server/api/roles.get")), event: {} },
+  { name: "a role's sessions", handler: await routeOf<unknown>(import("../../../apps/web/server/api/roles/[name]/sessions.get")), event: { params: { name: "role-a" } } },
+  { name: "a role removed", handler: await routeOf<unknown>(import("../../../apps/web/server/api/roles/[name].delete")), event: { params: { name: "role-a" } } },
+  { name: "the repositories", handler: await routeOf<unknown>(import("../../../apps/web/server/api/repositories.get")), event: {} },
   // A repository's removal stands in no member's list: the console takes it under the administrator's name alone, so
   // another login meets nothing there (`route-scope.test.ts`, and `axes.test.ts`, "a repository's removal").
-  { name: "the registered models", handler: await route("models.get"), event: {} },
-  { name: "a model registered", handler: await route("models.post"), event: { body: { key: "registered::model-a", model: "model-a" } } },
-  { name: "a model taken away", handler: await route("models/[modelKey].delete"), event: { params: { modelKey: "registered::model-a" } } },
-  { name: "the model files", handler: await route("model-catalogue.get"), event: {} }
+  { name: "the registered models", handler: await routeOf<unknown>(import("../../../apps/web/server/api/models.get")), event: {} },
+  { name: "a model registered", handler: await routeOf<unknown>(import("../../../apps/web/server/api/models.post")), event: { body: { key: "registered::model-a", model: "model-a" } } },
+  { name: "a model taken away", handler: await routeOf<unknown>(import("../../../apps/web/server/api/models/[modelKey].delete")), event: { params: { modelKey: "registered::model-a" } } },
+  { name: "the model files", handler: await routeOf<unknown>(import("../../../apps/web/server/api/model-catalogue.get")), event: {} }
 ];
 
 describe("agent management, asked of the agency", () => {

@@ -93,7 +93,7 @@ const agency = standIn("AGENCY", (call) => {
 // The supervisor the receiver's default answerer setting names.
 standIn("RECEIVER", (call) => (call.path === "/default-answerer" ? answer({ supervisor: "agent-a" }) : answer({ code: "no-route", error: "no route" }, 404)));
 
-const handler = await routeOf<UsageView>("../../apps/web/server/api/usage.get");
+const handler = await routeOf<UsageView>(import("../../../apps/web/server/api/usage.get"));
 
 // The week the stand-in's spending checkout comes to.
 const WEEK_B = {

@@ -27,7 +27,7 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "not-found", error: "Nothing stands there." }, 404);
 });
 
-const route = await routeOf<MovedRoom>("../../apps/web/server/api/rooms/[chatId]/moved.get");
+const route = await routeOf<MovedRoom>(import("../../../apps/web/server/api/rooms/[chatId]/moved.get"));
 const reader = readingIn([NEW, SENT.to], route);
 const stranger = readingIn([], route);
 const params = { chatId: String(OLD) };

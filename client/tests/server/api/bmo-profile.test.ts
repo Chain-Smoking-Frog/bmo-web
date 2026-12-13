@@ -55,11 +55,11 @@ standIn("AGENCY", (call) => {
 
 process.env.WEB_SERVER_TOKEN = "token";
 
-const readOwn = await routeOf<OwnBmoView>("../../apps/web/server/api/account/agent.get");
-const saveOwn = await routeOf<OwnBmoView>("../../apps/web/server/api/account/agent.put");
-const saveDefault = await routeOf<CompanyBmoView>("../../apps/web/server/api/organization/companies/[company]/agent.put");
-const addOwn = await routeOf<unknown>("../../apps/web/server/api/account/own-bmo.post");
-const removeOwn = await routeOf<unknown>("../../apps/web/server/api/account/own-bmo.delete");
+const readOwn = await routeOf<OwnBmoView>(import("../../../apps/web/server/api/account/agent.get"));
+const saveOwn = await routeOf<OwnBmoView>(import("../../../apps/web/server/api/account/agent.put"));
+const saveDefault = await routeOf<CompanyBmoView>(import("../../../apps/web/server/api/organization/companies/[company]/agent.put"));
+const addOwn = await routeOf<unknown>(import("../../../apps/web/server/api/account/own-bmo.post"));
+const removeOwn = await routeOf<unknown>(import("../../../apps/web/server/api/account/own-bmo.delete"));
 
 describe("a person who may not personalise their BMO", () => {
   test("reads the profile standing for them as not theirs to change, with their own parts as kept", async () => {

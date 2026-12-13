@@ -81,8 +81,8 @@ const globals: Record<string, unknown> = globalThis;
 globalsRestoredAfter(["requireUserSession"]);
 globals.requireUserSession = async () => ({ user: { name: "owner", id: 1 }, sid: "bmo.sid=owner", administrator: true });
 
-const settled = await routeOf<JobQuestion[]>("../../apps/web/server/api/todos/[id]/questions.get");
-const answering = await routeOf("../../apps/web/server/api/questions.post");
+const settled = await routeOf<JobQuestion[]>(import("../../../apps/web/server/api/todos/[id]/questions.get"));
+const answering = await routeOf(import("../../../apps/web/server/api/questions.post"));
 
 describe("an item's settled questions", () => {
   test("are asked of bmo-job as the item's answered questions put to a person", async () => {

@@ -25,7 +25,7 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ roomIds: order });
 });
 
-const handler = readingIn([5, -7, -404], await routeOf<PinnedRooms>("../../apps/web/server/api/rooms/[chatId]/pin.post"));
+const handler = readingIn([5, -7, -404], await routeOf<PinnedRooms>(import("../../../apps/web/server/api/rooms/[chatId]/pin.post")));
 
 describe("pinning a room", () => {
   test("adds the room to the receiver's order, last, and takes it out again", async () => {

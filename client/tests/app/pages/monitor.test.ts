@@ -7,13 +7,13 @@ import { isMonitorTab, MONITOR_TABS } from "../../../apps/web/app/domain/hardwar
 // screen」). These source checks hold the browser boundary to what the document promises.
 
 // The sources are read where the app keeps them.
-const read = async (name: string) => await Bun.file(new URL(name, new URL("../../../apps/web/app/pages/", import.meta.url))).text();
+const read = async (path: string) => await Bun.file(new URL(path, import.meta.url)).text();
 const templateOf = (source: string) => source.slice(0, source.indexOf("<script"));
 const scriptOf = (source: string) => source.slice(source.indexOf("<script"));
 
-const page = await read("./monitor/index.vue");
-const live = await read("./live.vue");
-const layout = await read("../layouts/default.vue");
+const page = await read("../../../apps/web/app/pages/monitor/index.vue");
+const live = await read("../../../apps/web/app/pages/live.vue");
+const layout = await read("../../../apps/web/app/layouts/default.vue");
 
 describe("the monitor's tabs", () => {
   test("are the machines, the node list, the card board and the logs, in that order, each a value of the address", () => {

@@ -113,9 +113,8 @@ const agency = standIn(
 process.env.WEB_SERVER_TOKEN = "token";
 process.env.AGENCY_TOKEN = "token";
 
-const api = "../../apps/web/server/api";
-const supply = await routeOf<UnitSupplyView>(`${api}/organization/units/[unit]/supply.get`);
-const change = await routeOf(`${api}/organization/units/[unit]/supply/providers/[provider].put`);
+const supply = await routeOf<UnitSupplyView>(import("../../../apps/web/server/api/organization/units/[unit]/supply.get"));
+const change = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/supply/providers/[provider].put"));
 
 const writes = () => service.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body, call.headers?.["owner-key"], call.headers?.["declared-by"]]);
 const headed = (provider: string, body: unknown): RouteEvent => ({ params: { unit: String(UNIT), provider }, body, context: { agencyOwner: { "owner-key": HEAD, "owner-role": "member" } } }) as RouteEvent;

@@ -43,8 +43,8 @@ const agency = standIn("AGENCY", (call) => (call.path === "/roles" ? answer({ ro
 
 process.env.RESEARCH_TOKEN = "research-token";
 
-const read = await routeOf<ResearchSettingsView>("../../apps/web/server/api/research-settings.get");
-const change = await routeOf<ResearchSettingsView>("../../apps/web/server/api/research-settings.put");
+const read = await routeOf<ResearchSettingsView>(import("../../../apps/web/server/api/research-settings.get"));
+const change = await routeOf<ResearchSettingsView>(import("../../../apps/web/server/api/research-settings.put"));
 
 describe("reading the research settings", () => {
   test("reads the research unit with its token, the roles the agency lists with an agent switched on beside them and each key's branches and clock alone", async () => {

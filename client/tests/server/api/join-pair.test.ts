@@ -24,7 +24,7 @@ afterAll(() => {
   delete process.env.WEB_SERVER_TOKEN;
 });
 
-const pair = await routeOf<PairingApproved>("../../apps/web/server/api/join/[token]/pair.post");
+const pair = await routeOf<PairingApproved>(import("../../../apps/web/server/api/join/[token]/pair.post"));
 
 describe("the join page's pairing approval", () => {
   test("hands the code on with the invitation and answers the machine", async () => {

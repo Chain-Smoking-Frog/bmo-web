@@ -57,7 +57,7 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => ({ user: { name: "tester", id: READER }, sid: "bmo.sid=tester", administrator: false });
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const head = await routeOf<RoomHead>("../../apps/web/server/api/rooms/[chatId]/head.get");
+const head = await routeOf<RoomHead>(import("../../../apps/web/server/api/rooms/[chatId]/head.get"));
 const read = (room: number) => asked(head, { params: { chatId: String(room) } });
 
 describe("a room's head", () => {

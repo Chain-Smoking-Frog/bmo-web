@@ -87,10 +87,10 @@ const receiver = standIn("RECEIVER", (call) => {
 });
 standIn("WEB_SERVER", () => answer({ links: [] }));
 
-const read = await routeOf<RestView>("../../apps/web/server/api/rest/index.get");
-const end = await routeOf<RestEndView>("../../apps/web/server/api/rest/index.delete");
-const readSwitches = await routeOf<NoticeSwitchesView>("../../apps/web/server/api/notice-switches/index.get");
-const setSwitch = await routeOf<NoticeSwitchesView>("../../apps/web/server/api/notice-switches/[kind].put");
+const read = await routeOf<RestView>(import("../../../apps/web/server/api/rest/index.get"));
+const end = await routeOf<RestEndView>(import("../../../apps/web/server/api/rest/index.delete"));
+const readSwitches = await routeOf<NoticeSwitchesView>(import("../../../apps/web/server/api/notice-switches/index.get"));
+const setSwitch = await routeOf<NoticeSwitchesView>(import("../../../apps/web/server/api/notice-switches/[kind].put"));
 
 // The agency's calls beside the rest itself.
 const roadReads = () => agency.asked.filter((call) => call.path.endsWith("/road") || call.path === "/roles");

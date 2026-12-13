@@ -42,8 +42,8 @@ const agency = standIn("AGENCY", (call) => {
   return answer(held);
 });
 
-const read = await routeOf<NoticeSettingsView>("../../apps/web/server/api/notice-settings.get");
-const change = await routeOf<NoticeSettingsView>("../../apps/web/server/api/notice-settings.put");
+const read = await routeOf<NoticeSettingsView>(import("../../../apps/web/server/api/notice-settings.get"));
+const change = await routeOf<NoticeSettingsView>(import("../../../apps/web/server/api/notice-settings.put"));
 
 describe("the queue notices' settings", () => {
   test("are read off the agency's settings by their fields, a field the answer lacks read as none", async () => {

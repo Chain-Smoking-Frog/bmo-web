@@ -39,7 +39,7 @@ afterAll(() => {
 });
 
 const unit = standIn("RELAYED", () => answer({ ok: true }));
-const handler = await routeOf<Response>("../../apps/web/server/api/[...path]");
+const handler = await routeOf<Response>(import("../../../apps/web/server/api/[...path]"));
 
 // What h3 hands the route as its path parameter: the request's path past the relay base, escapes untouched.
 function asking(path: string): RouteEvent {

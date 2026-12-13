@@ -27,8 +27,8 @@ afterAll(() => {
   delete process.env.WEB_SERVER_TOKEN;
 });
 
-const make = await routeOf<Invite>("../../apps/web/server/api/invites/index.post");
-const accept = await routeOf<Accepted>("../../apps/web/server/api/join/[token]/accept.post");
+const make = await routeOf<Invite>(import("../../../apps/web/server/api/invites/index.post"));
+const accept = await routeOf<Accepted>(import("../../../apps/web/server/api/join/[token]/accept.post"));
 
 describe("the person's name on an invitation", () => {
   test("is handed on with the invitation where the maker gives one, and left out where they give none", async () => {

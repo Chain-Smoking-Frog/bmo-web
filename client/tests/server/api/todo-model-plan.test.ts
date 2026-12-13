@@ -54,7 +54,7 @@ standIn("AGENCY", (call) => {
   return answer({ code: "not-found", error: "no such route" }, 404);
 });
 
-const plan = await routeOf<TodoModelPlan>("../../apps/web/server/api/todos/model-plan.get");
+const plan = await routeOf<TodoModelPlan>(import("../../../apps/web/server/api/todos/model-plan.get"));
 
 describe("the model plan", () => {
   test("names a repository's pin, and where it pins none the road of the role's agent on the provider its next run goes out on", async () => {

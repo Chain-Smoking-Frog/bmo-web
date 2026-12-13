@@ -61,27 +61,26 @@ const service = standIn(
 
 process.env.WEB_SERVER_TOKEN = "token";
 
-const api = "../../apps/web/server/api/organization";
 const routes: { name: string; asks: string[]; handler: (event: RouteEvent) => Promise<unknown>; event: RouteEvent }[] = [
   {
     name: "the tree read",
     asks: [`GET /units/tree?company=${COMPANY}`],
-    handler: await routeOf(`${api}/companies/[company]/unit-tree.get`),
+    handler: await routeOf(import("../../../apps/web/server/api/organization/companies/[company]/unit-tree.get")),
     event: { params: { company: COMPANY } }
   },
   {
     name: "a unit opened",
     asks: [`PUT /units/${UNIT}/tree-edit`],
-    handler: await routeOf(`${api}/units/[unit]/tree-edit.put`),
+    handler: await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/tree-edit.put")),
     event: { params: { unit: UNIT }, body: { open: true } }
   },
-  { name: "a unit made", asks: ["POST /units"], handler: await routeOf(`${api}/units.post`), event: { body: { name: "new", parent: Number(UNIT) } } },
-  { name: "a unit renamed", asks: [`PATCH /units/${UNIT}`], handler: await routeOf(`${api}/units/[unit].patch`), event: { params: { unit: UNIT }, body: { name: "renamed" } } },
-  { name: "a unit's removal read", asks: [`GET /units/${UNIT}/removal`], handler: await routeOf(`${api}/units/[unit]/removal.get`), event: { params: { unit: UNIT } } },
+  { name: "a unit made", asks: ["POST /units"], handler: await routeOf(import("../../../apps/web/server/api/organization/units.post")), event: { body: { name: "new", parent: Number(UNIT) } } },
+  { name: "a unit renamed", asks: [`PATCH /units/${UNIT}`], handler: await routeOf(import("../../../apps/web/server/api/organization/units/[unit].patch")), event: { params: { unit: UNIT }, body: { name: "renamed" } } },
+  { name: "a unit's removal read", asks: [`GET /units/${UNIT}/removal`], handler: await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/removal.get")), event: { params: { unit: UNIT } } },
   {
     name: "a unit deleted",
     asks: [`GET /units/${UNIT}/removal`, `GET /units/${UNIT}/removal`, `DELETE /units/${UNIT}`],
-    handler: await routeOf(`${api}/units/[unit]/removal.post`),
+    handler: await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/removal.post")),
     event: { params: { unit: UNIT }, body: { confirm: "team-a" } }
   }
 ];

@@ -48,7 +48,7 @@ standIn("NODE", (call) => {
 const record = (owner: string, node: string, coOwned = false) => ({ ownerAccount: owner, node, coOwned, own: !coOwned, default: true, setAt: 1 });
 const records = [record("2", "desk-a"), record("3", "u3"), record("4", "desk-team", true), record("8", "desk-team", true), record("5", "u5"), record("7", "u7")];
 const agency = standIn("AGENCY", (call) => (call.method === "GET" ? answer({ items: records, more: false }) : new Response(null, { status: 204 })));
-const unlink = await routeOf<void>("../../apps/web/server/api/me/machine/index.delete");
+const unlink = await routeOf<void>(import("../../../apps/web/server/api/me/machine/index.delete"));
 
 // The route as the member of `id` asks it, signed in as no administrator.
 async function unlinkedBy(id: number): ReturnType<typeof asked<void>> {

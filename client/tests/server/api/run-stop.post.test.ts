@@ -45,7 +45,7 @@ function one(path: string): string {
   return path.split("?")[0] ?? path;
 }
 
-const handler = await routeOf<unknown>("../../apps/web/server/api/run-stop.post");
+const handler = await routeOf<unknown>(import("../../../apps/web/server/api/run-stop.post"));
 
 describe("stopping a run from the board", () => {
   test("an item's job is found and stopped, and the target answers as it was named", async () => {

@@ -117,10 +117,10 @@ const agency = standIn("AGENCY", (call) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-const renameRoute = await routeOf<PersonMachine>("../../apps/web/server/api/me/machine/nodes/[node]/label.put");
-const disconnectRoute = await routeOf<PersonMachine>("../../apps/web/server/api/me/machine/nodes/[node]/index.delete");
-const defaultRoute = await routeOf<PersonMachine>("../../apps/web/server/api/me/machine/nodes/[node]/default.put");
-const factsRoute = await routeOf<Record<string, MachineFacts>>("../../apps/web/server/api/me/machine/facts.get");
+const renameRoute = await routeOf<PersonMachine>(import("../../../apps/web/server/api/me/machine/nodes/[node]/label.put"));
+const disconnectRoute = await routeOf<PersonMachine>(import("../../../apps/web/server/api/me/machine/nodes/[node]/index.delete"));
+const defaultRoute = await routeOf<PersonMachine>(import("../../../apps/web/server/api/me/machine/nodes/[node]/default.put"));
+const factsRoute = await routeOf<Record<string, MachineFacts>>(import("../../../apps/web/server/api/me/machine/facts.get"));
 
 function asReader(id: number): void {
   globals.signedInUser = async () => ({ id, name: `member-${id}`, administrator: false });

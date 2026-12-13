@@ -20,10 +20,10 @@ afterAll(() => {
   delete process.env.WEB_SERVER_ADDRESS;
 });
 
-const list = await routeOf<SecretKindList>("../../apps/web/server/api/secret-kinds.get");
-const add = await routeOf<SecretKind>("../../apps/web/server/api/secret-kinds.post");
-const change = await routeOf<SecretKind>("../../apps/web/server/api/secret-kinds/[key].put");
-const drop = await routeOf<{ key: string }>("../../apps/web/server/api/secret-kinds/[key].delete");
+const list = await routeOf<SecretKindList>(import("../../../apps/web/server/api/secret-kinds.get"));
+const add = await routeOf<SecretKind>(import("../../../apps/web/server/api/secret-kinds.post"));
+const change = await routeOf<SecretKind>(import("../../../apps/web/server/api/secret-kinds/[key].put"));
+const drop = await routeOf<{ key: string }>(import("../../../apps/web/server/api/secret-kinds/[key].delete"));
 
 const KIND: SecretKind = {
   key: "unit-login",

@@ -40,9 +40,9 @@ const agency = standIn(
 standIn("WEB_SERVER", (call) => (call.path === "/units/3/subtree" ? answer({ units: [] }) : answer({ code: "not-found", error: "no such unit" }, 404)));
 process.env.WEB_SERVER_TOKEN = "the token";
 
-const list = await routeOf<{ node: string; setAt: number | null }[]>("../../apps/web/server/api/organization/units/[unit]/nodes.get");
-const give = await routeOf<void>("../../apps/web/server/api/organization/units/[unit]/nodes/[node].put");
-const take = await routeOf<void>("../../apps/web/server/api/organization/units/[unit]/nodes/[node].delete");
+const list = await routeOf<{ node: string; setAt: number | null }[]>(import("../../../apps/web/server/api/organization/units/[unit]/nodes.get"));
+const give = await routeOf<void>(import("../../../apps/web/server/api/organization/units/[unit]/nodes/[node].put"));
+const take = await routeOf<void>(import("../../../apps/web/server/api/organization/units/[unit]/nodes/[node].delete"));
 
 describe("an organisation unit's nodes", () => {
   test("are the unit's own rows of agency's list, by name, a row naming no node left out", async () => {

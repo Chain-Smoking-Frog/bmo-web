@@ -98,7 +98,7 @@ const agency = standIn("AGENCY", (one) => {
 // The paths the agency was asked, the read of whose agent this is — which the route asks before any other — apart.
 const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => !["/supervisors", "/roles"].includes(path.split("?")[0] ?? ""));
 
-const log = await routeOf<AgentLogPage>("../../apps/web/server/api/jobs/[id]/log.get");
+const log = await routeOf<AgentLogPage>(import("../../../apps/web/server/api/jobs/[id]/log.get"));
 
 describe("a job's own log", () => {
   test("opens on its newest lines, asked for the job alone", async () => {

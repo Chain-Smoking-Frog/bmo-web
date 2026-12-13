@@ -172,24 +172,24 @@ const agency = standIn("AGENCY", (call) => {
 const calls = agency.asked;
 const made = () => calls.filter((one) => !(one.method === "GET" && (one.path.split("?")[0] ?? "") === "/supervisors"));
 
-const supervisors = await routeOf<SupervisorView[]>("../../apps/web/server/api/supervisors.get");
-const supervisorChange = await routeOf<SupervisorView>("../../apps/web/server/api/supervisors/[name].patch");
-const roadUse = await routeOf<unknown>("../../apps/web/server/api/supervisors/[name]/roads/[position]/use.post");
-const roles = await routeOf<RolesView>("../../apps/web/server/api/roles.get");
-const roleChange = await routeOf<unknown>("../../apps/web/server/api/roles/[name].patch");
-const roleAdd = await routeOf<unknown>("../../apps/web/server/api/roles.post");
-const basePrompts = await routeOf<BasePromptsView>("../../apps/web/server/api/base-prompts.get");
-const basePromptChange = await routeOf<BasePromptsView>("../../apps/web/server/api/base-prompts/[name].patch");
-const roleSessions = await routeOf<unknown>("../../apps/web/server/api/roles/[name]/sessions.get");
-const repositories = await routeOf<RepositoryView[]>("../../apps/web/server/api/repositories.get");
-const providerModels = await routeOf<ProviderModelsView>("../../apps/web/server/api/provider-models/[provider].get");
-const providers = await routeOf<ProviderView[]>("../../apps/web/server/api/providers.get");
-const supervisorRooms = await routeOf<SupervisorRoomView[]>("../../apps/web/server/api/supervisors/[name]/rooms.get");
-const supervisorRoad = await routeOf<SupervisorRoadStateView>("../../apps/web/server/api/supervisors/[name]/road.get");
-const workNodes = await routeOf<WorkNodeView[]>("../../apps/web/server/api/work-nodes.get");
-const repositoryChange = await routeOf<RepositoryView>("../../apps/web/server/api/repositories/[name].patch");
-const repositoryRemoval = await routeOf<RepositoryRemovalView>("../../apps/web/server/api/repositories/[name]/removal.get");
-const repositoryRemove = await routeOf<null>("../../apps/web/server/api/repositories/[name].delete");
+const supervisors = await routeOf<SupervisorView[]>(import("../../../apps/web/server/api/supervisors.get"));
+const supervisorChange = await routeOf<SupervisorView>(import("../../../apps/web/server/api/supervisors/[name].patch"));
+const roadUse = await routeOf<unknown>(import("../../../apps/web/server/api/supervisors/[name]/roads/[position]/use.post"));
+const roles = await routeOf<RolesView>(import("../../../apps/web/server/api/roles.get"));
+const roleChange = await routeOf<unknown>(import("../../../apps/web/server/api/roles/[name].patch"));
+const roleAdd = await routeOf<unknown>(import("../../../apps/web/server/api/roles.post"));
+const basePrompts = await routeOf<BasePromptsView>(import("../../../apps/web/server/api/base-prompts.get"));
+const basePromptChange = await routeOf<BasePromptsView>(import("../../../apps/web/server/api/base-prompts/[name].patch"));
+const roleSessions = await routeOf<unknown>(import("../../../apps/web/server/api/roles/[name]/sessions.get"));
+const repositories = await routeOf<RepositoryView[]>(import("../../../apps/web/server/api/repositories.get"));
+const providerModels = await routeOf<ProviderModelsView>(import("../../../apps/web/server/api/provider-models/[provider].get"));
+const providers = await routeOf<ProviderView[]>(import("../../../apps/web/server/api/providers.get"));
+const supervisorRooms = await routeOf<SupervisorRoomView[]>(import("../../../apps/web/server/api/supervisors/[name]/rooms.get"));
+const supervisorRoad = await routeOf<SupervisorRoadStateView>(import("../../../apps/web/server/api/supervisors/[name]/road.get"));
+const workNodes = await routeOf<WorkNodeView[]>(import("../../../apps/web/server/api/work-nodes.get"));
+const repositoryChange = await routeOf<RepositoryView>(import("../../../apps/web/server/api/repositories/[name].patch"));
+const repositoryRemoval = await routeOf<RepositoryRemovalView>(import("../../../apps/web/server/api/repositories/[name]/removal.get"));
+const repositoryRemove = await routeOf<null>(import("../../../apps/web/server/api/repositories/[name].delete"));
 
 describe("the supervisors", () => {
   test("stand by their name where they keep no label, on their one road, a warming that is no switch dropped", async () => {

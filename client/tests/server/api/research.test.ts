@@ -122,16 +122,16 @@ const research = standIn("RESEARCH", (call) => {
 
 process.env.RESEARCH_TOKEN = "research-token";
 
-const readState = await routeOf<ResearchStateView>("../../apps/web/server/api/research/state.get");
-const changeState = await routeOf<ResearchStateView>("../../apps/web/server/api/research/state.patch");
-const readQueue = await routeOf<ResearchQueuePage>("../../apps/web/server/api/research/queue.get");
-const ask = await routeOf<ResearchItem>("../../apps/web/server/api/research/queue.post");
-const changeItem = await routeOf<ResearchItem>("../../apps/web/server/api/research/queue/[id].patch");
-const readRun = await routeOf<ResearchRunDetail>("../../apps/web/server/api/research/runs/[runId].get");
-const readSources = await routeOf<{ items: ResearchSource[] }>("../../apps/web/server/api/research/sources.get");
-const addSource = await routeOf<ResearchSource>("../../apps/web/server/api/research/sources.post");
-const changeSource = await routeOf<ResearchSource>("../../apps/web/server/api/research/sources/[id].patch");
-const removeSource = await routeOf<null>("../../apps/web/server/api/research/sources/[id].delete");
+const readState = await routeOf<ResearchStateView>(import("../../../apps/web/server/api/research/state.get"));
+const changeState = await routeOf<ResearchStateView>(import("../../../apps/web/server/api/research/state.patch"));
+const readQueue = await routeOf<ResearchQueuePage>(import("../../../apps/web/server/api/research/queue.get"));
+const ask = await routeOf<ResearchItem>(import("../../../apps/web/server/api/research/queue.post"));
+const changeItem = await routeOf<ResearchItem>(import("../../../apps/web/server/api/research/queue/[id].patch"));
+const readRun = await routeOf<ResearchRunDetail>(import("../../../apps/web/server/api/research/runs/[runId].get"));
+const readSources = await routeOf<{ items: ResearchSource[] }>(import("../../../apps/web/server/api/research/sources.get"));
+const addSource = await routeOf<ResearchSource>(import("../../../apps/web/server/api/research/sources.post"));
+const changeSource = await routeOf<ResearchSource>(import("../../../apps/web/server/api/research/sources/[id].patch"));
+const removeSource = await routeOf<null>(import("../../../apps/web/server/api/research/sources/[id].delete"));
 
 describe("reading the research state", () => {
   test("stands every category in the unit's order with its state, its part of the queue and its own settings, and the holds", async () => {

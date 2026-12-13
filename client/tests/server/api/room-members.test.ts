@@ -165,7 +165,7 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => ({ user: { name: "account-1", id: 1 }, sid: "bmo.sid=1", administrator: true });
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const read = readingIn([ROOM, -8, -9, -10, -11, -12, -14, -15, -16, -17], await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get"));
+const read = readingIn([ROOM, -8, -9, -10, -11, -12, -14, -15, -16, -17], await routeOf<RoomMembersView>(import("../../../apps/web/server/api/rooms/[chatId]/members.get")));
 
 describe("a room's members", () => {
   test("stand in the receiver's order with their status lines, a known account marked and everyone else not", async () => {
@@ -316,7 +316,7 @@ describe("a supervisor whose bot is one of a room's people", () => {
   });
 });
 
-const mentionable = readingIn([ROOM, -17], await routeOf<RoomMentionable>("../../apps/web/server/api/rooms/[chatId]/mentionable.get"));
+const mentionable = readingIn([ROOM, -17], await routeOf<RoomMentionable>(import("../../../apps/web/server/api/rooms/[chatId]/mentionable.get")));
 
 describe("whom a room offers an @", () => {
   test("is every member of the room and every account let in, each by name, number and account", async () => {

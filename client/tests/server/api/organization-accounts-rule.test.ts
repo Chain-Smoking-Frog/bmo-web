@@ -42,9 +42,8 @@ const service = standIn(
 
 process.env.WEB_SERVER_TOKEN = "token";
 
-const api = "../../apps/web/server/api";
-const read = await routeOf<AccountsRuleView>(`${api}/organization/units/[unit]/supply/accounts.get`);
-const change = await routeOf<AccountsRuleView>(`${api}/organization/units/[unit]/supply/accounts.put`);
+const read = await routeOf<AccountsRuleView>(import("../../../apps/web/server/api/organization/units/[unit]/supply/accounts.get"));
+const change = await routeOf<AccountsRuleView>(import("../../../apps/web/server/api/organization/units/[unit]/supply/accounts.put"));
 
 const headed = (body?: unknown): RouteEvent => ({ params: { unit: String(UNIT) }, body, context: { agencyOwner: { "owner-key": HEAD, "owner-role": "member" } } }) as RouteEvent;
 const writes = () => service.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body]);

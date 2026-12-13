@@ -53,7 +53,7 @@ const accounts = standInAccountService({ users: [{ id: 1, name: "boss", administ
 process.env.WEB_SERVER_ADDRESS = accounts.address;
 process.env.WEB_SERVER_TOKEN = accounts.token;
 
-const holding = await routeOf<RoomHoldingPage>("../../apps/web/server/api/rooms/[chatId]/holding.get");
+const holding = await routeOf<RoomHoldingPage>(import("../../../apps/web/server/api/rooms/[chatId]/holding.get"));
 
 // What the route asked the receiver's messages route, each as the query it wrote.
 function messagesAsked(): string[] {

@@ -22,7 +22,7 @@ afterAll(() => {
   delete process.env.WEB_SERVER_TOKEN;
 });
 
-const unitKinds = await routeOf<SecretKindList>("../../apps/web/server/api/organization/units/[unit]/secret-kinds.get");
+const unitKinds = await routeOf<SecretKindList>(import("../../../apps/web/server/api/organization/units/[unit]/secret-kinds.get"));
 
 function kindOf(key: string): SecretKind {
   return { key, name: key, description: "", fields: [{ key: key.toUpperCase(), label: "value", masked: false, input: "line", required: true }] };

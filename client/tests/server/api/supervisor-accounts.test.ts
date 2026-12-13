@@ -67,10 +67,10 @@ let administrator = false;
 // A session of its own for each standing, so the standing held for a session is never the other's.
 globals.requireUserSession = async () => ({ user: { name: "member", id: MEMBER }, sid: administrator ? "bmo.sid=member-administrator" : "bmo.sid=member" });
 
-const list = await routeOf<SupervisorAccountsView>("../../apps/web/server/api/supervisors/[name]/accounts.get");
-const stand = await routeOf<SupervisorAccountsView>("../../apps/web/server/api/supervisors/[name]/accounts/[service].put");
-const change = await routeOf<SupervisorAccountsView>("../../apps/web/server/api/supervisors/[name]/accounts/[service].patch");
-const remove = await routeOf<SupervisorAccountsView>("../../apps/web/server/api/supervisors/[name]/accounts/[service].delete");
+const list = await routeOf<SupervisorAccountsView>(import("../../../apps/web/server/api/supervisors/[name]/accounts.get"));
+const stand = await routeOf<SupervisorAccountsView>(import("../../../apps/web/server/api/supervisors/[name]/accounts/[service].put"));
+const change = await routeOf<SupervisorAccountsView>(import("../../../apps/web/server/api/supervisors/[name]/accounts/[service].patch"));
+const remove = await routeOf<SupervisorAccountsView>(import("../../../apps/web/server/api/supervisors/[name]/accounts/[service].delete"));
 const { chatRoadName } = await import("../../../apps/web/server/utils/receiver");
 
 // The calls made on the supervisor's accounts, past asking whose supervisor it is.

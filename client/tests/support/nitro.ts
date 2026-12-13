@@ -198,9 +198,10 @@ for (const module of [
   Object.assign(globals, module);
 }
 
-/** A route's handler, loaded once its imports stand. */
-export async function routeOf<T>(path: string): Promise<(event: RouteEvent) => Promise<T>> {
-  return (await import(path)).default as (event: RouteEvent) => Promise<T>;
+/** A route's handler. The caller names the route in its own `import()`, which runs once this module has put the
+ * imports in place and is what the change check follows to the route. */
+export async function routeOf<T>(loading: Promise<{ default: unknown }>): Promise<(event: RouteEvent) => Promise<T>> {
+  return (await loading).default as (event: RouteEvent) => Promise<T>;
 }
 
 /** A route as a reader who reads the rooms named asks it, as the room reach would answer them, where the event names no

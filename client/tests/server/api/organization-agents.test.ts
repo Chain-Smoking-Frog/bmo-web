@@ -129,17 +129,16 @@ const agency = standIn(
 process.env.WEB_SERVER_TOKEN = "token";
 process.env.AGENCY_TOKEN = "token";
 
-const api = "../../apps/web/server/api";
-const settings = await routeOf(`${api}/organization/units/[unit]/agent-settings.get`);
-const change = await routeOf(`${api}/organization/units/[unit]/agent-settings.put`);
-const repositories = await routeOf(`${api}/organization/units/[unit]/repositories.get`);
-const addRepository = await routeOf(`${api}/organization/units/[unit]/repositories.post`);
-const removalRead = await routeOf(`${api}/organization/units/[unit]/repositories/[name]/removal.get`);
-const removeRepository = await routeOf(`${api}/organization/units/[unit]/repositories/[name].delete`);
-const persona = await routeOf(`${api}/account/agent-persona.get`);
-const ownRepositories = await routeOf(`${api}/account/own-repositories.get`);
-const addOwnRepository = await routeOf(`${api}/account/own-repositories.post`);
-const setPersona = await routeOf(`${api}/account/agent-persona.put`);
+const settings = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/agent-settings.get"));
+const change = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/agent-settings.put"));
+const repositories = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/repositories.get"));
+const addRepository = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/repositories.post"));
+const removalRead = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/repositories/[name]/removal.get"));
+const removeRepository = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/repositories/[name].delete"));
+const persona = await routeOf(import("../../../apps/web/server/api/account/agent-persona.get"));
+const ownRepositories = await routeOf(import("../../../apps/web/server/api/account/own-repositories.get"));
+const addOwnRepository = await routeOf(import("../../../apps/web/server/api/account/own-repositories.post"));
+const setPersona = await routeOf(import("../../../apps/web/server/api/account/agent-persona.put"));
 
 const writes = () => service.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body, call.headers?.["owner-key"]]);
 

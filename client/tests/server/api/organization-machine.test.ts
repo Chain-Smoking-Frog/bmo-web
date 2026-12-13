@@ -94,16 +94,16 @@ const agency = standIn("AGENCY", (call) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 }, { headers: true });
 
-const read = await routeOf<PersonMachine>("../../apps/web/server/api/organization/users/[user]/node.get");
-const rebind = await routeOf<Rebound>("../../apps/web/server/api/organization/users/[user]/node.put");
-const unbind = await routeOf<void>("../../apps/web/server/api/organization/users/[user]/node.delete");
-const prove = await routeOf<UserNode>("../../apps/web/server/api/organization/users/[user]/node/proof.post");
+const read = await routeOf<PersonMachine>(import("../../../apps/web/server/api/organization/users/[user]/node.get"));
+const rebind = await routeOf<Rebound>(import("../../../apps/web/server/api/organization/users/[user]/node.put"));
+const unbind = await routeOf<void>(import("../../../apps/web/server/api/organization/users/[user]/node.delete"));
+const prove = await routeOf<UserNode>(import("../../../apps/web/server/api/organization/users/[user]/node/proof.post"));
 
-const coOwn = await routeOf<PersonMachine>("../../apps/web/server/api/organization/users/[user]/node/co-owned.put");
-const designate = await routeOf<PersonMachine>("../../apps/web/server/api/organization/users/[user]/nodes/[node].put");
-const undesignate = await routeOf<void>("../../apps/web/server/api/organization/users/[user]/nodes/[node].delete");
-const markDefault = await routeOf<PersonMachine>("../../apps/web/server/api/organization/users/[user]/nodes/[node]/default.put");
-const coOwnMine = await routeOf<PersonMachine>("../../apps/web/server/api/me/machine/co-owned.put");
+const coOwn = await routeOf<PersonMachine>(import("../../../apps/web/server/api/organization/users/[user]/node/co-owned.put"));
+const designate = await routeOf<PersonMachine>(import("../../../apps/web/server/api/organization/users/[user]/nodes/[node].put"));
+const undesignate = await routeOf<void>(import("../../../apps/web/server/api/organization/users/[user]/nodes/[node].delete"));
+const markDefault = await routeOf<PersonMachine>(import("../../../apps/web/server/api/organization/users/[user]/nodes/[node]/default.put"));
+const coOwnMine = await routeOf<PersonMachine>(import("../../../apps/web/server/api/me/machine/co-owned.put"));
 
 const setCalls = () => agency.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body]);
 // Whose name each set was made in: the person's key, or none for the deployment's own.

@@ -45,7 +45,7 @@ globals.requireReadableRoom = async () => undefined;
 globals.requireUserSession = async () => ({ user: { name: "boss", id: ADMINISTRATOR }, sid: "bmo.sid=boss", administrator: true });
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const route = await routeOf<RoomSessionActs>("../../apps/web/server/api/rooms/[chatId]/session-agents.get");
+const route = await routeOf<RoomSessionActs>(import("../../../apps/web/server/api/rooms/[chatId]/session-agents.get"));
 const roomOnly = { params: { chatId: String(ROOM) }, context: { readableRooms: new Set([ROOM]) } };
 
 describe("a room's session acts", () => {

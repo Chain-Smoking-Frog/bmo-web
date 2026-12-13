@@ -20,8 +20,8 @@ afterAll(() => {
   globals.requireAdministrator = administrator;
 });
 
-const logs = await routeOf<LogPage>("../../apps/web/server/api/monitor/logs.get");
-const sources = await routeOf<LogSources>("../../apps/web/server/api/monitor/log-sources.get");
+const logs = await routeOf<LogPage>(import("../../../apps/web/server/api/monitor/logs.get"));
+const sources = await routeOf<LogSources>(import("../../../apps/web/server/api/monitor/log-sources.get"));
 
 describe("the logs routes", () => {
   test("refuse anyone but the administrator", async () => {

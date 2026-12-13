@@ -46,8 +46,8 @@ const receiver = standIn("RECEIVER", (one) => {
 });
 
 const READ = [CHAT, RECORD_ONLY];
-const read = readingIn(READ, await routeOf<RoomAvatarMode>("../../apps/web/server/api/rooms/[chatId]/avatar-mode.get"));
-const set = readingIn(READ, await routeOf<Pick<RoomAvatarMode, "on">>("../../apps/web/server/api/rooms/[chatId]/avatar-mode.put"));
+const read = readingIn(READ, await routeOf<RoomAvatarMode>(import("../../../apps/web/server/api/rooms/[chatId]/avatar-mode.get")));
+const set = readingIn(READ, await routeOf<Pick<RoomAvatarMode, "on">>(import("../../../apps/web/server/api/rooms/[chatId]/avatar-mode.put")));
 
 // A route asked by a signed-in member who is no platform administrator.
 async function asMember<T>(account: number, handler: (event: RouteEvent) => Promise<T>, event: RouteEvent): ReturnType<typeof asked<T>> {

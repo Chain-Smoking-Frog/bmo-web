@@ -30,7 +30,7 @@ const receiver = standIn("RECEIVER", (call) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 }, { headers: true });
 
-const handler = await routeOf<SupervisorAddedView>("../../apps/web/server/api/supervisors.post");
+const handler = await routeOf<SupervisorAddedView>(import("../../../apps/web/server/api/supervisors.post"));
 const globals = globalThis as Record<string, unknown>;
 
 describe("adding a supervisor", () => {

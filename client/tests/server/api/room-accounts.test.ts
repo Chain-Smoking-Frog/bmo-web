@@ -125,11 +125,11 @@ const signedAs = (id: number) => {
   session = { user: { name: `account-${id}`, id }, sid: `bmo.sid=${id}`, administrator: false };
 };
 
-const open = await routeOf<RoomAdded>("../../apps/web/server/api/rooms.post");
-const say = await routeOf<SentMessage>("../../apps/web/server/api/rooms/[chatId]/say.post");
-const letIn = await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/accounts/[user].put");
-const takeOut = await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/accounts/[user].delete");
-const overlay = await routeOf<RoomOverlay>("../../apps/web/server/api/rooms/[chatId]/overlay.get");
+const open = await routeOf<RoomAdded>(import("../../../apps/web/server/api/rooms.post"));
+const say = await routeOf<SentMessage>(import("../../../apps/web/server/api/rooms/[chatId]/say.post"));
+const letIn = await routeOf<void>(import("../../../apps/web/server/api/rooms/[chatId]/accounts/[user].put"));
+const takeOut = await routeOf<void>(import("../../../apps/web/server/api/rooms/[chatId]/accounts/[user].delete"));
+const overlay = await routeOf<RoomOverlay>(import("../../../apps/web/server/api/rooms/[chatId]/overlay.get"));
 
 const { roomsLeft } = await import("../../../apps/web/server/utils/room-leaves");
 const { forgetLinkedRooms, ownRooms } = await import("../../../apps/web/server/utils/room-reach");

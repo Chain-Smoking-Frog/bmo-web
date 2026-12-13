@@ -47,7 +47,7 @@ const agency = standIn("AGENCY", (one) => {
 });
 const sent = agency.asked;
 
-const post = await routeOf<unknown>("../../apps/web/server/api/supply/[...path].post");
+const post = await routeOf<unknown>(import("../../../apps/web/server/api/supply/[...path].post"));
 
 const call = (path: string, body: unknown) => asked(post, { method: "POST", path: `/api/supply/${path}`, body } as RouteEvent);
 

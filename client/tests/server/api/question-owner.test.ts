@@ -39,12 +39,12 @@ globalsRestoredAfter(["requireUserSession"]);
 globals.requireUserSession = async () => session;
 
 const ACTS: { name: string; handler: (event: RouteEvent) => Promise<unknown>; body: (id: number) => unknown }[] = [
-  { name: "answer", handler: await routeOf("../../apps/web/server/api/questions.post"), body: (id) => ({ id, chosen: 0 }) },
-  { name: "talk", handler: await routeOf("../../apps/web/server/api/question-talk.post"), body: (id) => ({ id, say: "What would b change?" }) },
-  { name: "stop the clock", handler: await routeOf("../../apps/web/server/api/question-pause.post"), body: (id) => ({ id, paused: true }) }
+  { name: "answer", handler: await routeOf(import("../../../apps/web/server/api/questions.post")), body: (id) => ({ id, chosen: 0 }) },
+  { name: "talk", handler: await routeOf(import("../../../apps/web/server/api/question-talk.post")), body: (id) => ({ id, say: "What would b change?" }) },
+  { name: "stop the clock", handler: await routeOf(import("../../../apps/web/server/api/question-pause.post")), body: (id) => ({ id, paused: true }) }
 ];
 
-const readTalk = await routeOf("../../apps/web/server/api/question-talk.get");
+const readTalk = await routeOf(import("../../../apps/web/server/api/question-talk.get"));
 
 const OWNER_SESSION = { user: { name: "owner", id: OWNER }, sid: "bmo.sid=owner", administrator: true };
 

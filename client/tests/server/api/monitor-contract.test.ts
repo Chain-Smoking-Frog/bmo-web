@@ -22,8 +22,8 @@ const node = standIn("NODE", (one) => {
   return answer({ code: "no-route", error: "Not served here." }, 404);
 });
 
-const machines = await routeOf<MachineHardware[]>("../../apps/web/server/api/hardware/machines.get");
-const live = await routeOf<LiveRange>("../../apps/web/server/api/hardware/machines/[name]/live.get");
+const machines = await routeOf<MachineHardware[]>(import("../../../apps/web/server/api/hardware/machines.get"));
+const live = await routeOf<LiveRange>(import("../../../apps/web/server/api/hardware/machines/[name]/live.get"));
 
 // What a tile draws of every machine: the CPU's and each GPU's use and temperature.
 const TILE_FIGURES = ["cpu|use", "cpu|temp", "gpu0|use", "gpu0|temp"];

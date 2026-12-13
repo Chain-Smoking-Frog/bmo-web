@@ -31,9 +31,9 @@ const agency = standIn("AGENCY", (one) => {
 });
 const sent = agency.asked;
 
-const start = await routeOf<{ login: string; url: string; name: string }>("../../apps/web/server/api/claude-logins.post");
-const code = await routeOf<{ ok: true }>("../../apps/web/server/api/claude-logins/[login]/code.post");
-const giveUp = await routeOf<{ ok: true }>("../../apps/web/server/api/claude-logins/[login].delete");
+const start = await routeOf<{ login: string; url: string; name: string }>(import("../../../apps/web/server/api/claude-logins.post"));
+const code = await routeOf<{ ok: true }>(import("../../../apps/web/server/api/claude-logins/[login]/code.post"));
+const giveUp = await routeOf<{ ok: true }>(import("../../../apps/web/server/api/claude-logins/[login].delete"));
 
 test("a sign-in starts for an account there or a new one, never both, and names none for the agency to name", async () => {
   sent.length = 0;

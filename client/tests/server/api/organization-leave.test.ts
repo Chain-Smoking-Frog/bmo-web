@@ -36,7 +36,7 @@ const service = standIn(
 
 process.env.WEB_SERVER_TOKEN = "token";
 
-const markLeft = await routeOf<void>("../../apps/web/server/api/organization/users/[user]/leave.post");
+const markLeft = await routeOf<void>(import("../../../apps/web/server/api/organization/users/[user]/leave.post"));
 
 describe("a person marked left from the console", () => {
   test("by a head of their unit goes through, the service asked as the head's login", async () => {

@@ -63,10 +63,10 @@ let signed: { id: number | null; name: string; administrator: boolean } = { id: 
 globalsRestoredAfter(["signedInUser"]);
 globals.signedInUser = async () => signed;
 
-const read = await routeOf<MessengerKeeping[]>("../../apps/web/server/api/account/messengers/keeping.get");
-const setService = await routeOf<{ keep: boolean }>("../../apps/web/server/api/account/messengers/[service]/keeping.put");
-const rooms = await routeOf<KeepingRoomPage>("../../apps/web/server/api/account/messengers/[service]/rooms.get");
-const setRoom = await routeOf<{ keep: boolean | null }>("../../apps/web/server/api/account/messengers/[service]/rooms/[roomId]/keeping.put");
+const read = await routeOf<MessengerKeeping[]>(import("../../../apps/web/server/api/account/messengers/keeping.get"));
+const setService = await routeOf<{ keep: boolean }>(import("../../../apps/web/server/api/account/messengers/[service]/keeping.put"));
+const rooms = await routeOf<KeepingRoomPage>(import("../../../apps/web/server/api/account/messengers/[service]/rooms.get"));
+const setRoom = await routeOf<{ keep: boolean | null }>(import("../../../apps/web/server/api/account/messengers/[service]/rooms/[roomId]/keeping.put"));
 
 const calls = () => receiver.asked.filter((one) => one.path !== "/providers").map((one) => [one.method, one.path]);
 

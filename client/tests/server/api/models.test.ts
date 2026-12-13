@@ -27,10 +27,10 @@ const agency = standIn("AGENCY", (call) =>
 );
 const calls = agency.asked;
 
-const list = await routeOf<unknown>("../../apps/web/server/api/models.get");
-const create = await routeOf<unknown>("../../apps/web/server/api/models.post");
-const patch = await routeOf<unknown>("../../apps/web/server/api/models/[modelKey].patch");
-const remove = await routeOf<unknown>("../../apps/web/server/api/models/[modelKey].delete");
+const list = await routeOf<unknown>(import("../../../apps/web/server/api/models.get"));
+const create = await routeOf<unknown>(import("../../../apps/web/server/api/models.post"));
+const patch = await routeOf<unknown>(import("../../../apps/web/server/api/models/[modelKey].patch"));
+const remove = await routeOf<unknown>(import("../../../apps/web/server/api/models/[modelKey].delete"));
 
 describe("listing the registered models", () => {
   test("reads the agency's model resource and answers its page as it came", async () => {

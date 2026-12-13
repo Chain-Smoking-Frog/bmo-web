@@ -83,12 +83,11 @@ const agency = standIn(
 );
 const calls = agency.asked;
 
-const api = "../../apps/web/server/api";
-const supervisors = await routeOf<SupervisorView[]>(`${api}/supervisors.get`);
-const roles = await routeOf<RolesView>(`${api}/roles.get`);
-const repositories = await routeOf<RepositoryView[]>(`${api}/repositories.get`);
-const models = await routeOf<unknown>(`${api}/models.get`);
-const modelAdd = await routeOf<unknown>(`${api}/models.post`);
+const supervisors = await routeOf<SupervisorView[]>(import("../../../apps/web/server/api/supervisors.get"));
+const roles = await routeOf<RolesView>(import("../../../apps/web/server/api/roles.get"));
+const repositories = await routeOf<RepositoryView[]>(import("../../../apps/web/server/api/repositories.get"));
+const models = await routeOf<unknown>(import("../../../apps/web/server/api/models.get"));
+const modelAdd = await routeOf<unknown>(import("../../../apps/web/server/api/models.post"));
 
 const UNIT = { unit: "5", unitSubtree: "true" };
 

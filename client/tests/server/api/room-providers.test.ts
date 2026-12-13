@@ -30,7 +30,7 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "not-found", error: "Not served here." }, 404);
 });
 
-const read = await routeOf<RoomProvidersView>("../../apps/web/server/api/rooms/[chatId]/providers.get");
+const read = await routeOf<RoomProvidersView>(import("../../../apps/web/server/api/rooms/[chatId]/providers.get"));
 
 describe("a room's chat providers", () => {
   test("reads the providers the room is on, in its order, each by its name", async () => {

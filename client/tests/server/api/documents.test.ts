@@ -61,13 +61,13 @@ const heard: unknown[] = [];
 
 onConsoleEvent((event) => heard.push(event));
 
-const list = await routeOf<DocumentList>("../../apps/web/server/api/documents/index.get.ts");
-const file = await routeOf<DocumentView>("../../apps/web/server/api/documents/file.get.ts");
-const seek = await routeOf<DocumentSeekResult>("../../apps/web/server/api/documents/seek.post.ts");
-const translation = await routeOf<unknown>("../../apps/web/server/api/documents/translation.get.ts");
-const translate = await routeOf<unknown>("../../apps/web/server/api/documents/translation.post.ts");
-const talk = await routeOf<DocumentTalk>("../../apps/web/server/api/documents/talk.get.ts");
-const say = await routeOf<{ ok: true }>("../../apps/web/server/api/documents/talk.post.ts");
+const list = await routeOf<DocumentList>(import("../../../apps/web/server/api/documents/index.get.ts"));
+const file = await routeOf<DocumentView>(import("../../../apps/web/server/api/documents/file.get.ts"));
+const seek = await routeOf<DocumentSeekResult>(import("../../../apps/web/server/api/documents/seek.post.ts"));
+const translation = await routeOf<unknown>(import("../../../apps/web/server/api/documents/translation.get.ts"));
+const translate = await routeOf<unknown>(import("../../../apps/web/server/api/documents/translation.post.ts"));
+const talk = await routeOf<DocumentTalk>(import("../../../apps/web/server/api/documents/talk.get.ts"));
+const say = await routeOf<{ ok: true }>(import("../../../apps/web/server/api/documents/talk.post.ts"));
 
 const deploy = { root: "first", path: "docs/deploy.md" };
 

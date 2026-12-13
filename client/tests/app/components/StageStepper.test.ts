@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { computed, createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
-import { appFile } from "../../support/render-page";
+import "../../support/render-page";
 import { stepLook } from "../../../apps/web/app/domain/stepper";
 
 import type { Component } from "vue";
@@ -20,7 +20,7 @@ const read = async (path: string): Promise<string> => Bun.file(new URL(path, imp
 const logView = await read("../../../apps/web/app/components/AgentLogView.vue");
 const workView = await read("../../../apps/web/app/components/WorkView.vue");
 const detail = await read("../../../apps/web/app/components/TodoItemDetail.vue");
-const Stepper = ((await import(appFile("components", "StageStepper.vue"))) as { default: Component }).default;
+const Stepper = ((await import(new URL("../../../apps/web/app/components/StageStepper.vue", import.meta.url).pathname)) as { default: Component }).default;
 
 // The library's stepper draws every item's indicator, title and description slots, as the library's does.
 const UStepper = defineComponent({

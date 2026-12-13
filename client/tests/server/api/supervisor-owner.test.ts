@@ -58,9 +58,9 @@ const scope = standInHandler((await import("../../../apps/web/server/middleware/
 
 // Each change of a supervisor, with the request that makes it.
 const CHANGES: { name: string; method: string; path: (agent: string) => string; handler: (event: RouteEvent) => Promise<unknown>; body?: unknown }[] = [
-  { name: "change", method: "PATCH", path: (agent) => `/api/supervisors/${agent}`, handler: await routeOf("../../apps/web/server/api/supervisors/[name].patch"), body: { label: "A label" } },
-  { name: "remove", method: "DELETE", path: (agent) => `/api/supervisors/${agent}`, handler: await routeOf("../../apps/web/server/api/supervisors/[name].delete") },
-  { name: "settings", method: "PATCH", path: (agent) => `/api/supervisors/${agent}/settings`, handler: await routeOf("../../apps/web/server/api/supervisors/[name]/settings.patch"), body: {} }
+  { name: "change", method: "PATCH", path: (agent) => `/api/supervisors/${agent}`, handler: await routeOf(import("../../../apps/web/server/api/supervisors/[name].patch")), body: { label: "A label" } },
+  { name: "remove", method: "DELETE", path: (agent) => `/api/supervisors/${agent}`, handler: await routeOf(import("../../../apps/web/server/api/supervisors/[name].delete")) },
+  { name: "settings", method: "PATCH", path: (agent) => `/api/supervisors/${agent}/settings`, handler: await routeOf(import("../../../apps/web/server/api/supervisors/[name]/settings.patch")), body: {} }
 ];
 
 // What the route scope and then the route answer a request: the scope's refusal, or the route's own status.

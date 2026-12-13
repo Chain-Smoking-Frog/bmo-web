@@ -51,7 +51,7 @@ const agency = standIn(
 
 process.env.WEB_SERVER_TOKEN = "the token";
 
-const approve = await routeOf<ShareAnswer>("../../apps/web/server/api/invites/shares/[user]/approve.post");
+const approve = await routeOf<ShareAnswer>(import("../../../apps/web/server/api/invites/shares/[user]/approve.post"));
 
 describe("an ask to share a machine approved", () => {
   test("by a decider agency refuses binds nothing and says who may", async () => {

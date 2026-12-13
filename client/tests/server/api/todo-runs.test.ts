@@ -54,7 +54,7 @@ const agency = standIn("AGENCY", (call) => {
 // What the run ledger answers: none until a test gives it rows, which is what an agency that keeps no run
 // records for the item, or does not answer them, leaves it.
 let runsReply: (() => Response) | null = null;
-const handler = await routeOf<ItemRuns>("../../apps/web/server/api/todos/[id]/runs.get");
+const handler = await routeOf<ItemRuns>(import("../../../apps/web/server/api/todos/[id]/runs.get"));
 
 test("an ended item keeps its last job's line: its start and end, its tool calls and the agency's own spend", async () => {
   agency.asked.length = 0;

@@ -91,15 +91,15 @@ standIn("WEB_SERVER", (one) => {
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
 
-const react = readingIn([-7, -8], await routeOf<MessageAct>("../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reaction.put"));
-const unreact = readingIn([-7, -8], await routeOf<MessageAct>("../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reaction.delete"));
-const pin = readingIn([-7, -8], await routeOf<MessageAct>("../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/pin.put"));
-const forward = readingIn([-7, -8], await routeOf<ForwardedMessage>("../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/forward.post"));
-const edit = readingIn([-7, -8], await routeOf<MessageAct>("../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/edit.patch"));
-const remove = readingIn([-7, -8], await routeOf<MessageAct>("../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/remove.delete"));
-const pins = readingIn([-7, -8], await routeOf<RoomPins>("../../apps/web/server/api/rooms/[chatId]/pins.get"));
-const stickers = readingIn([-7, -8], await routeOf<StickerSet>("../../apps/web/server/api/rooms/[chatId]/stickers.get"));
-const sticker = readingIn([-7, -8], await routeOf<SentMessage>("../../apps/web/server/api/rooms/[chatId]/stickers.post"));
+const react = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reaction.put")));
+const unreact = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reaction.delete")));
+const pin = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/pin.put")));
+const forward = readingIn([-7, -8], await routeOf<ForwardedMessage>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/forward.post")));
+const edit = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/edit.patch")));
+const remove = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/remove.delete")));
+const pins = readingIn([-7, -8], await routeOf<RoomPins>(import("../../../apps/web/server/api/rooms/[chatId]/pins.get")));
+const stickers = readingIn([-7, -8], await routeOf<StickerSet>(import("../../../apps/web/server/api/rooms/[chatId]/stickers.get")));
+const sticker = readingIn([-7, -8], await routeOf<SentMessage>(import("../../../apps/web/server/api/rooms/[chatId]/stickers.post")));
 
 const params = (messageId: string) => ({ chatId: "-7", messageId });
 // The changes the routes asked of the receiver, beside the read of whose room the room is that stands before each.

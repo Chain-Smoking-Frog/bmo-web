@@ -21,7 +21,7 @@ globalsRestoredAfter(["requireUserSession", "roomWatchers"]);
 globals.requireUserSession = async () => session;
 globals.roomWatchers = roomWatchers;
 
-const watching = await routeOf<{ ok: true }>("../../apps/web/server/api/push/watching.post");
+const watching = await routeOf<{ ok: true }>(import("../../../apps/web/server/api/push/watching.post"));
 
 // What the tab's report changed on the account service; the reads that ask who the login is change nothing.
 // What the tab's report writes; the relation check the console asks of the signed-in account reads nothing here.

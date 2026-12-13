@@ -89,7 +89,7 @@ const jobUnit = standIn("JOB", (one) => {
 // The paths the agency was asked, the reads of whose agent this is — which the route asks before any other — apart.
 const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => !["/supervisors", "/roles"].includes(path.split("?")[0] ?? ""));
 
-const stages = await routeOf<JobStages>("../../apps/web/server/api/jobs/[id]/stages.get");
+const stages = await routeOf<JobStages>(import("../../../apps/web/server/api/jobs/[id]/stages.get"));
 
 describe("the stages of a job", () => {
   test("stands each stage with its seat, its ledger time, its report and its rejections", async () => {

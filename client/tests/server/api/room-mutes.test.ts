@@ -118,11 +118,11 @@ const signedIn = (id: number | null) => {
 
 signedIn(Number(BY));
 
-const read = readingIn([ROOM, MSG, PRIVATE, OWNERED, OWNERED_ACCOUNT], await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get"));
-const muteAccount = readingIn([ROOM, PRIVATE], await routeOf<{ account: string; muted: boolean }>("../../apps/web/server/api/rooms/[chatId]/accounts/[user]/mutes.put"));
-const unmuteAccount = readingIn([ROOM, PRIVATE], await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/accounts/[user]/mutes.delete"));
-const muteMember = readingIn([ROOM], await routeOf<{ person: number; muted: boolean }>("../../apps/web/server/api/rooms/[chatId]/members/[person]/mutes.put"));
-const unmuteMember = readingIn([ROOM], await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/members/[person]/mutes.delete"));
+const read = readingIn([ROOM, MSG, PRIVATE, OWNERED, OWNERED_ACCOUNT], await routeOf<RoomMembersView>(import("../../../apps/web/server/api/rooms/[chatId]/members.get")));
+const muteAccount = readingIn([ROOM, PRIVATE], await routeOf<{ account: string; muted: boolean }>(import("../../../apps/web/server/api/rooms/[chatId]/accounts/[user]/mutes.put")));
+const unmuteAccount = readingIn([ROOM, PRIVATE], await routeOf<void>(import("../../../apps/web/server/api/rooms/[chatId]/accounts/[user]/mutes.delete")));
+const muteMember = readingIn([ROOM], await routeOf<{ person: number; muted: boolean }>(import("../../../apps/web/server/api/rooms/[chatId]/members/[person]/mutes.put")));
+const unmuteMember = readingIn([ROOM], await routeOf<void>(import("../../../apps/web/server/api/rooms/[chatId]/members/[person]/mutes.delete")));
 
 const mutes = () => receiver.asked.filter((one) => one.path.includes("/mutes")).map((one) => [one.method, one.path, one.body]);
 

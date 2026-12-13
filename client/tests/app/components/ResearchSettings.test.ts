@@ -5,14 +5,14 @@ import { describe, expect, test } from "bun:test";
 // one value — the research supervisor for the administrator, and the search engines' state. The words and
 // values are the domain's (domain/research.test.ts); these checks hold the screen to what the document promises.
 
-const read = async (name: string) => await Bun.file(new URL(name, new URL("../../../apps/web/app/components/", import.meta.url))).text();
+const read = async (path: string) => await Bun.file(new URL(path, import.meta.url)).text();
 const templateOf = (source: string) => source.slice(0, source.indexOf("<script"));
 const scriptOf = (source: string) => source.slice(source.indexOf("<script"));
 
-const settings = await read("./ResearchSettings.vue");
-const supervisor = await read("./ResearchSupervisor.vue");
-const page = await read("../pages/research.vue");
-const organization = await read("../pages/organization.vue");
+const settings = await read("../../../apps/web/app/components/ResearchSettings.vue");
+const supervisor = await read("../../../apps/web/app/components/ResearchSupervisor.vue");
+const page = await read("../../../apps/web/app/pages/research.vue");
+const organization = await read("../../../apps/web/app/pages/organization.vue");
 
 describe("the research settings tab", () => {
   test("stands as the research screen's settings tab, and nowhere on the merged system and organisation screen", () => {

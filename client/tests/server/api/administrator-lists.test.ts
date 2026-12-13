@@ -99,7 +99,7 @@ globals.changeJudge = () => async () => true;
 const AS_ADMIN = { user: { name: `account-${ADMIN}`, id: ADMIN }, sid: "bmo.sid=admin", administrator: true };
 const AS_MEMBER = { user: { name: `account-${MEMBER}`, id: MEMBER }, sid: "bmo.sid=member", administrator: false };
 
-const rooms = await routeOf<ListedRoom[]>("../../apps/web/server/api/rooms.get");
+const rooms = await routeOf<ListedRoom[]>(import("../../../apps/web/server/api/rooms.get"));
 const listed = async (): Promise<number[]> => {
   const said = await asked(rooms, {});
 

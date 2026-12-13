@@ -120,7 +120,6 @@ const { speakerOf } = await import("../../../apps/web/server/utils/console-rooms
 const { ownSenders } = await import("../../../apps/web/server/utils/room-reads");
 
 const guard = standInHandler((await import("../../../apps/web/server/middleware/route-scope")).default);
-const route = async (path: string) => await routeOf<unknown>(`../../apps/web/server/api/${path}`);
 
 // The seal of an administrator the account command made after they signed in: it recorded no administrator.
 const AS_SECOND = { user: { name: `account-${SECOND}`, id: SECOND }, sid: "bmo.sid=second", administrator: false };
@@ -161,8 +160,8 @@ describe("an administrator the account command made, whose seal recorded none", 
     session = AS_SECOND;
     accounts.asked.length = 0;
 
-    expect((await asked(await route("organization/units.get"), {})).status).toBe(200);
-    expect(await asked(await route("invites/index.get"), {})).toMatchObject({ status: 200, answer: [INVITE] });
+    expect((await asked(await routeOf<unknown>(import("../../../apps/web/server/api/organization/units.get")), {})).status).toBe(200);
+    expect(await asked(await routeOf<unknown>(import("../../../apps/web/server/api/invites/index.get")), {})).toMatchObject({ status: 200, answer: [INVITE] });
     expect(accounts.asked.filter((one) => one.path === "/units" || one.path === "/invites").map((one) => [one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([
       [String(SECOND), undefined],
       [String(SECOND), undefined]
@@ -173,7 +172,7 @@ describe("an administrator the account command made, whose seal recorded none", 
     session = AS_SECOND;
     receiver.asked.length = 0;
 
-    expect((await asked(await route("rooms/[chatId]/pin.post"), roomOnly(GROUP, { pinned: true }))).status).toBe(200);
+    expect((await asked(await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/pin.post")), roomOnly(GROUP, { pinned: true }))).status).toBe(200);
     expect(receiverWrites().map((one) => one.body?.account)).toEqual([SECOND]);
   });
 
@@ -183,11 +182,11 @@ describe("an administrator the account command made, whose seal recorded none", 
 
     expect(await requireReadableRoom({ context: {} } as never, PRIVATE).then(() => 200, (error: { statusCode: number }) => error.statusCode)).toBe(404);
 
-    for (const [file, body] of [
-      ["rooms/[chatId]/say.post", { text: "hello" }],
-      ["rooms/[chatId]/pin.post", { pinned: true }]
+    for (const [file, loading, body] of [
+      ["rooms/[chatId]/say.post", import("../../../apps/web/server/api/rooms/[chatId]/say.post"), { text: "hello" }],
+      ["rooms/[chatId]/pin.post", import("../../../apps/web/server/api/rooms/[chatId]/pin.post"), { pinned: true }]
     ] as const) {
-      expect({ file, ...(await asked(await route(file), roomOnly(PRIVATE, body))) }).toMatchObject({ file, status: 404 });
+      expect({ file, ...(await asked(await routeOf<unknown>(loading), roomOnly(PRIVATE, body))) }).toMatchObject({ file, status: 404 });
     }
 
     expect(receiverWrites()).toEqual([]);
@@ -205,13 +204,13 @@ describe("an administrator the account command made, whose seal recorded none", 
     expect(await ownSenders(second)).toEqual([]);
     expect(await chatAccountOf(second)).toEqual({ accountId: SECOND });
 
-    const owner = await asked(await route("owner.get"), {});
+    const owner = await asked(await routeOf<unknown>(import("../../../apps/web/server/api/owner.get")), {});
 
     // His own private room is none yet, and the owner's is never his.
     expect(owner.answer).toEqual({ chatId: null, senderId: 1006, senders: [1006], administrator: true, questions: true, questionRoom: null, name: "account-6" });
 
     // The owner's chat answers him as any account's private room does, and nothing is said there.
-    expect(await asked(await route("rooms/[chatId]/say.post"), roomOnly(OWNER_CHAT, { text: "hello" }))).toMatchObject({ status: 404 });
+    expect(await asked(await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/say.post")), roomOnly(OWNER_CHAT, { text: "hello" }))).toMatchObject({ status: 404 });
     expect(receiverWrites().filter((one) => !one.path.endsWith("/identity"))).toEqual([]);
   });
 
@@ -229,7 +228,7 @@ describe("the owner beside a second administrator", () => {
     expect((await ownRooms(boss)).has(OWNER_CHAT)).toBe(true);
     expect(await ownSenders(boss)).toEqual([OWNER_SENDER]);
     expect(await chatAccountOf(boss)).toEqual({ accountId: BOSS });
-    expect((await asked(await route("owner.get"), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: 1001, senders: [OWNER_SENDER, 1001], administrator: true, questions: true, questionRoom: OWNER_CHAT, name: "account-1" });
+    expect((await asked(await routeOf<unknown>(import("../../../apps/web/server/api/owner.get")), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: 1001, senders: [OWNER_SENDER, 1001], administrator: true, questions: true, questionRoom: OWNER_CHAT, name: "account-1" });
   });
 });
 
@@ -254,9 +253,9 @@ describe("a member", () => {
       await guard({ path: `/bmo${path}`, method, context });
       expect({ path, context }).toEqual({ path, context: { routeScope: "user", questionsOwnOnly: true } });
     }
-    expect(await asked(await route("organization/units.get"), {})).toMatchObject({ status: 403, message: wording("common.error.administrator_only") });
+    expect(await asked(await routeOf<unknown>(import("../../../apps/web/server/api/organization/units.get")), {})).toMatchObject({ status: 403, message: wording("common.error.administrator_only") });
     expect(await chatAccountOf(member)).toEqual({ accountId: MEMBER });
-    expect((await asked(await route("owner.get"), {})).answer).toMatchObject({ administrator: false });
+    expect((await asked(await routeOf<unknown>(import("../../../apps/web/server/api/owner.get")), {})).answer).toMatchObject({ administrator: false });
   });
 });
 
@@ -275,7 +274,7 @@ describe("an administrator the service no longer names one", () => {
 
       for (const [method, path] of ADMINISTRATOR_ROUTES) expect({ path, status: await guarded(method, path) }).toEqual({ path, status: 404 });
 
-      expect(await asked(await route("organization/units.get"), {})).toMatchObject({ status: 403, message: wording("common.error.administrator_only") });
+      expect(await asked(await routeOf<unknown>(import("../../../apps/web/server/api/organization/units.get")), {})).toMatchObject({ status: 403, message: wording("common.error.administrator_only") });
     } finally {
       administrators.add(SECOND);
       forgetSession(AS_SECOND.sid);
@@ -295,7 +294,7 @@ describe("an administrator the service no longer names one", () => {
 
       for (const [method, path] of ADMINISTRATOR_ROUTES) expect({ path, status: await guarded(method, path) }).toEqual({ path, status: 503 });
 
-      expect(await asked(await route("organization/units.get"), {})).toMatchObject({ status: 503, message: wording("common.error.administrator_unanswered") });
+      expect(await asked(await routeOf<unknown>(import("../../../apps/web/server/api/organization/units.get")), {})).toMatchObject({ status: 503, message: wording("common.error.administrator_unanswered") });
     } finally {
       process.env.WEB_SERVER_ADDRESS = address;
       forgetSession("bmo.sid=boss-unanswered");

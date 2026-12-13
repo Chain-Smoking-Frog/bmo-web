@@ -27,8 +27,8 @@ afterAll(() => {
   delete process.env.WEB_SERVER_TOKEN;
 });
 
-const connection = await routeOf<Accepted>("../../apps/web/server/api/join/[token]/connection.post");
-const accept = await routeOf<Accepted>("../../apps/web/server/api/join/[token]/accept.post");
+const connection = await routeOf<Accepted>(import("../../../apps/web/server/api/join/[token]/connection.post"));
+const accept = await routeOf<Accepted>(import("../../../apps/web/server/api/join/[token]/accept.post"));
 
 describe("the join page's roads to the invited account", () => {
   test("hands back the waiting account's connection as the acceptance answered it", async () => {

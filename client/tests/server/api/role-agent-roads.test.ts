@@ -54,14 +54,13 @@ globals.carriesSession = (await import("../../../apps/web/server/utils/session-c
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
 const scope = standInHandler((await import("../../../apps/web/server/middleware/route-scope")).default);
-const api = "../../apps/web/server/api/role-agents/[name]";
 
 // Each change of a road, with the request that makes it and the call it becomes.
 const CHANGES: { method: string; at: string; handler: (event: RouteEvent) => Promise<unknown>; body?: unknown }[] = [
-  { method: "POST", at: "/roads", handler: await routeOf(`${api}/roads.post`), body: { provider: "claude-code", model: "model-a", advisor: "word-a" } },
-  { method: "PATCH", at: "/roads/0", handler: await routeOf(`${api}/roads/[position].patch`), body: { advisor: "word-a" } },
-  { method: "DELETE", at: "/roads/0", handler: await routeOf(`${api}/roads/[position].delete`) },
-  { method: "POST", at: "/roads/0/move", handler: await routeOf(`${api}/roads/[position]/move.post`), body: { to: 1 } }
+  { method: "POST", at: "/roads", handler: await routeOf(import("../../../apps/web/server/api/role-agents/[name]/roads.post")), body: { provider: "claude-code", model: "model-a", advisor: "word-a" } },
+  { method: "PATCH", at: "/roads/0", handler: await routeOf(import("../../../apps/web/server/api/role-agents/[name]/roads/[position].patch")), body: { advisor: "word-a" } },
+  { method: "DELETE", at: "/roads/0", handler: await routeOf(import("../../../apps/web/server/api/role-agents/[name]/roads/[position].delete")) },
+  { method: "POST", at: "/roads/0/move", handler: await routeOf(import("../../../apps/web/server/api/role-agents/[name]/roads/[position]/move.post")), body: { to: 1 } }
 ];
 
 // What the route scope and then the route answer a request: the scope's refusal, or the route's own answer.

@@ -21,7 +21,7 @@ const gate = standIn(
   { headers: true }
 );
 
-const translations = await routeOf<{ readings: { text: string; whole: boolean }[] }>("../../apps/web/server/api/translations.post");
+const translations = await routeOf<{ readings: { text: string; whole: boolean }[] }>(import("../../../apps/web/server/api/translations.post"));
 
 describe("the console's translating route", () => {
   test("is every signed-in login's, of no section", () => {

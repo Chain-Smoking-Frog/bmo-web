@@ -193,7 +193,7 @@ function readsOf(): { probes: string[]; others: string[] } {
 
   return { probes: paths.filter(probe), others: paths.filter((path) => !probe(path)) };
 }
-const handler = await routeOf<AgentLogPage>("../../apps/web/server/api/agents/[name]/log.get");
+const handler = await routeOf<AgentLogPage>(import("../../../apps/web/server/api/agents/[name]/log.get"));
 
 describe("an agent's log across its runs", () => {
   test("opens on the newest page, the line before it said to be waiting", async () => {

@@ -44,7 +44,7 @@ const job = standIn("JOB", (one) => {
   return answer({ items, more: false });
 });
 
-const handler = await routeOf<JobQuestion[]>("../../apps/web/server/api/questions.get");
+const handler = await routeOf<JobQuestion[]>(import("../../../apps/web/server/api/questions.get"));
 
 describe("the questions the console reads", () => {
   test("are asked of bmo-job as the ones put to a person, open and stopped alike", async () => {
