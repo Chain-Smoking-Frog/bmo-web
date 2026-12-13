@@ -652,22 +652,6 @@ export interface JudgementMark {
   round?: string | null;
 }
 
-// Why a silent turn sent nothing, as a reader reads it (docs/web.md, 「A turn the chat agent chose not to answer」): the
-// reason its skip named, in the reader's language where the translator put it there and as the turn wrote it where it
-// could not; or that it named none.
-export type SkipReason = { kind: "named"; text: string } | { kind: "unnamed" };
-
-// The reasons of the silent turns a screen asked about, by their verdicts' numbers; a verdict carrying no reason is
-// left out.
-export interface SkipReasonPage {
-  reasons: Record<string, SkipReason>;
-}
-
-// The reason of a room's newest silent turn, with its verdict's number, or none where that turn carries none.
-export interface LatestSkipReason {
-  latest: { id: number; reason: SkipReason } | null;
-}
-
 // A verdict whole, as an answer's opened record reads it and the live stream announces it.
 export interface Judgement extends JudgementMark {
   detail: string | null;

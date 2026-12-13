@@ -93,8 +93,7 @@ function asJudgement(row: GateJudgement): Judgement {
   };
 }
 
-/** A judgement as a room's page carries it: what places it and colours its mark, without what only its card stands. A
- * silent turn's reason is read after the page, in the reader's language (the skip-reasons module). */
+/** A judgement as a room's page carries it: what places it and colours its mark, without what only its card stands. */
 export function markOf(judgement: Judgement): JudgementMark {
   const { id, chatId, messageId, stage, verdict, createdAt, round } = judgement;
 
@@ -123,20 +122,17 @@ export interface JudgementSpan {
 
 const OPEN: JudgementSpan = { from: null, to: null };
 
-/** A room's judgements newest first, the page before `before` where it is given, written within `span`, of one stage
- * where `stage` names it. */
+/** A room's judgements newest first, the page before `before` where it is given, written within `span`. */
 export async function judgementsOf(
   chatId: number,
   before: number | null,
   limit: number,
-  span: JudgementSpan = OPEN,
-  stage: string | null = null
+  span: JudgementSpan = OPEN
 ): Promise<JudgementPage> {
   if (unitAt("GATE") === null) return { judgements: [], hasMore: false };
 
   const query = new URLSearchParams({ roomId: String(chatId), limit: String(Math.min(limit, PAGING.maxSize)) });
 
-  if (stage !== null) query.set("gateName", stage);
   if (before !== null) query.set("before", String(before));
   if (span.from !== null) query.set("from", String(span.from * 1000));
   if (span.to !== null) query.set("to", String(span.to * 1000));
@@ -150,14 +146,13 @@ export async function judgementsOf(
 // thousand judgements; a stretch past this many pages keeps its newest.
 const SPAN_PAGES = 10;
 
-/** Every judgement of a room written within `span`, of one stage where `stage` names it, newest first, read page after
- * page. */
-export async function judgementsWithin(chatId: number, span: JudgementSpan, stage: string | null = null): Promise<Judgement[]> {
+/** Every judgement of a room written within `span`, newest first, read page after page. */
+export async function judgementsWithin(chatId: number, span: JudgementSpan): Promise<Judgement[]> {
   const held: Judgement[] = [];
   let before: number | null = null;
 
   for (let read = 0; read < SPAN_PAGES; read++) {
-    const page = await judgementsOf(chatId, before, PAGING.maxSize, span, stage);
+    const page = await judgementsOf(chatId, before, PAGING.maxSize, span);
     const last = page.judgements.at(-1);
 
     held.push(...page.judgements);

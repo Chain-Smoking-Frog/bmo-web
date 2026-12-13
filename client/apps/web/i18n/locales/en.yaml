@@ -515,8 +515,6 @@ room:
     outcome_run_stopped: "{name}'s run was stopped."
     outcome_skipped: "{subject} didn't answer this time."
     outcome_skipped_times: "{subject} didn't answer {n} times."
-    outcome_skipped_reason: "Reason: {reason}"
-    outcome_skipped_reason_none: No reason given.
     outcome_waited: "{subject} waited, expecting more messages to follow."
     received_both: "Received {messages} messages · {instructions} quiet instructions"
     received_instructions: "Received {instructions} quiet instructions"
@@ -566,7 +564,6 @@ room:
     bad_instruction_id: "The instruction number isn't valid."
     bad_judgement_ids: "The verdict numbers aren't valid."
     bad_judgement_span: "The time range for reading verdicts isn't valid."
-    bad_language: "The language isn't valid."
     bad_message_id: "The message number isn't valid."
     bad_reply_id: "The number of the message to reply to isn't valid."
     bad_send_key: "The send key isn't valid."

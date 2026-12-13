@@ -164,13 +164,3 @@ export function requireJudgementSpan(fromValue: unknown, toValue: unknown): { fr
 
   return { from, to };
 }
-
-// A language tag as the gate's translator reads one: a primary subtag of letters, and any subtags after it.
-const LANGUAGE_TAG = /^[a-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$/;
-
-/** The language a query names a reader reads, as a language tag; anything else is refused. */
-export function requireLanguage(value: unknown): string {
-  if (typeof value !== "string" || !LANGUAGE_TAG.test(value)) throw fail(400, wording("room.error.bad_language"));
-
-  return value;
-}

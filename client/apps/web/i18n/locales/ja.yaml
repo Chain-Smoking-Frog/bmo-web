@@ -515,8 +515,6 @@ room:
     outcome_run_stopped: "{name}の実行を停止しました。"
     outcome_skipped: "{subject}は今回は返信しませんでした。"
     outcome_skipped_times: "{subject}は{n}回返信しませんでした。"
-    outcome_skipped_reason: "理由: {reason}"
-    outcome_skipped_reason_none: 理由は示されませんでした。
     outcome_waited: "{subject}はメッセージがまだ続きそうなので待ちました。"
     received_both: "メッセージ{messages}件 · サイレント指示{instructions}件を受信"
     received_instructions: "サイレント指示{instructions}件を受信"
@@ -566,7 +564,6 @@ room:
     bad_instruction_id: 指示番号が正しくありません。
     bad_judgement_ids: 判定番号が正しくありません。
     bad_judgement_span: 判定を読み込む時間範囲が正しくありません。
-    bad_language: 言語が正しくありません。
     bad_message_id: メッセージ番号が正しくありません。
     bad_reply_id: 返信先のメッセージ番号が正しくありません。
     bad_send_key: 送信キーが正しくありません。

@@ -515,8 +515,6 @@ room:
     outcome_run_stopped: "已停止{name}的运行。"
     outcome_skipped: "{subject}这次没有回复。"
     outcome_skipped_times: "{subject}有{n}次没有回复。"
-    outcome_skipped_reason: "原因：{reason}"
-    outcome_skipped_reason_none: 未说明原因。
     outcome_waited: "{subject}预计还有后续消息，因此等待了。"
     received_both: "收到{messages}条消息 · {instructions}条静默指令"
     received_instructions: "收到{instructions}条静默指令"
@@ -566,7 +564,6 @@ room:
     bad_instruction_id: 指令编号无效。
     bad_judgement_ids: 判定编号无效。
     bad_judgement_span: 读取判定的时间范围无效。
-    bad_language: 语言无效。
     bad_message_id: 消息编号无效。
     bad_reply_id: 要回复的消息编号无效。
     bad_send_key: 发送键无效。

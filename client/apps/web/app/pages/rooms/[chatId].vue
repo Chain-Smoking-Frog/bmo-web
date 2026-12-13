@@ -334,8 +334,7 @@
               <!-- A turn the chat agent passed the run's last message over in stays as a line under it, worded
                    and placed like the passing reason at the foot: centred, with no photo, so the chat agent is
                    not seen to have said anything. It is not a row, so nothing chooses, copies or
-                   focuses it. It ends the run, and stands between it and the next. Why the turn sent nothing
-                   stands under it, in the same look, and unfolds into place when it is read after the rows. -->
+                   focuses it. It ends the run, and stands between it and the next. -->
               <MovingList
                 v-if="lastOf(run).skipped > 0"
                 tag="div"
@@ -344,7 +343,6 @@
                 :data-skipped="lastOf(run).key"
               >
                 <p key="said">{{ skippedLine(t, lastOf(run).skipped) }}</p>
-                <p v-if="rowSkipReason(lastOf(run)) !== null" key="why" data-skip-reason>{{ skipReasonLine(t, rowSkipReason(lastOf(run))!) }}</p>
               </MovingList>
             </template>
           </template>
@@ -367,7 +365,6 @@
                message, so it keeps room of its own from the conversation above it. -->
           <MovingList v-if="passing !== null" tag="div" filling="unfolds" :class="['mt-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]" data-passing>
             <p key="said">{{ outcomeLine(t, passing) }}</p>
-            <p v-if="passingReason !== null" key="why" data-skip-reason>{{ skipReasonLine(t, passingReason) }}</p>
           </MovingList>
         </UChatMessages>
 
@@ -601,8 +598,6 @@ import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/tim
 import { presenceWords, roomPresence, TYPING_BAND_PX, usePresence, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
 import { outcomeLine, thinkingGroup } from "~/domain/working";
-import { newestSkipped, skipReasonLine, useLatestSkipReason, useSkipReasons } from "~/domain/skip-reasons";
-import { readerLanguage } from "~/domain/text-reading";
 import { groupRoom, listeningRuns, shownOutcome, useRoomWindow } from "~/domain/room-window";
 import { clearFound, foundMessages, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
@@ -620,8 +615,7 @@ import type {
   SendOutcomeRecord,
   SentAttachments,
   SentMessage,
-  Situation,
-  SkipReason
+  Situation
 } from "#shared/types";
 import type { AvatarProps, DropdownMenuItem } from "@nuxt/ui";
 import type { AgentSessionAsk } from "~/domain/agent-session";
@@ -651,7 +645,7 @@ let releaseFullscreen: (() => void) | null = null;
 
 const route = useRoute();
 const router = useRouter();
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const island = useIsland(t);
 const askFirst = useConfirm();
 
@@ -1144,18 +1138,6 @@ async function showInMessage(messageId: ExactMessageId): Promise<void> {
 const group = computed<boolean>(() => groupRoom(chatId, owner.value.chatId ?? control.value?.ownerChatId ?? null));
 const listeningWindow = useRoomWindow(chatId, () => group.value);
 const passing = computed(() => shownOutcome(outcome.value, group.value));
-// Why a silent turn sent nothing, in the language the console reads in (docs/web.md, 「A turn the chat agent chose not
-// to answer」): read for the lines the owner's chat stands, and for the passing reason, by the administrator alone,
-// since the reasons are the verdicts' words.
-const reasonLanguage = (): string => readerLanguage(locale.value);
-const skipReasons = useSkipReasons(chatId, reasonLanguage, () => (administrator.value && !group.value ? roomFeed.judgements.value : []));
-const passingReason = useLatestSkipReason(chatId, reasonLanguage, () => (administrator.value ? passing.value : null));
-
-function rowSkipReason(item: FeedItem): SkipReason | null {
-  const mark = newestSkipped(item.judgements);
-
-  return mark === null ? null : (skipReasons.value.get(mark.id) ?? null);
-}
 
 // Asking a worker a question remains available in the owner room.
 // The room the signed-in person's job questions are answered in: the owner's chat, or their own private room.
