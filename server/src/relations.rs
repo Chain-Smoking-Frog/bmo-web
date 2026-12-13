@@ -11,6 +11,8 @@
 //! and `act_for` is the relation by which a service acts for the people of a kind. The last three and the kind-wide
 //! objects are written by a service's declaration alone (`designed.rs`), not by a call at run time.
 
+use std::collections::HashMap;
+
 use axum::Json;
 use axum::Router;
 use axum::extract::{Extension, State};
@@ -768,15 +770,41 @@ async fn check_route(State(service): State<Service>, Body(ask): Body<Relation>) 
   }))
 }
 
+/// Checks alike in subject, relation and kind are answered from one `objects_held` listing, a lone one by `holds`.
 async fn checks_route(
   State(service): State<Service>,
   Body(ask): Body<RelationChecks>,
 ) -> Answer<RelationAnswers> {
   let asked = ask.checks.iter().map(asked).collect::<Result<Vec<_>, _>>()?;
-  let mut allowed = Vec::with_capacity(asked.len());
+  let mut allowed = vec![false; asked.len()];
+  let mut alike = HashMap::<_, Vec<(usize, &str)>>::new();
 
-  for one in &asked {
-    allowed.push(holds(&service.db, one).await?);
+  for (at, (wire, one)) in ask.checks.iter().zip(&asked).enumerate() {
+    match &one.object {
+      Object::Platform => allowed[at] = holds(&service.db, one).await?,
+      Object::Kept(object) => {
+        let kind = object.split_inclusive(':').next().unwrap_or(object);
+        alike
+          .entry((wire.subject.as_str(), one.relation, kind))
+          .or_default()
+          .push((at, object.as_str()));
+      }
+    }
+  }
+
+  for ((_, relation, kind), members) in alike {
+    let first = &asked[members[0].0];
+
+    if members.len() == 1 {
+      allowed[members[0].0] = holds(&service.db, first).await?;
+      continue;
+    }
+
+    let held = objects_held(&service.db, &first.subject, relation, kind).await?;
+
+    for (at, object) in members {
+      allowed[at] = held.every || held.objects.binary_search_by(|one| one.as_str().cmp(object)).is_ok();
+    }
   }
 
   Ok(Json(RelationAnswers { allowed }))

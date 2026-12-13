@@ -781,3 +781,76 @@ async fn what_is_given_for_every_object_of_a_kind_is_held_on_each_and_counted_wh
   .await;
   assert_eq!((status, said), (StatusCode::OK, json!({ "allowed": [true, false] })));
 }
+
+#[tokio::test]
+async fn checks_asked_at_once_are_answered_as_each_asked_alone() {
+  ready();
+  let scratch = Scratch::new().await;
+
+  scratch.console_account("boss", &console_hash("the password")).await;
+  let administrator = run_move(scratch.db(), MoveAsk::default()).await.unwrap().administrator.unwrap();
+
+  let company = unit(&scratch, "company-a", None).await;
+  let team = unit(&scratch, "team-a", Some(company)).await;
+  let owner = placed(&scratch, "member-a", team).await;
+  let reader = placed(&scratch, "member-b", team).await;
+  let head = placed(&scratch, "head-a", company).await;
+
+  scratch
+    .run(
+      r#"INSERT INTO "relation_tuples"
+           ("resource_type", "resource_id", "relation", "subject_type", "subject_id", "subject_relation")
+         VALUES ('organization', $1, 'manager', 'user', $2, '')"#,
+      vec![company.to_string().into(), head.to_string().into()],
+    )
+    .await;
+
+  let app = in_force(scratch.service.clone(), TOKEN.into()).await.unwrap();
+  let subjects = [
+    format!("user:{administrator}"),
+    format!("user:{owner}"),
+    format!("user:{reader}"),
+    format!("user:{head}"),
+    "user:999999".to_owned(),
+    format!("unit:{team}"),
+    "service:svc-b".to_owned(),
+  ];
+  let [_, owner, reader, ..] = &subjects;
+
+  written(&app, Method::PUT, owner, "owner", "artifact/document:1").await;
+  written(&app, Method::PUT, &format!("unit:{team}"), "owner", "artifact/document:2").await;
+  written(&app, Method::PUT, reader, "viewer", "artifact/document:3").await;
+  written(&app, Method::PUT, reader, "member", "artifact/document:3").await;
+  declared_tuple(&scratch, "artifact/note:*", "viewer", "user", reader.trim_start_matches("user:")).await;
+  declared_tuple(&scratch, "artifact/note:*", "editor", "bmo_service", "svc-b").await;
+
+  let objects = [
+    "artifact/document:1",
+    "artifact/note:1",
+    "artifact/document:2",
+    "artifact/document:3",
+    "artifact/note:2",
+    "artifact/document:4",
+  ];
+  let mut checks = vec![
+    relation(&subjects[0], "admin", "platform:root"),
+    relation(owner, "owner", "agency/agent:agent-a"),
+  ];
+  for object in objects {
+    for subject in &subjects {
+      for name in ["owner", "editor", "viewer", "member", "admin"] {
+        checks.push(relation(subject, name, object));
+      }
+    }
+  }
+
+  let mut alone = Vec::new();
+  for check in &checks {
+    let text = |key: &str| check[key].as_str().unwrap();
+    alone.push(holds(&app, text("subject"), text("relation"), text("object")).await);
+  }
+
+  let (status, said) =
+    asked(&app, Method::POST, "/relations/checks", TOKEN, json!({ "checks": checks })).await;
+  assert_eq!((status, said), (StatusCode::OK, json!({ "allowed": alone })));
+}
