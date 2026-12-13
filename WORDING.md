@@ -839,6 +839,8 @@
   sharer, nor 공유받은 사람.
 - read-only, what the reader may read and never change → 읽기 전용. Never 읽기만 가능, 열람 전용.
 - permission → 권한: 권한, 권한이 있습니다, 권한이 없습니다. Never 허가, 접근 권한.
+- account service, the service that keeps the accounts and answers who may do what → 계정 서비스: 계정 서비스가
+  응답하지 않아. Never 어카운트 서비스.
 - read a section → 읽기: 읽기, 읽을 수 있습니다. Never 조회 for a section's read.
 - write a section → 쓰기: 쓰기, 쓸 수 있습니다. Never 편집 for a section's write.
 - health check → 헬스 체크; the one run before anything changes → 사전 헬스 체크. Never 생존 확인.
@@ -1145,6 +1147,7 @@
   translation writes that thing by its own word.
 - 감독관 → supervisor / スーパーバイザー / 主管.
 - 플랫폼 → platform / プラットフォーム / 平台.
+- 계정 서비스 → account service / アカウントサービス / 账号服务.
 - 에이전트 → agent / エージェント / 智能体.
 - 브레인 → Brain / ブレイン / Brain.
 - 미결 → open issues / 未決事項 / 待决事项.
