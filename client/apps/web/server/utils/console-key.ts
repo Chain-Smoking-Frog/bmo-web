@@ -19,6 +19,7 @@ export const IDENTITY_FOLDER = "env/identity";
 export const KEYED_UNITS: ReadonlySet<string> = new Set([
   "AGENCY",
   "RECEIVER",
+  "FACE",
   "JOB",
   "GATE",
   "BRAIN",

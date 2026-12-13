@@ -75,6 +75,10 @@ describe("the bearer a unit is called with", () => {
     }
   });
 
+  test("the face service judges the console by its key", () => {
+    expect(unitAt("FACE", { ...environment, FACE_ADDRESS: "http://[::1]:1", FACE_TOKEN: "face-token" })?.token).toBe(KEY);
+  });
+
   test("any other unit keeps the token its setting names", () => {
     expect(unitAt("UNLISTED", { ...environment, UNLISTED_ADDRESS: "http://[::1]:1", UNLISTED_TOKEN: "unlisted-token" })?.token).toBe("unlisted-token");
     expect(unitAt("UNLISTED", { ...environment, UNLISTED_ADDRESS: "http://[::1]:1" })?.token).toBeNull();

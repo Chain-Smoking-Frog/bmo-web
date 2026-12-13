@@ -104,6 +104,48 @@ object = "web/account-service:root"
 why = "pocket calls the account service under its own key"
 
 [[relation]]
+subject = "service:telegram"
+relation = "member"
+object = "web/account-service:root"
+why = "telegram calls the account service under its own key"
+
+[[relation]]
+subject = "service:kakaotalk"
+relation = "member"
+object = "web/account-service:root"
+why = "kakaotalk calls the account service under its own key"
+
+[[relation]]
+subject = "service:ms-teams"
+relation = "member"
+object = "web/account-service:root"
+why = "ms-teams calls the account service under its own key"
+
+[[relation]]
+subject = "service:face"
+relation = "member"
+object = "web/account-service:root"
+why = "face calls the account service under its own key"
+
+[[relation]]
+subject = "service:eye"
+relation = "member"
+object = "web/account-service:root"
+why = "eye calls the account service under its own key"
+
+[[relation]]
+subject = "service:song"
+relation = "member"
+object = "web/account-service:root"
+why = "song calls the account service under its own key"
+
+[[relation]]
+subject = "service:paint"
+relation = "member"
+object = "web/account-service:root"
+why = "paint calls the account service under its own key"
+
+[[relation]]
 subject = "service:agency"
 relation = "viewer"
 object = "web/account-model:root"

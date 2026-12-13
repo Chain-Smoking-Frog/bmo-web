@@ -332,6 +332,39 @@ async fn a_key_acts_for_the_people_it_was_given_and_for_no_one_where_it_was_give
 }
 
 #[tokio::test]
+async fn the_channel_and_media_units_pass_the_door_and_read_no_account_model() {
+  let world = world().await;
+  let folder = world._folder.path();
+  let units = [
+    ("telegram", "key of the telegram provider"),
+    ("kakaotalk", "key of the kakaotalk provider"),
+    ("ms-teams", "key of the teams provider"),
+    ("face", "key of the face"),
+    ("eye", "key of the eye"),
+    ("song", "key of the song service"),
+    ("paint", "key of the paint tool"),
+  ];
+
+  for (unit, key) in units {
+    kept(folder, unit, key);
+
+    let ask = json!({
+      "subject": format!("service:{unit}"),
+      "relation": "member",
+      "object": "web/account-service:root",
+    });
+    let (status, said) = send(&world.app, Method::POST, "/relations/check", &key_alone(key), ask).await;
+
+    assert_eq!(status, StatusCode::OK, "{unit} {said}");
+    assert_eq!(said["allowed"], true, "{unit}");
+
+    let (status, _) = send(&world.app, Method::GET, "/users", &key_alone(key), Value::Null).await;
+
+    assert_eq!(status, StatusCode::FORBIDDEN, "{unit}");
+  }
+}
+
+#[tokio::test]
 async fn an_invitation_s_link_holds_its_relation_until_the_invitation_is_renewed_or_taken_back() {
   let world = world().await;
   let db = world.scratch.db();
