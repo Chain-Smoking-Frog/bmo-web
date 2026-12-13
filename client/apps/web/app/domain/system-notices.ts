@@ -90,7 +90,7 @@ export interface SystemNotices {
   reread: () => void;
 }
 
-let state: Ref<ClaudeAccountView[]> | null = null;
+let state: Ref<SystemNotice[] | null> | null = null;
 let reading: Promise<void> | null = null;
 let clock: ReturnType<typeof setInterval> | null = null;
 
@@ -104,11 +104,11 @@ export function useSystemNotices(): SystemNotices {
     if (administrator.value) void reload();
   }
 
-  if (import.meta.client && !held.value.length) reread();
+  if (import.meta.client && held.value === null) reread();
 
   useLiveRefresh(reread, { on: ["agency-account"], everyMs: POLL_INTERVAL_MS });
 
-  return { notices: computed(() => (administrator.value ? systemNotices(held.value) : [])), reread };
+  return { notices: computed(() => (administrator.value ? (held.value ?? []) : [])), reread };
 }
 
 // The one clock, started by the first read and kept whichever screen asked for it.
@@ -125,14 +125,17 @@ async function read(): Promise<void> {
   const held = hold();
 
   try {
-    held.value = sameKept(held.value, (await $fetch<FallbackView>("/api/fallback")).accounts);
+    const { accounts } = await $fetch<FallbackView>("/api/fallback");
+
+    // Worked out here, so accounts of an unexpected shape fail the read, never the panel that draws the notices.
+    held.value = sameKept(held.value ?? undefined, systemNotices(accounts));
   } catch {
     // A read that failed says nothing: the next one asks again, and the screen keeps the last list.
   }
 }
 
-function hold(): Ref<ClaudeAccountView[]> {
-  state ??= ref<ClaudeAccountView[]>([]);
+function hold(): Ref<SystemNotice[] | null> {
+  state ??= ref<SystemNotice[] | null>(null);
 
   return state;
 }

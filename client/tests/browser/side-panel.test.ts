@@ -393,6 +393,37 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
     }, 120_000);
   }
 
+  test("shows the drawer's notices when the accounts come in an unexpected shape, 360px wide", async () => {
+    // An account service that answers no node token field at all.
+    const older = { ...ENDING, nodeToken: undefined } as unknown as ClaudeAccountView;
+    const context = await open(360, 780, Promise.resolve(), { accounts: [older] });
+
+    try {
+      const page = await context.newPage();
+      const accounts = page.waitForResponse(/\/api\/fallback$/, { timeout: 60_000 });
+
+      await page.goto(`${origin}/`, { waitUntil: "load" });
+      await stood(page);
+      await (await accounts).finished();
+      await page.waitForFunction(() => document.querySelector("[data-notice-count]")?.getAttribute("aria-label")?.endsWith("· 1") ?? false, null, { timeout: 20_000 });
+      await page.locator("[data-notice-count]").first().click();
+      await page.locator('[role="tab"]:visible', { hasText: "Notices" }).last().click();
+      await page.waitForFunction(() => {
+        // The drawer stands after the hidden panel beside the page, so its row is the last.
+        const row = [...document.querySelectorAll("[data-owner-question]")].at(-1);
+
+        if (row === undefined) return false;
+
+        const box = row.getBoundingClientRect();
+        const hit = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
+
+        return hit !== null && row.contains(hit);
+      }, null, { timeout: 20_000 });
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
   test("counts nothing until the kept read marks have come", async () => {
     let release: () => void = () => undefined;
     const context = await open(1280, 900, new Promise<void>((resolve) => (release = resolve)));
