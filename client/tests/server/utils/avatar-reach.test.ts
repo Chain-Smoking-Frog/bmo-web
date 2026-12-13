@@ -108,28 +108,27 @@ const receiver = standIn("RECEIVER", (asked) => {
 
   if (path === "/avatars") return answer({ items: pictures, more: false });
   if (/^\/people\/\d+\/avatar$/.test(path)) return new Response(new Uint8Array([7]), { headers: { "content-type": "image/png" } });
-  if (path === "/rooms") {
-    return answer({
-      items: rooms.map((room) => ({
-        id: room.id,
-        title: null,
-        messageCount: 1,
-        lastMessageAt: 1,
-        pinned: false,
-        senders: room.senders,
-        supervisors: [],
-        ownerRoom: false,
-        added: room.added,
-        listened: false,
-        registered: true,
-        workRoom: 0,
-        privateOf: room.privateOf,
-        sealed: false,
-        pair: room.pair ?? null
-      })),
-      more: false
-    });
-  }
+  const view = (room: (typeof rooms)[number]) => ({
+    id: room.id,
+    title: null,
+    messageCount: 1,
+    lastMessageAt: 1,
+    pinned: false,
+    senders: room.senders,
+    supervisors: [],
+    ownerRoom: false,
+    added: room.added,
+    listened: false,
+    registered: true,
+    workRoom: 0,
+    privateOf: room.privateOf,
+    sealed: false,
+    pair: room.pair ?? null
+  });
+  const read = rooms.find((room) => path === `/rooms/${room.id}`);
+
+  if (path === "/rooms") return answer({ items: rooms.map(view), more: false });
+  if (read !== undefined) return answer(view(read));
   if (membership !== null) {
     const account = Number(membership[1]);
 

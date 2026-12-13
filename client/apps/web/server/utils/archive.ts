@@ -16,7 +16,7 @@ import { roomAgentOf, roomAgents } from "./room-agents";
 import { notCarriedOf } from "./message-acts";
 import { carriesFiles, messageMedia } from "./message-media";
 import { pictureShape } from "./picture-sizes";
-import { exactAnswer, exactHoldingMessages, exactMessage, exactMessages, receiver, receiverCall } from "./receiver";
+import { exactAnswer, exactHoldingMessages, exactMessage, exactMessages, receiver, receiverCall, receiverRooms } from "./receiver";
 
 import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, RoundFiguresOf, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
 import type { KeptLine } from "./account-service";
@@ -161,7 +161,7 @@ const seconds = (ms: number): number => Math.floor(ms / 1000);
 
 // Every room the receiver shows, the pinned ones first in the owner's order: one page, as its route answers.
 async function everyRoom(): Promise<ReceiverRoom[]> {
-  return (await receiverCall(receiver().GET("/rooms"))).items;
+  return (await receiverRooms()).items;
 }
 
 // The names some people last went by, by their numbers, as the receiver names them (its `GET /people`): the person a

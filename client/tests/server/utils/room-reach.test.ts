@@ -47,6 +47,30 @@ const roomAccounts = new Map<number, number[]>([[PRIVATE, [invited]]]);
 // A read of an account's memberships may be held after it is answered and before the answer goes, as a slow receiver
 // holds it; `membershipReads` counts the reads.
 const BY_RECEIVER = -401;
+// How often the room list was read; a read of it may be held before its answer goes.
+let listReads = 0;
+let heldList: Promise<void> | null = null;
+
+// A room as the receiver lists it and as its own read answers it. A room it lists nothing of has no sender, and the
+// invited account's private room is still theirs there.
+const LISTED = [ROOM_ID, -300, -200, member, -310, -320, BY_RECEIVER];
+const receiverRoom = (id: number) => ({
+  id,
+  title: null,
+  messageCount: 1,
+  lastMessageAt: 1,
+  pinned: false,
+  senders: !LISTED.includes(id) ? [] : id === -200 || id === BY_RECEIVER ? [5] : [member],
+  supervisors: [],
+  ownerRoom: id === member,
+  added: false,
+  listened: id === -200 || id === BY_RECEIVER,
+  registered: true,
+  workRoom: 0,
+  privateOf: id === -320 || id === PRIVATE ? invited : null,
+  sealed: id === -310
+});
+
 let held: Promise<void> | null = null;
 let membershipReads = 0;
 
@@ -58,27 +82,17 @@ const receiver = Bun.serve({
     const account = path.match(/^\/accounts\/(\d+)\/rooms$/)?.[1];
     const room = path.match(/^\/rooms\/(-?\d+)\/accounts$/);
 
+    if (request.method !== "GET") return new Response(null, { status: 204 });
     if (path === "/rooms") {
-      return Response.json({
-        items: [ROOM_ID, -300, -200, member, -310, -320, BY_RECEIVER].map((id) => ({
-          id,
-          title: null,
-          messageCount: 1,
-          lastMessageAt: 1,
-          pinned: false,
-          senders: id === -200 || id === BY_RECEIVER ? [5] : [member],
-          supervisors: [],
-          ownerRoom: id === member,
-          added: false,
-          listened: id === -200 || id === BY_RECEIVER,
-          registered: true,
-          workRoom: 0,
-          privateOf: id === -320 ? invited : null,
-          sealed: id === -310
-        })),
-        more: false
-      });
+      listReads += 1;
+      await heldList;
+
+      return Response.json({ items: LISTED.map(receiverRoom), more: false });
     }
+
+    const one = path.match(/^\/rooms\/(-?\d+)$/)?.[1];
+
+    if (one !== undefined) return Response.json(receiverRoom(Number(one)));
     if (account !== undefined) {
       const rooms = memberships.get(Number(account)) ?? [];
 
@@ -115,6 +129,8 @@ globals.createError = (error: { statusCode: number; statusMessage?: string; mess
   Object.assign(new Error(error.statusMessage ?? error.message), error);
 globals.fail = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode });
 
+const { forgetRoomList, receiverRooms, receiverRoute } = await import("../../../apps/web/server/utils/receiver");
+const { roomPrivacies } = await import("../../../apps/web/server/utils/room-privacy");
 const { LiveRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged, roomReachSettled } = await import("../../../apps/web/server/utils/room-reach");
 
 // The addresses are the whole suite's environment, so they go with the stand-ins that answered them.
@@ -191,6 +207,68 @@ describe("the rooms a user reads on the console", () => {
     const boss = { name: "linked-boss", id: linkedBoss, administrator: true };
 
     expect([...(await ownRooms(boss))].sort((a, b) => a - b)).toEqual([ROOM_ID, -300, member].sort((a, b) => a - b));
+  });
+});
+
+describe("a call naming one room", () => {
+  test("is judged as the whole set judges it, with no read of the room list", async () => {
+    for (const [id, name] of [[2, "member"], [invited, "invited"], [linkedBoss, "linked-boss"]] as const) {
+      signedAs(id, name);
+
+      const rooms = await read();
+      const before = listReads;
+
+      for (const room of [...LISTED, PRIVATE, GROUP]) {
+        expect([room, await status(room)]).toEqual([room, rooms.includes(room) ? 200 : 404]);
+      }
+
+      expect(listReads).toBe(before);
+    }
+  });
+});
+
+describe("the room list", () => {
+  const listReadPast = async (count: number) => {
+    for (let tries = 0; tries < 1000 && listReads <= count; tries += 1) await Bun.sleep(1);
+  };
+
+  test("is read once for all who ask while a read is under way, and anew once it has answered", async () => {
+    const before = listReads;
+
+    await Promise.all([receiverRooms(), receiverRooms(), roomPrivacies()]);
+    expect(listReads).toBe(before + 1);
+
+    await receiverRooms();
+    expect(listReads).toBe(before + 2);
+  });
+
+  test("is shared by nobody who asks after the console changed something it lists", async () => {
+    const changes: (() => unknown)[] = [
+      () => forgetRoomList(),
+      () => roomReachChanged({ account: null, room: GROUP, left: false }),
+      () => receiverRoute(`/rooms/${GROUP}/accounts/${colleague}`, { method: "PUT", body: { by: invited } })
+    ];
+
+    for (const change of changes) {
+      let release: () => void = () => undefined;
+
+      heldList = new Promise((resolve) => (release = resolve));
+
+      const before = listReads;
+      const first = receiverRooms();
+
+      await listReadPast(before);
+      await change();
+
+      const second = receiverRooms();
+
+      await listReadPast(before + 1);
+      heldList = null;
+      release();
+      await Promise.all([first, second]);
+
+      expect(listReads).toBe(before + 2);
+    }
   });
 });
 

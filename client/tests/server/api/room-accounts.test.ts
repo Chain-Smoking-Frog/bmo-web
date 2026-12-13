@@ -31,6 +31,9 @@ let messengerDown = false;
 // The receiver's members by account, as the stand-in keeps them.
 const members = new Map<number, Set<string>>([[GROUP, new Set([String(INVITED)])]]);
 
+// A room as the receiver says it: the private room is the invited account's, and its identity has spoken in one.
+const roomView = (id: number) => ({ id, title: null, privateOf: id === PRIVATE ? INVITED : null, senders: id === SPOKEN ? [INVITED_SENDER] : [] });
+
 const receiver = standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
   const account = path.match(/^\/rooms\/(-?\d+)\/accounts\/(\d+)$/);
@@ -50,9 +53,7 @@ const receiver = standIn("RECEIVER", (one) => {
   }
   if (account !== null && one.method === "PUT" && typeof one.body?.by !== "number") return answer({ code: "bad-request", error: "by is a number." }, 400);
   // The room list says whose private room each room is; the invited account's BMO answers both rooms.
-  if (path === "/rooms") {
-    return answer({ items: [GROUP, CHAT, PRIVATE, SPOKEN].map((id) => ({ id, title: null, privateOf: id === PRIVATE ? INVITED : null, senders: id === SPOKEN ? [INVITED_SENDER] : [] })), more: false });
-  }
+  if (path === "/rooms") return answer({ items: [GROUP, CHAT, PRIVATE, SPOKEN].map(roomView), more: false });
   // Which chat roads carry a room: the console's own room stands on the record alone, the other on a messenger's
   // beside it. (The receiver's `docs/api.md`, 「Rooms」.)
   if (/^\/rooms\/(-?\d+)\/providers$/.test(path)) {
@@ -75,12 +76,7 @@ const receiver = standIn("RECEIVER", (one) => {
   }
   // The account's memberships, its own BMO's private room and the messenger's room among them.
   if (path === `/accounts/${INVITED}/rooms`) return answer({ rooms: [GROUP, CHAT, PRIVATE] });
-  // Whose private room each room is, as the receiver says it: the private room is the invited account's.
-  if (/^\/rooms\/-?\d+$/.test(path)) {
-    const room = Number(path.split("/")[2]);
-
-    return answer({ id: room, title: null, privateOf: room === PRIVATE ? INVITED : null });
-  }
+  if (/^\/rooms\/-?\d+$/.test(path)) return answer(roomView(Number(path.split("/")[2])));
   if (/^\/rooms\/-?\d+\/accounts$/.test(path)) {
     const room = Number(path.split("/")[2]);
 

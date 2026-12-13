@@ -175,6 +175,38 @@ export const SUPERVISOR_CODES: Readonly<Record<string, string>> = {
   action: "common.error.bad_action"
 };
 
+// The client is asked over the road the transport gives the receiver unit, and a call that changes something there
+// leaves a room list read begun before its answer behind.
+async function receiverFetch(request: Request): Promise<Response> {
+  try {
+    return await roadFetch(request);
+  } finally {
+    if (request.method !== "GET") forgetRoomList();
+  }
+}
+
+// The read of the room list under way, which every caller asking for the list meanwhile shares.
+let listing: Promise<ReceiverPage<ReceiverRoom>> | null = null;
+
+/** The receiver's room list, read once for all who ask while a read is under way; nothing is kept once it answers. A
+ * caller changes nothing in the answer, which others hold too. */
+export async function receiverRooms(): Promise<ReceiverPage<ReceiverRoom>> {
+  if (listing !== null) return await listing;
+
+  const read = (receiverCall(receiver().GET("/rooms")) as Promise<ReceiverPage<ReceiverRoom>>).finally(() => {
+    if (listing === read) listing = null;
+  });
+
+  listing = read;
+
+  return await read;
+}
+
+/** Something the room list says has changed, so no later caller shares the read under way. */
+export function forgetRoomList(): void {
+  listing = null;
+}
+
 /**
  * The receiver at the address its setting names, asked with its token: a call that only reads answers at once,
  * and one that runs a model waits as long as the model takes.
@@ -186,8 +218,7 @@ export function receiver(): ReceiverClient {
 
   return createClient<ExactPaths>({
     baseUrl: unit.address,
-    // The client is asked over the road the transport gives the receiver unit.
-    fetch: roadFetch,
+    fetch: receiverFetch,
     bodySerializer: (body: unknown) => (body instanceof FormData ? body : exactJsonText(body, BODY_IDS)),
     ...(unit.token === null ? {} : { headers: { Authorization: `Bearer ${unit.token}` } })
   });
@@ -220,7 +251,11 @@ export async function receiverRoute<T>(path: string, init: Omit<RequestInit, "bo
           ? ({ ...rest, body: body.body, headers: { ...body.headers, ...headers }, duplex: "half" } as RequestInit)
           : { ...rest, body: exactJsonText(body, BODY_IDS), headers: { "content-type": "application/json", ...headers } };
 
-  return await unitFetch<T>("RECEIVER", path, sending, { ...call, codes: { ...RECEIVER_CODES, ...call.codes } });
+  try {
+    return await unitFetch<T>("RECEIVER", path, sending, { ...call, codes: { ...RECEIVER_CODES, ...call.codes } });
+  } finally {
+    if ((rest.method ?? "GET") !== "GET") forgetRoomList();
+  }
 }
 
 // A form handed as the stream it is sent as, which goes with its own frame's headers.

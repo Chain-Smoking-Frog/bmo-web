@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomFrame, roomStreamFilter, streamTalks, talkWordsOf } from "../../../apps/web/server/utils/room-stream";
+import { administratorStreamFilter, changesRoomList, movedRoomOf, ownConsoleWord, roomFrame, roomStreamFilter, streamTalks, talkWordsOf } from "../../../apps/web/server/utils/room-stream";
 import { ROOM_ID } from "../../support/ids";
 
 import type { UnitRoomReads } from "../../../apps/web/server/utils/unit-frame-rooms";
@@ -129,6 +129,14 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     expect(own({ name: "deploy", data: {} })).toBeNull();
     // A login standing before the account model has no account, so no account's rooms are its news.
     expect(ownConsoleWord({ id: null, name: "console" })({ name: "rooms", data: { account: 12 } })).toBe(false);
+  });
+
+  test("a message arriving and a room removed or cleared change the room list, and a turn going does not", () => {
+    const frame = (type: string, extra: Record<string, unknown> = {}) => bot({ id: 3, at: 1, type, chatId: ROOM_ID, messageId: null, ...extra });
+
+    expect(["message", "room-removed", "room-cleared"].map((type) => changesRoomList(frame(type)))).toEqual([true, true, true]);
+    expect(changesRoomList(frame("run-progress", { progress: { actions: [{ kind: "tool", name: "message" }] } }))).toBe(false);
+    expect(changesRoomList("event: live\ndata: {}\n\n")).toBe(false);
   });
 
   test("each frame is cut to the rooms as they stand when it passes, so a room taken away falls silent at once", () => {

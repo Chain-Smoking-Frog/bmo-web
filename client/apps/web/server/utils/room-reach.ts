@@ -7,9 +7,9 @@ import { signedInUser } from "./accounts";
 import { publishConsoleEvent } from "./console-events";
 import { ROOMS_WORD } from "./room-stream";
 import { accountRooms } from "./console-rooms";
-import { SHARED, privacyOf, readableBy, roomPrivacies, writableBy } from "./room-privacy";
+import { SHARED, privacyOf, readableBy, roomPrivacies, roomStanding, writableBy } from "./room-privacy";
 import { fail } from "./fail";
-import { receiver, receiverCall } from "./receiver";
+import { forgetRoomList, receiverRooms } from "./receiver";
 import { forgetRoomLeft, markRoomLeft, roomsLeft } from "./room-leaves";
 
 import type { SignedIn } from "./accounts";
@@ -30,7 +30,7 @@ const KEPT_MS = 30_000;
 // The rooms any of the senders has stood as a sender in, as the receiver's room list names each room's senders
 // (the receiver's `docs/api.md`, 「The rooms」).
 async function roomsSpokenIn(senders: readonly number[]): Promise<number[]> {
-  const page = await receiverCall(receiver().GET("/rooms"));
+  const page = await receiverRooms();
   const ours = new Set(senders);
 
   return page.items.filter((room) => room.senders.some((sender) => ours.has(sender))).map((room) => room.id);
@@ -80,6 +80,18 @@ export async function ownRooms(signed: SignedIn): Promise<ReadonlySet<number>> {
   const reached = linked.filter((room) => !left.has(room));
 
   return new Set([...held, ...reached].filter((room) => readableBy(privacies.get(room) ?? SHARED, account)));
+}
+
+// The rule `ownRooms` holds the whole set to, judged of one room from its own read, so that a call naming a room
+// waits for no pass over every room.
+async function ownsRoom(account: number, room: number): Promise<boolean> {
+  const [memberships, user, standing, { left, pending }] = await Promise.all([accountRooms(account), userOf(account), roomStanding(room), roomsLeft(account)]);
+  const senders = user?.senders ?? [];
+  const member = memberships.includes(room) && !pending.has(room);
+  // A linked identity reaches the rooms it has stood in and its own one-to-one, numbered as it is.
+  const linked = !left.has(room) && (senders.includes(room) || standing.senders.some((sender) => senders.includes(sender)));
+
+  return (member || linked) && readableBy(standing.privacy, account);
 }
 
 /** A change of the rooms an account reads, made through the console: a room it was let into or opened, or one it
@@ -240,6 +252,7 @@ export class LiveRooms {
  * another number, or the rooms an account reads changed. */
 export function forgetLinkedRooms(): void {
   linkedKept.clear();
+  forgetRoomList();
 }
 
 /** The rooms a login reads, which are the rooms its lists hold: its own, for the administrator as for anyone. */
@@ -260,9 +273,21 @@ export async function readableRooms(event: H3Event): Promise<ReadableRooms> {
   return rooms;
 }
 
+/** Whether the request's signed-in user reads this one room: by the rooms already held for the request, and otherwise
+ * judged of this room alone. */
+export async function readsRoom(event: H3Event, chatId: number): Promise<boolean> {
+  const held = event.context.readableRooms as ReadableRooms | undefined;
+
+  if (held !== undefined) return held.has(chatId);
+
+  const { id } = await signedInUser(event);
+
+  return id !== null && (await ownsRoom(id, chatId));
+}
+
 /** A room the signed-in user may read, or a refusal answering as if it did not stand. */
 export async function requireReadableRoom(event: H3Event, chatId: number): Promise<void> {
-  if (!(await readableRooms(event)).has(chatId)) {
+  if (!(await readsRoom(event, chatId))) {
     throw createError({ statusCode: 404, statusMessage: "Not Found" });
   }
 }

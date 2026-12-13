@@ -3,7 +3,7 @@ import { agency, agencyCall } from "./agency";
 import { supervisorOwner } from "./agent-ownership";
 import { agentNumbers, type AgentNumbers } from "./agent-numbers";
 import { agentPictures } from "./avatar-faces";
-import { receiver, receiverCall } from "./receiver";
+import { receiverRooms } from "./receiver";
 
 import type { SignedIn } from "./accounts";
 import type { AgentFace } from "#shared/types";
@@ -47,7 +47,7 @@ export async function agentsSeenBy(
   if (signed.id === null) return new Set();
 
   const account = signed.id;
-  const listed = await receiverCall(receiver().GET("/rooms")).then((page) => page.items, () => []);
+  const listed = await receiverRooms().then((page) => page.items, () => []);
   const spoken = new Set(listed.flatMap((room) => (rooms.has(room.id) ? room.senders : [])));
   const seen = new Set<string>();
   const headed = new Map<number, Promise<boolean>>();

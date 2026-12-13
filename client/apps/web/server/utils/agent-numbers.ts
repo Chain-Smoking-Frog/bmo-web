@@ -1,5 +1,5 @@
 import { agency, agencyCall } from "./agency";
-import { receiver, receiverCall } from "./receiver";
+import { receiver, receiverCall, receiverRooms } from "./receiver";
 import { unitAt } from "./units";
 
 // The person numbers each chat agent's own words stand under, which the picture set for the agent in the console is
@@ -41,7 +41,7 @@ async function ownNumber(roomId: number, agentName: string): Promise<number | nu
 async function readNumbers(): Promise<AgentNumbers[]> {
   const [supervisors, rooms] = await Promise.all([
     agencyCall(agency().GET("/supervisors")).then((answer) => answer.items),
-    receiverCall(receiver().GET("/rooms")).then((answer) => answer.items).catch(() => [])
+    receiverRooms().then((answer) => answer.items).catch(() => [])
   ]);
   // The chat agents are the supervisors, every one alike (docs/web.md, 「Sidebar」).
   return await Promise.all(

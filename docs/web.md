@@ -520,9 +520,14 @@ console page. No answer says which framework drew it. Strict transport is the re
      receiver answers them now (`GET /accounts/{account}/rooms`);
   2. **the rooms its linked identities reach, for every account alike:** a room one of the senders linked to the
      account has stood as a sender in, and the one-to-one each such identity is. A sender is linked only through
-     its own sign-in or pairing, so its person already stands in those rooms; the reading is kept for thirty seconds;
+     its own sign-in or pairing, so its person already stands in those rooms; the whole set keeps this reading for
+     thirty seconds;
   3. **its own BMO's private room:** the room the receiver says is the account's private room (the `privateOf` of the
      room, its `docs/api.md`, 「Rooms」), its BMO's own record room.
+- **A call naming one room judges that room alone** by the same rule, from the room's own read (`GET
+  /rooms/{roomId}`, its senders, `privateOf` and `sealed`), and waits for no read of the room list. A read of the
+  list is shared by all who ask while it is under way, and by nobody who asks after the console changed something at
+  the receiver or relayed news that the list reads differently.
 - **A room an account left, or was taken out of, is reached by its membership alone.** The console writes the leave
   down in its own table, `web_room_leaves` (`docs/accounts.md`, 「The tables」), so the messages its linked identities
   left there (2.) bring the room back no more; letting

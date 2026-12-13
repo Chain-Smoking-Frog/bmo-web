@@ -4,7 +4,7 @@ import { consoleUserOf } from "./avatars";
 import { roomAccounts } from "./console-rooms";
 import { SENDERS_WORD, onConsoleEvent } from "./console-events";
 import { inDirectoryOf } from "./people-faces";
-import { readableRooms } from "./room-reach";
+import { readableRooms, readsRoom } from "./room-reach";
 import { partnerIn, roomLines } from "./room-pairs";
 
 import type { SignedIn } from "./accounts";
@@ -114,10 +114,9 @@ export function reaches(reach: AvatarReach, kind: AvatarKind, id: number): boole
 /** Whether the request's signed-in user sees one subject's picture: a room's by the rooms they read alone, a person's
  * by the people they share a room with or find in their directory, where a picker shows them by name and unit. */
 export async function seesAvatar(event: H3Event, kind: AvatarKind, id: number): Promise<boolean> {
+  if (kind === "room") return await readsRoom(event, id);
+
   const rooms = await readableRooms(event);
-
-  if (kind === "room") return rooms.has(id);
-
   const signed = await signedInUser(event);
   const reach = await avatarReachOf(signed, rooms);
 

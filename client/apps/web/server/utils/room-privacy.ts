@@ -1,4 +1,4 @@
-import { receiverRoute } from "./receiver";
+import { receiverRooms, receiverRoute } from "./receiver";
 
 // Whose private room each room is, as the receiver keeps it (docs/web.md, 「Access」): a light read of the receiver's
 // room list and of one room, which the room list, the faces and every reach judgement share.
@@ -35,18 +35,31 @@ export function readableBy(privacy: RoomPrivacy, account: number): boolean {
   return writableBy(privacy, account);
 }
 
+/** What one room's own read says of who reads it: whose private room it is, and every sender that has stood in it. */
+export interface RoomStanding {
+  privacy: RoomPrivacy;
+  senders: number[];
+}
+
+export async function roomStanding(room: number): Promise<RoomStanding> {
+  const view = await receiverRoute<{ privateOf?: unknown; sealed?: unknown; senders?: unknown } | null>(`/rooms/${room}`);
+  const senders = Array.isArray(view?.senders) ? view.senders.flatMap((sender: unknown) => numberOf(sender) ?? []) : [];
+
+  return { privacy: privacyIn(view), senders };
+}
+
 /** Whose private room a room is, as the receiver's read of the room says it. */
 export async function privacyOf(room: number): Promise<RoomPrivacy> {
-  return privacyIn(await receiverRoute<{ privateOf?: unknown; sealed?: unknown } | null>(`/rooms/${room}`));
+  return (await roomStanding(room)).privacy;
 }
 
 /** Every private or sealed room with its privacy, as the receiver's room list says it; a room it does not name there
  * is no one's. */
 export async function roomPrivacies(): Promise<Map<number, RoomPrivacy>> {
-  const page = await receiverRoute<{ items?: unknown } | null>("/rooms");
+  const page = await receiverRooms();
   const held = new Map<number, RoomPrivacy>();
 
-  for (const room of roomsIn(page?.items)) {
+  for (const room of roomsIn(page.items)) {
     if (room.privacy.privateOf !== null || room.privacy.sealed) held.set(room.id, room.privacy);
   }
 

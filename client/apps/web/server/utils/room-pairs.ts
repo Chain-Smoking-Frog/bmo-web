@@ -1,4 +1,4 @@
-import { receiverRoute } from "./receiver";
+import { receiverRooms } from "./receiver";
 
 // The rooms of the receiver's room list that are a one-to-one between two people on a chat service (docs/web.md,
 // 「Profile photos」): the receiver's `pair`, the two sender numbers its last kept member list holds. The receiver
@@ -31,7 +31,7 @@ function pairIn(value: unknown): readonly [number, number] | null {
 
 /** Every room the receiver lists, as one read of its room list. A receiver that answers none gives no room. */
 export async function roomLines(): Promise<RoomLine[]> {
-  const page = await receiverRoute<{ items?: unknown } | null>("/rooms").catch(() => null);
+  const page: { items?: unknown } | null = await receiverRooms().catch(() => null);
 
   if (!Array.isArray(page?.items)) return [];
 

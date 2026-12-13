@@ -2,7 +2,8 @@ import { relayBotStream } from "../utils/bot-relay";
 import { companyPeopleOf } from "../utils/company-people";
 import { accountPresenceFrames, maskedPresence } from "../utils/presence-frames";
 import { presenceSwitches } from "../utils/presence-switches";
-import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomStreamFilter, streamTalks } from "../utils/room-stream";
+import { forgetRoomList } from "../utils/receiver";
+import { administratorStreamFilter, changesRoomList, movedRoomOf, ownConsoleWord, roomStreamFilter, streamTalks } from "../utils/room-stream";
 import { sectionAccessOf } from "../utils/section-access";
 
 // The units' live streams — the receiver's, bmo-job's and the agency's — relayed event by event, with the
@@ -75,6 +76,8 @@ export default defineEventHandler(async (event) => {
           const moved = movedRoomOf(frame);
 
           if (moved !== null) rooms.moved(moved);
+          // Said before the frame is written, so a tab reading the rooms again on it shares no read begun earlier.
+          if (changesRoomList(frame)) forgetRoomList();
 
           return own;
         };

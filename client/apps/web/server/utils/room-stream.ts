@@ -196,6 +196,19 @@ function administratorsPicture(picture: LiveSnapshot, rooms: ReadRooms): LiveSna
   };
 }
 
+// The receiver's events after which its room list reads differently.
+const LISTED_ANEW: readonly BotEventType[] = ["message", "room-removed", "room-cleared"];
+
+/** Whether a frame of the bot's says something the room list holds has changed. */
+export function changesRoomList(frame: string): boolean {
+  if (!LISTED_ANEW.some((type) => frame.includes(`"${type}"`))) return false;
+
+  const event = frameEvent(frame);
+  const data = event?.name === "bot" ? (parsed(event.data) as RoomEvent | null) : null;
+
+  return data !== null && LISTED_ANEW.includes(data.type);
+}
+
 /** The room a frame of the bot's says was given another number, by the number it was under, or null for any other
  * frame. */
 export function movedRoomOf(frame: string): number | null {
