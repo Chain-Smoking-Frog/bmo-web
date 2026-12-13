@@ -38,11 +38,14 @@ test("every package the layer patches is patched here with each section of the l
 });
 
 test("every package the console patches stands once in the lockfile", () => {
-  const keys = [...readFileSync(join(CLIENT, "bun.lock"), "utf8").matchAll(/^ {4}"([^"]+)": \[/gm)].map((found) => found[1]!);
+  // Each entry's key and the package it resolves to: a key alone would take `@volar/typescript` for a copy of
+  // `typescript`.
+  const entries = [...readFileSync(join(CLIENT, "bun.lock"), "utf8").matchAll(/^ {4}"([^"]+)": \["([^"]+)"/gm)];
 
   for (const patched of Object.keys(patches(CLIENT))) {
     const name = patched.slice(0, patched.lastIndexOf("@"));
+    const copies = entries.filter((found) => found[2]!.startsWith(`${name}@`)).map((found) => found[1]!);
 
-    expect(keys.filter((key) => key !== name && key.endsWith(`/${name}`)), name).toEqual([]);
+    expect(copies, name).toEqual([name]);
   }
 });
