@@ -1,11 +1,11 @@
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { TURN_ENDED } from "#shared/types";
 import { otherAnswererOf } from "./agents";
-import { SKIPPED_OUTCOME, useLiveRefresh } from "./events";
+import { useLiveRefresh } from "./events";
 
 import type { BotEventType, RoomWindow } from "#shared/types";
 import type { Ref } from "vue";
-import type { RoomOutcome, RunState } from "./events";
+import type { RunState } from "./events";
 
 // What can move a room's window: a call filed or queued opens it, a turn beginning takes it over and
 // a turn ending restarts or leaves it, and the bot tells each write of it as it makes it and each close of it,
@@ -13,15 +13,9 @@ import type { RoomOutcome, RunState } from "./events";
 export const WINDOW_NEWS: readonly BotEventType[] = ["message", "queued", "run-started", ...TURN_ENDED, "window", "window-closed"];
 
 // Whether a room is a group in the bot's own split of rooms: every room but the owner's own chat. A
-// room the screen cannot yet tell stands as the owner's chat does, so nothing it would not show there flashes.
+// room the screen cannot yet tell stands as the owner's chat does, so no listening row flashes there.
 export function groupRoom(chatId: number, ownerChatId: number | null): boolean {
   return ownerChatId !== null && chatId !== ownerChatId;
-}
-
-// The passing word a room stands for a turn that left no answer. A group room says nothing of a turn the chat agent
-// passed over, as it stands no line for one either (docs/web.md, 「A turn the chat agent chose not to answer」).
-export function shownOutcome(outcome: RoomOutcome | null, group: boolean): RoomOutcome | null {
-  return group && outcome?.key === SKIPPED_OUTCOME ? null : outcome;
 }
 
 // A room's window while it stands open, as this screen knows it: since when, and when it closes by

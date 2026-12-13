@@ -574,9 +574,7 @@ describe("the block a room shows while the chat agent is answering it", () => {
     });
   });
 
-  // A skip over the room's words is kept as a line under the message it read, so saying it here
-  // as well would say it twice; one that read nothing of the room has no such line.
-  test("a skip says so only where it names no message", () => {
+  test("a skip says nothing, whether or not it names a message", () => {
     watching(-1003, (screen) => {
       screen.write("bot", botEvent({ type: "skipped", messageId: "41" }));
 
@@ -584,7 +582,7 @@ describe("the block a room shows while the chat agent is answering it", () => {
 
       screen.write("bot", botEvent({ type: "skipped", messageId: null }));
 
-      expect(screen.outcome()).toEqual({ key: "room.status.outcome_skipped" });
+      expect(screen.outcome()).toBeNull();
     });
   });
 

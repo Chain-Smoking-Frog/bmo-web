@@ -349,8 +349,8 @@
 
           <!-- A passing word about the turn stands at the conversation's foot. The word is no
                message, so it keeps room of its own from the conversation above it. -->
-          <MovingList v-if="passing !== null" tag="div" filling="unfolds" :class="['mt-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]" data-passing>
-            <p key="said">{{ outcomeLine(t, passing) }}</p>
+          <MovingList v-if="outcome !== null" tag="div" filling="unfolds" :class="['mt-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]" data-passing>
+            <p key="said">{{ outcomeLine(t, outcome) }}</p>
           </MovingList>
         </UChatMessages>
 
@@ -583,7 +583,7 @@ import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/tim
 import { presenceWords, roomPresence, TYPING_BAND_PX, usePresence, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
 import { outcomeLine, thinkingGroup } from "~/domain/working";
-import { groupRoom, listeningRuns, shownOutcome, useRoomWindow } from "~/domain/room-window";
+import { groupRoom, listeningRuns, useRoomWindow } from "~/domain/room-window";
 import { clearFound, foundMessages, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
 
@@ -1122,7 +1122,6 @@ async function showInMessage(messageId: ExactMessageId): Promise<void> {
 // for a reader this app does not answer it for.
 const group = computed<boolean>(() => groupRoom(chatId, owner.value.chatId ?? control.value?.ownerChatId ?? null));
 const listeningWindow = useRoomWindow(chatId, () => group.value);
-const passing = computed(() => shownOutcome(outcome.value, group.value));
 
 // Asking a worker a question remains available in the owner room.
 // The room the signed-in person's job questions are answered in: the owner's chat, or their own private room.

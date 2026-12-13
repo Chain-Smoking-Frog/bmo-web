@@ -513,7 +513,6 @@ room:
     outcome_run_failed: "{name}の実行が失敗しました。"
     outcome_run_cut: "{name}の実行が中断されました。続きから再開します。"
     outcome_run_stopped: "{name}の実行を停止しました。"
-    outcome_skipped: "{subject}は今回は返信しませんでした。"
     outcome_waited: "{subject}はメッセージがまだ続きそうなので待ちました。"
     received_both: "メッセージ{messages}件 · サイレント指示{instructions}件を受信"
     received_instructions: "サイレント指示{instructions}件を受信"

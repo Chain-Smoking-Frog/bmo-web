@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { SKIPPED_OUTCOME } from "../../../apps/web/app/domain/events";
-import { groupRoom, listeningRuns, shownOutcome, WINDOW_NEWS } from "../../../apps/web/app/domain/room-window";
+import { groupRoom, listeningRuns, WINDOW_NEWS } from "../../../apps/web/app/domain/room-window";
 
 import type { RunState } from "../../../apps/web/app/domain/events";
 import { OWNER_ID as owner, ROOM_ID } from "../../support/ids";
@@ -12,7 +11,7 @@ const otherTurn: RunState = { ...bmoTurn, speaker: other };
 const open = { since: 1_788_000_000, closesAt: 1_788_000_180 };
 
 // A group room is every room but the owner's own chat, and a room the screen cannot tell yet is not one
-// (docs/web.md, 「A turn the chat agent chose not to answer」).
+// (docs/web.md, 「The listening row」).
 describe("which rooms are groups", () => {
   test("every room but the owner's own chat, and none while the owner's chat is unknown", () => {
     expect(groupRoom(ROOM_ID, owner)).toBe(true);
@@ -31,17 +30,6 @@ describe("the listening row", () => {
   test("gives way to the chat agent's own turn, and stands nowhere while the window is shut", () => {
     expect(listeningRuns([bmoTurn], open)).toEqual([]);
     expect(listeningRuns([], null)).toEqual([]);
-  });
-});
-
-describe("the passing word for a silent turn", () => {
-  test("a group room says nothing of a turn passed over and keeps every other ending", () => {
-    const skipped = { key: SKIPPED_OUTCOME };
-    const failed = { key: "room.status.outcome_run_failed" };
-
-    expect(shownOutcome(skipped, true)).toBeNull();
-    expect(shownOutcome(skipped, false)).toBe(skipped);
-    expect(shownOutcome(failed, true)).toBe(failed);
   });
 });
 

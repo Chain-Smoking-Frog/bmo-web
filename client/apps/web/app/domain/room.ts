@@ -183,8 +183,7 @@ export function bubbleLook(look: Pick<MessageLook, "side" | "variant">, place: R
 }
 
 // One sender's run: messages one after another from the same sender on the same side, within one
-// day and within a run's join time of each other, which stand as one block beside one photo. A notice stands alone, and a message a turn passed
-// over ends the run it closes, since the line saying so stands under it between runs.
+// day and within a run's join time of each other, which stand as one block beside one photo. A notice stands alone.
 export interface SenderRun {
   // Named after the row it follows, so a run keeps its key when its first row hands its place to
   // another — a running turn's to its answer, a message on its way to the archived one.

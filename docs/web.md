@@ -316,9 +316,9 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
     with it and the rows below following, all at `unfold` eased by `move`. Each line holds the space
     above it as its own top padding, so that space folds with it and nothing jumps at the end. A
     row as it is first drawn shows its lines at once.
-  - A list whose every item is an arrival of its own — the lines a TODO row carries, a silent turn's line and the
-    reason under it — fills by unfolding (`MovingList`'s `filling` set to `unfolds`): an item that comes unfolds
-    even where it lands at the list's end or into a list that stood empty, where a page read in would stand.
+  - A list whose every item is an arrival of its own — the lines a TODO row carries — fills by unfolding
+    (`MovingList`'s `filling` set to `unfolds`): an item that comes unfolds even where it lands at the list's end or
+    into a list that stood empty, where a page read in would stand.
 - **The TODO panel's state tabs move the list as one panel sideways** (`TabSlide`). The list under
   the tabs is one panel keyed by its tab, and the new tab's panel comes in from the side its tab
   stands on in the tab order while the old one leaves to the other side, both together, at `unfold`
@@ -4851,7 +4851,7 @@ Four bounds keep it from growing forever.
     runs carry no name: the right side is theirs alone.
   - Every corner of a bubble takes the large tier; where two bubbles of a run meet, the corners on the photo's
     side take the small tier, so the run reads as one block, and the corner its tail hangs from is square.
-  - A notice, a turn passed over (「A turn the chat agent chose not to answer」) and a date mark each end the run before them.
+  - A notice and a date mark each end the run before them.
   - A running turn's row is a row of its speaker's run like any other, so the answer that takes its place stands
     in the same run, in the same bubble and beside the same photo.
 - **The run's last bubble carries the tail.** A small tail in the bubble's own colour hangs off its foot on the
@@ -4905,7 +4905,7 @@ Four bounds keep it from growing forever.
   | Bubble corner | 8px, the large tier; 4px where two bubbles of a run meet; the tail's corner square | 15–16px, 5px |
   | A run's join time | 10 minutes between one message and the next | |
   | Bubble inner room | 8px top and foot, 12px sides | 8px and 11px |
-  | Step between messages | 4px between two messages of one run, whoever sent it — a person or any supervisor — so the run reads as one; 8px between runs: a quarter of the 8px is each row's own room round its box and a quarter each run's round its rows. Only a day mark, a passed-over line and a passing word keep room of their own round them | 2px within a run, 6–8px between runs |
+  | Step between messages | 4px between two messages of one run, whoever sent it — a person or any supervisor — so the run reads as one; 8px between runs: a quarter of the 8px is each row's own room round its box and a quarter each run's round its rows. Only a day mark and a passing word keep room of their own round them | 2px within a run, 6–8px between runs |
   | Day mark | centred, 32px from the bubble above it and 32px from the one below, the same on both sides wherever it stands | |
   | Photo | 32px, a circle | 33px |
   | Photo to bubble | 8px | 7px |
@@ -6415,45 +6415,8 @@ Four bounds keep it from growing forever.
   names the agent whose turn it was, by the same name its running row wore, so a supervisor's failed turn says
   that supervisor failed. That reason is not a bubble but a line standing centred like a date mark, with no photo,
   so the agent does not appear to have said what it did not. It stands at the conversation's foot.
-- **A turn the chat agent chose not to answer stays in the owner's own chat.** There a turn that ended in silence — the
-  session answered `<<SKIP: <reason>>>` — leaves a line 「〈이름〉가 이번에는 답하지 않았습니다.」
-  under the last message that turn read, and it stands there for good rather than fading. Only the chat agent's turns end
-  this way, so the line names the chat agent, by the same name its running row wears.
-  - **A group room stands no such line,** and no passing reason for a silent turn either. There the chat agent staying out
-    of an exchange is the ordinary course, one line per message passed over is noise, and the listening row
-    (「The listening row」) already says it is there. The judgement is still written and still rides on the message's chip
-    line.
-  - **Which rooms are groups is the bot's own split of rooms:** every room but the owner's own chat
-    (the receiver's `docs/wake.md`). The console knows the owner's chat from its own answer, or from the bot's health answer
-    where its own has none; a room it cannot tell stands as the owner's chat does.
-  - **It is read from the archive.** The bot writes the ending down as a judgement of the stage `skipped` on the
-    message the turn read, so a reload, another device or a page read back from the room's past stands the same
-    line; the read that follows the turn's ending carries it, so the line stands as the turn's answer would.
-  - **It is a faint centred line, not a message.** It wears the same muted look as the date mark and the passing
-    reason, carries no photo and no bubble, and is not a row of the conversation: choosing, copying, replying and
-    arrow movement do not reach it. Its judgement still rides on the message it stands under, so copying that
-    message carries it and the message's chip line names it.
-  - **One message stands one line.** Silent turns are never adjacent — each one read a message of its own, and the
-    line stands under that message — so they need no grouping. Two silent turns over the same message stand as
-    one line that counts them.
-  - **A turn that read nothing of the room leaves no line.** A round run for an instruction alone has no message of
-    the room it passed over, so its ending is written with no message and shows as the passing reason instead.
-  - **Why it sent nothing stands under it,** on a second line of the same faint look: 「사유: 〈이유〉」, the reason the
-    turn's skip named, in the language the console reads in, breaking between words as a message's words do. Read
-    after the rows stand, it unfolds into place under the first line as a list's new item does. Where the turn named
-    none — the receiver's `none given` — the line says 「사유를 밝히지 않았습니다.」 in the pack's own words; a judgement
-    carrying no reason at all, as a quiet turn's does, stands no second line. Two silent turns over one message
-    stand the newer one's reason alone. The passing reason for a silent turn that read nothing of the room carries
-    the same second line, for the newest silent turn of the room.
-  - **The reason is translated on the console's server and read after the page.** The page carries each
-    verdict's mark alone (「The first frame waits on the messages alone」), so once the rows stand, the screen asks
-    `api/rooms/<room>/skip-reasons` for the reasons of the `skipped` marks it shows, naming them by their numbers,
-    the stretch of time they were written in and the reader's language; the passing reason asks
-    `api/rooms/<room>/skip-reasons/latest` the same way. The server reads those judgements from the gate, hands each
-    reason to the gate's translating route in that language, and keeps every whole translation by its text and
-    language for as long as it runs, so a reason is translated once. A translation that fails, or comes back not
-    whole, stands as the English line the turn wrote, and is asked for again on the next read. The reasons are the
-    verdicts' words, so a member who reads the room but not its verdicts (「Access」) is answered none.
+- **A turn that passed without a word leaves nothing in any room,** no line under a message and no word at the
+  conversation's foot. Its judgement of the stage `skipped` stays on the message it read, as a record.
 - **A system notice stands as a system line, not a bubble.** A line the service says as itself rather than in an
   agent's voice — its stop for a deployment or a restart (the receiver's `docs/voiced-notices.md`, 「System
   notices」) — is kept as a fixed line, so it is the server's answer `notice` by its kind (「A fixed line stands as a
@@ -6586,7 +6549,6 @@ Four bounds keep it from growing forever.
       확인 중" by the stage's own name, "호칭 확인 중" for the audit before the stages, or "도착한 메시지 확인 중" for
       the arrived check, whatever the turn is doing within it; its last call and its thinking stand under it as on any
       turn.
-    - A round that ends in a skip says it in the passing word as any silent turn does.
   - **The name is the one answering on that row.** Each running row is one speaker's turn, so each supervisor's row
     names that supervisor, and a room two answer at once stands both rows, each with its own name. The receiver names the speaker on every event of a turn and on the turn its picture holds, by the
     answering agent's registration name (the receiver's `docs/api.md`, 「Events and the live board」). A speaker
@@ -6629,6 +6591,9 @@ Four bounds keep it from growing forever.
     time runs out, so the row goes when the window closes and never on a guess of the screen's. The countdown only reads that answer down between reads and
     never closes anything itself.
   - The owner's own chat stands no listening row: every message there reaches the chat agent with no window at all.
+    A group room is every other room, as the bot splits them (the receiver's `docs/wake.md`). The console knows the
+    owner's chat from its own answer, or from the bot's health answer where its own has none; a room it cannot tell
+    stands as the owner's chat does.
 - **The window's time left stands in the top bar.** While the chat agent's window in a group room is open, the
   room's top bar carries how long it has left, last after the room's name, its menu, 진행 중 and the pinned button, whether a turn
   is running or the listening row stands, so how long the conversation still has is read without going to the room's end. It is

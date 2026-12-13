@@ -963,13 +963,9 @@ export function useReadFailure(options: ReadFailureOptions): ReadFailure {
   return failure;
 }
 
-// Each ending's key into the language pack; the room puts the words on the screen. A skip that
-// read a message of the room is kept in the conversation as a line under that message and is not
-// said here as well; only a skip that read nothing of the room, and so names no message, passes
-// through here.
-export const SKIPPED_OUTCOME = "room.status.outcome_skipped";
+// Each ending's key into the language pack; the room puts the words on the screen. A skip has
+// none: a turn that passed without a word leaves nothing in the room.
 const SILENT_OUTCOMES: Record<string, string> = {
-  skipped: SKIPPED_OUTCOME,
   "run-failed": "room.status.outcome_run_failed",
   // A turn the agency's restart or the rest cut is said as cut and carried on, never as failed or finished.
   "run-cut": "room.status.outcome_run_cut",
@@ -1349,9 +1345,8 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
   }
 
   function announce(event: BotEvent): void {
-    const kept = event.type === "skipped" && event.messageId !== null;
     const speaker = otherAnswererOf(event.speaker);
-    const label = kept ? undefined : SILENT_OUTCOMES[event.type];
+    const label = SILENT_OUTCOMES[event.type];
 
     outcome.value = label === undefined ? null : { key: label, ...(speaker === undefined ? {} : { speaker }) };
 
