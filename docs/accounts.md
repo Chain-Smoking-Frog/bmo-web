@@ -39,8 +39,8 @@ flowchart TD
 ## Where it answers
 
 - **On the listen address its settings name,** over HTTP, every route but the health under the server's bearer token
-  or a unit's key (`docs/boundary.md`, 「Wire conventions」). The console's server, the receiver and bmo-job are its
-  callers, each with the server's base address and token in its own settings.
+  or a unit's key (`docs/boundary.md`, 「Wire conventions」). The console's server and the other units are its
+  callers, each with the server's base address in its own settings.
 - **The service's own calls on the receiver, the agency and the node service go under its key,**
   `env/identity/web.token`, and once more under the token its settings name where the key is refused.
 - **A unit may also call under a key of its own, `Caller-Key`.** The key is a file in the data root,
@@ -127,8 +127,8 @@ among them) never take one other units name; these are the ones the console call
 
 ## The deployment's own routes
 
-All JSON, all under the server's token. `docs/boundary.md` states each route's request and answer; this
-section states what each does.
+All JSON, all under the server's token or a unit's key (「Where it answers」). `docs/boundary.md` states each
+route's request and answer; this section states what each does.
 
 ### Checks
 
@@ -1677,7 +1677,7 @@ What stands for a person, or for a unit, is read up its chain, the subject's own
 - **A link a kind's `personRaises` leaves unable to lower the value is written all the same:** the service keeps what
   is written and answers as the chain then stands (「Resolution」), and refuses nothing for being a lowering.
 - **Who reads a link's entry:** whoever writes it, and the person at their own link. The resolution answers any
-  caller holding the server's token, since every unit asks it on its own account.
+  caller the service admits, since every unit asks it on its own account.
 
 ### The kinds the service's own consumers declare
 

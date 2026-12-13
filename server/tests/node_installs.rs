@@ -13,6 +13,7 @@ use axum::http::{Method, Request, StatusCode, header};
 use bmo_web_client::MachineRevoked;
 use bmo_web_server::Refusal;
 use bmo_web_server::data_move::{MoveAsk, run_move};
+use bmo_web_server::designed::declare_own;
 use bmo_web_server::nodes::{AttachedAgent, NodeHub, Nodes};
 use bmo_web_server::routes::in_force;
 use bmo_web_server::users::set_sign_in;
@@ -414,4 +415,40 @@ fn the_tools_manifest_declares_the_entry_as_the_code_answers_it() {
     entry["capabilities"].as_array().unwrap(),
     &vec![toml::Value::from(node_install::CAPABILITY)]
   );
+}
+
+#[tokio::test]
+async fn the_agent_verb_makes_the_line_under_the_agency_s_key_with_no_token_the_server_takes() {
+  let stood = stood().await;
+  let known = tempfile::tempdir().unwrap();
+  std::fs::write(known.path().join("agency.token"), "key of the agency\n").unwrap();
+  let nodes = Nodes {
+    hub: stood.hub.clone(),
+    hub_url: "wss://hub.invalid".into(),
+    install_base: "https://install.invalid/jake".into(),
+    agent_key: "agent-key".into(),
+    stream_ports: vec![],
+  };
+  let service = stood
+    .scratch
+    .service
+    .clone()
+    .with_nodes(nodes)
+    .reading_identities(known.path().to_owned());
+  declare_own(&service).await.expect("the service's own relations are written");
+  let app = in_force(service, TOKEN.into()).await.unwrap();
+  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+  let address = format!("http://{}", listener.local_addr().unwrap());
+  tokio::spawn(async move { axum::serve(listener, app).await });
+  let env = VerbsEnv {
+    address,
+    token: "no token of the server's".into(),
+    console: Some(CONSOLE.into()),
+    agency_key: Some("key of the agency".into()),
+  };
+
+  let owner = stood.member.to_string();
+  let install = node_install::install(&env, Some(&owner)).await.unwrap();
+
+  assert!(install["agent"].as_str().unwrap().starts_with(&format!("u{owner}-")), "{install}");
 }

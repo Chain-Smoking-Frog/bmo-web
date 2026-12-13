@@ -137,7 +137,7 @@ impl Time {
 pub struct Server {
   /// The address the server listens on.
   pub listen: SocketAddr,
-  /// The bearer token every caller presents; the server does not stand without one.
+  /// The bearer token a caller without a key presents; the server does not stand without one.
   pub token: Option<String>,
 }
 

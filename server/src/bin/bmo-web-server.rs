@@ -156,9 +156,9 @@ async fn stopped() {
   }
 }
 
-/// The settings a deployment must set, without which the service does not stand: the token every caller presents,
-/// the chat agent's name a fixed line says it as, and the owner's time zone. The token
-/// answers where they stand.
+/// The settings a deployment must set, without which the service does not stand: the token a caller without a key
+/// presents, the chat agent's name a fixed line says it as, and the owner's time zone. The token answers where
+/// they stand.
 fn standing(settings: &Settings) -> Result<String, String> {
   let token = settings
     .server

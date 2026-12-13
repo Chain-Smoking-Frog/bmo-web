@@ -32,8 +32,9 @@ types; `server/client/` is the Rust crate the server answers with and that docum
   and a field written with a question mark may be null. A user's id is answered as the digits of sumida's whole
   number, a string a caller hands on as it stands; the supply hook's `run` is the agency's supply key for a run,
   a string as well (「Supply」); all other ids are signed 64-bit integers.
-- **Every route but `GET /health` takes `Authorization: Bearer <token>`** with the server's token, and answers
-  401 `unauthorized` without it. sumida's own session routes (below) take the session cookie instead and are
+- **Every route but `GET /health` takes `Authorization: Bearer <token>`** with the server's token, or a unit's key
+  as the bearer or in `Caller-Key` (`docs/accounts.md`, 「Where it answers」), and answers 401 `unauthorized`
+  without either. sumida's own session routes (below) take the session cookie instead and are
   reached only through the console's server.
 - **A path segment is an id as it stands,** percent-encoded where it needs to be.
 - **An answer with no body is 204;** one with a body is 200, or 201 where the call creates something. A read
@@ -290,10 +291,9 @@ which the bearer token alone stands for: it reads a profile to apply it and writ
 | `POST /node-folds/{id}` | `outcome`, what the row's fold into agency came to | 204: the row marked folded and kept; 400 for an empty outcome, 404 where no unfolded row has the id |
 | `POST /users/{user}/leave` | `Owner-Key` | 204: the account is marked left and its sign-in disabled, by the administrator or a head of the user's unit; 403 for anyone else |
 
-- **The accept, the proof, the pairing's approval, the share's ask and its read and the read of an invitation take the
-  server's token alone,**
-  with no owner key: the console calls them for a person who has no account they can sign in with yet, by the token
-  in the link (`docs/accounts.md`,
+- **The accept, the proof, the pairing's approval, the share's ask and its read and the read of an invitation name
+  no person,** with no owner key: the console calls them for a person who has no account they can sign in with yet,
+  by the token in the link (`docs/accounts.md`,
   「Invitations and a person's machine」).
 
 ### Desktop pairing
@@ -365,7 +365,7 @@ which the bearer token alone stands for: it reads a profile to apply it and writ
   `act_for`; `object` `<service>/<kind>:<id>`, `<service>/<kind>:*` in a declaration, or `platform:root`, which
   takes `admin` alone. A call may carry the header `Caller-Key`, the key kept in the data root's
   `env/identity/<namespace>.token`; a key not known is 401, and a call with none is taken as before. Any other is 400 `bad-request`. Every route
-  is under the server's token, as the checks are.
+  is under the server's token or a unit's key, as the checks are.
 
 ### Phone keys
 
@@ -575,8 +575,8 @@ resolution answer any caller.
 ### Supply
 
 The service answers who pays for a run (docs/accounts.md, 「Supply」). The hook route is the agency's ask; the
-rest are the console's, every one under the server's token with the signed-in login in `Owner-Key`, and refused 403 by
-the permission docs/accounts.md names. A source key is `personal`, `organisation` or `stop`, an order holding `stop`
+rest are the console's, every one with the signed-in login in `Owner-Key`, and refused 403 by the permission
+docs/accounts.md names. A source key is `personal`, `organisation` or `stop`, an order holding `stop`
 last; a source a layer closed names it by `blocked-by-organisation` or `blocked-by-administrator`.
 
 | Route | Request | Answer |
@@ -902,7 +902,7 @@ file gains no pair and every route of the store answers 503 `no-secret-store`.
 |---|---|---|
 | server | `XDG_RUNTIME_DIR` | the user's runtime folder, an environment variable, under which sumida's settings are written at the start of `serve`, `migrate` and `user`, each of which refuses without it |
 | server | `server.listen` | the socket address the server binds |
-| server | `server.token` | the bearer token every caller presents; the server does not stand without one |
+| server | `server.token` | the bearer token a caller without a key presents; the server does not stand without one |
 | server | `database.url` | the server's PostgreSQL database |
 | server | `sessions.valkey` | the Valkey sumida keeps its sessions in |
 | server | `receiver.base`, `receiver.token` | the receiver, set together or not at all; with neither, a check or a grant on a message is refused 503 |
