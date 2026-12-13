@@ -104,8 +104,7 @@ const feedRef = useTemplateRef<{ $el?: HTMLElement }>("feed");
 // One view reads one agent's log, so whoever shows a second agent keys this by the name and
 // gets a view of its own rather than a changed one.
 const { t } = useI18n();
-// A job's log is read by the job, within the stretch of its lines the place names; a run's, by the name the log
-// itself gives that run.
+// A job's log is read by the job, at the stage the place names; a run's, by the name the log itself gives that run.
 const log = useAgentLog(t, props.name, scopeOfPlace(props.place, props.only));
 
 // Whether the reader is still at the newest line. New lines arrive while they read, so what

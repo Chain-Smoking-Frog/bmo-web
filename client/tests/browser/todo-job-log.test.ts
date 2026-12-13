@@ -319,6 +319,43 @@ describe.skipIf(!origin || !touchReady())("the TODO row menu's job log", () => {
     }
   }, 90_000);
 
+  test("opens a running job of several stages held on the stage under way, at 1280 and 360", async () => {
+    for (const [width, height] of [[1280, 900], [360, 780]] as const) {
+      const context = await open(width, height, [RUN]);
+      const asked: (string | null)[] = [];
+
+      await context.route(new RegExp(`/api/jobs/${RUN.id}/stages(\\?|$)`), (route) =>
+        route.fulfill({
+          json: {
+            job: RUN.id,
+            stages: (["done", "running"] as const).map((state, at) => ({ n: at + 1, label: `stage-${at + 1}`, seat: null, state, seconds: null, rejections: 0, report: null }))
+          }
+        })
+      );
+      await context.route(new RegExp(`/api/jobs/${RUN.id}/log(\\?|$)`), (route) => {
+        asked.push(new URL(route.request().url()).searchParams.get("stage"));
+
+        return route.fulfill({ json: LOG });
+      });
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
+
+        const mark = page.locator("[data-item-state-log]:visible").first();
+
+        await mark.waitFor({ timeout: 15_000 });
+        await mark.click();
+        await page.getByText("fixture-job-line").waitFor({ state: "visible", timeout: 10_000 });
+        expect([...new Set(asked)]).toEqual(["2"]);
+        expect(await page.locator("[data-work-full-log]:visible").count()).toBe(1);
+      } finally {
+        await context.close();
+      }
+    }
+  }, 90_000);
+
   test("says in the message pill that the job has ended, in either width", async () => {
     const context = await open(900, 810, []);
 

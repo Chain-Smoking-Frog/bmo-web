@@ -2,18 +2,19 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { POLL_INTERVAL_MS } from "../../apps/web/shared/config";
 import { wording } from "../../apps/web/shared/wording";
 import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Route } from "playwright-core";
-import type { AgentList, AgentLogLine, AgentLogPage, ArchivedMessage, JobLine, LiveRun, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
+import type { AgentList, AgentLogLine, AgentLogPage, ArchivedMessage, JobLine, JobStage, LiveRun, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 import type { DraftRead, DraftRow } from "../../apps/web/shared/drafting";
 
 // The work view and what stands in it, as the browser lays it out (docs/web.md, 「The work view」, 「A tool call」,
 // 「The progress stepper」, the TODO modal's tabs and the room screen's record chip): a worker's screen stands its job's
 // work order, its figures, its stages and its flat log, a tool call is one block with its command whole and its
-// result folded past five lines, a work order's stages hold their sub-stages and open the stage dialog with no tab
-// row, the item's tabs stand in one order at both widths, and an answer's record stands its brain, tool and draft
+// result folded past five lines, the log of a job of several stages holds one stage's lines, a work order's stages
+// hold their sub-stages and open the stage dialog with no tab row, the item's tabs stand in one order at both widths, and an answer's record stands its brain, tool and draft
 // marks in one button whose panel holds the round's draft answers and its calls across every run of the round whole.
 // It drives the console tests/support/browser-console.ts stands up, serving what each place reads through the page's
 // own routes; the suite stands up no console, so there it skips.
@@ -155,6 +156,23 @@ async function open(viewport: (typeof WIDTHS)[number]): Promise<BrowserContext> 
   return context;
 }
 
+function stageOf(n: number, state: JobStage["state"]): JobStage {
+  return { n, label: `stage-${n}`, seat: null, state, seconds: null, rejections: 0, report: null };
+}
+
+// What a read of the job's log answers: one line saying which stage was asked, and how full that session stands.
+function stageLog(stage: string | null): AgentLogPage {
+  if (stage === "3") return { lines: [], hasMore: false };
+
+  return {
+    lines: [
+      line(1, "run-b", "text", stage === null ? "fixture-whole-job" : `fixture-stage-${stage}`),
+      line(2, "run-b", "progress", JSON.stringify({ context: { size: 200, used: 100 } }))
+    ],
+    hasMore: false
+  };
+}
+
 async function until<T>(read: () => Promise<T>, holds: (value: T) => boolean, ms = 10_000): Promise<T> {
   const end = Date.now() + ms;
   let value = await read();
@@ -224,6 +242,79 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
         expect(await until(async () => (await result.innerText()).match(/src\/file-\d\.ts/g)?.length ?? 0, (n) => n === 8)).toBe(8);
         await result.getByRole("button", { name: wording("agents.label.result_less") }).click();
         expect(await until(async () => (await result.innerText()).match(/src\/file-\d\.ts/g)?.length ?? 0, (n) => n === 5)).toBe(5);
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+
+    test(`a job's log holds the stage under way and follows it until the reader picks, ${viewport.width}px wide`, async () => {
+      const context = await open(viewport);
+      let states: JobStage["state"][] = ["done", "running", "waiting"];
+      const asked: (string | null)[] = [];
+
+      await context.route(new RegExp(`/api/jobs/${JOB.job}/stages(\\?|$)`), (route) =>
+        route.fulfill({ json: { job: JOB.job, stages: states.map((state, at) => stageOf(at + 1, state)) } })
+      );
+      await context.route(new RegExp(`/api/jobs/${JOB.job}/log(\\?|$)`), (route) => {
+        const stage = new URL(route.request().url()).searchParams.get("stage");
+
+        asked.push(stage);
+
+        return route.fulfill({ json: stageLog(stage) });
+      });
+
+      try {
+        const page = await context.newPage();
+
+        await page.clock.install();
+        await page.goto(`${origin}/agents/${REPOSITORY}`, { waitUntil: "load" });
+
+        const rows = page.locator("[data-work-stages] [data-stage]");
+        const shown = (text: string) => page.locator("[data-agent-log]").getByText(text, { exact: true }).waitFor({ timeout: 20_000 });
+        const press = async (locator: ReturnType<typeof page.locator>) => {
+          if (viewport.phone) await locator.tap();
+          else await locator.click();
+        };
+        // The stages move and the screen's clock reaches its next read of them, which the stepper is waited to show.
+        const moved = async (next: JobStage["state"][]) => {
+          states = next;
+          await page.clock.runFor(POLL_INTERVAL_MS);
+
+          const words = next.map((state) => (state === "waiting" ? "pending" : state));
+
+          expect(await until(async () => await rows.evaluateAll((all) => all.map((one) => one.getAttribute("data-stage"))), (all) => all.join() === words.join())).toEqual(words);
+        };
+
+        await shown("fixture-stage-2");
+        expect([...new Set(asked)]).toEqual(["2"]);
+        expect((await page.locator("[data-work-context]").innerText()).trim()).toBe("50%");
+
+        await moved(["done", "done", "running"]);
+        expect(await until(async () => asked.at(-1), (stage) => stage === "3")).toBe("3");
+
+        // A stage the reader pressed stays, however the work moves on; a finished stage says nothing of how full
+        // the running session stands.
+        await press(rows.nth(0));
+        await shown("fixture-stage-1");
+        expect(await page.locator("[data-work-context]").count()).toBe(0);
+        asked.length = 0;
+        await moved(["done", "running", "waiting"]);
+        await shown("fixture-stage-1");
+        expect(asked.filter((stage) => stage !== "1")).toEqual([]);
+
+        // A stage the work has not come to says it has not started, over a log of its own lines, which are none.
+        await press(rows.nth(2));
+        await page.locator("[data-stage-report]").getByText(wording("agents.message.stage_not_started")).waitFor({ timeout: 10_000 });
+        await page.getByText(wording("agents.status.no_log")).waitFor({ timeout: 10_000 });
+        expect(asked.at(-1)).toBe("3");
+
+        // The whole job stays whole the same way.
+        await press(page.locator("[data-work-full-log]"));
+        await shown("fixture-whole-job");
+        asked.length = 0;
+        await moved(["done", "done", "running"]);
+        expect(await page.locator("[data-stage-report]").count()).toBe(0);
+        expect(asked.filter((stage) => stage !== null)).toEqual([]);
       } finally {
         await context.close();
       }

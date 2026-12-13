@@ -82,20 +82,23 @@ export interface JobStageRead {
   // Whether the first read of the job standing now is out: the place keeps its step heads while it is, and a
   // re-read keeps the stages it already has on the screen.
   asking: Ref<boolean>;
+  // Whether any read of the job standing now has come back, with its stages or with a failure.
+  answered: Ref<boolean>;
   // The second the last read answered, so a stage going now counts on from here with the screen's own clock.
   readAt: Ref<number>;
 }
 
 /**
  * The stages of the job the screen stands, read while it stands one: once as it opens, again the moment the
- * stream says a run, a turn or a job moved, and on the clock while the job runs, since a stage's state, its
- * seconds and its stretch move with no event of their own. A read that cannot answer sets `failed` and leaves the
+ * stream says a run, a turn or a job moved, and on the clock while the job runs, since a stage's state and its
+ * seconds move with no event of their own. A read that cannot answer sets `failed` and leaves the
  * stages already read standing beside it.
  */
 export function useJobStages(jobId: Readonly<Ref<number | null>>, live: Readonly<Ref<boolean>>, everyMs: number = POLL_INTERVAL_MS): JobStageRead {
   const stages = ref<JobStage[]>([]);
   const failed = ref(false);
   const asking = ref(false);
+  const answered = ref(false);
   const readAt = ref(Math.floor(Date.now() / 1000));
 
   async function read(): Promise<void> {
@@ -117,7 +120,10 @@ export function useJobStages(jobId: Readonly<Ref<number | null>>, live: Readonly
     } catch {
       if (jobId.value === job) failed.value = true;
     } finally {
-      if (jobId.value === job) asking.value = false;
+      if (jobId.value === job) {
+        asking.value = false;
+        answered.value = true;
+      }
     }
   }
 
@@ -127,6 +133,7 @@ export function useJobStages(jobId: Readonly<Ref<number | null>>, live: Readonly
       () => {
         stages.value = [];
         failed.value = false;
+        answered.value = false;
         void read();
       },
       { immediate: true }
@@ -138,5 +145,5 @@ export function useJobStages(jobId: Readonly<Ref<number | null>>, live: Readonly
     if (live.value) void read();
   }, everyMs);
 
-  return { stages, failed, asking, readAt };
+  return { stages, failed, asking, answered, readAt };
 }

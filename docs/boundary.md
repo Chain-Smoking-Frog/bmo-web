@@ -984,6 +984,10 @@ for it, and no file or table of that unit is read meanwhile.
   page of one reading asked together rather than one after another, and only for the items the console is about to
   draw or is opening, so a finished row behind a page is never asked about. A call that reaches no agency, or a row it never answered, leaves the item `unread`,
   which is the answer's own code for having read nothing (`docs/web.md`, the TODO panel's section).
+- **One stage's lines of a job.** The console's vendored agency client carries neither the `stage` filter of
+  `GET /log-lines` nor the `stage` a line answers with, so the console asks a job's lines on the agency's address as
+  every unit call is made, with `jobId` and, where the screen stands at one stage, `stage`. An agency that takes no
+  `stage` answers the job's lines whole.
 - **The declarations.** The console's vendored agency client carries no route for a link's declarations, so the
   console asks `GET`/`POST /declarations` and `PATCH`/`DELETE /declarations/{declarationName}` on the agency's address
   as every unit call is made, in the signed-in login's name, and reads its answer field by field: `writable` and
@@ -1077,11 +1081,11 @@ for it, and no file or table of that unit is read meanwhile.
   the work, and may hold no ledger row at all while its turn has published none, so a job's log is read by
   `GET /log-lines?jobId=` and its line, prompt and figures by `GET /jobs/{jobId}`: neither the checkout the ledger
   names the run for nor the seat's own name is a key a screen can hold on to across a job's turns.
-- **No moment narrows a job's lines.** `GET /log-lines` is narrowed by `jobId`, `runId` or `agentName`, by `kinds`,
-  by `before` or `after` a line id and by a `limit`, and by no span of time; `GET /log/agents/{agentName}/lines?at=`
-  does take a moment and holds no job in the read. So where a screen stands at one stage of a job that carried
-  several, its route is given the stage's two moments, and the console server seeks the two lines that stretch
-  stands between out of the job's own line ids (`docs/web.md`, 「Where the log comes from」).
+- **No moment narrows a job's lines.** `GET /log-lines` is narrowed by `jobId`, `runId` or `agentName`, by `stage`,
+  by `kinds`, by `before` or `after` a line id and by a `limit`, and by no span of time;
+  `GET /log/agents/{agentName}/lines?at=` does take a moment and holds no job in the read. So where a screen stands
+  at one stage of a job that carried several, the job's lines are narrowed by the stage each is stamped with
+  (`docs/web.md`, 「Where the log comes from」).
 - **A repository's own log.** The agency writes a run's log under the supervisor or the role it is for, never under
   a repository, so a repository's screen reads its jobs from `GET /jobs?repositoryName=` — a checkout's own name is
   no filter there, so its repository is asked for and that checkout's jobs kept — and the log of a job by its job,

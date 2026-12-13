@@ -506,13 +506,17 @@ describe("a whole agent log opening at its end", () => {
   });
 });
 
-// One co-work stage's log stands a stretch of the job's lines and opens the way the job's whole log does: on the
-// newest page of that stretch, in one read, then a page at a time upward to the stretch's first line and never past
-// either of its ends (docs/web.md, 「The co-work step dialog」). Which page of the stretch a reader holds is the feed's
-// own; where the stretch ends is what the read is carried with on every page.
-describe("a feed standing one stage's stretch of a job", () => {
-  function readsOf(pages: AgentLogPage[]): { path: string; query: Record<string, unknown> }[] {
+// One stage's log stands that stage's lines of the job and opens the way the job's whole log does: on their newest
+// page, in one read, then a page at a time upward (docs/web.md, 「The work view」). Which lines are a stage's is the
+// agency's own stamp on each; the feed's part is that every read it makes asks for that stage.
+describe("a feed standing one stage of a job", () => {
+  test("asks for the stage on every read: the newest page first, then above it and after it", async () => {
     const reads: { path: string; query: Record<string, unknown> }[] = [];
+    const pages: AgentLogPage[] = [
+      { lines: [line({ id: 24, kind: "text", run: "job-77" })], hasMore: true },
+      { lines: [line({ id: 21, kind: "text", run: "job-77" })], hasMore: false },
+      { lines: [line({ id: 30, kind: "text", run: "job-77" })], hasMore: false }
+    ];
 
     Object.assign(globalThis, {
       ref,
@@ -524,90 +528,29 @@ describe("a feed standing one stage's stretch of a job", () => {
       }
     });
 
-    return reads;
-  }
-
-  const STAGE = { job: 77, from: 1_790_000_020, to: 1_790_000_024 };
-  const of = (id: number, kind: AgentLogKind = "text") => line({ id, kind, run: "job-77" });
-
-  test("opens on the stretch's newest page in one read of the opening size, asked by the job alone", async () => {
-    const reads = readsOf([{ lines: [of(24), of(25, "end")], hasMore: true }]);
-    const log = useAgentLog((key) => key, "coder-01", STAGE);
+    const log = useAgentLog((key) => key, "coder-01", { job: 77, stage: 2 });
 
     await log.load();
+    await log.loadOlder();
+    await log.follow();
 
-    // No cursor is asked with: the newest page of the stretch is where the reader lands. Nothing of a run's name
-    // reaches the read, which is the job's, whatever turn of it the ledger has lost.
-    expect(reads).toEqual([{ path: "/api/jobs/77/log", query: { from: STAGE.from, to: STAGE.to, limit: AGENT_LOG_OPENING_SIZE } }]);
-    expect(log.older.value).toBe(true);
-    expect(log.newer.value).toBe(false);
-    expect(log.loading.value).toBe(false);
-  });
-
-  test("reads upward a full page at a time, carried within the same stretch, and stops at its first line", async () => {
-    const reads = readsOf([
-      { lines: [of(24)], hasMore: true },
-      { lines: [of(21), of(23)], hasMore: true },
-      { lines: [of(20, "start")], hasMore: false }
+    // Nothing of a run's name reaches the read, which is the job's, whatever turn of it the ledger has lost.
+    expect(reads).toEqual([
+      { path: "/api/jobs/77/log", query: { stage: 2, limit: AGENT_LOG_OPENING_SIZE } },
+      { path: "/api/jobs/77/log", query: { before: 24, stage: 2, limit: AGENT_LOG_PAGE_SIZE } },
+      { path: "/api/jobs/77/log", query: { after: 24, stage: 2, limit: AGENT_LOG_PAGE_SIZE } }
     ]);
-    const log = useAgentLog((key) => key, "coder-01", STAGE);
-
-    await log.load();
-
-    expect(await log.loadOlder()).toBe(2);
-    expect(reads[1]?.query).toEqual({ before: 24, from: STAGE.from, to: STAGE.to, limit: AGENT_LOG_PAGE_SIZE });
-
-    // The read said nothing stands above, which is the stretch's own first line: nothing else's lines are on offer.
-    expect(await log.loadOlder()).toBe(1);
-    expect(log.older.value).toBe(false);
-    expect(await log.loadOlder()).toBe(0);
-    expect(reads).toHaveLength(3);
-    expect(log.lines.value.map((one) => one.id)).toEqual([20, 21, 23, 24]);
-  });
-
-  test("follows what lands inside an open stretch while its stage runs", async () => {
-    const reads = readsOf([
-      { lines: [of(40)], hasMore: true },
-      { lines: [of(41)], hasMore: false }
-    ]);
-    // A stage whose turn runs on names no close: its part of the log runs to the job's newest line.
-    const log = useAgentLog((key) => key, "coder-01", { job: 77, from: STAGE.from });
-
-    await log.load();
-
-    expect(reads[0]?.query).toEqual({ from: STAGE.from, limit: AGENT_LOG_OPENING_SIZE });
-    expect(await log.follow()).toBe(1);
-    expect(reads[1]?.query).toEqual({ after: 40, from: STAGE.from, limit: AGENT_LOG_PAGE_SIZE });
-  });
-
-  test("carries the stretch's close on every read, so a reader is never walked into the stage after it", async () => {
-    const reads = readsOf([
-      { lines: [of(25, "end")], hasMore: false },
-      { lines: [], hasMore: false }
-    ]);
-    const log = useAgentLog((key) => key, "coder-01", STAGE);
-
-    await log.load();
-
-    // Nothing waits past the line the stage reported, so the reader at the end of it is followed nowhere.
-    expect(await log.follow()).toBe(0);
-    expect(log.newer.value).toBe(false);
-    expect(reads[1]?.query).toEqual({ after: 25, from: STAGE.from, to: STAGE.to, limit: AGENT_LOG_PAGE_SIZE });
+    expect(log.lines.value.map((one) => one.id)).toEqual([21, 24, 30]);
   });
 });
 
 // What a screen's place in a log asks the read for (docs/web.md, 「Where the log comes from」): the job, the run,
-// or the moment, and the stretch of a job's lines a screen standing at one stage of it is held within.
+// or the moment, and the stage a screen standing at one stage of a job is held to.
 describe("the scope a place names", () => {
-  test("is the job alone, and the stretch beside it where the place carries one", () => {
+  test("is the job alone, and the stage beside it where the place names one", () => {
     expect(scopeOfPlace({ job: 12 }, null)).toEqual({ job: 12 });
-    expect(scopeOfPlace({ job: 12, from: 900, to: 1_200 }, null)).toEqual({ job: 12, from: 900, to: 1_200 });
-  });
-
-  test("leaves an end the place holds nothing to ask for", () => {
-    expect(scopeOfPlace({ job: 12, from: 900, to: null }, null)).toEqual({ job: 12, from: 900 });
-    expect(scopeOfPlace({ job: 12, from: null, to: 1_200 }, null)).toEqual({ job: 12, to: 1_200 });
-    expect(scopeOfPlace({ job: 12, from: null, to: null }, null)).toEqual({ job: 12 });
+    expect(scopeOfPlace({ job: 12, stage: null }, null)).toEqual({ job: 12 });
+    expect(scopeOfPlace({ job: 12, stage: 2 }, null)).toEqual({ job: 12, stage: 2 });
   });
 
   test("names no job, and keeps the run the view stands at, for every other place", () => {

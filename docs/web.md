@@ -4488,9 +4488,10 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   3. **The figures are read off the log as it grows** while the job runs: the tool calls are the calls whose result
      has come back, and the tokens are what the job's run has reported spending so far, as 입력, 출력 and 캐시
      읽기 (the job line, above); once the job has ended its own figures stand. 「—」 stands only where no spend is
-     known yet. How full the session stands follows, where its record says. While the log below stands within one
-     stage's lines, these live figures come from the job line alone, since the narrowed read says only what that
-     stage wrote and the head speaks of the job whole.
+     known yet. How full the session stands follows, where its record says. While the log below holds one stage's
+     lines, the calls and the tokens come from the job line alone, since that read says only what the stage wrote
+     and the head speaks of the job whole; how full the session stands is the running session's own, so it stands
+     while the stage held is the one under way.
   4. **The stages** stand at the top of the body, above the log. Where the screen speaks of a job by its number and
      the job's answer holds two or more of them, they are the job's own stages, read from
      `GET /api/jobs/{jobId}/stages` (「Where the log comes from」) and re-read while the job runs: each on the
@@ -4498,19 +4499,20 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      the agent and the model its turn took, the time it took and the times its work was sent back. Elsewhere — the
      job is a co-work item, or the worker laid out a plan of its own — the plan's steps stand, as before. A read of the
      job's stages that fails says so in the stages' place (작업 단계를 불러오지 못했습니다) and stands no other plan in
-     their place. A stage whose kind the console has no word for stands as 기타 단계. Pressing a
-     stage of the job's plan holds it open: its newest report stands in **결과** whole, with who wrote it and when
-     above it, and the log narrows to the stretch of the job's lines that stage wrote, which is what every stage
-     view does (「The co-work step dialog」); **전체 로그**, standing beside the stages' title while one is held
-     open, lets it go and reads the job whole again, as pressing the held-open stage again does. A stage the work
-     has not come to holds open with its result place saying it has not started and the log whole, and so does a
-     stage no read bounds to a stretch of its own — the screen never stands a span it did not get. **결과** is what
-     the stage or the job left — its result, its failure, or why it was skipped. A report whose body holds no letter
-     and no figure — the dash a unit records in place of nothing — has said nothing, and the result place says as
-     much in one line rather than drawing the mark as the account, as the TODO modal's review entries do (the TODO
-     modal's section).
-  5. **로그** — the session's log, flat, a co-work stage's narrowed to that stage's own part of it — the one run's
-     lines where the stage ran outside a job, one stretch of a job's lines where a job carried several stages
+     their place. A stage whose kind the console has no word for stands as 기타 단계. A job of those stages opens
+     **held on one**: the stage under way, else the last one the work has come to, and the view moves with the work
+     from stage to stage. A stage held open stands its newest report in **결과** whole, with who wrote it and when
+     above it, and the log holds that stage's lines alone, both turns of a stage that was sent back among them.
+     Pressing another stage holds that one, and **전체 로그**, standing beside the stages' title while one is held,
+     lets it go and reads the job whole, as pressing the held stage does; what the reader pressed stays until the
+     view speaks of another job. A stage the work has not come to holds open with its result place saying it has
+     not started, over a log with no line. Where the work has come to no stage, and for a job of one stage or a plan
+     of the worker's own, the log reads the job whole. **결과** is what the stage or the job left — its result, its
+     failure, or why it was skipped. A report whose body holds no letter and no figure — the dash a unit records in
+     place of nothing — has said nothing, and the result place says as much in one line rather than drawing the mark
+     as the account, as the TODO modal's review entries do (the TODO modal's section).
+  5. **로그** — the session's log, flat, narrowed to one stage's own part of it where a stage is held — the one run's
+     lines where a co-work stage ran outside a job, the lines stamped with the stage where a job carried several
      (「The co-work step dialog」) — the one part that scrolls. Whoever holds the view may put its own words where
      the log would stand, which is what a step the work has not come to does rather than read the worker's other
      work over it.
@@ -4520,7 +4522,9 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      log stands at its end. They are shown at the first frame they stand at the end in: nothing read or drawn beside
      them — the head, its prompt, its stages, a chip, the rest of the page starting — holds that first paint back, and
      a row that settles its height after it, its markdown or its chip arriving, is followed as anything else that grows
-     in the box is. Nothing reads the log again while that opening read is out: the stream's word and the clock that
+     in the box is. The one read the log does wait for is the first read of the job's stages, where the view stands
+     them, since it says which stage's lines the log holds; the job whole is never drawn first and then replaced.
+     Nothing reads the log again while that opening read is out: the stream's word and the clock that
      follow new lines wait until the log stands, so a slow first answer is never joined by a second, larger one.
      It stays there while anything in the box it scrolls in
      grows — its own lines arriving, the window narrowing, or the head above it standing late, its prompt and its
@@ -4528,8 +4532,8 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      the reader is reading from is then what is held: the page brought in above it and any line settling its height
      after it leave it where it stands, and lines arriving below are read without moving what they read. A 맨 아래로 button standing over the log's foot
      takes the reader back to the end and following again. Where the screen names a place, that decides which end it
-     stands at: a place naming a job opens on the newest line of that job's own lines, within the stretch of them the
-     place names where it carries one, and only a place naming one run of the agent's log or a moment of it opens the
+     stands at: a place naming a job opens on the newest line of that job's own lines, of the one stage where the
+     place names one, and only a place naming one run of the agent's log or a moment of it opens the
      reader at that place — which is what a view opened at an older run of the agent's own screen does. Whoever holds
      the view may say its log opens at its end whatever place it names.
   The view grows with its log wherever it stands and is never squeezed to the box it scrolls in, so the head stays in
@@ -4623,28 +4627,21 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   from there. What lies above a page so read is said to wait, and is read as the reader scrolls up; the run's
   newer lines are read from the run's own lines after the newest one held, and a run read whole from its start, a
   room's turn among them, asks for the lines after none.
-- **A job's log narrowed to a stretch of it is narrowed by line ids the console finds.** A screen standing at one
-  stage of a job that carried several opens the job within a stretch of its lines told in moments (「The co-work
-  step dialog」), and the agency narrows `/log-lines` by `jobId`, a line id and a page size and by no span of time,
-  so the console server turns each moment into the line it stands at: the job's first line written at or after it.
-  Line ids and their moments rise together, so a one-line read of the job's lines at or below the middle of the ids
-  between its first line and its newest says which half the moment falls in, and the stretch halves until the two
-  meet. A moment no line of the job has reached yet answers an empty stretch with nothing waiting past it, and is
-  asked again rather than kept; where a line was found, the answer stands, since a line once written is never
-  rewritten and where a moment stood never moves. A stretch's close is asked as the first line past it, so the
-  lines of its last second stand inside it.
-- **A job's stages, their seats, spans and stretches are answered in one read.** The job modal stands the stages of
-  a job that ran several, and asks them of `GET /api/jobs/{jobId}/stages`: the console server folds the job's own
-  review — the plan's sentence for each stage and, where the agency answers them, the seat each stage's turn took
+- **A stage's lines are read by the stage they are stamped with.** The agency stamps each line of a job with the
+  stage of the job's plan its turn worked (the agency's `docs/run-records.md`, 「Agent log」), and `/log-lines`
+  narrows a job's lines to one stage by it, so a screen standing at one stage of a job that carried several asks for
+  `GET /api/jobs/{jobId}/log?stage=` and every page it reads, older and newer alike, holds that stage's lines alone.
+  A stage that was sent back and ran again holds both of its turns and nothing of the stages that ran between them.
+- **A job's stages, their seats and times are answered in one read.** The job modal stands the stages of a job that
+  ran several, and asks them of `GET /api/jobs/{jobId}/stages`: the console server folds the job's own review — the
+  plan's sentence for each stage and, where the agency answers them, the seat each stage's turn took
   (docs/boundary.md, 「The seat each stage took」) — the spans the job's turns hold on the run ledger, each stamped
-  with the stage it worked, and the item's review — each stage's newest report and its rejections — into one list,
-  and tells each stage the stretch of the job's own lines it wrote, which the screen hands back to the job's log
-  route to stand the reader within that stage's lines alone. Where the ledger stamps no stage, the review's moments
-  bound the stretch — the turn before reported at one end, its own report at the other, and no end while its turn
-  runs on; where neither speaks, or the work has not come to the stage, it is answered with no stretch, and the
-  screen reads the job whole rather than a span the console made up. A job of one stage runs no plan of stages and
-  is answered with none. A run ledger or an item's review that cannot be read fails the whole read with the unit's
-  own refusal; the stages are never answered without the spans and reports only it holds.
+  with the stage it worked, and the item's review — each stage's newest report and its rejections — into one list.
+  Where the ledger stamps no stage, the review's moments bound a stage's time — the turn before reported at one end,
+  its own report at the other, running on while its turn does; where neither speaks, or the work has not come to the
+  stage, it is answered with no time rather than one the console made up. A job of one stage runs no plan of stages
+  and is answered with none. A run ledger or an item's review that cannot be read fails the whole read with the
+  unit's own refusal; the stages are never answered without the times and reports only it holds.
 - **A turn picked up across the agency's restart is logged as it goes.** The agency files what its program's
   record gained while the turn was carried, so the log a screen follows follows that turn rather than standing
   at the last line the process before it wrote. A line of the log marks where the agency takes the turn up, and
@@ -7851,15 +7848,13 @@ Four bounds keep it from growing forever.
   body and a foot fixed under it. It has no tab row: a stage of several tasks opens at the one pressed, each task
   being a sub-stage of the stepper, and the work order and the result stand one under the other.
   - **Its log is that stage's part of the job's lines, and nothing beside it.** One job carrying several stages
-    wrote every one of them into one log under its number, so the dialog opens that job within the stretch of it the
-    item's review says the stage stood between — the turn before its own reported at one end, its own report at the
-    other, and no end at all while its turn runs on (「Where the log comes from」). A reader following a stage that
-    is over is never walked into the stage after it, and one reading the stage now running never reads the stages
-    that went before it.
+    wrote every one of them into one log under its number, each stamped with its stage, so the dialog opens that job
+    at the stage (「Where the log comes from」). A reader following a stage that is over is never walked into the
+    stage after it, and one reading the stage now running never reads the stages that went before it.
   - **It opens on the newest lines of that part**, however long the part is, as the work view's log does
     (「The work view」): the lines above it read a page at a time up to the stage's first line, and a stage still
-    running is followed at its end only while the reader stands there. It opens there whether the stage's lines stand
-    in a job's stretch or in a run of its own (「Where the log comes from」).
+    running is followed at its end only while the reader stands there. It opens there whether the stage's lines are a
+    job's or a run's of their own (「Where the log comes from」).
   - **A stage the work has not come to has no log**, and the dialog says so: **아직 시작 전 · 로그 없음** stands where
     the log would stand, and the head holds no job line over it, since no job has carried the stage. A stage the work
     came to long ago and that was later sent back keeps the part it left in the job it ran in then.
@@ -7899,8 +7894,8 @@ Four bounds keep it from growing forever.
   A step names the job it ran in, so its log is read from the co-work step dialog whatever state the item stands in,
   done and dropped among them, and only that step's part of the job's lines: the newest job the item's review entries
   under that step's stage name (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」), or, for the step
-  now running before any entry stands under it, the item's newest job, and within it the stretch those same entries'
-  moments give the step (「The co-work step dialog」). A step no job has reached names none, and its dialog says it
+  now running before any entry stands under it, the item's newest job, and within it that stage's lines
+  (「The co-work step dialog」). A step no job has reached names none, and its dialog says it
   has not started where its log would stand.
 - **Job 기록** stands on the 진행 tab under the 작업 단계: every job that carried the item, newest first, in every state
   the item stands in, done and dropped among them, since a finished item's work is read here and nowhere else. Each

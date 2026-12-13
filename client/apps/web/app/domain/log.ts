@@ -42,25 +42,24 @@ export interface LogRow {
 // and the room it ran for. A run to open at, and whether the log stands that run's lines alone, as a run's log does;
 // or a moment. A job is opened by its number, which is what its lines carry: no screen has to know the agent, the
 // checkout or the turn's ledger row behind them. Where the screen stands at one stage of a job that ran several, the
-// job carries the stretch of its lines that stage left, in the unix seconds this console keeps.
-export type LogPlace = { job: number; from?: number | null; to?: number | null } | { run: string; only?: boolean } | { at: number; chat?: number };
+// job carries that stage's number, which each of its lines is stamped with.
+export type LogPlace = { job: number; stage?: number | null } | { run: string; only?: boolean } | { at: number; chat?: number };
 
 // Which log one screen reads: an agent's whole log, one run of it, or one job's own lines, and where within them it
 // stands.
 export interface LogScope {
   run?: string | null;
   job?: number | null;
-  from?: number | null;
-  to?: number | null;
+  stage?: number | null;
 }
 
 // The scope a place names, beside the one run's name the lines are kept to where the place names no job.
 export function scopeOfPlace(place: LogPlace | null, only: string | null): LogScope {
   if (place === null || !("job" in place)) return { run: only };
 
-  const { job, from, to } = place;
+  const { job, stage } = place;
 
-  return { job, ...(from === null || from === undefined ? {} : { from }), ...(to === null || to === undefined ? {} : { to }) };
+  return { job, ...(stage === null || stage === undefined ? {} : { stage }) };
 }
 
 export interface AgentLogFeed {
@@ -645,7 +644,7 @@ export async function readRunLines(agent: string, run: string): Promise<AgentLog
 // newest lines as the whole log opens on its own, however long the run has gone, reads the older lines as the reader
 // scrolls up and the newer ones as they come (docs/web.md, the TODO panel's job log entry).
 export function useAgentLog(t: Translate, name: string, scope: LogScope = {}): AgentLogFeed {
-  const { run, job, from, to } = { run: scope.run ?? null, job: scope.job ?? null, from: scope.from ?? null, to: scope.to ?? null };
+  const { run, job, stage } = { run: scope.run ?? null, job: scope.job ?? null, stage: scope.stage ?? null };
   const describe = (error: unknown): string => failureText(error, t("agents.error.log_read_failed"));
 
   const lines = ref<AgentLogLine[]>([]);
@@ -657,9 +656,9 @@ export function useAgentLog(t: Translate, name: string, scope: LogScope = {}): A
 
   // A job's lines are read by the job, whatever agent's log they stand in.
   const path = job === null ? `/api/agents/${encodeURIComponent(name)}/log` : `/api/jobs/${job}/log`;
-  // The stretch of the job's lines this view stands within, carried on every page it asks for, so a reader
-  // following the log is never walked out of the stage it was opened at.
-  const stretch = job === null || (from === null && to === null) ? {} : { ...(from === null ? {} : { from }), ...(to === null ? {} : { to }) };
+  // The stage this view stands at, carried on every page it asks for, so a reader following the log is never shown
+  // another stage's lines.
+  const staged = stage === null ? {} : { stage };
 
   // Each row stays the one in hand while it reads the same, so a line arriving draws its own row and no other.
   const rows = computed<LogRow[]>((before) => sameRowsKept(before, buildLog(lines.value), (row) => row.key));
@@ -697,7 +696,7 @@ export function useAgentLog(t: Translate, name: string, scope: LogScope = {}): A
     // A job's own lines need no run, and reading them by one would lose every turn the job ran before its ledger row.
     const scoped = job === null && run !== null ? { ...query, run } : query;
 
-    return await $fetch<AgentLogPage>(path, { query: { ...scoped, ...stretch, limit } });
+    return await $fetch<AgentLogPage>(path, { query: { ...scoped, ...staged, limit } });
   }
 
   async function load(): Promise<void> {

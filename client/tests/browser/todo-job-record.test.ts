@@ -10,7 +10,8 @@ import type { AgentLogLine, AgentLogPage, ItemRuns, JobStages, TodoBoard, TodoIt
 
 // A finished item's jobs (docs/web.md, the TODO modal's job record): a dropped item stands every job that carried it on
 // its progress tab, each opening its own log — and the job modal that opens stands that job's own stages where its
-// answer holds a plan of them, each pressing open its report and its stretch of the log alone (「The work view」).
+// answer holds a plan of them, opening held on the last one the work came to, each with its report and its lines of
+// the log alone (「The work view」).
 //
 // It drives the console tests/support/browser-console.ts stands up, serving what the dialog reads through the page's
 // own routes; the suite stands up no console, so there it skips.
@@ -42,8 +43,8 @@ const RUNS: ItemRuns = {
   ]
 };
 
-// The two stages of the older job's plan, each with the seat its turn took, its newest report and the stretch of
-// the job's lines it wrote (docs/web.md, 「Where the log comes from」).
+// The two stages of the older job's plan, each with the seat its turn took and its newest report (docs/web.md,
+// 「Where the log comes from」).
 const STAGES: JobStages = {
   job: OLDER,
   stages: [
@@ -54,8 +55,7 @@ const STAGES: JobStages = {
       state: "done",
       seconds: 120,
       rejections: 0,
-      report: { body: "fixture-report-one", actor: "tester", at: NOW - 1_600 },
-      stretch: { from: NOW - 1_800, to: NOW - 1_680 }
+      report: { body: "fixture-report-one", actor: "tester", at: NOW - 1_600 }
     },
     {
       n: 2,
@@ -64,16 +64,16 @@ const STAGES: JobStages = {
       state: "done",
       seconds: 300,
       rejections: 1,
-      report: { body: "fixture-report-two", actor: "tester", at: NOW - 1_300 },
-      stretch: { from: NOW - 1_680, to: NOW - 1_200 }
+      report: { body: "fixture-report-two", actor: "tester", at: NOW - 1_300 }
     }
   ]
 };
 
-function logOf(job: number): AgentLogPage {
+// One line, which says the job it is of and, where the read asks for one, the stage.
+function logOf(job: number, stage: string | null): AgentLogPage {
   const line: AgentLogLine = {
     id: job, agent: AGENT, run: `job-${job}`, chatId: null, at: NOW - 1_000, kind: "text", name: null, tool: null, parent: null,
-    ref: null, state: null, truncated: false, text: `fixture-line-of-${job}`, patches: [], patchesMore: 0
+    ref: null, state: null, truncated: false, text: stage === null ? `fixture-line-of-${job}` : `fixture-line-of-${job}-stage-${stage}`, patches: [], patchesMore: 0
   };
 
   return { lines: [line], hasMore: false };
@@ -124,7 +124,7 @@ async function open(stages: JobStages | null = null, logRequests: string[] = [],
 
     const job = Number(/\/api\/jobs\/(\d+)\/log/.exec(url)![1]);
 
-    return route.fulfill({ json: logOf(job) });
+    return route.fulfill({ json: logOf(job, new URL(url).searchParams.get("stage")) });
   });
   if (stages !== null) {
     await context.route(new RegExp(`/api/jobs/${stages.job}/stages(\\?|$)`), (route) =>
@@ -181,13 +181,15 @@ describe.skipIf(!origin || !touchReady())("a finished item's jobs and steps", ()
       expect(await page.locator("[data-work-stages-failed]:visible").innerText()).toBe(wording("agents.error.job_stages_failed"));
       expect(await page.locator("[data-work-stages]:visible [data-stage]").count()).toBe(0);
       expect(await page.locator("[data-stage-skeleton]:visible").count()).toBe(0);
+      // With no stage to hold, the log reads the job whole.
+      await page.getByText(`fixture-line-of-${OLDER}`, { exact: true }).waitFor({ timeout: 10_000 });
     } finally {
       await context.close();
     }
   }, 60_000);
 
   for (const phone of [false, true]) {
-    test(`the job modal stands the job's own stages, and pressing one reads its report and its lines alone, ${phone ? "at a phone's width" : "on a wide screen"}`, async () => {
+    test(`the job modal opens held on the job's last stage, and pressing one reads its report and its lines alone, ${phone ? "at a phone's width" : "on a wide screen"}`, async () => {
       const logRequests: string[] = [];
       const context = await open(STAGES, logRequests, phone);
 
@@ -221,44 +223,32 @@ describe.skipIf(!origin || !touchReady())("a finished item's jobs and steps", ()
         expect(said).toContain(`${AGENT} · model-y`);
         expect(said).toContain(wording("todo.label.step_rejections", { n: 1 }));
 
-        // Pressing a stage stands its report in the result place and narrows the log to the stretch it wrote —
-        // with a real finger where the context is a phone.
-        if (phone) await rows.nth(1).tap();
-        else await rows.nth(1).click();
-        await page.locator("[data-stage-report]").getByText("fixture-report-two").first().waitFor({ timeout: 10_000 });
-        await page.locator("[data-work-full-log]:visible").waitFor({ timeout: 10_000 });
-        await until(() => logRequests.find((url) => url.includes("from=")) ?? null, (url) => url !== null);
+        // It opens held on the last stage: that stage's report in the result place and its lines alone in the log,
+        // the job never having been read whole on the way there.
+        const report = page.locator("[data-stage-report]");
+        const shown = (stage: number) => page.getByText(`fixture-line-of-${OLDER}-stage-${stage}`, { exact: true }).waitFor({ timeout: 10_000 });
+        const asked = () => logRequests.map((url) => new URL(url).searchParams.get("stage"));
 
-        const params = new URL(logRequests.find((url) => url.includes("from="))!).searchParams;
+        await report.getByText("fixture-report-two").first().waitFor({ timeout: 10_000 });
+        await shown(2);
+        expect([...new Set(asked())]).toEqual(["2"]);
 
-        expect(params.get("from")).toBe(String(NOW - 1_680));
-        expect(params.get("to")).toBe(String(NOW - 1_200));
+        // Pressing another stage reads its report and its lines — with a real finger where the context is a phone.
+        if (phone) await rows.nth(0).tap();
+        else await rows.nth(0).click();
+        await report.getByText("fixture-report-one").first().waitFor({ timeout: 10_000 });
+        await shown(1);
 
-        // The full-log button lets the stage go: its report comes down and the log reads the job whole again.
+        // The full-log button lets the stage go: its report comes down and the log reads the job whole.
         logRequests.length = 0;
         if (phone) await page.locator("[data-work-full-log]:visible").tap();
         else await page.locator("[data-work-full-log]:visible").click();
-        await page.locator("[data-stage-report]").waitFor({ state: "detached", timeout: 10_000 });
-        await until(() => logRequests.length, (n) => n > 0);
-
-        expect(logRequests.some((url) => !url.includes("from="))).toBe(true);
+        await report.waitFor({ state: "detached", timeout: 10_000 });
+        await page.getByText(`fixture-line-of-${OLDER}`, { exact: true }).waitFor({ timeout: 10_000 });
+        expect([...new Set(asked())]).toEqual([null]);
       } finally {
         await context.close();
       }
     }, 90_000);
   }
 });
-
-async function until<T>(read: () => Promise<T> | T, holds: (value: T) => boolean, ms = 10_000): Promise<T> {
-  const end = Date.now() + ms;
-  let value = await read();
-
-  while (!holds(value) && Date.now() < end) {
-    await Bun.sleep(100);
-    value = await read();
-  }
-
-  if (!holds(value)) throw new Error("the wait ran out before the read held");
-
-  return value;
-}
