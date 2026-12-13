@@ -2,15 +2,12 @@ import { markWords, MEDIA_LABELS, MEDIA_MARKS, VOICE_MARK } from "#shared/text-m
 import { PAGING, POLL_INTERVAL_MS, ROUND_FIGURES_AGAIN_MS, ROUND_FIGURES_AT_ONCE, ROUND_FIGURES_UNTIL_MS } from "#shared/config";
 import { chatAgent } from "#shared/agent-names";
 import { onScopeDispose } from "vue";
-import { SKIPPED_STAGE } from "#shared/types";
-import { agentRowName, bmoLabel, otherAnswererOf, defaultAnswererName } from "./agents";
+import { agentRowName, otherAnswererOf, defaultAnswererName } from "./agents";
 import { agentKey, avatarFor, hueOf, pictureMark } from "./avatars";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { runKey } from "./events";
-import { countText } from "./numbers";
 import { dayKey, formatDay } from "bmo-ui/app/domain/time";
 import { roomMissing } from "./room-move";
-import { subjectOf } from "./working";
 
 import type {
   ArchivedMessage,
@@ -204,10 +201,10 @@ export const RUN_JOIN_SECONDS = 600;
 
 // Whether a row joins the run of the row before it (docs/web.md, 「One sender's run is one block」): the
 // same sender on the same side, within a run's join time of it, whatever either carries — words, a
-// picture, an album, a file, a voice — and nothing standing between them. A notice, a turn passed
-// over and the day changing each end the run, and an agent's row never joins a person's, even under one number.
+// picture, an album, a file, a voice — and nothing standing between them. A notice and the day changing each
+// end the run, and an agent's row never joins a person's, even under one number.
 function sameSender(before: FeedItem, next: FeedItem): boolean {
-  if (before.notice || next.notice || before.skipped > 0 || before.look.side !== next.look.side || before.look.role !== next.look.role) {
+  if (before.notice || next.notice || before.look.side !== next.look.side || before.look.role !== next.look.role) {
     return false;
   }
 
@@ -369,9 +366,6 @@ export interface FeedItem {
   // Whether this turn's thinking stands on the room's thinking line rather than under its own row
   // (docs/web.md, the room screen's thinking line). Absent on every row that is not a grouped turn's.
   thinkingGrouped?: boolean;
-  // How many of the chat agent's turns read this message last and ended in silence. The room stands a line
-  // for them under the row, which is not a row of its own and nothing chooses or copies.
-  skipped: number;
   // What the room's record keeps done to the message (docs/web.md, 「What was done to a message」): whether it was
   // deleted, when it was edited and pinned, in unix seconds, and its reactions as the row stands them.
   deleted?: boolean;
@@ -457,19 +451,6 @@ export function reactionViews(
   }
 
   return [...views.values()];
-}
-
-export function skippedTurns(judgements: readonly JudgementMark[]): number {
-  return judgements.filter((judgement) => judgement.stage === SKIPPED_STAGE).length;
-}
-
-// The line standing under a message the chat agent passed over. Silent turns never stand next to each other —
-// each read a message of its own — so the only ones gathered are those over the same message, and
-// those say how many they were. Only the chat agent's turns end in silence, so the line names it.
-export function skippedLine(t: Translate, count: number): string {
-  const subject = subjectOf(t, bmoLabel());
-
-  return count === 1 ? t("room.status.outcome_skipped", { subject }) : t("room.status.outcome_skipped_times", { subject, n: countText(count) });
 }
 
 // What a message carried besides its words, as far as the marks the archive wrote for it go: the
@@ -1541,7 +1522,6 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
     figuring: false,
     pending: { state: held.state, reason: held.reason, sent: held.messageId !== null },
     run: null,
-    skipped: 0,
     notice: false,
     thinking: false
   };
@@ -1624,7 +1604,6 @@ export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): F
     figuring: false,
     pending: null,
     run,
-    skipped: 0,
     notice: false,
     thinking: false
   };
@@ -1766,15 +1745,13 @@ export function buildDays(
 // The archive's messages as the feed's rows, each paired with the judgements made about them. They
 // are built apart from the messages still on their way, so a view keeping them between changes of
 // its own sending hands every row already standing the same row again, and draws none of them anew
-// (docs/web.md, 「What arrives comes in at the end」). A group room stands no line for a turn the chat agent passed
-// over, so its rows count none (docs/web.md, 「A turn the chat agent chose not to answer」).
+// (docs/web.md, 「What arrives comes in at the end」).
 export function archivedRows(
   messages: ArchivedMessage[],
   judgements: Map<ExactMessageId, JudgementMark[]>,
   imageUrlFor: ImageUrlFor,
   avatars: AvatarIndex,
-  mine: readonly number[] = [],
-  skipLines = true
+  mine: readonly number[] = []
 ): FeedItem[] {
   const items: FeedItem[] = [];
   // The row each album of the page stands as, by the album's number. The pictures of one send are
@@ -1798,16 +1775,11 @@ export function archivedRows(
       // Several pictures stand as one album in a bubble, even where the first of them would stand alone.
       gathered.look = { ...gathered.look, variant: "soft" };
       // A turn reads the whole send and is pinned to its last picture, which stands in this row.
-      gathered.skipped += skipLines ? skippedTurns(judgements.get(message.messageId) ?? []) : 0;
       gathered.judgements = [...gathered.judgements, ...(judgements.get(message.messageId) ?? [])];
       continue;
     }
 
     const item = feedItemOf(message, judgements, imageUrlFor, avatars, mine);
-
-    if (!skipLines) {
-      item.skipped = 0;
-    }
 
     if (album !== null && item.imageUrl !== null) {
       item.album = picturesOf(message, imageUrlFor);
@@ -2016,7 +1988,6 @@ function feedItemOf(
     ...(deleted || message.readCount === undefined ? {} : { readCount: message.readCount }),
     pending: null,
     run: null,
-    skipped: skippedTurns(judgements.get(message.messageId) ?? []),
     notice: message.notice === true,
     thinking: !deleted && message.thinking === true,
     ...(message.voicedBy === undefined ? {} : { voice: message.senderName })

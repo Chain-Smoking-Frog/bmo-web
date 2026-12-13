@@ -636,9 +636,6 @@ export interface TurnRoad extends JudgementRoad {
   stage: string;
 }
 
-// A turn that went silent is written down as a judgement of this stage on the message it read.
-export const SKIPPED_STAGE = "skipped";
-
 // A verdict as a room's page carries it: what places it under a message, colours its mark and names its round, and
 // nothing only its card stands (docs/web.md, 「The first frame waits on the messages alone」).
 export interface JudgementMark {

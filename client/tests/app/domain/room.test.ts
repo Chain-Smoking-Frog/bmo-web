@@ -39,7 +39,6 @@ import {
   turnAnswer,
   sideLayout,
   sideOf,
-  skippedLine,
   withoutMediaMark,
   withRoundFigures,
   atFoot,
@@ -135,40 +134,20 @@ describe("an album of pictures", () => {
   });
 });
 
-// A turn the chat agent passed a message over in stands as a line under that message, read off the ending
-// the bot wrote down on it.
-describe("the line under a message the chat agent did not answer", () => {
-  function skip(id: number, messageId: number): Judgement {
-    return { id, chatId: ROOM_ID, messageId: String(messageId), stage: "skipped", verdict: "SKIP", detail: null, createdAt: 1_788_000_010 };
+// A turn that ends in silence is written down on the message it read and shows nothing in the room.
+describe("a message a turn ended on in silence", () => {
+  function judged(id: number, stage: string): Judgement {
+    return { id, chatId: ROOM_ID, messageId: "2", stage, verdict: "SKIP", detail: null, createdAt: 1_788_000_010 };
   }
 
-  function chat(id: number, messageId: number): Judgement {
-    return { ...skip(id, messageId), stage: "chat" };
-  }
-
-  test("stands under the message the silent turn read and no other", () => {
-    const judgements = new Map([["2", [chat(1, 2), skip(2, 2)]], ["3", [chat(3, 3)]]]);
+  test("stays in its sender's run and keeps the ending for a copy to carry", () => {
+    const judgements = new Map([["2", [judged(1, "chat"), judged(2, "skipped")]]]);
     const rows = buildDays(wording, [archived(1, KO.line_117), archived(2, KO.line_117_2), archived(3, KO.line_117_3)], judgements, imageUrl, avatars)
       .flatMap((day) => day.items);
 
-    expect(rows.map((row) => row.skipped)).toEqual([0, 1, 0]);
-    // The ending still rides on the message, so a copy of it carries the record.
+    expect(senderRuns(rows, "day:1").map((run) => run.rows.map((row) => row.messageId))).toEqual([["1", "2", "3"]]);
     expect(copyItemOf(rows[1]!).judgements.map((judgement) => judgement.stage)).toEqual(["chat", "skipped"]);
   });
-
-  test("a silent turn over an album stands under the album's row", () => {
-    const picture = (messageId: number): ArchivedMessage => ({ ...archived(messageId, ""), imagePath: `/kept/${messageId}.jpg`, album: "20" });
-    const rows = buildDays(wording, [picture(20), picture(21), picture(22)], new Map([["22", [skip(1, 22)]]]), imageUrl, avatars)
-      .flatMap((day) => day.items);
-
-    expect(rows.map((row) => [row.messageId, row.skipped])).toEqual([["20", 1]]);
-  });
-
-  test("says the words once, and counts silent turns over the same message", () => {
-    expect(skippedLine(wording, 1)).toBe(wording("room.status.outcome_skipped", { subject: KO.line_134 }));
-    expect(skippedLine(wording, 1_200)).toBe(wording("room.status.outcome_skipped_times", { subject: KO.line_135, n: "1,200" }));
-  });
-
 });
 
 // A voice briefing that speaks a line of the room is a part of that line: it stands on the line's
@@ -1316,17 +1295,15 @@ describe("the room's bars", () => {
 describe("a sender's run", () => {
   const rows = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
 
-  test("gathers one sender's messages in a row and parts at the next sender, a notice or a passed-over turn", () => {
+  test("gathers one sender's messages in a row and parts at the next sender or a notice", () => {
     const said = rows([archived(1, KO.line_836), archived(2, KO.line_836_2), { ...archived(3, KO.line_836_3, "agent-a"), agent: true }, archived(4, KO.line_836_4)]);
     const runs = senderRuns(said, "day:1");
 
     expect(runs.map((run) => run.rows.map((row) => row.messageId))).toEqual([["1", "2"], ["3"], ["4"]]);
     expect(runs.map((run) => run.side)).toEqual(["right", "left", "right"]);
 
-    const passed = senderRuns([{ ...said[0]!, skipped: 1 }, said[1]!], "day:1");
     const notice = senderRuns([said[0]!, { ...said[1]!, notice: true }], "day:1");
 
-    expect(passed.map((run) => run.rows.length)).toEqual([1, 1]);
     expect(notice.map((run) => run.notice)).toEqual([false, true]);
   });
 
@@ -1518,14 +1495,6 @@ describe("the rows kept between changes", () => {
 
     expect(judged[0]).toBe(standing[0]!);
     expect(judged[1]).not.toBe(standing[1]!);
-  });
-
-  test("a group room's rows count no turn passed over, so no line stands under them", () => {
-    const judgements = new Map([["2", [skipped]]]);
-    const counted = (skipLines: boolean) => archivedRows([archived(1, "one"), archived(2, "two")], judgements, imageUrl, avatars, [owner], skipLines).map((row) => row.skipped);
-
-    expect(counted(true)).toEqual([0, 1]);
-    expect(counted(false)).toEqual([0, 0]);
   });
 
   test("a row's place in its run is one object for each place", () => {

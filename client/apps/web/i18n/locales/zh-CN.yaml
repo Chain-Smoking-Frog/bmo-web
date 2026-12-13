@@ -514,7 +514,6 @@ room:
     outcome_run_cut: "{name}的运行被中断，将接着继续。"
     outcome_run_stopped: "已停止{name}的运行。"
     outcome_skipped: "{subject}这次没有回复。"
-    outcome_skipped_times: "{subject}有{n}次没有回复。"
     outcome_waited: "{subject}预计还有后续消息，因此等待了。"
     received_both: "收到{messages}条消息 · {instructions}条静默指令"
     received_instructions: "收到{instructions}条静默指令"

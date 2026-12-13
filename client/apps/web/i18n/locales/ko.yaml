@@ -521,7 +521,6 @@ room:
     outcome_run_cut: "{name}의 실행이 중단되었습니다. 이어서 진행합니다."
     outcome_run_stopped: "{name}의 실행을 중지했습니다."
     outcome_skipped: "{subject} 이번에는 답하지 않았습니다."
-    outcome_skipped_times: "{subject} {n}번 답하지 않았습니다."
     outcome_waited: "{subject} 메시지가 더 이어질 것 같아 기다렸습니다."
     received_both: "메시지 {messages}개 · 조용한 지시 {instructions}개 받음"
     received_instructions: "조용한 지시 {instructions}개 받음"

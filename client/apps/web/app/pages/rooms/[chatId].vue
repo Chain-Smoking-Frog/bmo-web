@@ -330,20 +330,6 @@
                   @remove="removeMessage"
                 />
               </RoomSenderRun>
-
-              <!-- A turn the chat agent passed the run's last message over in stays as a line under it, worded
-                   and placed like the passing reason at the foot: centred, with no photo, so the chat agent is
-                   not seen to have said anything. It is not a row, so nothing chooses, copies or
-                   focuses it. It ends the run, and stands between it and the next. -->
-              <MovingList
-                v-if="lastOf(run).skipped > 0"
-                tag="div"
-                filling="unfolds"
-                :class="['my-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]"
-                :data-skipped="lastOf(run).key"
-              >
-                <p key="said">{{ skippedLine(t, lastOf(run).skipped) }}</p>
-              </MovingList>
             </template>
           </template>
 
@@ -586,7 +572,6 @@ import {
   runPlace,
   senderRuns,
   settledAnswers,
-  skippedLine,
   turnAnswer,
   useHandOver,
   useRoomFeed,
@@ -1551,8 +1536,7 @@ const archived = computed<FeedItem[]>((standing) =>
       // (docs/web.md, 「Which messages stand on the right」). It is this app's own answer rather than the bot's,
       // because the side a message stands on is decided as the row is drawn and a screen that waited on the bot would
       // lay the whole room out on one side and turn it over seconds later, or never while the bot is down.
-      owner.value.senders,
-      !group.value
+      owner.value.senders
     ), lives.value)
   )
 );
@@ -1598,10 +1582,6 @@ watch(
 const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(() =>
   atFoot(t, days.value, roomFeed.newer.value ? [] : runRows.value).map((day) => ({ key: day.key, day, runs: senderRuns(day.items, `day:${day.key}`) }))
 );
-
-function lastOf(run: SenderRun): FeedItem {
-  return run.rows[run.rows.length - 1]!;
-}
 
 // Which rows arrive, read off the rows standing before and after each change (docs/web.md, 「What
 // arrives comes in at the end」). Only rows standing after the last row already there are new at the

@@ -514,7 +514,6 @@ room:
     outcome_run_cut: "{name}'s run was cut and will carry on."
     outcome_run_stopped: "{name}'s run was stopped."
     outcome_skipped: "{subject} didn't answer this time."
-    outcome_skipped_times: "{subject} didn't answer {n} times."
     outcome_waited: "{subject} waited, expecting more messages to follow."
     received_both: "Received {messages} messages · {instructions} quiet instructions"
     received_instructions: "Received {instructions} quiet instructions"
