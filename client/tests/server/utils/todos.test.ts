@@ -166,7 +166,10 @@ const job = standIn("JOB", (asked: Asked) => {
 
     if (held.idsDown && ids !== null) return answer({ code: "service-unavailable", error: "the list answers nothing" }, 503);
 
-    return answer({ items: ids === null ? held.items : held.items.filter((row) => ids.split(",").includes(String(row.id))), more: false });
+    const state = url.searchParams.get("state");
+    const listed = ids === null ? held.items : held.items.filter((row) => ids.split(",").includes(String(row.id)));
+
+    return answer({ items: state === null ? listed : listed.filter((row) => row.state === state), more: false });
   }
 
   if (one !== null) {
@@ -239,7 +242,7 @@ afterEach(() => {
   held.gate = null;
 });
 
-const { readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, readPlaces, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
+const { readBoardRows, readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, readPlaces, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
 const { NO_CONDITIONS } = await import("../../../apps/web/app/domain/todos");
 
 const ids = (rows: { id: number }[]) => rows.map((row) => row.id);
@@ -588,6 +591,17 @@ describe("an item read by its number among its merges", () => {
 
     expect(await readTodoItem(4)).toMatchObject({ done: true, mergedInto: 1 });
     expect((await readTodoItem(1))!.mergedFrom).toEqual([{ id: 4, title: "Item 4", done: true }]);
+  });
+
+  test("several items read at once share one read of the merged list, and only a carrier outside it is read alone", async () => {
+    stand([item(1), item(2), item(3, { state: "done" }), item(4, { state: "merged", mergedInto: 1 }), item(5, { state: "merged", mergedInto: 4 }), item(8, { state: "merged", mergedInto: 3 })]);
+    job.asked.length = 0;
+
+    const rows = await readBoardRows([2, 4, 5, 8]);
+
+    expect(rows.map((row) => [row.item.id, row.list, row.item.mergedIntoTitle])).toEqual([[2, "queue", null], [4, "merged", "Item 1"], [5, "merged", "Item 4"], [8, "done", "Item 3"]]);
+    expect(job.asked.filter((one) => one.path.includes("state=merged"))).toHaveLength(1);
+    expect(job.asked.filter((one) => /^\/items\/\d+$/.test(one.path)).map((one) => one.path).sort()).toEqual(["/items/1", "/items/3"]);
   });
 });
 

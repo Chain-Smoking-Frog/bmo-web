@@ -560,7 +560,7 @@ export async function readTodoItem(id: number): Promise<TodoItem | null> {
       notes.map((note) => note.text).at(-1) ?? null,
       underWay,
       notes.at(-1)?.labels.kind === "stop",
-      await mergesAround(item),
+      await mergesAmong([item]),
       raised
     );
 
@@ -609,35 +609,40 @@ async function titlesOf(ids: readonly number[]): Promise<Map<number, string> | n
   }
 }
 
-// The items several items' merges are read against, read once where any of them is merged or may carry one.
+// The items several items' merges are read against: every merged item, among which those merged into one of them
+// stand, read once for them all, and the items their own merges lead through to the ones carrying them. A merged list
+// that cannot be read leaves the items read alone; a carrier that cannot be read ends that one merge there.
 export async function mergesAmong(items: readonly Item[]): Promise<Items> {
-  const found = new Map<number, Item>();
+  if (items.length === 0) return NO_ITEMS;
+
+  let merged: Item[];
+
+  try {
+    merged = await allItems({ state: "merged" });
+  } catch {
+    return byNumber(items);
+  }
+
+  const found = new Map<number, Item>([...byNumber(merged), ...byNumber(items)]);
 
   for (const item of items) {
-    for (const [id, one] of await mergesAround(item)) found.set(id, one);
+    const seen = new Set<number>([item.id]);
+    let at: Item = item;
+
+    try {
+      while (at.mergedInto !== null && !seen.has(at.mergedInto)) {
+        const next: Item = found.get(at.mergedInto) ?? (await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: at.mergedInto } } })));
+
+        seen.add(next.id);
+        found.set(next.id, next);
+        at = next;
+      }
+    } catch {
+      // The merges read so far stand.
+    }
   }
 
   return found;
-}
-
-// The items one item's merges are read against: every merged item, among which those merged into it stand, and the
-// items its own merges lead through to the one carrying it. A merge that cannot be read leaves the item read alone.
-async function mergesAround(item: Item): Promise<Items> {
-  try {
-    const found = new Map<number, Item>((await allItems({ state: "merged" })).map((one) => [one.id, one]));
-    let at: Item = item;
-
-    found.set(item.id, item);
-
-    while (at.mergedInto !== null && !found.has(at.mergedInto)) {
-      at = await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: at.mergedInto } } }));
-      found.set(at.id, at);
-    }
-
-    return found;
-  } catch {
-    return byNumber([item]);
-  }
 }
 
 /** Several items by their numbers, in number order; a number with no item behind it is left out. */
