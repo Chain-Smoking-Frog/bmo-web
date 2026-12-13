@@ -10375,21 +10375,26 @@ by the agency for them; the console decides none of it.
   seat the reader changed (`· 꺼짐` where they switched it off), 받은 에이전트 · 지금 없음 for a seat that no longer stands,
   and 직접 추가 for an agent of their own. Its controls:
   - **되돌리기**, an icon button on a seat the reader changed or that no longer stands, which puts it back as supplied;
-  - **its settings button**, which opens one form of the agent's road, its switch and the reader's instruction to it,
-    saved by one 저장 that sends what changed, the road whole, a refusal said in the form. The road: 공급자, its first
-    choice 요청한 감독관을 따름
-    and then every provider whose program carries the role's line — one the owner switched off or the reader's
-    chain closed standing disabled too, with its 쓸 수 없는 공급자 mark naming who closed it, whose words follow
-    「A closed provider is read as closed, not as absent」 (the agency's `docs/supply.md`); 모델, the provider's
-    models less any another person owns and any filed under a unit the reader does not stand on, a model the
-    reader's supply does not carry standing disabled with 공급 없음; and 강도 where the model takes
-    levels, 기본 first. 사용, the switch turning the agent on and off; a supplied agent switched off is the reader's own
-    change, so its switch stands disabled while on where the organisation withholds 에이전트 추가·끄기. 내 지침, its own
-    text (below);
+  - **its settings button**, which opens one form of the agent's roads, its switch and the reader's instruction to it,
+    saved by one 저장 that sends what changed, a refusal said in the form. On an agent that stands the form holds
+    **경로** alone, the list a supervisor's settings hold (「Agent management screen」), of this agent's roads, with no
+    road field over it: each road's provider, model, effort, account and advisor, each change sent to
+    `/api/role-agents/{name}/roads` at once without the dialog's save. An agent's list puts no road in use, so it
+    carries no 지금 사용 and no mark: a run goes out on the first road from the top that can answer, and the first is
+    the agent's road, which its row shows. A list emptied leaves the agent following its asker, said as 요청한 감독관을
+    따름. In the field that adds a road, a provider the owner switched off or the reader's chain closed stands
+    disabled with its 쓸 수 없는 공급자 mark naming who closed it, whose words follow 「A closed provider is read as
+    closed, not as absent」 (the agency's `docs/supply.md`), and a model the reader's supply does not carry stands
+    disabled with 공급 없음. A list whose roads the reader may not change stands disabled, with who decided it over it,
+    no drag handle and no road to add. A member changes the roads of an agent filed under their own account whatever
+    sections they hold, and another's answers them as if it did not stand. A seat that no longer stands holds no list
+    but the one road's fields, disabled: 공급자, 모델 and 강도. 사용, the switch turning the agent on and off; a supplied
+    agent switched off is the reader's own change, so its switch stands disabled while on where the organisation
+    withholds 에이전트 추가·끄기. 내 지침, its own text (below);
   - **삭제**, on an agent of the reader's own alone, asked first and disabled while the agent carries a run.
   An agent given of a declaration that holds groups of its settings fixed (the agency's `docs/role-agents.md`, 「The
   agents an account is given」) adds · 조직이 고정함 to where it came from, or · 조직이 일부 고정함 where some groups stay
-  free; its 공급자 · 모델 stands disabled where the roads are fixed, its switch where the switch is, and its built-in
+  free; its 경로 stands disabled where the roads are fixed, its switch where the switch is, and its built-in
   skills and MCP servers where its 스킬·MCP are; the agency
   refuses a change of a fixed group 403 `declared-fixed`, said in the pack's sentence.
   **에이전트 추가** at the group's heading is the one add, a window where the reader first chooses what the agent stands

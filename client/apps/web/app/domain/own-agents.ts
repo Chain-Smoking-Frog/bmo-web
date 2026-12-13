@@ -1,4 +1,21 @@
+import { decidedLine } from "~/domain/chain-decided";
+
 import type { OwnProvider, OwnRoad } from "#shared/own-agents";
+import type { Translate } from "#shared/wording";
+
+// What the reader's own supply allows a road of their own agent to name: every provider with who closed it, and where
+// a provider's models are read, each saying whether their supply carries it.
+export interface RoadSupply {
+  providers: readonly OwnProvider[];
+  modelsUrl: (provider: string) => string;
+}
+
+/** What marks a provider closed to the reader off in a choice, saying who closed it; nothing for one standing open. */
+export function closedMark(t: Translate, provider: OwnProvider | undefined): { disabled?: true; description?: string } {
+  if (provider === undefined || provider.off === null) return {};
+
+  return { disabled: true, description: `${t("own_agents.label.provider_off")} · ${decidedLine(t, provider.offBy) ?? t("org_agents.label.decided_unit")}` };
+}
 
 // A road as one line a person reads (docs/web.md, 「Settings」, the own-agents section; 「System and organisation」, the agents
 // tab): the provider by its label, the model and the effort, joined by middle dots; a road naming none by the words the

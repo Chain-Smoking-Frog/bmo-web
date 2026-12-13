@@ -3720,6 +3720,7 @@ agents:
     provider_addresses_line: "同時リクエストを空にすると制限はありません。"
     provider_delete_confirm: "このプロバイダーを削除しますか?"
     roads_hint: "使用中の経路で先に実行し、その経路が使えないときは残りを上から使います。\n「今すぐ使う」を押しても順番は変わりません。"
+    agent_roads_hint: "上から順に、使える最初の経路で実行します。"
     account_secret_hint: "シークレットストアにキーを保存した名前です。キー自体はここに入力しません。"
     account_workspace_hint: "空のままにすると、キーの既定のワークスペースで使います。"
     account_owner_hint: 選んだ組織のアカウントになります。

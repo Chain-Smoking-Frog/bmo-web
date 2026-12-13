@@ -595,39 +595,65 @@ export async function removeRole(name: string, madeFor: H3Event): Promise<void> 
   await agencyCall(agency(madeFor).DELETE("/roles/{roleName}", { params: { path: { roleName: name } } }), { codes: ROLE_REMOVAL_CODES });
 }
 
-/** The roads a supervisor holds after the change, as the agency answered it. */
+// A change of a person's own agent's roads the agency refuses is said in the words a person's own agents are: a seat
+// given of a fixed declaration, and a road choice their organisation withholds. An advisor it refuses is answered with
+// no field, its sentence beginning `advisor: ` (the agency's `docs/api.md`, 「roles」).
+const AGENT_ROAD_CODES: Readonly<Record<string, string>> = {
+  "advisor-refused": "agents.error.advisor_refused",
+  "declared-fixed": "own_agents.error.fixed",
+  "road-choice-withheld": "own_agents.error.road_withheld"
+};
+const ADVISOR_REFUSED = "advisor: ";
+
+function agentRoadRefusal(body: RefusalBody): RefusalBody {
+  return body.error?.startsWith(ADVISOR_REFUSED) === true ? { ...body, code: "advisor-refused", field: "advisor" } : body;
+}
+
+/** Where a change of a row's roads goes: an agent's or a supervisor's list (the agency's `docs/role-agents.md`,
+ * 「An agent's roads」, and its `docs/supervisors.md`). */
+export type RoadsHolder = { kind: "agent"; name: string } | { kind: "supervisor"; name: string };
+
+/** The roads a holder holds after the change, as the agency answered it, and the place of the one in use, null for
+ * an agent's list, which puts no road in use. */
 export interface RoadsChanged {
   roads: AgentRoadView[];
-  roadInUse: number;
+  roadInUse: number | null;
 }
 
-const roadsChangedOf = (supervisor: Supervisor): RoadsChanged => ({ roads: agentRoadsOf(supervisor.roads), roadInUse: supervisor.roadInUse });
+const roadsChangedOf = (row: Pick<Supervisor, "roads"> & { roadInUse?: number }): RoadsChanged => ({ roads: agentRoadsOf(row.roads), roadInUse: row.roadInUse ?? null });
 
-/** One road added to a supervisor's list at `position`, last where none is named (the agency's
- * `docs/supervisors.md`). */
-export async function addRoad(name: string, road: Schemas["RoadAdd"], madeFor?: H3Event): Promise<RoadsChanged> {
-  const answer = await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads", { params: { path: { supervisorName: name } }, body: road }), { fields: ROAD_REFUSALS });
+/** One road added to a holder's list at `position`, last where none is named. */
+export async function addRoad(holder: RoadsHolder, road: Schemas["RoadAdd"], madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = holder.kind === "agent"
+    ? await agencyCall(agency(madeFor).POST("/role-agents/{agentName}/roads", { params: { path: { agentName: holder.name } }, body: road }), { codes: AGENT_ROAD_CODES, refusal: agentRoadRefusal })
+    : await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads", { params: { path: { supervisorName: holder.name } }, body: road }), { fields: ROAD_REFUSALS });
 
   return roadsChangedOf(answer);
 }
 
-/** The road at `position` of a supervisor's list changed by the fields named. */
-export async function changeRoad(name: string, position: number, change: Schemas["RoadChange"], madeFor?: H3Event): Promise<RoadsChanged> {
-  const answer = await agencyCall(agency(madeFor).PATCH("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: name, position } }, body: change }), { fields: ROAD_REFUSALS });
+/** The road at `position` of a holder's list changed by the fields named. */
+export async function changeRoad(holder: RoadsHolder, position: number, change: Schemas["RoadChange"], madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = holder.kind === "agent"
+    ? await agencyCall(agency(madeFor).PATCH("/role-agents/{agentName}/roads/{position}", { params: { path: { agentName: holder.name, position } }, body: change }), { codes: AGENT_ROAD_CODES, refusal: agentRoadRefusal })
+    : await agencyCall(agency(madeFor).PATCH("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: holder.name, position } }, body: change }), { fields: ROAD_REFUSALS });
 
   return roadsChangedOf(answer);
 }
 
-/** The road at `position` of a supervisor's list removed. */
-export async function removeRoad(name: string, position: number, madeFor?: H3Event): Promise<RoadsChanged> {
-  const answer = await agencyCall(agency(madeFor).DELETE("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: name, position } } }));
+/** The road at `position` of a holder's list removed. */
+export async function removeRoad(holder: RoadsHolder, position: number, madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = holder.kind === "agent"
+    ? await agencyCall(agency(madeFor).DELETE("/role-agents/{agentName}/roads/{position}", { params: { path: { agentName: holder.name, position } } }), { codes: AGENT_ROAD_CODES })
+    : await agencyCall(agency(madeFor).DELETE("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: holder.name, position } } }));
 
   return roadsChangedOf(answer);
 }
 
-/** The road at `position` of a supervisor's list moved to `to`. */
-export async function moveRoad(name: string, position: number, to: number, madeFor?: H3Event): Promise<RoadsChanged> {
-  const answer = await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads/{position}/move", { params: { path: { supervisorName: name, position } }, body: { to } }));
+/** The road at `position` of a holder's list moved to `to`. */
+export async function moveRoad(holder: RoadsHolder, position: number, to: number, madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = holder.kind === "agent"
+    ? await agencyCall(agency(madeFor).POST("/role-agents/{agentName}/roads/{position}/move", { params: { path: { agentName: holder.name, position } }, body: { to } }), { codes: AGENT_ROAD_CODES })
+    : await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads/{position}/move", { params: { path: { supervisorName: holder.name, position } }, body: { to } }));
 
   return roadsChangedOf(answer);
 }

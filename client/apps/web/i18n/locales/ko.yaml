@@ -3721,6 +3721,7 @@ agents:
     provider_addresses_line: "동시 요청을 비워 두면 제한이 없습니다."
     provider_delete_confirm: "이 공급자를 삭제할까요?"
     roads_hint: "지금 사용 중인 경로로 먼저 실행하고, 그 경로가 막히면 나머지를 위에서부터 씁니다.\n지금 사용을 눌러도 순서는 바뀌지 않습니다."
+    agent_roads_hint: "위에서부터 쓸 수 있는 첫 경로로 실행합니다."
     account_secret_hint: "비밀 저장소에 키를 저장한 이름입니다. 키 자체는 여기에 입력하지 않습니다."
     account_workspace_hint: "비워 두면 키의 기본 워크스페이스에서 씁니다."
     account_owner_hint: 고른 조직의 계정이 됩니다.

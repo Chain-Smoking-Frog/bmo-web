@@ -2,7 +2,7 @@ import { withoutBase } from "ufo";
 
 import { shareRead } from "bmo-ui/shared/console-manifest";
 
-import { agency, agencyCall } from "../utils/agency";
+import { agency, agencyCall, rowIsOwn } from "../utils/agency";
 import { relayedRest } from "../utils/bundle-relay";
 import { job, jobCall } from "../utils/job";
 import { itemOfAccount } from "../utils/todo-reach";
@@ -88,6 +88,15 @@ export default defineEventHandler(async (event) => {
   // own, whatever sections they hold: the agents tab at their own node is that table (docs/web.md, 「System and
   // organisation」, the agents tab). The agency judges every change by the account it is filed under.
   if (id !== undefined && (await ownSupervisorRoute(event.method, path, Number(id)))) {
+    event.context.routeScope = "user";
+
+    return;
+  }
+
+  // A person changes the roads of a role agent filed under their own account, whatever sections they hold: its
+  // settings at their own node list them (docs/web.md, 「System and organisation」, the agents tab). The agency judges
+  // every change by that account and the delegation chain.
+  if (key !== null && (await ownRoleAgentRoads(path, key))) {
     event.context.routeScope = "user";
 
     return;
@@ -225,6 +234,13 @@ async function ownAgentRead(path: string, reader: number): Promise<boolean> {
   const supervisors = await readSupervisors().catch(() => []);
 
   return supervisors.some((supervisor) => supervisor.name === agent && supervisor.ownerAccount === reader);
+}
+
+// Whether a route changes a road of a role agent filed under the reader's account.
+async function ownRoleAgentRoads(path: string, reader: string): Promise<boolean> {
+  const name = /^\/api\/role-agents\/([^/]+)\/roads(?:\/.*)?$/.exec(path)?.[1];
+
+  return name !== undefined && (await rowIsOwn("/role-agents", decodeURIComponent(name), reader));
 }
 
 // Whether a route is the list of supervisors, narrowed by its route to the reader's own alone, or a read or a change

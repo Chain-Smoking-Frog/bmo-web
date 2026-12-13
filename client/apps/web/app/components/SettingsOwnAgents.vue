@@ -216,9 +216,11 @@
         :models-url="(provider: string) => `/api/account/own-agents/models/${encodeURIComponent(provider)}`"
         :road-disabled="!rowFor.agent.held || !view.road.allowed || holds(rowFor.agent, 'roads')"
         :road-note="rowFor.agent.held ? roadLocked : null"
+        :road-list="rowFor.agent.held ? { url: `/api/role-agents/${encodeURIComponent(rowFor.agent.name)}/roads`, roads: rowFor.agent.roads } : null"
         :switches="rowSwitches(rowFor.agent)"
         :instruction="instructions === null ? null : { held: instructions.agents[rowFor.agent.name] ?? null, allowed: instructions.allowed.allowed, most: instructions.mostCharacters }"
         :save="saveRow"
+        @roads-changed="void read()"
       />
 
       <!-- Every agent's instruction, typed as one text; an empty text leaves none. -->
@@ -587,7 +589,8 @@ function saveHolder(saved: AttachmentHolder): void {
 
 // The row whose settings stand open: a supervisor's in its own dialog, an agent's in the form of its road, its switch
 // and the reader's instruction to it.
-const rowFor = ref<{ role: OwnRoleView; agent: OwnAgentView } | null>(null);
+const rowAt = ref<string | null>(null);
+const rowFor = computed(() => agentRows.value.find((row) => row.agent.name === rowAt.value) ?? null);
 const rowOpen = ref(false);
 
 function openSettings(row: Row): void {
@@ -598,7 +601,7 @@ function openSettings(row: Row): void {
     return;
   }
 
-  rowFor.value = { role: row.role, agent: row.agent };
+  rowAt.value = row.agent.name;
   rowOpen.value = true;
 }
 

@@ -4,6 +4,7 @@ import { wording } from "#shared/wording";
 
 import { setChainValue } from "./account-service";
 import { agencyRoute } from "./agency";
+import { agentRoadsOf } from "./axes";
 import { fail } from "./fail";
 import { unitNamed } from "./chain-names";
 
@@ -61,7 +62,7 @@ interface AgencyRoad {
 
 interface AgencyAgent {
   name?: unknown;
-  agent?: { label?: unknown; provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; carries?: unknown } | null;
+  agent?: { label?: unknown; provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; carries?: unknown; roads?: Parameters<typeof agentRoadsOf>[0] } | null;
   supplied?: { road?: AgencyRoad | null; from?: unknown; editable?: unknown; fixed?: unknown } | null;
   changed?: unknown;
 }
@@ -128,6 +129,7 @@ async function agentOf(value: AgencyAgent, name: (link: unknown) => Promise<Deci
     label: textOf(agent?.label),
     held: agent !== null,
     road: agent === null ? roadOf(supplied?.road) : roadOf(agent),
+    roads: agentRoadsOf(agent?.roads),
     enabled: agent === null ? false : agent.enabled !== false,
     carries: agent?.carries === true,
     // A seat no link named is the platform's own rule.

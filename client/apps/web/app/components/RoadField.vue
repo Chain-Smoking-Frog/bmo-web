@@ -102,6 +102,7 @@
     <p v-if="outsideProvider !== null" role="note" class="whitespace-pre-line break-words break-keep text-sm text-warning">{{ $t("agents.message.road_outside_owner", { provider: outsideProvider }) }}</p>
     <p v-if="staleText !== ''" class="text-sm text-muted">{{ staleText }}</p>
     <p v-if="models.failure !== null" role="alert" class="break-words text-sm text-error">{{ models.failure }}</p>
+    <p v-if="supplyFailure !== ''" role="alert" class="break-words text-sm text-error">{{ supplyFailure }}</p>
   </div>
 </template>
 
@@ -109,9 +110,12 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
+import { closedMark } from "~/domain/own-agents";
 import { advisorChoices, advisorElsewhere, advisorPicked, advisorShown, ceilingDefault, effortChoices, markedDefault, thinkingDefault, useProviderModels, useProviders } from "~/domain/axes";
 
 import type { RoadView } from "#shared/axes";
+import type { OwnModel } from "#shared/own-agents";
+import type { RoadSupply } from "~/domain/own-agents";
 
 interface Props {
   // The line the supervisor's program carries, which a provider's program must carry to be offered.
@@ -125,9 +129,11 @@ interface Props {
   runsAsOwner?: boolean;
   // Whether the road may name none and follow the supervisor that asks it, as a role's agent may.
   follows?: boolean;
+  // What the reader's supply allows, where the road is their own agent's.
+  supply?: RoadSupply | null;
 }
 
-const props = withDefaults(defineProps<Props>(), { whole: true, refusal: null, disabled: false, runsAsOwner: false, follows: false });
+const props = withDefaults(defineProps<Props>(), { whole: true, refusal: null, disabled: false, runsAsOwner: false, follows: false, supply: null });
 // A road whose provider is empty names none: not yet, or, where it may follow, none at all.
 const road = defineModel<RoadView>({ required: true });
 
@@ -154,8 +160,34 @@ const providerItems = computed(() => [
   ...(props.follows ? [{ label: t("agents.label.agent_follows"), value: FOLLOWS }] : []),
   ...(providers.value ?? [])
     .filter((one) => one.lines.length === 0 || one.lines.includes(props.line))
-    .map((one) => ({ label: one.label, value: one.name, ...(one.reason === null ? {} : { description: one.reason }) }))
+    .map((one) => ({
+      label: one.label,
+      value: one.name,
+      ...(one.reason === null ? {} : { description: one.reason }),
+      ...closedMark(t, props.supply?.providers.find((own) => own.name === one.name))
+    }))
 ]);
+
+// The models the reader's supply carries, by the provider picked, where the road is their own agent's.
+const carried = reactive(new Map<string, Set<string>>());
+const supplyFailure = ref("");
+
+watch(() => road.value.provider, async (name) => {
+  if (props.supply === null || name === "" || carried.has(name)) return;
+
+  supplyFailure.value = "";
+
+  try {
+    const read = await $fetch<OwnModel[]>(props.supply.modelsUrl(name));
+
+    carried.set(name, new Set(read.filter((one) => one.supplied).map((one) => one.id)));
+  } catch (error) {
+    supplyFailure.value = failureText(error, t("agents.error.provider_models_read_failed"));
+  }
+}, { immediate: true });
+
+// Whether the reader's supply keeps a model of the provider picked from them.
+const withheld = (model: string): boolean => carried.get(road.value.provider)?.has(model) === false;
 
 const providerShown = computed(() => (road.value.provider !== "" ? road.value.provider : props.follows ? FOLLOWS : undefined));
 
@@ -180,10 +212,10 @@ function pickModel(model: string): void {
   change({ model, effort: keptEffort(model), advisor: null });
 }
 
-watch(() => `${road.value.provider}:${road.value.model}:${models.value.view === null ? 0 : 1}`, () => {
-  if (road.value.provider === "" || road.value.model !== "") return;
+watch(() => `${road.value.provider}:${road.value.model}:${models.value.view === null ? 0 : 1}:${carried.has(road.value.provider)}`, () => {
+  if (road.value.provider === "" || road.value.model !== "" || (props.supply !== null && !carried.has(road.value.provider))) return;
 
-  const first = models.value.view?.models.find((one) => one.inService !== false);
+  const first = models.value.view?.models.find((one) => one.inService !== false && !withheld(one.id));
 
   if (first !== undefined) change({ model: first.id });
 });
@@ -191,7 +223,12 @@ watch(() => `${road.value.provider}:${road.value.model}:${models.value.view === 
 // The models the provider holds, the catalogue's superseded generations marked; one the road names that the list does
 // not carry still stands as its own choice.
 const modelItems = computed(() => {
-  const items = (models.value.view?.models ?? []).map((one) => ({ label: one.id, value: one.id, ...(one.inService === false ? { description: t("agents.label.model_superseded") } : {}) }));
+  const items = (models.value.view?.models ?? []).map((one) => ({
+    label: one.id,
+    value: one.id,
+    ...(one.inService === false ? { description: t("agents.label.model_superseded") } : {}),
+    ...(withheld(one.id) ? { disabled: true, description: t("own_agents.label.not_supplied") } : {})
+  }));
 
   return road.value.model === "" || items.some((one) => one.value === road.value.model) ? items : [{ label: road.value.model, value: road.value.model }, ...items];
 });

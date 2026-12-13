@@ -1844,18 +1844,51 @@ async function withheldModelsAnswer(path: string, request: Request): Promise<Res
 // agency refuses their changes of, and a seeker seat the platform declares; the
 // producer role turned off by the company; adding agents and choosing roads allowed, their own instructions withheld
 // by the company, a unit the account service does not hold. Every change is kept in the stand-in for the next read.
+// An agent holds its road first and those after it, each with its advisor (the agency's `docs/api.md`, 「roles」).
+type OwnStandInRoad = { provider: string; model: string; effort: string | null; advisor?: string | null };
 const OWN = {
-  agents: new Map<string, { role: string; label?: string; road: { provider: string; model: string; effort: string | null } | null; enabled: boolean; supplied: boolean }>(),
+  agents: new Map<string, { role: string; label?: string; road: OwnStandInRoad | null; advisor?: string | null; then?: OwnStandInRoad[]; enabled: boolean; supplied: boolean }>(),
   all: "Answer in short lines." as string | null,
   made: 0
 };
-const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; from: string | null; fixed?: string[] }> = {};
+const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; then?: OwnStandInRoad[]; from: string | null; fixed?: string[] }> = {};
 
 function ownSeat(account: string, role: string): string {
   return `${role}-u${account}`;
 }
 
+function ownRoads(name: string): OwnStandInRoad[] {
+  const held = OWN.agents.get(name);
+
+  if (held === undefined || held.road === null) return [];
+
+  return [{ ...held.road, advisor: held.advisor ?? null }, ...(held.then ?? [])].map((road) => ({ ...road, advisor: road.advisor ?? null }));
+}
+
 async function ownAgentsAnswer(path: string, request: Request): Promise<Response | null> {
+  // One road of a person's agent added, given another advisor, moved or removed, the changes of the settings' road list
+  // the file makes. A list emptied leaves the agent following its asker.
+  const road = /^\/role-agents\/([^/]+)\/roads(?:\/(\d+)(\/move)?)?$/.exec(path);
+  const owned = road === null ? undefined : OWN.agents.get(decodeURIComponent(road[1]!));
+
+  if (road !== null && owned !== undefined) {
+    const name = decodeURIComponent(road[1]!);
+    const body = (request.method === "DELETE" ? {} : await request.json()) as Partial<OwnStandInRoad> & { to?: number };
+    const roads = ownRoads(name);
+    const at = Number(road[2]);
+
+    if (road[2] === undefined) roads.push({ provider: body.provider!, model: body.model!, effort: body.effort ?? null, advisor: body.advisor ?? null });
+    else if (request.method === "DELETE") roads.splice(at, 1);
+    else if (road[3] === undefined) roads[at] = { ...roads[at]!, advisor: body.advisor };
+    else roads.splice(body.to!, 0, ...roads.splice(at, 1));
+
+    const [first, ...then] = roads;
+
+    Object.assign(owned, { road: first === undefined ? null : { provider: first.provider, model: first.model, effort: first.effort }, advisor: first?.advisor, then });
+
+    return Response.json({ name, roads: ownRoads(name) });
+  }
+
   const asked = /^\/own-(agents|instructions)\/(\d+)(?:\/(.*))?$/.exec(path);
 
   if (asked === null) return null;
@@ -1873,7 +1906,9 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     OWN_SUPPLIED[ownSeat(account!, "scout")] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["roads", "switch", "instructions", "extensions", "settings"] };
     // A second seat of a declaration that holds only its switch fixed, leaving its road the reader's.
     OWN_SUPPLIED[`${ownSeat(account!, "scout")}-2`] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["switch"] };
-    for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, enabled: true, supplied: true });
+    // The worker seat holds a second road, on a provider that takes no advisor.
+    OWN_SUPPLIED[worker]!.then = [{ provider: "deepseek", model: "deepseek-flash", effort: null }];
+    for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, then: seat.then, enabled: true, supplied: true });
   }
 
   const view = (name: string) => {
@@ -1883,7 +1918,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
 
     return {
       name,
-      agent: held === undefined ? null : { name, label: held.label ?? null, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, carries: false, roads: [] },
+      agent: held === undefined ? null : { name, label: held.label ?? null, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, carries: false, roads: ownRoads(name) },
       supplied: supplied === undefined ? null : { road: supplied.road, from: supplied.from, declaration: `${supplied.role}-n${company}`, editable: (supplied.fixed ?? []).length === 0, fixed: supplied.fixed ?? [] },
       changed
     };
@@ -1942,7 +1977,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     const supplied = OWN_SUPPLIED[name];
 
     if (supplied === undefined) return Response.json({ code: "not-supplied", error: "no seat" }, { status: 404 });
-    OWN.agents.set(name, { role: supplied.role, road: supplied.road, enabled: true, supplied: true });
+    OWN.agents.set(name, { role: supplied.role, road: supplied.road, then: supplied.then, enabled: true, supplied: true });
 
     return Response.json(view(name));
   }

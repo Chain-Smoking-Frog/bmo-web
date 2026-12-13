@@ -73,20 +73,26 @@ async function rowIsUnits(root: string, name: string): Promise<boolean> {
   return typeof held.ownerUnit === "number" || typeof held.unit === "number";
 }
 
+// The part whose rows the agency answers in a list alone, serving no read of one (its `docs/api.md`, 「roles」).
+const LISTED_ROWS = "/role-agents";
+
 // The row an agent management route names, read as the deployment's own; none where the agency does not answer it.
 async function rowOf(root: string, name: string): Promise<Record<string, unknown>> {
   const unit = unitAt("AGENCY");
 
   if (unit === null) return {};
 
-  const answer = await roadFetch(`${unit.address}${root}/${encodeURIComponent(name)}`, { headers: { ...unitHeaders(unit), accept: "application/json" } }).catch(() => null);
-  const row: unknown = answer?.ok === true ? await answer.json().catch(() => null) : null;
+  const listed = root === LISTED_ROWS;
+  const path = listed ? root : `${root}/${encodeURIComponent(name)}`;
+  const answer = await roadFetch(`${unit.address}${path}`, { headers: { ...unitHeaders(unit), accept: "application/json" } }).catch(() => null);
+  const body: unknown = answer?.ok === true ? await answer.json().catch(() => null) : null;
+  const row = listed ? (body as { items?: { name?: unknown }[] } | null)?.items?.find((one) => one.name === name) : body;
 
   return row !== null && typeof row === "object" ? (row as Record<string, unknown>) : {};
 }
 
-// Whether the row an agent management route names is filed under the person's own account.
-async function rowIsOwn(root: string, name: string, key: string): Promise<boolean> {
+/** Whether the row an agent management route names is filed under the person's own account. */
+export async function rowIsOwn(root: string, name: string, key: string): Promise<boolean> {
   const held = await rowOf(root, name);
 
   return held.ownerAccount !== null && held.ownerAccount !== undefined && String(held.ownerAccount) === key;

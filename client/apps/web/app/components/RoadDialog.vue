@@ -1,14 +1,20 @@
 <template>
   <!-- One agent's settings in its own form, opened from its row's settings button (docs/web.md, 「Settings」, the own-agents
-       section; 「System and organisation」, the agents tab): its road — the first choice names no road, the one the screen
-       says that stands for, then every provider whose program carries the agent's line, one the owner or the reader's
-       chain has closed standing disabled with who closed it; under a provider its model, a model the reader's supply
-       does not carry standing disabled with why, and its effort where the model takes levels — then the switches its
-       row holds, a group of them under its title, and, where the row has one, the reader's own instruction to it. One save sends what changed, the road
-       whole, and a refusal stands under the form. -->
+       section; 「System and organisation」, the agents tab). For an agent that stands, its road list alone, as a
+       supervisor's settings hold one, each change of which is saved at once. Where there is no list, its road — the
+       first choice names no road, the one the screen says that stands for, then every provider whose program carries the
+       agent's line, one the owner or the reader's chain has closed standing disabled with who closed it; under a provider
+       its model, a model the reader's supply does not carry standing disabled with why, and its effort where the model
+       takes levels. Then the switches its row holds, a group of them under its title, and, where the row has one, the
+       reader's own instruction to it. One save sends what changed, the road whole, and a refusal stands under the
+       form. -->
   <SettingsDialog v-model:open="open" :title="props.title" :description="props.description" :dirty="changed">
     <form :id="formId" class="flex flex-col gap-4" data-road-dialog @submit.prevent="void save()">
-      <UFormField :label="$t('agents.label.agent_provider')" name="provider" :description="props.roadNote ?? undefined">
+      <template v-if="props.roadList !== null">
+        <p v-if="props.roadNote !== null" class="whitespace-pre-line break-keep text-sm text-muted">{{ props.roadNote }}</p>
+        <AgentRoads :url="props.roadList.url" :line="props.line" :roads="props.roadList.roads" :disabled="props.roadDisabled" :empty-text="props.noneLabel" :supply="{ providers: props.providers, modelsUrl: props.modelsUrl }" @changed="emit('roadsChanged')" />
+      </template>
+      <UFormField v-else :label="$t('agents.label.agent_provider')" name="provider" :description="props.roadNote ?? undefined">
         <ChoiceSelect
           :model-value="draft.provider === '' ? NONE : draft.provider"
           :items="providerItems"
@@ -20,7 +26,7 @@
           @update:model-value="(value: string) => pickProvider(value)"
         />
       </UFormField>
-      <div v-if="draft.provider !== ''" class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
+      <div v-if="props.roadList === null && draft.provider !== ''" class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
         <UFormField :label="$t('common.label.model')" name="model" class="min-w-0 sm:flex-1">
           <ChoiceSelect
             :model-value="draft.model === '' ? undefined : draft.model"
@@ -94,9 +100,9 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { decidedLine } from "~/domain/chain-decided";
-import { switchSections } from "~/domain/own-agents";
+import { closedMark, switchSections } from "~/domain/own-agents";
 
+import type { AgentRoadView } from "#shared/axes";
 import type { OwnModel, OwnProvider, OwnRoad } from "#shared/own-agents";
 import type { RowChanges, RowSwitch } from "~/domain/own-agents";
 
@@ -115,6 +121,9 @@ interface Props {
   // Whether the road stands read only, and the line saying who decided so.
   roadDisabled?: boolean;
   roadNote?: string | null;
+  // The agent's roads and where their changes go, in the place of the one road's fields; none for a road that is no
+  // standing agent's.
+  roadList?: { url: string; roads: AgentRoadView[] } | null;
   switches?: RowSwitch[];
   // The reader's own instruction to the agent, where the row holds one.
   instruction?: { held: string | null; allowed: boolean; most: number } | null;
@@ -122,8 +131,10 @@ interface Props {
   save: (changes: RowChanges) => Promise<void>;
 }
 
-const props = withDefaults(defineProps<Props>(), { description: undefined, roadDisabled: false, roadNote: null, switches: () => [], instruction: null });
+const props = withDefaults(defineProps<Props>(), { description: undefined, roadDisabled: false, roadNote: null, roadList: null, switches: () => [], instruction: null });
 const open = defineModel<boolean>("open", { default: false });
+// A change of the road list, saved already.
+const emit = defineEmits<{ roadsChanged: [] }>();
 
 // The choice that names no road, and the effort the provider's own default stands as: a select takes no empty value,
 // and no provider's name or effort level holds a colon.
@@ -141,6 +152,8 @@ const failure = ref("");
 const saving = ref(false);
 
 const roadChanged = computed(() => {
+  if (props.roadList !== null) return false;
+
   const held = props.road;
 
   return held === null ? draft.provider !== "" : draft.provider !== held.provider || draft.model !== held.model || draft.effort !== held.effort;
@@ -157,11 +170,7 @@ const providerItems = computed(() => [
   { label: props.noneLabel, value: NONE },
   ...props.providers
     .filter((one) => one.lines.length === 0 || one.lines.includes(props.line))
-    .map((one) => ({
-      label: one.label,
-      value: one.name,
-      ...(one.off === null ? {} : { disabled: true, description: `${t("own_agents.label.provider_off")} · ${decidedLine(t, one.offBy) ?? t("org_agents.label.decided_unit")}` })
-    }))
+    .map((one) => ({ label: one.label, value: one.name, ...closedMark(t, one) }))
 ]);
 
 // A model the reader's supply does not carry stands disabled, saying so; one the road names that the list does not
@@ -234,7 +243,7 @@ watch(open, (opened) => {
   draft.switches = Object.fromEntries(props.switches.map((one) => [one.key, one.value]));
   draft.text = props.instruction?.held ?? "";
   failure.value = "";
-  void readModels(draft.provider);
+  if (props.roadList === null) void readModels(draft.provider);
 }, { immediate: true });
 
 async function save(): Promise<void> {

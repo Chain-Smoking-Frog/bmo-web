@@ -25,7 +25,7 @@
 
     <!-- Its roads by rank, each naming its account; each change is the agency's at once. -->
     <AgentRoads
-      :name="props.supervisor.name"
+      :url="`/api/supervisors/${encodeURIComponent(props.supervisor.name)}/roads`"
       :line="SUPERVISOR_LINE"
       :roads="props.supervisor.roads"
       :in-use="props.supervisor.roadInUse"

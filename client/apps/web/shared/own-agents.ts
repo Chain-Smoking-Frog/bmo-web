@@ -2,6 +2,7 @@
 // section; the agency's `docs/role-agents.md`, 「A person's own agents」): the set their organisation supplies, each
 // seat with where it came from, and the person's own changes over it, each allowed or decided by a unit above.
 
+import type { AgentRoadView } from "./axes";
 import type { DecidedBy } from "./organisation-agents";
 import type { DeclarationGroup } from "./organisation-supply";
 
@@ -27,6 +28,8 @@ export interface OwnAgentView {
   held: boolean;
   // Its road now, null where it follows the supervisor that asks it.
   road: OwnRoad | null;
+  // Its roads in their order, its own road first; none for one that follows its asker or no longer stands.
+  roads: AgentRoadView[];
   enabled: boolean;
   // Whether it carries a run now.
   carries: boolean;
