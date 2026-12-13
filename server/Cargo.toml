@@ -93,3 +93,8 @@ path = "tests/main.rs"
 [[test]]
 name = "sign_in"
 path = "tests/sign_in/main.rs"
+
+# The repository's documents, which only this crate's sweep of the whole tree reads (`tests/repository.rs`), so a
+# document changed beside the console runs neither its tests nor the tools'.
+[package.metadata.bmo]
+reads = ["docs/**", "*.md"]

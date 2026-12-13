@@ -136,6 +136,9 @@ export default defineNuxtConfig({
     // hands the upgrade on to the service the manifest names (bmo-ui's `docs/console-bundles.md`). Each request
     // runs in a context of its own, so the words it is answered with are said in its reader's language
     // (`server/plugins/language.ts`).
+    // The server bundle is neither tree-shaken nor source-mapped: those two took longer than the rest of the build,
+    // and a server bundle is run where it lies, never downloaded, so its traces name its own files.
+    sourceMap: false,
     experimental: { websocket: true, asyncContext: true },
     // A deployment builds a release of its own beside the one being served and only then moves onto it,
     // because nitro splits the build by route and a running server reads a route's chunk off disk the
@@ -143,7 +146,7 @@ export default defineNuxtConfig({
     // names the directory here; with nothing named the build writes where it always does.
     output: { dir: process.env.BMO_WEB_OUTPUT_DIR ?? ".output" },
     // The runtime's own modules stay imports, not bundled files.
-    rollupConfig: { external: [/^bun$/, /^bun:/], plugins: [yamlData] },
+    rollupConfig: { external: [/^bun$/, /^bun:/], plugins: [yamlData], treeshake: false },
     typescript: { tsConfig: { compilerOptions: { types: ["@types/bun"] } } },
     hooks: {
       // The map of routes `$fetch` and `useFetch` would be typed against is left empty. Typing one call against it
