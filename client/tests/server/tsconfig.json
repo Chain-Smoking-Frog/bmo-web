@@ -3,7 +3,9 @@
   // with Bun's types beside them.
   "extends": "../../apps/web/.nuxt/tsconfig.server.json",
   "compilerOptions": {
-    "types": ["bun"]
+    "types": ["bun"],
+    // Its own, since the one the extended project names is that project's.
+    "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
   },
   "include": ["./**/*", "../support/**/*", "../../apps/web/shared/**/*.d.ts", "../../apps/web/.nuxt/types/nitro-nuxt.d.ts", "../../apps/web/.nuxt/types/nitro.d.ts"]
 }

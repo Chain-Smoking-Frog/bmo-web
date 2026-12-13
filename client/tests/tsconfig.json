@@ -5,7 +5,9 @@
   // under server/, on the server's config.
   "extends": "../apps/web/.nuxt/tsconfig.app.json",
   "compilerOptions": {
-    "types": ["bun"]
+    "types": ["bun"],
+    // Its own, since the one the extended project names is that project's.
+    "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
   },
   "include": ["./**/*", "../apps/web/.nuxt/nuxt.d.ts", "../apps/web/shared/**/*.d.ts", "../apps/web/*.d.ts"],
   "exclude": ["./server/**/*"]

@@ -12850,6 +12850,16 @@ because it read nothing — its `tsconfig.json` has an empty file list and is a 
 only as references, so a call not following the references has no file to see. Planting a type error and running
 the two side by side, the former ends 0 and only `bun run typecheck` catches it.
 
+The check is incremental: every project it checks keeps its build info, so a run checks again only what changed
+since the one before it in the same checkout. `modules/typecheck.ts` turns this on for the projects Nuxt
+generates and keeps their build info in `client/apps/web/.typecheck`, since preparing the app empties `.nuxt`; each
+tests' project keeps its own beside its `tsconfig.json`. The module also writes the generated type references in
+one order. Removing the build info makes the next run check everything.
+
+The script marks the generated configs as changed before the check. `vue-tsc -b` judges a project up to date by
+its root files and its configs alone, so it would otherwise pass over a project whose only changed file is one it
+reaches by import; a project judged out of date compares the content of every file it reads.
+
 The check takes a larger heap than Node gives by default on a smaller machine. It checks every project the app's
 `tsconfig.json` refers to in one `vue-tsc` process, the tests' project reading the whole app again, and what that
 process holds at its peak, near two gigabytes, meets the default limit of a machine with eight gigabytes of
