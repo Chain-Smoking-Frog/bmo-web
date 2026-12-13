@@ -635,7 +635,7 @@ import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker, StoodTurn } 
 import type { MentionAgent, MentionPerson } from "~/domain/mentions";
 import type { ComposerTray } from "~/domain/room-move";
 import type { ThinkingAgent, ThinkingTurn } from "~/domain/working";
-import type { AttachLimits, MessageAct, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomMentionable, RoomOverlay, RoomPast, RoomSessionActs } from "#shared/types";
+import type { AttachLimits, MessageAct, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomHead, RoomMentionable, RoomOverlay, RoomPast, RoomSessionActs } from "#shared/types";
 import type { Point, Rect } from "~/domain/flight";
 
 // Another room is another screen; the rest of the address is not the room's, and a message it names is
@@ -669,12 +669,17 @@ const roomFeed = useRoomFeed(t, chatId, () => void followMove());
 const { data: listedRooms, status: roomsStatus } = useHeldRoomList();
 // The counts as the sidebar shows them, so the room opens at the first message unread by the newest count.
 const rooms = useNewestReads(listedRooms);
-// Whether the reader may change this room at all, as the room list says it: every room but another account's private
-// room or a sealed one, which the administrator reads alone and which stands read-only for him as for a reader whose
-// rooms section only reads (docs/web.md, 「Access」). Until the list is read the room stands read-only, so nothing is
-// offered that the routes would refuse; a room the list does not name is judged by the routes alone.
 const roomsInitial = useInitialRead(roomsStatus);
-const roomWritable = computed<boolean>(() => !roomsInitial.value && listedRooms.value?.find((room) => room.chatId === chatId)?.writable !== false);
+// The room's own head, which answers before the room list and for a room the list never holds (docs/web.md, 「Room
+// screen」). The list's line stands over it, being read again on the room's news.
+const { data: headRead, status: headStatus } = useFetch<RoomHead | null>(`/api/rooms/${chatId}/head`, { key: `room-head:${chatId}`, lazy: true, server: false, default: () => null });
+const headInitial = useInitialRead(headStatus);
+const shownRoom = computed(() => rooms.value.find((room) => room.chatId === chatId) ?? headRead.value);
+// Whether the reader may change this room at all: every room but another account's private room or a sealed one,
+// which the administrator reads alone and which stands read-only for him as for a reader whose rooms section only
+// reads (docs/web.md, 「Access」). Until the head or the list says, the room stands read-only, so nothing is offered
+// that the routes would refuse; a room neither names is judged by the routes alone.
+const roomWritable = computed<boolean>(() => shownRoom.value?.writable ?? (!headInitial.value && !roomsInitial.value));
 const writable = computed<boolean>(() => roomWritable.value && roomMayWrite(access.value, administrator.value, accessReady.value));
 // What the administrator changes of a room as its administrator, its pin, its providers and mode and a forward of any
 // message, stands where he may change the room.
@@ -1098,13 +1103,12 @@ function roundSituationOf(item: FeedItem): Situation | null {
 // already holds a final verdict written since its judging began.
 const judged = computed<Set<ExactMessageId>>(() => judgedNow(chatId, queued.value, runs.value, judgementIndex.value));
 
-// The room's own name, from the one list every screen takes a room's name from, and the
-// picture the receiver keeps for it; an agent's private room is its agent's name and face (docs/web.md, 「An agent's
-// private room stands as its agent」).
-const title = computed<string>(() => roomsInitial.value ? t("room.status.room_loading") : roomTitle(t, rooms.value, chatId));
+// The room's own name, as every screen calls it, and the picture the receiver keeps for it; an agent's private room is
+// its agent's name and face (docs/web.md, 「An agent's private room stands as its agent」).
+const title = computed<string>(() => shownRoom.value?.title ?? (headInitial.value || roomsInitial.value ? t("room.status.room_loading") : roomTitle(t, rooms.value, chatId)));
 // The pictures the reader sees, every chat agent's face laid in (docs/web.md, 「Profile photos」).
 const avatars = useAgentAvatars();
-const roomAgent = computed<string | null>(() => rooms.value.find((room) => room.chatId === chatId)?.agent ?? null);
+const roomAgent = computed<string | null>(() => shownRoom.value?.agent ?? null);
 const roomAvatar = computed(() => roomFace(avatars.value, { chatId, title: title.value, agent: roomAgent.value }));
 // The room's people's presence, on the head's picture and in words (docs/web.md, 「Presence and typing」).
 const presenceHeld = usePresence();
@@ -1754,15 +1758,18 @@ function firstUnread(): ExactMessageId | null {
 
 // The room list carries the reader's own read mark, and the room opens at the first message it
 // leaves unread; the list is waited for before that place is chosen, so a lazy read does not open the
-// room at its end as though everything were read.
+// room at its end as though everything were read. A room its head says the list never holds has no mark
+// there to wait for.
 async function roomsSettled(): Promise<void> {
-  if (roomsStatus.value !== "pending") {
+  const settled = (): boolean => roomsStatus.value !== "pending" || headRead.value?.listed === false;
+
+  if (settled()) {
     return;
   }
 
   await new Promise<void>((settle) => {
-    const stop = watch(roomsStatus, (state) => {
-      if (state !== "pending") {
+    const stop = watch([roomsStatus, headRead], () => {
+      if (settled()) {
         stop();
         settle();
       }

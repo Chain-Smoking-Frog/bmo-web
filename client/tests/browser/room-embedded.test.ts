@@ -4,6 +4,7 @@ import { chromium } from "playwright-core";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, Page } from "playwright-core";
+import type { ArchivedMessage } from "../../apps/web/shared/types";
 
 // A room embedded (docs/web.md, 「A room embedded」): a room's page asked with `embed=1` stands bare — its conversation
 // and its input, with no sidebar of the shell — inside a frame of the console's own page, and the same page asked
@@ -16,6 +17,10 @@ const ACCOUNT = { name: "room-head", password: "fixture-password-3051" };
 const CHAT = 42;
 const PHONE = { width: 360, height: 780 };
 const DESK = { width: 1280, height: 900 };
+const LINE: ArchivedMessage = {
+  chatId: CHAT, messageId: "9500", senderId: 7, senderName: "person-b", sentAt: Math.floor(Date.now() / 1000) - 600,
+  text: "said before", imagePath: null, replyToMessageId: null
+};
 // A test signs in, loads the console and opens a room, each at the dev server's pace.
 const TEST_MS = 120_000;
 
@@ -62,6 +67,32 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
 
       await room.locator("textarea").first().waitFor();
       expect(await room.locator("#member, [data-slot='sidebar']").count()).toBe(0);
+      await page.close();
+    }
+  }, TEST_MS);
+
+  test("of a room the list never holds stands named, with its box and its messages, while the list is unanswered", async () => {
+    const page = await signedIn(PHONE);
+    const list = Promise.withResolvers<void>();
+
+    await page.route(/\/api\/rooms(\?|$)/, async (route) => {
+      await list.promise;
+      await route.abort();
+    });
+    await page.route(new RegExp(`/api/rooms/${CHAT}/head$`), (route) => route.fulfill({ json: { title: "project-a", agent: null, writable: true, listed: false } }));
+    await page.route(new RegExp(`/api/rooms/${CHAT}/messages(\\?|$)`), (route) => route.fulfill({ json: { messages: [LINE], judgements: [], hasMore: false } }));
+
+    try {
+      await framing(page, `/rooms/${CHAT}?embed=1`);
+
+      const room = page.frameLocator("#room");
+
+      await room.getByText("project-a", { exact: true }).first().waitFor();
+      await room.locator(`[data-message="m${LINE.messageId}"]`).waitFor();
+      await room.locator("textarea").first().tap();
+      expect(await room.getByText(String(CHAT), { exact: true }).count()).toBe(0);
+    } finally {
+      list.resolve();
       await page.close();
     }
   }, TEST_MS);

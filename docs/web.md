@@ -4763,6 +4763,10 @@ Four bounds keep it from growing forever.
   gate, and what a round spent and did from the agency. What no unit serves the console stands empty — what
   opened a turn beside its verdicts, a line's voice briefing and a link's preview — and the sections below
   that draw them stand empty with them (`docs/boundary.md`, 「Gaps the console meets」).
+- **A room's name and write come from its own head.** `GET /api/rooms/{chatId}/head` answers, off that room's own
+  read, its `title` and `agent` as the room list names them, `writable` and `listed`, so the screen waits for no read
+  of the list and names a room the list never holds, such as one marked unlisted. The list's line stands over the
+  head where the list holds the room.
 - Conversation piles up as a chat screen. The right is the owner's own side and nobody else's: what they
   themselves sent stands there, and every other voice — the chat agent, another person in a group, a notice — stands on
   the left, the same rule in their own chat as in a group. The side says whose message it is and nothing
@@ -5059,7 +5063,8 @@ Four bounds keep it from growing forever.
   read, and never the end first. Any other room asks for its end at once. The reader's read mark comes
   from the room list the sidebar holds, which a room switch takes as it stands, kept current by the
   live news and the marks this tab made, rather than reading it again; only a room opened before that
-  list has first answered waits for it, and neither read waits for the other to begin. Once both have
+  list has first answered waits for it, and a room its head says is unlisted waits for no list, having no mark
+  there. Neither read waits for the other to begin. Once both have
   answered, the room opens at its first unread message within the end's page where that page holds
   it, reads the stretch around it where the page does not — the end's answer is then let go without
   being drawn — and opens at its end where nothing is unread. While the skeleton stands nothing of

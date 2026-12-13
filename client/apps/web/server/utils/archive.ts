@@ -249,6 +249,20 @@ export async function listRooms(options: { unlisted?: boolean } = {}): Promise<R
   );
 }
 
+// The name a room standing as no agent is called by: its title, and with none the name of the person it is with.
+async function titledName(chatId: number, title: string | null): Promise<string> {
+  const person = untitled(title) ? ((await peopleNamed([chatId])).get(chatId) ?? null) : null;
+
+  return roomLabel(chatId, untitled(title) ? person : title, null);
+}
+
+/** What one room is called and the agent it stands as, off the room's own read, as the room list says them. */
+export async function roomNaming(room: ReceiverRoom, privateOf: number | null): Promise<Pick<RoomSummary, "title" | "agent">> {
+  const agent = (await roomAgents([{ id: room.id, privateOf, supervisors: room.supervisors }])).get(room.id);
+
+  return agent === undefined ? { title: await titledName(room.id, room.title), agent: null } : { title: agent.title, agent: agent.name };
+}
+
 /** One room by the name it is called by, the same name the room list gives it. */
 export async function roomTitleOf(chatId: number): Promise<string> {
   const agent = await roomAgentOf(chatId).catch(() => null);
@@ -256,9 +270,8 @@ export async function roomTitleOf(chatId: number): Promise<string> {
   if (agent !== null) return agent.title;
 
   const { title } = await receiverCall(receiver().GET("/rooms/{roomId}/title", { params: { path: { roomId: chatId } } }));
-  const person = untitled(title) ? ((await peopleNamed([chatId])).get(chatId) ?? null) : null;
 
-  return roomLabel(chatId, untitled(title) ? person : title, null);
+  return await titledName(chatId, title);
 }
 
 // The files a message carried as its page names them, each by its place among them and standing unavailable: what

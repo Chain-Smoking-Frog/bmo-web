@@ -231,6 +231,13 @@ export interface ListedRoom extends RoomSummary, RoomRead {
   writable: boolean;
 }
 
+// One room as its own read says it, which its screen draws before the room list answers and where the list holds no
+// such room (docs/web.md, 「Room screen」).
+export interface RoomHead extends Pick<ListedRoom, "title" | "agent" | "writable"> {
+  // False for a room the receiver keeps off the room list, which carries no read mark there.
+  listed: boolean;
+}
+
 // Whose picture a stored file is. A room and a person can carry the same number, so the kind
 // stands beside it wherever one is asked for.
 export type AvatarKind = "room" | "person";

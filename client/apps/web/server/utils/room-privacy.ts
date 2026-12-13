@@ -19,7 +19,7 @@ export interface RoomPrivacy {
 /** Every room that is no one's private room, a group room among them. */
 export const SHARED: RoomPrivacy = { privateOf: null, sealed: false };
 
-function privacyIn(view: { privateOf?: unknown; sealed?: unknown } | null | undefined): RoomPrivacy {
+export function privacyIn(view: { privateOf?: unknown; sealed?: unknown } | null | undefined): RoomPrivacy {
   return { privateOf: numberOf(view?.privateOf), sealed: view?.sealed === true };
 }
 
