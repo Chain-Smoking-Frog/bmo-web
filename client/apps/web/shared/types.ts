@@ -2231,14 +2231,6 @@ export interface AgentLogPatch {
   tooLarge: boolean;
 }
 
-// A stretch of a log, told in the unix seconds this console keeps. Either end stands null where nothing bounds
-// that side: a stretch that opens where the turn before it reported and runs on, or one that opens at the log's
-// first line and closes where it reported.
-export interface LogStretch {
-  from: number | null;
-  to: number | null;
-}
-
 // The seat one stage's own turn took, as the job's review answers it (the agency's `docs/job-review.md`,
 // 「Stages」): what it runs as, and what it settled on once its turn opened. Every field is null where the answer
 // names none, which is what an agency that answers no per-stage seat leaves every stage with.
@@ -2284,9 +2276,6 @@ export interface JobStage {
   // How many times its work was sent back, counted from the item's review.
   rejections: number;
   report: JobStageReport | null;
-  // The stretch of the job's own log the stage wrote, in the seconds a log read is asked with; both ends null
-  // where nothing is known to bound the stage's lines, which leaves the screen reading the job whole.
-  stretch: LogStretch;
 }
 
 // One job's stages, in its plan's order, as `GET /api/jobs/{jobId}/stages` answers them.

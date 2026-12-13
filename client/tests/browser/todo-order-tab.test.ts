@@ -57,8 +57,7 @@ const STAGES: JobStages = {
       state: "done",
       seconds: 120,
       rejections: 0,
-      report: null,
-      stretch: { from: null, to: null }
+      report: null
     },
     {
       // A stage the plan left no sentence for stands nowhere on the tab.
@@ -68,8 +67,7 @@ const STAGES: JobStages = {
       state: "waiting",
       seconds: null,
       rejections: 0,
-      report: null,
-      stretch: { from: null, to: null }
+      report: null
     }
   ]
 };

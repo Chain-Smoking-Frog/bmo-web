@@ -29,7 +29,6 @@ const stage = (over: Partial<JobStage>): JobStage => ({
   seconds: 120,
   rejections: 0,
   report: null,
-  stretch: { from: 1_000, to: 1_120 },
   ...over
 });
 
@@ -72,8 +71,8 @@ describe("a job's own stages on the work view's stepper", () => {
     expect([one.owner, one.model]).toEqual(["agent-a", "model-a"]);
   });
 
-  test("a stage the work has not come to waits with no seat, no time and no stretch", () => {
-    const one = jobStageSteps(wording, [stage({ state: "waiting", seat: null, seconds: null, stretch: { from: null, to: null } })], 0)[0]!;
+  test("a stage the work has not come to waits with no seat and no time", () => {
+    const one = jobStageSteps(wording, [stage({ state: "waiting", seat: null, seconds: null })], 0)[0]!;
 
     expect(one).toMatchObject({
       state: "pending",

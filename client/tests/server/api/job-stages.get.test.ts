@@ -9,9 +9,8 @@ import type { JobStageSeat, JobStages } from "../../../apps/web/shared/types";
 testerAdministers();
 
 // The stages of one job, as the job modal's stage list reads them (docs/web.md, 「Where the log comes from」):
-// the plan the job's review carries, each stage with the seat its own turn took, the span its turns hold on the
-// run ledger, its newest report and its rejections from the item's review, and the stretch of the job's lines it
-// wrote — which a screen hands to the job's log route to stand the reader within one stage's lines alone.
+// the plan the job's review carries, each stage with the seat its own turn took, what its turns took by the run
+// ledger, and its newest report and its rejections from the item's review.
 
 const at = 1_790_000_000_000;
 
@@ -93,7 +92,7 @@ const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((p
 const stages = await routeOf<JobStages>("../../apps/web/server/api/jobs/[id]/stages.get");
 
 describe("the stages of a job", () => {
-  test("stands each stage with its seat, its ledger span, its report and its rejections", async () => {
+  test("stands each stage with its seat, its ledger time, its report and its rejections", async () => {
     job = jobRow();
     runs = [runRow(11, 1, at + 1_000, at + 31_000), runRow(12, 2, at + 40_000, null)];
     reviews = [
@@ -113,7 +112,7 @@ describe("the stages of a job", () => {
     expect(read.answer?.job).toBe(77);
     expect(read.answer?.stages.length).toBe(3);
 
-    // The stage over: its span is the ledger's, its report and its one rejection the review's, its seat its own turn's.
+    // The stage over: its time is the ledger's, its report and its one rejection the review's, its seat its own turn's.
     expect(read.answer?.stages[0]).toEqual({
       n: 1,
       label: "investigate",
@@ -121,18 +120,16 @@ describe("the stages of a job", () => {
       state: "done",
       seconds: 30,
       rejections: 1,
-      report: { body: "the field is read", actor: "supervisor-a", at: 1_790_000_032 },
-      stretch: { from: 1_790_000_001, to: 1_790_000_031 }
+      report: { body: "the field is read", actor: "supervisor-a", at: 1_790_000_032 }
     });
 
-    // The stage under way: its open turn's stretch runs on, and the stage after it has no stretch at all.
+    // The stage under way, and the stage after it that the work has not come to.
     expect(read.answer?.stages[1]).toMatchObject({
       n: 2,
       seat: SEATS[1],
       state: "running",
       rejections: 0,
-      report: null,
-      stretch: { from: 1_790_000_040, to: null }
+      report: null
     });
     expect(read.answer?.stages[2]).toEqual({
       n: 3,
@@ -141,12 +138,11 @@ describe("the stages of a job", () => {
       state: "waiting",
       seconds: null,
       rejections: 0,
-      report: null,
-      stretch: { from: null, to: null }
+      report: null
     });
   });
 
-  test("holds a stage to its reports' moments where the ledger stamps no stage", async () => {
+  test("times a stage by its reports' moments where the ledger stamps no stage", async () => {
     // An agency that stamps no stage on its runs (docs/boundary.md, 「An item's jobs, and the job a stage ran
     // in」): the report of the stage before opens a stage's turn and its own report closes it, the job's own start
     // opening the first.
@@ -156,23 +152,23 @@ describe("the stages of a job", () => {
 
     const read = await asked(stages, { params: { id: "77" } });
 
-    expect(read.answer?.stages[0]).toMatchObject({ state: "done", seconds: 32, stretch: { from: 1_790_000_000, to: 1_790_000_032 } });
-    expect(read.answer?.stages[1]).toMatchObject({ state: "done", seconds: 40, stretch: { from: 1_790_000_032, to: 1_790_000_072 } });
-    expect(read.answer?.stages[2]).toMatchObject({ state: "running", stretch: { from: 1_790_000_072, to: null } });
+    expect(read.answer?.stages[0]).toMatchObject({ state: "done", seconds: 32 });
+    expect(read.answer?.stages[1]).toMatchObject({ state: "done", seconds: 40 });
+    expect(read.answer?.stages[2]).toMatchObject({ state: "running" });
   });
 
-  test("answers no stretch for a stage neither the ledger nor the review places", async () => {
-    // Nothing stamped the stages and no report named them: a passed stage is not given a stretch that says its
-    // turn still goes, and a running one whose opening no report names stands without one too.
+  test("answers no time for a stage neither the ledger nor the review times", async () => {
+    // Nothing stamped the stages and no report named them: a passed stage is not given a time that says its turn
+    // still goes, and a running one whose opening no report names stands without one too.
     job = jobRow();
     runs = [];
     reviews = [];
 
     const read = await asked(stages, { params: { id: "77" } });
 
-    expect(read.answer?.stages[0]).toMatchObject({ state: "done", seconds: null, stretch: { from: null, to: null } });
-    expect(read.answer?.stages[1]).toMatchObject({ state: "running", stretch: { from: null, to: null } });
-    expect(read.answer?.stages[2]).toMatchObject({ state: "waiting", stretch: { from: null, to: null } });
+    expect(read.answer?.stages[0]).toMatchObject({ state: "done", seconds: null });
+    expect(read.answer?.stages[1]).toMatchObject({ state: "running", seconds: null });
+    expect(read.answer?.stages[2]).toMatchObject({ state: "waiting", seconds: null });
   });
 
   test("stands the stages without seats an agency that answers none leaves them with", async () => {

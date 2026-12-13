@@ -103,6 +103,13 @@ export function readMoment(value: unknown): number | null {
   return Number.isSafeInteger(at) && at > 0 ? at : null;
 }
 
+// The stage of a job's plan a link names, counted from 1. A value that names none reads the job whole.
+export function readStage(value: unknown): number | null {
+  const stage = Number(value);
+
+  return Number.isSafeInteger(stage) && stage > 0 ? stage : null;
+}
+
 export function readLimit(value: unknown): number {
   if (value === undefined || value === null || value === "") {
     return PAGING.defaultSize;
