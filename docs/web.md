@@ -4496,7 +4496,8 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      the job's answer holds two or more of them, they are the job's own stages, read from
      `GET /api/jobs/{jobId}/stages` (「Where the log comes from」) and re-read while the job runs: each on the
      stepper with the kind it is (조사, 구현, 검증) and its part among the parts, the plan's own sentence for it,
-     the agent and the model its turn took, the time it took and the times its work was sent back. Elsewhere — the
+     the agent and the model its turn took, the time it took and the times its work was sent back. **시간 통계**,
+     beside the stages' title, opens the stage times of every job (「Stage time statistics」). Elsewhere — the
      job is a co-work item, or the worker laid out a plan of its own — the plan's steps stand, as before. A read of the
      job's stages that fails says so in the stages' place (작업 단계를 불러오지 못했습니다) and stands no other plan in
      their place. A stage whose kind the console has no word for stands as 기타 단계. A job of those stages opens
@@ -4595,6 +4596,18 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   name and numbering a repeated one) and ends the words with the list of their paths, so the worker reads
   them with its own tools. A voyager's and a seeker's box offers no clip: those runners are shown
   the web and nothing on this machine, so neither a file nor a stored secret reaches them.
+
+#### Stage time statistics
+
+- **How long the jobs' stages took stands in one dialog,** 단계별 시간 통계, opened by **시간 통계** beside the stages'
+  title of a job's own stages. It reads `GET /api/stage-statistics` each time it opens.
+- **A part for each kind of stage** — 조사, 구현, 검증: 전체, then one row for each role and model that ran the kind, each
+  with how many stages it counts, their time together and the average of one. At a phone's width a row's figures stand
+  on a line under its name, and nothing is cut. A line over the parts says how many jobs are counted and when the oldest of them started.
+- **The server folds it from two reads,** the newest 500 jobs the agency answers the reader and those jobs' runs on the
+  run ledger. A stage's time is its turns' spans, rework included; its role and model are the seat the job's review
+  says the stage took. A stage under way and a stage no run is stamped with are counted nowhere.
+- Like the job routes, the read is the platform administrator's alone (「Access」).
 
 #### Where the log comes from
 

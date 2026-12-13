@@ -3245,6 +3245,7 @@ agents:
     to_end: 跳到底部
     to_page: 在页面中打开
     full_log: 全部日志
+    stage_statistics: "时间统计"
     account_add: 添加账号
     key_set: 设置密钥
     use_model: 切换到此模型
@@ -3322,6 +3323,7 @@ agents:
     field_refused: 此值未被接受。
     job_prompt_failed: 无法加载提示词。
     job_stages_failed: "无法加载作业的阶段。"
+    statistics_failed: "无法加载各阶段时间统计。"
     launch_empty: 请输入工作指令。
     launch_failed: 无法运行。
     log_read_failed: 无法读取日志。请稍后重试。
@@ -3479,6 +3481,11 @@ agents:
     stage_implementation: 实现
     stage_verification: 验证
     stage_state_waiting: 未开始
+    statistics_count: "{n} 次"
+    statistics_total: "合计 {time}"
+    statistics_average: "平均 {time}"
+    statistics_whole: "全部"
+    statistics_scope: "作业 {n} 个 · 自 {at} 起"
     key: 密钥
     chat_document_opening: 提示词开头
     chat_document_absolute_rules: 绝对规则
@@ -3777,6 +3784,8 @@ agents:
     registry_name: 小写字母、数字、连字符
     token_path: 令牌文件的绝对路径
   status:
+    statistics_loading: "正在加载各阶段时间统计"
+    no_statistics: "没有记录时间的阶段。"
     provider_custom: "手动添加"
     provider_models: "模型 · {models}"
     provider_no_models: "未选择模型"
@@ -3869,6 +3878,7 @@ agents:
     work_order: 工作指令
     work_result: 结果
     work_stages: 进行阶段
+    stage_statistics: "各阶段时间统计"
     role_add: 添加角色
     secret_settings: 提供商机密
     deploy: 部署

@@ -27,6 +27,13 @@ const STATE_WORDS: Record<JobStage["state"], { state: StepState; label: string }
   waiting: { state: "pending", label: "agents.label.stage_state_waiting" }
 };
 
+/** A kind of stage in the console's word for it; a kind it has no word for is the pack's generic word for a stage. */
+export function stageKindText(t: Translate, key: string | null): string {
+  const word = key === null ? undefined : KIND_WORDS[key];
+
+  return word === undefined ? t("room.label.stage_other") : t(word);
+}
+
 // The part a stage works among the parts the work was divided into, on the stage's own line: the two counts and
 // nothing else, as every progress stands them (WORDING.md).
 function partText(seat: JobStage["seat"]): string {
@@ -39,9 +46,7 @@ function partText(seat: JobStage["seat"]): string {
 // answer names no kind the pack's generic word for a stage stands, and where the plan left no sentence the kind says
 // all there is.
 function titleOf(t: Translate, stage: JobStage): string {
-  const key = stage.seat?.key ?? null;
-  const kind = key === null ? undefined : KIND_WORDS[key];
-  const named = `${kind === undefined ? t("room.label.stage_other") : t(kind)}${partText(stage.seat)}`;
+  const named = `${stageKindText(t, stage.seat?.key ?? null)}${partText(stage.seat)}`;
 
   return stage.label === null ? named : `${named} · ${stage.label}`;
 }

@@ -1109,7 +1109,9 @@ for it, and no file or table of that unit is read meanwhile.
   of a stage that works one (its `docs/job-review.md`, 「Stages」) — and the client the console vendors was generated
   before it did, so the console reads the array off the job's answer field by field, a row that is no row leaving
   its stage with no seat rather than shifting the seats after it, and an agency that answers none leaving every
-  stage seatless (`docs/web.md`, 「Where the log comes from」).
+  stage seatless (`docs/web.md`, 「Where the log comes from」). The stage time statistics take each stage's kind, role
+  and model from the same array, and its time from the `stage` each run of the ledger is stamped with, so a job
+  whose agency answers neither is not counted (`docs/web.md`, 「Stage time statistics」).
 - **What a job has called and spent so far.** The agency's `GET /jobs` answers a job's usage only once its turn
   has ended, and no count of its calls. Each line of a job's run keeps the metadata its writer filed, and a line a
   model's request produced carries that request's id and its usage there, the same usage on every line of one

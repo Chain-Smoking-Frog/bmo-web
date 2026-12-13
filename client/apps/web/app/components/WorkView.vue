@@ -103,19 +103,30 @@
       <section v-if="props.stepper && (stages.length > 0 || stagesPending || stagesFailed)" class="flex min-w-0 flex-col gap-1" data-work-stages>
         <div class="flex min-w-0 items-center gap-2">
           <h3 class="min-w-0 truncate text-sm font-medium text-muted">{{ $t("agents.title.work_stages") }}</h3>
-          <!-- The way back to the whole job's log while the reader stands within one stage's lines. -->
-          <UButton
-            v-if="selectedStage !== null"
-            size="xs"
-            color="neutral"
-            variant="subtle"
-            icon="i-material-symbols-format-list-bulleted"
-            :label="$t('agents.action.full_log')"
-            class="ms-auto shrink-0"
-            data-work-full-log
-            @click="chosen = null"
-          />
+          <div v-if="usingJobStages" class="ms-auto flex shrink-0 items-center gap-2">
+            <UButton
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              icon="i-material-symbols-bar-chart"
+              :label="$t('agents.action.stage_statistics')"
+              data-work-statistics
+              @click="statisticsOpen = true"
+            />
+            <!-- The way back to the whole job's log while the reader stands within one stage's lines. -->
+            <UButton
+              v-if="selectedStage !== null"
+              size="xs"
+              color="neutral"
+              variant="subtle"
+              icon="i-material-symbols-format-list-bulleted"
+              :label="$t('agents.action.full_log')"
+              data-work-full-log
+              @click="chosen = null"
+            />
+          </div>
         </div>
+        <LazyStageStatisticsDialog v-if="statisticsAsked" v-model:open="statisticsOpen" />
         <p v-if="stagesFailed" class="text-sm text-error" data-work-stages-failed>{{ $t("agents.error.job_stages_failed") }}</p>
         <div v-if="stages.length === 0 && !stagesFailed" class="flex flex-col gap-1" data-stage-skeleton>
           <ProgressStepSkeleton v-for="one in 3" :key="one" detail />
@@ -252,6 +263,14 @@ const logPlace = computed<LogPlace | null>(() => {
   const job = jobId.value;
 
   return stage === null || job === null ? props.place : { job, stage: stage.n };
+});
+
+// The stage time statistics, over every job: the dialog is built at its first opening and stays for its closing.
+const statisticsOpen = ref(false);
+const statisticsAsked = ref(false);
+
+watch(statisticsOpen, (standing) => {
+  if (standing) statisticsAsked.value = true;
 });
 
 // The log view is read once for the place it stands at, so changing the stage builds a view of its own.

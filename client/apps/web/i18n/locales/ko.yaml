@@ -3248,6 +3248,7 @@ agents:
     to_end: 맨 아래로
     to_page: 페이지로
     full_log: 전체 로그
+    stage_statistics: "시간 통계"
     account_add: 계정 추가
     key_set: 키 설정
     use_model: 이 모델로 변경
@@ -3325,6 +3326,7 @@ agents:
     field_refused: 받아들여지지 않은 값입니다.
     job_prompt_failed: 프롬프트를 불러오지 못했습니다.
     job_stages_failed: "작업 단계를 불러오지 못했습니다."
+    statistics_failed: "단계별 시간 통계를 불러오지 못했습니다."
     launch_empty: 작업 지시를 입력해 주세요.
     launch_failed: 실행하지 못했습니다.
     log_read_failed: 로그를 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.
@@ -3482,6 +3484,11 @@ agents:
     stage_implementation: 구현
     stage_verification: 검증
     stage_state_waiting: 시작 전
+    statistics_count: "{n}회"
+    statistics_total: "합계 {time}"
+    statistics_average: "평균 {time}"
+    statistics_whole: "전체"
+    statistics_scope: "Job {n}개 · {at} 이후"
     key: 키
     chat_document_opening: 프롬프트 여는 글
     chat_document_absolute_rules: 절대 규칙
@@ -3778,6 +3785,8 @@ agents:
     registry_name: 영문 소문자·숫자·하이픈
     token_path: 토큰 파일의 절대 경로
   status:
+    statistics_loading: "단계별 시간 통계를 불러오는 중"
+    no_statistics: "시간을 기록한 단계가 없습니다."
     provider_custom: "직접 추가"
     provider_models: "모델 · {models}"
     provider_no_models: "고른 모델 없음"
@@ -3870,6 +3879,7 @@ agents:
     work_order: 작업 지시
     work_result: 결과
     work_stages: 진행 단계
+    stage_statistics: "단계별 시간 통계"
     role_add: 역할 추가
     secret_settings: 공급자 비밀
     deploy: 배포

@@ -3245,6 +3245,7 @@ agents:
     to_end: 一番下へ
     to_page: ページで開く
     full_log: 全体のログ
+    stage_statistics: "時間統計"
     account_add: アカウントを追加
     key_set: キーを設定
     use_model: このモデルに変更
@@ -3322,6 +3323,7 @@ agents:
     field_refused: 受け付けられなかった値です。
     job_prompt_failed: プロンプトを読み込めませんでした。
     job_stages_failed: "ジョブのステージを読み込めませんでした。"
+    statistics_failed: "ステージ別の時間統計を読み込めませんでした。"
     launch_empty: 作業指示を入力してください。
     launch_failed: 実行できませんでした。
     log_read_failed: ログを読み取れませんでした。しばらくしてからもう一度お試しください。
@@ -3479,6 +3481,11 @@ agents:
     stage_implementation: 実装
     stage_verification: 検証
     stage_state_waiting: 開始前
+    statistics_count: "{n}回"
+    statistics_total: "合計 {time}"
+    statistics_average: "平均 {time}"
+    statistics_whole: "全体"
+    statistics_scope: "ジョブ{n}件 · {at}以降"
     key: キー
     chat_document_opening: プロンプトの冒頭
     chat_document_absolute_rules: 絶対ルール
@@ -3777,6 +3784,8 @@ agents:
     registry_name: 英小文字・数字・ハイフン
     token_path: トークンファイルの絶対パス
   status:
+    statistics_loading: "ステージ別の時間統計を読み込み中"
+    no_statistics: "時間を記録したステージがありません。"
     provider_custom: "手動で追加"
     provider_models: "モデル · {models}"
     provider_no_models: "モデルなし"
@@ -3869,6 +3878,7 @@ agents:
     work_order: 作業指示
     work_result: 結果
     work_stages: 進行ステージ
+    stage_statistics: "ステージ別の時間統計"
     role_add: ロールを追加
     secret_settings: プロバイダーのシークレット
     deploy: デプロイ

@@ -2285,6 +2285,33 @@ export interface JobStages {
   stages: JobStage[];
 }
 
+// How long some stages took: how many there were, their seconds together and the average of one.
+export interface StageTime {
+  stages: number;
+  seconds: number;
+  average: number;
+}
+
+// The stages one role ran on one model; each null where the stage's seat names none.
+export interface StageSeatTime extends StageTime {
+  role: string | null;
+  model: string | null;
+}
+
+// The stages of one kind, `investigation`, `implementation` or `verification`, together and by seat.
+export interface StageKindTime extends StageTime {
+  key: string;
+  seats: StageSeatTime[];
+}
+
+// The stage times over the jobs read, as `GET /api/stage-statistics` answers them.
+export interface StageStatistics {
+  // The jobs some stage of which is counted, and when the oldest of them started, in epoch seconds.
+  jobs: number;
+  since: number | null;
+  kinds: StageKindTime[];
+}
+
 export interface AgentLogPage {
   lines: AgentLogLine[];
   // Whether another page waits on the side this one was read towards: older lines for the page

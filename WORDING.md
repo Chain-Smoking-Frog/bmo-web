@@ -945,6 +945,8 @@
   among them as `1/2` after the kind, the two counts and nothing else, and a stage of a kind the console has no word
   for is named 단계 {n}. Never 탐색 for the first or 테스트 for the last, which are the research's and the gate's words.
 - the whole of a job's log, pressed back from one stage's part of it → 전체 로그.
+- how long each kind of stage took across jobs → 단계별 시간 통계, its button 시간 통계: each row's figures `{n}회`, `합계 {time}`
+  and `평균 {time}`, a kind's own row 전체, and over them `Job {n}개 · {at} 이후`. Never 소요 현황, 총합 or 평균치.
 - what the runs of an item's stages worked, beside each stage and over all of them → 실행 time, 토큰 and 툴, the tokens
   standing whole with their kinds apart under them: the stage line reads `토큰 {tokens} · 툴 {n}회` under its owner and
   model, under it the kinds' bar names 읽기, 쓰기, 캐시읽기 and 캐시쓰기 each beside its figure, a kind no run reported

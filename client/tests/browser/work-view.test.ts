@@ -7,7 +7,7 @@ import { wording } from "../../apps/web/shared/wording";
 import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Route } from "playwright-core";
-import type { AgentList, AgentLogLine, AgentLogPage, ArchivedMessage, JobLine, JobStage, LiveRun, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
+import type { AgentList, AgentLogLine, AgentLogPage, ArchivedMessage, JobLine, JobStage, LiveRun, StageStatistics, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 import type { DraftRead, DraftRow } from "../../apps/web/shared/drafting";
 
 // The work view and what stands in it, as the browser lays it out (docs/web.md, 「The work view」, 「A tool call」,
@@ -155,6 +155,15 @@ async function open(viewport: (typeof WIDTHS)[number]): Promise<BrowserContext> 
 
   return context;
 }
+
+const STATISTICS: StageStatistics = {
+  jobs: 3,
+  since: NOW - 86_400,
+  kinds: [
+    { key: "investigation", stages: 2, seconds: 180, average: 90, seats: [{ role: "seeker", model: "model-a", stages: 2, seconds: 180, average: 90 }] },
+    { key: "implementation", stages: 1, seconds: 605, average: 605, seats: [{ role: "coder", model: "model-b", stages: 1, seconds: 605, average: 605 }] }
+  ]
+};
 
 function stageOf(n: number, state: JobStage["state"]): JobStage {
   return { n, label: `stage-${n}`, seat: null, state, seconds: null, rejections: 0, report: null };
@@ -315,6 +324,72 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
         await moved(["done", "done", "running"]);
         expect(await page.locator("[data-stage-report]").count()).toBe(0);
         expect(asked.filter((stage) => stage !== null)).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+
+    test(`the stage time statistics open from a job's stages, by kind, role and model, ${viewport.width}px wide`, async () => {
+      const context = await open(viewport);
+
+      await context.route(new RegExp(`/api/jobs/${JOB.job}/stages(\\?|$)`), (route) => route.fulfill({ json: { job: JOB.job, stages: [stageOf(1, "done"), stageOf(2, "running")] } }));
+      await context.route(/\/api\/stage-statistics$/, (route) => route.fulfill({ json: STATISTICS }));
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/agents/${REPOSITORY}`, { waitUntil: "load" });
+
+        const button = page.locator("[data-work-statistics]");
+
+        await button.waitFor({ timeout: 20_000 });
+
+        const at = (await button.boundingBox())!;
+
+        expect(at.x + at.width).toBeLessThanOrEqual(viewport.width);
+        if (viewport.phone) await button.tap();
+        else await button.click();
+
+        const dialog = page.getByRole("dialog").filter({ hasText: wording("agents.title.stage_statistics") });
+        await dialog.getByText("coder · model-b").waitFor({ timeout: 10_000 });
+
+        const parts = await dialog.locator("[data-statistics-kind]").evaluateAll((all) =>
+          all.map((part) => [
+            part.querySelector("h3")!.innerText.trim(),
+            ...[...part.querySelectorAll("[data-statistics-row]")].map((row) =>
+              [...row.querySelectorAll("span:not([aria-hidden])")].filter((one) => one.children.length === 0).map((one) => (one as HTMLElement).innerText.trim())
+            )
+          ])
+        );
+        const span = (m: number, s: number) => wording("common.label.minutes_seconds", { m: String(m), s: String(s) });
+        const figures = (name: string, n: number, total: string, average: string) => [
+          name,
+          wording("agents.label.statistics_count", { n: String(n) }),
+          wording("agents.label.statistics_total", { time: total }),
+          wording("agents.label.statistics_average", { time: average })
+        ];
+        const whole = wording("agents.label.statistics_whole");
+
+        expect(parts).toEqual([
+          [wording("agents.label.stage_investigation"), figures(whole, 2, span(3, 0), span(1, 30)), figures("seeker · model-a", 2, span(3, 0), span(1, 30))],
+          [wording("agents.label.stage_implementation"), figures(whole, 1, span(10, 5), span(10, 5)), figures("coder · model-b", 1, span(10, 5), span(10, 5))]
+        ]);
+
+        // Every row stands whole in the dialog: nothing is cut and nothing of it or of the page scrolls sideways.
+        const overflow = await dialog.evaluate((box) => ({
+          cut: [...box.querySelectorAll("[data-statistics-row] span")].filter((one) => one.getBoundingClientRect().right > box.getBoundingClientRect().right || one.scrollWidth > one.clientWidth + 1 && one.clientWidth > 0).length,
+          page: document.documentElement.scrollWidth - window.innerWidth
+        }));
+
+        expect(overflow.cut).toBe(0);
+        expect(overflow.page).toBeLessThanOrEqual(0);
+
+        // Back closes the dialog and leaves the screen standing.
+        const stood = page.url();
+
+        await page.goBack();
+        await dialog.waitFor({ state: "hidden", timeout: 10_000 });
+        expect(page.url()).toBe(stood);
       } finally {
         await context.close();
       }

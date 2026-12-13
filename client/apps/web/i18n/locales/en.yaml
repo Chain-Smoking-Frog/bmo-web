@@ -3231,6 +3231,7 @@ agents:
     to_end: Jump to bottom
     to_page: Open as page
     full_log: Full log
+    stage_statistics: "Time statistics"
     account_add: Add account
     key_set: Set key
     use_model: Switch to this model
@@ -3308,6 +3309,7 @@ agents:
     field_refused: "This value wasn't accepted."
     job_prompt_failed: "Couldn't load the prompt."
     job_stages_failed: "Couldn't load the job's stages."
+    statistics_failed: "Couldn't load the stage time statistics."
     launch_empty: Enter a work order.
     launch_failed: "Couldn't run."
     log_read_failed: "Couldn't read the log. Try again in a moment."
@@ -3465,6 +3467,11 @@ agents:
     stage_implementation: Implementation
     stage_verification: Verification
     stage_state_waiting: Not started
+    statistics_count: "{n} stages"
+    statistics_total: "Total {time}"
+    statistics_average: "Average {time}"
+    statistics_whole: "All"
+    statistics_scope: "Jobs: {n} · since {at}"
     key: Key
     chat_document_opening: Prompt opening
     chat_document_absolute_rules: Absolute rules
@@ -3761,6 +3768,8 @@ agents:
     registry_name: "Lowercase letters, digits, hyphens"
     token_path: Absolute path of the token file
   status:
+    statistics_loading: "Loading stage time statistics"
+    no_statistics: "No stage has a recorded time."
     provider_custom: "Added"
     provider_models: "Models · {models}"
     provider_no_models: "No models listed"
@@ -3853,6 +3862,7 @@ agents:
     work_order: Work order
     work_result: Result
     work_stages: Progress stages
+    stage_statistics: "Stage time statistics"
     role_add: Add role
     secret_settings: Provider secrets
     deploy: Deploy
