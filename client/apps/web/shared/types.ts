@@ -2400,6 +2400,12 @@ export interface ClaudeAccountView {
   credentialKind: ClaudeCredentialKind;
   credentialPath: string;
   login: LoginStanding;
+  // The command that signs the login in again on the agency's machine, or null where no login is held there.
+  loginCommand: string | null;
+  // The account's token for the work nodes where it is gone, never made or near its end, else null.
+  nodeToken: NodeTokenNotice | null;
+  // The command that makes that token, or null for an account that has none.
+  nodeTokenCommand: string | null;
   // When the login ends, in seconds, or null where it has no end to read — a login the CLI renews
   // for itself, or one whose file says nothing. Neither is a login that has ended.
   loginEndsAt: number | null;
@@ -2416,6 +2422,12 @@ export interface ClaudeAccountView {
   userId?: number | string | null;
   // The organisation unit a platform account is given to, or none where it stands the platform's own.
   unitId?: number | null;
+}
+
+/** An account's token for the work nodes where there is something to tell of it, `endsAt` in seconds. */
+export interface NodeTokenNotice {
+  stands: "gone" | "missing" | "ending";
+  endsAt: number | null;
 }
 
 /** How a login is standing: held nowhere on the agency's machine, answering, near its end, or gone. */
