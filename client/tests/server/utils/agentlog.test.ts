@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
-import { clockOf, reviewOf, toolOf } from "../../../apps/web/server/utils/agentlog";
+import { clockOf, readJobLog, reviewOf, toolOf } from "../../../apps/web/server/utils/agentlog";
 import { AGENT_LOG_RUN_SCAN } from "../../../apps/web/shared/config";
 
 import type { AgentLogPage } from "../../../apps/web/shared/types";
@@ -53,7 +53,9 @@ const JOB_HERE_LINES: Record<string, unknown>[] = Array.from({ length: 80 }, (_,
   ...line(7_001 + index, LEDGER_AGENT, "text"),
   runId: 0,
   jobId: JOB_HERE.job,
-  ledgerRunId: JOB_HERE.id
+  ledgerRunId: JOB_HERE.id,
+  // The plan's first stage, the second, and the first again once it was sent back.
+  stage: index >= 30 && index < 60 ? 2 : 1
 }));
 
 // A seat that ran two jobs one after the other, the second still going. A job's lines stand under the seat, carrying
@@ -147,6 +149,22 @@ const agency = standIn("AGENCY", (call) => {
   const agentPath = /^\/log\/agents\/([^/]+)\/lines$/.exec(url.pathname);
 
   if (agentPath !== null) return answer(agentPage(url, decodeURIComponent(agentPath[1]!)));
+
+  // One job's lines, or one stage's of them, the newest before an id or the oldest after one.
+  const jobId = url.searchParams.get("jobId");
+
+  if (jobId !== null) {
+    const size = Number(url.searchParams.get("limit"));
+    const stage = url.searchParams.get("stage");
+    const before = url.searchParams.get("before");
+    const mine = ALL.filter((one) =>
+      one.jobId === Number(jobId) &&
+      (stage === null || one.stage === Number(stage)) &&
+      (before === null ? (one.id as number) > Number(url.searchParams.get("after")) : (one.id as number) < Number(before))
+    );
+
+    return answer({ items: before === null ? mine.slice(0, size) : mine.slice(-size), more: mine.length > size });
+  }
 
   // One run's own lines, as the agency answers them: forward from its start or from a line, and nothing else, every
   // filter it is given holding, the agent's among them.
@@ -508,5 +526,26 @@ describe("a job review's note", () => {
     expect(reviewOf({ fields: {}, metadata: { toolClock: { event: "kept", tool: "Bash" } } })).toBeNull();
     expect(reviewOf({ fields: {}, metadata: { jobReview: { code: "passed", stage: 1, round: 1, actor: "stranger" } } })).toBeNull();
     expect(reviewOf({ fields: {}, metadata: { jobReview: { code: "passed", stage: 1, actor: "owner" } } })).toBeNull();
+  });
+});
+
+describe("one stage of a job's log", () => {
+  test("asks the agency for that stage's lines alone, older and newer pages alike", async () => {
+    agency.asked.length = 0;
+
+    const newest = await readJobLog(JOB_HERE.job, {}, 25, 1);
+
+    expect(newest.lines.map((one) => one.id)).toEqual([...Array.from({ length: 5 }, (_, index) => 7_026 + index), ...Array.from({ length: 20 }, (_, index) => 7_061 + index)]);
+    expect(newest.hasMore).toBe(true);
+
+    const older = await readJobLog(JOB_HERE.job, { before: 7_026 }, 25, 1);
+
+    expect(older.lines.map((one) => one.id)).toEqual(Array.from({ length: 25 }, (_, index) => 7_001 + index));
+    expect(older.hasMore).toBe(false);
+
+    const newer = await readJobLog(JOB_HERE.job, { after: 7_030 }, 25, 1);
+
+    expect(newer.lines.map((one) => one.id)).toEqual(Array.from({ length: 20 }, (_, index) => 7_061 + index));
+    expect(askedPaths().map((path) => new URL(path, "http://agency").searchParams.get("stage"))).toEqual(["1", "1", "1"]);
   });
 });

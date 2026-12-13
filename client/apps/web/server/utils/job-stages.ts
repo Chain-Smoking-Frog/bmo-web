@@ -32,7 +32,7 @@ function countOf(value: unknown): number | null {
 // One row of the review's `stageSeats`, read field by field: the client the console vendors was generated before
 // the agency answered a seat per stage (docs/boundary.md, 「Gaps the console meets」). A row that is no row leaves
 // its stage with no seat rather than shifting the seats of the stages after it.
-function seatOf(row: unknown): JobStageSeat | null {
+export function seatOf(row: unknown): JobStageSeat | null {
   if (typeof row !== "object" || row === null) return null;
 
   const seat = row as Record<string, unknown>;
@@ -58,7 +58,7 @@ interface JobReviewAnswer {
   stageSeats?: unknown;
 }
 
-function reviewOf(job: AgencyJob): JobReviewAnswer {
+export function reviewOf(job: AgencyJob): JobReviewAnswer {
   const review = job.review as JobReviewAnswer | null | undefined;
 
   return review !== null && typeof review === "object" ? review : {};
@@ -102,9 +102,6 @@ export function jobStagesOf(job: AgencyJob, runs: readonly LedgerRun[], reviews:
     const own = runs.filter((one) => one.stage === n);
     const open = own.some((one) => one.endedAt === null);
     const latest = newest(reports.filter((one) => one.stage === n));
-    // The turn before this stage's own reported, which is where this stage's turn opened; the job's own start for
-    // the first stage, which no report opens.
-    const opener = newest(reports.filter((one) => (one.stage ?? 0) < n));
     // A stage left no trace of until the plan reaches it: the ledger stamped a run of it, it reported, the review
     // names it under way, or the review has left the stages behind for its final report.
     const reached = own.length > 0 || latest !== null || current === null || n <= current;
