@@ -3,7 +3,7 @@
        docs/role-agents.md, 「An agent's roads」, and its docs/provider-order.md, 「A row's roads, in their order」): the
        roads by rank, its own road first, each carried to another place by its drag handle or put in use by its use-now
        button, which leaves the rank as it is and which the next run then goes out on, the road in use marked, its
-       credential chosen beside it where the owner may name one of its provider, and taken away by its remove button; a
+       credential chosen beside it where the owner may name one of its provider, its advisor chosen beside it on a provider that takes one, and taken away by its remove button; a
        road added at the end under them. A
        road names the credential it goes out on — a Claude account, a subscription login or an API key, on Claude Code,
        or a gateway road's key — from those the agency answers the row's owner may name (the agency's docs/supply.md,
@@ -26,17 +26,33 @@
         <div class="flex min-h-12 min-w-0 flex-wrap items-center gap-2 py-1 pe-1" :data-agent-road="index">
           <span class="text-sm tabular-nums text-muted">{{ index + 1 }}</span>
           <span class="min-w-0 flex-1 truncate text-sm text-highlighted" data-agent-road-words>{{ wordsOf(item as AgentRoadView) }}</span>
-          <ChoiceSelect
-            v-if="namesCredential(item as AgentRoadView)"
-            :model-value="(item as AgentRoadView).account ?? NONE"
-            :items="credentialItems((item as AgentRoadView).provider, (item as AgentRoadView).account)"
-            value-key="value"
-            class="w-full min-w-0 sm:w-56"
-            :disabled="busy"
-            :aria-label="$t('agents.aria.road_account', { road: wordsOf(item as AgentRoadView) })"
-            data-agent-road-account
-            @update:model-value="(value: string) => void accountPicked(index, value)"
-          />
+          <!-- The road's choices: under the words from the small breakpoint up, so the words are not cut; on a phone before the buttons. -->
+          <div v-if="takesAdvisor(item as AgentRoadView) || namesCredential(item as AgentRoadView)" class="flex w-full min-w-0 flex-col gap-2 sm:order-last sm:flex-row sm:items-center sm:ps-4">
+            <div v-if="takesAdvisor(item as AgentRoadView)" class="flex min-w-0 items-center gap-2" data-agent-road-advisor>
+              <span class="shrink-0 text-sm text-muted">{{ $t("agents.label.advisor") }}</span>
+              <ChoiceSelect
+                :model-value="advisorShown((item as AgentRoadView).advisor)"
+                :items="advisorItems(item as AgentRoadView)"
+                value-key="value"
+                class="min-w-0 flex-1 sm:w-56 sm:flex-none"
+                :loading="held.stateOf((item as AgentRoadView).provider).value.reading"
+                :disabled="busy"
+                :aria-label="$t('agents.aria.road_advisor', { road: wordsOf(item as AgentRoadView) })"
+                @update:model-value="(value: string) => void roadPatched(index, { advisor: advisorPicked(value) })"
+              />
+            </div>
+            <ChoiceSelect
+              v-if="namesCredential(item as AgentRoadView)"
+              :model-value="(item as AgentRoadView).account ?? NONE"
+              :items="credentialItems((item as AgentRoadView).provider, (item as AgentRoadView).account)"
+              value-key="value"
+              class="w-full min-w-0 sm:w-56"
+              :disabled="busy"
+              :aria-label="$t('agents.aria.road_account', { road: wordsOf(item as AgentRoadView) })"
+              data-agent-road-account
+              @update:model-value="(value: string) => void roadPatched(index, { account: picked(value) })"
+            />
+          </div>
           <UBadge v-if="index === inUse" color="primary" variant="soft" :label="$t('agents.label.road_in_use')" data-agent-road-in-use />
           <UButton
             v-else
@@ -78,13 +94,14 @@
       </div>
     </div>
 
+    <p v-if="modelsFailure !== null" role="alert" class="break-words text-sm text-error">{{ modelsFailure }}</p>
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error" data-agent-road-failed>{{ failed }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { useProviders } from "~/domain/axes";
+import { advisorChoices, advisorPicked, advisorShown, useProviderModels, useProviders } from "~/domain/axes";
 import { credentialLabel, credentialNumbers, credentialOwner, credentialReason } from "~/domain/credentials";
 
 import type { AgentRoadView, RoadView } from "#shared/axes";
@@ -127,11 +144,12 @@ const { data: credentials } = useFetch<CredentialsView>("/api/credentials", {
   default: () => ({ holder: "person" as const, items: [] })
 });
 
+const { data: providers } = useProviders();
+const held = useProviderModels();
 const busy = ref(false);
 const failed = ref("");
 const roads = ref<AgentRoadView[]>([...props.roads]);
 const inUse = ref(props.inUse);
-const { data: providers } = useProviders();
 const draft = ref<RoadView>(emptyRoad());
 const draftAccount = ref(NONE);
 
@@ -156,6 +174,25 @@ watch(
   () => draft.value.provider,
   () => (draftAccount.value = NONE)
 );
+
+// The models of each provider the list holds are read once, for its roads' advisor choices.
+watch(
+  () => roads.value.map((road) => road.provider),
+  (names) => names.forEach((name) => void held.read(name, (error) => failureText(error, t("agents.error.provider_models_read_failed")))),
+  { immediate: true }
+);
+
+const modelsFailure = computed(() => roads.value.map((road) => held.stateOf(road.provider).value.failure).find((failure) => failure !== null) ?? null);
+
+const providerOf = (name: string) => providers.value?.find((one) => one.name === name);
+
+function takesAdvisor(road: AgentRoadView): boolean {
+  return providerOf(road.provider)?.takesAdvisor === true;
+}
+
+function advisorItems(road: AgentRoadView) {
+  return advisorChoices(t, providerOf(road.provider), held.stateOf(road.provider).value.view, road.advisor);
+}
 
 const numbers = computed(() => credentialNumbers(credentials.value.items, credentials.value.holder));
 
@@ -211,9 +248,12 @@ function accountWords(account: string | null): string | null {
   return held === undefined ? account : credentialLabel(t, held, numbers.value, false);
 }
 
-// A road by its provider, model, effort and account, which tell it from every other the row holds.
+// A road by its provider, model, effort and account, which tell it from every other the row holds, and its advisor where
+// no select beside them shows it.
 function wordsOf(road: AgentRoadView): string {
-  return [road.provider, road.model, road.effort, road.advisor === null ? null : t("agents.label.road_advisor", { advisor: road.advisor }), accountWords(road.account)]
+  const advisor = road.advisor === null || takesAdvisor(road) ? null : t("agents.label.road_advisor", { advisor: road.advisor });
+
+  return [road.provider, road.model, road.effort, advisor, accountWords(road.account)]
     .filter((part) => part !== null && part !== "")
     .join(" · ");
 }
@@ -266,8 +306,8 @@ async function added(): Promise<void> {
   }
 }
 
-async function accountPicked(index: number, value: string): Promise<void> {
-  await changed(() => $fetch<RoadsAnswer>(at(`/${index}`), { method: "PATCH", body: { account: picked(value) } }));
+async function roadPatched(index: number, part: { account: string | null } | { advisor: string | null }): Promise<void> {
+  await changed(() => $fetch<RoadsAnswer>(at(`/${index}`), { method: "PATCH", body: part }));
   if (failed.value !== "") roads.value = [...props.roads];
 }
 

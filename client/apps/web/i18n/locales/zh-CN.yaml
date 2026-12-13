@@ -3258,6 +3258,7 @@ agents:
     road_remove: "移除路径 {road}"
     road_use_now: "立即使用 {road}"
     road_account: "路径 {road} 的账号或密钥"
+    road_advisor: "路径 {road} 的顾问"
     bot_account_clear: "清除 {service} 机器人账号"
     bot_account_number: "{service} 账号编号"
     bot_account_value: "{service} 密钥值"

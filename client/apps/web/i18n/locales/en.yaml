@@ -3244,6 +3244,7 @@ agents:
     road_remove: "Remove road {road}"
     road_use_now: "Use {road} now"
     road_account: "Account or key of road {road}"
+    road_advisor: "Advisor of road {road}"
     bot_account_clear: "Clear the {service} bot account"
     bot_account_number: "{service} account number"
     bot_account_value: "{service} secret value"

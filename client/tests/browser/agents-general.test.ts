@@ -779,19 +779,19 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
 
 // A supervisor's roads in its settings (docs/web.md, 「Agent management screen」, the supervisors), which hold no road
 // field of their own: its roads by rank, each Claude Code road naming its account, the one in use marked; one carried by
-// its drag handle to another place, one put in use with the order left as it is, one's account chosen beside it, one
-// taken away by its remove button and one added from the road field under them with its account, each change sent to the
-// agency at once and the list standing as it answers; worked with a mouse at a desk's width and with a finger at a
+// its drag handle to another place, one put in use with the order left as it is, one's account and advisor chosen beside
+// it, one taken away by its remove button and one added from the road field under them with its account, each change sent
+// to the agency at once and the list standing as it answers; worked with a mouse at a desk's width and with a finger at a
 // phone's.
 describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
   for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
-    test(`are added, carried, put in use, given an account and removed, each sent at once, ${width}px wide`, async () => {
+    test(`are added, carried, put in use, given an account and an advisor and removed, each sent at once, ${width}px wide`, async () => {
       const context = phone
         ? await browser!.newContext({ ...devices["Pixel 5"], serviceWorkers: "block" })
         : await browser!.newContext({ viewport: { width, height }, serviceWorkers: "block" });
       const at = cookie.indexOf("=");
       const road = (provider: string, model: string, account: string | null = null) => ({ provider, account, model, effort: null, thinking: null, answerTokens: null, advisor: null });
-      let roads = [road("claude-code", "claude-opus-5-5", "acct-a"), road("deepseek", "deepseek-flash"), road("claude-code", "claude-opus-5-5", "acct-b")];
+      let roads = [{ ...road("claude-code", "claude-opus-5-5", "acct-a"), advisor: "fable" as string | null }, road("deepseek", "deepseek-flash"), road("claude-code", "claude-opus-5-5", "acct-b")];
       let roadInUse = 0;
       // The platform's shared logins, kept by their stored names, since a person's read holds no other owner's every login.
       const account = (reference: string, name: string, kind: string) => ({
@@ -824,6 +824,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         const body = request.method() === "DELETE" ? null : (request.postDataJSON() as Record<string, unknown> | null);
 
         sent.push({ method: request.method(), path, body });
+        if (body?.advisor === "sonnet") return await route.fulfill({ status: 422, json: { statusCode: 422, data: { field: "advisor" } } });
 
         const used = roads[roadInUse]!;
 
@@ -877,6 +878,14 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         expect(await section.locator("[data-agent-road-new]").getByRole("button", provider).count()).toBe(1);
         expect(await inUse(0).count()).toBe(1);
         expect(await useNow(0).count()).toBe(0);
+        // Each Claude Code road shows its advisor beside it, and the road of a provider that takes none shows no select.
+        expect(await section.locator("[data-agent-road-advisor]").count()).toBe(2);
+        expect(await section.locator("[data-agent-road='0'] [data-agent-road-advisor]").innerText()).toContain("fable");
+        expect(await section.locator("[data-agent-road='1'] [data-agent-road-advisor]").count()).toBe(0);
+        // The selects take none of the words' width: at a desk's width each road reads whole.
+        if (!phone) {
+          expect(await section.locator("[data-agent-road-words]").evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth).length)).toBe(0);
+        }
 
         // The second carried above the first by its handle: sent at once as one move, and the list stands so.
         // The finger is put on the page before anything is measured: opening it moves the page a hair, and a finger
@@ -948,6 +957,38 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         expect(sent[4]!.path).toBe("");
         expect(sent[4]!.body).toMatchObject({ provider: "claude-code", account: "acct-b" });
         expect(await until(listed, (now) => now.length === 3)).toHaveLength(3);
+
+        // The advisor of one road chosen beside it, sent at once as that road's alone; one the agency refuses goes back
+        // to the advisor the road holds, under the sentence of the refusal.
+        const advisor = section.locator("[data-agent-road='0'] [data-agent-road-advisor]");
+        const choose = async (name: string) => {
+          await advisor.getByRole("button").click();
+          await page.getByRole("option", { name, exact: true }).click();
+          await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+        };
+
+        expect(await advisor.innerText()).toContain("fable");
+        await choose("opus");
+        expect(await until(async () => sent.length, (count) => count === 6)).toBe(6);
+        expect(sent[5]).toEqual({ method: "PATCH", path: "/0", body: { advisor: "opus" } });
+        expect(await until(() => advisor.innerText(), (now) => now.includes("opus"))).toContain("opus");
+        await choose("sonnet");
+        expect(await until(async () => sent.length, (count) => count === 7)).toBe(7);
+        await section.locator("[data-agent-road-failed]").waitFor({ timeout: 10_000 });
+        expect(await until(() => advisor.innerText(), (now) => now.includes("opus"))).toContain("opus");
+        await choose(wording("agents.label.default_marked", { value: wording("agents.label.switch_off") }));
+        expect(await until(async () => sent.length, (count) => count === 8)).toBe(8);
+        expect(sent[7]).toEqual({ method: "PATCH", path: "/0", body: { advisor: null } });
+        // Nothing of the row runs past the dialog's list.
+        const row = (await section.locator("[data-agent-road='0']").boundingBox())!;
+        const chosen = (await advisor.boundingBox())!;
+
+        expect(chosen.x).toBeGreaterThanOrEqual(row.x);
+        expect(chosen.x + chosen.width).toBeLessThanOrEqual(row.x + row.width);
+
+        // Every change is saved already, so the dialog closes with no question.
+        await page.getByRole("button", { name: wording("common.action.cancel"), exact: true }).click();
+        await page.locator("[data-agent-roads]").waitFor({ state: "detached", timeout: 10_000 });
       } finally {
         await context.close();
       }

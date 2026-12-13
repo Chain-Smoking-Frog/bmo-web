@@ -3893,13 +3893,16 @@ table.
   sent with `warming` whole; **압축 기준** takes a whole percent from 1 to 100.
 - **경로** stands in the settings dialog: the supervisor's roads by rank, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
   drag handle at the left and its remove button at the right; a road whose provider holds a credential the row's
-  owner may name carries beside it the select of the one it goes out on (`GET /api/credentials`, `?account=` for
+  owner may name carries the select of the one it goes out on (`GET /api/credentials`, `?account=` for
   the supervisor's owner, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a
   credential」): 공급에 맡김, naming none, first, then
   that provider's Claude accounts or 공급 키 grouped under 나, the unit and 주인 없음, each by its label, one that is
   not open or that the reader's supply keeps them off disabled with its reason in its words. A road names a
   Claude account by its id and a key as `key:<id>`; the agency's refusal `road-choice-withheld` stands in the pack's
-  words. The line under
+  words. A road whose
+  provider takes an advisor carries, under its own word 어드바이저, the select of its advisor, with the choices
+  the road's editor offers; its words leave the advisor out. A road's selects stand under its words from the small
+  breakpoint up, and between its words and its buttons on a phone. The line under
   the heading says a run goes out on the road in use first, on the others from the top while it is blocked, and
   that 지금 사용 leaves the order; a lower road is taken only where the one before clearly cannot answer, never for
   an error a run met (the agency's `docs/role-agents.md`, 「An agent's roads」), so a list may
@@ -3909,7 +3912,7 @@ table.
   lifts and follows the pointer, the others slide to make room, and a drop sends the one move. The road in use is
   marked 지금 사용 중, and every other road carries **지금 사용**, which puts it in use at once with the order left as it
   is, so the supervisor's next turn goes out on it, the agency handing a supervisor's session over as the road in use
-  changes (its `docs/supervisors.md`). A road added, one removed, one moved, one put in use and one's account chosen
+  changes (its `docs/supervisors.md`). A road added, one removed, one moved, one put in use and one's account or advisor chosen
   each go to the agency at once, one at a time, without the dialog's save, and the list stands as the agency answers;
   a refusal stands under it.
 - **The settings dialog** is one form with one 저장 at its foot: 표시 이름; 부르는 이름, the names that call it in a room, each a chip with its own remove and a field

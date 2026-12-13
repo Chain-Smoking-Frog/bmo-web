@@ -3261,6 +3261,7 @@ agents:
     road_remove: "{road} 경로 빼기"
     road_use_now: "{road} 지금 사용"
     road_account: "{road} 경로의 계정·키"
+    road_advisor: "{road} 경로의 어드바이저"
     bot_account_clear: "{service} 봇 계정 지우기"
     bot_account_number: "{service} 계정 번호"
     bot_account_value: "{service} 비밀 값"
