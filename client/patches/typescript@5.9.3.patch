@@ -1,0 +1,13 @@
+diff --git a/lib/_tsc.js b/lib/_tsc.js
+index 612a1f7eed0fc030660b769480455aabe77b82c2..8bd47e0186b441cc4d2a3b0c01d3655bbb00c96f 100644
+--- a/lib/_tsc.js
++++ b/lib/_tsc.js
+@@ -125571,7 +125571,7 @@ var BuilderState;
+     return {
+       fileInfos,
+       referencedMap,
+-      useFileVersionAsSignature: !disableUseFileVersionAsSignature && !useOldState
++      useFileVersionAsSignature: false
+     };
+   }
+   BuilderState2.create = create;

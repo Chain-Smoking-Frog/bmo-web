@@ -77,6 +77,7 @@
   },
   "patchedDependencies": {
     "@nuxt/ui@4.12.2": "patches/@nuxt%2Fui@4.12.2.patch",
+    "typescript@5.9.3": "patches/typescript@5.9.3.patch",
     "reka-ui@2.11.0": "patches/reka-ui@2.11.0.patch",
     "@nuxt/icon@2.5.1": "patches/@nuxt%2Ficon@2.5.1.patch",
   },

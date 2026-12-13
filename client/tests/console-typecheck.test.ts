@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import ts from "typescript";
@@ -40,4 +42,23 @@ test("the check marks the generated configs changed, so no project is passed ove
   const { scripts } = await Bun.file(join(APP, "package.json")).json();
 
   expect(scripts.typecheck).toStartWith("touch -c .nuxt/tsconfig.*.json && ");
+});
+
+// The patched compiler (client/patches): without it a file's first change after a build from nothing has every file
+// reaching it checked again.
+test("the compiler records a file's declaration signature on its first build", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "bmo-typecheck-"));
+  try {
+    const compilerOptions = { incremental: true, noEmit: true, types: [] };
+    await writeFile(join(folder, "tsconfig.json"), JSON.stringify({ compilerOptions, files: ["one.ts"] }));
+    await writeFile(join(folder, "one.ts"), "export const one = 1;\n");
+
+    const built = Bun.spawnSync([process.execPath, Bun.resolveSync("typescript/lib/tsc.js", APP), "-b", folder]);
+    expect(built.exitCode).toBe(0);
+    const { fileNames, fileInfos } = await Bun.file(join(folder, "tsconfig.tsbuildinfo")).json();
+
+    expect(fileInfos[fileNames.indexOf("./one.ts")].signature).toBeString();
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
 });

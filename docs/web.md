@@ -12860,6 +12860,10 @@ The script marks the generated configs as changed before the check. `vue-tsc -b`
 its root files and its configs alone, so it would otherwise pass over a project whose only changed file is one it
 reaches by import; a project judged out of date compares the content of every file it reads.
 
+TypeScript is patched (`client/patches`) to record each file's declaration signature on a build from nothing.
+Unpatched it records a hash of the content there, so the first change to a file reads as a change of its shape and
+every file reaching it is checked again. The patch names one TypeScript version and is made again for another.
+
 The check takes a larger heap than Node gives by default on a smaller machine. It checks every project the app's
 `tsconfig.json` refers to in one `vue-tsc` process, the tests' project reading the whole app again, and what that
 process holds at its peak, near two gigabytes, meets the default limit of a machine with eight gigabytes of
