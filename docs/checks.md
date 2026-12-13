@@ -27,6 +27,29 @@ console's typecheck and then every test file under `client/tests` in one `bun te
   server left to Bun's default listens on every address, and a machine whose loopback reaches such a listener only
   after its first connection attempts are dropped makes every call to it wait seconds.
 
+### The change check runs the touched tests alone
+
+The suite runs the client whole. The change check runs the client's typecheck and then only the test files a change
+reaches, as the `bmo` section of `client/package.json` asks: `tests` names the test files, `static` the typecheck
+script, and `test_reads` what a test reads beyond what it imports (the testbed's `docs/checks.md`, 「Which tests a
+change runs」). A change to the client's manifest, lockfile, compiler or runner configuration or a preloaded module
+runs every test, and so does one to a workspace member's manifest, a patch or a vendored package.
+
+A test is reached only through a name the testbed can read:
+
+- **An import is spelled out** where the test stands. A route's test hands `routeOf` its own
+  `import("…/server/api/…")`; a name put together at run time reaches nothing.
+- **A file read as text is named by `new URL("…", import.meta.url)`**; a folder named so reaches everything under it,
+  and nothing outside it.
+- **Anything else is declared in `test_reads`,** such as a sweep that walks the sources from a folder's path.
+
+`client/tests/test-reads.test.ts` holds the tests to this: it fails on a module that names a file another way and
+neither is declared nor says there why it owes nothing, and on a declared glob that reaches no file.
+
+The browser files that drive a running console import none of the screens they drive, so a change to a screen does
+not reach them. The change check stands up no console and they skip there; the files that test a changed screen are
+chosen and run by hand (「Running the console-driven browser files」).
+
 ### The scratch databases
 
 Every test that needs PostgreSQL makes a database of its own on the server `BMO_TEST_POSTGRES` names, else the

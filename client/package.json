@@ -28,5 +28,31 @@
     "@nuxt/icon@2.5.1": "patches/@nuxt%2Ficon@2.5.1.patch",
     "@nuxt/ui@4.12.2": "patches/@nuxt%2Fui@4.12.2.patch",
     "typescript@5.9.3": "patches/typescript@5.9.3.patch"
+  },
+  "bmo": {
+    "tests": ["tests/**/*.test.ts"],
+    "static": "typecheck",
+    "test_reads": [
+      {
+        "files": ["tests/**/*.test.ts"],
+        "paths": ["client/apps/web/package.json", "client/packages/*/package.json", "client/patches/**", "client/vendor/**"]
+      },
+      {
+        "files": ["tests/i18n/wording.test.ts"],
+        "paths": [
+          "client/apps/web/app/**",
+          "client/apps/web/server/**",
+          "client/apps/web/shared/**",
+          "client/apps/web/scripts/**",
+          "client/apps/web/public/**"
+        ]
+      },
+      { "files": ["tests/server/route-scope.test.ts"], "paths": ["client/apps/web/server/api/**"] },
+      {
+        "files": ["tests/console-typecheck.test.ts"],
+        "paths": ["client/apps/web/nuxt.config.ts", "client/apps/web/modules/**"]
+      },
+      { "files": ["tests/test-reads.test.ts"], "paths": ["client/**"] }
+    ]
   }
 }
