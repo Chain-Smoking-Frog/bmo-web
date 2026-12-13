@@ -33,8 +33,9 @@ export function unitRoomReads(): UnitRoomReads {
   };
 }
 
-// The agency's kinds that carry nothing of a room: a supervisor, a role or a repository changed, and a role's slot.
-const ROOM_FREE_AGENCY_KINDS: readonly string[] = ["supervisor.changed", "role.changed", "repository.changed", "repository.deleted", "slot-request.changed"];
+// The agency's kinds that carry nothing of a room: a supervisor, a role or a repository changed, a role's slot, and a
+// Claude account's login.
+const ROOM_FREE_AGENCY_KINDS: readonly string[] = ["supervisor.changed", "role.changed", "repository.changed", "repository.deleted", "slot-request.changed", "account.changed"];
 
 type Fields = Record<string, unknown>;
 

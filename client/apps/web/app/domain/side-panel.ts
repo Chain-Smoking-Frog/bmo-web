@@ -1,9 +1,11 @@
 import { getCurrentInstance } from "vue";
 
 import { useHeldItems } from "~/domain/held-items";
+import { markedFirst, useNoticeMarks } from "~/domain/notice-marks";
 import { noticeKeys, unreadCount, useNoticeReads } from "~/domain/notice-reads";
 import { useOwnerChecks } from "~/domain/owner-checks";
 import { shareInLent } from "~/domain/side-lend";
+import { useSystemNotices, type SystemNotice } from "~/domain/system-notices";
 import { useOpenQuestions, type QuestionCard } from "~/domain/questions";
 import type { HeldItem, OwnerCheck } from "#shared/types";
 import type { Translate } from "#shared/wording";
@@ -75,11 +77,15 @@ function storeSideTab(tab: SideTab): void {
   }
 }
 
-/** What waits on the owner (docs/web.md, 「The side panel」): the questions put to him, the checks left to him on items
- * whose work is done and the held items with what each waits for, read once for every place that shows them. The
- * count takes a held item only once every moment it waits for has ended, since then it waits on a decision alone, and
- * only the notices the reader has not marked read. */
+/** What waits on the owner (docs/web.md, 「The side panel」): the system's notices, the questions put to him, the checks
+ * left to him on items whose work is done and the held items with what each waits for, read once for every place that
+ * shows them. Those the reader marked important stand first among their own kind. The count takes a held item only
+ * once every moment it waits for has ended, since then it waits on a decision alone, and only the notices the reader
+ * has not marked read. */
 export interface OwnerNotices {
+  system: ComputedRef<SystemNotice[]>;
+  /** Reads the accounts the system's notices come from again. */
+  rereadSystem: () => void;
   questions: ComputedRef<QuestionCard[]>;
   checks: ComputedRef<OwnerCheck[]>;
   held: ComputedRef<HeldItem[]>;
@@ -88,14 +94,29 @@ export interface OwnerNotices {
   unread: (key: string) => boolean;
   /** Marks every notice in the list read and answers how many were unread; throws where it could not be kept. */
   readAll: () => Promise<number>;
+  /** Whether the reader marked a notice important, by its key. */
+  important: (key: string) => boolean;
+  /** Whether the kept marks have come, before which none can be changed. */
+  markable: ComputedRef<boolean>;
+  /** Marks or unmarks a notice as important; throws where it could not be kept. */
+  mark: (key: string) => Promise<void>;
 }
 
 export function useOwnerNotices(t: Translate): OwnerNotices {
   const { open } = useOpenQuestions(t);
   const { checks } = useOwnerChecks();
   const { held } = useHeldItems();
+  const system = useSystemNotices();
   const reads = useNoticeReads();
-  const keys = computed(() => noticeKeys(open.value, checks.value, held.value));
+  const marks = useNoticeMarks();
+  const keys = computed(() => noticeKeys(system.notices.value, open.value, checks.value, held.value));
+  const important = (key: string): boolean => marks.marks.value.includes(key);
+  // Every row a mark can stand on, a held item still waiting among them.
+  const listed = computed(() => [
+    ...open.value.map((question) => `q:${question.id}`),
+    ...checks.value.map((check) => `c:${check.id}`),
+    ...held.value.map((item) => `h:${item.id}`)
+  ]);
   // Nothing is unread before the marks kept are known, so the lists that arrive first never flash the whole count.
   const count = computed(() => (reads.settled.value ? unreadCount(keys.value, reads.read.value) : 0));
 
@@ -108,12 +129,17 @@ export function useOwnerNotices(t: Translate): OwnerNotices {
   }
 
   return {
-    questions: open,
-    checks,
-    held,
+    system: system.notices,
+    rereadSystem: system.reread,
+    questions: computed(() => markedFirst(open.value, (question) => important(`q:${question.id}`))),
+    checks: computed(() => markedFirst(checks.value, (check) => important(`c:${check.id}`))),
+    held: computed(() => markedFirst(held.value, (item) => important(`h:${item.id}`))),
     count,
     unread: (key) => reads.settled.value && !reads.read.value.includes(key),
-    readAll
+    readAll,
+    important,
+    markable: computed(() => marks.settled.value),
+    mark: (key) => marks.toggle(key, listed.value)
   };
 }
 

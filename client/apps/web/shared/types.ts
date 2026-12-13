@@ -1435,6 +1435,8 @@ export type BotEventType =
   // A supervisor, a role or a repository changed or went, or a role's slot was asked, let in or given back, as the
   // agency publishes it: what the agent lists and the agents' state read again on.
   | "agency-catalogue"
+  // A Claude account's login or node token was found near its end or gone.
+  | "agency-account"
   // Background work a supervisor's program runs for a room began or ended, as the agency publishes it: what the room's
   // list of what is under way reads again on. It names the room it was launched in, nought for none.
   | "agency-background"
@@ -2402,10 +2404,14 @@ export interface ClaudeAccountView {
   login: LoginStanding;
   // The command that signs the login in again on the agency's machine, or null where no login is held there.
   loginCommand: string | null;
+  // Whether its runs there go out on its token for the work nodes now.
+  onToken: boolean;
   // The account's token for the work nodes where it is gone, never made or near its end, else null.
   nodeToken: NodeTokenNotice | null;
   // The command that makes that token, or null for an account that has none.
   nodeTokenCommand: string | null;
+  // When the token kept apart for the work nodes ends, in seconds, or null where none is held.
+  nodeTokenEndsAt: number | null;
   // When the login ends, in seconds, or null where it has no end to read — a login the CLI renews
   // for itself, or one whose file says nothing. Neither is a login that has ended.
   loginEndsAt: number | null;

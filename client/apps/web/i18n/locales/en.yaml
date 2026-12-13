@@ -5716,11 +5716,15 @@ side:
     check_done: "Checked"
     reply: "Reply"
     read_all: "Mark all read"
+    open_accounts: "Open accounts"
+    copy_command: "Copy command"
   aria:
     tabs: "Side panel"
     check_done: "Mark #{id} checked"
     reply_question: "Reply to question #{id}"
     reply_check: "Reply to check #{id}"
+    important: "Mark important"
+    important_always: "Important"
   label:
     notices: "Notices"
     todo: "TODO"
@@ -5736,6 +5740,8 @@ side:
     wait_live: "#{id} live"
     wait_met: "came"
     wait_unreachable: "can no longer come"
+    system: "System"
+    command: "Command to run on the server"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
   message:
     reply_question: "[Notice: question #{id}]"
@@ -5745,7 +5751,15 @@ side:
     no_notices: "No notices."
     no_artifact: "Press an artifact link in a conversation to open it here."
     address_copied: "Address copied."
+    command_copied: "Command copied."
+    login_ending: "{name}: the login is ending. Time left: {time}."
+    login_gone: "{name}: the login has ended."
+    token_ending: "{name}: the node token is ending. Time left: {time}."
+    token_missing: "{name}: no node token yet."
+    token_gone: "{name}: the node token no longer works."
+    on_token: "Running on the node token for now.\nThe token ends in {time} ({date})."
   error:
     check_failed: "Couldn't mark it checked."
     read_all_failed: "Couldn't mark the notices as read."
     address_copy_failed: "Couldn't copy the address."
+    mark_failed: "Couldn't save the important mark."

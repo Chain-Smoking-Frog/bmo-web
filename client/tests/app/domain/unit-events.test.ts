@@ -98,7 +98,7 @@ describe("the agency's turns", () => {
     // A job of an item names the item, whose line the TODO panel reads alone.
     expect(agencyEvent({ id: 31, at: 1, kind: "job.changed", data: { id: 8, roomId: null, itemId: 41, startedAt: 1 } })?.todoId).toBe(41);
 
-    expect(agencyEvent({ id: 30, at: 1, kind: "account.changed", data: { id: 4 } })).toBeNull();
+    expect(agencyEvent({ id: 30, at: 1, kind: "account.changed", data: { account: "4" } })).toEqual({ id: 30, at: 1, type: "agency-account", chatId: 0, messageId: null });
   });
 
   test("a supervisor's background work beginning or ending names the room it was launched in", () => {

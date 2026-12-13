@@ -5740,11 +5740,15 @@ side:
     check_done: "확인 완료"
     reply: "답하기"
     read_all: "모두 읽음"
+    open_accounts: "계정 화면 열기"
+    copy_command: "명령 복사"
   aria:
     tabs: "사이드 패널"
     check_done: "#{id} 확인 완료"
     reply_question: "질문 #{id}에 답하기"
     reply_check: "확인 #{id}에 답하기"
+    important: "중요 표시"
+    important_always: "중요"
   label:
     notices: "알림"
     todo: "TODO"
@@ -5760,6 +5764,8 @@ side:
     wait_live: "#{id} 라이브에 올라가기"
     wait_met: "이루어짐"
     wait_unreachable: "이루어질 수 없음"
+    system: "시스템"
+    command: "서버에서 실행할 명령"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
   message:
     reply_question: "[알림 질문 #{id}]"
@@ -5769,7 +5775,15 @@ side:
     no_notices: "알림이 없어요."
     no_artifact: "대화의 아티팩트 링크를 누르면 여기에 열려요."
     address_copied: "주소를 복사했습니다."
+    command_copied: "명령을 복사했어요."
+    login_ending: "{name} 로그인이 {time} 만료돼요."
+    login_gone: "{name} 로그인이 만료됐어요."
+    token_ending: "{name} 노드용 토큰이 {time} 만료돼요."
+    token_missing: "{name} 노드용 토큰이 아직 없어요."
+    token_gone: "{name} 노드용 토큰을 쓸 수 없어요."
+    on_token: "지금은 노드용 토큰으로 동작해요.\n토큰은 {time} 만료돼요({date})."
   error:
     check_failed: "확인 완료로 바꾸지 못했습니다."
     read_all_failed: "알림을 읽음으로 표시하지 못했습니다."
     address_copy_failed: "주소를 복사하지 못했습니다."
+    mark_failed: "중요 표시를 저장하지 못했습니다."

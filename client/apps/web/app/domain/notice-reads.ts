@@ -2,15 +2,22 @@ import { waitEnded } from "./held-items";
 
 import type { HeldItem, OwnerCheck } from "#shared/types";
 
-// Which notices the reader has marked read (docs/web.md, 「The side panel」): a notice is a question, a check or a held
-// item that waits on a decision alone, named `q:<id>`, `c:<id>` or `h:<id>`. The keys read are kept against the account
+// Which notices the reader has marked read (docs/web.md, 「The side panel」): a notice is a system notice, named by its
+// own key, or a question, a check or a held item that waits on a decision alone, named `q:<id>`, `c:<id>` or `h:<id>`.
+// The keys read are kept against the account
 // on the server under the screen key `notice-reads`, so every place and every device shows the same count.
 const ADDRESS = "/api/tab-states/notice-reads";
 
-/** The keys of the notices the count takes now: every open question, every check and the held items whose waits have
- * all ended. */
-export function noticeKeys(questions: readonly { id: number }[], checks: readonly OwnerCheck[], held: readonly HeldItem[]): string[] {
+/** The keys of the notices the count takes now: every system notice, every open question, every check and the held
+ * items whose waits have all ended. */
+export function noticeKeys(
+  system: readonly { key: string }[],
+  questions: readonly { id: number }[],
+  checks: readonly OwnerCheck[],
+  held: readonly HeldItem[]
+): string[] {
   return [
+    ...system.map((notice) => notice.key),
     ...questions.map((question) => `q:${question.id}`),
     ...checks.map((check) => `c:${check.id}`),
     ...held.filter(waitEnded).map((item) => `h:${item.id}`)
@@ -19,8 +26,11 @@ export function noticeKeys(questions: readonly { id: number }[], checks: readonl
 
 /** The keys read out of what the server kept; anything of another shape is none. */
 export function readKeys(state: unknown): string[] {
-  const kept = (state as { read?: unknown } | null)?.read;
+  return keysOf((state as { read?: unknown } | null)?.read);
+}
 
+/** A kept list of notice keys, each once; anything of another shape is none. */
+export function keysOf(kept: unknown): string[] {
   if (!Array.isArray(kept)) return [];
 
   return [...new Set(kept.filter((key): key is string => typeof key === "string" && key !== ""))];

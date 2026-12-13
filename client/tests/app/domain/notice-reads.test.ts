@@ -13,13 +13,13 @@ const checks = [{ id: 8, title: "item-8", check: "look" }];
 
 describe("the keys of the notices", () => {
   test("a held item still waiting has none, one that waits on a decision alone has one", () => {
-    expect(noticeKeys([], [], [held(1, null)])).toEqual([]);
-    expect(noticeKeys(questions, checks, [held(2, "met")])).toEqual(["q:4", "q:5", "c:8", "h:2"]);
+    expect(noticeKeys([], [], [], [held(1, null)])).toEqual([]);
+    expect(noticeKeys([{ key: "s:login:a:9" }], questions, checks, [held(2, "met")])).toEqual(["s:login:a:9", "q:4", "q:5", "c:8", "h:2"]);
   });
 });
 
 describe("the unread count", () => {
-  const keys = noticeKeys(questions, checks, []);
+  const keys = noticeKeys([], questions, checks, []);
 
   test("is every notice before any is read", () => {
     expect(unreadCount(keys, [])).toBe(3);

@@ -41,8 +41,8 @@ export interface RelayCursors {
 }
 
 // The agency's events the console's screens read back on: a turn going out, a turn ending, a job starting, changing
-// or ending beside the chat, a supervisor, a role, a repository or a role's slot moving, and a supervisor's background
-// work beginning or ending.
+// or ending beside the chat, a supervisor, a role, a repository or a role's slot moving, a supervisor's background
+// work beginning or ending, and a Claude account's login near its end or gone.
 export const AGENCY_KINDS = [
   "turn.created",
   "turn.ended",
@@ -60,7 +60,8 @@ export const AGENCY_KINDS = [
   "repository.deleted",
   "slot-request.changed",
   "background-work.created",
-  "background-work.ended"
+  "background-work.ended",
+  "account.changed"
 ] as const;
 
 // The voice engine's kinds the screens read (its `docs/boundary-api.md`, 「Events」): a briefing taken in, ended, or

@@ -583,6 +583,11 @@
 - marking every notice in the side panel's notices tab as read → 모두 읽음: the button 모두 읽음, and 알림 {n}개를
   읽음으로 표시했어요 once done, 알림을 읽음으로 표시하지 못했습니다 where it could not be kept. Reading only takes a
   notice out of the count; it stays in the list. Never 전체 읽음, 일괄 읽음 or 모두 확인, which is 확인 완료's.
+- marking a notice in the side panel's notices tab as important → 중요 표시: the star 중요 표시, the mark a system
+  notice always carries 중요, and 중요 표시를 저장하지 못했습니다 where it could not be kept. Never 별표, 즐겨찾기 or 고정.
+- what the system itself tells in that tab → 시스템: the heading 시스템, `{name} 로그인이 {time} 만료돼요` or 로그인이
+  만료됐어요 of a Claude account, its token for the work nodes → 노드용 토큰, the command shown → 서버에서 실행할 명령
+  with 명령 복사 and 명령을 복사했어요, and the way to the accounts → 계정 화면 열기. Never 호스트 or 갱신.
 - the answer a job would take by itself → 추천: (추천) before the choice it names, 추천 {number}번, and 추천 답 for words
   the choices do not hold; a question its recommendation settled when its time ran out → 시간 초과 · 추천 답으로 결정,
   and one about to be → 시간 초과 · 추천 {number}번으로 결정; one only a person settles, with no recommendation or no due
@@ -1141,6 +1146,8 @@
 - 미결 → open issues / 未決事項 / 待决事项.
 - 보류 → on hold / 保留 / 暂缓.
 - 확인 (a check left to the reader) → To check / 確認 / 待确认; 확인 완료 → Checked / 確認済み / 已确认.
+- 중요 → important / 重要 / 重要.
+- 노드용 토큰 → node token / ノード用トークン / 节点令牌.
 - 드래프트 → draft / 下書き / 草稿.
 - 그림, 음성, 웹 검색, 일정 관리 (platform apps) → Paint, Voice, Web search, Scheduling / ペイント, 音声, ウェブ検索,
   スケジュール管理 / 画图, 语音, 网页搜索, 日程管理.

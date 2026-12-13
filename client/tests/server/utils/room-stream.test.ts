@@ -279,6 +279,7 @@ describe("the administrator's stream cut to his own rooms", () => {
       await passes([
         agency("supervisor.changed", { name: "agent-a" }),
         agency("slot-request.changed", { token: "t", title: "a title" }),
+        agency("account.changed", { account: "claude-a", name: "claude-01" }),
         agency("job.created", { roomId: ROOM_ID }),
         agency("job.created", { roomId: -200 }),
         agency("job.changed", { id: 8, itemId: 42 }),
@@ -292,7 +293,7 @@ describe("the administrator's stream cut to his own rooms", () => {
         `event: voice\ndata: ${JSON.stringify({ id: 6, kind: "briefing.created", data: { id: 1, chatId: -200 } })}\n\n`,
         `event: voice\ndata: ${JSON.stringify({ id: 7, kind: "briefings.stopped", data: {} })}\n\n`
       ])
-    ).toEqual([true, true, true, false, false, true, false, true, false, false, false, false, false, true]);
+    ).toEqual([true, true, true, true, false, false, true, false, true, false, false, false, false, false, true]);
     expect(reads.asked.filter((one) => one.startsWith("session")).sort()).toEqual(["session session-a", "session session-b", "session session-c", "session session-d"]);
   });
 

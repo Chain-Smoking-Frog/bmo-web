@@ -5738,11 +5738,15 @@ side:
     check_done: "已确认"
     reply: "回复"
     read_all: "全部已读"
+    open_accounts: "打开账户页面"
+    copy_command: "复制命令"
   aria:
     tabs: "侧边面板"
     check_done: "将 #{id} 标记为已确认"
     reply_question: "回复问题 #{id}"
     reply_check: "回复确认 #{id}"
+    important: "重要标记"
+    important_always: "重要"
   label:
     notices: "通知"
     todo: "TODO"
@@ -5758,6 +5762,8 @@ side:
     wait_live: "#{id} 上线"
     wait_met: "已达成"
     wait_unreachable: "无法达成"
+    system: "系统"
+    command: "在服务器上运行的命令"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
   message:
     reply_question: "[通知 问题 #{id}]"
@@ -5767,7 +5773,15 @@ side:
     no_notices: "没有通知。"
     no_artifact: "点击对话中的工件链接即可在此打开。"
     address_copied: "地址已复制。"
+    command_copied: "命令已复制。"
+    login_ending: "{name}的登录即将过期（{time}）。"
+    login_gone: "{name}的登录已过期。"
+    token_ending: "{name}的节点令牌即将过期（{time}）。"
+    token_missing: "{name}还没有节点令牌。"
+    token_gone: "{name}的节点令牌无法使用。"
+    on_token: "目前使用节点令牌运行。\n令牌将在{time}过期（{date}）。"
   error:
     check_failed: "未能标记为已确认。"
     read_all_failed: "未能将通知标为已读。"
     address_copy_failed: "复制地址失败。"
+    mark_failed: "未能保存重要标记。"

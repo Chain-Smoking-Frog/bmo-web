@@ -4,11 +4,12 @@ import { chromium } from "playwright-core";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { JobQuestion } from "../../apps/web/shared/types";
+import type { ClaudeAccountView, JobQuestion } from "../../apps/web/shared/types";
 
 // The side panel (docs/web.md, 「The side panel」): its tabs stand over the TODO panel, the title bar's notices button
 // counts what waits on the owner and opens the panel on the tab as the reader left it — the choice kept across a close
-// and an open and a reload — a notice row is what a press on it reaches, and a press on a link to a share page opens
+// and an open and a reload — a notice row is what a press on it reaches, the system's notices stand at the head of the
+// list, a row marked important stands first of its kind and stays marked, and a press on a link to a share page opens
 // that page in the artifacts tab instead of leaving the console. Read at 1280 pixels, where the panel stands beside
 // the page, and at 360 on a touch screen, where it is the drawer.
 //
@@ -35,6 +36,31 @@ const QUESTION: JobQuestion = {
   settledAt: null,
   settledBy: null
 };
+const LATER_QUESTION: JobQuestion = { ...QUESTION, id: 82, question: "later-question-words", dueAt: NOW + 7_200 };
+
+function login(id: string, over: Partial<ClaudeAccountView>): ClaudeAccountView {
+  return {
+    id,
+    name: id === "a" ? "claude-01" : "claude-02",
+    place: 1,
+    enabled: true,
+    credentialKind: "directory",
+    credentialPath: "/home/user/.claude",
+    login: "standing",
+    loginCommand: `CLAUDE_CONFIG_DIR=/home/user/a-directory-with-a-long-name/.claude-${id} claude /login`,
+    onToken: false,
+    nodeToken: null,
+    nodeTokenCommand: null,
+    nodeTokenEndsAt: null,
+    loginEndsAt: null,
+    roads: 0,
+    restUntil: null,
+    ...over
+  };
+}
+
+const ENDING = login("a", { login: "ending", loginEndsAt: NOW + 2 * 24 * 3_600 + 600, onToken: true, nodeTokenEndsAt: NOW + 200 * 24 * 3_600 });
+const GONE = login("b", { login: "gone" });
 
 let browser: Browser | null = null;
 let cookie = "";
@@ -57,7 +83,15 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function open(width: number, height: number, marks: Promise<void> = Promise.resolve()): Promise<BrowserContext> {
+// What a test's console answers in place of the units: the questions and the Claude accounts. `important` holds the
+// account's kept important marks, and `refuse` makes the next write of them fail.
+interface Held {
+  questions?: JobQuestion[];
+  accounts?: ClaudeAccountView[];
+  important?: { kept: unknown; refuse: boolean };
+}
+
+async function open(width: number, height: number, marks: Promise<void> = Promise.resolve(), held: Held = {}): Promise<BrowserContext> {
   const phone = width < 640;
   const context = await browser!.newContext({ viewport: { width, height }, locale: "en-US", isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
@@ -66,7 +100,27 @@ async function open(width: number, height: number, marks: Promise<void> = Promis
   await context.route(/\/api\/questions(\?|$)/, async (route) => {
     if (route.request().method() !== "GET") return await route.continue();
 
-    await route.fulfill({ json: [QUESTION] });
+    await route.fulfill({ json: held.questions ?? [QUESTION] });
+  });
+  await context.route(/\/api\/fallback$/, async (route) => {
+    if (route.request().method() !== "GET") return await route.continue();
+
+    await route.fulfill({ json: { accounts: held.accounts ?? [] } });
+  });
+  const important = held.important ?? { kept: null, refuse: false };
+
+  await context.route(/\/api\/tab-states\/notice-marks$/, async (route) => {
+    if (route.request().method() === "PUT") {
+      if (important.refuse) {
+        important.refuse = false;
+
+        return await route.fulfill({ status: 500, json: {} });
+      }
+
+      important.kept = (route.request().postDataJSON() as { state: unknown }).state;
+    }
+
+    await route.fulfill({ json: { state: important.kept } });
   });
   // The account's kept read marks, none until the panel's "read all" writes them.
   let kept: unknown = null;
@@ -429,6 +483,113 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
           null,
           { timeout: 20_000 }
         );
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+  }
+
+  for (const one of CASES) {
+    test(`stands the system's notices at the head and keeps a row marked important first, ${one.width}px wide`, async () => {
+      const important = { kept: null as unknown, refuse: false };
+      const context = await open(one.width, one.height, Promise.resolve(), { questions: [QUESTION, LATER_QUESTION], accounts: [ENDING, GONE], important });
+
+      try {
+        const page = await context.newPage();
+
+        await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(origin!).origin });
+        await page.goto(`${origin}/`, { waitUntil: "load" });
+        await stood(page);
+
+        // Two questions and two logins wait.
+        const openNotices = async (): Promise<void> => {
+          if (one.width < 1280) {
+            const bell = page.locator("[data-notice-count]").first();
+
+            await bell.waitFor({ state: "visible", timeout: 20_000 });
+            await page.waitForFunction(() => document.querySelector("[data-notice-count]")?.getAttribute("aria-label")?.endsWith("· 4") ?? false, null, { timeout: 20_000 });
+            await bell.click();
+          }
+
+          const noticesTab = page.locator('[role="tab"]:visible', { hasText: "Notices" }).last();
+
+          await noticesTab.waitFor({ state: "visible", timeout: 20_000 });
+          await noticesTab.click();
+        };
+
+        await openNotices();
+
+        const system = page.locator("[data-system-notices]:visible").last();
+        const rows = system.locator("[data-system-notice]");
+
+        await rows.nth(1).waitFor({ state: "visible", timeout: 20_000 });
+        expect(await rows.count()).toBe(2);
+        expect(await rows.nth(0).locator("[data-system-text]").textContent()).toBe("Claude account 01: the login is ending. Time left: 2d.");
+        expect(await rows.nth(0).locator("[data-system-token]").innerText()).toMatch(/^Running on the node token for now\.\nThe token ends in (199d 23h|200d) \(\d\d\.\d\d\.\d\d\)\.$/);
+        expect(await rows.nth(1).locator("[data-system-text]").textContent()).toBe("Claude account 02: the login has ended.");
+        expect(await rows.nth(0).locator("[data-system-command]").textContent()).toBe(ENDING.loginCommand!);
+        expect(await rows.nth(0).locator("[data-notice-unread]").count()).toBe(1);
+        // A system notice is always important: its star is no button.
+        expect(await rows.nth(0).locator("[data-notice-star]").count()).toBe(0);
+        expect(await rows.nth(0).getByRole("img", { name: "Important", exact: true }).count()).toBe(1);
+
+        // Drawn above the questions, and nothing in either runs past the panel's width.
+        const drawn = await page.evaluate(() => {
+          const shown = (name: string): HTMLElement => [...document.querySelectorAll<HTMLElement>(name)].filter((node) => node.offsetParent !== null).at(-1)!;
+          const list = shown("[data-system-notices]").parentElement!;
+
+          return {
+            above: shown("[data-system-notices]").getBoundingClientRect().bottom <= shown("[data-owner-questions]").getBoundingClientRect().top,
+            overflow: list.scrollWidth - list.clientWidth
+          };
+        });
+
+        expect(drawn).toEqual({ above: true, overflow: 0 });
+
+        const copy = rows.nth(0).locator("[data-system-copy]");
+
+        await copy.click();
+        await page.getByText("Command copied.").first().waitFor({ state: "visible", timeout: 20_000 });
+        expect(await page.evaluate(async () => await navigator.clipboard.readText())).toBe(ENDING.loginCommand!);
+
+        const questions = page.locator("[data-owner-questions]:visible").last().locator("[data-owner-question]");
+        const order = async (): Promise<string[]> => await questions.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-owner-question")!));
+        const star = (id: number) => page.locator(`[data-owner-question="${id}"] [data-notice-star]:visible`).last();
+        const standsFirst = async (id: number): Promise<void> => {
+          await page.waitForFunction(
+            (wanted) => [...document.querySelectorAll<HTMLElement>("[data-owner-question]")].filter((node) => node.offsetParent !== null).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]?.getAttribute("data-owner-question") === wanted,
+            String(id),
+            { timeout: 20_000 }
+          );
+        };
+
+        expect(await order()).toEqual(["81", "82"]);
+        expect(await star(82).getAttribute("aria-pressed")).toBe("false");
+
+        // A write the server refuses is put back and said.
+        important.refuse = true;
+        await star(82).click();
+        await page.getByText("Couldn't save the important mark.").first().waitFor({ state: "visible", timeout: 20_000 });
+        await standsFirst(81);
+        expect(await star(82).getAttribute("aria-pressed")).toBe("false");
+
+        await star(82).click();
+        await standsFirst(82);
+        expect(await star(82).getAttribute("aria-pressed")).toBe("true");
+        expect(important.kept).toEqual({ important: ["q:82"] });
+        // The mark takes nothing off the count: both questions and both logins are still unread.
+        expect(await page.locator("[data-notice-unread]:visible").count()).toBeGreaterThanOrEqual(4);
+
+        await page.reload({ waitUntil: "load" });
+        await stood(page);
+        await openNotices();
+        await standsFirst(82);
+        expect(await star(82).getAttribute("aria-pressed")).toBe("true");
+
+        // The way to the accounts leads to the platform's credentials, the drawer closed for it.
+        await page.locator("[data-system-accounts]:visible").first().click();
+        await page.waitForURL(/\/organization\?company=platform&tab=supply-credentials/, { timeout: 20_000 });
+        if (one.width < 1280) await page.locator('[role="dialog"][data-state="open"]').waitFor({ state: "detached", timeout: 20_000 });
       } finally {
         await context.close();
       }
