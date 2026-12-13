@@ -2,24 +2,14 @@ import { MAX_SAY_TEXT_LENGTH } from "#shared/config";
 import { wording } from "#shared/wording";
 
 import { sayRoomFiles, speakerOf } from "../../../utils/console-rooms";
-import { overLimitWords, roomLimitOnce, unsentReason } from "../../../utils/room-files";
+import { captionOf, checkCaption, overLimitWords, roomLimitOnce, sendFields, unsentReason } from "../../../utils/room-files";
 import { requireWritableRoom } from "../../../utils/room-reach";
 import { spoolForm } from "../../../utils/streamed-forms";
 
 import type { Speaker } from "../../../utils/console-rooms";
+import type { ReceivedFiles } from "../../../utils/room-files";
 import type { SpooledForm } from "../../../utils/streamed-forms";
-import type { ExactMessageId, SentMessage } from "#shared/types";
-
-// The recording a browser made, as the receiver answers its send: the file that went, or why it did not.
-interface ReceivedVoice {
-  sent: { name: string; id: ExactMessageId }[];
-  checking: { name: string }[];
-  failed: { name: string; reason: unknown }[];
-}
-
-function captionOf(field: string | undefined): string {
-  return (field ?? "").replaceAll(/\r\n?/g, "\n").trim();
-}
+import type { SentMessage } from "#shared/types";
 
 // A voice note recorded in the box goes into the room as a voice message, not as a file. It travels the receiver's
 // files route of the signed-in account with the flag that names it a recording, so a chat service that carries voice
@@ -50,16 +40,14 @@ async function sendVoice(chatId: number, speaker: Speaker, form: SpooledForm): P
     throw fail(400, wording("room.error.no_voice"));
   }
 
-  if (caption.length > MAX_SAY_TEXT_LENGTH) {
-    throw fail(400, wording("common.error.too_long", { n: MAX_SAY_TEXT_LENGTH.toLocaleString("ko-KR") }));
-  }
+  checkCaption(caption);
 
   if (file.size === 0) {
     throw fail(400, wording("room.error.file_empty_named", { name: file.name }));
   }
 
   const replyTo = replyToOf(form.fields.get("replyTo") ?? "");
-  const fields: [string, string][] = [["text", caption], ["voice", "true"], ...(replyTo === null ? [] : [["replyTo", String(replyTo)] as [string, string]])];
+  const fields = sendFields(caption, replyTo, [["voice", "true"]]);
   const watched = (): SentMessage => {
     throw fail(504, wording("room.status.checking"));
   };
@@ -70,10 +58,10 @@ async function sendVoice(chatId: number, speaker: Speaker, form: SpooledForm): P
     key,
     async () => {
       const limit = roomLimitOnce(chatId);
-      let answer: ReceivedVoice;
+      let answer: ReceivedFiles;
 
       try {
-        answer = await sayRoomFiles<ReceivedVoice>(chatId, speaker, fields, [file]);
+        answer = await sayRoomFiles<ReceivedFiles>(chatId, speaker, fields, [file]);
       } catch (error) {
         // A recording the receiver refused as past the room's limit is said with the limit.
         if ((error as { data?: { code?: unknown } | null }).data?.code === "too-large") throw fail(413, overLimitWords(file.name, await limit()));

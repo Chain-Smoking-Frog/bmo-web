@@ -3,6 +3,7 @@ import { getRequestHeader } from "h3";
 import { DB_MASKED_TEXT, DB_VIEW } from "#shared/config";
 import { wording } from "#shared/wording";
 import { connectionOf, webDatabaseUrl } from "./db";
+import { fail } from "./fail";
 
 import type { Subprocess } from "bun";
 import type { H3Event } from "h3";
@@ -490,6 +491,34 @@ export function dbStatus(error: unknown): number {
 
 export function dbReason(error: unknown): string {
   return error instanceof DbViewError && error.message !== "" ? error.message : wording("db.error.read_failed");
+}
+
+/** One request's read: opened under the key it carries, its failure answered as a failed read and the key let go. */
+export async function withDbRead<T>(event: H3Event, ask: (read: DbRead | null) => Promise<T>): Promise<T> {
+  const read = openDbRead(dbReadKeyOf(event));
+
+  try {
+    return await ask(read);
+  } catch (error) {
+    if (error !== null && typeof error === "object" && "statusCode" in error) {
+      throw error;
+    }
+
+    throw fail(dbStatus(error), dbReason(error));
+  } finally {
+    closeDbRead(read);
+  }
+}
+
+/** What a table a request names is made of; a name the database holds no table under is not found. */
+export async function tableSchemaOf(table: string, read: DbRead | null): Promise<DbSchema> {
+  const schema = await readDbSchema(table, read);
+
+  if (schema.columns.length === 0) {
+    throw fail(404, wording("db.error.no_such_table"));
+  }
+
+  return schema;
 }
 
 function maskedCell(): DbCell {

@@ -2,20 +2,15 @@ import { MAX_SAY_TEXT_LENGTH } from "#shared/config";
 import { wording } from "#shared/wording";
 
 import { sayRoomFiles, speakerOf } from "../../../utils/console-rooms";
-import { overLimitWords, roomLimitOnce, unsentReason } from "../../../utils/room-files";
+import { captionOf, checkCaption, overLimitWords, roomLimitOnce, sendFields, unsentReason } from "../../../utils/room-files";
 import { requireWritableRoom } from "../../../utils/room-reach";
 import { spoolForm } from "../../../utils/streamed-forms";
 import { unitRefusalOf } from "../../../utils/units";
 
 import type { Speaker } from "../../../utils/console-rooms";
+import type { ReceivedFiles } from "../../../utils/room-files";
 import type { SpooledFile, SpooledForm } from "../../../utils/streamed-forms";
-import type { ExactMessageId, FileLimit, SentAttachments } from "#shared/types";
-
-// The caption a form carried, as it was typed: a form sends every line break as a carriage return and a line feed,
-// so the line breaks are read back as line feeds alone and the ends trimmed.
-function captionOf(field: string | undefined): string {
-  return (field ?? "").replaceAll(/\r\n?/g, "\n").trim();
-}
+import type { FileLimit, SentAttachments } from "#shared/types";
 
 // Files go into a room the same way a typed word does: through the receiver, as the signed-in account's own. They go as
 // one send, which the receiver keeps in the room as one message carrying every file, with the words typed beside them
@@ -50,12 +45,10 @@ async function sendFiles(chatId: number, speaker: Speaker, form: SpooledForm): P
     throw fail(400, wording("room.error.no_file"));
   }
 
-  if (caption.length > MAX_SAY_TEXT_LENGTH) {
-    throw fail(400, wording("common.error.too_long", { n: MAX_SAY_TEXT_LENGTH.toLocaleString("ko-KR") }));
-  }
+  checkCaption(caption);
 
   // In the order they were attached, so the receiver keeps the message's files in that order.
-  const fields: [string, string][] = [["text", caption], ...(replyTo === null ? [] : [["replyTo", String(replyTo)] as [string, string]])];
+  const fields = sendFields(caption, replyTo);
 
   // A try of a send still going under its key may well have gone; its files are watched for rather than
   // failed, so none is sent twice.
@@ -74,7 +67,7 @@ async function sendFiles(chatId: number, speaker: Speaker, form: SpooledForm): P
 
       try {
         // The call waits for the receiver's answer however long its uploads take.
-        const answer = await sayRoomFiles<ReceivedAttachments>(chatId, speaker, fields, going);
+        const answer = await sayRoomFiles<ReceivedFiles>(chatId, speaker, fields, going);
 
         for (const one of answer.failed) logUnsent(chatId, one.name, `was not sent: the receiver answered ${JSON.stringify(one.reason)}`);
         for (const one of answer.checking) logUnsent(chatId, one.name, "is not known to have gone: the receiver is still drawing on it");
@@ -102,14 +95,6 @@ async function sendFiles(chatId: number, speaker: Speaker, form: SpooledForm): P
     },
     watched
   );
-}
-
-// What the receiver answers a send of files with: each file that went, each it is still drawing on, and each
-// that did not go with why, as a `FileUnsent` kind (the receiver's `docs/codes.md`) or a reason the road gave.
-interface ReceivedAttachments {
-  sent: { name: string; id: ExactMessageId }[];
-  checking: { name: string }[];
-  failed: { name: string; reason: unknown }[];
 }
 
 // Why a file in a send the receiver refused as a whole did not go, in a sentence that names the file once. A send

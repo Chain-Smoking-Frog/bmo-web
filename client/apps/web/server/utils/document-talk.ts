@@ -4,6 +4,7 @@ import { publishConsoleEvent } from "./console-events";
 import { useWebSql } from "./db";
 import { fail } from "./fail";
 import { receiver, receiverCall } from "./receiver";
+import { unansweredWords } from "./talk-unanswered";
 
 import type { DocumentTalkTurn, TalkSpeaker } from "#shared/types";
 
@@ -85,19 +86,6 @@ export interface TalkState {
 
 const answering = new Set<string>();
 const failures = new Map<string, string>();
-
-// Why a turn came back with nothing, by the receiver's code for it.
-const UNANSWERED: Readonly<Record<string, string>> = {
-  resting: "documents.message.unanswered_resting",
-  limit: "documents.message.unanswered_limit",
-  outage: "documents.message.unanswered_outage"
-};
-
-function unansweredWords(error: unknown): string {
-  const code = (error as { data?: { code?: unknown } } | null)?.data?.code;
-
-  return wording(typeof code === "string" ? (UNANSWERED[code] ?? "documents.message.unanswered_other") : "documents.message.unanswered_other");
-}
 
 /** Where one document's talk stands. */
 export function talkState(document: string): TalkState {

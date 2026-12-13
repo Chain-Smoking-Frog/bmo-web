@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { SQL } from "bun";
+import { createError } from "h3";
 
 import { connectionOf } from "../../../apps/web/server/utils/db";
 import { DB_MASKED_TEXT } from "../../../apps/web/shared/config";
@@ -43,8 +44,14 @@ const {
   quoted,
   readDbSchema,
   stopDbRead,
+  withDbRead,
   wrapQuery
 } = await import("../../../apps/web/server/utils/dbview");
+
+// Nitro imports `createError` into a route by itself; a failed read is answered through it.
+Object.assign(globalThis, { createError });
+
+const askedWithNoKey = { node: { req: { headers: {} } } } as Parameters<typeof withDbRead>[0];
 
 describe("what the database is read as", () => {
   test("a row cannot be changed, because the database itself refuses it", async () => {
@@ -65,6 +72,22 @@ describe("what the database is read as", () => {
     const [answered] = await askDatabase([{ sql: "SELECT count(*) FROM notes", params: [] }]);
 
     expect(answered?.rows[0]?.[0]?.text).toBe("11");
+  });
+});
+
+describe("a request's read", () => {
+  test("an error that already carries its status goes through as it is", async () => {
+    const refused = createError({ statusCode: 404, message: "no such thing" });
+
+    await expect(withDbRead(askedWithNoKey, async () => {
+      throw refused;
+    })).rejects.toBe(refused);
+  });
+
+  test("the database's own refusal is answered as the caller's, in its words", async () => {
+    await expect(withDbRead(askedWithNoKey, async () => {
+      throw new DbViewError("no such table: nowhere");
+    })).rejects.toMatchObject({ statusCode: 400, message: "no such table: nowhere" });
   });
 });
 

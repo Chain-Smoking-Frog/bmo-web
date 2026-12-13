@@ -1,6 +1,8 @@
 import { DB_VIEW } from "#shared/config";
 import { wording } from "#shared/wording";
 
+import { withDbRead } from "../../utils/dbview";
+
 import type { DbResult } from "#shared/types";
 
 // A statement the owner typed themselves. It is run by a process that reads the database in a read-only transaction
@@ -18,9 +20,8 @@ export default defineEventHandler(async (event): Promise<DbResult> => {
   }
 
   const started = Date.now();
-  const read = openDbRead(dbReadKeyOf(event));
 
-  try {
+  return withDbRead(event, async (read) => {
     const [answered] = await askDatabase([{ sql: wrapQuery(sql, DB_VIEW.rowCap), params: [] }], {
       rowCap: DB_VIEW.rowCap,
       cellCap: DB_VIEW.cellCap,
@@ -40,13 +41,5 @@ export default defineEventHandler(async (event): Promise<DbResult> => {
       cut: answered.cut,
       ms: Date.now() - started
     };
-  } catch (error) {
-    if (error !== null && typeof error === "object" && "statusCode" in error) {
-      throw error;
-    }
-
-    throw fail(dbStatus(error), dbReason(error));
-  } finally {
-    closeDbRead(read);
-  }
+  });
 });

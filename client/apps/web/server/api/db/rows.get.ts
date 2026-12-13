@@ -1,6 +1,8 @@
 import { DB_VIEW } from "#shared/config";
 import { wording } from "#shared/wording";
 
+import { tableSchemaOf, withDbRead } from "../../utils/dbview";
+
 import type { DbPage } from "#shared/types";
 
 // One page of one table. The page, the search and the order the caller asked for are all read
@@ -20,14 +22,9 @@ export default defineEventHandler(async (event): Promise<DbPage> => {
   const query = typeof asked.q === "string" && asked.q.trim() !== "" ? asked.q.trim() : null;
   const sort = typeof asked.sort === "string" && asked.sort !== "" ? asked.sort : null;
   const started = Date.now();
-  const read = openDbRead(dbReadKeyOf(event));
 
-  try {
-    const schema = await readDbSchema(table, read);
-
-    if (schema.columns.length === 0) {
-      throw fail(404, wording("db.error.no_such_table"));
-    }
+  return withDbRead(event, async (read) => {
+    const schema = await tableSchemaOf(table, read);
 
     const statements = browseStatements({
       table,
@@ -56,13 +53,5 @@ export default defineEventHandler(async (event): Promise<DbPage> => {
       pageSize: DB_VIEW.pageSize,
       ms: Date.now() - started
     };
-  } catch (error) {
-    if (error !== null && typeof error === "object" && "statusCode" in error) {
-      throw error;
-    }
-
-    throw fail(dbStatus(error), dbReason(error));
-  } finally {
-    closeDbRead(read);
-  }
+  });
 });

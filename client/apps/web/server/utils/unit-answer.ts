@@ -1,6 +1,8 @@
 import { CONTROL_UNREACHABLE } from "#shared/config";
 import { wording } from "#shared/wording";
 
+import { carries, refusalFields, refusalReason } from "./units";
+
 import type { UnitCall, UnitRefusal } from "./units";
 
 // One call made through a unit's published client (docs/boundary.md, 「Calls the console makes」). The client
@@ -46,7 +48,7 @@ export async function answered<T, E extends RefusalBody>(asked: Promise<UnitResu
     const body = result.error ?? null;
     const held = body === null || call.refusal === undefined ? body : call.refusal(body);
     const coded = typeof held?.code === "string" ? call.codes?.[held.code] : undefined;
-    const reason = coded !== undefined ? wording(coded, fieldsOf(held)) : reasonIn(body, result.response.status, carries(call, result.response.status));
+    const reason = coded !== undefined ? wording(coded, refusalFields(held)) : refusalReason(body, result.response.status, carries(call, result.response.status));
 
     // The unit's own status and words stay on the server as the error's cause, as `unitFetch` keeps them.
     throw createError({
@@ -65,34 +67,8 @@ export async function done<T, E extends RefusalBody>(asked: Promise<UnitResult<T
   await answered(asked, call);
 }
 
-function fieldsOf(body: RefusalBody | null | undefined): Record<string, string | number> {
-  const fields: Record<string, string | number> = {};
-
-  for (const [name, value] of Object.entries(body ?? {})) {
-    if (name === "code" || name === "error" || name === "refusal") continue;
-    if (typeof value === "string" || typeof value === "number") fields[name] = value;
-    else if (Array.isArray(value) && value.every((one) => typeof one === "string" || typeof one === "number")) fields[name] = value.join(", ");
-  }
-
-  return fields;
-}
-
-function carries(call: UnitAnswerCall, status: number): boolean {
-  return call.carryReason === true || (Array.isArray(call.carryReason) && call.carryReason.includes(status));
-}
-
 // A unit that refused the call refused it for a reason of its own, and the caller has something to say about
 // each of those, so they travel on as they are. Anything else is this app's own gateway failure.
 function statusOf(status: number): number {
   return status === 400 || status === 404 || status === 409 || status === 429 || status === 413 || status === 503 ? status : 502;
-}
-
-// A refusal a unit wrote for a person is the whole of what they need, and saying "the unit answered 400" in
-// its place would throw the answer away. Every unit's refusal carries its sentence as `error`.
-function reasonIn(body: RefusalBody | null, status: number, carry: boolean): string {
-  if (carry && typeof body?.error === "string" && body.error !== "") {
-    return body.error;
-  }
-
-  return wording("control.error.status", { status });
 }

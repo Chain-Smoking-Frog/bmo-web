@@ -1,9 +1,11 @@
+import { MAX_SAY_TEXT_LENGTH } from "#shared/config";
 import { fileSizeText } from "#shared/file-sizes";
 import { wording } from "#shared/wording";
 
+import { fail } from "./fail";
 import { roomFileLimit } from "./receiver";
 
-import type { FileLimit } from "#shared/types";
+import type { ExactMessageId, FileLimit } from "#shared/types";
 
 // How a file sent into a room is said where it did not go (docs/web.md, the room screen's input box): the receiver's
 // kind for it in the pack's words, a file refused by its refusal's code, and a file past the room's limit with the chat
@@ -52,4 +54,29 @@ export async function unsentReason(one: { name: string; reason: unknown }, limit
   if (reason.kind === "too-large") return overLimitWords(one.name, await limit());
 
   return refusedFileWords(one.name, reason.kind === "refused" ? reason.code : undefined);
+}
+
+/** What the receiver answers a send of files with: each file that went, each it is still drawing on, and each that did
+ * not go with why, as a `FileUnsent` kind (the receiver's `docs/codes.md`) or a reason the road gave. */
+export interface ReceivedFiles {
+  sent: { name: string; id: ExactMessageId }[];
+  checking: { name: string }[];
+  failed: { name: string; reason: unknown }[];
+}
+
+/** The caption a form carried, as it was typed: a form sends every line break as a carriage return and a line feed,
+ * so the line breaks are read back as line feeds alone and the ends trimmed. */
+export function captionOf(field: string | undefined): string {
+  return (field ?? "").replaceAll(/\r\n?/g, "\n").trim();
+}
+
+export function checkCaption(caption: string): void {
+  if (caption.length > MAX_SAY_TEXT_LENGTH) {
+    throw fail(400, wording("common.error.too_long", { n: MAX_SAY_TEXT_LENGTH.toLocaleString("ko-KR") }));
+  }
+}
+
+/** The form fields a send of files goes with beside the files: the words, what marks the send, and the reply. */
+export function sendFields(caption: string, replyTo: ExactMessageId | null, extra: [string, string][] = []): [string, string][] {
+  return [["text", caption], ...extra, ...(replyTo === null ? [] : [["replyTo", String(replyTo)] as [string, string]])];
 }

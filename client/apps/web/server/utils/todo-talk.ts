@@ -4,6 +4,7 @@ import { publishConsoleEvent } from "./console-events";
 import { useWebSql } from "./db";
 import { fail } from "./fail";
 import { receiver, receiverCall } from "./receiver";
+import { unansweredWords } from "./talk-unanswered";
 
 import type { TalkSpeaker, TodoItem, TodoTalk, TodoTalkTurn } from "#shared/types";
 
@@ -49,19 +50,6 @@ async function say(todo: number, speaker: TalkSpeaker, text: string, now: number
 
 const answering = new Set<number>();
 const failures = new Map<number, string>();
-
-// Why a turn came back with nothing, by the receiver's code for it: the document talk's words, which name no document.
-const UNANSWERED: Readonly<Record<string, string>> = {
-  resting: "documents.message.unanswered_resting",
-  limit: "documents.message.unanswered_limit",
-  outage: "documents.message.unanswered_outage"
-};
-
-function unansweredWords(error: unknown): string {
-  const code = (error as { data?: { code?: unknown } } | null)?.data?.code;
-
-  return wording(typeof code === "string" ? (UNANSWERED[code] ?? "documents.message.unanswered_other") : "documents.message.unanswered_other");
-}
 
 /** The talk as the panel reads it: its turns, and where the chat agent stands on it. */
 export async function readTodoTalk(todo: number): Promise<TodoTalk> {
