@@ -99,12 +99,13 @@ import { useAgentCatalogue } from "~/domain/catalogue";
 import { roomFace, useAgentAvatars } from "~/domain/agent-face";
 import { TURN_ENDED, useBmoTurns, useLivePicture, useLiveRefresh } from "~/domain/events";
 import { formatStamp } from "bmo-ui/app/domain/time";
+import { useRoomSummaries } from "~/domain/room-list";
 import { emptyUsage, usageOver } from "~/domain/usage";
 import { agentVitals } from "~/domain/vitals";
 
 import { agentProviderNames } from "#shared/types";
 
-import type { AgentList, AgentMode, AgentSummary, ChatCompaction, LiveRun, RoomSummary, StatusView, UsageView } from "#shared/types";
+import type { AgentList, AgentMode, AgentSummary, ChatCompaction, LiveRun, StatusView, UsageView } from "#shared/types";
 import type { AgentMeta } from "~/domain/agents";
 import type { AgentVitals, ChatTurn } from "~/domain/vitals";
 
@@ -116,14 +117,7 @@ const TICK_MS = 1_000;
 
 const now = ref(Math.floor(Date.now() / 1000));
 
-const { data, status, error } = useFetch<RoomSummary[]>("/api/rooms", {
-  key: "rooms",
-  lazy: true,
-  server: false,
-  default: () => []
-});
-const roomsLoaded = ref(status.value === "success");
-watch(status, value => { if (value === "success") roomsLoaded.value = true; });
+const { rooms, loaded: roomsLoaded, error } = useRoomSummaries();
 
 const { agents: agentData, refresh: refreshAgents, initial: agentsInitial, failed: agentsFailed } = useAgentCatalogue();
 // What each agent has burnt, read off the archive. It stands whether the bot answers or not,
@@ -143,7 +137,6 @@ const usageInitial = useInitialRead(usageStatus);
 const agentsLink = computed(() => controlLink(agentsInitial.value ? null : agents.value.reachable));
 const roomsShown = computed(() => roomsLoaded.value && !usageInitial.value && !agentsInitial.value);
 
-const rooms = computed<RoomSummary[]>(() => data.value ?? []);
 const agents = computed<AgentList>(() => agentData.value);
 // Whether one supervisor answers every room that names nobody, which the catalogue says by its default answerer.
 const hasSharedBmo = computed(() => agents.value.agents.some(agent => agent.kind === "supervisor" && agent.defaultAnswerer));

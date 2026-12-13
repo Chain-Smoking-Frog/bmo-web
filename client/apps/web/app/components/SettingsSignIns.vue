@@ -21,35 +21,17 @@
 </template>
 
 <script setup lang="ts">
-import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 
 import { coarseAddress, failedTry, outcomeKey } from "#shared/account-security";
-import { browserLine } from "~/domain/account-security";
-
-import type { OwnSecurity } from "#shared/account-security";
+import { browserLine, useOwnSecurity } from "~/domain/account-security";
 
 const { t } = useI18n();
 
-const view = ref<OwnSecurity | null>(null);
-const failure = ref("");
-const reading = ref(false);
+const { view, failure, reading, read } = useOwnSecurity(t);
 
 function stamp(at: number): string {
   return formatStamp(toUnixSeconds(at));
-}
-
-async function read(): Promise<void> {
-  reading.value = true;
-
-  try {
-    view.value = await $fetch<OwnSecurity>("/api/account/security");
-    failure.value = "";
-  } catch (error) {
-    if (view.value === null) failure.value = failureText(error, t("security.error.read_failed"));
-  } finally {
-    reading.value = false;
-  }
 }
 
 onMounted(() => void read());

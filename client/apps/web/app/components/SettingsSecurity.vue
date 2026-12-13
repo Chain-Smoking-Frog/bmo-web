@@ -92,18 +92,15 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 
 import { coarseAddress } from "#shared/account-security";
-import { browserLine as browserLineOf, useEnrolAsked } from "~/domain/account-security";
+import { browserLine as browserLineOf, useEnrolAsked, useOwnSecurity } from "~/domain/account-security";
 
-import type { OwnSecurity } from "#shared/account-security";
 import type { DropdownMenuItem } from "@nuxt/ui";
 
 const { t } = useI18n();
 const { fetch: refreshSession } = useUserSession();
 const asked = useEnrolAsked();
 
-const view = ref<OwnSecurity | null>(null);
-const failure = ref("");
-const reading = ref(false);
+const { view, failure, reading, read } = useOwnSecurity(t);
 const actFailure = ref("");
 const emailNote = ref("");
 const sending = ref(false);
@@ -138,19 +135,6 @@ const factorMenu = computed<DropdownMenuItem[]>(() => [
   { label: t("security.action.fresh_codes"), icon: "i-material-symbols-key-outline", onSelect: () => void makeCodes() },
   { label: t("security.action.turn_off"), icon: "i-material-symbols-lock-open-outline", color: "error", onSelect: () => openOff() }
 ]);
-
-async function read(): Promise<void> {
-  reading.value = true;
-
-  try {
-    view.value = await $fetch<OwnSecurity>("/api/account/security");
-    failure.value = "";
-  } catch (error) {
-    if (view.value === null) failure.value = failureText(error, t("security.error.read_failed"));
-  } finally {
-    reading.value = false;
-  }
-}
 
 async function sendVerification(): Promise<void> {
   sending.value = true;

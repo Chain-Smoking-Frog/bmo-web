@@ -156,11 +156,12 @@ import { TURN_ENDED, useBotEvents, useChatTurns, useLiveRefresh } from "~/domain
 import { useBackClose } from "bmo-ui/app/domain/layers";
 import { usePolling } from "~/domain/polling";
 import { stopTargetOf, uptimeClock } from "~/domain/status";
+import { useRoomSummaries } from "~/domain/room-list";
 import { screenKey } from "~/domain/route-key";
 import { stopKey, useStops } from "~/domain/stopping";
 
 import type { LaunchAgent } from "#shared/config";
-import type { JobLine, LiveRun, RoomSummary, StatusView, StopTarget } from "#shared/types";
+import type { JobLine, LiveRun, StatusView, StopTarget } from "#shared/types";
 import type { UsageView } from "#shared/types";
 import type { AgentMeta } from "~/domain/agents";
 import type { AgentVitals } from "~/domain/vitals";
@@ -198,12 +199,7 @@ const { agents: catalogue, refresh: refreshCatalogue } = useAgentCatalogue();
 const { link: controlState, read: readControl } = useControlStatus();
 const live = ref<LiveRun[]>([]);
 
-const { data: rooms } = useFetch<RoomSummary[]>("/api/rooms", {
-  key: "rooms",
-  lazy: true,
-  server: false,
-  default: () => []
-});
+const { rooms } = useRoomSummaries();
 
 const meta = computed<AgentMeta>(() => {
   const found = base.value;

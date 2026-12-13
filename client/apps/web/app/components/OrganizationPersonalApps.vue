@@ -71,7 +71,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { decidedLine } from "~/domain/chain-decided";
+import { decidedLine, delegationChoices } from "~/domain/chain-decided";
 import { useChosenUnit } from "~/domain/organization";
 
 import type { Organization } from "~/domain/organization";
@@ -121,11 +121,7 @@ const scopeItems = computed(() => [
   { value: "heads", label: t("apps.label.scope_heads") },
   { value: "company", label: t("apps.label.scope_company") }
 ]);
-const delegations = computed(() => [
-  { value: "inherit", label: t("org_agents.label.delegation_inherit") },
-  { value: "allow", label: t("org_agents.label.delegation_allow") },
-  { value: "lock", label: t("org_agents.label.delegation_lock") }
-]);
+const delegations = computed(() => delegationChoices(t));
 
 // The share scope's own word as one of its choices: the widest whom it names.
 function scopeChoice(one: PersonalAppSettingView): string {

@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { decidedLine } from "~/domain/chain-decided";
+import { decidedLine, delegationChoices } from "~/domain/chain-decided";
 import { creditsText } from "~/domain/supply";
 
 import type { ChainDelegation, CreditAllowance, CreditAllowanceView } from "#shared/organisation-supply";
@@ -103,11 +103,7 @@ const AMOUNT = "amount";
 
 const locked = computed(() => busy.value || view.value === null || !view.value.writable || view.value.lockedBy !== null);
 
-const delegations = computed(() => [
-  { value: "inherit", label: t("org_agents.label.delegation_inherit") },
-  { value: "allow", label: t("org_agents.label.delegation_allow") },
-  { value: "lock", label: t("org_agents.label.delegation_lock") }
-]);
+const delegations = computed(() => delegationChoices(t));
 
 function allowanceText(allowance: CreditAllowance): string {
   return allowance === UNLIMITED ? t("supply.label.allowance_unlimited") : creditsText(t, allowance);

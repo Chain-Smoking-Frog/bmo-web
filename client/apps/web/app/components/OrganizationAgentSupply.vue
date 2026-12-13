@@ -143,7 +143,7 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
-import { decidedLine } from "~/domain/chain-decided";
+import { decidedLine, delegationChoices } from "~/domain/chain-decided";
 import { UNIT_KEY } from "~/domain/organization";
 import { CELL_TEXT } from "~/domain/settings-cells";
 
@@ -175,11 +175,7 @@ const failure = ref("");
 const reading = ref(false);
 const busy = ref("");
 
-const delegations = computed(() => [
-  { value: "inherit", label: t("org_agents.label.delegation_inherit") },
-  { value: "allow", label: t("org_agents.label.delegation_allow") },
-  { value: "lock", label: t("org_agents.label.delegation_lock") }
-]);
+const delegations = computed(() => delegationChoices(t));
 // Each source's word, from the pack whole.
 const SOURCE_WORDS: Readonly<Record<SourceKind, string>> = {
   organisation: "org_agents.label.source_organisation",

@@ -48,7 +48,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { decidedLine } from "~/domain/chain-decided";
+import { decidedLine, delegationChoices } from "~/domain/chain-decided";
 
 import type { AccountsRule, AccountsRuleView, ChainDelegation } from "#shared/organisation-supply";
 
@@ -89,11 +89,7 @@ const RULE_LINES: Readonly<Record<AccountsRule, string>> = {
   none: "supply.label.accounts_none_line"
 };
 
-const delegations = computed(() => [
-  { value: "inherit", label: t("org_agents.label.delegation_inherit") },
-  { value: "allow", label: t("org_agents.label.delegation_allow") },
-  { value: "lock", label: t("org_agents.label.delegation_lock") }
-]);
+const delegations = computed(() => delegationChoices(t));
 
 const chosen = computed(() => (view.value === null ? FOLLOW : props.top ? view.value.stands : (view.value.own ?? FOLLOW)));
 

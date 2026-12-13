@@ -5,6 +5,15 @@ import type { Translate } from "#shared/wording";
 // 「Settings」, the supply and own-BMO sections): a unit above by its name, the platform, or nothing where the default
 // stands.
 
+/** What a level of the chain says of the levels below it: follow the one above, let them change it, or hold it. */
+export function delegationChoices(t: Translate): { value: string; label: string }[] {
+  return [
+    { value: "inherit", label: t("org_agents.label.delegation_inherit") },
+    { value: "allow", label: t("org_agents.label.delegation_allow") },
+    { value: "lock", label: t("org_agents.label.delegation_lock") }
+  ];
+}
+
 /** The line under a setting a unit above or the platform decided, none where nobody did. */
 export function decidedLine(t: Translate, decided: DecidedBy): string | null {
   if (decided === null) return null;

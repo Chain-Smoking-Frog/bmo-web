@@ -1,6 +1,4 @@
-import { countText } from "./numbers";
-
-import type { DeployHold, WorkQueuePlace } from "#shared/types";
+import type { WorkQueuePlace } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
 // What an item's place in the queue and its holds stand on, in the words the console's card in the queue says them.
@@ -33,19 +31,4 @@ export function heldLabel(t: Translate, kind: "stop" | "pause" | "failure" | nul
   if (pending) return t(HELD_WORDS.pending);
 
   return t(kind === "failure" ? HELD_WORDS.failure : HELD_WORDS.plain);
-}
-
-// What the deployment's hold on the queue waits on, in the words a reader takes it by: the items whose jobs
-// must end before the batch goes up — "goes up when #1389 ends" — or how many jobs where their items could
-// not be read. The time it gives up at is not a time the deployment ends, so it is not said here.
-export function holdWaits(t: Translate, hold: DeployHold): string {
-  if (hold.waitingFor !== null && hold.waitingFor.length > 0) {
-    return t("todo.status.deploy_hold_after", { items: hold.waitingFor.map((item) => `#${item}`).join(", ") });
-  }
-
-  if (hold.waitingOn === null) {
-    return t("todo.status.deploy_hold_jobs_unread");
-  }
-
-  return hold.waitingOn.length === 0 ? t("todo.status.deploy_hold_no_jobs") : t("todo.status.deploy_hold_jobs", { n: countText(hold.waitingOn.length) });
 }

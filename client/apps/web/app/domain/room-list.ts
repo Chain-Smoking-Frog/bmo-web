@@ -4,7 +4,7 @@ import { useAdministrator } from "./access";
 import { useBotEvents, useLiveRefresh, useOwnRoomsEvents } from "./events";
 import { removedRoom } from "./room-removal";
 
-import type { BotEvent, ExactMessageId, ListedRoom, RoomRead } from "#shared/types";
+import type { BotEvent, ExactMessageId, ListedRoom, RoomRead, RoomSummary } from "#shared/types";
 import type { ComputedRef, Ref } from "vue";
 
 // The sidebar's rooms as the signed-in reader has them: each with how many of its messages that
@@ -124,6 +124,23 @@ export function useHeldRoomList() {
   });
 
   return { data, status };
+}
+
+/** The room list as a screen reads it for itself, and whether one read of it has come back. */
+export function useRoomSummaries() {
+  const { data, status, error } = useFetch<RoomSummary[]>("/api/rooms", {
+    key: "rooms",
+    lazy: true,
+    server: false,
+    default: () => []
+  });
+  const loaded = ref(status.value === "success");
+
+  watch(status, (value) => {
+    if (value === "success") loaded.value = true;
+  });
+
+  return { rooms: computed<RoomSummary[]>(() => data.value ?? []), loaded, error };
 }
 
 /**

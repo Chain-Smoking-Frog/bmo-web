@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { decidedLine } from "~/domain/chain-decided";
+import { decidedLine, delegationChoices } from "~/domain/chain-decided";
 import { failureText } from "bmo-ui/app/domain/errors";
 
 import { UNIT_KEY } from "~/domain/organization";
@@ -79,11 +79,7 @@ const reading = ref(false);
 const busy = ref(false);
 const editing = ref(false);
 
-const delegations = computed(() => [
-  { value: "inherit", label: t("org_agents.label.delegation_inherit") },
-  { value: "allow", label: t("org_agents.label.delegation_allow") },
-  { value: "lock", label: t("org_agents.label.delegation_lock") }
-]);
+const delegations = computed(() => delegationChoices(t));
 
 // The value read: the unit's own, else what stands for it from above.
 const shown = computed(() => view.value?.own ?? view.value?.stands ?? null);

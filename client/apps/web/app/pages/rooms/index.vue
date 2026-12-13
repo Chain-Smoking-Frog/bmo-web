@@ -57,25 +57,15 @@
 <script setup lang="ts">
 import { roomFace, useAgentAvatars } from "~/domain/agent-face";
 import { presenceChip, roomPresence, typingPeople, useRoomsPresent } from "~/domain/presence";
+import { useRoomSummaries } from "~/domain/room-list";
 import { formatStamp } from "bmo-ui/app/domain/time";
-
-import type { RoomSummary } from "#shared/types";
 
 // The rooms the one signed in may read, and a member's home (docs/web.md, 「Access」): each room's
 // name, how many messages it holds and when the last was said, read off the room list alone so
 // nothing on it waits on what a member is not opened to.
 definePageMeta({ member: true });
 
-const { data, status, error } = useFetch<RoomSummary[]>("/api/rooms", {
-  key: "rooms",
-  lazy: true,
-  server: false,
-  default: () => []
-});
-const loaded = ref(status.value === "success");
-watch(status, (value) => { if (value === "success") loaded.value = true; });
-
-const rooms = computed<RoomSummary[]>(() => data.value ?? []);
+const { rooms, loaded, error } = useRoomSummaries();
 // Who is here and who writes in each room, as the stream tells it.
 const present = useRoomsPresent();
 

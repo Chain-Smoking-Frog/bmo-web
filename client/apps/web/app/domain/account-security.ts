@@ -6,7 +6,8 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { browserOfAgent } from "#shared/account-security";
 
-import type { AccountSecurityView } from "#shared/account-security";
+import type { AccountSecurityView, OwnSecurity } from "#shared/account-security";
+import type { Translate } from "#shared/wording";
 
 /**
  * The fewest characters a password holds, the account service's rule (docs/accounts.md, 「Account security」), which a
@@ -45,6 +46,28 @@ export function securityActs(actor: { administrator: boolean; user: string | nul
     ...(security.secondFactor ? (["factor"] as const) : []),
     ...(actor.administrator ? [security.enabled ? ("disable" as const) : ("enable" as const)] : [])
   ];
+}
+
+/** The reader's own account security, held anew by each screen that reads it. */
+export function useOwnSecurity(t: Translate): { view: Ref<OwnSecurity | null>; failure: Ref<string>; reading: Ref<boolean>; read: () => Promise<void> } {
+  const view = ref<OwnSecurity | null>(null);
+  const failure = ref("");
+  const reading = ref(false);
+
+  async function read(): Promise<void> {
+    reading.value = true;
+
+    try {
+      view.value = await $fetch<OwnSecurity>("/api/account/security");
+      failure.value = "";
+    } catch (error) {
+      if (view.value === null) failure.value = failureText(error, t("security.error.read_failed"));
+    } finally {
+      reading.value = false;
+    }
+  }
+
+  return { view, failure, reading, read };
 }
 
 /** One person's account security as the administrator and their heads read it, shared by the screens that show it and

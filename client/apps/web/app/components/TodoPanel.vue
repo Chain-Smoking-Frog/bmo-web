@@ -415,11 +415,11 @@ import { useNarrow } from "bmo-ui/app/domain/screen";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { COUNT_BADGE } from "~/domain/numbers";
 import { questionSummary, useOpenQuestions } from "~/domain/questions";
+import { useRoomSummaries } from "~/domain/room-list";
 import { provideTodoClock } from "~/domain/todo-clock";
 import { useTodoPanelLayout, useTodoView } from "~/domain/todo-settings";
 import { toUnixSeconds } from "bmo-ui/app/domain/time";
-import { holdWaits } from "~/domain/queue-place";
-import { itemWaysLive } from "~/domain/deploy";
+import { holdWaits, itemWaysLive } from "~/domain/deploy";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useConfirm } from "~/domain/confirm";
 import { matchFields } from "bmo-ui/shared/search";
@@ -519,12 +519,7 @@ const TICK_MS = 1_000;
 // through is one read rather than one per letter, short enough that it answers as he stops.
 const SEARCH_SETTLE_MS = 250;
 
-const { data: rooms } = useFetch<RoomSummary[]>("/api/rooms", {
-  key: "rooms",
-  lazy: true,
-  server: false,
-  default: () => []
-});
+const { rooms } = useRoomSummaries();
 // The rooms a line names its request's room by, kept the same while no room's number or name moved: the room list is
 // read again on every room's message, and a line handed it anew would be drawn again for a count it does not show.
 const roomNames = computed<RoomSummary[]>((before) => {

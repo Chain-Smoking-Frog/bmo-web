@@ -327,6 +327,7 @@ import { useReadFailure } from "~/domain/events";
 import { usePolling } from "~/domain/polling";
 import { modeLabel, modelLabel } from "~/domain/status";
 import { useSirenFilters } from "~/domain/siren-settings";
+import { useRoomSummaries } from "~/domain/room-list";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { useNextPages } from "bmo-ui/app/domain/next-pages";
 import {
@@ -350,7 +351,7 @@ import {
   tokenText
 } from "~/domain/siren";
 
-import type { RoomSummary, SirenEvent, SirenWatch } from "#shared/types";
+import type { SirenEvent, SirenWatch } from "#shared/types";
 import type { SirenChoice, SirenKindLook, Standing } from "~/domain/siren";
 
 const { t } = useI18n();
@@ -389,14 +390,7 @@ const loaded = ref(false), loadError = ref("");
 const foot = useTemplateRef<HTMLElement>("foot");
 
 // The rooms are what a chat session's request is named by; every screen reads the same list.
-const { data: roomList } = useFetch<RoomSummary[]>("/api/rooms", {
-  key: "rooms",
-  lazy: true,
-  server: false,
-  default: () => []
-});
-
-const rooms = computed<RoomSummary[]>(() => roomList.value ?? []);
+const { rooms } = useRoomSummaries();
 
 const { agent, kind, model, setAgent, setKind, setModel } = useSirenFilters();
 

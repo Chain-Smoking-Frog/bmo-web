@@ -56,7 +56,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { decidedLine } from "~/domain/chain-decided";
+import { decidedLine, delegationChoices } from "~/domain/chain-decided";
 import { UNIT_KEY } from "~/domain/organization";
 
 import type { Organization } from "~/domain/organization";
@@ -94,11 +94,7 @@ const choices = computed(() => [
   { value: "on", label: t("security.label.require_on") },
   { value: "off", label: t("security.label.require_off") }
 ]);
-const delegations = computed(() => [
-  { value: "inherit", label: t("org_agents.label.delegation_inherit") },
-  { value: "allow", label: t("org_agents.label.delegation_allow") },
-  { value: "lock", label: t("org_agents.label.delegation_lock") }
-]);
+const delegations = computed(() => delegationChoices(t));
 // Where the word comes from: the node's own, or following above with what that comes to.
 const originLine = computed(() => {
   if (view.value === null) return "";
