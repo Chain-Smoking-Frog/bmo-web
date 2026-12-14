@@ -22,7 +22,7 @@ const reportCard = await Bun.file(new URL("../../../apps/web/app/components/Todo
 const waitSource = await Bun.file(new URL("../../../apps/web/app/components/TodoWaitLine.vue", import.meta.url)).text();
 const waitTemplate = waitSource.slice(0, waitSource.indexOf("<script"));
 const WAIT_LINE = '<TodoWaitLine v-if="item.waiting !== null"';
-// What a row holds is a part of its own inside the panel's row, so what it draws is read off its own file.
+// A row is a part of its own inside the panel's list, in the kit's item row, so what it draws is read off its own file.
 const rowSource = await Bun.file(new URL("../../../apps/web/app/components/TodoRow.vue", import.meta.url)).text();
 const rowTemplate = rowSource.slice(0, rowSource.indexOf("<script"));
 
@@ -65,7 +65,8 @@ describe("a row of the list", () => {
   test("there is a template to read, so nothing below passes on an empty string", () => {
     expect(template.length).toBeGreaterThan(500);
     expect(rowTemplate).toContain('<SearchText :text="stateLabel($t, item)" :query="query" />');
-    expect(row).toContain("<div");
+    expect(row.startsWith("<TodoRow")).toBe(true);
+    expect(tagOf("<ItemRow", rowTemplate)).toContain(':match="match"');
   });
 
   test("is read at the same brightness whether it is done or not", () => {
@@ -77,7 +78,7 @@ describe("a row of the list", () => {
   // What a row says in words stands under its title and its chips stand last, so a line such as
   // a job's wait never sits squeezed under a run of chips.
   test("stands its lines of words under the title and its chips at its foot", () => {
-    const chips = rowTemplate.indexOf('<div class="mt-1 flex flex-wrap items-center gap-1">');
+    const chips = rowTemplate.indexOf("<template #chips>");
     const title = rowTemplate.indexOf("@click=\"emit('open', item.id)\"");
 
     expect(chips).toBeGreaterThan(-1);
@@ -92,11 +93,11 @@ describe("a row of the list", () => {
   // Each line under the title comes and goes by its height through the row's own moving list, and holds the space
   // above it as its own padding so that space folds with it (docs/web.md, 「Motion」). How the list moves is read in
   // the browser.
-  test("moves its lines under the title through one moving list, each holding the space above it", () => {
-    const opened = rowTemplate.indexOf("data-item-lines");
-    const closed = rowTemplate.indexOf("</MovingList>", opened);
+  test("hands its lines under the title to the row's moving list, each holding the space above it", () => {
+    const opened = rowTemplate.indexOf("<template #lines>");
+    const closed = rowTemplate.indexOf("<template #chips>");
 
-    expect(tagOf("data-item-lines", rowTemplate).startsWith("<MovingList")).toBe(true);
+    expect(opened).toBeGreaterThan(-1);
 
     for (const line of [WAIT_LINE, 'v-if="testbedTurn !== null"', "deployWaitsLine($t, item) !== null", "stoppedLine($t, item) !== null", "item.mergedInto !== null", 'v-if="item.holding !== null"']) {
       const at = rowTemplate.indexOf(line);
@@ -130,7 +131,7 @@ describe("a row of the list", () => {
 
   // A row is drawn again only when what it is handed changed (docs/web.md, the TODO panel's section). The moving
   // list redraws every part that is its own item, so the row's part stands inside the item's row slot rather than
-  // being the item.
+  // being the item, and a slot handed to it would draw it again with every draw of the list.
   test("holds its part inside the moving list's item, never as the item itself", () => {
     const slot = template.indexOf('<template #row="{ item, index }">');
     const rowPart = template.indexOf("<TodoRow\n");
@@ -138,6 +139,7 @@ describe("a row of the list", () => {
     expect(template.lastIndexOf("<SortableList", slot)).toBeGreaterThan(-1);
     expect({ afterSlot: rowPart > slot, insideSlot: rowPart < template.indexOf("</template>", slot) }).toEqual({ afterSlot: true, insideSlot: true });
     expect(tagOf("<TodoRow\n")).not.toContain("v-for");
+    expect(tagOf("<TodoRow\n").endsWith("/>")).toBe(true);
     expect(rowTemplate).not.toContain("<li");
   });
 

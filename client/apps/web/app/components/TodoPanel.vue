@@ -251,7 +251,7 @@
             <p v-if="section.label !== null" class="px-1 pb-1 text-sm font-medium text-muted">{{ section.label }}</p>
 
             <div class="flex flex-col gap-1">
-              <TodoRowSkeleton v-for="n in section.rows" :key="n" :narrow="narrow" />
+              <ItemRowSkeleton v-for="n in section.rows" :key="n" :narrow="narrow" />
             </div>
           </section>
         </ContentSkeleton>
@@ -272,13 +272,8 @@
                panel creeping at its edges, a finger by the console's one long press, and Space or Enter, the arrows and
                Escape from the keyboard (docs/web.md, 「Changing an order」). A running line stands at the head of the
                queue whoever is carried where, so it holds no handle and nothing lands on it, and no line of another
-               section moves. A row is two columns: the handle's own, which every row keeps whether or not it can be
-               carried, and the content, whose lines all start on one edge. What it holds is a part of its own inside
-               the list's item, drawn again only when what it is handed changed (docs/web.md, the TODO panel's
-               section). A row off screen skips its styling and layout until it comes near, so a change over the whole
-               page, a menu standing over it among them, costs the rows in view alone (docs/web.md, 「Floating
-               things」); the clip that skipping brings leaves more room outside the row than the keyboard's ring takes,
-               its width and its gap, as a plain length: the browser takes no sum there. -->
+               section moves. The row is a part of its own inside the list's item, drawn again only when what it is
+               handed changed, so it is handed values and no slot (docs/web.md, the TODO panel's section). -->
           <SortableList
             :items="section.items"
             :item-key="(one: TodoItem) => one.id"
@@ -290,29 +285,22 @@
             @move="(from: number, to: number) => moveLine(from, to)"
           >
             <template #row="{ item, index }">
-              <div
+              <TodoRow
                 :data-todo-id="item.id"
-                class="relative grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-1 rounded-lg border border-default py-2 ps-1 pe-2 transition-colors hover:bg-elevated/50 [content-visibility:auto] [contain-intrinsic-size:auto_4.5rem] [overflow-clip-margin:0.5rem]"
-              >
-                <!-- The handle is the only thing that starts a carry: a press anywhere else on the row opens it, and a
-                     touch anywhere else on the panel scrolls it. -->
-                <div class="row-span-6 flex justify-center">
-                  <SortableHandle :index="index" :data-drag-handle="carriedLines.has(item.id) && section.key === 'queue' ? '' : undefined" />
-                </div>
-                <TodoRow
-                  :item="item"
-                  :query="searched"
-                  :narrow="narrow"
-                  :ways-live="itemWaysLive(deployView, item)"
-                  :testbed-turn="testbedTurns.get(item.id) ?? null"
-                  :questions="askedOf.get(item.id) ?? null"
-                  :match="rowMatches.get(item.id) ?? null"
-                  :rooms="roomNames"
-                  :overlap="overlapsOf.get(item.id) ?? null"
-                  @open="toggle"
-                  @question="openQuestion"
-                />
-              </div>
+                :item="item"
+                :query="searched"
+                :narrow="narrow"
+                :place="index"
+                :carried="carriedLines.has(item.id) && section.key === 'queue'"
+                :ways-live="itemWaysLive(deployView, item)"
+                :testbed-turn="testbedTurns.get(item.id) ?? null"
+                :questions="askedOf.get(item.id) ?? null"
+                :match="rowMatches.get(item.id) ?? null"
+                :rooms="roomNames"
+                :overlap="overlapsOf.get(item.id) ?? null"
+                @open="toggle"
+                @question="openQuestion"
+              />
             </template>
           </SortableList>
 
@@ -324,7 +312,7 @@
 
             <!-- The next page of finished rows, in the shape of the rows already above it. -->
             <ContentSkeleton v-if="loadingMore" :rows="2" listClass="flex flex-col gap-1 pt-1" :label="$t('todo.status.more_done_loading')">
-              <TodoRowSkeleton :narrow="narrow" />
+              <ItemRowSkeleton :narrow="narrow" />
             </ContentSkeleton>
             <p v-else-if="doneTailLine !== null" class="px-1 pt-2 text-sm text-muted">{{ doneTailLine }}</p>
           </template>
