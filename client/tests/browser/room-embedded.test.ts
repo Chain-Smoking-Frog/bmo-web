@@ -9,7 +9,8 @@ import type { ArchivedMessage } from "../../apps/web/shared/types";
 // A room embedded (docs/web.md, 「A room embedded」): a room's page asked with `embed=1` stands bare — its conversation
 // and its input, with no sidebar of the shell and no toggle for one — inside a frame of the console's own page, and the
 // same page asked plainly stands in the shell. Asked with `back=1` too, its bar begins with a back button, which hands
-// the press to the framing window. A page of another site may frame neither.
+// the press to the framing window; asked with `color=`, its head's letter stands on that colour. A page of another site
+// may frame neither.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
@@ -107,6 +108,31 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
       await back.tap();
       await page.waitForFunction(() => Reflect.get(window, "handed") !== undefined);
       expect(await page.evaluate(() => Reflect.get(window, "handed"))).toEqual({ kind: "bmo-room-back" });
+    } finally {
+      await page.close();
+    }
+  }, TEST_MS);
+
+  test("stands its head's letter on the colour the framing screen names", async () => {
+    const page = await signedIn(PHONE);
+
+    try {
+      await framing(page, `/rooms/${CHAT}?embed=1&color=teal`);
+
+      const circle = page.frameLocator("#room").locator('[data-room-mark] [data-slot="fallback"]').locator("..");
+
+      await circle.waitFor();
+
+      const drawn = await circle.evaluate((face: HTMLElement) => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.backgroundColor = "var(--color-teal-700)";
+        const teal = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { teal, circle: getComputedStyle(face).backgroundColor };
+      });
+
+      expect(drawn.teal).not.toBe("rgba(0, 0, 0, 0)");
+      expect(drawn.circle).toBe(drawn.teal);
     } finally {
       await page.close();
     }

@@ -82,6 +82,13 @@ export function hueOf(id: number | null, name: string): number {
   return Math.abs(seed) % FACE_TONES.length;
 }
 
+// The hue a word names as the face tones spell it (`teal`), as the number `hueOf` answers it by; none for any other word.
+export function hueNamed(word: unknown): number | undefined {
+  const hue = FACE_TONES.findIndex((tone) => tone === `bg-${String(word)}-700`);
+
+  return hue === -1 ? undefined : hue;
+}
+
 // The tone one identity carries. The same key always answers the same tone, so an item is known by
 // its colour wherever it stands and however often the screen is drawn again.
 export function avatarTone(key: string): string {

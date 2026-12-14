@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { agentFacesOf, agentPicture, profiledBmo, roomFace, wearsFace, withAgentFaces } from "../../../apps/web/app/domain/agent-face";
-import { avatarIndex } from "../../../apps/web/app/domain/avatars";
+import { avatarIndex, hueNamed } from "../../../apps/web/app/domain/avatars";
 
 // Every chat agent stands as its own face, decided in one place (docs/web.md, 「Profile photos」): the picture set for it
 // in the console, answered by the agent's name, and where none is set its label's letter; never a room's picture, a
@@ -74,6 +74,13 @@ describe("a room's face", () => {
 
   test("is the room's own picture in any other room", () => {
     expect(roomFace(faces, { chatId: -900, title: "Room A", agent: null }).src).toBe("/api/avatars/room/-900?v=1");
+  });
+
+  test("stands its letter on a named hue ahead of its number's, a word naming no tone left aside", () => {
+    const room = { chatId: 42, title: "Room B", agent: null };
+
+    expect(roomFace(faces, room, hueNamed("teal")).class).toBe("bg-teal-700 text-white");
+    expect(roomFace(faces, room, hueNamed("blue")).class).toBe("bg-amber-700 text-white");
   });
 });
 

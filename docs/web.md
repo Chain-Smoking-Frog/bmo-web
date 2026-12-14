@@ -437,6 +437,9 @@ console page. No answer says which framework drew it. Strict transport is the re
   judged as for the page asked plainly.
 - **An embedded room keeps its bars and input** as the room's page draws them, with no sidebar toggle. Asked with
   `back=1` too, its bar begins with a back button, which posts `{ kind: "bmo-room-back" }` to the window framing it.
+- **The framer may name the room's colour.** Asked with `color=` one of `red`, `orange`, `amber`, `emerald`, `teal`,
+  `sky`, `violet` or `pink`, the head's letter face stands on that face tone rather than the one the room's number
+  draws; a picture and an agent's face stand as they do.
 - **What it leads elsewhere opens in the console's own window.** A press on a link to another console page inside
   an embedded page opens that page in the window the frame stands in, never inside the frame; a link to a share
   page is handed to that window, which opens it in its side panel (「The side panel」).

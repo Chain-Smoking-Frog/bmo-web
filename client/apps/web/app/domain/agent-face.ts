@@ -94,10 +94,10 @@ export function useAgentAvatars(): ComputedRef<AvatarIndex> {
  * What a room wears wherever it is drawn (docs/web.md, 「An agent's private room stands as its agent」): an agent's
  * private room the picture set for it in the console, which the server answers for such a room alone, else the face its
  * agent wears, under the index's agent faces, and its name's letter on the agent's own colour where the agent has none;
- * any other room its own picture.
+ * any other room its own picture. Such a room's letter stands on `hue` where one is given, else on its number's.
  */
-export function roomFace(avatars: AvatarIndex, room: Pick<RoomSummary, "chatId" | "title" | "agent">): AvatarProps {
-  if (room.agent === null) return avatarFor(avatars, "room", room.chatId, room.title);
+export function roomFace(avatars: AvatarIndex, room: Pick<RoomSummary, "chatId" | "title" | "agent">, hue?: number): AvatarProps {
+  if (room.agent === null) return avatarFor(avatars, "room", room.chatId, room.title, hue);
 
   const set = avatars.get(avatarKey("room", room.chatId));
 
