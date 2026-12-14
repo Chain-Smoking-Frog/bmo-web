@@ -1402,6 +1402,13 @@ async function openAsked(): Promise<void> {
 
   await fetchStray(asked);
 
+  // An item that cannot be read opens no dialog, and the address lets go of it.
+  if (itemOf(asked) === undefined) {
+    if (todoOfQuery(route.query.todo) === asked) void router.replace({ query: { ...route.query, todo: undefined } });
+
+    return;
+  }
+
   opened.value = asked;
   await detail.value?.asked(asked, itemOf(asked)?.note ?? "");
 }

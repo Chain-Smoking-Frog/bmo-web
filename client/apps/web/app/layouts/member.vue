@@ -109,9 +109,10 @@
 import { provideConsolePeople } from "~/domain/people-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
 import { useDesktopApp } from "~/domain/desktop-app";
-import { useShareLinksInSide } from "~/domain/side-panel";
+import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
 import { useTodoPanelLayout } from "~/domain/todo-settings";
+import { useAskedTodo } from "~/domain/todo-address";
 import { MEMBER_HOME, useSignedUser } from "~/domain/access";
 import { consoleName } from "#shared/agent-names";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
@@ -163,6 +164,21 @@ const shell = SCREEN_FRAME;
 useVisibleShell();
 
 const route = useRoute();
+
+// An address naming a TODO item opens that item here as in the administrator's shell, in the drawer on a narrow screen.
+const askedTodo = useAskedTodo();
+const sideTab = useSideTab();
+
+function openAskedTodo(): void {
+  if (askedTodo() === null) return;
+
+  sideTab.value = "todo";
+  if (!asideShown.value) todoOpen.value = true;
+}
+
+watch(() => route.query.todo, openAskedTodo);
+onMounted(() => nextTick(openAskedTodo));
+
 // The console's bar, offered to every screen a unit brings.
 provideConsoleTitleBar();
 provideConsolePeople();

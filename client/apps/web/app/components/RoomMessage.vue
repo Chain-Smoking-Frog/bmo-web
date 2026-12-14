@@ -627,9 +627,24 @@ const secretRequests = computed(() =>
   props.item.run === null && props.item.pending === null ? secretRequestsOf(props.item.text, props.item.formats, consoleBases.value) : []
 );
 const requestSecret = useSecretRequest();
+const route = useRoute();
+const router = useRouter();
 
 function pressLink(event: MouseEvent): void {
   const link = event.target instanceof Element ? event.target.closest("a") : null;
+  const item = link?.getAttribute("data-todo") ?? null;
+
+  if (item !== null) {
+    // A modified press is the browser's, which follows the link's own address.
+    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    void router.push({ query: { ...route.query, todo: item } });
+
+    return;
+  }
+
   const href = link?.getAttribute("href") ?? null;
   const request = href === null ? null : secretRequestOfLink(href, consoleBases.value);
 
