@@ -21,13 +21,16 @@ function refusal(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 
+// A settings table of a test's own names the data root too, or the console's key is looked for under the home folder.
+const keyless = () => ({ BMO_DATA_DIR: process.env.BMO_DATA_DIR });
+
 describe("where a unit is reached", () => {
   test("a unit is its address without a trailing slash and its token, by its name", () => {
-    expect(unitAt("AGENCY", { AGENCY_ADDRESS: "http://[::1]:1/ ", AGENCY_TOKEN: "a token" })).toEqual({
+    expect(unitAt("AGENCY", { ...keyless(), AGENCY_ADDRESS: "http://[::1]:1/ ", AGENCY_TOKEN: "a token" })).toEqual({
       address: "http://[::1]:1",
       token: "a token"
     });
-    expect(unitAt("CACHE_SIREN", { CACHE_SIREN_ADDRESS: "http://[::1]:2" })).toEqual({ address: "http://[::1]:2", token: null });
+    expect(unitAt("CACHE_SIREN", { ...keyless(), CACHE_SIREN_ADDRESS: "http://[::1]:2" })).toEqual({ address: "http://[::1]:2", token: null });
   });
 
   test("a unit whose address is not set is none", () => {

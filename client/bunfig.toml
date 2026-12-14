@@ -3,4 +3,4 @@
 root = "./tests"
 # Every browser a test launches lists Korean unless the test names another language (docs/checks.md, 「The browsers'
 # language」), and the chat agent's names stand registered as a deployment's settings give them.
-preload = ["./tests/support/h3-first.ts", "./tests/support/browser-locale.ts", "./tests/support/chat-agent.ts"]
+preload = ["./tests/support/h3-first.ts", "./tests/support/browser-locale.ts", "./tests/support/chat-agent.ts", "./tests/support/no-machine-key.ts"]
