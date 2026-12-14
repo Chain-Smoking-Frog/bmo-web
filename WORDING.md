@@ -1007,6 +1007,8 @@
 - a completed document filed in the artifact service → 아티팩트 등록. Never 보관, which is retiring a thing.
 - the platform's file service, its screen and every sentence naming it → 드라이브, the same word on every screen:
   드라이브, 드라이브에서 열기, 드라이브에 저장. Never 파일함, 파일 저장소, 클라우드.
+- a folder or file of the drive kept for quick reach in the Files tree → 북마크: 북마크, 북마크 해제, 위치로 이동.
+  Never 즐겨찾기, 별표 or 고정.
 - a sentence naming a service → the service's own word from this guide in a `{service}` slot, the sentence written
   once for every service: `{service} 서비스에서는 찾을 수 없습니다.`, with 노트, 드라이브, 캘린더, 아티팩트 or 극장 in the
   slot. A particle after the slot is the one that follows 서비스, so it holds for every name; never one sentence per
