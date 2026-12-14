@@ -328,9 +328,8 @@ describe("the block a room shows while the chat agent is answering it", () => {
     });
   });
 
-  // The message a turn reads last is the one the verdict mark beats for (docs/web.md, the room screen's judgements). A
-  // screen that missed the turn's start has it from the picture, and a message pushed into the round
-  // moves it on with no event of its own; a picture from a bot that names none leaves it as it was.
+  // A screen that missed the turn's start has the message the turn reads last from the picture, and a message pushed
+  // into the round moves it on with no event of its own; a picture from a bot that names none leaves it as it was.
   test("the message the turn reads last is the picture's, and a push moves it on", () => {
     watching(-1003, (screen) => {
       screen.write("live", picture([chatTurn({ messageId: "41" })]));

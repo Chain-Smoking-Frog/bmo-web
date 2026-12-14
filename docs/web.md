@@ -5590,11 +5590,10 @@ Four bounds keep it from growing forever.
   turn's thinking」) is told by that kind and never by its words. It stands in the agent's run as a bubble like any
   of its lines, its words muted, and its meta line opens on the label 생각 at the leading end, where an answer's
   chips stand. It is no answer: it carries no chip, no waiting time and no voice briefing chip.
-- **판정** — a person's message carries no verdict mark. While it is being judged its bubble breathes (below);
-  once judged it stands still, and what judged the round — the turn's own word, the gates' cards and the
-  situation note it read last — stands in the round's answer's record, under 판정 기록, and a round that left
-  no answer leaves nothing to open. An answer carries no mark either, so its waiting time stands by its time
-  at the line's own gap.
+- **판정** — a person's message carries no verdict mark; what judged the round — the turn's own word, the gates'
+  cards and the situation note it read last — stands in the round's answer's record, under 판정 기록, and a round
+  that left no answer leaves nothing to open. An answer carries no mark either, so its waiting time stands by its
+  time at the line's own gap.
   - **Which verdicts are a person's message's and which an answer's.** The verdicts of the round's instruction pipeline
     (`draft`), of its send (`send`), and of the checks and rewrites the answer went through on its way out — 출력
     형식, the content gate and its rewrite and addition, and every second asking (`…-again`) — are the answer's, and
@@ -5604,35 +5603,6 @@ Four bounds keep it from growing forever.
     them all under its answer: a verdict filed under an agent's message that is not the answer's stands under the
     person's message carrying the same round's verdicts on the page, and under nothing where the page has none.
     An answer's verdict whose round's answer the page does not carry stands under nothing.
-  - **While the message is being judged its bubble breathes** — a thin ring around the bubble fading slowly in and
-    out, in the theme's primary colour, the accent at the focus ring's step: the 600 in the light theme and the
-    400 in the dark one. The ring runs round the bubble and its tail as one shape, down the tail's arc and along
-    its foot with no line where the tail meets the bubble, and a bubble with no ground of its own breathes round
-    its box. It is drawn on a layer of its own under everything the bubble holds, so nothing inside the bubble
-    moves and nothing under a finger changes; a screen reader reads 판정 중 in the bubble. A message is being
-    judged while it waits for the chat agent's turn, and while the chat agent's turn that read it last is still
-    going, from the turn's start until the room has read its answer.
-    - **The wait counts from the moment the receiver puts the message into the room's queue for the chat agent**, through
-      the queue's quiet delay and whatever the round waits on before it opens, until a turn of theirs takes it, so
-      the bubble breathes from the send itself. The bot's picture holds that message as queued, the newest of the
-      room's only, since the round reads the newest last and the earlier ones only along with it
-      (docs/live-state.md, 「A message waiting for its turn」).
-    - The turn names the message it reads last from its start, in its start event and in the bot's picture,
-      and moves on to a message pushed into it, so a screen that came in after the turn began knows it as well
-      (docs/live-state.md, 「What a running turn says of itself」), and the bubble breathes on through the gaps
-      between its gates before any verdict has arrived.
-    - A turn of any supervisor but the default answerer writes its verdict on its own answer, so the message it
-      read is not being judged.
-    - A reader who asked for less movement sees the ring stand still and faint, for as long as it would
-      breathe.
-    - **A verdict that ends a stage's work is final.** A message holding a verdict written since its judging
-      began that opens with an ending word — `SKIP`, `CLEAN`, `DEFUSE`, `REPLY`, `SENT`, `PASS`, `FAIL` or
-      `FAILED` — is judged no longer, whatever the queue or the turns in the receiver's picture still say of it:
-      a round the gate ended at a skip takes no turn, and a picture still holding the message queued or its turn
-      going would otherwise keep the bubble breathing until something else moved it. The breathing starts again
-      only for judging that begins after that verdict.
-    - The live runs of the gates are served by no unit (`docs/boundary.md`, 「Gaps the console meets」), so a
-      picture naming none leaves the breathing to the queue and the turns.
   - A spread card stands the stage name, its time, how long that stage took, the verdict in words, and the road
     that run walked. A stage the console has no name for stands as 기타 단계 (「A code the console has no word
     for」). A length of time stands in seconds to one decimal, 「11.8초」, never in milliseconds.
