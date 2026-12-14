@@ -126,8 +126,8 @@ export interface OrganizationTab {
   opens: (reader: OrganizationReader) => boolean;
   // The keys of the address the tab owns besides `tab`, which go when the reader moves to another tab.
   keys: readonly string[];
-  // Whether its content is laid across the whole body, unpadded and scrolling its own regions, rather than standing in
-  // the body's centred reading column.
+  // Whether its content is laid across the whole body, unpadded and scrolling its own regions, while the tab is its
+  // page's one section; beside other sections it stands in the body's centred reading column.
   wide: boolean;
   // The tab's own component, loaded when it is first opened.
   load: () => Promise<{ default: Component }>;

@@ -9477,10 +9477,10 @@ settings on the research screen (「Research screen」).
   logins and keys at 나, and the platform's Claude accounts and provider secrets at 전체; 정책 — 에이전트 설정, what a node
   sets for its people's agents, 역할, 기본 프롬프트, 공급 정책 (who may use which supply, the accounts' rule and the
   platform's credits grant at 전체), 개인 앱, 조직 기억 쓰기 권한 at a company or a unit, and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」). A page of several sections is one region
-  scrolling as a whole: a section of settings stands in the centred reading column, and a table stands across the
-  region's width running with the scroll, its head held at the region's top as it passes. 사용자 alone keeps its people
-  list and the person open as regions of their own, filling the height the sections above them leave. A page of one
-  section stands as that section always has, a table filling the region and scrolling inside itself.
+  scrolling as a whole: every section stands in the centred reading column, a table as wide as that column, scrolling
+  sideways in its own box with its head held at the region's top as it passes. 사용자 alone keeps its people list and
+  the person open as regions of their own, filling the height the sections above them leave. Only a page of one
+  section has a table filling the region and scrolling inside itself.
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
   carrying the page's name, a name cut short reading whole in its tooltip; then the page's name; the agent sections'
   search where the page holds one of them; and the page's own add where it holds one section with one.

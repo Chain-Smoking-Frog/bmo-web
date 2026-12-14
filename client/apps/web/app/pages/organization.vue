@@ -170,23 +170,22 @@
                   </div>
 
                   <!-- A page of several sections is one region scrolling as a whole: each under its heading with its own
-                       add, a section of settings in the reading column and a table across the width running with the
-                       scroll, its head held at the region's top as it passes. -->
+                       add, every section in the reading column, a table as wide as that column running with the scroll, its
+                       head held at the region's top as it passes. -->
                   <div v-else ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto" data-organization-body>
                     <section
                       v-for="one in page.sections"
                       :id="sectionAnchor(one.value)"
                       :key="one.value"
-                      class="flex min-w-0 shrink-0 flex-col gap-2 pt-4 pb-2"
-                      :class="one.wide ? '' : 'px-4'"
+                      class="flex min-w-0 shrink-0 flex-col gap-2 px-4 pt-4 pb-2"
                       :data-organization-section="one.value"
                     >
-                      <div :class="one.wide ? 'px-4' : 'mx-auto w-full min-w-0 max-w-3xl'">
+                      <div class="mx-auto w-full min-w-0 max-w-3xl">
                         <SectionHead :label="$t(one.label)" :add="addOf(one.value)" />
                       </div>
-                      <component v-if="one.wide" :is="sectionComponent(one)" :key="`${chosenNode}:${one.value}`" :ref="refFor(one.value)" v-bind="agentPropsOf(one.value)" :company="chosen" stacked />
-                      <div v-else class="mx-auto flex w-full min-w-0 max-w-3xl flex-col" data-organization-column>
-                        <component :is="sectionComponent(one)" :key="`${chosenNode}:${one.value}`" :ref="refFor(one.value)" v-bind="{ ...agentPropsOf(one.value), ...(link === null ? { company: chosen } : {}) }" />
+                      <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col" data-organization-column>
+                        <component v-if="one.wide" :is="sectionComponent(one)" :key="`${chosenNode}:${one.value}`" :ref="refFor(one.value)" v-bind="agentPropsOf(one.value)" :company="chosen" stacked />
+                        <component v-else :is="sectionComponent(one)" :key="`${chosenNode}:${one.value}`" :ref="refFor(one.value)" v-bind="{ ...agentPropsOf(one.value), ...(link === null ? { company: chosen } : {}) }" />
                       </div>
                     </section>
                   </div>

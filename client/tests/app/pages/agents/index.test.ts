@@ -129,13 +129,13 @@ describe("every table of the screen", () => {
 
   test("gives a page of one table the page's whole height, its head stuck to the top, and lays it with the page's scroll where it stands among other sections", () => {
     for (const source of [roles, repositories, registry, catalogue]) expect(templateOf(source)).toContain('<SettingsTable v-if');
-    expect(templateOf(repositories)).toContain(' layout="fill"');
-    for (const source of [roles, registry, catalogue]) expect(templateOf(source)).toContain(`:layout="props.stacked ? 'own' : 'fill'"`);
+    for (const source of [roles, repositories, registry, catalogue]) expect(templateOf(source)).toContain(`:layout="props.stacked ? 'own' : 'fill'"`);
   });
 
   test("scrolls a page of several sections in the region as a whole, its tables running with it", () => {
     expect(organizationPage).toContain('<div v-else ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto" data-organization-body>');
     expect(organizationPage).toContain("useHeldHeads");
+    expect(organizationPage).not.toContain("one.wide ?");
   });
 
   test("stands every column at its own width, a column whose cells vary in length under a ceiling of its own", () => {

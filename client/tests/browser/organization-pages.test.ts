@@ -73,10 +73,10 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
         await page.goto(`${origin}/organization?company=platform&tab=supply`, { waitUntil: "load" });
         await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
 
-        // The pages the platform holds, every branch opened: the agents page its supervisors, then its authentication,
-        // credentials and policies on three pages side by side, and last the deploys and notices.
+        // The pages the platform holds, every branch opened: its authentication, credentials and policies on three pages
+        // side by side, and last the deploys and notices.
         expect(await platformTabs(page)).toEqual(
-          ["organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies", "organization.label.page_operations"].map((key) => wording(key))
+          ["agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies", "organization.label.page_operations"].map((key) => wording(key))
         );
 
         // The supply page stands its four sections one under the other, each under its heading, the providers' add on
@@ -90,6 +90,19 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
         await providersAdd.waitFor({ timeout: 20_000 });
         await providersAdd.scrollIntoViewIfNeeded();
         expect(await providersAdd.isEnabled()).toBe(true);
+
+        // Beside other sections a table stands in the reading column, never wider than it.
+        for (const section of ["models", "model-files"]) {
+          const shown = page.locator(`[data-organization-section="${section}"]`);
+          const table = shown.locator("[data-settings-table]");
+
+          await table.waitFor({ timeout: 20_000 });
+
+          const column = (await shown.locator("[data-organization-column]").boundingBox())!;
+          const box = (await table.boundingBox())!;
+
+          expect({ section, left: box.x >= column.x - 1, right: box.x + box.width <= column.x + column.width + 1 }).toEqual({ section, left: true, right: true });
+        }
 
         // A branch pressed opens its first page: the services' first, the apps.
         const tree = await settingsTree(page, phone);
@@ -143,6 +156,15 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
         }, null, { timeout: 10_000 });
 
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+        // A page of one table alone fills the region.
+        await page.route(/\/api\/repositories$/, (route) => route.fulfill({ json: [{ name: "repo-a", label: "Repository A", ownLabel: null, icon: null, path: "/work/repo-a", nodeName: null, umbrella: false, prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: false, sampling: {}, samplingSettings: [], checkouts: [] }] }));
+        await page.goto(`${origin}/organization?company=platform&tab=repositories`, { waitUntil: "load" });
+
+        const repositories = page.locator('[data-organization-section="repositories"] [data-settings-table]');
+
+        await repositories.waitFor({ timeout: 20_000 });
+        expect((await repositories.boundingBox())!.width).toBeCloseTo((await page.locator("[data-organization-body]").boundingBox())!.width, 0);
       } finally {
         await context.close();
       }
