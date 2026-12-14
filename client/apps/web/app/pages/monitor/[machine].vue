@@ -25,6 +25,7 @@
     <template #body>
       <p v-if="unmonitored !== null" class="text-sm text-muted" data-node-unmonitored>{{ unmonitored }}</p>
       <HardwareMonitor v-else-if="known" :key="machine" :url="machineHardwareUrl(machine)" :history-url="machineHistoryUrl(machine)" :live-url="machineLiveUrl(machine)" :owner="owner" :owner-loading="owner !== null && ownerWaiting" :owner-failed="ownerError !== null" @read="named" />
+      <NodeName v-if="editable !== null" :node="editable" @saved="(next: MonitorNode) => void changed(next)" />
       <NodeOwnership v-if="editable !== null" :node="editable" :label="nodeLabel" @saved="(next: MonitorNode) => void changed(next)" />
       <NodeRemoval v-if="removable !== null" :node="removable" :label="nodeLabel" @removed="void removed()" />
     </template>
@@ -98,8 +99,8 @@ function named(reading: MachineHardware | null, didFail: boolean, gone: boolean)
   }
 }
 
-// A node of the list, not this machine, may have its ownership set and be taken off the list by the administrator, at
-// the foot of its own screen.
+// A node of the list, not this machine, may have its name and ownership set and be taken off the list by the
+// administrator, at the foot of its own screen.
 const administrator = useAdministrator();
 const editable = computed<MonitorNode | null>(() => (administrator.value ? node.value : null));
 const removable = computed<MonitorNode | null>(() => (editable.value !== null && !editable.value.thisMachine ? editable.value : null));
@@ -108,6 +109,8 @@ const router = useRouter();
 async function changed(next: MonitorNode): Promise<void> {
   // A node monitored again is a machine again, so its reading is asked afresh.
   if (next.monitored) missing.value = false;
+  // The title is the last reading's label, which takes the saved one without waiting for the next reading.
+  if (last.value !== null) last.value = { ...last.value, label: next.label };
   await refresh();
 }
 

@@ -3340,6 +3340,11 @@ archive and this week's tokens remain. That is all that can actually be known th
   being one while its screen is open — the node service answers it `not-found`, as it does a node no longer
   monitored — stands the same way once that answer comes: its asking stops, the node list is read again, and its
   cards give way to the line, a personal node's, or 그런 기기가 없습니다 for any other.
+- **A node's name is set at the foot of its own screen,** by the administrator: an 이름 section above 소유, holding the
+  node service's label and a 변경 button that opens a dialog of one field, 노드 이름. 저장 sends the console's
+  `PUT /api/nodes/{name}/label`, which sends the node service's `PATCH /nodes/{nodeName}` with `label`. A refusal
+  stands under the field with the name kept as written; a saved name titles the screen at once and the node list is
+  read again.
 - **A node's ownership is set at the foot of its own screen,** by the administrator: a 소유 section above 노드 삭제,
   saying 공용 노드 or 개인 노드 with the owning account's person's name after a middle dot, and a 변경 button opening a
   dialog of two fields — 소유, 공용 노드 or 개인 노드, and for a personal node 소유 계정, a choice of every user by

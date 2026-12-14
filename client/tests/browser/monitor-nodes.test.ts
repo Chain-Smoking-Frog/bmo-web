@@ -12,7 +12,8 @@ import type { Browser, BrowserContext, Page, Route } from "playwright-core";
 // node that is merely off stands in the neutral grey, a personal node not monitored has no tile on the devices tab and
 // its own screen asks for no reading, and a monitored one's tile and its own screen's system card name its owner, a
 // skeleton holding the owner's place while the names are read and a failed read of them said once on each screen. The
-// administrator sets a node's ownership from its screen, and the node service's refusal stands in the dialog.
+// administrator sets a node's ownership and its name from its screen, the node service's refusal stands in the dialog,
+// and a saved name titles the screen without waiting for another reading.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and serves
 // the node list, the users and the machines through the page's own routes. Nothing waits on a clock of the test's.
@@ -67,9 +68,11 @@ function reading(name: string): Record<string, unknown> {
 
 // What the page sent the node service's change, and the machines that answer as none, which a test may add to. A
 // context opened with the users held answers them only once `releaseUsers` is called, and one opened with them failing
-// answers them 500.
+// answers them 500. From a saved name on, the machines' readings are left unanswered.
 interface Served {
   changes: unknown[];
+  renames: unknown[];
+  labels: Map<string, string>;
   refuseNext: boolean;
   missing: Set<string>;
   machineAsks: string[];
@@ -97,11 +100,11 @@ async function open(width: number, height: number, users: "answer" | "hold" | "f
   const context = await browser!.newContext({ viewport: { width, height }, serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
   const held = Promise.withResolvers<void>();
-  const served: Served = { changes: [], refuseNext: false, missing: new Set(NODES.filter((one) => !one.monitored).map((one) => one.name)), machineAsks: [], releaseUsers: held.resolve };
+  const served: Served = { changes: [], renames: [], labels: new Map(), refuseNext: false, missing: new Set(NODES.filter((one) => !one.monitored).map((one) => one.name)), machineAsks: [], releaseUsers: held.resolve };
 
   if (users !== "hold") held.resolve();
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-  await context.route("**/api/nodes", (route) => route.fulfill({ json: NODES }));
+  await context.route("**/api/nodes", (route) => route.fulfill({ json: NODES.map((one) => ({ ...one, label: served.labels.get(one.name) ?? one.label })) }));
   await context.route("**/api/users", async (route) => {
     if (users === "fail") return await route.fulfill({ status: 500, json: { statusCode: 500, message: "users down" } });
     await held.promise;
@@ -109,6 +112,23 @@ async function open(width: number, height: number, users: "answer" | "hold" | "f
   });
   await context.route((url) => url.pathname.includes("/api/nodes/"), async (route: Route) => {
     const request = route.request();
+
+    if (request.method() === "PUT" && request.url().endsWith("/label")) {
+      served.renames.push(request.postDataJSON());
+
+      if (served.refuseNext) {
+        served.refuseNext = false;
+
+        return await route.fulfill({ status: 409, json: { statusCode: 409, message: "refused by the node service" } });
+      }
+
+      const renamed = decodeURIComponent(new URL(request.url()).pathname.split("/").at(-2)!);
+      const { label } = request.postDataJSON() as { label: string };
+
+      served.labels.set(renamed, label);
+
+      return await route.fulfill({ json: { ...NODES.find((one) => one.name === renamed)!, label } });
+    }
 
     if (request.method() !== "PATCH") return await route.fallback();
 
@@ -135,6 +155,8 @@ async function open(width: number, height: number, users: "answer" | "hold" | "f
     const name = decodeURIComponent(rest.slice(1));
 
     served.machineAsks.push(name);
+
+    if (served.labels.size > 0) return;
 
     if (served.missing.has(name)) return await route.fulfill({ status: 404, json: { statusCode: 404, message: "no machine" } });
 
@@ -224,6 +246,49 @@ describe.skipIf(!origin || !touchReady())("the monitor's node list", () => {
         await page.locator("[data-node-ownership-save]").click();
         await dialog.waitFor({ state: "hidden", timeout: 10_000 });
         expect(served.changes).toEqual([{ ownership: "shared", account: null }, { ownership: "shared", account: null }]);
+      } finally {
+        await context.close();
+      }
+    }, 60_000);
+
+    test(`renames a node from its screen, the refusal kept in the dialog and the title taking the saved name (${size.name})`, async () => {
+      const { context, served } = await open(size.width, size.height);
+      const page = await context.newPage();
+      const titled = (name: string) => page.waitForFunction((want) => document.querySelector("[data-title-bar]")?.textContent?.includes(want) === true, name, { timeout: 30_000 });
+
+      try {
+        await page.goto(`${origin}/monitor/pc-a`, { waitUntil: "domcontentloaded" });
+        await page.locator("[data-machine-monitor]").waitFor({ timeout: 30_000 });
+        await page.locator("[data-node-name-section]").waitFor({ timeout: 10_000 });
+        await titled("pc-a");
+        await page.locator("[data-node-name-edit]").click();
+
+        const dialog = page.getByRole("dialog");
+        const input = page.locator("[data-node-name-input]");
+        const save = page.locator("[data-node-name-save]");
+
+        await dialog.waitFor();
+        expect(await input.inputValue()).toBe("pc-a");
+        // Neither the name it opened with, spaces around it, nor a blank one is anything to save.
+        expect(await save.isDisabled()).toBe(true);
+        await input.fill(" pc-a ");
+        expect(await save.isDisabled()).toBe(true);
+        await input.fill("   ");
+        expect(await save.isDisabled()).toBe(true);
+
+        await input.fill(" office-pc ");
+        served.refuseNext = true;
+        await save.click();
+        await page.locator("[data-node-name-refusal]").waitFor({ timeout: 10_000 });
+        expect(await page.locator("[data-node-name-refusal]").innerText()).toContain("refused by the node service");
+        expect(await input.inputValue()).toBe(" office-pc ");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+        await save.click();
+        await titled("office-pc");
+        await dialog.waitFor({ state: "hidden", timeout: 10_000 });
+        await page.locator("[data-node-name-now]", { hasText: "office-pc" }).waitFor({ timeout: 10_000 });
+        expect(served.renames).toEqual([{ label: "office-pc" }, { label: "office-pc" }]);
       } finally {
         await context.close();
       }

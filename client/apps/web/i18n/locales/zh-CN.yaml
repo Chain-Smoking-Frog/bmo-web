@@ -1170,6 +1170,8 @@ hardware:
     board: 主板
     cpu_limit: 温度上限
     live: 实时
+    name: 名称
+    name_change: "重命名\"{name}\""
     node_removal: 删除节点
     node_remove_ask: "要删除节点\"{name}\"吗？"
     ownership: 归属
@@ -1206,6 +1208,7 @@ hardware:
     memory_clock: 内存频率
     mount: 挂载点
     node_leave: 从此 PC 删除 jake 并断开连接
+    node_name: 节点名称
     no_account: 无账号
     no_nodes: 无节点
     no_nodes_found: 未找到节点
@@ -1266,6 +1269,7 @@ hardware:
     cpu_limit_body: 请发送设备和温度上限。
     cpu_limit_failed: 无法更改温度上限。
     cpu_limit_range: 温度上限必须高于 0 °C 且低于 127 °C。
+    name_failed: 无法更改名称。
     no_machine: 没有该设备。
     no_node: 没有该节点。
     node_leave_refused: 中心未接受断开请求，因此未删除节点。请确认此 PC 上的 jake 已接入中心。
@@ -1293,6 +1297,7 @@ hardware:
     tracking_loading: 正在加载实时跟踪…
     tracking_off: 实时跟踪已关闭
   action:
+    name_edit: 更改
     node_remove: 删除节点
     ownership_change: 更改归属
     ownership_edit: 更改

@@ -1179,6 +1179,8 @@ hardware:
     board: 메인보드
     cpu_limit: 한계 온도
     live: 실시간
+    name: 이름
+    name_change: '"{name}" 이름 변경'
     node_removal: 노드 삭제
     node_remove_ask: '"{name}" 노드를 삭제할까요?'
     ownership: 소유
@@ -1215,6 +1217,7 @@ hardware:
     memory_clock: 메모리 클럭
     mount: 마운트
     node_leave: 이 PC에서 jake를 지우고 연결 끊기
+    node_name: 노드 이름
     no_account: 계정 없음
     no_nodes: 노드 없음
     no_nodes_found: 찾은 노드 없음
@@ -1275,6 +1278,7 @@ hardware:
     cpu_limit_body: 기기와 한계 온도를 보내 주세요.
     cpu_limit_failed: 한계 온도를 바꾸지 못했습니다.
     cpu_limit_range: 한계 온도는 0 °C보다 높고 127 °C보다 낮아야 합니다.
+    name_failed: 이름을 변경하지 못했습니다.
     no_machine: 그런 기기가 없습니다.
     no_node: 그런 노드가 없습니다.
     node_leave_refused: 허브가 연결 끊기를 받지 않아 노드를 삭제하지 않았습니다. 이 PC의 jake가 허브에 붙어 있는지 확인하세요.
@@ -1302,6 +1306,7 @@ hardware:
     tracking_loading: 실시간 추적 불러오는 중…
     tracking_off: 실시간 추적 꺼짐
   action:
+    name_edit: 변경
     node_remove: 노드 삭제
     ownership_change: 소유 변경
     ownership_edit: 변경

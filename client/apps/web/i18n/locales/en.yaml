@@ -1170,6 +1170,8 @@ hardware:
     board: Motherboard
     cpu_limit: Temperature limit
     live: Live
+    name: Name
+    name_change: "Rename \"{name}\""
     node_removal: Remove node
     node_remove_ask: "Remove the node \"{name}\"?"
     ownership: Ownership
@@ -1206,6 +1208,7 @@ hardware:
     memory_clock: Memory clock
     mount: Mount
     node_leave: Remove jake from this PC and disconnect
+    node_name: Node name
     no_account: No account
     no_nodes: No nodes
     no_nodes_found: No nodes found
@@ -1266,6 +1269,7 @@ hardware:
     cpu_limit_body: Send the device and the temperature limit.
     cpu_limit_failed: "Couldn't change the temperature limit."
     cpu_limit_range: The temperature limit must be above 0 °C and below 127 °C.
+    name_failed: "Couldn't change the name."
     no_machine: No such device.
     no_node: No such node.
     node_leave_refused: "The hub didn't accept the disconnect, so the node wasn't removed. Check that jake on this PC is attached to the hub."
@@ -1293,6 +1297,7 @@ hardware:
     tracking_loading: Loading live tracking…
     tracking_off: Live tracking off
   action:
+    name_edit: Change
     node_remove: Remove node
     ownership_change: Change ownership
     ownership_edit: Change

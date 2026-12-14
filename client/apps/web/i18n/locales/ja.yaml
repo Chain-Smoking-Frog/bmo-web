@@ -1170,6 +1170,8 @@ hardware:
     board: マザーボード
     cpu_limit: 限界温度
     live: リアルタイム
+    name: 名前
+    name_change: "「{name}」の名前を変更"
     node_removal: ノード削除
     node_remove_ask: "「{name}」ノードを削除しますか？"
     ownership: 所有
@@ -1206,6 +1208,7 @@ hardware:
     memory_clock: メモリクロック
     mount: マウント
     node_leave: この PC から jake を削除して接続を切る
+    node_name: ノード名
     no_account: アカウントなし
     no_nodes: ノードなし
     no_nodes_found: 該当するノードなし
@@ -1266,6 +1269,7 @@ hardware:
     cpu_limit_body: デバイスと限界温度を送ってください。
     cpu_limit_failed: 限界温度を変更できませんでした。
     cpu_limit_range: 限界温度は 0 °C より高く 127 °C より低くしてください。
+    name_failed: 名前を変更できませんでした。
     no_machine: そのデバイスはありません。
     no_node: そのノードはありません。
     node_leave_refused: ハブが切断を受け付けなかったため、ノードを削除しませんでした。この PC の jake がハブに接続されているか確認してください。
@@ -1293,6 +1297,7 @@ hardware:
     tracking_loading: リアルタイム追跡を読み込み中…
     tracking_off: リアルタイム追跡オフ
   action:
+    name_edit: 変更
     node_remove: ノード削除
     ownership_change: 所有を変更
     ownership_edit: 変更
