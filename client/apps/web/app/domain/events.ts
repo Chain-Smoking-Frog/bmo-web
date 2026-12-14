@@ -77,10 +77,6 @@ export interface RoomRunHandlers {
   // Whether the answer a turn sent stands in the room's feed. A turn that ended by sending its answer stands its
   // block until this holds, rather than only until the ending's read is in; without it, that read is the end.
   answered?: (run: RunState) => boolean;
-  // The whole picture of what is running anywhere, as the bot publishes it. It belongs to no
-  // room, so it is handed over before the room's own filter — and it rides this stream rather
-  // than a second one, since a browser holds only a handful of them open at once.
-  onLive?: (picture: LiveSnapshot) => void;
 }
 
 // How long the wait between tries may grow to. The bot is on this same machine and a try costs
@@ -1338,12 +1334,6 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
     );
   }
 
-  // What else is running anywhere, as the bot last pictured it, for a screen that was not standing
-  // when the picture came.
-  if (pictured !== null) {
-    handlers.onLive?.(pictured);
-  }
-
   function announce(event: BotEvent): void {
     const speaker = otherAnswererOf(event.speaker);
     const label = SILENT_OUTCOMES[event.type];
@@ -1363,14 +1353,6 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
   }
 
   useBotEvents((event) => {
-    if (event.type === "live") {
-      if (event.live !== undefined) {
-        handlers.onLive?.(event.live);
-      }
-
-      return;
-    }
-
     if (event.chatId !== chatId) {
       return;
     }

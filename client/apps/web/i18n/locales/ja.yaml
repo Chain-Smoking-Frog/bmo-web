@@ -776,7 +776,6 @@ room:
     chip_tokens: 新規トークン
     chip_tools: ツール使用
     chip_verdicts: 判定
-    chip_verdicts_judging: 判定中
     context: コンテキスト
     copy_call_failed: 失敗
     copy_result_chars: "結果 {n}文字"

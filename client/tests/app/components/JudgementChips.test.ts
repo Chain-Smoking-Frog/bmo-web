@@ -152,11 +152,9 @@ describe("the judgement", () => {
     expect(script).toContain("await Promise.all([readLines(), readDrafts(), readJudgements()])");
   });
 
-  test("a message's line carries no verdict mark; its verdicts are read only for whether it is being judged", () => {
+  test("a message's line carries no verdict mark", () => {
     expect(template).not.toContain("data-verdict-mark");
     expect(trail).not.toContain("CHIP_ICONS.verdicts");
-    expect(script).toContain("const verdicts = computed<JudgementMark[]>(() => (props.answer ? [] :");
-    expect(script).toContain('const judgingNow = computed<boolean>(() => !props.answer && verdictState(verdicts.value, props.judging) === "judging");');
     expect(template).not.toContain("data-outcome");
     expect(script).not.toContain("expanded");
   });
@@ -206,10 +204,6 @@ describe("the line itself", () => {
     expect(watcher).toContain("const observer = new ResizeObserver(measure);");
     expect(watcher.indexOf("    measure();")).toBeGreaterThan(watcher.indexOf("new ResizeObserver(measure)"));
     expect(watcher.indexOf("    measure();")).toBeLessThan(watcher.indexOf("observer.observe(element)"));
-  });
-
-  test("a message being judged carries no mark and says so for its bubble to beat", () => {
-    expect(script).toContain('watch(judgingNow, (judging) => emit("judging", judging), { immediate: true });');
   });
 
   test("each chip stands exactly when its own thing is there, and the row when any of them is", () => {

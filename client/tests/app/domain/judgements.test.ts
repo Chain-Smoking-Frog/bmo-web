@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 import { secondsText } from "../../../apps/web/app/domain/numbers";
 
-import { endsJudging, homedJudgements, instructionParts, judgedNow, verdictWords, judgementText, keptOffer, lineAnswer, lineKept, narrowedOffer, openedCards, openedTurns, roadName, roadOutcome, roadOutcomeCode, sortCode, sortLabel, stageCode, stageLabel, verdictState, verdictTone, wholeOf } from "../../../apps/web/app/domain/judgements";
+import { homedJudgements, instructionParts, verdictWords, judgementText, keptOffer, lineAnswer, lineKept, narrowedOffer, openedCards, openedTurns, roadName, roadOutcome, roadOutcomeCode, sortCode, sortLabel, stageCode, stageLabel, verdictTone, wholeOf } from "../../../apps/web/app/domain/judgements";
 
 import type { GateOfferRecord, Judgement, RoundOpening } from "../../../apps/web/shared/types";
 import { WORKER } from "../../support/ids";
@@ -78,68 +78,6 @@ describe("what stands open when a row of judgements is opened", () => {
 
   test("a stage that arrives while the row is open stands open with the rest", () => {
     expect(openedCards([...judgements, judgement(4, "people-search")], true).map((one) => one.id)).toEqual([1, 2, 3, 4]);
-  });
-});
-
-// The verdict mark says one thing of the message's verdicts as a whole.
-describe("what the verdict mark says", () => {
-  function judgement(id: number, verdict: string): Judgement {
-    return { id, chatId: -1, messageId: "7", stage: "chat", verdict, detail: null, createdAt: 100 };
-  }
-
-  test("a message being judged is judging, whatever has arrived so far", () => {
-    expect(verdictState([], true)).toBe("judging");
-    expect(verdictState([judgement(1, KO.line_85)], true)).toBe("judging");
-  });
-
-  test("once judged: any failure is a failure, a pass among the rest a pass, and neither neutral", () => {
-    expect(verdictState([judgement(1, "none"), judgement(2, KO.line_89), judgement(3, KO.line_89_2)], false)).toBe("success");
-    expect(verdictState([judgement(1, "PASS"), judgement(2, KO.line_90)], false)).toBe("error");
-    expect(verdictState([judgement(1, "SKIP"), judgement(2, "READ: #12")], false)).toBe("neutral");
-    expect(verdictState([], false)).toBe("neutral");
-  });
-});
-
-// A message is being judged while it waits queued for the chat agent's turn, and while the chat agent's turn that
-// read it last runs; another supervisor's turn judges nothing it read, and another room's queue nothing here.
-describe("which messages are being judged", () => {
-  test("the message the room holds queued for a turn is judged before any turn has begun", () => {
-    const queued = [{ chatId: 5, messageId: "15", since: 1 }, { chatId: 6, messageId: "16", since: 1 }];
-
-    expect([...judgedNow(5, queued, [])]).toEqual(["15"]);
-  });
-
-  test("another supervisor's turn and a turn whose start the screen did not see name none", () => {
-    expect([...judgedNow(5, [], [{ messageId: "21", speaker: { id: 3, name: KO.line_115 } }, { messageId: null }])]).toEqual([]);
-  });
-
-  // A verdict that ends a stage's work is final: a message holding one written since its judging began is judged no
-  // longer, whatever the queue or the turns still say; one written before it, or a verdict that ends nothing, leaves
-  // it judged.
-  test("a final verdict written since the judging began ends it", () => {
-    const verdict = (messageId: string, verdict: string, createdAt: number): Judgement =>
-      ({ id: createdAt, chatId: 5, messageId, stage: "people-search", verdict, detail: null, createdAt }) as Judgement;
-    const queued = [{ chatId: 5, messageId: "31", since: 100 }, { chatId: 5, messageId: "32", since: 100 }, { chatId: 5, messageId: "33", since: 100 }];
-    const turns = [{ messageId: "34", startedAt: 100 }, { messageId: "35" }];
-    const held = new Map<string, Judgement[]>([
-      ["31", [verdict("31", "SKIP: no candidates", 120)]],
-      ["32", [verdict("32", "CLEAN", 90)]],
-      ["33", [verdict("33", "room-founding, owner-habits", 130)]],
-      ["34", [verdict("34", "SENT", 150)]],
-      ["35", [verdict("35", "REPLY", 150)]]
-    ]);
-
-    expect([...judgedNow(5, queued, turns, held)]).toEqual(["32", "33", "35"]);
-  });
-
-  test("the words that end a stage's work stand whole", () => {
-    for (const word of ["SKIP", "SKIP: no candidates", "CLEAN", "DEFUSE: 2 spans", "REPLY", "SENT", "PASS", "FAIL", "FAILED"]) {
-      expect(endsJudging(word)).toBe(true);
-    }
-
-    for (const word of ["none", "room-founding", "SKIPPED-SOMETHING", "Clean words", ""]) {
-      expect(endsJudging(word)).toBe(false);
-    }
   });
 });
 

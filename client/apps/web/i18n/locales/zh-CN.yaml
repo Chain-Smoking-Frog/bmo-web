@@ -776,7 +776,6 @@ room:
     chip_tokens: 新令牌
     chip_tools: 工具使用
     chip_verdicts: 判定
-    chip_verdicts_judging: 判定中
     context: 上下文
     copy_call_failed: 失败
     copy_result_chars: "结果 {n}个字符"

@@ -776,7 +776,6 @@ room:
     chip_tokens: New tokens
     chip_tools: Tool use
     chip_verdicts: Verdicts
-    chip_verdicts_judging: Judging
     context: Context
     copy_call_failed: Failed
     copy_result_chars: "Result {n} characters"

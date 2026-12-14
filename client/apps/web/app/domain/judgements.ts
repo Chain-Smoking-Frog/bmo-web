@@ -1,6 +1,5 @@
-import type { ExactMessageId, Judgement, JudgementMark, JudgementRoad, KeptCounts, QueuedMessage, RoundOpening, TurnSpeaker } from "#shared/types";
+import type { ExactMessageId, Judgement, JudgementMark, JudgementRoad, KeptCounts, RoundOpening } from "#shared/types";
 import { chatAgent } from "#shared/agent-names";
-import { otherAnswererOf } from "./agents";
 import { countText } from "./numbers";
 
 import type { Translate } from "#shared/wording";
@@ -83,20 +82,11 @@ const VERDICT_TONES: readonly [string, VerdictTone][] = [
   ["FAILED", "error"]
 ];
 
-// The words a gate or a turn ends its work on (the gate's documents): a verdict opening with one of them
-// is final, and the message it stands under is judged no longer (docs/web.md, the room screen's verdicts).
-const ENDING_MARKERS: readonly string[] = ["SKIP", "CLEAN", "DEFUSE", "REPLY", "SENT", "PASS", "FAIL", "FAILED"];
-
 // Whether a verdict opens with this marker as a word of its own.
 function opensWith(verdict: string, marker: string): boolean {
   const head = verdict.trim();
 
   return head.startsWith(marker) && /^(?:$|[:\s])/.test(head.slice(marker.length));
-}
-
-// Whether a verdict ends what its stage was doing.
-export function endsJudging(verdict: string): boolean {
-  return ENDING_MARKERS.some((marker) => opensWith(verdict, marker));
 }
 
 // A stage the app does not know stands as the pack's word for another stage, never as the code the record wrote
@@ -320,65 +310,6 @@ function said(text: string): string {
 // minute ago is where a reader had got to, not a standing choice.
 export function openedCards(judgements: readonly Judgement[], expanded: boolean): Judgement[] {
   return expanded ? [...judgements] : [];
-}
-
-// What the verdict mark says of a message as a whole (docs/web.md, 「Room screen」): that it is still being
-// judged, and once it is not, that something passed or answered and nothing failed, that anything
-// failed, or that none of them did either — a skip, a pick, a `none`, a message read with another.
-export type VerdictState = "judging" | VerdictTone;
-
-export function verdictState(judgements: readonly JudgementMark[], judging: boolean): VerdictState {
-  if (judging) {
-    return "judging";
-  }
-
-  const tones = judgements.map((judgement) => verdictTone(judgement.verdict));
-
-  return tones.includes("error") ? "error" : tones.includes("success") ? "success" : "neutral";
-}
-
-// Which of a room's messages are being judged right now: the one the room holds queued for the chat agent's
-// turn, from the moment it was put into the queue, and the one the chat agent's turn going in the room read
-// last, from the turn's start until the room has read its answer, so the gaps between its gates count too.
-// Another supervisor's turn writes its verdict on its own answer, so the message it read is judged by none of
-// it. A turn whose start the screen did not see names no message, and so judges none (docs/web.md, 「Room
-// screen」). A message already holding a final verdict written since its judging began is judged no longer,
-// whatever the picture still says of it; a judging whose beginning is not known is ended by none.
-export function judgedNow(
-  chatId: number,
-  queued: readonly QueuedMessage[],
-  turns: readonly { messageId: ExactMessageId | null; speaker?: TurnSpeaker; startedAt?: number }[],
-  judgements: ReadonlyMap<ExactMessageId, readonly JudgementMark[]> = new Map()
-): Set<ExactMessageId> {
-  // Each message being judged, with the moment the earliest of what judges it began.
-  const since = new Map<ExactMessageId, number>();
-  const judging = (messageId: ExactMessageId, from: number | undefined): void => {
-    since.set(messageId, Math.min(since.get(messageId) ?? Infinity, from ?? Infinity));
-  };
-
-  for (const message of queued) {
-    if (message.chatId === chatId) {
-      judging(message.messageId, message.since);
-    }
-  }
-
-  for (const turn of turns) {
-    if (otherAnswererOf(turn.speaker) === undefined && turn.messageId !== null) {
-      judging(turn.messageId, turn.startedAt);
-    }
-  }
-
-  const judged = new Set<ExactMessageId>();
-
-  for (const [messageId, from] of since) {
-    const ended = (judgements.get(messageId) ?? []).some((judgement) => judgement.createdAt >= from && endsJudging(judgement.verdict));
-
-    if (!ended) {
-      judged.add(messageId);
-    }
-  }
-
-  return judged;
 }
 
 // The cards of one turn, with what opened it said once above them (docs/web.md, 「Room screen」).

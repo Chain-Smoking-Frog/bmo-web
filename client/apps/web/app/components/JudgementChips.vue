@@ -270,7 +270,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useBotEvents } from "~/domain/events";
 import { readRunLines } from "~/domain/log";
 import { countText, secondsText } from "~/domain/numbers";
-import { decidesMessage, judgesAnswer, keptOffer, lineAnswer, lineKept, narrowedOffer, readWholeJudgements, roadName, roadOutcome, roadOutcomeCode, stageCode, stageLabel, verdictState, verdictWords, wholeOf } from "~/domain/judgements";
+import { decidesMessage, keptOffer, lineAnswer, lineKept, narrowedOffer, readWholeJudgements, roadName, roadOutcome, roadOutcomeCode, stageCode, stageLabel, verdictWords, wholeOf } from "~/domain/judgements";
 import { brainActions, progressLines, turnActions } from "~/domain/working";
 import { formatClock, formatStamp } from "bmo-ui/app/domain/time";
 import { roundChip } from "~/domain/turns";
@@ -306,10 +306,6 @@ interface Props {
   messageId?: ExactMessageId;
   // Where the line's full reading stands.
   briefing?: MessageBriefing | null;
-  // When the message was sent, in seconds: a message sent a moment ago may still be judged.
-  sentAt?: number;
-  // Whether the message is being judged right now.
-  judging?: boolean;
   // Whether the line closes a picture with nothing under it, so it may stand over the picture's foot.
   overPicture?: boolean;
   // Whether the line closes a sticker standing with no bubble, so it may stand beside the sticker's foot.
@@ -338,8 +334,6 @@ const props = withDefaults(defineProps<Props>(), {
   live: null,
   chatId: 0,
   briefing: null,
-  sentAt: 0,
-  judging: false,
   overPicture: false,
   besidePicture: false,
   clock: true,
@@ -351,7 +345,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 // How wide the line stands at the end of the words' last line, which the words keep blank for it;
 // null while it stands on a line of its own.
-const emit = defineEmits<{ room: [width: number | null]; judging: [judging: boolean] }>();
+const emit = defineEmits<{ room: [width: number | null] }>();
 const { t } = useI18n();
 const slots = useSlots();
 // Which of the line's parts the row fills: who reacted at its lead, how long the room waited. A part coming or going
@@ -725,8 +719,6 @@ const chip = computed<SpendChip | null>(() =>
 // The message's own verdicts: a person's message carries the gates that read it, and an answer carries none here,
 // since what judged the round stands in its record press.
 const split = computed(() => splitDraftJudgements(props.judgements));
-// A person's message's own verdicts, which its mark is coloured by; an answer carries none (docs/web.md, the room screen's verdicts).
-const verdicts = computed<JudgementMark[]>(() => (props.answer ? [] : split.value.verdicts.filter((one) => !judgesAnswer(one))));
 
 // The record's draft part stands on a turn that has ended and whose round's pipeline the page read or the gate wrote of.
 const roundOfDrafts = computed<string | null>(() => draftRound(props.drafts, split.value.drafts));
@@ -758,15 +750,7 @@ const chipped = computed<boolean>(
 // a picture.
 const full = computed<boolean>(() => chipped.value || filled.value.took);
 
-// Whether the verdict mark stands: once the message is being judged, and from then on wherever it
-// has a verdict.
-// Whether the message is being judged now: its bubble beats meanwhile, and its line carries no mark of the
-// verdicts, which stand in the answer's record (docs/web.md, the room screen's verdicts).
-const judgingNow = computed<boolean>(() => !props.answer && verdictState(verdicts.value, props.judging) === "judging");
-
-watch(judgingNow, (judging) => emit("judging", judging), { immediate: true });
-
-// Whether the line has anything to stand: a chip, the wait, the verdict mark, or the clock. A running
+// Whether the line has anything to stand: a chip, the wait, or the clock. A running
 // turn with none of them carries no line at all.
 const shown = computed<boolean>(() => full.value || props.clock);
 

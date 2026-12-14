@@ -152,10 +152,6 @@
                   class="relative"
                   :class="[bubbleClass, albumed ? 'w-80 max-w-full' : pictured ? 'w-fit max-w-80' : 'w-fit max-w-full', props.arriving ? 'bubble-rise' : '', !bare && stuck && props.item.look.side === 'right' ? 'ms-auto' : '', bare && pictured ? 'rounded-(--chat-radius)' : '']"
                 >
-                  <!-- A message being judged says so to a screen reader, as its beat says it to the eye. -->
-                  <span v-if="beating" data-judging class="sr-only">{{ $t("room.label.chip_verdicts_judging") }}</span>
-                  <!-- Its beat stands under everything it holds and rings its tail with it. -->
-                  <BubbleBeat v-if="beating" :tail="tailed ? props.item.look.side : null" />
                   <div class="relative flex flex-col overflow-hidden rounded-inherit">
                     <!-- The sender's name, once at the head of the run's first bubble, and the
                          message this one answers: a line pressed to go there, one the archive does
@@ -425,8 +421,6 @@
                         :message-id="props.item.messageId ?? undefined"
                         :briefing="props.item.briefing"
                         :figuring="props.item.figuring"
-                        :sent-at="props.item.sentAt"
-                        :judging="message && props.judging"
                         :over-picture="overPicture"
                         :beside-picture="bare && stuck"
                         :clock="message"
@@ -434,7 +428,6 @@
                         :answer="props.item.look.role === 'assistant'"
                         :thinking="props.item.thinking"
                         @room="metaRoom = $event"
-                        @judging="beating = $event"
                       >
                         <!-- How long the room waited for this answer; a message the archive holds no
                              measurement of says nothing at all. -->
@@ -567,8 +560,6 @@ interface Props {
   place: RunPlace;
   // Whether the row has just arrived at the end of the room being read, and comes in rising.
   arriving?: boolean;
-  // Whether the message is being judged right now.
-  judging?: boolean;
   // The day the row stands under, where it stands under one: a row standing at the foot under a later
   // day than its own reads its time with its date.
   day?: string;
@@ -585,7 +576,7 @@ interface Props {
   roundSituation?: Situation | null;
 }
 
-const props = withDefaults(defineProps<Props>(), { arriving: false, judging: false, quoting: false, administrator: false, governs: false, writable: false, roundJudgements: () => [], roundSituation: null });
+const props = withDefaults(defineProps<Props>(), { arriving: false, quoting: false, administrator: false, governs: false, writable: false, roundJudgements: () => [], roundSituation: null });
 
 // Whether this row holds one of the room's own messages. The other kind holds the turn still
 // running: it is a row like any other and wears everything a row wears — the side, the picture,
@@ -834,8 +825,6 @@ const bodyLook = computed<string>(() => {
 // the update that puts in what it holds, so a sent bubble's flight copies it at its fitted width, and
 // again whenever the room round it or what it holds changes size.
 const bubble = useTemplateRef<HTMLElement>("bubble");
-// Whether the message is being judged, as its meta line reads it: the bubble beats meanwhile.
-const beating = ref(false);
 const fitted = computed<boolean>(() => message.value && !pictured.value && wordsLast.value);
 let fitting: ReturnType<typeof keepFitted> | null = null;
 

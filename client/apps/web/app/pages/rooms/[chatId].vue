@@ -304,7 +304,6 @@
                   :day="entry.day.key"
                   :place="runPlace(at === 0, at === run.rows.length - 1)"
                   :arriving="arrivals.has(item.key)"
-                  :judging="item.messageId !== null && judged.has(item.messageId)"
                   :round-judgements="roundJudgementsOf(item)"
                   :round-situation="roundSituationOf(item)"
                   :chat-id="chatId"
@@ -525,12 +524,11 @@ import { bodyOf, copyChipsOf, messageRef, reportOf } from "~/domain/room-copy";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { deleteMessage as deleteOwnMessage, editMessage as editOwnMessage, forwardMessage as forwardCopy, mineReaction, pinMessage, reactTo, readPins as loadPins } from "~/domain/message-acts";
 import { TURN_ENDED, useBotEvents, useLiveRefresh, useRoomRun } from "~/domain/events";
-import { sameKept } from "~/domain/same-kept";
 import { firstOpening, handedLines, secretRequestsOf, useConsoleBases, useSecretForm, useSecretRequest, useSecretSaved } from "~/domain/secret-form";
 import { useDragSelect } from "bmo-ui/app/domain/dragselect";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useConfirm } from "~/domain/confirm";
-import { homedJudgements, judgedNow, judgementsByMessage } from "~/domain/judgements";
+import { homedJudgements, judgementsByMessage } from "~/domain/judgements";
 import { CHOOSE_GUTTER, chosenRuns } from "bmo-ui/app/domain/chooseall";
 import { NARROW_MAX_PX, STABLE_GUTTER, useNarrow, useScrollGutter } from "bmo-ui/app/domain/screen";
 import { useTitleBarShort } from "~/domain/title-bar";
@@ -600,9 +598,7 @@ import type {
   ExactMessageId,
   Judgement,
   JudgementMark,
-  LiveSnapshot,
   OwnerChat,
-  QueuedMessage,
   Quote,
   RoomDayStart,
   SendOutcomeRecord,
@@ -834,18 +830,12 @@ const FLASH_MS = 1600;
 // the arrows walk it; with nothing focused yet that stop is the newest message.
 const focusedKey = ref<string | null>(null);
 
-// The messages the bot holds queued for a turn of the chat agent's, which are waiting to be judged.
-const queued = ref<QueuedMessage[]>([]);
-
 // What the bot is doing in this room right now.
 const { runs, outcome } = useRoomRun(chatId, {
   onJudgement: (judgement: Judgement) => roomFeed.addLiveJudgement(judgement),
   onSettled: () => settle(),
   // A turn that sent its answer stands its row until that answer is in the feed, found as its row finds it.
-  answered: (run: RunState) => turnAnswer(run, (otherAnswererOf(run.speaker) ?? botSpeaker(roomFeed.messages.value)).id, roomFeed.messages.value) !== undefined,
-  onLive: (picture: LiveSnapshot) => {
-    queued.value = sameKept(queued.value, picture.queued ?? queued.value);
-  }
+  answered: (run: RunState) => turnAnswer(run, (otherAnswererOf(run.speaker) ?? botSpeaker(roomFeed.messages.value)).id, roomFeed.messages.value) !== undefined
 });
 
 // The room's pinned messages as the receiver lists them (docs/web.md, 「What was done to a message」), newest pin
@@ -1094,10 +1084,6 @@ function roundSituationOf(item: FeedItem): Situation | null {
 
   return round === null ? null : (situationByRound.value.get(round) ?? null);
 }
-
-// Which messages of the room are being judged right now, which their verdict mark beats for: none that
-// already holds a final verdict written since its judging began.
-const judged = computed<Set<ExactMessageId>>(() => judgedNow(chatId, queued.value, runs.value, judgementIndex.value));
 
 // The room's own name, as every screen calls it, and the picture the receiver keeps for it; an agent's private room is
 // its agent's name and face (docs/web.md, 「An agent's private room stands as its agent」).
