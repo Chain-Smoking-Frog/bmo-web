@@ -10,7 +10,7 @@ import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // A running job keeps the agent it was launched on (docs/web.md, the TODO panel's section): the row and the opened
 // item's assignment name the agent the job runs on, never the item's label, which may have been changed since. The
-// assignment, in the form block on a wide dialog and at the top of the manage tab on a phone's, stands that agent
+// assignment, in the head on a wide dialog and at the top of the manage tab on a phone's, stands that agent
 // read and not chosen, so no chooser is offered until the job is stopped. Both are read off the page at 1280 pixels
 // and at 360 on a touch screen, the row's chip measured whole inside the viewport.
 //

@@ -1562,6 +1562,7 @@ todo:
     approval_given: Approval
     approval_no_caller: Caller unknown
     approval_recommended: Recommended
+    approval_recommended_tip: "The supervisor's recommendation, not an approval: the item opens only once you approve it."
     approved: Approved
     chosen_forced: Forced
     chosen_item: Set on item

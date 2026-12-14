@@ -1744,34 +1744,36 @@ describe("the approval line and the job record of an opened item", () => {
 
   test("names who asked and when, the newest recommendation and the newest approval, each with its moment", () => {
     const older: TodoApproval = { id: 3, kind: "approval", caller: "agent-c", at: 1_500 };
-    const asked = item(1, { createdAt: 500 });
+    const asked = item(1, { createdAt: 500, recommended: true });
 
     expect(cells(asked, [older, approval, recommendation])).toEqual([
       { key: "request", who: "requester-a", at: 500, tone: "given" },
       { key: "recommend", who: "agent-b", at: 1_000, tone: "recommended" },
       { key: "approve", who: "agent-a", at: 2_000, tone: "given" }
     ]);
-    expect(approvalCells(wording, asked, [], "requester-a").map((cell) => cell.label)).toEqual([
-      wording("todo.label.field_requester"),
-      wording("todo.label.approval_recommended"),
-      wording("todo.label.approval_given")
+    expect(approvalCells(wording, asked, [], "requester-a").map(({ label, tip }) => ({ label, tip }))).toEqual([
+      { label: wording("todo.label.field_requester"), tip: null },
+      { label: wording("todo.label.approval_recommended"), tip: wording("todo.label.approval_recommended_tip") },
+      { label: wording("todo.label.approval_given"), tip: null }
     ]);
+  });
+
+  test("stands the recommendation only on an item that carries one", () => {
+    expect(cells(item(1, { recommended: false }), null).map((cell) => cell.key)).toEqual(["request", "approve"]);
+    expect(cells(item(1, { recommended: false }), [approval]).map((cell) => cell.key)).toEqual(["request", "approve"]);
+    expect(cells(item(1, { recommended: true }), null)[1]).toEqual({ key: "recommend", who: null, at: null, tone: "quiet" });
   });
 
   test("says what the item says where nobody approved it, and waits on the record for the rest", () => {
     const awaiting = item(2, { approved: false, awaitingApproval: true });
 
-    // An item awaiting approval says so at once; its recommendation waits on the record.
-    expect(cells(awaiting, null).slice(1)).toEqual([
-      { key: "recommend", who: null, at: null, tone: "quiet" },
-      { key: "approve", who: wording("todo.label.state_pending"), at: null, tone: "awaiting" }
-    ]);
-    expect(cells(item(3), null)[2]).toEqual({ key: "approve", who: null, at: null, tone: "quiet" });
-    // Once read with nothing in it, an empty cell is named, and an item its labels opened says so.
-    expect(cells(item(3), [])[1]).toEqual({ key: "recommend", who: wording("common.label.none"), at: null, tone: "quiet" });
-    expect(cells(item(3), [])[2]).toEqual({ key: "approve", who: wording("todo.label.approved"), at: null, tone: "quiet" });
-    expect(cells(item(4, { approved: false, awaitingApproval: false }), [])[2]?.who).toBe(wording("todo.label.opened_unattended"));
-    expect(cells(item(5), [{ ...approval, caller: null }])[2]?.who).toBe(wording("todo.label.approval_no_caller"));
+    // An item awaiting approval says so at once.
+    expect(cells(awaiting, null)[1]).toEqual({ key: "approve", who: wording("todo.label.state_pending"), at: null, tone: "awaiting" });
+    expect(cells(item(3), null)[1]).toEqual({ key: "approve", who: null, at: null, tone: "quiet" });
+    // Once read with nothing in it, an item its labels opened says so.
+    expect(cells(item(3), [])[1]).toEqual({ key: "approve", who: wording("todo.label.approved"), at: null, tone: "quiet" });
+    expect(cells(item(4, { approved: false, awaitingApproval: false }), [])[1]?.who).toBe(wording("todo.label.opened_unattended"));
+    expect(cells(item(5), [{ ...approval, caller: null }])[1]?.who).toBe(wording("todo.label.approval_no_caller"));
   });
 
   test("say which run is going, that none has run, or nothing where the bars speak", () => {

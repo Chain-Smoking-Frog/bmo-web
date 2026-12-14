@@ -1562,6 +1562,7 @@ todo:
     approval_given: 承認
     approval_no_caller: 呼び出し元不明
     approval_recommended: 推奨
+    approval_recommended_tip: スーパーバイザーの推奨であって承認ではなく、項目は承認されて初めて開きます。
     approved: 承認済み
     chosen_forced: 強制指定
     chosen_item: 項目で指定

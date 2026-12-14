@@ -1573,6 +1573,7 @@ todo:
     approval_given: 결재
     approval_no_caller: 호출자 미상
     approval_recommended: 추천
+    approval_recommended_tip: 감독관의 추천일 뿐 결재가 아니며, 항목은 결재해야 열립니다.
     approved: 결재됨
     chosen_forced: 강제 지정
     chosen_item: 항목 지정

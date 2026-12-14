@@ -1562,6 +1562,7 @@ todo:
     approval_given: 审批
     approval_no_caller: 调用者不明
     approval_recommended: 推荐
+    approval_recommended_tip: 这只是主管的推荐，并非审批，项目须经审批才会开启。
     approved: 已审批
     chosen_forced: 强制指定
     chosen_item: 条目指定

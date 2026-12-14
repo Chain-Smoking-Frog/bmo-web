@@ -780,7 +780,7 @@ describe("the result of an item", () => {
 });
 
 // The model chip and the agent chooser (docs/web.md, the TODO panel's section): the chip names the road on the line
-// and in the opened item's form block and is pressed nowhere; whom an item names is chosen in the form block, any agent
+// and in the opened item's head and is pressed nowhere; whom an item names is chosen in the head, any agent
 // the agency registers or a model its role's agents run, its pick sent as the `agent` or the `model` verb.
 const assignSource = await Bun.file(new URL("../../../apps/web/app/components/TodoAssignFields.vue", import.meta.url)).text();
 const assignTemplate = assignSource.slice(0, assignSource.indexOf("<script"));
@@ -792,8 +792,8 @@ describe("the model chip and the agent chooser", () => {
   const agentTemplate = agentChip.slice(0, agentChip.indexOf("<script"));
   const agentScript = agentChip.slice(agentChip.indexOf("<script"));
 
-  test("the chip names the road on the line and in the form block and is pressed nowhere", () => {
-    // On the line a tap opens the item, so a finger rests on the chip to read its tooltip; in the form block a tap reads it.
+  test("the chip names the road on the line and in the head and is pressed nowhere", () => {
+    // On the line a tap opens the item, so a finger rests on the chip to read its tooltip; in the head a tap reads it.
     expect(rowTemplate).toContain('<ItemModelChip :item="item" :query="query" press />');
     expect(chipTemplate).toMatch(/<HintTip [^>]*:press="props.press">/);
     expect(assignTemplate).toContain('<ItemModelChip v-if="itemModel(props.ranItem ?? props.item) !== null" :item="props.ranItem ?? props.item" />');
@@ -804,7 +804,7 @@ describe("the model chip and the agent chooser", () => {
     expect(chip).toContain("itemModelTip(t, props.item)");
   });
 
-  test("the agent is chosen in the form block among every agent the agency registers, grouped by role, with no automatic choice", () => {
+  test("the agent is chosen in the head among every agent the agency registers, grouped by role, with no automatic choice", () => {
     expect(assignTemplate).toContain('<ItemAgentChip');
     expect(assignTemplate).toContain(':editable="!props.item.done && props.item.mergedInto === null"');
     expect(agentTemplate).toContain('<ChoiceSelect\n    v-else-if="props.editable"');
@@ -817,12 +817,12 @@ describe("the model chip and the agent chooser", () => {
     expect(rowTemplate).toMatch(/<HintTip v-else-if="itemFreeAgent\(item\) !== null"[^>]*press>\s*<UBadge[^>]*data-item-agent-free>/);
   });
 
-  test("while a job runs the form block stands the agent it runs on, read and not chosen", () => {
+  test("while a job runs the head stands the agent it runs on, read and not chosen", () => {
     expect(agentTemplate).toMatch(/<HintTip v-if="running !== null"[^>]*>\s*<UBadge[^>]*data-item-agent-running>\{\{ running \}\}/);
     expect(agentScript).toContain("props.item.jobAgent ?? null");
   });
 
-  test("sends its pick as the agent or the model verb from the form block", () => {
+  test("sends its pick as the agent or the model verb from the head", () => {
     expect(detailSource).toContain('await act(id, "agent", { agent: assignment.agent }, "todo.error.agent_change_failed");');
     expect(detailSource).toContain('await act(id, "model", { model: assignment.model, role: assignment.role ?? undefined }, "todo.error.agent_change_failed");');
     expect(assignTemplate).toContain(`@pick="(assignment: ItemAssignment) => emit('agent', assignment)"`);

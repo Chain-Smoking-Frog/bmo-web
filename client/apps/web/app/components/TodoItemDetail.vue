@@ -25,10 +25,9 @@
       <div class="flex h-full min-h-0 flex-col" :class="twoColumns ? '' : 'overflow-y-auto overscroll-contain [container-type:size]'" data-item-scroll>
         <!-- The document's head (docs/web.md, the TODO modal), in rows: the number and the title on one row at the top
              with the create button before the close; then the state chip and the question badge on a row of their own
-             under the title; then what the item waits for; and last the run log at the left and the form block at the
-             right, the approval line's box and the assignment's side by side, on one row at every width the dialog has
-             two columns. Only the narrow sheet, which has one column, stands the run log and the approval box one over
-             the other, and there the assignment heads the manage tab. -->
+             under the title; then what the item waits for; and last the item's facts, the run log's line over one
+             wrapping line of the approval line's names and values and the assignment's. The narrow sheet, which has
+             one column, stands the approval line alone there, and the assignment heads the manage tab. -->
         <div class="flex shrink-0 flex-col gap-2 border-b border-default px-4 pt-2 pb-3" data-item-head>
           <!-- The title takes the row's width and wraps onto as many lines as it needs; the buttons hold to the row's
                top, so the close mark stays at the head's top right corner however tall the title grows. -->
@@ -150,21 +149,16 @@
             {{ $t("todo.label.stop_failures", { n: countText(openedStop.failures) }) }}
           </p>
 
-          <!-- The run log and the form block's two boxes stand on one row at every width the dialog is wide, each at
-               the width its own content asks for: the assignment takes the width its cells side by side ask for and no
-               more, the approval line takes the rest of the block and every step the block grows by, and the log takes
-               exactly its own line and is never squeezed. So a wider dialog widens the line of names and moments, and
-               where the row is short the block yields width — its cells wrapping inside their boxes — rather than
-               dropping to a row under the log; only the narrow sheet, where the document allows no two columns, stands
-               them one over the other. -->
-          <div class="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-start">
-            <!-- How long it took, across every run, the phases it was divided into and what the run went to inside
-                 them — or which run is going, or that none has — on one line: the title and what it states side by
-                 side, its figures and stamps following them, never parted at a dot. The time record stands under it. -->
-            <div v-if="openedItem !== null" class="rounded-lg border border-default p-3 lg:shrink-0" data-item-run-log>
+          <!-- The item's facts as one head, each name beside its value with no box round any of them: how long it took,
+               across every run, the phases it was divided into and what the run went to inside them — or which run is
+               going, or that none has — with its figures and stamps never parted at a dot and the time record under
+               them; then one wrapping line of the approval line's pairs and, where the dialog has two columns, the
+               assignment's. -->
+          <div v-if="openedItem !== null" class="flex min-w-0 flex-col gap-2" data-item-facts>
+            <div data-item-run-log>
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-item-run-line>
                 <dl class="flex min-w-0 items-center gap-2">
-                  <dt class="shrink-0 font-medium text-muted">{{ $t("todo.title.run_log") }}</dt>
+                  <dt class="shrink-0 text-muted">{{ $t("todo.title.run_log") }}</dt>
                   <dd v-if="jobRecordLine($t, ranItem ?? openedItem) !== null" class="min-w-0 text-muted">{{ jobRecordLine($t, ranItem ?? openedItem) }}</dd>
                 </dl>
                 <ItemRunFigures :job="lastJob" :running="jobGoingOn(openedItem.place.state)" />
@@ -172,14 +166,13 @@
               <TodoTime :item="ranItem ?? openedItem" />
             </div>
 
-            <TodoFormBox v-if="openedItem !== null" class="min-w-0 lg:grow" :cells="approvalLine">
-              <template v-if="twoColumns" #default>
-                <TodoAssignFields class="flex-1 auto-rows-fr border-t-0!" v-bind="assignment" shape="cells" @agent="(chosen: ItemAssignment) => void setAgent(openedItem!.id, chosen)" @worker="(chosen: string) => assignWorker(openedItem!.id, chosen)" />
-              </template>
-            </TodoFormBox>
+            <div class="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1">
+              <TodoApprovalLine :cells="approvalLine" />
+              <TodoAssignFields v-if="twoColumns" v-bind="assignment" shape="line" @agent="(chosen: ItemAssignment) => void setAgent(openedItem!.id, chosen)" @worker="(chosen: string) => assignWorker(openedItem!.id, chosen)" />
+            </div>
           </div>
           <!-- The approval line stands on what was read; where the approvals could not be read it says so here. -->
-          <div v-if="openedItem !== null && approvalsFailure !== null" class="flex flex-wrap items-center justify-end gap-2 text-sm">
+          <div v-if="openedItem !== null && approvalsFailure !== null" class="flex flex-wrap items-center gap-2 text-sm">
             <p class="text-error">{{ approvalsFailure }}</p>
             <UButton size="sm" color="neutral" variant="subtle" @click="loadApprovals(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
           </div>
@@ -753,7 +746,7 @@
               </template>
 
               <template v-else-if="openedItem !== null">
-              <!-- Where the dialog is too narrow for the form block to carry them, the item's assignment heads the manage tab. -->
+              <!-- Where the dialog is too narrow for the head to carry it, the item's assignment heads the manage tab. -->
               <TodoAssignFields v-if="!twoColumns" v-bind="assignment" shape="pairs" @agent="(chosen: ItemAssignment) => void setAgent(openedItem!.id, chosen)" @worker="(chosen: string) => assignWorker(openedItem!.id, chosen)" />
 
               <!-- His decision on the row first — approving or throwing out a request, or moving
@@ -1170,8 +1163,8 @@ function workerNote(item: TodoItem): string {
   return workers.value.find((agent) => agent.name === item.worker)?.path ?? "";
 }
 
-// The open item's approval line, heading its form block: who asked and when, the latest recommendation and the latest
-// approval, the cells that wait on the approvals standing as bars until they are first read.
+// The open item's approval line in its head, the pairs that wait on the approvals standing as bars until they are first
+// read.
 const approvalLine = computed<ApprovalCell[]>(() => {
   const item = openedItem.value;
 
@@ -1180,7 +1173,7 @@ const approvalLine = computed<ApprovalCell[]>(() => {
   return approvalCells(t, item, approvalsLoading.value && approvals.value.length === 0 ? null : approvals.value, requesterLine(item, rooms.value));
 });
 
-// What the open item's assignment cells are drawn from, in the form block or at the top of the manage tab alike.
+// What the open item's assignment is drawn from, in the head or at the top of the manage tab alike.
 const assignment = computed(() => {
   const item = openedItem.value!;
 

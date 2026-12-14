@@ -1,9 +1,9 @@
 <template>
-  <!-- An item's assignment (docs/web.md, the TODO modal's form block): whom its work runs on, its worker, the model and,
-       while it is unfinished, its priority. On a wide dialog they are the form block's cells, two to a row; on a
-       narrow one a name and value list at the top of the manage tab. The agent and the worker are changed right here while the
+  <!-- An item's assignment (docs/web.md, the TODO modal): whom its work runs on, its worker, the model and, while it is
+       unfinished, its priority. On a wide dialog they stand on the head's line of facts; on a narrow one as a name and
+       value list at the top of the manage tab. The agent and the worker are changed right here while the
        item is unfinished. -->
-  <component :is="props.shape === 'cells' ? FieldGrid : PairRows" :rows="rows" :skeleton="[]" label="">
+  <component :is="props.shape === 'line' ? PairLine : PairRows" :rows="rows" :skeleton="[]" label="">
     <!-- Any agent the agency registers, of any role, or a model and a role whose free agent takes it at the launch
          (the agency's docs/repositories.md, 「An agent an item names」). -->
     <template #agent>
@@ -18,7 +18,7 @@
     </template>
 
     <!-- Which worker is to do it: an assignment the queue reads to decide whose turn the item is, the job launched on
-         the worker it names, and no assignment host work, in an empty work folder. A long name wraps in its cell, as the agent's does,
+         the worker it names, and no assignment host work, in an empty work folder. A long name wraps, as the agent's does,
          rather than being cut. -->
     <template v-if="!props.item.done" #worker>
       <span class="flex min-w-0 items-center">
@@ -37,7 +37,7 @@
       </span>
     </template>
 
-    <!-- An item naming no road yet stands as unnamed, as its agent does, rather than as an empty cell. -->
+    <!-- An item naming no road yet stands as unnamed, as its agent does, rather than as an empty value. -->
     <template #model>
       <span class="flex items-center">
         <ItemModelChip v-if="itemModel(props.ranItem ?? props.item) !== null" :item="props.ranItem ?? props.item" />
@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import FieldGrid from "./FieldGrid.vue";
+import PairLine from "./PairLine.vue";
 import PairRows from "./PairRows.vue";
 import { countText } from "~/domain/numbers";
 import { itemModel } from "~/domain/todos";
@@ -68,7 +68,7 @@ interface Props {
   workerPath: string;
   agentBusy: boolean;
   workerBusy: boolean;
-  shape: "cells" | "pairs";
+  shape: "line" | "pairs";
 }
 
 const props = defineProps<Props>();
