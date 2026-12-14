@@ -971,6 +971,7 @@ room:
     tokens_week_total: "This week {week} · total {total}"
     top_speakers: Most active senders
     unknown_message: Message not in the records
+    file_awaited: File not ready yet
     unreceivable: "Can't receive"
     verdict_clean: No issues
     verdict_defused: Defused

@@ -505,12 +505,16 @@ describe("a message that is still on its way", () => {
     expect(rows.map((row) => [row.album?.length, row.pending?.state])).toEqual([[1, "sending"], [undefined, "failed"]]);
   });
 
-  test("says the name of a file the browser cannot draw", () => {
+  test("stands a file the browser cannot draw as an awaited file line, a voice note as a sound's", () => {
     const file = { key: "k", file: new File(["x"], KO.line_367, { type: "application/pdf" }), previewUrl: null };
+    const voice = { key: "v", file: new File(["xx"], "note.ogg", { type: "audio/ogg" }), previewUrl: "blob:v", voice: { seconds: 2 } };
     const [row] = pendingItems(outboxOf("", [file], 1), speaker, avatars);
+    const [note] = pendingItems(outboxOf("", [voice], 1), speaker, avatars);
 
-    expect(row?.fileNames).toEqual([KO.line_370]);
+    expect(row?.attachments).toEqual([{ id: 0, kind: "document", name: KO.line_370, bytes: 1, type: "application/pdf", available: false, awaiting: true }]);
     expect(row?.imageUrl).toBeNull();
+    expect(note?.attachments).toEqual([{ id: 0, kind: "audio", name: "note.ogg", bytes: 2, type: "audio/ogg", available: false, awaiting: true }]);
+    expect(note?.imageUrl).toBeNull();
   });
 
   test("the pictures and the other files of one press stand as one row, the words once on it", () => {
@@ -520,7 +524,8 @@ describe("a message that is still on its way", () => {
     const rows = pendingItems(items, speaker, avatars);
 
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ key: items[0]?.key, text: "Both trips.", imageUrl: "blob:a", fileNames: ["plan.pdf", "notes.txt"] });
+    expect(rows[0]).toMatchObject({ key: items[0]?.key, text: "Both trips.", imageUrl: "blob:a" });
+    expect(rows[0]?.attachments?.map(({ id, name }) => [id, name])).toEqual([[0, "plan.pdf"], [2, "notes.txt"]]);
     expect(rows[0]?.album).toEqual([{ messageId: null, place: 0, src: "blob:a" }, { messageId: null, place: 1, src: "blob:b" }]);
     expect(rows[0]?.look.variant).toBe("soft");
   });
@@ -1037,19 +1042,15 @@ describe("a message that is only what it carried", () => {
 });
 
 describe("what a delete question shows of the message it would delete", () => {
-  const bare = { shownText: "", fileNames: [] as string[], stickerEmoji: undefined as string | undefined, imageUrl: null as string | null };
+  const bare = { shownText: "", stickerEmoji: undefined as string | undefined, imageUrl: null as string | null };
 
   test("is its words whole, line breaks kept, before anything it carried", () => {
     const words = "first line\nsecond line";
 
-    expect(deletedBody(wording, { ...bare, shownText: words, fileNames: ["a.pdf"], stickerEmoji: "💭", imageUrl: "/kept/1.jpg" })).toBe(words);
+    expect(deletedBody(wording, { ...bare, shownText: words, stickerEmoji: "💭", imageUrl: "/kept/1.jpg" })).toBe(words);
   });
 
-  test("is the names of its files, joined with commas, where it has no words", () => {
-    expect(deletedBody(wording, { ...bare, shownText: "  ", fileNames: ["a.pdf", "b.txt"], imageUrl: "/kept/1.jpg" })).toBe("a.pdf, b.txt");
-  });
-
-  test("is the emoji it stands as where it has neither words nor files", () => {
+  test("is the emoji it stands as where it has no words", () => {
     expect(deletedBody(wording, { ...bare, stickerEmoji: "💭", imageUrl: "/kept/1.jpg" })).toBe("💭");
   });
 

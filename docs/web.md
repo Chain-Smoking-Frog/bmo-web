@@ -6208,7 +6208,7 @@ Four bounds keep it from growing forever.
   under the later days. Its time then reads with its date (`10-12 11:01`), since the date mark over it is not its
   own.
 - **사진 여러 장** — the files of one press go as one message, so while they go they stand as one line: the album's
-  mosaic of their photos' previews, the names of the other files and the words once under them, the very shape of
+  mosaic of their photos' previews, the file lines of the other files and the words once under them, the very shape of
   the archived message that takes its place. The album lands as a whole: once the archive carries any one of its messages, the whole line becomes
   that album, so a caption that comes back changed or a picture matched to another of the album's messages
   never leaves a second bubble standing. A photo of the press that failed stands on a line of its own, since
@@ -6332,7 +6332,8 @@ Four bounds keep it from growing forever.
     hand the receiver its form as a stream read back from those files; the scratch files are removed once the
     receiver answers or the send fails.
   - **Pressing send** moves the attached from the list above the input box to the conversation's end, standing one
-    line for the send to show what is going up. A photo stands a preview there, and other files stand a name. Each
+    line for the send to show what is going up. A photo stands a preview there, and every other file, a voice note
+    among them, stands its file line with the spinner (「첨부와 Telegram 표현」). Each
     file's outcome returns on its own, an album that did not go answering for every file in it, so an uploaded
     line becomes an ordinary message, the files of one send gathering into the one row of the message they went as, and only an un-uploaded
     line stays with its reason and 다시 보내기. So if one of several sticks, only that one goes again, and a file
@@ -7335,7 +7336,9 @@ Four bounds keep it from growing forever.
   and a message that is the file alone stands the line in its bubble all the same, since only a message that is one
   picture stands with no bubble (**말 없는 메시지**).
   Copying still takes the archived text as it is. An attachment that cannot be received stands the same line, dim,
-  with 「받을 수 없음」 in place of the button. An ordinary file is offered to a logged-in user as a forced download, and HTML and SVG are not run as console documents. Stored audio in
+  with 「받을 수 없음」 in place of the button. A file that cannot be taken yet but is still on its way — one the
+  receiver is still gathering, or one of the reader's own going up — stands that line from the start, dim, with a
+  spinner in the button's place, until the button takes its place or the file is known not to arrive. An ordinary file is offered to a logged-in user as a forced download, and HTML and SVG are not run as console documents. Stored audio in
   an unsupported playback format can be downloaded as a file too. A download failure, size overrun and lost file stay
   as an unreceivable state, and the same attachment received again is retried. If an edit puts a different file in the
   same message, the stored bytes are swapped for the new. The name an attachment carries is derived, so two different

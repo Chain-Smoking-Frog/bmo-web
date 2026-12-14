@@ -37,6 +37,7 @@ import type { ComputedRef, Ref } from "vue";
 import type { AvatarIndex } from "./avatars";
 import type { CopyItem } from "./room-copy";
 import type { RunState } from "./events";
+import type { PickedFile } from "./attachments";
 import type { OutboxItem, OutboxState } from "./outbox";
 import type { Translate } from "#shared/wording";
 
@@ -334,8 +335,6 @@ export interface FeedItem {
   // The formatting the message's words were sent with, on the same base as the expressions, moved as the
   // bubble's words are.
   formats?: ArchivedMessage["formats"];
-  // The names of the files on their way that the browser cannot draw, so the row says what is going.
-  fileNames: string[];
   // How long the room waited for this answer, in whole seconds. Null for everything the room
   // itself said, and for an answer of the chat agent's the archive holds no measurement of.
   answerSeconds: number | null;
@@ -1392,12 +1391,10 @@ export function stickerEmojiOf(
   return emoji;
 }
 
-// What a delete question shows of the message it would delete: its words whole, or the names of the files it carried,
-// or the emoji it stands as, or the word for its picture, and for a message that carried none of them the mark that
-// says it is empty.
-export function deletedBody(t: Translate, item: Pick<FeedItem, "shownText" | "fileNames" | "stickerEmoji" | "imageUrl">): string {
+// What a delete question shows of the message it would delete: its words whole, or the emoji it stands as, or the word
+// for its picture, and for a message that carried none of them the mark that says it is empty.
+export function deletedBody(t: Translate, item: Pick<FeedItem, "shownText" | "stickerEmoji" | "imageUrl">): string {
   if (item.shownText.trim() !== "") return item.shownText;
-  if (item.fileNames.length > 0) return item.fileNames.join(", ");
   if (item.stickerEmoji !== undefined) return item.stickerEmoji;
   if (item.imageUrl !== null) return t("room.label.quote_picture");
 
@@ -1428,7 +1425,7 @@ export function sideOf(senderId: number | null, mine: readonly number[]): Messag
 // The messages the owner has just sent, as the feed shows them while they go: their own name, their own
 // side, the words they typed and the pictures they attached, and the mark that says they are on their
 // way. The files of one press go as one message, so they stand as one row — its pictures as one album,
-// the names of its other files and the words under them — exactly as the archived message that takes the
+// the file lines of its other files and the words under them — exactly as the archived message that takes the
 // row's place will; a file whose send failed stands alone, since resend sends it on its own.
 export function pendingItems(outbox: readonly OutboxItem[], speaker: Speaker, avatars: AvatarIndex): FeedItem[] {
   const rows: FeedItem[] = [];
@@ -1464,13 +1461,15 @@ function gathers(held: OutboxItem): boolean {
   return held.state !== "failed" && held.file !== null && held.file.voice === undefined;
 }
 
-// A send's row with one more of its files: a picture joins its album, any other file its names. The row stands in a
+// A send's row with one more of its files: a picture joins its album, any other file stands on a file line. The row is a
 // bubble, and says it is still going until every file of it has been answered.
 function joinSend(row: FeedItem, held: OutboxItem): void {
   const preview = held.file?.previewUrl ?? null;
 
   if (preview === null) {
-    row.fileNames = [...row.fileNames, held.file?.file.name ?? ""];
+    const files = row.attachments ?? [];
+
+    row.attachments = [...files, goingFile(held.file!, (row.album?.length ?? 0) + files.length)];
   } else {
     row.album = [...(row.album ?? []), { messageId: null, place: (row.album ?? []).length, src: preview }];
     row.imageUrl ??= preview;
@@ -1481,6 +1480,20 @@ function joinSend(row: FeedItem, held: OutboxItem): void {
     state: row.pending!.state === "sending" ? held.state : row.pending!.state,
     reason: null,
     sent: row.pending!.sent && held.messageId !== null
+  };
+}
+
+// A file on its way that the row draws no picture of, standing as the file line its kept message will: not yet to be
+// taken, and awaited. Its id is its place in the send.
+function goingFile(picked: PickedFile, place: number): MessageAttachment {
+  return {
+    id: place,
+    kind: picked.voice === undefined ? "document" : "audio",
+    name: picked.file.name,
+    bytes: picked.file.size,
+    type: picked.file.type || null,
+    available: false,
+    awaiting: true
   };
 }
 
@@ -1501,7 +1514,7 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
     shownText: held.text,
     quote: held.reply,
     imageUrl,
-    fileNames: held.file !== null && (voice || held.file.previewUrl === null) ? [held.file.file.name] : [],
+    ...(held.file !== null && imageUrl === null ? { attachments: [goingFile(held.file, 0)] } : {}),
     // Nothing the owner says is an answer, so no row of theirs is measured.
     answerSeconds: null,
     look: {
@@ -1591,7 +1604,6 @@ export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): F
     shownText: "",
     quote: null,
     imageUrl: null,
-    fileNames: [],
     answerSeconds: null,
     look: { role: "assistant", side: "left", variant: "soft", avatar, markdown: true },
     parts: [],
@@ -1965,7 +1977,6 @@ function feedItemOf(
     attachments: deleted ? [] : message.attachments,
     expressions: shown.expressions,
     ...(shown.formats.length === 0 ? {} : { formats: shown.formats }),
-    fileNames: [],
     answerSeconds: message.answerSeconds ?? null,
     look: lookOf(message, avatars, mine, bare),
     parts: [{ type: "text", text: message.text }],

@@ -971,6 +971,7 @@ room:
     tokens_week_total: "本周 {week} · 总计 {total}"
     top_speakers: 消息最多的人
     unknown_message: 记录中没有的消息
+    file_awaited: 文件准备中
     unreceivable: 无法接收
     verdict_clean: 无异常
     verdict_defused: 已消解

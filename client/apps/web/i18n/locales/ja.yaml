@@ -971,6 +971,7 @@ room:
     tokens_week_total: "今週 {week} · 合計 {total}"
     top_speakers: メッセージが最も多い人
     unknown_message: 記録にないメッセージ
+    file_awaited: ファイルの準備中
     unreceivable: 受信できません
     verdict_clean: 問題なし
     verdict_defused: 無力化

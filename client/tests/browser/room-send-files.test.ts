@@ -8,7 +8,7 @@ import type { ArchivedMessage } from "../../apps/web/shared/types";
 
 // Several files sent with one caption go out as one message (docs/web.md, the room screen's input box): on a phone's
 // width, two photos and a document pressed off together stand as one row while they go — the album of the photos, the
-// document's name and the words once — and the one archived message carrying them takes that row's place, its album
+// document's file line with a spinner in its button's place and the words once — and the one archived message carrying them takes that row's place, its album
 // loading each photo by its place in the message. It drives the console tests/support/browser-console.ts stands up,
 // serving the room's page through the page's own routes; the suite stands up no console, so there it skips.
 
@@ -113,7 +113,7 @@ describe.skipIf(!origin || !touchReady())("several files sent with one caption",
       await page.locator("form [type='submit']").first().tap();
       await page.locator("[data-picked]").first().waitFor({ state: "detached" });
 
-      // While the send is out: one row for it, holding the two photos, the document's name and the words once.
+      // While the send is out: one row for it, holding the two photos, the document's file line and the words once.
       const going = page.locator("[data-message]").last();
 
       await going.locator("[data-album] img").nth(1).waitFor();
@@ -121,6 +121,22 @@ describe.skipIf(!origin || !touchReady())("several files sent with one caption",
       expect(await going.locator("[data-album] img").count()).toBe(2);
       expect(await going.getByText("plan.pdf").count()).toBe(1);
       expect(await going.getByText(WORDS).count()).toBe(1);
+
+      const line = going.locator("[data-attachment]");
+      const spinner = line.locator("[data-attachment-awaiting]");
+
+      expect(await line.locator("[data-attachment-size]").count()).toBe(1);
+      expect(await line.locator("a[download]").count()).toBe(0);
+      expect(await line.locator("[data-attachment-unreceivable]").count()).toBe(0);
+      expect(await spinner.getAttribute("aria-label")).toBeTruthy();
+      // It turns for a reader who did not ask for less movement, as the rest of this run does.
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      expect(await spinner.locator(":scope > *").evaluate((icon) => getComputedStyle(icon).animationName)).toBe("spin");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+
+      const waiting = (await spinner.boundingBox())!;
+
+      expect(waiting.x + waiting.width).toBeLessThanOrEqual(390);
       // The three files and the words went in one request.
       expect(sentForm.match(/filename="/g)?.length).toBe(3);
 
@@ -142,6 +158,13 @@ describe.skipIf(!origin || !touchReady())("several files sent with one caption",
       expect(await page.locator("[data-message]").count()).toBe(2);
       expect(await kept.locator("[data-album] img").count()).toBe(2);
       expect(await kept.getByText(WORDS).count()).toBe(1);
+      expect(await kept.locator("[data-attachment-awaiting]").count()).toBe(0);
+
+      // The download takes the spinner's room, so the line does not move as the file lands.
+      const taking = (await kept.locator("[data-attachment] a[download]").boundingBox())!;
+
+      expect(Math.abs(taking.width - waiting.width)).toBeLessThan(1);
+      expect(Math.abs(taking.height - waiting.height)).toBeLessThan(1);
       // Each photo of the message is asked for by its place in it.
       await page.waitForFunction(() => document.querySelectorAll("[data-album] img").length === 2);
       expect(asked.some((query) => query.includes("place=1"))).toBe(true);

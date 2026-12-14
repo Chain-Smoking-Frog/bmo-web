@@ -978,6 +978,7 @@ room:
     tokens_week_total: "이번 주 {week} · 전체 {total}"
     top_speakers: 메시지가 가장 많은 사람
     unknown_message: 기록에 없는 메시지
+    file_awaited: 파일 준비 중
     unreceivable: 받을 수 없음
     verdict_clean: 이상 없음
     verdict_defused: 무력화

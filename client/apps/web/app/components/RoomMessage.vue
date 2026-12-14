@@ -264,14 +264,6 @@
                         </template>
                         <TelegramText v-else-if="props.item.shownText" :text="props.item.shownText" :expressions="props.item.expressions" :formats="props.item.formats" :markdown="props.item.look.markdown" :chat-id="props.chatId" :message-id="archivedId" />
 
-                        <!-- A file the browser cannot draw stands as its name while it goes. -->
-                        <template v-if="props.item.fileNames.length > 0">
-                          <p v-for="(name, at) in props.item.fileNames" :key="at" class="flex items-center gap-1 text-sm break-all">
-                            <UIcon name="i-material-symbols-draft-outline" class="size-4 shrink-0 text-dimmed" />
-                            {{ name }}
-                          </p>
-                        </template>
-
                         <!-- A deleted message keeps its place as one quiet line (docs/web.md, 「What was done to a message」);
                              one deleted on its messenger still holds its words, its picture or its sticker, which a press
                              on the line opens. -->
@@ -371,10 +363,10 @@
                           <p v-if="transcript !== null" data-transcript class="min-w-0 text-sm break-words whitespace-pre-wrap text-toned">{{ transcript }}</p>
                           <p v-else-if="voiceFailed" data-voice-failed class="text-sm text-dimmed">{{ $t("room.label.voice_failed") }}</p>
                         </div>
-                        <!-- A kept file stands as a line of its own on the bubble's ground, as the messenger
+                        <!-- A file stands as a line of its own on the bubble's ground, as the messenger
                              stands one, with no frame of its own: its mark, its name over its size, and the way
-                             to take it at the trailing end. The name wraps rather than being cut, since it is
-                             the file's own. -->
+                             to take it at the trailing end, a spinner while the file is awaited. The name wraps
+                             rather than being cut, since it is the file's own. -->
                         <div
                           v-if="attachment.kind !== 'sticker' && !heard(attachment)"
                           data-attachment
@@ -399,6 +391,9 @@
                               @click.stop
                             />
                           </UTooltip>
+                          <span v-else-if="attachment.awaiting" data-attachment-awaiting class="flex size-7 shrink-0 items-center justify-center" role="img" :aria-label="$t('room.label.file_awaited')">
+                            <UIcon name="i-material-symbols-progress-activity" class="size-4 animate-spin" />
+                          </span>
                           <span v-else data-attachment-unreceivable class="shrink-0 text-muted">{{ $t("room.label.unreceivable") }}</span>
                         </div>
                       </div>
@@ -656,7 +651,7 @@ const showingDeleted = ref(false);
 const empty = computed<boolean>(
   () => !props.item.shownText && props.item.imageUrl === null && (props.item.attachments ?? []).length === 0 && stickerEmoji.value === null
 );
-const worded = computed<boolean>(() => props.item.shownText !== "" || props.item.fileNames.length > 0 || empty.value);
+const worded = computed<boolean>(() => props.item.shownText !== "" || empty.value);
 
 // Whether the words are the last thing before the meta line, with no card or file between them, so
 // the line may stand at the end of their last line; and how wide it stands there, which the words

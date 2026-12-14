@@ -151,6 +151,16 @@ describe("a voice bubble", () => {
   });
 });
 
+describe("a file line whose file cannot be taken", () => {
+  test("turns a spinner in the button's place while the file is awaited, and says it cannot be received otherwise", () => {
+    const awaited = tagOf("data-attachment-awaiting");
+
+    expect(awaited).toContain('v-else-if="attachment.awaiting"');
+    expect(awaited).toContain(':aria-label="$t(\'room.label.file_awaited\')"');
+    expect(tagOf("data-attachment-unreceivable")).toContain("v-else ");
+  });
+});
+
 // The choosing mark stands on the centre of its row's first line (docs/web.md, choosing and copying):
 // its cell is one line of that line's own type tall with the mark centred in it, and keeps no room
 // of its own above the line, so a system line of one line has its mark at its middle.
