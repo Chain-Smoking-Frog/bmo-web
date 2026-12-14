@@ -79,8 +79,9 @@ describe("a row of the list", () => {
   // a job's wait never sits squeezed under a run of chips.
   test("stands its lines of words under the title and its chips at its foot", () => {
     const chips = rowTemplate.indexOf("<template #chips>");
-    const title = rowTemplate.indexOf("@click=\"emit('open', item.id)\"");
+    const title = rowTemplate.indexOf("@open=\"emit('open', item.id)\"");
 
+    expect(title).toBeGreaterThan(-1);
     expect(chips).toBeGreaterThan(-1);
 
     for (const line of [WAIT_LINE, "deployWaitsLine($t, item) !== null", "stoppedLine($t, item) !== null", "item.mergedInto !== null", 'v-if="item.holding !== null"']) {
