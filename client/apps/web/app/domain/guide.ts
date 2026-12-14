@@ -27,7 +27,7 @@ export async function guideOpens(): Promise<boolean> {
   if (state.value !== null) return state.value;
 
   // Drawn on the server, the question carries the reader's own sign-in; a read that fails is asked again next time.
-  const fetcher = import.meta.server ? useRequestFetch() : $fetch;
+  const fetcher = useRequestFetch();
   const opens = await fetcher<{ opens: boolean }>("/api/me/guide/opens").then(
     (answer) => answer.opens,
     () => null
