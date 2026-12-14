@@ -20,7 +20,12 @@ export async function readOwnerChecks(account: number | null): Promise<OwnerChec
     .sort((a, b) => b.id - a.id);
 }
 
-/** The check left on an item marked done: its label taken off, every other label standing. */
-export async function clearOwnerCheck(id: number): Promise<void> {
-  await jobCall(job().PATCH("/items", { body: { ids: [id], labels: { [OWNER_CHECK_LABEL]: null } } }));
+/** The checks left on these items marked done: each label taken off, every other label standing. Answers how many
+ * items bmo-job changed, those it refused left out. */
+export async function clearOwnerChecks(ids: number[]): Promise<number> {
+  if (ids.length === 0) return 0;
+
+  const { changed } = await jobCall(job().PATCH("/items", { body: { ids, labels: { [OWNER_CHECK_LABEL]: null } } }));
+
+  return changed.length;
 }

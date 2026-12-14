@@ -195,9 +195,11 @@ async function ownTodoRead(path: string, reader: number): Promise<boolean> {
 // its worker and its model stay the readers' of the live section.
 const MEMBER_TODO_ACTIONS = new Set(["approve", "drop", "resolve", "append", "unappend", "hold", "release", "stop", "checked"]);
 
-// Whether a member's TODO write stands on an item of their own: an act of those on it, or its talk.
+// Whether a member's TODO write stands on an item of their own: an act of those on it, or its talk; or marks checks done
+// at once, which that route narrows to the member's own.
 async function ownTodoWrite(event: H3Event, path: string, reader: number): Promise<boolean> {
   if (event.method !== "POST") return false;
+  if (path === "/api/todos/checks") return true;
 
   if (path === "/api/todos") {
     const body =

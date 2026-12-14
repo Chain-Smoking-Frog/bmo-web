@@ -40,6 +40,7 @@ const job = standIn("JOB", (one) => {
   }
 
   if (one.method === "DELETE") return new Response(null, { status: 204 });
+  if (one.method === "PATCH" && one.path === "/items") return answer({ changed: [], refused: [] });
 
   const reportsOf = /^\/items\/(\d+)\/reports/.exec(one.path);
 

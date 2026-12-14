@@ -248,7 +248,7 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
       await patchItem(id, { noticesOff: null });
       break;
     case "checked":
-      await clearOwnerCheck(id);
+      await clearOwnerChecks([id]);
       break;
     case "resolve":
       await resolveUnfinished(id, (why as string).trim());
