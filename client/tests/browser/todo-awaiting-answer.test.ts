@@ -290,7 +290,7 @@ describe.skipIf(!origin || !touchReady())("an item whose job waits on the owner'
           expect((await chip.innerText()).trim()).toBe(wording("todo.label.awaiting_question"));
           expect(await page.locator(`[data-todo-id="${PLAIN.id}"] [data-awaiting-question]:visible`).count()).toBe(0);
 
-          const title = (await page.locator(`[data-todo-id="${ASKING.id}"]:visible > button`).first().boundingBox())!;
+          const title = (await page.locator(`[data-todo-id="${ASKING.id}"]:visible button`, { hasText: `#${ASKING.id}` }).first().boundingBox())!;
           const mark = (await chip.boundingBox())!;
 
           expect(mark.y).toBeGreaterThanOrEqual(title.y + title.height - 0.5);
@@ -308,7 +308,7 @@ describe.skipIf(!origin || !touchReady())("an item whose job waits on the owner'
           if (!viewport.phone) {
             const rest = await groundOf(chip);
 
-            await page.locator(`[data-todo-id="${ASKING.id}"]:visible > button`).first().hover();
+            await page.locator(`[data-todo-id="${ASKING.id}"]:visible button`, { hasText: `#${ASKING.id}` }).first().hover();
 
             for (const one of await contrast(page, `[data-todo-id="${ASKING.id}"] [data-awaiting-question]:visible`)) {
               expect(one.ratio).toBeGreaterThanOrEqual(4.5);
@@ -368,7 +368,7 @@ describe.skipIf(!origin || !touchReady())("an item whose job waits on the owner'
           // Opened by its title it stands the tab holding its newest record (docs/web.md, the TODO modal's section): the
           // question waiting on him is newer than anything else the item holds, so its progress and the card stand
           // there; the opened item's own chip stands the card as well.
-          await pressFor(page.locator(`[data-todo-id="${ASKING.id}"]:visible > button`).first(), card);
+          await pressFor(page.locator(`[data-todo-id="${ASKING.id}"]:visible button`, { hasText: `#${ASKING.id}` }).first(), card);
           expect(await page.getByRole("tab", { selected: true }).first().innerText()).toContain(wording("todo.label.progress"));
           await pressFor(page.locator("[data-item-state] [data-awaiting-question]:visible"), card);
 
