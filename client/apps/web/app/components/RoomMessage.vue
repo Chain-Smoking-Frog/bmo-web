@@ -236,6 +236,9 @@
                            there is nothing around them but this one row. -->
                       <RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" :thinking-grouped="props.item.thinkingGrouped === true" />
 
+                      <!-- A message that shares a place stands as its card in place of the words the archive wrote for it. -->
+                      <MessagePlace v-else-if="props.item.place !== undefined" :place="props.item.place" />
+
                       <!-- What the room actually said is marked as words. With a mouse, dragging across
                            them selects them; with a finger, they are selected by holding them once their
                            message is chosen. They break between words, a Korean one included, and fold
@@ -605,7 +608,8 @@ const live = computed<LiveTurn | null>(() => {
 
 const consoleBases = useConsoleBases();
 // The addresses that stand a preview card, a secret request's address left out as it stands its request card instead.
-const links = computed(() => previewLinks(props.item.text, consoleBases.value));
+// A place's card is its own link, so the address in the words it stands for stands no preview card.
+const links = computed(() => (props.item.place === undefined ? previewLinks(props.item.text, consoleBases.value) : []));
 
 // The requests for a secret the words carry, each pressed in place rather than followed (docs/web.md, the secret
 // store section).
@@ -651,7 +655,9 @@ const showingDeleted = ref(false);
 const empty = computed<boolean>(
   () => !props.item.shownText && props.item.imageUrl === null && (props.item.attachments ?? []).length === 0 && stickerEmoji.value === null
 );
-const worded = computed<boolean>(() => props.item.shownText !== "" || empty.value);
+// Whether the row's message stands as the card of the place it shares.
+const placed = computed<boolean>(() => props.item.place !== undefined);
+const worded = computed<boolean>(() => !placed.value && (props.item.shownText !== "" || empty.value));
 
 // Whether the words are the last thing before the meta line, with no card or file between them, so
 // the line may stand at the end of their last line; and how wide it stands there, which the words
@@ -803,10 +809,10 @@ const bodyLook = computed<string>(() => {
     return "contents";
   }
 
-  // A body that stands a player or a link card stacks its parts, so the bubble is as wide as the widest of them —
-  // the words, a card's least width, the meta line — rather than all of them laid end to end, as a wrapping row
-  // is measured (docs/web.md, the link previews rule).
-  const flow = voiced.value || carded.value ? "relative flex flex-col gap-y-(--chat-meta-gap)" : "relative flex flex-wrap items-end gap-x-2 gap-y-(--chat-meta-gap)";
+  // A body that stands a player, a link card or a place's card stacks its parts, so the bubble is as wide as the
+  // widest of them — the words, a card's least width, the meta line — rather than all of them laid end to end, as a
+  // wrapping row is measured (docs/web.md, the link previews rule).
+  const flow = placed.value || voiced.value || carded.value ? "relative flex flex-col gap-y-(--chat-meta-gap)" : "relative flex flex-wrap items-end gap-x-2 gap-y-(--chat-meta-gap)";
 
   if (bare.value) {
     return "relative flex flex-wrap items-end gap-x-1 gap-y-(--chat-meta-gap)";

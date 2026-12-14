@@ -833,6 +833,8 @@ room:
     judgement_yes: 예
     last_answer: 마지막 응답
     last_talk: 마지막 대화
+    location: 위치
+    location_live: 실시간 위치
     me: 나
     messages: 메시지
     no_speakers: 아직 메시지를 보낸 사람 없음

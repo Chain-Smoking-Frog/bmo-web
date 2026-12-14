@@ -5463,6 +5463,9 @@ Four bounds keep it from growing forever.
   - An address standing inside code — a fenced block or inline code, as markdown reads them — is something to copy,
     not a page to visit, and gets no card. An address in the words around it keeps its card.
   - An address carrying a secret request gets no card: it stands as the request card (「비밀 보관함」) instead.
+- **위치 카드** — a message that shares a place stands as a card in place of the archive's words for it, leading to the
+  place on Google Maps in a new tab: a place the chat service names under its name and address, any other under
+  위치, or 실시간 위치 while its sender goes on sharing it, and its coordinates.
 - **메타 줄** — the foot of every bubble is one line, the same for a message and for the turn still running
   (「지금 하는 일」), drawn by one component.
   - At its leading end stand the turn's record and the chips of what it spent and what it wrote down; at its

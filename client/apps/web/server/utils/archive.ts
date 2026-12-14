@@ -18,7 +18,7 @@ import { carriesFiles, messageMedia } from "./message-media";
 import { pictureShape } from "./picture-sizes";
 import { exactAnswer, exactHoldingMessages, exactMessage, exactMessages, receiver, receiverCall, receiverRooms } from "./receiver";
 
-import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, RoundFiguresOf, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
+import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessagePlace, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, RoundFiguresOf, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
 import type { KeptLine } from "./account-service";
 import type { MessageMedia } from "./message-media";
 import type { ExactMessage, ReceiverRoom } from "./receiver";
@@ -81,6 +81,8 @@ interface ReceivedMessage {
   kind: string | null;
   // On a fixed line, the line it was said from, its code and its fields.
   line: KeptLine | null;
+  // The place the message shares.
+  place: MessagePlace | null;
   files: KeptFile[];
   // Where the record says the message was forwarded from, on a message kept as a forward.
   forwardedFrom: ForwardedFrom | null;
@@ -117,7 +119,7 @@ export interface PagePeople {
 // A message as the receiver's own document answers it, read into the names the room screen stands on: its
 // every message id in it is exact, and the room it stands in is its own.
 function receivedOf(message: ExactMessage): ReceivedMessage {
-  const sent = message as ExactMessage & { voice?: SentVoice | null; readerAccount?: number | null; undelivered?: NotCarried[]; readCount?: number | null; quotedPassage?: string | null };
+  const sent = message as ExactMessage & { voice?: SentVoice | null; readerAccount?: number | null; undelivered?: NotCarried[]; readCount?: number | null; quotedPassage?: string | null; place?: MessagePlace | null };
   const moment = (ms: number | null | undefined): number | null => (ms == null ? null : seconds(ms));
 
   return {
@@ -140,6 +142,7 @@ function receivedOf(message: ExactMessage): ReceivedMessage {
     voice: sent.voice ?? null,
     kind: message.kind ?? null,
     line: message.line ?? null,
+    place: sent.place ?? null,
     files: message.files,
     forwardedFrom: message.forwardedFrom ?? null,
     situation: message.situation ?? null,
@@ -467,6 +470,7 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         sentAt: message.sentAt,
         text,
         imagePath: message.imagePath,
+        ...(message.place === null ? {} : { place: message.place }),
         ...(message.pictures > 1 ? { pictureCount: message.pictures } : {}),
         ...(imageShape === null ? {} : { imageShape }),
         replyToMessageId: message.replyToMessageId,

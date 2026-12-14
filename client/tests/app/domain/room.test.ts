@@ -931,6 +931,16 @@ describe("a message that is only what it carried", () => {
     expect(deleted?.stickerEmoji).toBeUndefined();
   });
 
+  test("hands a row the place its message shares, its words kept for copying, and none once it is deleted", () => {
+    const place = { latitude: 37.5665, longitude: 126.978, live: false };
+    const shared = rowOf({ ...archived(14, "[Location] 37.5665, 126.978"), place });
+    const gone = rowOf({ ...archived(15, "[Location] 37.5665, 126.978"), place, deletedAt: 1 });
+
+    expect(shared?.place).toEqual(place);
+    expect(shared === undefined ? null : copyItemOf(shared).text).toBe("[Location] 37.5665, 126.978");
+    expect(gone?.place).toBeUndefined();
+  });
+
   test("names a sticker's emoji only where nothing of it is kept to draw", () => {
     const file = { kind: "sticker", available: true } as const;
 

@@ -826,6 +826,8 @@ room:
     judgement_yes: "Yes"
     last_answer: Last reply
     last_talk: Last conversation
+    location: Location
+    location_live: Live location
     me: Me
     messages: Messages
     no_speakers: No one has sent a message yet

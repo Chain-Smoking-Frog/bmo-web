@@ -633,6 +633,9 @@ const STICKER_CHAT = 45;
 // A room of messages that are one picture and nothing else, each standing alone, and pictures that keep their bubbles
 // beside them (docs/web.md, the room screen's wordless messages; LONE_PICTURES).
 const LONE_CHAT = 46;
+// A room of two shared places (docs/web.md, the room screen's place card): another person's live location and a venue
+// the account that reads the room shared, each with the line the archive writes for it.
+const PLACE_CHAT = 48;
 // A room a chat service numbered and listed, which the owner speaks in but never added, allowed or gave an agent: the
 // console leaves it out of the room list until it is added from the room add dialog, and once its registration is removed
 // it is a room never added again, so a file adding and removing it runs again on the same console. Whether it is added
@@ -670,6 +673,8 @@ let overlayAccount: number | null = null;
 let roomInfoAccount: number | null = null;
 // The account that leads the pictures room, so the room menus offer it what a room's leader may do (tests/browser/session-acts.test.ts).
 let sessionAccount: number | null = null;
+// The account that reads the room of shared places, by its membership.
+let placesAccount: number | null = null;
 // A room only the presence fixture's people stand in, whose presence the receiver's stand-in tells as its stream opens:
 // each of the three online, written once their accounts stand. No fixture account shares the room with them.
 const PRESENCE_CHAT = -9_004_000_000_001;
@@ -833,7 +838,7 @@ const STATE_WORD_PLACES: Record<number, Record<string, unknown>> = {
   // Item 108 keeps no row on purpose: the agency answering none for an item is one of the readings here.
 };
 
-const FIXTURE_ROOMS: Record<string, number> = { OWNER_CHAT, UNREAD_CHAT, RECORD_CHAT, MEDIA_CHAT, STICKER_CHAT, LONE_CHAT, NUMBERED_CHAT, PAST_CHAT, PAGED_CHAT, PRIVATE_CHAT, OVERLAY_CHAT, PRESENCE_CHAT, HIGH_ROOM, SYSTEM_ROOM, INVITE_ROOM, OWN_BMO_CHAT };
+const FIXTURE_ROOMS: Record<string, number> = { OWNER_CHAT, UNREAD_CHAT, RECORD_CHAT, MEDIA_CHAT, STICKER_CHAT, LONE_CHAT, PLACE_CHAT, NUMBERED_CHAT, PAST_CHAT, PAGED_CHAT, PRIVATE_CHAT, OVERLAY_CHAT, PRESENCE_CHAT, HIGH_ROOM, SYSTEM_ROOM, INVITE_ROOM, OWN_BMO_CHAT };
 const sharedRooms = Object.entries(FIXTURE_ROOMS).filter(([, id], at, all) => all.findIndex(([, other]) => other === id) !== at);
 
 if (sharedRooms.length > 0) {
@@ -3184,9 +3189,27 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
       return Response.json({ goes: [], stays: [], pictures: [], settings: [], folders: [], warned: [], units: [], taken: [], cleared: [], holders: [], couldNot: [] });
     }
+    const placeRoom = { ...room, id: PLACE_CHAT, title: "places-room", ownerRoom: false, workRoom: PLACE_CHAT, lastMessageAt: LINE_AT - 600 };
+    const placeLine = [
+      {
+        id: 1, senderId: 7, senderName: "person-b", text: "[Live location] 37.5665, 126.978 https://maps.google.com/?q=37.5665,126.978",
+        place: { latitude: 37.5665, longitude: 126.978, live: true }
+      },
+      {
+        id: 2, senderId: PICTURES_SENDER, senderName: "pictures", text: "[Venue] A venue https://maps.google.com/?q=-33.8568,151.2153",
+        place: { latitude: -33.8568, longitude: 151.2153, live: false, title: "A venue with a name long enough to wrap onto a second line of its card", address: "1 Example Street, Example District, Example City 00000" }
+      }
+    ].map((one) => ({ ...one, room: PLACE_CHAT, sentAt: LINE_AT - 600 + one.id, imagePath: null, replyToMessageId: null, answerSeconds: null, round: null, album: null, via: null, files: [] }));
+
+    if (path === `/rooms/${PLACE_CHAT}/messages`) {
+      const after = new URL(request.url).searchParams.get("after");
+
+      return Response.json({ items: after === null ? placeLine : placeLine.filter((one) => one.id > Number(after)), more: false });
+    }
+
     // Every room the receiver reads carries whose private room it is.
     const ownBmoRoom = { ...room, id: OWN_BMO_CHAT, title: OWN_BMO_PERSON, ownerRoom: false, workRoom: OWN_BMO_CHAT, supervisors: [OWN_BMO], lastMessageAt: LINE_AT - 400 };
-    const every = [room, listed, behind, recorded, media, stickerRoom, loneRoom, { ...room, id: HIGH_ROOM, title: "high-room", ownerRoom: false, workRoom: HIGH_ROOM, lastMessageAt: LINE_AT - 200 }, privateRoom, overlayRoom, inviteRoomListed(room), ownBmoRoom]
+    const every = [room, listed, behind, recorded, media, stickerRoom, loneRoom, placeRoom, { ...room, id: HIGH_ROOM, title: "high-room", ownerRoom: false, workRoom: HIGH_ROOM, lastMessageAt: LINE_AT - 200 }, privateRoom, overlayRoom, inviteRoomListed(room), ownBmoRoom]
       .map((one) => ({ ...one, ...privacyOf(one.id) }));
 
     if (path === "/rooms") return Response.json({ items: every, more: false });
@@ -3234,6 +3257,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
                 : account === overlayAccount
                   ? [OVERLAY_CHAT]
                   : []),
+          ...(account === placesAccount ? [PLACE_CHAT] : []),
           ...inviteRoomsOf(account),
           RECORD_CHAT,
           PAST_CHAT,
@@ -3924,6 +3948,7 @@ try {
   if (overlayPerson === undefined) throw new Error("room-overlay stands in no users list");
   overlayAccount = Number(overlayPerson.user);
   sessionAccount = Number(users.find((user) => user.name === "session-acts")?.user ?? Number.NaN);
+  placesAccount = Number(users.find((user) => user.name === "pictures")?.user ?? Number.NaN);
   if (!Number.isSafeInteger(sessionAccount)) throw new Error("session-acts stands in no users list");
 
   const roomInfoPerson = users.find((user) => user.name === "room-info");

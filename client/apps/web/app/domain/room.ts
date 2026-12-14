@@ -20,6 +20,7 @@ import type {
   MessageAttachment,
   MessageBriefing,
   MessagePage,
+  MessagePlace,
   MessageReaction,
   NotCarried,
   Quote,
@@ -314,6 +315,8 @@ export interface FeedItem {
   // The words as the bubble stands them: the archive's mark for a file that stands on its own line
   // below is not said twice.
   shownText: string;
+  // The place the message shares, which the bubble stands as a card in place of the words.
+  place?: MessagePlace;
   // The message this one answers or quotes, when it does.
   quote: Quote | null;
   imageUrl: string | null;
@@ -1964,6 +1967,7 @@ function feedItemOf(
     sentAt: message.sentAt,
     text: message.text,
     shownText: deleted ? "" : shown.text,
+    ...(deleted || message.place === undefined ? {} : { place: message.place }),
     ...(deleted && held.text.trim() !== "" ? { deletedText: held.text } : {}),
     ...(heldPicture ? { deletedImageUrl: imageUrlFor(message.chatId, message.messageId) } : {}),
     ...(heldSticker === undefined ? {} : { deletedSticker: heldSticker }),

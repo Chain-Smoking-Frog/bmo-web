@@ -826,6 +826,8 @@ room:
     judgement_yes: はい
     last_answer: 最後の返信
     last_talk: 最後の会話
+    location: 位置情報
+    location_live: ライブ位置情報
     me: 自分
     messages: メッセージ
     no_speakers: まだメッセージを送った人はいません

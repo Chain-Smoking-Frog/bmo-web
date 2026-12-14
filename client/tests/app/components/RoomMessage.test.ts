@@ -6,6 +6,7 @@ import { globalsRestoredAfter } from "../../support/globals";
 import "../../support/render-page";
 
 import type { Component } from "vue";
+import type { MessagePlace } from "../../../apps/web/shared/types";
 import type { TelegramFragment } from "../../../apps/web/app/domain/telegram-fragments";
 
 // How long the room waited for an answer, as the row says it. It is a quiet mark: it belongs
@@ -194,10 +195,49 @@ describe("the account an answer went out in", () => {
   });
 });
 
+describe("a shared place", () => {
+  test("stands as its card in place of the words, with no preview card for the address in them", () => {
+    expect(template).toContain('<MessagePlace v-else-if="props.item.place !== undefined" :place="props.item.place" />');
+    expect(template.indexOf("<MessagePlace")).toBeLessThan(template.indexOf('v-else-if="worded"'));
+    expect(source).toContain("const worded = computed<boolean>(() => !placed.value && ");
+    expect(source).toContain("props.item.place === undefined ? previewLinks(");
+  });
+});
+
 globalsRestoredAfter(["computed", "useI18n"]);
 Object.assign(globalThis, { computed, useI18n: () => ({ t: (key: string) => key }) });
 
 const Fragment = ((await import(new URL("../../../apps/web/app/components/TelegramFragment.vue", import.meta.url).pathname)) as { default: Component }).default;
+
+const PlaceCard = ((await import(new URL("../../../apps/web/app/components/MessagePlace.vue", import.meta.url).pathname)) as { default: Component }).default;
+
+async function card(place: MessagePlace): Promise<string> {
+  const app = createSSRApp({ render: () => h(PlaceCard, { place }) });
+
+  app.config.globalProperties.$t = (key: string) => key;
+  app.component("UIcon", { render: () => null });
+
+  return renderToString(app);
+}
+
+describe("a place's card", () => {
+  test("leads to the place on the map in a new tab, under the name and address a service gives it", async () => {
+    const html = await card({ latitude: 37.5665, longitude: 126.978, live: false, title: "A venue", address: "1 Example Street" });
+
+    expect(html).toContain('href="https://www.google.com/maps/search/?api=1&amp;query=37.5665,126.978" target="_blank" rel="noopener noreferrer"');
+    expect(html).toContain(">A venue</span>");
+    expect(html).toContain(">1 Example Street</span>");
+  });
+
+  test("stands an unnamed place under what it is and its coordinates", async () => {
+    const still = await card({ latitude: -33.8568, longitude: 151.2153, live: false });
+    const moving = await card({ latitude: -33.8568, longitude: 151.2153, live: true });
+
+    expect(still).toContain(">room.label.location</span>");
+    expect(still).toContain(">-33.85680, 151.21530</span>");
+    expect(moving).toContain(">room.label.location_live</span>");
+  });
+});
 
 async function drawn(fragment: TelegramFragment): Promise<string> {
   return renderToString(createSSRApp({ render: () => h(Fragment, { fragment, chatId: 1, messageId: "1", state: new Set<number>() }) }));

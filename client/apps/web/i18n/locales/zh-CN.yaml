@@ -826,6 +826,8 @@ room:
     judgement_yes: 是
     last_answer: 最后回复
     last_talk: 最后对话
+    location: 位置
+    location_live: 实时位置
     me: 我
     messages: 消息
     no_speakers: 还没有人发送消息

@@ -392,6 +392,16 @@ export interface ForwardedFrom {
   senderName: string;
 }
 
+// A place a message shares: where it is, whether its sender goes on sharing where they are, and the name and the
+// address of a place its chat service names.
+export interface MessagePlace {
+  latitude: number;
+  longitude: number;
+  live: boolean;
+  title?: string | null;
+  address?: string | null;
+}
+
 export interface ArchivedMessage {
   chatId: number;
   messageId: ExactMessageId;
@@ -404,6 +414,8 @@ export interface ArchivedMessage {
   sentAt: number;
   text: string;
   imagePath: string | null;
+  // The place the message shares, which its row stands as a card in place of its words; absent where it shares none.
+  place?: MessagePlace;
   // How many pictures the message carries, where it carries more than one: a send of several files is one
   // message, its pictures served by their place in it.
   pictureCount?: number;

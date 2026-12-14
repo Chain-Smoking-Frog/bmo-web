@@ -192,6 +192,12 @@ const unreceived = [
 ];
 // The names the receiver says people last went by, by their numbers.
 const lastNames: Record<string, string> = { "5": "Person A", "11": "person-a", "56": "person-c", "64": "person-d" };
+const sharedVenue = { latitude: 37.5665, longitude: 126.978, live: false, title: "A venue", address: "1 Example Street" };
+const sharedPlaces = [
+  message(95, { room: -33, text: "[Venue] A venue", place: sharedVenue }),
+  message(96, { room: -33, text: "words alone", place: null }),
+  message(97, { room: -33, text: "words from a receiver that states no place" })
+];
 const keptFile = (place: number, kind: string, name: string, type: string | null, size: number | null, kept = true) => ({ place, kind, name, type, size, kept });
 
 function room(id: number, over: Record<string, unknown> = {}): Record<string, unknown> {
@@ -278,6 +284,7 @@ const receiver = standIn("RECEIVER", (one) => {
   const awaited = /^\/rooms\/-32\/messages\/(\d+)\/metadata$/.exec(path);
   if (awaited !== null) return answer({ metadata: { attachment: unreceived[Number(awaited[1]) - 1]!.attachment } });
   if (path === "/rooms/-29/messages") return answer({ items: severalPictures, more: false });
+  if (path === "/rooms/-33/messages") return answer({ items: sharedPlaces, more: false });
   if (path === "/rooms/-28/messages/90/sender-is-owner") return answer({ owner: false });
   if (path === "/rooms/-28/messages/90") return answer(consoleOnly[0]);
   if (path === "/rooms/-28/messages/91") return answer(consoleOnly[1]);
@@ -790,6 +797,13 @@ describe("a page of a room", () => {
 
   test("carries how many read a message as its chat services told, a told none among them, and nothing where none told", async () => {
     expect((await readMessagePage(-17, null, 50)).messages.map((one) => one.readCount)).toEqual([2, undefined, undefined, 0]);
+  });
+
+  test("carries the place a message shares, which stands as no system line, and none where it shares none", async () => {
+    const read = (await readMessagePage(-33, null, 50)).messages;
+
+    expect(read.map((one) => [one.place, one.notice])).toEqual([[sharedVenue, false], [undefined, false], [undefined, false]]);
+    expect(read[0]!.text).toBe("[Venue] A venue");
   });
 
   test("a message numbered past 2^53 carries its exact id", async () => {

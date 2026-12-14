@@ -67,6 +67,8 @@
   박아 두기.
   - A usage group or item pinned to the title bar → 제목줄에 고정, 제목줄 고정 해제.
 - sticker → 스티커: 스티커, 스티커 보내기, 스티커를 보내지 못했습니다. Never 씰, 붙임, 이모지 그림.
+- a location a message shares → 위치: 위치, 실시간 위치 while its sender goes on sharing it. Never 로케이션, 좌표 as its
+  name.
 - spoiler (hidden message text) → 스포일러: 스포일러 표시, and its block folds by the in-place pair below.
   Never 가린 글, 숨김 글.
 - hand a supervisor's session over, its next turn opening a fresh session on the note it writes → 세션 넘기기: 세션
