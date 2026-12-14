@@ -30,8 +30,8 @@ import type {
 
 // The research unit, bmo-research, as the console reaches it: its state, its categories, its queue and an item's
 // research run and its sources, for the research screen (its `docs/api.md`; docs/web.md, 「Research screen」). The unit publishes no
-// TypeScript client, so it is called by its documented paths, at the address and with the token `RESEARCH_ADDRESS`
-// and `RESEARCH_TOKEN` name. Every call carries the signed-in login's owner headers: the unit judges what the caller
+// TypeScript client, so it is called by its documented paths, at the address `RESEARCH_ADDRESS` names, under the
+// console's key or, where that is refused, the token `RESEARCH_TOKEN` names. Every call carries the signed-in login's owner headers: the unit judges what the caller
 // reaches by its relations on the account service, so a call carrying no `Owner-Key` reads nothing and makes nothing.
 
 const UNIT = "RESEARCH";

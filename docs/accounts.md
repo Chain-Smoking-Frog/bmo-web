@@ -41,7 +41,8 @@ flowchart TD
 - **On the listen address its settings name,** over HTTP, every route but the health under the server's bearer token
   or a unit's key (`docs/boundary.md`, 「Wire conventions」). The console's server and the other units are its
   callers, each with the server's base address in its own settings.
-- **The service's own calls on the receiver, the agency, the node service and the secret store go under its key,**
+- **The service's own calls on the receiver, the agency, the node service, the secret store and bmo-mail go under
+  its key,**
   `env/identity/web.token`, and once more under the token its settings name where the key is refused.
 - **A unit may also call under a key of its own, `Caller-Key`.** The key is a file in the data root,
   `env/identity/<namespace>.token`, made by each unit's `identity` deploy step (a script that makes the same key as the testbed's `identity` verb) before the unit's release goes live, and
@@ -1916,8 +1917,8 @@ is looked up by its hash, and each turns over by itself as it expires or is used
 - **No password of the mail server stands here.** The setting names the secret alone, and the send names it to
   bmo-mail, which reads it off the data root's `env/` as every unit reads a secret by its name; the service never
   reads its value, and no route answers it.
-- **The service reaches bmo-mail at the address and with the credential its settings name,** `mail.base` and
-  `mail.token` (`docs/boundary.md`, 「Calls the server makes」): bmo-mail's list of its outgoing servers, for the
+- **The service reaches bmo-mail at the address its settings name, `mail.base`, under its key** and, where that
+  is refused, the credential `mail.token` (`docs/boundary.md`, 「Calls the server makes」): bmo-mail's list of its outgoing servers, for the
   choice, and its system send, one mail a call.
 - **System mail is set up** where bmo-mail is named in the settings, an outgoing server is chosen and a sender's
   address stands. Until then every act that would send mail says plainly that mail is not set up, and the console

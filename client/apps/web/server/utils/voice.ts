@@ -8,8 +8,8 @@ import type { ExactMessageId, VoiceBriefing } from "#shared/types";
 
 // The voice engine's briefings as the console reads them (the voice engine's `docs/boundary-api.md`, 「Briefings」;
 // docs/web.md, the voice briefing chip and the player): a line's summary and its full reading, one briefing waited on,
-// and its sound. The engine's address and token stand in the console's environment as `VOICE_ADDRESS` and
-// `VOICE_TOKEN`; a console that names none reads no briefing and plays nothing.
+// and its sound. The engine's address stands in the console's environment as `VOICE_ADDRESS`, and it is called
+// under the console's key or, where that is refused, the token `VOICE_TOKEN` names; a console that names none reads no briefing and plays nothing.
 
 const UNIT = "VOICE";
 

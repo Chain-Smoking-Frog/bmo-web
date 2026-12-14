@@ -7,7 +7,8 @@ import type { ResearchKeySettings, ResearchSettingsChange, ResearchSettingsView,
 // The settings every research run is held to and the search engines' state (bmo-research's `docs/api.md`,
 // 「research-settings」; docs/web.md, 「Research screen」, its settings tab), with the roles a search's branches may go
 // out as beside them: those the agency's `GET /roles` lists with an agent switched on. The research unit publishes no TypeScript
-// client, so it is called by its documented paths, at the address and with the token `RESEARCH_ADDRESS` and `RESEARCH_TOKEN` name.
+// client, so it is called by its documented paths, at the address `RESEARCH_ADDRESS` names, under the console's key or, where
+// that is refused, the token `RESEARCH_TOKEN` names.
 
 // The research unit's codes, each with the pack's key for its sentence: a value it did not take, or a failure on
 // its side.

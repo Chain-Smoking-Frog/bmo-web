@@ -12745,7 +12745,8 @@ runtime settings, never a unit's address.
 The console is the principal `service:web`, and its key stands in `env/identity/web.token` under the data root. The
 server reads it once per process and sends it as the bearer of every call to a unit that judges callers by their key
 (`KEYED_UNITS` in `server/utils/console-key.ts`): the agency, the receiver, bmo-job, the gate, the brain, the node
-service, the tool host, approval, attendance, the calendar, the artifact, the arbiter, the cache units and discord. A
+service, the tool host, approval, attendance, the calendar, the artifact, the arbiter, the cache units, discord,
+the drive, the mail, note, project, schedule, research, review, work, remote, theater, voc and voice units. A
 unit outside that list is called with the token its `<NAME>_TOKEN` names; so is a keyed unit while the key's file
 stands nowhere. A keyed unit still on a release that knows only its old token refuses the key 401 or 403; the call
 is then made once more, the same request, under the token its `<NAME>_TOKEN` setting names, and that answer stands

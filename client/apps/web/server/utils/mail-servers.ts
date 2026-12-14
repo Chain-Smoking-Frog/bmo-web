@@ -13,8 +13,8 @@ import type { MailAuth, MailLink, MailProtocol, MailSecurity, MailServerFields, 
 import { roadFetch } from "./road";
 
 // The mail servers a node offers the people under it (docs/web.md, 「System and organisation」, the mail servers tab; bmo-mail's
-// `docs/api.md`, 「Servers」): bmo-mail's records, reached with the console's credential for the mail screen,
-// `MAIL_TOKEN`, and the signed-in login's owner headers. bmo-mail writes a link's list of servers on the delegation
+// `docs/api.md`, 「Servers」): bmo-mail's records, reached under the console's key or, where that is refused, the
+// mail screen's credential `MAIL_TOKEN`, with the signed-in login's owner headers. bmo-mail writes a link's list of servers on the delegation
 // chain's kind `mail.servers` in the reader's name, so the account service judges who may change them and a lock
 // above; the link's entry and its delegation are read and written on the chain's own routes as the signed-in login.
 
