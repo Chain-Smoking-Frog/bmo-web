@@ -3,7 +3,7 @@ import { computed, createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { globalsRestoredAfter } from "../../support/globals";
-import { appFile } from "../../support/render-page";
+import "../../support/render-page";
 
 import type { Component } from "vue";
 import type { TelegramFragment } from "../../../apps/web/app/domain/telegram-fragments";
@@ -187,7 +187,7 @@ describe("the account an answer went out in", () => {
 globalsRestoredAfter(["computed", "useI18n"]);
 Object.assign(globalThis, { computed, useI18n: () => ({ t: (key: string) => key }) });
 
-const Fragment = ((await import(appFile("components", "TelegramFragment.vue"))) as { default: Component }).default;
+const Fragment = ((await import(new URL("../../../apps/web/app/components/TelegramFragment.vue", import.meta.url).pathname)) as { default: Component }).default;
 
 async function drawn(fragment: TelegramFragment): Promise<string> {
   return renderToString(createSSRApp({ render: () => h(Fragment, { fragment, chatId: 1, messageId: "1", state: new Set<number>() }) }));
