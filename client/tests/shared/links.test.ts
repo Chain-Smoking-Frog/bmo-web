@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { linkParts, messageLinks, previewLinks } from "../../apps/web/shared/links";
+import { itemNumberParts, linkParts, messageLinks, previewLinks } from "../../apps/web/shared/links";
 import KO from "../fixtures/shared/links.test.ko.json";
 
 describe("the addresses in a message", () => {
@@ -85,5 +85,29 @@ describe("the addresses that stand a preview card", () => {
     const text = `${BASE}/r?secret=x https://a.example https://b.example https://c.example`;
 
     expect(previewLinks(text, [BASE])).toEqual(["https://a.example", "https://b.example", "https://c.example"]);
+  });
+});
+
+describe("the item numbers in a message", () => {
+  const items = (text: string): (number | null)[] => itemNumberParts(text).flatMap((part) => (part.item === null ? [] : [part.item]));
+
+  test("a number after # is an item's, apart from the words around it", () => {
+    expect(itemNumberParts("see #4984 and (#12).")).toEqual([
+      { text: "see ", item: null },
+      { text: "#4984", item: 4984 },
+      { text: " and (", item: null },
+      { text: "#12", item: 12 },
+      { text: ").", item: null }
+    ]);
+  });
+
+  test("Korean may follow the number directly", () => {
+    expect(itemNumberParts(KO.item_particle)[0]).toEqual({ text: "#4984", item: 4984 });
+  });
+
+  test("a # joined to a word, an entity or another #, or followed by no whole positive number, names none", () => {
+    for (const text of ["abc#12", "#12abc", "#12_", "#word", "C#1", "# 12", "&#39;", "##12", "#0", "#012", KO.item_joined]) {
+      expect(items(text)).toEqual([]);
+    }
   });
 });

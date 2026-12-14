@@ -1,6 +1,6 @@
 import { convertMarkdown } from "bmo-text/markdown";
 
-import { linkParts } from "../../shared/links";
+import { itemNumberParts, linkParts } from "../../shared/links";
 
 // A message's markdown as the chat it went out to shows it (docs/web.md, 「A bubble reads as its message does in
 // the chat」): the base library's reading of the markdown into the chat's markup, which is the reading the words
@@ -22,10 +22,18 @@ function read(text: string): string {
   return text.replace(/&(?:amp|lt|gt|quot|#39|apos);/g, (entity) => READ[entity]!);
 }
 
-// A run of the markup's words with every bare web address in it a link, as the chat makes one of it.
+// Words holding no address, with every item number in them a link to that item on the screen it is read on.
+function numbered(words: string): string {
+  return itemNumberParts(words)
+    .map((part) => (part.item === null ? escaped(part.text) : `<a href="?todo=${part.item}" data-todo="${part.item}">${escaped(part.text)}</a>`))
+    .join("");
+}
+
+// A run of the markup's words with every bare web address in it a link, as the chat makes one of it, and every
+// item number one too.
 function linked(words: string): string {
   return linkParts(read(words))
-    .map((part) => (part.href === null ? escaped(part.text) : `<a href="${escaped(part.href)}">${escaped(part.text)}</a>`))
+    .map((part) => (part.href === null ? numbered(part.text) : `<a href="${escaped(part.href)}">${escaped(part.text)}</a>`))
     .join("");
 }
 

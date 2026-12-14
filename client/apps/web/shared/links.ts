@@ -37,6 +37,36 @@ export function linkParts(text: string): LinkPart[] {
   return parts;
 }
 
+export interface ItemNumberPart {
+  text: string;
+  // The item a part opens, or null for words.
+  item: number | null;
+}
+
+// `#4984` names an item unless it is joined to a word, an entity or another `#`; Korean may follow it directly.
+const ITEM_NUMBER = /(?<![\p{L}\p{N}_&#])#([1-9]\d*)(?![A-Za-z0-9_])/gu;
+
+// Words with no address, split into plain runs and item numbers, in order.
+export function itemNumberParts(text: string): ItemNumberPart[] {
+  const parts: ItemNumberPart[] = [];
+  let at = 0;
+
+  for (const match of text.matchAll(ITEM_NUMBER)) {
+    if (match.index > at) {
+      parts.push({ text: text.slice(at, match.index), item: null });
+    }
+
+    parts.push({ text: match[0], item: Number(match[1]) });
+    at = match.index + match[0].length;
+  }
+
+  if (at < text.length) {
+    parts.push({ text: text.slice(at), item: null });
+  }
+
+  return parts;
+}
+
 // How many previews one message stands at most.
 export const MAX_LINK_PREVIEWS = 3;
 

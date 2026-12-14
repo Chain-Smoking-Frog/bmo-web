@@ -1,4 +1,12 @@
 import { describe, expect, test } from "bun:test";
+import { computed, createSSRApp, h } from "vue";
+import { renderToString } from "vue/server-renderer";
+
+import { globalsRestoredAfter } from "../../support/globals";
+import { appFile } from "../../support/render-page";
+
+import type { Component } from "vue";
+import type { TelegramFragment } from "../../../apps/web/app/domain/telegram-fragments";
 
 // How long the room waited for an answer, as the row says it. It is a quiet mark: it belongs
 // with the clock at the bubble's foot rather than among the words, it is small and muted as the
@@ -173,5 +181,31 @@ describe("the account an answer went out in", () => {
     expect(head).toContain('v-if="named"');
     expect(head).not.toContain("data-voice");
     expect(head).not.toContain("voiced_as");
+  });
+});
+
+globalsRestoredAfter(["computed", "useI18n"]);
+Object.assign(globalThis, { computed, useI18n: () => ({ t: (key: string) => key }) });
+
+const Fragment = ((await import(appFile("components", "TelegramFragment.vue"))) as { default: Component }).default;
+
+async function drawn(fragment: TelegramFragment): Promise<string> {
+  return renderToString(createSSRApp({ render: () => h(Fragment, { fragment, chatId: 1, messageId: "1", state: new Set<number>() }) }));
+}
+
+describe("an item number in a formatted bubble", () => {
+  test("is a link to the item in the same tab, beside an address that opens in a new one", async () => {
+    const html = await drawn({ kind: "words", text: "see #4984 at https://example.org/y#14" });
+    const links = html.match(/<a [^>]*>/g)!;
+
+    expect(links).toHaveLength(2);
+    expect(links[0]).toContain('href="?todo=4984" data-todo="4984"');
+    expect(links[0]).not.toContain("target");
+    expect(links[1]).toContain('href="https://example.org/y#14" target="_blank"');
+  });
+
+  test("is left as written inside code or a link", async () => {
+    expect(await drawn({ kind: "words", text: "#12", code: true })).not.toContain("<a ");
+    expect(await drawn({ kind: "link", text: "", url: "https://example.org", children: [{ kind: "words", text: "#13" }] })).not.toContain("data-todo");
   });
 });

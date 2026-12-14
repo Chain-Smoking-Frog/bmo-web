@@ -57,6 +57,25 @@ describe("a message, as its chat shows it", () => {
     expect(html).toContain('<a href="https://example.com">here</a>');
   });
 
+  test("makes an item number a link to the item, and leaves one inside code, a link or an address as written", () => {
+    const html = messageMarkup("item #4984, `#12`, [#13](https://example.com/a) and https://example.org/y#14 **now**\n\n```sh\n#15\n```", boxed);
+
+    expect(html).toContain('<a href="?todo=4984" data-todo="4984">#4984</a>');
+    expect(html).toContain("<code>#12</code>");
+    expect(html).toContain('<a href="https://example.com/a">#13</a>');
+    expect(html).toContain('<a href="https://example.org/y#14">https://example.org/y#14</a>');
+    expect(html.match(/data-todo/g)).toHaveLength(1);
+    expect(messageMarkup("plain #4984", boxed)).toBe('plain <a href="?todo=4984" data-todo="4984">#4984</a>');
+  });
+
+  test("reads an apostrophe beside digits as no item number, and leaves a heading as its words", () => {
+    const html = messageMarkup("# Title\n\nthe '39' and **'90s**", boxed);
+
+    expect(html).toContain("Title");
+    expect(html).toContain("&#39;39&#39;");
+    expect(html).not.toContain("data-todo");
+  });
+
   test("shows an apostrophe beside formatting as the character it is, never as its entity", () => {
     const html = messageMarkup("'the newest word' holds **only** at that pace, isn't it", boxed);
 

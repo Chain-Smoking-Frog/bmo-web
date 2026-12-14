@@ -2,8 +2,8 @@
   <!-- The fragments a message's formatting stands (docs/web.md, 「Telegram formatting」), nested as its
        entities nested. A spoiler holds its words under a blur until pressed; a quote with its rule, an
        expandable one closed to a few lines until pressed; a link opens in a new tab, and an address a run
-       carries on its own opens beside it. -->
-  <span v-if="props.fragment.kind === 'words'" :class="wordClasses"><template v-for="(part, at) in linked" :key="at"><a v-if="part.href !== null" :href="part.href" target="_blank" rel="noopener noreferrer" class="break-all text-primary underline underline-offset-2 hover:text-primary/80">{{ part.text }}</a><template v-else>{{ part.text }}</template></template></span>
+       carries on its own opens beside it. An item number a run carries links to that item. -->
+  <span v-if="props.fragment.kind === 'words'" :class="wordClasses"><template v-for="(part, at) in linked" :key="at"><a v-if="part.href !== null" :href="part.href" target="_blank" rel="noopener noreferrer" class="break-all text-primary underline underline-offset-2 hover:text-primary/80">{{ part.text }}</a><a v-else-if="part.item !== null" :href="`?todo=${part.item}`" :data-todo="part.item" class="break-all text-primary underline underline-offset-2 hover:text-primary/80">{{ part.text }}</a><template v-else>{{ part.text }}</template></template></span>
   <TelegramAsset v-else-if="props.fragment.kind === 'emoji' && props.fragment.attachment !== undefined" :attachment="props.fragment.attachment" :chat-id="props.chatId" :message-id="props.messageId" :fallback="props.fragment.text" inline />
   <pre v-else-if="props.fragment.kind === 'pre'" class="tg-pre" :data-language="props.fragment.language ?? 'monospace'">{{ props.fragment.text }}</pre>
   <span v-else-if="props.fragment.kind === 'spoiler'" class="tg-spoiler" :class="{ 'tg-spoiler-closed': !open }" role="button" tabindex="0" :aria-pressed="open" :aria-label="open ? undefined : t('room.action.spoiler_show')" @click.stop="toggle" @keydown.enter.prevent="toggle"><span class="tg-spoiler-words" :aria-hidden="open ? undefined : 'true'"><TelegramFragment v-for="(child, at) in props.fragment.children ?? []" :key="at" :fragment="child" :chat-id="props.chatId" :message-id="props.messageId" :state="props.state" literal /></span></span>
@@ -14,8 +14,9 @@
   </blockquote>
 </template>
 <script setup lang="ts">
-import { linkParts } from "#shared/links";
+import { itemNumberParts, linkParts } from "#shared/links";
 
+import type { LinkPart } from "#shared/links";
 import type { ExactMessageId } from "#shared/types";
 import type { TelegramFragment } from "../domain/telegram-fragments";
 
@@ -54,9 +55,17 @@ const wordClasses = computed(() => {
   ];
 });
 
-// A words run of its own carries the addresses it stands on: inside code, a spoiler or a link the words are
-// what was written, and an address is no link of its own.
-const linked = computed(() => (props.literal === true || props.fragment.code === true ? [{ text: props.fragment.text, href: null }] : linkParts(props.fragment.text)));
+type Run = LinkPart & { item: number | null };
+
+// A words run of its own carries the addresses and item numbers it stands on: inside code, a spoiler or a link
+// the words are what was written, and neither is a link of its own.
+const linked = computed<Run[]>(() => {
+  if (props.literal === true || props.fragment.code === true) return [{ text: props.fragment.text, href: null, item: null }];
+
+  return linkParts(props.fragment.text).flatMap<Run>((part) =>
+    part.href === null ? itemNumberParts(part.text).map((run) => ({ ...run, href: null })) : [{ ...part, item: null }]
+  );
+});
 
 const quoteClasses = computed(() => [
   "tg-quote",
