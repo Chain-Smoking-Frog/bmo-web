@@ -23,6 +23,9 @@ console's typecheck and then every test file under `client/tests` in one `bun te
   runs on to its end in the tests after it. So state another describe sets up in its own hooks, the bundles
   attached among it, is taken back in a hook of the describe that changed it, never at the end of a test's body,
   where a late body would take it from the describe running then.
+- **`h3` is loaded before any test,** by a module `client/bunfig.toml` preloads. The tests' compiler configuration
+  maps `h3` to its folder, so Bun loads its CommonJS build for a test's own imports beside the ES build the app
+  loads, and the two loading at once fail a file with `require() async module` over `uncrypto`.
 - **A server a test stands up listens on the loopback address, `127.0.0.1`, alone,** as the tests reach it. A
   server left to Bun's default listens on every address, and a machine whose loopback reaches such a listener only
   after its first connection attempts are dropped makes every call to it wait seconds.
