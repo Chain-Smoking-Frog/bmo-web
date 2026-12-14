@@ -376,7 +376,7 @@ const stagesPending = computed(
 
 const standsStages = computed(() => props.stepper && props.stageHead && (stages.value.length > 0 || stagesPending.value || stagesFailed.value));
 
-const hasHead = computed(() => slots.order !== undefined || slots.result !== undefined || job.value !== null || (props.stepper && stages.value.length > 0));
+const hasHead = computed(() => slots.order !== undefined || slots.result !== undefined || job.value !== null || (props.stepper && props.stageHead && stages.value.length > 0));
 
 // Pressing a stage of the job's plan holds it open — its report in the result place, its lines in the log — and
 // pressing the held one lets it go to the job whole. A plan's step brings the call that laid the plan out into view,

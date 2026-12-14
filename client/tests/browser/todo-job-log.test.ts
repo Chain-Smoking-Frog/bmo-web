@@ -350,6 +350,8 @@ describe.skipIf(!origin || !touchReady())("the TODO row menu's job log", () => {
         await page.getByText("fixture-job-line").waitFor({ state: "visible", timeout: 10_000 });
         expect([...new Set(asked)]).toEqual([null]);
         expect(await page.locator("[data-work-stages]").count()).toBe(0);
+        // No job line answers here, so the head has nothing to say and is not drawn for the stages alone.
+        expect(await page.locator("[data-work-head]").count()).toBe(0);
       } finally {
         await context.close();
       }
