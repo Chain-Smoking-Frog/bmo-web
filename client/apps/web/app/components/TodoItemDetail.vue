@@ -223,25 +223,11 @@
             />
 
             <div class="flex flex-1 flex-col gap-4 px-4 py-3" :class="twoColumns ? 'min-h-0 overflow-y-auto overscroll-contain' : ''" data-item-body>
-              <!-- How the item ended, standing behind its own words: every report kept of it, the closing one first,
-                   and what it left behind, each whole and never folded, so the item reads as the report of itself.
+              <!-- How the item ended, standing behind its own words: every report kept of it but its hold reasons, the
+                   closing one first, and what it left behind, each whole and never folded, so the item reads as the report of itself.
                    Each report stands in its original with its translation a press away. -->
               <section v-if="shownLeft === 'result'" class="flex min-w-0 flex-col gap-4" :aria-label="$t('todo.label.result')">
-                <article
-                  v-for="report in shownReports"
-                  :key="report.id"
-                  class="rounded-md border p-3"
-                  :class="report.kind === 'final' ? 'border-success/30 bg-success/5' : 'border-default bg-elevated/40'"
-                  data-report
-                  :data-report-kind="report.kind"
-                >
-                  <p class="flex flex-wrap items-center gap-x-2 text-sm">
-                    <span class="font-medium" :class="report.kind === 'final' ? 'text-success' : 'text-highlighted'">{{ receivedWord($t, REPORT_KIND_LABELS, report.kind) }}</span>
-                    <span class="text-muted tabular-nums">{{ formatStamp(report.at) }}</span>
-                    <span v-if="report.actor !== ''" class="break-all text-muted">{{ report.actor }}</span>
-                  </p>
-                  <TranslatedText :text="report.body" class="mt-1" />
-                </article>
+                <TodoReportCard v-for="report in resultReports" :key="report.id" :report="report" />
 
                 <!-- What the work left behind, exactly as the closing job wrote it, and what is
                      done about it. Resolving never takes those words off the row: what it adds is
@@ -401,11 +387,13 @@
                 </div>
               </section>
 
-              <!-- What became of the item and how its work was examined (docs/web.md, the progress tab): its work's steps
-                   first, the question its job waits on, the merge, what its questions became, and then every entry of
+              <!-- What became of the item and how its work was examined (docs/web.md, the progress tab): why it was held,
+                   its work's steps, the question its job waits on, the merge, what its questions became, and then every entry of
                    its review, the newest first, each whole, a rejection in the warning colour so its reasons
                    read apart from the rest. -->
               <section v-else-if="shownLeft === 'progress'" class="flex min-w-0 flex-col gap-3" :aria-label="$t('todo.label.progress')">
+                  <TodoReportCard v-for="report in holdReports" :key="report.id" :report="report" />
+
                   <section class="min-w-0 rounded-md border border-default p-3" :aria-label="$t('todo.title.coworkers')">
                     <p class="text-sm font-medium">{{ $t("todo.title.coworkers") }}</p>
                     <p v-if="figuresLine !== ''" class="mt-1 text-sm text-muted tabular-nums" data-item-figures>{{ figuresLine }}</p>
@@ -1066,7 +1054,6 @@ import { isWritten } from "~/domain/written-body";
 import { formatStamp } from "bmo-ui/app/domain/time";
 import {
   approvalCells,
-  REPORT_KIND_LABELS,
   REVIEW_KIND_LABELS,
   reviewCheckLabel,
   busyBlocks,
@@ -1370,13 +1357,16 @@ const shownReports = computed<TodoReport[]>(() => {
 
   return readReports.value?.id === item.id ? readReports.value.reports : item.reports;
 });
+// Why the item was held belongs to what became of it, not to how it ended.
+const resultReports = computed(() => shownReports.value.filter((report) => report.kind !== "held"));
+const holdReports = computed(() => shownReports.value.filter((report) => report.kind === "held").sort((a, b) => b.at - a.at || b.id - a.id));
 
 // The detail's tabs stand in the order the work goes through, its last step first (docs/web.md, the TODO modal's
 // section): how the item ended, what became of it, what the work was told and the request's own words on the left,
 // the talk about it and what he does to it on the right. The order is the procedure read backwards, so it never
 // moves as records arrive; where the dialog is too narrow for two columns the same tabs are one row, in the same
 // order.
-// The result tab is there only on an item that carries a report or an outstanding note.
+// The result tab is there only on an item that carries a report other than a hold reason, or an outstanding note.
 const RESULT_TAB = { value: "result", label: t("todo.label.result"), icon: "i-material-symbols-task-alt" };
 // The progress tab always stands, its label carrying how many times the work was sent back.
 const progressTab = computed(() => {
@@ -1398,7 +1388,7 @@ const RIGHT_TABS = [
   { value: "talk", label: t("todo.label.discussion"), icon: "i-material-symbols-chat-outline" },
   { value: "control", label: t("todo.label.control"), icon: "i-material-symbols-settings-outline" }
 ];
-const hasResult = computed(() => openedItem.value !== null && (shownReports.value.length > 0 || openedItem.value.unfinished !== null));
+const hasResult = computed(() => openedItem.value !== null && (resultReports.value.length > 0 || openedItem.value.unfinished !== null));
 
 const leftTabs = computed(() => [
   ...(hasResult.value ? [RESULT_TAB] : []),

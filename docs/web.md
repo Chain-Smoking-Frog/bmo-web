@@ -7704,9 +7704,11 @@ Four bounds keep it from growing forever.
     stand in the same order.
   - **Left: 결과, 진행, 지시 and 요청 원문** — how the item ended, what became of it, what the work is told and what
     the item says of itself.
-    - **결과** stands only on an item that carries a report or unfinished-items. It holds every report bmo-job keeps of the item (bmo-job's `docs/api.md`, 「Reports」) — the closing
-      one, **완료 보고**, first — the latest first where the item closed more than once — and after it the others, **진행 보고** and **보류 사유**, in the order they were
-      written — and then the **미결** with its resolution. The report a 미결 is read from (「완료 보고와 미결」 below)
+    - **결과** stands only on an item that carries unfinished-items or a report other than a **보류 사유**. It holds
+      every such report bmo-job keeps of the item (bmo-job's `docs/api.md`, 「Reports」) — the closing
+      one, **완료 보고**, first — the latest first where the item closed more than once — and after it the others, the **진행 보고** among them, in the order they were
+      written — and then the **미결** with its resolution. A **보류 사유** says why the work waits and not how it
+      ended, so it stands in **진행**; the report a 미결 is read from (「완료 보고와 미결」 below)
       stands only as that 미결, never again as a 보류 사유. Each report is headed by its kind, the moment it was
       written and who wrote it, and every one of them stands at its whole length with no fold and no scroll of its
       own: a report is the item's account of itself, and a part of it put away behind a press is a part not read.
@@ -7718,7 +7720,8 @@ Four bounds keep it from growing forever.
       open under the note and its title box holding the typing; the cell stands no button of its own for it. A resolved note carries
       when it was resolved and why under a line in the same cell, not in a cell of its own.
     - **진행** always stands, right after 결과, its label carrying the same badge of times sent back as the line. It
-      holds, in this order, the item's **작업 단계**, its **Job 기록**, the question its job waits on, the 병합 card, what each of its
+      holds, in this order, the item's **보류 사유** reports, the newest first, each drawn as 결과 draws a report,
+      the item's **작업 단계**, its **Job 기록**, the question its job waits on, the 병합 card, what each of its
       questions became, and every entry of the item's 보고 턴, the newest first
       (bmo-job's `docs/api.md`, 「Reviews」): the worker's 보고, the chat agent's 질의 and the worker's 답변, 반려
       with its reason, 바로잡기 with the examiner's own words for what was written, 통과 with the check it passed, 오너
@@ -7890,7 +7893,7 @@ Four bounds keep it from growing forever.
     leaves them on the tab they are reading. The choice is made each time an item is opened, the item just closed opened again among them, and never
     while it stands open: an item that reaches its end while open, or that a re-read of the board hands back after a
     moment of none, keeps the tab being read, and a tab that goes away under the reader — a **결과** whose last report
-    and note leave — lets the row's first place take it.
+    but a 보류 사유 and whose note leave — lets the row's first place take it.
   - The modal is a page of its own, so each action stands beside the section it acts on rather than in a common foot.
 - **The co-work step dialog** opens from a stage or a sub-stage of the 작업 단계, and is the work view
   (「The work view」 under 「Agent screen」) of that stage's task: a head of the stage's own line, one scroll for the
@@ -8707,7 +8710,7 @@ Four bounds keep it from growing forever.
   written. A comment rides a job when a job is launched for that item, so a word written on an already-running item does not reach that job and rides the
   next run — written so on the line. An item with a comment shows a mark on the list line too, so a line with a word attached is known without opening.
 - **완료 보고와 미결.** A job, finishing and closing the item, writes with it how it completed and what it left unfinished. The same text as the report to
-  the room, stored whole uncut. Opening a line that carries either stands the **결과** tab first and selected, with each report and the **미결** each in its own cell. So long after the report
+  the room, stored whole uncut. Opening a line that carries either stands the **결과** tab first and selected, with each report and the **미결** each in its own cell; a 보류 사유 stands in **진행** instead. So long after the report
   flowed by, opening one item reads how it ended and what remained. An item with no such record is an old item closed before jobs were asked to report,
   and it is not backfilled.
 - **Where a 미결 is read from.** Only a finished item has a 미결. bmo-job's `job account` keeps the note as a

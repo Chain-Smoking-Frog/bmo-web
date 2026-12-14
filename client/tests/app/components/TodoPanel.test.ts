@@ -17,6 +17,7 @@ const template = source.slice(0, source.indexOf("<script"));
 // The open row's dialog is a component of its own, and what it draws is read off its own file.
 const detailSource = await Bun.file(new URL("../../../apps/web/app/components/TodoItemDetail.vue", import.meta.url)).text();
 const detailTemplate = detailSource.slice(0, detailSource.indexOf("<script"));
+const reportCard = await Bun.file(new URL("../../../apps/web/app/components/TodoReportCard.vue", import.meta.url)).text();
 // A row's wait line reads the panel's clock on its own, so what it draws is read off its own file.
 const waitSource = await Bun.file(new URL("../../../apps/web/app/components/TodoWaitLine.vue", import.meta.url)).text();
 const waitTemplate = waitSource.slice(0, waitSource.indexOf("<script"));
@@ -630,7 +631,7 @@ describe("the result of an item", () => {
   const status = detailTemplate.slice(detailTemplate.indexOf(`<template v-if="shownRight === 'status'">`), detailTemplate.indexOf(`v-else-if="shownRight === 'talk'"`));
 
   test("stands every report and the unfinished note, with what is done about it, in the result tab and nowhere else", () => {
-    for (const mark of ['v-for="report in shownReports"', "unfinishedLabel($t, openedItem)", "todo.label.resolved_at", "resolve(openedItem.id)", "raise(openedItem.id)"]) {
+    for (const mark of ['v-for="report in resultReports"', "unfinishedLabel($t, openedItem)", "todo.label.resolved_at", "resolve(openedItem.id)", "raise(openedItem.id)"]) {
       expect(result).toContain(mark);
       expect(status).not.toContain(mark);
       expect(detailTemplate.split(mark).length).toBe(2);
@@ -684,7 +685,7 @@ describe("the result of an item", () => {
   });
 
   test("opens on the row's first tab — its result where it carries one, its progress otherwise — its question's chip alone asking for another", () => {
-    expect(detailSource).toContain("const hasResult = computed(() => openedItem.value !== null && (shownReports.value.length > 0 || openedItem.value.unfinished !== null));");
+    expect(detailSource).toContain("const hasResult = computed(() => openedItem.value !== null && (resultReports.value.length > 0 || openedItem.value.unfinished !== null));");
     // The rows' first place is the progress until the reports land and bring the result in front of it.
     expect(detailSource).toContain('const leftTab = ref("progress");');
     expect(detailSource).toContain('const singleTab = ref("progress");');
@@ -713,14 +714,13 @@ describe("the result of an item", () => {
   });
 
   test("every report stands whole, headed by its kind, its moment and who wrote it, the closing one first", () => {
-    const report = tagOf('v-for="report in shownReports"', result);
-
-    expect(report).toContain('data-report');
-    expect(result).toContain("receivedWord($t, REPORT_KIND_LABELS, report.kind)");
-    expect(result).toContain("formatStamp(report.at)");
-    expect(result).toContain("report.actor");
-    expect(result).toContain('<TranslatedText :text="report.body" class="mt-1" />');
-    expect(result).not.toContain("UCollapsible");
+    expect(tagOf('v-for="report in resultReports"', result)).toContain("<TodoReportCard");
+    expect(reportCard).toContain("data-report");
+    expect(reportCard).toContain("receivedWord($t, REPORT_KIND_LABELS, report.kind)");
+    expect(reportCard).toContain("formatStamp(report.at)");
+    expect(reportCard).toContain("report.actor");
+    expect(reportCard).toContain('<TranslatedText :text="report.body" class="mt-1" />');
+    expect(reportCard).not.toContain("UCollapsible");
     expect(detailSource).toContain("$fetch<TodoReport[]>(`/api/todos/${id}/reports`)");
     // A queue news re-reads them, and the read hands them to their tab without moving the reader off it.
     expect(detailSource).toContain("void loadReports(id);");

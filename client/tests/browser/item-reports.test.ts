@@ -11,8 +11,8 @@ import type { Browser, BrowserContext } from "playwright-core";
 import type { TodoBoard, TodoItem, TodoReport, TodoReview } from "../../apps/web/shared/types";
 
 // A finished item's reports and the readings of its English texts, as the browser lays them out (docs/web.md, the
-// TODO modal's result and instruction tabs, 「The original, and its translation in its place」): every report stands
-// in the result tab, the closing one first and whole, headed by its kind and moment; the row's mark counts them; each
+// TODO modal's result, progress and instruction tabs, 「The original, and its translation in its place」): every report
+// but a hold reason stands in the result tab, the hold reasons in the progress tab, the closing one first and whole, headed by its kind and moment; the row's mark counts them; each
 // English text opens in its original with the show-translation line above it, the Korean reading taking the original's place when it
 // is pressed and the show-original press putting the original back, each text asked of the translator once however often it is
 // pressed; each approval stands with its caller and kind, a recommendation apart from approval; and an item opened by an
@@ -281,6 +281,72 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
         ).toEqual([3, 2, 1]);
       } finally {
         await context.close();
+      }
+    }, 90_000);
+  }
+
+  for (const viewport of WIDTHS) {
+    test(`a hold reason stands in the progress tab and never in the result, ${viewport.width}px wide`, async () => {
+      const holds: TodoReport[] = [
+        { id: 3, kind: "held", body: "The earlier hold.", actor: "worker-b", at: NOW - 900 },
+        { id: 4, kind: "held", body: "The latest hold.", actor: "worker-b", at: NOW - 500 }
+      ];
+
+      for (const reports of [holds, [REPORTS[0]!, ...holds]]) {
+        const ended = reports.length > holds.length;
+        const context = await open(viewport);
+
+        try {
+          const kept = (): TodoItem => ({ ...item(), reports });
+
+          await context.route(/\/api\/todos(\?|$)/, async (route) => {
+            if (route.request().method() !== "GET") return await route.continue();
+
+            const board = (await (await route.fetch()).json()) as TodoBoard;
+
+            await route.fulfill({ json: { ...board, done: [kept()], doneTotal: 1, dropped: [], droppedTotal: 0 } });
+          });
+          await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: kept() }));
+          await context.route(new RegExp(`/api/todos/${ITEM}/reports$`), (route) => route.fulfill({ json: reports }));
+
+          const page = await context.newPage();
+
+          await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
+
+          const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
+          const progress = dialog.getByRole("tab", { name: wording("todo.label.progress") }).first();
+          const result = dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true });
+          const drawn = async () => await dialog.locator("[data-report]").evaluateAll((all) => all.map((one) => one.getAttribute("data-report-kind")));
+
+          await progress.waitFor({ timeout: 20_000 });
+          await page.waitForLoadState("networkidle");
+          if (ended) {
+            await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
+            expect(await drawn()).toEqual(["final"]);
+            await progress.click();
+          } else {
+            expect(await result.count()).toBe(0);
+          }
+          await dialog.locator("[data-report]").first().waitFor({ timeout: 20_000 });
+          expect(await progress.getAttribute("aria-selected")).toBe("true");
+          expect(await drawn()).toEqual(["held", "held"]);
+          expect(await dialog.locator("[data-report]").first().innerText()).toContain("The latest hold.");
+          expect(await dialog.locator("[data-report]").first().locator("p").first().innerText()).toContain(wording("todo.label.report_held"));
+
+          // The hold reasons stand in one column with the steps under them, the tab's one gap apart.
+          const boxes = await Promise.all([
+            dialog.locator("[data-report]").nth(0).boundingBox(),
+            dialog.locator("[data-report]").nth(1).boundingBox(),
+            dialog.getByRole("region", { name: wording("todo.title.coworkers"), exact: true }).boundingBox()
+          ]);
+          const [latest, earlier, steps] = boxes.map((box) => box!);
+
+          expect([earlier!.x, steps!.x, earlier!.width, steps!.width].map(Math.round)).toEqual([latest!.x, latest!.x, latest!.width, latest!.width].map(Math.round));
+          expect([earlier!.y - latest!.y - latest!.height, steps!.y - earlier!.y - earlier!.height].map(Math.round)).toEqual([12, 12]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        } finally {
+          await context.close();
+        }
       }
     }, 90_000);
   }
