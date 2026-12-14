@@ -58,7 +58,7 @@ interface JobReviewAnswer {
   stageSeats?: unknown;
 }
 
-export function reviewOf(job: AgencyJob): JobReviewAnswer {
+export function reviewOf(job: { review?: unknown }): JobReviewAnswer {
   const review = job.review as JobReviewAnswer | null | undefined;
 
   return review !== null && typeof review === "object" ? review : {};

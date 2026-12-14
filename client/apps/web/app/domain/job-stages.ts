@@ -1,6 +1,7 @@
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { TURN_ENDED, useLiveRefresh } from "./events";
 import { usePolling } from "./polling";
+import { stageKindText } from "./stage-kind";
 
 import type { JobStage, JobStages } from "#shared/types";
 import type { Stage, StepState } from "./stepper";
@@ -12,27 +13,12 @@ import type { Ref } from "vue";
 // tool wherever the screen speaks of a job by its number and its answer holds a plan of stages. The words are the
 // place's; the dots are the stepper's (「The progress stepper」).
 
-// The kinds the agency's plan runs its stages under, in the console's word for each (WORDING.md). A stage of a
-// kind the console has no word for stands as the pack's generic word for a stage, never by the key.
-const KIND_WORDS: Record<string, string> = {
-  investigation: "agents.label.stage_investigation",
-  implementation: "agents.label.stage_implementation",
-  verification: "agents.label.stage_verification"
-};
-
 // Where a stage stands, in the place's own words: over and done, its turn going, or not come to yet.
 const STATE_WORDS: Record<JobStage["state"], { state: StepState; label: string }> = {
   done: { state: "done", label: "todo.label.state_done" },
   running: { state: "running", label: "todo.label.state_working" },
   waiting: { state: "pending", label: "agents.label.stage_state_waiting" }
 };
-
-/** A kind of stage in the console's word for it; a kind it has no word for is the pack's generic word for a stage. */
-export function stageKindText(t: Translate, key: string | null): string {
-  const word = key === null ? undefined : KIND_WORDS[key];
-
-  return word === undefined ? t("room.label.stage_other") : t(word);
-}
 
 // The part a stage works among the parts the work was divided into, on the stage's own line: the two counts and
 // nothing else, as every progress stands them (WORDING.md).

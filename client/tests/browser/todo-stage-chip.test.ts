@@ -8,8 +8,8 @@ import { placeOf, withPlace } from "../support/item-place";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { ItemPlace, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
-// A TODO row's state chip says which stage of how many its job stands in, or the stage under examination while its
-// report is reviewed, and a one-stage job stands its word alone (docs/web.md, the TODO panel's section). The chip
+// A TODO row's state chip says the kind of the stage its job stands in and that stage of how many, after the state
+// word while its report is reviewed, and a one-stage job stands its word alone (docs/web.md, the TODO panel's section). The chip
 // keeps its height and its place on the row either way, at 1280 pixels and at a phone's 360. The same item is drawn
 // twice, once with stages and once without, and the chip's box is read off the row each time.
 //
@@ -21,6 +21,8 @@ const ACCOUNT = { name: "todo-stage-chip", password: "fixture-password-4578" };
 const ITEM = 1;
 const NOW = Math.floor(Date.now() / 1000);
 
+const SEATS = Array.from({ length: 5 }, () => ({ key: "implementation", role: null, agent: null, provider: null, model: null, taken: true, part: null, partIndex: null, parts: null }));
+
 function item(place: ItemPlace): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [],
     id: ITEM, title: "stage-fixture", instruction: "stage-fixture-brief", requester: "Owner", requesterId: 42, chatId: 42, approved: true,
@@ -28,7 +30,7 @@ function item(place: ItemPlace): TodoItem {
     status: "leased", model: null, agent: "agent-a", ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
     dropReason: null, unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null,
     noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, stopped: null,
-    holding: null, waiting: null, deployWaits: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 30, doneAt: null
+    holding: null, waiting: null, deployWaits: false, jobStageSeats: SEATS, orderActive: false, seconds: null, spans: [], createdAt: NOW - 30, doneAt: null
   });
 }
 
@@ -108,10 +110,11 @@ async function drawn(width: number, place: ItemPlace): Promise<Chip> {
 
 const working = wording("todo.label.state_working");
 const reviewing = wording("todo.label.state_reviewing");
+const kind = wording("agents.label.stage_implementation");
 
 describe.skipIf(!origin || !touchReady())("the TODO row's stage chip", () => {
   for (const width of [1280, 360]) {
-    test(`says the stage of how many and keeps its height and place, ${width}px wide`, async () => {
+    test(`says the stage's kind and place and keeps its height and place, ${width}px wide`, async () => {
       const alone = await drawn(width, placeOf(ITEM, "working", { job: 91 }));
       const single = await drawn(width, placeOf(ITEM, "working", { job: 91, stage: 1, stages: 1 }));
       const staged = await drawn(width, placeOf(ITEM, "working", { job: 91, stage: 3, stages: 5 }));
@@ -119,8 +122,8 @@ describe.skipIf(!origin || !touchReady())("the TODO row's stage chip", () => {
 
       expect(alone.text).toBe(working);
       expect(single.text).toBe(working);
-      expect(staged.text).toBe(wording("todo.label.state_stage", { state: working, stage: "3", stages: "5" }));
-      expect(reviewed.text).toBe(wording("todo.label.state_stage", { state: reviewing, stage: "2", stages: "4" }));
+      expect(staged.text).toBe(wording("todo.label.state_stage_kind", { kind, stage: "3", stages: "5" }));
+      expect(reviewed.text).toBe(wording("todo.label.state_stage_kind_at", { state: reviewing, kind, stage: "2", stages: "4" }));
 
       for (const one of [single, staged, reviewed]) {
         expect(Math.abs(one.height - alone.height)).toBeLessThanOrEqual(0.5);

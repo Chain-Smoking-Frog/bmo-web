@@ -1761,6 +1761,8 @@ todo:
     state_reporting: 結果報告中
     state_reviewing: レビュー中
     state_stage: "{state} {stage}/{stages}"
+    state_stage_kind: "{kind} {stage}/{stages}"
+    state_stage_kind_at: "{state} · {kind} {stage}/{stages}"
     state_starting: 開始中
     state_stopping: 停止中
     state_stopped: 停止済み

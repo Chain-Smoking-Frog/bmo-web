@@ -1770,6 +1770,8 @@ todo:
     state_reporting: 결과 보고 중
     state_reviewing: 검토 중
     state_stage: "{state} {stage}/{stages}"
+    state_stage_kind: "{kind} {stage}/{stages}"
+    state_stage_kind_at: "{state} · {kind} {stage}/{stages}"
     state_starting: 시작 중
     state_stopping: 멈추는 중
     state_stopped: 중지됨

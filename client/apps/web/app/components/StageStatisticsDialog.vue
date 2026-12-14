@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { stageKindText } from "~/domain/job-stages";
+import { stageKindText } from "~/domain/stage-kind";
 import { countText } from "~/domain/numbers";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp, spanClock } from "bmo-ui/app/domain/time";

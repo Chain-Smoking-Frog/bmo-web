@@ -269,6 +269,20 @@ describe("what a row shows", () => {
     expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 1, stages: 2 }) }))).toBe(staged("todo.label.state_working", "1", "2"));
   });
 
+  test("a row holding the stage's seat names its kind, after the state word where the stage is not being worked", () => {
+    const seat = (key: string) => ({ key, role: null, agent: null, provider: null, model: null, taken: true, part: null, partIndex: 1, parts: 3 });
+    const jobStageSeats = [seat("investigation"), seat("implementation"), seat("fixture-kind"), null];
+    const row = (state: ItemPlaceState, stage: number) => item(2, { place: place(2, state, { stage, stages: 4 }), jobStageSeats });
+    const figures = { stage: "2", stages: "4", kind: wording("agents.label.stage_implementation") };
+
+    expect(stateLabel(wording, row("working", 2))).toBe(wording("todo.label.state_stage_kind", figures));
+    expect(stateLabel(wording, row("working", 1))).toBe(wording("todo.label.state_stage_kind", { ...figures, stage: "1", kind: wording("agents.label.stage_investigation") }));
+    expect(stateLabel(wording, row("working", 3))).toBe(wording("todo.label.state_stage_kind", { ...figures, stage: "3", kind: wording("room.label.stage_other") }));
+    expect(stateLabel(wording, row("reviewing", 2))).toBe(wording("todo.label.state_stage_kind_at", { ...figures, state: wording("todo.label.state_reviewing") }));
+    expect(stateLabel(wording, row("checking-live", 2))).toBe(wording("todo.label.state_stage_kind_at", { ...figures, state: wording("todo.label.state_checking_live") }));
+    expect(stateLabel(wording, row("working", 4))).toBe(wording("todo.label.state_stage", { state: wording("todo.label.state_working"), stage: "4", stages: "4" }));
+  });
+
   test("a one-stage job and a stage that cannot be read stand the word alone", () => {
     const alone = wording("todo.label.state_working");
 

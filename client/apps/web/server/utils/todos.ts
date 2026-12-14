@@ -7,11 +7,12 @@ import { wording } from "#shared/wording";
 import { NO_CONDITIONS, NO_ROOM, todoSearchFields, unfinishedState } from "../../app/domain/todos";
 import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";
 import { job, jobCall, ownersWaitingQuestions } from "./job";
+import { reviewOf, seatOf } from "./job-stages";
 import { namedLabel } from "./todo-assignment";
 import { ACCOUNT_LABEL, itemOfAccount } from "./todo-reach";
 
 import type { components, Note, Item, Report, Queue } from "bmo-job-client";
-import type { DeployHold, ItemPlace, ItemWait, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding, WaitedItem } from "#shared/types";
+import type { DeployHold, ItemPlace, ItemWait, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding, WaitedItem, JobStageSeat } from "#shared/types";
 import type { TodoConditions } from "../../app/domain/todos";
 
 type Hold = components["schemas"]["Hold"];
@@ -454,6 +455,7 @@ function itemOf(
     // The agent the job under way runs on, the agency's own word for it, never the item's label (docs/web.md, the TODO
     // panel's section): the label may name the next launch's agent, and the job keeps the one it was launched with.
     jobAgent: underWay?.agent ?? null,
+    jobStageSeats: underWay !== null && underWay.job === place.job ? underWay.stageSeats : [],
     ranOn: null,
     worker: item.assigneeName,
     attempts: 1,
@@ -501,16 +503,18 @@ function itemOf(
 // — is where a row has a job at all: an item with no such job has none, its lease notwithstanding, since a launch
 // leases the item before the agency writes its job. Where a job of the item stands is the item's place, which the
 // agency answers beside the row and nothing here works out again.
-type UnderWayJob = { id: number; itemId: number; state: string; agentName?: string | null };
+type UnderWayJob = { id: number; itemId: number; state: string; agentName?: string | null; review?: unknown };
 
-// What a row reads of the job under way for its item: the job, and the agent it runs on. Where that job stands is
-// never worked out here — the agency answers it as the item's place, beside the row.
-type JobUnderWay = { job: number; agent: string | null };
+// What a row reads of the job under way for its item: the job, the agent it runs on and its stages' seats. Where that
+// job stands is never worked out here — the agency answers it as the item's place, beside the row.
+type JobUnderWay = { job: number; agent: string | null; stageSeats: (JobStageSeat | null)[] };
 
 function underWayOf(job: UnderWayJob): JobUnderWay {
   const agent = (job.agentName ?? "").trim();
 
-  return { job: job.id, agent: agent === "" ? null : agent };
+  const seats = reviewOf(job).stageSeats;
+
+  return { job: job.id, agent: agent === "" ? null : agent, stageSeats: Array.isArray(seats) ? seats.map(seatOf) : [] };
 }
 
 function standsUnderWay(job: UnderWayJob): boolean {

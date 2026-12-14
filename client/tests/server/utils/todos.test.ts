@@ -5,7 +5,7 @@ import "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { Asked } from "../../support/units";
-import type { ItemPlaceState, JobWait } from "../../../apps/web/shared/types";
+import type { ItemPlaceState, JobWait, TodoItem } from "../../../apps/web/shared/types";
 
 // The board the TODO panel stands on, read from a stand-in bmo-job: its items, the queues they wait in, and an
 // item's notes and reports; and from a stand-in agency, the jobs under way for them. What is pinned here is how those readings become the rows the panel shows: which list
@@ -70,7 +70,7 @@ const held = {
   notes: new Map<number, Record<string, unknown>[]>(),
   reports: new Map<number, Record<string, unknown>[]>(),
   queues: [{ name: "default", state: "open", holds: [] as Record<string, unknown>[], leasedCount: 0, openCount: 0, changedAt: 0 }],
-  jobs: [] as { id?: number; itemId: number; state: string; heldFor: string | null; agentName?: string | null }[],
+  jobs: [] as { id?: number; itemId: number; state: string; heldFor: string | null; agentName?: string | null; review?: unknown }[],
   questions: [] as { id: number; itemId: number | null; addressee: "person" | "supervisor"; state: string }[],
   // Where the agency says each item stands, by its number, and the calls that asked for it. An item the test says
   // nothing of is answered as one nothing was read of.
@@ -567,6 +567,23 @@ describe("the lists each item stands in", () => {
 
     expect(board.queue.map((row) => [row.id, row.agent, row.jobAgent])).toEqual([[1, "agent-b", "agent-a"], [2, "agent-b", null]]);
     expect((await readTodoItem(1))?.jobAgent).toBe("agent-a");
+  });
+
+  test("a running job's row carries its stages' seats in order, never those of a job the place does not name", async () => {
+    stand([1, 2].map((id) => item(id, { state: "leased", leaseId: id })));
+    stands(1, "working", { job: 41, stage: 2, stages: 3 });
+    stands(2, "working", { job: 52, stage: 1, stages: 2 });
+    const review = { stageSeats: [{ key: "investigation" }, null, { key: "verification" }] };
+    held.jobs = [
+      { id: 41, itemId: 1, state: "running", heldFor: null, review },
+      { id: 51, itemId: 2, state: "running", heldFor: null, review }
+    ];
+
+    const keys = (seats: TodoItem["jobStageSeats"]) => seats?.map((seat) => seat?.key ?? null);
+    const board = await readTodoBoard();
+
+    expect(board.queue.map((row) => [row.id, keys(row.jobStageSeats)])).toEqual([[1, ["investigation", null, "verification"]], [2, []]]);
+    expect(keys((await readTodoItem(1))?.jobStageSeats)).toEqual(["investigation", null, "verification"]);
   });
 
   test("a row assigned by a model reads its model and role, and the agent its running job took", async () => {

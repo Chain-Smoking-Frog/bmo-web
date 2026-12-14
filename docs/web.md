@@ -8020,11 +8020,13 @@ Four bounds keep it from growing forever.
     대기 tab's badge the rest of the queue. The queue's own figures — how many lines a job works on, how many wait on
     a deployment, how many are being put live — are read off the same codes the rows wear their words and their tabs
     off, at the console's server as on the screen, so a badge, the strip and a row can never say three things of one
-    item. The number a person sees is the item number alone, so no job number stands anywhere. **A line whose job works a plan of more than one stage says which stage of how many it stands in**, beside
-    whatever word its place wears: 진행 중 3/5, 배포 확인 중 4/5, and 검토 중 2/4 while a stage's report is under
-    examination. Both figures are the agency's own on the item's place (`stage` and `stages`), never a reading of the work
-    order's words. A one-stage job, a review past its stages for the final report, a close, and a place whose figures cannot
-    be read stand their word alone, as one **진행 중**. The chip keeps its height and its place on the row either way, at
+    item. The number a person sees is the item number alone, so no job number stands anywhere. **A line whose job works a plan of more than one stage says which kind of stage it stands in and that stage of how
+    many**: 구현 2/5 while the stage is worked, and the place's word before it anywhere else, as 배포 확인 중 · 검증 4/5 and
+    검토 중 · 구현 2/4 while a stage's report is under examination. Both figures are the agency's own on the item's place
+    (`stage` and `stages`), never the parts among the parts and never a reading of the work order's words. The kind is
+    that stage's seat on the job under way (its review's `stageSeats`), in the word the job's stage lines use; where no
+    seat is answered the figures follow the place's word alone, as 진행 중 2/5. A one-stage job, a review past its stages
+    for the final report, a close, and a place whose figures cannot be read stand their word alone, as one **진행 중**. The chip keeps its height and its place on the row either way, at
     every width. How many times an item was run is not progress but past history, so it does not stand on this tag and
     is read as the run count on the time line after it ends. The panel re-reads each time the work order takes a step. An item with a set model attaches
     that model too. An item with an assigned worker attaches that worker name too — a line with no assignment stands no tag,
