@@ -1269,6 +1269,8 @@ hardware:
     no_machine: No such device.
     no_node: No such node.
     node_leave_refused: "The hub didn't accept the disconnect, so the node wasn't removed. Check that jake on this PC is attached to the hub."
+    node_name: "A node name is one line of at most {most} characters."
+    node_name_taken: "A node with the same name already exists."
     node_remove_failed: "Couldn't remove the node."
     ownership_failed: "Couldn't change the ownership."
     ownership_refused: "The node service didn't accept this ownership setting."

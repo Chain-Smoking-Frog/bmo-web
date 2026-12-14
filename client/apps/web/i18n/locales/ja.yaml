@@ -1269,6 +1269,8 @@ hardware:
     no_machine: そのデバイスはありません。
     no_node: そのノードはありません。
     node_leave_refused: ハブが切断を受け付けなかったため、ノードを削除しませんでした。この PC の jake がハブに接続されているか確認してください。
+    node_name: ノード名は1行、{most}文字以内で入力してください。
+    node_name_taken: 同じ名前のノードがすでにあります。
     node_remove_failed: ノードを削除できませんでした。
     ownership_failed: 所有を変更できませんでした。
     ownership_refused: ノードサービスがこの所有設定を受け付けませんでした。

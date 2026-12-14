@@ -1,4 +1,5 @@
 import { HISTORY_SPANS, LIVE_CHART_SECONDS, LIVE_KEEP_SECONDS, measures, seriesKey } from "#shared/hardware";
+import { NODE_NAME_MOST } from "#shared/person-machine";
 import { wording } from "#shared/wording";
 
 import { unitFetch } from "./units";
@@ -24,6 +25,13 @@ const NODE_CODES: Readonly<Record<string, string>> = {
 const OWNERSHIP_CODES: Readonly<Record<string, string>> = {
   "not-found": "hardware.error.no_node",
   "bad-field": "hardware.error.ownership_refused"
+};
+
+// Its refusals of a node's label.
+const LABEL_CODES: Readonly<Record<string, string>> = {
+  "not-found": "hardware.error.no_node",
+  "label-taken": "hardware.error.node_name_taken",
+  "bad-field": "hardware.error.node_name"
 };
 
 interface Page<T> {
@@ -157,12 +165,14 @@ export async function changeNodeOwnership(name: string, change: NodeOwnershipCha
 }
 
 /** A node shown by another label from now on; refused `label-taken` where another node reads alike with it. */
-export async function labelNode(name: string, label: string): Promise<void> {
-  await unitFetch<NodeAnswer>(UNIT, `/nodes/${encodeURIComponent(name)}`, {
+export async function labelNode(name: string, label: string): Promise<MonitorNode> {
+  const answer = await unitFetch<NodeAnswer>(UNIT, `/nodes/${encodeURIComponent(name)}`, {
     method: "PATCH",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ label })
-  }, { passStatus: [404, 409, 422] });
+  }, { codes: LABEL_CODES, passStatus: [404, 409, 422], refusal: (body) => ({ ...body, most: NODE_NAME_MOST }) });
+
+  return monitorNodeOf(answer);
 }
 
 /** A node taken off the list; with `leave`, a hub node's agent is first sent a leave through its hub, so it uninstalls

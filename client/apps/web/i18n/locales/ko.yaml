@@ -1278,6 +1278,8 @@ hardware:
     no_machine: 그런 기기가 없습니다.
     no_node: 그런 노드가 없습니다.
     node_leave_refused: 허브가 연결 끊기를 받지 않아 노드를 삭제하지 않았습니다. 이 PC의 jake가 허브에 붙어 있는지 확인하세요.
+    node_name: 노드 이름은 한 줄, {most}자 이내로 입력해 주세요.
+    node_name_taken: 같은 이름의 노드가 이미 있습니다.
     node_remove_failed: 노드를 삭제하지 못했습니다.
     ownership_failed: 소유를 변경하지 못했습니다.
     ownership_refused: 노드 서비스가 이 소유 설정을 받지 않았습니다.

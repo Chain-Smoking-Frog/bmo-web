@@ -33,6 +33,12 @@ const node = standIn("NODE", (one) => {
   }
 
   if (one.method === "PATCH" && path === "/nodes/node-b") {
+    if (one.body?.label === "Node A") return answer({ code: "label-taken", error: "another node reads alike" }, 409);
+    if (String(one.body?.label).includes("\t")) return answer({ code: "bad-field", field: "label", error: "label holds a control character" }, 422);
+    if (one.body?.label !== undefined) {
+      return answer({ name: "node-b", label: one.body.label, kind: "hub", thisMachine: false, state: "disconnected", tone: "bad", ownership: "personal", account: "7" });
+    }
+
     if (one.body?.account === "seven") return answer({ code: "bad-field", field: "account", error: "account must be a decimal number" }, 422);
 
     return answer({ name: "node-b", label: "Node B", kind: "hub", thisMachine: false, state: "disconnected", tone: "bad", ownership: one.body?.ownership, account: one.body?.account ?? null });
@@ -122,6 +128,7 @@ const tracking = await routeOf<{ machine: string; on: boolean }>(import("../../.
 const cards = await routeOf<CardsState>(import("../../../apps/web/server/api/cards/state.get"));
 const removal = await routeOf<null>(import("../../../apps/web/server/api/nodes/[name].delete"));
 const ownership = await routeOf<MonitorNode>(import("../../../apps/web/server/api/nodes/[name].patch"));
+const labelling = await routeOf<MonitorNode>(import("../../../apps/web/server/api/nodes/[name]/label.put"));
 const cardEvents = await routeOf<Response>(import("../../../apps/web/server/api/cards/events.get"));
 
 describe("the machines", () => {
@@ -208,6 +215,41 @@ describe("a node's ownership", () => {
 
     expect(shapeless.status).toBe(400);
     expect(shapeless.message).toBe(wording("hardware.error.ownership_shape"));
+    expect(node.asked.length).toBe(asks);
+  });
+});
+
+describe("a node's label", () => {
+  test("is written to the node service trimmed, which answers the node as the monitor reads it", async () => {
+    const saved = await asked(labelling, { params: { name: "node-b" }, body: { label: "  Desk PC " } });
+
+    expect(node.asked.at(-1)).toMatchObject({ method: "PATCH", path: "/nodes/node-b", body: { label: "Desk PC" } });
+    expect(saved.answer).toEqual({ name: "node-b", label: "Desk PC", kind: "hub", thisMachine: false, connected: false, state: "disconnected", tone: "bad", ownership: "personal", account: "7", monitored: false });
+  });
+
+  test("says the node service's refusal in the pack's words", async () => {
+    const taken = await asked(labelling, { params: { name: "node-b" }, body: { label: "Node A" } });
+
+    expect(taken).toMatchObject({ status: 409, message: wording("hardware.error.node_name_taken") });
+
+    const unfit = await asked(labelling, { params: { name: "node-b" }, body: { label: "Desk\tPC" } });
+
+    expect(unfit).toMatchObject({ status: 422, message: wording("hardware.error.node_name", { most: "48" }) });
+
+    const missing = await asked(labelling, { params: { name: "gone" }, body: { label: "Desk PC" } });
+
+    expect(missing).toMatchObject({ status: 404, message: wording("hardware.error.no_node") });
+  });
+
+  test("is refused before the node service is asked where it is no one line of a name's length", async () => {
+    const asks = node.asked.length;
+
+    for (const label of ["   ", "Desk\nPC", "n".repeat(49), 7]) {
+      const refused = await asked(labelling, { params: { name: "node-b" }, body: { label } });
+
+      expect(refused).toMatchObject({ status: 400, message: wording("hardware.error.node_name", { most: "48" }) });
+    }
+
     expect(node.asked.length).toBe(asks);
   });
 });

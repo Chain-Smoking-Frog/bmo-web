@@ -1269,6 +1269,8 @@ hardware:
     no_machine: 没有该设备。
     no_node: 没有该节点。
     node_leave_refused: 中心未接受断开请求，因此未删除节点。请确认此 PC 上的 jake 已接入中心。
+    node_name: 节点名称为一行，最多 {most} 个字符。
+    node_name_taken: 已有同名节点。
     node_remove_failed: 无法删除节点。
     ownership_failed: 无法更改归属。
     ownership_refused: 节点服务未接受此归属设置。
