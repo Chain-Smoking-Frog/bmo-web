@@ -3878,6 +3878,8 @@ archive and this week's tokens remain. That is all that can actually be known th
     they may read alone: the administrator every run, anyone else the runs of agents filed under their own account. A
     job's run reads its source and its item's number, an ask its line, each with how long it has been at it, and an
     agent carrying several runs stands the earliest with how many beside it. A run whose job waits reads as waiting.
+    A run let in on a seat whose place is not `todo` works for a queue apart: neither this column nor the sidebar
+    shows it, and a role's count of runs leaves it out.
   - **A supervisor** takes no slot, so what it is doing is read from the receiver's live picture the console's stream
     already holds: the rooms a turn of it runs in now, a turn naming no speaker being the default answerer's. Until the
     stream has handed that picture, and until the runs have first been read, the cell holds a dash.
@@ -7503,6 +7505,8 @@ Four bounds keep it from growing forever.
   no other: the board, its lines and its items narrowed to them by the console's server, no turn in the testbed's
   queue and no other item's notes. What they may do on an item stays what their sections open, and they mark the
   checks of their own items done, one or all at once (`POST /api/todos/checks`, 「The side panel」).
+- **The panel holds no project's work.** An item filed under a `project:` scope stands on none of its lists, counts
+  or note choices.
 - After login, the same TODO panel stands on the right of every page. Being in the common layout, moving pages keeps
   the open item, search and scroll state. On a narrow screen it becomes a drawer opened by each page's top-bar
   「TODO 열기」 button. The drawer stands right after the app rather than at the page's end, so a menu or a dialog

@@ -1,6 +1,6 @@
 import { gateOrderView } from "../utils/gate";
 import { receiver, receiverCall } from "../utils/receiver";
-import { repositorySummary, roleSummary, roleViewsOf, slotRunsOf, supervisorRooms, supervisorSummary } from "../utils/agent-list";
+import { onConsoleSeat, repositorySummary, roleSummary, roleViewsOf, slotRunsOf, supervisorRooms, supervisorSummary } from "../utils/agent-list";
 import { agentOwners, listedRole, listedRows, listedRuns, listedSupervisors } from "../utils/agent-ownership";
 import { readableRooms } from "../utils/room-reach";
 import { withRunRooms } from "../utils/run-rooms";
@@ -40,7 +40,10 @@ export default defineEventHandler(async (event): Promise<AgentList> => {
       readableRooms(event).catch((): ReadonlySet<number> => new Set())
     ]);
     const supervisors = { items: listedSupervisors(every.items, reader) };
-    const runs = await withRunRooms(listedRuns(slotRunsOf(slots), agentOwners(every.items, roles.roles), reader));
+    const slotRuns = slotRunsOf(slots);
+    const runs = await withRunRooms(listedRuns(slotRuns.filter(onConsoleSeat), agentOwners(every.items, roles.roles), reader));
+    // The agency counts a role's runs over every place, so those the lists leave out come off its count.
+    const elsewhere = slotRuns.filter((run) => !onConsoleSeat(run));
     // The rooms each supervisor answers, as the receiver names them, and the rooms its turns went into, as the agency's
     // run ledger names them, read for each one; a list that does not answer leaves its part empty.
     const [answered, spoken] = await Promise.all([
@@ -69,7 +72,11 @@ export default defineEventHandler(async (event): Promise<AgentList> => {
       reachable: true,
       agents: [
         ...supervisors.items.map((supervisor) => supervisorSummary(supervisor, held.get(supervisor.name) ?? [], named)),
-        ...roles.roles.map((role) => roleSummary(listedRole(role, reader), runs)),
+        ...roles.roles.map((role) => {
+          const running = Math.max(0, role.running - elsewhere.filter((run) => run.role === role.name).length);
+
+          return roleSummary({ ...listedRole(role, reader), running }, runs);
+        }),
         ...listedRows(repositories.items, reader).map(repositorySummary)
       ],
       roles: roleViewsOf(roles.roles),

@@ -12,15 +12,15 @@ describe("the slots' runs", () => {
     expect(
       slotRunsOf({
         items: [
-          { role: "role-a", runs: [{ role: "role-a", path: "/srv/a", provider: "codex", model: "model-a", source: "job", since: 5, agent: "role-a-01", session: "session-a", runName: "run-a", jobId: 7, title: "Title A" }] },
+          { role: "role-a", runs: [{ role: "role-a", path: "/srv/a", provider: "codex", model: "model-a", source: "job", since: 5, agent: "role-a-01", place: "project-3", session: "session-a", runName: "run-a", jobId: 7, title: "Title A" }] },
           { role: "role-b", runs: [{ path: null }] },
           { role: "role-c" },
           "nonsense"
         ]
       })
     ).toEqual([
-      { role: "role-a", path: "/srv/a", provider: "codex", model: "model-a", source: "job", since: 5, session: "session-a", runName: "run-a", jobId: 7, title: "Title A", agent: "role-a-01", roomId: null },
-      { role: "role-b", path: null, provider: null, model: null, source: null, since: null, session: null, runName: null, jobId: null, title: null, agent: null, roomId: null }
+      { role: "role-a", path: "/srv/a", provider: "codex", model: "model-a", source: "job", since: 5, session: "session-a", runName: "run-a", jobId: 7, title: "Title A", agent: "role-a-01", seatPlace: "project-3", roomId: null },
+      { role: "role-b", path: null, provider: null, model: null, source: null, since: null, session: null, runName: null, jobId: null, title: null, agent: null, seatPlace: null, roomId: null }
     ]);
   });
 

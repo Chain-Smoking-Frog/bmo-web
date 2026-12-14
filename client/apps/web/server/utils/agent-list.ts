@@ -153,10 +153,16 @@ export function slotRunsOf(answer: unknown): RoleSlotRun[] {
             jobId: count(run.jobId),
             title: text(run.title),
             agent: text(run.agent),
+            seatPlace: text(run.place),
             roomId: null
           }];
     });
   });
+}
+
+/** Whether a run stands on the console's running lists: one let in on a seat of the `todo` place or of none. */
+export function onConsoleSeat(run: RoleSlotRun): boolean {
+  return run.seatPlace === null || run.seatPlace === "todo";
 }
 
 /** The roles with the bundles each gives, each bundle in the pack's words, for the screens that list them. */

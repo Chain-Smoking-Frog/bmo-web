@@ -291,6 +291,26 @@ describe("the lists each item stands in", () => {
     expect(board.queue.find((one) => one.id === 7)).toMatchObject({ approved: false, awaitingApproval: false });
   });
 
+  test("an item filed under a project's scope stands on no list, in no row read by number and among no note to raise from", async () => {
+    const unfinished = { unfinished: "one thing is left" };
+
+    stand([
+      item(1, { scope: "7" }),
+      item(2, { scope: "project:3" }),
+      item(3, { state: "done", scope: "project:3", labels: unfinished }),
+      item(4, { state: "done", labels: unfinished })
+    ]);
+
+    const board = await readTodoBoard();
+
+    expect(ids(board.queue)).toEqual([1]);
+    expect(ids(board.done)).toEqual([4]);
+    expect(board.doneTotal).toBe(1);
+    expect(board.standing).toMatchObject({ queue: 1 });
+    expect((await readBoardRows([1, 2, 3])).map((row) => row.item.id)).toEqual([1]);
+    expect(ids(await readStandingNotes())).toEqual([4]);
+  });
+
   test("an item held until its merged commit's batch deployment stands in the queue as waiting, its phase read", async () => {
     stand([item(33, { state: "held", labels: { "hold-after-deploy": "def456" } })]);
     stands(33, "awaiting-deploy", { commit: "def456", waitingCommits: [{ repository: null, commit: "def456" }] });

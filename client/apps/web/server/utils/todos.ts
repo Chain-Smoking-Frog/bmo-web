@@ -37,6 +37,9 @@ export function doneLimit(value: unknown): number {
   return Number.isInteger(asked) && asked > 0 ? Math.min(asked, DONE_MAX) : DONE_PAGE_SIZE;
 }
 
+// An item filed under a project's scope is worked in that project's own queue and stands on no list of the board.
+const onBoard = (item: Item): boolean => !item.scope?.startsWith("project:");
+
 const seconds = (ms: number | null | undefined): number | null => (ms === null || ms === undefined ? null : Math.floor(ms / 1000));
 
 /** Every item, a page at a time, in the queue's order, narrowed as bmo-job's `GET /items` narrows them. */
@@ -910,7 +913,7 @@ export async function readBoardRows(ids: readonly number[], account: number | nu
     jobsUnderWay(),
     readPlaces(ids)
   ]);
-  const page = account === null ? read : { ...read, items: read.items.filter((item) => itemOfAccount(item.labels, account)) };
+  const page = { ...read, items: read.items.filter((item) => onBoard(item) && (account === null || itemOfAccount(item.labels, account))) };
   const [all, raised] = await Promise.all([mergesAmong(page.items), readRaisedLines()]);
   const reported = page.items.filter((item) => listOf(item, all, places) === "done" || listOf(item, all, places) === "held");
   const rows = await boardRows(page.items, reported, underWay, all, raised, places);
@@ -941,7 +944,7 @@ export async function readTodoBoard(
     jobsUnderWay(),
     awaitingItems(conditions)
   ]);
-  const items = account === null ? read : read.filter((item) => itemOfAccount(item.labels, account));
+  const items = read.filter((item) => onBoard(item) && (account === null || itemOfAccount(item.labels, account)));
   const all = byNumber(items);
   // Every item is in hand, so the lines raised from notes are found among them.
   const raised = raisedLinesAmong(items);
@@ -1006,7 +1009,7 @@ export async function readTodoBoard(
  * the TODO panel's section).
  */
 export async function readStandingNotes(): Promise<StandingNote[]> {
-  const items = await allItems();
+  const items = (await allItems()).filter(onBoard);
   const all = byNumber(items);
   const finished = items.filter((item) => isFinished(item, all)).sort((one, other) => other.id - one.id);
   const reports = await boardReports(finished);

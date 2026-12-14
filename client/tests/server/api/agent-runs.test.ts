@@ -51,10 +51,11 @@ standIn("AGENCY", (call) => {
           role: "coder",
           reserved: 1,
           runs: [
-            { role: "coder", agent: "agent-a", path: "/srv/repo-a", provider: null, model: null, source: "job", since: 1_700_000_000_000, session: null, runName: null, jobId: 91, title: null },
+            { role: "coder", agent: "agent-a", place: "todo", path: "/srv/repo-a", provider: null, model: null, source: "job", since: 1_700_000_000_000, session: null, runName: null, jobId: 91, title: null },
             { role: "coder", agent: "agent-b", path: "/srv/repo-b", provider: null, model: null, source: "job", since: 1_700_000_000_000, session: null, runName: null, jobId: 92, title: null },
             { role: "coder", agent: "agent-c", path: null, provider: null, model: null, source: "ask", since: 1_700_000_000_000, session: "session-c", runName: "ask-c", jobId: null, title: "Look into a thing" },
-            { role: "coder", agent: "agent-n", path: null, provider: null, model: null, source: "ask", since: 1_700_000_000_000, session: "session-n", runName: "ask-n", jobId: null, title: "Nobody's" }
+            { role: "coder", agent: "agent-n", path: null, provider: null, model: null, source: "ask", since: 1_700_000_000_000, session: "session-n", runName: "ask-n", jobId: null, title: "Nobody's" },
+            { role: "coder", agent: "agent-p", place: "project-3", path: "/srv/repo-a", provider: null, model: null, source: "job", since: 1_700_000_000_000, session: null, runName: null, jobId: 94, title: null }
           ]
         }
       ]
@@ -74,7 +75,8 @@ standIn("AGENCY", (call) => {
             { name: "agent-a", ownerAccount: String(ADMIN) },
             { name: "agent-b", ownerAccount: String(ADMIN) },
             { name: "agent-c", ownerAccount: "5" },
-            { name: "agent-n", ownerAccount: null }
+            { name: "agent-n", ownerAccount: null },
+            { name: "agent-p", ownerAccount: String(ADMIN) }
           ]
         }
       ],
@@ -127,6 +129,10 @@ describe("what each agent is doing now", () => {
     expect(runs["agent-c"]?.job).toBeNull();
     // The reservations the tab counts are still read beside the runs.
     expect((await asked(handler, {})).answer?.reservations).toEqual([{ role: "coder", reserved: 1 }]);
+  });
+
+  test("holds no run let in on a seat of another place than the console's own queue", async () => {
+    expect(Object.keys(byAgent(await runsOf())).sort()).toEqual(["agent-a", "agent-b", "agent-c"]);
   });
 
   test("fails where the read of the jobs fails, never standing runs whose waits it could not read", async () => {

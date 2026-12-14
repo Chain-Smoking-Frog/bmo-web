@@ -79,7 +79,7 @@ standIn("AGENCY", (call) => {
         {
           name: "worker", code: "worker", label: "Worker", prompt: null, description: null,
           bundles: [{ name: "graph.read", code: "graph-read", label: "Graph" }], line: "worker", agents: [...AGENTS("worker"), { ...AGENT("worker", "worker-other", String(OTHER)), model: "model-b" }],
-          maxConcurrent: 3, running: 1, waiting: 0, provider: "codex", waitingFor: null
+          maxConcurrent: 3, running: 2, waiting: 0, provider: "codex", waitingFor: null
         },
         {
           name: "role-x", code: "role-x", label: "Role X", prompt: null, description: null, bundles: [], line: "search", agents: AGENTS("role-x"),
@@ -120,7 +120,7 @@ standIn("AGENCY", (call) => {
   if (call.path.startsWith("/slots")) {
     return answer({
       items: [
-        { role: "worker", maxConcurrent: 3, active: 1, reserved: 0, waiting: 0, runs: [{ role: "worker", path: "/srv/repo-a", provider: "codex", model: "model-a", source: "job", since: 1_000, agent: "worker-01", runName: "run-a" }, { role: "worker", path: "/srv/repo-b", provider: "codex", model: "model-b", source: "job", since: 2_000, agent: "worker-other" }, { role: "worker", path: "/srv/repo-n", provider: "codex", model: "model-a", source: "job", since: 3_000, agent: "worker-nobodys" }] },
+        { role: "worker", maxConcurrent: 3, active: 1, reserved: 0, waiting: 0, runs: [{ role: "worker", path: "/srv/repo-a", provider: "codex", model: "model-a", source: "job", since: 1_000, agent: "worker-01", runName: "run-a" }, { role: "worker", path: "/srv/repo-b", provider: "codex", model: "model-b", source: "job", since: 2_000, agent: "worker-other" }, { role: "worker", path: "/srv/repo-n", provider: "codex", model: "model-a", source: "job", since: 3_000, agent: "worker-nobodys" }, { role: "worker", path: "/srv/repo-a", provider: "codex", model: "model-a", source: "job", since: 500, agent: "worker-01", place: "project-3" }] },
         { role: "role-x", maxConcurrent: 2, active: 0, reserved: 0, waiting: 0, runs: [] }
       ]
     });

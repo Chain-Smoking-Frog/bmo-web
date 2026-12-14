@@ -1876,6 +1876,8 @@ export interface RoleSlotRun {
   title: string | null;
   // The agent of the role the run was let in on; none where the agency names none.
   agent: string | null;
+  // The place of that agent's seat; none where the agency names none.
+  seatPlace: string | null;
   // The room the run ledger says the run works for, where it names one; read only where a list stands it.
   roomId: number | null;
 }
