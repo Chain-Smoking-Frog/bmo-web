@@ -9,8 +9,8 @@ import type { ClaudeAccountView, JobQuestion } from "../../apps/web/shared/types
 // The side panel (docs/web.md, 「The side panel」): its tabs stand over the TODO panel, the title bar's notices button
 // counts what waits on the owner and opens the panel on the tab as the reader left it — the choice kept across a close
 // and an open and a reload — a notice row is what a press on it reaches, the system's notices stand at the head of the
-// list, a row marked important stands first of its kind and stays marked, and a press on a link to a share page opens
-// that page in the artifacts tab instead of leaving the console. Read at 1280 pixels, where the panel stands beside
+// list, a row marked important stands first of its kind and stays marked, and a press on a link to a share page, or on
+// one marked to open there, opens that page in the artifacts tab instead of leaving the console. Read at 1280 pixels, where the panel stands beside
 // the page, and at 360 on a touch screen, where it is the drawer.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
@@ -87,7 +87,7 @@ afterAll(async () => {
 // account's kept important marks, and `refuse` makes the next write of them fail.
 interface Held {
   questions?: JobQuestion[];
-  accounts?: ClaudeAccountView[];
+  accounts?: Partial<ClaudeAccountView>[];
   important?: { kept: unknown; refuse: boolean };
 }
 
@@ -393,9 +393,58 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
     }, 120_000);
   }
 
+  for (const one of CASES) {
+    test(`opens a link marked for it in the artifacts tab, its page framed bare, and follows an unmarked one, ${one.width}px wide`, async () => {
+      const context = await open(one.width, one.height);
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/`, { waitUntil: "load" });
+        await stood(page);
+        // Two links of the test's own to a screen a unit brings, one marked to open in the side panel.
+        await page.evaluate((base) => {
+          for (const [name, top] of [["marked-link", "40%"], ["plain-link", "60%"]] as const) {
+            const link = document.createElement("a");
+
+            link.href = `${base}/screen-a`;
+            link.textContent = name;
+            link.dataset.testLink = name;
+            if (name === "marked-link") link.setAttribute("data-opens-side", "");
+            link.style.cssText = `position: fixed; left: 8px; top: ${top}; z-index: 100000`;
+            document.body.append(link);
+          }
+        }, origin!);
+        await page.locator('[data-test-link="marked-link"]').dispatchEvent("click", { button: 0 });
+
+        const frame = page.locator('iframe[title="marked-link"]').last();
+
+        await frame.waitFor({ state: "attached", timeout: 20_000 });
+        expect(await frame.getAttribute("src")).toBe(`${origin}/screen-a?embed=1`);
+        await page.locator('[role="tab"][aria-selected="true"]:visible', { hasText: "Artifacts" }).last().waitFor({ timeout: 20_000 });
+        expect(page.url()).not.toContain("screen-a");
+
+        // The framed screen stands bare in its page area, offered the console's bar, which the bare page draws none of.
+        const framed = page.frameLocator('iframe[title="marked-link"]').last();
+
+        await framed.locator('[data-console-bundle] [data-screen-row="screen-a"]').waitFor({ timeout: 60_000 });
+        expect(await framed.locator("[data-title-bar], [data-slot='sidebar']").count()).toBe(0);
+
+        const inside = page.frames().find((held) => held.url().endsWith("/screen-a?embed=1"))!;
+
+        expect(await inside.evaluate(() => Reflect.get(globalThis, "__screenMounts"))).toEqual([{ screen: "screen-a", offered: true, bar: false }]);
+
+        await page.locator('[data-test-link="plain-link"]').dispatchEvent("click", { button: 0 });
+        await page.waitForURL(`${origin}/screen-a`, { timeout: 60_000 });
+      } finally {
+        await context.close();
+      }
+    }, 180_000);
+  }
+
   test("shows the drawer's notices when the accounts come in an unexpected shape, 360px wide", async () => {
     // An account service that answers no node token field at all.
-    const older = { ...ENDING, nodeToken: undefined } as unknown as ClaudeAccountView;
+    const older: Partial<ClaudeAccountView> = { ...ENDING, nodeToken: undefined };
     const context = await open(360, 780, Promise.resolve(), { accounts: [older] });
 
     try {

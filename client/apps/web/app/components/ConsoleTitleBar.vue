@@ -6,7 +6,7 @@
        name. The bar is the container its parts fold by: short, under 48rem of its own width, they fold their words
        away, whatever the screen's width. In the desktop app's window the bar is the window's drag region, what is
        pressable in it staying pressable (「The desktop app's window」). -->
-  <UDashboardNavbar class="@container/title-bar" :title="props.title" :icon="props.icon" :ui="props.ui" data-title-bar>
+  <UDashboardNavbar class="@container/title-bar" :title="props.title" :icon="props.icon" :toggle="props.toggle" :ui="props.ui" data-title-bar>
     <template v-if="$slots.leading" #leading="scope">
       <slot name="leading" v-bind="scope" />
     </template>
@@ -30,10 +30,12 @@ import { measureTitleBar, useTitleBarTarget } from "~/domain/title-bar";
 interface Props {
   title?: string;
   icon?: string;
+  /** Whether the bar draws the sidebar's toggle, which a page drawn with no sidebar turns off. */
+  toggle?: boolean;
   ui?: Record<string, string>;
 }
 
-const props = withDefaults(defineProps<Props>(), { title: undefined, icon: undefined, ui: undefined });
+const props = withDefaults(defineProps<Props>(), { title: undefined, icon: undefined, toggle: true, ui: undefined });
 const place = useTemplateRef<HTMLElement>("place");
 const app = useDesktopApp();
 const target = useTitleBarTarget();

@@ -425,18 +425,21 @@ console page. No answer says which framework drew it. Strict transport is the re
 - **A relayed answer whose unit sets no policy may be framed by the console alone.** It carries
   `frame-ancestors 'self'` in place of `'none'`, since a bundle's screen frames what its unit serves — a
   document's preview, a hosted page — and no other site may.
-- **A room's page asked embedded may be framed by the console alone.** `/rooms/{room}?embed=1` carries
-  `frame-ancestors 'self'` in place of `'none'`, so a bundle's screen shows a room beside its own (「A room
-  embedded」); every other page, the same page asked plainly among them, stays `'none'`.
+- **A page asked embedded may be framed by the console alone.** Any address asked with `embed=1` carries
+  `frame-ancestors 'self'` in place of `'none'`, so a bundle's screen shows a room beside its own and the side panel
+  shows a console page (「A room embedded」); the same page asked plainly stays `'none'`.
 
 ### A room embedded
 
-- **A room's page asked with `embed=1` is drawn bare,** for a bundle's screen to frame beside its own: the
-  conversation, its bars and its input as the room's page draws them, with no sidebar, no TODO panel, no question
-  bar and no title bar actions of the shell. Who may read the room is judged as for the page asked plainly.
+- **Any console page asked with `embed=1` is drawn bare,** for the console's own page to frame: the page alone, with
+  no sidebar, no TODO panel, no question bar and no title bar actions of the shell. A bundle's screen stands in its
+  page area there and is offered the console's title bar, so it draws none of its own. Who may read the page is
+  judged as for the page asked plainly.
+- **An embedded room keeps its bars and input** as the room's page draws them, with no sidebar toggle. Asked with
+  `back=1` too, its bar begins with a back button, which posts `{ kind: "bmo-room-back" }` to the window framing it.
 - **What it leads elsewhere opens in the console's own window.** A press on a link to another console page inside
-  the embedded room opens that page in the window the bundle's screen stands in, never inside the frame; a link to
-  a share page is handed to that window, which opens it in its side panel (「The side panel」).
+  an embedded page opens that page in the window the frame stands in, never inside the frame; a link to a share
+  page is handed to that window, which opens it in its side panel (「The side panel」).
 
 **Once the multi-user model is in force, the sign-in is the account service's**
 (`docs/accounts.md`).
@@ -7456,8 +7459,10 @@ Four bounds keep it from growing forever.
   device shows a press made there once it is reloaded.
 - **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
   the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A
-  share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded room does. Its head copies
+  share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded page does. Its head copies
   the page's address and opens the page in a new tab; a link marked `data-leaves-side` is left to the browser.
+- **A link marked `data-opens-side` to an address of the console opens in this tab the same way,** its page framed
+  bare with `embed=1` (「A room embedded」), while the head copies and opens the plain address.
 - **The artifacts tab keeps a width of its own:** half the window until it is dragged, then as dragged, kept in the
   browser apart from the width the notices and TODO share, from 360 pixels to all of the window but 360.
 - **A screen a unit brings may lend the panel tabs of its own** under the key `bmo-console-side-panel` (bmo-ui's

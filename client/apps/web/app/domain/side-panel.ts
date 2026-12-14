@@ -143,7 +143,7 @@ export function useOwnerNotices(t: Translate): OwnerNotices {
   };
 }
 
-/** The share page the artifacts tab shows, none before one is opened. */
+/** The page the artifacts tab shows, a share page or a marked link's, none before one is opened. */
 export function useSideShare() {
   return useState<{ href: string; title: string } | null>("side-share", () => null);
 }
@@ -172,8 +172,24 @@ export const SHARE_MESSAGE = "bmo-share-page";
  * such as one that opens the page in a new tab. */
 export const SHARE_LEAVES_SIDE = "data-leaves-side";
 
-/** A press on a link to a share page anywhere in the console opens it in the artifacts tab, the drawer opened for it
- * where the side panel is not beside the page; so does one an embedded room hands up. */
+/** The attribute that marks a link to another of the console's addresses to open in the side panel rather than go
+ * there, as a document a screen lists does. */
+export const OPENS_IN_SIDE = "data-opens-side";
+
+/** The address the artifacts tab frames: a share page as it stands, any other console page asked embedded. */
+export function framedInSide(href: string, origin: string, base: string): string {
+  if (sharePage(href, origin, base)) return href;
+
+  const url = new URL(href, origin);
+
+  url.searchParams.set("embed", "1");
+
+  return url.href;
+}
+
+/** A press on a link to a share page anywhere in the console, or on a link marked to open in the side panel, opens it
+ * in the artifacts tab, the drawer opened for it where the side panel is not beside the page; so does a share page an
+ * embedded room hands up. */
 export function useShareLinksInSide(openDrawer: () => void): void {
   const share = useSideShare();
   const tab = useSideTab();
@@ -199,7 +215,11 @@ export function useShareLinksInSide(openDrawer: () => void): void {
 
     const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
 
-    if (link === null || link.hasAttribute(SHARE_LEAVES_SIDE) || !sharePage(link.href, window.location.origin, base)) return;
+    if (link === null || link.hasAttribute(SHARE_LEAVES_SIDE)) return;
+
+    const marked = link.hasAttribute(OPENS_IN_SIDE) && link.origin === window.location.origin;
+
+    if (!marked && !sharePage(link.href, window.location.origin, base)) return;
 
     event.preventDefault();
     open(link.href, link.textContent?.trim() || link.href);

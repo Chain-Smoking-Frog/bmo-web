@@ -38,6 +38,7 @@
                the button itself cuts the name short. -->
           <ConsoleTitleBar
             :title="title"
+            :toggle="!embedded"
             :ui="{ root: 'border-b-0', title: 'min-w-0 overflow-visible!' }"
           >
             <!-- The room's picture opens whole when pressed, as a face beside a bubble does; a room
@@ -48,6 +49,11 @@
                  own on every room: its tooltip says it in words, and it opens the room's people, each with their own
                  (docs/web.md, 「Presence and typing」). Its press reaches a little past the dot, so a finger finds it. -->
             <template #leading>
+              <!-- An embedded room asked for a way back hands the press to the window framing it (docs/web.md,
+                   「A room embedded」). -->
+              <UTooltip v-if="backAsked" :text="$t('common.action.back')">
+                <UButton icon="i-material-symbols-arrow-back" color="neutral" variant="ghost" :aria-label="$t('common.action.back')" data-room-back @click="handBack" />
+              </UTooltip>
               <span class="relative me-2 flex shrink-0" data-room-mark>
                 <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
                 <ProfilePhoto :face="roomAvatar" :name="title" size="2xs" />
@@ -512,6 +518,7 @@ import { useHeldRoomList, useNewestReads } from "~/domain/room-list";
 import { moveRoomDraft, useComposerCall } from "~/domain/drafts";
 import { carriedBox, carryBox, movedRoom, roomMissing, roomMovedTo } from "~/domain/room-move";
 import { removedRoom } from "~/domain/room-removal";
+import { ROOM_BACK_MESSAGE, asksBack, asksEmbedded } from "~/domain/room-embed";
 import { copyText } from "~/domain/copy";
 import { bodyOf, copyChipsOf, messageRef, reportOf } from "~/domain/room-copy";
 import { failureText } from "bmo-ui/app/domain/errors";
@@ -643,6 +650,13 @@ const access = useSectionAccess();
 const accessReady = useSectionAccessReady();
 
 const chatId = Number(route.params.chatId);
+const embedded = asksEmbedded(route.query.embed);
+const backAsked = embedded && asksBack(route.query.back);
+
+function handBack(): void {
+  window.parent.postMessage({ kind: ROOM_BACK_MESSAGE }, window.location.origin);
+}
+
 const roomFeed = useRoomFeed(t, chatId, () => void followMove());
 
 const { data: listedRooms, status: roomsStatus } = useHeldRoomList();

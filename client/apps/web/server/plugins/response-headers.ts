@@ -1,6 +1,6 @@
 import { getRequestURL, removeResponseHeader, setResponseHeader, setResponseHeaders } from "h3";
 
-import { embeddedRoomPage } from "../../app/domain/room-embed";
+import { asksEmbedded } from "../../app/domain/room-embed";
 import { shareAddressOf } from "../utils/share-heads";
 
 import type { H3Event } from "h3";
@@ -16,9 +16,8 @@ export const CONSOLE_HEADERS = {
   "content-security-policy": "frame-ancestors 'none'"
 } as const;
 
-/** The framing an embedded room's page and a share page carry, which the console alone may frame (docs/web.md,
- * 「Access」). */
-export const EMBEDDED_ROOM_FRAMING = "frame-ancestors 'self'";
+/** The framing an embedded page and a share page carry, which the console alone may frame (docs/web.md, 「Access」). */
+export const EMBEDDED_FRAMING = "frame-ancestors 'self'";
 
 // A request's path read under the console's base path.
 function underBase(url: URL, base: string): string {
@@ -27,10 +26,9 @@ function underBase(url: URL, base: string): string {
   return root !== "" && url.pathname.startsWith(`${root}/`) ? url.pathname.slice(root.length) : url.pathname;
 }
 
-/** Whether a request asks a room's page embedded (docs/web.md, 「A room embedded」), its path read under the
- * console's base path. */
-export function embeddedRoom(url: URL, base: string): boolean {
-  return embeddedRoomPage(underBase(url, base), url.searchParams.getAll("embed"));
+/** Whether a request asks a page embedded (docs/web.md, 「A room embedded」). */
+export function embeddedPageAsked(url: URL): boolean {
+  return asksEmbedded(url.searchParams.getAll("embed"));
 }
 
 /** Whether a request asks a share page, which the side panel's artifacts tab frames (docs/web.md, 「The side
@@ -45,13 +43,13 @@ function consoleBase(): string {
 }
 
 /** Sets the console's lines on an answer as its request arrives, so a line the route sets after — a relayed unit's
- * own — stands in place of the console's; an embedded room's page may be framed by the console. */
+ * own — stands in place of the console's; an embedded page may be framed by the console. */
 export function standConsoleHeaders(event: H3Event): void {
   setResponseHeaders(event, CONSOLE_HEADERS);
 
   const url = getRequestURL(event);
 
-  if (embeddedRoom(url, consoleBase()) || sharePageAsked(url, consoleBase())) setResponseHeader(event, "content-security-policy", EMBEDDED_ROOM_FRAMING);
+  if (embeddedPageAsked(url) || sharePageAsked(url, consoleBase())) setResponseHeader(event, "content-security-policy", EMBEDDED_FRAMING);
 }
 
 /** Takes off the name of the framework that drew an answer, which the page renderer sets as it draws. */

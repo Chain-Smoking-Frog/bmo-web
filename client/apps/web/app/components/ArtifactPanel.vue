@@ -1,5 +1,6 @@
 <template>
-  <!-- A share page a link opened, read beside the conversation it came from; the page is the unit's own. -->
+  <!-- A page a link opened, read beside what it came from: a share page, the unit's own, or a console page drawn
+       bare (docs/web.md, 「The side panel」). -->
   <div class="flex min-h-0 flex-1 flex-col">
     <p v-if="share === null" class="p-4 text-sm text-muted">{{ $t("side.status.no_artifact") }}</p>
     <template v-else>
@@ -31,7 +32,7 @@
           />
         </UTooltip>
       </div>
-      <iframe :key="share.href" :src="share.href" :title="share.title" class="min-h-0 w-full flex-1 border-0" />
+      <iframe :key="share.href" :src="framed" :title="share.title" class="min-h-0 w-full flex-1 border-0" />
     </template>
   </div>
 </template>
@@ -40,7 +41,7 @@
 import { useIsland } from "bmo-ui/app/domain/island";
 
 import { copyText } from "~/domain/copy";
-import { SHARE_LEAVES_SIDE, useSideShare } from "~/domain/side-panel";
+import { SHARE_LEAVES_SIDE, framedInSide, useSideShare } from "~/domain/side-panel";
 
 // `back` gives the head a way back, for a share read over the list of the lent tab it was opened from.
 const props = defineProps<{ back?: boolean }>();
@@ -49,6 +50,8 @@ const emit = defineEmits<{ back: [] }>();
 const share = useSideShare();
 const { t } = useI18n();
 const island = useIsland(t);
+const base = useRuntimeConfig().app.baseURL;
+const framed = computed(() => (share.value === null ? undefined : framedInSide(share.value.href, window.location.origin, base)));
 
 // The address the head stands for is put on the clipboard, and the island says whether it went there.
 async function copyAddress(): Promise<void> {

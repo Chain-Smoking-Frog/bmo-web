@@ -1,7 +1,8 @@
 <template>
-  <!-- A room's page as a bundle's screen frames it (docs/web.md, 「A room embedded」): the page alone, with none of
-       the shell around it, and a link to any other console page opened in the window the frame stands in. -->
-  <UDashboardGroup :style="SCREEN_FRAME" v-bind="SIDEBAR_GROUP" @click.capture="leave">
+  <!-- A page asked embedded (docs/web.md, 「A room embedded」): the page alone, with none of the shell around it, and
+       a link to any other console page opened in the window the frame stands in. A bundle's screen stands in its page
+       area here too, which its variant rules are held to. -->
+  <UDashboardGroup :style="SCREEN_FRAME" v-bind="{ ...SIDEBAR_GROUP, ...area }" @click.capture="leave">
     <slot />
   </UDashboardGroup>
 </template>
@@ -10,11 +11,17 @@
 import { useRoute } from "vue-router";
 
 import { SCREEN_FRAME } from "bmo-ui/app/domain/screen";
+import { useBundleArea } from "../domain/console-screens";
 import { SIDEBAR_GROUP } from "../domain/sidebar-width";
 import { SHARE_MESSAGE, sharePage } from "../domain/side-panel";
+import { provideConsoleTitleBar } from "../domain/title-bar";
 
 const route = useRoute();
 const base = useRuntimeConfig().app.baseURL;
+const area = useBundleArea();
+
+// A bundle's screen asking for the console's title bar draws none of its own, and none stands here.
+provideConsoleTitleBar();
 
 // A press on a link to another console page opens it in the window the frame stands in, a share page in the side
 // panel of the console framing the room; one within this room, or to another site, goes as the link says.

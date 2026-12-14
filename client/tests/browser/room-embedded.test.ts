@@ -7,8 +7,9 @@ import type { Browser, Page } from "playwright-core";
 import type { ArchivedMessage } from "../../apps/web/shared/types";
 
 // A room embedded (docs/web.md, 「A room embedded」): a room's page asked with `embed=1` stands bare — its conversation
-// and its input, with no sidebar of the shell — inside a frame of the console's own page, and the same page asked
-// plainly stands in the shell. A page of another site may frame neither, and the console frames no other page.
+// and its input, with no sidebar of the shell and no toggle for one — inside a frame of the console's own page, and the
+// same page asked plainly stands in the shell. Asked with `back=1` too, its bar begins with a back button, which hands
+// the press to the framing window. A page of another site may frame neither.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
@@ -67,6 +68,46 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
 
       await room.locator("textarea").first().waitFor();
       expect(await room.locator("#member, [data-slot='sidebar']").count()).toBe(0);
+      await page.close();
+    }
+  }, TEST_MS);
+
+  test("draws no sidebar toggle, and only when asked a back button that hands its press to the framing window", async () => {
+    const page = await signedIn(PHONE);
+    const toggle = "[data-title-bar] [data-slot='toggle']";
+
+    try {
+      await page.goto(`${origin}/rooms/${CHAT}`);
+      await page.locator(toggle).waitFor({ state: "attached" });
+
+      const room = page.frameLocator("#room");
+
+      await framing(page, `/rooms/${CHAT}?embed=1`);
+      await room.locator("[data-room-mark]").waitFor();
+      expect(await room.locator(toggle).count()).toBe(0);
+      expect(await room.locator("[data-room-back]").count()).toBe(0);
+
+      await framing(page, `/rooms/${CHAT}?embed=1&back=1`);
+      await page.evaluate(() =>
+        window.addEventListener("message", (event) => {
+          if (event.source === document.querySelector("iframe")?.contentWindow && event.origin === window.location.origin) Reflect.set(window, "handed", event.data);
+        })
+      );
+
+      const back = room.locator("[data-room-back]");
+
+      await back.waitFor();
+      expect(await room.locator(toggle).count()).toBe(0);
+      expect((await back.boundingBox())!.x).toBeLessThan((await room.locator("[data-room-mark]").boundingBox())!.x);
+
+      // A press made before the frame's app has stood is lost.
+      const frame = page.frames().find((one) => one.url().includes("back=1"))!;
+
+      await frame.waitForFunction(() => Reflect.get(document.querySelector("#__nuxt") ?? {}, "__vue_app__")?.$nuxt?.isHydrating === false);
+      await back.tap();
+      await page.waitForFunction(() => Reflect.get(window, "handed") !== undefined);
+      expect(await page.evaluate(() => Reflect.get(window, "handed"))).toEqual({ kind: "bmo-room-back" });
+    } finally {
       await page.close();
     }
   }, TEST_MS);

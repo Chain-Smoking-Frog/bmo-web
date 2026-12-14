@@ -1,9 +1,19 @@
-// A room's page, asked with `embed=1`, is the one console page a bundle's screen frames (docs/web.md, 「A room
-// embedded」).
+// A console page asked with `embed=1` stands bare in a frame of the console's own: a room's page a bundle's screen
+// frames, or a page the side panel frames (docs/web.md, 「A room embedded」).
 
-const ROOM_PAGE = /^\/rooms\/[^/]+\/?$/;
+/** The message an embedded room's back button hands the window framing it (docs/web.md, 「A room embedded」). */
+export const ROOM_BACK_MESSAGE = "bmo-room-back";
 
-/** Whether a route asks a room's page embedded. */
-export function embeddedRoomPage(path: string, embed: unknown): boolean {
-  return ROOM_PAGE.test(path) && (embed === "1" || (Array.isArray(embed) && embed.includes("1")));
+function set(value: unknown): boolean {
+  return value === "1" || (Array.isArray(value) && value.includes("1"));
+}
+
+/** Whether a query's `embed` asks a page embedded. */
+export function asksEmbedded(embed: unknown): boolean {
+  return set(embed);
+}
+
+/** Whether a query's `back` asks an embedded room for its back button. */
+export function asksBack(back: unknown): boolean {
+  return set(back);
 }
