@@ -52,6 +52,7 @@
             :only="placeOnly"
             :job="isWorker"
             :stepper="isWorker"
+            :stage-head="props.stageHead"
             :end="props.end"
           />
         </div>
@@ -88,9 +89,11 @@ interface Props {
   watch?: WatchView | null;
   // Whether the log opens at its end, the newest lines in view: a running job's, opened to follow it.
   end?: boolean;
+  // Whether the log stands the line of the job's stages: not where the screen that opened it draws the line itself.
+  stageHead?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { rooms: () => [], place: null, run: null, watch: null, end: false });
+const props = withDefaults(defineProps<Props>(), { rooms: () => [], place: null, run: null, watch: null, end: false, stageHead: true });
 const { t } = useI18n();
 
 // The watch's own countdowns are read against a clock that moves, and nothing else here depends on

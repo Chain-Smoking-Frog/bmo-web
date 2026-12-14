@@ -346,6 +346,7 @@
     :run="logRun"
     :rooms="rooms ?? []"
     end
+    :stage-head="false"
   />
 
   <!-- Words added to a row from its menu: the same added instructions the opened row adds. -->

@@ -319,7 +319,7 @@ describe.skipIf(!origin || !touchReady())("the TODO row menu's job log", () => {
     }
   }, 90_000);
 
-  test("opens a running job of several stages held on the stage under way, at 1280 and 360", async () => {
+  test("opens a running job of several stages as the job whole, with no stage line, at 1280 and 360", async () => {
     for (const [width, height] of [[1280, 900], [360, 780]] as const) {
       const context = await open(width, height, [RUN]);
       const asked: (string | null)[] = [];
@@ -348,8 +348,8 @@ describe.skipIf(!origin || !touchReady())("the TODO row menu's job log", () => {
         await mark.waitFor({ timeout: 15_000 });
         await mark.click();
         await page.getByText("fixture-job-line").waitFor({ state: "visible", timeout: 10_000 });
-        expect([...new Set(asked)]).toEqual(["2"]);
-        expect(await page.locator("[data-work-full-log]:visible").count()).toBe(1);
+        expect([...new Set(asked)]).toEqual([null]);
+        expect(await page.locator("[data-work-stages]").count()).toBe(0);
       } finally {
         await context.close();
       }

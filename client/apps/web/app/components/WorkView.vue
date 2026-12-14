@@ -99,8 +99,8 @@
     </div>
 
     <!-- The stages and what the job left, at the top of the body the log scrolls in. -->
-    <div v-if="(props.stepper && (stages.length > 0 || stagesPending || stagesFailed)) || $slots.result || selectedStage !== null" class="flex flex-col gap-4 px-4 pt-4 sm:px-6">
-      <section v-if="props.stepper && (stages.length > 0 || stagesPending || stagesFailed)" class="flex min-w-0 flex-col gap-1" data-work-stages>
+    <div v-if="standsStages || $slots.result || selectedStage !== null" class="flex flex-col gap-4 px-4 pt-4 sm:px-6">
+      <section v-if="standsStages" class="flex min-w-0 flex-col gap-1" data-work-stages>
         <div class="flex min-w-0 items-center gap-2">
           <h3 class="min-w-0 truncate text-sm font-medium text-muted">{{ $t("agents.title.work_stages") }}</h3>
           <div v-if="usingJobStages" class="ms-auto flex shrink-0 items-center gap-2">
@@ -201,13 +201,15 @@ interface Props {
   run?: string | null;
   // Whether the view stands the stepper of the job's stages, which a stage's own view does not.
   stepper?: boolean;
+  // Whether the view draws the line of those stages: not where the screen that opened it draws the line itself.
+  stageHead?: boolean;
   // Whether the view stands the job's own figures and work order, which a view of an agent with no jobs has none of.
   job?: boolean;
   // Whether the log opens at its end, the newest lines in view, whatever place it was opened at.
   end?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { place: null, live: () => [], only: null, run: null, stepper: false, job: true, end: false });
+const props = withDefaults(defineProps<Props>(), { place: null, live: () => [], only: null, run: null, stepper: false, stageHead: true, job: true, end: false });
 const { t } = useI18n();
 const slots = useSlots();
 
@@ -238,11 +240,18 @@ const usingJobStages = computed(() => jobStages.value.length >= 2);
 const stagesUnread = computed(() => stagesJobId.value !== null && !stagesAnswered.value);
 
 // What the reader pressed: a stage's number, or null for the job whole. Undefined while they have pressed neither,
-// and the view then holds the stage the work stands at and moves with it.
-const chosen = ref<number | null | undefined>(undefined);
+// and the view then holds the stage the work stands at and moves with it. With no stage line to press, the place alone
+// says which.
+function firstChoice(): number | null | undefined {
+  if (props.stageHead) return undefined;
+
+  return props.place !== null && "job" in props.place ? props.place.stage ?? null : null;
+}
+
+const chosen = ref(firstChoice());
 
 watch(stagesJobId, () => {
-  chosen.value = undefined;
+  chosen.value = firstChoice();
 });
 
 // The stage under way, else the last one the work has come to.
@@ -364,6 +373,8 @@ const stages = computed<Stage[]>(() => {
 const stagesPending = computed(
   () => stagesJobId.value !== null && stagesAsking.value && jobStages.value.length === 0 && (plan.value?.steps.length ?? 0) === 0
 );
+
+const standsStages = computed(() => props.stepper && props.stageHead && (stages.value.length > 0 || stagesPending.value || stagesFailed.value));
 
 const hasHead = computed(() => slots.order !== undefined || slots.result !== undefined || job.value !== null || (props.stepper && stages.value.length > 0));
 
