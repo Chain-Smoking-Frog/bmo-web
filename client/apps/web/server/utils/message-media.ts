@@ -1,3 +1,4 @@
+import { markWords, MEDIA_MARKS } from "#shared/text-marks";
 import { wording } from "#shared/wording";
 
 import { fileOut, messageFiles, playedKind } from "./media";
@@ -24,6 +25,9 @@ const OWN_NAME = "bmo:";
 // The head of the name a custom emoji's picture is kept under, its number after it: a file the words draw in place,
 // never the message's sticker.
 const EXPRESSION_NAME = "emoji-";
+
+// The file's name as the text's file or audio mark carries it; a sound's mark with a length alone names none.
+const NAMED_MARK = new RegExp(`^\\[${markWords([...MEDIA_MARKS.file, ...MEDIA_MARKS.audio])} (?!\\d+:\\d{2}\\])(.+?)(?: \\d+:\\d{2})?\\](?=\\s|$)`);
 
 /** Whether a message's page names any file the line would stand, so its files are worth asking for. */
 export function carriesFiles(files: readonly { kind: string }[]): boolean {
@@ -69,8 +73,15 @@ export interface MessageMedia {
   stickerEmoji: string | null;
 }
 
-/** A message's media, as the room screen draws it. `listedFiles` says whether the message's page named a file worth listing; without one its files are none. */
-export async function messageMedia(chatId: number, messageId: ExactMessageId, text: string, listedFiles: boolean): Promise<MessageMedia> {
+/** A message's media, as the room screen draws it. `listedFiles` says whether the message's page named a file worth
+ * listing, and `fileState` where the message's file stands while none is kept (the receiver's `docs/room-files.md`). */
+export async function messageMedia(
+  chatId: number,
+  messageId: ExactMessageId,
+  text: string,
+  listedFiles: boolean,
+  fileState: string | null
+): Promise<MessageMedia> {
   const [files, metadata] = await Promise.all([
     listedFiles ? messageFiles(chatId, messageId) : Promise.resolve([] as ReceivedFile[]),
     receiverCall(
@@ -91,7 +102,38 @@ export async function messageMedia(chatId: number, messageId: ExactMessageId, te
     .filter((asset) => asset.file.kind !== "sticker" || asset === latestSticker)
     .map((asset) => (SHAPED.includes(asset.attachment.kind) && shape !== null ? { ...asset.attachment, shape } : asset.attachment));
 
-  return { attachments, expressions: expressionsOf(text, described, assets), formats: formatsOf(text, described), stickerEmoji: stickerEmojiOf(described) };
+  return {
+    attachments: assets.length > 0 ? attachments : unreceivedOf(text, described, fileState),
+    expressions: expressionsOf(text, described, assets),
+    formats: formatsOf(text, described),
+    stickerEmoji: stickerEmojiOf(described)
+  };
+}
+
+// The file a message's metadata names while the receiver lists none, as its line stands it: awaited while it is being
+// gathered, and one that cannot be received otherwise. A sticker and a picture are drawn in places of their own.
+function unreceivedOf(text: string, metadata: Record<string, unknown> | null, fileState: string | null): MessageAttachment[] {
+  const described = metadata?.attachment;
+
+  if (metadata?.sticker || typeof described !== "object" || described === null) return [];
+
+  const { file_name, file_size, mime_type } = described as { file_name?: unknown; file_size?: unknown; mime_type?: unknown };
+  const type = typeof mime_type === "string" ? mime_type : "";
+  const name = typeof file_name === "string" && file_name !== "" ? file_name : NAMED_MARK.exec(text)?.[1];
+
+  if (name === undefined || type.startsWith("image/")) return [];
+
+  return [
+    {
+      id: 0,
+      kind: playedKind(name) ?? (["audio", "video"] as const).find((kind) => type.startsWith(`${kind}/`)) ?? "document",
+      name,
+      bytes: typeof file_size === "number" ? file_size : null,
+      type: null,
+      available: false,
+      awaiting: fileState === "gathering"
+    }
+  ];
 }
 
 // The emoji the sticker a message is was sent for, as the metadata names it under `sticker`, in the shape Telegram's

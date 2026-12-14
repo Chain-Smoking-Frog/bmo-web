@@ -91,6 +91,8 @@ interface ReceivedMessage {
   transcript: string | null;
   voiceSeconds: number | null;
   voiceState: string | null;
+  // Whether the message's file is on its way (`gathering`) or cannot arrive (`failed`); null on any other message.
+  fileState: string | null;
   // What the record keeps done to it, in unix seconds, and its reactions as the record keeps them, unnamed.
   editedAt: number | null;
   deletedAt: number | null;
@@ -144,6 +146,7 @@ function receivedOf(message: ExactMessage): ReceivedMessage {
     transcript: message.transcript ?? null,
     voiceSeconds: message.voiceSeconds ?? null,
     voiceState: message.voiceState ?? null,
+    fileState: message.fileState ?? null,
     editedAt: moment(message.editedAt),
     deletedAt: moment(message.deletedAt),
     pinnedAt: moment(message.pinnedAt),
@@ -286,17 +289,17 @@ function attachmentsOf(message: ReceivedMessage): MessageAttachment[] {
   });
 }
 
-// What a message carried and what its words were sent with. Its metadata is asked for when its row may draw words
-// from it — its page names a file, or it is not an agent's answer and has words of its own; an agent's answer
-// without files is drawn as its markdown and asks nothing. A list that cannot be read is no reason to fail the
-// page, and the line names its files as unavailable instead.
+// What a message carried and what its words were sent with. Its metadata is asked for when its row may draw from
+// it — its page names a file, it says where a file not yet kept stands, or it is not an agent's answer and has words
+// of its own; an agent's answer without files is drawn as its markdown and asks nothing. A list that cannot be read
+// is no reason to fail the page, and the line names its files as unavailable instead.
 async function mediaOf(chatId: number, message: ReceivedMessage, wordsFromMetadata: boolean): Promise<MessageMedia> {
   const listed = carriesFiles(message.files);
 
-  if (!listed && !wordsFromMetadata) return { attachments: [], expressions: [], formats: [], stickerEmoji: null };
+  if (!listed && !wordsFromMetadata && !message.fileState) return { attachments: [], expressions: [], formats: [], stickerEmoji: null };
 
   try {
-    return await messageMedia(chatId, message.messageId, message.text, listed);
+    return await messageMedia(chatId, message.messageId, message.text, listed, message.fileState);
   } catch {
     return { attachments: attachmentsOf(message), expressions: [], formats: [], stickerEmoji: null };
   }

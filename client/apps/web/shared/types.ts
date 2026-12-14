@@ -284,6 +284,8 @@ export interface MessageAttachment {
   bytes: number | null;
   type: string | null;
   available: boolean;
+  // A file not yet received that is still on its way, as against one that will not arrive.
+  awaiting?: boolean;
   // The shape a video or an animation stands in, where the chat service said what it was.
   shape?: MediaShape;
   // On a kept document, the type its name implies, as the receiver serves its file: a document a browser cannot play

@@ -980,6 +980,12 @@ describe("a message that is only what it carried", () => {
     expect(rowOf(archived(10, "[Photo]"))?.shownText).toBe("[Photo]");
   });
 
+  test("stands a file not yet received as its file line alone, without its mark", () => {
+    const awaited = { ...document, kind: "audio" as const, name: "a.wav", type: null, available: false, awaiting: true };
+
+    expect(rowOf({ ...archived(10, "[File a.wav]"), attachments: [awaited] })?.shownText).toBe("");
+  });
+
   // "pressing it opens what it held under the line ... its words with the media mark taken off as a live message's
   // are, and the picture it carried"
   test("opens a message deleted on its messenger with its picture and its words without the media mark", () => {

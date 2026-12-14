@@ -180,6 +180,16 @@ const severalPictures = [
   message(40, { room: -29, text: "", imagePath: "/kept/40.jpg", pictures: ["/kept/40.jpg", "/kept/40-1.jpg"] }),
   message(41, { room: -29, text: "", imagePath: "/kept/41.jpg", pictures: ["/kept/41.jpg"] })
 ];
+// Messages kept ahead of their files, none of which the receiver lists: a sound still being gathered, one nothing
+// says a state of, a document whose gathering failed and whose metadata names no file of its own, and a picture and a
+// voice note, which no file line stands for.
+const unreceived = [
+  { text: "[File a.wav]", fileState: "gathering", attachment: { file_name: "a.wav", file_size: 26_900_000, mime_type: "audio/vnd.wave" } },
+  { text: "[File b.wav]", fileState: null, attachment: { file_name: "b.wav", file_size: 26_900_000, mime_type: "audio/vnd.wave" } },
+  { text: "[File c [1].pdf] see this", fileState: "failed", attachment: { mime_type: "application/pdf" } },
+  { text: "[Photo]", fileState: "gathering", attachment: { file_name: "p.png", mime_type: "image/png" } },
+  { text: "[Voice 0:05] hello", fileState: "gathering", attachment: { mime_type: "audio/ogg" } }
+];
 // The names the receiver says people last went by, by their numbers.
 const lastNames: Record<string, string> = { "5": "Person A", "11": "person-a", "56": "person-c", "64": "person-d" };
 const keptFile = (place: number, kind: string, name: string, type: string | null, size: number | null, kept = true) => ({ place, kind, name, type, size, kept });
@@ -262,6 +272,11 @@ const receiver = standIn("RECEIVER", (one) => {
 
     return answer(after === null ? { items: consoleOnly, more: false } : { items: consoleOnly.filter((kept) => kept.id > Number(after)), more: false });
   }
+  if (path === "/rooms/-32/messages") {
+    return answer({ items: unreceived.map(({ text, fileState }, at) => message(at + 1, { room: -32, text, fileState })), more: false });
+  }
+  const awaited = /^\/rooms\/-32\/messages\/(\d+)\/metadata$/.exec(path);
+  if (awaited !== null) return answer({ metadata: { attachment: unreceived[Number(awaited[1]) - 1]!.attachment } });
   if (path === "/rooms/-29/messages") return answer({ items: severalPictures, more: false });
   if (path === "/rooms/-28/messages/90/sender-is-owner") return answer({ owner: false });
   if (path === "/rooms/-28/messages/90") return answer(consoleOnly[0]);
@@ -655,6 +670,18 @@ describe("a page of a room", () => {
       "/rooms/-7/messages/1/metadata",
       "/rooms/-7/messages/4/files",
       "/rooms/-7/messages/4/metadata"
+    ]);
+  });
+
+  test("stands a file the metadata names while the receiver lists none, awaited only while it is being gathered", async () => {
+    const sound = { id: 0, kind: "audio" as const, bytes: 26_900_000, type: null, available: false };
+
+    expect((await readMessagePage(-32, null, 100)).messages.map((one) => one.attachments)).toEqual([
+      [{ ...sound, name: "a.wav", awaiting: true }],
+      [{ ...sound, name: "b.wav", awaiting: false }],
+      [{ id: 0, kind: "document", name: "c [1].pdf", bytes: null, type: null, available: false, awaiting: false }],
+      [],
+      []
     ]);
   });
 
