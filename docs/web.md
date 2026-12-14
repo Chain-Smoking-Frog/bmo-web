@@ -6919,7 +6919,7 @@ Four bounds keep it from growing forever.
   - **One whose bot is among the people is that bot's member row.** The supervisors the receiver says stand by an
     account of their own are matched by the numbers their bot accounts stand under (the agency's
     `GET /supervisors/{supervisorName}/accounts`) against the people's member numbers; an agency that does not
-    answer matches none.
+    answer matches none. That row wears the supervisor's face, as 「Profile photos」 requires of an agent.
   - **Every other supervisor stands after the people,** a row with its face and its label.
   - **For the owner in a room he may change, each row carries 메시지에 응답하기** in place of the do-not-wake switch:
     on while the supervisor answers there, and turning it off has it answer nothing in the room while it stays (the

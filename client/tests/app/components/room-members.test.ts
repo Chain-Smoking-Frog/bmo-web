@@ -32,9 +32,9 @@ const UAvatar = defineComponent({
 const ProfilePhoto = defineComponent({
   props: { face: { type: Object, required: true }, name: { type: String, default: "" } },
   setup(props) {
-    const face = props.face as { src?: string; text?: string };
+    const face = props.face as { src?: string; text?: string; chip?: { color: string } };
 
-    return () => h(UAvatar, { src: face.src ?? "", text: face.text ?? "" });
+    return () => h(UAvatar, { src: face.src ?? "", text: face.text ?? "", "data-chip": face.chip?.color });
   }
 });
 const UBadge = defineComponent({
@@ -95,6 +95,18 @@ describe("a member of a room", () => {
 
     expect(await rendered({ person: 9_000_000_000_103, name: "member-c", status: null, account: null, inConsole: false, muted: null, supervisor: null }, avatars)).toContain('data-avatar="/api/avatars/person/9000000000103?v=1"');
     expect(await rendered({ person: 9_000_000_000_104, name: "member-d", status: null, account: null, inConsole: false, muted: null, supervisor: null }, avatars)).toContain('data-avatar="M"');
+  });
+
+  test("who is a supervisor's bot wears its supervisor's face or the letter of its label, never the picture under its number, with its presence on it", async () => {
+    const supervisor = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const, voiceless: null };
+    const bot: RoomMember = { person: 9_000_000_000_105, name: "bot-c", status: null, account: null, inConsole: false, muted: null, supervisor };
+    const handedIn: [string, string] = ["person:9000000000105", "/api/avatars/person/9000000000105?v=1"];
+    const avatars: AvatarIndex = new Map([handedIn, ["agent:agent-c", "/api/agent-faces/agent-c?v=2"]]);
+    const chip = { show: true, color: "success" as const, position: "bottom-right" as const, size: "md" as const };
+
+    expect(await rendered(bot, avatars)).toContain('data-avatar="/api/agent-faces/agent-c?v=2"');
+    expect(await rendered(bot, new Map([handedIn]))).toContain('data-avatar="A"');
+    expect(await rendered(bot, avatars, { chip, line: null })).toContain('data-chip="success"');
   });
 });
 

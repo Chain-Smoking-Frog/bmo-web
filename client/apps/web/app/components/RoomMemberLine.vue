@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 import { avatarFor } from "~/domain/avatars";
+import { agentAvatar } from "~/domain/room";
 
 import type { AvatarIndex } from "~/domain/avatars";
 import type { MemberPresence } from "~/domain/presence";
@@ -26,10 +27,13 @@ import type { RoomMember } from "#shared/types";
 // The member's presence, as the sheet reads it from the room's: the dot on the face and the words under the name.
 const props = defineProps<{ member: RoomMember; avatars: AvatarIndex; presence?: MemberPresence }>();
 
-// The picture the archive keeps for the member's person number, else their letter on their own hue; a member with no
-// number stands as their letter (docs/web.md, 「Profile photos」). Its corner carries the member's presence.
+// A supervisor's bot wears its supervisor's face. Anyone else wears the picture the archive keeps for their person
+// number, else their letter on their own hue (docs/web.md, 「Profile photos」). The corner carries their presence.
 const face = computed(() => {
-  const picture = avatarFor(props.avatars, "person", props.member.person, props.member.name);
+  const { supervisor, person, name } = props.member;
+  const picture = supervisor === null
+    ? avatarFor(props.avatars, "person", person, name)
+    : agentAvatar(props.avatars, supervisor.name, supervisor.label);
 
   return props.presence === undefined ? picture : { ...picture, chip: props.presence.chip };
 });
