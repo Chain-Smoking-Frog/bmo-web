@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 
 import { LAYER_BOUND, LAYER_RANGE, LAYER_VERSION, consoleManifest } from "bmo-ui/shared/console-manifest";
 
-import { askedBundle, attachBundles, movedPage, namedUnits, readerMay, relayedCall, relayedPath, screenOf, sharePage, withoutConflicts } from "../../../apps/web/server/utils/console-manifests";
+import { askedBundle, attachBundles, movedPage, namedUnits, readManifests, readerMay, relayedCall, relayedPath, screenOf, sharePage, withoutConflicts } from "../../../apps/web/server/utils/console-manifests";
 import { manifestFields } from "../../support/console-manifest";
 
 // The manifests the units answer (docs/web.md, 「Screens a unit brings」): every unit the settings name is asked, a
@@ -36,6 +36,28 @@ test("a Nuxt runtime setting is the console's own, so its public address is neve
   const named = namedUnits({ NUXT_PUBLIC_CONSOLE_ADDRESS: "https://console.invalid/bmo/", NUXT_UNIT_ADDRESS: "http://n.invalid" });
 
   expect(named).toEqual([]);
+});
+
+test("two settings naming one address are one unit, asked under the shorter name whichever stands first", () => {
+  const short = { UNIT_A_ADDRESS: "http://a.invalid", UNIT_A_TOKEN: "screens" };
+  const long = { ORG_UNIT_A_ADDRESS: "http://a.invalid/", ORG_UNIT_A_TOKEN: "service" };
+  const once = [{ name: "UNIT_A", unit: { address: "http://a.invalid", token: "screens" } }];
+
+  expect(namedUnits({ ...short, ...long })).toEqual(once);
+  expect(namedUnits({ ...long, ...short })).toEqual(once);
+});
+
+test("a unit two settings name brings its bundle once, and the log says nothing is left out", async () => {
+  answers["/console-manifest"] = () => Response.json(manifestOf());
+
+  const said = await logged(async () => {
+    const bundles = await readManifests({ UNIT_A_ADDRESS: unit.address, ORG_UNIT_A_ADDRESS: unit.address });
+
+    expect(bundles.map(({ manifest }) => manifest.name)).toEqual(["unit-a"]);
+    await readManifests({});
+  });
+
+  expect(said).toEqual([]);
 });
 
 test("a manifest that reads brings its bundle with its words", async () => {

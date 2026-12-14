@@ -12314,8 +12314,9 @@ title bar」), its people directory and the members of the reader's company.
   for its manifest, with that unit's token, when it starts and once a minute after, each ask waiting for its
   unit's answer. A setting whose name begins `NUXT_` is one of Nuxt's runtime settings, the console's own and
   never a unit's, so its public address, `NUXT_PUBLIC_CONSOLE_ADDRESS`, is never asked and the console never asks
-  itself. A unit still answering keeps the screens its last answer brought, and is not asked again until it has
-  answered. Which answers leave a unit out is the contract's (「How a console finds the services」), and a
+  itself. Settings naming one address name one unit, asked once, under the setting with the shortest name and with
+  that name's token. A unit still answering keeps the screens its last answer brought, and is not asked again
+  until it has answered. Which answers leave a unit out is the contract's (「How a console finds the services」), and a
   unit nothing answers, or that answers anything but a 200, is left out with nothing said on a screen.
 - **A bundle's file its unit no longer serves has the unit asked again at once.** A bundle's files carry their
   content in their names, so a unit released between two asks serves new names while the console still hands out

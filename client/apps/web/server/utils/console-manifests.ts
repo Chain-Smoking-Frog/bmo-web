@@ -58,20 +58,24 @@ export function onBundlesRead(listener: (bundles: readonly AttachedBundle[]) => 
 /** The prefix of Nuxt's runtime settings: the console's own, never a unit's address. */
 const CONSOLE_SETTING_PREFIX = "NUXT_";
 
-/** Every unit the settings name, as `<NAME>_ADDRESS` with an address set, with its token. */
+/** Every unit the settings name, as `<NAME>_ADDRESS` with an address set, with its token, each address once: of the
+ * settings naming one address the shortest name is the unit's, and a longer one is a further credential on it. */
 export function namedUnits(environment: Record<string, string | undefined> = process.env): { name: string; unit: UnitAddress }[] {
-  const named: { name: string; unit: UnitAddress }[] = [];
+  const named = new Map<string, { name: string; unit: UnitAddress }>();
+  const keys = Object.keys(environment).toSorted((one, other) => one.length - other.length || one.localeCompare(other));
 
-  for (const [key, value] of Object.entries(environment)) {
+  for (const key of keys) {
     const name = /^([A-Z][A-Z0-9_]*)_ADDRESS$/.exec(key)?.[1];
-    const address = value?.trim() ?? "";
+    const set = environment[key]?.trim() ?? "";
 
-    if (name === undefined || name.startsWith(CONSOLE_SETTING_PREFIX) || address === "") continue;
+    if (name === undefined || name.startsWith(CONSOLE_SETTING_PREFIX) || set === "") continue;
 
-    named.push({ name, unit: { address: address.replace(/\/+$/, ""), token: bearerOf(name, environment) } });
+    const address = set.replace(/\/+$/, "");
+
+    if (!named.has(address)) named.set(address, { name, unit: { address, token: bearerOf(name, environment) } });
   }
 
-  return named;
+  return [...named.values()];
 }
 
 async function answered(unit: UnitAddress, path: string): Promise<unknown> {
