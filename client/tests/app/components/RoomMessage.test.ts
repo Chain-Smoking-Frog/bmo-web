@@ -205,17 +205,17 @@ async function drawn(fragment: TelegramFragment): Promise<string> {
 
 describe("an item number in a formatted bubble", () => {
   test("is a link to the item in the same tab, beside an address that opens in a new one", async () => {
-    const html = await drawn({ kind: "words", text: "see #4984 at https://example.org/y#14" });
+    const html = await drawn({ kind: "words", text: "see Job#4984, not #77, at https://example.org/Job#14" });
     const links = html.match(/<a [^>]*>/g)!;
 
     expect(links).toHaveLength(2);
     expect(links[0]).toContain('href="?todo=4984" data-todo="4984"');
     expect(links[0]).not.toContain("target");
-    expect(links[1]).toContain('href="https://example.org/y#14" target="_blank"');
+    expect(links[1]).toContain('href="https://example.org/Job#14" target="_blank"');
   });
 
   test("is left as written inside code or a link", async () => {
-    expect(await drawn({ kind: "words", text: "#12", code: true })).not.toContain("<a ");
-    expect(await drawn({ kind: "link", text: "", url: "https://example.org", children: [{ kind: "words", text: "#13" }] })).not.toContain("data-todo");
+    expect(await drawn({ kind: "words", text: "Job#12", code: true })).not.toContain("<a ");
+    expect(await drawn({ kind: "link", text: "", url: "https://example.org", children: [{ kind: "words", text: "Job#13" }] })).not.toContain("data-todo");
   });
 });

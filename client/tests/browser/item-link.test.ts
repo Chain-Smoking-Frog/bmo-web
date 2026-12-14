@@ -7,7 +7,7 @@ import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 import type { ArchivedMessage, MessagePage } from "../../apps/web/shared/types";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 
-// A `#<number>` in a room message opens that item's dialog through `?todo=`, and a number naming no readable item
+// A `Job#<number>` in a room message opens that item's dialog through `?todo=`, and a number naming no readable item
 // opens none (docs/web.md, 「A bubble reads as its message does in the chat」). The room is a fixture served through
 // the page's own routes, an agent's markdown bubble and a person's plain one. The item is the one the job stand-in of
 // tests/support/browser-console.ts keeps on a member's own board; an administrator's board does not carry it, so
@@ -34,7 +34,7 @@ const row = (id: string, agent: boolean): ArchivedMessage => ({
   senderId: agent ? 1 : 2,
   senderName: agent ? "agent-a" : "tester",
   sentAt: 1_791_400_000 + Number(id),
-  text: `see #${item} and #${UNKNOWN}`,
+  text: `see Job#${item} and Job#${UNKNOWN}, not #${item}`,
   imagePath: null,
   replyToMessageId: null,
   agent
@@ -119,6 +119,8 @@ describe.skipIf(!origin || !touchReady())("an item number in a room message", ()
 
           expect(asked(page)).toBe(String(item));
           expect(context.pages()).toHaveLength(1);
+          // One link in each bubble: the bare number beside it is words.
+          expect(await page.locator(`[data-message] a[data-todo="${item}"]`).count()).toBe(rows.length);
         } finally {
           await context.close();
         }

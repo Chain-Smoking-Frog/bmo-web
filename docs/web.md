@@ -2640,7 +2640,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
   - a spoiler stands covered until it is pressed, and pressed again it is covered again;
   - a code block stands in the same box, with the same copy button and colours, as every other code block of
     the console; a bare web address in the words is a link, as the chat makes it one;
-  - a `#<number>` outside code and links is drawn as a link that opens that item through the `?todo=` address,
+  - a `Job#<number>` outside code and links is drawn as a link that opens that item through the `?todo=` address,
     and names the item on hover, on focus and to a resting finger (「An item by its number」);
   - the reading arrives in a chunk of its own the first time a room's bubble needs it, apart from the markdown
     renderer, and until it has arrived the bubble stands as the text it was written as.
@@ -5427,7 +5427,7 @@ Four bounds keep it from growing forever.
     only when it is a web address.
   - A block entity standing inside another stands as a block within the one holding it: a pre inside a quote
     keeps its own block there, and a nested quote its own rule one step in.
-  - A `#<number>` outside code and links is drawn as a link that opens that item through the `?todo=` address.
+  - A `Job#<number>` outside code and links is drawn as a link that opens that item through the `?todo=` address.
   - Copying a message copies its words as the archive holds them, formatting aside.
 - **링크 미리보기** — under the words, each distinct address of a message stands a card, up to three a message, the same
   for a message from any chat service and for either side of the room. A card is a link to the page and opens in a

@@ -91,22 +91,25 @@ describe("the addresses that stand a preview card", () => {
 describe("the item numbers in a message", () => {
   const items = (text: string): (number | null)[] => itemNumberParts(text).flatMap((part) => (part.item === null ? [] : [part.item]));
 
-  test("a number after # is an item's, apart from the words around it", () => {
-    expect(itemNumberParts("see #4984 and (#12).")).toEqual([
+  test("Job#<number> names an item, apart from the words around it", () => {
+    expect(itemNumberParts("see Job#4984 and (Job#12).")).toEqual([
       { text: "see ", item: null },
-      { text: "#4984", item: 4984 },
+      { text: "Job#4984", item: 4984 },
       { text: " and (", item: null },
-      { text: "#12", item: 12 },
+      { text: "Job#12", item: 12 },
       { text: ").", item: null }
     ]);
   });
 
   test("Korean may follow the number directly", () => {
-    expect(itemNumberParts(KO.item_particle)[0]).toEqual({ text: "#4984", item: 4984 });
+    expect(itemNumberParts(KO.item_particle)[0]).toEqual({ text: "Job#4984", item: 4984 });
   });
 
-  test("a # joined to a word, an entity or another #, or followed by no whole positive number, names none", () => {
-    for (const text of ["abc#12", "#12abc", "#12_", "#word", "C#1", "# 12", "&#39;", "##12", "#0", "#012", KO.item_joined]) {
+  test("a bare number, another spelling, a joined Job# or no whole positive number names none", () => {
+    const bare = ["#12", "# 12", "&#39;", "job#12", "JOB#12", "Job #12", "Job# 12"];
+    const joined = ["XJob#12", "&Job#12", "#Job#12", "Job#12abc", "Job#12_", "Job#word", "Job#0", "Job#012", KO.item_joined];
+
+    for (const text of [...bare, ...joined]) {
       expect(items(text)).toEqual([]);
     }
   });

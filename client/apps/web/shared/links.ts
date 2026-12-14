@@ -43,8 +43,8 @@ export interface ItemNumberPart {
   item: number | null;
 }
 
-// `#4984` names an item unless it is joined to a word, an entity or another `#`; Korean may follow it directly.
-const ITEM_NUMBER = /(?<![\p{L}\p{N}_&#])#([1-9]\d*)(?![A-Za-z0-9_])/gu;
+// `Job#4984` alone names an item, unless joined to a word, an entity or another `#`; Korean may follow it directly.
+const ITEM_NUMBER = /(?<![\p{L}\p{N}_&#])Job#([1-9]\d*)(?![A-Za-z0-9_])/gu;
 
 // Words with no address, split into plain runs and item numbers, in order.
 export function itemNumberParts(text: string): ItemNumberPart[] {
