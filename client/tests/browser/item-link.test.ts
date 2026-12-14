@@ -162,6 +162,20 @@ describe.skipIf(!origin || !touchReady())("an item number in a room message", ()
     }
   }, 120_000);
 
+  test("names the item to a keyboard focus on the link", async () => {
+    const { context, page } = await roomAt(member, 1280, 900);
+
+    try {
+      // The focus the keyboard brings, since one it did not bring names nothing: back off the link and onto it again.
+      await link(page, item).focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      await page.getByText(`#${item} ${title}`, { exact: true }).first().waitFor({ timeout: 30_000 });
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
   for (const [bubble, kind] of [[0, "a markdown"], [1, "a plain"]] as const) {
     test(`names the item to a finger resting on the link in ${kind} bubble, whose lift opens no dialog`, async () => {
       const { context, page } = await roomAt(member, 360, 780);
