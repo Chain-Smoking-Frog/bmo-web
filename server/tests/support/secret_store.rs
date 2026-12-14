@@ -1,7 +1,7 @@
 //! bmo-secret, the secret store, stood in on loopback for the tests (bmo-secret's `docs/api.md` and
 //! `docs/store.md`; docs/accounts.md, 「The secret store」): its routes held in memory and answered with the
 //! contract's shapes and codes, and never a value. A space is held under the key it stands by, and every call is
-//! recorded with the path it arrived on, so a test reads the keys and names a front sent — percent-encoding and all —
+//! recorded with its bearer and the path it arrived on, so a test reads the keys and names a front sent — percent-encoding and all —
 //! beside the answers it was given. The time a write answers is drawn from a counter of the stand-in's own, never
 //! from the clock, and the store comes down when its guard goes.
 
@@ -22,11 +22,14 @@ use bmo_web_server::secrets::SecretService;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+/// The one unit's key the store takes beside its token.
+pub const KEY: &str = "the console's key";
+
 /// bmo-secret, the secret store, stood in on loopback.
 pub struct Secrets {
   /// The address the store answers at, `http://` and its port.
   pub address: String,
-  /// The bearer every route takes.
+  /// The token every route takes.
   pub token: String,
   standing: Standing,
   serving: tokio::task::JoinHandle<Result<(), std::io::Error>>,
@@ -59,6 +62,8 @@ struct Standing {
   spaces: Arc<Mutex<BTreeMap<String, BTreeMap<String, Kept>>>>,
   /// Every call answered: its method and the path it arrived on.
   asked: Arc<Mutex<Vec<(String, String)>>>,
+  /// The bearer of every call, in the order they arrived.
+  bearers: Arc<Mutex<Vec<String>>>,
   changed: Arc<AtomicI64>,
   token: String,
 }
@@ -70,11 +75,13 @@ fn refused(status: StatusCode, code: &str, why: &str) -> Refused {
   (status, Json(json!({ "code": code, "error": why })))
 }
 
-/// Whether the call carries the bearer the route takes.
-fn bearer_taken(token: &str, headers: &HeaderMap) -> bool {
-  let given = format!("Bearer {token}");
-
-  headers.get(axum::http::header::AUTHORIZATION).and_then(|one| one.to_str().ok()) == Some(given.as_str())
+/// The bearer the call carries, or nothing.
+fn bearer(headers: &HeaderMap) -> &str {
+  headers
+    .get(axum::http::header::AUTHORIZATION)
+    .and_then(|one| one.to_str().ok())
+    .and_then(|one| one.strip_prefix("Bearer "))
+    .unwrap_or_default()
 }
 
 /// Whether `part` is one the store takes in a name or a key part: letters, digits, `.`, `_` and `-`, at most two
@@ -202,7 +209,7 @@ fn no_name() -> Refused {
   refused(StatusCode::BAD_REQUEST, "bad-name", "the name is no secret's")
 }
 
-/// Every call is recorded as it arrived, and none is answered that does not carry the bearer.
+/// Every call is recorded as it arrived, and none is answered whose bearer is neither the token nor the key.
 async fn taken(State(standing): State<Standing>, request: Request, next: Next) -> Response {
   standing
     .asked
@@ -210,9 +217,12 @@ async fn taken(State(standing): State<Standing>, request: Request, next: Next) -
     .expect("the calls are readable")
     .push((request.method().to_string(), request.uri().path().to_owned()));
 
-  if !bearer_taken(&standing.token, request.headers()) {
-    return refused(StatusCode::UNAUTHORIZED, "unauthorized", "the call carries no bearer the store takes")
-      .into_response();
+  let given = bearer(request.headers()).to_owned();
+
+  standing.bearers.lock().expect("the bearers are readable").push(given.clone());
+
+  if given != standing.token && given != KEY {
+    return refused(StatusCode::FORBIDDEN, "forbidden", "the store refuses the bearer").into_response();
   }
 
   next.run(request).await
@@ -391,6 +401,7 @@ impl Secrets {
     let standing = Standing {
       spaces: Arc::new(Mutex::new(BTreeMap::new())),
       asked: Arc::new(Mutex::new(vec![])),
+      bearers: Arc::new(Mutex::new(vec![])),
       changed: Arc::new(AtomicI64::new(0)),
       token: token.clone(),
     };
@@ -457,6 +468,11 @@ impl Secrets {
   /// Every call the store answered: its method and the path it arrived on, percent-encoded as it came.
   pub fn calls(&self) -> Vec<(String, String)> {
     self.standing.asked.lock().expect("the calls are readable").clone()
+  }
+
+  /// The bearer of every call, in the order they arrived.
+  pub fn bearers(&self) -> Vec<String> {
+    self.standing.bearers.lock().expect("the bearers are readable").clone()
   }
 
   /// Whether the space stands at all.

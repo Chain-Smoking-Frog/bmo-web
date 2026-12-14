@@ -166,16 +166,18 @@ struct Files {
 pub struct SecretService {
   base: String,
   token: String,
+  key: Option<String>,
   http: reqwest::Client,
 }
 
-/// The bearer is never said, so a debug print of the client says that it holds one and nothing more.
+/// No bearer is ever said, so a debug print of the client says which it holds and nothing more.
 impl std::fmt::Debug for SecretService {
   fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
     formatter
       .debug_struct("SecretService")
       .field("base", &self.base)
       .field("token", &format_args!("(held)"))
+      .field("key", &self.key.as_ref().map(|_| format_args!("(held)")))
       .finish()
   }
 }
@@ -245,7 +247,15 @@ impl SecretService {
         .expect("a client with no TLS always builds"),
       base,
       token: token.to_owned(),
+      key: None,
     })
+  }
+
+  /// The same client calling under the service's own `key`, where one is held.
+  #[must_use]
+  pub fn keyed(mut self, key: Option<String>) -> Self {
+    self.key = key;
+    self
   }
 
   /// The store's address for the parts of a path, each carried as one segment.
@@ -255,8 +265,8 @@ impl SecretService {
     format!("{}{path}", self.base)
   }
 
-  /// One call sent with the bearer, its answer refused as this service's own where it is no success. The body of a
-  /// write travels as the call brought it, so no value is re-written on the way.
+  /// One call sent under the service's key or its token (`crate::keyed`), its answer refused as this service's own
+  /// where it is no success. The body of a write travels as the call brought it, so no value is re-written on the way.
   async fn send(
     &self,
     method: Method,
@@ -264,13 +274,15 @@ impl SecretService {
     body: Option<&SecretAsk>,
     call: &str,
   ) -> Result<reqwest::Response, Refusal> {
-    let mut request = self.http.request(method, path).bearer_auth(&self.token);
+    let mut request = self.http.request(method, path);
 
     if let Some(body) = body {
       request = request.json(body);
     }
 
-    let answer = request.send().await.map_err(|why| unreached(call, why))?;
+    let answer = crate::keyed::send(request, self.key.as_deref(), &self.token)
+      .await
+      .map_err(|why| unreached(call, why))?;
 
     if answer.status().is_success() {
       return Ok(answer);

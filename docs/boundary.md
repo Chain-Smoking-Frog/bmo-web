@@ -723,9 +723,10 @@ socket of this machine's port contract stands.
 
 - **A call that does not reach the receiver** is a failure of the call: an entry check answers 502
   `upstream-failed`.
-- **A call on bmo-secret** carries its token as its bearer and hands the space key this service judged; the store
-  judges nothing beyond its files. A call that does not reach it, or that it refuses for its own bearer, is 502
-  `upstream-failed`, and where the settings name no store every route of the store answers 503 `no-secret-store`.
+- **A call on bmo-secret** carries the service's own key as its bearer, and its token once more where the store
+  refuses the key or where no key is held, and hands the space key this service judged; the store judges no space
+  key. A call that does not reach it, or that it refuses for its bearer, is 502 `upstream-failed`, and where the
+  settings name no store every route of the store answers 503 `no-secret-store`.
 - **A call on the agency** carries the agency's token as its bearer. A registration that does not land is
   said on the service's error stream, and the service stands: the agency's rule for no registration is that
   a person's run takes personal supply alone, and the service registers again at its next start. A read of a

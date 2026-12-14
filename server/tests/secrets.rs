@@ -20,7 +20,7 @@ use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sumida::api::authz::Authz;
 use sumida::api::authz::write::{SubjectKey, TupleFilter};
-use support::secret_store::Secrets;
+use support::secret_store::{KEY, Secrets};
 use support::{Scratch, console_hash};
 use tower::ServiceExt;
 
@@ -951,4 +951,19 @@ async fn a_write_of_fields_lays_each_line_over_its_own_and_keeps_the_rest() {
     stood.store.text_held("root", "chat-sign-in.previous").as_deref(),
     Some("phone=+100\npassword=a=b\n")
   );
+}
+
+#[tokio::test]
+async fn the_store_is_asked_under_the_key_first_and_under_the_token_once_where_the_key_is_refused() {
+  let store = Secrets::standing().await;
+
+  for key in [Some(KEY), Some("a key with no line"), None] {
+    let client = store.client().keyed(key.map(str::to_owned));
+
+    assert!(!client.name_stands(Space::Administrator, "a-name").await.unwrap(), "{key:?}");
+  }
+
+  let token = store.token.as_str();
+
+  assert_eq!(store.bearers(), [KEY, "a key with no line", token, token]);
 }

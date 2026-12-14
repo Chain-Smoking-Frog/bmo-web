@@ -500,6 +500,24 @@ async fn the_gate_s_and_the_attendance_s_calls_pass_on_the_declared_lines() {
 }
 
 #[tokio::test]
+async fn the_secret_store_s_and_the_update_server_s_keys_alone_ask_on_the_declared_lines() {
+  let world = world().await;
+
+  for (unit, key) in [("secret", "key of the secret store"), ("update", "key of the update server")] {
+    kept(world._folder.path(), unit, key);
+
+    let asked = json!({
+      "subject": format!("service:{unit}"),
+      "relation": "member",
+      "object": "web/account-service:root",
+    });
+    let (status, said) = send(&world.app, Method::POST, "/relations/check", &key_alone(key), asked).await;
+    assert_eq!(status, StatusCode::OK, "{unit} {said}");
+    assert_eq!(said["allowed"], true, "{unit}");
+  }
+}
+
+#[tokio::test]
 async fn the_receiver_reads_the_model_s_state_under_its_key_alone_and_runs_no_move() {
   let world = world().await;
 

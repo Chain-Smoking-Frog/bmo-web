@@ -298,7 +298,9 @@ fn agency(settings: &Settings) -> Result<Arc<dyn Agency>, String> {
 /// secret service is named (docs/accounts.md, 「The secret store」).
 fn secrets(settings: &Settings) -> Result<Option<bmo_web_server::secrets::SecretService>, String> {
   match (&settings.secrets.base, &settings.secrets.token) {
-    (Some(base), Some(token)) => Ok(Some(bmo_web_server::secrets::SecretService::new(base, token)?)),
+    (Some(base), Some(token)) => {
+      Ok(Some(bmo_web_server::secrets::SecretService::new(base, token)?.keyed(own_key())))
+    }
     (None, None) => Ok(None),
     _ => Err("the secret store's settings name its address and its token together, or neither".to_owned()),
   }

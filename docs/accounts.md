@@ -41,7 +41,7 @@ flowchart TD
 - **On the listen address its settings name,** over HTTP, every route but the health under the server's bearer token
   or a unit's key (`docs/boundary.md`, 「Wire conventions」). The console's server and the other units are its
   callers, each with the server's base address in its own settings.
-- **The service's own calls on the receiver, the agency and the node service go under its key,**
+- **The service's own calls on the receiver, the agency, the node service and the secret store go under its key,**
   `env/identity/web.token`, and once more under the token its settings name where the key is refused.
 - **A unit may also call under a key of its own, `Caller-Key`.** The key is a file in the data root,
   `env/identity/<namespace>.token`, made by each unit's `identity` deploy step (a script that makes the same key as the testbed's `identity` verb) before the unit's release goes live, and

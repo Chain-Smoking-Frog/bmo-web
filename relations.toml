@@ -468,3 +468,17 @@ why = "a unit's bundle module and stylesheet are served to readers not signed in
 # no relation: the default sections are written to each account as it is made and once at start, as the rules' own tuples
 # no relation: the platform agent read is the user:* line on web/platform-agent:root
 # no relation: the first administrator the data move or the account command makes is written to platform:root by them, an object outside web/
+
+# --- #4926
+
+[[relation]]
+subject = "service:secret"
+relation = "member"
+object = "web/account-service:root"
+why = "secret calls the account service under its own key"
+
+[[relation]]
+subject = "service:update"
+relation = "member"
+object = "web/account-service:root"
+why = "update calls the account service under its own key"
