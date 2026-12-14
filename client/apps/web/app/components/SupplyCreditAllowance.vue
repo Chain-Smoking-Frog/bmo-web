@@ -67,9 +67,8 @@
 </template>
 
 <script setup lang="ts">
-import { failureText } from "bmo-ui/app/domain/errors";
-
 import { decidedLine, delegationChoices } from "~/domain/chain-decided";
+import { useChainSetting } from "~/domain/chain-setting";
 import { creditsText } from "~/domain/supply";
 
 import type { ChainDelegation, CreditAllowance, CreditAllowanceView } from "#shared/organisation-supply";
@@ -85,13 +84,8 @@ const props = withDefaults(defineProps<Props>(), { top: false });
 
 const { t } = useI18n();
 
-const view = ref<CreditAllowanceView | null>(null);
-const busy = ref(false);
-const failure = ref("");
-// A read that failed, said in place of the row; whether one is under way; and whether the reader is refused the link.
-const readFailure = ref("");
-const reading = ref(false);
-const hidden = ref(false);
+const { view, busy, failure, readFailure, reading, hidden, read, write } = useChainSetting<CreditAllowanceView>(() => props.path, settle);
+
 // The amount typed, and whether the reader chose to give one before it is written.
 const draft = ref<number | null>(null);
 const amounting = ref(false);
@@ -141,35 +135,6 @@ const line = computed(() => {
 function settle(): void {
   amounting.value = false;
   draft.value = typeof view.value?.own === "number" ? view.value.own : null;
-}
-
-async function read(): Promise<void> {
-  reading.value = true;
-  try {
-    view.value = await $fetch<CreditAllowanceView>(props.path);
-    readFailure.value = "";
-    hidden.value = false;
-    settle();
-  } catch (error) {
-    if ((error as { statusCode?: number } | null)?.statusCode === 403) hidden.value = true;
-    else if (view.value === null) readFailure.value = failureText(error, t("supply.error.read_failed"));
-  } finally {
-    reading.value = false;
-  }
-}
-
-async function write(body: { allowance?: CreditAllowance | null; delegation?: ChainDelegation }): Promise<void> {
-  busy.value = true;
-  failure.value = "";
-  try {
-    view.value = await $fetch<CreditAllowanceView>(props.path, { method: "PUT", body });
-    settle();
-  } catch (error) {
-    failure.value = failureText(error, t("org_agents.error.forbidden"));
-    await read();
-  } finally {
-    busy.value = false;
-  }
 }
 
 async function choose(value: unknown): Promise<void> {

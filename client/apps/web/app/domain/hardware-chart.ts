@@ -101,6 +101,10 @@ export function nearestPoint(points: readonly (ChartPoint | null)[], at: number)
   return found;
 }
 
+// The box both charts draw in, stretched to whatever room the screen gives it.
+export const CHART_WIDTH = 1000;
+export const CHART_HEIGHT = 100;
+
 // A run as SVG path commands in a box `width` by `height`, `from`..`to` across and nought..`top` up.
 export interface ChartFrame {
   from: number;
@@ -112,6 +116,18 @@ export interface ChartFrame {
 
 export function chartX(frame: ChartFrame, at: number): number {
   return frame.to <= frame.from ? 0 : ((at - frame.from) / (frame.to - frame.from)) * frame.width;
+}
+
+// Where across the drawing an instant stands, as a percent held inside it.
+export function chartPlace(frame: ChartFrame, at: number): number {
+  return Math.min(100, Math.max(0, (chartX(frame, at) / frame.width) * 100));
+}
+
+// The instant of `from`..`to` under a pointer over a drawing; null while the drawing has no width.
+export function pointerInstant(clientX: number, box: { left: number; width: number }, from: number, to: number): number | null {
+  if (box.width === 0) return null;
+
+  return from + Math.min(1, Math.max(0, (clientX - box.left) / box.width)) * (to - from);
 }
 
 export function chartY(frame: ChartFrame, value: number): number {

@@ -113,6 +113,16 @@ describe.skipIf(!origin || !touchReady())("the monitor's devices tab", () => {
       await page.waitForFunction(() => document.querySelectorAll("[data-machine-tile] figure svg path").length > 0, undefined, { timeout: 10_000 });
       expect(await page.locator("[data-machine-tile] figure svg path").count()).toBeGreaterThan(0);
 
+      // A pointer on a drawing stands a rule and, beside it, the reading's time and value there.
+      const drawing = page.locator('[data-machine-tile] figure [role="img"]').first();
+
+      await drawing.hover();
+      await drawing.locator("div").nth(1).waitFor({ timeout: 10_000 });
+      expect(await drawing.locator("div").count()).toBe(2);
+      expect(await drawing.locator("div").nth(1).innerText()).toContain(" · ");
+      await page.mouse.move(0, 0);
+      await drawing.locator("div").first().waitFor({ state: "detached", timeout: 10_000 });
+
       // Each piece stands on one line, its use and temperature after its name with a middle dot between, and the
       // memory bars take four parts of the row to the chip's one (docs/web.md, 「Monitor screen」).
       const first = page.locator("[data-machine-tile] [data-tile-pieces] li").first();

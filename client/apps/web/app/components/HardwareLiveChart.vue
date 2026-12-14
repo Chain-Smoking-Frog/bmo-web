@@ -25,28 +25,19 @@
       @pointerdown="point"
       @pointerleave="hoveredAt = null"
     >
-      <svg class="absolute inset-0 size-full overflow-visible" :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="absolute inset-0 size-full overflow-visible" :viewBox="`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`" preserveAspectRatio="none" aria-hidden="true">
         <template v-for="one in drawn" :key="one.key">
           <path v-for="(run, r) in one.runs" :key="r" :d="linePath(frame, run)" class="fill-none" :class="one.colour.line" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
         </template>
       </svg>
 
-      <template v-if="hovered !== null">
-        <div class="pointer-events-none absolute inset-y-0 w-px bg-(--ui-border-accented)" :style="{ left: `${hovered.place}%` }" />
-        <div
-          class="pointer-events-none absolute bottom-full z-10 mb-1 rounded-md bg-inverted px-2 py-1 text-sm whitespace-nowrap text-inverted tabular-nums"
-          :class="hovered.place > 50 ? '-translate-x-full' : ''"
-          :style="{ left: `${hovered.place}%` }"
-        >
-          {{ [timeText(hovered.at), ...hovered.values].join(" · ") }}
-        </div>
-      </template>
+      <HardwareChartGuide v-if="hovered !== null" :place="hovered.place" :text="[timeText(hovered.at), ...hovered.values].join(' · ')" />
     </div>
   </figure>
 </template>
 
 <script setup lang="ts">
-import { chartExtent, chartRuns, chartTop, chartX, linePath, nearestPoint } from "~/domain/hardware-chart";
+import { CHART_HEIGHT, CHART_WIDTH, chartExtent, chartPlace, chartRuns, chartTop, linePath, nearestPoint, pointerInstant } from "~/domain/hardware-chart";
 
 import type { ChartFrame, LiveSeries } from "~/domain/hardware-chart";
 
@@ -69,16 +60,13 @@ const props = withDefaults(defineProps<{
   summary: string;
 }>(), { legend: true });
 
-const WIDTH = 1000;
-const HEIGHT = 100;
-
 const plot = ref<HTMLElement | null>(null);
 // Where across the axis the pointer stands, as an instant; the reading shown is the nearest one
 // there, so a drawing that moves on under a still pointer shows what now stands under it.
 const hoveredAt = ref<number | null>(null);
 
 const drawn = computed(() => props.series.map((one) => ({ ...one, runs: chartRuns(one.points, props.gap) })).filter((one) => one.runs.length > 0));
-const frame = computed<ChartFrame>(() => ({ from: props.from, to: props.to, top: chartTop(props.ceiling, chartExtent(props.series.flatMap((one) => one.points))), width: WIDTH, height: HEIGHT }));
+const frame = computed<ChartFrame>(() => ({ from: props.from, to: props.to, top: chartTop(props.ceiling, chartExtent(props.series.flatMap((one) => one.points))), width: CHART_WIDTH, height: CHART_HEIGHT }));
 
 function latest(one: LiveSeries): string | null {
   const last = one.points.findLast((point) => point !== null);
@@ -100,16 +88,13 @@ const hovered = computed(() => {
     return there === undefined || there === null ? [] : [`${one.label} ${props.format(there.value)}`];
   });
 
-  return { at: anchor.at, place: Math.min(100, Math.max(0, (chartX(frame.value, anchor.at) / WIDTH) * 100)), values };
+  return { at: anchor.at, place: chartPlace(frame.value, anchor.at), values };
 });
 
 function point(event: PointerEvent): void {
   const box = plot.value?.getBoundingClientRect();
+  const instant = box === undefined ? null : pointerInstant(event.clientX, box, props.from, props.to);
 
-  if (box === undefined || box.width === 0) return;
-
-  const share = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
-
-  hoveredAt.value = props.from + share * (props.to - props.from);
+  if (instant !== null) hoveredAt.value = instant;
 }
 </script>

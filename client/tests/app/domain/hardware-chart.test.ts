@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { bandPath, chartExtent, chartRuns, chartTop, chartY, linePath, livePoints, nearestPoint, rangePoints } from "../../../apps/web/app/domain/hardware-chart";
+import { bandPath, chartExtent, chartPlace, chartRuns, chartTop, chartY, linePath, livePoints, nearestPoint, pointerInstant, rangePoints } from "../../../apps/web/app/domain/hardware-chart";
 
 import type { ChartFrame, ChartPoint } from "../../../apps/web/app/domain/hardware-chart";
 
@@ -46,6 +46,21 @@ describe("axis", () => {
     expect(chartY(FRAME, 25)).toBe(50);
     expect(chartY(FRAME, 80)).toBe(0);
     expect(chartY(FRAME, -3)).toBe(100);
+  });
+
+  test("an instant's place across the drawing is a percent held inside it", () => {
+    expect(chartPlace(FRAME, 25)).toBe(25);
+    expect(chartPlace(FRAME, -10)).toBe(0);
+    expect(chartPlace(FRAME, 130)).toBe(100);
+  });
+
+  test("a pointer stands at an instant of the axis, and at none over a drawing with no width", () => {
+    const box = { left: 10, width: 200 };
+
+    expect(pointerInstant(60, box, 100, 300)).toBe(150);
+    expect(pointerInstant(0, box, 100, 300)).toBe(100);
+    expect(pointerInstant(500, box, 100, 300)).toBe(300);
+    expect(pointerInstant(60, { left: 10, width: 0 }, 100, 300)).toBeNull();
   });
 
   test("the nearest point to an instant answers a hover", () => {

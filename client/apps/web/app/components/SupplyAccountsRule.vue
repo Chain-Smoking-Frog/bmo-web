@@ -46,9 +46,8 @@
 </template>
 
 <script setup lang="ts">
-import { failureText } from "bmo-ui/app/domain/errors";
-
 import { decidedLine, delegationChoices } from "~/domain/chain-decided";
+import { useChainSetting } from "~/domain/chain-setting";
 
 import type { AccountsRule, AccountsRuleView, ChainDelegation } from "#shared/organisation-supply";
 
@@ -63,13 +62,7 @@ const props = withDefaults(defineProps<Props>(), { top: false });
 
 const { t } = useI18n();
 
-const view = ref<AccountsRuleView | null>(null);
-const busy = ref(false);
-const failure = ref("");
-// A read that failed, said in place of the row; whether one is under way; and whether the reader is refused the link.
-const readFailure = ref("");
-const reading = ref(false);
-const hidden = ref(false);
+const { view, busy, failure, readFailure, reading, hidden, read, write } = useChainSetting<AccountsRuleView>(() => props.path);
 
 // The choice standing for following above.
 const FOLLOW = "follow";
@@ -109,33 +102,6 @@ const line = computed(() => {
 
   return t(RULE_LINES[view.value.stands]);
 });
-
-async function read(): Promise<void> {
-  reading.value = true;
-  try {
-    view.value = await $fetch<AccountsRuleView>(props.path);
-    readFailure.value = "";
-    hidden.value = false;
-  } catch (error) {
-    if ((error as { statusCode?: number } | null)?.statusCode === 403) hidden.value = true;
-    else if (view.value === null) readFailure.value = failureText(error, t("supply.error.read_failed"));
-  } finally {
-    reading.value = false;
-  }
-}
-
-async function write(body: { rule?: string | null; delegation?: ChainDelegation }): Promise<void> {
-  busy.value = true;
-  failure.value = "";
-  try {
-    view.value = await $fetch<AccountsRuleView>(props.path, { method: "PUT", body });
-  } catch (error) {
-    failure.value = failureText(error, t("org_agents.error.forbidden"));
-    await read();
-  } finally {
-    busy.value = false;
-  }
-}
 
 async function choose(value: unknown): Promise<void> {
   if (typeof value !== "string" || value === chosen.value) return;

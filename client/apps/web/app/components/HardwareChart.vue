@@ -27,7 +27,7 @@
       @pointerdown="point"
       @pointerleave="hoveredAt = null"
     >
-      <svg class="absolute inset-0 size-full overflow-visible" :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="absolute inset-0 size-full overflow-visible" :viewBox="`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`" preserveAspectRatio="none" aria-hidden="true">
         <template v-if="band">
           <path v-for="(run, r) in runs" :key="`b${r}`" :d="bandPath(frame, run)" class="fill-(--ui-primary) opacity-25" />
         </template>
@@ -37,22 +37,17 @@
         <path v-for="(run, r) in runs" :key="`l${r}`" :d="linePath(frame, run)" class="fill-none stroke-(--ui-primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
       </svg>
 
-      <template v-if="hovered !== null">
-        <div class="pointer-events-none absolute inset-y-0 w-px bg-(--ui-border-accented)" :style="{ left: `${place(hovered)}%` }" />
-        <div
-          class="pointer-events-none absolute bottom-full z-10 mb-1 rounded-md bg-inverted px-2 py-1 text-sm whitespace-nowrap text-inverted tabular-nums"
-          :class="place(hovered) > 50 ? '-translate-x-full' : ''"
-          :style="{ left: `${place(hovered)}%` }"
-        >
-          {{ timeText(hovered.at) }} · {{ band ? $t("hardware.label.band_point", { mean: format(hovered.value), min: format(hovered.min), max: format(hovered.max) }) : format(hovered.value) }}
-        </div>
-      </template>
+      <HardwareChartGuide
+        v-if="hovered !== null"
+        :place="chartPlace(frame, hovered.at)"
+        :text="`${timeText(hovered.at)} · ${band ? $t('hardware.label.band_point', { mean: format(hovered.value), min: format(hovered.min), max: format(hovered.max) }) : format(hovered.value)}`"
+      />
     </div>
   </figure>
 </template>
 
 <script setup lang="ts">
-import { areaPath, bandPath, chartExtent, chartRuns, chartTop, chartX, linePath, nearestPoint } from "~/domain/hardware-chart";
+import { CHART_HEIGHT, CHART_WIDTH, areaPath, bandPath, chartExtent, chartPlace, chartRuns, chartTop, linePath, nearestPoint, pointerInstant } from "~/domain/hardware-chart";
 
 import type { ChartFrame, ChartPoint } from "~/domain/hardware-chart";
 
@@ -80,30 +75,20 @@ const props = withDefaults(defineProps<{
   failure?: string | null;
 }>(), { failure: null });
 
-const WIDTH = 1000;
-const HEIGHT = 100;
-
 const plot = ref<HTMLElement | null>(null);
 // Where across the axis the pointer stands, as an instant; the point shown is the nearest one there,
 // so a drawing that moves on under a still pointer shows what now stands under it.
 const hoveredAt = ref<number | null>(null);
 
 const extent = computed(() => chartExtent(props.points ?? []));
-const frame = computed<ChartFrame>(() => ({ from: props.from, to: props.to, top: chartTop(props.ceiling, extent.value), width: WIDTH, height: HEIGHT }));
+const frame = computed<ChartFrame>(() => ({ from: props.from, to: props.to, top: chartTop(props.ceiling, extent.value), width: CHART_WIDTH, height: CHART_HEIGHT }));
 const runs = computed(() => chartRuns(props.points ?? [], props.gap));
 const hovered = computed(() => (hoveredAt.value === null ? null : nearestPoint(props.points ?? [], hoveredAt.value)));
 
-function place(one: ChartPoint): number {
-  return Math.min(100, Math.max(0, (chartX(frame.value, one.at) / WIDTH) * 100));
-}
-
 function point(event: PointerEvent): void {
   const box = plot.value?.getBoundingClientRect();
+  const instant = box === undefined ? null : pointerInstant(event.clientX, box, props.from, props.to);
 
-  if (box === undefined || box.width === 0) return;
-
-  const share = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
-
-  hoveredAt.value = props.from + share * (props.to - props.from);
+  if (instant !== null) hoveredAt.value = instant;
 }
 </script>
