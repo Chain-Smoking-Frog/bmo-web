@@ -560,8 +560,19 @@ async fn a_named_person_reads_the_platform_s_default_and_the_secret_kinds_by_the
 
 #[tokio::test]
 async fn the_work_units_keys_pass_in_a_person_s_name_and_the_remote_s_passes_the_door_alone() {
-  const UNITS: [&str; 11] = [
-    "drive", "mail", "note", "project", "schedule", "research", "review", "work", "theater", "voc", "voice",
+  // Each unit, whether it names a person to the account service, and whether it reads its users on its own.
+  const UNITS: [(&str, bool, bool); 11] = [
+    ("drive", false, false),
+    ("mail", true, true),
+    ("note", true, false),
+    ("project", true, true),
+    ("schedule", true, true),
+    ("research", false, false),
+    ("review", false, false),
+    ("work", true, true),
+    ("theater", false, true),
+    ("voc", true, true),
+    ("voice", false, false),
   ];
 
   let world = world().await;
@@ -574,16 +585,18 @@ async fn the_work_units_keys_pass_in_a_person_s_name_and_the_remote_s_passes_the
     person,
     ..Presented::default()
   };
+  let answer = |open: bool| if open { StatusCode::OK } else { StatusCode::FORBIDDEN };
 
-  for unit in UNITS {
+  for (unit, acts, reads) in UNITS {
     let key: &'static str = format!("key of the {unit}").leak();
     kept(folder, unit, key);
 
+    assert!(holds(&world.app, &format!("service:{unit}"), "member", "web/account-service:root").await);
     let (status, said) =
       send(&world.app, Method::GET, &path, &calling(key, Some(world.member)), Value::Null).await;
-    assert_eq!(status, StatusCode::OK, "{unit} {said}");
+    assert_eq!(status, answer(acts), "{unit} {said}");
     let (status, said) = send(&world.app, Method::GET, "/users", &calling(key, None), Value::Null).await;
-    assert_eq!(status, StatusCode::OK, "{unit} {said}");
+    assert_eq!(status, answer(reads), "{unit} {said}");
   }
 
   let key = "key of the remote";

@@ -492,18 +492,6 @@ object = "web/account-service:root"
 why = "drive calls the account service under its own key"
 
 [[relation]]
-subject = "service:drive"
-relation = "viewer"
-object = "web/account-model:root"
-why = "drive reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:drive"
-relation = "act_for"
-object = "web/user:*"
-why = "drive acts for the people it names in Owner-Key"
-
-[[relation]]
 subject = "service:mail"
 relation = "member"
 object = "web/account-service:root"
@@ -526,12 +514,6 @@ subject = "service:note"
 relation = "member"
 object = "web/account-service:root"
 why = "note calls the account service under its own key"
-
-[[relation]]
-subject = "service:note"
-relation = "viewer"
-object = "web/account-model:root"
-why = "note reads the account model on a call that names no person"
 
 [[relation]]
 subject = "service:note"
@@ -582,34 +564,10 @@ object = "web/account-service:root"
 why = "research calls the account service under its own key"
 
 [[relation]]
-subject = "service:research"
-relation = "viewer"
-object = "web/account-model:root"
-why = "research reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:research"
-relation = "act_for"
-object = "web/user:*"
-why = "research acts for the people it names in Owner-Key"
-
-[[relation]]
 subject = "service:review"
 relation = "member"
 object = "web/account-service:root"
 why = "review calls the account service under its own key"
-
-[[relation]]
-subject = "service:review"
-relation = "viewer"
-object = "web/account-model:root"
-why = "review reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:review"
-relation = "act_for"
-object = "web/user:*"
-why = "review acts for the people it names in Owner-Key"
 
 [[relation]]
 subject = "service:work"
@@ -648,12 +606,6 @@ object = "web/account-model:root"
 why = "theater reads the account model on a call that names no person"
 
 [[relation]]
-subject = "service:theater"
-relation = "act_for"
-object = "web/user:*"
-why = "theater acts for the people it names in Owner-Key"
-
-[[relation]]
 subject = "service:voc"
 relation = "member"
 object = "web/account-service:root"
@@ -677,14 +629,7 @@ relation = "member"
 object = "web/account-service:root"
 why = "voice calls the account service under its own key"
 
-[[relation]]
-subject = "service:voice"
-relation = "viewer"
-object = "web/account-model:root"
-why = "voice reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:voice"
-relation = "act_for"
-object = "web/user:*"
-why = "voice acts for the people it names in Owner-Key"
+# no relation: drive, research, review, theater and voice name no person to the account service, so none acts for
+#   `web/user:*`.
+# no relation: drive, note, research, review and voice read no user or unit of the account service, so none reads
+#   `web/account-model:root`.
