@@ -203,6 +203,30 @@ describe("a row's work", () => {
   });
 });
 
+// A list lent to a unit's screen is the panel's own list; how it stands and acts in a browser is read by
+// tests/browser/todo-lent-rows.test.ts.
+describe("a lent list", () => {
+  test("draws none of the panel's head, and no section that holds nothing", () => {
+    const opened = template.indexOf('<template v-if="!lent">');
+    const list = template.indexOf("<TabSlide");
+
+    expect(opened).toBeGreaterThan(-1);
+
+    for (const mark of ["<SplitHandle", "data-awaiting-count", "<TodoSearchBox", "<UTabs", "board.deployHold !== null\" class"]) {
+      const at = template.indexOf(mark, opened);
+
+      expect({ mark, inHead: at > opened && at < list }).toEqual({ mark, inHead: true });
+    }
+
+    expect(source).toContain(".filter((section) => !lent.value || section.items.length > 0)");
+  });
+
+  test("asks its board by number, and reads again only where a word names one of its items", () => {
+    expect(source).toContain('...(ids === undefined ? {} : { ids: ids.join(",") })');
+    expect(source).toContain("else if (props.items.some((id) => named.has(id))) void reload();");
+  });
+});
+
 describe("the queue's live refresh", () => {
   test("uses TODO events, the agency's job events and reopen catch-up without a polling fallback", () => {
     // A job the agency ends takes a reporting row to the finished ones (docs/web.md, the TODO panel's section).

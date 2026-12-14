@@ -311,6 +311,30 @@ describe("the lists each item stands in", () => {
     expect(ids(await readStandingNotes())).toEqual([4]);
   });
 
+  test("a board asked by number holds those items alone, a project's among them, in the queue's order", async () => {
+    stand([
+      item(1, { scope: "7" }),
+      item(2, { scope: "project:3", position: 2, priority: 0 }),
+      item(3, { scope: "project:3", position: 1, priority: 0 }),
+      item(4, { state: "done", scope: "project:3" }),
+      item(5, { state: "done", scope: "project:3" }),
+      item(6, { scope: "project:3" })
+    ]);
+
+    const board = await readTodoBoard({ ids: [2, 3, 4, 5], limit: 1 });
+
+    expect(ids(board.queue)).toEqual([3, 2]);
+    expect(ids(board.done)).toEqual([5, 4]);
+    expect(ids((await readTodoBoard()).queue)).toEqual([1]);
+    expect(ids((await readTodoBoard({ ids: [] })).queue)).toEqual([]);
+  });
+
+  test("a member asking by number reads their own items alone", async () => {
+    stand([item(2, { scope: "project:3", labels: { account: "8" } }), item(3, { scope: "project:3", labels: { account: "9" } })]);
+
+    expect(ids((await readTodoBoard({ ids: [2, 3], account: 8 })).queue)).toEqual([2]);
+  });
+
   test("an item held until its merged commit's batch deployment stands in the queue as waiting, its phase read", async () => {
     stand([item(33, { state: "held", labels: { "hold-after-deploy": "def456" } })]);
     stands(33, "awaiting-deploy", { commit: "def456", waitingCommits: [{ repository: null, commit: "def456" }] });

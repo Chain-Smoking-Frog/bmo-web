@@ -1,6 +1,6 @@
 import { computed, provide, shallowRef } from "vue";
 
-import type { Component, ComputedRef } from "vue";
+import type { Component, ComputedRef, InjectionKey } from "vue";
 
 /** The key a screen a unit brings borrows the console's side panel by (docs/web.md, 「The side panel」): where it is
  *  provided, the screen lends the panel tabs of its own, which stand in place of the console's three while the screen
@@ -29,6 +29,9 @@ export interface ConsoleSidePanelOffer {
   choose: (value: string) => void;
   openQuestions?: () => void;
 }
+
+/** Where the panel a lent tab is drawn in stands, provided by the panel to what it draws. */
+export const SIDE_PLACE: InjectionKey<"aside" | "drawer"> = Symbol("side-place");
 
 // The tabs lent by the screen standing now, none while no screen lends any; one set at a time, the last lent.
 const lender = shallowRef<(() => LentSideTab[]) | null>(null);

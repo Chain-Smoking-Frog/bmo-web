@@ -7489,6 +7489,12 @@ Four bounds keep it from growing forever.
   at the artifacts tab's width; the one marked as reading shares shows a share page a link opened over its own list,
   with a way back to it, in place of the artifacts tab. The screen may choose a tab, which unfolds the panel or
   opens the drawer, and in the administrator's shell open the place the questions are answered in.
+- **A screen a unit brings may borrow the TODO panel's rows** under the key `bmo-console-todo-rows` (bmo-ui's
+  `docs/console-bundles.md`), drawn in a tab it lends: the panel's own list for the items the screen names, with its
+  row menu, drag, item window, added words and job log, and `?todo=` opening an item as in the panel. It has no
+  head, state tabs, search, conditions, pause or deployment band, draws no section that holds nothing, shows every
+  state whatever the panel is set to, and marks the screen's own phrase. It reads `GET /api/todos?ids=`, and reads
+  it again on a word naming one of its items or none.
 
 #### TODO 패널
 
@@ -7506,7 +7512,10 @@ Four bounds keep it from growing forever.
   queue and no other item's notes. What they may do on an item stays what their sections open, and they mark the
   checks of their own items done, one or all at once (`POST /api/todos/checks`, 「The side panel」).
 - **The panel holds no project's work.** An item filed under a `project:` scope stands on none of its lists, counts
-  or note choices.
+  or note choices. A board asked by item number (`ids`, the lent rows above) is the exception: it holds those items
+  alone, whatever their scope, narrowed to a member's own as every board is. A drag in such a list trades the queue
+  places its items hold among themselves, the line set down taking the priority of the line it lands beside, and
+  writes no other item. Its move buttons, to the top and bottom among them, are offered by where a line stands in that list.
 - After login, the same TODO panel stands on the right of every page. Being in the common layout, moving pages keeps
   the open item, search and scroll state. On a narrow screen it becomes a drawer opened by each page's top-bar
   「TODO 열기」 button. The drawer stands right after the app rather than at the page's end, so a menu or a dialog

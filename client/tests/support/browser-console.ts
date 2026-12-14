@@ -1537,7 +1537,21 @@ const Screen = defineComponent({
   setup() {
     const ticks = ref(0);
     const offered = inject("bmo-console-title-bar", null) !== null;
+    // Asked for rows, the screen lends the side panel a tab that holds the console's job queue rows.
+    const listed = new URLSearchParams(window.location.search).get("rows");
+    const rows = inject("bmo-console-todo-rows", null);
+    const side = inject("bmo-console-side-panel", null);
+    let release = null;
     let timer = null;
+
+    onMounted(() => {
+      if (listed === null) return;
+
+      const items = listed.split(",").map(Number);
+
+      release = side.lend(() => [{ value: "rows", label: "rows", icon: "i-material-symbols-widgets", component: rows.component, props: { items } }]);
+    });
+    onBeforeUnmount(() => release?.());
 
     onMounted(() => {
       // A rule for the element itself, laid on the page unlayered as the screen mounts: the position an

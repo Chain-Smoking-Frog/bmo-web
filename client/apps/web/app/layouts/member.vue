@@ -111,6 +111,7 @@ import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
+import { provideConsoleTodoRows } from "~/domain/todo-lend";
 import { useTodoPanelLayout } from "~/domain/todo-settings";
 import { useAskedTodo } from "~/domain/todo-address";
 import { MEMBER_HOME, useSignedUser } from "~/domain/access";
@@ -182,6 +183,7 @@ onMounted(() => nextTick(openAskedTodo));
 // The console's bar, offered to every screen a unit brings.
 provideConsoleTitleBar();
 provideConsolePeople();
+provideConsoleTodoRows();
 const { t } = useI18n();
 const open = ref(false);
 // The desktop app the console runs in, where it does (docs/web.md, 「The desktop app's window」).

@@ -2,7 +2,7 @@
   <!-- Folded away: a strip of its own width, and the one button that brings it back. It draws the
        boundary to the page as its own leading edge, as the open panel below does. -->
   <aside
-    v-if="props.place === 'aside' && collapsed && !props.inTab"
+    v-if="props.place === 'aside' && collapsed && !props.inTab && !lent"
     class="hidden w-10 shrink-0 flex-col items-center gap-2 border-s border-default bg-default py-3 xl:flex"
   >
     <UTooltip :text="$t('todo.action.panel_expand')">
@@ -23,9 +23,11 @@
   <aside
     v-else
     class="relative flex flex-col bg-default"
-    :class="props.inTab ? 'h-full min-h-0 flex-1' : props.place === 'aside' ? 'hidden shrink-0 border-s border-default xl:flex' : 'h-full min-h-0'"
-    :style="props.place === 'aside' && !props.inTab ? { width: `${width}px` } : undefined"
+    :class="lent ? '' : props.inTab ? 'h-full min-h-0 flex-1' : props.place === 'aside' ? 'hidden shrink-0 border-s border-default xl:flex' : 'h-full min-h-0'"
+    :style="props.place === 'aside' && !props.inTab && !lent ? { width: `${width}px` } : undefined"
   >
+    <!-- A list lent to a unit's screen is its rows alone: what heads the queue stays with the panel. -->
+    <template v-if="!lent">
     <!-- The edge is the handle: the shared splitter (bmo-ui's `docs/components.md`, "Parting two regions"),
          dragged or stepped by the arrow keys, and the width it settles at is kept.
 
@@ -233,12 +235,13 @@
       </UTooltip>
 
     </div>
+    </template>
 
     <!-- The list as one panel under the tabs: a change of tab slides it in from the side its tab
          stands on, and the list read for another room replaces it at once (docs/web.md, 「Motion」).
          A panel the tab brings opens at its own top. -->
-    <TabSlide :at="filterIndex" class="min-h-0 flex-1">
-      <div :key="listKey" ref="listRoot" :aria-busy="pending || loadingMore" class="h-full overflow-y-auto px-3 py-3">
+    <TabSlide :at="filterIndex" :class="lent ? '' : 'min-h-0 flex-1'">
+      <div :key="listKey" ref="listRoot" :aria-busy="pending || loadingMore" :class="['px-3 py-3', lent ? '' : 'h-full overflow-y-auto']">
         <ReadFailure :failure="boardRead" :message="boardFailure" :reading="pending" class="mb-3" @retry="reload()" />
 
         <!-- The board before it has arrived. A section's title and the frame of a row say nothing
@@ -288,7 +291,7 @@
               <TodoRow
                 :data-todo-id="item.id"
                 :item="item"
-                :query="searched"
+                :query="marked"
                 :narrow="narrow"
                 :place="index"
                 :carried="carriedLines.has(item.id) && section.key === 'queue'"
@@ -433,6 +436,7 @@ import {
   todoWaitingSections,
   todoSummary,
   AWAITING_VIEW,
+  DEFAULT_VIEW,
   conditionCount,
   conditionQuery,
   NO_CONDITIONS,
@@ -470,10 +474,15 @@ interface Props {
   place: "aside" | "drawer";
   // Whether it stands as a tab of the side panel, which holds the frame, the width and the closing itself.
   inTab?: boolean;
+  // The items of a list lent to a unit's screen: the panel then draws those alone, with no head of its own.
+  items?: readonly number[];
+  // The phrase whose matches the rows of a lent list mark.
+  query?: string;
 }
 
 const props = defineProps<Props>();
 const { t } = useI18n();
+const lent = computed(() => props.items !== undefined);
 // Each agent drawn as every picker of agents draws it (`~/domain/room-choices`).
 const { agentLook } = useChoiceLooks();
 // The model each row names as the one its work will go out on, read while the panel stands (docs/web.md, the TODO
@@ -652,6 +661,8 @@ const listRoot = ref<HTMLElement | null>(null);
 // worker, a room or a person added later stands here without a change.
 const ANY = "*";
 const conditionsOpen = ref(false);
+// A lent list shows every state of its items, whatever the panel was last set to show.
+const shownView = computed(() => (lent.value ? DEFAULT_VIEW : view.value));
 const conditionsSet = computed(() => conditionCount(view.value.conditions));
 
 const conditionFields = computed<{ key: keyof TodoConditions; label: string; items: { label: string; value: string }[] }[]>(() => {
@@ -733,7 +744,8 @@ const askedOf = computed(() => {
 
   return asked;
 });
-const sections = computed(() => todoSections(t, board.value, view.value, hasPhrase.value));
+const sections = computed(() => todoSections(t, board.value, shownView.value, hasPhrase.value).filter((section) => !lent.value || section.items.length > 0));
+const marked = computed(() => (lent.value ? (props.query?.trim() ?? "") : searched.value));
 
 // Where each row on the screen matched the phrase it was found with, read once as the answer arrives: a wait line is
 // matched as it read in that second, so the clock redraws no row for it. An item a re-read kept as it was, found by the
@@ -746,34 +758,36 @@ let matchesBefore: { query: string; rooms: RoomSummary[] | null | undefined; fou
 const rowMatches = computed(() => {
   const matches = new Map<number, SearchMatch | null>();
 
-  if (searched.value === "") {
+  if (marked.value === "") {
     return matches;
   }
 
   const at = toUnixSeconds(Date.now());
-  const same = matchesBefore.query === searched.value && matchesBefore.rooms === rooms.value;
+  const same = matchesBefore.query === marked.value && matchesBefore.rooms === rooms.value;
   const kept = same ? matchesBefore.found : new WeakMap<TodoItem, SearchMatch | null>();
 
   for (const item of sections.value.flatMap((section) => section.items)) {
-    const match = kept.has(item) ? kept.get(item)! : matchFields(todoSearchFields(t, item, rooms.value ?? [], at), searched.value);
+    const match = kept.has(item) ? kept.get(item)! : matchFields(todoSearchFields(t, item, rooms.value ?? [], at), marked.value);
 
     kept.set(item, match);
     matches.set(item.id, match);
   }
 
-  matchesBefore = { query: searched.value, rooms: rooms.value, found: kept };
+  matchesBefore = { query: marked.value, rooms: rooms.value, found: kept };
 
   return matches;
 });
 
 // The tab is what the list is: a search or a condition narrows the same list, and its rows move within it, while
 // another tab is another list.
-const listKey = computed(() => view.value.filter);
-const filterIndex = computed(() => todoFilters().indexOf(view.value.filter));
+const listKey = computed(() => shownView.value.filter);
+const filterIndex = computed(() => todoFilters().indexOf(shownView.value.filter));
 
 // The titles that stand while the board is still being read, with how many placeholder rows go
 // under each.
-const waitingSections = computed(() => todoWaitingSections(t, view.value, hasPhrase.value));
+const waitingSections = computed(() =>
+  props.items === undefined ? todoWaitingSections(t, view.value, hasPhrase.value) : [{ key: "queue", label: null, rows: Math.min(props.items.length, 4) }]
+);
 const doneTailLine = computed(() =>
   doneTail(t, { shown: board.value.done.length, total: board.value.doneTotal, searching: hasPhrase.value })
 );
@@ -786,7 +800,7 @@ const summary = computed(() => todoSummary(t, board.value));
 
 // The queue lines a carry moves: a waiting line, where the view shows every line an order could move. A running
 // line stands at the head of the queue whoever is carried where, so it holds no handle and nothing lands on it.
-const carriedLines = computed(() => new Set(queueRows.value.filter((one) => canDrag(one, view.value, searched.value !== "")).map((one) => one.id)));
+const carriedLines = computed(() => new Set(queueRows.value.filter((one) => canDrag(one, shownView.value, searched.value !== "")).map((one) => one.id)));
 
 // A line set down at another place in the queue, by where it stood and where it landed among the queue's lines.
 function moveLine(from: number, to: number): Promise<void> | undefined {
@@ -802,21 +816,23 @@ function moveLine(from: number, to: number): Promise<void> | undefined {
 async function read(limit: number, more = false): Promise<void> {
   const generation = ++boardGeneration;
   const query = search.value.trim();
-  const conditions = view.value.conditions;
+  const conditions = shownView.value.conditions;
+  const ids = props.items;
   pending.value = !more;
   loadingMore.value = more;
   boardFailure.value = "";
   try {
-    const answer = await $fetch<TodoBoard>("/api/todos", {
-      query: { done: limit, ...(query === "" ? {} : { q: query }), ...conditionQuery(conditions) }
+    // A list of no items is empty without asking.
+    const answer = ids?.length === 0 ? EMPTY : await $fetch<TodoBoard>("/api/todos", {
+      query: { done: limit, ...(ids === undefined ? {} : { ids: ids.join(",") }), ...(query === "" ? {} : { q: query }), ...conditionQuery(conditions) }
     });
-    if (generation !== boardGeneration || query !== search.value.trim() || conditions !== view.value.conditions) return;
+    if (generation !== boardGeneration || query !== search.value.trim() || conditions !== shownView.value.conditions) return;
     // Every item that came back as it was stays the one its row was drawn from.
     board.value = sameItemsKept(board.value, answer);
     searched.value = query;
     loaded.value = true;
   } catch (error) {
-    if (generation === boardGeneration && query === search.value.trim() && conditions === view.value.conditions) boardFailure.value = failureText(error, t("todo.error.load_failed"));
+    if (generation === boardGeneration && query === search.value.trim() && conditions === shownView.value.conditions) boardFailure.value = failureText(error, t("todo.error.load_failed"));
   } finally {
     if (generation === boardGeneration) {
       pending.value = false;
@@ -897,11 +913,16 @@ async function reloadFromTop(): Promise<void> {
 
 // A change of conditions is a different list, so it is read from the first page like a new search.
 watch(
-  () => view.value.conditions,
+  () => shownView.value.conditions,
   () => {
     boardGeneration++;
     void reloadFromTop();
   }
+);
+
+watch(
+  () => props.items?.join(","),
+  () => void reload()
 );
 
 // Opening an item brings up whatever word is already on it, so saving does not wipe it by
@@ -1311,7 +1332,7 @@ async function saveOrder(dragged: number, onto: number): Promise<void> {
   saving.value = true;
 
   try {
-    await $fetch("/api/todos", { method: "POST", body: { action: "reorder", id: dragged, order } });
+    await $fetch("/api/todos", { method: "POST", body: { action: "reorder", id: dragged, order, ...(lent.value ? { among: true } : {}) } });
     await reload();
   } catch (error) {
     board.value = before;
@@ -1362,7 +1383,9 @@ useLiveRefresh(
       return;
     }
 
-    void readRows([...named]);
+    // A lent list is read whole, and only where the word names one of its items.
+    if (props.items === undefined) void readRows([...named]);
+    else if (props.items.some((id) => named.has(id))) void reload();
 
     if (opened.value !== null && named.has(opened.value)) detail.value?.reread(opened.value);
     if (stray.value !== null && named.has(stray.value.id) && boardItem(stray.value.id) === undefined) void readStray(stray.value.id);

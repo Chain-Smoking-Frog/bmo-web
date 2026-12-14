@@ -122,7 +122,7 @@
 <script setup lang="ts">
 import { TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { COUNT_BADGE } from "~/domain/numbers";
-import { useLentSharing, useLentTab, useLentTabs } from "~/domain/side-lend";
+import { SIDE_PLACE, useLentSharing, useLentTab, useLentTabs } from "~/domain/side-lend";
 import { useOwnerNotices, useSideTab, type SideTab } from "~/domain/side-panel";
 import { ARTIFACT_PANEL_MIN_WIDTH, useArtifactPanelWidth, useTodoPanelLayout } from "~/domain/todo-settings";
 import { PANEL_MAX_WIDTH, PANEL_MIN_WIDTH } from "~/domain/todos";
@@ -132,6 +132,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ close: [] }>();
+provide(SIDE_PLACE, props.place);
 const { t } = useI18n();
 const tab = useSideTab();
 const notices = useOwnerNotices(t);

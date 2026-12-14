@@ -615,4 +615,30 @@ describe("moving an item in its queue", () => {
     ]);
     listed = [];
   });
+
+  const five = [1, 2, 3, 4, 5].map((at) => ({ id: at, queueName: "default", state: "open", priority: 0, position: at * 10 }));
+
+  test("an order among some lines trades the places those lines hold and writes no other line", async () => {
+    listed = five;
+    fresh();
+    expect((await post({ action: "reorder", id: 5, order: [5, 1, 3], among: true })).status).toBe(200);
+    expect(patches()).toEqual([
+      ["/items/5", { position: 10 }],
+      ["/items/1", { position: 30 }],
+      ["/items/3", { position: 50 }]
+    ]);
+    listed = [];
+  });
+
+  test("an order among lines that shared a place parts them, so the order holds", async () => {
+    listed = [7, 8].map((at) => ({ id: at, queueName: "default", state: "open", priority: 0, position: 4 }));
+    fresh();
+    await post({ action: "reorder", id: 8, order: [8, 7], among: true });
+    expect(patches()).toEqual([["/items/7", { position: 5 }]]);
+    listed = [];
+  });
+
+  test("an among that is no yes or no is refused", async () => {
+    expect((await post({ action: "reorder", id: 7, order: [7], among: "yes" })).status).toBe(400);
+  });
 });

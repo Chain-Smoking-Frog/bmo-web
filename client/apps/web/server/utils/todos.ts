@@ -4,7 +4,7 @@ import { waitedItems } from "#shared/queue-standing";
 import { filterRecords } from "bmo-ui/shared/search";
 import { FROM_TODO_LABEL, noteStrands, sourcesOf } from "#shared/raised-from";
 import { wording } from "#shared/wording";
-import { NO_CONDITIONS, NO_ROOM, todoSearchFields, unfinishedState } from "../../app/domain/todos";
+import { byQueueOrder, NO_CONDITIONS, NO_ROOM, todoSearchFields, unfinishedState } from "../../app/domain/todos";
 import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";
 import { job, jobCall, ownersWaitingQuestions } from "./job";
 import { reviewOf, seatOf } from "./job-stages";
@@ -36,6 +36,13 @@ export function doneLimit(value: unknown): number {
   const asked = Number.parseInt(typeof value === "string" ? value : "", 10);
 
   return Number.isInteger(asked) && asked > 0 ? Math.min(asked, DONE_MAX) : DONE_PAGE_SIZE;
+}
+
+// The numbers asked for, as `?ids=1,2,3`; anything that is not a whole number is passed over.
+export function idsOf(value: unknown, limit: number): number[] {
+  const raw = typeof value === "string" ? value.split(",") : [];
+
+  return raw.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0).slice(0, limit);
 }
 
 // An item filed under a project's scope is worked in that project's own queue and stands on no list of the board.
@@ -929,29 +936,39 @@ export async function readBoardRows(ids: readonly number[], account: number | nu
   });
 }
 
+async function itemsInOrder(ids: readonly number[]): Promise<Item[]> {
+  if (ids.length === 0) return [];
+
+  const page = await jobCall(job().GET("/items", { params: { query: { ids: [...new Set(ids)].sort((one, other) => one - other).join(","), limit: 500 } } }));
+
+  return [...page.items].sort(byQueueOrder);
+}
+
 /**
  * The lists the panel stands on, read from bmo-job: the queue, what waits on the owner, what is set aside and what
  * is finished, narrowed by its conditions and its search. The items are read whole in one walk; a finished item
- * beyond the page in hand is not read at all.
+ * beyond the page in hand is not read at all. Asked by number, it reads those items alone, whatever their scope, with
+ * every finished one of them on the page.
  */
 export async function readTodoBoard(
-  input: { limit?: number; query?: string | null; conditions?: TodoConditions; account?: number | null } = {}
+  input: { limit?: number; query?: string | null; conditions?: TodoConditions; account?: number | null; ids?: readonly number[] | null } = {}
 ): Promise<TodoBoard> {
-  const limit = input.limit ?? DONE_PAGE_SIZE;
+  const ids = input.ids ?? null;
+  const limit = ids?.length ?? input.limit ?? DONE_PAGE_SIZE;
   const query = input.query ?? null;
   const conditions = input.conditions ?? NO_CONDITIONS;
   const account = input.account ?? null;
   // A member's board holds the items their own supervisors filed alone (docs/web.md, the TODO panel's section).
   const [read, queues, underWay, awaiting] = await Promise.all([
-    account === null ? allItems() : allItems({ label: `${ACCOUNT_LABEL}=${account}` }),
+    ids !== null ? itemsInOrder(ids) : account === null ? allItems() : allItems({ label: `${ACCOUNT_LABEL}=${account}` }),
     readQueues(),
     jobsUnderWay(),
     awaitingItems(conditions)
   ]);
-  const items = read.filter((item) => onBoard(item) && (account === null || itemOfAccount(item.labels, account)));
-  const all = byNumber(items);
-  // Every item is in hand, so the lines raised from notes are found among them.
-  const raised = raisedLinesAmong(items);
+  const items = read.filter((item) => (ids !== null || onBoard(item)) && (account === null || itemOfAccount(item.labels, account)));
+  // Where every item is in hand, the merges' carriers and the lines raised from notes are found among them.
+  const all = ids === null ? byNumber(items) : await mergesAmong(items);
+  const raised = ids === null ? raisedLinesAmong(items) : await readRaisedLines();
   // No item's line carries its unfinished note, so the condition on one reads the reports of every finished item,
   // kept as the page's are (docs/boundary.md, 「Gaps the console meets」).
   const reports = conditions.unfinished === null ? new Map<number, Report[]>() : await boardReports(items.filter((item) => isFinished(item, all)));

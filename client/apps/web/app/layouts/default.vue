@@ -223,6 +223,7 @@ import { ROSTER_TAB } from "~/domain/roster";
 import { useModelNames } from "~/domain/model-names";
 import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
+import { provideConsoleTodoRows } from "~/domain/todo-lend";
 import { useTodoPanelLayout } from "~/domain/todo-settings";
 import { useOpenQuestions, useQuestionsUnfolded } from "~/domain/questions";
 import { SCREEN_FRAME, useNarrow } from "bmo-ui/app/domain/screen";
@@ -294,6 +295,7 @@ useShareLinksInSide(() => {
 
 // The side panel lent to a screen a unit brings: a tab it chooses is shown unfolded beside the page or in the drawer,
 // and the questions it lists are answered where the panel's own are, in the owner's room.
+provideConsoleTodoRows();
 const sideLayout = useTodoPanelLayout();
 const { where: questionsWhere } = useOpenQuestions(t);
 const questionsUnfolded = useQuestionsUnfolded();

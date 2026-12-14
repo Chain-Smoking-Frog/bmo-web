@@ -36,6 +36,7 @@ interface TodoBody {
   id?: unknown;
   direction?: unknown;
   order?: unknown;
+  among?: unknown;
   note?: unknown;
   noteId?: unknown;
   why?: unknown;
@@ -114,6 +115,13 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
   // Dragging saves the whole queue, so the order is the request: a list of item numbers, and
   // whether it is still bmo-job's own queue is bmo-job's to say.
   if (action === "reorder" && !isOrder(order)) {
+    throw fail(400, wording("todo.error.bad_order"));
+  }
+
+  // An order of part of a queue, whose lines trade the places they hold among themselves.
+  const among = body?.among;
+
+  if (action === "reorder" && among !== undefined && typeof among !== "boolean") {
     throw fail(400, wording("todo.error.bad_order"));
   }
 
@@ -310,7 +318,7 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
     case "top":
     case "bottom":
     case "reorder":
-      await reposition(action, id, direction, order);
+      await reposition(action, id, direction, order, among === true);
       break;
     default:
       throw fail(400, wording("todo.error.bad_action"));
@@ -432,21 +440,25 @@ async function frozenByJob(id: number, error: unknown): Promise<unknown> {
   return fail(409, wording("todo.error.job_runs_on", { job: live.job, agent: live.agent }));
 }
 
-// Where a row stands among its queue's others: a step, the head, the foot, or the whole order the drag leaves.
-async function reposition(action: "move" | "top" | "bottom" | "reorder", id: number, direction: unknown, order: unknown): Promise<void> {
+// Where a row stands among its queue's others: a step, the head, the foot, or the order the drag leaves, of the whole
+// queue or among some of its lines.
+async function reposition(action: "move" | "top" | "bottom" | "reorder", id: number, direction: unknown, order: unknown, among: boolean): Promise<void> {
   const items = await readTodoBoardItems();
   const moved = items.find((item) => item.id === id);
 
   if (action === "reorder") {
-    const ids = order as number[];
-    const at = ids.indexOf(id);
     const byId = new Map(items.map((item) => [item.id, item]));
+    // Part of a queue is written over the places its lines hold, so no other line moves.
+    const ids = among ? (order as number[]).filter((itemId) => byId.has(itemId)) : (order as number[]);
+    const places = among ? placesHeld(ids.map((itemId) => byId.get(itemId)!)) : ids.map((_, place) => place);
+    const at = ids.indexOf(id);
     // The queue orders by priority before place, so the line set down takes the priority of the line it now stands
     // over, or of the one it stands under where it lands last, and the order's own places settle the rest.
     const beside = byId.get(ids[at + 1] ?? ids[at - 1] ?? id);
     // Every patch is waited out before a refusal among them is answered, so none is still out on bmo-job.
-    const patched = await Promise.allSettled(ids.map(async (itemId, place) => {
+    const patched = await Promise.allSettled(ids.map(async (itemId, index) => {
       const item = byId.get(itemId);
+      const place = places[index]!;
       const priority = itemId === id && beside !== undefined ? beside.priority : item?.priority;
 
       if (item?.position !== place || item.priority !== priority) await patchItem(itemId, priority === item?.priority ? { position: place } : { priority, position: place });
@@ -485,6 +497,18 @@ async function reposition(action: "move" | "top" | "bottom" | "reorder", id: num
   if (next === null || (next.priority === moved.priority && next.position === moved.position)) return;
 
   await patchItem(id, next.priority === moved.priority ? { position: next.position } : next);
+}
+
+// The places some lines hold, lowest first and each past the one before, so that lines written over them in a new
+// order stand in that order where two of them shared a place.
+function placesHeld(items: readonly Item[]): number[] {
+  const places = items.map((item) => item.position).sort((one, other) => one - other);
+
+  places.forEach((place, index) => {
+    if (index > 0 && place <= places[index - 1]!) places[index] = places[index - 1]! + 1;
+  });
+
+  return places;
 }
 
 // The states an item has ended in, which stand in no queue's order.
