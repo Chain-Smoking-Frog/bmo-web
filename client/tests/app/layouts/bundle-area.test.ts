@@ -32,6 +32,18 @@ describe("the page area of a bundle's screen", () => {
     expect(bar).toContain('<template v-if="$slots.trailing" #trailing>');
   });
 
+  test("the embedded layout alone tells a screen it stands framed", async () => {
+    const source = await read("app/domain/title-bar.ts");
+
+    expect(source).toContain('CONSOLE_FRAMED = "bmo-console-framed";');
+    expect(source).toContain("provide<ConsoleFramedOffer>(CONSOLE_FRAMED, {});");
+    expect(await read("app/layouts/embedded.vue")).toContain("provideConsoleFramed();");
+
+    for (const layout of ["app/layouts/default.vue", "app/layouts/member.vue"]) {
+      expect(await read(layout)).not.toContain("provideConsoleFramed");
+    }
+  });
+
   test("the console draws the bar only for a bundle route that asks for it", async () => {
     const source = await read("app/domain/console-screens.ts");
 

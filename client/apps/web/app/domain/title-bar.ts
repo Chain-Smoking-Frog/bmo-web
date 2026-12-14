@@ -48,3 +48,14 @@ export type ConsoleTitleBarOffer = Record<string, never>;
 export function provideConsoleTitleBar(): void {
   provide<ConsoleTitleBarOffer>(CONSOLE_TITLE_BAR, {});
 }
+
+/** The key a screen a unit brings reads that the console frames it by (docs/web.md, 「A room embedded」): the frame's
+ *  head names the screen and opens it whole, so the screen draws neither a bar nor a row of its own. */
+export const CONSOLE_FRAMED = "bmo-console-framed";
+
+export type ConsoleFramedOffer = Record<string, never>;
+
+/** Tells every screen under the layout that it stands framed. */
+export function provideConsoleFramed(): void {
+  provide<ConsoleFramedOffer>(CONSOLE_FRAMED, {});
+}

@@ -433,8 +433,9 @@ console page. No answer says which framework drew it. Strict transport is the re
 
 - **Any console page asked with `embed=1` is drawn bare,** for the console's own page to frame: the page alone, with
   no sidebar, no TODO panel, no question bar and no title bar actions of the shell. A bundle's screen stands in its
-  page area there and is offered the console's title bar, so it draws none of its own. Who may read the page is
-  judged as for the page asked plainly.
+  page area there and is offered the console's title bar, so it draws none of its own. It is also offered
+  `bmo-console-framed`, so it draws no row of its own. Who may read the page is judged as for the page asked
+  plainly.
 - **An embedded room keeps its bars and input** as the room's page draws them, with no sidebar toggle. Asked with
   `back=1` too, its bar begins with a back button, which posts `{ kind: "bmo-room-back" }` to the window framing it.
 - **The framer may name the room's colour.** Asked with `color=` one of `red`, `orange`, `amber`, `emerald`, `teal`,

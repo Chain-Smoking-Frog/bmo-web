@@ -14,7 +14,7 @@ import { SCREEN_FRAME } from "bmo-ui/app/domain/screen";
 import { useBundleArea } from "../domain/console-screens";
 import { SIDEBAR_GROUP } from "../domain/sidebar-width";
 import { SHARE_MESSAGE, sharePage } from "../domain/side-panel";
-import { provideConsoleTitleBar } from "../domain/title-bar";
+import { provideConsoleFramed, provideConsoleTitleBar } from "../domain/title-bar";
 
 const route = useRoute();
 const base = useRuntimeConfig().app.baseURL;
@@ -22,6 +22,7 @@ const area = useBundleArea();
 
 // A bundle's screen asking for the console's title bar draws none of its own, and none stands here.
 provideConsoleTitleBar();
+provideConsoleFramed();
 
 // A press on a link to another console page opens it in the window the frame stands in, a share page in the side
 // panel of the console framing the room; one within this room, or to another site, goes as the link says.
