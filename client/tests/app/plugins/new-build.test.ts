@@ -21,4 +21,11 @@ describe("a newer build", () => {
     // It stands until it is pressed or put away.
     expect(plugin).toContain("duration: null");
   });
+
+  test("is left to the window framing an embedded page", () => {
+    expect(plugin).toContain('import { asksEmbedded } from "../domain/room-embed";');
+    expect(plugin).toMatch(
+      /nuxtApp\.hook\("app:manifest:update", \(\) => \{\s*if \(asksEmbedded\(router\.currentRoute\.value\.query\.embed\)\) return;/
+    );
+  });
 });
