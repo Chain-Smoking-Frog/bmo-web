@@ -954,7 +954,7 @@
 - the kinds a job's plan runs its stages under, on the job's own stage lines → 조사, 구현 and 검증, each with the plan's
   own sentence for the stage beside it; a stage working one of the parts the work was divided into carries its place
   among them as `1/2` after the kind, the two counts and nothing else, and a stage of a kind the console has no word
-  for is named 단계 {n}. Never 탐색 for the first or 테스트 for the last, which are the research's and the gate's words.
+  for is named 기타 단계. Never 탐색 for the first or 테스트 for the last, which are the research's and the gate's words.
   On a TODO row's state chip the kind carries the stage's place in the plan instead, `{n}/{m}`: 구현 2/5 while it is
   worked, 검토 중 · 구현 2/5 in any other state; the part figures stay on the job's stage lines.
 - the whole of a job's log, pressed back from one stage's part of it → 전체 로그.
