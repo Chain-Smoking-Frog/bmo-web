@@ -78,8 +78,8 @@ standIn("AGENCY", (call) => {
       roles: [
         {
           name: "worker", code: "worker", label: "Worker", prompt: null, description: null,
-          bundles: [{ name: "graph.read", code: "graph-read", label: "Graph" }], line: "worker", agents: [...AGENTS("worker"), { ...AGENT("worker", "worker-other", String(OTHER)), model: "model-b" }],
-          maxConcurrent: 3, running: 2, waiting: 0, provider: "codex", waitingFor: null
+          bundles: [{ name: "graph.read", code: "graph-read", label: "Graph" }], line: "worker", agents: [...AGENTS("worker"), { ...AGENT("worker", "worker-other", String(OTHER)), model: "model-b" }, { ...AGENT("worker", "worker-apart", String(ADMIN)), place: "project-3" }],
+          maxConcurrent: 4, running: 2, waiting: 2, provider: "codex", waitingFor: null
         },
         {
           name: "role-x", code: "role-x", label: "Role X", prompt: null, description: null, bundles: [], line: "search", agents: AGENTS("role-x"),
@@ -117,10 +117,14 @@ standIn("AGENCY", (call) => {
     });
   }
 
+  if (call.path.startsWith("/slot-requests")) {
+    return answer({ items: [{ role: "worker", seatPlace: "project-3" }, { role: "worker", seatPlace: null }], more: false });
+  }
+
   if (call.path.startsWith("/slots")) {
     return answer({
       items: [
-        { role: "worker", maxConcurrent: 3, active: 1, reserved: 0, waiting: 0, runs: [{ role: "worker", path: "/srv/repo-a", provider: "codex", model: "model-a", source: "job", since: 1_000, agent: "worker-01", runName: "run-a" }, { role: "worker", path: "/srv/repo-b", provider: "codex", model: "model-b", source: "job", since: 2_000, agent: "worker-other" }, { role: "worker", path: "/srv/repo-n", provider: "codex", model: "model-a", source: "job", since: 3_000, agent: "worker-nobodys" }, { role: "worker", path: "/srv/repo-a", provider: "codex", model: "model-a", source: "job", since: 500, agent: "worker-01", place: "project-3" }] },
+        { role: "worker", maxConcurrent: 3, active: 1, reserved: 0, waiting: 0, runs: [{ role: "worker", path: "/srv/repo-a", provider: "codex", model: "model-a", source: "job", since: 1_000, agent: "worker-01", runName: "run-a" }, { role: "worker", path: "/srv/repo-b", provider: "codex", model: "model-b", source: "job", since: 2_000, agent: "worker-other" }, { role: "worker", path: "/srv/repo-n", provider: "codex", model: "model-a", source: "job", since: 3_000, agent: "worker-nobodys" }, { role: "worker", path: "/srv/repo-a", provider: "codex", model: "model-a", source: "job", since: 500, agent: "worker-apart", place: "project-3" }] },
         { role: "role-x", maxConcurrent: 2, active: 0, reserved: 0, waiting: 0, runs: [] }
       ]
     });
@@ -177,6 +181,8 @@ describe("the agent list", () => {
     expect(list.agents[0]).toMatchObject({ label: "Agent A", defaultAnswerer: true, provider: "codex", model: "model-a", sessions: [{ chatId: 42, lastAt: 1_700_000_005 }, { chatId: -7, lastAt: null }] });
     expect(list.agents[1]).toMatchObject({ running: 1, model: "model-a", effort: "high", runs: [{ role: "worker", path: "/srv/repo-a", source: "job", since: 1_000, agent: "worker-01", roomId: -7 }] });
     expect(list.agents[1]?.runs).toHaveLength(1);
+    // A project's seat, run and wait count on none of the role's figures.
+    expect(list.agents[1]).toMatchObject({ maxConcurrent: 3, running: 1, waiting: 1 });
     expect(list.agents[2]).toMatchObject({ provider: null, waitingFor: "no quota", runs: [] });
     expect(list.agents[3]?.checkouts).toEqual([
       { name: "repo-a", path: "/srv/repo-a", node: null, jobId: 7, itemId: 42, role: "worker" },

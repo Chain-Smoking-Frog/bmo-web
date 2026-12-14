@@ -43,6 +43,9 @@ const AGENT_OFF = { ...AGENT, name: "worker-02", enabled: false, carries: false,
 const AGENT_FOLLOWING = { ...AGENT, name: "worker-03", provider: null, model: null, effort: null, followsSupervisor: true, carries: false, roads: [] };
 
 ROLE.agents = [AGENT, AGENT_OFF, AGENT_FOLLOWING];
+// A seat of a project's queue on the role, whose seat, run and wait one test lays in.
+const AGENT_APART = { ...AGENT, name: "worker-04", place: "project-3" };
+let apart = false;
 const REPOSITORY = {
   name: "repo-a", label: null, icon: null, ownerAccount: READER, path: "/srv/repo-a", nodeName: null, umbrella: false, prefixDocuments: ["docs/a.md"],
   preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: { temperature: 0.7, nonsense: "x" },
@@ -106,7 +109,9 @@ const agency = standIn("AGENCY", (call) => {
   if (call.path === "/supervisors/agent-b" && call.method === "PATCH") return answer({ code: "bad-request", error: "The advisor ranks below the model.", field: "advisor" }, 400);
   if (call.path === "/roles/worker" && call.method === "PATCH") return answer({ ...ROLE, ...call.body });
   if (call.path === "/roles" && call.method === "POST") return answer({ ...ROLE, ...call.body }, 201);
-  if (call.path === "/roles") return answer({ roles: [ROLE, SEEKER, { ...OWN_ROLE, skills: ["skill-b"], providerPrompts: { codex: "text-a" }, promptFollowsRelease: false, promptDiffersFromRelease: true, providerPromptsDiffering: ["codex"] }], bundles: ROLE.bundles, skills: ["skill-a", "skill-b"], lines: ["worker"] });
+  if (call.path === "/slots") return answer({ items: apart ? [{ role: "worker", runs: [{ role: "worker", agent: AGENT_APART.name, place: AGENT_APART.place }] }] : [] });
+  if (call.path.startsWith("/slot-requests")) return answer({ items: apart ? [{ role: "worker", seatPlace: AGENT_APART.place }] : [], more: false });
+  if (call.path === "/roles") return answer({ roles: [apart ? { ...ROLE, agents: [...ROLE.agents, AGENT_APART], maxConcurrent: 3 } : ROLE, SEEKER, { ...OWN_ROLE, skills: ["skill-b"], providerPrompts: { codex: "text-a" }, promptFollowsRelease: false, promptDiffersFromRelease: true, providerPromptsDiffering: ["codex"] }], bundles: ROLE.bundles, skills: ["skill-a", "skill-b"], lines: ["worker"] });
   if (call.path === "/prompt-documents/dsh" && call.method === "PATCH") return answer({ prompts: [], choices: {}, values: [] });
   if (call.path === "/prompt-documents/base-b" && call.method === "PATCH") return answer({ code: "bad-request", error: "the release gives no prompt named base-b.", field: "action" }, 400);
   if (call.path.split("?")[0] === "/prompt-documents") {
@@ -323,6 +328,15 @@ describe("the roles", () => {
     expect(got.answer?.roles[0]?.maxConcurrent).toBe(2);
     expect(got.answer?.bundles[0]).toEqual({ name: "web.read", label: wording("agents.label.bundle_web_read") });
     expect(got.answer?.lines).toEqual(["worker"]);
+  });
+
+  test("hold the seats, the cap, the runs and the waits of the console's own place alone", async () => {
+    apart = true;
+    const got = await asked(roles, {});
+    apart = false;
+
+    expect(got.answer?.roles[0]).toMatchObject({ maxConcurrent: 2, running: 1, waiting: 0 });
+    expect(got.answer?.roles[0]?.agents.map((one) => one.name)).toEqual(["worker-01", "worker-02", "worker-03"]);
   });
 
   test("carry a role's skills: the names it gives, none where it names none, every name the release carries, and null to clear them", async () => {

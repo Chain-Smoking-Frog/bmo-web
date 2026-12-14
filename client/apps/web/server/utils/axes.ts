@@ -2,6 +2,7 @@ import { standsOnItsOwnRoad } from "#shared/axes";
 import { wording } from "#shared/wording";
 
 import { agency, agencyAnswer, agencyCall, agencyRoute } from "./agency";
+import { seatsHere } from "./agent-list";
 import { filedAccount, supervisorOwner } from "./agent-ownership";
 import { defaultAnswerer } from "./owner";
 import { bundleWordOf, providerLabelOf, roadReasonOf } from "./agency-words";
@@ -432,6 +433,8 @@ export function roadsOf(agents: readonly Schemas["RoleAgent"][]): RoadView[] {
 
 /** One role as the screen reads it, named by its name on every screen (docs/web.md, the roles tab). */
 export function roleViewOf(role: Role & Following): RoleView {
+  const seats = seatsHere(role.agents ?? []);
+
   return {
     name: role.name,
     label: role.label,
@@ -445,8 +448,8 @@ export function roleViewOf(role: Role & Following): RoleView {
     bundles: role.bundles.map(bundleOf),
     skills: role.skills ?? null,
     line: role.line,
-    agents: (role.agents ?? []).map(roleAgentViewOf),
-    roads: roadsOf(role.agents ?? []),
+    agents: seats.map(roleAgentViewOf),
+    roads: roadsOf(seats),
     maxConcurrent: role.maxConcurrent,
     followsAsker: role.followsAsker ?? false,
     running: role.running,
@@ -459,8 +462,8 @@ export function roleViewOf(role: Role & Following): RoleView {
 /** Every role, each as `listed` keeps it of what the agency answers: whole where none is named. Where the read
  * names an owner, the roles stay the platform's list and each role's agents are the node's own, read from the
  * agency's reached agents list rather than the whole the role answer embeds (the agency's `docs/api.md`,
- * 「Who a caller acts for」). */
-export async function readRoles(listed: (role: Role) => Role = (role) => role, madeFor?: H3Event, scope?: OwnerParams): Promise<RolesView> {
+ * 「Who a caller acts for」). `counted` sets each role's counts off the whole answer, before its agents are narrowed. */
+export async function readRoles(listed: (role: Role) => Role = (role) => role, madeFor?: H3Event, scope?: OwnerParams, counted: (role: Role) => Role = (role) => role): Promise<RolesView> {
   const [answer, reached] = await Promise.all([
     agencyCall(agency(madeFor).GET("/roles")),
     scope === undefined ? Promise.resolve(null) : agencyCall(agency(madeFor).GET("/role-agents", scoped(scope)))
@@ -473,7 +476,7 @@ export async function readRoles(listed: (role: Role) => Role = (role) => role, m
     return { ...role, agents: reached.items.filter((one) => one.role === role.name) };
   };
 
-  return { roles: answer.roles.map((role) => roleViewOf(kept(role))), bundles: answer.bundles.map(bundleOf), skills: answer.skills ?? [], lines: answer.lines };
+  return { roles: answer.roles.map((role) => roleViewOf(kept(counted(role)))), bundles: answer.bundles.map(bundleOf), skills: answer.skills ?? [], lines: answer.lines };
 }
 
 const SESSIONS = ["keep", "fresh"] as const;

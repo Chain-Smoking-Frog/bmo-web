@@ -70,11 +70,11 @@ standIn("AGENCY", (one) => {
       more: false
     });
   }
-  if (path === "/roles") return answer({ roles: [{ name: "worker", agents: [{ name: "worker-07", role: "worker", enabled: false, ownerAccount: String(PERSON), provider: null, model: null }] }], bundles: [], lines: [] });
+  if (path === "/roles") return answer({ roles: [{ name: "worker", agents: [{ name: "worker-07", role: "worker", enabled: false, ownerAccount: String(PERSON), provider: null, model: null }, { name: "worker-08", role: "worker", enabled: true, ownerAccount: String(PERSON), provider: null, model: null, place: "project-3" }] }], bundles: [], lines: [] });
   if (path === "/runs") {
     const agent = new URL(`http://unit${one.path}`).searchParams.get("agentName");
 
-    return answer({ items: agent === "agent-a" || agent === "their-seeded" || agent === "their-answerer" ? [] : [{ id: agent === "worker-07" ? 2 : 1, name: "run", agentName: agent, state: "closed", startedAt: agent === "worker-07" ? 200 : 100, endedAt: 300, outcome: "done", roomId: null }], more: false });
+    return answer({ items: agent === "agent-a" || agent === "their-seeded" || agent === "their-answerer" || agent === "worker-08" ? [] : [{ id: agent === "worker-07" ? 2 : 1, name: "run", agentName: agent, state: "closed", startedAt: agent === "worker-07" ? 200 : 100, endedAt: 300, outcome: "done", roomId: null }], more: false });
   }
 
   return answer({ code: "no-route", error: "no route" }, 404);

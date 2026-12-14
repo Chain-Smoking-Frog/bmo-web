@@ -75,7 +75,7 @@ export function supervisorSummary(supervisor: Supervisor, sessions: readonly { c
 /** One role as the agent list stands it, with the runs its slots hold now. */
 export function roleSummary(role: Role, runs: readonly RoleSlotRun[]): AgentSummary {
   const provider = text(role.provider);
-  const placed = onOrder(roadsOf(role.agents ?? []), provider);
+  const placed = onOrder(roadsOf(seatsHere(role.agents ?? [])), provider);
 
   return {
     ...EMPTY,
@@ -160,9 +160,32 @@ export function slotRunsOf(answer: unknown): RoleSlotRun[] {
   });
 }
 
-/** Whether a run stands on the console's running lists: one let in on a seat of the `todo` place or of none. */
-export function onConsoleSeat(run: RoleSlotRun): boolean {
-  return run.seatPlace === null || run.seatPlace === "todo";
+/** Whether a seat's, a run's or a wait's place is the console's own: `todo`, or none. */
+export function onOwnPlace(place: unknown): boolean {
+  const named = text(place);
+
+  return named === null || named === "todo";
+}
+
+/** The seats of the console's own place, the only ones its lists hold. */
+export function seatsHere<Seat extends object>(seats: readonly Seat[]): Seat[] {
+  return seats.filter((seat) => onOwnPlace(held(seat)?.place));
+}
+
+/** A role with its cap, its runs and its waits counted over the console's own place alone, read off `GET /slots` and
+ * the waiting `GET /slot-requests`: the agency counts every place. */
+export function countedHere(role: Role, slots: unknown, waits: unknown): Role {
+  const asked = held(waits)?.items;
+  const runsApart = slotRunsOf(slots).filter((run) => run.role === role.name && !onOwnPlace(run.seatPlace)).length;
+  const waitsApart = (Array.isArray(asked) ? asked : []).filter((one) => held(one)?.role === role.name && !onOwnPlace(held(one)?.seatPlace)).length;
+  const seatsApart = (role.agents ?? []).filter((agent) => agent.enabled && !onOwnPlace(held(agent)?.place)).length;
+
+  return {
+    ...role,
+    maxConcurrent: Math.max(0, role.maxConcurrent - seatsApart),
+    running: Math.max(0, role.running - runsApart),
+    waiting: Math.max(0, role.waiting - waitsApart)
+  };
 }
 
 /** The roles with the bundles each gives, each bundle in the pack's words, for the screens that list them. */

@@ -70,6 +70,7 @@ const agency = standIn(
     if (call.method === "GET" && call.path === "/supervisors?ownerAccount=7") return answer({ items: [MEMBERS_SUPERVISOR], more: false });
     if (call.method === "GET" && call.path === "/supervisors") return answer({ items: [SUPERVISOR, MEMBERS_SUPERVISOR, ORPHAN_SUPERVISOR], more: false });
     if (call.method === "GET" && call.path === "/roles") return answer({ roles: [ROLE, IDLE_ROLE], bundles: [], skills: [], lines: ["worker"] });
+    if (call.method === "GET" && (call.path === "/slots" || call.path === "/slot-requests?waiting=true")) return answer({ items: [] });
     if (call.method === "GET" && call.path === "/role-agents?unit=5&unitSubtree=true") return answer({ items: [REACHED], more: false });
     if (call.method === "GET" && call.path === "/repositories?unit=5&unitSubtree=true") return answer({ items: [REPOSITORY], more: false });
     if (call.method === "GET" && call.path === "/repositories") return answer({ items: [REPOSITORY], more: false });
@@ -118,7 +119,7 @@ describe("a scoped read of the agency's lists", () => {
 
     const got = await asked(roles, { query: UNIT });
 
-    expect(calls.map((call) => call.path).sort()).toEqual(["/role-agents?unit=5&unitSubtree=true", "/roles"]);
+    expect(calls.map((call) => call.path).sort()).toEqual(["/role-agents?unit=5&unitSubtree=true", "/roles", "/slot-requests?waiting=true", "/slots"]);
     expect((got.answer?.roles ?? []).map((one) => one.agents.map((agent) => agent.name))).toEqual([["unit-worker"], []]);
   });
 

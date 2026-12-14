@@ -1,7 +1,7 @@
 import { jobRunName } from "#shared/run-name";
 
 import { providerLabelOf, slotSourceOf } from "../utils/agency-words";
-import { onConsoleSeat, repositorySummary, runPlace, slotRunsOf } from "../utils/agent-list";
+import { onOwnPlace, repositorySummary, runPlace, slotRunsOf } from "../utils/agent-list";
 import { agentOwners, listedRuns } from "../utils/agent-ownership";
 
 import type { H3Event } from "h3";
@@ -86,7 +86,7 @@ export default defineEventHandler(async (event): Promise<AgentRunsView> => {
     jobsGoing(event)
   ]);
 
-  const runs = (await readersRuns(event, reader, slotRunsOf(slots).filter(onConsoleSeat))).map((run): AgentRun => {
+  const runs = (await readersRuns(event, reader, slotRunsOf(slots).filter((one) => onOwnPlace(one.seatPlace)))).map((run): AgentRun => {
     // A run opens its log by its job's run where the slot names the job, else by the run its binding names, else by the
     // role session it is bound to (the agency's `docs/api.md`, 「slots」).
     const job = run.jobId === null ? null : (jobs.get(run.jobId) ?? null);

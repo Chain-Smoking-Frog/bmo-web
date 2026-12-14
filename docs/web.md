@@ -3878,8 +3878,8 @@ archive and this week's tokens remain. That is all that can actually be known th
     they may read alone: the administrator every run, anyone else the runs of agents filed under their own account. A
     job's run reads its source and its item's number, an ask its line, each with how long it has been at it, and an
     agent carrying several runs stands the earliest with how many beside it. A run whose job waits reads as waiting.
-    A run let in on a seat whose place is not `todo` works for a queue apart: neither this column nor the sidebar
-    shows it, and a role's count of runs leaves it out.
+    A seat whose place is not `todo` or none serves a queue apart: no list of agents or roles here holds it, its
+    run or its wait, and a role's cap and counts leave them out.
   - **A supervisor** takes no slot, so what it is doing is read from the receiver's live picture the console's stream
     already holds: the rooms a turn of it runs in now, a turn naming no speaker being the default answerer's. Until the
     stream has handed that picture, and until the runs have first been read, the cell holds a dash.
