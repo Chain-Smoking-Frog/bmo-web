@@ -48,6 +48,7 @@
         ]
       },
       { "files": ["tests/server/route-scope.test.ts"], "paths": ["client/apps/web/server/api/**"] },
+      { "files": ["tests/server/utils/console-key.test.ts"], "paths": ["relations.toml"] },
       {
         "files": ["tests/console-typecheck.test.ts"],
         "paths": ["client/apps/web/nuxt.config.ts", "client/apps/web/modules/**"]
