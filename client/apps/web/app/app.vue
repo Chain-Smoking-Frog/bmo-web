@@ -16,6 +16,7 @@
     <MessageIsland />
     <CutLineTip />
     <MarkupButtonTip />
+    <ItemLinkTip v-if="loggedIn" />
   </UApp>
 </template>
 

@@ -1,8 +1,9 @@
-import { describe, expect, test } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { itemBook, itemTipLines } from "../../../apps/web/app/domain/item-tips";
+import { ITEM_LINK, itemBook, itemLinkAt, itemLinkId, itemLinkIn, itemTipLabel, itemTipLines } from "../../../apps/web/app/domain/item-tips";
 import { placeOf, withPlace } from "../../support/item-place";
 
 import type { TodoItem } from "../../../apps/web/shared/types";
@@ -130,5 +131,48 @@ describe("what the tooltip says of an item", () => {
       detail: `worker-b · ${wording("todo.label.state_working")}`
     });
     expect(itemTipLines(wording, item(12)).detail).toBe(wording("todo.label.state_waiting"));
+  });
+});
+
+describe("the tooltip's one line", () => {
+  test("says the item's lines, or why it cannot be named, or that it is being read", () => {
+    const held = item(12, { title: "Console tooltip" });
+
+    expect(itemTipLabel(wording, 12, { kind: "item", item: held })).toBe(`#12 Console tooltip, ${wording("todo.label.state_waiting")}`);
+    expect(itemTipLabel(wording, 3, { kind: "missing" })).toBe(wording("todo.status.item_missing", { id: 3 }));
+    expect(itemTipLabel(wording, 3, { kind: "failed" })).toBe(wording("todo.error.item_read_failed", { id: 3 }));
+    expect(itemTipLabel(wording, 3, { kind: "unread" })).toBe(wording("todo.status.item_loading"));
+  });
+});
+
+describe("the item link a pointer, a focus or a finger is on", () => {
+  beforeAll(() => GlobalRegistrator.register());
+  afterAll(() => GlobalRegistrator.unregister());
+
+  function page(): { link: HTMLElement; inner: HTMLElement; other: HTMLElement } {
+    document.body.innerHTML = '<p><a href="?todo=12" data-todo="12"><b>#12</b></a><a href="/x">x</a></p>';
+    const [link, other] = [...document.querySelectorAll("a")];
+
+    return { link: link!, inner: link!.querySelector("b")!, other: other! };
+  }
+
+  test("is found from itself or from inside it, and by focus from itself alone", () => {
+    const { link, inner, other } = page();
+
+    expect(link.matches(ITEM_LINK)).toBe(true);
+    expect(itemLinkAt(inner)).toBe(link);
+    expect(itemLinkAt(other)).toBeNull();
+    expect(itemLinkAt(null)).toBeNull();
+    expect(itemLinkIn(link)).toBe(link);
+    expect(itemLinkIn(inner)).toBeNull();
+  });
+
+  test("names the number it carries, and none where it carries no item number", () => {
+    const { link, other } = page();
+
+    expect(itemLinkId(link)).toBe(12);
+    expect(itemLinkId(other)).toBeNull();
+    link.dataset.todo = "twelve";
+    expect(itemLinkId(link)).toBeNull();
   });
 });

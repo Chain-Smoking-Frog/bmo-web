@@ -2640,7 +2640,8 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
   - a spoiler stands covered until it is pressed, and pressed again it is covered again;
   - a code block stands in the same box, with the same copy button and colours, as every other code block of
     the console; a bare web address in the words is a link, as the chat makes it one;
-  - a `#<number>` outside code and links is drawn as a link that opens that item through the `?todo=` address;
+  - a `#<number>` outside code and links is drawn as a link that opens that item through the `?todo=` address,
+    and names the item on hover, on focus and to a resting finger (「An item by its number」);
   - the reading arrives in a chunk of its own the first time a room's bubble needs it, apart from the markdown
     renderer, and until it has arrived the bubble stands as the text it was written as.
 - **Either way it passes sanitising.** The HTML a markdown is turned into passes DOMPurify once before it
@@ -11760,13 +11761,14 @@ so a reader sees and does what their own account may alone, and the agency's wor
   number and title, then the worker it names and where it stands, in the TODO panel's own words for
   that (진행 중, 대기, 보류 and the rest). That covers a run's item in a room's
   running lines and on an agent's job line, the turn waiting on an item's Job for its engine, the machine's memory holders, the
-  item a question belongs to, a memory's item, the items a code review filed and a just-raised item's
-  link in the TODO panel. A place that already shows the whole title beside the number, wrapping it
-  rather than cutting it, carries none.
+  item a question belongs to, a memory's item, the items a code review filed, a just-raised item's
+  link in the TODO panel and an item number linked in a room message's words. A place that already
+  shows the whole title beside the number, wrapping it rather than cutting it, carries none.
 - **One component shows the number.** It takes the number, reads the item and puts up the tooltip;
   what it stands on is the number itself unless the screen gives it something else, such as a line
   that already carries the number in words. A new screen showing an item by number uses it and so
-  names the item with nothing written for it.
+  names the item with nothing written for it. A link inside a message's words, which no component
+  can wrap, is named by one layer over the whole page that shows the same contents.
 - **Where there is room, the title stands beside the number:** the deployment's popover lists each
   item it carries and each it waits for by number and title, read as the list stands, with a skeleton
   where a title is still coming. The title wraps rather than being cut, so the item is named already

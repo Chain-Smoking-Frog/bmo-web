@@ -9,24 +9,17 @@
     <slot :item="item" :settled="reading.kind !== 'unread'">#{{ props.id }}</slot>
 
     <template #content>
-      <span class="flex min-w-0 flex-col gap-1 py-1 text-sm">
-        <template v-if="item !== null">
-          <span class="break-words font-medium text-highlighted">{{ lines!.head }}</span>
-          <span class="break-words text-toned">{{ lines!.detail }}</span>
+      <ItemTipBody :id="props.id">
+        <template #more>
+          <slot name="more" />
         </template>
-        <span v-else-if="reading.kind !== 'unread'" :class="reading.kind === 'failed' ? 'text-error' : 'text-toned'">{{ label }}</span>
-        <SkeletonStatus v-else as="span" :label="$t('todo.status.item_loading')" class="flex flex-col gap-1">
-          <SkeletonBar class="h-4 w-56" />
-          <SkeletonBar class="h-4 w-28" />
-        </SkeletonStatus>
-        <slot name="more" />
-      </span>
+      </ItemTipBody>
     </template>
   </HintTip>
 </template>
 
 <script setup lang="ts">
-import { itemTipLines, useItemTip } from "~/domain/item-tips";
+import { itemTipLabel, useItemTip } from "~/domain/item-tips";
 
 import type { Component } from "vue";
 
@@ -47,15 +40,7 @@ const { t } = useI18n();
 const { reading, ask } = useItemTip(() => props.id);
 
 const item = computed(() => (reading.value.kind === "item" ? reading.value.item : null));
-const lines = computed(() => (item.value === null ? null : itemTipLines(t, item.value)));
-// What the tooltip says, in one line, for a screen reader and for an item that cannot be named.
-const label = computed(() => {
-  if (lines.value !== null) return `${lines.value.head}, ${lines.value.detail}`;
-  if (reading.value.kind === "missing") return t("todo.status.item_missing", { id: props.id });
-  if (reading.value.kind === "failed") return t("todo.error.item_read_failed", { id: props.id });
-
-  return t("todo.status.item_loading");
-});
+const label = computed(() => itemTipLabel(t, props.id, reading.value));
 
 onMounted(() => {
   if (props.eager) ask();

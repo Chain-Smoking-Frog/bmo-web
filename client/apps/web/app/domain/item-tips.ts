@@ -152,3 +152,35 @@ export function itemTipLines(t: Translate, item: TodoItem): ItemTipLines {
     detail: [item.worker, stateLabel(t, item)].filter((part) => part !== null).join(" · ")
   };
 }
+
+// What the tooltip says, in one line, for a screen reader and for an item that cannot be named.
+export function itemTipLabel(t: Translate, id: number | null, reading: ItemReading): string {
+  if (reading.kind === "item") {
+    const lines = itemTipLines(t, reading.item);
+
+    return `${lines.head}, ${lines.detail}`;
+  }
+
+  if (reading.kind === "missing") return t("todo.status.item_missing", { id: String(id) });
+  if (reading.kind === "failed") return t("todo.error.item_read_failed", { id: String(id) });
+
+  return t("todo.status.item_loading");
+}
+
+// A `#<number>` a room message draws as a link, which the page's item link tooltip names.
+export const ITEM_LINK = "a[data-todo]";
+
+export function itemLinkAt(target: EventTarget | null): HTMLElement | null {
+  return target instanceof Element ? target.closest<HTMLElement>(ITEM_LINK) : null;
+}
+
+// The link a keyboard focus landing here names: the focused element alone.
+export function itemLinkIn(focused: Element): HTMLElement | null {
+  return focused instanceof HTMLElement && focused.matches(ITEM_LINK) ? focused : null;
+}
+
+export function itemLinkId(link: HTMLElement): number | null {
+  const id = Number(link.dataset.todo);
+
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}

@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
-import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { wording } from "../../apps/web/shared/wording";
+import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
 import type { ArchivedMessage, MessagePage } from "../../apps/web/shared/types";
 import type { Browser, BrowserContext, Page } from "playwright-core";
@@ -86,6 +87,8 @@ async function roomAt(cookie: string, width: number, height: number): Promise<{ 
     else await route.fulfill({ status: 404, json: { message: "no such fixture" } });
   });
 
+  // The stand-in answers no item by its `ids`, so the tooltip's read is answered here: the one item there is.
+  await context.route(/\/api\/todos\/items\?/, (route) => route.fulfill({ json: [held] }));
   if (cookie === administrator) await context.route(new RegExp(`/api/todos/${item}$`), (route) => route.fulfill({ json: held }));
 
   const page = await context.newPage();
@@ -137,6 +140,54 @@ describe.skipIf(!origin || !touchReady())("an item number in a room message", ()
         }
       }, 120_000);
     }
+  }
+
+  test("names the item under the pointer, and says of a number with no item that there is none", async () => {
+    const { context, page } = await roomAt(member, 1280, 900);
+    const tooltip = (words: string) => page.getByRole("tooltip").filter({ hasText: words });
+
+    try {
+      for (const bubble of [0, 1]) {
+        await link(page, item, bubble).hover();
+        await tooltip(title).waitFor({ state: "attached", timeout: 30_000 });
+        await page.getByText(`#${item} ${title}`, { exact: true }).first().waitFor({ timeout: 30_000 });
+        await page.mouse.move(0, 0);
+        await tooltip(title).waitFor({ state: "detached", timeout: 30_000 });
+      }
+
+      await link(page, UNKNOWN).hover();
+      await tooltip(wording("todo.status.item_missing", { id: UNKNOWN })).waitFor({ state: "attached", timeout: 30_000 });
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
+  for (const [bubble, kind] of [[0, "a markdown"], [1, "a plain"]] as const) {
+    test(`names the item to a finger resting on the link in ${kind} bubble, whose lift opens no dialog`, async () => {
+      const { context, page } = await roomAt(member, 360, 780);
+
+      try {
+        const finger = await fingerOn(page);
+        const box = (await link(page, item, bubble).boundingBox())!;
+
+        await finger.press({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+
+        const head = page.getByText(`#${item} ${title}`, { exact: true }).first();
+
+        await head.waitFor({ timeout: 30_000 });
+
+        const drawn = (await page.locator("[data-reka-popper-content-wrapper]").filter({ has: head }).boundingBox())!;
+
+        expect(drawn.x).toBeGreaterThanOrEqual(0);
+        expect(drawn.x + drawn.width).toBeLessThanOrEqual(360);
+        expect(asked(page)).toBeNull();
+
+        await finger.tap({ x: 180, y: 700 });
+        await head.waitFor({ state: "hidden", timeout: 30_000 });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
   }
 
   test("leaves a modified press to the browser, which opens the item in a new tab", async () => {
