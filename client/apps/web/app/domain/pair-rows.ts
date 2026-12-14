@@ -11,6 +11,8 @@ export interface PairRow {
   value?: string;
   // A muted line under the value.
   under?: string;
+  // Whether the value acts on a tap, so where the muted line stands in a tooltip a finger rests on the value for it.
+  acts?: boolean;
 }
 
 /** A name whose value is still being read, with the picture standing before the value's words where one does, and

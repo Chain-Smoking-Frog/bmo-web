@@ -460,6 +460,8 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
   test("the head's approval line names the approver and the recommender apart, waiting on the owner", async () => {
     const context = await open(WIDTHS[0]);
 
+    const recommended = (): TodoItem => ({ ...item(), recommended: true });
+
     try {
       await context.route(new RegExp(`/api/todos/${ITEM}/approvals$`), (route) =>
         route.fulfill({ json: [{ id: 2, kind: "approval", caller: "ahas", at: NOW - 60 }, { id: 1, kind: "recommendation", caller: "chat", at: NOW - 120 }] })
@@ -470,8 +472,9 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
         const board = (await (await route.fetch()).json()) as TodoBoard;
         const waiting = { ...item(), id: 2252, title: "recommended-title", done: false, status: "open", approved: false, awaitingApproval: true, recommended: true, reports: [] };
 
-        await route.fulfill({ json: { ...board, pending: [waiting], done: [item()], doneTotal: 1 , dropped: [], droppedTotal: 0} });
+        await route.fulfill({ json: { ...board, pending: [waiting], done: [recommended()], doneTotal: 1 , dropped: [], droppedTotal: 0} });
       });
+      await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: recommended() }));
 
       const page = await context.newPage();
 
@@ -479,8 +482,8 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
 
       const dialog = page.getByRole("dialog").filter({ has: page.getByRole("tab", { name: wording("todo.label.field_instruction") }) }).last();
 
-      await dialog.locator('[data-approval-cell="approve"]').getByText("ahas").waitFor({ timeout: 20_000 });
-      expect(await dialog.locator('[data-approval-cell="recommend"]').innerText()).toContain("chat");
+      await dialog.locator('[data-item-approvals] [data-pair="approve"]').getByText("ahas").waitFor({ timeout: 20_000 });
+      expect(await dialog.locator('[data-item-approvals] [data-pair="recommend"]').innerText()).toContain("chat");
 
       await page.keyboard.press("Escape");
       expect(await page.locator("[data-recommended]").first().innerText()).toContain(wording("todo.label.approval_recommended"));

@@ -2316,7 +2316,7 @@ Four groups.
 ### Model names where room is short
 
 - **A compact line names a model short**, and its tooltip names it whole. The compact lines are a TODO row's model
-  chip, the model in the TODO modal's form block, a step's model on the progress stepper, the model line in a step's or a
+  chip, the model in the TODO modal, a step's model on the progress stepper, the model line in a step's or a
   task's dialog head, the models in a work view's head, a figure's line inside a bubble, and a live run's or an
   execution's model. A table's cell, a settings form and a verdict card name the model whole.
 - **A model stands alone.** No line puts beside a model's name why its road was taken — that the provider order fell
@@ -7519,7 +7519,7 @@ Four bounds keep it from growing forever.
   While a job of the item is under way (starting, running or under its orderer's review), the line names the road that
   run took. A tooltip names the model whole, and while
   a job runs it names after it what chose the job's road, the agency's `chosenBy` in the pack's words: 항목 지정,
-  강제 지정, 고정 모델 or 공급자 순서. The item's detail names the same model in its form block, in the same chip. The chip
+  강제 지정, 고정 모델 or 공급자 순서. The item's detail names the same model among its assignment's pairs, in the same chip. The chip
   is pressed nowhere: the road is read, and chosen through the item's agent. A line carries as a second chip whom its
   work runs on: while a job of the item is under way, the agent that job runs on, the agency's job `agentName`, never
   the item's labels, so a line assigned by a model names there the agent its launch took; otherwise the agent its
@@ -7531,7 +7531,7 @@ Four bounds keep it from growing forever.
   「Reviews」), and none while it was never sent back.
 - **An item is given to a repository and an agent, or a model and a role.** Its 저장소 is its assignment, the
   repository whose checkout the work is done in (unassigned is host work, in an empty work folder), chosen in the detail's
-  form block. Its 에이전트 is whom the item names its work for, chosen in the detail's form block where the item is not finished,
+  form block. Its 에이전트 is whom the item names its work for, chosen in the detail where the item is not finished,
   from one list grouped by role: under each role, first every model its agents switched on run, each once, as
   `<role> · <model>` with the agents running it under it, and then every agent of the role switched on, each by its
   label, its key where it has none, with its key and its road under it. The value chosen is always the agent's key. A model chosen names that role and that model, `model` and `role` labels, and the agency seats
@@ -7649,37 +7649,28 @@ Four bounds keep it from growing forever.
     the chips stand one under another. The rows of the head stand in this order: the title row, then the state row,
     then what the item waits for — the job's waiting line and, where the item was set to wait for something, its
     **기다리는 조건** on a line of its own and the note left under **적어 둔 사정** (below, under that name) — because
-    the state says what the item is now and the waits say what holds it; and last the row of the **실행 기록** and the
-    form block.
-  - **The 실행 기록 stands on the head's last row, at its left** (`data-item-run-log`), in a bordered box, as one
-    line: its title and what it states stand side by side, the title as the label and the line as its value, and after
-    them the item's last job and its time, as 「실행 기록」 below gives them. That line is made of groups that are
-    never parted — the job's figures holding together with their parts joined by a middle dot, each stamp standing on
-    its own — so the line is broken, where it has to be, between whole groups and never at a dot, and the box is as
-    wide as the line and no wider. The time record (「실행 기록」 below) stands under the line, within the same box.
-  - **The form block stands on that row at the right,** where an approval form puts its approval box
-    (`data-item-form`): two bordered boxes side by side, the approval line's on the left (`data-item-approvals`) and
-    the assignment's on the right, each as tall as the block it stands in, its cells taking the height. Each takes the
-    width it needs and no more: the assignment the width its cells side by side ask for, at most 32rem, the approval
-    line all the rest of the block and every step the block grows by. So a wider dialog widens the line of names and
-    moments. The two boxes stand side by side at every width the dialog is wide: where the row is short the block
-    yields width — the assignment shrinking with the row, its cells wrapping inside their boxes, the approval line
-    taking what is left — rather than dropping to a row under the log, which stands its one line whole at every width.
-    The approval line is three cells **요청**, **추천** and **결재**, each its
-    name over who gave it and when (month, day and clock): 요청 the person and room that asked and when the item was
-    filed; 추천 the chat agent's latest recommendation, in its own colour so it is never read as an approval; 결재 the
-    latest approval, or where none was given 결재 대기, the item's state in its own words, in the warning colour, or
-    결재 없이 열림 for an item its labels opened unattended. A cell with nothing to name stands 없음, and while the
-    approvals are read the cells waiting on them stand as bars. The assignment box holds the item's assignment as form
-    cells, each name in a tinted cell beside its value, two to a row: 에이전트 and 저장소, then 모델 and, while the item
-    is unfinished, 우선순위. 모델 stands 미지정 where no road is named yet, as 에이전트 does. On an unfinished item the
-    agent and the worker are changed right there, the worker's repository path in the shared tooltip of its cell, a
-    finger resting on the cell to read it; on a finished item they are read. A long name wraps in its cell, the
-    row growing with it, and is never cut.
-  - **Where the dialog is too narrow for two columns,** the 실행 기록 stands under the state and the approval box
-    under it, alone across the sheet's width. The assignment stands at the top of
-    제어 as a name and value list (「Name and value lists」), the worker's repository path under its cell, so a
-    phone's sheet keeps its height for the content rather than for rows of names.
+    the state says what the item is now and the waits say what holds it; and last the item's facts
+    (`data-item-facts`).
+  - **The item's facts read as one head:** each name stands beside its value with no box round any of them, written
+    as the wait and stop lines are. First the **실행 기록** line (`data-item-run-log`): its title as the name and what
+    it states as the value, then the item's last job and its time, as 「실행 기록」 below gives them, with the time
+    record under the line. That line is made of groups that are never parted — the job's figures holding together with
+    their parts joined by a middle dot, each stamp standing on its own — so it is broken, where it has to be, between
+    whole groups and never at a dot. Under it one wrapping line of pairs: the approval line's, then the assignment's.
+  - **The approval line** (`data-item-approvals`) is **요청**, **추천** and **결재**, each naming who gave it and when
+    (month, day and clock): 요청 the person and room that asked and when the item was filed; 추천 the chat agent's
+    latest recommendation, standing only on an item that carries one, in its own colour and with a tooltip saying it
+    is not an approval, which a tap opens on a touch screen; 결재 the latest approval, or where none is recorded
+    결재 대기, the item's state in its own words, in the warning colour, for one awaiting it, 결재됨 for an approved
+    one, and 결재 없이 열림 for one its labels opened unattended. While the approvals are read the pairs waiting on
+    them stand as bars.
+  - **The assignment's pairs** are **에이전트**, **저장소**, **모델** and, while the item is unfinished, **우선순위**.
+    모델 stands 미지정 where no road is named yet, as 에이전트 does. On an unfinished item the agent and the worker
+    are changed right there, the worker's repository path in the shared tooltip of its value, a finger resting on it
+    to read it; on a finished item they are read. A long name wraps and is never cut.
+  - **Where the dialog is too narrow for two columns,** the head holds the 실행 기록 and the approval line alone, and
+    the assignment stands at the top of 제어 as a name and value list (「Name and value lists」), the worker's
+    repository path under its cell, so a phone's sheet keeps its height for the content.
   - **The body is two sets of tabs**, and the row stands them in the order the work goes through, its last step
     first: 결과 (only where the item carries one), then 진행, 지시 and 요청 원문 on the left, 의논 and 제어 on the
     right. The order is the procedure read backwards and it stands fixed: no record arriving moves a tab, and the
@@ -7852,7 +7843,7 @@ Four bounds keep it from growing forever.
       turns scroll on their own, and the column around them does not scroll.
     - **제어** is approval/order/hold/stop/notices/discard. On an approval-awaiting line their first act is approve or discard, so those
       buttons are at the top, under the item's assignment alone where the dialog is too narrow for two columns and the
-      form block carries only its approval line. It carries nothing about an unfinished-item, which is written about where it is read. A
+      head carries only its approval line. It carries nothing about an unfinished-item, which is written about where it is read. A
       merged line says which item carries it, and a finished line says in one line that nothing is left to do here.
       Its acts follow the item's state as the line's menu does: **보류** with its required reason box on an item in the
       queue, **보류 해제** beside the hold's kind, time and reason on one set aside, the 알림 row (「An item's job notices

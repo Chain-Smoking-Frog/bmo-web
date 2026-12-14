@@ -96,7 +96,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["stepper", "fixture-password-2206"],
   ["title-bar", "fixture-password-2318"],
   ["todo-hold", "fixture-password-3236"],
-  ["todo-form-box", "fixture-password-3767"],
+  ["todo-item-head", "fixture-password-3767"],
   ["todo-tabs-line", "fixture-password-3849"],
   ["todo-order-handle", "fixture-password-3961"],
   ["todo-order-tab", "fixture-password-4835"],

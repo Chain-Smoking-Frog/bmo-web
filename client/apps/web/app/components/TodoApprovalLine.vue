@@ -4,7 +4,7 @@
   <PairLine :rows="rows" :aria-label="$t('todo.aria.item_form')" data-item-approvals>
     <template v-for="cell in props.cells" :key="cell.key" #[cell.key]>
       <SkeletonStatus v-if="cell.who === null" as="span" class="flex h-5 items-center" :label="$t('todo.status.approvals_loading')">
-        <SkeletonBar class="h-4 w-24" />
+        <SkeletonBar class="h-4 w-32" />
       </SkeletonStatus>
       <span v-else class="flex min-w-0 flex-wrap items-baseline gap-x-2">
         <span class="min-w-0 break-words" :class="TONES[cell.tone]">{{ cell.who }}</span>

@@ -79,7 +79,7 @@ const { t } = useI18n();
 const rows = computed<PairRow[]>(() => {
   const item = props.item;
   const worker: PairRow[] = !item.done
-    ? [{ key: "worker", label: t("todo.label.field_worker"), under: props.workerPath || undefined }]
+    ? [{ key: "worker", label: t("todo.label.field_worker"), under: props.workerPath || undefined, acts: true }]
     : item.worker !== null ? [{ key: "worker", label: t("todo.label.field_worker"), value: item.worker }] : [];
 
   return [
