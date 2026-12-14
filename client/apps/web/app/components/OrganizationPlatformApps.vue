@@ -24,14 +24,10 @@
       <template v-else>
         <div v-for="row in rows" :key="row.app" class="flex flex-col" :data-app-row="row.app">
           <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-            <div class="flex min-w-0 grow basis-40 items-center gap-3">
-              <UIcon :name="row.icon ?? APP_ICON" class="size-5 shrink-0 text-muted" />
-              <div class="flex min-w-0 flex-col">
-                <HintTip :text="appTitle(row)" cut press data-app-title :class="['block min-w-0 truncate text-sm text-highlighted', row.title === null ? 'font-mono' : '']">{{ appTitle(row) }}</HintTip>
-                <span :class="['text-sm', row.recalled ? 'text-error' : 'text-muted']" data-app-state>{{ platformAppLine(t, row) }}</span>
-                <span v-if="platformOfferLine(t, row) !== null" class="break-words text-sm text-muted" data-app-offered-to>{{ platformOfferLine(t, row) }}</span>
-              </div>
-            </div>
+            <AppRowName :icon="row.icon ?? APP_ICON" :row="row">
+              <span :class="['text-sm', row.recalled ? 'text-error' : 'text-muted']" data-app-state>{{ platformAppLine(t, row) }}</span>
+              <span v-if="platformOfferLine(t, row) !== null" class="break-words text-sm text-muted" data-app-offered-to>{{ platformOfferLine(t, row) }}</span>
+            </AppRowName>
 
             <div class="ms-auto flex shrink-0 items-center gap-2">
               <USwitch
@@ -109,7 +105,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { APP_ICON, appTitle, flagChoices, ON_WORDS, platformAppLine, platformOfferLine, wordFor } from "~/domain/apps";
+import { APP_ICON, appRowControl, appTitle, flagChoices, ON_WORDS, platformAppLine, platformOfferLine, wordFor } from "~/domain/apps";
 
 import type { PlatformApp, PlatformAppChange } from "#shared/apps";
 
@@ -167,17 +163,13 @@ async function ask(row: PlatformApp): Promise<void> {
   refusals.value = { ...refusals.value, [row.app]: "" };
   asking.value = row.app;
   await nextTick();
-  rowControl(row.app, "data-app-recall-cancel")?.focus();
+  appRowControl(row.app, "data-app-recall-cancel")?.focus();
 }
 
 async function cancel(row: PlatformApp): Promise<void> {
   asking.value = null;
   await nextTick();
-  rowControl(row.app, "data-app-recall")?.focus();
-}
-
-function rowControl(app: string, mark: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`[data-app-row="${app}"] button[${mark}]`);
+  appRowControl(row.app, "data-app-recall")?.focus();
 }
 
 async function recall(row: PlatformApp): Promise<void> {
@@ -186,7 +178,7 @@ async function recall(row: PlatformApp): Promise<void> {
   await saved(row, `recall:${row.app}`, () => $fetch(path, { method: "POST" }));
   asking.value = null;
   await nextTick();
-  rowControl(row.app, "data-app-lift")?.focus();
+  appRowControl(row.app, "data-app-lift")?.focus();
 }
 
 async function lift(row: PlatformApp): Promise<void> {
@@ -194,6 +186,6 @@ async function lift(row: PlatformApp): Promise<void> {
 
   await saved(row, `recall:${row.app}`, () => $fetch(path, { method: "DELETE" }));
   await nextTick();
-  rowControl(row.app, "data-app-recall")?.focus();
+  appRowControl(row.app, "data-app-recall")?.focus();
 }
 </script>

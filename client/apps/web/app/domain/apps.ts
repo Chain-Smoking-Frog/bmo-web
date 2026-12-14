@@ -14,6 +14,11 @@ export function appTitle(app: AppName): string {
   return app.title ?? app.app;
 }
 
+/** A button of an app's row, found by the app's key and the button's mark. */
+export function appRowControl(app: string, mark: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-app-row="${app}"] button[${mark}]`);
+}
+
 /** A unit's word on an app, as its choice stands: on, off, or following the link above. */
 export type AppChoice = "on" | "off" | "follow";
 

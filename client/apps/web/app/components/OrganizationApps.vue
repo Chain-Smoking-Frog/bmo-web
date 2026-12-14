@@ -27,15 +27,11 @@
 
       <template v-else>
         <div v-for="row in rows" :key="row.app" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" :data-app-row="row.app">
-          <div class="flex min-w-0 grow basis-40 items-center gap-3">
-            <UIcon :name="row.icon ?? (row.kind === undefined ? APP_ICON : KIND_ICONS[row.kind])" class="size-5 shrink-0 text-muted" />
-            <div class="flex min-w-0 flex-col">
-              <HintTip :text="appTitle(row)" cut press data-app-title :class="['block min-w-0 truncate text-sm text-highlighted', row.title === null ? 'font-mono' : '']">{{ appTitle(row) }}</HintTip>
-              <span class="text-sm text-muted" data-app-state>
-                <template v-if="row.kind !== undefined"><span :data-app-kind="row.kind">{{ $t(KIND_WORDS[row.kind]) }}</span> · </template>{{ unitAppLine(t, row, company) }}
-              </span>
-            </div>
-          </div>
+          <AppRowName :icon="row.icon ?? (row.kind === undefined ? APP_ICON : KIND_ICONS[row.kind])" :row="row">
+            <span class="text-sm text-muted" data-app-state>
+              <template v-if="row.kind !== undefined"><span :data-app-kind="row.kind">{{ $t(KIND_WORDS[row.kind]) }}</span> · </template>{{ unitAppLine(t, row, company) }}
+            </span>
+          </AppRowName>
 
           <div class="ms-auto flex shrink-0 items-center gap-2">
             <USwitch
@@ -101,7 +97,7 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 
 import { KIND_ICONS, KIND_WORDS } from "~/domain/app-catalogue";
-import { APP_ICON, appTitle, choiceWord, unitAppChoice, unitAppChoices, unitAppLine } from "~/domain/apps";
+import { APP_ICON, appRowControl, appTitle, choiceWord, unitAppChoice, unitAppChoices, unitAppLine } from "~/domain/apps";
 import { UNIT_KEY } from "~/domain/organization";
 
 import type { AppChoice } from "~/domain/apps";
@@ -189,22 +185,18 @@ async function saved(row: UnitApp, act: () => Promise<unknown>): Promise<void> {
   }
 }
 
-function rowControl(app: string, mark: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`[data-app-row="${app}"] button[${mark}]`);
-}
-
 // The question opened under the row, the keyboard's place handed to its way out; closed, it goes back to the row.
 async function ask(row: UnitApp): Promise<void> {
   refusals.value = { ...refusals.value, [row.app]: "" };
   asking.value = row.app;
   await nextTick();
-  rowControl(row.app, "data-app-unit-recall-cancel")?.focus();
+  appRowControl(row.app, "data-app-unit-recall-cancel")?.focus();
 }
 
 async function cancel(row: UnitApp): Promise<void> {
   asking.value = null;
   await nextTick();
-  rowControl(row.app, "data-app-unit-recall")?.focus();
+  appRowControl(row.app, "data-app-unit-recall")?.focus();
 }
 
 async function recall(row: UnitApp): Promise<void> {
@@ -213,6 +205,6 @@ async function recall(row: UnitApp): Promise<void> {
   await saved(row, () => $fetch(path, { method: "POST" }));
   asking.value = null;
   await nextTick();
-  rowControl(row.app, "data-app-unit-recall")?.focus();
+  appRowControl(row.app, "data-app-unit-recall")?.focus();
 }
 </script>

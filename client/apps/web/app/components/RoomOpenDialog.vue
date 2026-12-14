@@ -37,7 +37,7 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useOpenings } from "bmo-ui/app/domain/openings";
 
-import { AGENT_CHOICE, PERSON_CHOICE, UNIT_CHOICE, chosenOf, useRoomChoices } from "~/domain/room-choices";
+import { AGENT_CHOICE, PERSON_CHOICE, UNIT_CHOICE, choiceMatches, chosenOf, headedChoices, useRoomChoices } from "~/domain/room-choices";
 import { ROOM_TITLE_LIMIT } from "#shared/config";
 
 import type { RoomChoice, RoomChoiceHeading } from "~/domain/room-choices";
@@ -77,24 +77,20 @@ function offeredAgent(agent: RoomOpenSupervisor): RoomChoice {
 }
 
 function offeredAgents(words: string): RoomChoice[] {
-  const asked = words.trim().toLowerCase();
-
-  return (agents.value ?? [])
-    .filter((agent) => asked === "" || [agent.label, agent.name].some((one) => one.toLowerCase().includes(asked)))
-    .map(offeredAgent);
+  return (agents.value ?? []).filter((agent) => choiceMatches(agent, words)).map(offeredAgent);
 }
 
-// The rows grouped under their headings, each group standing where it holds anything.
+// The rows grouped under their headings.
 function grouped(people: RoomChoice[], units: RoomChoice[], found: RoomChoice[]): (RoomChoice | RoomChoiceHeading)[] {
   const groups = [
     { label: t("members.label.person"), items: people },
     { label: t("members.label.unit"), items: units },
     { label: t("room.label.supervisors"), items: found }
-  ].filter((group) => group.items.length > 0);
+  ];
 
   for (const one of groups.flatMap((group) => group.items)) seen.set(one.value, one);
 
-  return groups.flatMap((group) => [{ type: "label" as const, label: group.label }, ...group.items]);
+  return headedChoices(groups);
 }
 
 const listed = computed<(RoomChoice | RoomChoiceHeading)[]>(() =>

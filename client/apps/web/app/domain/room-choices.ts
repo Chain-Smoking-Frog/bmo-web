@@ -50,6 +50,18 @@ export function chosenOf(values: readonly string[], kind: string): string[] {
   return values.filter((value) => value.startsWith(kind)).map((value) => value.slice(kind.length));
 }
 
+/** What a search found, each group that holds anything standing under its heading. */
+export function headedChoices(groups: { label: string; items: RoomChoice[] }[]): (RoomChoice | RoomChoiceHeading)[] {
+  return groups.filter((group) => group.items.length > 0).flatMap((group) => [{ type: "label" as const, label: group.label }, ...group.items]);
+}
+
+/** Whether the words typed stand in an agent's label or name; no words match every one. */
+export function choiceMatches(one: { label: string; name: string }, words: string): boolean {
+  const asked = words.trim().toLowerCase();
+
+  return asked === "" || [one.label, one.name].some((part) => part.toLowerCase().includes(asked));
+}
+
 // Where a row matched in what it does not show, told at the end of the line under it so the hit stands on the screen
 // (docs/web.md, 「List search」); nothing where the row shows what matched.
 function hiddenMatch(fields: SearchField[], words: string): string {

@@ -25,13 +25,9 @@
 
     <template v-else>
       <div v-for="row in rows" :key="row.app" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" :data-app-row="row.app">
-        <div class="flex min-w-0 grow basis-40 items-center gap-3">
-          <UIcon :name="row.icon ?? APP_ICON" class="size-5 shrink-0 text-muted" />
-          <div class="flex min-w-0 flex-col">
-            <HintTip :text="appTitle(row)" cut press data-app-title :class="['block min-w-0 truncate text-sm text-highlighted', row.title === null ? 'font-mono' : '']">{{ appTitle(row) }}</HintTip>
-            <span class="text-sm text-muted" data-app-state>{{ ownAppLine(t, row) }}</span>
-          </div>
-        </div>
+        <AppRowName :icon="row.icon ?? APP_ICON" :row="row">
+          <span class="text-sm text-muted" data-app-state>{{ ownAppLine(t, row) }}</span>
+        </AppRowName>
 
         <div class="ms-auto flex shrink-0 items-center gap-2">
           <IconButton

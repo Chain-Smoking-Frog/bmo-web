@@ -32,34 +32,15 @@
       </SettingsRow>
     </template>
 
-    <!-- A repository added under the reader's own account: its name, the name it is shown by, and its base checkout's
-         directory, as a unit's is added. -->
-    <SettingsDialog v-model:open="adding" :title="$t('org_agents.title.own_repository_add')" :dirty="changes">
-      <form id="own-repository-form" class="flex flex-col gap-4" @submit.prevent="void add()">
-        <UFormField :label="$t('org_agents.label.repository_name')" name="name" :help="$t('org_agents.label.repository_name_note')">
-          <UInput v-model="draft.name" class="w-full font-mono" autocomplete="off" spellcheck="false" data-own-repository-name />
-        </UFormField>
-        <UFormField :label="$t('org_agents.label.repository_label')" name="label">
-          <UInput v-model="draft.label" class="w-full" autocomplete="off" />
-        </UFormField>
-        <UFormField :label="$t('org_agents.label.repository_path')" name="path" :help="$t('org_agents.label.repository_path_note')">
-          <UInput v-model="draft.path" class="w-full font-mono" autocomplete="off" spellcheck="false" data-own-repository-path />
-        </UFormField>
-        <p v-if="dialogFailure !== ''" role="alert" class="break-words text-sm text-error">{{ dialogFailure }}</p>
-      </form>
-      <template #footer="{ close: shut }">
-        <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="shut()" />
-        <UButton type="submit" form="own-repository-form" :label="$t('common.action.add')" :loading="busy" :disabled="busy || draft.name.trim() === '' || draft.path.trim() === ''" />
-      </template>
-    </SettingsDialog>
+    <!-- A repository added under the reader's own account, as a unit's is added. -->
+    <RepositoryAddDialog ref="addDialog" v-model:open="adding" :title="$t('org_agents.title.own_repository_add')" form-id="own-repository-form" mark="own" :busy="busy" :failure="dialogFailure" @add="(draft) => void add(draft)" />
   </SettingsGroup>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
+import { onMounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { failureText } from "bmo-ui/app/domain/errors";
-import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import type { OwnRepositories } from "#shared/organisation-agents";
 
@@ -70,8 +51,7 @@ const failure = ref("");
 const adding = ref(false);
 const busy = ref(false);
 const dialogFailure = ref("");
-const draft = reactive({ name: "", label: "", path: "" });
-const changes = useOpenedWith(() => draft, { open: adding });
+const addDialog = useTemplateRef<{ reset: () => void }>("addDialog");
 
 async function read(): Promise<void> {
   failure.value = "";
@@ -84,18 +64,16 @@ async function read(): Promise<void> {
 }
 
 function open(): void {
-  draft.name = "";
-  draft.label = "";
-  draft.path = "";
+  addDialog.value?.reset();
   dialogFailure.value = "";
   adding.value = true;
 }
 
-async function add(): Promise<void> {
+async function add(draft: Record<string, string>): Promise<void> {
   busy.value = true;
   dialogFailure.value = "";
   try {
-    await $fetch("/api/account/own-repositories", { method: "POST", body: { ...draft } });
+    await $fetch("/api/account/own-repositories", { method: "POST", body: draft });
     adding.value = false;
     await read();
   } catch (error) {

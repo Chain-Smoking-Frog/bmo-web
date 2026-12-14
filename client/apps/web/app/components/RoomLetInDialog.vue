@@ -42,7 +42,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { useOpenings } from "bmo-ui/app/domain/openings";
 
-import { AGENT_CHOICE, PERSON_CHOICE, UNIT_CHOICE, chosenOf, useRoomChoices } from "~/domain/room-choices";
+import { AGENT_CHOICE, PERSON_CHOICE, UNIT_CHOICE, choiceMatches, chosenOf, headedChoices, useRoomChoices } from "~/domain/room-choices";
 
 import type { RoomChoice, RoomChoiceHeading } from "~/domain/room-choices";
 import type { PersonView, UnitChoice } from "#shared/people";
@@ -164,12 +164,9 @@ function offeredSupervisors(words: string): RoomChoice[] {
   const said = roomSupervisorsView.value;
   if (said === null) return [];
 
-  const words_ = words.trim().toLowerCase();
   const blocked = said.ownerVoice != null;
 
-  return said.candidates
-    .filter((one) => words_ === "" || [one.label, one.name].some((part) => part.toLowerCase().includes(words_)))
-    .map((one) => offerAgent(one, "", blocked));
+  return said.candidates.filter((one) => choiceMatches(one, words)).map((one) => offerAgent(one, "", blocked));
 }
 
 // The people this reader may let in, narrowed by the words typed, and the organisations of the reader's company,
@@ -187,11 +184,11 @@ async function findChoices(words: string): Promise<(RoomChoice | RoomChoiceHeadi
     { label: t("members.label.person"), items: people.filter((person) => !standing.has(person.user)).map((person) => offerPerson(person, words)) },
     { label: t("members.label.unit"), items: units.map((unit) => offerUnit(unit, words)) },
     ...(props.canCallIn ? [{ label: t("room.label.supervisors"), items: offeredSupervisors(words) }] : [])
-  ].filter((group) => group.items.length > 0);
+  ];
 
   for (const one of groups.flatMap((group) => group.items)) seen.set(one.value, one);
 
-  return groups.flatMap((group) => [{ type: "label" as const, label: group.label }, ...group.items]);
+  return headedChoices(groups);
 }
 
 // Each opening starts empty and stands the room's people: the whole set this reader may let in, read afresh

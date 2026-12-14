@@ -23,31 +23,13 @@
 
     <RepositoryRemovalDialog v-if="removingOne !== null" :key="`${unit}:${removingOne.name}`" v-model:open="removing" :name="removingOne.name" :label="removingOne.label ?? removingOne.name" :unit="unit" @removed="void read()" />
 
-    <!-- A repository added under the unit: its name, the name it is shown by, and its base checkout's directory. -->
-    <SettingsDialog v-model:open="adding" :title="$t('org_agents.title.repository_add')" :dirty="draftChanged">
-      <form id="org-repository-form" class="flex flex-col gap-4" @submit.prevent="void add()">
-        <UFormField :label="$t('org_agents.label.repository_name')" name="name" :help="$t('org_agents.label.repository_name_note')">
-          <UInput v-model="draft.name" class="w-full font-mono" autocomplete="off" spellcheck="false" data-org-repository-name />
-        </UFormField>
-        <UFormField :label="$t('org_agents.label.repository_label')" name="label">
-          <UInput v-model="draft.label" class="w-full" autocomplete="off" />
-        </UFormField>
-        <UFormField :label="$t('org_agents.label.repository_path')" name="path" :help="$t('org_agents.label.repository_path_note')">
-          <UInput v-model="draft.path" class="w-full font-mono" autocomplete="off" spellcheck="false" data-org-repository-path />
-        </UFormField>
-        <p v-if="dialogFailure !== ''" role="alert" class="break-words text-sm text-error">{{ dialogFailure }}</p>
-      </form>
-      <template #footer="{ close: shut }">
-        <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="shut()" />
-        <UButton type="submit" form="org-repository-form" :label="$t('common.action.add')" :loading="busy" :disabled="busy || draft.name.trim() === '' || draft.path.trim() === ''" />
-      </template>
-    </SettingsDialog>
+    <!-- A repository added under the unit. -->
+    <RepositoryAddDialog ref="addDialog" v-model:open="adding" :title="$t('org_agents.title.repository_add')" form-id="org-repository-form" mark="org" :busy="busy" :failure="dialogFailure" @add="(draft) => void add(draft)" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { useAdministrator } from "~/domain/access";
 import { UNIT_KEY } from "~/domain/organization";
@@ -115,23 +97,20 @@ function openRemoval(one: UnitRepository): void {
 // --- A repository added ---
 
 const adding = ref(false);
-const draft = reactive({ name: "", label: "", path: "" });
-const draftChanged = useOpenedWith(() => draft, { open: adding });
+const addDialog = useTemplateRef<{ reset: () => void }>("addDialog");
 const dialogFailure = ref("");
 
 function openAdd(): void {
-  draft.name = "";
-  draft.label = "";
-  draft.path = "";
+  addDialog.value?.reset();
   dialogFailure.value = "";
   adding.value = true;
 }
 
-async function add(): Promise<void> {
+async function add(draft: Record<string, string>): Promise<void> {
   busy.value = true;
   dialogFailure.value = "";
   try {
-    await $fetch(`/api/organization/units/${unit.value}/repositories`, { method: "POST", body: { ...draft } });
+    await $fetch(`/api/organization/units/${unit.value}/repositories`, { method: "POST", body: draft });
     adding.value = false;
   } catch (error) {
     dialogFailure.value = failureText(error, t("org_agents.error.forbidden"));
