@@ -1210,10 +1210,10 @@ async function openJobLog(item: TodoItem): Promise<void> {
 
 // One job that carried the item the detail reads, opened at its own log whatever state the item stands in: the job
 // is what its lines carry, so nothing live need be looked up (docs/web.md, the TODO modal's job record).
-function openItemJobLog(job: ItemJob): void {
+function openItemJobLog(job: ItemJob, stage?: number): void {
   logAgent.value = job.agent;
   logRun.value = { run: job.run, item: readingItem.value?.id ?? null, agent: job.agent };
-  logPlace.value = { job: job.job };
+  logPlace.value = stage === undefined ? { job: job.job } : { job: job.job, stage };
   logOpen.value = true;
 }
 

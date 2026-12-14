@@ -4510,8 +4510,10 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      Pressing another stage holds that one, and **전체 로그**, standing beside the stages' title while one is held,
      lets it go and reads the job whole, as pressing the held stage does; what the reader pressed stays until the
      view speaks of another job. A stage the work has not come to holds open with its result place saying it has
-     not started, over a log with no line. Where the work has come to no stage, and for a job of one stage or a plan
-     of the worker's own, the log reads the job whole. **결과** is what the stage or the job left — its result, its
+     not started, over a log with no line. The job log the TODO panel opens draws no stage line, which stands in the
+     item's **Job 기록**: it opens on the stage it was opened at, else on the job whole, and stays there. Where the
+     work has come to no stage, and for a job of one stage or a plan of the worker's own, the log reads the job whole.
+     **결과** is what the stage or the job left — its result, its
      failure, or why it was skipped. A report whose body holds no letter and no figure — the dash a unit records in
      place of nothing — has said nothing, and the result place says as much in one line rather than drawing the mark
      as the account, as the TODO modal's review entries do (the TODO modal's section).
@@ -4603,7 +4605,8 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
 #### Stage time statistics
 
 - **How long the jobs' stages took stands in one dialog,** 단계별 시간 통계, opened by **시간 통계** beside the stages'
-  title of a job's own stages. It reads `GET /api/stage-statistics` each time it opens.
+  title of a job's own stages, in the work view and in the TODO modal's **Job 기록**. It reads
+  `GET /api/stage-statistics` each time it opens.
 - **A part for each kind of stage** — 조사, 구현, 검증: 전체, then one row for each role and model that ran the kind, each
   with how many stages it counts, their time together and the average of one. At a phone's width a row's figures stand
   on a line under its name, and nothing is cut. A line over the parts says how many jobs are counted and when the oldest of them started.
@@ -7932,6 +7935,10 @@ Four bounds keep it from growing forever.
   Pressing a line opens that job's log at the job (「Where the log comes from」), the same dialog the line's Job 로그
   opens. An item no job has carried says 아직 실행된 Job 없음, and where the jobs cannot be read the list says 읽지 못함
   with 새로고침.
+  Over the lines stand the **진행 단계** of the newest job alone, where its answer holds two or more of them, drawn as
+  the work view draws them and re-read while the job runs, with **시간 통계** (「Stage time statistics」) and **전체
+  로그** beside their title. Pressing a stage opens the job log held on that stage; 전체 로그 opens it on the job whole.
+  A read of the stages that fails says so in their place.
 - **Boxes grow with their text.** On a phone no box in the modal has a ceiling, so the modal's own scroll is never caught
   by a box; on a wide screen a box stops at a ceiling and scrolls inside, and the talk's box always does, since the talk
   above it must stay in view.

@@ -414,7 +414,7 @@
                     <EmptyState v-else class="mt-1" :text="$t('todo.status.no_coworkers')" />
                   </section>
 
-                  <TodoJobRecord :jobs="itemJobs" :now="now" :reading="runsReading" @open="(job: ItemJob) => emit('job-log', job)" @reread="void readRuns()" />
+                  <TodoJobRecord :jobs="itemJobs" :now="now" :reading="runsReading" @open="(job: ItemJob, stage?: number) => emit('job-log', job, stage)" @reread="void readRuns()" />
 
                   <TodoWorkspace :item-id="openedItem.id" :title="openedItem.title" :standing="workspaceStanding" @changed="void readRuns()" />
 
@@ -1155,8 +1155,9 @@ const emit = defineEmits<{
   close: [];
   // The job log of the running item, which the panel opens.
   log: [item: TodoItem];
-  // The log of one job that carried the item, whatever state the item stands in, which the panel opens.
-  "job-log": [job: ItemJob];
+  // The log of one job that carried the item, or of one of its stages, whatever state the item stands in, which
+  // the panel opens.
+  "job-log": [job: ItemJob, stage?: number];
 }>();
 
 const { opened, busy, board, questions, now, rooms, act, reload, fetchStray } = props.panel;

@@ -2,16 +2,17 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
+import { standsOnTop } from "./top-layer";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { withPlace } from "../support/item-place";
 
-import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { AgentLogLine, AgentLogPage, ItemRuns, JobStages, TodoBoard, TodoItem } from "../../apps/web/shared/types";
+import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
+import type { AgentLogLine, AgentLogPage, ItemRuns, JobStages, StageStatistics, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // A finished item's jobs (docs/web.md, the TODO modal's job record): a dropped item stands every job that carried it on
-// its progress tab, each opening its own log — and the job modal that opens stands that job's own stages where its
-// answer holds a plan of them, opening held on the last one the work came to, each with its report and its lines of
-// the log alone (「The work view」).
+// its progress tab, each opening its own log, and over them the newest job's own stages where its answer holds a plan
+// of them, with the stage times and the full log beside their title. A pressed stage opens the job log at that stage's
+// report and lines alone, and the log window draws no stage line of its own.
 //
 // It drives the console tests/support/browser-console.ts stands up, serving what the dialog reads through the page's
 // own routes; the suite stands up no console, so there it skips.
@@ -43,10 +44,10 @@ const RUNS: ItemRuns = {
   ]
 };
 
-// The two stages of the older job's plan, each with the seat its turn took and its newest report (docs/web.md,
+// The two stages of the newest job's plan, each with the seat its turn took and its newest report (docs/web.md,
 // 「Where the log comes from」).
 const STAGES: JobStages = {
-  job: OLDER,
+  job: NEWER,
   stages: [
     {
       n: 1,
@@ -67,6 +68,12 @@ const STAGES: JobStages = {
       report: { body: "fixture-report-two", actor: "tester", at: NOW - 1_300 }
     }
   ]
+};
+
+const STATISTICS: StageStatistics = {
+  jobs: 3,
+  since: NOW - 86_400,
+  kinds: [{ key: "investigation", stages: 3, seconds: 360, average: 120, seats: [{ role: "scout", model: "model-x", stages: 3, seconds: 360, average: 120 }] }]
 };
 
 // One line, which says the job it is of and, where the read asks for one, the stage.
@@ -132,6 +139,8 @@ async function open(stages: JobStages | null = null, logRequests: string[] = [],
     );
   }
 
+  await context.route(/\/api\/stage-statistics(\?|$)/, (route) => route.fulfill({ json: STATISTICS }));
+
   return context;
 }
 
@@ -169,83 +178,80 @@ describe.skipIf(!origin || !touchReady())("a finished item's jobs and steps", ()
     }
   }, 60_000);
 
-  test("a job whose stages cannot be read says so and stands no plan in their place", async () => {
+  test("a newest job whose stages cannot be read says so in the job record and stands no plan in their place", async () => {
     const context = await open(STAGES, [], false, true);
 
     try {
       const page = await opened(context);
+      const record = page.locator("[data-item-job-record]:visible");
 
-      await page.locator("[data-item-job-record]:visible [data-item-job-line]").nth(1).click();
-      await page.locator("[data-work-stages-failed]:visible").waitFor({ timeout: 20_000 });
+      await record.locator("[data-item-job-stages-failed]").waitFor({ timeout: 20_000 });
 
-      expect(await page.locator("[data-work-stages-failed]:visible").innerText()).toBe(wording("agents.error.job_stages_failed"));
-      expect(await page.locator("[data-work-stages]:visible [data-stage]").count()).toBe(0);
-      expect(await page.locator("[data-stage-skeleton]:visible").count()).toBe(0);
+      expect(await record.locator("[data-item-job-stages-failed]").innerText()).toBe(wording("agents.error.job_stages_failed"));
+      expect(await record.locator("[data-stage]").count()).toBe(0);
+      expect(await record.locator("[data-stage-skeleton]").count()).toBe(0);
+
       // With no stage to hold, the log reads the job whole.
-      await page.getByText(`fixture-line-of-${OLDER}`, { exact: true }).waitFor({ timeout: 10_000 });
+      await record.locator("[data-item-job-full-log]").click();
+      await page.getByText(`fixture-line-of-${NEWER}`, { exact: true }).waitFor({ timeout: 10_000 });
     } finally {
       await context.close();
     }
   }, 60_000);
 
   for (const phone of [false, true]) {
-    test(`the job modal opens held on the job's last stage, and pressing one reads its report and its lines alone, ${phone ? "at a phone's width" : "on a wide screen"}`, async () => {
+    test(`the job record stands the newest job's stages, a pressed one and the full log opening the job log, ${phone ? "at a phone's width" : "on a wide screen"}`, async () => {
       const logRequests: string[] = [];
       const context = await open(STAGES, logRequests, phone);
 
       try {
         const page = await opened(context);
-        const lines = page.locator("[data-item-job-record]:visible [data-item-job-line]");
+        const record = page.locator("[data-item-job-record]:visible");
+        const rows = record.locator("[data-item-job-stages] [data-stage]");
+        // With a real finger where the context is a phone.
+        const press = (target: Locator) => (phone ? target.tap() : target.click());
 
-        await lines.nth(1).click();
-
-        // The job's stages take the progress stepper's place, each with its kind and the plan's sentence, its agent
-        // and model, its time and its sendings-back (docs/web.md, 「The work view」).
-        const stepper = page.locator("[data-work-stages]:visible");
-
-        await stepper.waitFor({ timeout: 20_000 });
-
-        const rows = stepper.locator("[data-stage]");
-
-        // The place keeps step heads while the stages are read for the first time; the rows are waited for.
-        await rows.first().waitFor({ timeout: 10_000 });
+        await rows.first().waitFor({ timeout: 20_000 });
 
         expect(await rows.count()).toBe(2);
-
-        // The title button carries the kind, its part among the parts and the plan's sentence; the line under it
-        // carries the seat — the agent and the model its turn took — and the sendings-back chip.
         expect(await rows.nth(0).innerText()).toContain(`${wording("agents.label.stage_investigation")} · read the failing tests`);
         expect(await rows.nth(1).innerText()).toContain(`${wording("agents.label.stage_implementation")} 1/2 · mend the parser`);
 
-        const said = await stepper.innerText();
+        const said = await record.locator("[data-item-job-stages]").innerText();
 
         expect(said).toContain(`${AGENT} · model-x`);
         expect(said).toContain(`${AGENT} · model-y`);
         expect(said).toContain(wording("todo.label.step_rejections", { n: 1 }));
 
-        // It opens held on the last stage: that stage's report in the result place and its lines alone in the log,
-        // the job never having been read whole on the way there.
-        const report = page.locator("[data-stage-report]");
-        const shown = (stage: number) => page.getByText(`fixture-line-of-${OLDER}-stage-${stage}`, { exact: true }).waitFor({ timeout: 10_000 });
-        const asked = () => logRequests.map((url) => new URL(url).searchParams.get("stage"));
+        const log = page.getByRole("dialog").filter({ hasText: "fixture-line-of" });
+        const asked = () => [...new Set(logRequests.map((url) => new URL(url).searchParams.get("stage")))];
 
-        await report.getByText("fixture-report-two").first().waitFor({ timeout: 10_000 });
-        await shown(2);
-        expect([...new Set(asked())]).toEqual(["2"]);
+        await press(rows.nth(0));
+        await log.getByText(`fixture-line-of-${NEWER}-stage-1`, { exact: true }).waitFor({ timeout: 10_000 });
+        await log.locator("[data-stage-report]").getByText("fixture-report-one").waitFor({ timeout: 10_000 });
+        expect(asked()).toEqual(["1"]);
+        expect(await log.locator("[data-work-stages]").count()).toBe(0);
 
-        // Pressing another stage reads its report and its lines — with a real finger where the context is a phone.
-        if (phone) await rows.nth(0).tap();
-        else await rows.nth(0).click();
-        await report.getByText("fixture-report-one").first().waitFor({ timeout: 10_000 });
-        await shown(1);
+        await page.goBack();
+        await log.waitFor({ state: "detached", timeout: 10_000 });
 
-        // The full-log button lets the stage go: its report comes down and the log reads the job whole.
         logRequests.length = 0;
-        if (phone) await page.locator("[data-work-full-log]:visible").tap();
-        else await page.locator("[data-work-full-log]:visible").click();
-        await report.waitFor({ state: "detached", timeout: 10_000 });
-        await page.getByText(`fixture-line-of-${OLDER}`, { exact: true }).waitFor({ timeout: 10_000 });
-        expect([...new Set(asked())]).toEqual([null]);
+        await press(record.locator("[data-item-job-full-log]"));
+        await log.getByText(`fixture-line-of-${NEWER}`, { exact: true }).waitFor({ timeout: 10_000 });
+        expect(asked()).toEqual([null]);
+        expect(await log.locator("[data-stage-report]").count()).toBe(0);
+        expect(await log.locator("[data-work-stages]").count()).toBe(0);
+
+        await page.goBack();
+        await log.waitFor({ state: "detached", timeout: 10_000 });
+
+        // The stage times open over the TODO dialog the button stands in.
+        await press(record.locator("[data-item-job-statistics]"));
+
+        const statistics = page.getByRole("dialog").filter({ hasText: wording("agents.title.stage_statistics") }).last();
+
+        await statistics.locator("[data-statistics-row]").first().waitFor({ timeout: 10_000 });
+        expect(await standsOnTop(statistics)).toBe(true);
       } finally {
         await context.close();
       }
