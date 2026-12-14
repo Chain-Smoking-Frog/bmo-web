@@ -176,7 +176,7 @@ describe("the checks left to the owner in the notices tab", () => {
       }
     }, 120_000);
 
-    test(`all leave in one request from the heading's button at ${viewport.width}px`, async () => {
+    test(`all leave in one request from the panel head's button at ${viewport.width}px`, async () => {
       if (!origin || !touchReady()) return;
 
       const context = await signedIn(viewport);
@@ -199,7 +199,7 @@ describe("the checks left to the owner in the notices tab", () => {
         await page.goto(`${origin}/`, { waitUntil: "load" });
 
         const checks = await noticesTab(page, viewport.phone);
-        const button = checks.locator("[data-owner-checks-done-all]");
+        const button = page.locator("[data-owner-checks-done-all]:visible").last();
 
         expect((await button.innerText()).trim()).toBe(wording("side.action.check_done_all"));
         await page.waitForFunction(
@@ -215,12 +215,13 @@ describe("the checks left to the owner in the notices tab", () => {
         );
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
-        // The button stands on the heading's own line, its words on one line, ending where the rows' buttons end.
-        const heading = (await checks.getByRole("heading").boundingBox())!;
+        // The button shares the read-all button's line, after it, ending where the rows' buttons end.
+        const readAll = (await page.locator("[data-notice-read-all]:visible").last().boundingBox())!;
         const box = (await button.boundingBox())!;
         const row = (await checks.locator("[data-owner-check-done]").first().boundingBox())!;
 
-        expect(Math.abs(heading.y + heading.height / 2 - (box.y + box.height / 2))).toBeLessThanOrEqual(1);
+        expect(Math.abs(readAll.y + readAll.height / 2 - (box.y + box.height / 2))).toBeLessThanOrEqual(1);
+        expect(readAll.x + readAll.width).toBeLessThanOrEqual(box.x);
         expect(box.height).toBe(row.height);
         expect(Math.abs(box.x + box.width - (row.x + row.width))).toBeLessThanOrEqual(1);
 

@@ -6,7 +6,7 @@
        notice it answers. -->
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
     <p v-if="!anyNotice" class="p-4 text-sm text-muted">{{ $t("side.status.no_notices") }}</p>
-    <div v-else class="flex justify-end px-4 pt-2">
+    <div v-else class="flex items-center justify-end gap-2 px-4 pt-2">
       <UButton
         size="sm"
         color="neutral"
@@ -16,6 +16,16 @@
         :loading="readingAll"
         data-notice-read-all
         @click="readAll"
+      />
+      <UButton
+        v-if="notices.checks.value.length > 0"
+        size="sm"
+        color="neutral"
+        variant="soft"
+        :label="$t('side.action.check_done_all')"
+        :loading="markingAll"
+        data-owner-checks-done-all
+        @click="markAllDone"
       />
     </div>
 
@@ -107,18 +117,7 @@
     </section>
     <!-- The checks left to him on items whose work is done, each in his language, until he marks it done. -->
     <section v-if="notices.checks.value.length > 0" class="py-2" data-owner-checks>
-      <div class="flex items-center justify-between gap-2 px-4 py-1">
-        <h3 class="text-sm font-medium text-muted">{{ $t("side.label.check") }}</h3>
-        <UButton
-          size="sm"
-          color="neutral"
-          variant="soft"
-          :label="$t('side.action.check_done_all')"
-          :loading="markingAll"
-          data-owner-checks-done-all
-          @click="markAllDone"
-        />
-      </div>
+      <h3 class="px-4 py-1 text-sm font-medium text-muted">{{ $t("side.label.check") }}</h3>
       <MovingList tag="div" class="flex flex-col">
         <div v-for="check in notices.checks.value" :key="`c-${check.id}`" class="flex w-full items-start gap-2 px-4 py-2" :data-owner-check="check.id">
           <div class="flex min-w-0 flex-1 flex-col gap-1">
