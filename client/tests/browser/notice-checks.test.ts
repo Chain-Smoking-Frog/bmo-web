@@ -10,7 +10,8 @@ import type { JobQuestion, OwnerChat, OwnerCheck, TodoItem } from "../../apps/we
 
 // The checks a supervisor left to the owner on items whose work is done, in the side panel's notices tab (docs/web.md,
 // 「The side panel」): they stand under their own heading, each its words and its item's number and title, count on
-// the tab, and one he marks done leaves at once, the console asking for that item's check alone to be taken off. At a
+// the tab, and one he marks done leaves at once, the console asking for that item's check alone to be taken off; the
+// heading's button marks every one shown done in one request. At a
 // desk's width, the panel beside the page, and a phone's, the drawer its top bar opens with its notices tab pressed;
 // the phone's width holds every row and its button with nothing reaching past the screen. Each row shows its own number,
 // its item as a link that opens the item's job window, and a reply that opens the reader's own room with the notice's
@@ -81,25 +82,33 @@ async function noticesTab(page: Page, phone: boolean): Promise<Locator> {
   return checks;
 }
 
+// A browser on the width, signed in as the fixture account.
+async function signedIn(viewport: (typeof WIDTHS)[number]): Promise<BrowserContext> {
+  const context = await browser!.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    isMobile: viewport.phone,
+    hasTouch: viewport.phone,
+    serviceWorkers: "block",
+    reducedMotion: "reduce"
+  });
+  const at = cookie.indexOf("=");
+
+  await context.addCookies([
+    { name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! },
+    { name: "console_auto_translate", value: "false", url: origin! }
+  ]);
+
+  return context;
+}
+
 describe("the checks left to the owner in the notices tab", () => {
   for (const viewport of WIDTHS) {
     test(`stand under their heading and leave once marked done at ${viewport.width}px`, async () => {
       if (!origin || !touchReady()) return;
 
-      const context = await browser!.newContext({
-        viewport: { width: viewport.width, height: viewport.height },
-        isMobile: viewport.phone,
-        hasTouch: viewport.phone,
-        serviceWorkers: "block",
-        reducedMotion: "reduce"
-      });
-      const at = cookie.indexOf("=");
+      const context = await signedIn(viewport);
       const marked: number[] = [];
 
-      await context.addCookies([
-        { name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin },
-        { name: "console_auto_translate", value: "false", url: origin }
-      ]);
       await context.route(/\/api\/questions(\?|$)/, async (route) => {
         if (route.request().method() !== "GET") return await route.continue();
         await route.fulfill({ json: [] });
@@ -162,6 +171,64 @@ describe("the checks left to the owner in the notices tab", () => {
         expect(marked).toEqual([CHECKS[0]!.id]);
         expect(await checks.locator("[data-owner-check]").count()).toBe(1);
         expect(await checks.locator("[data-owner-check]").first().innerText()).toContain(CHECKS[1]!.check);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`all leave in one request from the heading's button at ${viewport.width}px`, async () => {
+      if (!origin || !touchReady()) return;
+
+      const context = await signedIn(viewport);
+      const asked: unknown[] = [];
+
+      await context.route(/\/api\/questions(\?|$)/, async (route) => {
+        if (route.request().method() !== "GET") return await route.continue();
+        await route.fulfill({ json: [] });
+      });
+      await context.route(/\/api\/todos\/checks(\?|$)/, async (route) => {
+        if (route.request().method() !== "POST") return await route.fulfill({ json: asked.length === 0 ? CHECKS : [] });
+
+        asked.push(route.request().postDataJSON());
+        await route.fulfill({ json: { cleared: CHECKS.length } });
+      });
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/`, { waitUntil: "load" });
+
+        const checks = await noticesTab(page, viewport.phone);
+        const button = checks.locator("[data-owner-checks-done-all]");
+
+        expect((await button.innerText()).trim()).toBe(wording("side.action.check_done_all"));
+        await page.waitForFunction(
+          () => {
+            const shown = [...document.querySelectorAll("[data-owner-checks-done-all]")]
+              .map((one) => one.getBoundingClientRect())
+              .find((box) => box.width > 0);
+
+            return shown !== undefined && shown.left >= 0 && shown.right <= window.innerWidth;
+          },
+          null,
+          { timeout: STEP_MS }
+        );
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+
+        // The button stands on the heading's own line, its words on one line, ending where the rows' buttons end.
+        const heading = (await checks.getByRole("heading").boundingBox())!;
+        const box = (await button.boundingBox())!;
+        const row = (await checks.locator("[data-owner-check-done]").first().boundingBox())!;
+
+        expect(Math.abs(heading.y + heading.height / 2 - (box.y + box.height / 2))).toBeLessThanOrEqual(1);
+        expect(box.height).toBe(row.height);
+        expect(Math.abs(box.x + box.width - (row.x + row.width))).toBeLessThanOrEqual(1);
+
+        await press(button, viewport.phone);
+        await page.getByText(wording("side.message.check_done_all", { n: CHECKS.length })).first().waitFor({ timeout: STEP_MS });
+        await page.waitForFunction(() => document.querySelector("[data-owner-check]") === null, null, { timeout: STEP_MS });
+
+        expect(asked).toEqual([{ ids: CHECKS.map((check) => check.id) }]);
       } finally {
         await context.close();
       }
@@ -244,19 +311,8 @@ function itemOf(check: OwnerCheck): TodoItem {
 // A browser on the width with the checks served and the reader's own room named, the room the console answers for the
 // account standing in for it where the account service names none.
 async function replyContext(viewport: (typeof WIDTHS)[number], room: { id: number | null }): Promise<BrowserContext> {
-  const context = await browser!.newContext({
-    viewport: { width: viewport.width, height: viewport.height },
-    isMobile: viewport.phone,
-    hasTouch: viewport.phone,
-    serviceWorkers: "block",
-    reducedMotion: "reduce"
-  });
-  const at = cookie.indexOf("=");
+  const context = await signedIn(viewport);
 
-  await context.addCookies([
-    { name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! },
-    { name: "console_auto_translate", value: "false", url: origin! }
-  ]);
   await context.route(/\/api\/questions(\?|$)/, async (route) => {
     if (route.request().method() !== "GET") return await route.continue();
     await route.fulfill({ json: [QUESTION] });

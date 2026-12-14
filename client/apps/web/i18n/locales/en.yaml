@@ -5724,6 +5724,7 @@ side:
     copy_address: "Copy address"
     back: "Back"
     check_done: "Checked"
+    check_done_all: "Mark all checked"
     reply: "Reply"
     read_all: "Mark all read"
     open_accounts: "Open accounts"
@@ -5757,6 +5758,7 @@ side:
     reply_question: "[Notice: question #{id}]"
     reply_check: "[Notice: check #{id}]"
     read_all: "Notices marked as read: {n}."
+    check_done_all: "Checks marked done: {n}."
   status:
     no_notices: "No notices."
     no_artifact: "Press an artifact link in a conversation to open it here."
@@ -5770,6 +5772,7 @@ side:
     on_token: "Running on the node token for now.\nThe token ends in {time} ({date})."
   error:
     check_failed: "Couldn't mark it checked."
+    check_done_all_failed: "Couldn't mark them all checked."
     read_all_failed: "Couldn't mark the notices as read."
     address_copy_failed: "Couldn't copy the address."
     mark_failed: "Couldn't save the important mark."

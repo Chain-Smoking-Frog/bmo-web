@@ -107,7 +107,18 @@
     </section>
     <!-- The checks left to him on items whose work is done, each in his language, until he marks it done. -->
     <section v-if="notices.checks.value.length > 0" class="py-2" data-owner-checks>
-      <h3 class="px-4 py-1 text-sm font-medium text-muted">{{ $t("side.label.check") }}</h3>
+      <div class="flex items-center justify-between gap-2 px-4 py-1">
+        <h3 class="text-sm font-medium text-muted">{{ $t("side.label.check") }}</h3>
+        <UButton
+          size="sm"
+          color="neutral"
+          variant="soft"
+          :label="$t('side.action.check_done_all')"
+          :loading="markingAll"
+          data-owner-checks-done-all
+          @click="markAllDone"
+        />
+      </div>
       <MovingList tag="div" class="flex flex-col">
         <div v-for="check in notices.checks.value" :key="`c-${check.id}`" class="flex w-full items-start gap-2 px-4 py-2" :data-owner-check="check.id">
           <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -213,10 +224,11 @@ const island = useIsland(t);
 const tab = useSideTab();
 const seed = useDraftSeed("room");
 const composerCall = useComposerCall();
-const { done } = useOwnerChecks();
+const { done, doneAll } = useOwnerChecks();
 // The checks being marked done, each spinning on its own button until the change lands.
 const marking = ref<number[]>([]);
 const readingAll = ref(false);
+const markingAll = ref(false);
 const anyNotice = computed(
   () => notices.system.value.length + notices.questions.value.length + notices.checks.value.length + notices.held.value.length > 0
 );
@@ -310,6 +322,23 @@ async function markDone(id: number): Promise<void> {
     island.fail(error, t("side.error.check_failed"));
   } finally {
     marking.value = marking.value.filter((one) => one !== id);
+  }
+}
+
+// Every check the tab shows is marked done in one request; one that arrives meanwhile was not seen and stays.
+async function markAllDone(): Promise<void> {
+  if (markingAll.value) return;
+
+  markingAll.value = true;
+
+  try {
+    const cleared = await doneAll(notices.checks.value.map((check) => check.id));
+
+    island.say({ tone: "success", title: t("side.message.check_done_all", { n: cleared }) });
+  } catch (error) {
+    island.fail(error, t("side.error.check_done_all_failed"));
+  } finally {
+    markingAll.value = false;
   }
 }
 

@@ -5746,6 +5746,7 @@ side:
     copy_address: "アドレスをコピー"
     back: "戻る"
     check_done: "確認済み"
+    check_done_all: "すべて確認済み"
     reply: "返信"
     read_all: "すべて既読"
     open_accounts: "アカウント画面を開く"
@@ -5779,6 +5780,7 @@ side:
     reply_question: "[通知 質問 #{id}]"
     reply_check: "[通知 確認 #{id}]"
     read_all: "通知{n}件を既読にしました。"
+    check_done_all: "確認項目{n}件を確認済みにしました。"
   status:
     no_notices: "通知はありません。"
     no_artifact: "会話のアーティファクトのリンクを押すとここに開きます。"
@@ -5792,6 +5794,7 @@ side:
     on_token: "現在はノード用トークンで動作しています。\nトークンは{time}に期限が切れます（{date}）。"
   error:
     check_failed: "確認済みにできませんでした。"
+    check_done_all_failed: "すべてを確認済みにできませんでした。"
     read_all_failed: "通知を既読にできませんでした。"
     address_copy_failed: "アドレスをコピーできませんでした。"
     mark_failed: "重要マークを保存できませんでした。"

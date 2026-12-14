@@ -10,6 +10,8 @@ export interface OwnerChecks {
   checks: ComputedRef<OwnerCheck[]>;
   // Marks one done: it leaves at once, and stays gone however the next read comes back while the change lands.
   done: (id: number) => Promise<void>;
+  // Marks the ones named done in one request, answering how many the server took off.
+  doneAll: (ids: number[]) => Promise<number>;
 }
 
 interface ChecksState {
@@ -31,9 +33,22 @@ export function useOwnerChecks(): OwnerChecks {
     done: async (id) => {
       await $fetch("/api/todos", { method: "POST", body: { action: "checked", id } });
 
-      if (!held.marked.value.includes(id)) held.marked.value = [...held.marked.value, id];
+      mark([id]);
+    },
+    doneAll: async (ids) => {
+      const { cleared } = await $fetch<{ cleared: number }>("/api/todos/checks", { method: "POST", body: { ids } });
+
+      mark(ids);
+
+      return cleared;
     }
   };
+}
+
+function mark(ids: number[]): void {
+  const held = hold();
+
+  held.marked.value = [...new Set([...held.marked.value, ...ids])];
 }
 
 async function reload(): Promise<void> {

@@ -5746,6 +5746,7 @@ side:
     copy_address: "复制地址"
     back: "返回"
     check_done: "已确认"
+    check_done_all: "全部确认"
     reply: "回复"
     read_all: "全部已读"
     open_accounts: "打开账户页面"
@@ -5779,6 +5780,7 @@ side:
     reply_question: "[通知 问题 #{id}]"
     reply_check: "[通知 确认 #{id}]"
     read_all: "已将 {n} 条通知标为已读。"
+    check_done_all: "已将 {n} 项确认标记为已确认。"
   status:
     no_notices: "没有通知。"
     no_artifact: "点击对话中的工件链接即可在此打开。"
@@ -5792,6 +5794,7 @@ side:
     on_token: "目前使用节点令牌运行。\n令牌将在{time}过期（{date}）。"
   error:
     check_failed: "未能标记为已确认。"
+    check_done_all_failed: "未能全部标记为已确认。"
     read_all_failed: "未能将通知标为已读。"
     address_copy_failed: "复制地址失败。"
     mark_failed: "未能保存重要标记。"

@@ -5748,6 +5748,7 @@ side:
     copy_address: "주소 복사"
     back: "뒤로"
     check_done: "확인 완료"
+    check_done_all: "모두 확인 완료"
     reply: "답하기"
     read_all: "모두 읽음"
     open_accounts: "계정 화면 열기"
@@ -5781,6 +5782,7 @@ side:
     reply_question: "[알림 질문 #{id}]"
     reply_check: "[알림 확인 #{id}]"
     read_all: "알림 {n}개를 읽음으로 표시했어요."
+    check_done_all: "확인 항목 {n}개를 확인 완료로 바꿨어요."
   status:
     no_notices: "알림이 없어요."
     no_artifact: "대화의 아티팩트 링크를 누르면 여기에 열려요."
@@ -5794,6 +5796,7 @@ side:
     on_token: "지금은 노드용 토큰으로 동작해요.\n토큰은 {time} 만료돼요({date})."
   error:
     check_failed: "확인 완료로 바꾸지 못했습니다."
+    check_done_all_failed: "모두 확인 완료로 바꾸지 못했습니다."
     read_all_failed: "알림을 읽음으로 표시하지 못했습니다."
     address_copy_failed: "주소를 복사하지 못했습니다."
     mark_failed: "중요 표시를 저장하지 못했습니다."

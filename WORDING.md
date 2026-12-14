@@ -578,6 +578,8 @@
 - a check left to the reader on an item whose work is done, in the side panel's notices tab → 확인: the heading 확인,
   marking it done → 확인 완료 (#{number} 확인 완료 read aloud), 확인 완료로 바꾸지 못했습니다; its number → 확인 #{number},
   the item's own. Never 검수, which is a job review's, nor 체크.
+- marking every check in that tab done at once → 모두 확인 완료: the button 모두 확인 완료, and 확인 항목 {n}개를 확인
+  완료로 바꿨어요 once done, 모두 확인 완료로 바꾸지 못했습니다 where it could not be written. Never 일괄 확인 or 전체 확인.
 - replying to a notice in the side panel's notices tab → 답하기 (질문 #{number}에 답하기, 확인 #{number}에 답하기 read
   aloud); the line it puts at the head of the box → [알림 질문 #{number}], [알림 확인 #{number}]. Never 회신 or 응답.
 - marking every notice in the side panel's notices tab as read → 모두 읽음: the button 모두 읽음, and 알림 {n}개를
