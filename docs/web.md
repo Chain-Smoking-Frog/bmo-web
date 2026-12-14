@@ -8140,8 +8140,10 @@ Four bounds keep it from growing forever.
   - **A running line says when its job stands in the testbed's queue** (the testbed's `docs/testbed.md`, 「The
     turn」): one line under the title, above the chips, behind a flask, 「테스트 중 · <명령>」 while a command of the
     job holds a seat of a lane and 「테스트 대기 <n>번째 · <명령>」 while it waits, the command in the testbed's own
-    words and the place counted from one in its lane's line. It is what the job's own checks and tests do while it
-    works — a static check, a test run — and stands beside the state chip, which keeps saying the step under way.
+    words and the place counted from one in its lane's line. The line is cut to one line with an ellipsis, and where
+    it is cut the whole command stands in its tooltip (「Tooltips」). It is what the job's own checks and tests do
+    while it works — a static check, a test run — and stands beside the state chip, which keeps saying the step under
+    way.
     - **A command is the job's only through its checkout.** The testbed names each holder and waiter by the
       checkout it runs in; the agency names each of its repositories' checkouts by its path, with the job holding
       it. A command belongs to a row where its checkout is a checkout on this machine, or a folder under one,

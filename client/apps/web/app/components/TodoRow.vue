@@ -36,15 +36,17 @@
       <!-- A long wait the running job marked for itself, which reads the panel's clock on its own. -->
       <TodoWaitLine v-if="item.waiting !== null" key="waiting" :item="item" :query="query" />
 
-      <!-- The job's own command in the testbed's queue, holding a seat or waiting its place: a line of the row like
-           the wait above, with no hover or press of its own. The place turns as the line moves up, and the command
-           is machine text. -->
-      <p v-if="testbedTurn !== null" key="testbed" class="flex items-start gap-1 pt-1 text-sm break-words text-muted tabular-nums" data-item-testbed>
+      <!-- The job's own command in the testbed's queue, holding a seat or waiting its place: one line of the row, cut
+           with an ellipsis, the whole command in its tooltip where cut. The place turns as the line moves up, and the
+           command is machine text. -->
+      <p v-if="testbedTurn !== null" key="testbed" class="flex items-start gap-1 pt-1 text-sm text-muted tabular-nums" data-item-testbed>
         <UIcon name="i-material-symbols-science-outline" class="mt-0.5 size-4 shrink-0" />
-        <i18n-t :keypath="testbedLineKey(testbedTurn)" tag="span" class="min-w-0" scope="global">
-          <template #command><span class="font-mono [overflow-wrap:anywhere]">{{ testbedTurn.command }}</span></template>
-          <template #n><RollingNumber :value="testbedTurn.place ?? 0" /></template>
-        </i18n-t>
+        <HintTip :text="testbedTurn.command" cut tabindex="0" class="block min-w-0 truncate">
+          <i18n-t :keypath="testbedLineKey(testbedTurn)" tag="span" scope="global">
+            <template #command><span class="font-mono">{{ testbedTurn.command }}</span></template>
+            <template #n><RollingNumber :value="testbedTurn.place ?? 0" /></template>
+          </i18n-t>
+        </HintTip>
       </p>
 
       <!-- A backlog deployment holding the queue until this job ends: a line of the row like the wait above, with

@@ -2,15 +2,15 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
-import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 import { placeOf, withPlace } from "../support/item-place";
 
-import type { Browser, Page } from "playwright-core";
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from "playwright-core";
 import type { ItemTestbedTurn, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // A running item whose job stands in the testbed's queue, on the TODO panel (docs/web.md, the TODO panel's section):
 // its row carries one line under its title saying the command holding a seat, or the command's place in its lane's
-// line, and nothing once the command has left the queue. Each phase is read as a tab opening reads it; which command
+// line, cut to one line with the whole command in its tooltip where it is too long, and nothing once the command has left the queue. Each phase is read as a tab opening reads it; which command
 // belongs to which row is the server tests'.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and
@@ -21,6 +21,7 @@ const ACCOUNT = { name: "todo-testbed", password: "fixture-password-2771" };
 const ITEM = 1;
 const NOW = Math.floor(Date.now() / 1000);
 const COMMAND = "cargo test --workspace --all-targets";
+const LONG_COMMAND = "bun test --timeout=120000 ./tests/browser/todo-testbed.test.ts ./tests/browser/todo-job-wait.test.ts ./tests/browser/todo-panel.test.ts";
 
 function item(): TodoItem {
   return withPlace({
@@ -111,29 +112,35 @@ async function opened(page: Page): Promise<void> {
   await read;
 }
 
+// A signed-in context whose board holds the running item and whose queue answers what `turns` says at each read.
+async function consoleContext(options: BrowserContextOptions & { colorScheme: "light" | "dark" }, turns: () => ItemTestbedTurn[]): Promise<BrowserContext> {
+  const context = await browser!.newContext({ serviceWorkers: "block", reducedMotion: "reduce", ...options });
+  const at = cookie.indexOf("=");
+
+  await context.addCookies([
+    { name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! },
+    { name: "nuxt-color-mode", value: options.colorScheme, url: origin! }
+  ]);
+  await context.route(/\/api\/todos(\?|$)/, async (route) => {
+    if (route.request().method() !== "GET") return await route.continue();
+
+    const board = (await (await route.fetch()).json()) as TodoBoard;
+
+    await route.fulfill({ json: { ...board, queue: [item()] } });
+  });
+  await context.route(/\/api\/todos\/testbed/, async (route) => await route.fulfill({ json: { items: turns() } }));
+
+  return context;
+}
+
 describe.skipIf(!origin || !touchReady())("a running row's testbed line", () => {
   for (const [width, height] of [[1280, 900], [360, 780]] as const) {
     for (const scheme of ["light", "dark"] as const) {
       test(`says the held seat, then the place, then nothing, at ${width}px in ${scheme}`, async () => {
-        const context = await browser!.newContext({ viewport: { width, height }, colorScheme: scheme, serviceWorkers: "block", reducedMotion: "reduce" });
         let turns: ItemTestbedTurn[] = [{ itemId: ITEM, command: COMMAND, place: null }];
+        const context = await consoleContext({ viewport: { width, height }, colorScheme: scheme }, () => turns);
 
         try {
-          const at = cookie.indexOf("=");
-
-          await context.addCookies([
-            { name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! },
-            { name: "nuxt-color-mode", value: scheme, url: origin! }
-          ]);
-          await context.route(/\/api\/todos(\?|$)/, async (route) => {
-            if (route.request().method() !== "GET") return await route.continue();
-
-            const board = (await (await route.fetch()).json()) as TodoBoard;
-
-            await route.fulfill({ json: { ...board, queue: [item()] } });
-          });
-          await context.route(/\/api\/todos\/testbed/, async (route) => await route.fulfill({ json: { items: turns } }));
-
           const page = await context.newPage();
 
           await opened(page);
@@ -145,7 +152,7 @@ describe.skipIf(!origin || !touchReady())("a running row's testbed line", () => 
           await line.waitFor({ timeout: 5_000 });
           expect((await line.textContent())?.replace(/\s+/g, " ").trim()).toBe(holding);
 
-          // The command is machine text, and the line wraps inside its row rather than running past it.
+          // The command is machine text, and the line stays inside its row rather than running past it.
           const fonts = await line.evaluate((one) => ({
             line: getComputedStyle(one).fontFamily,
             command: getComputedStyle(one.querySelector(".font-mono")!).fontFamily
@@ -165,6 +172,14 @@ describe.skipIf(!origin || !touchReady())("a running row's testbed line", () => 
             { timeout: 5_000 }
           );
 
+          // A command short enough to read whole has no tooltip.
+          const words = line.locator("span.truncate");
+
+          expect(await words.evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
+          await words.hover();
+          await page.waitForTimeout(1_000);
+          expect(await page.locator('[role="tooltip"]').count()).toBe(0);
+
           turns = [];
           await opened(page);
           expect(await line.count()).toBe(0);
@@ -173,5 +188,62 @@ describe.skipIf(!origin || !touchReady())("a running row's testbed line", () => 
         }
       }, 60_000);
     }
+  }
+
+  for (const [width, height, touch] of [[1280, 900, false], [360, 780, true]] as const) {
+    test(`cuts a long command to one line and says it whole in a tooltip, at ${width}px`, async () => {
+      const context = await consoleContext(
+        { viewport: { width, height }, colorScheme: "light", hasTouch: touch, isMobile: touch },
+        () => [{ itemId: ITEM, command: LONG_COMMAND, place: null }]
+      );
+
+      try {
+        const page = await context.newPage();
+
+        await opened(page);
+
+        const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
+        const line = row.locator("[data-item-testbed]");
+        const words = line.locator("span.truncate");
+        const tip = page.locator('[role="tooltip"]');
+
+        await words.waitFor({ timeout: 5_000 });
+        expect((await line.textContent())?.replace(/\s+/g, " ").trim()).toBe(wording("todo.label.testbed_holding", { command: LONG_COMMAND }));
+
+        const measured = await words.evaluate((one) => ({
+          height: one.getBoundingClientRect().height,
+          lineHeight: Number.parseFloat(getComputedStyle(one).lineHeight),
+          scroll: one.scrollWidth,
+          client: one.clientWidth
+        }));
+
+        expect(measured.height).toBeLessThan(measured.lineHeight * 1.5);
+        expect(measured.scroll).toBeGreaterThan(measured.client);
+
+        const [wordsBox, rowBox] = await Promise.all([words.boundingBox(), row.boundingBox()]);
+
+        expect(wordsBox!.x + wordsBox!.width).toBeLessThanOrEqual(rowBox!.x + rowBox!.width + 0.5);
+
+        if (touch) {
+          await (await fingerOn(page)).tap({ x: wordsBox!.x + wordsBox!.width / 2, y: wordsBox!.y + wordsBox!.height / 2 });
+        } else {
+          await words.hover();
+        }
+
+        expect((await tip.first().innerText({ timeout: 5_000 })).trim()).toBe(LONG_COMMAND);
+        expect(await tip.count()).toBe(1);
+
+        if (!touch) {
+          await page.mouse.move(0, 0);
+          await tip.waitFor({ state: "detached", timeout: 5_000 });
+          await row.locator("button").first().focus();
+          await page.keyboard.press("Tab");
+          expect(await words.evaluate((one) => one === document.activeElement)).toBe(true);
+          expect((await tip.first().innerText({ timeout: 5_000 })).trim()).toBe(LONG_COMMAND);
+        }
+      } finally {
+        await context.close();
+      }
+    }, 60_000);
   }
 });
