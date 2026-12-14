@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../support/globals";
 import { readdirSync } from "node:fs";
@@ -42,6 +42,12 @@ const service = standInAccountService({ users: [{ id: 1, name: "boss", administr
 
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;
+
+// The guard keeps a user's sections a moment by their id, and another file of the same process may have just read
+// these ids off a stand-in of its own.
+beforeAll(() => {
+  for (let user = 1; user <= 5; user += 1) forgetSectionAccess(String(user));
+});
 
 afterAll(() => {
   service.stop();
