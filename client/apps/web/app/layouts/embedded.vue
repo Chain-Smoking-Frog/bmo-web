@@ -8,23 +8,39 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import { SCREEN_FRAME } from "bmo-ui/app/domain/screen";
 import { useBundleArea } from "../domain/console-screens";
 import { itemLinkAt, itemLinkId } from "../domain/item-tips";
-import { TODO_MESSAGE } from "../domain/room-embed";
+import { EMBED_GO_MESSAGE, TODO_MESSAGE, asksEmbedded } from "../domain/room-embed";
 import { SIDEBAR_GROUP } from "../domain/sidebar-width";
 import { SHARE_MESSAGE, sharePage } from "../domain/side-panel";
 import { provideConsoleFramed, provideConsoleTitleBar } from "../domain/title-bar";
 
 const route = useRoute();
+const router = useRouter();
 const base = useRuntimeConfig().app.baseURL;
 const area = useBundleArea();
 
 // A bundle's screen asking for the console's title bar draws none of its own, and none stands here.
 provideConsoleTitleBar();
 provideConsoleFramed();
+
+// The window framing the page moves it to another embedded address in place, loading no new document.
+function go(event: MessageEvent): void {
+  if (event.source !== window.parent || event.origin !== window.location.origin) return;
+
+  const data = event.data as { kind?: unknown; path?: unknown } | null;
+  const path = data?.path;
+
+  if (data?.kind !== EMBED_GO_MESSAGE || typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) return;
+
+  if (asksEmbedded(router.resolve(path).query.embed)) void router.replace(path);
+}
+
+onMounted(() => window.addEventListener("message", go));
+onBeforeUnmount(() => window.removeEventListener("message", go));
 
 // A press on an item link hands the item to the console framing the page. A press on a link to another console page
 // opens it in the window the frame stands in, a share page in the side panel of the console framing the room; one

@@ -195,6 +195,56 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
     }
   }, TEST_MS);
 
+  test("goes to another embedded address in place when the framing window says, and on no other word", async () => {
+    const page = await signedIn(PHONE);
+    const other = `/rooms/${CHAT + 1}?embed=1`;
+
+    await page.route(new RegExp(`/api/rooms/${CHAT + 1}/head$`), (route) => route.fulfill({ json: { title: "project-b", agent: null, writable: true, listed: false } }));
+    await page.route(new RegExp(`/api/rooms/${CHAT + 1}/messages(\\?|$)`), (route) => route.fulfill({ json: { messages: [], judgements: [], hasMore: false } }));
+
+    try {
+      await framing(page, `/rooms/${CHAT}?embed=1`);
+
+      const frame = (await (await page.locator("#room").elementHandle())!.contentFrame())!;
+
+      // A message posted before the frame's app has stood is lost.
+      await frame.waitForFunction(() => Reflect.get(document.querySelector("#__nuxt") ?? {}, "__vue_app__")?.$nuxt?.isHydrating === false);
+      await frame.locator("[data-room-mark]").waitFor();
+
+      // Every address the page is told to go to is kept, so an ignored word is seen without waiting on a clock.
+      const steps = await frame.evaluate(() => {
+        const router = Reflect.get(document.querySelector("#__nuxt")!, "__vue_app__").config.globalProperties.$router;
+        const replace = router.replace.bind(router);
+        const told: string[] = [];
+
+        router.replace = (path: string) => {
+          told.push(path);
+          return replace(path);
+        };
+        Reflect.set(window, "told", told);
+
+        return history.length;
+      });
+
+      await frame.evaluate((path) => window.postMessage({ kind: "bmo-embed-go", path }, window.location.origin), `/rooms/${CHAT + 2}?embed=1`);
+      await page.evaluate((path) => {
+        const room = document.querySelector("iframe")!.contentWindow!;
+
+        room.postMessage({ kind: "bmo-embed-go", path: path.replace("?embed=1", "") }, window.location.origin);
+        room.postMessage({ kind: "bmo-embed-go", path: `/${path}` }, window.location.origin);
+        room.postMessage({ kind: "bmo-embed-go", path }, window.location.origin);
+      }, other);
+      await frame.waitForURL(`${origin}${other}`);
+      await frame.getByText("project-b", { exact: true }).first().waitFor();
+
+      // The window's own `told` outlives the move, so no new document was loaded.
+      expect(await frame.evaluate(() => Reflect.get(window, "told"))).toEqual([other]);
+      expect(await frame.evaluate(() => history.length)).toBe(steps);
+    } finally {
+      await page.close();
+    }
+  }, TEST_MS);
+
   test("stands its head's letter on the colour the framing screen names", async () => {
     const page = await signedIn(PHONE);
 

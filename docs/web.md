@@ -438,6 +438,9 @@ console page. No answer says which framework drew it. Strict transport is the re
   plainly.
 - **An embedded room keeps its bars and input** as the room's page draws them, with no sidebar toggle. Asked with
   `back=1` too, its bar begins with a back button, which posts `{ kind: "bmo-room-back" }` to the window framing it.
+- **The framer moves an embedded page in place** by posting it `{ kind: "bmo-embed-go", path }` from the console's
+  own origin, `path` a console address under the base path, as the router takes it. The page goes there in the
+  same document, adding no history step. Any other sender, and an address not asked with `embed=1`, is ignored.
 - **The framer may name the room's colour.** Asked with `color=` one of `red`, `orange`, `amber`, `emerald`, `teal`,
   `sky`, `violet` or `pink`, the head's letter face stands on that face tone rather than the one the room's number
   draws; a picture and an agent's face stand as they do.
