@@ -8,7 +8,7 @@ import type { PipelineRecord } from "#shared/agency";
 export default defineEventHandler(async (event): Promise<PipelineRecord> => {
   await requireUserSession(event);
 
-  const name = getRouterParam(event, "name") ?? "";
+  const name = getRouterParam(event, "name", { decode: true }) ?? "";
   const asked = getQuery(event).version;
   const version = asked === undefined || asked === "" ? undefined : Number(asked);
 

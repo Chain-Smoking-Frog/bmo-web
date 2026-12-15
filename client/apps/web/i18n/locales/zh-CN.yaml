@@ -1358,6 +1358,7 @@ screens:
     organization: 平台
     remote: 远程
     research: 调研
+    pipelines: 流水线
     search: 搜索
     siren: 缓存警报
     rooms: 房间
@@ -4379,10 +4380,14 @@ usage:
 pipelines:
   action:
     node_add: "添加节点"
+    clone: "复制"
+    edit_version: "编辑此版本"
+    make_default: "设为默认"
   aria:
     fault: "有问题"
     port_in: "{name} 输入"
     port_out: "{name} 输出：{port}"
+    versions: "版本"
   error:
     default_held: "默认流水线不能删除。请先把另一条流水线设为默认。"
     exists: "已有同名的流水线。"
@@ -4395,6 +4400,13 @@ pipelines:
     key_shape: "只能使用小写字母、数字和连字符。"
     key_taken: "其他节点已在使用这个键。"
     max_whole: "请填写 1 以上的整数。"
+    choices_failed: "无法加载角色和智能体。"
+    clone_failed: "无法复制流水线。"
+    default_failed: "无法更改默认流水线。"
+    delete_failed: "无法删除流水线。"
+    list_failed: "无法加载流水线。"
+    read_failed: "无法加载这条流水线。"
+    save_failed: "无法保存流水线。"
   label:
     agent_declare: "在此声明"
     agent_none: "沿用角色"
@@ -4430,12 +4442,27 @@ pipelines:
     tool_name: "工具"
     tool_namespace: "命名空间"
     wire_max: "{when} · 最多 {max} 次"
+    default: "默认"
+    version: "版本 {version}"
+    version_latest: "版本 {version}(最新)"
   message:
     aside_help: "通过时不停下直接继续，只有不足的报告才会询问监督者。"
     commits_help: "工作以提交结束，因此不与其他分支并行运行。"
     key_help: "小写字母、数字和连字符。连线用这个键指向节点。"
     max_help: "超过这个次数就会询问监督者。"
     repeat_help: "调查划分出的每个部分各运行一次。"
+    default_set: "已更改默认流水线"
+    delete_effect: "它的所有版本都会被删除。"
+    delete_confirm: "删除这条流水线?"
+    saved: "已保存 · 版本 {version}"
+  status:
+    loading: "正在加载流水线…"
+    no_pipelines: "没有流水线。"
+  title:
+    clone: "复制流水线"
+    list: "流水线"
+    node: "节点"
+    wire: "连线"
 job:
   error:
     action_wrong: 此路由不接受该操作。

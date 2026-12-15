@@ -1146,6 +1146,12 @@
   item of it → 노드, a line between two → 링크 and what it says of them → 관계; the thing researched, in the middle →
   조사 대상; a node taken only where a research names it → 선택 노드. Never 가지, 연결선 or 주제 for these. 노드 here
   and a machine's 노드 each stand on their own screen.
+- a job's pipeline, drawn as a graph → 파이프라인; its parts → 노드, and a line between two → 연결선, a pipeline's own
+  word, since 링크 is a mind map's; where a wire leaves a node → 출력, where it enters → 입력; the condition a wire is
+  taken on → 항상, 통과 and 실패, and on a supervisor's review 통과 and 되돌리기; the most times a failing wire is taken →
+  최대 횟수; a pipeline's earlier saves → 버전; the pipeline a job runs where its item names none → 기본, 기본으로 지정;
+  making another from one → 복제. A node's kinds are 에이전트, 지시, 툴 호출, 감독관 검토, 검사 and 합류. Never 엣지,
+  간선 or 와이어 for a wire, and 잡 is Job here as everywhere.
 - **One screen speaks in one style.** A notice, a guidance line and an error end in 합니다 and
   했습니다 throughout; 어요 is never mixed into them.
 - **No dash between words.** A range is written `{min}~{max}`; a caveat on a title stands on its
@@ -1160,6 +1166,7 @@
 - 감독관 → supervisor / スーパーバイザー / 主管.
 - 프리셋 → preset / プリセット / 预设; 마인드맵 → mind map / マインドマップ / 思维导图.
 - 노드 → node / ノード / 节点; 링크 → link / リンク / 链接.
+- 파이프라인 → pipeline / パイプライン / 流水线; 연결선 → wire / 接続線 / 连线; 합류 → join / 合流 / 汇合.
 - 플랫폼 → platform / プラットフォーム / 平台.
 - 계정 서비스 → account service / アカウントサービス / 账号服务.
 - 에이전트 → agent / エージェント / 智能体.

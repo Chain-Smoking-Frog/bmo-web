@@ -1358,6 +1358,7 @@ screens:
     organization: プラットフォーム
     remote: リモート
     research: リサーチ
+    pipelines: パイプライン
     search: 検索
     siren: キャッシュサイレン
     rooms: ルーム
@@ -4379,10 +4380,14 @@ usage:
 pipelines:
   action:
     node_add: "ノードを追加"
+    clone: "複製"
+    edit_version: "このバージョンを編集"
+    make_default: "既定にする"
   aria:
     fault: "問題あり"
     port_in: "{name} の入力"
     port_out: "{name} の出力: {port}"
+    versions: "バージョン"
   error:
     default_held: "既定のパイプラインは削除できません。先に別のパイプラインを既定にしてください。"
     exists: "同じ名前のパイプラインがすでにあります。"
@@ -4395,6 +4400,13 @@ pipelines:
     key_shape: "半角の小文字、数字、ハイフンのみ使えます。"
     key_taken: "ほかのノードが使っているキーです。"
     max_whole: "1 以上の整数を書いてください。"
+    choices_failed: "ロールとエージェントを読み込めませんでした。"
+    clone_failed: "パイプラインを複製できませんでした。"
+    default_failed: "既定のパイプラインを変更できませんでした。"
+    delete_failed: "パイプラインを削除できませんでした。"
+    list_failed: "パイプラインを読み込めませんでした。"
+    read_failed: "このパイプラインを読み込めませんでした。"
+    save_failed: "パイプラインを保存できませんでした。"
   label:
     agent_declare: "ここで宣言"
     agent_none: "ロールに従う"
@@ -4430,12 +4442,27 @@ pipelines:
     tool_name: "ツール"
     tool_namespace: "名前空間"
     wire_max: "{when} · 最大 {max} 回"
+    default: "既定"
+    version: "バージョン {version}"
+    version_latest: "バージョン {version}(最新)"
   message:
     aside_help: "合格なら止まらずに進み、不十分な報告だけをスーパーバイザーに尋ねます。"
     commits_help: "作業がコミットで終わるため、ほかの分岐と並べて実行されません。"
     key_help: "半角の小文字、数字、ハイフン。接続線はこのキーでノードを指します。"
     max_help: "この回数を超えるとスーパーバイザーに質問します。"
     repeat_help: "調査が分けたパートごとに 1 回ずつ実行します。"
+    default_set: "既定のパイプラインを変更しました"
+    delete_effect: "すべてのバージョンが削除されます。"
+    delete_confirm: "このパイプラインを削除しますか?"
+    saved: "保存しました · バージョン {version}"
+  status:
+    loading: "パイプラインを読み込み中…"
+    no_pipelines: "パイプラインがありません。"
+  title:
+    clone: "パイプラインを複製"
+    list: "パイプライン"
+    node: "ノード"
+    wire: "接続線"
 job:
   error:
     action_wrong: このルートでは受け付けない操作です。

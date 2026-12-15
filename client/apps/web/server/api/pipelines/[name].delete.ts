@@ -6,7 +6,7 @@ import { PIPELINE_CALL } from "../../utils/pipelines";
 export default defineEventHandler(async (event): Promise<null> => {
   await requireUserSession(event);
 
-  const name = getRouterParam(event, "name") ?? "";
+  const name = getRouterParam(event, "name", { decode: true }) ?? "";
 
   if (name === "") throw fail(400, wording("common.error.bad_action"));
 

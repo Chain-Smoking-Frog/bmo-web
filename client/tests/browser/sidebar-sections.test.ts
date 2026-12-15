@@ -33,7 +33,7 @@ const STORE = wording("screens.label.catalogue");
 // The sidebar orders a section's screens by their names in the reader's language, so the platform screen stands after the cache siren.
 const EXPECTED = {
   [ADMINISTRATOR.name]: [
-    [ADMINISTRATION, [wording("screens.label.db"), harnessNamedTitle("administrator"), ...["research", "monitor", "documents", "catalogue", "siren", "organization"].map((key) => wording(`screens.label.${key}`))]],
+    [ADMINISTRATION, [wording("screens.label.db"), harnessNamedTitle("administrator"), ...["research", "monitor", "documents", "catalogue", "siren", "pipelines", "organization"].map((key) => wording(`screens.label.${key}`))]],
     [APPLICATION, BROUGHT]
   ],
   [SECTION_READER.name]: [

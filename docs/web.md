@@ -1876,7 +1876,7 @@ Four groups.
   스토어 every person opens; **애플리케이션**,
   every other screen a unit brings; and **내 앱**, the reader's own screens.
   - **시스템 서비스** holds the console's own cache siren, DB, document viewer,
-    리서치, monitor, 플랫폼 and 스토어 (「App catalogue」), and every screen a unit brings whose manifest names it: the brain's (브레인),
+    리서치, 파이프라인 (the administrator's alone, 「Pipeline screen」), monitor, 플랫폼 and 스토어 (「App catalogue」), and every screen a unit brings whose manifest names it: the brain's (브레인),
     code review's, BMO's face (비모 얼굴), the tool host's (도구) and the remote
     machines' (원격) among them.
   - **플랫폼** is one entry of 시스템 서비스, the screen of the platform's settings and the organisation
@@ -3738,6 +3738,53 @@ archive and this week's tokens remain. That is all that can actually be known th
   that says the research unit does not answer, with a way to ask again. Once something has been read, a read that
   fails stands as that failure above what was read, which stays. The sources, read apart, say a failure of their own
   in their section only while the rest of the screen reads.
+
+### Pipeline screen
+
+The screen edits the job pipelines the agency keeps (its `docs/api.md`, 「Pipelines」): each pipeline is a graph of nodes
+and wires, kept as numbered versions, and one of them is the default a job runs where its item names none. It is the
+administrator's alone: its sidebar entry carries `administrator`, so the member's shell never lists it and the permissions
+tab holds no row for it, and its routes stand in no section of `server/utils/opened-routes.ts`, so a member is answered 404.
+
+- **Its routes** stand at `/api/pipelines` (list, create), `/api/pipelines/<name>` (read, with `?version=`, change,
+  delete), `/api/pipeline-default` and `/api/pipeline-choices`, each relaying the agency's call through the typed client.
+  A pipeline's name stands in the address percent-encoded and is read decoded. The choices are the agency's roles and the
+  agents a node may take as its seat, each as a name and the label it is shown by.
+- **A refusal is said by the pack's sentence for its code** (`server/utils/pipelines.ts`). The agency answers a refused
+  definition with one English sentence naming the first fault, which stays on the server: the console reads the nodes and
+  the wires the sentence names from the draft's own keys (`faultAt`) and answers the save 400 with those beside the code,
+  the node whose key holds another's as a prefix not taken for it. A sentence that names none marks the whole graph.
+- **The canvas is `@vue-flow/core`** (`PipelineCanvas`): one card to each node, its input port on the left and its output
+  ports on the right, a curved wire from an output port to an input port. A wire is drawn by dragging from a port or by
+  pressing one port and then the other, chosen by pressing it, and put somewhere else by dragging its end. A `check` and a
+  `review` node have a `pass` and a `fail` port, the `review`'s read as 통과 and 되돌리기; every other kind has one
+  `always` port. A `fail` wire carries the most times it is taken, written on the wire. The palette adds a node by a press,
+  at the middle of what is in view, and on a wide screen also by a drag onto the canvas.
+- **The draft is the screen's**: the canvas and the panels hold nothing and tell every change to the screen, which applies
+  it through `app/domain/pipeline-graph.ts`. The graph of a definition and back is identity, a node with no kept place
+  standing where `layout` puts it, and a wire a node's kind has no port for stays drawn from its first port with the
+  condition it had.
+- **Where the nodes stand is kept against the account** under the screen key `pipeline-layouts`, since a definition holds
+  no place: written on a save and on a clone, dropped with a pipeline that is deleted.
+- **The panel of what is chosen** stands beside the canvas on a wide screen and opens as a bottom drawer on a phone. A node
+  has its name, key, kind and instruction; its role and the agent it runs on, either a seat chosen from the agency's agents
+  or one declared in the node with a role prompt, a provider, a model and an effort; whether it runs for each part and
+  whether it commits; and, on a `tool` node, the tool's namespace and name and its input as a JSON object. A wire has its
+  condition, its most times where it is `fail`, and the node it leads to, besides what a drag does. Where the pipeline is an
+  older version nothing can be changed.
+- **The list is a `ChoiceSidebar`**: the pipelines beside the canvas behind a splitter, and in a drawer opened from the row
+  over the canvas on a phone, the default one marked 기본. The pipeline and its version stand in the address
+  (`?pipeline=` and `?version=`), so choosing is a step of the history.
+- **The row over the canvas** holds the version chosen, the save and a menu. An older version opens to be read, and its
+  edit button lets it be changed; a save then writes the next version. The menu holds 복제, which asks for a name and makes
+  a pipeline from the draft with its places, 기본으로 지정, and 삭제, asked first; the agency refuses the default pipeline
+  and one a job runs on, and its refusal is said by the pack's sentence.
+- **A save sends the whole definition.** The save is enabled only while the draft or a place differs from what was
+  read, and leaving, choosing another pipeline or version asks first whether to throw the changes away. A refusal marks the
+  nodes and the wires it names and says the pack's sentence over the canvas; the marks stand until the definition is next
+  changed.
+- **The default pipeline, AHAS Dev,** is drawn and changed here as any other: scout, the coder's parts each reviewed by the
+  supervisor, the verifier, and the verifier's failure leading back to the coder.
 
 ### Agent management screen
 

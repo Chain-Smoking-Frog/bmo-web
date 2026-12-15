@@ -60,6 +60,9 @@ export interface Screen {
   // it shows being their own account's and their own link of the organisation's, so no section grants it
   // (docs/web.md, 「App catalogue」, 「System and organisation」).
   everyone?: true;
+  // Whether the screen is the platform administrator's alone: no section grants it to a member, so the member's shell
+  // never lists it and the permissions tab holds no row for it (docs/web.md, 「Pipeline screen」).
+  administrator?: true;
   // Whether the screen's entry carries a sidebar count, which the console reads itself (bmo-ui's
   // `docs/console-bundles.md`, the sidebar count; docs/web.md, 「Sidebar」). Only a screen a unit brings whose
   // manifest names one carries it.
@@ -108,6 +111,8 @@ export const SCREENS: readonly Screen[] = [
   { label: "screens.label.db", to: "/db", icon: "i-material-symbols-database-outline", nested: false, section: "administration" },
   // The documents the agents read and the deployment's operating documents, read as documents.
   { label: "screens.label.documents", to: "/documents", icon: "i-material-symbols-library-books-outline", nested: false, section: "administration" },
+  // The job pipelines drawn as node graphs, each edited and saved as a new version.
+  { label: "screens.label.pipelines", to: "/pipelines", icon: "i-material-symbols-account-tree-outline", nested: false, administrator: true, section: "administration" },
   // The research unit watched at work: whether its loop runs, its categories and its queue, each item's run opening
   // over the list; its settings tab holds what every research run is held to and the research supervisor.
   { label: "screens.label.research", to: "/research", icon: "i-material-symbols-travel-explore", nested: false, feature: "research", section: "administration" },
@@ -151,6 +156,7 @@ export function featureLeftOut(features: ConsoleFeatures, path: string, administ
  * nothing of its own, the manifest's role having opened it; and any other by their permission on its section.
  */
 export function memberListsScreen(screen: Screen, access: SectionAccessMap, ready: boolean, user: boolean): boolean {
+  if (screen.administrator === true) return false;
   if (screen.everyone === true) return user;
   if (sectionsOfPath(screen.to).length === 0) return true;
   if (!ready) return false;

@@ -21,8 +21,8 @@ test("a whole console shows every screen of its own", () => {
 });
 
 test("a personal install's console leaves out the organisation, research, cache siren and monitor, for a member; the administrator keeps the merged screen and its platform settings", () => {
-  expect(screensWithBundles([], featuredScreens(PERSONAL)).map((screen) => screen.to).sort()).toEqual(["/db", "/documents"]);
-  expect(screensWithBundles([], featuredScreens(PERSONAL, SCREENS, true)).map((screen) => screen.to).sort()).toEqual(["/db", "/documents", "/organization"]);
+  expect(screensWithBundles([], featuredScreens(PERSONAL)).map((screen) => screen.to).sort()).toEqual(["/db", "/documents", "/pipelines"]);
+  expect(screensWithBundles([], featuredScreens(PERSONAL, SCREENS, true)).map((screen) => screen.to).sort()).toEqual(["/db", "/documents", "/organization", "/pipelines"]);
 });
 
 test("an address under a screen left out is left out, the card board with the monitor; the administrator keeps the systems-and-organisation screen, not the store", () => {

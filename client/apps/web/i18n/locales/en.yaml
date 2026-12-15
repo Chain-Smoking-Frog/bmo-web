@@ -1358,6 +1358,7 @@ screens:
     organization: Platform
     remote: Remote
     research: Research
+    pipelines: Pipelines
     search: Search
     siren: Cache siren
     rooms: Rooms
@@ -4363,10 +4364,14 @@ usage:
 pipelines:
   action:
     node_add: "Add node"
+    clone: "Clone"
+    edit_version: "Edit this version"
+    make_default: "Make default"
   aria:
     fault: "Has a fault"
     port_in: "{name} input"
     port_out: "{name} output: {port}"
+    versions: "Version"
   error:
     default_held: "The default pipeline cannot be deleted. Make another pipeline the default first."
     exists: "A pipeline with this name already exists."
@@ -4379,6 +4384,13 @@ pipelines:
     key_shape: "Use lower-case letters, digits and hyphens."
     key_taken: "Another node already has this key."
     max_whole: "Write a whole number of 1 or more."
+    choices_failed: "Couldn't load the roles and agents."
+    clone_failed: "Couldn't clone the pipeline."
+    default_failed: "Couldn't change the default pipeline."
+    delete_failed: "Couldn't delete the pipeline."
+    list_failed: "Couldn't load the pipelines."
+    read_failed: "Couldn't load this pipeline."
+    save_failed: "Couldn't save the pipeline."
   label:
     agent_declare: "Declare here"
     agent_none: "Follow the role"
@@ -4414,12 +4426,27 @@ pipelines:
     tool_name: "Tool"
     tool_namespace: "Namespace"
     wire_max: "{when} · up to {max}"
+    default: "Default"
+    version: "Version {version}"
+    version_latest: "Version {version} (latest)"
   message:
     aside_help: "Passes without a stage; only a report that falls short goes to the supervisor."
     commits_help: "Its work ends in commits, so it runs beside no other branch."
     key_help: "Lower-case letters, digits and hyphens. Wires name the node by it."
     max_help: "Past this many times the supervisor is asked."
     repeat_help: "Runs once for each part the investigation named."
+    default_set: "The default pipeline is changed"
+    delete_effect: "All its versions are removed."
+    delete_confirm: "Delete this pipeline?"
+    saved: "Saved · version {version}"
+  status:
+    loading: "Loading the pipeline…"
+    no_pipelines: "No pipelines."
+  title:
+    clone: "Clone pipeline"
+    list: "Pipelines"
+    node: "Node"
+    wire: "Wire"
 job:
   error:
     action_wrong: "This route doesn't accept that action."

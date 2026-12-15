@@ -9,7 +9,7 @@ import type { PipelineRecord } from "#shared/agency";
 export default defineEventHandler(async (event): Promise<PipelineRecord> => {
   await requireUserSession(event);
 
-  const name = getRouterParam(event, "name") ?? "";
+  const name = getRouterParam(event, "name", { decode: true }) ?? "";
   const definition = pipelineBodyOf(await readBody<unknown>(event));
 
   if (name === "" || definition === null) throw fail(400, wording("common.error.bad_action"));
