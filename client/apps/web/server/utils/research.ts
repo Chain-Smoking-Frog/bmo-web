@@ -119,6 +119,7 @@ interface UnitCategory {
   model: string | null;
   instruction?: string | null;
   calendar?: { realm?: string; calendarId?: string } | null;
+  preset?: string | null;
   state: string;
   stateAt: number | null;
 }
@@ -152,6 +153,7 @@ function stateOf(state: UnitState, categories: readonly UnitCategory[]): Researc
         model: category.model ?? null,
         instruction: category.instruction ?? null,
         calendar: calendarOf(category.calendar),
+        preset: category.preset ?? null,
         state: standing?.state ?? category.state,
         stateAt: category.stateAt ?? null,
         waitingCount: standing?.waitingCount ?? 0,
@@ -208,6 +210,12 @@ function topicFieldsOf(fields: Record<string, unknown>): ResearchTopicChange | n
     change.calendar = calendar;
   }
 
+  if (fields.preset !== undefined) {
+    if (typeof fields.preset !== "string") return null;
+
+    change.preset = fields.preset.trim();
+  }
+
   return change;
 }
 
@@ -221,7 +229,7 @@ export function researchNewTopicOf(body: unknown): ResearchNewTopic | null {
 
   if (name === "" || rest === null || rest.purpose === undefined || rest.instruction === undefined || rest.calendar === null) return null;
 
-  return { name, purpose: rest.purpose, instruction: rest.instruction, ...(rest.gatherMinutes === undefined ? {} : { gatherMinutes: rest.gatherMinutes }), ...(rest.calendar === undefined ? {} : { calendar: rest.calendar }) };
+  return { name, purpose: rest.purpose, instruction: rest.instruction, ...(rest.gatherMinutes === undefined ? {} : { gatherMinutes: rest.gatherMinutes }), ...(rest.calendar === undefined ? {} : { calendar: rest.calendar }), ...(rest.preset === undefined || rest.preset === "" ? {} : { preset: rest.preset }) };
 }
 
 /** A topic's change, read off a body: at least one field the change takes. */

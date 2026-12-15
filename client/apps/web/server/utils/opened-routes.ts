@@ -417,7 +417,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(RESEARCH, "GET", /^\/api\/research-settings$/),
   section(RESEARCH, "POST", /^\/api\/research\/(queue|sources|topics)$/),
   section(RESEARCH, "PATCH", /^\/api\/research\/(queue\/[^/]+|sources\/[^/]+|topics\/[^/]+|state)$/),
-  section(RESEARCH, "DELETE", /^\/api\/research\/(sources|topics)\/[^/]+$/),
+  section(RESEARCH, "PUT", /^\/api\/research\/presets\/[^/]+$/),
+  section(RESEARCH, "DELETE", /^\/api\/research\/(sources|topics|presets)\/[^/]+$/),
 
   // Every machine's hardware and the card master's board.
   section(MONITOR, "GET", /^\/api\/(hardware\/machines\/[^/]+|hardware\/machines\/[^/]+\/(history|live)|cards\/(state|events))$/),

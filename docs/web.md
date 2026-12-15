@@ -3555,7 +3555,9 @@ archive and this week's tokens remain. That is all that can actually be known th
   list screen, its panel body the one scroll. Beside them it reads and changes the settings every research run is
   held to and reads the search engines' state (its `docs/api.md`, 「research-settings」), reads and changes, for the
   administrator, the research supervisor the agency's own settings hold, and adds, changes and takes away the topics, the categories of the shape `topic`; nothing else of the unit: the other categories' own settings,
-  the recipients and the stack stay the unit's routes.
+  the recipients and the stack stay the unit's routes. The console's server also relays the unit's node presets and
+  a run's mind map (its `docs/api.md`, 「presets」 and 「research runs」) at `/api/research/presets` and
+  `/api/research/runs/{runId}/map`.
 - **Four tabs,** Nuxt UI's link tabs in a row under the title bar as the agent management screen's: **대기열** first,
   holding the categories, the queue and an item's run; **토픽**, holding the topics; **출처**, holding the sources; and
   **설정**, holding what every research run is held to, the research supervisor and the search engines (「설정」
@@ -3649,16 +3651,18 @@ archive and this week's tokens remain. That is all that can actually be known th
   조직 캘린더 with the calendar's id — or 없음; 상태, 실행 중 or 중지됨 with how many of its items wait and run; and at
   its end 편집 and 삭제. A unit that holds no topic says so in a line.
   - **토픽 추가** in the tab row opens a form: 이름, a lower-case letter and then lower-case letters, digits and `-`,
-    at most 32, fixed once made; 목적, a line; 지시, what to look for and how to write it up, never empty; 주기, a
+    at most 32, fixed once made; 목적, a line; 지시, what to look for and how to write it up, never empty; 프리셋, the
+    node preset its research is mapped by, 프리셋 없음 or one of the unit's; 주기, a
     number with its unit — 분, 시간 or 일 — a day where none is set; and 캘린더에 기록, a switch that opens the choice
     of 내 캘린더 or 조직 캘린더 and the calendar's id. It is sent as the unit's `POST /categories` with the shape
     `topic`.
   - **편집** opens the same form for a topic that stands, its name fixed, and sends what changed through
-    `PATCH /categories/{name}`; the switch turned off stops the topic writing to a calendar.
+    `PATCH /categories/{name}`; the switch turned off stops the topic writing to a calendar, and 프리셋 없음 takes
+    the preset off.
   - **삭제** asks first and sends `DELETE /categories/{name}`; a topic a source or a waiting or running item still
     names is not taken away, and the unit's refusal says so.
-  - What the unit refuses — a name taken or out of shape, an empty instruction, a calendar that names no id — is said
-    under the form in the pack's sentence for its code, every field kept as written.
+  - What the unit refuses — a name taken or out of shape, an empty instruction, a calendar that names no id, a preset
+    that no longer stands — is said under the form in the pack's sentence for its code, every field kept as written.
 - **출처**, its own tab, which names it, so the table stands with no head of its own: every source the unit reads its categories' candidates from (its `docs/sources.md`), in one
   table of the shared settings table's look, one row each by its number, scrolling sideways inside its own box
   where the reading column is too narrow for it.

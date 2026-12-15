@@ -4022,12 +4022,17 @@ research:
     state_change_failed: 状態を変更できませんでした。
     state_read_failed: リサーチの状態を読み込めませんでした。
     unreachable: リサーチユニットが応答しません。
-    topic_refused: リサーチユニットがこのトピックを受け付けませんでした。名前は小文字で始まる小文字・数字・- の32文字以内、指示は空にできず、カレンダーにはIDが必要です。
+    topic_refused: リサーチユニットがこのトピックを受け付けませんでした。名前は小文字で始まる小文字・数字・- の32文字以内、指示は空にできず、カレンダーにはIDが必要で、プリセットは存在するものを指定します。
     topic_taken: すでにある分類名です。
     topic_held: 出典または待機中・実行中の項目がまだこのトピックを使っているため、削除できません。
     topic_name: 名前は小文字で始まる小文字・数字・- の32文字以内です。
     topic_save_failed: トピックを保存できませんでした。
     topic_delete_failed: トピックを削除できませんでした。
+    preset_refused: リサーチユニットがこのプリセットを受け付けませんでした。名前とノードキーは小文字・数字・- のみ、各ノードには韓国語名・英語名と内容が必要で、リンクは異なる二つのノードをつなぎます。
+    no_preset: リサーチユニットにこのプリセットがありません。
+    preset_held: default プリセットか、分類でまだ使われているため削除できません。
+    presets_read_failed: プリセットを読み込めませんでした。
+    no_map: この実行にはマインドマップがありません。
   message:
     dismiss_confirm: この項目をキューから除外しますか？
     dismiss_note: 除外した項目は再び探しません。
@@ -4041,6 +4046,7 @@ research:
     topic_name_help: 作成後は変更できません。
     topic_instruction_help: 何を探してどうまとめるかを書きます。
     calendar_help: 見つけた予定のうち日付のあるものをカレンダーに記録します。
+    topic_preset_help: 調査をこのプリセットのノードに分けてマインドマップにまとめます。
   label:
     address: アドレス
     all_categories: すべての分類
@@ -4188,6 +4194,8 @@ research:
     calendar_mine: マイカレンダー
     calendar_organization: 組織カレンダー
     calendar_id: カレンダーID
+    topic_preset: プリセット
+    preset_none: プリセットなし
   status:
     no_categories: 分類なし
     no_engines: 検索エンジンがありません。

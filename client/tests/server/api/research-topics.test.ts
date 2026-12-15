@@ -12,7 +12,7 @@ import type { ResearchStateView } from "../../../apps/web/shared/research";
 
 const TOPIC = {
   name: "topic-a", purpose: "what moves", shape: "topic", cadenceMinutes: 60, gatherMinutes: 720, provider: null, model: null, instruction: "Gather what moved.",
-  calendar: { realm: "organization", calendarId: "calendar-a" }, state: "running", stateAt: null, createdAt: 1
+  calendar: { realm: "organization", calendarId: "calendar-a" }, preset: "preset-a", state: "running", stateAt: null, createdAt: 1
 };
 const OTHER = { name: "category-a", purpose: "first purpose", shape: "brief", cadenceMinutes: 60, gatherMinutes: 1440, provider: null, model: null, instruction: null, calendar: null, state: "running", stateAt: null, createdAt: 2 };
 const STATE = { state: "running", changedAt: null, categories: [{ categoryName: "topic-a", state: "running", waitingCount: 1, runningCount: 0, stuckCount: 0 }], holds: [] };
@@ -49,8 +49,8 @@ describe("the topics", () => {
   test("stand among the categories with their own instruction and calendar, another shape with neither", async () => {
     const got = await asked(state, {});
 
-    expect(got.answer?.categories[0]).toMatchObject({ name: "topic-a", shape: "topic", gatherMinutes: 720, instruction: "Gather what moved.", calendar: { realm: "organization", calendarId: "calendar-a" }, waitingCount: 1 });
-    expect(got.answer?.categories[1]).toMatchObject({ name: "category-a", instruction: null, calendar: null });
+    expect(got.answer?.categories[0]).toMatchObject({ name: "topic-a", shape: "topic", gatherMinutes: 720, instruction: "Gather what moved.", calendar: { realm: "organization", calendarId: "calendar-a" }, waitingCount: 1, preset: "preset-a" });
+    expect(got.answer?.categories[1]).toMatchObject({ name: "category-a", instruction: null, calendar: null, preset: null });
   });
 
   test("are registered as categories of the shape topic, and the categories answered as they now stand", async () => {
@@ -61,6 +61,19 @@ describe("the topics", () => {
     expect(got.status).toBe(200);
     expect(got.answer?.categories.map((one) => one.name)).toEqual(["topic-a", "category-a"]);
     expect(writes()).toEqual([{ method: "POST", path: "/categories", body: { name: "topic-b", purpose: "a purpose", instruction: "Look for it.", gatherMinutes: 1440, calendar: { realm: "mine", calendarId: "calendar-b" }, shape: "topic" } }]);
+  });
+
+  test("name the node preset chosen, an empty name naming none", async () => {
+    research.asked.length = 0;
+
+    const topic = { name: "topic-b", purpose: "p", instruction: "x" };
+
+    await asked(add, { body: { ...topic, preset: " preset-a " } });
+    await asked(add, { body: { ...topic, preset: "" } });
+    await asked(change, { params: { name: "topic-a" }, body: { preset: "" } });
+
+    expect(writes().map((one) => one.body)).toEqual([{ ...topic, preset: "preset-a", shape: "topic" }, { ...topic, shape: "topic" }, { preset: "" }]);
+    expect(await asked(change, { params: { name: "topic-a" }, body: { preset: null } })).toMatchObject({ status: 400 });
   });
 
   test("are refused before they go where a body misses a field or names one of another shape", async () => {

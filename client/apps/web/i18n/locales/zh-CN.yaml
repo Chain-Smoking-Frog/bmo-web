@@ -4022,12 +4022,17 @@ research:
     state_change_failed: 无法更改状态。
     state_read_failed: 无法读取研究状态。
     unreachable: 研究单元无响应。
-    topic_refused: 研究单元未接受此主题。名称须以小写字母开头，仅含小写字母、数字和 -，不超过 32 个字符；指示不能为空；日历须有 ID。
+    topic_refused: 研究单元未接受此主题。名称须以小写字母开头，仅含小写字母、数字和 -，不超过 32 个字符；指示不能为空；日历须有 ID；预设须仍然存在。
     topic_taken: 该分类名称已存在。
     topic_held: 仍有来源或等待中、运行中的条目在使用此主题，无法删除。
     topic_name: 名称须以小写字母开头，仅含小写字母、数字和 -，不超过 32 个字符。
     topic_save_failed: 无法保存主题。
     topic_delete_failed: 无法删除主题。
+    preset_refused: 研究单元未接受此预设。名称和节点键只能用小写字母、数字和 -；每个节点须有韩语名称、英语名称和内容说明；链接须连接两个不同的节点。
+    no_preset: 研究单元中没有此预设。
+    preset_held: 这是 default 预设，或仍有分类在使用，无法删除。
+    presets_read_failed: 无法读取预设。
+    no_map: 此运行没有思维导图。
   message:
     dismiss_confirm: 要将此条目从队列中排除吗？
     dismiss_note: 已排除的条目不会再被查找。
@@ -4041,6 +4046,7 @@ research:
     topic_name_help: 创建后无法更改。
     topic_instruction_help: 写明要查找什么以及如何整理。
     calendar_help: 将找到的日程中带日期的记录到日历。
+    topic_preset_help: 按此预设的节点将研究整理成思维导图。
   label:
     address: 地址
     all_categories: 全部分类
@@ -4188,6 +4194,8 @@ research:
     calendar_mine: 我的日历
     calendar_organization: 组织日历
     calendar_id: 日历 ID
+    topic_preset: 预设
+    preset_none: 无预设
   status:
     no_categories: 暂无分类
     no_engines: 没有搜索引擎。

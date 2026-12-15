@@ -4006,12 +4006,17 @@ research:
     state_change_failed: "Couldn't change the state."
     state_read_failed: "Couldn't read research status."
     unreachable: "The research unit isn't responding."
-    topic_refused: "The research unit didn't accept this topic. The name must start with a lowercase letter and use only lowercase letters, digits and -, up to 32 characters; the instruction can't be empty; and a calendar needs an ID."
+    topic_refused: "The research unit didn't accept this topic. The name must start with a lowercase letter and use only lowercase letters, digits and -, up to 32 characters; the instruction can't be empty; a calendar needs an ID; and the preset must still exist."
     topic_taken: A category with that name already exists.
     topic_held: "Sources or waiting or running items still use this topic, so it can't be deleted."
     topic_name: "The name starts with a lowercase letter and uses only lowercase letters, digits and -, up to 32 characters."
     topic_save_failed: "Couldn't save the topic."
     topic_delete_failed: "Couldn't delete the topic."
+    preset_refused: "The research unit didn't accept this preset. The name and node keys use only lowercase letters, digits and -; every node needs its Korean and English names and what it holds; and a link joins two different nodes."
+    no_preset: The research unit has no such preset.
+    preset_held: "This is the default preset, or a category still uses it, so it can't be deleted."
+    presets_read_failed: "Couldn't read presets."
+    no_map: This run has no mind map.
   message:
     dismiss_confirm: Dismiss this item from the queue?
     dismiss_note: "Dismissed items aren't looked for again."
@@ -4025,6 +4030,7 @@ research:
     topic_name_help: "Can't be changed after it's created."
     topic_instruction_help: Describe what to look for and how to organize it.
     calendar_help: Writes found events that have a date to the calendar.
+    topic_preset_help: "Organizes the research into a mind map of this preset's nodes."
   label:
     address: Address
     all_categories: All categories
@@ -4172,6 +4178,8 @@ research:
     calendar_mine: My calendar
     calendar_organization: Organization calendar
     calendar_id: Calendar ID
+    topic_preset: Preset
+    preset_none: No preset
   status:
     no_categories: No categories
     no_engines: No search engines.

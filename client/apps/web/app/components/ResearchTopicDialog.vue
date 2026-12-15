@@ -1,7 +1,8 @@
 <template>
   <!-- A topic registered, or one changed (docs/web.md, 「Research screen」, the topics tab): its name on registering alone, then
-       its purpose, its own instruction, how often it is gathered and the calendar its dated findings are written to.
-       Whether the name and the calendar stand is the research unit's to say, and its refusal stands under the form. -->
+       its purpose, its own instruction, the node preset its research is mapped by, how often it is gathered and the
+       calendar its dated findings are written to. Whether they stand is the research unit's to say, and its refusal
+       stands under the form. -->
   <SettingsDialog v-model:open="open" wide :title="title" :dirty="changes">
     <form id="research-topic-form" class="flex flex-col gap-4" novalidate @submit.prevent="void save()">
       <UFormField :label="$t('common.label.name')" name="name" :error="(props.topic === null && draft.name !== '' && nameFault) || undefined" :help="props.topic === null ? $t('research.message.topic_name_help') : undefined">
@@ -14,6 +15,10 @@
 
       <UFormField :label="$t('research.label.topic_instruction')" name="instruction" :help="$t('research.message.topic_instruction_help')">
         <GrowingTextarea v-model="draft.instruction" :rows="5" :disabled="busy" :aria-label="$t('research.label.topic_instruction')" />
+      </UFormField>
+
+      <UFormField :label="$t('research.label.topic_preset')" name="preset" :help="presetsFailure === null ? $t('research.message.topic_preset_help') : undefined" :error="presetsFailure ?? undefined">
+        <ChoiceSelect v-model="presetChoice" :items="presetItems" value-key="value" class="w-full sm:w-64" :disabled="busy" :aria-label="$t('research.label.topic_preset')" data-topic-preset />
       </UFormField>
 
       <UFormField :label="$t('research.label.topic_period')" name="gatherMinutes">
@@ -48,7 +53,7 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { PERIOD_UNITS, TOPIC_NAME, periodMinutes, periodOf } from "~/domain/research";
 
-import type { ResearchCalendar, ResearchCategoryView, ResearchNewTopic, ResearchStateView, ResearchTopicChange } from "#shared/research";
+import type { ResearchCalendar, ResearchCategoryView, ResearchNewTopic, ResearchPreset, ResearchStateView, ResearchTopicChange } from "#shared/research";
 import type { PeriodUnit } from "~/domain/research";
 
 const props = defineProps<{
@@ -65,11 +70,15 @@ const { t } = useI18n();
 
 // A day, the unit's own period for a topic that names none.
 const DAY = 1_440;
+// No preset, as a value no preset's name can be: a name holds letters, digits and `-`, and a list's value is never empty.
+const NO_PRESET = ":none";
 
 interface Draft {
   name: string;
   purpose: string;
   instruction: string;
+  // The preset's name, empty for none.
+  preset: string;
   count: number | null;
   unit: PeriodUnit;
   writes: boolean;
@@ -84,6 +93,7 @@ function draftOf(topic: ResearchCategoryView | null): Draft {
     name: topic?.name ?? "",
     purpose: topic?.purpose ?? "",
     instruction: topic?.instruction ?? "",
+    preset: topic?.preset ?? "",
     count: period.count,
     unit: period.unit,
     writes: (topic?.calendar ?? null) !== null,
@@ -95,6 +105,8 @@ function draftOf(topic: ResearchCategoryView | null): Draft {
 const draft = ref<Draft>(draftOf(null));
 const busy = ref(false);
 const refusal = ref<string | null>(null);
+const presets = ref<string[]>([]);
+const presetsFailure = ref<string | null>(null);
 
 const title = computed(() => (props.topic === null ? t("research.title.topic_add") : t("research.title.topic_edit", { name: props.topic.name })));
 const changes = useOpenedWith(() => draft.value, { open });
@@ -103,6 +115,29 @@ const realmItems = computed(() => [
   { value: "mine", label: t("research.label.calendar_mine") },
   { value: "organization", label: t("research.label.calendar_organization") }
 ]);
+
+const presetChoice = computed<string>({
+  get: () => draft.value.preset || NO_PRESET,
+  set: (chosen) => {
+    draft.value.preset = chosen === NO_PRESET ? "" : chosen;
+  }
+});
+
+// The topic's own preset stands among them before the list is read, and where it cannot be.
+const presetItems = computed(() => [
+  { value: NO_PRESET, label: t("research.label.preset_none") },
+  ...[...new Set([...presets.value, props.topic?.preset ?? ""])].filter((name) => name !== "").map((name) => ({ value: name, label: name }))
+]);
+
+async function readPresets(): Promise<void> {
+  presetsFailure.value = null;
+
+  try {
+    presets.value = (await $fetch<ResearchPreset[]>("/api/research/presets")).map((one) => one.name);
+  } catch (error) {
+    presetsFailure.value = failureText(error, t("research.error.presets_read_failed"));
+  }
+}
 
 // Why a new topic's name cannot be sent, or null where it can.
 const nameFault = computed<string | null>(() => {
@@ -127,6 +162,7 @@ watch(open, (opened) => {
 
   draft.value = draftOf(props.topic);
   refusal.value = null;
+  void readPresets();
 });
 
 function minutes(): number {
@@ -140,6 +176,7 @@ function newTopic(): ResearchNewTopic {
     purpose: draft.value.purpose.trim(),
     instruction: draft.value.instruction.trim(),
     gatherMinutes: minutes(),
+    ...(draft.value.preset === "" ? {} : { preset: draft.value.preset }),
     ...(calendar.value == null ? {} : { calendar: calendar.value })
   };
 }
@@ -152,6 +189,7 @@ function change(topic: ResearchCategoryView): ResearchTopicChange {
     ...(draft.value.purpose.trim() === topic.purpose ? {} : { purpose: draft.value.purpose.trim() }),
     ...(draft.value.instruction.trim() === (topic.instruction ?? "") ? {} : { instruction: draft.value.instruction.trim() }),
     ...(minutes() === topic.gatherMinutes ? {} : { gatherMinutes: minutes() }),
+    ...(draft.value.preset === (topic.preset ?? "") ? {} : { preset: draft.value.preset }),
     ...(calendar.value === undefined || same(calendar.value, topic.calendar) ? {} : { calendar: calendar.value })
   };
 }

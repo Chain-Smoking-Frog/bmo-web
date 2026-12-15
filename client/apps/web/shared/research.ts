@@ -68,6 +68,8 @@ export interface ResearchNewTopic {
   // How often it is gathered; the unit's own where none is named.
   gatherMinutes?: number;
   calendar?: ResearchCalendar;
+  // The node preset its deep dives are mapped by; none where none is named.
+  preset?: string;
 }
 
 /** A topic's change: every field it leaves out is kept, and a calendar given as null stops it writing to one. */
@@ -76,6 +78,8 @@ export interface ResearchTopicChange {
   instruction?: string;
   gatherMinutes?: number;
   calendar?: ResearchCalendar | null;
+  // An empty name names none.
+  preset?: string;
 }
 
 /** One category with its state and its part of the queue. */
@@ -91,6 +95,7 @@ export interface ResearchCategoryView {
   // a topic that writes to none.
   instruction: string | null;
   calendar: ResearchCalendar | null;
+  preset: string | null;
   state: string;
   stateAt: number | null;
   waitingCount: number;
@@ -257,4 +262,62 @@ export interface ResearchSourceChange {
   filter?: ResearchFilter;
   everyMinutes?: number;
   limit?: number;
+}
+
+/**
+ * One node of a preset: its key, its Korean and English names and what it holds; an optional one is taken only by a
+ * research that includes it. `x` and `y` are where an editor drew it, left out where it was never placed.
+ */
+export interface ResearchPresetNode {
+  key: string;
+  ko: string;
+  en: string;
+  holds: string;
+  optional: boolean;
+  x?: number;
+  y?: number;
+}
+
+/** A link from one node to another by their keys, with what it says of the two, empty where nothing. */
+export interface ResearchPresetLink {
+  from: string;
+  to: string;
+  label: string;
+}
+
+/** The nodes and links of a preset, the nodes in the order a run digs into them. */
+export interface ResearchPresetMap {
+  nodes: ResearchPresetNode[];
+  links: ResearchPresetLink[];
+}
+
+/** A named set of nodes a research's mind map starts from (bmo-research's `docs/api.md`, 「presets」). */
+export interface ResearchPreset {
+  name: string;
+  purpose: string;
+  map: ResearchPresetMap;
+  updatedAt: number;
+}
+
+/** A preset made under its name, or replaced whole. */
+export interface ResearchPresetPut {
+  purpose: string;
+  map: ResearchPresetMap;
+}
+
+/** One node of a run's mind map: whether the run was asked with it, and whether its result holds its section. */
+export interface ResearchRunMapNode {
+  key: string;
+  name: string;
+  // The key of the node it hangs under; null under the subject.
+  parent: string | null;
+  required: boolean;
+  stands: boolean;
+}
+
+/** A research run's mind map as its result holds it now, around what the run is about. */
+export interface ResearchRunMap {
+  subject: string;
+  nodes: ResearchRunMapNode[];
+  links: ResearchPresetLink[];
 }

@@ -1142,6 +1142,7 @@
 - the maker's word on a sent 의견 → 답변: 답변, 답변했습니다, 답변하지 못했습니다; the sender's word back on the same
   의견 → 추가 의견: 추가 의견 보내기, 추가 의견을 보냈습니다, 추가 의견을 보내지 못했습니다. Never 답글, 댓글 or 회신
   for either.
+- the set of nodes a research's mind map starts from → 프리셋: 프리셋, 프리셋 없음; the map itself → 마인드맵.
 - **One screen speaks in one style.** A notice, a guidance line and an error end in 합니다 and
   했습니다 throughout; 어요 is never mixed into them.
 - **No dash between words.** A range is written `{min}~{max}`; a caveat on a title stands on its
@@ -1154,6 +1155,7 @@
   something else — 공급자 is a provider, 서비스 워커 the browser's service worker, 항목 a form's field — the
   translation writes that thing by its own word.
 - 감독관 → supervisor / スーパーバイザー / 主管.
+- 프리셋 → preset / プリセット / 预设; 마인드맵 → mind map / マインドマップ / 思维导图.
 - 플랫폼 → platform / プラットフォーム / 平台.
 - 계정 서비스 → account service / アカウントサービス / 账号服务.
 - 에이전트 → agent / エージェント / 智能体.
