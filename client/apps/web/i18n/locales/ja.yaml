@@ -3990,6 +3990,9 @@ research:
     stop_named: "{name}を停止"
     edit_topic_named: "トピック{name}を編集"
     delete_topic_named: "トピック{name}を削除"
+    edit_preset_named: "プリセット {name} を編集"
+    delete_preset_named: "プリセット {name} を削除"
+    link_handle: "{name} からリンクを引く"
   error:
     ask_conflict: 同じ項目がすでに待機中、実行中、または停滞しています。
     ask_failed: 依頼できませんでした。
@@ -4033,6 +4036,13 @@ research:
     preset_held: default プリセットか、分類でまだ使われているため削除できません。
     presets_read_failed: プリセットを読み込めませんでした。
     no_map: この実行にはマインドマップがありません。
+    preset_name: 英小文字・数字・- のみ使えます。
+    preset_taken: すでに使われている名前です。
+    node_key: 英小文字・数字・- のみ使えます。
+    node_key_taken: 別のノードが使っているキーです。
+    preset_save_failed: プリセットを保存できませんでした。
+    preset_delete_failed: プリセットを削除できませんでした。
+    map_read_failed: マインドマップを読み込めませんでした。
   message:
     dismiss_confirm: この項目をキューから除外しますか？
     dismiss_note: 除外した項目は再び探しません。
@@ -4047,6 +4057,9 @@ research:
     topic_instruction_help: 何を探してどうまとめるかを書きます。
     calendar_help: 見つけた予定のうち日付のあるものをカレンダーに記録します。
     topic_preset_help: 調査をこのプリセットのノードに分けてマインドマップにまとめます。
+    preset_delete_confirm: このプリセットを削除しますか？
+    node_key_help: 英小文字・数字・-
+    node_optional_help: 指定した調査にだけ含まれます。
   label:
     address: アドレス
     all_categories: すべての分類
@@ -4196,6 +4209,20 @@ research:
     calendar_id: カレンダーID
     topic_preset: プリセット
     preset_none: プリセットなし
+    tab_presets: プリセット
+    mind_map: マインドマップ
+    subject: 調査対象
+    preset_purpose: 目的
+    preset_nodes: ノード
+    preset_links: リンク
+    node_key: キー
+    node_ko: 韓国語名
+    node_en: 英語名
+    node_holds: 含める内容
+    node_optional: 任意ノード
+    node_incomplete: 未入力
+    node_missing: 内容なし
+    link_label: 関係
   status:
     no_categories: 分類なし
     no_engines: 検索エンジンがありません。
@@ -4212,6 +4239,10 @@ research:
     supervisor_loading: リサーチスーパーバイザーを読み込み中
     topics_loading: トピックを読み込み中
     no_topics: 登録されたトピックなし
+    no_presets: プリセットがありません
+    presets_loading: プリセットを読み込み中
+    map_loading: マインドマップを読み込み中
+    map_unselected: ノードやリンクを押すとここで編集できます。
   title:
     ask: 項目を依頼
     categories: 分類
@@ -4227,6 +4258,8 @@ research:
     supervisor: リサーチスーパーバイザー
     topic_add: トピックを追加
     topic_edit: "トピック{name}を編集"
+    preset_add: プリセットを追加
+    preset_edit: "プリセット {name} を編集"
   action:
     ask: 依頼
     dismiss: 除外
@@ -4237,6 +4270,7 @@ research:
     resume_all: すべて再開
     stop: 停止
     stop_all: すべて停止
+    node_add: ノードを追加
 tool:
   label:
     bash: シェル

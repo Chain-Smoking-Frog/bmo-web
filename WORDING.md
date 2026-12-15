@@ -1142,7 +1142,10 @@
 - the maker's word on a sent 의견 → 답변: 답변, 답변했습니다, 답변하지 못했습니다; the sender's word back on the same
   의견 → 추가 의견: 추가 의견 보내기, 추가 의견을 보냈습니다, 추가 의견을 보내지 못했습니다. Never 답글, 댓글 or 회신
   for either.
-- the set of nodes a research's mind map starts from → 프리셋: 프리셋, 프리셋 없음; the map itself → 마인드맵.
+- the set of nodes a research's mind map starts from → 프리셋: 프리셋, 프리셋 없음; the map itself → 마인드맵. One
+  item of it → 노드, a line between two → 링크 and what it says of them → 관계; the thing researched, in the middle →
+  조사 대상; a node taken only where a research names it → 선택 노드. Never 가지, 연결선 or 주제 for these. 노드 here
+  and a machine's 노드 each stand on their own screen.
 - **One screen speaks in one style.** A notice, a guidance line and an error end in 합니다 and
   했습니다 throughout; 어요 is never mixed into them.
 - **No dash between words.** A range is written `{min}~{max}`; a caveat on a title stands on its
@@ -1156,6 +1159,7 @@
   translation writes that thing by its own word.
 - 감독관 → supervisor / スーパーバイザー / 主管.
 - 프리셋 → preset / プリセット / 预设; 마인드맵 → mind map / マインドマップ / 思维导图.
+- 노드 → node / ノード / 节点; 링크 → link / リンク / 链接.
 - 플랫폼 → platform / プラットフォーム / 平台.
 - 계정 서비스 → account service / アカウントサービス / 账号服务.
 - 에이전트 → agent / エージェント / 智能体.

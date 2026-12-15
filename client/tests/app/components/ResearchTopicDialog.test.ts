@@ -1,16 +1,16 @@
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { computed, createRenderer, defineComponent, h, nextTick, ref, watch } from "vue";
+import { computed, defineComponent, h, nextTick, ref, watch } from "vue";
 
 import "../../support/render-page";
+import { createApp } from "../document-app";
 
 import type { App, Component, PropType } from "vue";
 import type { ResearchCategoryView } from "../../../apps/web/shared/research";
 
 // The node preset a topic's form chooses (docs/web.md, 「Research screen」, the topics tab): none or one of the unit's,
 // read as the form opens, sent with a registration where one is chosen and with a change where it differs. The
-// component is mounted with the library's controls stood in for, by a renderer over the test's document: the
-// library's own takes the document there was when it was first imported, which under one test run is none.
+// component is mounted with the library's controls stood in for.
 
 interface Sent {
   path: string;
@@ -60,40 +60,6 @@ const select = defineComponent({
       { "data-chosen": props.modelValue, onChange: (event: Event) => emit("update:modelValue", (event.target as HTMLSelectElement).value) },
       props.items.map((item) => h("option", { value: item.value }, item.label))
     )
-});
-
-const { createApp } = createRenderer<Node, Element>({
-  createElement: (tag) => document.createElement(tag),
-  createText: (text) => document.createTextNode(text),
-  createComment: (text) => document.createComment(text),
-  setText: (node, text) => {
-    node.nodeValue = text;
-  },
-  setElementText: (element, text) => {
-    element.textContent = text;
-  },
-  insert: (child, parent, anchor) => {
-    parent.insertBefore(child, anchor ?? null);
-  },
-  remove: (child) => {
-    child.parentNode?.removeChild(child);
-  },
-  parentNode: (node) => node.parentNode as Element | null,
-  nextSibling: (node) => node.nextSibling,
-  patchProp: (element, key, previous, next) => {
-    if (key.startsWith("on")) {
-      const event = key.slice(2).toLowerCase();
-
-      if (previous) element.removeEventListener(event, previous as EventListener);
-      if (next) element.addEventListener(event, next as EventListener);
-    } else if (key === "value") {
-      Reflect.set(element, key, next);
-    } else if (next === null || next === undefined || next === false) {
-      element.removeAttribute(key);
-    } else {
-      element.setAttribute(key, String(next));
-    }
-  }
 });
 
 beforeAll(() => {

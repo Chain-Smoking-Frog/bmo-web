@@ -3991,6 +3991,9 @@ research:
     stop_named: "{name} 중지"
     edit_topic_named: "{name} 토픽 편집"
     delete_topic_named: "{name} 토픽 삭제"
+    edit_preset_named: "{name} 프리셋 편집"
+    delete_preset_named: "{name} 프리셋 삭제"
+    link_handle: "{name}에서 링크 잇기"
   error:
     ask_conflict: 같은 항목이 이미 대기 중이거나 실행 중이거나 막혀 있습니다.
     ask_failed: 요청하지 못했습니다.
@@ -4034,6 +4037,13 @@ research:
     preset_held: default 프리셋이거나 아직 쓰는 분류가 있어 삭제할 수 없습니다.
     presets_read_failed: 프리셋을 읽지 못했습니다.
     no_map: 이 실행에는 마인드맵이 없습니다.
+    preset_name: 소문자·숫자·-만 씁니다.
+    preset_taken: 이미 있는 이름입니다.
+    node_key: 소문자·숫자·-만 씁니다.
+    node_key_taken: 다른 노드가 쓰는 키입니다.
+    preset_save_failed: 프리셋을 저장하지 못했습니다.
+    preset_delete_failed: 프리셋을 삭제하지 못했습니다.
+    map_read_failed: 마인드맵을 읽지 못했습니다.
   message:
     dismiss_confirm: 이 항목을 대기열에서 제외할까요?
     dismiss_note: 제외한 항목은 다시 찾지 않습니다.
@@ -4048,6 +4058,9 @@ research:
     topic_instruction_help: 무엇을 찾아 어떻게 정리할지 적습니다.
     calendar_help: 찾은 일정 가운데 날짜가 있는 것을 캘린더에 적습니다.
     topic_preset_help: 조사를 이 프리셋의 노드로 나눠 마인드맵으로 정리합니다.
+    preset_delete_confirm: 이 프리셋을 삭제할까요?
+    node_key_help: 소문자·숫자·-
+    node_optional_help: 요청에 지정한 조사에만 담깁니다.
   label:
     address: 주소
     all_categories: 전체 분류
@@ -4197,6 +4210,20 @@ research:
     calendar_id: 캘린더 아이디
     topic_preset: 프리셋
     preset_none: 프리셋 없음
+    tab_presets: 프리셋
+    mind_map: 마인드맵
+    subject: 조사 대상
+    preset_purpose: 목적
+    preset_nodes: 노드
+    preset_links: 링크
+    node_key: 키
+    node_ko: 한국어 이름
+    node_en: 영어 이름
+    node_holds: 담는 내용
+    node_optional: 선택 노드
+    node_incomplete: 입력 필요
+    node_missing: 내용 없음
+    link_label: 관계
   status:
     no_categories: 분류 없음
     no_engines: 검색 엔진이 없습니다.
@@ -4213,6 +4240,10 @@ research:
     supervisor_loading: 리서치 감독관을 불러오는 중
     topics_loading: 토픽을 불러오는 중
     no_topics: 등록된 토픽 없음
+    no_presets: 프리셋 없음
+    presets_loading: 프리셋 불러오는 중
+    map_loading: 마인드맵 불러오는 중
+    map_unselected: 노드나 링크를 누르면 여기에서 고칩니다.
   title:
     ask: 항목 요청
     categories: 분류
@@ -4228,6 +4259,8 @@ research:
     supervisor: 리서치 감독관
     topic_add: 토픽 추가
     topic_edit: "{name} 토픽 편집"
+    preset_add: 프리셋 추가
+    preset_edit: "{name} 프리셋 편집"
   action:
     ask: 요청
     dismiss: 제외
@@ -4238,6 +4271,7 @@ research:
     resume_all: 전체 재개
     stop: 중지
     stop_all: 전체 중지
+    node_add: 노드 추가
 tool:
   label:
     bash: 셸

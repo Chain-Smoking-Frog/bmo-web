@@ -3,9 +3,9 @@
      its queue in the queue's order, narrowed by category and state, each item's run opening in a sheet over the list,
      each item that filed a document asked a follow-up of and each stuck item asked again or moved to the front; the
      topics' tab holds the topics, each gathered under its own instruction, added, changed and taken away; the
-     sources' tab holds the sources its categories are read from; the settings tab holds what every research run is
-     held to and the search engines' state. An address naming a document's number opens the ask
-     as a follow-up of that document. -->
+     sources' tab holds the sources its categories are read from; the presets' tab holds the node presets its mind maps
+     start from, each edited as a map; the settings tab holds what every research run is held to and the search engines'
+     state. An address naming a document's number opens the ask as a follow-up of that document. -->
 <template>
   <UDashboardPanel id="research">
     <template #header>
@@ -120,6 +120,8 @@
 
         <ResearchSources v-if="!failedFirst && tab === 'sources'" ref="sourcesRef" :categories="stateView?.categories ?? []" :quiet="failing" />
 
+        <ResearchPresets v-if="!failedFirst && tab === 'presets'" ref="presetsRef" />
+
         <ResearchSettings v-if="tab === 'settings'" class="-mx-4 sm:-mx-6" />
       </div>
 
@@ -155,9 +157,11 @@ const tab = computed<ResearchTab>(() => (isResearchTab(route.query.tab) ? route.
 const tabItems = RESEARCH_TABS.map((one) => ({ ...one, label: t(one.label) }));
 const sourcesRef = useTemplateRef<{ openAdd: () => void }>("sourcesRef");
 const topicsRef = useTemplateRef<{ openAdd: () => void }>("topicsRef");
+const presetsRef = useTemplateRef<{ openAdd: () => void; loaded: boolean }>("presetsRef");
 
-// The open tab's own create: an ask on the queue's, a topic, a source; the settings' makes nothing. An ask and a
-// source stand off until a category is known to put them under, a topic until the state is read.
+// The open tab's own create: an ask on the queue's, a topic, a source, a preset; the settings' makes nothing. An ask
+// and a source stand off until a category is known to put them under, a topic until the state is read, a preset until
+// the presets are.
 const create = computed<(Required<TabCreate> & { addLabel: string }) | null>(() => {
   const noCategory = (stateView.value?.categories.length ?? 0) === 0;
 
@@ -168,6 +172,8 @@ const create = computed<(Required<TabCreate> & { addLabel: string }) | null>(() 
       return { addLabel: t("research.title.topic_add"), addDisabled: stateView.value === null, openAdd: () => topicsRef.value?.openAdd() };
     case "sources":
       return { addLabel: t("research.title.source_add"), addDisabled: noCategory, openAdd: () => sourcesRef.value?.openAdd() };
+    case "presets":
+      return { addLabel: t("research.title.preset_add"), addDisabled: presetsRef.value?.loaded !== true, openAdd: () => presetsRef.value?.openAdd() };
     default:
       return null;
   }

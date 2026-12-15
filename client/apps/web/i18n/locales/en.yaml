@@ -3974,6 +3974,9 @@ research:
     stop_named: "Stop {name}"
     edit_topic_named: "Edit topic {name}"
     delete_topic_named: "Delete topic {name}"
+    edit_preset_named: "Edit preset {name}"
+    delete_preset_named: "Delete preset {name}"
+    link_handle: "Draw a link from {name}"
   error:
     ask_conflict: "The same item is already waiting, running or stuck."
     ask_failed: "Couldn't send the request."
@@ -4017,6 +4020,13 @@ research:
     preset_held: "This is the default preset, or a category still uses it, so it can't be deleted."
     presets_read_failed: "Couldn't read presets."
     no_map: This run has no mind map.
+    preset_name: Lower-case letters, digits and - only.
+    preset_taken: That name is taken.
+    node_key: Lower-case letters, digits and - only.
+    node_key_taken: Another node holds this key.
+    preset_save_failed: The preset could not be saved.
+    preset_delete_failed: The preset could not be deleted.
+    map_read_failed: The mind map could not be read.
   message:
     dismiss_confirm: Dismiss this item from the queue?
     dismiss_note: "Dismissed items aren't looked for again."
@@ -4031,6 +4041,9 @@ research:
     topic_instruction_help: Describe what to look for and how to organize it.
     calendar_help: Writes found events that have a date to the calendar.
     topic_preset_help: "Organizes the research into a mind map of this preset's nodes."
+    preset_delete_confirm: Delete this preset?
+    node_key_help: Lower-case letters, digits and -
+    node_optional_help: Taken only by a research that names it.
   label:
     address: Address
     all_categories: All categories
@@ -4180,6 +4193,20 @@ research:
     calendar_id: Calendar ID
     topic_preset: Preset
     preset_none: No preset
+    tab_presets: Presets
+    mind_map: Mind map
+    subject: Subject
+    preset_purpose: Purpose
+    preset_nodes: Nodes
+    preset_links: Links
+    node_key: Key
+    node_ko: Korean name
+    node_en: English name
+    node_holds: What it holds
+    node_optional: Optional node
+    node_incomplete: Incomplete
+    node_missing: Nothing yet
+    link_label: Relation
   status:
     no_categories: No categories
     no_engines: No search engines.
@@ -4196,6 +4223,10 @@ research:
     supervisor_loading: Loading the research supervisor
     topics_loading: Loading topics
     no_topics: No topics added
+    no_presets: No presets
+    presets_loading: Loading presets
+    map_loading: Loading the mind map
+    map_unselected: Press a node or a link to change it here.
   title:
     ask: Request an item
     categories: Categories
@@ -4211,6 +4242,8 @@ research:
     supervisor: Research supervisor
     topic_add: Add topic
     topic_edit: "Edit topic {name}"
+    preset_add: Add preset
+    preset_edit: "Edit preset {name}"
   action:
     ask: Request
     dismiss: Dismiss
@@ -4221,6 +4254,7 @@ research:
     resume_all: Resume all
     stop: Stop
     stop_all: Stop all
+    node_add: Add node
 tool:
   label:
     bash: Shell

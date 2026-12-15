@@ -1,6 +1,7 @@
 <template>
   <!-- An item's research run in a sheet over the queue (docs/web.md, 「Research screen」): where its item came from, its
-       facts, the question it was asked and its log oldest first, read again on a clock while the run has not closed. -->
+       facts, the question it was asked, its mind map and its log oldest first, read again on a clock while the run has
+       not closed. -->
   <USlideover v-model:open="open" :title="props.title" :description="$t('research.title.run')">
     <template #close="{ ui }">
       <ShellClose :class="ui.close()" @close="open = false" />
@@ -42,6 +43,8 @@
             <h3 id="research-run-query" class="text-sm font-semibold text-highlighted">{{ $t("research.label.query") }}</h3>
             <p class="whitespace-pre-wrap break-words rounded-md bg-elevated p-3 text-sm text-toned">{{ detail.run.query }}</p>
           </section>
+
+          <ResearchRunMapView :detail="detail" />
 
           <section class="flex min-w-0 flex-col gap-2" :aria-label="$t('research.aria.log')">
             <EmptyState v-if="detail.lines.length === 0" :text="$t('research.status.no_log')" />

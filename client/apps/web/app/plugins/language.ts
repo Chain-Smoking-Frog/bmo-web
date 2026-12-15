@@ -20,7 +20,7 @@ export default defineNuxtPlugin({
     const appConfig = useAppConfig();
     // The languages the browser lists, read while the plugin still stands in the app's context.
     const tags = listedTags();
-    const fetchOnServer = import.meta.server ? useRequestFetch() : null;
+    const fetchOnServer = import.meta.server ? (useRequestFetch() as (address: string) => Promise<unknown>) : null;
 
     // The module switches locale of its own as a page is entered; every switch lands on the reader's language.
     nuxtApp.hook("i18n:beforeLocaleSwitch", (switching) => {

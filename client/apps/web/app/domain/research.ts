@@ -111,6 +111,7 @@ export const RESEARCH_TABS = [
   { value: "queue", label: "research.label.tab_queue", icon: "i-material-symbols-format-list-bulleted" },
   { value: "topics", label: "research.label.tab_topics", icon: "i-material-symbols-topic-outline" },
   { value: "sources", label: "research.label.tab_sources", icon: "i-material-symbols-rss-feed" },
+  { value: "presets", label: "research.label.tab_presets", icon: "i-material-symbols-account-tree-outline" },
   { value: "settings", label: "research.label.tab_settings", icon: "i-material-symbols-tune" }
 ] as const;
 

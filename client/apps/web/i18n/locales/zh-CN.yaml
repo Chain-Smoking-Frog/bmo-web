@@ -3990,6 +3990,9 @@ research:
     stop_named: "停止{name}"
     edit_topic_named: "编辑主题{name}"
     delete_topic_named: "删除主题{name}"
+    edit_preset_named: "编辑预设 {name}"
+    delete_preset_named: "删除预设 {name}"
+    link_handle: "从 {name} 连出链接"
   error:
     ask_conflict: 相同条目已在等待、运行或卡住。
     ask_failed: 无法发出请求。
@@ -4033,6 +4036,13 @@ research:
     preset_held: 这是 default 预设，或仍有分类在使用，无法删除。
     presets_read_failed: 无法读取预设。
     no_map: 此运行没有思维导图。
+    preset_name: 只能使用小写字母、数字和 -。
+    preset_taken: 该名称已被使用。
+    node_key: 只能使用小写字母、数字和 -。
+    node_key_taken: 其他节点已使用该键。
+    preset_save_failed: 未能保存预设。
+    preset_delete_failed: 未能删除预设。
+    map_read_failed: 未能读取思维导图。
   message:
     dismiss_confirm: 要将此条目从队列中排除吗？
     dismiss_note: 已排除的条目不会再被查找。
@@ -4047,6 +4057,9 @@ research:
     topic_instruction_help: 写明要查找什么以及如何整理。
     calendar_help: 将找到的日程中带日期的记录到日历。
     topic_preset_help: 按此预设的节点将研究整理成思维导图。
+    preset_delete_confirm: 要删除此预设吗？
+    node_key_help: 小写字母、数字和 -
+    node_optional_help: 仅在指定它的调查中包含。
   label:
     address: 地址
     all_categories: 全部分类
@@ -4196,6 +4209,20 @@ research:
     calendar_id: 日历 ID
     topic_preset: 预设
     preset_none: 无预设
+    tab_presets: 预设
+    mind_map: 思维导图
+    subject: 调查对象
+    preset_purpose: 目的
+    preset_nodes: 节点
+    preset_links: 链接
+    node_key: 键
+    node_ko: 韩语名称
+    node_en: 英语名称
+    node_holds: 包含内容
+    node_optional: 可选节点
+    node_incomplete: 待填写
+    node_missing: 暂无内容
+    link_label: 关系
   status:
     no_categories: 暂无分类
     no_engines: 没有搜索引擎。
@@ -4212,6 +4239,10 @@ research:
     supervisor_loading: 正在加载研究主管
     topics_loading: 正在加载主题
     no_topics: 暂无已添加的主题
+    no_presets: 没有预设
+    presets_loading: 正在加载预设
+    map_loading: 正在加载思维导图
+    map_unselected: 点按节点或链接即可在此编辑。
   title:
     ask: 请求条目
     categories: 分类
@@ -4227,6 +4258,8 @@ research:
     supervisor: 研究主管
     topic_add: 添加主题
     topic_edit: "编辑主题{name}"
+    preset_add: 添加预设
+    preset_edit: "编辑预设 {name}"
   action:
     ask: 请求
     dismiss: 排除
@@ -4237,6 +4270,7 @@ research:
     resume_all: 全部恢复
     stop: 停止
     stop_all: 全部停止
+    node_add: 添加节点
 tool:
   label:
     bash: Shell

@@ -115,6 +115,7 @@ export default defineNuxtConfig({
         "echarts/components",
         "echarts/renderers",
         "es-module-lexer",
+        "@vue-flow/core",
         "lottie-web",
         "marked",
         "motion-v"

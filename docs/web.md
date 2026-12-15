@@ -3558,13 +3558,14 @@ archive and this week's tokens remain. That is all that can actually be known th
   the recipients and the stack stay the unit's routes. The console's server also relays the unit's node presets and
   a run's mind map (its `docs/api.md`, 「presets」 and 「research runs」) at `/api/research/presets` and
   `/api/research/runs/{runId}/map`.
-- **Four tabs,** Nuxt UI's link tabs in a row under the title bar as the agent management screen's: **대기열** first,
-  holding the categories, the queue and an item's run; **토픽**, holding the topics; **출처**, holding the sources; and
+- **Five tabs,** Nuxt UI's link tabs in a row under the title bar as the agent management screen's: **대기열** first,
+  holding the categories, the queue and an item's run; **토픽**, holding the topics; **출처**, holding the sources;
+  **프리셋**, holding the node presets a mind map starts from; and
   **설정**, holding what every research run is held to, the research supervisor and the search engines (「설정」
   below). The tab stands in the
   address, the first standing where it names none, and moving to another is a step of the history. The open tab's
   own add is the tab row's grey icon at its right end at every width (「The title bar」): 항목 요청 on 대기열, 토픽 추가 on 토픽, 출처 추가
-  on 출처, and none on 설정. The one failure for the whole unit stands over either.
+  on 출처, 프리셋 추가 on 프리셋, and none on 설정. The one failure for the whole unit stands over either.
 - **분류** stands first on 대기열.
   - Its head says whether the loop runs — 실행 중 while any category runs, 모두 중지됨 where every one is
     stopped — with when a category's state last changed, and one button that changes every category at once:
@@ -3642,6 +3643,12 @@ archive and this week's tokens remain. That is all that can actually be known th
     ended (답변, 실패 or 중단) once it has, its provider and model, when it started, when its web tools close and
     when it finished, how many branches it opened, the filed document's link and the error where one stands —
     and the question it was asked, in a block of its own.
+  - Under the question stands the run's **마인드맵**, drawn on the canvas the preset editor draws on and changing
+    nothing: the subject in the middle, a card to each node the run was asked with or added, solid lines for what
+    hangs under what, dashed arrows with their relations for the links, and a card the result does not yet hold
+    drawn dashed with 내용 없음. It is read again each time the run is. A run with no map, or none written yet, says
+    the unit's sentence for that in its place. A finger on it pans and zooms the map and never scrolls the sheet,
+    which the wheel does.
   - Under them stands the run's log, oldest first: each line's time, its kind as a chip — 요청, 배정, 답변,
     라운드, 브랜치, 등록, 알림, 종료 — and its text. A run whose log holds nothing yet says 로그 없음.
 - **토픽**, its own tab, which names it, so the table stands with no head of its own: every category of the shape
@@ -3663,6 +3670,22 @@ archive and this week's tokens remain. That is all that can actually be known th
     names is not taken away, and the unit's refusal says so.
   - What the unit refuses — a name taken or out of shape, an empty instruction, a calendar that names no id, a preset
     that no longer stands — is said under the form in the pack's sentence for its code, every field kept as written.
+- **프리셋**, its own tab: the node presets a research's mind map starts from (the unit's `docs/api.md`,
+  「presets」), one row each — 이름 with its purpose under it, how many 노드 and 링크 it holds, and at its end 편집
+  and 삭제. 삭제 asks first; the unit refuses `default` and a preset a category names, and the notice says so.
+  - **프리셋 추가**, and a row's 편집, open the editor in one dialog with one save, which sends the whole preset
+    (`PUT /presets/{name}`); leaving it with changes asks first. A new preset opens with `default`'s nodes and
+    links, its name in lower-case letters, digits and `-` and held by no other; the name of one that stands is
+    fixed.
+  - **The map** stands with the subject in the middle and a card to each node, a node never placed standing on a
+    ring around it. A card is dragged to place it and pressed to change it; a link is drawn from the mark under a
+    card to another card, by dragging or by pressing the mark and then the card; a link is chosen by its label, or
+    from the list in either of its nodes' fields. **노드 추가** adds an empty card under the others.
+  - **The chosen node's fields** stand beside the map, under it on a phone and brought into view: 키, 한국어 이름,
+    영어 이름, 담는 내용, 선택 노드 (taken only by a research that names it), its links and 삭제. A chosen link shows
+    the two it runs between, its 관계 and 삭제.
+  - The save waits for every node to be complete — a key of lower-case letters, digits and `-` that no other node
+    holds, both names and what it holds — and a card that is not is drawn in the error colour with 입력 필요.
 - **출처**, its own tab, which names it, so the table stands with no head of its own: every source the unit reads its categories' candidates from (its `docs/sources.md`), in one
   table of the shared settings table's look, one row each by its number, scrolling sideways inside its own box
   where the reading column is too narrow for it.
