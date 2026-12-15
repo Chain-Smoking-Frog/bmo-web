@@ -10,7 +10,8 @@ import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // The TODO panel's rows lent to a unit's screen (bmo-ui's `docs/console-bundles.md`, the job queue rows): the items
 // the screen names and no other, under no head, with the panel's own drag, ordering only those items, and its item
-// window, at a phone's width and a desktop's. The stand-in screen lends the side panel a tab that holds the rows.
+// window, at a phone's width and a desktop's. The stand-in screen lends the side panel a tab that holds the rows,
+// and asked for one, a tab of its own ahead of it: an item the address names opens there all the same, once.
 // It drives the console tests/support/browser-console.ts stands up, serving its board through the page's own
 // routes; the suite stands up no console, so there it skips.
 
@@ -131,6 +132,7 @@ async function open(width: number, height: number): Promise<{ context: BrowserCo
 
     await route.fulfill({ json: board });
   });
+  await context.route(/\/api\/todos\/\d+$/, (route) => route.fulfill({ json: LINES.find((one) => route.request().url().endsWith(`/${one.id}`))! }));
   await context.route(/\/api\/todos\/\d+\/(notes|reports|reviews)(\?|$)/, (route) => route.fulfill({ json: [] }));
 
   return { context, seen };
@@ -150,6 +152,8 @@ async function showRows(page: Page): Promise<void> {
 }
 
 const itemWindow = (page: Page, title: string) => page.getByRole("dialog").filter({ has: page.locator("[data-item-top]") }).getByText(title).first();
+
+const itemWindows = (page: Page) => page.getByRole("dialog").filter({ has: page.locator("[data-item-top]") });
 
 const stood = (page: Page): Promise<number[]> => page.locator("[data-todo-id]:visible").evaluateAll((rows) => rows.map((row) => Number(row.dataset.todoId)));
 
@@ -202,6 +206,54 @@ describe.skipIf(!origin || !touchReady())("the TODO rows lent to a unit's screen
         await page.goto(`${origin}/screen-a?rows=${FIRST},${SECOND}&todo=${FIRST}`, { waitUntil: "load" });
         // The drawer is a dialog holding the same words, so the item window is told by its own head.
         await itemWindow(page, `item-${FIRST}`).waitFor({ timeout: 30_000 });
+        expect(await itemWindows(page).count()).toBe(1);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`opens one window for an item the address names while the screen's tabs show no rows at ${viewport.width}px`, async () => {
+      const { context } = await open(viewport.width, viewport.height);
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/screen-a?tabs=on&rows=${FIRST},${SECOND}&todo=${FIRST}`, { waitUntil: "load" });
+        await itemWindow(page, `item-${FIRST}`).waitFor({ timeout: 30_000 });
+        expect(await itemWindows(page).count()).toBe(1);
+        expect(await page.locator("[data-todo-id]:visible").count()).toBe(0);
+        await itemWindows(page).locator("[data-item-close]").click();
+        await page.waitForURL((url) => !url.searchParams.has("todo"));
+        await itemWindows(page).waitFor({ state: "detached" });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`opens one window once the rows were shown and the screen's other tab is chosen at ${viewport.width}px`, async () => {
+      const { context } = await open(viewport.width, viewport.height);
+
+      try {
+        const page = await context.newPage();
+        const tab = (name: string) => page.getByRole("tab", { name }).filter({ visible: true });
+
+        await page.goto(`${origin}/screen-a?tabs=on&rows=${FIRST},${SECOND}`, { waitUntil: "load" });
+
+        const opener = page.getByRole("button", { name: wording("todo.action.open_todo") });
+
+        await tab("rows").or(opener).first().waitFor({ timeout: 30_000 });
+        if (!(await tab("rows").isVisible())) await opener.click();
+        await tab("rows").click();
+        await page.locator(`[data-todo-id="${FIRST}"]:visible`).waitFor({ timeout: 10_000 });
+        await tab("own").click();
+        if (viewport.width < 1280) {
+          await page.getByRole("button", { name: wording("side.action.close") }).click();
+          await tab("own").waitFor({ state: "detached" });
+        }
+        // The road an item link pressed in an embedded page takes, which moves the address without loading the page.
+        await page.evaluate((item) => window.postMessage({ kind: "bmo-todo-open", item }, window.location.origin), FIRST);
+        await itemWindow(page, `item-${FIRST}`).waitFor({ timeout: 10_000 });
+        expect(await itemWindows(page).count()).toBe(1);
       } finally {
         await context.close();
       }

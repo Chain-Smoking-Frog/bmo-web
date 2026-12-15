@@ -160,6 +160,41 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
     }
   }, TEST_MS);
 
+  test("hands an item link's item to the framing window, which on a screen lending tabs of its own opens it", async () => {
+    const page = await signedIn(DESK);
+
+    await page.route(new RegExp(`/api/rooms/${CHAT}/messages(\\?|$)`), (route) =>
+      route.fulfill({ json: { messages: [{ ...LINE, text: `Job#${ITEM}` }], judgements: [], hasMore: false } })
+    );
+    await page.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: LINKED }));
+
+    try {
+      await page.goto(`${origin}/screen-a?tabs=on`);
+      await page.getByRole("tab", { name: "own" }).filter({ visible: true }).waitFor({ timeout: 30_000 });
+      await page.evaluate((src) => {
+        window.addEventListener("message", (event) => {
+          if (event.source === document.querySelector<HTMLIFrameElement>("iframe#room")?.contentWindow) Reflect.set(window, "handed", event.data);
+        });
+
+        const frame = document.body.appendChild(document.createElement("iframe"));
+        frame.id = "room";
+        frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:1;border:0";
+        frame.src = src;
+      }, `${origin}/rooms/${CHAT}?embed=1`);
+
+      const link = page.frameLocator("#room").locator(`a[data-todo="${ITEM}"]`);
+
+      await link.waitFor();
+      await stood(page.frames().find((one) => one.url().includes("embed=1"))!);
+      await link.click();
+      await page.getByRole("dialog").getByText(LINKED.title).first().waitFor();
+      expect(await page.evaluate(() => Reflect.get(window, "handed"))).toEqual({ kind: "bmo-todo-open", item: ITEM });
+      expect(await page.getByRole("dialog").count()).toBe(1);
+    } finally {
+      await page.close();
+    }
+  }, TEST_MS);
+
   test("stands its head's letter on the colour the framing screen names", async () => {
     const page = await signedIn(PHONE);
 

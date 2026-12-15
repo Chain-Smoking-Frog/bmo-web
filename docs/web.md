@@ -7468,7 +7468,8 @@ Four bounds keep it from growing forever.
   and in the drawer alike, each with its label, icon and count, and go when it does. A lent tab marked wide stands
   at the artifacts tab's width; the one marked as reading shares shows a share page a link opened over its own list,
   with a way back to it, in place of the artifacts tab. The screen may choose a tab, which unfolds the panel or
-  opens the drawer, and in the administrator's shell open the place the questions are answered in.
+  opens the drawer, and in the administrator's shell open the place the questions are answered in. An item the
+  address asks for (`?todo=`) opens its item window while these tabs stand, also where they show no rows.
 - **A screen a unit brings may borrow the TODO panel's rows** under the key `bmo-console-todo-rows` (bmo-ui's
   `docs/console-bundles.md`), drawn in a tab it lends: the panel's own list for the items the screen names, with its
   row menu, drag, item window, added words and job log, and `?todo=` opening an item as in the panel. It has no

@@ -1,4 +1,4 @@
-import { markRaw, provide } from "vue";
+import { markRaw, provide, reactive } from "vue";
 
 import LentTodoRows from "~/components/LentTodoRows.vue";
 
@@ -12,6 +12,9 @@ export const CONSOLE_TODO_ROWS = "bmo-console-todo-rows";
 export interface ConsoleTodoRowsOffer {
   component: Component;
 }
+
+/** The lent lists mounted where each copy of the side panel stands. */
+export const lentRowsMounted = reactive({ aside: 0, drawer: 0 });
 
 /** Offers the rows to every screen under the layout. */
 export function provideConsoleTodoRows(): void {

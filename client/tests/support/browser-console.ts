@@ -1541,19 +1541,23 @@ const Screen = defineComponent({
   setup() {
     const ticks = ref(0);
     const offered = inject("bmo-console-title-bar", null) !== null;
-    // Asked for rows, the screen lends the side panel a tab that holds the console's job queue rows.
+    // Asked for rows, the screen lends the side panel a tab that holds the console's job queue rows; asked for
+    // \`tabs=on\`, a tab of its own ahead of it that holds none.
     const listed = new URLSearchParams(window.location.search).get("rows");
+    const own = new URLSearchParams(window.location.search).get("tabs") === "on";
     const rows = inject("bmo-console-todo-rows", null);
     const side = inject("bmo-console-side-panel", null);
     let release = null;
     let timer = null;
 
     onMounted(() => {
-      if (listed === null) return;
+      const lent = [];
 
-      const items = listed.split(",").map(Number);
-
-      release = side.lend(() => [{ value: "rows", label: "rows", icon: "i-material-symbols-widgets", component: rows.component, props: { items } }]);
+      if (own) lent.push({ value: "own", label: "own", icon: "i-material-symbols-widgets", component: defineComponent(() => () => h("p", "own tab")) });
+      if (listed !== null) {
+        lent.push({ value: "rows", label: "rows", icon: "i-material-symbols-widgets", component: rows.component, props: { items: listed.split(",").map(Number) } });
+      }
+      if (lent.length > 0) release = side.lend(() => lent);
     });
     onBeforeUnmount(() => release?.());
 
