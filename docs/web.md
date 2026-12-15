@@ -444,6 +444,8 @@ console page. No answer says which framework drew it. Strict transport is the re
 - **What it leads elsewhere opens in the console's own window.** A press on a link to another console page inside
   an embedded page opens that page in the window the frame stands in, never inside the frame; a link to a share
   page is handed to that window, which opens it in its side panel (「The side panel」).
+- **An item link pressed in an embedded page is handed to the framing window** as `{ kind: "bmo-todo-open", item }`,
+  and the console there opens the item through `?todo=`. A press with a modifier key stays the browser's.
 
 **Once the multi-user model is in force, the sign-in is the account service's**
 (`docs/accounts.md`).

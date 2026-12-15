@@ -238,7 +238,7 @@ import { useReadScreenNames } from "~/domain/own-screen-readings";
 import { SIDEBAR_GROUP, SIDEBAR_WIDTH } from "~/domain/sidebar-width";
 import { useSidebarUnread } from "~/domain/sidebar-unread";
 import { sameKept, sameRowsKept } from "~/domain/same-kept";
-import { useAskedTodo } from "~/domain/todo-address";
+import { useAskedTodo, useFramedTodos } from "~/domain/todo-address";
 
 import type { LiveRun, RoomAdded, StatusView } from "#shared/types";
 import type { PersonView } from "#shared/people";
@@ -316,6 +316,7 @@ provideConsoleSidePanel(
   }
 );
 
+useFramedTodos();
 watch(() => route.query.todo, openAskedTodo);
 onMounted(() => nextTick(openAskedTodo));
 

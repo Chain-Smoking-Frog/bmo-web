@@ -2,15 +2,16 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
-import type { Browser, Page } from "playwright-core";
-import type { ArchivedMessage } from "../../apps/web/shared/types";
+import type { Browser, Frame, Page } from "playwright-core";
+import type { ArchivedMessage, TodoItem } from "../../apps/web/shared/types";
 
 // A room embedded (docs/web.md, 「A room embedded」): a room's page asked with `embed=1` stands bare — its conversation
 // and its input, with no sidebar of the shell and no toggle for one — inside a frame of the console's own page, and the
 // same page asked plainly stands in the shell. Asked with `back=1` too, its bar begins with a back button, which hands
-// the press to the framing window; asked with `color=`, its head's letter stands on that colour. A page of another site
-// may frame neither.
+// the press to the framing window; asked with `color=`, its head's letter stands on that colour; an item link pressed
+// in it opens the item on the console framing it. A page of another site may frame neither.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
@@ -23,6 +24,14 @@ const LINE: ArchivedMessage = {
   chatId: CHAT, messageId: "9500", senderId: 7, senderName: "person-b", sentAt: Math.floor(Date.now() / 1000) - 600,
   text: "said before", imagePath: null, replyToMessageId: null
 };
+const ITEM = 5056;
+const LINKED: TodoItem = withPlace({
+  id: ITEM, title: "item-title", instruction: "Do the thing.", goal: null, background: null, conversation: [], requester: "requester-a", requesterId: null,
+  chatId: null, approved: true, awaitingApproval: false, recommended: false, done: false, worker: null, priority: 3, position: 0, status: "open", model: null,
+  agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0, unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null,
+  heldReason: null, dropReason: null, heldKind: null, noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 0,
+  stopped: null, holding: null, waiting: null, deployWaits: false, orderActive: false, seconds: null, spans: [], createdAt: LINE.sentAt, doneAt: null
+});
 // A test signs in, loads the console and opens a room, each at the dev server's pace.
 const TEST_MS = 120_000;
 
@@ -56,6 +65,11 @@ async function signedIn(viewport: { width: number; height: number }): Promise<Pa
 async function framing(page: Page, path: string): Promise<void> {
   await page.goto(`${origin}/api/health`);
   await page.setContent(`<iframe id="room" src="${origin}${path}" style="width:100%;height:100vh;border:0"></iframe>`);
+}
+
+// A press made before a frame's app has stood is lost.
+async function stood(frame: Frame): Promise<void> {
+  await frame.waitForFunction(() => Reflect.get(document.querySelector("#__nuxt") ?? {}, "__vue_app__")?.$nuxt?.isHydrating === false);
 }
 
 describe.skipIf(!origin || !touchReady())("a room embedded", () => {
@@ -101,13 +115,46 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
       expect(await room.locator(toggle).count()).toBe(0);
       expect((await back.boundingBox())!.x).toBeLessThan((await room.locator("[data-room-mark]").boundingBox())!.x);
 
-      // A press made before the frame's app has stood is lost.
-      const frame = page.frames().find((one) => one.url().includes("back=1"))!;
-
-      await frame.waitForFunction(() => Reflect.get(document.querySelector("#__nuxt") ?? {}, "__vue_app__")?.$nuxt?.isHydrating === false);
+      await stood(page.frames().find((one) => one.url().includes("back=1"))!);
       await back.tap();
       await page.waitForFunction(() => Reflect.get(window, "handed") !== undefined);
       expect(await page.evaluate(() => Reflect.get(window, "handed"))).toEqual({ kind: "bmo-room-back" });
+    } finally {
+      await page.close();
+    }
+  }, TEST_MS);
+
+  test("opens an item whose link is pressed in it on the console framing it, which is not loaded again", async () => {
+    const page = await signedIn(PHONE);
+
+    await page.route(new RegExp(`/api/rooms/${CHAT}/messages(\\?|$)`), (route) =>
+      route.fulfill({ json: { messages: [{ ...LINE, text: `Job#${ITEM}` }], judgements: [], hasMore: false } })
+    );
+    await page.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: LINKED }));
+
+    try {
+      await page.goto(`${origin}/rooms/${CHAT}`);
+      await stood(page.mainFrame());
+      await page.evaluate((src) => {
+        const frame = document.body.appendChild(document.createElement("iframe"));
+        frame.id = "room";
+        frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:1;border:0";
+        frame.src = src;
+      }, `${origin}/rooms/${CHAT}?embed=1`);
+
+      const link = page.frameLocator("#room").locator(`a[data-todo="${ITEM}"]`);
+
+      await link.waitFor();
+
+      const frame = page.frames().find((one) => one.url().includes("embed=1"))!;
+
+      await stood(frame);
+      await link.tap();
+      await page.waitForURL((url) => url.searchParams.get("todo") === String(ITEM));
+      await page.getByRole("dialog").getByText(LINKED.title).first().waitFor();
+      // The frame this test put into the page is gone where the console's window was sent to another address.
+      expect(await page.locator("iframe#room").count()).toBe(1);
+      expect(new URL(frame.url()).searchParams.has("todo")).toBe(false);
     } finally {
       await page.close();
     }

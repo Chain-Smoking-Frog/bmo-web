@@ -113,7 +113,7 @@ import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
 import { provideConsoleTodoRows } from "~/domain/todo-lend";
 import { useTodoPanelLayout } from "~/domain/todo-settings";
-import { useAskedTodo } from "~/domain/todo-address";
+import { useAskedTodo, useFramedTodos } from "~/domain/todo-address";
 import { MEMBER_HOME, useSignedUser } from "~/domain/access";
 import { consoleName } from "#shared/agent-names";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
@@ -177,6 +177,7 @@ function openAskedTodo(): void {
   if (!asideShown.value) todoOpen.value = true;
 }
 
+useFramedTodos();
 watch(() => route.query.todo, openAskedTodo);
 onMounted(() => nextTick(openAskedTodo));
 
