@@ -4366,6 +4366,7 @@ pipelines:
     exists: "A pipeline with this name already exists."
     in_use: "A job is running on this pipeline, so it cannot be deleted."
     invalid: "The pipeline cannot be saved. The marked nodes and wires show where it is wrong."
+    layout_failed: "Couldn't save where the nodes stand. They will stand where the layout puts them next time."
     missing: "This pipeline no longer exists."
     unanswered: "The job service did not answer, so this could not be checked. Try again in a moment."
 job:

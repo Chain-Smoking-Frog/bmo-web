@@ -1,0 +1,138 @@
+{
+  "node": [
+    {
+      "key": "investigation",
+      "name": "Investigation",
+      "kind": "work",
+      "agent": "scout",
+      "instruction": "Settle where and how the goal is reached, deciding what shapes the change, and report it as the to-do list the implementation carries out: each step, the file or module it changes and, where it can be tested, the test that shows it holds. Leave to the implementation what it sees for itself as it writes. Write no code. What you hand a subagent you do not search again yourself.",
+      "tool": null,
+      "repeat": null,
+      "commits": false,
+      "seat": null,
+      "declare": null,
+      "aside": false
+    },
+    {
+      "key": "implementation",
+      "name": "Implementation",
+      "kind": "work",
+      "agent": "coder",
+      "instruction": "Do the work the goal asks, building on the investigation above, until every part of the goal holds. The verification stage checks it. Commit every change in its checkout before this turn ends: the close is handed over only for commits that stand, and work left outside a commit is sent back.",
+      "tool": null,
+      "repeat": "parts",
+      "commits": true,
+      "seat": null,
+      "declare": null,
+      "aside": false
+    },
+    {
+      "key": "verification",
+      "name": "Verification",
+      "kind": "check",
+      "agent": "verifier",
+      "instruction": "Check that the implementation did what the plan says. The plan is the to-do list the implementation's report quotes as it was handed, or the step of the part this stage checks; what was done is that report and the diff, which stands above or in the files the instruction names. Confirm each step is carried out in the diff as written, with the test it names, and that each check the report names passed in its record. Run no check or test, write none, and investigate nothing the plan settled: a step not carried out as written, a test the plan names that is missing or a check with no passing record is a fail with that ground. Change nothing and commit nothing. Report whether the result passes, and where it fails each step that does not hold and where you saw it. Add nothing the plan does not ask.",
+      "tool": null,
+      "repeat": null,
+      "commits": false,
+      "seat": null,
+      "declare": null,
+      "aside": false
+    },
+    {
+      "key": "investigation-review",
+      "name": "Investigation review",
+      "kind": "review",
+      "agent": "",
+      "instruction": "Review the investigation's report before the implementation stands on it: it must settle where and how the goal is reached, as a to-do list of steps, each with the file or module it changes and the test that shows it holds, and it must cover every part of the goal. Pass it, send it back with what falls short, ask the owner, put in the correction yourself, or raise it to the owner.",
+      "tool": null,
+      "repeat": null,
+      "commits": false,
+      "seat": null,
+      "declare": null,
+      "aside": true
+    },
+    {
+      "key": "implementation-review",
+      "name": "Implementation review",
+      "kind": "review",
+      "agent": "",
+      "instruction": "Review the implementation's report before it is verified: it must quote the plan's steps, say where the change carries each out and the test that shows it, and name each check run with its outcome, and every change must stand in a commit. Pass it, send it back with what falls short, ask the owner, put in the correction yourself, or raise it to the owner.",
+      "tool": null,
+      "repeat": "parts",
+      "commits": false,
+      "seat": null,
+      "declare": null,
+      "aside": true
+    },
+    {
+      "key": "verification-review",
+      "name": "Verification review",
+      "kind": "review",
+      "agent": "",
+      "instruction": "Review the verification's verdict: a pass must name each step it confirmed and where, and a fail must name each step that does not hold and where it was seen. Pass it, send it back with what falls short, ask the owner, put in the correction yourself, or raise it to the owner.",
+      "tool": null,
+      "repeat": null,
+      "commits": false,
+      "seat": null,
+      "declare": null,
+      "aside": true
+    }
+  ],
+  "edge": [
+    {
+      "from": "investigation",
+      "to": "investigation-review",
+      "when": "always",
+      "max": null
+    },
+    {
+      "from": "investigation-review",
+      "to": "implementation",
+      "when": "pass",
+      "max": null
+    },
+    {
+      "from": "investigation-review",
+      "to": "investigation",
+      "when": "fail",
+      "max": 10
+    },
+    {
+      "from": "implementation",
+      "to": "implementation-review",
+      "when": "always",
+      "max": null
+    },
+    {
+      "from": "implementation-review",
+      "to": "verification",
+      "when": "pass",
+      "max": null
+    },
+    {
+      "from": "implementation-review",
+      "to": "implementation",
+      "when": "fail",
+      "max": 10
+    },
+    {
+      "from": "verification",
+      "to": "verification-review",
+      "when": "pass",
+      "max": null
+    },
+    {
+      "from": "verification-review",
+      "to": "verification",
+      "when": "fail",
+      "max": 10
+    },
+    {
+      "from": "verification",
+      "to": "implementation",
+      "when": "fail",
+      "max": 9
+    }
+  ]
+}
