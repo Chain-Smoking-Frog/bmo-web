@@ -63,6 +63,12 @@ describe("a job's own stages on the work view's stepper", () => {
     expect(one.seconds).toBe(127);
   });
 
+  test("a stage that is the only part stands by its kind alone", () => {
+    const one = jobStageSteps(wording, [stage({ seat: seat({ key: "implementation", part: "mend the parser", partIndex: 1, parts: 1 }) })], 0)[0]!;
+
+    expect(one.title).toBe(`${wording("agents.label.stage_implementation")} · read the failing tests`);
+  });
+
   test("a stage of a kind the console has no word for stands as the generic stage word, and one with no sentence by nothing else", () => {
     const one = jobStageSteps(wording, [stage({ n: 3, seat: seat({ key: "sentry" }), label: null })], 0)[0]!;
 

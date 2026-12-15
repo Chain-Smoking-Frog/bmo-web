@@ -262,25 +262,28 @@ describe("the panel's sections", () => {
 });
 
 describe("what a row shows", () => {
-  test("a running row says which stage of how many its job stands in", () => {
+  test("a running row with no seat says which stage of how many its job stands in", () => {
     const staged = (state: string, stage: string, stages: string) => wording("todo.label.state_stage", { state: wording(state), stage, stages });
 
     expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 3, stages: 5 }) }))).toBe(staged("todo.label.state_working", "3", "5"));
     expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 1, stages: 2 }) }))).toBe(staged("todo.label.state_working", "1", "2"));
   });
 
-  test("a row holding the stage's seat names its kind, after the state word where the stage is not being worked", () => {
-    const seat = (key: string) => ({ key, role: null, agent: null, provider: null, model: null, taken: true, part: null, partIndex: 1, parts: 3 });
-    const jobStageSeats = [seat("investigation"), seat("implementation"), seat("fixture-kind"), null];
-    const row = (state: ItemPlaceState, stage: number) => item(2, { place: place(2, state, { stage, stages: 4 }), jobStageSeats });
-    const figures = { stage: "2", stages: "4", kind: wording("agents.label.stage_implementation") };
+  test("a row holding the stage's seat names it as the item window does, after the state word where the stage is not being worked", () => {
+    const seat = (key: string, partIndex: number | null = null, parts: number | null = null) => ({ key, role: null, agent: null, provider: null, model: null, taken: true, part: null, partIndex, parts });
+    const jobStageSeats = [seat("investigation"), seat("implementation", 8, 8), seat("fixture-kind"), seat("verification"), seat("implementation", 1, 1), null];
+    const row = (state: ItemPlaceState, stage: number) => item(2, { place: place(2, state, { stage, stages: 6 }), jobStageSeats });
+    const named = `${wording("agents.label.stage_implementation")} 8/8`;
+    const after = (state: string) => wording("todo.label.state_stage_kind_at", { state: wording(state), named });
 
-    expect(stateLabel(wording, row("working", 2))).toBe(wording("todo.label.state_stage_kind", figures));
-    expect(stateLabel(wording, row("working", 1))).toBe(wording("todo.label.state_stage_kind", { ...figures, stage: "1", kind: wording("agents.label.stage_investigation") }));
-    expect(stateLabel(wording, row("working", 3))).toBe(wording("todo.label.state_stage_kind", { ...figures, stage: "3", kind: wording("room.label.stage_other") }));
-    expect(stateLabel(wording, row("reviewing", 2))).toBe(wording("todo.label.state_stage_kind_at", { ...figures, state: wording("todo.label.state_reviewing") }));
-    expect(stateLabel(wording, row("checking-live", 2))).toBe(wording("todo.label.state_stage_kind_at", { ...figures, state: wording("todo.label.state_checking_live") }));
-    expect(stateLabel(wording, row("working", 4))).toBe(wording("todo.label.state_stage", { state: wording("todo.label.state_working"), stage: "4", stages: "4" }));
+    expect(stateLabel(wording, row("working", 2))).toBe(named);
+    expect(stateLabel(wording, row("working", 1))).toBe(wording("agents.label.stage_investigation"));
+    expect(stateLabel(wording, row("working", 3))).toBe(wording("room.label.stage_other"));
+    expect(stateLabel(wording, row("working", 4))).toBe(wording("agents.label.stage_verification"));
+    expect(stateLabel(wording, row("working", 5))).toBe(wording("agents.label.stage_implementation"));
+    expect(stateLabel(wording, row("reviewing", 2))).toBe(after("todo.label.state_reviewing"));
+    expect(stateLabel(wording, row("checking-live", 2))).toBe(after("todo.label.state_checking_live"));
+    expect(stateLabel(wording, row("working", 6))).toBe(wording("todo.label.state_stage", { state: wording("todo.label.state_working"), stage: "6", stages: "6" }));
   });
 
   test("a one-stage job and a stage that cannot be read stand the word alone", () => {

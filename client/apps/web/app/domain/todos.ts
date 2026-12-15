@@ -13,7 +13,7 @@ import { itemRanModel } from "#shared/ran-model";
 import { shortModel } from "#shared/model-short";
 import { todoModelPlan } from "./todo-models";
 import { countText } from "./numbers";
-import { stageKindText } from "./stage-kind";
+import { stageNameText } from "./stage-kind";
 
 import type { SearchField } from "bmo-ui/shared/search";
 import type { ItemPlace, ItemPlaceState, ItemTestbedTurn, JobChosenBy, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
@@ -351,11 +351,11 @@ export function itemModelTip(t: Translate, item: Pick<TodoItem, "id" | "model" |
 
 // The word a row wears: the one word the console has for the place the agency answered, beside the three facts
 // that stand outside a place — a work order stopped, the item a merge carried the work into, and who set a hold.
-// Where the job works a plan of more than one stage, the word carries which stage of how many the job stands in, as
-// the agency answered it on the place: the stage worked on, or the stage under examination while a review reads it.
-// Where the row holds that stage's seat, its kind stands before the figures, and alone with them while it is worked.
-// A one-stage job, a review past its stages for the final report, and a place that names no stage stand their word
-// alone. How many times the item has been run is not said here: that is history rather than progress.
+// Where the job works a plan of more than one stage and the row holds the seat of the stage the place names, the
+// stage's name stands after the word, and alone while it is worked, as the item window names it. Where the row holds
+// no seat, the word carries which stage of how many the job stands in. A one-stage job, a review past its stages for
+// the final report, and a place that names no stage stand their word alone. How many times the item has been run is
+// not said here: that is history rather than progress.
 export function stateLabel(t: Translate, item: TodoItem): string {
   const code = item.place.state;
 
@@ -380,14 +380,13 @@ export function stateLabel(t: Translate, item: TodoItem): string {
 
   if (at === null) return word;
 
-  const figures = { stage: countText(at.stage), stages: countText(at.stages) };
   const seat = item.jobStageSeats?.[at.stage - 1] ?? null;
 
-  if (seat === null) return t("todo.label.state_stage", { state: word, ...figures });
+  if (seat === null) return t("todo.label.state_stage", { state: word, stage: countText(at.stage), stages: countText(at.stages) });
 
-  const kind = stageKindText(t, seat.key);
+  const named = stageNameText(t, seat);
 
-  return code === "working" ? t("todo.label.state_stage_kind", { kind, ...figures }) : t("todo.label.state_stage_kind_at", { state: word, kind, ...figures });
+  return code === "working" ? named : t("todo.label.state_stage_kind_at", { state: word, named });
 }
 
 // The stage of how many a place stands in, where it wears one: the work itself, the work read off the running

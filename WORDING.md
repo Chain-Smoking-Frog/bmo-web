@@ -955,11 +955,12 @@
 - a step of a work order the work has not come to → 시작 전, and its empty log place says 아직 시작 전 · 로그 없음; the
   state line of such a step keeps its own word 대기 beside 진행 중 and 완료. Never 아직 시작하지 않음 for that place.
 - the kinds a job's plan runs its stages under, on the job's own stage lines → 조사, 구현 and 검증, each with the plan's
-  own sentence for the stage beside it; a stage working one of the parts the work was divided into carries its place
-  among them as `1/2` after the kind, the two counts and nothing else, and a stage of a kind the console has no word
+  own sentence for the stage beside it; a stage working one of the several parts the work was divided into carries its
+  place among them as `1/2` after the kind, the two counts and nothing else, and a stage of a kind the console has no word
   for is named 기타 단계. Never 탐색 for the first or 테스트 for the last, which are the research's and the gate's words.
-  On a TODO row's state chip the kind carries the stage's place in the plan instead, `{n}/{m}`: 구현 2/5 while it is
-  worked, 검토 중 · 구현 2/5 in any other state; the part figures stay on the job's stage lines.
+  A TODO row's state chip names the stage as the job's stage lines do: 구현 8/8 while it is worked, 검토 중 · 구현 8/8 in
+  any other state. An investigation, a verification and an implementation that is the only part show the kind alone,
+  never 구현 1/1.
 - the whole of a job's log, pressed back from one stage's part of it → 전체 로그.
 - how long each kind of stage took across jobs → 단계별 시간 통계, its button 시간 통계: each row's figures `{n}회`, `합계 {time}`
   and `평균 {time}`, a kind's own row 전체, and over them `Job {n}개 · {at} 이후`. Never 소요 현황, 총합 or 평균치.

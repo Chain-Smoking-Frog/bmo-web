@@ -1,7 +1,7 @@
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { TURN_ENDED, useLiveRefresh } from "./events";
 import { usePolling } from "./polling";
-import { stageKindText } from "./stage-kind";
+import { stageNameText } from "./stage-kind";
 
 import type { JobStage, JobStages } from "#shared/types";
 import type { Stage, StepState } from "./stepper";
@@ -20,19 +20,11 @@ const STATE_WORDS: Record<JobStage["state"], { state: StepState; label: string }
   waiting: { state: "pending", label: "agents.label.stage_state_waiting" }
 };
 
-// The part a stage works among the parts the work was divided into, on the stage's own line: the two counts and
-// nothing else, as every progress stands them (WORDING.md).
-function partText(seat: JobStage["seat"]): string {
-  if (seat === null || seat.partIndex === null || seat.parts === null) return "";
-
-  return ` ${seat.partIndex}/${seat.parts}`;
-}
-
-// The stage's line: the kind it is with its part among the parts, then the plan's own sentence for it. Where the
+// The stage's line: the stage's name (stage-kind.ts), then the plan's own sentence for it. Where the
 // answer names no kind the pack's generic word for a stage stands, and where the plan left no sentence the kind says
 // all there is.
 function titleOf(t: Translate, stage: JobStage): string {
-  const named = `${stageKindText(t, stage.seat?.key ?? null)}${partText(stage.seat)}`;
+  const named = stageNameText(t, stage.seat);
 
   return stage.label === null ? named : `${named} · ${stage.label}`;
 }

@@ -106,7 +106,7 @@
           data-item-deploy
         ><SearchText :text="itemWayLiveLabel($t, way)" :query="query" /></UBadge>
       </template>
-      <!-- The state chip: its word, and where the job works a plan of more than one stage, which stage of how many, in
+      <!-- The state chip: its word, and where the job works a plan of more than one stage, the stage it stands in, in
            figures of one width so a stage turning moves nothing beside it. -->
       <UBadge v-else :color="stateColour(item)" variant="subtle" size="sm" :icon="stateIcon(item)" :ui="{ leadingIcon: stateIconClass(item) }" class="tabular-nums" data-item-state-chip><SearchText :text="stateLabel($t, item)" :query="query" /></UBadge>
 
