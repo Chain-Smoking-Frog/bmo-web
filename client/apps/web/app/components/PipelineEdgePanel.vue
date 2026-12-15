@@ -53,13 +53,14 @@ const targets = computed(() => props.nodes.filter((node) => node.id !== props.ed
 
 const nameOf = (key: string): string => props.nodes.find((node) => node.id === key)?.data.name || key;
 
-// The most is applied once it reads as a whole number of one or more.
-function maxWritten(value: string): void {
-  maxText.value = value;
+// The most is applied once it reads as a whole number of one or more; a number field hands on a number once it reads as one.
+function maxWritten(value: string | number): void {
+  const text = String(value);
+  const max = Number(text);
 
-  const max = Number(value);
+  maxText.value = text;
 
-  if (value.trim() === "" || !Number.isInteger(max) || max < 1) {
+  if (text.trim() === "" || !Number.isInteger(max) || max < 1) {
     maxError.value = t("pipelines.error.max_whole");
 
     return;

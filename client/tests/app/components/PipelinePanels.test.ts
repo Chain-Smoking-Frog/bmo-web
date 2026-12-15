@@ -49,9 +49,20 @@ const field = defineComponent({
 });
 const input = (tag: "input" | "textarea") =>
   defineComponent({
-    props: { modelValue: { type: String, default: "" }, disabled: { type: Boolean, default: false } },
+    props: { modelValue: { type: [String, Number], default: "" }, disabled: { type: Boolean, default: false } },
     emits: ["update:modelValue"],
-    setup: (props, { emit }) => () => h(tag, { value: props.modelValue, disabled: props.disabled || undefined, onInput: (event: Event) => emit("update:modelValue", (event.target as HTMLInputElement).value) })
+    // As the library's input does, a field of type number hands on a number wherever what is written reads as one.
+    setup: (props, { emit, attrs }) => () =>
+      h(tag, {
+        value: props.modelValue,
+        disabled: props.disabled || undefined,
+        onInput: (event: Event) => {
+          const text = (event.target as HTMLInputElement).value;
+          const number = Number.parseFloat(text);
+
+          emit("update:modelValue", attrs.type === "number" && !Number.isNaN(number) ? number : text);
+        }
+      })
   });
 const select = defineComponent({
   props: { modelValue: { type: String, default: "" }, items: { type: Array, default: () => [] }, disabled: { type: Boolean, default: false } },

@@ -21,7 +21,7 @@
         :id="flowId"
         :nodes="flowNodes"
         :edges="flowEdges"
-        :min-zoom="0.3"
+        :min-zoom="0.5"
         :max-zoom="1.6"
         :nodes-draggable="props.editable"
         :nodes-connectable="props.editable"
@@ -158,7 +158,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const narrow = useNarrow();
 const flowId = useId();
-const { connectionStartHandle, connectionClickStartHandle, viewport, fitView, setCenter, screenToFlowCoordinate, onNodesInitialized } = useVueFlow(flowId);
+const { connectionStartHandle, connectionClickStartHandle, viewport, fitView, setCenter, setViewport, screenToFlowCoordinate, onNodesInitialized } = useVueFlow(flowId);
 
 const stage = useTemplateRef<HTMLElement>("stage");
 const paletteOpen = ref(false);
@@ -169,6 +169,9 @@ const chosen = computed(() => props.selected);
 const DRAG_KIND = "application/x-pipeline-kind";
 // How far a node added on top of another is moved, so its card is not hidden under the one there.
 const NUDGE = 24;
+// The least zoom the card's 14 pixel words are drawn no smaller than twelve pixels at, and the gap kept left of the first card.
+const READABLE_ZOOM = 0.9;
+const EDGE_GAP = 16;
 
 const flowNodes = computed(() => {
   const faulty = new Set(props.faults.nodes);
@@ -259,13 +262,24 @@ function dropped(event: DragEvent): void {
   emit("add", kind as PipelineNodeKind, placeAt(screenToFlowCoordinate({ x: event.clientX, y: event.clientY })));
 }
 
-// Fitted as its cards are first measured, never so far out that the words are drawn under twelve pixels; what stands
-// past the edge is panned to. A node added and chosen is brought to the middle instead.
+// Fitted as its cards are first measured, never so far out that the words are drawn under twelve pixels: a graph wider
+// than the view is shown from its first node and panned to the rest. A node added and chosen is brought to the middle.
 onNodesInitialized(() => {
   const node = props.selected?.kind === "node" ? props.draft.nodes.find((one) => one.id === props.selected?.id) : undefined;
 
-  if (node === undefined) void fitView({ padding: 0.05, minZoom: 0.6, maxZoom: 1 });
-  else void setCenter(node.position.x + NODE_WIDTH / 2, node.position.y + NODE_HEIGHT / 2, { zoom: viewport.value.zoom });
+  if (node !== undefined) {
+    void setCenter(node.position.x + NODE_WIDTH / 2, node.position.y + NODE_HEIGHT / 2, { zoom: viewport.value.zoom });
+
+    return;
+  }
+
+  void fitView({ padding: 0.05, minZoom: READABLE_ZOOM, maxZoom: 1 }).then(() => {
+    if (viewport.value.zoom > READABLE_ZOOM + 0.001 || props.draft.nodes.length === 0) return;
+
+    const left = Math.min(...props.draft.nodes.map((one) => one.position.x));
+
+    void setViewport({ ...viewport.value, x: EDGE_GAP - left * viewport.value.zoom });
+  });
 });
 </script>
 

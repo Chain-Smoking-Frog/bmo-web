@@ -27,9 +27,9 @@
           <UBadge v-if="entry.value === list?.default" :label="$t('pipelines.label.default')" size="sm" color="primary" variant="subtle" data-pipeline-default />
         </template>
 
-        <template #default="{ opener: Opener }">
+        <template #default="{ opener }">
           <div :class="['flex h-12 shrink-0 items-center gap-2 px-2', TAB_ROW_LINE]" data-pipeline-row>
-            <Opener />
+            <component :is="opener" />
 
             <ChoiceSelect
               v-if="record !== null"
@@ -99,7 +99,7 @@
         </template>
       </ChoiceSidebar>
 
-      <UDrawer v-if="narrow" :open="selection !== null" :title="inspectorTitle" :description="inspectorLine" @update:open="(standing: boolean) => { if (!standing) selection = null; }">
+      <UDrawer v-if="narrow" :open="selection !== null" :title="inspectorTitle" @update:open="(standing: boolean) => { if (!standing) selection = null; }">
         <template #body>
           <PipelineInspector v-if="shown !== null" v-bind="inspectorProps" v-on="inspectorEvents" />
         </template>
@@ -208,14 +208,6 @@ watch(selection, (chosen) => {
 
 const inspectorTitle = computed(() => t(shown.value?.kind === "edge" ? "pipelines.title.wire" : "pipelines.title.node"));
 const selectedNode = computed(() => (shown.value?.kind === "node" ? (draft.value.nodes.find((one) => one.id === shown.value?.id) ?? null) : null));
-const inspectorLine = computed(() => {
-  if (selectedNode.value !== null) return selectedNode.value.data.name || selectedNode.value.id;
-
-  const edge = draft.value.edges.find((one) => one.id === shown.value?.id);
-
-  return edge === undefined ? "" : t("pipelines.label.edge_ends", { from: nameOf(edge.source), to: nameOf(edge.target) });
-});
-
 const nameOf = (key: string): string => draft.value.nodes.find((one) => one.id === key)?.data.name || key;
 
 const declaredProvider = computed(() => selectedNode.value?.data.declare?.provider ?? "");

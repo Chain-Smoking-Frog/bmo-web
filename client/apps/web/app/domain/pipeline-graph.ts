@@ -46,7 +46,7 @@ export const INPUT_PORT = "in";
 export const NODE_WIDTH = 200;
 export const NODE_HEIGHT = 72;
 
-const COLUMN_GAP = 80;
+const COLUMN_GAP = 120;
 const ROW_GAP = 40;
 
 /** How many times a new `fail` wire may be taken until the person writes another number. */

@@ -3759,7 +3759,9 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   pressing one port and then the other, chosen by pressing it, and put somewhere else by dragging its end. A `check` and a
   `review` node have a `pass` and a `fail` port, the `review`'s read as 통과 and 되돌리기; every other kind has one
   `always` port. A `fail` wire carries the most times it is taken, written on the wire. The palette adds a node by a press,
-  at the middle of what is in view, and on a wide screen also by a drag onto the canvas.
+  at the middle of what is in view, and on a wide screen also by a drag onto the canvas. The canvas is fitted to its graph
+  no smaller than the zoom its words are drawn at twelve pixels; a graph wider than the view then opens at its first node
+  and is panned to the rest.
 - **The draft is the screen's**: the canvas and the panels hold nothing and tell every change to the screen, which applies
   it through `app/domain/pipeline-graph.ts`. The graph of a definition and back is identity, a node with no kept place
   standing where `layout` puts it, and a wire a node's kind has no port for stays drawn from its first port with the
@@ -3785,6 +3787,10 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   changed.
 - **The default pipeline, AHAS Dev,** is drawn and changed here as any other: scout, the coder's parts each reviewed by the
   supervisor, the verifier, and the verifier's failure leading back to the coder.
+- **`client/tests/browser/pipeline-editor.test.ts`** works the screen at a phone's width by a finger, the pipeline routes
+  answered in the page: the default pipeline opened, a node added from the palette, wires drawn by pressing two ports, one
+  chosen and given its most and another deleted, a fork drawn into a join, and a save refused by the agency marking the node
+  its sentence names.
 
 ### Agent management screen
 
