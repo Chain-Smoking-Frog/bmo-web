@@ -150,3 +150,85 @@ export interface ModelPage {
   more: boolean;
 }
 
+
+// The job pipelines' definitions (the agency's `docs/api.md`, 「Pipelines」): a graph of nodes and the edges between
+// them, each pipeline kept as numbered versions.
+export type PipelineNodeKind = "work" | "instruction" | "tool" | "review" | "check" | "join";
+
+export type PipelineCondition = "always" | "pass" | "fail";
+
+export interface PipelineTool {
+  namespace: string;
+  name: string;
+  input: Record<string, unknown>;
+}
+
+export interface PipelineAgent {
+  prompt: string;
+  provider: string;
+  model: string;
+  effort: string | null;
+}
+
+export interface PipelineNode {
+  key: string;
+  name: string;
+  kind: PipelineNodeKind;
+  agent: string;
+  instruction: string;
+  tool: PipelineTool | null;
+  repeat: "parts" | null;
+  commits: boolean;
+  seat: string | null;
+  declare: PipelineAgent | null;
+  aside: boolean;
+}
+
+export interface PipelineEdge {
+  from: string;
+  to: string;
+  when: PipelineCondition;
+  max: number | null;
+}
+
+export interface PipelineDefinition {
+  node: PipelineNode[];
+  edge: PipelineEdge[];
+}
+
+export interface PipelineVersion {
+  version: number;
+  writtenBy: string;
+  writtenAt: number;
+}
+
+export interface PipelineSummary {
+  name: string;
+  version: number;
+  default: boolean;
+  writtenBy: string;
+  writtenAt: number;
+}
+
+export interface PipelineList {
+  default: string;
+  pipelines: PipelineSummary[];
+}
+
+export interface PipelineRecord extends PipelineDefinition {
+  name: string;
+  version: number;
+  default: boolean;
+  versions: PipelineVersion[];
+}
+
+// What a node's role or seat may be named by: a role's name and the label it is shown by, an agent's key and its label.
+export interface PipelineChoice {
+  name: string;
+  label: string;
+}
+
+export interface PipelineChoices {
+  roles: PipelineChoice[];
+  agents: PipelineChoice[];
+}

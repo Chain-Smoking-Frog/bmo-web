@@ -4376,6 +4376,14 @@ usage:
     source_add: "添加用量条目"
     source_edit: "编辑用量条目"
     source_remove: "删除此用量条目？"
+pipelines:
+  error:
+    default_held: "默认流水线不能删除。请先把另一条流水线设为默认。"
+    exists: "已有同名的流水线。"
+    in_use: "有作业正在使用这条流水线，无法删除。"
+    invalid: "无法保存流水线。带标记的节点和连线就是出错的地方。"
+    missing: "这条流水线已不存在。"
+    unanswered: "作业服务没有响应，无法确认。请稍后再试。"
 job:
   error:
     action_wrong: 此路由不接受该操作。

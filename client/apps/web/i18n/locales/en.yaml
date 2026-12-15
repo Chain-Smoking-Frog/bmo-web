@@ -4360,6 +4360,14 @@ usage:
     source_add: "Add usage item"
     source_edit: "Edit usage item"
     source_remove: "Delete this usage item?"
+pipelines:
+  error:
+    default_held: "The default pipeline cannot be deleted. Make another pipeline the default first."
+    exists: "A pipeline with this name already exists."
+    in_use: "A job is running on this pipeline, so it cannot be deleted."
+    invalid: "The pipeline cannot be saved. The marked nodes and wires show where it is wrong."
+    missing: "This pipeline no longer exists."
+    unanswered: "The job service did not answer, so this could not be checked. Try again in a moment."
 job:
   error:
     action_wrong: "This route doesn't accept that action."
