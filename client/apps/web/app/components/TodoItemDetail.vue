@@ -32,20 +32,10 @@
           <!-- The title takes the row's width and wraps onto as many lines as it needs; the buttons hold to the row's
                top, so the close mark stays at the head's top right corner however tall the title grows. -->
           <div class="flex min-w-0 items-start gap-2" data-item-top>
-            <!-- The close mark is first in the source, so the dialog opens with the focus on it rather than on a field
-                 of the box, and the row's last place puts it at the right end. -->
-            <UTooltip :text="$t('common.action.close')">
-              <UButton
-                size="sm"
-                color="neutral"
-                variant="ghost"
-                icon="i-material-symbols-close"
-                class="order-last shrink-0"
-                :aria-label="$t('common.action.close')"
-                data-item-close
-                @click="void closeGuard.leave()"
-              />
-            </UTooltip>
+            <!-- First in the source so the dialog opens with the focus on the close, which the row puts at its right end. -->
+            <span class="order-last inline-flex shrink-0">
+              <ShellClose size="sm" data-item-close @close="void closeGuard.leave()" />
+            </span>
 
             <!-- The title a job filed in a worker's language is read in the reader's own, its line over the number and
                  the title putting the title as filed back (docs/web.md, 「The original, and its translation in its

@@ -195,6 +195,38 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
     }
   }, TEST_MS);
 
+  test("closes the item a link in it opened on the framing window at one Escape", async () => {
+    const page = await signedIn(DESK);
+
+    await page.route(new RegExp(`/api/rooms/${CHAT}/messages(\\?|$)`), (route) =>
+      route.fulfill({ json: { messages: [{ ...LINE, text: `Job#${ITEM}` }], judgements: [], hasMore: false } })
+    );
+    await page.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: LINKED }));
+
+    try {
+      await page.goto(`${origin}/screen-a?tabs=on`);
+      await page.getByRole("tab", { name: "own" }).filter({ visible: true }).waitFor({ timeout: 30_000 });
+      await page.evaluate((src) => {
+        const frame = document.body.appendChild(document.createElement("iframe"));
+        frame.id = "room";
+        frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:1;border:0";
+        frame.src = src;
+      }, `${origin}/rooms/${CHAT}?embed=1`);
+
+      const link = page.frameLocator("#room").locator(`a[data-todo="${ITEM}"]`);
+
+      await link.waitFor();
+      await stood(page.frames().find((one) => one.url().includes("embed=1"))!);
+      await link.click();
+      // The dialog's own arrival on the close is the state one Escape has to answer from.
+      await page.waitForFunction(() => document.activeElement?.hasAttribute("data-item-close"));
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "detached" });
+    } finally {
+      await page.close();
+    }
+  }, TEST_MS);
+
   test("goes to another embedded address in place when the framing window says, and on no other word", async () => {
     const page = await signedIn(PHONE);
     const other = `/rooms/${CHAT + 1}?embed=1`;

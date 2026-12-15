@@ -537,7 +537,7 @@ describe("the detail of a row", () => {
     expect(detailTemplate).toContain(`<TranslatedText :text="openedItem?.title ?? ''">`);
     expect(detailTemplate).toContain("data-item-title>{{ text }}</h2>");
     // The way out goes through the dialog's close guard, which asks while the raising form holds anything.
-    expect(tagOf(`:aria-label="$t('common.action.close')"`, detailTemplate)).toContain("@click=\"void closeGuard.leave()\"");
+    expect(tagOf("<ShellClose", detailTemplate)).toContain("@close=\"void closeGuard.leave()\"");
   });
 
   // A set-aside row opens like any other: its dialog is where it is thrown away or let back into
