@@ -44,15 +44,18 @@ const receiver = standIn("RECEIVER", (one) => {
 });
 
 let reachable = true;
+// Whether the host has dropped the call a cancel names since it listed it.
+let forgotten = false;
 
 const pocket = standIn(
   "POCKET",
   (one) => {
     if (!reachable) return answer({ code: "failed", error: "down" }, 500);
+    if (one.method === "POST" && forgotten) return answer({ code: "not-found", error: "no such call" }, 404);
     if (one.method === "POST" && one.path === "/uses/early/cancel") return answer({ ...KEPT[1], state: "cancelled" });
     if (one.method === "POST" && one.path === "/uses/late/cancel") return answer({ ...KEPT[0], state: "completed" });
 
-    return one.path.startsWith("/uses?") ? answer({ items: KEPT }) : answer({ code: "not-found", error: "no route" }, 404);
+    return one.path.startsWith("/uses?") ? answer({ items: KEPT }) : answer({ code: "no-route", error: "no route" }, 404);
   },
   { headers: true }
 );
@@ -247,6 +250,27 @@ describe("a line's stop", () => {
 
   test("says nothing ended where the call had already ended", async () => {
     expect((await asked(stop, { params: params("late") })).answer).toEqual({ ended: [] });
+  });
+
+  test("says the stop failed where the tool host serves no cancel", async () => {
+    pocket.asked.length = 0;
+
+    const refused = await asked(stop, { params: params("plain") });
+
+    expect(pocket.asked.at(-1)).toMatchObject({ method: "POST", path: "/uses/plain/cancel" });
+    expect([refused.status, refused.message]).toEqual([502, wording("room.error.background_stop_failed")]);
+  });
+
+  test("says a call is gone where the tool host holds it no more", async () => {
+    forgotten = true;
+
+    try {
+      const refused = await asked(stop, { params: params("early") });
+
+      expect([refused.status, refused.message]).toEqual([404, wording("room.error.background_gone")]);
+    } finally {
+      forgotten = false;
+    }
   });
 
   test("stops background work through the agency's verb, the asked task first and its program's others after it", async () => {

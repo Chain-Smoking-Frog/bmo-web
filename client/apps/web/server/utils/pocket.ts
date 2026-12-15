@@ -98,7 +98,8 @@ export function backgroundCall(call: unknown, room: number, ownersChat: number |
 }
 
 /** Cancels one running call on the console face, the agent that set it woken with the cancel as with any end: the
- * call in what ended, or nothing where it had already ended. An id the tool host does not hold is refused 404. */
+ * call in what ended, or nothing where it had already ended. Only the tool host's `not-found` says it holds no such call;
+ * any other refusal, a route it does not serve among them, is a stop that failed. */
 export async function cancelCall(call: BackgroundCall, reason: string, reader: SignedIn): Promise<BackgroundStopped> {
   const unit = unitAt("POCKET");
 
@@ -111,11 +112,14 @@ export async function cancelCall(call: BackgroundCall, reason: string, reader: S
   }).catch(() => null);
 
   if (answered === null) throw fail(503, wording(CONTROL_UNREACHABLE));
-  if (answered.status === 404) throw fail(404, wording("room.error.background_gone"));
+
+  const body: unknown = await answered.json().catch(() => null);
+  const kept = typeof body === "object" && body !== null ? body : {};
+
+  if (answered.status === 404 && field(kept, "code") === "not-found") throw fail(404, wording("room.error.background_gone"));
   if (!answered.ok) throw fail(502, wording("room.error.background_stop_failed"));
 
-  const kept: unknown = await answered.json().catch(() => null);
-  const cancelled = typeof kept === "object" && kept !== null && Reflect.get(kept, "state") === "cancelled";
+  const cancelled = field(kept, "state") === "cancelled";
 
   return { ended: cancelled ? [{ id: call.id, kind: call.kind, tool: call.tool, note: call.note }] : [] };
 }
