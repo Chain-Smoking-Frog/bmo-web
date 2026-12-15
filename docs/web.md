@@ -5364,6 +5364,9 @@ Four bounds keep it from growing forever.
     whose chat service named no emoji and kept no file keeps its mark in a bubble.
   - A sticker kept as a file stands as one whatever it is named; only a custom emoji's picture, which its words
     draw in place, stands among the words instead. Where the message kept several, the last stands.
+  - An inline emoticon a chat service named in `metadata.emoticons` (`offset`, `length` and `file` over the metadata's
+    words) is read as a custom emoji is: the `emoji-` file of that exact name stands over its stretch of the words,
+    under the same order, overlap and length guards, and is never the message's sticker.
   - A sticker a provider handed over as a picture stands the same way: the receiver keeps it as the message's
     picture and marks the message a sticker (its `docs/pictures.md`, 「Pictures received」), and the room screen
     draws that picture in the sticker's box rather than as a photo. Its mark, `[<sticker word>]` or

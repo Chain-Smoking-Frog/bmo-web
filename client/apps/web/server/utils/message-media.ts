@@ -9,9 +9,9 @@ import type { ExactMessageId, MediaShape, MessageAttachment, TelegramExpression,
 
 // What a message carried, as the room screen draws it: its files, each with its size and type and whether it can be
 // received, and its words read over the metadata the chat service handed over beside it (the receiver's
-// `docs/boundary-api.md`, 「Reading a room」 and 「A message's files and picture」): the custom emoji they drew and
-// the formatting entities they were sent with, each placed on the same base where the metadata's words end the
-// stored ones. The browser sees no file's path and nothing of the chat service's own identifiers.
+// `docs/boundary-api.md`, 「Reading a room」 and 「A message's files and picture」): the custom emoji and inline
+// emoticons they drew and the formatting entities they were sent with, each placed on the same base where the
+// metadata's words end the stored ones. The browser sees no file's path and nothing of the chat service's own identifiers.
 
 // The kinds of file a message's line stands, in the order its files stand.
 const ATTACHED: readonly string[] = ["audio", "video", "animation", "document", "sticker"];
@@ -150,16 +150,48 @@ function stickerEmojiOf(metadata: Record<string, unknown> | null): string | null
 
 // The metadata's own words and where they stand in the stored ones: the room's line may carry marks before them,
 // so every offset of the metadata runs from the head of the stored words on this base. Null where the metadata
-// holds no words the stored ones end with.
+// holds no words the stored ones end with, or neither entities nor emoticons beside them.
 function metadataWords(text: string, metadata: Record<string, unknown> | null): { words: string; base: number } | null {
   const raw = metadata?.text;
   const base = typeof raw === "string" && raw.length > 0 && text.endsWith(raw) ? text.length - raw.length : -1;
 
-  return base < 0 || typeof raw !== "string" || !Array.isArray(metadata?.entities) ? null : { words: raw, base };
+  return base < 0 || typeof raw !== "string" || !(Array.isArray(metadata?.entities) || Array.isArray(metadata?.emoticons))
+    ? null
+    : { words: raw, base };
 }
 
-// The custom emoji a message's words drew, each over the stretch of the words it stands for. They are paired only
-// with the words the chat service handed over as they were, since the room's line may carry marks before them.
+// One stretch of the words a picture stands for, and how the picture is found among the message's files: a custom
+// emoji by its number, an inline emoticon by its exact file name.
+interface Drawn {
+  offset: number;
+  length: number;
+  names: (file: string) => boolean;
+}
+
+function drawnOf(metadata: Record<string, unknown> | null): Drawn[] {
+  const drawn: Drawn[] = [];
+
+  for (const entity of Array.isArray(metadata?.entities) ? (metadata.entities as Record<string, unknown>[]) : []) {
+    const emoji = typeof entity.custom_emoji_id === "string" ? entity.custom_emoji_id : "";
+
+    if (entity.type === "custom_emoji" && /^\d+$/.test(emoji)) {
+      drawn.push({ offset: Number(entity.offset), length: Number(entity.length), names: (file) => file.startsWith(`${EXPRESSION_NAME}${emoji}.`) });
+    }
+  }
+
+  for (const emoticon of Array.isArray(metadata?.emoticons) ? (metadata.emoticons as Record<string, unknown>[]) : []) {
+    const file = emoticon.file;
+
+    if (typeof file === "string" && file.startsWith(EXPRESSION_NAME)) {
+      drawn.push({ offset: Number(emoticon.offset), length: Number(emoticon.length), names: (name) => name === file });
+    }
+  }
+
+  return drawn;
+}
+
+// The pictures a message's words drew in place, each over the stretch of the words it stands for. They are paired
+// only with the words the chat service handed over as they were, since the room's line may carry marks before them.
 function expressionsOf(text: string, metadata: Record<string, unknown> | null, assets: readonly Asset[]): TelegramExpression[] {
   const held = metadataWords(text, metadata);
 
@@ -169,14 +201,10 @@ function expressionsOf(text: string, metadata: Record<string, unknown> | null, a
   const expressions: TelegramExpression[] = [];
   let end = 0;
 
-  for (const entity of [...(metadata?.entities as Record<string, unknown>[])].sort((a, b) => Number(a.offset) - Number(b.offset))) {
-    const { offset, length } = entity as { offset: number; length: number };
-    const emoji = typeof entity.custom_emoji_id === "string" ? entity.custom_emoji_id : "";
+  for (const { offset, length, names } of drawnOf(metadata).sort((a, b) => a.offset - b.offset)) {
+    if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(length) || offset < end || length <= 0 || offset + length > words.length) continue;
 
-    if (entity.type !== "custom_emoji" || !/^\d+$/.test(emoji) || !Number.isSafeInteger(offset) || !Number.isSafeInteger(length) ||
-      offset < end || length <= 0 || offset + length > words.length) continue;
-
-    const asset = assets.find((one) => one.file.name.startsWith(`${EXPRESSION_NAME}${emoji}.`));
+    const asset = assets.find((one) => names(one.file.name));
 
     if (asset?.attachment.available === true) {
       expressions.push({ offset: base + offset, length, attachment: asset.attachment });
@@ -214,7 +242,7 @@ function formatsOf(text: string, metadata: Record<string, unknown> | null): Tele
   const { words, base } = held;
   const formats: TelegramFormat[] = [];
 
-  for (const entity of metadata?.entities as Record<string, unknown>[]) {
+  for (const entity of Array.isArray(metadata?.entities) ? (metadata.entities as Record<string, unknown>[]) : []) {
     const kind = FORMAT_KINDS[String(entity.type) as string];
     const { offset, length } = entity as { offset: number; length: number };
 

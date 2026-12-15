@@ -94,7 +94,9 @@ const drawn = [
   // A sticker another chat service kept as a file under a name of its own, with no metadata, and one it handed over as
   // the message's picture under the sticker kind.
   message(8, { room: -8, text: "[Sticker]", kind: "sticker", files: [{ kind: "sticker", source: "item-1.emot_001.gif", storedPath: "/kept/g.gif", summary: null, collectedAt: 5 }] }),
-  message(9, { room: -8, text: "[Sticker]", kind: "sticker", imagePath: "/kept/9.webp" })
+  message(9, { room: -8, text: "[Sticker]", kind: "sticker", imagePath: "/kept/9.webp" }),
+  // Two inline emoticons of one line, kept as one file, named by the metadata's emoticons.
+  message(10, { room: -8, text: "(deco)(deco)", files: [{ kind: "sticker", source: "emoji-77.emot_002.png", storedPath: "/kept/d.png", summary: null, collectedAt: 6 }] })
 ];
 // Words said on this side that a chat service did not take, as the receiver answers them, its own sentence beside the code,
 // and words it took.
@@ -252,6 +254,20 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === "/rooms/-8/messages/8/files") return answer({ items: [keptFile(0, "sticker", "item-1.emot_001.gif", null, 70)], more: false });
   if (path === "/rooms/-8/messages/8/metadata") return answer({ metadata: null });
   if (path === "/rooms/-8/messages/9/metadata") return answer({ metadata: null });
+  if (path === "/rooms/-8/messages/10/files") return answer({ items: [keptFile(0, "sticker", "emoji-77.emot_002.png", "image/png", 30)], more: false });
+  if (path === "/rooms/-8/messages/10/metadata") {
+    return answer({
+      metadata: {
+        text: "(deco)(deco)",
+        emoticons: [
+          { offset: 6, length: 6, file: "emoji-77.emot_002.png", name: "deco" },
+          { offset: 0, length: 6, file: "emoji-77.emot_002.png", name: "deco" },
+          { offset: 3, length: 6, file: "emoji-77.emot_002.png", name: "deco" },
+          { offset: 0, length: 6, file: "emoji-99.png", name: "other" }
+        ]
+      }
+    });
+  }
   if (path === "/rooms/-8/messages/7/files") return answer({ code: "upstream-failed", error: "the store did not answer" }, 503);
   if (path === "/rooms/-8/answerers") return answer({ default: "", voice: "", items: [], more: false });
   // A room answered in the owner's own account: the voice agent's number there is the owner's.
@@ -715,6 +731,15 @@ describe("a page of a room", () => {
     // record keeps under the sticker kind says so.
     expect(other!.attachments).toEqual([{ id: 0, kind: "sticker", name: "item-1.emot_001.gif", bytes: 70, type: "image/gif", available: true }]);
     expect([shown!.sticker, other!.sticker, pictured!.sticker]).toEqual([undefined, true, true]);
+  });
+
+  test("draws an inline emoticon over each occurrence of its name, with no sticker of the message", async () => {
+    const [, , , , inline] = (await readMessagePage(-8, null, 100)).messages;
+    const emoticon = { id: 0, kind: "sticker" as const, name: "emoji-77.emot_002.png", bytes: 30, type: "image/png", available: true };
+
+    expect(inline!.expressions).toEqual([{ offset: 0, length: 6, attachment: emoticon }, { offset: 6, length: 6, attachment: emoticon }]);
+    expect(inline!.attachments).toEqual([]);
+    expect(inline!.sticker).toBeUndefined();
   });
 
   test("a thinking message is told by the kind the record names, and carries no voice briefing chip", async () => {
