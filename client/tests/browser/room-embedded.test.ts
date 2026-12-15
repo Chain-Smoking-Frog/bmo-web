@@ -105,7 +105,7 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
       await framing(page, `/rooms/${CHAT}?embed=1&back=1`);
       await page.evaluate(() =>
         window.addEventListener("message", (event) => {
-          if (event.source === document.querySelector("iframe")?.contentWindow && event.origin === window.location.origin) Reflect.set(window, "handed", event.data);
+          if (event.source === document.querySelector("iframe")?.contentWindow && event.origin === window.location.origin && event.data?.kind === "bmo-room-back") Reflect.set(window, "handed", event.data);
         })
       );
 
@@ -240,6 +240,41 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
       // The window's own `told` outlives the move, so no new document was loaded.
       expect(await frame.evaluate(() => Reflect.get(window, "told"))).toEqual([other]);
       expect(await frame.evaluate(() => history.length)).toBe(steps);
+    } finally {
+      await page.close();
+    }
+  }, TEST_MS);
+
+  test("says once it takes a move, and a move to another query of the same room is read anew", async () => {
+    const page = await signedIn(PHONE);
+
+    try {
+      await page.goto(`${origin}/api/health`);
+      await page.setContent(`<iframe id="room" style="width:100%;height:100vh;border:0"></iframe>`);
+      // The move is posted the moment the page says it listens.
+      await page.evaluate(([src, path]) => {
+        const frame = document.querySelector("iframe")!;
+
+        window.addEventListener("message", (event) => {
+          if (event.source !== frame.contentWindow || event.origin !== window.location.origin || event.data?.kind !== "bmo-embed-ready") return;
+          frame.contentWindow!.postMessage({ kind: "bmo-embed-go", path }, window.location.origin);
+        });
+        frame.src = src!;
+      }, [`${origin}/rooms/${CHAT}?embed=1`, `/rooms/${CHAT}?embed=1&back=1&color=teal`]);
+
+      const room = page.frameLocator("#room");
+
+      await room.locator("[data-room-back]").waitFor();
+
+      const drawn = await room.locator('[data-room-mark] [data-slot="fallback"]').locator("..").evaluate((face: HTMLElement) => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.backgroundColor = "var(--color-teal-700)";
+        const teal = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { teal, circle: getComputedStyle(face).backgroundColor };
+      });
+
+      expect(drawn.circle).toBe(drawn.teal);
     } finally {
       await page.close();
     }

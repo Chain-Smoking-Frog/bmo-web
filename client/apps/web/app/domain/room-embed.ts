@@ -11,6 +11,9 @@ export const TODO_MESSAGE = "bmo-todo-open";
 /** The message the framing window moves an embedded page with (docs/web.md, 「A room embedded」). */
 export const EMBED_GO_MESSAGE = "bmo-embed-go";
 
+/** The message an embedded page tells the framing window with once it takes such a move (the same section). */
+export const EMBED_READY_MESSAGE = "bmo-embed-ready";
+
 function set(value: unknown): boolean {
   return value === "1" || (Array.isArray(value) && value.includes("1"));
 }

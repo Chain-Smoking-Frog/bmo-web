@@ -13,7 +13,7 @@ import { useRoute, useRouter } from "vue-router";
 import { SCREEN_FRAME } from "bmo-ui/app/domain/screen";
 import { useBundleArea } from "../domain/console-screens";
 import { itemLinkAt, itemLinkId } from "../domain/item-tips";
-import { EMBED_GO_MESSAGE, TODO_MESSAGE, asksEmbedded } from "../domain/room-embed";
+import { EMBED_GO_MESSAGE, EMBED_READY_MESSAGE, TODO_MESSAGE, asksEmbedded } from "../domain/room-embed";
 import { SIDEBAR_GROUP } from "../domain/sidebar-width";
 import { SHARE_MESSAGE, sharePage } from "../domain/side-panel";
 import { provideConsoleFramed, provideConsoleTitleBar } from "../domain/title-bar";
@@ -39,7 +39,11 @@ function go(event: MessageEvent): void {
   if (asksEmbedded(router.resolve(path).query.embed)) void router.replace(path);
 }
 
-onMounted(() => window.addEventListener("message", go));
+// The frame's `load` comes before the app stands, so the framing window waits for this word to move the page.
+onMounted(() => {
+  window.addEventListener("message", go);
+  if (window.parent !== window) window.parent.postMessage({ kind: EMBED_READY_MESSAGE }, window.location.origin);
+});
 onBeforeUnmount(() => window.removeEventListener("message", go));
 
 // A press on an item link hands the item to the console framing the page. A press on a link to another console page

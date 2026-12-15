@@ -648,9 +648,10 @@ const accessReady = useSectionAccessReady();
 
 const chatId = Number(route.params.chatId);
 const embedded = asksEmbedded(route.query.embed);
-const backAsked = embedded && asksBack(route.query.back);
+// Read anew as they change: the framing window moves the page to another query of the same room.
+const backAsked = computed(() => embedded && asksBack(route.query.back));
 // The hue the framing screen keeps for this room's letter face (docs/web.md, 「A room embedded」).
-const handedHue = embedded ? hueNamed(route.query.color) : undefined;
+const handedHue = computed(() => (embedded ? hueNamed(route.query.color) : undefined));
 
 function handBack(): void {
   window.parent.postMessage({ kind: ROOM_BACK_MESSAGE }, window.location.origin);
@@ -1091,7 +1092,7 @@ const title = computed<string>(() => shownRoom.value?.title ?? (headInitial.valu
 // The pictures the reader sees, every chat agent's face laid in (docs/web.md, 「Profile photos」).
 const avatars = useAgentAvatars();
 const roomAgent = computed<string | null>(() => shownRoom.value?.agent ?? null);
-const roomAvatar = computed(() => roomFace(avatars.value, { chatId, title: title.value, agent: roomAgent.value }, handedHue));
+const roomAvatar = computed(() => roomFace(avatars.value, { chatId, title: title.value, agent: roomAgent.value }, handedHue.value));
 // The room's people's presence, on the head's picture and in words (docs/web.md, 「Presence and typing」).
 const presenceHeld = usePresence();
 const { now: presenceNow } = useNowSeconds(60_000);

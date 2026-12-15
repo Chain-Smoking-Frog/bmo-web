@@ -441,6 +441,8 @@ console page. No answer says which framework drew it. Strict transport is the re
 - **The framer moves an embedded page in place** by posting it `{ kind: "bmo-embed-go", path }` from the console's
   own origin, `path` a console address under the base path, as the router takes it. The page goes there in the
   same document, adding no history step. Any other sender, and an address not asked with `embed=1`, is ignored.
+  Once it takes such a move, the page posts `{ kind: "bmo-embed-ready" }` to the window framing it; a move posted
+  before that is lost, the frame's `load` coming before the app stands.
 - **The framer may name the room's colour.** Asked with `color=` one of `red`, `orange`, `amber`, `emerald`, `teal`,
   `sky`, `violet` or `pink`, the head's letter face stands on that face tone rather than the one the room's number
   draws; a picture and an agent's face stand as they do.
