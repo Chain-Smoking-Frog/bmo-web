@@ -31,6 +31,12 @@ export interface PipelineDraft {
   edges: FlowEdge[];
 }
 
+/** What the screen has chosen: a node by its key, a wire by its id. */
+export interface PipelineSelection {
+  kind: "node" | "edge";
+  id: string;
+}
+
 export type Positions = Record<string, Point>;
 
 /** The id of the one input port every node has, on its left. */
