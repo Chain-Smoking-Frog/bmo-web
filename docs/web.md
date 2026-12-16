@@ -1446,9 +1446,10 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   endpoint account — carries it as a row of its own: 「잔액」 and the amount in its currency, with no word of when it was read. A balance that carries a request allowance (the agency's `docs/usage-windows.md`, 「Balances」) stands
   one more row under it: what the allowance covers in the pack's words for it, 「무료 모델 요청」 for
   `free-models` and 「하루 요청」 for one the pack has no word for or that covers every request, and how many
-  are left of the day's ceiling, 「988 / 1,000 남음」, with a bar of that share. A provider that is switched on and keeps a balance on
+  are left of the day's ceiling, 「988 / 1,000 남음」, with a bar of that share. For an administrator, a provider that is switched on and keeps a balance on
   its own road stands as a group of its own after the accounts, under the agency's label for it, with that
-  balance and its allowance, unless it is the slot the chat runs on, which stands first already. An account
+  balance and its allowance, even when the chat runs on it: the slot the panel reads first is the administrator's own
+  login. An account
   whose windows and balance the agency states none of says so in one line rather than
   standing a figure, and with no account registered and no slot named the panel says there is no
   account. No tally of tokens by model, gate or user and no list of saved sessions stands in it.
@@ -1463,9 +1464,11 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   reader owns, and nothing of the platform's or of another person's, with no exception for the administrator. So
   the bar names the first of the reader's own logins, the one their work goes out on first, with its session and
   weekly windows, and the panel holds a group for each of their logins; no slot of the platform's, no other account,
-  no road's balance and no worker's spend stand in it. A reader who holds no login reads no figure but their own
-  usage items. For the administrator the view carries the platform's supply apart — the slot the chat runs on, the
-  roads and every account, as the bullets above read them — and only the platform's screens (플랫폼 계정, 공급자) show it.
+  no worker's spend and, for a member, no road's balance stand in it. An administrator's panel adds the platform's
+  providers that keep a balance on their own road after their own logins, as the bullet above reads them. A reader
+  who holds no login reads no figure but their own usage items. For the administrator the view carries the platform's
+  supply apart — the slot the chat runs on, the roads and every account, as the bullets above read them — and only
+  the platform's screens (플랫폼 계정, 공급자) read its slot and accounts there.
 - **A person's own usage items stand under the accounts, for every reader.** A usage item is an address the person
   added that answers usage in the agency's fixed form (the agency's `docs/usage-sources.md`); the platform knows no
   service behind it. Each stands as a group under its name, in the order added: every meter its last reading states

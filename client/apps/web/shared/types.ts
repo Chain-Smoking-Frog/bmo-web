@@ -2094,11 +2094,12 @@ export interface PlatformUsage {
 }
 
 // What the reader's own usage is: the logins the relations answer them owner of and nothing of anyone else's, an
-// administrator's the same, with the platform's supply apart for the administrator's platform screens.
+// administrator's adding the platform's roads that keep a balance, with the platform's supply apart for the
+// administrator's platform screens.
 export interface UsageView {
   // The first of the reader's own logins, the slot their own work goes out on; null where they hold none.
   active: ActiveUsage | null;
-  // The reader's own roads that keep a balance; none, since a road is the platform's.
+  // For an administrator, each provider's own road on the platform that keeps a balance; none for anyone else.
   roads: RoadUsage[];
   // The reader's own logins, in the order the agency lists them.
   accounts: AccountUsage[];

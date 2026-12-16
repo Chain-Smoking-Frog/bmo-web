@@ -65,15 +65,22 @@ const agency = standIn("AGENCY", (call) => {
     });
   }
 
-  // Every provider the answers stand on, under its label; none keeps a balance of its own road.
+  // Every provider the answers stand on, under its label; provider-y keeps a balance on its own road.
   if (call.path.startsWith("/providers")) {
     return answer({
-      items: [
-        { name: "provider-x", enabled: true, label: "Provider X" },
-        { name: "provider-y", enabled: true, label: "Provider Y" },
-        { name: "provider-z", enabled: true, label: "Provider Z" },
-        { name: "claude-code", enabled: true, label: "Claude Code" }
-      ]
+      items: empty
+        ? []
+        : [
+            { name: "provider-x", enabled: true, label: "Provider X" },
+            {
+              name: "provider-y",
+              enabled: true,
+              label: "Provider Y",
+              quota: { balance: 12.5, currency: "USD", balanceSeenAt: 1_700_000_000, requests: null }
+            },
+            { name: "provider-z", enabled: true, label: "Provider Z" },
+            { name: "claude-code", enabled: true, label: "Claude Code" }
+          ]
     });
   }
 
@@ -108,24 +115,43 @@ const WEEK_B = {
   unsplitTokens: 50
 };
 
+// The road provider-y keeps a balance on, as the agency's provider list answers it.
+const ROAD_Y = { provider: "provider-y", label: "Provider Y", balance: { amount: 12.5, currency: "USD", seenAt: 1_700_000_000, requests: null } };
+
 describe("the usage view", () => {
-  // The administrator's own part is their own logins alone, as every person's is: no login of the platform's or of
-  // another person's stands in it, and the platform's supply stands apart for the platform screens.
-  test("stands the administrator's own logins alone, and the platform's slot and every account apart", async () => {
+  // The administrator's own logins stand alone, as every person's do, and their panel adds the provider roads that
+  // keep a balance; the platform's slot and every account stand apart for the platform screens.
+  test("stands the administrator's own logins alone, adds the roads that keep a balance, and the platform's slot and every account apart", async () => {
     empty = false;
 
     const view = (await asked(handler, {})).answer;
 
     expect(view?.accounts.map((one) => one.id)).toEqual(["own"]);
     expect(view).toMatchObject({
-      roads: [],
+      roads: [ROAD_Y],
       contexts: [],
       platform: {
         active: { provider: "provider-x", label: "Provider X", account: null, accountName: null, logins: 0, session: null, week: null, balance: null },
-        roads: [],
+        roads: [ROAD_Y],
         accounts: [{ id: "a", name: "Account A", provider: "claude-code", label: "Claude Code", session: null, week: null, balance: null }]
       }
     });
+  });
+
+  // The panel's first slot is the administrator's own login, so a balance provider is no slot of the panel's and
+  // stays in the administrator's roads even when the chat runs on it.
+  test("keeps a balance provider in the administrator's roads even when the chat runs on it", async () => {
+    empty = false;
+    chatProvider = "provider-y";
+
+    try {
+      const view = (await asked(handler, {})).answer;
+
+      expect(view?.roads).toEqual([ROAD_Y]);
+      expect(view?.platform?.roads).toEqual([]);
+    } finally {
+      chatProvider = "provider-x";
+    }
   });
 
   test("reads each checkout's week apart into the four kinds, with what the rest spent whole", async () => {
