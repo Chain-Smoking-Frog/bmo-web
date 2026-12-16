@@ -1,8 +1,7 @@
 // How a message the owner sends rises out of the input bar into its place (docs/web.md, 「What
-// arrives comes in at the end」): a bubble moving to its place, and for an answer settling a box changing
-// size as it moves, so it takes the shared length both take and the easing an arrival takes. Both are
-// the page's own motion tokens, read off the page as it runs rather than written here, so the flight
-// moves with the rest of the console.
+// arrives comes in at the end」): a bubble moving to its place, so it takes the shared length an
+// arrival takes and the easing an arrival takes. Both are the page's own motion tokens, read off the
+// page as it runs rather than written here, so the flight moves with the rest of the console.
 
 export interface FlightTiming {
   duration: number;
@@ -133,26 +132,6 @@ export function riseOutOf(bubble: HTMLElement, origin: Point, timing: FlightTimi
   return fly(bubble, (now, inset) => riseStart(origin, now, inset), timing, follow);
 }
 
-// The box a bubble settles from, riding with the list: the row it takes the place of stood at `from`
-// against the bubble standing at `first`, and stands the same way against wherever the bubble stands
-// now. Its first part starts where it stands in the bubble, measured from that box's corner, so the
-// words only move with the box and the ground grows round them.
-export function settleStart(from: Rect, first: Rect, now: Rect, inset: Point): RiseStart {
-  const box = { left: from.left + now.left - first.left, top: from.top + now.top - first.top, width: from.width, height: from.height };
-
-  return { box, origin: { x: box.left + inset.x, y: box.top + inset.y } };
-}
-
-// An answer settling into the place of the turn that was running for it (docs/web.md, the room screen's section on what is
-// being done now): the same flight as the owner's rise, but its ground growing from the box the turn's words stood
-// in, on no ground of their own, to the answer's bubble. The list may glide while it settles, so the
-// box it grows from rides along with the bubble.
-export function settleInto(bubble: HTMLElement, from: Rect, timing: FlightTiming): Promise<void> {
-  const first = bubble.getBoundingClientRect();
-
-  return fly(bubble, (now, inset) => settleStart(from, first, now, inset), timing, () => null);
-}
-
 // The layer a flight is drawn in: the one the list the bubble stands in marks as its own, an isolated
 // stacking context of the list's. The flight is appended last in it and carries no number, so it
 // paints over the rows and under whatever the list itself lays over them, and the list's whole layer —
@@ -172,10 +151,10 @@ export function flightLayer(bubble: HTMLElement): HTMLElement {
 
 // One flight: the ground grows and the contents move from where `startAt` says they began, against
 // where the bubble stands this frame. Both stand at the layer's corner and are moved by `transform`
-// alone, each on a layer of its own from the start, so a frame lays nothing out: only a ground that
-// grows — an answer settling into a box of another size — is given its new size, and a rise's never
-// changes. The clock starts at the first frame drawn rather than when the flight is laid down, so the
-// work of the moment it begins — the sending, the list taking the new row — never eats its start.
+// alone, each on a layer of its own from the start, so a frame lays nothing out: only a ground whose
+// size changes is given its new size, and a rise's never changes. The clock starts at the first frame
+// drawn rather than when the flight is laid down, so the work of the moment it begins — the sending,
+// the list taking the new row — never eats its start.
 // A bubble gone from the page hands the flight to the one `follow` names in its place, hidden as it
 // was, and with none the flight ends at that frame.
 function fly(bubble: HTMLElement, startAt: (now: Rect, inset: Point) => RiseStart, timing: FlightTiming, follow: () => HTMLElement | null): Promise<void> {

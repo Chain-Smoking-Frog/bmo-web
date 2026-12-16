@@ -482,24 +482,12 @@ question:
 room:
   status:
     agent_listening: "{subject} 듣는 중"
-    agent_tool: "{subject} 툴 사용 중"
-    agent_tool_named: "{subject} {tool} 사용 중"
-    agent_waiting_engine: "{subject} 같은 모델을 쓰는 Job이 끝나기를 기다리는 중"
     situation_loading: 상황 노트 불러오는 중…
     situation_none: 상황 노트 없음
     background_output_loading: "출력 불러오는 중…"
-    agent_waiting_engine_item: "{subject} 같은 모델을 쓰는 #{item} Job이 끝나기를 기다리는 중"
-    agent_writing: "{subject} 답을 쓰는 중"
-    step_tool: 툴 사용 중
-    step_tool_named: "{tool} 사용 중"
-    step_waiting: 같은 모델을 쓰는 Job이 끝나기를 기다리는 중
-    step_waiting_item: "같은 모델을 쓰는 #{item} Job이 끝나기를 기다리는 중"
-    step_writing: 답을 쓰는 중
     chat_enabled: 채팅 활성화
     checking: 보냈는지 확인하는 중
-    draft_writing: 메시지 작성 중
     earlier_loading: 이전 대화를 불러오는 중…
-    failed: 실패
     find_count: "{at}/{n}"
     find_loaded_only: 불러온 메시지에서만 찾음
     find_none: 찾은 메시지 없음
@@ -518,10 +506,7 @@ room:
     outcome_run_cut: "{name}의 실행이 중단되었습니다. 이어서 진행합니다."
     outcome_run_stopped: "{name}의 실행을 중지했습니다."
     outcome_waited: "{subject} 메시지가 더 이어질 것 같아 기다렸습니다."
-    received_both: "메시지 {messages}개 · 조용한 지시 {instructions}개 받음"
-    received_instructions: "조용한 지시 {instructions}개 받음"
     read: "{n}명 읽음"
-    received_messages: "메시지 {messages}개 받음"
     removal_loading: 삭제할 기록을 불러오는 중…
     room_loading: 방 불러오는 중…
     selected_count: "{n}개 선택됨"
@@ -544,9 +529,6 @@ room:
     room_add_no_match: 찾는 이름이 없습니다.
     room_add_people_loading: "{service}에서 찾는 중"
     room_add_no_people: "{service}에서도 찾은 사람이 없습니다."
-    step_stage: "{name} 단계 확인 중"
-    step_arrived: 도착한 메시지 확인 중
-    step_audit: 호칭 확인 중
     quote_no_note: 덧붙인 말 없음
     quote_choose_words: 인용할 부분을 골라 주세요.
   error:

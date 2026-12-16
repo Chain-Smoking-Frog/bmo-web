@@ -274,10 +274,9 @@
           :class="{ invisible: !opened }"
           :ui="{ root: 'px-0 gap-0' }"
         >
-          <!-- Each day, as its senders' runs. Each turn still running is a row of its speaker's
-               run at the foot, in the day its answer will be dated, drawn by the very component the
-               messages are drawn by: it stands where its own answer will stand, because that is one
-               and the same place. It rises in as any row arriving at the end does. -->
+          <!-- Each day, as its senders' runs. The chat agent's listening row stands at the foot of
+               its run, drawn by the very component the messages are drawn by. It rises in as any row
+               arriving at the end does. -->
           <template v-for="entry in dayRuns" :key="entry.key">
             <!-- The date mark holds to the top under the top bar: the conversation's own top padding
                  is the bar's room, which what holds to the top already keeps clear of, and it steps
@@ -495,7 +494,7 @@ import { attachmentBody } from "~/domain/attachments";
 import { roomFace, useAgentAvatars } from "~/domain/agent-face";
 import { hueNamed } from "~/domain/avatars";
 import { followBottom } from "~/domain/bottom";
-import { flightTiming, riseOutOf, settleInto } from "~/domain/flight";
+import { flightTiming, riseOutOf } from "~/domain/flight";
 import { measurePicture, messagePicture, releaseStandIn, rememberShape, shapeOf, standIn } from "~/domain/picture-shapes";
 import { readsFromFirstLine } from "~/domain/first-line";
 import { loadMarkdownRenderer } from "~/domain/markdown-load";
@@ -564,9 +563,7 @@ import {
   runItem,
   runPlace,
   senderRuns,
-  settledAnswers,
   turnAnswer,
-  useHandOver,
   useRoomFeed,
   withLives,
   wordsWrap
@@ -589,11 +586,11 @@ import type { RoomInfoTab } from "~/domain/room-info";
 import type { RunState } from "~/domain/events";
 import type { LandedPicture, OutboxItem, SendOutcome } from "~/domain/outbox";
 import type { PassageQuote } from "~/domain/passage-quotes";
-import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker, StoodTurn } from "~/domain/room";
+import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker } from "~/domain/room";
 import type { MentionAgent, MentionPerson } from "~/domain/mentions";
 import type { ComposerTray } from "~/domain/room-move";
 import type { AttachLimits, MessageAct, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomHead, RoomMentionable, RoomOverlay, RoomPast, RoomSessionActs } from "#shared/types";
-import type { Point, Rect } from "~/domain/flight";
+import type { Point } from "~/domain/flight";
 
 // Another room is another screen; the rest of the address is not the room's, and a message it names is
 // gone to where the room stands (docs/web.md, 「Room screen」).
@@ -1363,8 +1360,8 @@ useBackClose(selecting, () => stopSelecting());
 // What the row waiting on the chat agent wears: the picture the chat agent's own answer will wear in this room.
 const botFace = computed(() => botAvatar(roomFeed.messages.value, avatars.value));
 
-// The name and face a running row wears: the default answerer's are the ones its answer will wear in
-// this room; any other supervisor's are its own, the label the agents table gives it and the face its
+// The name and face the listening row wears: the default answerer's are the ones its answer will wear
+// in this room; any other supervisor's are its own, the label the agents table gives it and the face its
 // answers wear, whatever number its words stand under here.
 function runShown(run: RunState): { speaker: Speaker; avatar: AvatarProps } {
   const other = otherAnswererOf(run.speaker);
@@ -1374,22 +1371,16 @@ function runShown(run: RunState): { speaker: Speaker; avatar: AvatarProps } {
     : { speaker: { id: other.id, name: agentLabel(t, other.name) }, avatar: agentAvatar(avatars.value, other.name) };
 }
 
-// The turns still running, each as a row of this conversation. A row is built the way every other
-// row is and handed to the same component, which is what keeps the answer's own coordinates from
-// moving when it takes the row's place. A turn of a supervisor other than the default answerer wears
-// that supervisor's own name and picture, which its answer will wear too, and stands beside the default answerer's
-// where both answer at once; its name
-// is the label the agents table gives it. While the chat agent only listens in a group room its row stands holding
-// no turn.
+// The chat agent's listening row, while its window in a group room is open and it runs no turn. A
+// row is built the way every other row is and handed to the same component; the default answerer's
+// wears the name and picture its answer will wear in this room.
 const turnRows = computed<FeedItem[]>(() =>
-  [...runs.value, ...listeningRuns(runs.value, listeningWindow.value)].map((run) => {
+  listeningRuns(runs.value, listeningWindow.value).map((run) => {
     const shown = runShown(run);
 
     return runItem(run, shown.speaker, shown.avatar);
   })
 );
-// A row gives its place to its turn's answer the moment the answer is in the feed, by whichever read.
-const runRows = useHandOver(turnRows, roomFeed.messages);
 
 // The key each message the owner sent stands under for its whole life: the key of the line that stood for it while
 // it went, taken the moment the message takes that line's place and kept after the line is let go, so the message is
@@ -1470,28 +1461,25 @@ watch(
 );
 
 // The days as the feed stands them, each as its senders' runs (docs/web.md, 「One sender's run is one
-// block」). Each turn still running stands at the foot as a row of its speaker's run, in the day its
-// answer will be dated, so the answer that takes its place stands in the same run under the same date
-// mark. A feed standing back in the room stands none of them.
+// block」). The chat agent's listening row stands at the foot, in the last day's run. A feed standing
+// back in the room stands none of them.
 const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(() =>
-  atFoot(t, days.value, roomFeed.newer.value ? [] : runRows.value).map((day) => ({ key: day.key, day, runs: senderRuns(day.items, `day:${day.key}`) }))
+  atFoot(t, days.value, roomFeed.newer.value ? [] : turnRows.value).map((day) => ({ key: day.key, day, runs: senderRuns(day.items, `day:${day.key}`) }))
 );
 
 // Which rows arrive, read off the rows standing before and after each change (docs/web.md, 「What
 // arrives comes in at the end」). Only rows standing after the last row already there are new at the
 // end; rows read in by paging, by opening the room or by going to a message, and the rows of a
 // stretch read back down to the end, come in still. A row taking the place of the owner's message
-// on its way is that message, and comes in still; one of theirs flying out of the input box flies. An
-// answer taking the place of the turn that ran for it settles out of where that turn's words stood.
+// on its way is that message, and comes in still; one of theirs flying out of the input box flies.
 watch(
   () => ({
     keys: dayRuns.value.flatMap((entry) => entry.runs.flatMap((run) => run.rows.map((row) => row.key))),
     pending: pendingRows.value.map((row) => row.key),
-    running: runRows.value.map((row): StoodTurn => ({ key: row.key, senderId: row.senderId, senderName: row.senderName })),
     back: roomFeed.newer.value
   }),
   (now, last) => {
-    const before = last ?? { keys: [], pending: [], running: [], back: false };
+    const before = last ?? { keys: [], pending: [], back: false };
 
     if (!opened.value || before.back || now.back) {
       return;
@@ -1505,22 +1493,20 @@ watch(
     const pending = new Set(now.pending);
     const handedOver = before.pending.some((key) => !now.keys.includes(key));
     const rows = new Map(dayRuns.value.flatMap((entry) => entry.runs.flatMap((run) => run.rows)).map((row) => [row.key, row]));
-    const settling = fresh.length > ARRIVALS_AT_ONCE ? new Map<string, Rect>() : settlings(before.running.filter((turn) => !now.keys.includes(turn.key)), fresh, rows);
-    const rising = fresh.filter((key) => !pending.has(key) && !settling.has(key) && !(handedOver && rows.get(key)?.look.side === "right"));
+    const rising = fresh.filter((key) => !pending.has(key) && !(handedOver && rows.get(key)?.look.side === "right"));
 
     // More rows at once than a turn says is the room being read back — a page landing after a read
     // that failed, a stream that came back — and nothing of it rises.
-    if ((rising.length === 0 && settling.size === 0) || fresh.length > ARRIVALS_AT_ONCE) {
+    if (rising.length === 0 || fresh.length > ARRIVALS_AT_ONCE) {
       return;
     }
 
     arrivals.value = new Set([...arrivals.value, ...rising]);
-    void settleAnswers(settling);
     openArrivedRequest(rising.map((key) => rows.get(key)).filter((row) => row !== undefined));
 
     // A message arriving while the reader stands away is counted on the way down.
     if (awayFromEnd.value) {
-      unseen.value += [...rising, ...settling.keys()].filter((key) => rows.get(key)?.run === null).length;
+      unseen.value += rising.filter((key) => rows.get(key)?.run === null).length;
     }
 
     // A row rises once, as it first stands.
@@ -2621,48 +2607,6 @@ function landedAs(key: string): { bubble: () => HTMLElement | null; stop: () => 
   return { bubble: () => (sentAs === null ? null : (rowOf(sentAs)?.querySelector<HTMLElement>("[data-bubble]") ?? null)), stop };
 }
 
-// The answers settling into the place of the turns gone in this change, each with the box its turn's
-// words stood in. It is read before the change is drawn, while the turn's row still stands. A reader
-// who asked for less movement sees each answer stand at once.
-function settlings(gone: readonly StoodTurn[], fresh: readonly string[], rows: ReadonlyMap<string, FeedItem>): Map<string, Rect> {
-  const froms = new Map<string, Rect>();
-
-  if (gone.length === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return froms;
-  }
-
-  const answers = settledAnswers(gone, fresh.flatMap((key) => rows.get(key) ?? []));
-
-  for (const [answer, turn] of answers) {
-    const stood = document.querySelector<HTMLElement>(`[data-row="${turn}"] [data-bubble]`)?.getBoundingClientRect();
-
-    if (stood !== undefined) {
-      froms.set(answer, { left: stood.left, top: stood.top, width: stood.width, height: stood.height });
-    }
-  }
-
-  return froms;
-}
-
-// Each answer settles into its bubble from the frame that bubble is put in, laid over it before that
-// frame is painted, as a sent message's flight is.
-async function settleAnswers(froms: ReadonlyMap<string, Rect>): Promise<void> {
-  const timing = flightTiming(document.documentElement);
-
-  if (timing === null || froms.size === 0) {
-    return;
-  }
-
-  await nextTick();
-
-  await Promise.all(
-    [...froms].map(([key, from]) => {
-      const bubble = document.querySelector<HTMLElement>(`[data-row="${key}"] [data-bubble]`);
-
-      return bubble === null ? undefined : settleInto(bubble, from, timing);
-    })
-  );
-}
 
 // The sends go one at a time, in the order they were pressed (docs/web.md, the room screen's section on sending one line at a time): the
 // next goes once the one before it has answered. A send that met no bot or no app waits, and the

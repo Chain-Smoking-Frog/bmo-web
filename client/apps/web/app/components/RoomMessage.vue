@@ -226,10 +226,12 @@
                       <!-- A sticker sent alone stands as the picture alone in its fixed box, its time beside its foot. -->
                       <MessageSticker v-if="bare && stuck" :src="stickerPicture" :attachment="stickerFile" :emoji="stickerEmoji" :chat-id="props.chatId" :message-id="archivedId" :alt="$t('room.label.sticker_preview')" />
 
-                      <!-- A row standing for a turn still running holds what that turn is at; every
-                           other row holds what was said. Nothing around the two differs, because
-                           there is nothing around them but this one row. -->
-                      <RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" />
+                      <!-- The chat agent's listening row holds its listening lines; every other row
+                           holds what was said. Nothing around the two differs, because there is nothing
+                           around them but this one row. -->
+                      <div v-if="listening !== null" class="min-w-0 max-w-full grow">
+                        <ListeningLine :name="listeningName" :closes-at="listening.closesAt" />
+                      </div>
 
                       <!-- A message that shares a place stands as its card in place of the words the archive wrote for it. -->
                       <MessagePlace v-else-if="props.item.place !== undefined" :place="props.item.place" />
@@ -490,7 +492,9 @@ import { secretRequestOfLink } from "#shared/secret-kinds";
 import { fileSizeText } from "#shared/file-sizes";
 import { carryFiles, carryReason, undeliveredTitle } from "#shared/not-carried";
 import { keepFitted } from "~/domain/bubble-fit";
+import { otherAnswererOf } from "~/domain/agents";
 import { quoteGroups, senderIdentity } from "~/domain/room";
+import { turnName } from "~/domain/working";
 import { messageMenu, reactionStrip } from "~/domain/messagemenu";
 import { mineReaction } from "~/domain/message-acts";
 import { mediaUrl } from "~/domain/player";
@@ -535,8 +539,8 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), { arriving: false, quoting: false, administrator: false, governs: false, writable: false });
 
-// Whether this row holds one of the room's own messages. The other kind holds the turn still
-// running: it is a row like any other and wears everything a row wears — the side, the picture,
+// Whether this row holds one of the room's own messages. The other kind holds the chat agent's
+// listening row: it is a row like any other and wears everything a row wears — the side, the picture,
 // the header, the column the words read in — but nothing is said to it, because there is no
 // message there yet to choose, copy, answer or walk to with the arrows, and no time to stand at
 // its foot.
@@ -607,8 +611,8 @@ const empty = computed<boolean>(
 const placed = computed<boolean>(() => props.item.place !== undefined);
 const worded = computed<boolean>(() => !placed.value && (props.item.shownText !== "" || empty.value));
 
-// Whether the bubble holds only its words and the running row's own, with no link card, secret
-// request, file, inline button or reaction that would set its width rather than the words.
+// Whether the bubble holds only its words, with no link card, secret request, file, inline button or
+// reaction that would set its width rather than the words.
 const wordsOnly = computed<boolean>(
   () =>
     props.item.run === null &&
@@ -671,9 +675,12 @@ const letters = computed<string>(() => {
 
 const { t } = useI18n();
 
-// The bubble's ground and corners, and whether it carries the tail. A turn still running stands
-// its words where the answer's will stand but on no ground and with no tail, and its answer's ground
-// grows round them as it takes the place (docs/web.md, the room screen's section on what is being done now).
+// What the listening row says, and the name the line wears.
+const listening = computed(() => props.item.run?.listening ?? null);
+const listeningName = computed(() => turnName(t, otherAnswererOf(props.item.run?.speaker)));
+
+// The bubble's ground and corners, and whether it carries the tail. The listening row stands its
+// lines on no ground and with no tail.
 const bubbleClass = computed<string>(() => (message.value ? bubbleLook(props.item.look, props.place) : ""));
 const tailed = computed<boolean>(() => message.value && props.item.look.variant === "soft" && props.place.last);
 
@@ -907,8 +914,8 @@ const MENU_INSET_PX = 16;
 // A message on its way is not one of the room's own yet — there is nothing to copy and
 // nothing to choose — and while choosing, the tap on a row is the choosing itself. A row the reader
 // asked to quote is mid-flow the same way: its words take the browser's own hold to be chosen, and a
-// menu that hold raised would only cover the box the chosen words open. A row standing for a running
-// turn holds no message at all, so it offers nothing either.
+// menu that hold raised would only cover the box the chosen words open. The listening row holds no
+// message at all, so it offers nothing either.
 const menuOff = computed<boolean>(() => !message.value || props.selecting || props.quoting || props.item.pending !== null);
 
 // A menu holds the keyboard while it is open and gives it back to the row it was opened on as it

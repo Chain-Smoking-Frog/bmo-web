@@ -196,7 +196,7 @@ export function bubbleLook(look: Pick<MessageLook, "side" | "variant">, place: R
 // day and within a run's join time of each other, which stand as one block beside one photo. A notice stands alone.
 export interface SenderRun {
   // Named after the row it follows, so a run keeps its key when its first row hands its place to
-  // another — a running turn's to its answer, a message on its way to the archived one.
+  // another — a message on its way to the archived one.
   key: string;
   side: MessageSide;
   senderName: string;
@@ -362,11 +362,8 @@ export interface FeedItem {
   // Null for everything the archive holds; set while a message of the owner's own is still on
   // its way, or once it has failed to go.
   pending: PendingMark | null;
-  // The turn this row is standing for, on the one row a room draws while the chat agent works, and null on
-  // every row that is a message. A row is a row whichever of the two it holds: the side, the
-  // picture, the header, the column the words read in and the meta line under them are the row's
-  // and not either state's, so nothing about the row moves when the turn's row becomes the
-  // answer's.
+  // The listening state this row holds, on the one row a room draws while the chat agent only listens
+  // in a group room's open window, and null on every row that is a message.
   run: RunState | null;
   // What the room's record keeps done to the message (docs/web.md, 「What was done to a message」): whether it was
   // deleted, when it was edited and pinned, in unix seconds, and its reactions as the row stands them.
@@ -1356,8 +1353,8 @@ function faceOf(message: Pick<ArchivedMessage, "senderId" | "senderName" | "voic
 }
 
 // A chat agent's face by its registration name, where the index holds one under it, and otherwise its label's letter
-// as everyone's (docs/web.md, 「Profile photos」): the one lookup an agent's finished rows and its running turn's row
-// both wear. The label is the one a row carries where it carries one.
+// as everyone's (docs/web.md, 「Profile photos」): the one lookup an agent's rows wear. The label is the
+// one a row carries where it carries one.
 export function agentAvatar(avatars: AvatarIndex, name: string, label: string = agentRowName(name)): AvatarProps {
   const picture = avatars.get(agentKey(name));
 
@@ -1571,18 +1568,17 @@ export function botAvatar(messages: readonly ArchivedMessage[], avatars: AvatarI
   return said === undefined ? agentAvatar(avatars, defaultAnswererName()) : faceOf(said, avatars);
 }
 
-// The key a room's running row stands under for its turn's whole life, one to a speaker: two
-// supervisors' turns can stand in the same room at once, and the default answerer's row is one key
-// whether it holds a turn or only listens, so a turn beginning changes the row in place.
+// The key a room's row stands under for its whole life, one to a speaker: two supervisors' turns can
+// stand in the same room at once, and the default answerer's row is one key whether it holds a turn
+// or only listens, so a turn beginning or ending leaves the key where it was.
 export function runFeedKey(run: RunState): string {
   return `turn:${otherAnswererOf(run.speaker) === undefined ? "bmo" : runKey(run.speaker)}`;
 }
 
-// The row a room stands while its own turn runs. It is a feed row like any other and is drawn by
-// the one component the messages are drawn by: what it holds is the turn rather than words, and
-// everything around what it holds — the side, the picture, the header, the meta line — is the
-// row's own. So the answer that ends the turn takes this row's place without a coordinate of it
-// moving, which is the whole reason the turn is handed over as a row at all.
+// The row a room stands while the chat agent only listens in a group room's open window. It is a
+// feed row like any other and is drawn by the one component the messages are drawn by: what it holds
+// is the listening state rather than words, and everything around what it holds — the side, the
+// picture, the header, the meta line — is the row's own.
 export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): FeedItem {
   return {
     key: runFeedKey(run),
@@ -1607,22 +1603,9 @@ export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): F
   };
 }
 
-// A running row that has handed its place to its turn's answer: which answer took it, and what the
-// turn last said of itself at that moment.
-export interface HandOver {
-  answer: ExactMessageId;
-  said: string;
-}
-
-// What a running row's state line says, as one value: the row stands again only once this moves.
-// The counts a turn keeps filling while it writes are left out, since they move on their own.
-function turnSaid(run: RunState): string {
-  return JSON.stringify([run.received, run.progress?.phase ?? null, run.progress?.tool ?? null]);
-}
-
-// The answer a turn's row gives its place to, or undefined while none is in the feed: the message the turn's ending
+// The answer a turn sent, or undefined while none is in the feed: the message the turn's ending
 // named where it said it sent, and otherwise the newest line of the turn's own agent since the turn began and after
-// the message it reads last, a system notice and a voice briefing aside, since neither stands as the answer's row
+// the message it reads last, a system notice and a voice briefing aside, since neither stands as an answer
 // (docs/web.md, 「The answer is the turn's own line」). A later turn of a round that already answered began with the
 // round, so that earlier answer stands before what the later turn reads and is not its answer. A line is the agent's by
 // the agent the receiver names on it, and by the number its words stand under only where it names none: on the record
@@ -1645,84 +1628,6 @@ export function turnAnswer(run: RunState, senderId: number | null, messages: rea
       message.sentAt >= run.startedAt &&
       (message.speaker === undefined ? senderId !== null && message.senderId === senderId : message.speaker === agent)
   );
-}
-
-// Which running rows have handed their place over. A turn's answer reaches the feed by whichever
-// read brings it first — the news of the message, or the read the turn's ending makes — and the row
-// standing for the turn gives it its place in that same render, so the two never stand together
-// (docs/web.md, the room screen's section on what is being done now). The answer is the turn's own line as
-// `turnAnswer` finds it; a newer one hands over afresh.
-export function handOvers(rows: readonly FeedItem[], messages: readonly ArchivedMessage[], held: ReadonlyMap<string, HandOver>): Map<string, HandOver> {
-  const next = new Map<string, HandOver>();
-
-  for (const row of rows) {
-    const run = row.run;
-
-    // A row standing while the chat agent only listens is waiting on no answer, so nothing takes its place.
-    if (run === null || run.listening !== undefined) {
-      continue;
-    }
-
-    const answer = turnAnswer(run, row.senderId, messages);
-
-    if (answer === undefined) {
-      continue;
-    }
-
-    const before = held.get(row.key);
-
-    next.set(row.key, before?.answer === answer.messageId ? before : { answer: answer.messageId, said: turnSaid(run) });
-  }
-
-  return next;
-}
-
-// The running rows that still stand: those whose answer has not come, and those whose turn has said
-// something new of itself since — an answer in parts, more work after the words — which stand again
-// under the answer.
-export function standingRuns(rows: readonly FeedItem[], held: ReadonlyMap<string, HandOver>): FeedItem[] {
-  return rows.filter((row) => {
-    const over = held.get(row.key);
-
-    return over === undefined || row.run === null || over.said !== turnSaid(row.run);
-  });
-}
-
-// A running row as it stood before a change of the feed: enough to know whose turn it was.
-export type StoodTurn = Pick<FeedItem, "key" | "senderId" | "senderName">;
-
-// Which new rows are answers settling into the place of a running row that went in the same change
-// (docs/web.md, the room screen's section on what is being done now), keyed by the answer's row and naming the turn's: for each running
-// row gone, the first new message of its own speaker. A running row gone with no such message — a
-// turn that ended saying nothing — takes no answer with it.
-export function settledAnswers(gone: readonly StoodTurn[], fresh: readonly FeedItem[]): Map<string, string> {
-  const settled = new Map<string, string>();
-
-  for (const turn of gone) {
-    const answer = fresh.find(
-      (row) =>
-        row.run === null &&
-        !settled.has(row.key) &&
-        (turn.senderId !== null || row.senderId !== null ? turn.senderId === row.senderId : turn.senderName === row.senderName)
-    );
-
-    if (answer !== undefined) {
-      settled.set(answer.key, turn.key);
-    }
-  }
-
-  return settled;
-}
-
-// The running rows as the feed stands them, kept in step with the feed as each read lands.
-export function useHandOver(rows: Readonly<Ref<FeedItem[]>>, messages: Readonly<Ref<ArchivedMessage[]>>): ComputedRef<FeedItem[]> {
-  const held = shallowRef<ReadonlyMap<string, HandOver>>(new Map());
-
-  watch([rows, messages], ([standing, said]) => {
-    held.value = handOvers(standing, said, held.value);
-  }, { immediate: true, flush: "sync" });
-
-  return computed(() => standingRuns(rows.value, held.value));
 }
 
 // The feed as the view walks it: one entry per day, each carrying its messages already
@@ -1876,11 +1781,10 @@ export function groupDays(t: Translate, items: readonly FeedItem[]): DayGroup[] 
   return days;
 }
 
-// The days with rows standing at their foot whatever day they began on: the turns still running and the
-// lines on their way (docs/web.md, the running row and 「The line's day」). Such a row stands in its own
-// day, or the last day where that is later, so a running row's answer opening a new day settles under a
-// date mark already standing over it, and a line put up on an earlier day opens no date mark under the
-// later ones.
+// The days with rows standing at their foot whatever day they began on: the chat agent's listening
+// row and the lines on their way (docs/web.md, 「The listening row」 and 「The line's day」). Such a row
+// stands in its own day, or the last day where that is later, so a line put up on an earlier day opens
+// no date mark under the later ones.
 export function atFoot(t: Translate, days: readonly DayGroup[], footed: readonly FeedItem[]): DayGroup[] {
   const joined = [...days];
 

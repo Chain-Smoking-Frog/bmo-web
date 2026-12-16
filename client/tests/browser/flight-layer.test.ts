@@ -34,18 +34,18 @@ beforeAll(async () => {
   page = await browser.newPage({ viewport: { width: 360, height: 640 } });
 
   await page.setContent(fixture());
-  await page.addScriptTag({ type: "module", content: `${script}\nwindow.flight = { settleInto };` });
+  await page.addScriptTag({ type: "module", content: `${script}\nwindow.flight = { riseOutOf };` });
   await page.waitForFunction(() => "flight" in window);
 
-  // An answer settling from a box as large as the window, at a length that holds it there for the
-  // whole file: wherever an overlay stands, the flight is under it or over it.
+  // A bubble as large as the window, at a length that holds its flight there for the whole file:
+  // wherever an overlay stands, the flight is under it or over it.
   await page.evaluate(() => {
     const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
-    const whole = { left: 0, top: 0, width: innerWidth, height: innerHeight };
-    const scope: Window & { flight?: { settleInto: (...args: unknown[]) => Promise<void> } } = window;
+    Object.assign(bubble.style, { position: "fixed", inset: "0", width: `${innerWidth}px`, height: `${innerHeight}px` });
+    const scope: Window & { flight?: { riseOutOf: (...args: unknown[]) => Promise<void> } } = window;
     const flight = scope.flight!;
 
-    void flight.settleInto(bubble, whole, { duration: 1e7, ease: [0, 0, 1, 1] });
+    void flight.riseOutOf(bubble, { x: 0, y: 0 }, { duration: 1e7, ease: [0, 0, 1, 1] }, () => null);
   });
 }, BROWSER_HOOK_MS);
 

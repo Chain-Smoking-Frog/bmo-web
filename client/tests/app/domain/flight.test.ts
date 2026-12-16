@@ -4,7 +4,7 @@ GlobalRegistrator.register();
 
 import { afterAll, describe, expect, test } from "bun:test";
 
-import { bezier, easing, flightLayer, riseFrame, riseOutOf, riseStart, seconds, settleInto, settleStart } from "../../../apps/web/app/domain/flight";
+import { bezier, easing, flightLayer, riseFrame, riseOutOf, riseStart, seconds } from "../../../apps/web/app/domain/flight";
 import KO from "../../fixtures/app/domain/flight.test.ko.json";
 
 afterAll(async () => {
@@ -65,19 +65,6 @@ describe("the rise out of the input bar", () => {
   });
 });
 
-// An answer settles out of the box the turn's words stood in, and that box rides with the list.
-describe("the settle into a turn's place", () => {
-  test("starts from where the turn stood, its words at their own place in it, and follows the list", () => {
-    const from = { left: 56, top: 615, width: 238, height: 88 };
-    const first = { left: 56, top: 615, width: 238, height: 112 };
-    const inset = { x: 12, y: 8 };
-
-    expect(settleStart(from, first, first, inset)).toEqual({ box: from, origin: { x: 68, y: 623 } });
-    // The list glides up by 24px: the box goes with it, keeping its own size.
-    expect(settleStart(from, first, { ...first, top: 591 }, inset)).toEqual({ box: { ...from, top: 591 }, origin: { x: 68, y: 599 } });
-  });
-});
-
 // The archived message takes the place of the one on its way while it may still be flying: the rise
 // goes on to the bubble standing in its place, hidden under it as the first was, and lands there.
 describe("a rise whose bubble is taken over", () => {
@@ -116,7 +103,7 @@ describe("the layer a flight is drawn in", () => {
 
     expect(flightLayer(bubble)).toBe(list);
 
-    const flying = settleInto(bubble, { left: 0, top: 300, width: 240, height: 120 }, { duration: 60, ease: [0, 0, 1, 1] });
+    const flying = riseOutOf(bubble, { x: 0, y: 300 }, { duration: 60, ease: [0, 0, 1, 1] }, () => null);
     const layers = [...document.querySelectorAll<HTMLElement>("[data-rise-ground], [data-rise-contents]")];
 
     expect(layers).toHaveLength(2);

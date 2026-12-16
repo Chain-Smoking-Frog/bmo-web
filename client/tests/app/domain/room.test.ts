@@ -14,7 +14,6 @@ import {
   copyItemOf,
   deletedBody,
   feedRead,
-  handOvers,
   keptRows,
   mergedMessages,
   NAME_COLOURS,
@@ -33,8 +32,6 @@ import {
   sendMark,
   senderIdentity,
   senderRuns,
-  settledAnswers,
-  standingRuns,
   stickerEmojiOf,
   turnAnswer,
   sideLayout,
@@ -1194,36 +1191,34 @@ describe("what one piece of news is worth reading", () => {
   });
 });
 
-// The row a room stands while its own turn runs. It is a row of the feed and nothing else: what
-// makes it look like the answer it is waiting for is that it is built as a row, so there is no
-// second set of coordinates to keep matched against the first.
-describe("the row a running turn stands in", () => {
-  const run = { messageId: "41", startedAt: 1_788_490_000, received: { messages: 2, instructions: 1 }, progress: null };
+// The row the chat agent stands in while it only listens in a group room's open window.
+describe("the row a listening turn stands in", () => {
+  const listening = listeningRuns([], { since: 1_788_490_000, closesAt: 1_788_490_180 })[0]!;
   const face = { alt: "agent-a" };
 
   test("wears what the chat agent's own answer in this room wears, on the side it will stand on", () => {
-    const row = runItem(run, { id: 10000001, name: "agent-a" }, face);
+    const row = runItem(listening, { id: 10000001, name: "agent-a" }, face);
 
     expect(row.look).toEqual({ role: "assistant", side: "left", variant: "soft", avatar: face, markdown: true });
     expect(row.senderName).toBe("agent-a");
     expect(row.senderId).toBe(10000001);
-    expect(row.sentAt).toBe(run.startedAt);
+    expect(row.sentAt).toBe(listening.startedAt);
   });
 
-  // Another supervisor answers under a number and a name of its own, and its answer takes the running row's
-  // place: the server's word that an agent sent it is what keeps the look from changing as it does.
-  test("and an agent's answer, under whatever name, takes its place in the same look", () => {
+  test("and the chat agent's answer stands in the same look", () => {
     const other = { ...archived(42, KO.line_769, KO.line_769_2), senderId: 9_000_000_000_000, agent: true };
     const [answered] = buildDays(wording, [other], new Map(), imageUrl, new Map()).flatMap((day) => day.items);
-    const waiting = runItem(run, { id: other.senderId, name: other.senderName }, answered!.look.avatar!);
+    const waiting = runItem(listening, { id: other.senderId, name: other.senderName }, answered!.look.avatar!);
 
     expect(answered?.look).toEqual(waiting.look);
   });
 
-  test("carries the turn and nothing a message carries", () => {
-    const row = runItem(run, { id: null, name: "agent-a" }, face);
+  test("carries the listening turn and nothing a message carries", () => {
+    const row = runItem(listening, { id: null, name: "agent-a" }, face);
 
-    expect(row.run).toBe(run);
+    expect(row.run).toBe(listening);
+    expect(row.run?.listening).toEqual({ closesAt: 1_788_490_180 });
+    expect(row.key).toBe("turn:bmo");
     expect(row.text).toBe("");
     expect(row.parts).toEqual([]);
     expect(row.judgements).toEqual([]);
@@ -1232,18 +1227,16 @@ describe("the row a running turn stands in", () => {
     expect(row.pending).toBeNull();
   });
 
-  // The answer is dated the day it is sent, so a row standing in an earlier day would see a new date
-  // mark open over its answer as the answer settles out of it.
-  test("stands at the foot in the day its answer will be dated", () => {
+  test("stands at the foot in the day it is dated", () => {
     const days = buildDays(wording, [archived(1, "hello")], new Map(), imageUrl, avatars, [], [owner]);
     const said = days[0]!.items[0]!.sentAt;
-    const today = runItem(run, { id: 87, name: "agent-a" }, face);
-    const before = runItem({ ...run, startedAt: said - 86_400, speaker: { id: 5, name: "other" } }, { id: 5, name: "other" }, face);
+    const today = runItem(listening, { id: 87, name: "agent-a" }, face);
+    const earlier = runItem({ ...listening, startedAt: said - 86_400 }, { id: 87, name: "agent-a" }, face);
 
     const opened = atFoot(wording, days, [today]);
     expect(opened.map((day) => day.items.map((row) => row.key))).toEqual([["m1"], [today.key]]);
 
-    expect(atFoot(wording, days, [before, today]).map((day) => day.items.map((row) => row.key))).toEqual([["m1", before.key], [today.key]]);
+    expect(atFoot(wording, days, [earlier, today]).map((day) => day.items.map((row) => row.key))).toEqual([["m1", earlier.key], [today.key]]);
     expect(atFoot(wording, [], [today]).map((day) => day.items)).toEqual([[today]]);
     expect(days[0]?.items).toHaveLength(1);
   });
@@ -1333,16 +1326,6 @@ describe("a sender's run", () => {
     expect(notice.map((run) => run.notice)).toEqual([false, true]);
   });
 
-  // A running turn's row handing its place to the answer leaves the run where it stood.
-  test("is named after the row it follows, so it keeps its name when its own first row changes hands", () => {
-    const [asked] = rows([archived(1, KO.line_851)]);
-    const turn = runItem({ messageId: "1", startedAt: 1_788_000_010, received: null, progress: null }, { id: 87, name: "agent-a" }, { alt: "agent-a" });
-    const [answer] = rows([{ ...archived(2, KO.line_853, "agent-a"), agent: true }]);
-
-    expect(senderRuns([asked!, turn], "day:1").map((run) => run.key)).toEqual(["day:1", `after:${asked!.key}`]);
-    expect(senderRuns([asked!, answer!], "day:1").map((run) => run.key)).toEqual(["day:1", `after:${asked!.key}`]);
-  });
-
   test("rounds its bubbles as one block on the shared tiers, its last square at the foot where the tail hangs", () => {
     const left = { side: "left" as const, variant: "soft" as const };
 
@@ -1401,8 +1384,8 @@ describe("a sender's run", () => {
   });
 });
 
-// The row a turn stands in gives its place to the answer by whichever read brings it first.
-describe("a running row handing its place over", () => {
+// The answer a turn sent, found as the turn's own line in the feed.
+describe("the answer a turn sent", () => {
   const writing: NonNullable<RunState["progress"]> = {
     phase: "writing",
     tool: null,
@@ -1417,49 +1400,27 @@ describe("a running row handing its place over", () => {
     droppedContext: 0
   };
   const run: RunState = { messageId: "1", startedAt: 1_788_000_010, received: null, progress: writing };
-  const turn = runItem(run, { id: 87, name: "agent-a" }, { alt: "agent-a" });
   const answer = { ...archived(2, KO.line_921, "agent-a"), sentAt: 1_788_000_020, agent: true };
-
-  test("stands until its answer is in the feed, and gives it its place in that same read", () => {
-    const before = handOvers([turn], [archived(1, KO.line_924)], new Map());
-    const after = handOvers([turn], [archived(1, KO.line_925), answer], before);
-
-    expect(standingRuns([turn], before)).toEqual([turn]);
-    expect(standingRuns([turn], after)).toEqual([]);
-  });
-
-  test("ignores an earlier answer, and stands again once the turn says something new of itself", () => {
-    const earlier = { ...answer, messageId: "0", sentAt: 1_788_000_000 };
-    const held = handOvers([turn], [earlier, answer], new Map());
-    const thinking = runItem({ ...run, progress: { ...writing, phase: "thinking" } }, { id: 87, name: "agent-a" }, { alt: "agent-a" });
-
-    expect(standingRuns([turn], handOvers([turn], [earlier], new Map()))).toEqual([turn]);
-    expect(standingRuns([thinking], handOvers([thinking], [earlier, answer], held))).toEqual([thinking]);
-  });
 
   // The record road files an agent's words under no number: only the agent the receiver names on the line says whose.
   test("a line under no number is the answer of the agent the receiver names on it, and no other agent's", () => {
     const named = { ...run, speaker: { id: -1, name: "agent-a" } };
-    const unnumbered = runItem(named, { id: null, name: "agent-a" }, { alt: "agent-a" });
     const line = { ...answer, senderId: null, speaker: "agent-a" };
     const another = { ...line, messageId: "3", speaker: "agent-b" };
 
-    expect(standingRuns([unnumbered], handOvers([unnumbered], [archived(1, KO.line_924), line], new Map()))).toEqual([]);
-    expect(standingRuns([unnumbered], handOvers([unnumbered], [archived(1, KO.line_924), another], new Map()))).toEqual([unnumbered]);
     expect(turnAnswer(named, null, [line, another])).toBe(line);
+    expect(turnAnswer(named, null, [archived(1, KO.line_924), another])).toBeUndefined();
   });
 
   // A round answers and goes on: a message pushed into it after its first answer is what its later turn reads, and
   // that turn began with the round, before the first answer.
   test("a later turn of a round that already answered reads past that answer, which is not its own", () => {
     const later = { ...run, messageId: "3" };
-    const row = runItem(later, { id: 87, name: "agent-a" }, { alt: "agent-a" });
     const first = { ...answer, sentAt: 1_788_000_020 };
     const asked = { ...archived(3, KO.line_924), sentAt: 1_788_000_030 };
     const second = { ...answer, messageId: "4", sentAt: 1_788_000_040 };
 
     expect(turnAnswer(later, 87, [archived(1, KO.line_925), first, asked])).toBeUndefined();
-    expect(standingRuns([row], handOvers([row], [archived(1, KO.line_925), first, asked], new Map()))).toEqual([row]);
     expect(turnAnswer(later, 87, [archived(1, KO.line_925), first, asked, second])).toBe(second);
   });
 
@@ -1478,23 +1439,6 @@ describe("a running row handing its place over", () => {
     expect(turnAnswer({ ...run, answer: "6" }, 87, [sent, answer])).toBe(sent);
     // Until it is in the feed, the turn's own line stands for it.
     expect(turnAnswer({ ...run, answer: "6" }, 87, [answer])).toBe(answer);
-  });
-
-  test("a row standing while the chat agent only listens is no turn, so no answer takes its place", () => {
-    const listening = runItem(listeningRuns([], { since: 1_788_000_000, closesAt: 1_788_000_180 })[0]!, { id: 87, name: "agent-a" }, { alt: "agent-a" });
-
-    expect(listening.key).toBe(turn.key);
-    expect(standingRuns([listening], handOvers([listening], [answer], new Map()))).toEqual([listening]);
-  });
-
-  test("its answer settles into the place it gave up, and a turn gone with no answer takes none", () => {
-    const rows = buildDays(wording, [archived(1, KO.line_948), answer, bySomeoneElse(3, KO.line_948_2)], new Map(), imageUrl, new Map()).flatMap((day) => day.items);
-    const fresh = rows.slice(1);
-    const gone = { key: turn.key, senderId: turn.senderId, senderName: turn.senderName };
-    const other = { key: "run:other", senderId: 4_218_992, senderName: KO.line_951 };
-
-    expect([...settledAnswers([gone, other], fresh)]).toEqual([[fresh[0]!.key, turn.key]]);
-    expect(settledAnswers([], fresh).size).toBe(0);
   });
 });
 

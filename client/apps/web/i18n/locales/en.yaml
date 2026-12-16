@@ -475,24 +475,12 @@ question:
 room:
   status:
     agent_listening: "{subject} is listening"
-    agent_tool: "{subject} is using a tool"
-    agent_tool_named: "{subject} is using {tool}"
-    agent_waiting_engine: "{subject} is waiting for a Job on the same model to finish"
     situation_loading: Loading situation note…
     situation_none: No situation note
     background_output_loading: "Loading output…"
-    agent_waiting_engine_item: "{subject} is waiting for Job #{item} on the same model to finish"
-    agent_writing: "{subject} is writing a reply"
-    step_tool: Using a tool
-    step_tool_named: "Using {tool}"
-    step_waiting: Waiting for a Job on the same model to finish
-    step_waiting_item: "Waiting for Job #{item} on the same model to finish"
-    step_writing: Writing a reply
     chat_enabled: Chat on
     checking: Checking whether it was sent
-    draft_writing: Writing a message
     earlier_loading: Loading earlier messages…
-    failed: Failed
     find_count: "{at}/{n}"
     find_loaded_only: Searching loaded messages only
     find_none: No messages found
@@ -511,10 +499,7 @@ room:
     outcome_run_cut: "{name}'s run was cut and will carry on."
     outcome_run_stopped: "{name}'s run was stopped."
     outcome_waited: "{subject} waited, expecting more messages to follow."
-    received_both: "Received {messages} messages · {instructions} quiet instructions"
-    received_instructions: "Received {instructions} quiet instructions"
     read: "Read by {n}"
-    received_messages: "Received {messages} messages"
     removal_loading: Loading the records to delete…
     room_loading: Loading room…
     selected_count: "{n} selected"
@@ -537,9 +522,6 @@ room:
     room_add_no_match: No matching names.
     room_add_people_loading: "Searching {service}"
     room_add_no_people: "Nobody by that name on {service} either."
-    step_stage: "Checking the {name} stage"
-    step_arrived: Checking arrived messages
-    step_audit: Checking forms of address
     quote_no_note: No comment added
     quote_choose_words: Select the part to quote.
   error:

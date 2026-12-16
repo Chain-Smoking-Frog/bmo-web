@@ -475,24 +475,12 @@ question:
 room:
   status:
     agent_listening: "{subject}正在聆听"
-    agent_tool: "{subject}正在使用工具"
-    agent_tool_named: "{subject}正在使用{tool}"
-    agent_waiting_engine: "{subject}正在等待使用同一模型的 Job 结束"
     situation_loading: 正在加载情况笔记…
     situation_none: 无情况笔记
     background_output_loading: "正在加载输出…"
-    agent_waiting_engine_item: "{subject}正在等待使用同一模型的 #{item} Job 结束"
-    agent_writing: "{subject}正在撰写回复"
-    step_tool: 正在使用工具
-    step_tool_named: "正在使用{tool}"
-    step_waiting: 正在等待使用同一模型的 Job 结束
-    step_waiting_item: "正在等待使用同一模型的 #{item} Job 结束"
-    step_writing: 正在撰写回复
     chat_enabled: 已启用聊天
     checking: 正在确认是否已发送
-    draft_writing: 正在撰写消息
     earlier_loading: 正在加载更早的对话…
-    failed: 失败
     find_count: "{at}/{n}"
     find_loaded_only: 仅在已加载的消息中查找
     find_none: 未找到消息
@@ -511,10 +499,7 @@ room:
     outcome_run_cut: "{name}的运行被中断，将接着继续。"
     outcome_run_stopped: "已停止{name}的运行。"
     outcome_waited: "{subject}预计还有后续消息，因此等待了。"
-    received_both: "收到{messages}条消息 · {instructions}条静默指令"
-    received_instructions: "收到{instructions}条静默指令"
     read: "{n} 人已读"
-    received_messages: "收到{messages}条消息"
     removal_loading: 正在加载要删除的记录…
     room_loading: 正在加载房间…
     selected_count: "已选择{n}项"
@@ -537,9 +522,6 @@ room:
     room_add_no_match: 未找到该名称。
     room_add_people_loading: "正在 {service} 中搜索"
     room_add_no_people: "在 {service} 中也未找到此人。"
-    step_stage: "正在检查{name}阶段"
-    step_arrived: 正在检查收到的消息
-    step_audit: 正在检查称呼
     quote_no_note: 未添加评论
     quote_choose_words: 请选择要引用的部分。
   error:

@@ -475,24 +475,12 @@ question:
 room:
   status:
     agent_listening: "{subject}が聞いています"
-    agent_tool: "{subject}がツールを使用中"
-    agent_tool_named: "{subject}が{tool}を使用中"
-    agent_waiting_engine: "{subject}が同じモデルを使う Job の終了を待っています"
     situation_loading: 状況ノートを読み込み中…
     situation_none: 状況ノートなし
     background_output_loading: "出力を読み込み中…"
-    agent_waiting_engine_item: "{subject}が同じモデルを使う #{item} の Job の終了を待っています"
-    agent_writing: "{subject}が返信を書いています"
-    step_tool: ツールを使用中
-    step_tool_named: "{tool}を使用中"
-    step_waiting: 同じモデルを使う Job の終了を待っています
-    step_waiting_item: "同じモデルを使う #{item} の Job の終了を待っています"
-    step_writing: 返信を書いています
     chat_enabled: チャット有効
     checking: 送信済みか確認中
-    draft_writing: メッセージを作成中
     earlier_loading: 以前の会話を読み込み中…
-    failed: 失敗
     find_count: "{at}/{n}"
     find_loaded_only: 読み込んだメッセージのみ検索
     find_none: 一致するメッセージなし
@@ -511,10 +499,7 @@ room:
     outcome_run_cut: "{name}の実行が中断されました。続きから再開します。"
     outcome_run_stopped: "{name}の実行を停止しました。"
     outcome_waited: "{subject}はメッセージがまだ続きそうなので待ちました。"
-    received_both: "メッセージ{messages}件 · サイレント指示{instructions}件を受信"
-    received_instructions: "サイレント指示{instructions}件を受信"
     read: "{n}人が既読"
-    received_messages: "メッセージ{messages}件を受信"
     removal_loading: 削除する記録を読み込み中…
     room_loading: ルームを読み込み中…
     selected_count: "{n}件選択中"
@@ -537,9 +522,6 @@ room:
     room_add_no_match: 一致する名前がありません。
     room_add_people_loading: "{service}で検索中"
     room_add_no_people: "{service}でも見つかった人はいません。"
-    step_stage: "{name}段階を確認中"
-    step_arrived: 届いたメッセージを確認中
-    step_audit: 呼び方を確認中
     quote_no_note: コメントなし
     quote_choose_words: 引用する部分を選んでください。
   error:
