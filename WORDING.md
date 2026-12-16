@@ -402,6 +402,8 @@
   worked by their global agents → 전역, one they keep their own for → 전용. Retiring one → 보관, bringing it back →
   복원. Never 프로젝트 목표 or 단기목표 for its goal, nor 진행률 for 진척도, nor 워커 for its agents, 초대 for adding a
   member, 빼기 for taking one out, 과제 or 태스크 for a 할 일.
+- an agent's switch to be copied into projects and take project work → 프로젝트 사용: 프로젝트 사용, its
+  state 켬 or 끔.
 - the theater → 극장: 작품 (a title), 에피소드, 보관함 (the screen of titles), 내 극장, 조직 극장, 플레이리스트, 이어 보기,
   자막, 자막 굽기, 라이브러리 (a folder registered), 색인 and 재색인 (a scan), 업로드, 대사. Its player's play
   modes → 일반 모드, 영화관 모드, 전체 화면; the control between the first two names the mode a press goes to,

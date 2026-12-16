@@ -2864,6 +2864,7 @@ own_agents:
     fixed: "由组织固定"
     fixed_some: "由组织部分固定"
     column_origin: 来源
+    project_use: 在项目中使用
     no_agents: "没有智能体"
     own: "自己添加"
     changed: "自己设定"

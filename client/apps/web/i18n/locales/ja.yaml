@@ -2864,6 +2864,7 @@ own_agents:
     fixed: "組織が固定"
     fixed_some: "組織が一部固定"
     column_origin: 出所
+    project_use: プロジェクトで使用
     no_agents: "エージェントなし"
     own: "自分で追加"
     changed: "自分で設定"

@@ -2869,6 +2869,7 @@ own_agents:
     fixed: "조직이 고정함"
     fixed_some: "조직이 일부 고정함"
     column_origin: 출처
+    project_use: 프로젝트 사용
     no_agents: "에이전트 없음"
     own: "직접 추가"
     changed: "직접 정함"

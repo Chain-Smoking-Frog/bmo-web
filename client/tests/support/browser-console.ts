@@ -1870,7 +1870,7 @@ async function withheldModelsAnswer(path: string, request: Request): Promise<Res
 // An agent holds its road first and those after it, each with its advisor (the agency's `docs/api.md`, 「roles」).
 type OwnStandInRoad = { provider: string; model: string; effort: string | null; advisor?: string | null };
 const OWN = {
-  agents: new Map<string, { role: string; label?: string; road: OwnStandInRoad | null; advisor?: string | null; then?: OwnStandInRoad[]; enabled: boolean; supplied: boolean }>(),
+  agents: new Map<string, { role: string; label?: string; road: OwnStandInRoad | null; advisor?: string | null; then?: OwnStandInRoad[]; enabled: boolean; projectUse: boolean; supplied: boolean }>(),
   all: "Answer in short lines." as string | null,
   made: 0
 };
@@ -1931,17 +1931,17 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     OWN_SUPPLIED[`${ownSeat(account!, "scout")}-2`] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["switch"] };
     // The worker seat holds a second road, on a provider that takes no advisor.
     OWN_SUPPLIED[worker]!.then = [{ provider: "deepseek", model: "deepseek-flash", effort: null }];
-    for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, then: seat.then, enabled: true, supplied: true });
+    for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, then: seat.then, enabled: true, projectUse: true, supplied: true });
   }
 
   const view = (name: string) => {
     const held = OWN.agents.get(name);
     const supplied = OWN_SUPPLIED[name];
-    const changed = held !== undefined && supplied !== undefined && (!held.enabled || JSON.stringify(held.road) !== JSON.stringify(supplied.road));
+    const changed = held !== undefined && supplied !== undefined && (!held.enabled || !held.projectUse || JSON.stringify(held.road) !== JSON.stringify(supplied.road));
 
     return {
       name,
-      agent: held === undefined ? null : { name, label: held.label ?? null, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, carries: false, roads: ownRoads(name) },
+      agent: held === undefined ? null : { name, label: held.label ?? null, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, projectUse: held.projectUse, carries: false, roads: ownRoads(name) },
       supplied: supplied === undefined ? null : { road: supplied.road, from: supplied.from, declaration: `${supplied.role}-n${company}`, editable: (supplied.fixed ?? []).length === 0, fixed: supplied.fixed ?? [] },
       changed
     };
@@ -1988,7 +1988,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
 
     const made = `${body.role}-u${account}-${OWN.made + 1}`;
 
-    OWN.agents.set(made, { role: body.role, ...(body.label === undefined ? {} : { label: body.label }), road: null, enabled: true, supplied: false });
+    OWN.agents.set(made, { role: body.role, ...(body.label === undefined ? {} : { label: body.label }), road: null, enabled: true, projectUse: true, supplied: false });
 
     return Response.json(view(made), { status: 201 });
   }
@@ -2000,7 +2000,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     const supplied = OWN_SUPPLIED[name];
 
     if (supplied === undefined) return Response.json({ code: "not-supplied", error: "no seat" }, { status: 404 });
-    OWN.agents.set(name, { role: supplied.role, road: supplied.road, then: supplied.then, enabled: true, supplied: true });
+    OWN.agents.set(name, { role: supplied.role, road: supplied.road, then: supplied.then, enabled: true, projectUse: true, supplied: true });
 
     return Response.json(view(name));
   }
@@ -2009,16 +2009,17 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     const held = OWN.agents.get(name);
 
     if (held === undefined) return Response.json({ code: "not-found", error: "no agent" }, { status: 404 });
-    const body = (await request.json()) as { provider?: string | null; model?: string | null; effort?: string | null; enabled?: boolean };
+    const body = (await request.json()) as { provider?: string | null; model?: string | null; effort?: string | null; enabled?: boolean; projectUse?: boolean };
     const fixed = OWN_SUPPLIED[name]?.fixed ?? [];
 
-    if ((fixed.includes("roads") && "provider" in body) || (fixed.includes("switch") && "enabled" in body)) {
+    if ((fixed.includes("roads") && "provider" in body) || (fixed.includes("switch") && ("enabled" in body || "projectUse" in body))) {
       return Response.json({ code: "declared-fixed", error: `${name} is given of a declaration that holds this fixed` }, { status: 403 });
     }
 
     if (body.model === "deepseek-flash") return Response.json({ code: "road-not-supplied", error: "not carried", field: "model" }, { status: 409 });
     if ("provider" in body) held.road = body.provider === null || body.provider === undefined ? null : { provider: body.provider, model: body.model!, effort: body.effort ?? null };
     if (typeof body.enabled === "boolean") held.enabled = body.enabled;
+    if (typeof body.projectUse === "boolean") held.projectUse = body.projectUse;
 
     return Response.json(view(name));
   }

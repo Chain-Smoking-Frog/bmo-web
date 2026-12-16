@@ -2852,6 +2852,7 @@ own_agents:
     fixed: "Fixed by the organization"
     fixed_some: "Partly fixed by the organization"
     column_origin: Source
+    project_use: Use in projects
     no_agents: "No agents"
     own: "Added by you"
     changed: "Set by you"

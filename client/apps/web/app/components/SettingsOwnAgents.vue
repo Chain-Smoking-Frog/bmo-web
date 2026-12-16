@@ -533,7 +533,7 @@ async function act(key: string, call: () => Promise<unknown>): Promise<void> {
   actionFailure.value = refused;
 }
 
-async function change(agent: OwnAgentView, body: { enabled?: boolean; road?: OwnRoad | null }): Promise<void> {
+async function change(agent: OwnAgentView, body: { enabled?: boolean; projectUse?: boolean; road?: OwnRoad | null }): Promise<void> {
   await act(agent.name, () => $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(agent.name)}`, { method: "PATCH", body }));
 }
 
@@ -615,6 +615,12 @@ function rowSwitches(agent: OwnAgentView): RowSwitch[] {
       label: t("agents.label.column_enabled"),
       value: agent.enabled,
       disabled: holds(agent, "switch") || (agent.supplied !== null && agent.enabled && view.value?.add.allowed === false)
+    },
+    {
+      key: "projectUse",
+      label: t("own_agents.label.project_use"),
+      value: agent.projectUse,
+      disabled: holds(agent, "switch")
     }
   ];
 }
@@ -626,10 +632,11 @@ async function saveRow(changes: RowChanges): Promise<void> {
 
   if (target === null) return;
 
-  const body: { road?: OwnRoad | null; enabled?: boolean } = {};
+  const body: { road?: OwnRoad | null; enabled?: boolean; projectUse?: boolean } = {};
 
   if (changes.road !== undefined) body.road = changes.road;
   if (changes.switches.enabled !== undefined) body.enabled = changes.switches.enabled;
+  if (changes.switches.projectUse !== undefined) body.projectUse = changes.switches.projectUse;
 
   try {
     if (Object.keys(body).length > 0) await $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(target.agent.name)}`, { method: "PATCH", body });

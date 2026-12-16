@@ -31,6 +31,8 @@ export interface OwnAgentView {
   // Its roads in their order, its own road first; none for one that follows its asker or no longer stands.
   roads: AgentRoadView[];
   enabled: boolean;
+  // Whether it may be copied into projects and take project work; off leaves it only at its global seat.
+  projectUse: boolean;
   // Whether it carries a run now.
   carries: boolean;
   // The seat supplied: its road, null for one that follows its asker, who supplied it — a unit by its name, or the

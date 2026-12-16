@@ -87,6 +87,14 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
 
       try {
         const page = await context.newPage();
+        const changes: { path: string; body: unknown }[] = [];
+
+        page.on("request", (request) => {
+          const path = new URL(request.url()).pathname;
+          const at = path.indexOf("/api/account/own-agents/");
+
+          if (request.method() === "PATCH" && at >= 0) changes.push({ path: path.slice(at), body: request.postDataJSON() });
+        });
 
         // The stand-in's providers and one more, the one the reader's own read says the owner switched off.
         await page.route(/\/api\/providers$/, async (route) => {
@@ -119,9 +127,10 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await expect(worker.locator("[data-own-agent-back]").count()).resolves.toBe(0);
 
         // A seat of a declaration the organisation fixed says so beside where it came from, and neither its road list
-        // nor its switch takes a change in its settings.
+        // nor its switches take a change in its settings.
         const scout = list.locator("tr:has([data-own-agent^='scout-u'])").first();
         const dialog = page.locator("[data-road-dialog]");
+        const toggle = (key: string) => dialog.locator(`[data-road-dialog-switch="${key}"] [role="switch"], [role="switch"][data-road-dialog-switch="${key}"]`).first();
 
         await scout.scrollIntoViewIfNeeded();
         await expect(scout.locator("[data-own-agent-origin]").textContent()).resolves.toBe(`${wording("own_agents.label.from_unit_unnamed")} · ${wording("own_agents.label.fixed")}`);
@@ -136,12 +145,13 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await expect(dialog.locator("[data-agent-road-remove]").first().isDisabled()).resolves.toBe(true);
         await expect(dialog.locator("[data-sortable-handle]").count()).resolves.toBe(0);
         await expect(dialog.locator("[data-agent-road-new]").count()).resolves.toBe(0);
-        await expect(dialog.getByRole("switch").isDisabled()).resolves.toBe(true);
+        await expect(toggle("enabled").isDisabled()).resolves.toBe(true);
+        await expect(toggle("projectUse").isDisabled()).resolves.toBe(true);
         await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
 
-        // A seat whose declaration holds only its switch fixed says so, and its road takes a change while its switch
-        // does not.
+        // A seat whose declaration holds only its switch fixed says so, and its road takes a change while its switches
+        // do not.
         const partly = list.locator("tr:has([data-own-agent$='-2'][data-own-agent^='scout-u'])").first();
 
         await partly.scrollIntoViewIfNeeded();
@@ -150,7 +160,8 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await dialog.waitFor({ timeout: 10_000 });
         await expect(dialog.locator("[data-agent-road-remove]").first().isDisabled()).resolves.toBe(false);
         await expect(dialog.locator("[data-agent-road-new]").count()).resolves.toBe(1);
-        await expect(dialog.getByRole("switch").isDisabled()).resolves.toBe(true);
+        await expect(toggle("enabled").isDisabled()).resolves.toBe(true);
+        await expect(toggle("projectUse").isDisabled()).resolves.toBe(true);
         await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
 
@@ -225,10 +236,25 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         for (const changed of [true, false]) {
           await press(page, worker.locator("[data-row-settings]"), phone);
           await dialog.waitFor({ timeout: 10_000 });
-          await press(page, dialog.getByRole("switch"), phone);
+          await press(page, toggle("enabled"), phone);
           await press(page, page.locator("[data-road-dialog-save]"), phone);
           await dialog.waitFor({ state: "detached", timeout: 10_000 });
           await page.waitForFunction((held) => (document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-back]") !== null) === held, changed, { timeout: 10_000 });
+        }
+
+        // Project use switched off is sent on its own in the row's change, and switched on again sends its opposite.
+        const workerName = (await worker.locator("[data-own-agent]").getAttribute("data-own-agent"))!;
+
+        for (const projectUse of [false, true]) {
+          await page.waitForFunction(() => getComputedStyle(document.body).pointerEvents !== "none", undefined, { timeout: 10_000 });
+          await press(page, worker.locator("[data-row-settings]"), phone);
+          await dialog.waitFor({ timeout: 10_000 });
+          await expect(toggle("projectUse").getAttribute("aria-checked")).resolves.toBe(String(!projectUse));
+          await press(page, toggle("projectUse"), phone);
+          await press(page, page.locator("[data-road-dialog-save]"), phone);
+          await dialog.waitFor({ state: "detached", timeout: 10_000 });
+          expect(changes.at(-1)).toEqual({ path: `/api/account/own-agents/${workerName}`, body: { projectUse } });
+          await page.waitForFunction((changed) => (document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-back]") !== null) === changed, !projectUse, { timeout: 10_000 });
         }
 
         // An agent added to a role in the add's window under a name of the reader's stands as the reader's own, shown by
