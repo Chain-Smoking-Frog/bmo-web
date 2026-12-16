@@ -4491,7 +4491,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      a result carrying the structured patch its provider recorded. The change is drawn as Claude Code draws it: a
      head naming it (`Update(<path>)`, `Write(<path>)`, or `Updated <path> (+n -m)` for a file a shell command
      changed) with how many lines went in and out, and under it the changed lines with a `+` or `-` mark, context
-     lines unmarked, added and removed lines in the success and error tones of the brain chip's added lines, with
+     lines unmarked, added and removed lines in the success and error tones, with
      their line numbers where the record knows them. The lines start folded under the head and are not drawn until
      it is pressed to spread them, and again to fold them; a recorded patch gives each file it touched a head of its
      own, folded the same way. The path is relative to the checkout where it lies inside it, and on a
