@@ -1487,9 +1487,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   — the traffic exchanged is a fact of its own. On a narrow row the two caches fold under one name as
   「캐시 읽기 / 쓰기 A / B」, and even then both values stand in full.
 - **Every figure a run, a job or a stage is read by is its new tokens:** 읽기 and 쓰기 together, what went through
-  no cache, never 캐시읽기 or 캐시쓰기, the session's context carried in again or stored for it. It is the token chip on an agent's
-  answer's chip line on the room screen, beside a run's end on an agent's screen, on a job worker's job line, on
-  an item's run record and on each stage of its progress (「Room screen」, 「Agent screen」): the token mark and one
+  no cache, never 캐시읽기 or 캐시쓰기, the session's context carried in again or stored for it. It is the token chip beside a run's end on an agent's screen, on a job worker's job line, on
+  an item's run record and on each stage of its progress (「Agent screen」): the token mark and one
   figure, 「50K」. 캐시읽기 stands only in the spread, named beside the others. A round none of whose runs was
   measured reads one 「—」.
   - Pressing the chip spreads one line per run, each with its four kinds as one bar (below): 「읽기」,
@@ -2518,8 +2517,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 - **TODO item** — the original instruction, approval comments, completion report, an unfinished item and its
   resolution reason, appended words, the turns of that item's talk, and what a job asked.
 - **Work order** — the intent and instruction, and the instruction and result of a window opening one task.
-- **Verdicts** — the gates' cards in an answer's record, and the full verdict standing in the verdict-display
-  setting's unclassified.
+- **Verdicts** — the record's own words of each verdict, as a copy stands them (「What a copy holds」).
 - **A job's question** — the question and its reason on a question card, and the question bar's question over
   every screen.
 - **Gate screen** — the gate's answer.
@@ -4505,8 +4503,8 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
     it belongs to, matched by the set of paths in the order the changes happened. A file Codex changed through a
     shell command, and a run that keeps no thread, have no diff. OpenRouter and the deployment's own registered
     engines record no tool events, so they have no diff.
-- **Every run carries what it spent.** Under the line a run ended on stands the same token chip the
-  room screen puts beside an answer (「Room screen」): the tokens that one run wrote. Pressing it spreads
+- **Every run carries what it spent.** Under the line a run ended on stands a token chip:
+  the tokens that one run wrote. Pressing it spreads
   its lines, each with its four kinds as a bar, and a run that went unmeasured says so on its own line; a
   run with no runs of its own to list spreads one line, 「이 실행」, with its four figures and their bar.
   - A run is named by the run its log lines are kept under, and the usage record carries that name on
@@ -4517,7 +4515,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
     before its result — has no chip. So has a run whose rows were written before the record carried
     the run's name.
 - **A the chat agent turn carries its round.** On the chat agent's chat agent screen the chip of a turn's run adds up the
-  whole round that turn belongs to, by the rule of the room screen's chip, and pressing it spreads one
+  whole round that turn belongs to, and pressing it spreads one
   line per run of the round — the turn itself, every gate that read its messages or its answer, and
   every rewrite: the stage, the provider and model that answered, how long it took and the four
   figures. A road written before its tokens were kept on it shows 「—」 for them. The run of a rewrite
@@ -4527,8 +4525,8 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
     so a turn's round is read by that name.
   - A turn whose call failed still carries its round: its own road is written as failed, with no
     figures, and the chip reads the gates that did report plus the turn as unmeasured.
-  - While a turn of the chat is running, the foot of its agent screen carries that turn's live chip,
-    the same one the room's running line carries. No other agent's stream tells the screen what it
+  - While a turn of the chat is running, the foot of its agent screen carries that turn's live chip.
+    No other agent's stream tells the screen what it
     spends as it goes, so no other run has such a chip; its chip arrives when the run ends. A job
     worker's job has its job line instead (below).
 - **A job worker's screen carries its job at the head of its work view** (「The work view」), the figures the CLI
@@ -4882,8 +4880,8 @@ Four bounds keep it from growing forever.
   its sends (`docs/boundary.md`, 「Calls the console makes」). A message that carries files is read again for them
   and for the metadata it arrived with; a photo, a file's bytes, the room's pictures, its figures and the chat
   agent's window come from the receiver's routes for each; the verdicts a message was judged by come from the
-  gate, and what a round spent and did from the agency. What no unit serves the console stands empty — what
-  opened a turn beside its verdicts, a line's voice briefing and a link's preview — and the sections below
+  gate, and what a round spent and did from the agency — these last two read for the copy (「What a copy holds」).
+  What no unit serves the console stands empty — a link's preview among them — and the sections below
   that draw them stand empty with them (`docs/boundary.md`, 「Gaps the console meets」).
 - **A room's name and write come from its own head.** `GET /api/rooms/{chatId}/head` answers, off that room's own
   read, its `title` and `agent` as the room list names them, `writable` and `listed`, so the screen waits for no read
@@ -4932,8 +4930,8 @@ Four bounds keep it from growing forever.
   ground; the owner's own stand on mint (「The conversation's measures」). A picture with words, an album and a file stand
   in a bubble too; only a message that is one picture and nothing else, a sticker, an emoticon, a photo or an
   animation, stands with no bubble (「말 없는 메시지」). Everything a message says of itself
-  stands inside its bubble: the sender's name at its head, the meta line at its foot (「메타 줄」), and what the
-  meta line's chips spread, under it (「칩 줄」).
+  stands inside its bubble: the sender's name at its head, the reactions it carries on a line of their own, and
+  the meta line at its foot (「메타 줄」).
   - A bubble's words break where they have a space, so a Korean word never folds a syllable onto a line of its
     own; only a run with no break in it wider than the bubble, a long web address among them, folds anywhere.
   - A file it holds, the sound player among them, stays inside its inner room at every width, never cut at its
@@ -4987,20 +4985,20 @@ Four bounds keep it from growing forever.
 - **One width for both sides.** A bubble on either side is at most the same width, set by the room's width.
   - Under 640px, a phone's width, it is the row less its own photo's column and the choosing column
     (「Choosing and copying」), so it runs on over most of the far side's photo column: a phone has no room to keep that
-    column clear, and a meta line of chips needs it to stand on one line. The choosing column stays clear on the far
+    column clear. The choosing column stays clear on the far
     side at all times, so a message on the left slid aside by it while choosing is never cut or narrowed, and the
     owner's messages on the right leave it free for the marks.
   - From 640px it is the row less the photo's column on its own side and the photo's column on the other, so the
     far column stays clear and a bubble on the left never reaches where one on the right could begin, and also
     at most three quarters of the row less its own photo's column. The far photo column is wider than the
     choosing column, so it keeps that clear too.
-- **A bubble is as wide as its widest line.** Words that wrap, a meta line that drops under them and a
-  chip line that wraps leave the bubble as wide as the longest line they actually stand on — a line of
-  the words with any blank kept at its end, a line of the meta line, the sender's name and the quote — never as wide as the room it could have taken, so no blank stands at the trailing side of
+- **A bubble is as wide as its widest line.** Words that wrap and a meta line that drops under them leave the
+  bubble as wide as the longest line they actually stand on — a line of
+  the words with any blank kept at its end, a line of the meta line, the reactions' line, the sender's name and the quote — never as wide as the room it could have taken, so no blank stands at the trailing side of
   a wrapped bubble.
   - Each line wraps where it wrapped before; only the empty room past the longest line is taken away.
   - A bubble holding anything but words and its meta line under its head — a picture, a link card, a
-    secret request's card, a file, a running turn, a chip's spread standing open — keeps the width its contents ask
+    secret request's card, a file, a running turn — keeps the width its contents ask
     for, never more than the most a bubble may take; one holding a
     sound player is as wide as the player or its words (「소리 듣기」).
   - The width is read again whenever the room for the bubble or what stands in it changes.
@@ -5036,8 +5034,8 @@ Four bounds keep it from growing forever.
   | Meta line | 14px letters on a 20px line, muted, tabular figures, 4px between its parts | 13px |
   | The owner's ground | one token, `--chat-mine`, its tail the same token: the account's palette's own ground for the screen mode (「Palettes」) — under 청록 a dark teal, `#17504f`, in the dark mode and a light teal, `#d8f3f3`, in the light | green |
   | Everyone else's ground | one token, `--chat-theirs`: the palette's other ground for the screen mode (「Palettes」) — under 청록 the zinc grey of the page's raised surface — so the surfaces inside the bubble can step from it | |
-  | Surfaces inside a bubble | every surface drawn inside a bubble — a raised panel such as a spread instruction's line, a press, a badge's ground and edge, inline code, a table's head, a hairline — is a step of that bubble's own ground, the owner's teal and everyone else's grey alike: its hue and chroma are the ground's, and its lightness the ground's moved a set share towards black in the light theme and white in the dark, the dark theme's shares larger as the page's own surfaces stand further apart there. The sunk well a code block stands in, and the page's own ground, take the ground's hue at the lightness the page gives them, with no more chroma than a screen shows there, so a colour fixed against the page — a code block's syntax colours — reads inside a bubble as it does outside one. So a surface stays of its bubble's colour whatever colour the ground takes, and the inks above read on the raised panel and the sunk well at the same 4.5:1, a mark at 3:1 | |
-  | Inks inside a bubble | every secondary colour drawn inside a bubble is derived from that bubble's own ground, the owner's teal and the raised ground of everyone else's alike: its lightness is the ground's, moved a set share of the way to black in the light theme and to white in the dark, and its hue and chroma are its own — the text's for the muted and dimmed letters, the theme colour's for the accent and the success, error, warning, info and secondary colours. So the muted and dimmed letters, a link, a quote's strip, a chip's letters and icon, a verdict's mark and the send mark read at 4.5:1 or better, on the bubble and on the wash an open chip or a soft badge lays over it, in both themes, and keep it when a ground changes colour. The verdict mark's passing and failing colours are a mark's, read at 3:1, so they take a mark ink of their own, moved a smaller share than the letters' inks so their colour stays vivid: the passing green keeps its own chroma, as much of it as the screen shows, in both themes, and only the failing red is held to a chroma the screen still shows at the dark theme's light mark, where a strong red does not fit. They read at 3:1 or better on the same grounds and washes, and keep it when a ground changes colour | |
+  | Surfaces inside a bubble | every surface drawn inside a bubble — a raised panel such as a reply's quote card, a press, a badge's ground and edge, inline code, a table's head, a hairline — is a step of that bubble's own ground, the owner's teal and everyone else's grey alike: its hue and chroma are the ground's, and its lightness the ground's moved a set share towards black in the light theme and white in the dark, the dark theme's shares larger as the page's own surfaces stand further apart there. The sunk well a code block stands in, and the page's own ground, take the ground's hue at the lightness the page gives them, with no more chroma than a screen shows there, so a colour fixed against the page — a code block's syntax colours — reads inside a bubble as it does outside one. So a surface stays of its bubble's colour whatever colour the ground takes, and the inks above read on the raised panel and the sunk well at the same 4.5:1, a mark at 3:1 | |
+  | Inks inside a bubble | every secondary colour drawn inside a bubble is derived from that bubble's own ground, the owner's teal and the raised ground of everyone else's alike: its lightness is the ground's, moved a set share of the way to black in the light theme and to white in the dark, and its hue and chroma are its own — the text's for the muted and dimmed letters, the theme colour's for the accent and the success, error, warning, info and secondary colours. So the muted and dimmed letters, a link, a quote's strip, a reaction's accent wash and the send mark read at 4.5:1 or better, on the bubble and on the wash a soft badge lays over it, in both themes, and keep it when a ground changes colour | |
   | Meta line over a picture | 4px in from the picture's corner, 4px corners, 8px sides | 6px sides |
   | Top bar | 48px, the height every page's top bar has, a 20px picture | |
   | Picture, name and menu | 12px from the picture to the name; 8px from the name's end to the menu button's own box, the gap every heading row stands between its title and its button, so the button's hover and press never reach under the name; the menu stays beside the name, all three on one centre line, then 진행 중, the pinned button and the window's time left last | |
@@ -5196,11 +5194,11 @@ Four bounds keep it from growing forever.
   read around opens the room at its end.
   - **The first frame waits on the messages alone.** A page of the room carries its messages, their verdicts,
     the draft counts of its rounds and its voice briefings, each read side by side, and nothing else. Each verdict
-    comes as what places it and colours its mark, its stage, its words, its time and its round, and nothing a card
-    alone stands: what the gate wrote under it, its roads, its round's offers and a picker's lines are read when
-    an answer's record opens (「칩 줄」), since a busy stretch holds thousands of verdicts and few are ever opened. What a
-    round spent and did — 컨텍스트, the record's brain and tool counts and 사용 토큰 — is read once the page
-    has landed (「칩 줄」), and the room's header, its pins, its answerers, its window and the work running
+    comes as what places it, its stage, its words, its time and its round, and nothing the record alone stands:
+    what the gate wrote under it, its roads, its round's offers and a picker's lines are read for a copy
+    (「What a copy holds」), since a busy stretch holds thousands of verdicts and few are ever copied. What a
+    round spent and did — its token figures and its calls — is read once the page has landed, so a copy of the
+    round's answer can stand them, and the room's header, its pins, its answerers, its window and the work running
     for it fill in beside the conversation as each arrives.
   - **The first frame shown is the whole conversation.** The rows, the day marks heading them and
     the words an answer wrote in markdown are shown in one frame: the day marks are drawn from the
@@ -5272,7 +5270,7 @@ Four bounds keep it from growing forever.
   - A reader held at a first line stays following: more rows arriving move nothing, the arrow down stands as
     ever, and scrolling down to the end follows the end from there.
 - **Scroll anchoring: what the reader opens stays where they opened it.** A message whose height the reader
-  changes themselves — a chip opened or folded under it, a 「더 보기」 spread — or whose picture or link card
+  changes themselves — a 「더 보기」 spread — or whose picture or link card
   arrives while it is in view of a reader away from the end, is not new content, and is read apart from
   anything arriving.
   - The message's top stays where it stood on screen, and what it gained opens downwards; what it lost closes
@@ -5362,12 +5360,6 @@ Four bounds keep it from growing forever.
     screen then reads past its newest row, up to the most one read may carry, and the end joins on after it;
     where even that does not reach the end, the room's end replaces what was held, as opening the room at its
     end does. No stretch of the room is ever missing between two rows shown.
-- **답까지 걸린 시간** — an agent's answer, whichever supervisor gave it, carries at the trailing end of its meta line,
-  before the time, how long that room waited. What is measured is from when the earliest not-yet-answered message this answer replied to
-  arrived in the room to when that answer went out, both ends on one clock — Telegram's where Telegram carried
-  the answer, this machine's otherwise — so it equals the difference of the two times on screen. An answer once rejected and rewritten measures to when the room read those words,
-  so the rewrite time is in it. A message with nothing measured — what a room said, and an old answer whose
-  measured value is not kept — attaches nothing. Not a dash, not 0 seconds, nothing.
 - **사진** — a message with a photo shows the photo in place. Pressing opens it in the picture viewer. The
   archive's mark for it — `[사진]` at the head of the message — is not shown above the picture, since the picture
   says the same; a caption after the mark stays, and a message whose picture is not kept keeps its mark. A photo goes
@@ -5408,8 +5400,7 @@ Four bounds keep it from growing forever.
     kept, which keeps its mark.
   - The sticker stands in a fixed 160px square box, drawn contained in it, so its row is its full height before
     the file has loaded and nothing under it moves when it lands.
-  - Its meta line stands outside the box, beside its trailing edge at its foot, as the image overlay chip; where
-    the line carries more than the time and its marks, or spreads anything, it stands under the sticker instead.
+  - Its meta line stands outside the box, beside its trailing edge at its foot, as the image overlay chip.
   - The same holds for a sticker from any sender and any provider that keeps the sticker's file, a moving one
     included.
   - A sticker nothing of which is kept to draw — its file still on its way from the chat service, or never kept —
@@ -5559,27 +5550,19 @@ Four bounds keep it from growing forever.
 - **위치 카드** — a message that shares a place stands as a card in place of the archive's words for it, leading to the
   place on Google Maps in a new tab: a place the chat service names under its name and address, any other under
   위치, or 실시간 위치 while its sender goes on sharing it, and its coordinates.
-- **메타 줄** — the foot of every bubble is one line, the same for a message and for the turn still running
-  (「지금 하는 일」), drawn by one component.
-  - At its leading end stand the turn's record and the chips of what it spent and what it wrote down; at its
-    trailing end the answer's waiting time (「답까지 걸린 시간」), the time and the owner's
-    send mark (「보내는 중」), the trailing end standing the bubble's inner room from its edge.
+- **메타 줄** — the foot of every message bubble is one line, drawn by one component: the time and its marks,
+  and nothing else. What the room was reacted with is not on it — the reactions stand on a line of their own
+  inside the bubble, above this line (「What was done to a message」) — and a running turn's row stands no meta
+  line at all, since it is no message yet and has no time to carry (「지금 하는 일」).
+  - At its trailing end stand the time and the owner's send mark (「보내는 중」), the trailing end standing the
+    bubble's inner room from its edge.
   - Every message carries its own time, whatever place it holds in its run and whoever sent it — a notice the chat agent
     voices, a job's report and the owner's own words alike — so a line that lands minutes after another of the
-    same sender still says when it came. Only a running turn's row, which is no message yet, has none.
+    same sender still says when it came.
   - Everything on it is one size, one line height and one colour but a read message's green check, on one middle
     line, and every figure on it
     is tabular (「The conversation's measures」).
-  - The line breaks between its two ends before it breaks among the chips: where the chips and the trailing end do
-    not fit on one line, the chips keep one line of their own and the trailing end takes the line under them,
-    at the bubble's trailing edge. The chips wrap among themselves only where they alone are wider than the
-    bubble's widest, and the trailing end then still stands under them. The owner's bubbles and every other
-    sender's keep their time there by the same rule.
-    - At a phone's 360px the bubble's widest leaves the line 240px: the record's parts wrap inside the button,
-      so it takes the line's whole width on two rows where it needs to, and a turn carrying every chip and its
-      waiting time stands its trailing end under them.
-  - A line carrying nothing but its time and its send mark, and standing
-    straight after the words stands at the end of the words' last line, as Telegram lays it, wherever that line
+  - Standing straight after the words the line stands at the end of their last line, as Telegram lays it, wherever that line
     leaves it room, and drops to a line of its own under the words only where it does not; so a short message's
     bubble is one line tall, as wide as its words and the line beside them.
     - The words keep room for it as a blank as wide as the line at the end of their last line: where the blank
@@ -5590,12 +5573,17 @@ Four bounds keep it from growing forever.
       which keeps a blank as wide as it (「소리 듣기」), so a voice message takes no line under its player. Where the
       player's bubble also stands the words heard in it, those words keep the same blank at the end of their last
       line, so the line stands over that blank and never over their letters.
-    - Chips at its leading end, an answer's waiting time, anything standing between the words and the line (a link card, a file line), words
-      ending in anything but a paragraph or a heading (a list, a code block, a table, a quote) and a chip's
-      spread standing open each put the line on a line of its own under the words, its trailing end at the
+    - Anything standing between the words and the line — a link card, a file line, the reactions' line — and words
+      ending in anything but a paragraph or a heading (a list, a code block, a table, a quote) each put the line
+      on a line of its own under the words, its trailing end at the
       bubble's trailing edge.
     - Only over a picture with nothing under it does it stand on the picture's foot instead, as the image
       overlay chip.
+  - **A press on a message never brings up the keyboard.** A finger's press on a message is the row's own, held
+    from the browser so a hold chooses rather than selects, and with it goes the focus the press would have
+    moved; a tap on any control a message carries — a reaction, a mark on the meta line — therefore takes the
+    focus off wherever it stood outside that message, so the input box left focused by a send gives it up and a
+    phone does not raise its keyboard again on the tap. Only a tap on the input box itself brings the keyboard.
 - **The image overlay chip** — the meta line standing over a picture's foot, at its trailing corner, or beside a
   sticker's box, 4px from its trailing edge with its foot on the box's foot (「말 없는 메시지」).
   - Beside a sticker its ground is black at 60% rather than half, since it stands on the page's own ground and
@@ -5603,155 +5591,27 @@ Four bounds keep it from growing forever.
   - Its ground is black at half opacity, its corners the small tier, and it stands 4px in from the picture's
     trailing edge and foot.
   - It keeps 8px of room at both ends and 4px between its parts — the time, the send
-    mark — on the meta line's 20px line; no part keeps side room of its own, and it keeps no room for verdicts
-    still to come, growing away from the time as they arrive.
+    mark — on the meta line's 20px line; no part keeps side room of its own.
   - Its letters are white at three quarters at rest; a part that is pressed answers a pointer by its letters
     alone, full white under the pointer and pressed, and draws no box of its own, so nothing lightens over the
     picture and the mark and the picture stay read.
   - A tooltip of one of its parts comes up above it, clear of it, and nothing in it is picked up or dragged by a
     held finger.
-- **칩 줄** — how full the session stood, the turn's record, what it spent, what it wrote down and the voice
-  briefing that speaks it stand as chips on the meta line, inside the bubble, and what a chip spreads stands
-  inside the bubble under that line, at the bubble's own width, parted from it by the bubble's own step and
-  never boxed a second time.
-  A person's message and an agent's answer carry different chips, each only what is its own: a person's message
-  carries its 판정 alone, what became of it; an agent's answer carries what its round did and sent — 컨텍스트,
-  기록, 사용 토큰, 기록함 and 보이스브리핑 — and no 판정 of its own.
-  Nothing spread is wider than the bubble, so the bubble's edge never cuts it: a long word, address or name
-  wraps at that width, and a fenced code block or a table scrolls sideways inside its own box. A
-  message carries no button of its own anywhere else; what is done to one message is in its menu. The room's top
-  bar holds no verdict setting.
-  - **Every chip but the record is a mark with a figure or nothing** — no such chip carries a word. What it is, is
-    its tooltip and the name a screen reader hears, with 축소 or 확장 after it: 컨텍스트, 사용 토큰, 기록함,
-    보이스브리핑, 판정. 컨텍스트 spreads nothing, so it is heard by its name and figure alone, with neither word after
-    it. The record carries its parts' words in sight, and its own tooltip names it 판정 기록.
-  - **One look for every chip** — they wear one look, one height and one padding, and every chip that spreads answers a
-    pointer alike: a chip standing open carries a background of its own, and each state walks its own three
-    colours — resting, under the pointer, pressed — so no press and no hover ever lands on the colour the chip
-    already wears. 컨텍스트 is pressed for nothing, so it rests in the closed chip's colours and takes no
-    hover or press colour; a tap or a resting pointer brings up its tooltip.
-  - **The order the chips stand in** — on an answer, 컨텍스트, 기록, 사용 토큰, 기록함, 보이스브리핑; on a
-    person's message, 판정 alone, just before the time. 컨텍스트 stands first, where the owner
-    placed it; the record stands next, holding what the turn read, called and drafted and how its round was judged.
-    After it, the order is what the turn's own clock decides rather than a taste: what the turn spends stands from
-    its first second, what it wrote down arrives with the answer, and the full reading is asked for only once the
-    answer is there to read. A chip that arrives late stands after those already there, so
-    nothing standing is pushed sideways when it lands, and the reader's pointer is still over the chip it was
-    over. 컨텍스트 alone is read once the turn has ended, so the running block carries none and the answer's
-    chips stand that one chip's width further along than the running block's did.
-  - **기록** — the turn's own account, as one button on the answer: 브레인, 툴 사용, 드래프트 and 판정 stand inside
-    it, each a mark alone, a figure beside it where it counts something, and each only where there is anything
-    under it; the button carries no mark of its own before them, and the words stand only in the button's
-    tooltip and in what a screen reader hears of each mark. Pressing it spreads one panel inside the bubble:
-    - **The panel stands in the order the turn made it.** The documents the round's end names as read from the
-      brain stand first; then every line of the turn at its own moment — each call as the agent's log draws it,
-      with its result under it, each turn of the instruction pipeline with the message a stage revised or the
-      change it made, the pipeline's end, and each gate's card — with what opened the turn once before its first card, and last the
-      room's situation note as that round read it. A line the stream gave no moment to stands in the order it
-      came.
-    - **Nothing on the panel is cut on a line and nothing scrolls in a box of its own**: a long word, path, command
-      or verdict wraps at the bubble's width, and the panel grows by what it holds.
-    - **A turn still running spreads what it has done so far**, in the order it did it; its judgement arrives with
-      the answer.
-    - The panel is read the first time it opens: the round's log lines, the round log's rows and the round's
-      verdicts whole are asked for once, and a read that failed is asked again on the next opening. A page carries
-      each verdict without what only its card stands (「The first frame waits on the messages alone」), so the
-      verdicts are asked for by their own numbers, within the seconds they were written in, and come back with
-      what the gate wrote under each, the roads its run walked, the offers record of its round, a picker's lines
-      and the quiet instructions that opened its turn. The three reads go side by side, and a verdict the round
-      gained since is read on the next opening.
-  - **컨텍스트** — how full the session's context window stood once the turn that sent the answer ended, as one
-    whole percentage, 「42%」: what that turn's last request carried against the window of the model it ran
-    on, as the session itself reported it. It stands on the message that carries the round's spend, read
-    off the last run of the round that reported it (「Which road answered is recorded」 in
-    the agency's `docs/own-llm.md`). A message whose round reported no such figure — one sent before it was kept, a run
-    on a road that reports none, a turn that failed — carries no 컨텍스트 chip.
-  - Each chip folds and spreads what is under it on its own, apart from the others.
-  - **What a round spent and did is read after its page.** The page a room reads carries no round's figures:
-    once a page has landed, the round of each answer that ends a round in the conversation is asked for what it
-    spent and did, the rounds a page brings asked about together, each round's runs read side by side. A round whose
-    runs have all closed is asked once, and again only when a newer message of it arrives, so reading the room's end
-    again or a message being edited asks nothing. An answer reaches the room before its run closes and its usage is
-    booked, so the server says of each round whether its runs have all closed (`settled`), and a round with a run
-    still open is asked again every three seconds, for two minutes at most, its placeholder standing meanwhile.
-    Until a round's figures arrive, its last answer stands one chip-sized placeholder at the
-    leading end of its line, where 컨텍스트 stands, and the chips that came with the page stand after it; the
-    placeholder gives way to the round's chips when they land, and to nothing where the round reported none or
-    the read failed.
-  - **A chip never brings up the keyboard.** A finger's press on a message is the row's own, held from the
-    browser so a hold chooses rather than selects, and with it goes the focus the press would have moved; a
-    tap on a chip, or on any control a message carries, therefore takes the focus off wherever it stood
-    outside that message, so the input box left focused by a send gives it up and a phone does not raise its
-    keyboard again on the tap. Only a tap on the input box itself brings the keyboard.
 - **생각** — a message the receiver's record holds under the kind `thinking` (its `docs/messages.md`, 「A working
   turn's thinking」) is told by that kind and never by its words. It stands in the agent's run as a bubble like any
-  of its lines, its words muted, and its meta line opens on the label 생각 at the leading end, where an answer's
-  chips stand. It is no answer: it carries no chip, no waiting time and no voice briefing chip.
-- **판정** — a person's message carries no verdict mark; what judged the round — the turn's own word, the gates'
-  cards and the situation note it read last — stands in the round's answer's record, under 판정 기록, and a round
-  that left no answer leaves nothing to open. An answer carries no mark either, so its waiting time stands by its
-  time at the line's own gap.
+  of its lines, its words muted, its meta line carrying its time as any message's does. It is no answer: no label
+  opens its line, and it carries no waiting time and no spoken reading.
+- **판정** — the screen shows no verdict on a message: what judged the round is kept in the record, and what a
+  message takes into a copy is placed by the rules below (「What a copy holds」).
   - **Which verdicts are a person's message's and which an answer's.** The verdicts of the round's instruction pipeline
     (`draft`), of its send (`send`), and of the checks and rewrites the answer went through on its way out — 출력
     형식, the content gate and its rewrite and addition, and every second asking (`…-again`) — are the answer's, and
-    stand under 판정 in the round's answer's record, its last message. Every other verdict is the
+    stand under the round's answer, its last message. Every other verdict is the
     message's that the round read. The gate files a round's verdicts under the message the round read last and
     its send under the answer, and a round the agent opened itself — a follow-up, a line after a restart — files
     them all under its answer: a verdict filed under an agent's message that is not the answer's stands under the
     person's message carrying the same round's verdicts on the page, and under nothing where the page has none.
     An answer's verdict whose round's answer the page does not carry stands under nothing.
-  - A spread card stands the stage name, its time, how long that stage took, the verdict in words, and the road
-    that run walked. A stage the console has no name for stands as 기타 단계 (「A code the console has no word
-    for」). A length of time stands in seconds to one decimal, 「11.8초」, never in milliseconds.
-    - **The verdict's words**: 선택 with the names chosen, 선택 없음, 후보 없음, 이상 없음 for a sanitiser's `CLEAN`,
-      무력화, 통과, 실패 with what failed, 건너뜀, 답을 읽지 못함 for `UNREADABLE`, 답 없음 for `NO-ANSWER`, a
-      situation rule's 적용 and 사용 each with its names, and 함께 읽음. The names chosen stand as their slugs, the
-      records' own names. A verdict of another shape reads 알 수 없는 판정, its text under 원문.
-    - **What the gate wrote under the verdict**, its detail, stands folded under 원문 and is never spread with the
-      card. No marker, no `key=value` and no English word of the gate's stands on a card; the raw verdict is the
-      copy's (「What a copy holds」).
-    - **The road** is one line each, writing the provider and model by their recorded names, then how that road
-      ended — 응답함, 시간 초과, 크기 초과로 거부, 오류, 없음 — and its seconds. A gate has one road so one line
-      stands, and only a run split by size stands one line per part. A result the screen does not know stands as
-      기타 결과 (「A code the console has no word for」). A non-gate stage and a verdict
-      from before road records existed have no road.
-  - **A picker's card stands what its model was asked.** A verdict of a picker or the matcher — 시스템 문서, 방
-    규칙, 라이브러리 지식, 사람 찾기, 방 기억, 상황 규칙 — carries the lines the model read of its candidates
-    (the gate's `docs/api.md`, 「Judgements」), and its card stands them under the verdict in the order the model
-    read them: each line character for character, monospaced and wrapping where the bubble ends, and its answer
-    beside it — 예 or 아니요, a rule's 적용 and 사용 each as 예 or 아니요, and 읽지 못함 where the answer was not
-    read. Those lines take the place of the list of picked names the verdict's detail holds, which says less
-    than they do. A verdict that carries no lines stands as before. A verdict the live stream announces carries
-    its lines where the stream hands them, and the record's read of its round's verdicts whole carries them all the same.
-  - **What opened the turn stands with its verdicts.** Spread, a message's verdicts are headed, for each
-    turn they belong to, by the quiet instructions that turn carried: one line each, its sort and its one-line
-    summary, cut to the line; a sort the console has no word for stands as 기타 지시 (「A code the console has no
-    word for」). Pressing a line spreads the instruction's whole text under it, read the moment it
-    is first asked for, with a spinner on the line's mark until it is in; pressing again folds it. Spread, the
-    line stands its whole summary over as many lines as it takes, and the text never runs past the bubble: a long
-    unbroken run of it — a path, a record — breaks where the bubble ends. A line of the text that is a record the
-    system wrote, a JSON object or list standing alone on its line, stands as a name and value list (「Name and
-    value lists」) between the text's words: a nested name after its parent's, a list's member by its place from
-    one, a list of plain values as one value. Under them the text as it was handed stands folded under 원문. A
-    text with no record in it stands as it was handed. Every
-    gate's card of the turn — a `SKIP`, a `none`, a pick — stands under the same heading, which is said once
-    per turn. A turn that carried none — somebody spoke and nothing else came — has no heading, and neither
-    does a turn whose round the record does not name or whose rows were settled before rows named their
-    round (the receiver's `docs/bmo-window.md`, 「Quiet instruction」). A sort stands in the words the language pack gives its key, or as the key where the pack has none, and a row that names no sort stands as 조용한 지시.
-  - **A `SKIP: 후보 없음` card says what was narrowed.** Under its text stands how many candidates the
-    gate's libraries held before the narrowing and how many it left, and, where the turn was the bot's own
-    lines alone and the gate narrows such a turn by the item rule alone, that it took only the pieces tied
-    to an item number those lines named (the gate unit's documents, 「What the code narrows before a gate
-    is asked」). A gate whose record holds no offer row for the turn, the situation rules among them, stands
-    its text alone.
-  - **A gate's card says what each rule kept.** Under its text, a card whose round's offers record holds a row
-    for its gate stands one line of how many candidates each rule kept — by item, by keyword, by word, by person
-    and by recency — as "항목 3 · 키워드 2 · 단어 0 · 인물 1 · 최근 0", every rule standing whether it kept any
-    or none (the gate's `docs/api.md`, 「Judgements」). A card with no such row stands no such line.
-  - The turn's instructions are read from the receiver (the receiver's `docs/boundary-api.md`, 「What opened a
-    turn」) when the room's verdicts are read, so the heading stands the moment the cards spread; a front that
-    cannot be reached leaves the cards as they were, without it. The offers record comes with the verdicts
-    themselves, each of the gate's verdicts carrying its round's.
   - **A turn's verdicts stand under the last message it read**, so every earlier message of the same turn
     carries one verdict of its own, 함께 읽음, naming that last message. A message a turn read and passed over
     in its answer then never looks like one no turn read: a message with no verdict at all is one that woke
@@ -5776,173 +5636,6 @@ Four bounds keep it from growing forever.
   - **Verdicts arrive with the room's reads.** No unit's stream says a verdict was written, so a message's
     verdicts arrive with the read that follows a turn's ending and with every other read of the room; a
     verdict a stream does announce stands until the read carrying it arrives.
-- **브레인 · 툴 사용** — an agent's answer, whichever supervisor gave it, carries what its own round did as two
-  chips, each a count. **브레인** is what the round read from the brain: the brain documents the reference put in
-  front of its turns and the stretches of the room they read back, and every call it made to the brain's tools — a
-  call whose tool, its server set aside, is one of the brain's (`brain_list`, `brain_similar`, `brain_recall` and
-  every other `brain_` tool), or a shell command running one as `bmo use <server>/brain_…` — each a row naming what
-  it read: the call's top line (「A tool call」 under 「Agent screen」). **툴 사용** is every call the round made, a brain call among them, counted once a
-  call. A reference document that went as an already-loaded mark is not counted, since nothing of it was read on
-  that turn; it still stands in the list, wearing the mark that says so. Pressing either spreads its own sort as
-  lines, in the order the round did them and wearing the badges the agent's own log wears; pressing again folds
-  the list. They say nothing the verdicts already say. Once the turn has ended, 툴 사용 draws each call as the agent's
-  own log draws it (「A tool call」 under 「Agent screen」) — its top line, the command under the prompt, never
-  folded, and its result under it — whatever program the turn ran on, a pane program's calls as a stream's.
-  - **The lines come from the record**, read out of the agency's log of every run of the round — its own turn and
-    each turn its instruction pipeline asked the same session — the first time either list is opened, so what a turn
-    did reads the same however long after it ended and whatever the screen was doing while it ran. A run is read by
-    the name its lines are kept under, which is the run's unit name, never the round's. The room's running block and
-    these lists are the same lists in the same look: the ones the turn was watched doing.
-  - **They stand on the answer's last message**, the way the figure does, and only where that round left that sort
-    of action at all. A turn that only spoke leaves none and stands neither.
-  - **An answer whose round the record does not name has neither**, since there is no run to read.
-  - **Where the round's end names what it read from the brain** (the receiver's `docs/instruction.md`, 「The round
-    log」), those pieces are the brain's documents in place of the ones the agency's log says the turn was handed.
-    They come with the page, read with the round's summary, and stand at the head of the list before anything is
-    read.
-  - **The 브레인 chip's figure is the round's own reads**: first the pieces the session already held on this
-    round, then a plus and, in the success colour, the documents this round read new — the pieces that went
-    whole and those the agent read itself through the index. 「1+2」 is one held and two new; a round that read
-    nothing new stands the plain held count, and a round that held nothing stands 「+N」 alone. A piece sent in
-    full again because its text changed counts as new again, and a session that starts afresh holds nothing, so
-    its first round in the room stands 「+N」. The brain calls are the 툴 사용 chip's, never this one's: they
-    follow the pieces in the spread and stand in no count here. A screen reader hears 브레인, the count held, and
-    새로 읽음 with the new count. A turn still running counts off what its stream has said until its end comes.
-  - **Spread, it is one list, read like a diff**: each new piece a line in the success colour on its own wash
-    with a leading plus, as an added line, and each held one plain under them, in the muted colour with the
-    plus's room kept blank. A piece stands by the index's words for it; the room's own due memories, the entry
-    `memories/<room>` (the gate's `docs/reference-selection.md`, 「What a turn is given」), as 이 방에서 지금 할 약속;
-    the room's own situation note, `room-situations/<room>` (the receiver's `docs/instruction.md`, 「The situation
-    note」), as 이 방의 지금 상황; anything else by its path. The brain calls follow the pieces, read from the log the first time the list
-    opens, and a round that made none reads nothing. The same list stands in the 드래프트 spread, after the
-    round's end.
-  - **Pressing a piece opens it** in a modal of its own, centred at every width, which Back closes: its name, its
-    path and whether this round read it new or the session held it. Where the round's end names the brain's
-    memory the piece is, the modal reads that memory the first time it opens, with a skeleton while it comes,
-    and stands its key, its type, its whole text, its layer, its subjects, when it was written, and a button to
-    that memory's page on the brain's screen. **The memory's words carry a 번역 action** and the gate's reading of
-    them under the original, the reader's own language heading it, as a worker's or a job's text does below; the
-    action asks nothing until it is pressed, and it stands disabled with its reason where no translator is named or
-    the translator answered too busy. Where it names none, the modal stands the piece's text as the
-    gate serves it where the gate's index lists the path (the gate's `GET /reference/pieces/{slug}`), and its
-    name and path alone otherwise. Only an administrator, the brain screen's one reader, opens a piece; for
-    anyone else the lines stand still.
-  - **What the record does not hold stands as nothing.** A round on a road whose turns hand the agency no list of
-    what they were handed leaves no reference document in its log, so its 브레인 stands no document count and its list holds its brain calls alone
-    (`docs/boundary.md`, 「Gaps the console meets」).
-  - **Each list is its own message's and its own chip's.** An answer's two lists start folded, and pressing one
-    spreads or folds that list on that message alone — the other chip's list, the other answers and the turn still
-    running stand as they stood. The browser keeps none of it (「활동 표시의 접힘」).
-- **보이스브리핑** — every the chat agent line carries the chip that reads it out in full, and a summary spoken for the line
-  stands as no row of its own (the voice engine's `docs/boundary-api.md`, 「Briefings」). A voice message and a turn
-  still running carry none. What a line's chip stands on is the voice engine's word, read with the page: the
-  briefings of the room, each naming the line it speaks and whether it is the line's summary or its full reading.
-  - **Nothing is made until it is pressed.** The chip says where the reading stands, by its mark and its
-    tooltip: the voice mark before anything is made and once it is there (보이스브리핑), the mark of spinning
-    work while it is being made (보이스브리핑 만드는 중), the voice mark in the error colour where it could not
-    be made (보이스브리핑 실패), and the voice mark again where the engine stopped the reading before it stood, as
-    switching the whole voice briefing off stops every reading not yet ended (보이스브리핑 중지됨 · 다시 요청 가능).
-  - **Pressing it spreads the sound's own player**, the one of 「소리 듣기」, which waits for its play press, on
-    opening as on a page loading or a tab coming back; pressing the chip again folds it and the sound stops. Played
-    to its end, the player folds itself after a moment, unless the reader paused or moved it along while it played,
-    or played it again in that moment. Pressed before anything is made, it asks the receiver for the reading (its
-    `docs/api.md`, `POST /rooms/{roomId}/messages/{messageId}/reading`) and spreads one line saying it is being
-    made, and the player takes that line's place the moment the engine's stream says the reading ended done, for as
-    long as the chip stays spread, waiting for its play press; a reading that ends failed or stopped while the chip
-    stays spread puts its own line there instead. Pressed after it failed or was stopped, it asks again, and the
-    receiver makes a stopped reading anew. A refusal — the whole briefing switched off, an agent with no voice, a line the receiver does not
-    hold, a voice engine it could not reach — spreads its sentence in the error colour.
-  - **A line read before the engine spoke readings** keeps the voice message the room heard it as, named by the
-    engine's row, and its chip plays that voice message.
-  - **A jump to the voice message lands on the line**, the briefing player's press among them.
-  - **The chip moves as the reading does.** The voice engine's stream says a briefing was taken in, ended, or
-    named its line, and the chip of the line it speaks follows it there: making once it is taken in, there,
-    failed or stopped once it ends.
-- **기록함** — a chat agent answer carries what its round wrote down: every note of the room, memory, new TODO row
-  and word appended to one, made by the turn or by any time the round asked the same session again. The chip
-  is the count; pressing it spreads one line per record — where it landed as a badge (메모 #N, 기억 #N, 상황 규칙 #N, 새 항목 #N,
-  항목 #N 덧붙임, the number where the call's own answer named it) and what it said.
-  - **It is read off what the round's writing verbs kept**, never off what the answer says about them: each
-    recording tool of the deployment's tool server and each writing script keeps what it wrote under the run it worked for,
-    and one that refused wrote and kept nothing. A run that kept nothing — one from before the verbs kept anything
-    — is read off its calls the way the promise check reads one (the receiver's `docs/answer-checks.md`, 「A promise stands on a record」), a tool call
-    by the record its catalogue entry declares (the receiver's `docs/chat-mcp.md`). The records ride on the answer whole, so
-    spreading them reads nothing more.
-  - **It stands on the answer's last message**, and only where the round wrote something down.
-- **드래프트** — an agent's answer carries how its round made it and sent it, through the round's instruction
-  pipeline (the receiver's `docs/instruction.md`): the chip is the count of the turns the pipeline asked once the
-  message stood — the check of the words that arrived meanwhile, the audit and its instruction stages; neither its end, the
-  agent's own judgement before the round, nor the round's message turn is counted — and pressing it spreads the
-  round as a person reads it, in this order.
-  - **The turns, one line each**, in the order written: the turn's number, what it was — 메시지 작성 for the message
-    turn, 도착 확인 for the arrived check, 호칭 확인 for the fixed audit before the stages of how the message addresses
-    the people it answers, 판단 for the agent's judgement before the round, and a stage by its own name, as the
-    supervisor's settings name it — what it decided — 답함, 보냄, 사유 없이 넘김 (a skip naming no reason, asked once
-    more), 넘김 or 실패 for a turn, 통과, 수정함 or 실패 for the audit and a stage, or 기타 결과 for one the console does
-    not know, as a row of a kind it does not know is 기타 기록 (「A code the console has no word for」) — how long its answer is, 「110자」, and how long it took, 「11.8초」. 바뀜 follows where the answer
-    differs from the one before it.
-  - **The slow turn is marked**: where more than one turn ran, the turn that took longest, when it took at
-    least twice as long as any other, wears a clock mark and its time in the warning colour.
-  - **Every turn stands open.** Its line carries no fold: the turn's number, what it was and what it decided stand
-    as a line, and the message the audit or a stage revised (수정함) stands under it whole as it was written, wrapping
-    at the bubble's width and keeping the page's ordinary flow. A very long answer is bounded by the same means the
-    rest of the screen uses — the bubble's own scroll and the 지우기/더 보기 pattern where a list needs it — never by
-    folding every turn. Every other turn stands its line alone, whatever answer its row carries: the message turn and
-    the arrived check, whose answer is the message the bubble holds once it went out, an audit or a stage that passed
-    or failed, and a turn with no answer.
-  - **A revision stands its change as a diff**, where the record carries what stood before it: the lines the revision
-    kept stand plain, the ones it dropped stand struck through in the error colour, and the ones it brought stand in
-    the success colour, so what the audit or a stage actually changed is read at once. One whose answer is what stood
-    before it stands that answer once, with no marks.
-  - **A round whose turn wrote more than one answer stands each of them**, where the record carries them (the
-    receiver's `versions`, its `docs/instruction.md`, 「The round log」): under the round's answer, 「쓴 답 2개」 and each
-    answer the turn wrote in order, what opened it — 받은 말 for words handed over, 작업 알림 for the program's own
-    notice — and its words dimmed, so an answer a later skip left standing, or one a later answer replaced, is read
-    beside the answer the round went on with.
-  - **Then the end, one line**: what went out — 메시지 보냄 or 보내지 않음 — and how long the whole took.
-  - **Then what was read before it**: the 브레인 chip's own list (「브레인 · 툴 사용」), in the same look, where the
-    round's end names any piece.
-  - **Then the send and the answer's checks**: the answer's verdicts (「판정」), each a line of its stage's name and
-    the verdict in words — 보냄 for the send, with how many parts it went as where it went as more than one — and
-    its time; the answer's own words, which a round's turn verdict carries, stand on no line, since the bubble
-    holds them.
-  - **Nothing stands in the receiver's or the gate's own form**: no `ROUND`, `END` or `SENT`, no `answerChars=`,
-    no milliseconds and no process key. The raw rows are the copy's (「What a copy holds」).
-  - **The rounds are read the first time the chip is pressed,** from the receiver's round log by the message's
-    round (`GET /rounds/pipeline`), with a skeleton of three lines while they come and a sentence where the read
-    fails; pressing again folds them and a later press reads nothing more. Where the log holds no row of the
-    round, the gate's `draft` verdicts stand for the turns, each its number, its name and what it decided. The count and whether the chip stands come with the page itself, which reads the page's rounds once
-    when it is read.
-  - **It stands on the answer's last message**, and only where the round's pipeline left a row other than one of
-    the round's message turn, or the gate wrote a `draft` verdict of it. A round that waited and a turn from before
-    the pipeline was kept carry none.
-- **사용 토큰** — an agent's answer, whichever supervisor gave it, carries what that answer wrote: the token mark and one figure (「What one answer spent
-  stands as one figure」).
-  - **What is counted is the round.** A round is everything the bot ran to produce that answer: the
-    turn of the room's session, every gate that read the messages on the way in (the sanitiser, the
-    reference gates, the person-book search), every gate that read the answer on the way out
-    (the output gate's decision and verification), and every addition or
-    second asking of the session. The figure is the written tokens of every run of the round added up.
-  - **A run that reported nothing adds nothing.** A road that timed out, and a gate on a registered
-    engine's MCP road, carry no reading, and neither does a run that failed — a turn or a rewrite whose call threw.
-    Such a run's line in the spread says it went unmeasured rather than letting its share read as
-    nought. A round none of whose runs was measured reads one dash.
-  - **An answer sent as several messages carries the chip once**, on its last message. A part that was
-    the last when it arrived gives its chip up to the part after it.
-  - **A round that sent nothing has no chip here.** A wait, a skip, and an answer the gate turned into
-    silence leave no message to stand beside; that round's figure is on the chat agent's agent screen.
-  - **Pressing the chip spreads the round**, one line per run: the stage, the provider and model that
-    answered and how long it took, and under it that run's four kinds as one group of bars — 읽기,
-    쓰기, 캐시읽기, 캐시쓰기, each named beside its figure. A round read as one figure stands one line, 이 실행, and
-    where the agency's ledger gives the context its last run closed on, a line under it says why the cache read is
-    what it is: 요청 N회 · 컨텍스트 ~K · 캐시 읽기 N, the requests being the cache read over that context, rounded,
-    since every request carries the whole context in again.
-  - **An answer from before the round was recorded has no chip.** The round is named on the answer's
-    message and on each run's road record, and an answer without that name has nothing to be counted
-    by.
-  - A KakaoTalk answer is archived when Iris echoes it back. The send leaves its round waiting for that
-    room's next echo of the chat agent's own words for two minutes, and the echo takes it; an echo that does not
-    come back inside that time leaves the answer with no chip.
 - **The words are the reader's** — with a mouse, the conversation's letters can be dragged to select and copied, except while
   selecting, when pressing a line is selecting. On a touch screen a held finger chooses messages rather than letters
   (「Choosing and copying」), so a message's letters are selected by holding them once that message is chosen: a hold there is
@@ -6049,16 +5742,16 @@ Four bounds keep it from growing forever.
   spot. The three-dot menu beside the room's name also has start selecting and copy all.
 - **What a copy holds** — a copy is not a visible shape but a record to be read elsewhere. The first line has the room name
   and chat number, each message stands in one line with its time, sender, sender number, message number and body,
-  and below it the content of every chip the message carries, whether the chip is open on screen or not, in this
+  and below it the records the message holds, whether the screen shows them or not, in this
   order: its verdicts (판정) in time order as stage name, time and verdict, a verdict's content following indented
   where it differs from the verdict; 드래프트, the gate's rows of the round's pipeline and then each row of its round log
-  as the chip lists it — its number, name, kind, outcome, characters and milliseconds; 툴 사용, each call by its
+  — its number, name, kind, outcome, characters and milliseconds; 툴 사용, each call by its
   tool's name with the size of its result, or that it failed; 브레인, each piece the round's end names as read — its
   group's word, its name and its path — or, where the end names none, each document the turn was handed, and then
-  each call that read the brain; 사용 토큰, each road the round's runs took with its figure; and 전송 last. What a chip reads
-  only when opened — the verdicts whole, the round rows, the calls — is read for the copy, and a read that fails leaves
-  that chip's content out rather than holding the copy, its verdicts then standing without what was written under them. Copying one message or several has the same shape.
-  - **A message's verdicts in a copy are the ones the screen gives it** (「판정」): a person's message copies its
+  each call that read the brain; 사용 토큰, each road the round's runs took with its figure; and 전송 last. What the record
+  holds beyond the page — the verdicts whole, the round rows, the calls — is read for the copy, and a read that fails leaves
+  that record out rather than holding the copy, its verdicts then standing without what was written under them. Copying one message or several has the same shape.
+  - **A message's verdicts in a copy are the ones the room's read gives it** (「판정」): a person's message copies its
     판정 and an answer copies its 드래프트 and its send, each in the record's own words.
   - **A copy holds the chosen messages and their own verdicts, and nothing of any other message.** A verdict that
     is the answer the message drew — any supervisor's `REPLY`, a send's `SENT` — stands as that
@@ -6216,7 +5909,7 @@ Four bounds keep it from growing forever.
   them for, a record room among them, and follow the receiver's `message-changed` news: the room reads that one
   message again the moment the news comes, as it reads one that was edited.
   - **A deleted message** stands where it stood as one quiet line in its bubble, 삭제된 메시지, with its time; what it
-    carried and its chips are gone, and its menu offers nothing but its link. A message deleted on its messenger keeps
+    carried is gone, and its menu offers nothing but its link. A message deleted on its messenger keeps
     its words in the record (the receiver's `docs/messages.md`): its line reads 삭제된 메시지 · 눌러서 보기, and
     pressing it opens what it held under the line, marked off by a rule at their leading edge, and closes them again:
     its words with the media mark taken off as a live message's are, the picture it carried, and the sticker it was —
@@ -6227,15 +5920,16 @@ Four bounds keep it from growing forever.
     record's `forwardedFrom`, which carries the original's room, message and sender (the receiver's `docs/api.md`,
     「Messages」). Pressing the mark opens the original in its room, the way an address naming a message does; a
     message the record marks none on wears none.
-  - **Reactions** stand as the messenger lays them, at the leading end of the meta line with the time at its trailing
-    end, on one line: each emoji once, with the faces of those who put it there while they are three or fewer and how
+  - **Reactions** stand as the messenger lays them, on a line of their own inside the bubble, above the meta line
+    (「메타 줄」): each emoji once, with the faces of those who put it there while they are three or fewer and how
     many once they are more, the reactions of the reader's own senders in the accent's wash, and a tooltip naming who
     put it there — an agent by its label; a person by the name the room's members list calls them by, else by the name
     their words in the room's loaded line carry, else by the name the receiver says they last went by (its `GET /people`, asked once for each page's reactors, so a
     reactor with no words in the loaded line is named all the same), else their number. Reactions made on the
     messenger stand the same way, the record keeping what the chat service says each person has on the message.
     Pressing a reaction is the reader's own: it takes the reader's off where it is theirs, and puts the same
-    emoji on the message otherwise. Where the meta line does not stand, they stand on a line of their own instead.
+    emoji on the message otherwise. A message that is one picture and nothing else keeps its meta line under the
+    picture, on the row the reactions stand, rather than over the picture's foot (「사진이 있는 말풍선」).
   - **Reacting** is the menu's head: the message's menu opens on a strip of the console's reaction emojis, the
     reader's own marked, and pressing one puts it on the message, or takes it off where it is the reader's own, and
     closes the menu. Each emoji is the library's own square ghost button, the reader's own standing pressed in the
@@ -6452,19 +6146,19 @@ Four bounds keep it from growing forever.
   bot put before them, both if both — and nothing while the turn is on a system instruction of its pipeline, which
   receives no message (below). If more words arrive while waiting and merge into the same turn, that count
   rises too. A turn that received nothing and a turn where the bot has said nothing say nothing here — an unknown
-  count is not invented as something else. The line holds no list of the turn's stages: what each gate said
-  stands under the message it judged (「판정」), and a second copy here is what made the two disagree. This line
+  count is not invented as something else. The line holds no list of the turn's stages: what each gate said is
+  kept in the record, which a copy reads (「What a copy holds」), and a second list here is what made the two
+  disagree. This line
   stands in the very place of the answer soon to stand, because it is that place: one component draws a row of
   this conversation, and the running turn is handed to it as a row like any other. So the side, the photo, the
-  name, the column the words read in and the meta line at its foot are not matched between the two — there is
+  name and the column the words read in are not matched between the two — there is
   only one of each.
   - **The running row stands in the day its answer will be dated.** That is the day its turn began, or the
     conversation's last day where that is later, since the row stands at the foot whatever day it began on. A
     turn begun on a day after the last one said in the room stands under that day's date mark, so the answer
     that opens the day settles into a place the mark already stands over and nothing above it moves.
-  - **The running row has no ground.** Its name, its line and its meta line stand where the answer's will, but
-    on no bubble ground, with no tail and no time on the meta line; what the meta line otherwise carries, its
-    chips and their marks, stands as on any row.
+  - **The running row has no ground.** Its name and its line stand where the answer's will, but on no bubble
+    ground, with no tail and no time: the row stands no meta line at all, since it is no message yet.
   - **The answer settles into the place.** As the answer takes the row's place, its ground — colour, corners
     and tail — grows from the box the turn's words stood in to the answer's bubble, while its words, laid out at
     the bubble's own size from the first frame, only move with that box. Nothing is scaled. The box rides with
@@ -6503,7 +6197,7 @@ Four bounds keep it from growing forever.
     - **A round that takes in a message after its answer is a later turn, and stands its block.** A message
       that comes while a round still holds the room is queued into that round with no start of its own, and the
       round answers it in the same session. The picture then names the new message as the one the round reads
-      last, and from that picture the block stands again, with the round's progress and its 사용 토큰 chip, until
+      last, and from that picture the block stands again, with the round's progress, until
       that turn's own answer takes its place.
   A verdict attaches
   to that message before the archive is re-read. A turn ended with no answer shows its reason briefly and
@@ -6527,7 +6221,7 @@ Four bounds keep it from growing forever.
     line of its own.
   - It is still a message of the room: choosing, copying, replying and arrow movement reach it as
     any row.
-  - It is not an agent's answer: it carries no chip line and no full reading, since it is never read
+  - It is not an agent's answer: it carries no full reading, since it is never read
     in the chat agent's voice.
 - **A fixed line stands as a system line too.** A message the receiver keeps under the kind `fixed-line` — a line
   it said into the room itself, from a code the server's pack renders (`docs/boundary.md`, 「Fixed lines」), such as
@@ -6564,25 +6258,23 @@ Four bounds keep it from growing forever.
   which the picture never carries among them. They stand for the whole of the round: each turn of the instruction
   pipeline opens a picture of its own, and one that has written no line yet leaves the lines the round wrote before
   it standing, so the room is never without them between the first line and the answer. When the answer takes the
-  row's place they go with the rest of the running block, and the answer's record stands them again among its calls
-  (「What the turn did」).
+  row's place they go with the rest of the running block.
 - **Nothing of the answer stands before it is sent.** What the turn writes is shown in the block only as what it
   says of its work. A text holding one of the instruction pipeline's answer marks (the receiver's `docs/instruction.md`), such
   as `<<SEND>>`, `<<SKIP: …>>`, `<<WAIT>>` or `<<REFUSE>>`, is a draft of the turn's message: it may still change,
   and the message appears only as the message sent. A mark is known by its opening, doubled angle brackets and a
   capitalised word followed by the brackets that close it or by what it carries, a reason after a colon or a
   message's number, so a mark whose reason a bound cut off is still one. Such a text is drawn nowhere: not as a
-  progress line, not as the thinking preview, and not among the calls of the answer's record. It is left out whole
+  progress line and not as the thinking preview. It is left out whole
   and never stood with its mark cut off, since what would remain is the draft itself. The console holds to this
   whatever a unit's picture or log carries.
 - **Thinking, and using a tool** — that one line is the turn's own account of what it is at: the state in the
   pack's words — 생각하는 중 while it only thinks, 답을 쓰는 중, a named tool in use, or the Job it waits on — set as a
   shimmering line at the row's left edge with no name beside it, since the row's header already names the agent.
-  Nothing on it presses, and nothing of the turn folds or spreads here: the verdict chips under the row open the
-  whole of what the turn did (「What the turn did」), so this block stands only what the turn is at now.
+  Nothing on it presses, and nothing of the turn folds or spreads here, so this block stands only what the turn is at now.
   - **The turn's last call stands under the state:** the badge its sort wears and what it was about, as the agent's
-    log keeps it, on two lines at most — a longer one is cut at the second line's end with an ellipsis, and the
-    verdict chips hold the whole of it. A long word, path or command wraps at the row's width. Nothing before it
+    log keeps it, on two lines at most — a longer one is cut at the second line's end with an ellipsis.
+    A long word, path or command wraps at the row's width. Nothing before it
     stands with it: when the turn makes a new call, the line standing moves off to the left and the new one comes
     in from the right, as a page turns. A reader who asked for less movement sees the new line take the place at
     once.
@@ -6596,7 +6288,7 @@ Four bounds keep it from growing forever.
     - Nothing on it is pressed or scrolled by hand, so a finger moving the conversation passes over it.
     - A picture carrying none stands nothing there, and neither does one whose block holds an answer mark
       (「Nothing of the answer stands before it is sent」). The preview goes with the rest of the running block when
-      the answer takes the row's place. Thinking is never a message of the room and wears no chip or label of its
+      the answer takes the row's place. Thinking is never a message of the room and wears no label of its
       own.
     - The preview stands on the row while the thinking turns of the room are none or one. Two or more stand on the
       room's thinking line instead (below), which takes the previews off the rows it holds.
@@ -6608,7 +6300,7 @@ Four bounds keep it from growing forever.
     - **It presses,** as every standing indicator must. It is the way to the thinking it names: a press puts the
       agents' thinking under the line, one block to an agent — its face and name above the two-line preview that
       block would stand on its own row, streamed the same way — and a press again takes them away. The faces and
-      the blocks keep the order the turns began. The whole line is the press, it wears the chip line's own resting
+      the blocks keep the order the turns began. The whole line is the press, it wears its own resting
       and open colours under a pointer, and its accessible name carries the expand word with it as every press
       that opens a region does.
     - **Every thinking agent is named,** in a tooltip on the line and in its accessible name, the whole list of
@@ -6665,7 +6357,7 @@ Four bounds keep it from growing forever.
   stands as four plain lines: its name, at its head wherever the row opens a run of its own as on any row; "채팅 활성화";
   "〈이름〉가 듣는 중"; and "앞으로 2:41 동안". So the room reads it as present for the whole conversation rather
   than coming and going with every turn, and reads how long the conversation still has before it stops listening.
-  No chip, badge or mark stands among them.
+  No badge or mark stands among them.
   - **The time left counts down by the second,** in minutes and seconds as a timer reads them, its figures tabular
     and turning as every changing number does (「Motion」). It is counted from what the console last answered,
     so each read that finds the window moved on — a call or an answer restarting it — sets it again at once.
@@ -6674,12 +6366,11 @@ Four bounds keep it from growing forever.
     place, and a turn ending with the window still open changes it back, so between turns nothing comes, goes or
     moves. An answer still takes the turn's place as above, and the listening row then stands again under it.
   - **It stands where a turn's lines stand.** Its lines are each a meta line tall and one step apart, as a turn's
-    name, the line of what it was handed, its state and its chip line are: "채팅 활성화" stands where the line of what
-    a turn was handed stands, "〈이름〉가 듣는 중" where its state stands, and the time left where its chip line
-    stands. So nothing above it moves as a turn begins or ends; the turn's own detail may stand taller than the
-    listening row while it is open.
-  - **It is still, with no shimmer and no chips.** The shimmer says a turn is going and the chips say what a turn
-    spent; listening is no turn, so neither stands.
+    name, the line of what it was handed and its state are: "채팅 활성화" stands where the line of what
+    a turn was handed stands, "〈이름〉가 듣는 중" where its state stands, and the time left under them. So nothing
+    above it moves as a turn begins or ends; the turn's own detail stands taller than the
+    listening row.
+  - **It is still, with no shimmer.** The shimmer says a turn is going; listening is no turn, so it stands still.
   - **The window is the receiver's,** as the receiver and the conversation write it for the chat agent's own agent
     (the receiver's `docs/wake.md`, 「The names and the window」), read through its
     `GET /console/rooms/{chat}/window`. The room asks the console how long it has left when it
@@ -6704,67 +6395,19 @@ Four bounds keep it from growing forever.
     pinned button folds into the room's menu there, and on a narrow screen 진행 중 too (「진행 중」, 「What was done to
     a message」), so the menu and the time left stand with the set at the right end on the bar's one line, the room's
     name still read beside them, cut where it must be.
-- **What the turn did** — spread from the record press on the running block's meta line, inside the bubble, stand
-  the things the turn has done, oldest first, one line each, as the agent's log draws them: what it was handed —
-  the documents put in front of it, the stretch of the room it read back — and every tool it has called. They
-  wear the same badges the agent's own log wears — 방 문맥, 기억, 인물북, 참조 문서, 룰, 지식, 지난 대화 — with
-  a reference document's full-or-held mark left of its badge as the log wears it, and a call wears the same chip
-  the log gives it — the tool's own name with its icon — beside what the call was about: its file for a file
-  tool, its command for a shell. A credential in those arguments stands masked, the way the record holds it. A
-  call that came back a failure carries 실패; one still out and one that came back well stand plainly.
-  - The block stands what the bot's picture holds of the turn and no more; a turn longer than the picture grows
-    no further there.
-  - The list spreads from the record press the running block wears — the same one button the answer wears, drawn
-    by the one component that draws the meta line of every row — and the record's parts count the whole turn,
-    what the picture could not stand included.
-  - When the answer takes the row's place, everything the running block had spread is folded: the answer stands
-    as its words and its meta line, and nothing of the turn's work stays under it unless the reader spreads it
-    again from the answer's own record.
-  - The answer's record stands the turn's progress lines among its calls, each at its moment as one muted line of
-    words that wraps: the text lines of a run that a call of the same run follows, read off the same log lines the
-    calls are, a co-worker branch's left out. A run's last text, with no call after it, is its answer or its
-    notes and stands as none, and so does a text holding an answer mark (「Nothing of the answer stands before it
-    is sent」).
 - **One run with its answer** — the running turn stands in its answer's place, in the same run, with the same name at its head and
-  the same photo beside its foot, but on no bubble ground, with no tail and no time (「지금 하는 일」); its meta line
-  carries the record and what it has spent on its leading end as the answer's does. What the turn received and the state line are both at
+  the same photo beside its foot, but on no bubble ground, with no tail and no time (「지금 하는 일」): it is no
+  message yet, so its foot stands bare. What the turn received and the state line are both at
   the meta line's size, line height and colour, each alone on its own line, so the block reads at one size. The
-  two stand one step apart — the bubble's own step, the same one between the name above them and the meta line
-  below, so the whole bubble reads at one rhythm rather than at two. The state line
+  two stand one step apart — the bubble's own step, the same one the meta line keeps, so the whole bubble reads at one rhythm rather than at two. The state line
   stands directly under what the turn received and its progress lines, at the head of the block: it is the one
   line of the block that is read over and over while the turn runs, and standing it under the stack would move it
   down the screen on every call that lands, leaving a reader to find it again each time. The progress lines between
-  them are only the few the picture carries, so they move it only while they fill in. Under the words comes the meta line —
-  기록 and 사용 토큰 at its leading end, the time at its trailing end — and what the record spreads grows
-  downwards from under it, which is where a finished answer spreads the same panel.
-- **사용 토큰** — the meta line always carries the token chip the answer will carry, in the place it will carry it,
-  filling as the turn runs: 「\~48K」, what the turn has written so far. Its mark is the same token mark a finished
-  chip wears — the 「\~」 on the estimate and the shimmering line above say the figure is still moving — and
-  pressing it spreads one line, 「진행 중」, with the four kinds as a group of bars.
-  - The figure is an estimate while running: the thinking tokens the CLI counts as it goes, the answer and tool
-    calls written so far measured by their length, and the block the answer is still writing as it streams, which
-    the receiver's picture counts the same way (the receiver's `docs/receiver.md`, 「A turn's progress」), so the
-    figure moves while a block is written rather than only when it ends. The output count the stream carries
-    mid-way is a placeholder, so it is not used.
-  - Read, cache read and cache write in the spread are what the turn's requests so far reported: the stream
-    states each request's input, cache read and cache write once, and each request is added once.
-  - Before anything has been written, the chip stands with what is known — nothing yet, one dash — rather than
-    a nought.
-  - When the answer arrives the row becomes the message, and its chip is the round's recorded figure
-    (「사용 토큰」 under the room's messages), so the estimate never outlives the run. The chip does not move as it
-    changes: it stood where it stands on the answer, and what arrives with the answer stands after it
-    (「The order the chips stand in」).
-- **A round's situation note stands in its answer's record** as that round read it, last in the panel: the note's
-  words, and a 갱신 mark beside them where that round wrote it afresh (the receiver's `docs/instruction.md`, 「The
-  situation note」). The note is the room's live state and not the agent's memory, so it is read beside the verdicts
-  and never as a verdict; a round that left no answer stands no note there. The note's words carry the 번역 action
-  of a text read in the reader's language, as the 상황 tab's do (「The original, and its translation in its
-  place」).
+  them are only the few the picture carries, so they move it only while they fill in.
 - **The room's situation as it stands now** is 방 정보's 상황 tab (「방 정보」): the note and the moment it last
   changed, read from the receiver each time the tab is first shown in an opening (`GET /rooms/{roomId}/situation`); a room with no
   note yet says so rather than standing an empty box. The note carries the 번역 action of a text read in the
-  reader's language, exactly as a memory opened from the room's record does (「The original, and its translation
-  under it」).
+  reader's language (「The original, and its translation in its place」).
 
 #### 방 정보
 
@@ -7338,8 +6981,8 @@ Four bounds keep it from growing forever.
   player is the last thing in its bubble, the words keep a blank as wide as the meta line at the end of their last
   line, as the words of a message do (「메타 줄」), so the send time stands over that blank and never over their letters.
 - **The player is laid out as a Telegram voice message is,** with no frame of its own: it stands on whatever ground
-  holds it. It is one component, and every sound of the console stands in it — a room's sounds here, a line's
-  spoken reading (「칩 줄」), and a document's sounds in the 아티팩트 and under its share link (bmo-artifact's `docs/artifact.md`).
+  holds it. It is one component, and every sound of the console stands in it — a room's sounds here
+  and a document's sounds in the 아티팩트 and under its share link (bmo-artifact's `docs/artifact.md`).
   1. A round play and pause button at its leading edge, in the accent, centred on the player.
   2. Beside it, as one group with it, the sound's own waveform as a row of upright bars running to the player's
      trailing edge, and under it one small muted meta line.
@@ -7886,8 +7529,8 @@ Four bounds keep it from growing forever.
     was written in or in the reader's own, one at a time in the same place: each of an item's three texts, the brief of an
     item raised before them and each change to it, the
     running work order's purpose and instruction, each report, each entry of the item's 보고 턴 — a report, a
-    question, an answer, a rejection, a pass —, a co-work task's work order and result, a brain memory opened
-    from a room's record, the room's situation note and the note each call waiting in a room's 진행 중 was set
+    question, an answer, a rejection, a pass —, a co-work task's work order and result, the room's situation
+    note and the note each call waiting in a room's 진행 중 was set
     with. A question card waiting for the owner is not among them: the supervisor puts it to him in his language and
     its own words, so its question, reason and options stand as written, and so does a talk on it. A text in another language
     than the reader's carries one line above it. Where 자동 번역 is on (「테마」 under the settings), the default, the reading is asked as the text
@@ -8678,7 +8321,7 @@ Four bounds keep it from growing forever.
 - **Width and folding.** The panel's left edge is the shared splitter (bmo-ui's `docs/components.md`, 「Parting two
   regions」), laid over the panel's own border. Dragging changes the width, and it does not get too narrow or too wide. Folding by
   the header button leaves one vertical band, and pressing that band unfolds it. Width and fold stay in that browser, so entering next it is as
-  left — in the same place as the verdict chip setting or the cache siren's filters. A panel stood as a drawer has no width or fold. What is
+  left — in the same place as the cache siren's filters. A panel stood as a drawer has no width or fold. What is
   inside is as when it stands beside, and it closes by the header's close button or an outside press.
 - **One line per border.** That line is drawn by the panel in front at its end — the same as the line splitting the sidebar and the screen — and the panel behind draws nothing at its head. Drawing one more where the front already drew
   puts two 1-pixels side by side reading as one twice-thick line. The handle's line is that border itself, lit while it is dragged, never a new
@@ -9452,8 +9095,8 @@ their own skills alone; whether they may make one is the delegation chain's `per
   the name is 대화방 색. One choice changes the bubbles at once, and nothing else, and is kept against
   the account as it is made.
 - **미리보기** is a short conversation drawn by the room screen's own runs and bubbles: two of the
-  reader's own, each with its time and send check, and two of the chat agent's, carrying a link, a short code
-  block, a chip and a passing verdict mark. It stands in the palette chosen or, while the list is open,
+  reader's own, each with its time and send check, and two of the chat agent's, carrying a link and a short code
+  block. It stands in the palette chosen or, while the list is open,
   in the one under the pointer or the keyboard, under the account's theme; the list closing hands it
   back to the palette chosen, whatever the focus lands on as it closes. 밝게 and 어둡게 beside its
   name work as the theme's preview's do.
