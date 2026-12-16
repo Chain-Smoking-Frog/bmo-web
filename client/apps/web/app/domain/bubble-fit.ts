@@ -1,9 +1,10 @@
 // A bubble is as wide as the longest line it actually stands on (docs/web.md, 「A bubble is as wide as
 // its widest line」). The browser sizes a box that fits its contents to the room those contents could
-// take, so words that wrap, or a meta line that drops under them, leave the bubble as wide as the
-// whole room with a blank at its trailing side: no CSS width shrinks a box to the lines it wrapped
-// into. So the lines are read off the page as they were laid, and the bubble is held to the widest.
-// Each line still fits at that width, so every line wraps where it did and only the blank goes.
+// take, so words that wrap leave the bubble as wide as the whole room with a blank at its trailing
+// side: no CSS width shrinks a box to the lines it wrapped into. So the lines are read off the page
+// as they were laid, and the bubble is held to the widest, never narrower than the overlay meta line
+// standing at its foot. Each line still fits at that width, so every line wraps where it did and
+// only the blank goes.
 
 // Holds each bubble to its widest line, or lets it take its own width where what it holds is not
 // lines alone. Every bubble is let go first and every one read before any is held, so the page is
@@ -16,7 +17,13 @@ export function fitBubbles(bubbles: readonly HTMLElement[]): void {
   const widths = bubbles.map((bubble) => {
     const widest = widestLine(bubble);
 
-    return widest === null || Math.ceil(widest) >= bubble.getBoundingClientRect().width ? null : Math.ceil(widest);
+    if (widest === null) {
+      return null;
+    }
+
+    const target = Math.ceil(widest);
+
+    return Math.abs(target - bubble.getBoundingClientRect().width) < 1 ? null : target;
   });
 
   bubbles.forEach((bubble, at) => {
@@ -117,10 +124,8 @@ function widestLine(bubble: HTMLElement): number | null {
 
   const meta = body.querySelector<HTMLElement>("[data-meta]");
 
-  if (meta !== null && meta.hasAttribute("data-meta-inline")) {
-    widest = Math.max(widest, inlineMetaReach(words, meta, lines, start));
-  } else if (meta !== null) {
-    widest = Math.max(widest, ...lineWidths(meta));
+  if (meta !== null) {
+    widest = Math.max(widest, meta.getBoundingClientRect().width);
   }
 
   for (const part of bubble.querySelectorAll<HTMLElement>("[data-name], [data-quote]")) {
@@ -163,61 +168,6 @@ function letterBoxes(part: HTMLElement): DOMRect[] {
   }
 
   return boxes;
-}
-
-// How far the words' last line reaches with the meta line standing at its end: the blank the words
-// keep for it there, after their last letter where it stands on that line, or the line alone where it
-// stands on a line of its own.
-function inlineMetaReach(words: HTMLElement, meta: HTMLElement, lines: readonly DOMRect[], start: number): number {
-  const blank = blankWidth(words);
-  const foot = Math.max(...lines.map((line) => line.bottom));
-  const last = lines.filter((line) => line.bottom > foot - 1);
-  const onLastLine = last.length > 0 && meta.getBoundingClientRect().top < foot - 1;
-
-  return onLastLine ? Math.max(...last.map((line) => line.right)) - start + blank : meta.getBoundingClientRect().width;
-}
-
-// The blank the room's own rules keep at the end of the words' last line of text, read off the page
-// rather than worked out again from those rules.
-function blankWidth(words: HTMLElement): number {
-  const last = words.lastElementChild;
-  const host = last?.classList.contains("markdown") ? last.lastElementChild : last;
-
-  if (host === null || host === undefined) {
-    return 0;
-  }
-
-  const after = getComputedStyle(host, "::after");
-
-  return after.float === "none" ? 0 : Number.parseFloat(after.width) || 0;
-}
-
-// The width of each line a row of parts stands on — the meta line, or its chips where they wrap: the
-// parts laid on it side by side at the row's own step, wherever the free room on that line put them.
-function lineWidths(row: Element): number[] {
-  const step = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
-  const lines = new Map<number, number[]>();
-
-  for (const part of row.children) {
-    const width = partWidth(part);
-
-    if (width > 0) {
-      const foot = Math.round(part.getBoundingClientRect().bottom);
-      lines.set(foot, [...(lines.get(foot) ?? []), width]);
-    }
-  }
-
-  return [...lines.values()].map((widths) => widths.reduce((sum, width) => sum + width, 0) + step * (widths.length - 1));
-}
-
-// How wide a part of such a row asks to be: a row that wraps its own parts, as wide as its widest
-// line of them rather than the room the row it stands in left it; any other part, as wide as it stands.
-function partWidth(part: Element): number {
-  if (getComputedStyle(part).flexWrap === "wrap") {
-    return Math.max(0, ...lineWidths(part));
-  }
-
-  return part.getBoundingClientRect().width;
 }
 
 // How far a part of the head would reach on one line of its own, where it may be cut short to the

@@ -219,15 +219,10 @@
                       :message-id="archivedId"
                     />
 
-                    <!-- The time stands at the bubble's trailing foot: at the end of the words' last line
-                         where that line leaves it room, or on a line of its own under them, the
-                         words keeping a blank as wide as the line for it at their end. Over a
-                         picture with nothing under it, it stands on the picture's foot instead. -->
-                    <div
-                      :class="bodyLook"
-                      :data-meta-room="wordsLast && metaRoom !== null ? '' : undefined"
-                      :style="wordsLast && metaRoom !== null ? { '--chat-meta-room': `${metaRoom}px` } : undefined"
-                    >
+                    <!-- The time stands at the bubble's trailing foot, over the content there without
+                         taking a line in the flow. Over a picture with nothing under it, it stands on
+                         the picture's foot instead. -->
+                    <div :class="bodyLook">
                       <!-- A sticker sent alone stands as the picture alone in its fixed box, its time beside its foot. -->
                       <MessageSticker v-if="bare && stuck" :src="stickerPicture" :attachment="stickerFile" :emoji="stickerEmoji" :chat-id="props.chatId" :message-id="archivedId" :alt="$t('room.label.sticker_preview')" />
 
@@ -349,8 +344,6 @@
                           v-else-if="heard(attachment)"
                           data-sound
                           class="flex w-80 max-w-full min-w-full flex-col gap-1"
-                          :data-meta-room="playerLast && index === filed.length - 1 && metaRoom !== null ? '' : undefined"
-                          :style="playerLast && index === filed.length - 1 && metaRoom !== null ? { '--chat-meta-room': `${metaRoom}px` } : undefined"
                         >
                           <div class="flex min-w-0 items-center gap-2">
                             <AudioPlayer
@@ -359,7 +352,7 @@
                               :download="`${mediaUrl(attachment.kind, props.chatId, archivedId)}?item=${attachment.id}&as=download`"
                               :name="attachment.name"
                               :size="attachment.bytes === null ? null : fileSizeText(attachment.bytes)"
-                              :trail-room="playerLast && index === filed.length - 1 ? metaRoom : null"
+                              :trail-room="playerLast && index === filed.length - 1 ? metaWidth : null"
                             />
                             <span v-if="voiceSeconds !== null" data-voice-seconds class="shrink-0 text-xs tabular-nums text-dimmed">{{ playClock(voiceSeconds) }}</span>
                           </div>
@@ -406,7 +399,7 @@
                       <RoomReactions v-if="reactions.length > 0" class="basis-full pt-(--chat-meta-gap)" :reactions="reactions" @react="emit('react', props.item.key, $event)" />
 
                       <!-- The meta line carries the time and its marks alone, at the bubble's trailing foot. -->
-                      <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" :clock="message" :after-words="wordsLast || playerLast" @room="metaRoom = $event">
+                      <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" :clock="message" @room="metaWidth = $event">
                         <template #clock>
                           <!-- A pinned message wears the pin; an edited one says so, and when, in its tooltip. -->
                           <HintTip v-if="message && props.item.pinnedAt" :text="$t('room.label.pinned_at', { time: formatStamp(props.item.pinnedAt) })" class="inline-flex" data-pinned>
@@ -600,10 +593,9 @@ const empty = computed<boolean>(
 const placed = computed<boolean>(() => props.item.place !== undefined);
 const worded = computed<boolean>(() => !placed.value && (props.item.shownText !== "" || empty.value));
 
-// Whether the words are the last thing before the meta line, with no card or file between them, so
-// the line may stand at the end of their last line; and how wide it stands there, which the words
-// keep blank.
-const wordsLast = computed<boolean>(
+// Whether the bubble holds only its words and the running row's own, with no link card, secret
+// request, file or reaction that would set its width rather than the words.
+const wordsOnly = computed<boolean>(
   () =>
     props.item.run === null &&
     worded.value &&
@@ -612,11 +604,12 @@ const wordsLast = computed<boolean>(
     filed.value.length === 0 &&
     reactions.value.length === 0
 );
-const metaRoom = ref<number | null>(null);
+// How wide the overlay meta line stands at the bubble's trailing foot, which the bubble keeps as its
+// least width and the sound player keeps clear at its trailing end.
+const metaWidth = ref<number | null>(null);
 
 // Whether the bubble holds a sound player, which sets its width (docs/web.md, the room screen's sound section); and whether
-// that player is the last thing before the meta line, so the line may stand at the end of the player's
-// own meta line, which keeps the blank for it there.
+// that player is the last thing before the meta line, which the player keeps clear at its trailing end.
 const voiced = computed<boolean>(() => filed.value.some(heard));
 // Whether the message stands its link cards under its words.
 const carded = computed<boolean>(() => props.item.run === null && props.item.pending === null && links.value.length > 0);
@@ -758,7 +751,7 @@ const bodyLook = computed<string>(() => {
   }
 
   // A body that stands a player, a link card or a place's card stacks its parts, so the bubble is as wide as the
-  // widest of them — the words, a card's least width, the meta line — rather than all of them laid end to end, as a
+  // widest of them — the words or a card's least width — rather than all of them laid end to end, as a
   // wrapping row is measured (docs/web.md, the link previews rule).
   const flow = placed.value || voiced.value || carded.value ? "relative flex flex-col gap-y-(--chat-meta-gap)" : "relative flex flex-wrap items-end gap-x-2 gap-y-(--chat-meta-gap)";
 
@@ -769,12 +762,13 @@ const bodyLook = computed<string>(() => {
   return `${flow} px-(--chat-pad-x) pb-(--chat-pad-y) ${head.value && !pictured.value ? "pt-(--chat-meta-gap)" : "pt-(--chat-pad-y)"}`;
 });
 
-// A bubble of words is held to the widest line they and its meta line stand on, so wrapping leaves no
-// blank at its trailing side (docs/web.md, 「A bubble is as wide as its widest line」). It is fitted in
-// the update that puts in what it holds, so a sent bubble's flight copies it at its fitted width, and
-// again whenever the room round it or what it holds changes size.
+// A bubble of words is held to the widest line they and its name or quote stand on, never narrower
+// than the overlay meta line, so wrapping leaves no blank at its trailing side (docs/web.md, 「A
+// bubble is as wide as its widest line」). It is fitted in the update that puts in what it holds, so a
+// sent bubble's flight copies it at its fitted width, and again whenever the room round it or what it
+// holds changes size.
 const bubble = useTemplateRef<HTMLElement>("bubble");
-const fitted = computed<boolean>(() => message.value && !pictured.value && wordsLast.value);
+const fitted = computed<boolean>(() => message.value && !pictured.value && wordsOnly.value);
 let fitting: ReturnType<typeof keepFitted> | null = null;
 
 onMounted(() => {
@@ -786,7 +780,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => fitting?.stop());
 
-watch([fitted, metaRoom, () => props.item, clock], () => fitting?.fit(), { flush: "post" });
+watch([fitted, metaWidth, () => props.item, clock], () => fitting?.fit(), { flush: "post" });
 
 
 const mark = computed<SendMark | null>(() => sendMark(props.item));
@@ -1149,50 +1143,6 @@ function onClick(event: MouseEvent): void {
   }
 }
 </script>
-
-<style>
-/* The blank the words keep for a meta line standing at the end of their last line (docs/web.md,
-   the room screen's meta line section), as wide as the line and the step before it. Where the words end in a line of text — a
-   paragraph or a heading — the blank closes that line: it stays on it where
-   the line has room, and the meta line laid over it reads as the line's end; where it has none, the
-   blank goes to a line of its own and the meta line stands there. The blank floats at the line's end
-   rather than standing in it, since the browser offers no break between a letter and a box laid in
-   the line after it, and such a box takes the line's last letter, or its last word, down with it.
-   Words ending in any other block — a list, a code block, a table, a quote — keep a line of the meta
-   line's height under them instead. These read words another part draws, so they are not held to
-   this part's own elements. */
-[data-meta-room] > [data-words] > :last-child:not(.markdown)::after,
-[data-meta-room] > [data-words] > .markdown:last-child > :is(p, h1, h2, h3, h4, h5, h6):last-child::after {
-  content: "";
-  float: inline-end;
-  width: calc(var(--chat-meta-room) + var(--spacing) * 2);
-  height: 1lh;
-}
-
-[data-meta-room]
-  > [data-words]:not(
-    :has(
-      > :last-child:not(.markdown),
-      > .markdown:last-child > :is(p, h1, h2, h3, h4, h5, h6):last-child
-    )
-  )::after {
-  content: "";
-  display: block;
-  height: calc(var(--chat-meta-gap) + var(--chat-meta-line));
-}
-
-/* The blank a voice note's heard words keep for the meta line standing at the end of their last
-   line (docs/web.md, the room screen's sound section): the words stand under the player, so the
-   blank they keep is the one the player's own line would have kept — the same float at the end of
-   their last line, as wide as the line and the step before it. The sound's column is the element
-   that keeps the room, so the rule reads it on the column itself. */
-[data-sound][data-meta-room] > [data-transcript]:last-child::after {
-  content: "";
-  float: inline-end;
-  width: calc(var(--chat-meta-room) + var(--spacing) * 2);
-  height: 1lh;
-}
-</style>
 
 <style scoped>
 /* A message arriving at the end of the room rises a short way into its place, up the same axis the
