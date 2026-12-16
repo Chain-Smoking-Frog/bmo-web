@@ -81,7 +81,14 @@ const held = {
   idsDown: false,
   // A test's gate on the agency's answer to where items stand, laid down by `answersHeldUntilAllArrive` and read by
   // the tests it gates. Null while no test holds an answer open.
-  gate: null as { expected: number; above: number; held: number; answered: number; order: number[]; wakes: (() => void)[] } | null
+  gate: null as { expected: number; above: number; held: number; answered: number; order: number[]; wakes: (() => void)[] } | null,
+  // How long the stand-in holds a report or note read, how many of each stand unanswered now and at the most, and
+  // how many note reads arrived while a report read was unanswered: how a test pins how many the board opens at once
+  // and that the two kinds start together.
+  delays: { notes: 0, reports: 0 },
+  inFlight: { notes: 0, reports: 0 },
+  mostInFlight: { notes: 0, reports: 0 },
+  notesWhileReports: 0
 };
 
 // The agency's row for one item: what the test laid down beside it, else the row it answers for an item it read
@@ -157,7 +164,21 @@ function askedAbove(bound: number): number[][] {
   return held.asks.filter((named) => named.length > 0 && named.every((id) => id > bound));
 }
 
-const job = standIn("JOB", (asked: Asked) => {
+// One item's notes or reports as the stand-in answers them, held for the test's delay and counted while unanswered.
+async function readOf(kind: "notes" | "reports", body: unknown): Promise<Response> {
+  held.inFlight[kind] += 1;
+  held.mostInFlight[kind] = Math.max(held.mostInFlight[kind], held.inFlight[kind]);
+
+  if (kind === "notes" && held.inFlight.reports > 0) held.notesWhileReports += 1;
+
+  if (held.delays[kind] > 0) await Bun.sleep(held.delays[kind]);
+
+  held.inFlight[kind] -= 1;
+
+  return answer(body);
+}
+
+const job = standIn("JOB", async (asked: Asked) => {
   const url = new URL(asked.path, "http://job");
   const one = /^\/items\/(\d+)(\/notes|\/reports)?$/.exec(url.pathname);
 
@@ -176,8 +197,8 @@ const job = standIn("JOB", (asked: Asked) => {
     const id = Number(one[1]);
     const row = held.items.find((entry) => entry.id === id);
 
-    if (one[2] === "/notes") return answer({ items: held.notes.get(id) ?? [], more: false });
-    if (one[2] === "/reports") return answer({ items: held.reports.get(id) ?? [], more: false });
+    if (one[2] === "/notes") return await readOf("notes", { items: held.notes.get(id) ?? [], more: false });
+    if (one[2] === "/reports") return await readOf("reports", { items: held.reports.get(id) ?? [], more: false });
 
     return row === undefined ? answer({ code: "not-found", error: "no such item" }, 404) : answer(row);
   }
@@ -240,9 +261,13 @@ afterEach(() => {
   held.placesDown = false;
   held.idsDown = false;
   held.gate = null;
+  held.delays = { notes: 0, reports: 0 };
+  held.inFlight = { notes: 0, reports: 0 };
+  held.mostInFlight = { notes: 0, reports: 0 };
+  held.notesWhileReports = 0;
 });
 
-const { readBoardRows, readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, readPlaces, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
+const { mergedChildrenOf, readBoardRows, readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, readPlaces, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
 const { NO_CONDITIONS } = await import("../../../apps/web/app/domain/todos");
 
 const ids = (rows: { id: number }[]) => rows.map((row) => row.id);
@@ -664,6 +689,30 @@ describe("an item read by its number among its merges", () => {
     expect(job.asked.filter((one) => one.path.includes("state=merged"))).toHaveLength(1);
     expect(job.asked.filter((one) => /^\/items\/\d+$/.test(one.path)).map((one) => one.path).sort()).toEqual(["/items/1", "/items/3"]);
   });
+
+  test("the merged children index reads each item's merge once, not once per row", () => {
+    const reads = { count: 0 };
+    const bases = Array.from({ length: 200 }, (_, at) => {
+      const id = at + 1;
+
+      return item(id, id % 2 === 0 ? { state: "merged", mergedInto: 1 } : {});
+    });
+    // Every access to an item's `mergedInto` is counted, so a scan of all items per row would show here as many
+    // times the item count rather than once.
+    const counted = bases.map((base) =>
+      Object.defineProperty({ ...base }, "mergedInto", {
+        enumerable: true,
+        get: () => {
+          reads.count += 1;
+          return base.mergedInto;
+        }
+      }) as Item
+    );
+    const index = mergedChildrenOf(new Map(counted.map((one) => [one.id, one])) as unknown as Parameters<typeof mergedChildrenOf>[0]);
+
+    expect(reads.count).toBeLessThanOrEqual(counted.length);
+    expect(index.get(1)?.map((one) => one.id)).toEqual(Array.from({ length: 100 }, (_, at) => (at + 1) * 2));
+  });
 });
 
 describe("the items an item's wait names", () => {
@@ -1048,6 +1097,7 @@ describe("the rows a reading asks the agency where they stand", () => {
     stands(9_004, "held", { heldBy: "bmo" });
     stands(9_005, "merged");
     stands(10_099, "awaiting-deploy", { repository: "repo-a", commit: "aaa111", waitingCommits: [{ repository: "repo-a", commit: "aaa111" }] });
+    job.asked.length = 0;
 
     const board = await readTodoBoard({ limit: 3 });
 
@@ -1066,6 +1116,30 @@ describe("the rows a reading asks the agency where they stand", () => {
       "merged"
     ]);
     expect(board.standing).toMatchObject({ queue: 2, pending: 1, held: 1, merged: 1 });
+    // Only the rows the response carries have their reports read: the held item and the finished ones on the page.
+    expect(job.asked.filter((one) => one.path.endsWith("/reports")).map((one) => one.path).sort()).toEqual([
+      "/items/10097/reports",
+      "/items/10098/reports",
+      "/items/10099/reports",
+      "/items/9004/reports"
+    ]);
+  });
+
+  test("a finished item behind the page builds no row, so its own texts are never read", async () => {
+    // A conversation that is no list would throw as soon as a row read it; only the item on the page carries one.
+    const unreadable = null as unknown as Item["conversation"];
+
+    stand([
+      item(9_201, { state: "done", conversation: unreadable }),
+      item(9_202, { state: "done", conversation: unreadable }),
+      item(9_203, { state: "done" }),
+      item(9_204, { state: "done" })
+    ]);
+
+    const board = await readTodoBoard({ limit: 2 });
+
+    expect(ids(board.done)).toEqual([9_204, 9_203]);
+    expect(board.doneTotal).toBe(4);
   });
 
   test("the pages of one ask go out together, not one after another", async () => {
@@ -1118,6 +1192,87 @@ describe("the reports a row carries on the board", () => {
     expect(reportsOf(31)).toBe(2);
 
     held.reports.delete(31);
+  });
+});
+
+describe("the reports and notes the board reads at once", () => {
+  const readItems = (first: number, count: number, notes: boolean, reports: boolean) => {
+    const ids = Array.from({ length: count }, (_, at) => first + at);
+
+    for (const id of ids) {
+      if (notes) held.notes.set(id, [{ id: id * 10, itemId: id, actorName: "owner", text: `note ${id}`, createdAt: 1_790_000_050_000, labels: { kind: "stop" } }]);
+      if (reports) held.reports.set(id, [{ id: id * 10, itemId: id, actorName: "worker-a", kind: "final", body: `report ${id}`, createdAt: 1_790_000_020_000, labels: {} }]);
+    }
+
+    return () => {
+      if (notes) ids.forEach((id) => held.notes.delete(id));
+      if (reports) ids.forEach((id) => held.reports.delete(id));
+    };
+  };
+
+  test("more than eight items' reports are read at once, and every report arrives", async () => {
+    const total = 24;
+    const first = 20_001;
+    const clear = readItems(first, total, false, true);
+    const numbered = Array.from({ length: total }, (_, at) => first + at);
+
+    stand(numbered.map((id) => item(id, { state: "done", changedAt: id })));
+    held.delays.reports = 25;
+
+    try {
+      const board = await readTodoBoard({ limit: total });
+
+      expect(ids(board.done)).toEqual([...numbered].reverse());
+      expect(board.done.flatMap((row) => row.reports.map((report) => report.body)).sort()).toEqual(numbered.map((id) => `report ${id}`).sort());
+      expect(held.mostInFlight.reports).toBeGreaterThan(8);
+      expect(held.mostInFlight.reports).toBeLessThanOrEqual(total);
+    } finally {
+      clear();
+    }
+  });
+
+  test("more than eight dropped items' notes are read at once, and every reason arrives", async () => {
+    const total = 24;
+    const first = 21_001;
+    const clear = readItems(first, total, true, false);
+    const numbered = Array.from({ length: total }, (_, at) => first + at);
+
+    stand(numbered.map((id) => item(id, { state: "dropped", endedAt: 1_790_000_060_000, changedAt: id })));
+    held.delays.notes = 25;
+
+    try {
+      const board = await readTodoBoard({ limit: total });
+
+      expect(ids(board.dropped)).toEqual([...numbered].reverse());
+      expect(board.dropped.map((row) => row.dropReason)).toEqual(numbered.map((id) => `note ${id}`).reverse());
+      expect(held.mostInFlight.notes).toBeGreaterThan(8);
+      expect(held.mostInFlight.notes).toBeLessThanOrEqual(total);
+    } finally {
+      clear();
+    }
+  });
+
+  test("held items' stop notes are read more than eight at once, starting beside the reports", async () => {
+    const total = 24;
+    const first = 22_001;
+    const clear = readItems(first, total, true, true);
+    const numbered = Array.from({ length: total }, (_, at) => first + at);
+
+    stand(numbered.map((id) => item(id, { state: "held", changedAt: id })));
+    held.delays.reports = 40;
+    held.delays.notes = 20;
+
+    try {
+      const board = await readTodoBoard({ limit: total });
+
+      expect(ids(board.held)).toEqual(numbered);
+      expect(board.held.every((row) => row.heldKind === "stop")).toBe(true);
+      expect(held.mostInFlight.notes).toBeGreaterThan(8);
+      expect(held.mostInFlight.reports).toBeGreaterThan(8);
+      expect(held.notesWhileReports).toBeGreaterThan(0);
+    } finally {
+      clear();
+    }
   });
 });
 

@@ -359,6 +359,32 @@ const NO_ITEMS: Items = new Map();
 
 const byNumber = (items: readonly Item[]): Items => new Map(items.map((item) => [item.id, item]));
 
+// The merged items by the item carrying them, each group in number order: read once from `Items`, so a row's
+// `mergedFrom` costs its own children rather than every item read.
+export type MergedChildren = ReadonlyMap<number, readonly Item[]>;
+
+const NO_MERGED_CHILDREN: MergedChildren = new Map();
+
+/** The merged items among `items`, by the item carrying them, each group in number order. */
+export function mergedChildrenOf(items: Items): MergedChildren {
+  const found = new Map<number, Item[]>();
+
+  for (const one of items.values()) {
+    const into = one.mergedInto;
+
+    if (into === null) continue;
+
+    const siblings = found.get(into);
+
+    if (siblings === undefined) found.set(into, [one]);
+    else siblings.push(one);
+  }
+
+  for (const siblings of found.values()) siblings.sort((one, other) => one.id - other.id);
+
+  return found;
+}
+
 const isMerged = (item: Item): boolean => item.state === "merged" || item.mergedInto !== null;
 
 // The item carrying a merged one: the first along its merges that is not merged itself. Null where a merge names an
@@ -432,7 +458,8 @@ function itemOf(
   underWay: JobUnderWay | null = null,
   stopped = false,
   items: Items = NO_ITEMS,
-  raised: RaisedLines = NO_RAISED
+  raised: RaisedLines = NO_RAISED,
+  children: MergedChildren = NO_MERGED_CHILDREN
 ): TodoItem {
   const held = heldOf(item, reports);
   const finished = isFinished(item, items);
@@ -495,10 +522,7 @@ function itemOf(
     // bmo-job ends an item as it merges it, so the moment it ended is the moment of its merge.
     mergedAt: isMerged(item) ? seconds(item.endedAt) : null,
     mergedIntoTitle: item.mergedInto === null ? null : (items.get(item.mergedInto)?.title ?? null),
-    mergedFrom: [...items.values()]
-      .filter((one) => one.mergedInto === item.id)
-      .sort((one, other) => one.id - other.id)
-      .map((one) => ({ id: one.id, title: one.title, done: isFinished(one, items) })),
+    mergedFrom: (children.get(item.id) ?? []).map((one) => ({ id: one.id, title: one.title, done: isFinished(one, items) })),
     createdAt: Math.floor(item.createdAt / 1000),
     doneAt: seconds(item.endedAt)
   };
@@ -567,6 +591,7 @@ export async function readTodoItem(id: number): Promise<TodoItem | null> {
 
     keptReports.set(id, { changedAt: item.changedAt, readAt: Date.now(), reports });
 
+    const merged = await mergesAmong([item]);
     const row = itemOf(
       item,
       placeOfItem(places, id),
@@ -574,8 +599,9 @@ export async function readTodoItem(id: number): Promise<TodoItem | null> {
       notes.map((note) => note.text).at(-1) ?? null,
       underWay,
       notes.at(-1)?.labels.kind === "stop",
-      await mergesAmong([item]),
-      raised
+      merged,
+      raised,
+      mergedChildrenOf(merged)
     );
 
     return (await withWaitingOn([row]))[0] ?? null;
@@ -670,8 +696,9 @@ export async function readTodoItems(ids: readonly number[]): Promise<TodoItem[]>
   ]);
 
   const all = await mergesAmong(page.items);
+  const children = mergedChildrenOf(all);
 
-  return withWaitingOn(page.items.map((item) => itemOf(item, placeOfItem(places, item.id), [], null, underWay.get(item.id) ?? null, false, all)));
+  return withWaitingOn(page.items.map((item) => itemOf(item, placeOfItem(places, item.id), [], null, underWay.get(item.id) ?? null, false, all, NO_RAISED, children)));
 }
 
 async function notesOf(todoId: number): Promise<Note[]> {
@@ -733,6 +760,10 @@ export async function readTodoReports(todoId: number): Promise<TodoReport[]> {
 // with. A drop is final, so what is read is kept for as long as the item stands unchanged.
 const keptDropReasons = new Map<number, { changedAt: number | null; reason: string | null }>();
 
+// How many items' reports and notes the board reads at once: enough to cut a page's wait without opening more than
+// a dozen and a half calls on the job service at once.
+const ITEM_READS_AT_ONCE = 16;
+
 async function dropReasons(items: readonly Item[]): Promise<Map<number, string | null>> {
   const found = new Map<number, string | null>();
   const stale = items.filter((item) => {
@@ -746,9 +777,9 @@ async function dropReasons(items: readonly Item[]): Promise<Map<number, string |
     return true;
   });
 
-  for (let at = 0; at < stale.length; at += REPORT_READS_AT_ONCE) {
+  for (let at = 0; at < stale.length; at += ITEM_READS_AT_ONCE) {
     await Promise.all(
-      stale.slice(at, at + REPORT_READS_AT_ONCE).map(async (item) => {
+      stale.slice(at, at + ITEM_READS_AT_ONCE).map(async (item) => {
         try {
           const ended = item.endedAt ?? Number.POSITIVE_INFINITY;
           const notes = (await notesOf(item.id)).filter((note) => note.createdAt <= ended);
@@ -768,9 +799,6 @@ async function dropReasons(items: readonly Item[]): Promise<Map<number, string |
 
 const keptReports = new Map<number, { changedAt: number | null; readAt: number; reports: Report[] }>();
 
-// How many items' reports the board reads at once.
-const REPORT_READS_AT_ONCE = 8;
-
 // The reports of the items the board hands over, by item: each read again only where the minute is up or the item
 // changed since. An item whose reports could not be read stands with none, as the item it is.
 async function boardReports(items: readonly Item[]): Promise<Map<number, Report[]>> {
@@ -787,9 +815,9 @@ async function boardReports(items: readonly Item[]): Promise<Map<number, Report[
     return true;
   });
 
-  for (let at = 0; at < stale.length; at += REPORT_READS_AT_ONCE) {
+  for (let at = 0; at < stale.length; at += ITEM_READS_AT_ONCE) {
     await Promise.all(
-      stale.slice(at, at + REPORT_READS_AT_ONCE).map(async (item) => {
+      stale.slice(at, at + ITEM_READS_AT_ONCE).map(async (item) => {
         try {
           const read = await reportsOfItem(item.id);
 
@@ -890,8 +918,26 @@ function standingOf(items: readonly Item[], all: Items, places: Places): TodoSta
   };
 }
 
+// Whether each held item was stopped by the owner, by the last label of its last note: read in bounded batches so the
+// board asks the job service no more notes at once than it does reports.
+async function heldStops(items: readonly Item[], all: Items, places: Places): Promise<Map<number, boolean>> {
+  const found = new Map<number, boolean>();
+  const held = items.filter((item) => listOf(item, all, places) === "held");
+
+  for (let at = 0; at < held.length; at += ITEM_READS_AT_ONCE) {
+    await Promise.all(
+      held.slice(at, at + ITEM_READS_AT_ONCE).map(async (item) => {
+        found.set(item.id, (await notesOf(item.id)).at(-1)?.labels.kind === "stop");
+      })
+    );
+  }
+
+  return found;
+}
+
 // Each item as its line on the board reads it: the reports of the ones given, which are the finished and the held,
-// and why a held one was set aside, by its last note: the owner's stop, or a plain hold.
+// and why a held one was set aside, by its last note: the owner's stop, or a plain hold. The reports and the held
+// items' stop notes are read together, never one after the other.
 async function boardRows(
   items: readonly Item[],
   reported: readonly Item[],
@@ -900,15 +946,11 @@ async function boardRows(
   raised: RaisedLines,
   places: Places
 ): Promise<Map<number, TodoItem>> {
-  const reports = await boardReports(reported);
-  const stopped = new Map(
-    await Promise.all(
-      items.filter((item) => listOf(item, all, places) === "held").map(async (item) => [item.id, (await notesOf(item.id)).at(-1)?.labels.kind === "stop"] as const)
-    )
-  );
+  const [reports, stopped] = await Promise.all([boardReports(reported), heldStops(items, all, places)]);
+  const children = mergedChildrenOf(all);
 
   return new Map(
-    (await withWaitingOn(items.map((item) => itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, underWay.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised)))).map((row) => [row.id, row])
+    (await withWaitingOn(items.map((item) => itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, underWay.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised, children)))).map((row) => [row.id, row])
   );
 }
 
@@ -988,10 +1030,14 @@ export async function readTodoBoard(
   // Where an item stands is the agency's one answer, and one reading asks it only for the rows it is about to draw:
   // the work that has not ended, which the queue, the holds, the merges and what waits on the owner are made of, and
   // the finished rows this board's page holds. A finished row behind the page is never drawn, so nothing asks where it
-  // stands (docs/web.md, the TODO panel's section; docs/boundary.md, 「Gaps the console meets」).
-  const places = await readPlaces([...matching.filter((item) => !isFinished(item, all)), ...page, ...droppedPage].map((item) => item.id));
-  const held = matching.filter((item) => listOf(item, all, places) === "held");
-  const [rows, reasons] = await Promise.all([boardRows(matching, [...page, ...droppedPage, ...held], underWay, all, raised, places), dropReasons(droppedPage)]);
+  // stands, nor builds its row (docs/web.md, the TODO panel's section; docs/boundary.md, 「Gaps the console meets」).
+  const unended = matching.filter((item) => !isFinished(item, all));
+  const places = await readPlaces([...unended, ...page, ...droppedPage].map((item) => item.id));
+  const held = unended.filter((item) => listOf(item, all, places) === "held");
+  const [rows, reasons] = await Promise.all([
+    boardRows([...unended, ...page, ...droppedPage], [...page, ...droppedPage, ...held], underWay, all, raised, places),
+    dropReasons(droppedPage)
+  ]);
   for (const [id, reason] of reasons) {
     const row = rows.get(id);
 
@@ -1008,16 +1054,16 @@ export async function readTodoBoard(
   const deployHeld = firstDeployHold(queues);
 
   return {
-    queue: listed("queue", matching),
-    pending: listed("pending", matching),
-    held: listed("held", matching),
-    merged: listed("merged", matching),
+    queue: listed("queue", unended),
+    pending: listed("pending", unended),
+    held: listed("held", unended),
+    merged: listed("merged", unended),
     done: page.flatMap((item) => rows.get(item.id) ?? []),
     doneTotal: finishedFound.length,
     dropped: droppedPage.flatMap((item) => rows.get(item.id) ?? []),
     droppedTotal: droppedFound.length,
     choices,
-    standing: standingOf(matching, all, places),
+    standing: standingOf(unended, all, places),
     paused: queues.length > 0 && queues.every((queue) => queue.state === "paused"),
     deployHold: deployHeld === null ? null : holdOf(deployHeld.hold)
   };
