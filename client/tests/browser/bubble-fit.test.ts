@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import KO from "../fixtures/browser/bubble-fit.test.ko.json";
+import { sideLayout } from "../../apps/web/app/domain/room";
 
 import type { Browser, Page } from "playwright-core";
 
@@ -28,11 +30,28 @@ const style = `
   [data-words] { min-width: 0; max-width: 100%; flex-grow: 1; }
   p { margin: 0; white-space: pre-wrap; }
   [data-meta] { position: absolute; right: 12px; bottom: 8px; width: ${ROOM}px; height: 20px; }
+  .room { width: 360px; }
+  .room .container { position: relative; display: flex; align-items: flex-start; flex-direction: row-reverse; justify-content: flex-start; margin-inline-start: auto; gap: 8px; max-width: min(calc(100% - 24px), 75%); }
+  .room .leading { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; flex-shrink: 0; }
+  .room .face { display: block; width: 32px; height: 32px; }
+  .room .chat-body { min-width: 0; }
+  .room .chat-content { position: relative; }
+  .room .w-full { width: 100%; }
+  .room .ms-auto { margin-inline-start: auto; }
+  .room [data-bubble] { display: block; width: fit-content; max-width: 100%; }
+  .room .clip { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 8px; }
   ${rules}`;
 
 // Words with the time standing on the blank beside the bubble's last line, as a short message of the owner's stands.
 const bubbleOf = (words: string) =>
   `<div data-bubble><div class="body"><div data-words><p>${words}</p></div><div data-meta></div></div></div>`;
+
+// The same short message on the owner's side, laid as the room lays a right-hand row: the row's
+// column capped at the room's width, its picture's room on the outer edge, and the bubble at the
+// trailing end of the message column.
+const layout = sideLayout("right");
+const rightBubbleOf = (words: string) =>
+  `<div class="room"><div class="container"><div class="leading"><span class="face"></span></div><div class="chat-body ${layout.body}"><div class="chat-content ${layout.content}"><div data-bubble class="ms-auto"><div class="clip"><div class="body"><div data-words><p>${words}</p></div><div data-meta></div></div></div></div></div></div></div></div>`;
 
 interface Laid {
   width: number;
@@ -58,6 +77,9 @@ interface Laid {
   lastFoot: number;
   metaTop: number;
   metaBottomEdge: number;
+  // The bubble's trailing edge and the trailing edge of the column it stands in.
+  right: number;
+  columnRight: number;
 }
 
 let browser: Browser | undefined;
@@ -111,6 +133,7 @@ async function laid(html: string): Promise<{ before: Laid; after: Laid }> {
         .sort(([one], [other]) => one - other)
         .map(([, reach]) => Math.round(reach * 10) / 10);
       const frame = bubble.getBoundingClientRect();
+      const column = bubble.parentElement!.getBoundingClientRect();
       const width = frame.width;
       const reach = Math.max(...reaches);
       const shown = metaEl.style.display;
@@ -150,7 +173,9 @@ async function laid(html: string): Promise<{ before: Laid; after: Laid }> {
         reserved: words.hasAttribute("data-meta-reserve"),
         lastFoot,
         metaTop: meta.top,
-        metaBottomEdge: meta.bottom
+        metaBottomEdge: meta.bottom,
+        right: frame.right,
+        columnRight: column.right
       };
     };
     const before = read();
@@ -232,5 +257,38 @@ describe.skipIf(!ready)("a bubble fitted to its widest line in Chromium", () => 
 
     expect(after.width).toBeLessThan(240);
     expect(cut).toBe(false);
+  });
+});
+
+// A right-hand row in the room's own layout: the bubble's widest is the room's column, not the
+// bubble's own longest line, so a short Korean message is not squeezed into a narrow column.
+describe.skipIf(!ready)("a bubble on the owner's side in the room's right-hand column", () => {
+  test("a short message keeps its one line and height, widens for the meta line, and ends at the column's edge", async () => {
+    for (const words of ["hi", KO.short, KO.no_space]) {
+      const { before, after } = await laid(rightBubbleOf(words));
+
+      expect(after.lines).toBe(1);
+      expect(after.height).toBe(before.height);
+      expect(after.reserved).toBe(true);
+      expect(after.width).toBeGreaterThanOrEqual(after.reaches[0]! + RESERVE + 24 - 1);
+      expect(after.width).toBeLessThanOrEqual(after.reaches[0]! + RESERVE + 24 + 1);
+      expect(after.metaInside).toBe(true);
+      expect(after.overlap).toBe(0);
+      expect(Math.abs(after.right - after.columnRight)).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  test("a wrapped sentence keeps its lines and reaches, its last line leaving the meta line's blank", async () => {
+    const sentence = "hello world again alpha bravo gamma word term exit";
+    const { before, after } = await laid(rightBubbleOf(sentence));
+
+    expect(before.lines).toBeGreaterThan(1);
+    expect(after.lines).toBe(before.lines);
+    expect(after.reaches).toEqual(before.reaches);
+    expect(after.reserved).toBe(true);
+    expect(after.overlap).toBe(0);
+    expect(after.metaInside).toBe(true);
+    expect(after.reaches.at(-1)!).toBeLessThanOrEqual(after.width - 24 - RESERVE + 1);
+    expect(Math.abs(after.right - after.columnRight)).toBeLessThanOrEqual(0.5);
   });
 });

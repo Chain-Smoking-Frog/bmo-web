@@ -137,6 +137,8 @@ const LONG = "https://example.com/bmo/console/rooms/-100000001477/messages/7000/
 
 const WORDS: ArchivedMessage[] = [
   row(KO.line_134, true),
+  row(KO.line_143, true),
+  row(KO.line_144, true),
   ...Array.from({ length: 34 }, (_, at) => row(Array.from({ length: at + 2 }, (_, word) => POOL[word % POOL.length]).join(" "), at % 2 === 0)),
   row(`${KO.line_136}${LONG}`, true),
   row(`${KO.line_137}${LONG}`, false)

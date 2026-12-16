@@ -70,6 +70,17 @@ describe("the meta line a row wears", () => {
   });
 });
 
+// A bubble on the owner's side sticks to the trailing edge of the message column whatever it holds,
+// since the column takes the whole row's width.
+describe("where a bubble on the right stands", () => {
+  test("sticks to the trailing edge of the message column, whatever the row holds", () => {
+    const bubble = tagOf("data-bubble");
+
+    expect(bubble).toContain("props.item.look.side === 'right' ? 'ms-auto' : ''");
+    expect(bubble).not.toContain("!bare && stuck && props.item.look.side === 'right'");
+  });
+});
+
 describe("the reactions a row wears", () => {
   test("stand on a line of their own inside the bubble, above the meta line and outside it", () => {
     const at = template.indexOf("<RoomReactions");

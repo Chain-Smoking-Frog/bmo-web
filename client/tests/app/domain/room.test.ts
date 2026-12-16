@@ -312,6 +312,15 @@ describe("which side a row is laid out from", () => {
     expect(sideLayout("right").container).toContain(bubbleBottomPad);
   });
 
+  // Both sides hand the body and its content the whole row, so a bubble on the right is held to the
+  // room the row allows and not to the width of its own longest line.
+  test("both sides give the message column the whole row to measure against", () => {
+    for (const side of ["left", "right"] as const) {
+      expect(sideLayout(side).body).toContain("w-full");
+      expect(sideLayout(side).content).toContain("w-full");
+    }
+  });
+
   // A bubble on either side is at most one width: on a phone the row less the choosing column, over
   // most of the far side's photo column; from the width the app changes its mind at, the row less that column and three quarters of
   // the row as well, so a bubble on the left never reaches where one on the right could begin.

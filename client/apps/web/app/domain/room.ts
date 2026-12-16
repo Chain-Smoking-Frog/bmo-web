@@ -100,10 +100,19 @@ export const wordsWrap = "break-keep wrap-anywhere text-pretty";
 // way round: the bubble first and the picture's room at the outer edge. The chat component lays a
 // row out from the leading edge, which is what these classes turn about, and the group stays where
 // the side put it. The room between the picture and its bubble is the conversation's own.
-export function sideLayout(side: MessageSide): { container: string } {
+//
+// The body and its content take the whole row on both sides, so a bubble's max-width reads the
+// room the row allows rather than the width of the bubble's own longest line. The chat component
+// supplies that width for a naked row on the left alone; on the right it leaves them to shrink to
+// their contents.
+export function sideLayout(side: MessageSide): { container: string; body: string; content: string } {
   const shared = `${bubbleBottomPad} gap-(--chat-face-gap) ${rowWidth}`;
 
-  return { container: side === "right" ? `${shared} ms-auto flex-row-reverse justify-start` : shared };
+  return {
+    container: side === "right" ? `${shared} ms-auto flex-row-reverse justify-start` : shared,
+    body: "w-full",
+    content: "w-full"
+  };
 }
 
 // The colour a sender's name is drawn in at the head of a bubble (docs/web.md, 「The conversation's
