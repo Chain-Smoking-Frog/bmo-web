@@ -2945,7 +2945,9 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     // as their own words, so their messages stand on the right.
     if (/^\/accounts\/\d+\/identity$/.test(path) && request.method === "PUT") return Response.json({ account: Number(path.split("/")[2]), sender: OWNER_SENDER });
     if (path === "/live") return Response.json({ at: now, compacting: [], queued: [], turns: [] });
-    const media = { ...room, id: MEDIA_CHAT, title: "media-room", ownerRoom: false, workRoom: MEDIA_CHAT, lastMessageAt: LINE_AT - 500 };
+    // The pictures account's linked sender stood in this room, which is what lets that account read it (docs/web.md,
+    // 「Access」).
+    const media = { ...room, id: MEDIA_CHAT, title: "media-room", ownerRoom: false, workRoom: MEDIA_CHAT, lastMessageAt: LINE_AT - 500, senders: [PICTURES_SENDER] };
     const shown = (id: number, over: Record<string, unknown>) => ({
       id, room: MEDIA_CHAT, senderId: 7, senderName: "person-b", sentAt: LINE_AT - 4_000 + id, text: "", imagePath: null,
       replyToMessageId: null, answerSeconds: null, round: null, album: null, via: null, files: [], ...over
