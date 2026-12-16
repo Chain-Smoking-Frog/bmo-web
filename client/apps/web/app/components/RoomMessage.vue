@@ -234,7 +234,7 @@
                       <!-- A row standing for a turn still running holds what that turn is at; every
                            other row holds what was said. Nothing around the two differs, because
                            there is nothing around them but this one row. -->
-                      <RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" :thinking-grouped="props.item.thinkingGrouped === true" />
+                      <RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" />
 
                       <!-- A message that shares a place stands as its card in place of the words the archive wrote for it. -->
                       <MessagePlace v-else-if="props.item.place !== undefined" :place="props.item.place" />

@@ -6,10 +6,9 @@ import { wording } from "../../../apps/web/shared/wording";
 
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
 import { GENERIC_TOOL_ICON } from "../../../apps/web/app/domain/log";
-import { actionLook, brainActions, listeningLines, windowClockLines, outcomeLine, phaseLook, progressLines, receivedLine, saidLines, subjectOf, THINKING_STREAM, thinkingBlock, thinkingGroup, thinkingResumeFrom, thinkingShown, lastAction, stateLine, turnActions, turnName } from "../../../apps/web/app/domain/working";
+import { actionLook, brainActions, listeningLines, windowClockLines, outcomeLine, phaseLook, progressLines, receivedLine, saidLines, subjectOf, lastAction, stateLine, turnActions, turnName } from "../../../apps/web/app/domain/working";
 
 import type { AgentLogLine, AgentSummary, RunProgress, TurnAction } from "../../../apps/web/shared/types";
-import type { RunState } from "../../../apps/web/app/domain/events";
 
 import KO from "../../fixtures/app/domain/working.test.ko.json";
 
@@ -380,33 +379,6 @@ describe("what a running turn has written as it works", () => {
     ...(said === undefined ? {} : { said })
   });
 
-  test("the picture's last thinking block stands as it was written, and none where the picture carries none", () => {
-    expect(thinkingBlock({ ...progress([]), thinking: "\n weighing the plan\nthen the second step \n" })).toBe("weighing the plan\nthen the second step");
-    expect(thinkingBlock({ ...progress([]), thinking: "  \n" })).toBeNull();
-    expect(thinkingBlock({ ...progress([]), thinking: null })).toBeNull();
-    expect(thinkingBlock(progress([]))).toBeNull();
-    expect(thinkingBlock(null)).toBeNull();
-  });
-
-  test("streams its block in quickly, going on from what it stood of the block before where the new one grows it", () => {
-    const { charsPerSecond } = THINKING_STREAM;
-
-    expect(thinkingShown(0, 0, 200)).toBe(0);
-    expect(thinkingShown(1_000, 0, 200)).toBe(charsPerSecond > 200 ? 200 : charsPerSecond);
-    expect(thinkingShown(100, 0, 200)).toBe(Math.floor(charsPerSecond / 10));
-    expect(thinkingShown(100, 150, 200)).toBe(Math.min(200, 150 + Math.floor(charsPerSecond / 10)));
-    expect(thinkingShown(3_600_000, 0, 200)).toBe(200);
-    // A block no longer than what already stands has nothing more to stream.
-    expect(thinkingShown(5_000, 200, 200)).toBe(200);
-    expect(thinkingShown(5_000, 10, 4)).toBe(4);
-
-    expect(thinkingResumeFrom("First thought", 5, "First thought, then more")).toBe(5);
-    expect(thinkingResumeFrom("First thought", 13, "First thought, then more")).toBe(13);
-    expect(thinkingResumeFrom("First thought", 5, "Another block")).toBe(0);
-    expect(thinkingResumeFrom("", 0, "Another block")).toBe(0);
-  });
-
-
   test("is the newest line apart from the few before it, oldest first", () => {
     const said = saidLines(
       progress([
@@ -440,43 +412,3 @@ describe("what a turn read from the brain", () => {
   });
 });
 
-describe("the thinking the room lines up on one line", () => {
-  function running(speaker: string | null, thinking: string | null, over: Partial<RunState> = {}): RunState {
-    return {
-      messageId: null,
-      startedAt: 1_788_000_000,
-      received: null,
-      progress: speaker === null ? null : { ...progress(), thinking },
-      ...(speaker === null || speaker === undefined ? {} : { speaker: { id: -1, name: speaker } }),
-      ...over
-    };
-  }
-
-  test("nothing stands where no turn carries a block, and one block stands on its own row", () => {
-    expect(thinkingGroup([])).toEqual([]);
-    expect(thinkingGroup([running("agent-a", null), running("agent-b", "  \n")])).toEqual([]);
-    // One thinking turn is not a line: its preview stands on its row as ever.
-    expect(thinkingGroup([running("agent-a", "weighing it")])).toEqual([]);
-  });
-
-  test("two and more stand on the line, in the order the room stands the turns, each block trimmed whole", () => {
-    const first = running("agent-a", "\n weighing the plan \n");
-    const second = running("agent-b", "second thinking");
-
-    const group = thinkingGroup([running(null, null), first, running("agent-c", null), second]);
-
-    expect(group.map((turn) => turn.run)).toEqual([first, second]);
-    expect(group.map((turn) => turn.text)).toEqual(["weighing the plan", "second thinking"]);
-  });
-
-  test("a block holding a mark of the answer is no thinking to stand, and the listening row thinks nothing", () => {
-    // A draft of the message is drawn nowhere (docs/web.md), so it joins no line either — and a room
-    // left with one real block is a room of one: no line.
-    const draft = running("agent-a", "<<SEND>> the draft");
-    const listening = running(null, null, { listening: { closesAt: 1_788_000_060 } });
-
-    expect(thinkingGroup([draft, running("agent-b", "real thinking")])).toEqual([]);
-    expect(thinkingGroup([listening, running("agent-a", "one thinks")])).toEqual([]);
-    expect(thinkingGroup([listening, running("agent-a", "one"), running("agent-b", "two")]).map((turn) => turn.text)).toEqual(["one", "two"]);
-  });
-});

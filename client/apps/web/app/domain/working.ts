@@ -9,9 +9,8 @@ import { toolFace } from "./spans";
 import { timerClock } from "bmo-ui/app/domain/time";
 
 import type { AgentLogLine, RunProgress, TurnAction, TurnReceived, TurnSpeaker } from "#shared/types";
-import type { AvatarProps } from "@nuxt/ui";
 import type { ComputedRef } from "vue";
-import type { PipelineStep, RoomOutcome, RunState } from "./events";
+import type { PipelineStep, RoomOutcome } from "./events";
 import type { ContextStateLook, KindLook, ToolChip } from "./log";
 import type { FigureLine } from "./numbers";
 import type { SpendChip } from "./turns";
@@ -341,64 +340,6 @@ const ANSWER_MARK = /<<[A-Z]+(?:>>|:|\s#)/;
 // (docs/web.md, 「Nothing of the answer stands before it is sent」).
 function holdsAnswerMark(text: string): boolean {
   return ANSWER_MARK.test(text);
-}
-
-// The last thinking block a running turn's picture carries, as its block stands it under the turn's detail: the
-// block with the blank around it taken off, or null where the picture carries none or its block holds an answer mark
-// (docs/web.md, the room screen's running line).
-export function thinkingBlock(progress: RunProgress | null): string | null {
-  const block = (progress?.thinking ?? "").trim();
-
-  return block === "" || holdsAnswerMark(block) ? null : block;
-}
-
-// How the thinking preview streams its block in: quickly, so many characters a second.
-export const THINKING_STREAM = { charsPerSecond: 400 } as const;
-
-// How many characters of a block the preview shows `elapsedMs` after it began streaming from `from`, the count it
-// already stood: the pace's characters past it, and never more than the block's `length`.
-export function thinkingShown(elapsedMs: number, from: number, length: number): number {
-  if (length <= from) return length;
-
-  return Math.min(length, from + Math.floor((Math.max(0, elapsedMs) * THINKING_STREAM.charsPerSecond) / 1_000));
-}
-
-// Where the streaming of a new block goes on from, given what the preview stood of the block before: the count it
-// stood where the new block grows that one, else nothing, since another block starts from its own head.
-export function thinkingResumeFrom(before: string, shown: number, now: string): number {
-  return now.startsWith(before.slice(0, shown)) && shown <= now.length ? shown : 0;
-}
-
-// One running turn whose thinking block stands, with the block whole: the room decides from these
-// whether the thinking lines up on its one thinking line (docs/web.md, the room screen's thinking
-// line). The screen names the turn and gives it its face, where it reads every row's.
-export interface ThinkingTurn {
-  run: RunState;
-  text: string;
-}
-
-// Who stands on the room's thinking line: its row's key, the name and face that row wears, and the
-// block its thinking stands there.
-export interface ThinkingAgent {
-  key: string;
-  name: string;
-  face: AvatarProps;
-  text: string;
-}
-
-// The thinking the room lines up on one line: every running turn whose thinking block stands, in the
-// order the room stands the turns, and none while fewer than two of them think — with one, the
-// preview stands on its own row as ever (docs/web.md, the room screen's thinking line).
-export function thinkingGroup(runs: readonly RunState[]): readonly ThinkingTurn[] {
-  const thinking: ThinkingTurn[] = [];
-
-  for (const run of runs) {
-    const text = thinkingBlock(run.progress);
-
-    if (text !== null) thinking.push({ run, text });
-  }
-
-  return thinking.length >= 2 ? thinking : [];
 }
 
 // What a running turn is at, in the pack's words (docs/web.md, the room screen's running line): the state's detail,

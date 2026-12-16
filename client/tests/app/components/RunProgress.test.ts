@@ -42,14 +42,13 @@ describe("what the block stands while a turn runs", () => {
     expect(received).toBeLessThan(state);
   });
 
-  test("the run's last call stands under the state, and the last thinking block's tail under the call", () => {
+  test("the run's last call stands under the state, and no thinking preview stands", () => {
     const state = at("<UChatShimmer data-state");
     const call = at('<LastAction v-if="last !== null" :action="last" :at="lastAt" />');
-    const thinking = at('<ThinkingPreview v-if="thinking !== null && !props.thinkingGrouped" :text="thinking" />');
 
     expect(state).toBeLessThan(call);
-    expect(call).toBeLessThan(thinking);
-    expect(source).toContain("const thinking = computed(() => thinkingBlock(props.run.progress));");
+    expect(template).not.toContain("<ThinkingPreview");
+    expect(source).not.toContain("thinkingBlock");
     expect(source).toContain("const last = computed(() => lastAction(props.run.progress));");
     // Which call of the turn it is counts the ones the picture dropped, so the page turns on every new call.
     expect(source).toContain("(props.run.progress?.droppedActions ?? 0) + (props.run.progress?.actions.length ?? 0)");
@@ -76,21 +75,6 @@ describe("what the block stands while a turn runs", () => {
     expect(line).not.toContain("truncate");
   });
 
-  test("the preview is two lines tall, streams by the frame with its foot on the newest words, takes no finger, and stands at once for less movement", async () => {
-    const preview = await Bun.file(new URL("../../../apps/web/app/components/ThinkingPreview.vue", import.meta.url)).text();
-
-    expect(preview).toContain("max-h-[2lh]");
-    expect(preview).toContain("pointer-events-none");
-    expect(preview).toContain("overflow-hidden");
-    expect(preview).toContain("whitespace-pre-wrap");
-    expect(preview).toContain("thinkingShown(now - since, from, props.text.length)");
-    expect(preview).toContain("if (shown.value < props.text.length) frame = requestAnimationFrame(move);");
-    expect(preview).toContain("element.scrollTop = element.scrollHeight;");
-    expect(preview).toContain("from = thinkingResumeFrom(before, shown.value, props.text);");
-    expect(preview).toContain('window.matchMedia("(prefers-reduced-motion: reduce)").matches');
-    expect(preview).toContain("shown.value = props.text.length;");
-  });
-
   test("what the agent writes as it works stands between what opened the turn and what it is at", () => {
     const received = at("<RollingSentence");
     const said = at("data-said ");
@@ -115,12 +99,10 @@ describe("what the block stands while a turn runs", () => {
     expect(block).not.toContain("<UButton");
   });
 
-  test("the thinking steps off the row while the room's thinking line holds the turn", () => {
-    // The line takes the preview off the rows of every agent thinking at once (docs/web.md, the room
-    // screen's thinking line); the state and the last call stand whatever it holds.
-    expect(template).toContain('<ThinkingPreview v-if="thinking !== null && !props.thinkingGrouped" :text="thinking" />');
-    expect(source).toContain("thinkingGrouped?: boolean;");
-    expect(source).toContain("withDefaults(defineProps<Props>(), { thinkingGrouped: false })");
+  test("no thinking preview or grouping prop stands on the row", () => {
+    expect(template).not.toContain("<ThinkingPreview");
+    expect(template).not.toContain("thinking-grouped");
+    expect(source).not.toContain("thinkingGrouped");
     const state = at("<UChatShimmer data-state");
     const call = at('<LastAction v-if="last !== null"');
 
@@ -179,12 +161,12 @@ describe("the row the running turn is handed to", () => {
     expect(page).toContain("atFoot(t, days.value, roomFeed.newer.value ? [] : runRows.value)");
     expect(page).toContain("senderRuns(day.items, `day:${day.key}`)");
     expect(page).toContain('<RoomMessage\n                  v-for="(item, at) in run.rows"');
-    expect(row).toContain('<RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" :thinking-grouped="props.item.thinkingGrouped === true" />');
+    expect(row).toContain('<RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" />');
   });
 
   test("is built the way every other row of the feed is", () => {
     expect(feed).toContain("export function runItem(");
-    expect(page).toContain("const item = runItem(run, shown.speaker, shown.avatar);");
+    expect(page).toContain("return runItem(run, shown.speaker, shown.avatar);");
     expect(page).toContain("{ speaker: botSpeaker(roomFeed.messages.value), avatar: botFace.value }");
   });
 
@@ -222,8 +204,7 @@ describe("a picture holding drafts of the turn's message", () => {
       setup(props) {
         return () => h("div", { "data-stood-call": "" }, (props.action as { name: string }).name);
       }
-    }),
-    ThinkingPreview: drawn("thinking", "text")
+    })
   };
 
   const run: RunState = {

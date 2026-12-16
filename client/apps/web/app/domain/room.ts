@@ -356,9 +356,6 @@ export interface FeedItem {
   // and not either state's, so nothing about the row moves when the turn's row becomes the
   // answer's.
   run: RunState | null;
-  // Whether this turn's thinking stands on the room's thinking line rather than under its own row
-  // (docs/web.md, the room screen's thinking line). Absent on every row that is not a grouped turn's.
-  thinkingGrouped?: boolean;
   // What the room's record keeps done to the message (docs/web.md, 「What was done to a message」): whether it was
   // deleted, when it was edited and pinned, in unix seconds, and its reactions as the row stands them.
   deleted?: boolean;
@@ -1564,8 +1561,7 @@ export function botAvatar(messages: readonly ArchivedMessage[], avatars: AvatarI
 
 // The key a room's running row stands under for its turn's whole life, one to a speaker: two
 // supervisors' turns can stand in the same room at once, and the default answerer's row is one key
-// whether it holds a turn or only listens, so a turn beginning changes the row in place. The room's
-// thinking line finds the turns it holds by this key (docs/web.md, the room screen's thinking line).
+// whether it holds a turn or only listens, so a turn beginning changes the row in place.
 export function runFeedKey(run: RunState): string {
   return `turn:${otherAnswererOf(run.speaker) === undefined ? "bmo" : runKey(run.speaker)}`;
 }

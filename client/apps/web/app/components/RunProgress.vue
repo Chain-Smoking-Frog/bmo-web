@@ -7,9 +7,8 @@
        The two lines stand one step apart, and it is the row's own step — the same one between the
        name above them and the chip line below, so the whole row reads at one rhythm. What the turn
        is at right now stands under what opened it and the few lines the agent wrote as it worked,
-       and under the state stand only the newest things the turn did: its last call and the tail of
-       its last thinking block, since a reader watching a long turn wants what it is doing now and
-       the verdict chips open the whole of it. -->
+       and under the state stands only the newest thing the turn did: its last call, since a reader
+       watching a long turn wants what it is doing now and the verdict chips open the whole of it. -->
   <div class="flex min-w-0 flex-col items-start gap-(--chat-meta-gap)">
     <!-- What this turn was handed. A turn that read three messages piled up while the last
          answer was being written and a turn that read one look the same otherwise, and a turn
@@ -34,32 +33,26 @@
     <!-- The state is the turn's own account of what it is at: a shimmering line at the row's left edge that says
          what the turn is doing now — thinking, writing, a named tool in use, or the Job it waits on. The row's own
          header already names the agent, so no name column stands beside it, and nothing on it presses or folds: the
-         verdict chips under the row open the whole of what the turn did. Under it stand the turn's last call, one
-         line that turns like a page as a new call comes, and the last thinking block's tail, streamed in — that
-         tail only while the room stands no thinking line, which takes it off the rows of every agent thinking at
-         once (docs/web.md, the room screen's thinking line). -->
+         verdict chips under the row open the whole of what the turn did. Under it stands the turn's last call, one
+         line that turns like a page as a new call comes. -->
     <ItemTip v-else :id="waitingItem" as="div" class="flex min-w-0 flex-col gap-1 text-sm leading-(--chat-meta-line)">
       <UChatShimmer data-state :text="state" class="min-w-0 whitespace-normal break-keep wrap-anywhere" />
       <LastAction v-if="last !== null" :action="last" :at="lastAt" />
-      <ThinkingPreview v-if="thinking !== null && !props.thinkingGrouped" :text="thinking" />
     </ItemTip>
   </div>
 </template>
 
 <script setup lang="ts">
 import { otherAnswererOf } from "~/domain/agents";
-import { lastAction, receivedLine, saidLines, stateLine, thinkingBlock, turnName } from "~/domain/working";
+import { lastAction, receivedLine, saidLines, stateLine, turnName } from "~/domain/working";
 
 import type { RunState } from "~/domain/events";
 
 interface Props {
   run: RunState;
-  // Whether the room stands this turn's thinking on its thinking line rather than under this row
-  // (docs/web.md, the room screen's thinking line).
-  thinkingGrouped?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { thinkingGrouped: false });
+const props = defineProps<Props>();
 
 const { t } = useI18n();
 // The line names whoever this row is the turn of, which is the name the answer will stand under.
@@ -68,8 +61,6 @@ const name = computed(() => turnName(t, otherAnswererOf(props.run.speaker)));
 const step = computed(() => props.run.step ?? null);
 // What the turn is at, in the pack's words, its pipeline's step named there.
 const state = computed(() => stateLine(t, props.run.progress, step.value));
-// The last thinking block the turn's run wrote, where its picture carries one.
-const thinking = computed(() => thinkingBlock(props.run.progress));
 // The last call the turn made, and which call of the turn it is, counting the ones the picture dropped.
 const last = computed(() => lastAction(props.run.progress));
 const lastAt = computed(() => (props.run.progress?.droppedActions ?? 0) + (props.run.progress?.actions.length ?? 0));
