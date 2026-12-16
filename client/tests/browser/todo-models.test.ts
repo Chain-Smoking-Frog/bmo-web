@@ -118,6 +118,12 @@ async function open(width: number, height: number): Promise<BrowserContext> {
       json: { ...board, pending: [], queue: [NAMED, UNNAMED, RUNNING], held: [], merged: [], done: [], standing: { ...board.standing, queue: 3, running: 1, waiting: 0 } }
     });
   });
+  await context.route(/\/api\/todos\/\d+$/, (route) => {
+    const id = Number(new URL(route.request().url()).pathname.split("/").at(-1));
+    const found = [NAMED, UNNAMED, RUNNING].find((one) => one.id === id);
+
+    return found === undefined ? route.continue() : route.fulfill({ json: found });
+  });
 
   return context;
 }

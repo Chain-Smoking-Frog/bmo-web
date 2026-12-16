@@ -83,6 +83,12 @@ async function serve(context: BrowserContext, sent: unknown[]): Promise<void> {
       json: { ...board, pending: [], queue: [FREE, LAUNCHED, NAMED], held: [], merged: [], done: [], standing: { ...board.standing, queue: 3, running: 1, waiting: 0 } }
     });
   });
+  await context.route(/\/api\/todos\/\d+$/, (route) => {
+    const id = Number(new URL(route.request().url()).pathname.split("/").at(-1));
+    const found = [FREE, LAUNCHED, NAMED].find((one) => one.id === id);
+
+    return found === undefined ? route.continue() : route.fulfill({ json: found });
+  });
 }
 
 // The TODO panel's rows, beside the page or behind the drawer its top bar opens.

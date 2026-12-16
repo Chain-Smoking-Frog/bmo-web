@@ -133,6 +133,13 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
       json: { ...board, done: [item(NOTED, "unfinished-note"), item(PLAIN, null), item(NUMBERED, "1. first-strand\n2. second-strand")], standing: { ...board.standing, done: 3 } }
     });
   });
+  await context.route(/\/api\/todos\/\d+$/, (route) => {
+    const id = Number(new URL(route.request().url()).pathname.split("/").at(-1));
+    const rows = [item(NOTED, "unfinished-note"), item(PLAIN, null), item(NUMBERED, "1. first-strand\n2. second-strand")];
+    const found = rows.find((one) => one.id === id);
+
+    return found === undefined ? route.continue() : route.fulfill({ json: found });
+  });
   await context.route(/\/api\/todos\/\d+\/reports$/, (route) => route.fulfill({ json: [REPORT] }));
   await context.route(/\/api\/todos\/standing-notes$/, (route) => route.fulfill({ json: STANDING }));
 

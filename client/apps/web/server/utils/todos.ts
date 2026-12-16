@@ -127,6 +127,19 @@ export function holdOf(value: unknown): DeployHold | null {
   };
 }
 
+/** A row as the list carries it: the fields the list draws, with the item's long texts and its reports' bodies
+ * left to the item's own read when its window opens (docs/web.md, the TODO panel's section). */
+export function listItem(row: TodoItem): TodoItem {
+  return {
+    ...row,
+    instruction: "",
+    goal: null,
+    background: null,
+    conversation: [],
+    reports: row.reports.map((report) => ({ ...report, body: "" }))
+  };
+}
+
 /** An item's reports as the dialog reads them: the closing ones first, the latest leading, then the rest in the
  * order they were written, which is the order bmo-job hands them in. The report its unfinished note is read from
  * stands as that note alone. */
@@ -754,8 +767,9 @@ export async function readTodoReports(todoId: number): Promise<TodoReport[]> {
 }
 
 // The reports the board read of each item, with the item's `changedAt` at the reading and when it was read. bmo-job's
-// rows carry no count of their reports, so the board reads them item by item, and a reading stands for a minute
-// while the item is unchanged (docs/boundary.md, 「Gaps the console meets」).
+// rows carry no count of their reports, so the board reads them item by item for their kinds, order and unfinished
+// note, and leaves their bodies to the item's own read; a reading stands for a minute while the item is unchanged
+// (docs/boundary.md, 「Gaps the console meets」).
 // Why each dropped item was dropped: the last note written on it by the time it was dropped, the one a drop is made
 // with. A drop is final, so what is read is kept for as long as the item stands unchanged.
 const keptDropReasons = new Map<number, { changedAt: number | null; reason: string | null }>();
@@ -944,14 +958,14 @@ async function boardRows(
   underWay: ReadonlyMap<number, JobUnderWay>,
   all: Items,
   raised: RaisedLines,
-  places: Places
+  places: Places,
+  full: boolean
 ): Promise<Map<number, TodoItem>> {
   const [reports, stopped] = await Promise.all([boardReports(reported), heldStops(items, all, places)]);
   const children = mergedChildrenOf(all);
+  const rows = await withWaitingOn(items.map((item) => itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, underWay.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised, children)));
 
-  return new Map(
-    (await withWaitingOn(items.map((item) => itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, underWay.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised, children)))).map((row) => [row.id, row])
-  );
+  return new Map((full ? rows : rows.map(listItem)).map((row) => [row.id, row]));
 }
 
 /**
@@ -969,7 +983,7 @@ export async function readBoardRows(ids: readonly number[], account: number | nu
   const page = { ...read, items: read.items.filter((item) => onBoard(item) && (account === null || itemOfAccount(item.labels, account))) };
   const [all, raised] = await Promise.all([mergesAmong(page.items), readRaisedLines()]);
   const reported = page.items.filter((item) => listOf(item, all, places) === "done" || listOf(item, all, places) === "held");
-  const rows = await boardRows(page.items, reported, underWay, all, raised, places);
+  const rows = await boardRows(page.items, reported, underWay, all, raised, places, false);
 
   return page.items.flatMap((item) => {
     const row = rows.get(item.id);
@@ -1035,7 +1049,7 @@ export async function readTodoBoard(
   const places = await readPlaces([...unended, ...page, ...droppedPage].map((item) => item.id));
   const held = unended.filter((item) => listOf(item, all, places) === "held");
   const [rows, reasons] = await Promise.all([
-    boardRows([...unended, ...page, ...droppedPage], [...page, ...droppedPage, ...held], underWay, all, raised, places),
+    boardRows([...unended, ...page, ...droppedPage], [...page, ...droppedPage, ...held], underWay, all, raised, places, query !== null),
     dropReasons(droppedPage)
   ]);
   for (const [id, reason] of reasons) {

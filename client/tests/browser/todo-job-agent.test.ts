@@ -110,6 +110,7 @@ async function open(width: number, height: number): Promise<BrowserContext> {
 
     await route.fulfill({ json: { ...board, queue: [item()], standing: { ...board.standing, queue: 1, running: 1 } } });
   });
+  await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item() }));
 
   return context;
 }

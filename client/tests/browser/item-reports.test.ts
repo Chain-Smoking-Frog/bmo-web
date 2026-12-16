@@ -96,8 +96,10 @@ async function open(viewport: (typeof WIDTHS)[number], auto = false): Promise<Br
     if (route.request().method() !== "GET") return await route.continue();
 
     const board = (await (await route.fetch()).json()) as TodoBoard;
+    // The list row leaves the brief and the reports' bodies out, as the server hands it over; the dialog reads them whole.
+    const listed: TodoItem = { ...item(), instruction: "", reports: REPORTS.map((report) => ({ ...report, body: "" })) };
 
-    await route.fulfill({ json: { ...board, done: [item()], doneTotal: 1 , dropped: [], droppedTotal: 0} });
+    await route.fulfill({ json: { ...board, done: [listed], doneTotal: 1 , dropped: [], droppedTotal: 0} });
   });
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item() }));
   await context.route(new RegExp(`/api/todos/${ITEM}/reports$`), (route) => route.fulfill({ json: REPORTS }));

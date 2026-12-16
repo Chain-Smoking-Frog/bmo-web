@@ -187,6 +187,12 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
       json: { ...board, pending: [], queue, held: [], merged: [], done: [], doneTotal: 0, dropped: [], droppedTotal: 0, standing: { ...board.standing, queue: queue.length, running: 0 } }
     });
   });
+  await context.route(/\/api\/todos\/\d+$/, (route) => {
+    const id = Number(new URL(route.request().url()).pathname.split("/").at(-1));
+    const found = ITEMS.find((one) => one.id === id);
+
+    return found === undefined ? route.continue() : route.fulfill({ json: found });
+  });
   await context.addInitScript(() => {
     const Real = window.EventSource;
 

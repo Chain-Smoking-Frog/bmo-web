@@ -204,6 +204,13 @@ async function open(look: (typeof LOOKS)[number], job: Job, touch = false): Prom
       json: { ...board, queue, held, pending: [], standing: { ...board.standing, queue: queue.length, running: 0, held: held.length, pending: 0 } }
     });
   });
+  await context.route(/\/api\/todos\/\d+$/, (route) => {
+    const id = Number(new URL(route.request().url()).pathname.split("/").at(-1));
+    const rows = [1, ROW, 3].map((one) => item(one, job.held.has(one), job.stopping.has(one), job.reasons.get(one) ?? null, job.noticesOff.get(one) ?? null, job.stopping.has(one) || job.running.has(one)));
+    const found = rows.find((one) => one.id === id);
+
+    return found === undefined ? route.continue() : route.fulfill({ json: found });
+  });
 
   return context;
 }

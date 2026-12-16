@@ -175,6 +175,12 @@ async function openRows(rows: () => TodoItem[], size: readonly [number, number],
       }
     });
   });
+  await context.route(/\/api\/todos\/\d+$/, (route) => {
+    const id = Number(new URL(route.request().url()).pathname.split("/").at(-1));
+    const found = rows().find((one) => one.id === id);
+
+    return found === undefined ? route.continue() : route.fulfill({ json: found });
+  });
 
   const page = await context.newPage();
 

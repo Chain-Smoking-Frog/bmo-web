@@ -1161,7 +1161,7 @@ describe("the rows a reading asks the agency where they stand", () => {
 describe("the reports a row carries on the board", () => {
   const reportsOf = (id: number) => job.asked.filter((one) => one.path === `/items/${id}/reports`).length;
 
-  test("each finished item of the page and each held one carries every report, the closing one first", async () => {
+  test("each finished item of the page and each held one carries every report's kind and order, its body left to the item's own read", async () => {
     stand([item(21, { state: "done", changedAt: 5 }), item(22, { state: "held", changedAt: 5 }), item(23, { state: "open" })]);
     held.reports.set(21, [
       { id: 7, itemId: 21, actorName: "worker", kind: "progress", body: "half", createdAt: 1_790_000_010_000, labels: {} },
@@ -1172,10 +1172,104 @@ describe("the reports a row carries on the board", () => {
 
     const board = await readTodoBoard();
 
-    expect(board.done[0]!.reports.map((one) => [one.kind, one.body])).toEqual([["final", "all done"], ["progress", "half"]]);
-    expect(board.held[0]!.reports.map((one) => one.kind)).toEqual(["held"]);
+    expect(board.done[0]!.reports.map((one) => [one.id, one.kind, one.body])).toEqual([[8, "final", ""], [7, "progress", ""]]);
+    expect(board.held[0]!.reports.map((one) => [one.kind, one.body])).toEqual([["held", ""]]);
     expect(board.held[0]!.heldReason).toBe("wait");
     expect(reportsOf(23)).toBe(0);
+  });
+
+  test("a search keeps the instruction and report bodies it matched, and finds rows by them", async () => {
+    stand([item(23_001, { brief: "the marker in the brief" }), item(23_002, { state: "held", changedAt: 23_002 })]);
+    held.reports.set(23_002, [
+      { id: 1, itemId: 23_002, actorName: "owner", kind: "held", body: "the marker in the report", createdAt: 1_790_000_030_000, labels: {} }
+    ]);
+
+    try {
+      const board = await readTodoBoard({ query: "marker in the" });
+
+      expect(ids(board.queue)).toEqual([23_001]);
+      expect(board.queue[0]?.instruction).toBe("the marker in the brief");
+      expect(ids(board.held)).toEqual([23_002]);
+      expect(board.held[0]?.reports.map((one) => one.body)).toEqual(["the marker in the report"]);
+    } finally {
+      held.reports.delete(23_002);
+    }
+  });
+
+  test("a list row leaves its long texts and report bodies out, keeping the reports' order and the unfinished note", async () => {
+    const repeated = (marker: string) => `${marker} `.repeat(200);
+    const conversation = repeated("conversation-marker");
+    const brief = repeated("brief-marker");
+    const goal = repeated("goal-marker");
+    const background = repeated("background-marker");
+    const progress = repeated("progress-report-marker");
+    const closing = repeated("final-report-marker");
+
+    stand([
+      item(23_101, {
+        state: "done",
+        changedAt: 23_101,
+        brief,
+        goal,
+        background,
+        conversation: [{ messageId: 1, speakerName: "owner", at: 1_790_000_000_000, text: conversation }]
+      })
+    ]);
+    held.reports.set(23_101, [
+      { id: 1, itemId: 23_101, actorName: "worker", kind: "progress", body: progress, createdAt: 1_790_000_010_000, labels: {} },
+      { id: 2, itemId: 23_101, actorName: "worker", kind: "final", body: closing, createdAt: 1_790_000_020_000, labels: {} },
+      { id: 3, itemId: 23_101, actorName: "worker", kind: "held", body: "unfinished-marker", createdAt: 1_790_000_030_000, labels: { account: "unfinished" } }
+    ]);
+
+    try {
+      const board = await readTodoBoard();
+      const row = board.done[0]!;
+      const json = JSON.stringify(board);
+
+      expect(row.instruction).toBe("");
+      expect(row.goal).toBeNull();
+      expect(row.background).toBeNull();
+      expect(row.conversation).toEqual([]);
+      expect(row.reports.map((one) => [one.id, one.kind, one.body])).toEqual([[2, "final", ""], [1, "progress", ""]]);
+      expect(row.unfinished).toBe("unfinished-marker");
+      for (const marker of ["conversation-marker", "brief-marker", "goal-marker", "background-marker", "progress-report-marker", "final-report-marker"]) {
+        expect(json).not.toContain(marker);
+      }
+
+      // A search carries the full texts so the panel can mark them, so the same board has more in it than the list.
+      const searched = await readTodoBoard({ query: "Item 23101" });
+      const full = JSON.stringify(searched);
+
+      expect(searched.done[0]?.reports.map((one) => one.body)).toEqual([closing, progress]);
+      expect(full).toContain("final-report-marker");
+      expect(full.length).toBeGreaterThan(json.length);
+    } finally {
+      held.reports.delete(23_101);
+    }
+  });
+
+  test("a board row read by number carries no long text or report body either", async () => {
+    stand([
+      item(23_201, {
+        state: "done",
+        changedAt: 23_201,
+        brief: "board-row-brief-marker",
+        conversation: [{ messageId: 1, speakerName: "owner", at: 1_790_000_000_000, text: "board-row-conversation-marker" }]
+      })
+    ]);
+    held.reports.set(23_201, [
+      { id: 1, itemId: 23_201, actorName: "worker", kind: "final", body: "board-row-report-marker", createdAt: 1_790_000_020_000, labels: {} }
+    ]);
+
+    try {
+      const [row] = await readBoardRows([23_201]);
+
+      expect(row?.item.instruction).toBe("");
+      expect(row?.item.conversation).toEqual([]);
+      expect(row?.item.reports.map((one) => [one.kind, one.body])).toEqual([["final", ""]]);
+    } finally {
+      held.reports.delete(23_201);
+    }
   });
 
   test("a reading stands while the item is unchanged, and an item that changed is read again", async () => {
@@ -1223,7 +1317,8 @@ describe("the reports and notes the board reads at once", () => {
       const board = await readTodoBoard({ limit: total });
 
       expect(ids(board.done)).toEqual([...numbered].reverse());
-      expect(board.done.flatMap((row) => row.reports.map((report) => report.body)).sort()).toEqual(numbered.map((id) => `report ${id}`).sort());
+      expect(board.done.flatMap((row) => row.reports.map((report) => report.id)).sort((one, other) => one - other)).toEqual(numbered.map((id) => id * 10).sort((one, other) => one - other));
+      expect(board.done.flatMap((row) => row.reports.map((report) => report.body)).every((body) => body === "")).toBe(true);
       expect(held.mostInFlight.reports).toBeGreaterThan(8);
       expect(held.mostInFlight.reports).toBeLessThanOrEqual(total);
     } finally {

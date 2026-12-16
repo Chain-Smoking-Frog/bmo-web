@@ -468,7 +468,19 @@
               </section>
 
               <section v-else-if="shownLeft === 'conversation'" class="flex min-w-0 flex-col gap-2" :aria-label="$t('todo.label.conversation')">
-                <TodoInstruction :item="openedItem" />
+                <ContentSkeleton v-if="!itemTextsReady && !itemFailed" :rows="3" listClass="flex flex-col gap-2">
+                  <div class="flex flex-col gap-2 rounded-md border border-default p-3">
+                    <SkeletonLine width="w-24" />
+                    <SkeletonText :lines="2" size="sm" lastWidth="w-2/3" />
+                  </div>
+                </ContentSkeleton>
+
+                <div v-else-if="itemFailed" class="flex flex-wrap items-center justify-between gap-2" data-item-read-failure>
+                  <p class="text-sm text-error">{{ $t("todo.error.item_read_failed", { id: openedItem.id }) }}</p>
+                  <UButton size="sm" color="neutral" variant="subtle" :loading="itemReading" @click="void loadItem(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
+                </div>
+
+                <TodoInstruction v-else :item="openedItem" />
 
                 <!-- Words added to an item that already stands. What he thinks of an hour into
                      the work is said here. The chat agent is the one that judges it and rewrites the item's own
@@ -581,12 +593,24 @@
               </section>
 
               <template v-else-if="shownLeft === 'order'">
+                <ContentSkeleton v-if="!itemTextsReady && !itemFailed" :rows="1" listClass="flex flex-col gap-2">
+                  <div class="rounded-md border border-default p-3">
+                    <SkeletonLine width="w-24" />
+                    <SkeletonText :lines="2" size="sm" lastWidth="w-2/3" />
+                  </div>
+                </ContentSkeleton>
+
+                <div v-else-if="itemFailed" class="flex flex-wrap items-center justify-between gap-2" data-item-read-failure>
+                  <p class="text-sm text-error">{{ $t("todo.error.item_read_failed", { id: openedItem.id }) }}</p>
+                  <UButton size="sm" color="neutral" variant="subtle" :loading="itemReading" @click="void loadItem(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
+                </div>
+
                 <!-- The item's brief: the one text of a row raised before an item's own words were three, the chat
                      agent's organized instruction, written once in the original a job reads and standing in that
                      original with its translation a press away. A row raised after carries no brief and stands no
                      block for one: its goal is read on the request's own words. Under the brief, each change the chat
                      agent made to it, with when, and whether the job running then has been handed it. -->
-                <div v-if="openedItem.instruction.trim() !== ''" class="flex flex-col gap-4 rounded-lg border border-default p-3">
+                <div v-else-if="openedItem.instruction.trim() !== ''" class="flex flex-col gap-4 rounded-lg border border-default p-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-sm font-medium text-muted">{{ $t("todo.title.brief") }}</p>
                   </div>
@@ -1188,7 +1212,24 @@ const narrow = useNarrow();
 // What the dialog draws is the open row for as long as the dialog can still be seen: dismissing
 // it takes half a second to slide away, and a dialog that emptied itself the moment it was
 // dismissed would slide away as a blank frame.
-const openedItem = useHeldWhileClosing(() => props.item);
+const rowItem = useHeldWhileClosing(() => props.item);
+// The item as the dialog's own read of it carries its long texts, laid over the live fields of the row.
+// The list row leaves those texts out (docs/web.md, the TODO panel's section), so the tabs that read
+// them stand on this read while the row still says where the item stands now.
+const readItem = ref<{ id: number; item: TodoItem } | null>(null);
+const itemReading = ref(false);
+const itemFailed = ref(false);
+let itemGeneration = 0;
+const openedItem = computed<TodoItem | null>(() => {
+  const row = rowItem.value;
+  const read = readItem.value;
+
+  if (row === null) return null;
+  if (read === null || read.id !== row.id) return row;
+
+  return { ...row, instruction: read.item.instruction, goal: read.item.goal, background: read.item.background, conversation: read.item.conversation };
+});
+const itemTextsReady = computed(() => openedItem.value !== null && readItem.value?.id === openedItem.value.id);
 // The titles of the items this one was merged with, each read in the reader's language where the browser reads on
 // opening, as the item's own title is, and standing as filed otherwise.
 const mergedTitles = useOpenedReadings(() =>
@@ -1330,15 +1371,15 @@ const detailShell = computed(() => {
 // What is typed into the open item's approval comment box.
 const note = ref("");
 
-// The open item's reports as this dialog last read them, by the item they were read for. Until the dialog's own read
-// lands, the board's reading of the item stands.
+// The open item's reports as this dialog last read them, by the item they were read for. The list row carries
+// no report bodies, so until the dialog's own read lands the tabs that show them stand empty.
 const readReports = ref<{ id: number; reports: TodoReport[] } | null>(null);
 const shownReports = computed<TodoReport[]>(() => {
   const item = openedItem.value;
 
   if (item === null) return [];
 
-  return readReports.value?.id === item.id ? readReports.value.reports : item.reports;
+  return readReports.value?.id === item.id ? readReports.value.reports : [];
 });
 // Why the item was held belongs to what became of it, not to how it ended.
 const resultReports = computed(() => shownReports.value.filter((report) => report.kind !== "held"));
@@ -1760,6 +1801,9 @@ function toggled(id: number, closed: boolean, word: string): void {
 
   notes.value = [];
   noteText.value = "";
+  readItem.value = null;
+  itemReading.value = false;
+  itemFailed.value = false;
   readReports.value = null;
   readReviews.value = null;
   noteFailure.value = null;
@@ -1783,14 +1827,39 @@ async function asked(id: number, word: string): Promise<void> {
   await readOpened(id);
 }
 
-// Everything the dialog reads of an item it has just opened, however it came to be opened: its talk, its added words,
-// its reports, its review, its approval and its settled questions. Once they have landed the tabs carry their moments,
-// and the item opens on the row's first tab as it now stands.
+// Everything the dialog reads of an item it has just opened, however it came to be opened: the item's own long
+// texts, its talk, its added words, its reports, its review, its approval and its settled questions. Once they have
+// landed the tabs carry their moments, and the item opens on the row's first tab as it now stands.
 async function readOpened(id: number): Promise<void> {
   const generation = detailGeneration;
 
-  await Promise.all([loadTalk(id), loadNotes(id), loadReports(id), loadReviews(id), loadApprovals(id), loadSettled(id)]);
+  await Promise.all([loadItem(id), loadTalk(id), loadNotes(id), loadReports(id), loadReviews(id), loadApprovals(id), loadSettled(id)]);
   if (generation === detailGeneration && opened.value === id && tabsChosenFor === id) standFirstTabs();
+}
+
+// The item whole, its long texts and its reports' bodies among them: the list row leaves them out, so the dialog
+// reads the item each time it opens and lays its texts over the row's live fields. A read that fails leaves the
+// row standing and says so in the tabs that read those texts, with the press that asks for it again.
+async function loadItem(id: number): Promise<void> {
+  const generation = detailGeneration;
+  const mine = ++itemGeneration;
+  const latest = (): boolean => generation === detailGeneration && mine === itemGeneration;
+
+  itemReading.value = true;
+  itemFailed.value = false;
+
+  try {
+    const answer = await $fetch<TodoItem>(`/api/todos/${id}`);
+
+    if (latest() && opened.value === id) {
+      readItem.value = { id, item: answer };
+      itemFailed.value = false;
+    }
+  } catch {
+    if (latest() && opened.value === id) itemFailed.value = true;
+  } finally {
+    if (latest()) itemReading.value = false;
+  }
 }
 
 // The talk is read when the item is opened, and only then: it is about that one item, and there
@@ -1881,7 +1950,7 @@ async function loadReports(id: number): Promise<void> {
 
     if (latest() && opened.value === id) readReports.value = { id, reports: answer };
   } catch {
-    // The board's reading of the reports stands where the dialog's own could not be made.
+    // A read that fails leaves no reports drawn, since the list row carries none of their words.
   }
 }
 

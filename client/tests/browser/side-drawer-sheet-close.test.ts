@@ -102,6 +102,7 @@ describe.skipIf(!origin || !touchReady())("the side drawer under a closing item 
 
       await route.fulfill({ json: { ...board, queue: [item("item-title")], standing: { ...board.standing, queue: 1 } } });
     });
+    await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item("item-title") }));
 
     try {
       const page = await context.newPage();

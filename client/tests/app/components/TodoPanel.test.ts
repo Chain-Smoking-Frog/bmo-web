@@ -301,7 +301,7 @@ describe("the words added to an open item", () => {
   test("stand under the item's instruction, in the tab of what was said, apart from the chat agent's changes", () => {
     const notesAt = detailTemplate.indexOf('>{{ $t("todo.title.notes") }}<');
 
-    expect(notesAt).toBeGreaterThan(detailTemplate.indexOf('<TodoInstruction :item="openedItem" />'));
+    expect(notesAt).toBeGreaterThan(detailTemplate.indexOf('<TodoInstruction v-else :item="openedItem" />'));
     expect(detailTemplate).toContain('<div v-for="added in addedNotes"');
     expect(detailSource).toContain('notes.value.filter((note) => note.kind !== "change")');
   });
@@ -317,7 +317,7 @@ describe("the words added to an open item", () => {
     expect(briefAt).toBeGreaterThan(detailTemplate.indexOf('>{{ $t("todo.title.notes") }}<'));
     // The block stands on the words themselves, and the brief and each change to it stand in the original with
     // the translation a press away in the same place.
-    expect(detailTemplate).toContain('<div v-if="openedItem.instruction.trim() !== \'\'" class="flex flex-col gap-4 rounded-lg border border-default p-3">');
+    expect(detailTemplate).toContain('<div v-else-if="openedItem.instruction.trim() !== \'\'" class="flex flex-col gap-4 rounded-lg border border-default p-3">');
     expect(detailTemplate).toContain('<TranslatedText :text="openedItem.instruction" />');
     expect(detailTemplate).not.toContain("todo.status.no_brief");
     expect(detailTemplate).toContain('<TranslatedText :text="change.text" />');
@@ -585,7 +585,7 @@ describe("the detail of a row", () => {
   // A dialog takes half a second to slide away, and one that empties itself the moment it is
   // dismissed slides away as a blank frame.
   test("keeps what it was reading until it is off the screen", () => {
-    expect(detailSource).toContain("const openedItem = useHeldWhileClosing(() => props.item)");
+    expect(detailSource).toContain("const rowItem = useHeldWhileClosing(() => props.item)");
   });
 
   test("names itself TODO in its head and leaves the counts to the tabs", () => {
@@ -751,6 +751,19 @@ describe("the result of an item", () => {
     expect(detailSource).toContain("$fetch<TodoReport[]>(`/api/todos/${id}/reports`)");
     // A queue news re-reads them, and the read hands them to their tab without moving the reader off it.
     expect(detailSource).toContain("void loadReports(id);");
+    // The list row carries no report bodies, so until the dialog's own read lands nothing is drawn.
+    expect(detailSource).toContain("return readReports.value?.id === item.id ? readReports.value.reports : [];");
+  });
+
+  test("the dialog reads the item whole when it opens, laying its texts over the list row's live fields", () => {
+    expect(detailSource).toContain("await Promise.all([loadItem(id), loadTalk(id), loadNotes(id), loadReports(id), loadReviews(id), loadApprovals(id), loadSettled(id)]);");
+    expect(detailSource).toContain("$fetch<TodoItem>(`/api/todos/${id}`)");
+    expect(detailSource).toContain("readItem.value = null;");
+    expect(detailSource).toContain("instruction: read.item.instruction, goal: read.item.goal, background: read.item.background, conversation: read.item.conversation");
+    // While it reads the tabs stand a skeleton, and a failed read says so with the press that asks again.
+    expect(detailTemplate).toContain('v-if="!itemTextsReady && !itemFailed"');
+    expect(detailTemplate).toContain('$t("todo.error.item_read_failed", { id: openedItem.id })');
+    expect(detailTemplate).toContain('@click="void loadItem(openedItem.id)"');
   });
 
   test("every review entry stands headed by its kind, the kind and the check it names read through the one table", () => {

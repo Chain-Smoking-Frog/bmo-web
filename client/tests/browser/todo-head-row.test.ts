@@ -130,6 +130,7 @@ async function open(width: number, height: number, title: string, locale = "ko-K
 
     await route.fulfill({ json: { ...board, queue: [item(title)], standing: { ...board.standing, queue: 1 } } });
   });
+  await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item(title) }));
   await context.route(/\/api\/questions(\?|$)/, async (route) => {
     if (route.request().method() !== "GET") return await route.continue();
 

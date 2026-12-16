@@ -35,6 +35,7 @@ const LEGACY = 2;
 const NO_ORDER = 3;
 const ENDED = 4;
 const TALKED = 5;
+const WITH_REPORT = 6;
 
 // The words the item was asked in, and the two texts written from them.
 const SPOKEN = [
@@ -58,6 +59,7 @@ const LEGACY_INSTRUCTION = [
 
 // How a row that has ended was told: bmo-job keeps each report's kind, its words, who wrote them and when.
 const CLOSING: TodoReport = { id: 41, kind: "final", body: "the three texts stand, and the plan reads under them", actor: "worker-a", at: 1_790_000_900 };
+const LISTED_REPORT: TodoReport = { id: 61, kind: "final", body: "the closing report read from the item's own read", actor: "worker-a", at: 1_790_000_900 };
 // A talk about an ended item, its last turn said after the closing report.
 const TALK: TodoTalk = {
   turns: [{ id: 51, todoId: TALKED, speaker: "owner", text: "talk-after-the-report", saidAt: 1_790_001_000 }],
@@ -81,6 +83,19 @@ function item(id: number, over: Partial<TodoItem>): TodoItem {
     orderActive: false, seconds: null, spans: [], createdAt: 1_790_000_000, doneAt: null,
     ...over
   });
+}
+
+// A list row as the server now carries it: the fields the list draws, with the long texts and report bodies left to
+// the item's own read.
+function listed(full: TodoItem): TodoItem {
+  return {
+    ...full,
+    instruction: "",
+    goal: null,
+    background: null,
+    conversation: [],
+    reports: full.reports.map((report) => ({ ...report, body: "" }))
+  };
 }
 
 let browser: Browser | null = null;
@@ -127,9 +142,23 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
     const board = (await (await route.fetch()).json()) as TodoBoard;
 
     await route.fulfill({
-      json: { ...board, queue: [item(WITH_WORDS, {}), item(LEGACY, {}), item(NO_ORDER, {})], standing: { ...board.standing, queue: 3 } }
+      json: {
+        ...board,
+        queue: [listed(item(WITH_WORDS, {})), listed(item(LEGACY, {})), listed(item(NO_ORDER, {}))],
+        done: [listed(item(WITH_REPORT, { done: true, status: "done", conversation: SPOKEN, reports: [LISTED_REPORT] }))],
+        doneTotal: 1,
+        standing: { ...board.standing, queue: 3 }
+      }
     });
   });
+  // Each listed item answers its whole self when its window opens, its words and reports included.
+  await context.route(new RegExp(`/api/todos/${WITH_WORDS}$`), (route) => route.fulfill({ json: item(WITH_WORDS, {}) }));
+  await context.route(new RegExp(`/api/todos/${LEGACY}$`), (route) => route.fulfill({ json: item(LEGACY, {}) }));
+  await context.route(new RegExp(`/api/todos/${NO_ORDER}$`), (route) => route.fulfill({ json: item(NO_ORDER, {}) }));
+  await context.route(new RegExp(`/api/todos/${WITH_REPORT}$`), (route) =>
+    route.fulfill({ json: item(WITH_REPORT, { done: true, status: "done", conversation: SPOKEN, reports: [LISTED_REPORT] }) })
+  );
+  await context.route(new RegExp(`/api/todos/${WITH_REPORT}/reports$`), (route) => route.fulfill({ json: [LISTED_REPORT] }));
   // The ended row is one the board's page does not carry, so its link reads it on its own, as a notification's does.
   await context.route(new RegExp(`/api/todos/${ENDED}$`), (route) => route.fulfill({ json: item(ENDED, { done: true, status: "done", reports: [CLOSING] }) }));
   // The ended row answers the reports the dialog reads when it opens, as bmo-job answers them.
@@ -176,6 +205,7 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
           await pressWords(sheet);
           const cells = sheet.locator("[data-item-text]");
 
+          await cells.first().waitFor({ state: "visible", timeout: 30_000 });
           // The three texts first, each in a cell of its own, in the order an item is read in.
           expect(await cells.count()).toBe(3);
           expect(await cells.evaluateAll((boxes) => boxes.map((box) => box.getAttribute("data-item-text-kind")))).toEqual(["conversation", "background", "goal"]);
@@ -222,6 +252,7 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
         // named them, and the cells of the three stand nowhere.
         const older = await visit(page, LEGACY, wording("todo.label.progress"));
         await pressWords(older);
+        await older.getByText("say the three apart").first().waitFor({ state: "visible", timeout: 30_000 });
 
         expect(await older.locator("[data-item-text]").count()).toBe(0);
         expect(await older.innerText()).toContain(wording("todo.title.conversation"));
@@ -232,8 +263,36 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
         const bare = await visit(page, NO_ORDER, wording("todo.label.progress"));
         await pressWords(bare);
 
+        await bare.locator("[data-item-text]").first().waitFor({ state: "visible", timeout: 30_000 });
         expect(await bare.locator("[data-item-text]").count()).toBe(2);
         expect(await bare.locator("[data-item-text]").nth(1).innerText()).toContain(GOAL);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+  }
+
+  for (const viewport of WIDTHS) {
+    test(`an item opened from a list row whose texts and report bodies are empty reads them whole, at ${viewport.width}px`, async () => {
+      const context = await open(viewport, "light");
+
+      try {
+        const page = await context.newPage();
+        const sheet = await visit(page, WITH_REPORT, wording("todo.label.result"));
+
+        // The report comes from the dialog's own reports read, never from the list row's empty body.
+        await sheet.locator("[data-report]").first().waitFor({ state: "visible", timeout: 30_000 });
+        expect(await sheet.locator("[data-report]").first().innerText()).toContain(LISTED_REPORT.body);
+
+        // The request's own words come from the dialog's own read of the item, never from the list row.
+        await pressWords(sheet);
+        const cells = sheet.locator("[data-item-text]");
+
+        await cells.first().waitFor({ state: "visible", timeout: 30_000 });
+        expect(await cells.count()).toBe(3);
+        expect(await cells.nth(0).innerText()).toContain(SPOKEN[0]!.text);
+        expect(await cells.nth(1).innerText()).toContain(BACKGROUND);
+        expect(await cells.nth(2).innerText()).toContain(GOAL);
       } finally {
         await context.close();
       }

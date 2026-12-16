@@ -7428,8 +7428,9 @@ Four bounds keep it from growing forever.
       stands only as that 미결, never again as a 보류 사유. Each report is headed by its kind, the moment it was
       written and who wrote it, and every one of them stands at its whole length with no fold and no scroll of its
       own: a report is the item's account of itself, and a part of it put away behind a press is a part not read.
-      The tab reads the reports again each time the item is opened, from its row or from an address naming it, and
-      whenever the queue moves, so a report written while the dialog is open stands without reopening it. What is done about an unfinished-item stands inside the unfinished-item's own cell and under its
+      The list row names each report's kind, moment and count without its words; the dialog reads every report whole
+      each time the item is opened, from its row or from an address naming it, and whenever the queue moves, so a
+      report written while the dialog is open stands without reopening it. What is done about an unfinished-item stands inside the unfinished-item's own cell and under its
       words — the **미결 해소** box with its button while the note still stands, and the form raising a new item
       under a line once the head's **항목 만들기** is pressed — because both are written about those words and a box
       on another tab is written blind. That press brings 결과 forward, wherever the reader stood, with the form
@@ -7454,7 +7455,10 @@ Four bounds keep it from growing forever.
       place wears the word for having read nothing, in every language, because a row's place is read as one word among
       many and another service's code has no place there.
     - **요청 원문** is what this item is, in the request's own words, and stands last of the left, behind the work
-      read backwards. An item says three things of itself and each
+      read backwards. The list row leaves the item's three texts out; the dialog reads the item whole when it opens
+      and lays those texts over the row's live fields. Until that read lands the tab stands a loading skeleton, and
+      a read that cannot be made says so with 새로고침; the **지시** tab reads its brief from the same read and says
+      the same while it waits or fails. An item says three things of itself and each
       stands in a cell of its own, in this order and nowhere out of it (bmo-job's `docs/api.md`, 「Its three
       texts」):
       - **오간 대화** — the words the item was asked in, copied as they were said, one line each with who wrote it and
@@ -7938,8 +7942,10 @@ Four bounds keep it from growing forever.
       narrows that order without rearranging it.
     - If bmo-job keeps a report of the item, that line stands a document mark, and with more than one report it
       carries how many; the mark's tooltip names them by kind. The board reads the reports of each finished and held
-      item it hands over, and keeps what it read for an item for a minute while the item is unchanged, so a page read
-      again in that minute asks bmo-job nothing more of them (`docs/boundary.md`, 「Gaps the console meets」). If it
+      item it hands over for their kinds, their order and the 미결, and keeps what it read for an item for a minute
+      while the item is unchanged, so a page read again in that minute asks bmo-job nothing more of them
+      (`docs/boundary.md`, 「Gaps the console meets」). Each list row leaves the item's long texts and its reports'
+      bodies out, and the item's window reads the item whole and its reports when it opens. If it
       left a 미결 (「완료 보고와 미결」 below), it carries a **미결** tag — telling which line left its own story
       without opening. A resolved 미결 reads as **미결 해소**, told apart at a glance from what remains. A 미결 is
       resolved by hand in its own cell, or on its own once the lines stood out of it are done (「미결 해소」 below).
@@ -8017,7 +8023,8 @@ Four bounds keep it from growing forever.
   with its stage (`진행 중 · 단계 7/9`), model — the one its work ran on, by its short name and its whole one (「Model names where room is short」) — worker, `협업`, the 미결 badge, the requester line of a request waiting on
   them, the stopped and checkout lines — and what the item holds without showing it — the instruction, the completion report,
   the unfinished-items and the approval comment. The server reads each line's texts from the same list the panel draws its
-  marks from, so the two never disagree about why a line was found. And **all three groups are searched** — searching only complete would find nothing when
+  marks from, so the two never disagree about why a line was found, and keeps those texts on the rows a search answers
+  so the panel can mark where it found them; an unsearched list leaves them to the item's own read. And **all three groups are searched** — searching only complete would find nothing when
   looking for work standing in the queue, and that is a trap. How many were found stands below the box summing the three
   groups. Found results append the same way, and clearing the search returns to the original list.
 - **A fresh read does not throw away what was skimmed.** When the panel reads again — on bmo-job's notice that an
