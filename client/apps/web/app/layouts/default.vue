@@ -210,7 +210,7 @@ import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { useOpenings } from "bmo-ui/app/domain/openings";
 import { consoleName } from "#shared/agent-names";
 import { useAgentFolds } from "~/domain/agent-folds";
-import { agentGroups, groupIcon, isAgentRunning, isUnfolded, runLink, sessionLink, withFolds } from "~/domain/agents";
+import { agentGroups, groupIcon, isAgentRunning, isUnfolded, runLink, withFolds } from "~/domain/agents";
 import { roomFace, useAgentAvatars, useAgentFace } from "~/domain/agent-face";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { useBotEvents, useLiveRefresh, useSupervisorsAnswering } from "~/domain/events";
@@ -244,7 +244,7 @@ import type { LiveRun, RoomAdded, StatusView } from "#shared/types";
 import type { PersonView } from "#shared/people";
 import type { RosterPage, RosterPerson } from "#shared/roster";
 import type { AvatarProps, NavigationMenuItem } from "@nuxt/ui";
-import type { AgentGroup, AgentGroupKey, AgentMeta, AgentRun, AgentSession, Folds } from "~/domain/agents";
+import type { AgentGroup, AgentGroupKey, AgentMeta, AgentRun, Folds } from "~/domain/agents";
 import type { JumpGroup } from "~/domain/jump";
 import type { ReadNameSection } from "~/domain/own-screen-names";
 
@@ -401,8 +401,8 @@ const roomEntries = computed<NavigationMenuItem[]>((before) =>
 // carry, so a mark comes and goes without the sidebar asking again.
 const live = ref<LiveRun[]>([]);
 
-// The branches wait for the room list's first answer as well as the agency's: a supervisor's rooms are the ones the
-// list holds, so a supervisor first stands with its rooms under it rather than growing them (docs/web.md, 「Sidebar」).
+// The branches wait for the room list's first answer as well as the agency's: a role's run lines name their room, so
+// a role first stands with its lines rather than growing them (docs/web.md, 「Sidebar」).
 const agentsWaiting = computed<boolean>(() => agentsInitial.value || roomsInitial.value);
 // The groups stay the ones in hand while a read of the agents or the rooms leaves them as they were, so a room's
 // message draws nothing of the agents' menu again (docs/web.md, 「What the stream costs a tab」).
@@ -425,7 +425,7 @@ function foldingRows(group: AgentGroup): string[] {
 }
 
 function holdsLines(agent: AgentMeta): boolean {
-  return agent.sessions.length > 0 || agent.runs.length > 0;
+  return agent.runs.length > 0;
 }
 
 // The menu says which of a group's agents stand open after one is folded or unfolded.
@@ -484,7 +484,7 @@ function busy(agent: AgentMeta): boolean {
 // a minus sign, so the link encodes it.
 function agentEntry(agent: AgentMeta): NavigationMenuItem {
   const at = agentPlace.value.path === `/agents/${agent.name}`;
-  const children = [...agent.sessions.map((session) => sessionEntry(agent, session)), ...agent.runs.map((run) => runEntry(agent, run))];
+  const children = agent.runs.map((run) => runEntry(agent, run));
 
   return {
     label: agent.label,
@@ -499,21 +499,8 @@ function agentEntry(agent: AgentMeta): NavigationMenuItem {
     // something was true when the picture arrived.
     busy: busy(agent),
     ...(agent.group === "role" && agent.running > 0 ? { badge: { ...COUNT_BADGE, color: "neutral" as const, label: countText(agent.running) } } : {}),
-    // A supervisor's room sessions and a role's runs stand under it (docs/web.md, 「Sidebar」).
+    // A role's runs stand under it (docs/web.md, 「Sidebar」).
     ...(children.length === 0 ? {} : { children })
-  };
-}
-
-function sessionEntry(agent: AgentMeta, session: AgentSession): NavigationMenuItem {
-  // The room's own face, as the room list draws it (docs/web.md, 「Sidebar」); a session stands under an agent only
-  // while the room list holds its room.
-  const room = rooms.value.find((one) => one.chatId === session.chatId);
-
-  return {
-    label: session.label,
-    to: sessionLink(agent.name, session),
-    avatar: room === undefined ? undefined : roomFace(avatars.value, room),
-    active: agentPlace.value.path === `/agents/${agent.name}` && agentPlace.value.chat === String(session.chatId)
   };
 }
 

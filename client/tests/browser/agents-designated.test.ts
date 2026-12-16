@@ -9,10 +9,9 @@ import type { AgentList } from "../../apps/web/shared/types";
 
 // An agent is named by its own row's label and never by a room's title (docs/web.md, 「Sidebar」, the rule on an
 // agent's own name): the chat agent stands under its own label on its screen, and so does a chat session registered for
-// one room, whose own row carries that room's title; the room's title stands where a room is what is shown — the
-// session under the agent in the sidebar and the room's own screen. It drives the console given in
-// BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and serves the agent list through the
-// page's own route.
+// one room, whose own row carries that room's title; the room's title stands where a room is what is shown — the room's
+// own screen. It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up,
+// and serves the agent list through the page's own route.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "agent-names", password: "fixture-password-2371" };
@@ -62,15 +61,15 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-// The agent list: the chat agent's own supervisor row, answering every room that names nobody with a session in the
-// room, and the chat session registered for that room, whose own row carries the room's title as its label.
+// The agent list: the chat agent's own supervisor row, answering every room that names nobody, and the chat session
+// registered for that room, whose own row carries the room's title as its label.
 function catalogue(list: AgentList, chatName: string): AgentList {
   return {
     ...list,
     defaultAnswerer: chatName,
     agents: [
       ...list.agents.filter((agent) => agent.name !== chatName),
-      catalogueEntry(chatName, "supervisor", CHAT_LABEL, { defaultAnswerer: true, sessionScope: "agent", turnShape: "window", sessions: [{ chatId: ROOM, lastAt: null }] }),
+      catalogueEntry(chatName, "supervisor", CHAT_LABEL, { defaultAnswerer: true, sessionScope: "agent", turnShape: "window" }),
       catalogueEntry(`chat:${ROOM}`, "supervisor", ROOM_TITLE)
     ]
   };
@@ -115,15 +114,13 @@ describe.skipIf(!origin || !touchReady())("the designated agents' names", () => 
         await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "domcontentloaded" });
         expect(await titleOf(page, ROOM_TITLE)).toBe(ROOM_TITLE);
 
-        // Wide, the sidebar stands beside the screen: the chat agent's entry is its own label, and the room it answers
-        // stands under it by the room's title.
+        // Wide, the sidebar stands beside the screen: the chat agent's entry is its own label, with no room row under it.
         if (width >= 1024) {
           const entry = page.locator('nav a[href$="/agents/agent-a"]').first();
-          const session = page.locator(`nav a[href*="/agents/agent-a?chat=${ROOM}"]`).first();
 
-          await session.waitFor({ timeout: 20_000 });
+          await entry.waitFor({ timeout: 20_000 });
           expect((await entry.locator('[data-slot="linkLabel"]').innerText()).trim()).toBe(CHAT_LABEL);
-          expect((await session.locator('[data-slot="linkLabel"]').innerText()).trim()).toBe(ROOM_TITLE);
+          expect(await page.locator('nav a[href*="/agents/agent-a?chat="]').count()).toBe(0);
         }
       } finally {
         // A status read still in flight as the test ends is let go rather than answered.

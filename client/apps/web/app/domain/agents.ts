@@ -18,14 +18,6 @@ import type { Translate } from "#shared/wording";
 // Which branch an entry stands in: the agency's two axes and its places (docs/web.md, 「Sidebar」).
 export type AgentGroupKey = AgentAxis;
 
-// One room session of a supervisor, as the sidebar lists it under the supervisor: the room, what the room is called,
-// and where in the supervisor's log its last turn there stands where that is known.
-export interface AgentSession {
-  chatId: number;
-  label: string;
-  lastAt: number | null;
-}
-
 // One run a role's slot holds now, as the sidebar lists it under the role: what it works in — the repository whose
 // checkout its path is, by its label, or the folder's last part — and since when, in epoch seconds.
 export interface AgentRun {
@@ -44,8 +36,6 @@ export interface AgentMeta {
   chatId: number | null;
   // Where a repository stands. Null for every other entry.
   path: string | null;
-  // A supervisor's room sessions, in the order the rooms stand; none for every other entry.
-  sessions: readonly AgentSession[];
   // How many of a role's runs go, and the runs its slots hold now; nought and none for every other entry.
   running: number;
   runs: readonly AgentRun[];
@@ -330,7 +320,7 @@ export function chatAgentMeta(t: Translate, name: string, rooms: RoomSummary[]):
 
   return chatId === null
     ? null
-    : { name, label: roomTitle(t, rooms, chatId), icon: GROUP_ICONS.supervisor, group: "supervisor", chatId, path: null, sessions: [], running: 0, runs: [], working: false };
+    : { name, label: roomTitle(t, rooms, chatId), icon: GROUP_ICONS.supervisor, group: "supervisor", chatId, path: null, running: 0, runs: [], working: false };
 }
 
 // The run this entry is at work on in the live picture, or nothing: every entry stands under its own name there.
@@ -362,17 +352,8 @@ function runOf(t: Translate, run: RoleSlotRun, index: number, catalogue: readonl
   return { key: `${run.path ?? ""}#${run.since ?? index}`, label: runLabel(t, run, catalogue, rooms), since };
 }
 
-// One catalogue entry as a screen shows it. Its room sessions are the rooms of the list in hand, in its order: a room
-// the list leaves out, one never added, stands under no agent either, and the room that stands as the agent itself —
-// its own private room, which the room list already shows as the agent — is no session listed under it
-// (docs/web.md, 「Sidebar」).
+// One catalogue entry as a screen shows it.
 export function metaOf(t: Translate, agent: AgentSummary, rooms: RoomSummary[], catalogue: readonly AgentSummary[] = held.value): AgentMeta {
-  const standing = (chatId: number): number => rooms.findIndex((room) => room.chatId === chatId);
-  const sessions = (agent.sessions ?? [])
-    .filter((session) => standing(session.chatId) !== -1 && rooms[standing(session.chatId)]!.agent !== agent.name)
-    .map((session) => ({ ...session, label: roomTitle(t, rooms, session.chatId) }))
-    .sort((left, right) => standing(left.chatId) - standing(right.chatId));
-
   return {
     name: agent.name,
     label: agentNameLabel(t, agent),
@@ -380,19 +361,10 @@ export function metaOf(t: Translate, agent: AgentSummary, rooms: RoomSummary[], 
     group: agent.kind,
     chatId: null,
     path: agent.path,
-    sessions,
     running: agent.running,
     runs: agent.runs.map((run, index) => runOf(t, run, index, catalogue, rooms)),
     working: agent.checkouts.some((checkout) => checkout.jobId !== null)
   };
-}
-
-// Where one room session of a supervisor opens: its log at its last turn in that room, or at the end where that is
-// not known (docs/web.md, 「Agent screen」).
-export function sessionLink(agent: string, session: Pick<AgentSession, "chatId" | "lastAt">): string {
-  const base = `/agents/${encodeURIComponent(agent)}`;
-
-  return session.lastAt === null ? `${base}?chat=${session.chatId}` : `${base}?chat=${session.chatId}&at=${session.lastAt}`;
 }
 
 // One entry as a screen shows it, out of the catalogue in hand: the entry where the list has one, a chat session read
@@ -404,7 +376,7 @@ export function agentMetaOf(t: Translate, name: string, catalogue: readonly Agen
   if (row !== undefined) return metaOf(t, row, rooms, catalogue);
 
   return (
-    chatAgentMeta(t, name, rooms) ?? { name, label: name, icon: GROUP_ICONS.role, group: "role", chatId: null, path: null, sessions: [], running: 0, runs: [], working: false }
+    chatAgentMeta(t, name, rooms) ?? { name, label: name, icon: GROUP_ICONS.role, group: "role", chatId: null, path: null, running: 0, runs: [], working: false }
   );
 }
 

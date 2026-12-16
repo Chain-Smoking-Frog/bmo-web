@@ -110,11 +110,13 @@ describe("the sidebar folded to its icons", () => {
   });
 });
 
-describe("the room rows under a supervisor in the sidebar", () => {
-  test("wear the face the room list draws their room with, never the supervisor's own face", () => {
-    const row = layout.slice(layout.indexOf("function sessionEntry"), layout.indexOf("function runEntry"));
+describe("the execution rows under an agent in the sidebar", () => {
+  test("stand as a role's runs alone, with no room session row under a supervisor", () => {
+    const entry = layout.slice(layout.indexOf("function agentEntry"), layout.indexOf("function runEntry"));
 
-    expect(row).toContain("roomFace(avatars.value, room)");
-    expect(row).not.toContain("agentFace");
+    expect(entry).toContain("agent.runs.map((run) => runEntry(agent, run))");
+    expect(entry).not.toContain("agent.sessions");
+    expect(layout).not.toContain("function sessionEntry");
+    expect(layout).not.toContain("sessionLink");
   });
 });

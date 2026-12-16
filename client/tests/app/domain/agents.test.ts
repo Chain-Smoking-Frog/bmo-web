@@ -31,7 +31,6 @@ import {
   runLink,
   runOfAgent,
   runPlaceLabel,
-  sessionLink,
   withFolds,
 } from "../../../apps/web/app/domain/agents";
 import { stageLabel } from "../../../apps/web/app/domain/judgements";
@@ -136,31 +135,6 @@ describe("the agent list's branches", () => {
     expect(agentKind("worker")).toBe("role");
     expect(agentKind("repo-a")).toBe("repository");
     expect(agentKind("nobody")).toBeNull();
-  });
-});
-
-describe("a supervisor's room sessions", () => {
-  test("stand under the rooms' names in the order the rooms stand, each opening the supervisor's log in that room, and a room the list leaves out stands under no supervisor", () => {
-    const rooms = [room(-1, "Room One"), room(-2, "Room Two")];
-    const other = {
-      ...catalogueRow("agent-b", "room", "Agent B"),
-      sessions: [{ chatId: -2, lastAt: null }, { chatId: -3, lastAt: 50 }, { chatId: -1, lastAt: 100 }]
-    };
-    const shown = metaOf(wording, other, rooms);
-
-    expect(shown.sessions.map((session) => session.label)).toEqual(["Room One", "Room Two"]);
-    expect(sessionLink("agent-b", shown.sessions[0]!)).toBe("/agents/agent-b?chat=-1&at=100");
-    expect(sessionLink("agent-b", shown.sessions[1]!)).toBe("/agents/agent-b?chat=-2");
-  });
-
-  test("leave out the room that stands as the supervisor itself, which the room list already shows as it", () => {
-    const rooms = [{ ...room(-1, "Agent B"), agent: "agent-b" }, room(-2, "Room Two")];
-    const own = {
-      ...catalogueRow("agent-b", "room", "Agent B"),
-      sessions: [{ chatId: -1, lastAt: 100 }, { chatId: -2, lastAt: 50 }]
-    };
-
-    expect(metaOf(wording, own, rooms).sessions.map((session) => session.label)).toEqual(["Room Two"]);
   });
 });
 
