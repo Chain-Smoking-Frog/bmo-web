@@ -31,12 +31,12 @@
          nothing above it. -->
     <ListeningLine v-if="props.run.listening" :name="name" :closes-at="props.run.listening.closesAt" />
     <!-- The state is the turn's own account of what it is at: a shimmering line at the row's left edge that says
-         what the turn is doing now — thinking, writing, a named tool in use, or the Job it waits on. The row's own
-         header already names the agent, so no name column stands beside it, and nothing on it presses or folds: the
-         verdict chips under the row open the whole of what the turn did. Under it stands the turn's last call, one
-         line that turns like a page as a new call comes. -->
+         what the turn is doing now — writing, a named tool in use, or the Job it waits on. While it only thinks no
+         state line stands. The row's own header already names the agent, so no name column stands beside it, and
+         nothing on it presses or folds: the verdict chips under the row open the whole of what the turn did. Under
+         it stands the turn's last call, one line that turns like a page as a new call comes. -->
     <ItemTip v-else :id="waitingItem" as="div" class="flex min-w-0 flex-col gap-1 text-sm leading-(--chat-meta-line)">
-      <UChatShimmer data-state :text="state" class="min-w-0 whitespace-normal break-keep wrap-anywhere" />
+      <UChatShimmer v-if="state !== null" data-state :text="state" class="min-w-0 whitespace-normal break-keep wrap-anywhere" />
       <LastAction v-if="last !== null" :action="last" :at="lastAt" />
     </ItemTip>
   </div>

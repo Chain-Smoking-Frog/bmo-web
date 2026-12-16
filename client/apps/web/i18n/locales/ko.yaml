@@ -482,7 +482,6 @@ question:
 room:
   status:
     agent_listening: "{subject} 듣는 중"
-    agent_thinking: "{subject} 생각하는 중"
     agent_tool: "{subject} 툴 사용 중"
     agent_tool_named: "{subject} {tool} 사용 중"
     agent_waiting_engine: "{subject} 같은 모델을 쓰는 Job이 끝나기를 기다리는 중"
@@ -491,7 +490,6 @@ room:
     background_output_loading: "출력 불러오는 중…"
     agent_waiting_engine_item: "{subject} 같은 모델을 쓰는 #{item} Job이 끝나기를 기다리는 중"
     agent_writing: "{subject} 답을 쓰는 중"
-    step_thinking: 생각하는 중
     step_tool: 툴 사용 중
     step_tool_named: "{tool} 사용 중"
     step_waiting: 같은 모델을 쓰는 Job이 끝나기를 기다리는 중

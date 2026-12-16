@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 import { stepRoomTurns } from "../../../apps/web/app/domain/events";
-import { phaseDetail, phaseLook, receivedLine, subjectOf } from "../../../apps/web/app/domain/working";
+import { phaseDetail, phaseLook, receivedLine } from "../../../apps/web/app/domain/working";
 
 import type { PipelineStep, RunState } from "../../../apps/web/app/domain/events";
 import type { BotEvent, RunProgress } from "../../../apps/web/shared/types";
@@ -76,12 +76,11 @@ describe("the pipeline's events on the room's turns", () => {
 });
 
 describe("the running line", () => {
-  const state = wording("room.status.agent_thinking", { subject: subjectOf(wording, "agent-a") });
   const writing: RunProgress = { ...thinking, phase: "writing" };
   const working: RunProgress = { ...thinking, phase: "tool", tool: "Bash" };
 
   test("says the state through the message turn, its writing said as the message being written", () => {
-    expect(phaseLook(wording, "agent-a", thinking, MESSAGE)).toEqual({ label: state });
+    expect(phaseLook(wording, "agent-a", thinking, MESSAGE)).toBeNull();
     expect(phaseLook(wording, "agent-a", working, MESSAGE)).toEqual(phaseLook(wording, "agent-a", working));
     expect(phaseLook(wording, "agent-a", writing, MESSAGE)).toEqual({ label: wording("room.status.draft_writing") });
     expect(phaseLook(wording, "agent-a", writing)).not.toEqual({ label: wording("room.status.draft_writing") });
@@ -110,8 +109,8 @@ describe("the running line", () => {
     expect(receivedLine(received, REVIEW)).toBeNull();
   });
 
-  test("says the state alone before the first turn starts", () => {
-    expect(phaseLook(wording, "agent-a", thinking, null)).toEqual({ label: state });
-    expect(phaseLook(wording, "agent-a", thinking)).toEqual({ label: state });
+  test("stands no state before the first turn starts while it only thinks", () => {
+    expect(phaseLook(wording, "agent-a", thinking, null)).toBeNull();
+    expect(phaseLook(wording, "agent-a", thinking)).toBeNull();
   });
 });

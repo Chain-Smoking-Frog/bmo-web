@@ -7,6 +7,7 @@ import "../../support/render-page";
 
 import type { Component } from "vue";
 import type { RunState } from "../../../apps/web/app/domain/events";
+import type { RunProgress } from "../../../apps/web/shared/types";
 
 // What a row of the conversation holds while the turn it stands for is still running, and where
 // that row comes from. Both are what a rendered screen would not name — the one says which element
@@ -36,14 +37,14 @@ describe("what the block stands while a turn runs", () => {
 
   test("the turn's state stands under what opened it", () => {
     const received = at("<RollingSentence");
-    const state = at("<UChatShimmer data-state");
+    const state = at('<UChatShimmer v-if="state !== null" data-state');
 
     // What opened the turn, then what it is at right now.
     expect(received).toBeLessThan(state);
   });
 
   test("the run's last call stands under the state, and no thinking preview stands", () => {
-    const state = at("<UChatShimmer data-state");
+    const state = at('<UChatShimmer v-if="state !== null" data-state');
     const call = at('<LastAction v-if="last !== null" :action="last" :at="lastAt" />');
 
     expect(state).toBeLessThan(call);
@@ -78,7 +79,7 @@ describe("what the block stands while a turn runs", () => {
   test("what the agent writes as it works stands between what opened the turn and what it is at", () => {
     const received = at("<RollingSentence");
     const said = at("data-said ");
-    const reasoning = at("<UChatShimmer data-state");
+    const reasoning = at('<UChatShimmer v-if="state !== null" data-state');
 
     // The agent's words come first and the state under them, as a chat reads a line and then the sign that more
     // is coming; the newest line is the row's own words, the few before it muted.
@@ -103,7 +104,7 @@ describe("what the block stands while a turn runs", () => {
     expect(template).not.toContain("<ThinkingPreview");
     expect(template).not.toContain("thinking-grouped");
     expect(source).not.toContain("thinkingGrouped");
-    const state = at("<UChatShimmer data-state");
+    const state = at('<UChatShimmer v-if="state !== null" data-state');
     const call = at('<LastAction v-if="last !== null"');
 
     expect(state).toBeLessThan(call);
@@ -115,10 +116,10 @@ describe("what the block stands while a turn runs", () => {
   });
 
   test("the state shimmers at the row's edge in the pack's words, and nothing on it presses or folds", () => {
-    const block = template.slice(at("<UChatShimmer data-state"));
+    const block = template.slice(at('<UChatShimmer v-if="state !== null" data-state'));
 
-    // The state is the turn's own account — thinking, writing, a named tool, the Job it waits on — which shimmers
-    // for as long as the turn runs, and it stands at the row's left edge: the row's header names the agent, and a
+    // The state is the turn's own account — writing, a named tool, the Job it waits on — which shimmers
+    // while the turn has a state to say, and it stands at the row's left edge: the row's header names the agent, and a
     // name column beside it pushed the detail right. Nothing spins beside it, and nothing folds.
     expect(template).not.toContain("{{ subject }}");
     expect(template).not.toContain("subjectOf");
@@ -133,7 +134,7 @@ describe("what the block stands while a turn runs", () => {
   });
 
   test("the state line breaks at its spaces, so a tool's name never folds the in-use word in half", () => {
-    const block = template.slice(at("<UChatShimmer data-state"));
+    const block = template.slice(at('<UChatShimmer v-if="state !== null" data-state'));
 
     // keep-all is what holds a Korean phrase together; anywhere is what lets one long identifier
     // break inside itself rather than run off a phone's width.
@@ -207,29 +208,31 @@ describe("a picture holding drafts of the turn's message", () => {
     })
   };
 
+  const working: RunProgress = {
+    phase: "tool",
+    tool: "assign_worker",
+    thinkingTokens: null,
+    contextTokens: null,
+    cacheReadTokens: null,
+    requestId: null,
+    spent: null,
+    writtenTokens: null,
+    actions: [{ kind: "tool", name: "assign_worker", text: "{}", state: null }],
+    droppedActions: 0,
+    droppedContext: 0,
+    said: [
+      { text: "<<SEND>> **First draft** of the reply", before: 0 },
+      { text: "Looking at the job.", before: 0 },
+      { text: "<<SKIP: the job passed its check and nothing new was sa…", before: 1 }
+    ],
+    thinking: "Weighing the reply.\n<<SEND>> Second draft of the reply"
+  };
+
   const run: RunState = {
     messageId: "41",
     startedAt: 1_788_490_000,
     received: { messages: 2, instructions: 0 },
-    progress: {
-      phase: "tool",
-      tool: "assign_worker",
-      thinkingTokens: null,
-      contextTokens: null,
-      cacheReadTokens: null,
-      requestId: null,
-      spent: null,
-      writtenTokens: null,
-      actions: [{ kind: "tool", name: "assign_worker", text: "{}", state: null }],
-      droppedActions: 0,
-      droppedContext: 0,
-      said: [
-        { text: "<<SEND>> **First draft** of the reply", before: 0 },
-        { text: "Looking at the job.", before: 0 },
-        { text: "<<SKIP: the job passed its check and nothing new was sa…", before: 1 }
-      ],
-      thinking: "Weighing the reply.\n<<SEND>> Second draft of the reply"
-    }
+    progress: working
   };
 
   beforeAll(() => {
@@ -280,5 +283,13 @@ describe("a picture holding drafts of the turn's message", () => {
     expect(holder.querySelector("[data-stood-thinking]")).toBeNull();
     expect(holder.querySelector("[data-stood-state]")).not.toBeNull();
     expect(holder.querySelector("[data-stood-call]")?.textContent).toBe("assign_worker");
+  });
+
+  test("stands no state line while the turn only thinks, and no thinking preview", async () => {
+    const thinking = await rendered({ ...run, progress: { ...working, phase: "thinking", tool: null } });
+
+    expect(thinking.querySelector("[data-stood-state]")).toBeNull();
+    expect(thinking.querySelector("[data-stood-thinking]")).toBeNull();
+    expect(thinking.querySelector("[data-stood-call]")?.textContent).toBe("assign_worker");
   });
 });

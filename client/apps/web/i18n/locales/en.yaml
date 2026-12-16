@@ -475,7 +475,6 @@ question:
 room:
   status:
     agent_listening: "{subject} is listening"
-    agent_thinking: "{subject} is thinking"
     agent_tool: "{subject} is using a tool"
     agent_tool_named: "{subject} is using {tool}"
     agent_waiting_engine: "{subject} is waiting for a Job on the same model to finish"
@@ -484,7 +483,6 @@ room:
     background_output_loading: "Loading output…"
     agent_waiting_engine_item: "{subject} is waiting for Job #{item} on the same model to finish"
     agent_writing: "{subject} is writing a reply"
-    step_thinking: Thinking
     step_tool: Using a tool
     step_tool_named: "Using {tool}"
     step_waiting: Waiting for a Job on the same model to finish

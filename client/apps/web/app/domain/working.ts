@@ -53,8 +53,8 @@ export function turnName(t: Translate, speaker: TurnSpeaker | undefined): string
 // answer stands a row of each, and each row says its own. It says the state the turn is at, whatever turn it is;
 // what the message turn of a round's pipeline writes is the message, so its writing is said as that, and a turn of a
 // system instruction names the stage it checks the message on (docs/web.md, the room screen's running line). `step`
-// is the pipeline's turn under way, null where none is.
-export function phaseLook(t: Translate, name: string, progress: RunProgress | null, step: PipelineStep | null = null): WorkingLook {
+// is the pipeline's turn under way, null where none is. Null while the turn only thinks.
+export function phaseLook(t: Translate, name: string, progress: RunProgress | null, step: PipelineStep | null = null): WorkingLook | null {
   if (step?.input === "system") return { label: systemStepText(t, step) };
   if (step !== null && progress?.phase === "writing") return { label: messageStepText(t) };
 
@@ -82,11 +82,10 @@ function systemStepText(t: Translate, step: PipelineStep): string {
   return key === undefined ? t("room.status.step_stage", { name: step.question }) : t(key);
 }
 
-// What a running turn is at now, without the agent's name: the reasoning block's face carries the name, and the
-// detail under it says the state — the tool it works, the Job it waits on, or that it writes — whatever turn it is.
-// What the message turn writes is the message, so its writing is said as that, and a turn of a system instruction
-// says the stage it is on. Null while it only thinks, since the face already says that, and null where the pack has
-// no word for a phase the stream named.
+// What a running turn is at now, without the agent's name: the detail says the state — the tool it works, the Job it
+// waits on, or that it writes — whatever turn it is. What the message turn writes is the message, so its writing is
+// said as that, and a turn of a system instruction says the stage it is on. Null while it only thinks, and null
+// where the pack has no word for a phase the stream named.
 export function phaseDetail(t: Translate, progress: RunProgress | null, step: PipelineStep | null = null): string | null {
   if (step?.input === "system") return systemStepText(t, step);
   if (progress === null) return null;
@@ -117,7 +116,7 @@ function agencyWait(t: Translate, progress: RunProgress): string | null {
   return progress.waitingOn === undefined || progress.waitingOn === null ? null : reasonWords(t, progress.waitingOn);
 }
 
-function stateLook(t: Translate, name: string, progress: RunProgress | null): WorkingLook {
+function stateLook(t: Translate, name: string, progress: RunProgress | null): WorkingLook | null {
   const subject = subjectOf(t, name);
 
   // A turn the agency holds back says why in the console's own words for the agency's code, exactly those words.
@@ -126,7 +125,7 @@ function stateLook(t: Translate, name: string, progress: RunProgress | null): Wo
   if (held !== null) return { label: held };
 
   if (progress === null || progress.phase === "thinking") {
-    return { label: t("room.status.agent_thinking", { subject }) };
+    return null;
   }
 
   if (progress.phase === "writing") {
@@ -343,9 +342,9 @@ function holdsAnswerMark(text: string): boolean {
 }
 
 // What a running turn is at, in the pack's words (docs/web.md, the room screen's running line): the state's detail,
-// or that it only thinks where the detail names nothing.
-export function stateLine(t: Translate, progress: RunProgress | null, step: PipelineStep | null = null): string {
-  return phaseDetail(t, progress, step) ?? t("room.status.step_thinking");
+// or nothing where it only thinks.
+export function stateLine(t: Translate, progress: RunProgress | null, step: PipelineStep | null = null): string | null {
+  return phaseDetail(t, progress, step);
 }
 
 // The last call the turn made, where its picture carries one: the one line the running block stands of its work.

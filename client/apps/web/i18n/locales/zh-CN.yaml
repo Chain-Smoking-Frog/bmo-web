@@ -475,7 +475,6 @@ question:
 room:
   status:
     agent_listening: "{subject}正在聆听"
-    agent_thinking: "{subject}正在思考"
     agent_tool: "{subject}正在使用工具"
     agent_tool_named: "{subject}正在使用{tool}"
     agent_waiting_engine: "{subject}正在等待使用同一模型的 Job 结束"
@@ -484,7 +483,6 @@ room:
     background_output_loading: "正在加载输出…"
     agent_waiting_engine_item: "{subject}正在等待使用同一模型的 #{item} Job 结束"
     agent_writing: "{subject}正在撰写回复"
-    step_thinking: 正在思考
     step_tool: 正在使用工具
     step_tool_named: "正在使用{tool}"
     step_waiting: 正在等待使用同一模型的 Job 结束

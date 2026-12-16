@@ -61,8 +61,8 @@ describe("what the room says the answering agent is doing", () => {
     expect(wording("room.status.window_left", { time: "2:41" })).toContain("2:41");
   });
 
-  test("thinking, writing and working a tool read differently", () => {
-    expect(phaseLook(wording, KO.line_100, progress({ phase: "thinking" }))).toEqual({ label: wording("room.status.agent_thinking", { subject: KO.line_100_2 }) });
+  test("thinking stands no state, while writing and working a tool read differently", () => {
+    expect(phaseLook(wording, KO.line_100, progress({ phase: "thinking" }))).toBeNull();
     expect(phaseLook(wording, KO.line_101, progress({ phase: "writing" }))).toEqual({ label: wording("room.status.agent_writing", { subject: KO.line_101_2 }) });
 
     // The line names the tool whether or not the stack below it already stands that call.
@@ -75,9 +75,9 @@ describe("what the room says the answering agent is doing", () => {
     expect(phaseLook(wording, KO.line_110, called)).toEqual({ label: KO.line_110_2 });
   });
 
-  test("the state line says what the turn is at, and that it only thinks where the detail names nothing", () => {
-    expect(stateLine(wording, null)).toBe(wording("room.status.step_thinking"));
-    expect(stateLine(wording, progress({ phase: "thinking" }))).toBe(wording("room.status.step_thinking"));
+  test("the state line says what the turn is at, and stands nothing while it only thinks", () => {
+    expect(stateLine(wording, null)).toBeNull();
+    expect(stateLine(wording, progress({ phase: "thinking" }))).toBeNull();
     expect(stateLine(wording, progress({ phase: "writing" }))).toBe(wording("room.status.step_writing"));
     expect(stateLine(wording, progress({ phase: "tool", tool: null }))).toBe(wording("room.status.step_tool"));
   });
@@ -130,16 +130,16 @@ describe("what the room says the answering agent is doing", () => {
       actions: [{ kind: "tool", name: "Bash", text: '{"command":"login --password hunter2"}', state: null }]
     });
 
-    expect(phaseLook(wording, KO.line_140, secret).label).toBe(KO.line_140_2);
-    expect(phaseLook(wording, KO.line_141, secret).label).not.toContain("hunter2");
+    expect(phaseLook(wording, KO.line_140, secret)?.label).toBe(KO.line_140_2);
+    expect(phaseLook(wording, KO.line_141, secret)?.label).not.toContain("hunter2");
   });
 
-  test("a run that has said nothing yet is thinking, which is where every run begins", () => {
-    expect(phaseLook(wording, KO.line_145, null)).toEqual({ label: wording("room.status.agent_thinking", { subject: KO.line_145_2 }) });
+  test("a run that has said nothing yet stands no state, which is where every run begins", () => {
+    expect(phaseLook(wording, KO.line_145, null)).toBeNull();
   });
 
   test("the line names whoever the row is the turn of, with the particle its name asks for", () => {
-    expect(phaseLook(wording, KO.line_149, progress({ phase: "thinking" }))).toEqual({ label: wording("room.status.agent_thinking", { subject: KO.line_149_2 }) });
+    expect(phaseLook(wording, KO.line_149, progress({ phase: "thinking" }))).toBeNull();
     expect(phaseLook(wording, KO.line_150, progress({ phase: "writing" }))).toEqual({ label: wording("room.status.agent_writing", { subject: KO.line_150_2 }) });
   });
 
