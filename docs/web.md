@@ -515,12 +515,11 @@ console page. No answer says which framework drew it. Strict transport is the re
     in no list, and every route naming it answers as if it did not stand, a platform administrator's among them; a
     role agent filed under no account and no unit, likewise. Every list and every choice of agents the console draws
     holds the reader's own and, of a role agent and a repository, those filed under a unit, for every reader alike: the sidebar's 감독관, 역할 and 저장소 branches and
-    the rooms and runs under them, the reader's own agents at 나, agent management's 저장소 tab and a role's agents, the home screen's
+    the runs under the 역할 branch, the reader's own agents at 나, agent management's 저장소 tab and a role's agents, the home screen's
     lines, the search palette, the choices of 기본 응답 감독관 and 리서치 감독관, and an item's 에이전트 on the TODO
-    panel. A session list follows its agent: a supervisor's room sessions and a role's sessions stand only where the
-    agent does.
+    panel. A role's session list follows the role: its sessions stand only where the role does.
   - **Whose a room or an agent is is judged on the console's server,** where every list is read, so a tab is never
-    handed another account's rows to hide. The rooms under a supervisor are those of the reader's room list.
+    handed another account's rows to hide.
   - **Another account's conversation moves nothing on his screens.** His stream carries the rooms he reads alone
     (below), so a message landing in another account's room neither reaches him, reads his
     list again nor counts, and his devices are rung only for the rooms his list holds (「Notifications」).
@@ -1968,7 +1967,7 @@ Four groups.
     private room, and a group room an account opened naming its own BMO — or a group was added naming one
     (`supervisors`); it is pinned (`pinned`); or he allowed it with his allow command and it
     stands on the receiver's listen list (`listened`). A room with none of these is left out of the one room list
-    the console reads, and so out of the sidebar's rooms and its 감독관 branch, the search, the home screen's
+    the console reads, and so out of the sidebar's rooms, the search, the home screen's
     rooms and the room-list screen: one a chat service merely numbered and listed, and one his own words stand in
     without its carrying a registration, whichever service carried them. It stays in the receiver's record as it is, its
     registration and its messages with it, and opens by its address, `/rooms/` and its chat number, as any room
@@ -2066,19 +2065,9 @@ Four groups.
   (「Access」).
   - **감독관** — every supervisor the agency's `GET /supervisors` lists that the reader's account is filed as the
     owner of,
-    side by side, each under its own label. Under
-    each stand the rooms it answers, one entry per room, as the receiver names them (its `docs/api.md`,
-    「Supervisors」, `GET /supervisors/{name}/rooms`): every room whose `supervisors` names it, and for the default
-    answerer every room that names none as well, each only while it stands in the room list above, so a room never
-    added stands under no supervisor either. The room that stands as the supervisor itself — its own private room,
-    which the room list shows under the supervisor's own name — is not listed under it again. The three branches therefore wait for the room list's first answer as
-    well as the agency's, so a supervisor first stands with its rooms already under it rather than growing them a
-    moment later. Which rooms a supervisor answers is the receiver's word,
-    read there
-    and never worked out here; the agency's `GET /supervisors/{name}/rooms` names only the rooms its turns went into,
-    and is read for when its last run in each began. Each is named by its room's name, in the order the rooms stand,
-    and opens the supervisor's log at its last line in that room — at the second its last run there began, as the
-    agency's route names it — or at the log's end where that route names no run there. The owner's private chat stands not as a chat number but as the name the language pack gives it. A room
+    side by side, each under its own label. The three branches therefore wait for the room list's first answer as
+    well as the agency's, since a role's run line names the room the run works for, so the line carries its room
+    name from the start rather than gaining it a moment later. The owner's private chat stands not as a chat number but as the name the language pack gives it. A room
     name is the same everywhere on screen, so nowhere — sidebar, an agent's state, log header — does a number come up as
     is.
   - **역할** — every role the agency's `GET /roles` lists, in its order: the runners, the worker,
@@ -2100,7 +2089,7 @@ Four groups.
   that room. Every screen that names an agent reads its name by one rule: the chat agent, whichever row of the
   catalogue it stands in — its own row or a room's session — by the chat agent's own label (비모 where the deployment
   names it so), and every other agent by its own row's label, its own name where that row has none. A room's title
-  stands only where a room is what is shown: the session row under an agent, a room's header, a message's room. The
+  stands only where a room is what is shown: a room's header, a message's room. The
   rule holds on the sidebar's 감독관 branch, on the sidebar's agent list, on the room's session panel, on the agents an @ offers in a room's box, on an item's job record and on
   a room's background work.
   - **A co-work run is read not by its unit name but by the place it stands in the work order.** The name the bot
@@ -2120,8 +2109,7 @@ Four groups.
     stands by its own catalogue label — BMO where the deployment calls it so — on the agents screen, the sidebar, the
     state an agent's row reads, a room's session panel and the agents an @ offers alike; a room's own phrasing is not its name.
     A session registered for a room is that agent serving that room: it stands as the agent's own name and picture, with
-    the room it serves its own line under it. On the sidebar the row under a supervisor stands as the room it serves,
-    drawn as the room list draws that room (「Profile photos」), not as the supervisor.
+    the room it serves its own line under it.
   - **A message stands under the agent that said it.** The room view names a sender by the agent the record carries on
     the message — its `agentName` — wherever that name is, whichever voice the words went out in, and an agent's words
     the record names no agent on by the agent whose own number they went out under, where that number is no person's
@@ -2147,7 +2135,7 @@ Four groups.
   - **The picture is the agent's own.** A chat agent wears the picture set for it in the console, whichever row of
     the catalogue it stands in — its own row and a session registered for a room alike — and failing that its label's
     letter, never a room's picture. A room's picture stands only where a room is what is shown: a room's header, a
-    message's room, the room list and the session rows under a supervisor, where an agent's private room wears the picture
+    message's room, the room list, where an agent's private room wears the picture
     set for it in the console, else its agent's face (「Profile photos」). An agent
     that has a picture never stands without one, and one that has none stands its mark rather than nothing.
 - The three branches stand only while the agency answers, and a branch whose list is empty does not stand. An entry
@@ -2170,9 +2158,9 @@ Four groups.
   the branch above it, and that branch opening again shows the row in the state it was left in this visit. What
   is remembered across visits is the three branches; a nested row keeps its state while its branch is folded
   and opened again.
-  - **A nested row stands open until it is folded.** A role whose first run starts and a supervisor whose
-    first room comes while the sidebar stands open their lines under them, as a row that had lines from the
-    start does. A row folded stays folded for the visit, through its lines ending and coming again.
+  - **A nested row stands open until it is folded.** A role whose first run starts while the sidebar stands
+    open draws its line under it, as a row that had lines from the start does. A row folded stays folded for the
+    visit, through its lines ending and coming again.
   - **A nested row's state is its agent's,** held by the console under the agent's name, so the agents
     standing in another order move no row's state onto another row.
 - **A branch is one control.** The row naming a branch and the chevron at its end are one button, so the
