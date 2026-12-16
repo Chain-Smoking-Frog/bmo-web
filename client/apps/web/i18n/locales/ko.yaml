@@ -497,13 +497,11 @@ room:
     step_waiting: 같은 모델을 쓰는 Job이 끝나기를 기다리는 중
     step_waiting_item: "같은 모델을 쓰는 #{item} Job이 끝나기를 기다리는 중"
     step_writing: 답을 쓰는 중
-    brain_read_loading: 불러오는 중…
     chat_enabled: 채팅 활성화
     checking: 보냈는지 확인하는 중
     draft_writing: 메시지 작성 중
     earlier_loading: 이전 대화를 불러오는 중…
     failed: 실패
-    figures_loading: 기록과 사용 토큰 불러오는 중…
     find_count: "{at}/{n}"
     find_loaded_only: 불러온 메시지에서만 찾음
     find_none: 찾은 메시지 없음
@@ -512,9 +510,7 @@ room:
     held_from: "{services}에서 받은 대화는 여기부터입니다."
     later_loading: 다음 대화를 불러오는 중…
     listening_left: "앞으로 {time} 동안"
-    more_records: "{n}개 더 있음"
     no_messages: 기록된 메시지 없음
-    no_records_left: 남은 기록 없음
     not_sent: 보내지 못함
     undelivered: "{name}에 보내지 못함"
     undelivered_any: 메신저에 보내지 못함
@@ -528,7 +524,6 @@ room:
     received_instructions: "조용한 지시 {instructions}개 받음"
     read: "{n}명 읽음"
     received_messages: "메시지 {messages}개 받음"
-    records_loading: 기록 불러오는 중…
     removal_loading: 삭제할 기록을 불러오는 중…
     room_loading: 방 불러오는 중…
     selected_count: "{n}개 선택됨"
@@ -560,7 +555,6 @@ room:
     leave_failed: 방에서 나가지 못했습니다.
     supervisor_answering_failed: 감독관을 켜거나 끄지 못했습니다.
     bad_typing: 입력 중 표시의 형식이 올바르지 않습니다.
-    actions_read_failed: 실행 기록을 불러오지 못했습니다.
     attachment_empty: "{name}: 빈 파일이라 첨부하지 않았습니다."
     attachment_too_large: "{by}에서 보낼 수 있는 크기({limit})보다 큰 파일이라 첨부하지 않았습니다."
     situation_failed: 상황 노트를 읽지 못했습니다.
@@ -575,14 +569,11 @@ room:
     bad_message_id: 메시지 번호가 올바르지 않습니다.
     bad_reply_id: 답장할 메시지 번호가 올바르지 않습니다.
     bad_send_key: 전송 키가 올바르지 않습니다.
-    brain_read_failed: 브레인 기록을 불러오지 못했습니다.
     clear_failed: 대화 기록을 초기화하지 못했습니다.
     clear_round_running: 감독관이 이 방에서 답하는 중이라 지금은 초기화할 수 없습니다. 답이 끝난 뒤 다시 시도해 주세요.
     delete_failed: 메시지를 삭제하지 못했습니다.
-    drafts_read_failed: 드래프트 기록을 불러오지 못했습니다.
     edit_empty: 수정할 메시지를 입력해 주세요.
     edit_failed: 메시지를 수정하지 못했습니다.
-    judgements_read_failed: 판정을 불러오지 못했습니다.
     message_deleted: 삭제된 메시지입니다.
     message_forbidden: 이 메시지에는 그 일을 할 수 없습니다.
     message_unknown: 그 메시지가 기록에 없습니다.
@@ -625,7 +616,6 @@ room:
     file_refused_not_ready: "메신저가 아직 준비되지 않아 {name} 파일을 보내지 못했습니다."
     file_refused_failed: "{name} 파일을 방에 보관하다가 실패해 보내지 못했습니다."
     file_with_voice: 음성 메모를 보내기 전에는 파일을 첨부할 수 없습니다.
-    instruction_read_failed: 지시 원문을 읽지 못했습니다.
     forward_failed: 메시지를 전달하지 못했습니다.
     forward_room: 전달할 방을 골라 주세요.
     forward_same_room: 지금 방으로는 전달할 수 없습니다.
@@ -700,7 +690,6 @@ room:
     attach_secret: 비밀
     attach_file: 파일 첨부
     attach_media: 사진·동영상
-    brain_read_page: 브레인에서 보기
     overlay: 내 감독관과 따로 말하기
     cancel_recording: 녹음 취소
     cancel_reply: 답장 취소
@@ -752,37 +741,19 @@ room:
     typing_names: "{names} 입력 중…"
     typing_unnamed: 누군가
     room_open_title: 방 이름
-    answer_took: "{time} 소요"
     avatar_of: "{name} 프로필 사진"
-    situation: 상황
-    situation_changed: 갱신
     situation_updated: "{time}에 갱신"
     brain_read_attached: 첨부
     brain_read_before: 전에 읽음
     brain_read_due: 이 방에서 지금 할 약속
     brain_read_held: "전에 읽음 {n}개"
     brain_read_situation: 이 방의 지금 상황
-    brain_read_held_one: 전에 읽음
-    brain_read_how: 읽음
-    brain_read_key: 키
-    brain_read_layer: 레이어
-    brain_read_new: 새로 읽음
     brain_read_read: 직접 읽음
-    brain_read_subjects: 대상
-    brain_read_type: 유형
-    brain_read_written: 작성
     chip_brain: 브레인
-    chip_briefing: 보이스브리핑
-    chip_briefing_failed: 보이스브리핑 실패
-    chip_briefing_making: 보이스브리핑 만드는 중
-    chip_briefing_stopped: 보이스브리핑 중지됨 · 다시 요청 가능
     chip_context: 컨텍스트
-    chip_record: 판정 기록
     chip_drafts: 드래프트
-    chip_records: 기록함
     chip_tokens: 새 토큰
     chip_tools: 툴 사용
-    chip_verdicts: 판정
     context: 컨텍스트
     copy_call_failed: 실패
     copy_result_chars: "결과 {n}자"
@@ -791,7 +762,6 @@ room:
     deleted_message_hide: 삭제된 메시지 · 내용 접기
     deleted_message_show: 삭제된 메시지 · 눌러서 보기
     deleted_picture: 삭제된 메시지의 사진
-    draft_changed: 바뀜
     draft_chars: "{n}자"
     draft_end_message: 메시지 보냄
     draft_end_skip: 보내지 않음
@@ -805,9 +775,6 @@ room:
     draft_outcome_skip: 넘김
     draft_turn_arrived: 도착 확인
     draft_reads: "읽음: {names}"
-    draft_version_handed: 받은 말
-    draft_version_program: 작업 알림
-    draft_versions: "쓴 답 {n}개"
     background: 진행 중
     background_count: "진행 중 {n}개"
     background_reminder: 알림
@@ -816,7 +783,6 @@ room:
     background_watch: 감시
     background_job: "Job"
     supervisors: 감독관
-    earlier_count: "이전 {n}개"
     edited: 수정됨
     edited_at: "{time}에 수정됨"
     forwarded: "{name}에게서 전달됨"
@@ -839,11 +805,7 @@ room:
     messages: 메시지
     no_speakers: 아직 메시지를 보낸 사람 없음
     not_yet: 아직 없음
-    offer_counts: "필터 전 {held} · 필터 후 {left}"
-    offer_item_rule: 봇 줄만 받은 턴이라 그 줄이 언급한 항목 번호와 연결된 조각만 후보로 받았습니다.
-    offer_kept: "항목 {item} · 키워드 {keyword} · 단어 {word} · 인물 {person} · 최근 {recent}"
     open_sessions: 열린 세션
-    opening_title: 턴을 시작한 지시
     outcome_answered: 답함
     outcome_read_with: 함께 읽음
     outcome_waiting: 기다림
@@ -867,18 +829,6 @@ room:
     quote_sticker: 스티커
     quote_video: 동영상
     recent_answer: 최근 응답
-    record_memory: 기억
-    record_memory_numbered: "기억 #{id}"
-    record_note: 메모
-    record_note_numbered: "메모 #{id}"
-    record_rule: 상황 규칙
-    record_rule_numbered: "상황 규칙 #{id}"
-    record_todo_add: 새 항목
-    record_todo_add_numbered: "새 항목 #{id}"
-    record_todo_append: 항목 덧붙임
-    record_todo_append_numbered: "항목 #{id} 덧붙임"
-    record_watch: 워치
-    record_watch_numbered: "워치 #{id}"
     recording: "녹음 중 {time}"
     removal_copies: 아티팩트 사본
     removal_documents: brain 문서
@@ -975,7 +925,6 @@ room:
     stage_wake_again: 깨우기 조건 재작성
     stage_wording_again: 금지어 재작성
     sticker_preview: 스티커 미리보기
-    thinking_line: 생각
     tokens: 토큰
     tokens_week_total: "이번 주 {week} · 전체 {total}"
     top_speakers: 메시지가 가장 많은 사람
@@ -1011,7 +960,6 @@ room:
     draft_kind_audit: 호칭 확인
     draft_turn_audit: 호칭 확인
     draft_outcome_no_verdict: 사유 없이 넘김
-    draft_slow: 오래 걸린 턴
     quote_send_hint: Ctrl+Enter
   message:
     leave_ask: 이 방에서 나갈까요?
@@ -1076,7 +1024,6 @@ room:
   aria:
     avatar_enlarge: "{name} 프로필 사진 크게 보기"
     background_open: "진행 중 {n}개 보기"
-    brain_read_open: "{name} 열기"
     forward_to: "전달할 방: {name}"
     mention_agent: "에이전트 {name}"
     mention_list: 멘션 후보
@@ -4863,7 +4810,6 @@ briefing:
     line_not_found: 읽을 줄을 찾지 못했습니다.
     no_engine: 이 콘솔에는 보이스 엔진이 설정되어 있지 않습니다.
     not_found: 그 보이스브리핑을 찾을 수 없습니다.
-    not_made: 보이스브리핑을 만들지 못했습니다.
     one_switch: 스위치는 한 번에 하나만 바꿀 수 있습니다.
     play_failed: 보이스브리핑을 재생하지 못했습니다.
     settings_read_failed: 보이스브리핑 설정을 읽지 못했습니다.
@@ -4891,9 +4837,7 @@ briefing:
     switch_all_note: 꺼 두면 요약 브리핑도, 줄의 전체 읽기도 만들지 않습니다.
     title: 보이스브리핑
   status:
-    making: 보이스브리핑을 만드는 중입니다.
     settings_loading: 보이스브리핑 설정을 읽는 중…
-    stopped: 보이스브리핑이 중지되었습니다.
 home:
   label:
     bmo_link: 채팅 에이전트 연결

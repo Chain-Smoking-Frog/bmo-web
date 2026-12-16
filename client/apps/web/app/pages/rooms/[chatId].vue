@@ -304,8 +304,6 @@
                   :day="entry.day.key"
                   :place="runPlace(at === 0, at === run.rows.length - 1)"
                   :arriving="arrivals.has(item.key)"
-                  :round-judgements="roundJudgementsOf(item)"
-                  :round-situation="roundSituationOf(item)"
                   :chat-id="chatId"
                   :selecting="selecting"
                   :selected="selected.has(item.key)"
@@ -593,19 +591,7 @@ import { groupRoom, listeningRuns, useRoomWindow } from "~/domain/room-window";
 import { clearFound, foundMessages, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
 
-import type {
-  ArchivedMessage,
-  ExactMessageId,
-  Judgement,
-  JudgementMark,
-  OwnerChat,
-  Quote,
-  RoomDayStart,
-  SendOutcomeRecord,
-  SentAttachments,
-  SentMessage,
-  Situation
-} from "#shared/types";
+import type { ArchivedMessage, ExactMessageId, Judgement, OwnerChat, Quote, RoomDayStart, SendOutcomeRecord, SentAttachments, SentMessage } from "#shared/types";
 import type { AvatarProps, DropdownMenuItem } from "@nuxt/ui";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
@@ -1028,63 +1014,6 @@ async function saveForward(to: number): Promise<string | null> {
 // The room's verdicts by the message they stand under, wherever the gate filed it (docs/web.md, the room screen's
 // verdicts).
 const judgementIndex = computed(() => judgementsByMessage(homedJudgements(roomFeed.messages.value, roomFeed.judgements.value)));
-
-// The round's whole record, by the round it belongs to: the gates that read the person's message and the send and
-// checks of the answer alike. An answer's record press spreads this, so what judged the round stands on the answer
-// rather than under the message it read (docs/web.md, the room screen's chip line).
-const roundIndex = computed(() => {
-  const index = new Map<string, JudgementMark[]>();
-
-  for (const bucket of judgementIndex.value.values()) {
-    for (const judgement of bucket) {
-      const round = judgement.round ?? null;
-
-      if (round === null) continue;
-
-      const held = index.get(round);
-
-      if (held === undefined) index.set(round, [judgement]);
-      else held.push(judgement);
-    }
-  }
-
-  for (const bucket of index.values()) bucket.sort((left, right) => left.createdAt - right.createdAt || left.id - right.id);
-
-  return index;
-});
-
-// The room's situation note as each round read it, by that round: the note stands on the message the round read, and
-// the answer's record press shows it where the rest of the round's judgement stands.
-const situationByRound = computed(() => {
-  const index = new Map<string, Situation>();
-
-  for (const message of roomFeed.messages.value) {
-    if (message.situation == null) continue;
-
-    const round = judgementIndex.value.get(message.messageId)?.find((one) => one.round != null)?.round ?? null;
-
-    if (round !== null) index.set(round, message.situation);
-  }
-
-  return index;
-});
-
-// Which round a row belongs to, and that round's record and situation as the answer's record press spreads them.
-function roundOf(item: FeedItem): string | null {
-  return item.judgements.find((one) => one.round != null)?.round ?? null;
-}
-
-function roundJudgementsOf(item: FeedItem): JudgementMark[] {
-  const round = roundOf(item);
-
-  return round === null ? [] : (roundIndex.value.get(round) ?? []);
-}
-
-function roundSituationOf(item: FeedItem): Situation | null {
-  const round = roundOf(item);
-
-  return round === null ? null : (situationByRound.value.get(round) ?? null);
-}
 
 // The room's own name, as every screen calls it, and the picture the receiver keeps for it; an agent's private room is
 // its agent's name and face (docs/web.md, 「An agent's private room stands as its agent」).

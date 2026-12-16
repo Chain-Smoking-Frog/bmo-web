@@ -6,16 +6,15 @@ import { POLL_INTERVAL_MS } from "../../apps/web/shared/config";
 import { wording } from "../../apps/web/shared/wording";
 import { placeOf, withPlace } from "../support/item-place";
 
-import type { Browser, BrowserContext, Route } from "playwright-core";
-import type { AgentList, AgentLogLine, AgentLogPage, ArchivedMessage, JobLine, JobStage, LiveRun, StageStatistics, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
-import type { DraftRead, DraftRow } from "../../apps/web/shared/drafting";
+import type { Browser, BrowserContext } from "playwright-core";
+import type { AgentList, AgentLogLine, AgentLogPage, JobLine, JobStage, LiveRun, StageStatistics, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // The work view and what stands in it, as the browser lays it out (docs/web.md, 「The work view」, 「A tool call」,
-// 「The progress stepper」, the TODO modal's tabs and the room screen's record chip): a worker's screen stands its job's
+// 「The progress stepper」 and the TODO modal's tabs): a worker's screen stands its job's
 // work order, its figures, its stages and its flat log, a tool call is one block with its command whole and its
 // result folded past five lines, the log of a job of several stages holds one stage's lines, a work order's stages
-// hold their sub-stages and open the stage dialog with no tab row, the item's tabs stand in one order at both widths, and an answer's record stands its brain, tool and draft
-// marks in one button whose panel holds the round's draft answers and its calls across every run of the round whole.
+// hold their sub-stages and open the stage dialog with no tab row, and the item's tabs stand in one order at both
+// widths.
 // It drives the console tests/support/browser-console.ts stands up, serving what each place reads through the page's
 // own routes; the suite stands up no console, so there it skips.
 
@@ -74,25 +73,6 @@ function item(): TodoItem {
   });
 }
 
-// An answer of the chat agent whose round ran two turns of its session, a call in each, one of them reading the brain,
-// and whose instruction pipeline ran one stage that revised the message.
-const ANSWER_ID = "9001";
-const ANSWER: ArchivedMessage = {
-  chatId: CHAT, messageId: ANSWER_ID, senderId: 0, senderName: "agent-a", sentAt: NOW - 100, text: "the answer", imagePath: null,
-  replyToMessageId: null, agent: true, round: "round-a",
-  drafts: { round: "round-a", asked: 1, end: "message", reads: [] },
-  actions: { agent: "agent-a", runs: ["turn-a", "stage-a"], documents: 0, held: 0, tools: 2, brain: 1, records: [] }
-};
-const DRAFT_ANSWER = "the whole message as the first stage revised it";
-const DRAFT_ROWS: DraftRow[] = [
-  { id: 1, number: 1, question: "review", kind: "stage", answerChars: DRAFT_ANSWER.length, changed: true, outcome: "revised", detail: null, ms: 1_000, at: NOW - 200, answer: DRAFT_ANSWER, reads: [] },
-  { id: 2, number: 2, question: "", kind: "end", answerChars: 0, changed: false, outcome: "message", detail: null, ms: 0, at: NOW - 150, answer: null, reads: [] }
-];
-const RUN_LINES: Record<string, AgentLogLine[]> = {
-  "turn-a": [line(21, "turn-a", "tool", JSON.stringify({ command: "ls" }), { agent: "agent-a", name: "bash", tool: { name: "bash", icon: null }, ref: "r1" })],
-  "stage-a": [line(22, "stage-a", "tool", JSON.stringify({ query: "who" }), { agent: "agent-a", name: "mcp__bmo__brain_recall", tool: { name: "brain_recall", icon: null }, ref: "r2" })]
-};
-
 let browser: Browser | null = null;
 let cookie = "";
 
@@ -133,11 +113,6 @@ async function open(viewport: (typeof WIDTHS)[number]): Promise<BrowserContext> 
   await context.route(new RegExp(`/api/jobs/${JOB.job}/log(\\?|$)`), (route) => route.fulfill({ json: LOG }));
   await context.route(new RegExp(`/api/agents/(${AGENT}|${REPOSITORY})/job(\\?|$)`), (route) => route.fulfill({ json: { job: JOB } }));
   await context.route(new RegExp(`/api/agents/${AGENT}/job-prompt(\\?|$)`), (route) => route.fulfill({ json: { prompt: { text: "prompt-ko", english: null } } }));
-  await context.route(/\/api\/agents\/agent-a\/log\?/, (route: Route) => {
-    const run = new URL(route.request().url()).searchParams.get("run") ?? "";
-
-    return route.fulfill({ json: { lines: RUN_LINES[run] ?? [], hasMore: false } });
-  });
   await context.route(/\/api\/todos(\?|$)/, async (route) => {
     if (route.request().method() !== "GET") return await route.continue();
 
@@ -146,12 +121,6 @@ async function open(viewport: (typeof WIDTHS)[number]): Promise<BrowserContext> 
     await route.fulfill({ json: { ...board, queue: [item()], standing: { ...board.standing, queue: 1, running: 1 } } });
   });
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item() }));
-  await context.route(new RegExp(`/api/rooms/${CHAT}/messages`), (route) => route.fulfill({ json: { messages: [ANSWER], judgements: [], hasMore: false } }));
-  await context.route(new RegExp(`/api/rooms/${CHAT}/drafts`), (route) => route.fulfill({ json: { rows: DRAFT_ROWS } }));
-  // What the answer's round did is read after the page, as the room reads every round's figures.
-  await context.route(new RegExp(`/api/rooms/${CHAT}/round-figures`), (route) =>
-    route.fulfill({ json: { items: [{ messageId: ANSWER_ID, round: ANSWER.round, spend: null, actions: ANSWER.actions }] } })
-  );
 
   return context;
 }
@@ -414,98 +383,6 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
 
         expect(tabs).toEqual(["todo.label.progress", "todo.label.field_instruction", "todo.label.request_text", "todo.label.discussion", "todo.label.control"].map((key) => wording(key)));
 
-      } finally {
-        await context.close();
-      }
-    }, 90_000);
-
-    test(`a round's draft answers stand whole and its calls are read from every run, ${viewport.width}px wide`, async () => {
-      const context = await open(viewport);
-
-      try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
-
-        const message = page.locator(`[data-message="m${ANSWER_ID}"]`);
-
-        await message.waitFor({ timeout: 20_000 });
-
-        // The record's one button stands the round's calls and its pipeline's stages as marks with their counts.
-        const chip = message.getByRole("button", { name: new RegExp(wording("room.label.chip_record")) });
-
-        await chip.waitFor({ timeout: 10_000 });
-        expect((await chip.locator("[data-record-tools]").innerText()).trim()).toBe("2");
-        expect((await chip.locator("[data-record-drafts]").innerText()).trim()).toBe("1");
-
-        // Pressing it spreads one panel: every round stands open with its answer whole, with no press of its own.
-        await chip.click();
-
-        const record = message.locator("[data-record]");
-
-        await record.locator("[data-draft-answer]").first().waitFor({ timeout: 10_000 });
-        expect(await record.locator("[data-draft-answer]").first().innerText()).toContain(DRAFT_ANSWER);
-
-        // The calls are read from every run of the round, the answer's turn and the stage's alike.
-        expect(await until(async () => await record.locator("[data-tool-call]").count(), (n) => n >= 2)).toBe(2);
-        expect(await record.innerText()).toContain("brain_recall");
-        expect(await record.locator("[data-tool-command]").allInnerTexts()).toContain("ls");
-      } finally {
-        await context.close();
-      }
-    }, 90_000);
-
-    test(`what a round's end names as read stands in the record once, as a diff of new and held before the calls, ${viewport.width}px wide`, async () => {
-      const context = await open(viewport);
-      const reads: DraftRead[] = [
-        { path: "core/facts.md", holds: "core facts", how: "attached" },
-        { path: "notes/today.md", holds: null, how: "read" },
-        { path: "people/index.md", holds: "people", how: "held" }
-      ];
-
-      await context.route(new RegExp(`/api/rooms/${CHAT}/messages`), (route) =>
-        route.fulfill({ json: { messages: [{ ...ANSWER, drafts: { ...ANSWER.drafts!, reads } }], judgements: [], hasMore: false } })
-      );
-      await context.route(new RegExp(`/api/rooms/${CHAT}/drafts`), (route) =>
-        route.fulfill({ json: { rows: DRAFT_ROWS.map((row) => (row.kind === "end" ? { ...row, reads } : row)) } })
-      );
-
-      try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
-
-        const message = page.locator(`[data-message="m${ANSWER_ID}"]`);
-
-        await message.waitFor({ timeout: 20_000 });
-
-        const chip = message.getByRole("button", { name: new RegExp(wording("room.label.chip_record")) });
-
-        await chip.waitFor({ timeout: 10_000 });
-        // The record's brain mark stands what the session held, then what the round read new as a plus.
-        expect((await chip.locator("[data-record-brain]").innerText()).replace(/\s/g, "")).toBe("1+2");
-
-        await chip.click();
-
-        const record = message.locator("[data-record]");
-        const spread = record.locator("[data-brain-reads]");
-
-        await spread.first().waitFor({ timeout: 10_000 });
-        // The round's reads stand once, as one list read like a diff: what was read new first, as added lines, then
-        // what was held, plain.
-        expect(await spread.count()).toBe(1);
-        expect(await spread.locator("[data-brain-read]").count()).toBe(3);
-
-        const fresh = await spread.locator('[data-brain-read="new"]').allInnerTexts();
-
-        expect(fresh.map((one) => one.replace(/^\+\s*/, "").trim())).toEqual(["core facts", "notes/today.md"]);
-        expect(await spread.locator('[data-brain-read="held"]').innerText()).toContain("people");
-
-        // The list stands first in the panel, and the brain call the log holds follows it.
-        const call = record.locator("[data-tool-call]").filter({ hasText: "brain_recall" });
-
-        await call.first().waitFor({ timeout: 10_000 });
-        expect(await spread.evaluate((list, after) => (list.compareDocumentPosition(after!) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0, await call.first().elementHandle())).toBe(true);
       } finally {
         await context.close();
       }

@@ -490,13 +490,11 @@ room:
     step_waiting: Waiting for a Job on the same model to finish
     step_waiting_item: "Waiting for Job #{item} on the same model to finish"
     step_writing: Writing a reply
-    brain_read_loading: Loading…
     chat_enabled: Chat on
     checking: Checking whether it was sent
     draft_writing: Writing a message
     earlier_loading: Loading earlier messages…
     failed: Failed
-    figures_loading: Loading records and token usage…
     find_count: "{at}/{n}"
     find_loaded_only: Searching loaded messages only
     find_none: No messages found
@@ -505,9 +503,7 @@ room:
     held_from: "Conversations received from {services} start here."
     later_loading: Loading later messages…
     listening_left: "For the next {time}"
-    more_records: "{n} more"
     no_messages: No recorded messages
-    no_records_left: No records left
     not_sent: Not sent
     undelivered: "Not sent to {name}"
     undelivered_any: Not sent to a messenger
@@ -521,7 +517,6 @@ room:
     received_instructions: "Received {instructions} quiet instructions"
     read: "Read by {n}"
     received_messages: "Received {messages} messages"
-    records_loading: Loading records…
     removal_loading: Loading the records to delete…
     room_loading: Loading room…
     selected_count: "{n} selected"
@@ -553,7 +548,6 @@ room:
     leave_failed: Could not leave the room.
     supervisor_answering_failed: Could not turn the supervisor on or off.
     bad_typing: "The typing indicator isn't in a valid format."
-    actions_read_failed: "Couldn't load the run records."
     attachment_empty: "{name}: the file is empty, so it wasn't attached."
     attachment_too_large: "The file is larger than {by} can send ({limit}), so it wasn't attached."
     situation_failed: "Couldn't read the situation note."
@@ -568,14 +562,11 @@ room:
     bad_message_id: "The message number isn't valid."
     bad_reply_id: "The number of the message to reply to isn't valid."
     bad_send_key: "The send key isn't valid."
-    brain_read_failed: "Couldn't load the Brain records."
     clear_failed: "Couldn't clear the chat history."
     clear_round_running: A supervisor is answering in this room, so it can't be cleared now. Try again once the answer is done.
     delete_failed: "Couldn't delete the message."
-    drafts_read_failed: "Couldn't load the draft records."
     edit_empty: Enter the edited message.
     edit_failed: "Couldn't edit the message."
-    judgements_read_failed: "Couldn't load the verdicts."
     message_deleted: This message was deleted.
     message_forbidden: "You can't do that with this message."
     message_unknown: "That message isn't in the records."
@@ -618,7 +609,6 @@ room:
     file_refused_not_ready: "The messenger isn't ready yet, so {name} wasn't sent."
     file_refused_failed: "Keeping {name} in the room failed, so it wasn't sent."
     file_with_voice: "You can't attach files until the voice memo is sent."
-    instruction_read_failed: "Couldn't read the original instruction."
     forward_failed: "Couldn't forward the message."
     forward_room: Choose a room to forward to.
     forward_same_room: "You can't forward to the current room."
@@ -693,7 +683,6 @@ room:
     attach_secret: Secret
     attach_file: Attach file
     attach_media: "Photos & videos"
-    brain_read_page: View in Brain
     overlay: Talk to my supervisor privately
     cancel_recording: Cancel recording
     cancel_reply: Cancel reply
@@ -745,37 +734,19 @@ room:
     typing_names: "{names} typing…"
     typing_unnamed: Someone
     room_open_title: Room name
-    answer_took: "Took {time}"
     avatar_of: "{name}'s profile photo"
-    situation: Situation
-    situation_changed: Updated
     situation_updated: "Updated at {time}"
     brain_read_attached: Attached
     brain_read_before: Read before
     brain_read_due: Promises due in this room now
     brain_read_held: "Read before: {n}"
     brain_read_situation: "This room's current situation"
-    brain_read_held_one: Read before
-    brain_read_how: Read
-    brain_read_key: Key
-    brain_read_layer: Layer
-    brain_read_new: Newly read
     brain_read_read: Read directly
-    brain_read_subjects: Subjects
-    brain_read_type: Type
-    brain_read_written: Written
     chip_brain: Brain
-    chip_briefing: Voice briefing
-    chip_briefing_failed: Voice briefing failed
-    chip_briefing_making: Making voice briefing
-    chip_briefing_stopped: Voice briefing stopped · can request again
     chip_context: Context
-    chip_record: Verdict record
     chip_drafts: Drafts
-    chip_records: Records
     chip_tokens: New tokens
     chip_tools: Tool use
-    chip_verdicts: Verdicts
     context: Context
     copy_call_failed: Failed
     copy_result_chars: "Result {n} characters"
@@ -784,7 +755,6 @@ room:
     deleted_message_hide: Deleted message · hide content
     deleted_message_show: Deleted message · tap to view
     deleted_picture: Photo from a deleted message
-    draft_changed: Changed
     draft_chars: "{n} characters"
     draft_end_message: Message sent
     draft_end_skip: Not sent
@@ -798,9 +768,6 @@ room:
     draft_outcome_skip: Passed
     draft_turn_arrived: Arrival check
     draft_reads: "Read: {names}"
-    draft_version_handed: Words handed in
-    draft_version_program: Work notice
-    draft_versions: "{n} replies written"
     background: In progress
     background_count: "{n} in progress"
     background_reminder: Reminder
@@ -809,7 +776,6 @@ room:
     background_watch: Watch
     background_job: "Job"
     supervisors: Supervisors
-    earlier_count: "{n} earlier"
     edited: Edited
     edited_at: "Edited at {time}"
     forwarded: "Forwarded from {name}"
@@ -832,11 +798,7 @@ room:
     messages: Messages
     no_speakers: No one has sent a message yet
     not_yet: None yet
-    offer_counts: "Before filter {held} · after filter {left}"
-    offer_item_rule: "This turn received only a bot line, so only the pieces linked to the item numbers that line mentions were taken as candidates."
-    offer_kept: "Item {item} · keyword {keyword} · word {word} · person {person} · recent {recent}"
     open_sessions: Open sessions
-    opening_title: Instruction that started the turn
     outcome_answered: Answered
     outcome_read_with: Read along
     outcome_waiting: Waited
@@ -860,18 +822,6 @@ room:
     quote_sticker: Sticker
     quote_video: Video
     recent_answer: Recent reply
-    record_memory: Memory
-    record_memory_numbered: "Memory #{id}"
-    record_note: Note
-    record_note_numbered: "Note #{id}"
-    record_rule: Situation rule
-    record_rule_numbered: "Situation rule #{id}"
-    record_todo_add: New item
-    record_todo_add_numbered: "New item #{id}"
-    record_todo_append: Item addition
-    record_todo_append_numbered: "Addition to item #{id}"
-    record_watch: Watch
-    record_watch_numbered: "Watch #{id}"
     recording: "Recording {time}"
     removal_copies: Artifact copies
     removal_documents: brain documents
@@ -968,7 +918,6 @@ room:
     stage_wake_again: Wake condition rewrite
     stage_wording_again: Banned word rewrite
     sticker_preview: Sticker preview
-    thinking_line: Thinking
     tokens: Tokens
     tokens_week_total: "This week {week} · total {total}"
     top_speakers: Most active senders
@@ -1004,7 +953,6 @@ room:
     draft_kind_audit: Form of address check
     draft_turn_audit: Form of address check
     draft_outcome_no_verdict: Passed without a reason
-    draft_slow: Slow turn
     quote_send_hint: Ctrl+Enter
   message:
     leave_ask: Leave this room?
@@ -1069,7 +1017,6 @@ room:
   aria:
     avatar_enlarge: "Enlarge {name}'s profile photo"
     background_open: "View {n} in progress"
-    brain_read_open: "Open {name}"
     forward_to: "Forward to room: {name}"
     mention_agent: "Agent {name}"
     mention_list: Mention suggestions
@@ -4846,7 +4793,6 @@ briefing:
     line_not_found: "Couldn't find the line to read."
     no_engine: No voice engine is set up for this console.
     not_found: "That voice briefing can't be found."
-    not_made: "Couldn't create the voice briefing."
     one_switch: Only one switch can be changed at a time.
     play_failed: "Couldn't play the voice briefing."
     settings_read_failed: "Couldn't read voice briefing settings."
@@ -4874,9 +4820,7 @@ briefing:
     switch_all_note: "When off, neither summary briefings nor full readings of lines are made."
     title: Voice briefing
   status:
-    making: Creating voice briefing.
     settings_loading: Reading voice briefing settings…
-    stopped: Voice briefing stopped.
 home:
   label:
     bmo_link: Chat agent connection

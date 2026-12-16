@@ -9,12 +9,9 @@ import type { Component } from "vue";
 import type { MessagePlace } from "../../../apps/web/shared/types";
 import type { TelegramFragment } from "../../../apps/web/app/domain/telegram-fragments";
 
-// How long the room waited for an answer, as the row says it. It is a quiet mark: it belongs
-// with the clock at the bubble's foot rather than among the words, it is small and muted as the
-// clock is, and a message the archive holds no measurement of says nothing at all instead of a
-// nought or a dash. All three are where an element stands and which
-// tokens it wears, which a rendered screen would name as neither, so the rule is read off the
-// file that ships.
+// The foot of the bubble, read from the files that ship: the meta line carries the time and its marks alone, and
+// the reactions stand on a line of their own inside the bubble, outside the meta line. Where an element stands and
+// which slots a row hands it are what a rendered screen would not name, so the rule is read off the file.
 
 const source = await Bun.file(new URL("../../../apps/web/app/components/RoomMessage.vue", import.meta.url)).text();
 const template = source.slice(0, source.indexOf("<script"));
@@ -30,7 +27,7 @@ function tagOf(mark: string): string {
   return template.slice(opened, template.indexOf(">", opened) + 1);
 }
 
-// The header the bubble stands under, and the bubble's own words, each on its own.
+// The bubble's own clock slot, on its own.
 function slotOf(name: string): string {
   const opened = template.indexOf(`#${name}>`);
 
@@ -39,56 +36,55 @@ function slotOf(name: string): string {
   return template.slice(opened, template.indexOf("</template>", opened));
 }
 
-const mark = "spanClock($t, props.item.answerSeconds)";
+const meta = await Bun.file(new URL("../../../apps/web/app/components/RoomMetaLine.vue", import.meta.url)).text();
+const metaTemplate = meta.slice(0, meta.indexOf("<script"));
 
-const chips = await Bun.file(new URL("../../../apps/web/app/components/JudgementChips.vue", import.meta.url)).text();
-const line = chips.slice(chips.indexOf("data-meta"), chips.indexOf("data-spread"));
-
-describe("the wait a row wears", () => {
+describe("the meta line a row wears", () => {
   test("there is a template to read, so nothing below passes on an empty string", () => {
     expect(template.length).toBeGreaterThan(500);
     expect(template).toContain("{{ clock }}");
-    expect(template).toContain(mark);
   });
 
-  test("stands on the meta line at the bubble's foot, at its trailing end before the clock", () => {
-    // The row hands the line its wait and its clock; the line stands the wait at its trailing end,
-    // and the clock after it.
-    expect(slotOf("took")).toContain(mark);
+  test("the row hands the line its clock alone, and the line carries nothing but the clock slot", () => {
     expect(slotOf("clock")).toContain("{{ clock }}");
-    const trail = line.slice(line.indexOf("data-meta-trail"));
-
-    expect(line.indexOf('<slot name="took" />')).toBeGreaterThan(line.indexOf("data-meta-trail"));
-    expect(trail.indexOf('<slot name="took" />')).toBeLessThan(trail.indexOf('<slot name="clock" />'));
-    expect(template.slice(template.indexOf("data-words"), template.indexOf("<JudgementChips"))).not.toContain(mark);
-  });
-
-  test("is drawn only where there is something to draw", () => {
-    expect(template).toContain('<template v-if="props.item.answerSeconds !== null" #took>');
-  });
-
-  test("is read at the size, line and colour of everything on the line", () => {
-    const tag = tagOf(mark);
-
-    expect(line).toContain("text-sm leading-(--chat-meta-line) whitespace-nowrap tabular-nums");
-    expect(chips).toContain('"basis-full text-muted"');
-    // Nothing of its own to look at: no badge, no chip, no colour it wears alone.
-    expect(tag).toMatch(/^<span/);
-    expect(tag).not.toMatch(/text-(primary|error|warning|success|info|sm|xs)/);
+    expect(template).not.toContain("#lead>");
+    expect(template).not.toContain("#took>");
+    expect(template).not.toContain("answerSeconds");
+    expect(metaTemplate).not.toContain('<slot name="lead"');
+    expect(metaTemplate).not.toContain('<slot name="took"');
   });
 
   // A notice the chat agent voices or a job's report often lands minutes after another line of its, inside the
   // same run, and is still read for when it came: the time and the sent mark are every message's,
   // never only the run's last.
-  test("and the time and the sent mark stand on every message, wherever it stands in its run", () => {
+  test("the time and the sent mark stand on every message, wherever it stands in its run", () => {
     const clock = tagOf("data-clock");
     const sendMark = tagOf("data-send-mark");
-    const handed = tagOf("<JudgementChips");
+    const handed = tagOf("<RoomMetaLine");
 
     expect(clock).toContain('v-if="message"');
     expect(`${clock}${sendMark}`).not.toContain("place");
     expect(handed).toContain(':clock="message"');
     expect(source).toContain("const markShown = computed<boolean>(() => mark.value !== null);");
+  });
+});
+
+describe("the reactions a row wears", () => {
+  test("stand on a line of their own inside the bubble, above the meta line and outside it", () => {
+    const at = template.indexOf("<RoomReactions");
+
+    expect(at).toBeGreaterThan(-1);
+    expect(at).toBeLessThan(template.indexOf("<RoomMetaLine"));
+    expect(template).toContain('<RoomReactions v-if="reactions.length > 0" class="basis-full pt-(--chat-meta-gap)"');
+    // The line holds no room for them: no lead slot, and no reactions of its own.
+    expect(metaTemplate).not.toContain("RoomReactions");
+    const handed = template.slice(template.indexOf("<RoomMetaLine"), template.indexOf("</RoomMetaLine>"));
+
+    expect(handed).not.toContain("RoomReactions");
+  });
+
+  test("a picture whose message was reacted to keeps the meta line under the picture, not over it", () => {
+    expect(source).toMatch(/const overPicture = computed<boolean>\(\s*\(\) =>[\s\S]*?reactions\.value\.length === 0\s*\)/);
   });
 });
 

@@ -98,13 +98,12 @@ export function keepFitted(bubble: HTMLElement, fitted: () => boolean): { fit: (
 }
 
 // The border-box width the bubble's widest line asks for, or null where the bubble holds something
-// other than its head, its words and its meta line — a chip's spread standing open among them. A sticker
-// over the words is part of the head.
+// other than its head, its words and its meta line. A sticker over the words is part of the head.
 function widestLine(bubble: HTMLElement): number | null {
   const words = bubble.querySelector<HTMLElement>("[data-words]:not([data-name])");
   const body = words?.parentElement ?? null;
 
-  if (words === null || body === null || bubble.querySelector("[data-spread]") !== null) {
+  if (words === null || body === null) {
     return null;
   }
 

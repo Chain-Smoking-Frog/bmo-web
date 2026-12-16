@@ -29,7 +29,7 @@
          the next is the feed's, not a tail hung under each row — a tail is drawn inside the row it
          belongs to, so a chosen message would light up the empty ground beneath it, and the reader
          reads the gap as belonging to the message above rather than lying between the two. What
-         the message says of itself — its name, its time, its verdicts and what its turn did — stands
+         the message says of itself — its name, its time and what it was reacted with — stands
          inside its bubble. Half the step between two bubbles of a run is each row's own room, so
          the run's step is the conversation's measure.
 
@@ -138,8 +138,8 @@
 
                 <!-- Everything the message says of itself stands inside its bubble (docs/web.md,
                      「Every message is a bubble」): the run's name at its head, a quote, a picture
-                     running to its edges, the words, and the meta line at its foot with whatever
-                     its chips spread under it. The bubble keeps no inner room of its own, since a
+                     running to its edges, the words, the reactions on a line of their own, and the
+                     meta line at its foot. The bubble keeps no inner room of its own, since a
                      picture runs to its edges: each part keeps the room itself, and the bubble cuts
                      what it holds at its own corners. Its tail hangs outside that cut. -->
                 <!-- A message that has just arrived rises a short way into its place, and one the
@@ -401,44 +401,12 @@
                         </div>
                       </div>
 
-                      <!-- Reactions where the meta line does not stand: on its own line, as the line would carry them. -->
-                      <RoomReactions v-if="listening && reactions.length > 0" class="basis-full pt-(--chat-meta-gap)" :reactions="reactions" @react="emit('react', props.item.key, $event)" />
+                      <!-- Who reacted to the message stands on a line of its own inside the bubble, above the meta
+                           line, as the messenger lays them (docs/web.md, 「What was done to a message」). -->
+                      <RoomReactions v-if="reactions.length > 0" class="basis-full pt-(--chat-meta-gap)" :reactions="reactions" @react="emit('react', props.item.key, $event)" />
 
-                      <!-- While the chat agent only listens there is nothing to count, and the time left stands
-                           where the line would. -->
-                      <JudgementChips
-                        v-if="!listening"
-                        :judgements="props.item.judgements"
-                        :spend="props.item.spend"
-                        :actions-at="props.item.actions"
-                        :drafts="props.item.drafts"
-                        :round-judgements="props.roundJudgements"
-                        :round-situation="props.roundSituation"
-                        :live="live"
-                        :chat-id="props.chatId"
-                        :message-id="props.item.messageId ?? undefined"
-                        :briefing="props.item.briefing"
-                        :figuring="props.item.figuring"
-                        :over-picture="overPicture"
-                        :beside-picture="bare && stuck"
-                        :clock="message"
-                        :after-words="wordsLast || playerLast"
-                        :answer="props.item.look.role === 'assistant'"
-                        :thinking="props.item.thinking"
-                        @room="metaRoom = $event"
-                      >
-                        <!-- How long the room waited for this answer; a message the archive holds no
-                             measurement of says nothing at all. -->
-                        <!-- Who reacted to the message stands at the line's leading end, the time at its trailing end, on one
-                             line as the messenger lays them (docs/web.md, 「What was done to a message」). -->
-                        <template v-if="reactions.length > 0" #lead>
-                          <RoomReactions :reactions="reactions" @react="emit('react', props.item.key, $event)" />
-                        </template>
-
-                        <template v-if="props.item.answerSeconds !== null" #took>
-                          <span data-took>{{ $t("room.label.answer_took", { time: spanClock($t, props.item.answerSeconds) }) }}</span>
-                        </template>
-
+                      <!-- The meta line carries the time and its marks alone, at the bubble's trailing foot. -->
+                      <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" :clock="message" :after-words="wordsLast || playerLast" @room="metaRoom = $event">
                         <template #clock>
                           <!-- A pinned message wears the pin; an edited one says so, and when, in its tooltip. -->
                           <HintTip v-if="message && props.item.pinnedAt" :text="$t('room.label.pinned_at', { time: formatStamp(props.item.pinnedAt) })" class="inline-flex" data-pinned>
@@ -497,7 +465,7 @@
                             </UTooltip>
                           </span>
                         </template>
-                      </JudgementChips>
+                      </RoomMetaLine>
                     </div>
                   </div>
 
@@ -531,14 +499,11 @@ import { asideSlide, bubbleLook, choosingMotion, nameColour, sendMark, sideLayou
 import { secretRequestsOf, useConsoleBases, useSecretRequest } from "~/domain/secret-form";
 import { releaseFocusOutside } from "~/domain/tapfocus";
 import { playClock } from "bmo-ui/app/domain/player";
-import { clockUnder, formatStamp, spanClock } from "bmo-ui/app/domain/time";
-import { countText } from "~/domain/numbers";
-import { liveChip } from "~/domain/turns";
+import { clockUnder, formatStamp } from "bmo-ui/app/domain/time";
 
 import type { ContextMenuItem, DropdownMenuItem } from "@nuxt/ui";
-import type { ExactMessageId, JudgementMark, MessageAttachment, Quote, Situation } from "#shared/types";
+import type { ExactMessageId, MessageAttachment, Quote } from "#shared/types";
 import type { FeedItem, RunPlace, SendMark } from "~/domain/room";
-import type { LiveTurn } from "~/domain/working";
 
 interface Props {
   item: FeedItem;
@@ -567,44 +532,20 @@ interface Props {
   governs?: boolean;
   // Whether the reader may write to the room: the answer and the acts on a message follow it.
   writable?: boolean;
-  // The round's whole record as the page reads it, for the answer's one record press: the gates that read the
-  // person's message and the send and checks of the answer alike (docs/web.md, the room screen's chip line).
-  roundJudgements?: JudgementMark[];
-  // The room's situation note as that round read it.
-  roundSituation?: Situation | null;
 }
 
-const props = withDefaults(defineProps<Props>(), { arriving: false, quoting: false, administrator: false, governs: false, writable: false, roundJudgements: () => [], roundSituation: null });
+const props = withDefaults(defineProps<Props>(), { arriving: false, quoting: false, administrator: false, governs: false, writable: false });
 
 // Whether this row holds one of the room's own messages. The other kind holds the turn still
 // running: it is a row like any other and wears everything a row wears — the side, the picture,
-// the header, the column the words read in, the chip line under them — but nothing is said to it,
-// because there is no message there yet to choose, copy, answer or walk to with the arrows.
+// the header, the column the words read in — but nothing is said to it, because there is no
+// message there yet to choose, copy, answer or walk to with the arrows, and no time to stand at
+// its foot.
 const message = computed<boolean>(() => props.item.run === null);
 
 // The archived message the row stands for, which a picture, a file, a sound, a link and the words' expressions are
 // read by; each of them stands only on an archived message's row, and that row always names its message.
 const archivedId = computed<ExactMessageId>(() => props.item.messageId ?? "");
-// Whether the row is the chat agent only listening, which holds no turn (docs/web.md, 「The listening row」).
-const listening = computed<boolean>(() => props.item.run?.listening !== undefined);
-
-// What the chip line is handed while the turn runs: what the turn has done so far and what it has
-// spent so far, both of which it carries itself. A row that is a message leaves both in the
-// record and the line reads them from there.
-const live = computed<LiveTurn | null>(() => {
-  const run = props.item.run;
-
-  if (run === null) {
-    return null;
-  }
-
-  return {
-    actions: run.progress?.actions ?? [],
-    dropped: run.progress?.droppedActions ?? 0,
-    droppedContext: run.progress?.droppedContext ?? 0,
-    chip: liveChip(t, run.progress, run.carried ?? null)
-  };
-});
 
 const consoleBases = useConsoleBases();
 // The addresses that stand a preview card, a secret request's address left out as it stands its request card instead.
@@ -794,9 +735,16 @@ const pictured = computed<boolean>(
   () => albumed.value || (props.item.imageUrl !== null && props.item.stickerPicture !== true) || stills.value.length > 0 || moving.value.length > 0
 );
 
-// A picture with nothing under it carries the meta line over its own foot.
+// A picture with nothing under it carries the meta line over its own foot; reactions are something under it, so a
+// picture whose message was reacted to keeps the line below the picture, on the row the reactions stand.
 const overPicture = computed<boolean>(
-  () => pictured.value && props.item.run === null && !worded.value && filed.value.length === 0 && links.value.length === 0
+  () =>
+    pictured.value &&
+    props.item.run === null &&
+    !worded.value &&
+    filed.value.length === 0 &&
+    links.value.length === 0 &&
+    reactions.value.length === 0
 );
 
 // The words and the meta line under a head or a picture: in the bubble's inner room, a small step

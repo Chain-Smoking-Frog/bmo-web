@@ -64,17 +64,19 @@ describe.skipIf(!origin || !touchReady())("a room's media", () => {
       expect(read.bare).toBeLessThanOrEqual(1);
       expect(read.animation).toEqual({ autoplay: true, loop: true, muted: true, controls: false });
 
-      // Reactions stand on the time's line, each with its reactors' faces while they are few.
+      // Reactions stand on a line of their own inside the bubble, above the meta line and outside it, each with its
+      // reactors' faces while they are few.
       const reactions = await page.evaluate(() => {
         const chip = document.querySelector("[data-reaction]")!;
 
         return {
-          onMetaLine: chip.closest("[data-meta]")?.querySelector("[data-clock]") != null,
+          inBubble: chip.closest("[data-bubble]") !== null,
+          onMetaLine: chip.closest("[data-meta]") != null,
           faces: [...document.querySelectorAll("[data-reaction-faces]")].map((faces) => faces.children.length)
         };
       });
 
-      expect(reactions).toEqual({ onMetaLine: true, faces: [2, 1] });
+      expect(reactions).toEqual({ inBubble: true, onMetaLine: false, faces: [2, 1] });
 
       // A reactor with no words in the loaded line is named in the tooltip as the receiver names them.
       await page.locator('[data-reaction="\u{2764}\u{FE0F}"]').hover();

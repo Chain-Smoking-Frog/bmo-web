@@ -490,13 +490,11 @@ room:
     step_waiting: 同じモデルを使う Job の終了を待っています
     step_waiting_item: "同じモデルを使う #{item} の Job の終了を待っています"
     step_writing: 返信を書いています
-    brain_read_loading: 読み込み中…
     chat_enabled: チャット有効
     checking: 送信済みか確認中
     draft_writing: メッセージを作成中
     earlier_loading: 以前の会話を読み込み中…
     failed: 失敗
-    figures_loading: 記録と使用トークンを読み込み中…
     find_count: "{at}/{n}"
     find_loaded_only: 読み込んだメッセージのみ検索
     find_none: 一致するメッセージなし
@@ -505,9 +503,7 @@ room:
     held_from: "{services}から受け取った会話はここからです。"
     later_loading: 以降の会話を読み込み中…
     listening_left: "今後{time}"
-    more_records: "ほかに{n}件"
     no_messages: 記録されたメッセージなし
-    no_records_left: 残りの記録なし
     not_sent: 送信できませんでした
     undelivered: "{name}に送信できませんでした"
     undelivered_any: メッセンジャーに送信できませんでした
@@ -521,7 +517,6 @@ room:
     received_instructions: "サイレント指示{instructions}件を受信"
     read: "{n}人が既読"
     received_messages: "メッセージ{messages}件を受信"
-    records_loading: 記録を読み込み中…
     removal_loading: 削除する記録を読み込み中…
     room_loading: ルームを読み込み中…
     selected_count: "{n}件選択中"
@@ -553,7 +548,6 @@ room:
     leave_failed: ルームから退出できませんでした。
     supervisor_answering_failed: 監督者をオンまたはオフにできませんでした。
     bad_typing: 入力中表示の形式が正しくありません。
-    actions_read_failed: 実行記録を読み込めませんでした。
     attachment_empty: "{name}: 空のファイルのため添付しませんでした。"
     attachment_too_large: "{by}で送信できるサイズ（{limit}）を超えるファイルのため添付しませんでした。"
     situation_failed: 状況ノートを読み込めませんでした。
@@ -568,14 +562,11 @@ room:
     bad_message_id: メッセージ番号が正しくありません。
     bad_reply_id: 返信先のメッセージ番号が正しくありません。
     bad_send_key: 送信キーが正しくありません。
-    brain_read_failed: ブレインの記録を読み込めませんでした。
     clear_failed: 会話履歴を初期化できませんでした。
     clear_round_running: スーパーバイザーがこのルームで返信中のため、今は初期化できません。返信が終わってからもう一度お試しください。
     delete_failed: メッセージを削除できませんでした。
-    drafts_read_failed: 下書きの記録を読み込めませんでした。
     edit_empty: 編集後のメッセージを入力してください。
     edit_failed: メッセージを編集できませんでした。
-    judgements_read_failed: 判定を読み込めませんでした。
     message_deleted: 削除されたメッセージです。
     message_forbidden: このメッセージにはその操作を行えません。
     message_unknown: そのメッセージは記録にありません。
@@ -618,7 +609,6 @@ room:
     file_refused_not_ready: "メッセンジャーの準備がまだできていないため{name}を送信できませんでした。"
     file_refused_failed: "{name}をルームに保管できなかったため送信できませんでした。"
     file_with_voice: ボイスメモを送信するまでファイルは添付できません。
-    instruction_read_failed: 指示の原文を読み込めませんでした。
     forward_failed: メッセージを転送できませんでした。
     forward_room: 転送先のルームを選んでください。
     forward_same_room: 現在のルームには転送できません。
@@ -693,7 +683,6 @@ room:
     attach_secret: シークレット
     attach_file: ファイルを添付
     attach_media: 写真・動画
-    brain_read_page: ブレインで表示
     overlay: 自分のスーパーバイザーと個別に話す
     cancel_recording: 録音をキャンセル
     cancel_reply: 返信をキャンセル
@@ -745,37 +734,19 @@ room:
     typing_names: "{names}が入力中…"
     typing_unnamed: 誰か
     room_open_title: ルーム名
-    answer_took: "所要時間 {time}"
     avatar_of: "{name}のプロフィール写真"
-    situation: 状況
-    situation_changed: 更新
     situation_updated: "{time}に更新"
     brain_read_attached: 添付
     brain_read_before: 既読
     brain_read_due: このルームで今果たす約束
     brain_read_held: "既読 {n}件"
     brain_read_situation: このルームの今の状況
-    brain_read_held_one: 既読
-    brain_read_how: 読み方
-    brain_read_key: キー
-    brain_read_layer: レイヤー
-    brain_read_new: 新たに読んだ
     brain_read_read: 直接読んだ
-    brain_read_subjects: 対象
-    brain_read_type: 種類
-    brain_read_written: 作成
     chip_brain: ブレイン
-    chip_briefing: ボイスブリーフィング
-    chip_briefing_failed: ボイスブリーフィング失敗
-    chip_briefing_making: ボイスブリーフィングを作成中
-    chip_briefing_stopped: ボイスブリーフィング停止 · 再リクエスト可能
     chip_context: コンテキスト
-    chip_record: 判定記録
     chip_drafts: 下書き
-    chip_records: 記録
     chip_tokens: 新規トークン
     chip_tools: ツール使用
-    chip_verdicts: 判定
     context: コンテキスト
     copy_call_failed: 失敗
     copy_result_chars: "結果 {n}文字"
@@ -784,7 +755,6 @@ room:
     deleted_message_hide: 削除されたメッセージ · 内容を隠す
     deleted_message_show: 削除されたメッセージ · タップして表示
     deleted_picture: 削除されたメッセージの写真
-    draft_changed: 変更あり
     draft_chars: "{n}文字"
     draft_end_message: メッセージ送信
     draft_end_skip: 送信しない
@@ -798,9 +768,6 @@ room:
     draft_outcome_skip: 見送り
     draft_turn_arrived: 到着確認
     draft_reads: "既読: {names}"
-    draft_version_handed: 受け取った言葉
-    draft_version_program: 作業通知
-    draft_versions: "書いた返信 {n}件"
     background: 進行中
     background_count: "進行中 {n}件"
     background_reminder: 通知
@@ -809,7 +776,6 @@ room:
     background_watch: 監視
     background_job: "Job"
     supervisors: 監督者
-    earlier_count: "以前の{n}件"
     edited: 編集済み
     edited_at: "{time}に編集"
     forwarded: "{name}から転送"
@@ -832,11 +798,7 @@ room:
     messages: メッセージ
     no_speakers: まだメッセージを送った人はいません
     not_yet: まだありません
-    offer_counts: "フィルター前 {held} · フィルター後 {left}"
-    offer_item_rule: ボットの行だけを受け取ったターンのため、その行が言及した項目番号に関連する断片だけを候補として受け取りました。
-    offer_kept: "項目 {item} · キーワード {keyword} · 単語 {word} · 人物 {person} · 最近 {recent}"
     open_sessions: 開いているセッション
-    opening_title: ターンを開始した指示
     outcome_answered: 返信済み
     outcome_read_with: 併せて読んだ
     outcome_waiting: 待機
@@ -860,18 +822,6 @@ room:
     quote_sticker: スタンプ
     quote_video: 動画
     recent_answer: 最近の返信
-    record_memory: 記憶
-    record_memory_numbered: "記憶 #{id}"
-    record_note: メモ
-    record_note_numbered: "メモ #{id}"
-    record_rule: 状況ルール
-    record_rule_numbered: "状況ルール #{id}"
-    record_todo_add: 新しい項目
-    record_todo_add_numbered: "新しい項目 #{id}"
-    record_todo_append: 項目への追記
-    record_todo_append_numbered: "項目 #{id} への追記"
-    record_watch: ウォッチ
-    record_watch_numbered: "ウォッチ #{id}"
     recording: "録音中 {time}"
     removal_copies: アーティファクトのコピー
     removal_documents: brain ドキュメント
@@ -968,7 +918,6 @@ room:
     stage_wake_again: 起動条件の書き直し
     stage_wording_again: 禁止語の書き直し
     sticker_preview: スタンプのプレビュー
-    thinking_line: 思考
     tokens: トークン
     tokens_week_total: "今週 {week} · 合計 {total}"
     top_speakers: メッセージが最も多い人
@@ -1004,7 +953,6 @@ room:
     draft_kind_audit: 呼び方の確認
     draft_turn_audit: 呼び方の確認
     draft_outcome_no_verdict: 理由なしで見送り
-    draft_slow: 時間のかかったターン
     quote_send_hint: Ctrl+Enter
   message:
     leave_ask: このルームから退出しますか？
@@ -1069,7 +1017,6 @@ room:
   aria:
     avatar_enlarge: "{name}のプロフィール写真を拡大表示"
     background_open: "進行中の{n}件を表示"
-    brain_read_open: "{name}を開く"
     forward_to: "転送先のルーム: {name}"
     mention_agent: "エージェント {name}"
     mention_list: メンション候補
@@ -4864,7 +4811,6 @@ briefing:
     line_not_found: 読み上げる行が見つかりませんでした。
     no_engine: このコンソールにはボイスエンジンが設定されていません。
     not_found: そのボイスブリーフィングは見つかりません。
-    not_made: ボイスブリーフィングを作成できませんでした。
     one_switch: スイッチは一度に一つしか変更できません。
     play_failed: ボイスブリーフィングを再生できませんでした。
     settings_read_failed: ボイスブリーフィングの設定を読み込めませんでした。
@@ -4892,9 +4838,7 @@ briefing:
     switch_all_note: オフにすると、要約ブリーフィングも行の全文読み上げも作成しません。
     title: ボイスブリーフィング
   status:
-    making: ボイスブリーフィングを作成しています。
     settings_loading: ボイスブリーフィングの設定を読み込み中…
-    stopped: ボイスブリーフィングを停止しました。
 home:
   label:
     bmo_link: チャットエージェント接続

@@ -490,13 +490,11 @@ room:
     step_waiting: 正在等待使用同一模型的 Job 结束
     step_waiting_item: "正在等待使用同一模型的 #{item} Job 结束"
     step_writing: 正在撰写回复
-    brain_read_loading: 正在加载…
     chat_enabled: 已启用聊天
     checking: 正在确认是否已发送
     draft_writing: 正在撰写消息
     earlier_loading: 正在加载更早的对话…
     failed: 失败
-    figures_loading: 正在加载记录和令牌用量…
     find_count: "{at}/{n}"
     find_loaded_only: 仅在已加载的消息中查找
     find_none: 未找到消息
@@ -505,9 +503,7 @@ room:
     held_from: "从{services}收到的对话从这里开始。"
     later_loading: 正在加载之后的对话…
     listening_left: "接下来{time}"
-    more_records: "还有{n}条"
     no_messages: 无已记录的消息
-    no_records_left: 没有更多记录
     not_sent: 未发送
     undelivered: "未发送到 {name}"
     undelivered_any: 未发送到即时通讯工具
@@ -521,7 +517,6 @@ room:
     received_instructions: "收到{instructions}条静默指令"
     read: "{n} 人已读"
     received_messages: "收到{messages}条消息"
-    records_loading: 正在加载记录…
     removal_loading: 正在加载要删除的记录…
     room_loading: 正在加载房间…
     selected_count: "已选择{n}项"
@@ -553,7 +548,6 @@ room:
     leave_failed: 无法退出房间。
     supervisor_answering_failed: 无法打开或关闭主管。
     bad_typing: 正在输入提示的格式无效。
-    actions_read_failed: 无法加载运行记录。
     attachment_empty: "{name}：文件为空，未添加附件。"
     attachment_too_large: "文件超过{by}可发送的大小（{limit}），未添加附件。"
     situation_failed: 无法读取情况笔记。
@@ -568,14 +562,11 @@ room:
     bad_message_id: 消息编号无效。
     bad_reply_id: 要回复的消息编号无效。
     bad_send_key: 发送键无效。
-    brain_read_failed: 无法加载 Brain 记录。
     clear_failed: 无法清空聊天记录。
     clear_round_running: 主管正在此房间回复，现在无法清空。请在回复结束后重试。
     delete_failed: 无法删除消息。
-    drafts_read_failed: 无法加载草稿记录。
     edit_empty: 请输入修改后的消息。
     edit_failed: 无法修改消息。
-    judgements_read_failed: 无法加载判定。
     message_deleted: 此消息已删除。
     message_forbidden: 无法对此消息执行该操作。
     message_unknown: 记录中没有该消息。
@@ -618,7 +609,6 @@ room:
     file_refused_not_ready: "通讯工具尚未就绪，{name}文件未能发送。"
     file_refused_failed: "在房间中保存{name}文件时失败，未能发送。"
     file_with_voice: 发送语音备忘之前无法添加文件。
-    instruction_read_failed: 无法读取指令原文。
     forward_failed: 消息转发失败。
     forward_room: 请选择要转发到的房间。
     forward_same_room: 无法转发到当前房间。
@@ -693,7 +683,6 @@ room:
     attach_secret: 密钥
     attach_file: 添加附件
     attach_media: 照片/视频
-    brain_read_page: 在 Brain 中查看
     overlay: 与我的主管单独对话
     cancel_recording: 取消录音
     cancel_reply: 取消回复
@@ -745,37 +734,19 @@ room:
     typing_names: "{names}正在输入…"
     typing_unnamed: 有人
     room_open_title: 房间名称
-    answer_took: "耗时{time}"
     avatar_of: "{name}的头像"
-    situation: 情况
-    situation_changed: 已更新
     situation_updated: "更新于{time}"
     brain_read_attached: 附件
     brain_read_before: 之前读过
     brain_read_due: 此房间当前要履行的约定
     brain_read_held: "之前读过{n}条"
     brain_read_situation: 此房间的当前情况
-    brain_read_held_one: 之前读过
-    brain_read_how: 读取方式
-    brain_read_key: 键
-    brain_read_layer: 层
-    brain_read_new: 新读取
     brain_read_read: 直接读取
-    brain_read_subjects: 对象
-    brain_read_type: 类型
-    brain_read_written: 撰写
     chip_brain: Brain
-    chip_briefing: 语音简报
-    chip_briefing_failed: 语音简报失败
-    chip_briefing_making: 正在制作语音简报
-    chip_briefing_stopped: 语音简报已停止 · 可重新请求
     chip_context: 上下文
-    chip_record: 判定记录
     chip_drafts: 草稿
-    chip_records: 记录
     chip_tokens: 新令牌
     chip_tools: 工具使用
-    chip_verdicts: 判定
     context: 上下文
     copy_call_failed: 失败
     copy_result_chars: "结果 {n}个字符"
@@ -784,7 +755,6 @@ room:
     deleted_message_hide: 已删除的消息 · 收起内容
     deleted_message_show: 已删除的消息 · 点按查看
     deleted_picture: 已删除消息中的照片
-    draft_changed: 已更改
     draft_chars: "{n}个字符"
     draft_end_message: 已发送消息
     draft_end_skip: 未发送
@@ -798,9 +768,6 @@ room:
     draft_outcome_skip: 跳过
     draft_turn_arrived: 到达确认
     draft_reads: "已读：{names}"
-    draft_version_handed: 收到的话
-    draft_version_program: 工作通知
-    draft_versions: "已写回复{n}条"
     background: 进行中
     background_count: "进行中{n}项"
     background_reminder: 提醒
@@ -809,7 +776,6 @@ room:
     background_watch: 监视
     background_job: "Job"
     supervisors: 主管
-    earlier_count: "更早{n}条"
     edited: 已编辑
     edited_at: "编辑于{time}"
     forwarded: "转发自{name}"
@@ -832,11 +798,7 @@ room:
     messages: 消息
     no_speakers: 还没有人发送消息
     not_yet: 暂无
-    offer_counts: "过滤前 {held} · 过滤后 {left}"
-    offer_item_rule: 此轮次只收到了机器人的一行消息，因此只将与该行提到的条目编号相关的片段作为候选。
-    offer_kept: "条目 {item} · 关键词 {keyword} · 词语 {word} · 人物 {person} · 最近 {recent}"
     open_sessions: 打开的会话
-    opening_title: 发起此轮次的指令
     outcome_answered: 已回复
     outcome_read_with: 一并读取
     outcome_waiting: 已等待
@@ -860,18 +822,6 @@ room:
     quote_sticker: 贴纸
     quote_video: 视频
     recent_answer: 最近回复
-    record_memory: 记忆
-    record_memory_numbered: "记忆 #{id}"
-    record_note: 备注
-    record_note_numbered: "备注 #{id}"
-    record_rule: 情况规则
-    record_rule_numbered: "情况规则 #{id}"
-    record_todo_add: 新条目
-    record_todo_add_numbered: "新条目 #{id}"
-    record_todo_append: 条目补充
-    record_todo_append_numbered: "条目 #{id} 补充"
-    record_watch: 监视
-    record_watch_numbered: "监视 #{id}"
     recording: "正在录音 {time}"
     removal_copies: 制品副本
     removal_documents: brain 文档
@@ -968,7 +918,6 @@ room:
     stage_wake_again: 唤醒条件重写
     stage_wording_again: 禁用词重写
     sticker_preview: 贴纸预览
-    thinking_line: 思考
     tokens: 令牌
     tokens_week_total: "本周 {week} · 总计 {total}"
     top_speakers: 消息最多的人
@@ -1004,7 +953,6 @@ room:
     draft_kind_audit: 称呼检查
     draft_turn_audit: 称呼检查
     draft_outcome_no_verdict: 无理由跳过
-    draft_slow: 耗时较长的轮次
     quote_send_hint: Ctrl+Enter
   message:
     leave_ask: 要退出此房间吗？
@@ -1069,7 +1017,6 @@ room:
   aria:
     avatar_enlarge: "放大查看{name}的头像"
     background_open: "查看进行中的{n}项"
-    brain_read_open: "打开{name}"
     forward_to: "转发到房间：{name}"
     mention_agent: "智能体 {name}"
     mention_list: 提及候选
@@ -4864,7 +4811,6 @@ briefing:
     line_not_found: 未找到要朗读的行。
     no_engine: 此控制台未设置语音引擎。
     not_found: 找不到该语音简报。
-    not_made: 无法生成语音简报。
     one_switch: 一次只能更改一个开关。
     play_failed: 无法播放语音简报。
     settings_read_failed: 无法读取语音简报设置。
@@ -4892,9 +4838,7 @@ briefing:
     switch_all_note: 关闭后，既不生成摘要简报，也不生成整行朗读。
     title: 语音简报
   status:
-    making: 正在生成语音简报。
     settings_loading: 正在读取语音简报设置…
-    stopped: 语音简报已停止。
 home:
   label:
     bmo_link: 聊天智能体连接
