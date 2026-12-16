@@ -1,9 +1,9 @@
 <template>
   <!-- The foot of a bubble: its meta line, inside the bubble (docs/web.md, the room screen's meta line section).
-       It stands over the content at the bubble's trailing foot, without taking a line in the flow; over the foot of
-       a picture with nothing under it, it stands on a ground of its own. Only the time and its marks stand on it;
-       what the room reacted with is a row's own line above it, drawn by the row. -->
-  <div v-if="props.clock" data-meta class="flex min-w-0 flex-wrap items-end gap-(--chat-meta-gap) text-sm leading-(--chat-meta-line) whitespace-nowrap tabular-nums" :class="lineLook">
+       It stands at the bubble's trailing foot on the blank kept beside the last line, without taking a line in the
+       flow; over the foot of a picture with nothing under it, it stands on a ground of its own. Only the time and
+       its marks stand on it; what the room reacted with is a row's own line above it, drawn by the row. -->
+  <div v-if="props.clock" data-meta :data-meta-over="over ? '' : undefined" class="flex min-w-0 flex-wrap items-end gap-(--chat-meta-gap) text-sm leading-(--chat-meta-line) whitespace-nowrap tabular-nums" :class="lineLook">
     <!-- Everything on the line is one size, one line height and one colour on one middle line, and its figures are
          tabular. The time and the send mark, which are the message's own, stand at the trailing end. -->
     <span ref="trail" data-meta-trail class="ms-auto flex shrink-0 items-center gap-(--chat-meta-gap)">
@@ -76,7 +76,8 @@ watch(
 // chip」), on a dark translucent ground in light letters, 4px in from the picture's corner and in the
 // corners that inset leaves, or the same chip in the sticker row's flow beside the sticker, 8px of
 // room at both ends and 4px between its parts, and nothing in it picked up or dragged by a held
-// finger. Otherwise it stands over the content inside the bubble at its trailing foot, muted.
+// finger. Otherwise it stands at the bubble's trailing foot on the blank kept beside the last line,
+// muted.
 const lineLook = computed<string>(() => {
   if (over.value) {
     const chip = "rounded-sm px-2 text-white select-none [-webkit-user-drag:none]";

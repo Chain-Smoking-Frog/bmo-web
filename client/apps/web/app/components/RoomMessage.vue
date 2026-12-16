@@ -219,9 +219,9 @@
                       :message-id="archivedId"
                     />
 
-                    <!-- The time stands at the bubble's trailing foot, over the content there without
-                         taking a line in the flow. Over a picture with nothing under it, it stands on
-                         the picture's foot instead. -->
+                    <!-- The time stands at the bubble's trailing foot, on the blank kept at the right of
+                         the last line without taking a line in the flow. Over a picture with nothing under
+                         it, it stands on the picture's foot instead. -->
                     <div :class="bodyLook">
                       <!-- A sticker sent alone stands as the picture alone in its fixed box, its time beside its foot. -->
                       <MessageSticker v-if="bare && stuck" :src="stickerPicture" :attachment="stickerFile" :emoji="stickerEmoji" :chat-id="props.chatId" :message-id="archivedId" :alt="$t('room.label.sticker_preview')" />
@@ -604,8 +604,8 @@ const wordsOnly = computed<boolean>(
     filed.value.length === 0 &&
     reactions.value.length === 0
 );
-// How wide the overlay meta line stands at the bubble's trailing foot, which the bubble keeps as its
-// least width and the sound player keeps clear at its trailing end.
+// How wide the meta line stands at the bubble's trailing foot, which the words keep clear at the right
+// of their last line and the sound player keeps clear at its trailing end.
 const metaWidth = ref<number | null>(null);
 
 // Whether the bubble holds a sound player, which sets its width (docs/web.md, the room screen's sound section); and whether
@@ -762,10 +762,11 @@ const bodyLook = computed<string>(() => {
   return `${flow} px-(--chat-pad-x) pb-(--chat-pad-y) ${head.value && !pictured.value ? "pt-(--chat-meta-gap)" : "pt-(--chat-pad-y)"}`;
 });
 
-// A bubble of words is held to the widest line they and its name or quote stand on, never narrower
-// than the overlay meta line, so wrapping leaves no blank at its trailing side (docs/web.md, 「A
-// bubble is as wide as its widest line」). It is fitted in the update that puts in what it holds, so a
-// sent bubble's flight copies it at its fitted width, and again whenever the room round it or what it
+// A bubble of words is held to the widest line they and its name or quote stand on, with the blank
+// its meta line keeps at the right of the last line kept room for, so wrapping leaves no blank at
+// its trailing side (docs/web.md, 「A bubble is as wide as its widest line」). The reservation is
+// settled before the width is fitted, in the same update that puts in what the bubble holds, so a
+// sent bubble's flight copies it at its fitted width and again whenever the room round it or what it
 // holds changes size.
 const bubble = useTemplateRef<HTMLElement>("bubble");
 const fitted = computed<boolean>(() => message.value && !pictured.value && wordsOnly.value);
@@ -1163,5 +1164,19 @@ function onClick(event: MouseEvent): void {
   .bubble-rise {
     animation: none;
   }
+}
+</style>
+
+<style>
+/* The blank the meta line keeps beside the last line: a float at the trailing edge whose shape
+   reserves the meta line's width only from where the meta line stands down to the content's foot,
+   without taking a line or adding height of its own (docs/web.md, the room screen's meta line
+   section). */
+[data-meta-reserve]::before {
+  content: "";
+  float: inline-end;
+  width: var(--chat-meta-reserve-width);
+  height: var(--chat-meta-reserve-height);
+  shape-outside: polygon(0px var(--chat-meta-reserve-top), 100% var(--chat-meta-reserve-top), 100% 100%, 0px 100%);
 }
 </style>
