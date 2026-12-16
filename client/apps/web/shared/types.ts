@@ -480,9 +480,6 @@ export interface ArchivedMessage {
   actions?: TurnActionsRef | null;
   // The voice briefing that speaks this line, where one was asked for it.
   briefing?: MessageBriefing | null;
-  // Whether the room is still reading what this line's round spent and did, on the round's last answer: the room's own
-  // mark while its read of the round's figures is on its way, never one the server sets.
-  figuring?: boolean;
   // On a voice briefing that speaks a line standing in the room, that line: the room stands the
   // voice on it rather than as a row of its own.
   briefs?: ExactMessageId | null;

@@ -18,7 +18,6 @@ import type {
   JudgementMark,
   MediaShape,
   MessageAttachment,
-  MessageBriefing,
   MessagePage,
   MessagePlace,
   MessageReaction,
@@ -66,7 +65,7 @@ export const bubbleBottomPad = "pb-0";
 
 // How wide a row may be, the same on both sides: the row holds its own photo's column and its
 // bubble. On a phone it runs over most of the other side's photo column, since a phone has no room to
-// keep that column clear and a meta line of chips needs it to stand on one line, but always keeps the
+// keep that column clear and the meta line needs it to stand on one line, but always keeps the
 // choosing column clear on the far side: a row on the left slides aside by it while messages are
 // chosen and is never cut, and the marks stand beside a row on the right. From the width the whole
 // app changes its mind at (see NARROW_MAX_PX) it leaves the photo's column of the other side clear,
@@ -338,9 +337,6 @@ export interface FeedItem {
   // The formatting the message's words were sent with, on the same base as the expressions, moved as the
   // bubble's words are.
   formats?: ArchivedMessage["formats"];
-  // How long the room waited for this answer, in whole seconds. Null for everything the room
-  // itself said, and for an answer of the chat agent's the archive holds no measurement of.
-  answerSeconds: number | null;
   look: MessageLook;
   // The chat components take the AI SDK part shape; a Telegram message is one text part.
   parts: TextPart[];
@@ -351,16 +347,12 @@ export interface FeedItem {
   actions: TurnActionsRef | null;
   // How that round's instruction pipeline made the answer, on that same message; null on every other row.
   drafts: DraftSummary | null;
-  // The voice briefing that speaks this line, which stands on its chip line rather than as a row.
-  briefing: MessageBriefing | null;
-  // Whether what the round this row ends spent and did is still being read, on that same row.
-  figuring: boolean;
   // Null for everything the archive holds; set while a message of the owner's own is still on
   // its way, or once it has failed to go.
   pending: PendingMark | null;
   // The turn this row is standing for, on the one row a room draws while the chat agent works, and null on
   // every row that is a message. A row is a row whichever of the two it holds: the side, the
-  // picture, the header, the column the words read in and the chip line under them are the row's
+  // picture, the header, the column the words read in and the meta line under them are the row's
   // and not either state's, so nothing about the row moves when the turn's row becomes the
   // answer's.
   run: RunState | null;
@@ -401,7 +393,7 @@ export interface FeedItem {
   // stands as a system line rather than an answer.
   notice: boolean;
   // Whether the receiver's record holds the row under the thinking kind, as the server says: an agent's line that is
-  // no answer, standing under its own label with none of an answer's chips.
+  // no answer, standing under its own label rather than as an answer.
   thinking: boolean;
   // On an agent's answer that went out in the owner's own account, the name of that account, which the row names
   // beside the agent's own; absent on every other row.
@@ -837,10 +829,9 @@ export function roundEnds(messages: readonly ArchivedMessage[]): Map<string, Exa
   return ends;
 }
 
-// The rows with each round's figures standing on its last answer and on no other row, and that answer marked as still
-// being read while its round's figures are on their way (docs/web.md, the room screen's chip line). A row that already
-// stands as it should is kept as it is.
-export function withRoundFigures(messages: ArchivedMessage[], figures: ReadonlyMap<string, RoundFiguresOf>, reading: ReadonlySet<string>): ArchivedMessage[] {
+// The rows with each round's figures standing on its last answer and on no other row. A row that already stands as it
+// should is kept as it is.
+export function withRoundFigures(messages: ArchivedMessage[], figures: ReadonlyMap<string, RoundFiguresOf>): ArchivedMessage[] {
   const ends = roundEnds(messages);
 
   return messages.map((message) => {
@@ -850,11 +841,8 @@ export function withRoundFigures(messages: ArchivedMessage[], figures: ReadonlyM
     const held = end ? figures.get(message.round) : undefined;
     const spend = held?.spend ?? null;
     const actions = held?.actions ?? null;
-    const figuring = end && reading.has(message.round);
 
-    return (message.spend ?? null) === spend && (message.actions ?? null) === actions && (message.figuring === true) === figuring
-      ? message
-      : { ...message, spend, actions, figuring };
+    return (message.spend ?? null) === spend && (message.actions ?? null) === actions ? message : { ...message, spend, actions };
   });
 }
 
@@ -884,12 +872,11 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   // steps aside the moment that row arrives.
   const live = ref<Judgement[]>([]);
 
-  // What each round spent and did, read once the page carrying its last answer has landed (docs/web.md, the room
-  // screen's chip line); the answer each round was last asked about by, and the rounds whose read is on its way. They
-  // outlive the rows, so a feed replaced by another stretch of the room asks again only about a round it has not.
+  // What each round spent and did, read once the page carrying its last answer has landed, and the answer each round
+  // was last asked about by. They outlive the rows, so a feed replaced by another stretch of the room asks again only
+  // about a round it has not.
   const figures = new Map<string, RoundFiguresOf>();
   const asked = new Map<string, ExactMessageId>();
-  const reading = new Set<string>();
   // A round with a run still open is asked about again every ROUND_FIGURES_AGAIN_MS: the reads it has had so far, and
   // the clocks waiting to ask.
   const retries = new Map<string, number>();
@@ -897,7 +884,7 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   let figuresDue = false;
 
   function placeFigures(): void {
-    messages.value = withRoundFigures(messages.value, figures, reading);
+    messages.value = withRoundFigures(messages.value, figures);
   }
 
   // The rounds whose last answer the room has not asked about yet, asked about together. Pages merged one after
@@ -916,10 +903,7 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
       for (const [round, messageId] of wanted) {
         asked.set(round, messageId);
         retries.delete(round);
-        reading.add(round);
       }
-
-      placeFigures();
 
       for (let at = 0; at < wanted.length; at += ROUND_FIGURES_AT_ONCE) {
         void readFigures(wanted.slice(at, at + ROUND_FIGURES_AT_ONCE));
@@ -956,7 +940,6 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
 
       for (const [round, messageId] of wanted) {
         if (asked.get(round) === messageId && !waiting.has(round)) {
-          reading.delete(round);
           retries.delete(round);
         }
       }
@@ -986,7 +969,7 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   function merge(page: MessagePage, placement: "older" | "newer" = "newer"): number {
     const before = messages.value.length;
 
-    messages.value = withRoundFigures(mergedMessages(messages.value, page.messages, placement), figures, reading);
+    messages.value = withRoundFigures(mergedMessages(messages.value, page.messages, placement), figures);
     askFigures();
 
     const added = messages.value.length - before;
@@ -1518,8 +1501,6 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
     quote: held.reply,
     imageUrl,
     ...(held.file !== null && imageUrl === null ? { attachments: [goingFile(held.file, 0)] } : {}),
-    // Nothing the owner says is an answer, so no row of theirs is measured.
-    answerSeconds: null,
     look: {
       role: "user",
       side: "right",
@@ -1533,8 +1514,6 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
     spend: null,
     actions: null,
     drafts: null,
-    briefing: null,
-    figuring: false,
     pending: { state: held.state, reason: held.reason, sent: held.messageId !== null },
     run: null,
     notice: false,
@@ -1593,7 +1572,7 @@ export function runFeedKey(run: RunState): string {
 
 // The row a room stands while its own turn runs. It is a feed row like any other and is drawn by
 // the one component the messages are drawn by: what it holds is the turn rather than words, and
-// everything around what it holds — the side, the picture, the header, the chip line — is the
+// everything around what it holds — the side, the picture, the header, the meta line — is the
 // row's own. So the answer that ends the turn takes this row's place without a coordinate of it
 // moving, which is the whole reason the turn is handed over as a row at all.
 export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): FeedItem {
@@ -1607,15 +1586,12 @@ export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): F
     shownText: "",
     quote: null,
     imageUrl: null,
-    answerSeconds: null,
     look: { role: "assistant", side: "left", variant: "soft", avatar, markdown: true },
     parts: [],
     judgements: [],
     spend: null,
     actions: null,
     drafts: null,
-    briefing: null,
-    figuring: false,
     pending: null,
     run,
     notice: false,
@@ -1774,9 +1750,9 @@ export function archivedRows(
   const albums = new Map<ExactMessageId, FeedItem>();
 
   for (const message of messages) {
-    // A voice briefing of a line in the room stands on that line's chip line, never as a row: the
-    // line carries it whether or not the voice message is among the rows read so far. A summary
-    // still awaiting its line stands nowhere until its round ends.
+    // A voice briefing of a line in the room never stands as a row of its own: the line carries
+    // it whether or not the voice message is among the rows read so far. A summary still awaiting
+    // its line stands nowhere until its round ends.
     if (message.briefs != null || message.awaitsLine === true) {
       continue;
     }
@@ -1981,15 +1957,12 @@ function feedItemOf(
     attachments: deleted ? [] : message.attachments,
     expressions: shown.expressions,
     ...(shown.formats.length === 0 ? {} : { formats: shown.formats }),
-    answerSeconds: message.answerSeconds ?? null,
     look: lookOf(message, avatars, mine, bare),
     parts: [{ type: "text", text: message.text }],
     judgements: deleted ? [] : (judgements.get(message.messageId) ?? []),
     spend: deleted ? null : (message.spend ?? null),
     actions: deleted ? null : (message.actions ?? null),
     drafts: deleted ? null : (message.drafts ?? null),
-    briefing: deleted ? null : (message.briefing ?? null),
-    figuring: !deleted && message.figuring === true,
     deleted,
     ...(deleted || message.forwardedFrom == null ? {} : { forwarded: message.forwardedFrom }),
     ...(deleted || message.situation == null ? {} : { situation: message.situation }),

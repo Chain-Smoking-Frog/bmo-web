@@ -150,8 +150,8 @@ describe("a message a turn ended on in silence", () => {
   });
 });
 
-// A voice briefing that speaks a line of the room is a part of that line: it stands on the line's
-// chip line, and the voice message is no row of its own, whether or not the line was read with it.
+// A voice briefing that speaks a line of the room is a part of that line, not a row of its own:
+// the voice message never stands by itself, whether or not the line was read with it.
 describe("a briefing of a line", () => {
   const sound = { id: 5, kind: "audio" as const, name: "voice.ogg", bytes: 12_000, type: "audio/ogg", available: true };
   const rowsOf = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars).flatMap((day) => day.items).map((row) => row.messageId);
@@ -162,8 +162,6 @@ describe("a briefing of a line", () => {
     const rows = buildDays(wording, [archived(1, KO.line_149), line, voice], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(rows.map((row) => row.messageId)).toEqual(["1", "-41"]);
-    expect(rows[1]!.briefing).toEqual({ state: "ready", source: "voice", voiceMessageId: "9147", sound });
-    expect(rows[0]!.briefing).toBeNull();
   });
 
   test("a voice message whose line is not among the rows read stands nothing until it is", () => {
@@ -182,7 +180,7 @@ describe("a briefing of a line", () => {
   });
 
   // A summary of a notice turn and the report it speaks arrive in either order; whichever comes first,
-  // the voice is never a row of its own (docs/web.md, the voice briefing chip of a line).
+  // the voice is never a row of its own.
   test("a summary whose voice arrives before its report stands as no row while it awaits the line", () => {
     const awaiting = { ...archived(9149, "Job 548 finished.", "agent-a"), briefs: null, awaitsLine: true };
     const line = archived(-42, "Job 548 finished, all tests passed.", "agent-a");
@@ -580,24 +578,13 @@ describe("the feed the room walks", () => {
 
     expect(days.flatMap((day) => day.items).every((item) => item.pending === null)).toBe(true);
   });
-
-  test("carries the wait the archive measured, and none where it measured none", () => {
-    const answered = { ...archived(2, KO.line_410, "agent-a"), answerSeconds: 12 };
-    const days = buildDays(wording, [archived(1, KO.line_411), answered], new Map(), imageUrl, avatars);
-    const items = days.flatMap((day) => day.items);
-
-    // What the room said is nobody's answer, and a message archived without a measurement is
-    // read as having none rather than as nought seconds.
-    expect(items.map((item) => item.answerSeconds)).toEqual([null, 12]);
-  });
 });
 
 // A word typed into the web console is numbered below zero and one from Telegram above it, so the
 // numbers say nothing about which was said first. The archive hands every page back in the room's
 // own order — by the moment each was said, and by the order it stored the two said in one second —
 // and the feed's job is to keep that order rather than to invent one.
-// What a round spent and did is read after the page and stands on the round's last answer alone (docs/web.md, the room
-// screen's chip line).
+// What a round spent and did is read after the page and stands on the round's last answer alone.
 describe("a round's figures", () => {
   const inRound = (messageId: number, senderName: string, round: string | null): ArchivedMessage => ({ ...archived(messageId, "words", senderName), round });
   const rows = [inRound(1, "owner", null), inRound(2, "agent-a", "round-a"), inRound(3, "agent-a", "round-a"), inRound(4, "agent-a", "round-b")];
@@ -608,23 +595,23 @@ describe("a round's figures", () => {
     expect([...roundEnds(rows)]).toEqual([["round-a", "3"], ["round-b", "4"]]);
   });
 
-  test("stand on the round's last answer, which is marked while they are on their way", () => {
+  test("stand on the round's last answer and on no other row", () => {
     const figures = new Map([["round-a", { messageId: "3", round: "round-a", settled: true, spend, actions }]]);
-    const placed = withRoundFigures(rows, figures, new Set(["round-b"]));
+    const placed = withRoundFigures(rows, figures);
 
-    expect(placed.map((one) => [one.messageId, one.spend ?? null, one.actions ?? null, one.figuring ?? false])).toEqual([
-      ["1", null, null, false],
-      ["2", null, null, false],
-      ["3", spend, actions, false],
-      ["4", null, null, true]
+    expect(placed.map((one) => [one.messageId, one.spend ?? null, one.actions ?? null])).toEqual([
+      ["1", null, null],
+      ["2", null, null],
+      ["3", spend, actions],
+      ["4", null, null]
     ]);
     // A row already standing as it should is kept as it is.
-    expect(withRoundFigures(placed, figures, new Set(["round-b"]))[3]).toBe(placed[3]);
+    expect(withRoundFigures(placed, figures)[3]).toBe(placed[3]);
   });
 
   test("move to a newer answer of the round when it arrives", () => {
     const figures = new Map([["round-b", { messageId: "4", round: "round-b", settled: true, spend, actions }]]);
-    const placed = withRoundFigures([...withRoundFigures(rows, figures, new Set()), inRound(5, "agent-a", "round-b")], figures, new Set());
+    const placed = withRoundFigures([...withRoundFigures(rows, figures), inRound(5, "agent-a", "round-b")], figures);
 
     expect(placed.filter((one) => one.spend != null).map((one) => one.messageId)).toEqual(["5"]);
   });

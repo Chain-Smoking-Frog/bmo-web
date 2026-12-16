@@ -217,8 +217,7 @@ test("a room's feed says a read was refused as a room that does not stand, and s
 });
 
 // An answer reaches the room before its run closes and its usage is booked, so a round the server says is not settled
-// is asked about again on a clock of the test's own hand, its placeholder standing meanwhile (docs/web.md, the room
-// screen's chip line).
+// is asked about again on a clock of the test's own hand, its last answer standing without figures meanwhile.
 describe("a round with a run still open", () => {
   const spend = { inputTokens: 10, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0, measured: 1, unmeasured: 0, roads: [], context: null };
   const answer = { ...said(2), senderName: "agent-a", agent: true, round: "round-a" };
@@ -246,7 +245,7 @@ describe("a round with a run still open", () => {
     globals.clearTimeout = heldClear;
   }
 
-  test("is asked again after the interval, keeps its placeholder, and takes the usage once the round is settled", async () => {
+  test("is asked again after the interval, stands without figures meanwhile, and takes the usage once the round is settled", async () => {
     standIn();
 
     try {
@@ -255,11 +254,11 @@ describe("a round with a run still open", () => {
       await feed.load();
       await settled();
       expect(figuresAsked).toHaveLength(1);
-      expect(feed.messages.value[1]!.figuring).toBe(true);
+      expect([feed.messages.value[1]!.spend ?? null, feed.messages.value[1]!.actions ?? null]).toEqual([null, null]);
 
       figuresAsked.shift()!.answer([{ messageId: "2", round: "round-a", settled: false, spend: null, actions: null }]);
       await settled();
-      expect(feed.messages.value[1]).toMatchObject({ figuring: true, spend: null });
+      expect([feed.messages.value[1]!.spend ?? null, feed.messages.value[1]!.actions ?? null]).toEqual([null, null]);
       expect(clocks.map((one) => one.wait)).toEqual([3_000]);
 
       clocks.shift()!.run();
@@ -268,7 +267,7 @@ describe("a round with a run still open", () => {
 
       figuresAsked.shift()!.answer([{ messageId: "2", round: "round-a", settled: true, spend, actions: null }]);
       await settled();
-      expect([feed.messages.value[1]!.figuring, feed.messages.value[1]!.spend]).toEqual([false, spend]);
+      expect([feed.messages.value[1]!.spend, feed.messages.value[1]!.actions]).toEqual([spend, null]);
       expect(clocks).toHaveLength(0);
     } finally {
       restore();
@@ -286,7 +285,7 @@ describe("a round with a run still open", () => {
       figuresAsked.shift()!.answer([{ messageId: "2", round: "round-a", settled: true, spend, actions: null }]);
       await settled();
 
-      expect([feed.messages.value[1]!.figuring, feed.messages.value[1]!.spend]).toEqual([false, spend]);
+      expect([feed.messages.value[1]!.spend, feed.messages.value[1]!.actions]).toEqual([spend, null]);
       expect(clocks).toHaveLength(0);
       expect(figuresAsked).toHaveLength(0);
     } finally {
@@ -318,7 +317,7 @@ describe("a round with a run still open", () => {
       }
 
       expect(reads).toBe(40);
-      expect(feed.messages.value[1]).toMatchObject({ figuring: false, spend: null });
+      expect([feed.messages.value[1]!.spend ?? null, feed.messages.value[1]!.actions ?? null]).toEqual([null, null]);
     } finally {
       restore();
     }
