@@ -48,7 +48,7 @@ import type { AvatarFace } from "bmo-ui/app/domain/avatar-group";
 import type { Typist } from "~/domain/presence";
 import type { PresenceWho, RoomMember, RoomMembersView } from "#shared/types";
 
-const props = defineProps<{ chatId: number }>();
+const props = defineProps<{ chatId: number; agents?: readonly Typist[] }>();
 // Whether the picture stands, from the moment a writer is drawn until its fade out has ended.
 const emit = defineEmits<{ standing: [standing: boolean] }>();
 
@@ -110,7 +110,7 @@ watch(
 watch(writers, readMembers, { immediate: true });
 
 const named = computed<PresenceWho[]>(() => writers.value.filter((who) => !awaited.value.has(whoKey(who))));
-const typists = computed<Typist[]>(() => typistsOf(named.value, members.value, avatars.value));
+const typists = computed<Typist[]>(() => [...typistsOf(named.value, members.value, avatars.value), ...(props.agents ?? [])]);
 const said = computed<string | null>(() => typingWords(t, typists.value));
 const writing = computed<boolean>(() => typists.value.length > 0);
 

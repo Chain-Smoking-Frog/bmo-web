@@ -4957,8 +4957,6 @@ Four bounds keep it from growing forever.
   - Every corner of a bubble takes the large tier; where two bubbles of a run meet, the corners on the photo's
     side take the small tier, so the run reads as one block, and the corner its tail hangs from is square.
   - A notice and a date mark each end the run before them.
-  - A running turn's row is a row of its speaker's run like any other, so the answer that takes its place stands
-    in the same run, in the same bubble and beside the same photo.
 - **The run's last bubble carries the tail.** A small tail in the bubble's own colour hangs off its foot on the
   photo's side, left for the others and right for the owner, and that corner is square. No other bubble of the
   run carries one, and a message with no bubble has no tail either.
@@ -4990,7 +4988,7 @@ Four bounds keep it from growing forever.
     line shorten to leave the blank clear, and the meta line never takes a row or a line break of its own.
   - Each line wraps where it wrapped before; only the empty room past the longest line is taken away.
   - A bubble holding anything but words under its head — a picture, a link card, a
-    secret request's card, a file, a running turn — keeps the width its contents ask
+    secret request's card, a file — keeps the width its contents ask
     for, never more than the most a bubble may take; one holding a
     sound player is as wide as the player or its words (「소리 듣기」).
   - The width is read again whenever the room for the bubble or what stands in it changes.
@@ -5005,7 +5003,7 @@ Four bounds keep it from growing forever.
   - Whose photo stands is what 「Profile photos」 says, the owner's own included: the run only decides where it
     stands.
 - **The conversation's measures** are one set, declared once on the stylesheet's root, and every part of the
-  room — a message, the running turn, a picture, the bubble rising out of the input bar — names them rather than
+  room — a message, a picture, the bubble rising out of the input bar — names them rather than
   a number of its own. They follow Telegram's layout rounded to the console's 4px grid, and the console's own
   tiers for every corner (「Corners」).
 
@@ -5066,8 +5064,8 @@ Four bounds keep it from growing forever.
     bubble's breaks, between words and at the bubble's narrower width, and the flight shows them at those
     breaks from its first frame (「What arrives comes in at the end, and nothing standing moves」).
   - Over the bar stands the band the room's typing picture floats in, only while the picture stands; while nobody
-    else writes, the conversation's end stands the same step above the bar in every room, the owner's own private
-    chat's (「Presence and typing」).
+    else writes and no agent is answering a turn, the conversation's end stands the same step above the bar in
+    every room (「Presence and typing」).
   - Choosing opens no bar of its own: the top bar grows downward and the choosing row unfolds inside it, on the
     same ground, under the same edge, and folds back the same way when choosing ends (「선택」). The grown bar lies over
     the conversation, which keeps only the resting bar's height as its room at the top, so no message moves by a pixel
@@ -5104,8 +5102,6 @@ Four bounds keep it from growing forever.
   - A message someone else sends, an agent's answer among them, rises a short way into its place, up the axis
     the conversation glides along. It never fades: an item of a list does not, and a fade never runs beside the
     glide (「Motion」).
-  - The row of a turn that starts running rises in the same way, whichever supervisor runs it, since it is a
-    row arriving at the end like any other (「지금 하는 일」).
   - A message the owner sends rises out of the input bar as its own bubble: from the first frame the bubble —
     its ground, corners and tail, its words, pictures and meta line — stands at its own size and line breaks,
     its first part where that part stood in the input box — the first line of the words, or the file's
@@ -5134,8 +5130,7 @@ Four bounds keep it from growing forever.
       again only the rows whose message it found changed: every other row keeps the drawing it has, so sending
       and the reads that follow it put no work on the page that would hold the flight's frames.
   - Only the new row moves. A row taking another's place — the archived message taking the place of the one that
-    was on its way — comes in still, but for an answer taking the place of the turn that ran for it, which
-    settles into it (「지금 하는 일」); every row already standing keeps its place and its look through the arrival.
+    was on its way — comes in still; every row already standing keeps its place and its look through the arrival.
     - A picture the owner sent never goes blank at that change. Until the archived message's own copy of it has
       loaded and been decoded, the archived row draws the preview the row on its way was drawing, at the shape
       that preview measured, whether the change comes during the rise or after it; the preview is let go once
@@ -5158,7 +5153,7 @@ Four bounds keep it from growing forever.
   far back it is. The screen then stands away from the room's end: scrolling up reads older pages as ever, scrolling
   down reads the next hundred at a time until nothing is left past them, and only then does the screen stand at the
   end again. While it stands away, a new message in the room is not attached under what is shown — that would leave
-  a gap between — and neither is the running turn's line; an edit to a message it shows still arrives. The
+  a gap between — while an edit to a message it shows still arrives. The
   arrow that takes the reader down, and sending a message, read the room's end afresh and go there.
 - **A read of the room's end never lands on a feed that was replaced while it was on its way.** News
   of a message, the stream coming back and the clock each read the end of the room and join it to
@@ -5213,7 +5208,7 @@ Four bounds keep it from growing forever.
   person. The Telegram app, on opening a 1:1 chat with a bot, sends the start command `/start` on that
   person's behalf — an act that opened the chat, not words anyone made. It does not stand on screen, and the
   date mark that stood for it alone disappears with it. A date mark comes from the words standing that day, or
-  from a turn running in it (「지금 하는 일」), so with neither there is no mark.
+  from a listening row standing in it (「지금 하는 일」), so with neither there is no mark.
 - The filtering criterion is only what is true on **both** counts: a 1:1 chat with a positive room number,
   and a body that is `/start` alone or the `/start <payload>` form a deep link appended a value to. Starting
   with a slash filters nothing on its own — a person types `/clear`, writes a path like `/etc/hosts`, and
@@ -5225,7 +5220,7 @@ Four bounds keep it from growing forever.
   touch separately.
 - **Standing at the bottom keeps up with whatever grows, and a new message is read from its first line.** What
   stands on this screen usually comes after the conversation is all placed — photos are all fetched, messages
-  settle, a running turn piles its stages, and a line saying a job or search is running for this room appears.
+  settle, and a line saying a job or search is running for this room appears.
   Each time, the conversation's end moves below the reader. It does
   not count what grew one by one but **watches the conversation's height and the reading window's height
   themselves**. A counted list would have to be grown by hand each time something new stands at the screen's
@@ -5251,7 +5246,7 @@ Four bounds keep it from growing forever.
   - **What stood when the reader came to the end has been read.** Opening the room at its end, the way down,
     sending, the reader's own scroll down to the end and a glide of the screen's arriving there each count
     every row standing then as read. However such a row grows afterwards — a link card, a picture, a video, a
-    voice player or a file card sizing itself late, a running turn piling its stages — it never begins a new
+    voice player or a file card sizing itself late — it never begins a new
     part: a reader following the end is kept at the very end at once, before the frame is drawn, so the view
     neither stands off the end nor glides back to it. A row that goes and comes back is a new row.
   - Only new rows are held. The reading window shrinking — a phone's virtual keyboard, the input bar growing
@@ -5554,8 +5549,7 @@ Four bounds keep it from growing forever.
   위치, or 실시간 위치 while its sender goes on sharing it, and its coordinates.
 - **메타 줄** — the foot of every message bubble is one line, drawn by one component: the time and its marks,
   and nothing else. What the room was reacted with is not on it — the reactions stand on a line of their own
-  inside the bubble, above this line (「What was done to a message」) — and a running turn's row stands no meta
-  line at all, since it is no message yet and has no time to carry (「지금 하는 일」).
+  inside the bubble, above this line (「What was done to a message」).
   - At its trailing end stand the time and the owner's send mark (「보내는 중」), the trailing end standing the
     bubble's inner room from its edge.
   - Every message carries its own time, whatever place it holds in its run and whoever sent it — a notice the chat agent
@@ -5789,9 +5783,10 @@ Four bounds keep it from growing forever.
   - **In a room the console made,** the words never leave this machine: they are kept as the speaker's message under
     the speaker's own number and the supervisors the room names take them, the default answerer where it names none
     (the receiver's `docs/api.md`, 「Rooms」). Each supervisor's answer stands on the left with its own name and
-    picture, and each turn shows on a running line wearing the name and picture of whoever is answering. Each speaker
-    has a running line of its own, so in a room two supervisors answer the two turns stand as two lines at once and
-    each goes when its own turn ends; a screen opened or reloaded in the middle of either reads it off the bot's picture. A file attaches in such
+    picture, and each turn running shows in the room's typing picture as its answering agent typing, under the
+    name and picture of whoever is answering (「Presence and typing」). Each speaker stands on its own there, so
+    a room two supervisors answer at once shows both agents typing, and each goes when its own turn ends; a
+    screen opened or reloaded in the middle of either reads the running turns off the bot's picture. A file attaches in such
     a room as in any other: the composer's clip takes it, a dropped file is taken, and it goes in through the same road as
     words — the record road, which keeps it in the room's own archive as the speaker's.
 - **멘션** — an @ typed in the box offers the room's people and its agents. The list stands over the box, the names
@@ -5989,7 +5984,7 @@ Four bounds keep it from growing forever.
   room opening with 「[〈이름〉]: 」 is kept as the chat agent's words with the prefix taken off (the KakaoTalk service's `docs/kakao.md`) — are found by
   number alone.
 - **The line's day** — a line on its way stands at the conversation's foot in the conversation's last day, or its
-  own day where that is later, as the running row does, so a line put up on an earlier day never opens a date mark
+  own day where that is later, so a line put up on an earlier day never opens a date mark
   under the later days. Its time then reads with its date (`10-12 11:01`), since the date mark over it is not its
   own.
 - **사진 여러 장** — the files of one press go as one message, so while they go they stand as one line: the album's
@@ -6133,74 +6128,42 @@ Four bounds keep it from growing forever.
     words where it refused the send, and its own reason where it answered for that file. A photo, voice, audio or
     ordinary file stays as the message the receive update recorded in the archive. When the file's storage
     finishes, the same message's attachment mark is updated.
-- **지금 하는 일** — from the moment that room's session received something to the moment that turn ends, a line
-  flows below the conversation. The received moment, not the model-asking moment — in between stand waiting on a
-  context being folded, the summary opening a new session, the reference gates and the sanitiser lined up, so
-  reaching the ask is often the longest stretch of that turn. A room that heard shows it heard from the moment it
-  heard. That line writes what this turn received — how many words the room said, how many quiet instructions the
-  bot put before them, both if both — and nothing while the turn is on a system instruction of its pipeline, which
-  receives no message (below). If more words arrive while waiting and merge into the same turn, that count
-  rises too. A turn that received nothing and a turn where the bot has said nothing say nothing here — an unknown
-  count is not invented as something else. The line holds no list of the turn's stages: what each gate said is
-  kept in the record, which a copy reads (「What a copy holds」), and a second list here is what made the two
-  disagree. This line
-  stands in the very place of the answer soon to stand, because it is that place: one component draws a row of
-  this conversation, and the running turn is handed to it as a row like any other. So the side, the photo, the
-  name and the column the words read in are not matched between the two — there is
-  only one of each.
-  - **The running row stands in the day its answer will be dated.** That is the day its turn began, or the
-    conversation's last day where that is later, since the row stands at the foot whatever day it began on. A
-    turn begun on a day after the last one said in the room stands under that day's date mark, so the answer
-    that opens the day settles into a place the mark already stands over and nothing above it moves.
-  - **The running row has no ground.** Its name and its line stand where the answer's will, but on no bubble
-    ground, with no tail and no time: the row stands no meta line at all, since it is no message yet.
-  - **The answer settles into the place.** As the answer takes the row's place, its ground — colour, corners
-    and tail — grows from the box the turn's words stood in to the answer's bubble, while its words, laid out at
-    the bubble's own size from the first frame, only move with that box. Nothing is scaled. The box rides with
-    the list, so a list gliding to show the answer is followed. A reader who asked for less movement sees the
-    answer stand at once.
-  - **The block gives its place up the moment the answer has it, and not before.** The answer reaches the room
-    by two reads: the news of the message itself, which the bot sends as the answer is filed, and the read the
-    turn's ending makes. Whichever brings the answer first, the block hands its place to it in the same render,
-    so the block and its answer never stand together and the conversation is never short by the block's height
-    in between.
-    - Until then the ending is held: a turn that ended by sending its answer stands its block until that answer
-      is in the feed, by the news of the message or by the ending's read. The bot files the answer before it
-      says the turn sent it, so the ending's read brings it in the ordinary run of things; where that read is in
-      and the answer is not, the block stands fifteen seconds more and then goes, so a read that failed never
-      leaves a finished turn saying it is still going.
-    - The block gives its place up in the update the answer arrives in, and what stands after the block — the
-      listening row — comes in the update after, so the answer is always there before it.
-    - A turn that ended with no answer to read gives its place up at that read, to the line that says why
-      (below).
-    - A turn still running after its answer stands — an answer in parts, more work after the words — stands its
-      block again under the answer at the turn's next word of itself.
-    - **The answer is the turn's own line.** Once the ending says the turn sent, it is the message the ending
-      names. Before that it is the newest line of the turn's agent since the turn began and after the message
-      the turn reads last, a system notice and a voice briefing aside. A later turn of a round is dated from the
-      round's start, so the round's earlier answer stands before what that turn reads and never takes its place.
-      A line is the agent's by the agent the receiver names on every send, and by the
-      number its words stand under only where a line names none, since on the record road an agent's words
-      stand under no number of their own.
-    - **A turn the bot said is over stays over, though the bot's picture still holds it.** The bot keeps a round
-      in its picture until the round lets go of the room, which is after its answer went out: the voice
-      briefing's summary of a notice asked of the same session, a fold, the round's own bookkeeping. A turn the
-      picture holds that began no later than its speaker's ending in that room and reads the message the ended
-      turn read is that turn, and nothing it still does stands the block again under the answer. The console
-      keeps that ending, with the message the turn read last, until the speaker's next start there, or until a
-      picture holds no turn of that speaker in that room.
-    - **A round that takes in a message after its answer is a later turn, and stands its block.** A message
-      that comes while a round still holds the room is queued into that round with no start of its own, and the
-      round answers it in the same session. The picture then names the new message as the one the round reads
-      last, and from that picture the block stands again, with the round's progress, until
-      that turn's own answer takes its place.
+- **지금 하는 일** — a turn running in a room is shown nowhere in the conversation itself: no running row stands in
+  its answer's place, and nothing of the turn's receipt, progress, state, last call or instruction pipeline stands
+  as a line of the conversation. The agent answering it stands in the room's typing picture (「Presence and
+  typing」) as a writer among the people typing there, under the name and face its answer will wear in that room,
+  and the picture says 입력 중… like any writer's. A room two agents answer at once stands both of them there,
+  each with its own name and face. The answer arrives and stands as an ordinary message in its bubble when it is
+  sent.
+  - **The agent's name and face are the ones its answer wears.** The receiver names the speaker on every turn
+    and on the turn its picture holds (the receiver's `docs/api.md`, 「Events and the live board」). A speaker
+    whose name is the receiver's default answerer's — which the agent list carries beside its agents, read from
+    the receiver's default answerer setting, the deployment's chat agent standing for it before the list has
+    arrived — wears the name and face the chat agent's own answer in that room wears; a speaker of any other
+    name wears its own. A turn whose speaker is absent or null is the default answerer's. The name is the
+    agent's label in the `agents` table, never the registration name the event carries: each supervisor's from
+    its own row, the default answerer's from the row of the session answering every room, falling back — the
+    default answerer to the language pack's word for the chat agent, any other to its registration name — only
+    before the catalogue has arrived.
+  - **Nothing of the answer stands before it is sent.** A text holding one of the instruction pipeline's answer
+    marks (the receiver's `docs/instruction.md`), such as `<<SEND>>`, `<<SKIP: …>>`, `<<WAIT>>` or `<<REFUSE>>`,
+    is a draft of the turn's message: it may still change, and the message appears only as the message sent. Such
+    a text is drawn nowhere, whole and never with its mark cut off, since what would remain is the draft itself.
+    The console holds to this whatever a unit's picture or log carries.
+  - **The room's running turns are the receiver's picture's.** The tab keeps one record of every room's running
+    turns, moved by the same notices and pictures whichever room is on screen, and a room's screen reads its
+    turns out of that record. A screen opened or reloaded mid-turn, or a stream that broke and resumed, reads the
+    picture the stream opens with, which carries which room has been answering what since when; a turn whose
+    ending the stream has already told is no running turn and stands no typist, though the picture holds it
+    until its round lets go of the room.
   A verdict attaches
-  to that message before the archive is re-read. A turn ended with no answer shows its reason briefly and
+  to the message the turn read before the archive is re-read. A turn ended with no answer shows its reason briefly and
   disappears — when it waited expecting more words, when the run failed, when the agency's restart or the rest
   cut it, saying it was cut and is carried on rather than that it failed, when somebody stopped it. The reason
-  names the agent whose turn it was, by the same name its running row wore, so a supervisor's failed turn says
-  that supervisor failed. That reason is not a bubble but a line standing centred like a date mark, with no photo,
-  so the agent does not appear to have said what it did not. It stands at the conversation's foot.
+  names the agent whose turn it was, by the same name the agent wears in the room's typing picture, so a
+  supervisor's failed turn says that supervisor failed. That reason is not a bubble but a line standing centred
+  like a date mark, with no photo, so the agent does not appear to have said what it did not. It stands at the
+  conversation's foot.
 - **A turn that passed without a word leaves nothing in any room,** no line under a message and no word at the
   conversation's foot. Its judgement of the stage `skipped` stays on the message it read, as a record.
 - **A system notice stands as a system line, not a bubble.** A line the service says as itself rather than in an
@@ -6230,106 +6193,18 @@ Four bounds keep it from growing forever.
     (`docs/boundary.md`, 「Fixed lines」), so a line a chat service handed over reads in the console's words rather
     than the plain sentence the service wrote beside it, and a reply quoting the line quotes those words. Where the pack
     holds no sentence for the code, or the server does not answer, the words the message was kept with stand.
-- **A screen opened mid-turn sees that line too.** The notice standing the line goes out once at turn start, so
-  one not watching then cannot hear it, and if that notice was pushed out of what the bot holds while the stream
-  broke and resumed, it does not come again. So this line is read not only from the notice but from the picture the
-  bot puts out. The picture carries which room has been answering what since when, and the stream hands that
-  picture as it is at opening. Whether the screen just opened or broke and resumed, if there is a running turn that
-  line stands, and the moment the picture drops that turn the line disappears with it. A turn whose ending the
-  stream has already told is no running turn, though the picture holds it until its round lets go of the room.
-  Notice and picture fill the same one line — the two do not each stand their own.
-- **The line belongs to the room, not to the screen showing it.** The tab keeps one record of every room's running
-  turns, moved by the same notices and pictures whichever room is on screen, and a room's screen reads its turns
-  out of that record. So going to another room and coming back finds the line standing where it was, with what the
-  turn has done so far; the home screen's 〈이름〉가 답변 중 on a room's line stands the same way. A reload or another device reads the
-  picture the stream opens with, which is the same record from the bot's side.
-- **What the agent writes as it works** — the lines the turn writes and then goes on working, its progress lines
-  (the receiver's `docs/receiver.md`, 「The event stream」), stand in the block between what the turn received and
-  its state line, as the agent's own words in progress: the newest in the plain ink, read as a line of the chat,
-  and the few before it above it in the muted ink, oldest first, as many as the bot's picture carries. Each is one
-  line of words that wraps at the row's width, a long run breaking inside itself, so nothing scrolls the room
-  sideways, at a phone's width too. They are no messages: no number, no reply, no menu and no actions. A new line
-  comes in under the others and the oldest goes as the picture drops it; what the turn writes last is its answer,
-  which the picture never carries among them. They stand for the whole of the round: each turn of the instruction
-  pipeline opens a picture of its own, and one that has written no line yet leaves the lines the round wrote before
-  it standing, so the room is never without them between the first line and the answer. When the answer takes the
-  row's place they go with the rest of the running block.
-- **Nothing of the answer stands before it is sent.** What the turn writes is shown in the block only as what it
-  says of its work. A text holding one of the instruction pipeline's answer marks (the receiver's `docs/instruction.md`), such
-  as `<<SEND>>`, `<<SKIP: …>>`, `<<WAIT>>` or `<<REFUSE>>`, is a draft of the turn's message: it may still change,
-  and the message appears only as the message sent. A mark is known by its opening, doubled angle brackets and a
-  capitalised word followed by the brackets that close it or by what it carries, a reason after a colon or a
-  message's number, so a mark whose reason a bound cut off is still one. Such a text is drawn nowhere: not as a
-  progress line. It is left out whole
-  and never stood with its mark cut off, since what would remain is the draft itself. The console holds to this
-  whatever a unit's picture or log carries.
-- **Thinking, and using a tool** — that one line is the turn's own account of what it is at: the state in the
-  pack's words — 답을 쓰는 중, a named tool in use, or the Job it waits on — set as a shimmering line at the row's
-  left edge with no name beside it, since the row's header already names the agent. A turn that only thinks stands
-  no state line at all. Nothing on it presses, and nothing of the turn folds or spreads here, so this block stands
-  only what the turn is at now.
-  - **The turn's last call stands under the state:** the badge its sort wears and what it was about, as the agent's
-    log keeps it, on two lines at most — a longer one is cut at the second line's end with an ellipsis.
-    A long word, path or command wraps at the row's width. Nothing before it
-    stands with it: when the turn makes a new call, the line standing moves off to the left and the new one comes
-    in from the right, as a page turns. A reader who asked for less movement sees the new line take the place at
-    once.
-  - **The state names the tool as a person calls it** — 셸, 읽기, 편집, 웹 · web_search — and never by the name the
-    CLI sends; a tool the vocabulary does not carry stands under the name it came with. A phase whose stream named
-    no tool says 툴 사용 중. A supervisor's turn whose engine a Job holds names the item whose Job it waits on until
-    that Job ends (the agency's `docs/supervisors.md`, 「The engine it shares」), read off the bot's picture as well
-    as its events, so a screen opened in the middle of the wait shows it; the agents list's row says "Job 종료 대기 중".
-    A turn whose program the agency holds back says why in the console's own words for the agency's reason code, the
-    receiver's picture carrying it as `waitingOn` from the agency's `turn.changed` (the receiver's `docs/api.md`,
-    `run-progress`): `서버 동접 한계 도달`, exactly those words, while the model server already serves all of its runs at
-    once and the gateway holds the turn's request in its line, whatever the turn was at before, until the agency says
-    the wait cleared; a code the console has no words for yet leaves the line saying what the turn is at.
-  - **The line says the state through the round's instruction pipeline too** (the receiver's
-    `docs/instruction.md`), whichever supervisor's turn it is. The receiver tells each turn of the pipeline just
-    before it goes out, as a `draft` event of kind `start` naming what the turn carries (its `input`), and the
-    pipeline's `end` row ends it; the rows written as its turns are answered move the line nothing, and no line waits
-    on one.
-    - **The message turn,** the one that carries the room's words, says the tool it works, the Job it waits on, or
-      nothing while it only thinks, as on any turn; what it writes is the message, so its writing is said as
-      "메시지 작성 중" where any other turn's is "답을 쓰는 중". The line of what the turn received stands as on any turn.
-    - **A system instruction,** the check of the words that arrived meanwhile, the audit or an instruction stage, receives no
-      message (the receiver's `docs/bmo-window.md`, 「A message and an instruction」): while the turn is on one, the
-      line of what the turn received stands nothing, and the state says what it checks the message on, "review 단계
-      확인 중" by the stage's own name, "호칭 확인 중" for the audit before the stages, or "도착한 메시지 확인 중" for
-      the arrived check, whatever the turn is doing within it; its last call stands under it as on any turn.
-  - **The name is the one answering on that row.** Each running row is one speaker's turn, so each supervisor's row
-    names that supervisor, and a room two answer at once stands both rows, each with its own name. The receiver names the speaker on every event of a turn and on the turn its picture holds, by the
-    answering agent's registration name (the receiver's `docs/api.md`, 「Events and the live board」). A speaker
-    whose name is the receiver's default answerer's — which the agent list carries beside its agents, read from
-    the receiver's default answerer setting, the deployment's chat agent standing for it before the list has arrived — runs on
-    the default answerer's row, the one its listening row stands as; a speaker of any other name runs on a row of
-    its own. Every event of a turn reaches the turn whose speaker bears the same name, its sending and its draft rows
-    among them, and which row a turn stands on is read as it is shown, so a name arriving after the turn began moves
-    the turn to its own row. A turn whose speaker is absent or null is the default answerer's. The name on the row is
-    the agent's label in the `agents` table, never the registration name the event carries: each supervisor's from
-    its own row, the default answerer's from the row of the session answering every room, and only before the
-    catalogue has arrived does a row fall back — the default answerer's to the language pack's word for the chat
-    agent, any other to its registration name. The particle after the name, 가 or
-    이, follows the name's last sound. The shimmer of the block's face is the whole sign that the turn is going, in
-  every phase; no mark spins beside it.
-- **The listening row** — in a group room, while the chat agent's window there is open and no turn of its is running, its running row
-  stands as four plain lines: its name, at its head wherever the row opens a run of its own as on any row; "채팅 활성화";
-  "〈이름〉가 듣는 중"; and "앞으로 2:41 동안". So the room reads it as present for the whole conversation rather
-  than coming and going with every turn, and reads how long the conversation still has before it stops listening.
-  No badge or mark stands among them.
+- **The listening row** — in a group room, while the chat agent's window there is open and no turn of its is
+  running, a separate row stands at the conversation's foot as four plain lines: its name, at its head wherever
+  the row opens a run of its own as on any row; "채팅 활성화"; "〈이름〉가 듣는 중"; and "앞으로 2:41 동안". So
+  the room reads it as present for the whole conversation rather than coming and going with every turn, and reads
+  how long the conversation still has before it stops listening. No badge or mark stands among them.
   - **The time left counts down by the second,** in minutes and seconds as a timer reads them, its figures tabular
     and turning as every changing number does (「Motion」). It is counted from what the console last answered,
     so each read that finds the window moved on — a call or an answer restarting it — sets it again at once.
     It stands alone on the row's last line, which never wraps onto a second one, so the row keeps its height.
-  - **It is the same row as its turn's.** A turn beginning there changes the row's lines to the turn's own words in
-    place, and a turn ending with the window still open changes it back, so between turns nothing comes, goes or
-    moves. An answer still takes the turn's place as above, and the listening row then stands again under it.
-  - **It stands where a turn's lines stand.** Its lines are each a meta line tall and one step apart, as a turn's
-    name, the line of what it was handed and its state are: "채팅 활성화" stands where the line of what
-    a turn was handed stands, "〈이름〉가 듣는 중" where its state stands, and the time left under them. So nothing
-    above it moves as a turn begins or ends; the turn's own detail stands taller than the
-    listening row.
-  - **It is still, with no shimmer.** The shimmer says a turn is going; listening is no turn, so it stands still.
+  - **It is hidden while the chat agent's turn runs.** The running turn is shown in the typing picture (「지금
+    하는 일」), so the listening row stands nothing of the chat agent's own while its turn runs, and returns
+    under the answer once that turn ends with the window still open. It is a row of its own, not the turn's.
   - **The window is the receiver's,** as the receiver and the conversation write it for the chat agent's own agent
     (the receiver's `docs/wake.md`, 「The names and the window」), read through its
     `GET /console/rooms/{chat}/window`. The room asks the console how long it has left when it
@@ -6354,15 +6229,6 @@ Four bounds keep it from growing forever.
     pinned button folds into the room's menu there, and on a narrow screen 진행 중 too (「진행 중」, 「What was done to
     a message」), so the menu and the time left stand with the set at the right end on the bar's one line, the room's
     name still read beside them, cut where it must be.
-- **One run with its answer** — the running turn stands in its answer's place, in the same run, with the same name at its head and
-  the same photo beside its foot, but on no bubble ground, with no tail and no time (「지금 하는 일」): it is no
-  message yet, so its foot stands bare. What the turn received and the state line are both at
-  the meta line's size, line height and colour, each alone on its own line, so the block reads at one size. The
-  two stand one step apart — the bubble's own step, the same one the meta line keeps, so the whole bubble reads at one rhythm rather than at two. The state line
-  stands directly under what the turn received and its progress lines, at the head of the block: it is the one
-  line of the block that is read over and over while the turn runs, and standing it under the stack would move it
-  down the screen on every call that lands, leaving a reader to find it again each time. The progress lines between
-  them are only the few the picture carries, so they move it only while they fill in.
 - **The room's situation as it stands now** is 방 정보's 상황 tab (「방 정보」): the note and the moment it last
   changed, read from the receiver each time the tab is first shown in an opening (`GET /rooms/{roomId}/situation`); a room with no
   note yet says so rather than standing an empty box. The note carries the 번역 action of a text read in the
@@ -11904,8 +11770,9 @@ in a table.
 - **An account that turned its presence off is handed with neither state nor last moment seen,** to every reader,
   the administrator and the account itself included, whichever source the receiver gathered it from. Until this
   server has read the switches, every account's presence is handed that way.
-- **The reader's own typing and presence are drawn nowhere for them,** and neither is the room's answerer's mark:
-  its turn at work already stands on the row where its answer will (「Room screen」).
+- **The reader's own typing and presence are drawn nowhere for them,** and neither is the room's answerer's typing
+  mark: a turn running in the room stands in the typing picture under the answering agent's name and face
+  (「Room screen」).
 
 ### The switch
 
@@ -11932,9 +11799,10 @@ in a table.
 - **The room's 대화상대:** each member's face carries the same dot, and the line under their name says their presence
   in words, 온라인, 자리 비움 or 최근 접속 and the time since, before the status line their chat service read. The
   reader's own row says nothing of their own.
-- **The room's typing picture:** while somebody writes in the room, a small picture floats over the foot of the
-  conversation the way the briefing's player does (「Messages」, the briefing's player), on the same dark surface
-  that player wears. It is the one place the room screen tells who writes: the input bar carries no line of its own.
+- **The room's typing picture:** while somebody writes in the room or an agent answers a running turn there, a
+  small picture floats over the foot of the conversation the way the briefing's player does (「Messages」, the
+  briefing's player), on the same dark surface that player wears. It is the one place the room screen tells who
+  writes: the input bar carries no line of its own, and no running row stands in the conversation.
   - **What it shows:** the faces of the people writing as one overlapping series, bmo-ui's avatar group
     (`AvatarGroup`, bmo-ui's `docs/components.md`, 「Avatar groups」), each face ringed in the picture's own dark
     ground, then 입력 중…. Up to three faces stand; past three, the first three stand with the group's cap after
@@ -11952,17 +11820,23 @@ in a table.
   - **Every writer is named,** in a tooltip on the picture and in its accessible name, the whole list of names
     before 입력 중…, the count included in neither. A screen reader hears the same words from a status line that
     stands whether or not anybody writes, so each change is announced.
-  - **The names and faces are the room's members'** (「대화상대」), read when a mark first stands in the room and read
-    again when a mark stands for somebody the read does not hold, and a writer it looks for joins the picture once
-    it has ended, so nobody stands unnamed while their name is on its way. A writer still not found after that
-    wears an unnamed face, and is named 누군가 in the tooltip and the accessible name alone; the others stand by
-    their names.
+  - **Agents answering a turn stand in it as writers:** each running turn of the room stands under the agent's
+    name and face its answer will wear (「지금 하는 일」), after the people writing there. A room two agents
+    answer at once stands both, each with its own key, name and face. The receiver's typing mark for the room's
+    answerer is not drawn on its own, since the running turns the bot's picture holds already say it. Agents do
+    not wait for the room's members read: their names come from the agents table and their faces from the agent's
+    own, so they stand at once. This stands in every room, the owner's own private chat included.
+  - **The names and faces of the people writing are the room's members'** (「대화상대」), read when a mark first
+    stands in the room and read again when a mark stands for somebody the read does not hold, and a writer it
+    looks for joins the picture once it has ended, so nobody stands unnamed while their name is on its way. A
+    writer still not found after that wears an unnamed face, and is named 누군가 in the tooltip and the accessible
+    name alone; the others stand by their names.
   - **Where it stands:** in a band of its own over the input bar, the conversation's foot for a reader with no
     box, at the leading gutter, where the lines of the others stand. The band takes its height only while the picture
     stands, from the moment a writer is drawn until the picture's fade out has ended, and the conversation's end
     stands above it, so the picture covers neither the box nor the newest line; a reader at the end stays at the end
-    as the band comes and goes. While nobody writes, no room is kept for it, and the conversation's end stands as far
-    above the input bar as in the owner's own private chat.
+    as the band comes and goes. While nobody writes and no agent answers a turn, no room is kept for it, and the
+    conversation's end stands as far above the input bar as the picture's band allows.
     The band is a bar at the screen's foot to the briefing's player, which stands above it, so the two never
     overlap at any width. The picture is not dragged and leads nowhere: a pointer resting on it or a tap brings
     up its tooltip, and the band around it takes no press.

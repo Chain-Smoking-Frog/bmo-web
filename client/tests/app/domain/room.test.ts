@@ -3,6 +3,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 
 import {
+  agentAvatar,
   archivedRows,
   asideSlide,
   botAvatar,
@@ -29,6 +30,7 @@ import {
   RUN_JOIN_SECONDS,
   runItem,
   runPlace,
+  runningTypists,
   sendMark,
   senderIdentity,
   senderRuns,
@@ -41,12 +43,13 @@ import {
   atFoot,
   messageSenderName
 } from "../../../apps/web/app/domain/room";
+import { typingWords } from "../../../apps/web/app/domain/presence";
 import { foundMessages } from "../../../apps/web/app/domain/room-find";
 import { outboxOf, withChecking, withFailed, withSent } from "../../../apps/web/app/domain/outbox";
 import { listeningRuns } from "../../../apps/web/app/domain/room-window";
 
 import type { ArchivedMessage, Judgement } from "../../../apps/web/shared/types";
-import { holdCatalogue } from "../../../apps/web/app/domain/agents";
+import { bmoLabel, holdCatalogue } from "../../../apps/web/app/domain/agents";
 import { catalogueRow } from "../../support/catalogue";
 import { avatarFor, FACE_TONES, hueOf } from "../../../apps/web/app/domain/avatars";
 import type { AvatarIndex } from "../../../apps/web/app/domain/avatars";
@@ -236,6 +239,56 @@ describe("the row that stands while the chat agent is working", () => {
   test("and its letter too where the chat agent has spoken but has no picture, as everyone's", () => {
     expect(botAvatar([bmo(2)], new Map())).toMatchObject({ text: "A" });
     expect(botAvatar([bmo(2)], new Map()).icon).toBeUndefined();
+  });
+});
+
+// The agents answering a running turn, as the typing picture draws them beside the people writing.
+describe("the agents answering a running turn", () => {
+  const turn = (over: Partial<RunState> = {}): RunState => ({ messageId: null, startedAt: 1_788_000_000, received: null, progress: null, ...over });
+
+  afterAll(() => holdCatalogue([]));
+
+  test("shows the default answerer under the name and face its answer wears in the room", () => {
+    holdCatalogue([]);
+
+    const messages = [archived(1, KO.line_195, "agent-a"), { ...archived(2, KO.line_195, "agent-a"), agent: true }];
+    const [typist] = runningTypists([turn({ speaker: { id: 87, name: "agent-a" } })], messages, avatars, wording);
+
+    expect(typist?.key).toBe("turn:bmo");
+    expect(typist?.name).toBe(bmoLabel());
+    expect(typist?.face).toEqual(botAvatar(messages, avatars));
+  });
+
+  test("shows another supervisor under its catalogue label and its own face", () => {
+    holdCatalogue([catalogueRow("agent-b", "room", "Supervisor B")]);
+
+    const faces: AvatarIndex = new Map([["agent:agent-b", "/agent-b.jpg"]]);
+    const [typist] = runningTypists([turn({ speaker: { id: 5, name: "agent-b" } })], [], faces, wording);
+
+    expect(typist).toEqual({ key: "turn:speaker:agent-b", name: "Supervisor B", face: agentAvatar(faces, "agent-b") });
+  });
+
+  test("leaves a listening window out, which is no turn", () => {
+    const window = listeningRuns([], { since: 1_788_000_000, closesAt: 1_788_000_180 })[0]!;
+
+    expect(runningTypists([window], [], avatars, wording)).toEqual([]);
+  });
+
+  test("stands two supervisors answering at once as two typists", () => {
+    holdCatalogue([catalogueRow("agent-b", "room", "Supervisor B")]);
+
+    const typists = runningTypists([turn({ speaker: { id: 87, name: "agent-a" } }), turn({ speaker: { id: 5, name: "agent-b" } })], [], avatars, wording);
+
+    expect(typists.map((typist) => typist.name)).toEqual([bmoLabel(), "Supervisor B"]);
+    expect(new Set(typists.map((typist) => typist.key)).size).toBe(2);
+  });
+
+  test("joins their names under the room's typing words", () => {
+    holdCatalogue([catalogueRow("agent-b", "room", "Supervisor B")]);
+
+    const typists = runningTypists([turn({ speaker: { id: 87, name: "agent-a" } }), turn({ speaker: { id: 5, name: "agent-b" } })], [], avatars, wording);
+
+    expect(typingWords(wording, typists)).toBe(wording("room.label.typing_names", { names: `${bmoLabel()}, Supervisor B` }));
   });
 });
 

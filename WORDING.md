@@ -350,11 +350,11 @@
 - a round's record on its answer → 판정 기록: 판정 기록, 기록, 펼치기, 접기. The one press carrying the turn's
   brain, calls, drafts and judgement; its parts say 브레인, 툴 사용, 드래프트, 판정.
 - one of the system instructions a supervisor's message passes in order before it goes out → 지시 단계, the kind its
-  record stands under, and on a running turn `{name} 단계 확인 중`. A stage stands under its own name, a kebab-case key
+  record stands under. A stage stands under its own name, a kebab-case key
   never translated. Never 질문, 검토 단계 or 체크리스트 for a stage.
-- the fixed check before the stages of how a message addresses the people it answers → 호칭 확인, and on a running turn
-  호칭 확인 중. Never 감사, 오디트 or 이름 점검.
-- the check of the words that arrived while a round worked → 도착 확인, and on a running turn 도착한 메시지 확인 중. Never
+- the fixed check before the stages of how a message addresses the people it answers → 호칭 확인. Never 감사, 오디트
+  or 이름 점검.
+- the check of the words that arrived while a round worked → 도착 확인. Never
   새 말 확인 or 추가 메시지 점검.
 - how a turn of a round's pipeline ended, in its 드래프트 line → 답함, 보냄, 넘김, 실패, and 사유 없이 넘김 for a skip that
   named no reason and was asked once more; how the 호칭 확인 or a stage ended → 통과 where the message went on as it stood,
@@ -771,9 +771,11 @@
   최근 접속 {time} 전; several people's → 온라인 {n}명; the account's switch to show it → 접속 상태 공개. Nobody is
   ever written offline: one who is not here is drawn as nothing. Never 접속 중, 부재 중, 마지막 접속, which stays the
   users tab's never-word for a sign-in.
-- somebody writing in a room now → 입력 중: 입력 중… after the writers' faces, and every writer named before it,
-  `{names} 입력 중…`, the names joined by a comma; a writer the room names nobody for is 누군가 among them. Never
-  타이핑 중, 작성 중, 쓰는 중, and never a count of people in place of their names.
+- somebody writing in a room now, or an agent answering a turn there → 입력 중: 입력 중… after the writers' faces,
+  and every writer named before it, `{names} 입력 중…`, the names joined by a comma; a writer the room names nobody
+  for is 누군가 among them. An agent answering a running turn is a writer there too, behind the people writing,
+  under the same name and face its answer wears. Never 타이핑 중, 작성 중, 쓰는 중, and never a count of people in
+  place of their names.
 - letting an account into a room → 대화상대 추가: 대화상대 추가, 추가했습니다, 추가하지 못했습니다; two people at once →
   `{first}님, {second}님을 대화상대로 추가했습니다`, more at once → `{name}님 외 {n}명을 대화상대로 추가했습니다`, an organisation's people → `{unit}을(를) 대화상대로 추가했습니다`, the particle the name's last sound takes; the
   picker's field that finds them, organisations and supervisors among them → 대화상대, 이름·조직·감독관으로 찾기. Never 초대, which is the link that makes an account,

@@ -2,7 +2,7 @@ import { markWords, MEDIA_LABELS, MEDIA_MARKS, VOICE_MARK } from "#shared/text-m
 import { PAGING, POLL_INTERVAL_MS, ROUND_FIGURES_AGAIN_MS, ROUND_FIGURES_AT_ONCE, ROUND_FIGURES_UNTIL_MS } from "#shared/config";
 import { chatAgent } from "#shared/agent-names";
 import { onScopeDispose } from "vue";
-import { agentRowName, otherAnswererOf, defaultAnswererName } from "./agents";
+import { agentNameLabel, agentRowName, bmoLabel, otherAnswererOf, defaultAnswererName } from "./agents";
 import { agentKey, avatarFor, hueOf, pictureMark } from "./avatars";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { runKey } from "./events";
@@ -39,6 +39,7 @@ import type { CopyItem } from "./room-copy";
 import type { RunState } from "./events";
 import type { PickedFile } from "./attachments";
 import type { OutboxItem, OutboxState } from "./outbox";
+import type { Typist } from "./presence";
 import type { Translate } from "#shared/wording";
 
 // Which side of the conversation a row stands on.
@@ -1566,6 +1567,23 @@ export function botAvatar(messages: readonly ArchivedMessage[], avatars: AvatarI
   const said = lastAnswer(messages.filter((message) => (message.voicedBy ?? message.speaker ?? answerer) === answerer));
 
   return said === undefined ? agentAvatar(avatars, defaultAnswererName()) : faceOf(said, avatars);
+}
+
+// The agents whose turns are running in this room, as the typing picture draws them beside the people writing: each
+// under the name and face its answer wears in this room, the default answerer's its own and any other supervisor's
+// from its catalogue row and its face. A listening window is no turn and stands no typist.
+export function runningTypists(runs: readonly RunState[], messages: readonly ArchivedMessage[], avatars: AvatarIndex, t: Translate): Typist[] {
+  return runs
+    .filter((run) => run.listening === undefined)
+    .map((run) => {
+      const other = otherAnswererOf(run.speaker);
+
+      return {
+        key: runFeedKey(run),
+        name: other === undefined ? bmoLabel() : agentNameLabel(t, { name: other.name }),
+        face: other === undefined ? botAvatar(messages, avatars) : agentAvatar(avatars, other.name)
+      };
+    });
 }
 
 // The key a room's row stands under for its whole life, one to a speaker: two supervisors' turns can

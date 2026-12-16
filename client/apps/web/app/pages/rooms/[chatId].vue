@@ -387,12 +387,12 @@
         </Transition>
       </div>
 
-      <!-- Who else is writing here, floating in a band of its own over the input bar, or at the conversation's foot for a
-           reader with no box; the owner's own chat has nobody else to write in it (docs/web.md, 「Presence and typing」,
-           the room's typing picture). -->
+      <!-- Who else is writing here, and the agents answering a turn, floating in a band of its own over the input bar,
+           or at the conversation's foot for a reader with no box (docs/web.md, 「Presence and typing」, the room's
+           typing picture). -->
       <RoomTypingPicture
-        v-if="!ownersOwnChat"
         :chat-id="chatId"
+        :agents="agentTypists"
         class="absolute inset-x-0 z-20 h-(--room-typing) pe-(--feed-gutter)"
         :style="{ bottom: 'calc(var(--room-foot) + var(--bmo-foot-lift, 0px))' }"
         @standing="typingStanding = $event"
@@ -562,6 +562,7 @@ import {
   pendingItems,
   runItem,
   runPlace,
+  runningTypists,
   senderRuns,
   turnAnswer,
   useRoomFeed,
@@ -1044,14 +1045,12 @@ const listeningWindow = useRoomWindow(chatId, () => group.value);
 // Asking a worker a question remains available in the owner room.
 // The room the signed-in person's job questions are answered in: the owner's chat, or their own private room.
 const questionsHere = computed<boolean>(() => owner.value.questionRoom === chatId);
-// The owner's own private chat, where nobody but him and his BMO writes.
-const ownersOwnChat = computed<boolean>(() => (owner.value.chatId ?? control.value?.ownerChatId ?? null) === chatId);
 // Whether the room's typing picture stands, its fade out included, as the picture tells it.
 const typingStanding = ref(false);
 // The height of the band the room's typing picture floats in: the picture's room while it stands and none otherwise,
-// so the conversation's end stands as far above the input bar in every room as in the owner's own chat, where nobody
-// else writes (docs/web.md, 「Presence and typing」).
-const typingBand = computed<number>(() => (!ownersOwnChat.value && typingStanding.value ? TYPING_BAND_PX : 0));
+// so the conversation's end stands as far above the input bar as the picture needs (docs/web.md, 「Presence and
+// typing」).
+const typingBand = computed<number>(() => (typingStanding.value ? TYPING_BAND_PX : 0));
 // The reader's own writing in the box, told to the room's other readers (docs/web.md, 「Presence and typing」).
 const typingTeller = useTypingTeller(chatId, writable);
 
@@ -1359,6 +1358,9 @@ useBackClose(selecting, () => stopSelecting());
 
 // What the row waiting on the chat agent wears: the picture the chat agent's own answer will wear in this room.
 const botFace = computed(() => botAvatar(roomFeed.messages.value, avatars.value));
+
+// The agents answering a running turn, as the typing picture draws them among the people writing.
+const agentTypists = computed(() => runningTypists(runs.value, roomFeed.messages.value, avatars.value, t));
 
 // The name and face the listening row wears: the default answerer's are the ones its answer will wear
 // in this room; any other supervisor's are its own, the label the agents table gives it and the face its

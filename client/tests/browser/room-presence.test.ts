@@ -18,8 +18,8 @@ import type { Browser, BrowserContext, Page } from "playwright-core";
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "room-presence", password: "fixture-password-3124" };
-// A group room of the harness, and another the sidebar lists beside it; the owner's own chat stands no typing picture,
-// since nobody else writes there.
+// A group room of the harness, and another the sidebar lists beside it; the owner's own chat stands a typing
+// picture too, where its agents answering a turn write.
 const CHAT = 44;
 const OTHER_CHAT = 45;
 const PEOPLE = [7701, 7702, 7703, 7704, 7705].map((person, at) => ({ person, name: `agent-${"bcdef"[at]}` }));
