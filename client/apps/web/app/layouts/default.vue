@@ -231,7 +231,7 @@ import { useVisibleShell } from "~/domain/overlay";
 import { useRoomList, useRoomReading } from "~/domain/room-list";
 import { useRoomsPresent } from "~/domain/presence";
 import { useConsoleFeatures } from "~/domain/console-features";
-import { useConsoleScreens } from "~/domain/console-screens";
+import { screenAt, useConsoleScreens } from "~/domain/console-screens";
 import { featuredScreens, namedWhenFolded, roomItems, SCREENS, screensWithBundles, sectionItems } from "~/domain/screens";
 import { namedBy, withReadNames } from "~/domain/own-screen-names";
 import { useReadScreenNames } from "~/domain/own-screen-readings";
@@ -252,6 +252,11 @@ import type { ReadNameSection } from "~/domain/own-screen-names";
 const titleBarTarget = useTitleBarTarget();
 
 const route = useRoute();
+const router = useRouter();
+// The screens units bring take their manifest's own name and icon; the console's own screens stand as they are
+// (docs/web.md, 「Screens a unit brings」). The sidebar stands them in its sections, and the user menu those
+// the reader's role places in it (「Sidebar」).
+const bundles = useConsoleScreens();
 // The console's bar, offered to every screen a unit brings.
 provideConsoleTitleBar();
 provideConsolePeople();
@@ -313,6 +318,11 @@ provideConsoleSidePanel(
     questionsUnfolded.value = true;
     todoOpen.value = false;
     if (route.path !== room) void navigateTo(room);
+  },
+  () => {
+    const path = router.currentRoute.value.path;
+
+    return screenAt(bundles.value, path)?.name ?? path;
   }
 );
 
@@ -325,10 +335,6 @@ onMounted(() => nextTick(openAskedTodo));
 // The desktop app the console runs in, where it does (docs/web.md, 「The desktop app's window」).
 const desktopApp = useDesktopApp();
 const sidebarFolded = ref(false);
-// The screens units bring take their manifest's own name and icon; the console's own screens stand as they are
-// (docs/web.md, 「Screens a unit brings」). The sidebar stands them in its sections, and the user menu those
-// the reader's role places in it (「Sidebar」).
-const bundles = useConsoleScreens();
 // The console's own screens stand as the deployment's features leave them (docs/web.md, 「The console's features」).
 // The list is followed as it stands, so a login's screens, read as it signs in while this shell already stands,
 // stand in the sidebar, the search and the user menu at once (docs/web.md, 「Access」).

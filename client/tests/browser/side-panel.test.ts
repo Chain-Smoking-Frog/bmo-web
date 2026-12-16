@@ -391,6 +391,76 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
         await context.close();
       }
     }, 120_000);
+
+    test(`keeps each screen's chosen lent tab across a reload and a move to another screen, ${one.width}px wide`, async () => {
+      const context = await open(one.width, one.height);
+
+      try {
+        const page = await context.newPage();
+
+        const shown = async (wanted: string): Promise<void> => {
+          await page.waitForFunction(
+            (name) => {
+              const tabs = [...document.querySelectorAll('[role="tab"][aria-selected="true"]')]
+                .filter((tab) => (tab as HTMLElement).offsetParent !== null)
+                .map((tab) => (tab.textContent ?? "").trim())
+                .filter((text) => text === "own" || text === "other");
+
+              return tabs.length === 1 && tabs[0] === name;
+            },
+            wanted,
+            { timeout: 20_000 }
+          );
+        };
+
+        const showPanel = async (): Promise<void> => {
+          if (one.width >= 1280) return;
+          if ((await page.locator('[role="dialog"][data-state="open"]').count()) > 0) return;
+
+          const bell = page.locator("[data-notice-count]").first();
+
+          await bell.waitFor({ state: "visible", timeout: 20_000 });
+          await page.waitForFunction(() => document.querySelector("[data-notice-count]")?.getAttribute("aria-label")?.endsWith("· 1") ?? false, null, { timeout: 20_000 });
+          await bell.click();
+          await page.locator('[role="dialog"][data-state="open"]').waitFor({ state: "visible", timeout: 20_000 });
+        };
+
+        const moveTo = async (screen: string): Promise<void> => {
+          await page.evaluate(`void document.querySelector("#__nuxt").__vue_app__.config.globalProperties.$router.push({ path: "/${screen}", query: { tabs: "on" } })`);
+          await page.locator(`[data-screen="${screen}"]`).waitFor({ state: "visible", timeout: 30_000 });
+        };
+
+        await page.goto(`${origin}/screen-a?tabs=on`, { waitUntil: "load" });
+        await stood(page);
+        await page.locator('[data-screen="screen-a"]').waitFor({ state: "visible", timeout: 30_000 });
+        await showPanel();
+        await shown("own");
+
+        const other = page.locator('[role="tab"]:visible', { hasText: "other" }).last();
+
+        await other.waitFor({ state: "visible", timeout: 20_000 });
+        await other.click();
+        await shown("other");
+
+        await page.reload({ waitUntil: "load" });
+        await stood(page);
+        await page.locator('[data-screen="screen-a"]').waitFor({ state: "visible", timeout: 30_000 });
+        await showPanel();
+        await shown("other");
+
+        await moveTo("screen-b");
+        await page.locator('[data-screen="screen-a"]').waitFor({ state: "detached", timeout: 30_000 });
+        await showPanel();
+        await shown("own");
+
+        await moveTo("screen-a");
+        await page.locator('[data-screen="screen-b"]').waitFor({ state: "detached", timeout: 30_000 });
+        await showPanel();
+        await shown("other");
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
   }
 
   for (const one of CASES) {

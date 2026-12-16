@@ -29,7 +29,7 @@ function tabs(): LentSideTab[] {
 }
 
 // The offer as a screen under the layout reads it, with the reveals it made counted.
-async function offered(questions?: () => void): Promise<{ offer: ConsoleSidePanelOffer; revealed: () => number }> {
+async function offered(questions?: () => void, screenOf?: () => string): Promise<{ offer: ConsoleSidePanelOffer; revealed: () => number }> {
   let revealed = 0;
   let offer: ConsoleSidePanelOffer | undefined;
   const screen = defineComponent({
@@ -41,7 +41,7 @@ async function offered(questions?: () => void): Promise<{ offer: ConsoleSidePane
   });
   const layout = defineComponent({
     setup() {
-      provideConsoleSidePanel(() => revealed++, questions);
+      provideConsoleSidePanel(() => revealed++, questions, screenOf);
 
       return () => h(screen);
     }
@@ -92,6 +92,42 @@ describe("the side panel lent to a screen", () => {
     release();
   });
 
+  test("each screen remembers the lent tab it chose, and another lending the same tabs opens the first", async () => {
+    let screen = "screen-a";
+    const { offer } = await offered(undefined, () => screen);
+    const shown = useLentTab();
+
+    const releaseA = offer.lend(tabs);
+
+    expect(shown.value).toBe("overview");
+    shown.value = "notices";
+    expect(shown.value).toBe("notices");
+    expect(shareInLent()).toBe(true);
+    expect(useLentSharing().value).toBe(true);
+    releaseA();
+
+    screen = "screen-b";
+    const releaseB = offer.lend(tabs);
+
+    expect(useLentSharing().value).toBe(false);
+    expect(shown.value).toBe("overview");
+    offer.choose("artifacts");
+    expect(shown.value).toBe("artifacts");
+    releaseB();
+
+    screen = "screen-a";
+    const backA = offer.lend(tabs);
+
+    expect(shown.value).toBe("notices");
+    backA();
+
+    screen = "screen-b";
+    const backB = offer.lend(tabs);
+
+    expect(shown.value).toBe("artifacts");
+    backB();
+  });
+
   test("a share opened goes to the tab that reads shares, and choosing a tab leaves it", async () => {
     const { offer } = await offered();
 
@@ -118,8 +154,13 @@ describe("the side panel lent to a screen", () => {
   });
 
   test("both layouts offer the panel, and the panel draws lent tabs in place of its own", async () => {
-    expect(await read("app/layouts/default.vue")).toContain("provideConsoleSidePanel(");
-    expect(await read("app/layouts/member.vue")).toContain("provideConsoleSidePanel(");
+    const admin = await read("app/layouts/default.vue");
+    const member = await read("app/layouts/member.vue");
+
+    expect(admin).toContain("provideConsoleSidePanel(");
+    expect(admin).toContain("screenAt(bundles.value, path)?.name ?? path");
+    expect(member).toContain("provideConsoleSidePanel(");
+    expect(member).toContain("screenAt(bundles.value, path)?.name ?? path");
 
     const panel = await read("app/components/SidePanel.vue");
 

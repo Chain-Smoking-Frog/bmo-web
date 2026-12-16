@@ -121,7 +121,7 @@ import { SCREEN_FRAME, useNarrow } from "bmo-ui/app/domain/screen";
 import { useVisibleShell } from "~/domain/overlay";
 import { useRoomList, useRoomReading } from "~/domain/room-list";
 import { useRoomsPresent } from "~/domain/presence";
-import { useConsoleScreens } from "~/domain/console-screens";
+import { screenAt, useConsoleScreens } from "~/domain/console-screens";
 import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { featuredScreens, memberListsScreen, namedWhenFolded, roomItems, screensWithBundles, sectionItems } from "~/domain/screens";
 import { namedBy, withReadNames } from "~/domain/own-screen-names";
@@ -154,17 +154,27 @@ useShareLinksInSide(() => {
 // The side panel lent to a screen a unit brings: a tab it chooses is shown unfolded beside the page or in the drawer.
 // A member answers no questions here, so the offer carries no way to them.
 const sideLayout = useTodoPanelLayout();
+const route = useRoute();
+const router = useRouter();
+// The screens units bring, read for the panel's per-screen choice and the sidebar.
+const bundles = useConsoleScreens();
 
-provideConsoleSidePanel(() => {
-  sideLayout.setCollapsed(false);
-  if (!asideShown.value) todoOpen.value = true;
-});
+provideConsoleSidePanel(
+  () => {
+    sideLayout.setCollapsed(false);
+    if (!asideShown.value) todoOpen.value = true;
+  },
+  undefined,
+  () => {
+    const path = router.currentRoute.value.path;
+
+    return screenAt(bundles.value, path)?.name ?? path;
+  }
+);
 
 const shell = SCREEN_FRAME;
 
 useVisibleShell();
-
-const route = useRoute();
 
 // An address naming a TODO item opens that item here as in the administrator's shell, in the drawer on a narrow screen.
 const askedTodo = useAskedTodo();
@@ -208,7 +218,6 @@ const roomEntries = computed<NavigationMenuItem[]>(() => roomItems(t, rooms.valu
 // The screens this reader may open: the console's own whose section their permission reads, and the screens units
 // bring whose manifest opens to them (docs/web.md, 「Access」). A screen unit-brought and not one of the console's
 // own list stands by its manifest's role alone.
-const bundles = useConsoleScreens();
 const features = useConsoleFeatures();
 const access = useSectionAccess();
 const accessReady = useSectionAccessReady();

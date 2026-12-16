@@ -1543,7 +1543,7 @@ const Screen = defineComponent({
     const ticks = ref(0);
     const offered = inject("bmo-console-title-bar", null) !== null;
     // Asked for rows, the screen lends the side panel a tab that holds the console's job queue rows; asked for
-    // \`tabs=on\`, a tab of its own ahead of it that holds none.
+    // \`tabs=on\`, two tabs of its own ahead of it that hold none, the first one \`own\`.
     const listed = new URLSearchParams(window.location.search).get("rows");
     const own = new URLSearchParams(window.location.search).get("tabs") === "on";
     const rows = inject("bmo-console-todo-rows", null);
@@ -1554,7 +1554,10 @@ const Screen = defineComponent({
     onMounted(() => {
       const lent = [];
 
-      if (own) lent.push({ value: "own", label: "own", icon: "i-material-symbols-widgets", component: defineComponent(() => () => h("p", "own tab")) });
+      if (own) {
+        lent.push({ value: "own", label: "own", icon: "i-material-symbols-widgets", component: defineComponent(() => () => h("p", "own tab")) });
+        lent.push({ value: "other", label: "other", icon: "i-material-symbols-widgets", component: defineComponent(() => () => h("p", "other tab")) });
+      }
       if (listed !== null) {
         lent.push({ value: "rows", label: "rows", icon: "i-material-symbols-widgets", component: rows.component, props: { items: listed.split(",").map(Number) } });
       }

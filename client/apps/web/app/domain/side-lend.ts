@@ -35,10 +35,51 @@ export const SIDE_PLACE: InjectionKey<"aside" | "drawer"> = Symbol("side-place")
 
 // The tabs lent by the screen standing now, none while no screen lends any; one set at a time, the last lent.
 const lender = shallowRef<(() => LentSideTab[]) | null>(null);
-// The lent tab shown, kept across screens that lend a tab of the same value.
+// The lent tab shown, kept per screen in this browser, as the console panel's own tab is kept.
+const LENT_TAB_KEY = "bmo-web.lent-side-tab";
+// The scope of a screen that names none of its own, as a test's layout does.
+const DEFAULT_SCREEN = "";
 const chosen = shallowRef<string | null>(null);
 // Whether the lent sharing tab shows the share page a link opened rather than its own list.
 const sharing = shallowRef(false);
+// The choices each screen left on its lent tabs, kept in memory and in the browser it chose them in.
+const choices = new Map<string, string>();
+let choicesRead = false;
+let lenderScreen: string | null = null;
+
+function readChoices(): void {
+  if (choicesRead || !import.meta.client) return;
+
+  choicesRead = true;
+
+  try {
+    const raw = window.localStorage.getItem(LENT_TAB_KEY);
+
+    if (raw === null) return;
+
+    const held: unknown = JSON.parse(raw);
+
+    if (held === null || typeof held !== "object" || Array.isArray(held)) return;
+
+    for (const [screen, value] of Object.entries(held as Record<string, unknown>)) {
+      if (typeof value === "string") choices.set(screen, value);
+    }
+  } catch {
+    // A browser that refuses storage keeps each choice in memory for this visit.
+  }
+}
+
+function rememberChoice(screen: string, value: string): void {
+  choices.set(screen, value);
+
+  if (!import.meta.client) return;
+
+  try {
+    window.localStorage.setItem(LENT_TAB_KEY, JSON.stringify(Object.fromEntries(choices)));
+  } catch {
+    // A browser that refuses storage still keeps the choice for this visit.
+  }
+}
 
 /** The tabs lent now, `null` while no screen lends any. */
 export function useLentTabs(): ComputedRef<LentSideTab[] | null> {
@@ -63,6 +104,7 @@ export function useLentTab() {
     },
     set: (next) => {
       chosen.value = next;
+      if (next !== null) rememberChoice(lenderScreen ?? DEFAULT_SCREEN, next);
       sharing.value = false;
     }
   });
@@ -87,18 +129,29 @@ export function shareInLent(): boolean {
 }
 
 /** Offers the side panel to every screen under the layout. `reveal` shows the panel wherever it stands: unfolded
- *  beside the page, or its drawer opened on a narrow screen. */
-export function provideConsoleSidePanel(reveal: () => void, openQuestions?: () => void): void {
+ *  beside the page, or its drawer opened on a narrow screen. `screenOf` names the screen standing now, whose choice
+ *  is kept apart from every other screen's. */
+export function provideConsoleSidePanel(reveal: () => void, openQuestions?: () => void, screenOf?: () => string): void {
   provide<ConsoleSidePanelOffer>(CONSOLE_SIDE_PANEL, {
     lend: (tabs) => {
+      const screen = screenOf?.() ?? DEFAULT_SCREEN;
+
+      readChoices();
+      if (lenderScreen !== screen) sharing.value = false;
+      lenderScreen = screen;
+      chosen.value = choices.get(screen) ?? null;
       lender.value = tabs;
 
       return () => {
-        if (lender.value === tabs) lender.value = null;
+        if (lender.value === tabs) {
+          lender.value = null;
+          lenderScreen = null;
+        }
       };
     },
     choose: (value) => {
       chosen.value = value;
+      rememberChoice(lenderScreen ?? DEFAULT_SCREEN, value);
       sharing.value = false;
       reveal();
     },
