@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { checkoutOf, roleViewsOf, runPlace, slotRunsOf, supervisorRooms } from "../../../apps/web/server/utils/agent-list";
+import { checkoutOf, roleViewsOf, runPlace, slotRunsOf } from "../../../apps/web/server/utils/agent-list";
 import { catalogueEntry } from "../../support/catalogue";
 
 // The agent list's untyped parts, read as the agency's `docs/api.md` states them (docs/boundary.md, 「Gaps the console
@@ -62,27 +62,5 @@ describe("where a run works", () => {
   test("or the folder's last part where the path is no repository's", () => {
     expect(runPlace("/tmp/scratch/loose/", repositories)).toBe("loose");
     expect(runPlace(null, repositories)).toBe(wording("agents.label.run_no_place"));
-  });
-});
-
-describe("a supervisor's rooms", () => {
-  test("are the rooms the receiver names for it, each once, the default answerer's naming none among them", () => {
-    const rooms = supervisorRooms(new Map([["agent-a", [{ id: -1 }, { id: -1 }, { id: -4 }]], ["agent-b", [{ id: -2 }]]]), new Map());
-
-    expect(rooms.get("agent-a")).toEqual([{ chatId: -1, lastAt: null }, { chatId: -4, lastAt: null }]);
-    expect(rooms.get("agent-b")).toEqual([{ chatId: -2, lastAt: null }]);
-  });
-
-  test("each stands at the second its last run there began, and a room its turns went into that no longer names it is not its own", () => {
-    const rooms = supervisorRooms(
-      new Map([["agent-a", [{ id: 42 }, { id: -1 }]], ["agent-b", [{ id: -3 }]]]),
-      new Map([
-        ["agent-a", [{ roomId: 42, lastStartedAt: 1_700_000_005_500 }, { roomId: -1, lastStartedAt: 1_700_000_000_000 }]],
-        ["agent-b", [{ roomId: -2, lastStartedAt: 1_700_000_009_000 }]]
-      ])
-    );
-
-    expect(rooms.get("agent-a")).toEqual([{ chatId: 42, lastAt: 1_700_000_005 }, { chatId: -1, lastAt: 1_700_000_000 }]);
-    expect(rooms.get("agent-b")).toEqual([{ chatId: -3, lastAt: null }]);
   });
 });

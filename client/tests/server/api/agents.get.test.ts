@@ -8,14 +8,13 @@ import { scratchWebDatabase } from "../../support/web-database";
 
 import type { AgentList } from "../../../apps/web/shared/types";
 
-// The agent list as the agency answers it: its supervisors with the rooms the receiver names for each, its roles with the runs
+// The agent list as the agency answers it: its supervisors, its roles with the runs
 // their slots hold now, its repositories with their checkouts, and the line a job goes out on. An agency that does not
 // answer leaves the list empty and says so. The gate order is the gate unit's, which is not split, so none stands
 // beside the list; the supervisor the receiver's default answerer setting names does. Of the supervisors only the
 // reader's own stand, and of the role agents with their runs and the repositories the reader's own alone, one filed
-// under no account being nobody's, and under a supervisor only the rooms the reader's room list holds (docs/web.md,
-// 「Access」): the reader here is the administrator, whose own account the supervisor agent-a stands under, and
-// account 5 is another person's.
+// under no account being nobody's: the reader here is the administrator, whose own account the supervisor agent-a
+// stands under, and account 5 is another person's.
 
 // Room reach reads the rooms an account left from the console's own tables.
 await scratchWebDatabase();
@@ -178,7 +177,8 @@ describe("the agent list", () => {
       ["repo-a", "repository"],
       ["repo-u", "repository"]
     ]);
-    expect(list.agents[0]).toMatchObject({ label: "Agent A", defaultAnswerer: true, provider: "codex", model: "model-a", sessions: [{ chatId: 42, lastAt: 1_700_000_005 }, { chatId: -7, lastAt: null }] });
+    expect(list.agents[0]).toMatchObject({ label: "Agent A", defaultAnswerer: true, provider: "codex", model: "model-a" });
+    expect(list.agents[0]).not.toHaveProperty("sessions");
     expect(list.agents[1]).toMatchObject({ running: 1, model: "model-a", effort: "high", runs: [{ role: "worker", path: "/srv/repo-a", source: "job", since: 1_000, agent: "worker-01", roomId: -7 }] });
     expect(list.agents[1]?.runs).toHaveLength(1);
     // A project's seat, run and wait count on none of the role's figures.

@@ -1924,8 +1924,6 @@ export interface AgentSummary {
   sessionScope: "agent" | "room" | null;
   turnShape: "window" | "pieces" | null;
   defaultAnswerer: boolean;
-  // The rooms a supervisor's sessions hold, each with the moment its log last took a line there where that is known.
-  sessions?: { chatId: number; lastAt: number | null }[];
   // A supervisor's road, or the provider a role's next run goes out on with the model and effort its roads name there,
   // and why a role's runs wait; each null where the agency names none.
   provider: string | null;
