@@ -9,23 +9,27 @@ import KO from "../fixtures/browser/flight-meta.test.ko.json";
 // A sent message rises out of the input bar as one block: its ground, its words and its meta line,
 // laid out from the first frame as the bubble stands on arrival and only moved (docs/web.md, 「What
 // arrives comes in at the end」). The bubble below is laid as the room lays a short message — the
-// meta line laid over the bubble's trailing foot — and flown by the flight the console ships; the
-// browser says where the line stood on every frame and how often the page was laid out while it flew.
+// meta line standing on the blank kept beside its last line — and flown by the flight the console
+// ships; the browser says where the line stood on every frame, that it covered no letter, and how
+// often the page was laid out while it flew.
 
 const ready = touchReady();
 const built = ready ? await Bun.build({ entrypoints: [new URL("../../apps/web/app/domain/flight.ts", import.meta.url).pathname], target: "browser" }) : null;
 const script = built === null ? "" : (await Promise.all(built.outputs.map((output) => output.text()))).join("\n");
+const fitBuilt = ready ? await Bun.build({ entrypoints: [new URL("../../apps/web/app/domain/bubble-fit.ts", import.meta.url).pathname], target: "browser" }) : null;
+const fitScript = fitBuilt === null ? "" : (await Promise.all(fitBuilt.outputs.map((output) => output.text()))).join("\n");
 
 const ROOM = 52;
 const fixture = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
   <style>
     :root { --spacing: 0.25rem; --chat-meta-gap: 4px; --chat-meta-line: 20px; }
     body { margin: 0; font: 16px/24px monospace; }
-    [data-bubble] { display: inline-block; max-width: 240px; background: #d1f4e6; border-radius: 16px; }
+    [data-bubble] { display: inline-block; width: fit-content; max-width: 240px; background: #d1f4e6; border-radius: 16px; }
     .body { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; padding: 8px 12px; }
     [data-words] { min-width: 0; max-width: 100%; flex-grow: 1; }
     p { margin: 0; white-space: pre-wrap; }
     [data-meta] { position: absolute; right: 12px; bottom: 8px; width: ${ROOM}px; height: 20px; background: #888; }
+    [data-meta-reserve]::before { content: ""; float: inline-end; width: var(--chat-meta-reserve-width); height: var(--chat-meta-reserve-height); shape-outside: polygon(0px var(--chat-meta-reserve-top), 100% var(--chat-meta-reserve-top), 100% 100%, 0px 100%); }
     ${KO.line_32}${KO.line_39}`;
 
 interface Flown {
@@ -36,6 +40,11 @@ interface Flown {
   corner: { right: number; bottom: number };
   // Whether the copy stood exactly on the ground, frame by frame.
   together: boolean[];
+  // Whether any letter line box overlapped the meta line, frame by frame and on arrival.
+  flyingClear: boolean[];
+  landedOverlap: number;
+  // Whether the words carry the reservation hook on arrival.
+  reserved: boolean;
   // Where the flight was put.
   host: boolean;
 }
@@ -55,7 +64,14 @@ beforeAll(async () => {
   await cdp.send("Performance.enable");
   await page.setContent(fixture);
   await page.addScriptTag({ type: "module", content: `${script}\nwindow.flight = { riseOutOf };` });
-  await page.waitForFunction(() => "flight" in window);
+  await page.addScriptTag({ type: "module", content: `${fitScript}\nwindow.fit = { fitBubbles };` });
+  await page.waitForFunction(() => "flight" in window && "fit" in window);
+  // The bubble is fitted before the flight's own layouts are counted, as the room lays it before a send.
+  await page.evaluate(() => {
+    const scope: Window & { fit?: { fitBubbles: (bubbles: HTMLElement[]) => void } } = window;
+
+    scope.fit!.fitBubbles([document.querySelector<HTMLElement>("[data-bubble]")!]);
+  });
 }, BROWSER_HOOK_MS);
 
 afterAll(async () => {
@@ -79,7 +95,33 @@ async function fly(): Promise<Flown> {
       x: Math.round(meta.getBoundingClientRect().left - box.getBoundingClientRect().left),
       y: Math.round(meta.getBoundingClientRect().top - box.getBoundingClientRect().top)
     });
-    const flown: Omit<Flown, "landed" | "corner"> = { flying: [], together: [], host: false };
+    const overlaps = (root: Element): number => {
+      const body = root.querySelector("[data-words]")!;
+      const meta = root.querySelector("[data-meta]")!.getBoundingClientRect();
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      let count = 0;
+
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        const range = document.createRange();
+
+        range.selectNodeContents(node);
+
+        for (const line of range.getClientRects()) {
+          if (
+            line.width > 0 &&
+            line.right > meta.left + 0.5 &&
+            line.left < meta.right - 0.5 &&
+            line.bottom > meta.top + 0.5 &&
+            line.top < meta.bottom - 0.5
+          ) {
+            count += 1;
+          }
+        }
+      }
+
+      return count;
+    };
+    const flown: Omit<Flown, "landed" | "corner" | "landedOverlap" | "reserved"> = { flying: [], together: [], flyingClear: [], host: false };
     let watching = true;
 
     const watch = (): void => {
@@ -92,6 +134,7 @@ async function fly(): Promise<Flown> {
 
         flown.flying.push(at(contents.querySelector("[data-meta]")!, contents));
         flown.together.push(one.left === other.left && one.top === other.top && one.width === other.width && one.height === other.height);
+        flown.flyingClear.push(overlaps(contents) === 0);
         flown.host ||= contents.parentElement?.hasAttribute("data-flight-host") === true;
       }
 
@@ -110,7 +153,9 @@ async function fly(): Promise<Flown> {
     return {
       ...flown,
       landed: at(bubble.querySelector("[data-meta]")!, bubble),
-      corner: { right: Math.round(landedBox.right - landedMeta.right), bottom: Math.round(landedBox.bottom - landedMeta.bottom) }
+      corner: { right: Math.round(landedBox.right - landedMeta.right), bottom: Math.round(landedBox.bottom - landedMeta.bottom) },
+      landedOverlap: overlaps(bubble),
+      reserved: bubble.querySelector("[data-words]")!.hasAttribute("data-meta-reserve")
     };
   });
 }
@@ -134,6 +179,9 @@ describe.skipIf(!ready)("a sent message's flight in Chromium", () => {
     }
 
     expect(flown.together.every(Boolean)).toBe(true);
+    expect(flown.reserved).toBe(true);
+    expect(flown.flyingClear.every(Boolean)).toBe(true);
+    expect(flown.landedOverlap).toBe(0);
     // The flight is laid out as it is put down and as it is taken away, and moved by transform alone in
     // between, however many frames it runs.
     expect(laidOut).toBeLessThanOrEqual(3);

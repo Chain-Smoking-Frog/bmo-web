@@ -14,6 +14,7 @@ import type { TelegramFragment } from "../../../apps/web/app/domain/telegram-fra
 // which slots a row hands it are what a rendered screen would not name, so the rule is read off the file.
 
 const source = await Bun.file(new URL("../../../apps/web/app/components/RoomMessage.vue", import.meta.url)).text();
+const fit = await Bun.file(new URL("../../../apps/web/app/domain/bubble-fit.ts", import.meta.url)).text();
 const template = source.slice(0, source.indexOf("<script"));
 
 // The one element the mark stands in, with its attributes and nothing of what it holds.
@@ -134,8 +135,16 @@ describe("a voice bubble", () => {
     expect(source).toContain('class="min-w-0 flex-1"');
   });
 
-  test("keeps the meta line clear at the last player's trailing end, and lays no blank for it in the flow", () => {
+  test("keeps the meta line clear at the last player's trailing end, and reserves a blank beside the last line for it", () => {
     expect(source).toContain(':trail-room="playerLast && index === filed.length - 1 ? metaWidth : null"');
+    expect(source).toContain("[data-meta-reserve]::before");
+    expect(source).toContain("--chat-meta-reserve-width");
+    expect(source).toContain("--chat-meta-reserve-top");
+    expect(source).toContain("--chat-meta-reserve-height");
+    expect(source).toContain("shape-outside: polygon(");
+    expect(fit).toContain('const RESERVED_TARGETS = "[data-words]:not([data-name]), [data-transcript], [data-voice-failed]";');
+    expect(template).toContain("data-transcript");
+    expect(template).toContain("data-voice-failed");
     expect(template).not.toContain("after-words");
     expect(template).not.toContain("data-meta-room");
     expect(source).not.toContain("--chat-meta-room");

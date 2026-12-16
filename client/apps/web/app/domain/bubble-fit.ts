@@ -81,6 +81,8 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
   const plan: BubblePlan = { bubble, reservations: [], width: null, limit: Number.POSITIVE_INFINITY, remeasure: null };
   let wordsReservation: Reservation | null = null;
   const meta = bubble.querySelector<HTMLElement>("[data-meta]");
+  const words = bubble.querySelector<HTMLElement>("[data-words]:not([data-name])");
+  const bare = fitted && words !== null ? widestLine(bubble) : null;
 
   if (meta !== null && !meta.hasAttribute("data-meta-over")) {
     const metaBox = meta.getBoundingClientRect();
@@ -88,8 +90,19 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
     if (metaBox.width > 0 && metaBox.height > 0) {
       for (const target of bubble.querySelectorAll<HTMLElement>(RESERVED_TARGETS)) {
         const targetBox = target.getBoundingClientRect();
+        let standing = metaBox;
 
-        if (!letterBoxes(target).some((line) => overlaps(line, metaBox))) {
+        // A fitted bubble is about to stand at its bare width, which narrows it and moves the meta line
+        // with its trailing edge, so the overlap is read at the width it will take.
+        if (bare !== null && target === words) {
+          const current = bubble.getBoundingClientRect().width;
+          const width = Math.ceil(bare);
+          const delta = (Math.abs(width - current) < 1 ? current : width) - current;
+
+          standing = new DOMRect(metaBox.left + delta, metaBox.top, metaBox.width, metaBox.height);
+        }
+
+        if (!letterBoxes(target).some((line) => overlaps(line, standing))) {
           continue;
         }
 
@@ -102,7 +115,7 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
 
         plan.reservations.push(reservation);
 
-        if (target.matches("[data-words]:not([data-name])")) {
+        if (target === words) {
           wordsReservation = reservation;
         }
       }
@@ -113,8 +126,6 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
     return plan;
   }
 
-  const words = bubble.querySelector<HTMLElement>("[data-words]:not([data-name])");
-
   if (words === null) {
     return plan;
   }
@@ -122,8 +133,6 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
   const reserve = wordsReservation === null ? null : { width: wordsReservation.width, top: wordsReservation.top };
 
   if (reserve === null) {
-    const bare = widestLine(bubble);
-
     if (bare === null) {
       return plan;
     }

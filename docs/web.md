@@ -4996,9 +4996,10 @@ Four bounds keep it from growing forever.
   bubble as wide as the longest line they actually stand on — a line of
   the words, the sender's name and the quote — never as wide as the room it could have taken, so no blank stands at the trailing side of
   a wrapped bubble.
-  - The overlay meta line stands over the bubble's trailing foot without a line of its own (「메타 줄」): it
-    takes no room in the flow and changes no line break or height, but the bubble is never narrower than the
-    meta line, which therefore stands inside the bubble's box.
+  - The meta line stands at the bubble's trailing foot on a blank kept beside its last line (「메타 줄」): the
+    bubble's width includes that blank beside the last line, so the words keep their lines and height and the
+    meta line stands inside the bubble's box. Only where the room caps the bubble at its widest does the last
+    line shorten to leave the blank clear, and the meta line never takes a row or a line break of its own.
   - Each line wraps where it wrapped before; only the empty room past the longest line is taken away.
   - A bubble holding anything but words under its head — a picture, a link card, a
     secret request's card, a file, a running turn — keeps the width its contents ask
@@ -5034,7 +5035,7 @@ Four bounds keep it from growing forever.
   | Bubble's widest | under 640px the row less its own photo column and the choosing column; from 640px the row less both photo columns, and at most three quarters of the row less one | 430px |
   | Name to what follows it | 4px | 4px |
   | Name colour | one of eight theme colours — red, orange, amber, emerald, teal, sky, violet, pink — at the 700 step in the light theme and the 400 step in the dark, chosen by the sender's number, so a person, an agent included, wears one colour in every room | a colour per person |
-  | Meta line | 14px letters on a 20px line, muted, tabular figures, 4px between its parts, laid over the bubble's trailing foot | 13px |
+  | Meta line | 14px letters on a 20px line, muted, tabular figures, 4px between its parts, at the bubble's trailing foot on a blank kept beside its last line | 13px |
   | The owner's ground | one token, `--chat-mine`, its tail the same token: the account's palette's own ground for the screen mode (「Palettes」) — under 청록 a dark teal, `#17504f`, in the dark mode and a light teal, `#d8f3f3`, in the light | green |
   | Everyone else's ground | one token, `--chat-theirs`: the palette's other ground for the screen mode (「Palettes」) — under 청록 the zinc grey of the page's raised surface — so the surfaces inside the bubble can step from it | |
   | Surfaces inside a bubble | every surface drawn inside a bubble — a raised panel such as a reply's quote card, a press, a badge's ground and edge, inline code, a table's head, a hairline — is a step of that bubble's own ground, the owner's teal and everyone else's grey alike: its hue and chroma are the ground's, and its lightness the ground's moved a set share towards black in the light theme and white in the dark, the dark theme's shares larger as the page's own surfaces stand further apart there. The sunk well a code block stands in, and the page's own ground, take the ground's hue at the lightness the page gives them, with no more chroma than a screen shows there, so a colour fixed against the page — a code block's syntax colours — reads inside a bubble as it does outside one. So a surface stays of its bubble's colour whatever colour the ground takes, and the inks above read on the raised panel and the sunk well at the same 4.5:1, a mark at 3:1 | |
@@ -5133,8 +5134,8 @@ Four bounds keep it from growing forever.
       the bar lies over the conversation and the flight travels in the conversation (below).
     - Pressing send leaves the focus in the box, so a phone's keyboard stays up and the window keeps its height
       under the flight; nothing moves but the flight and the list's one glide making room for it.
-    - The meta line flies where it stands on arrival, over the bubble's trailing foot (「메타 줄」), as one block
-      with the ground and the words: the bubble's layout, the meta line's place included,
+    - The meta line flies where it stands on arrival, at the bubble's trailing foot on the blank kept beside
+      its last line (「메타 줄」), as one block with the ground and the words: the bubble's layout, the meta line's place included,
       is settled in the very update that first lays the bubble out, before the flight copies it. A send mark
       changing while the bubble flies changes on the landed bubble, in place.
     - The archived message taking the place of the one on its way while it still flies takes over as the place
@@ -5528,7 +5529,7 @@ Four bounds keep it from growing forever.
     narrows past, which the bubble's own width caps, filling the bubble where the bubble's words make it wider,
     and one height — the site's line and three lines the title and the description share, the description taking
     what the title leaves — whatever the page declared. A bubble holding cards stacks its words and its cards under
-    the meta line laid over its trailing foot, so it is as wide as the widest of them, its longest line of words or a card's least width: a short
+    the meta line at its trailing foot, inside the bubble and without a line of its own, so it is as wide as the widest of them, its longest line of words or a card's least width: a short
     message stands its card at that least width. The picture stands as a square at the card's trailing edge,
     inside that height. While the page is being read those three lines stand as skeleton lines; a picture that does
     not load leaves the card without it.
@@ -5565,11 +5566,13 @@ Four bounds keep it from growing forever.
   - Everything on it is one size, one line height and one colour but a read message's green check, on one middle
     line, and every figure on it
     is tabular (「The conversation's measures」).
-  - It stands over the content inside the bubble at its trailing foot, its trailing end the bubble's inner room
-    from its edge, without taking a line in the flow: it makes no separate row and no line break, and the words
-    keep the same lines and the bubble the same height as they would without it. The bubble is never narrower
-    than the meta line, so the line stands inside the bubble's box even where the words are short (「A bubble is
-    as wide as its widest line」).
+  - It stands at the bubble's trailing foot on a blank kept at the right of the last line of what the bubble
+    says — its words, a voice note's words heard or its unheard line — its trailing end the bubble's inner room
+    from its edge. The bubble's width takes that blank beside the last line so the meta line never covers the
+    letters, and only where the room caps the bubble at its widest does the last line shorten to leave the
+    blank clear. The meta line makes no separate row and no line break of its own, and the bubble is never
+    narrower than the meta line, so the line stands inside the bubble's box even where the words are short
+    (「A bubble is as wide as its widest line」).
   - Only over a picture with nothing under it does it stand on the picture's foot instead, as the image
     overlay chip; beside a sticker standing with no bubble it stands in the sticker row's flow beside its
     trailing edge at its foot (「The image overlay chip」).
@@ -6936,8 +6939,9 @@ Four bounds keep it from growing forever.
   recording that could not be heard stands one muted line, 듣지 못함, where the words would have stood, and the player
   plays it all the same. A sound that is no voice note — an audio file, a briefing sent as a file — keeps its player
   alone. The words are the bubble's own to find: 대화에서 찾기 matches them as it matches the message's text. The
-  overlay meta line stands over the bubble's trailing foot, so the heard words keep no blank for it and its lines
-  and height do not change with it (「메타 줄」).
+  meta line stands at the bubble's trailing foot on the blank kept beside the last line of the heard words or the
+  unheard line, so it never covers them, and their lines shorten around it only where the room caps the bubble
+  (「메타 줄」).
 - **The player is laid out as a Telegram voice message is,** with no frame of its own: it stands on whatever ground
   holds it. It is one component, and every sound of the console stands in it — a room's sounds here
   and a document's sounds in the 아티팩트 and under its share link (bmo-artifact's `docs/artifact.md`).
@@ -6949,8 +6953,8 @@ Four bounds keep it from growing forever.
      loud the players play, and it opens a popover holding a mute toggle (음소거, 음소거 해제) and a volume slider
      (볼륨); the volume is one for the page, so moving it on one player moves every player, and the reader's
      browser keeps it (bmo-ui's `docs/components.md`). A player that is the last thing in its bubble keeps
-     room at its trailing end for the bubble's own overlay meta line, which stands over that corner
-     (「메타 줄」). The line's parts
+     room at its trailing end for the bubble's own meta line, which stands at that corner (「메타 줄」).
+     The line's parts
      stand the meta line's step apart, so a phone's narrowest player keeps the place, the two buttons and the
      time on one line while it plays; the clock itself never breaks, and where a longer clock leaves no room,
      what follows it takes the line under.

@@ -48,6 +48,12 @@ describe("where the line stands", () => {
     expect(script).not.toContain("basis-full");
   });
 
+  test("marks itself as over its ground only on a picture's foot or beside a sticker, so the words keep a blank for it otherwise", () => {
+    expect(line).toContain(':data-meta-over="over ? \'\' : undefined"');
+    expect(script).toContain("const over = computed<boolean>(() => props.overPicture || props.besidePicture);");
+    expect(script).toContain("watch(\n  trailWidth,\n  (width) => emit(\"room\", width),");
+  });
+
   test("over a picture's foot, or beside a sticker's, on the overlay chip's own ground", () => {
     expect(script).toContain("const over = computed<boolean>(() => props.overPicture || props.besidePicture);");
     expect(script).toContain("absolute end-1 bottom-1 bg-black/50");
