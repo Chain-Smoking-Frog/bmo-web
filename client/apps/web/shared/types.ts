@@ -321,6 +321,13 @@ export interface TelegramFormat {
   language?: string;
 }
 
+// A button a Telegram message attached under its words, in the order its buttons stood: its words and the address it
+// opens. The row carries only a button whose words are not empty and whose address is a web address.
+export interface TelegramButton {
+  text: string;
+  url: string;
+}
+
 // What a message's words stand under: the custom emoji and the formatting entities read off its metadata, in
 // the coordinates of the words as the archive holds them.
 export interface TelegramWords {
@@ -438,6 +445,9 @@ export interface ArchivedMessage {
   // The formatting entities its words were sent with, on the same base as the expressions; absent where none
   // were read, which draws the words as they were before formatting was read.
   formats?: TelegramFormat[];
+  // The buttons its message attached under its words, each a web address with its words; absent where it carried
+  // none.
+  buttons?: TelegramButton[];
   // Whether an agent wrote this message, whichever supervisor it is: the mark the receiver kept on the line when it
   // filed it, never a reading of its number; a screen draws an agent's answer by it rather than by any name. Absent
   // where the server did not say, which a screen reads as a person's words.

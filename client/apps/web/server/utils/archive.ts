@@ -299,12 +299,12 @@ function attachmentsOf(message: ReceivedMessage): MessageAttachment[] {
 async function mediaOf(chatId: number, message: ReceivedMessage, wordsFromMetadata: boolean): Promise<MessageMedia> {
   const listed = carriesFiles(message.files);
 
-  if (!listed && !wordsFromMetadata && !message.fileState) return { attachments: [], expressions: [], formats: [], stickerEmoji: null };
+  if (!listed && !wordsFromMetadata && !message.fileState) return { attachments: [], expressions: [], formats: [], buttons: [], stickerEmoji: null };
 
   try {
     return await messageMedia(chatId, message.messageId, message.text, listed, message.fileState);
   } catch {
-    return { attachments: attachmentsOf(message), expressions: [], formats: [], stickerEmoji: null };
+    return { attachments: attachmentsOf(message), expressions: [], formats: [], buttons: [], stickerEmoji: null };
   }
 }
 
@@ -487,6 +487,7 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         attachments: files.attachments,
         expressions: files.expressions,
         formats: files.formats,
+        ...(files.buttons.length === 0 ? {} : { buttons: files.buttons }),
         replyQuote: message.replyToMessageId === null ? null : await replyQuote(message.replyToMessageId, message.quotedPassage),
         ...(message.forwardedFrom === null ? {} : { forwardedFrom: message.forwardedFrom }),
         ...(message.situation == null ? {} : { situation: message.situation }),

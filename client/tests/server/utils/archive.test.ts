@@ -246,6 +246,11 @@ const receiver = standIn("RECEIVER", (one) => {
       metadata: {
         text: `hi ${EMOJI} there`,
         entities: [{ type: "custom_emoji", offset: 3, length: 2, custom_emoji_id: "123" }, { type: "bold", offset: 0, length: 2 }],
+        buttons: [
+          { text: "a web page", url: "https://example.org/page" },
+          { text: "a file", url: "ftp://files.example.org/a" },
+          { text: "", url: "https://example.org/unlabelled" }
+        ],
         sticker: { set: "set-a" },
         attachment: { width: 640, height: 360 }
       }
@@ -740,6 +745,14 @@ describe("a page of a room", () => {
     expect(inline!.expressions).toEqual([{ offset: 0, length: 6, attachment: emoticon }, { offset: 6, length: 6, attachment: emoticon }]);
     expect(inline!.attachments).toEqual([]);
     expect(inline!.sticker).toBeUndefined();
+  });
+
+  test("carries a message's web-address buttons on its row and none where its metadata names no such button", async () => {
+    const [shown, unlisted, , , inline] = (await readMessagePage(-8, null, 100)).messages;
+
+    expect(shown!.buttons).toEqual([{ text: "a web page", url: "https://example.org/page" }]);
+    expect(unlisted!.buttons).toBeUndefined();
+    expect(inline!.buttons).toBeUndefined();
   });
 
   test("a thinking message is told by the kind the record names, and carries no voice briefing chip", async () => {

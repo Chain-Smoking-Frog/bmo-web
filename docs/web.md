@@ -5505,6 +5505,10 @@ Four bounds keep it from growing forever.
     keeps its own block there, and a nested quote its own rule one step in.
   - A `Job#<number>` outside code and links is drawn as a link that opens that item through the `?todo=` address.
   - Copying a message copies its words as the archive holds them, formatting aside.
+  - The metadata may carry the inline URL buttons Telegram attached under a message's words as `buttons`, in their
+    order, each `{ text, url }`. The console server takes only a button whose text is not empty and whose address is
+    a web address (`http` or `https`), and places them on the row as its `buttons`; a message carrying no such button
+    has no `buttons`. Any other button stands on no row.
 - **링크 미리보기** — under the words, each distinct address of a message stands a card, up to three a message, the same
   for a message from any chat service and for either side of the room. A card is a link to the page and opens in a
   new tab. A card is asked for only once its message comes near the screen.

@@ -5,13 +5,14 @@ import { fileOut, messageFiles, playedKind } from "./media";
 import { receiver, receiverCall } from "./receiver";
 
 import type { ReceivedFile } from "./media";
-import type { ExactMessageId, MediaShape, MessageAttachment, TelegramExpression, TelegramFormat, TelegramFormatKind } from "#shared/types";
+import type { ExactMessageId, MediaShape, MessageAttachment, TelegramButton, TelegramExpression, TelegramFormat, TelegramFormatKind } from "#shared/types";
 
 // What a message carried, as the room screen draws it: its files, each with its size and type and whether it can be
 // received, and its words read over the metadata the chat service handed over beside it (the receiver's
 // `docs/boundary-api.md`, 「Reading a room」 and 「A message's files and picture」): the custom emoji and inline
-// emoticons they drew and the formatting entities they were sent with, each placed on the same base where the
-// metadata's words end the stored ones. The browser sees no file's path and nothing of the chat service's own identifiers.
+// emoticons they drew, the formatting entities they were sent with, each placed on the same base where the
+// metadata's words end the stored ones, and the web-address buttons attached under them. The browser sees no file's
+// path and nothing of the chat service's own identifiers.
 
 // The kinds of file a message's line stands, in the order its files stand.
 const ATTACHED: readonly string[] = ["audio", "video", "animation", "document", "sticker"];
@@ -70,6 +71,7 @@ export interface MessageMedia {
   attachments: MessageAttachment[];
   expressions: TelegramExpression[];
   formats: TelegramFormat[];
+  buttons: TelegramButton[];
   stickerEmoji: string | null;
 }
 
@@ -106,6 +108,7 @@ export async function messageMedia(
     attachments: assets.length > 0 ? attachments : unreceivedOf(text, described, fileState),
     expressions: expressionsOf(text, described, assets),
     formats: formatsOf(text, described),
+    buttons: buttonsOf(described),
     stickerEmoji: stickerEmojiOf(described)
   };
 }
@@ -269,6 +272,18 @@ function formatsOf(text: string, metadata: Record<string, unknown> | null): Tele
   }
 
   return formats;
+}
+
+// The buttons a message attached under its words, in their order, each a web address with its words. A button naming no
+// words or opening anything but a web page is left off.
+function buttonsOf(metadata: Record<string, unknown> | null): TelegramButton[] {
+  return (Array.isArray(metadata?.buttons) ? (metadata.buttons as Record<string, unknown>[]) : []).flatMap((button) => {
+    const { text, url } = button as { text?: unknown; url?: unknown };
+
+    return typeof text === "string" && text.trim() !== "" && typeof url === "string" && /^https?:\/\//.test(url)
+      ? [{ text, url }]
+      : [];
+  });
 }
 
 // The shape a video or an animation stands in, as the chat service described it when it arrived: its own size, a round note's side,
