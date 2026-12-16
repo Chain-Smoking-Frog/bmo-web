@@ -9,16 +9,12 @@ import KO from "../fixtures/browser/flight-meta.test.ko.json";
 // A sent message rises out of the input bar as one block: its ground, its words and its meta line,
 // laid out from the first frame as the bubble stands on arrival and only moved (docs/web.md, 「What
 // arrives comes in at the end」). The bubble below is laid as the room lays a short message — the
-// meta line at the end of the words' last line, over the blank the room's own rules keep there — and
-// flown by the flight the console ships; the browser says where the line stood on every frame and how
-// often the page was laid out while it flew.
+// meta line laid over the bubble's trailing foot — and flown by the flight the console ships; the
+// browser says where the line stood on every frame and how often the page was laid out while it flew.
 
 const ready = touchReady();
 const built = ready ? await Bun.build({ entrypoints: [new URL("../../apps/web/app/domain/flight.ts", import.meta.url).pathname], target: "browser" }) : null;
 const script = built === null ? "" : (await Promise.all(built.outputs.map((output) => output.text()))).join("\n");
-const source = await Bun.file(new URL("../../apps/web/app/components/RoomMessage.vue", import.meta.url)).text();
-// The component's unscoped rules, which are the blank's.
-const rules = source.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? "";
 
 const ROOM = 52;
 const fixture = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -30,12 +26,14 @@ const fixture = `<!doctype html><meta name="viewport" content="width=device-widt
     [data-words] { min-width: 0; max-width: 100%; flex-grow: 1; }
     p { margin: 0; white-space: pre-wrap; }
     [data-meta] { position: absolute; right: 12px; bottom: 8px; width: ${ROOM}px; height: 20px; background: #888; }
-    ${rules}${KO.line_32}${ROOM}${KO.line_39}`;
+    ${KO.line_32}${KO.line_39}`;
 
 interface Flown {
   // Where the meta line stood inside the flying copy, frame by frame, and inside the bubble on arrival.
   flying: { x: number; y: number }[];
   landed: { x: number; y: number };
+  // How far the landed meta line's trailing and foot edges stand in from the bubble's.
+  corner: { right: number; bottom: number };
   // Whether the copy stood exactly on the ground, frame by frame.
   together: boolean[];
   // Where the flight was put.
@@ -81,7 +79,7 @@ async function fly(): Promise<Flown> {
       x: Math.round(meta.getBoundingClientRect().left - box.getBoundingClientRect().left),
       y: Math.round(meta.getBoundingClientRect().top - box.getBoundingClientRect().top)
     });
-    const flown: Omit<Flown, "landed"> = { flying: [], together: [], host: false };
+    const flown: Omit<Flown, "landed" | "corner"> = { flying: [], together: [], host: false };
     let watching = true;
 
     const watch = (): void => {
@@ -106,7 +104,14 @@ async function fly(): Promise<Flown> {
     await flight.riseOutOf(bubble, { x: words.left + 8, y: words.top + 4 }, { duration: 0.25, ease: [0.2, 0, 0, 1] }, () => null);
     watching = false;
 
-    return { ...flown, landed: at(bubble.querySelector("[data-meta]")!, bubble) };
+    const landedBox = bubble.getBoundingClientRect();
+    const landedMeta = bubble.querySelector("[data-meta]")!.getBoundingClientRect();
+
+    return {
+      ...flown,
+      landed: at(bubble.querySelector("[data-meta]")!, bubble),
+      corner: { right: Math.round(landedBox.right - landedMeta.right), bottom: Math.round(landedBox.bottom - landedMeta.bottom) }
+    };
   });
 }
 
@@ -119,8 +124,10 @@ describe.skipIf(!ready)("a sent message's flight in Chromium", () => {
     const laidOut = (await layouts()) - before;
 
     expect(flown.flying.length).toBeGreaterThan(5);
-    // The line stands at the end of the words' only line, inside the one-line bubble.
-    expect(flown.landed.y).toBeLessThan(20);
+    // On arrival the line stands over the bubble's trailing foot, bottom right inside it.
+    expect(flown.corner).toEqual({ right: 12, bottom: 8 });
+    expect(flown.landed.x).toBeGreaterThan(0);
+    expect(flown.landed.y).toBeGreaterThan(0);
 
     for (const place of flown.flying) {
       expect(place).toEqual(flown.landed);

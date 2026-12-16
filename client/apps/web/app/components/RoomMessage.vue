@@ -402,10 +402,10 @@
                       <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" :clock="message" @room="metaWidth = $event">
                         <template #clock>
                           <!-- A pinned message wears the pin; an edited one says so, and when, in its tooltip. -->
-                          <HintTip v-if="message && props.item.pinnedAt" :text="$t('room.label.pinned_at', { time: formatStamp(props.item.pinnedAt) })" class="inline-flex" data-pinned>
+                          <HintTip v-if="message && props.item.pinnedAt" :text="$t('room.label.pinned_at', { time: formatStamp(props.item.pinnedAt) })" class="pointer-events-auto inline-flex" data-pinned>
                             <UIcon name="i-material-symbols-keep" class="size-4" :aria-label="$t('room.label.pinned')" role="img" />
                           </HintTip>
-                          <HintTip v-if="message && props.item.editedAt && !props.item.deleted" :text="$t('room.label.edited_at', { time: formatStamp(props.item.editedAt) })" data-edited>
+                          <HintTip v-if="message && props.item.editedAt && !props.item.deleted" :text="$t('room.label.edited_at', { time: formatStamp(props.item.editedAt) })" class="pointer-events-auto" data-edited>
                             {{ $t("room.label.edited") }}
                           </HintTip>
                           <span v-if="message" data-clock>{{ clock }}</span>
@@ -414,7 +414,7 @@
                                nothing beside or under it. A failed one says why it did not go on hover and is
                                pressed for why and what next, and one that waits for a bot or is being checked
                                for deleting. -->
-                          <span v-if="markShown" data-send-mark class="inline-flex size-5 items-center justify-center" @pointerdown.stop @click.stop>
+                          <span v-if="markShown" data-send-mark class="pointer-events-auto inline-flex size-5 items-center justify-center" @pointerdown.stop @click.stop>
                             <UDropdownMenu v-if="mark === 'failed'" :items="failedItems" :content="{ align: 'end' }">
                               <UTooltip :text="failedReason">
                                 <UButton

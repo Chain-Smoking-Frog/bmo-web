@@ -6,17 +6,14 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import type { Browser, Page } from "playwright-core";
 
 // A bubble is as wide as the longest line it actually stands on (docs/web.md, 「A bubble is as wide as
-// its widest line」). The bubbles below are laid as the room lays them — the words and the blank they
-// keep for a meta line at their end by the room's own rules — and fitted by the
-// fitting the console ships; the browser says how wide each stood, where its lines broke and how much
-// room was left past the longest.
+// its widest line」), never narrower than the overlay meta line standing at its trailing foot. The
+// bubbles below are laid as the room lays them — the words and their meta line laid over the bubble's
+// trailing foot — and fitted by the fitting the console ships; the browser says how wide each stood,
+// where its lines broke and how much room was left past the longest.
 
 const ready = touchReady();
 const built = ready ? await Bun.build({ entrypoints: [new URL("../../apps/web/app/domain/bubble-fit.ts", import.meta.url).pathname], target: "browser" }) : null;
 const script = built === null ? "" : (await Promise.all(built.outputs.map((output) => output.text()))).join("\n");
-const source = await Bun.file(new URL("../../apps/web/app/components/RoomMessage.vue", import.meta.url)).text();
-// The component's unscoped rules, which are the blank's.
-const rules = source.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? "";
 
 const ROOM = 52;
 const style = `
@@ -26,22 +23,28 @@ const style = `
   .body { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 8px; row-gap: 4px; padding: 8px 12px; }
   [data-words] { min-width: 0; max-width: 100%; flex-grow: 1; }
   p { margin: 0; white-space: pre-wrap; }
-  [data-meta-inline] { position: absolute; right: 12px; bottom: 8px; width: ${ROOM}px; height: 20px; }
-  ${rules}`;
+  [data-meta] { position: absolute; right: 12px; bottom: 8px; width: ${ROOM}px; height: 20px; }`;
 
-// Words with the time alone at their end, as a short message of the owner's stands.
-const inline = (words: string) =>
-  `<div data-bubble><div class="body" data-meta-room style="--chat-meta-room: ${ROOM}px"><div data-words><p>${words}</p></div><div data-meta data-meta-inline></div></div></div>`;
+// Words with the time standing over the bubble's trailing foot, as a short message of the owner's stands.
+const bubbleOf = (words: string) =>
+  `<div data-bubble><div class="body"><div data-words><p>${words}</p></div><div data-meta></div></div></div>`;
 
 interface Laid {
   width: number;
-  // The lines the words' letters stand on, by their foot, and how far the longest reaches.
+  height: number;
+  // The lines the words' letters stand on, by their foot, and how far each reaches from the content's start.
   lines: number;
-  reach: number;
+  reaches: number[];
   // The room left between the longest line and the bubble's inner edge.
   slack: number;
-  metaTop: number;
-  wordsFoot: number;
+  // The bubble's height and line count with the meta line taken out of the picture.
+  plainHeight: number;
+  plainLines: number;
+  // Whether the meta line stands inside the bubble's box.
+  metaInside: boolean;
+  // How far the meta line's trailing and foot edges stand in from the bubble's.
+  metaRight: number;
+  metaBottom: number;
 }
 
 let browser: Browser | undefined;
@@ -71,21 +74,50 @@ async function laid(html: string): Promise<{ before: Laid; after: Laid }> {
     const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
     const read = (): Laid => {
       const body = bubble.querySelector<HTMLElement>(".body")!.getBoundingClientRect();
-      const range = document.createRange();
-      const feet = new Set<number>();
-      let reach = 0;
+      const lineFeet = (): Map<number, number> => {
+        const range = document.createRange();
+        const feet = new Map<number, number>();
 
-      range.selectNodeContents(bubble.querySelector("p")!.firstChild!);
+        range.selectNodeContents(bubble.querySelector("p")!.firstChild!);
 
-      for (const line of range.getClientRects()) {
-        feet.add(Math.round(line.bottom));
-        reach = Math.max(reach, line.right - body.left - 12);
-      }
+        for (const line of range.getClientRects()) {
+          const foot = Math.round(line.bottom);
 
-      const meta = bubble.querySelector("[data-meta]")!.getBoundingClientRect();
-      const width = bubble.getBoundingClientRect().width;
+          feet.set(foot, Math.max(feet.get(foot) ?? 0, line.right - body.left - 12));
+        }
 
-      return { width, lines: feet.size, reach, slack: width - 24 - reach, metaTop: meta.top, wordsFoot: Math.max(...feet) };
+        return feet;
+      };
+      const feet = lineFeet();
+      const reaches = [...feet]
+        .sort(([one], [other]) => one - other)
+        .map(([, reach]) => Math.round(reach * 10) / 10);
+      const frame = bubble.getBoundingClientRect();
+      const metaEl = bubble.querySelector<HTMLElement>("[data-meta]")!;
+      const meta = metaEl.getBoundingClientRect();
+      const width = frame.width;
+      const reach = Math.max(...reaches);
+      const shown = metaEl.style.display;
+
+      metaEl.style.display = "none";
+
+      const plain = lineFeet();
+      const plainHeight = bubble.getBoundingClientRect().height;
+
+      metaEl.style.display = shown;
+
+      return {
+        width,
+        height: frame.height,
+        lines: feet.size,
+        reaches,
+        slack: width - 24 - reach,
+        plainHeight,
+        plainLines: plain.size,
+        metaInside: meta.left >= frame.left - 0.5 && meta.right <= frame.right + 0.5 && meta.bottom <= frame.bottom + 0.5,
+        metaRight: frame.right - meta.right,
+        metaBottom: frame.bottom - meta.bottom
+      };
     };
     const before = read();
 
@@ -98,28 +130,44 @@ async function laid(html: string): Promise<{ before: Laid; after: Laid }> {
 }
 
 describe.skipIf(!ready)("a bubble fitted to its widest line in Chromium", () => {
-  test("words on one line with their time dropped under them stand as wide as those words, the time still under them", async () => {
-    const { before, after } = await laid(inline("seventeen letters"));
-
-    expect(before.width).toBe(240);
-    expect(before.metaTop).toBeGreaterThanOrEqual(before.wordsFoot);
-    expect(after.width).toBeLessThan(before.width);
-    expect(after.slack).toBeLessThan(1);
-    expect(after.lines).toBe(1);
-    expect(after.metaTop).toBeGreaterThanOrEqual(after.wordsFoot);
-  });
-
   test("words that wrap keep every line where it broke and lose the room past the longest", async () => {
-    const { before, after } = await laid(inline("one two three four five six seven eight nine ten"));
+    const { before, after } = await laid(bubbleOf("one two three four five six seven eight nine ten"));
 
     expect(before.slack).toBeGreaterThan(8);
     expect(after.lines).toBe(before.lines);
-    expect(after.reach).toBe(before.reach);
+    expect(after.reaches).toEqual(before.reaches);
     expect(after.slack).toBeLessThan(1);
+    expect(after.width).toBeLessThan(before.width);
+    expect(after.height).toBe(before.height);
+  });
+
+  test("words shorter than the meta line widen the bubble only enough to hold the meta line inside", async () => {
+    const { before, after } = await laid(bubbleOf("hi"));
+
+    expect(after.width).toBeGreaterThan(before.width);
+    expect(after.width).toBeGreaterThanOrEqual(ROOM + 24 - 0.5);
+    expect(after.width).toBeLessThanOrEqual(ROOM + 24 + 1);
+    expect(after.metaInside).toBe(true);
+    expect(Math.abs(after.metaRight - 12)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(after.metaBottom - 8)).toBeLessThanOrEqual(0.5);
+    expect(after.lines).toBe(1);
+  });
+
+  test("the meta line adds neither a line nor any height to the bubble", async () => {
+    const { before, after } = await laid(bubbleOf("one two three four five six seven eight nine ten"));
+
+    expect(after.lines).toBe(after.plainLines);
+    expect(after.height).toBe(after.plainHeight);
+    expect(before.lines).toBe(before.plainLines);
+    expect(before.height).toBe(before.plainHeight);
+    expect(after.metaInside).toBe(true);
   });
 
   test("a sender's name wider than the words keeps the bubble wide enough to show it whole", async () => {
-    const named = inline("one two three four five six").replace("<div class=\"body\"", "<span data-words data-name style=\"display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:8px 12px 0\">a-rather-long-sender</span><div class=\"body\"");
+    const named = bubbleOf("one two three four five six").replace(
+      '<div class="body"',
+      '<span data-words data-name style="display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:8px 12px 0">a-rather-long-sender</span><div class="body"'
+    );
     const { after } = await laid(named);
     const cut = await page.evaluate(() => {
       const name = document.querySelector<HTMLElement>("[data-name]")!;

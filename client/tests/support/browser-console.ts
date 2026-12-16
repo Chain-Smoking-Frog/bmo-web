@@ -3064,7 +3064,9 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       return Response.json(stickerLine.find((one) => one.id === id) ?? stickerLine[0]);
     }
 
-    const loneRoom = { ...room, id: LONE_CHAT, title: "pictures-room", ownerRoom: false, workRoom: LONE_CHAT, lastMessageAt: LINE_AT - 300, senders: [SESSION_SENDER] };
+    // The session-acts and stickers accounts each have a linked sender standing in this room, which lets them
+    // read it (docs/web.md, 「Access」).
+    const loneRoom = { ...room, id: LONE_CHAT, title: "pictures-room", ownerRoom: false, workRoom: LONE_CHAT, lastMessageAt: LINE_AT - 300, senders: [SESSION_SENDER, STICKERS_SENDER] };
     const loneLine = Object.entries(LONE_PICTURES).map(([key, lone]) => {
       const id = Number(key);
 

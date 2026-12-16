@@ -12,12 +12,11 @@ import KO from "../fixtures/browser/bubble-wrap.test.ko.json";
 // - a kept sound stands as a player taking its bubble's whole room, 320 px or the bubble's widest where
 //   that is narrower, or wider where its words are, and every other file line keeps inside the bubble the
 //   same way;
-// - the words break between words, a Korean one included, and the blank they keep for a meta line at
-//   their end takes no letter of theirs onto a line of its own: where it has no room on the last line,
-//   it alone drops.
+// - the words break between words, a Korean one included, and the overlay meta line changes neither
+//   their lines nor where they break, and its box stands inside the bubble.
 // The room is a fixture this test serves itself through the page's own routes, its words of every
-// length from a few words to several lines, so at every width some last line leaves the meta line
-// room and some just does not. The console around it is the one given in BMO_CONSOLE_TEST_URL, which
+// length from a few words to several lines, so at every width some words wrap and some stand on one
+// line. The console around it is the one given in BMO_CONSOLE_TEST_URL, which
 // tests/support/browser-console.ts stands up on a scratch database with stand-ins for the units it reads,
 // this file's fixture account made there (docs/checks.md, 「How the suite runs the tests」); the suite
 // stands up no console, so there it skips.
@@ -130,8 +129,8 @@ const FILES: ArchivedMessage[] = [
   row(KO.line_125, false, { imagePath: "fixture.svg" })
 ];
 
-// Words of every length, on both sides, so at each width some last line just holds the meta line
-// and some just does not; and a web address longer than any bubble.
+// Words of every length, on both sides, so at each width some words wrap and some stand on one line;
+// and a web address longer than any bubble.
 const POOL = KO.line_130.split(" ");
 const LONG = "https://example.com/bmo/console/rooms/-100000001477/messages/7000/attachments/12424-voice.ogg?item=1&as=download";
 
@@ -314,22 +313,19 @@ async function placed(page: Page): Promise<Placed[]> {
 
 interface Worded {
   message: string;
-  // The lines the letters stand on, as each one's foot and reach, with the blank at their end and
-  // again with it taken away at the same bubble width.
+  // The lines the letters stand on, as each one's foot and reach, as they stand and again with the
+  // overlay meta line hidden.
   lines: string[];
-  bare: string[];
+  withoutMeta: string[];
   // Where the words break between two letters with no space between them, as the two letters.
   midWord: string[];
-  // Whether the meta line is one that may stand at the words' end, whether it stands at the end of their
-  // last line of letters, and whether it covers any.
-  inline: boolean;
-  besideLast: boolean;
-  covers: boolean;
+  // Whether the meta line's box stands inside the bubble's box, clipped or not.
+  inside: boolean;
   hidden: number;
 }
 
-// Every bubble of words: its letters' lines with the blank kept for a meta line at their end and
-// without it, read in one pass so the bubble's width is the same for both.
+// Every bubble of words: its letters' lines with the overlay meta line and with it hidden, and the
+// meta line's box against the bubble's.
 async function worded(page: Page): Promise<Worded[]> {
   return await page.evaluate(() => {
     const bubbles = [...document.querySelectorAll<HTMLElement>("[data-message]")].filter((each) => each.querySelector("[data-words]:not([data-name])") !== null);
@@ -346,7 +342,7 @@ async function worded(page: Page): Promise<Worded[]> {
 
       return boxes;
     };
-    // Read from the words' own corner, since a blank taken away above moves every bubble under it.
+    // Read from the words' own corner, so the two reads compare the same lines.
     const lines = (words: HTMLElement): string[] => {
       const feet = new Map<number, number>();
       const corner = words.getBoundingClientRect();
@@ -387,44 +383,37 @@ async function worded(page: Page): Promise<Worded[]> {
 
       return breaks;
     };
-    const blanks = document.createElement("style");
+    const withMeta = bubbles.map((bubble) => lines(bubble.querySelector<HTMLElement>("[data-words]:not([data-name])")!));
+    const metas = bubbles.map((bubble) => bubble.querySelector<HTMLElement>("[data-meta]")!);
 
-    blanks.textContent = "[data-meta-room] [data-words] *::after { content: none !important; }";
+    metas.forEach((meta) => (meta.style.display = "none"));
 
-    const withBlank = bubbles.map((bubble) => lines(bubble.querySelector<HTMLElement>("[data-words]:not([data-name])")!));
-    // Each bubble held at the width it stands at, since one that fits its contents would narrow
-    // with its blank gone and wrap its words elsewhere.
-    const held = bubbles.map((bubble) => {
-      const frame = bubble.querySelector<HTMLElement>("[data-bubble]")!;
-      const width = frame.style.width;
+    const withoutMeta = bubbles.map((bubble) => lines(bubble.querySelector<HTMLElement>("[data-words]:not([data-name])")!));
 
-      frame.style.width = `${frame.getBoundingClientRect().width}px`;
-
-      return () => (frame.style.width = width);
-    });
-
-    document.head.append(blanks);
-
-    const bare = bubbles.map((bubble) => lines(bubble.querySelector<HTMLElement>("[data-words]:not([data-name])")!));
-
-    blanks.remove();
-    held.forEach((release) => release());
+    metas.forEach((meta) => (meta.style.display = ""));
 
     return bubbles.map((bubble, at) => {
       const words = bubble.querySelector<HTMLElement>("[data-words]:not([data-name])")!;
-      const meta = bubble.querySelector<HTMLElement>("[data-meta]")!.getBoundingClientRect();
-      const boxes = letters(words);
-      const foot = Math.max(...boxes.map((box) => box.bottom));
+      const meta = metas[at]!.getBoundingClientRect();
+      const frame = bubble.querySelector<HTMLElement>("[data-bubble]")!.getBoundingClientRect();
       const cut = bubble.querySelector<HTMLElement>("[data-bubble]")!.firstElementChild as HTMLElement;
+      const box = cut.getBoundingClientRect();
+      const inside =
+        meta.left >= frame.left - 0.5 &&
+        meta.right <= frame.right + 0.5 &&
+        meta.top >= frame.top - 0.5 &&
+        meta.bottom <= frame.bottom + 0.5 &&
+        meta.left >= box.left - 0.5 &&
+        meta.right <= box.right + 0.5 &&
+        meta.top >= box.top - 0.5 &&
+        meta.bottom <= box.bottom + 0.5;
 
       return {
         message: /^m(-?\d+)$/.exec(bubble.dataset.message ?? "")?.[1] ?? "",
-        lines: withBlank[at]!,
-        bare: bare[at]!,
+        lines: withMeta[at]!,
+        withoutMeta: withoutMeta[at]!,
         midWord: midWord(words),
-        inline: bubble.querySelector("[data-meta-inline]") !== null,
-        besideLast: meta.top < foot - 1,
-        covers: boxes.some((box) => box.bottom > meta.top && box.top < meta.bottom && box.right > meta.left && box.left < meta.right),
+        inside,
         hidden: cut.scrollWidth - cut.clientWidth
       };
     });
@@ -586,17 +575,10 @@ describe.skipIf(!origin || !touchReady())("what a bubble holds keeps inside it",
         expect(bubbles.map((bubble) => bubble.message)).toEqual(expect.arrayContaining(WORDS.map((each) => each.messageId)));
 
         // Each failing bubble is named with what it did, so a failure says which words and how.
-        // The words stand on as many lines with the blank as without it; which words end which line may
-        // differ, since the room balances its lines and the blank on the last one is part of it.
-        expect(bubbles.filter((bubble) => bubble.lines.length !== bubble.bare.length).map(({ message, lines, bare }) => ({ message, lines, bare }))).toEqual([]);
+        // The overlay meta line changes neither the lines nor where they broke.
+        expect(bubbles.filter((bubble) => JSON.stringify(bubble.lines) !== JSON.stringify(bubble.withoutMeta)).map(({ message, lines, withoutMeta }) => ({ message, lines, withoutMeta }))).toEqual([]);
         expect(bubbles.filter((bubble) => bubble.midWord.length > 0).map(({ message, midWord }) => ({ message, midWord }))).toEqual([]);
-        expect(bubbles.filter((bubble) => bubble.covers || bubble.hidden !== 0).map(({ message, covers, hidden }) => ({ message, covers, hidden }))).toEqual([]);
-
-        // Some last lines left the meta line room and some did not, so both ways were read.
-        const inline = bubbles.filter((bubble) => bubble.inline);
-
-        expect(inline.some((bubble) => bubble.besideLast)).toBe(true);
-        expect(inline.some((bubble) => !bubble.besideLast)).toBe(true);
+        expect(bubbles.filter((bubble) => !bubble.inside || bubble.hidden !== 0).map(({ message, inside, hidden }) => ({ message, inside, hidden }))).toEqual([]);
 
         // The owner's sentence that brought this about stands on one line at a phone's width too.
         expect(bubbles.find((bubble) => bubble.message === WORDS[0]!.messageId)!.lines).toHaveLength(1);

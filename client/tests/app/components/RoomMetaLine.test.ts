@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 // The meta line at a bubble's foot, read from the file that ships: only the time and its marks stand on it, at the
-// line's trailing end; it goes inline at the end of the words' last line, over a picture's foot, or beside a
-// sticker's, and it tells the row how wide it stands there so the words keep a blank for it.
+// line's trailing end; it is laid over the bubble's content at its trailing foot, over a picture's foot, or beside
+// a sticker's, and it always tells the row how wide it stands there so the bubble keeps room for it.
 
 const source = await Bun.file(new URL("../../../apps/web/app/components/RoomMetaLine.vue", import.meta.url)).text();
 const template = source.slice(0, source.indexOf("<script"));
@@ -41,9 +41,11 @@ describe("the line and its clock", () => {
 });
 
 describe("where the line stands", () => {
-  test("at the end of the words' last line only where it follows them straight and its width is known", () => {
-    expect(script).toContain("const inline = computed<boolean>(() => props.afterWords && !over.value && trailWidth.value !== null);");
-    expect(template).toContain(':data-meta-inline="inline ? \'\' : undefined"');
+  test("inside the bubble, over its content at the trailing foot, muted", () => {
+    expect(script).toContain('return "pointer-events-none absolute end-(--chat-pad-x) bottom-(--chat-pad-y) z-10 text-muted";');
+    expect(script).not.toContain("afterWords");
+    expect(template).not.toContain("data-meta-inline");
+    expect(script).not.toContain("basis-full");
   });
 
   test("over a picture's foot, or beside a sticker's, on the overlay chip's own ground", () => {
@@ -52,21 +54,17 @@ describe("where the line stands", () => {
     expect(script).toContain("bg-black/60");
     expect(script).toContain("select-none [-webkit-user-drag:none]");
   });
-
-  test("else on a line of its own under the words, muted", () => {
-    expect(script).toContain('return "basis-full text-muted";');
-  });
 });
 
-describe("the width the words keep blank for it", () => {
+describe("the width the bubble keeps for it", () => {
   test("is read off the page the moment the line is put in, before the observer is asked", () => {
     expect(script).toContain("const observer = new ResizeObserver(measure);");
     expect(script.indexOf("    measure();")).toBeGreaterThan(script.indexOf("new ResizeObserver(measure)"));
     expect(script.indexOf("    measure();")).toBeLessThan(script.indexOf("observer.observe(element)"));
   });
 
-  test("travels to the row as the room the words keep, and is nothing while the line stands on its own line", () => {
-    expect(script).toContain('(width) => emit("room", width)');
-    expect(script).toContain("() => (inline.value ? trailWidth.value : null)");
+  test("travels to the row as the room the line asks for, whatever its placement", () => {
+    expect(script).toContain("watch(\n  trailWidth,\n  (width) => emit(\"room\", width),");
+    expect(script).not.toContain("inline");
   });
 });

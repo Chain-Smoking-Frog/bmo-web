@@ -86,6 +86,6 @@ const lineLook = computed<string>(() => {
     return props.besidePicture ? `bg-black/60 ${chip}` : `absolute end-1 bottom-1 bg-black/50 ${chip}`;
   }
 
-  return "absolute end-(--chat-pad-x) bottom-(--chat-pad-y) z-10 text-muted";
+  return "pointer-events-none absolute end-(--chat-pad-x) bottom-(--chat-pad-y) z-10 text-muted";
 });
 </script>

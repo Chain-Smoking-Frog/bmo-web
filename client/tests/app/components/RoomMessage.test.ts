@@ -118,8 +118,9 @@ describe("the padding a row keeps", () => {
 });
 
 // A bubble holding a sound player is as wide as the player or its words, and the player takes its
-// whole width, so no blank stands past the waveform; straight after the player, the meta line stands
-// at the end of the player's own line, which keeps its blank (docs/web.md, the room screen's sound section and the meta line).
+// whole width, so no blank stands past the waveform; the overlay meta line stands over the bubble's
+// trailing foot, and the player keeps clear room for it at its own trailing end (docs/web.md, the
+// room screen's sound section and the meta line).
 describe("a voice bubble", () => {
   const player = tagOf('v-else-if="heard(attachment)"');
 
@@ -133,18 +134,27 @@ describe("a voice bubble", () => {
     expect(source).toContain('class="min-w-0 flex-1"');
   });
 
-  test("lays its meta line at the end of the last player's line, and the words keep no blank for it then", () => {
-    expect(source).toContain(':trail-room="playerLast && index === filed.length - 1 ? metaRoom : null"');
-    expect(template).toContain(':after-words="wordsLast || playerLast"');
-    expect(template).toContain(':data-meta-room="wordsLast && metaRoom !== null ? \'\' : undefined"');
+  test("keeps the meta line clear at the last player's trailing end, and lays no blank for it in the flow", () => {
+    expect(source).toContain(':trail-room="playerLast && index === filed.length - 1 ? metaWidth : null"');
+    expect(template).not.toContain("after-words");
+    expect(template).not.toContain("data-meta-room");
+    expect(source).not.toContain("--chat-meta-room");
+    expect(source).not.toContain("[data-meta-room]");
+    expect(source).not.toContain("data-meta-room");
+    expect(source).not.toContain("[data-sound][data-meta-room]");
   });
 
-  test("keeps a blank for the meta line at the end of the heard words' last line", () => {
-    // The heard words stand under the player, so the column that holds them keeps the room the meta
-    // line needs at the end of their last line, as the words of a message do.
-    expect(player).toContain(':data-meta-room="playerLast && index === filed.length - 1 && metaRoom !== null ? \'\' : undefined"');
-    expect(source).toContain("[data-sound][data-meta-room] > [data-transcript]:last-child::after");
-    expect(source).toContain("width: calc(var(--chat-meta-room) + var(--spacing) * 2)");
+  test("hands the meta line only the clock slot and its marks, over the trailing foot", () => {
+    const handed = template.slice(template.indexOf("<RoomMetaLine"), template.indexOf("</RoomMetaLine>"));
+
+    expect(handed).toContain(':over-picture="overPicture"');
+    expect(handed).toContain(':beside-picture="bare && stuck"');
+    expect(handed).toContain(':clock="message"');
+    expect(handed).toContain('@room="metaWidth = $event"');
+    expect(handed).not.toContain("after-words");
+    expect(handed).not.toContain("data-meta-room");
+    expect(slotOf("clock")).toContain("{{ clock }}");
+    expect(template).not.toContain("data-meta-inline");
   });
 });
 
