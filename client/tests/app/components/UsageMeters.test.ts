@@ -212,10 +212,11 @@ let panelView: UsageView = {
 
 const translate = (key: string, named?: Record<string, unknown>): string => (named === undefined ? key : `${key}${JSON.stringify(named)}`);
 const realSetInterval = globalThis.setInterval;
+const globals: Record<string, unknown> = globalThis;
 
 beforeAll(() => {
   GlobalRegistrator.register();
-  globalThis.setInterval = (() => 0) as unknown as typeof setInterval;
+  globals.setInterval = () => 0;
   Object.assign(globalThis, {
     computed,
     ref,
