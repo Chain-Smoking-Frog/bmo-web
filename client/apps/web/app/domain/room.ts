@@ -346,6 +346,9 @@ export interface FeedItem {
   // The formatting the message's words were sent with, on the same base as the expressions, moved as the
   // bubble's words are.
   formats?: ArchivedMessage["formats"];
+  // The inline URL buttons its message attached under its words, each a web address with its words; absent where it
+  // carried none.
+  buttons?: ArchivedMessage["buttons"];
   look: MessageLook;
   // The chat components take the AI SDK part shape; a Telegram message is one text part.
   parts: TextPart[];
@@ -1937,7 +1940,8 @@ function feedItemOf(
   const headed = message.replyQuote != null || message.forwardedFrom != null;
   // A message of several pictures stands them as one album in a bubble.
   const several = pictured && !sticker && (message.pictureCount ?? 1) > 1;
-  const bare = !deleted && !several && bareMedia(shown.text, carriedKinds(sticker || emoji !== null ? "sticker" : pictured ? "picture" : null, attachments), headed);
+  const buttons = deleted ? [] : (message.buttons ?? []);
+  const bare = !deleted && !several && buttons.length === 0 && bareMedia(shown.text, carriedKinds(sticker || emoji !== null ? "sticker" : pictured ? "picture" : null, attachments), headed);
 
   return {
     key: `m${message.messageId}`,
@@ -1962,6 +1966,7 @@ function feedItemOf(
     attachments: deleted ? [] : message.attachments,
     expressions: shown.expressions,
     ...(shown.formats.length === 0 ? {} : { formats: shown.formats }),
+    ...(buttons.length === 0 ? {} : { buttons }),
     look: lookOf(message, avatars, mine, bare),
     parts: [{ type: "text", text: message.text }],
     judgements: deleted ? [] : (judgements.get(message.messageId) ?? []),

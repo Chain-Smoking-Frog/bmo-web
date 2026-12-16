@@ -7,9 +7,9 @@ import type { Browser } from "playwright-core";
 
 // What a person's message sent with Telegram formatting stands as in a room (docs/web.md, 「Telegram
 // formatting」): the inline styles, a spoiler that uncovers on a press, a text link and a bare address, a pre
-// block, and a plain and an expandable quote. The harness browser-console.ts seeds three such messages into
-// MEDIA_CHAT (ids 8, 9, 10 → rows m8, m9, m10); it drives the console that harness stands up, so the suite
-// skips this where no console is served.
+// block, a plain and an expandable quote, and inline URL buttons under the words. The harness browser-console.ts
+// seeds those messages into MEDIA_CHAT (ids 8, 9, 10, 33 → rows m8, m9, m10, m33); it drives the console that
+// harness stands up, so the suite skips this where no console is served.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "pictures", password: "fixture-password-2262" };
@@ -136,6 +136,53 @@ describe.skipIf(!origin || !touchReady())("a message's formatting", () => {
     }
   }, 120_000);
 
+  test("stands a message's inline URL buttons under its words as links opening in a new tab", async () => {
+    const context = await browser!.newContext({ viewport: { width: 1280, height: 1400 }, serviceWorkers: "block" });
+    const at = cookie.indexOf("=");
+
+    await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+    try {
+      const page = await context.newPage();
+
+      await page.goto(`${origin}/rooms/${MEDIA_CHAT}`, { waitUntil: "load" });
+      await page.locator('[data-message="m33"] [data-buttons] a').first().waitFor({ timeout: 30_000 });
+
+      // Each web button stands as its label linking its address in a new tab; a button opening no web page stands nowhere.
+      const buttons = await page.locator('[data-message="m33"] [data-buttons] a').evaluateAll((links) =>
+        links.map((link) => ({
+          text: link.textContent ?? "",
+          href: link.getAttribute("href"),
+          target: link.getAttribute("target"),
+          rel: link.getAttribute("rel"),
+          decoration: getComputedStyle(link).textDecorationLine
+        }))
+      );
+
+      expect(buttons).toEqual([
+        { text: "the first page", href: "https://example.org/buttons/first", target: "_blank", rel: "noopener noreferrer", decoration: "underline" },
+        { text: "the second page", href: "https://example.org/buttons/second", target: "_blank", rel: "noopener noreferrer", decoration: "underline" }
+      ]);
+
+      // The buttons stand inside the bubble under its words.
+      const place = await page.evaluate(() => {
+        const row = document.querySelector('[data-message="m33"]')!;
+        const words = row.querySelector("[data-words]")!;
+        const buttons = row.querySelector("[data-buttons]")!;
+
+        return {
+          inBubble: buttons.closest("[data-bubble]") !== null,
+          underWords: Boolean(words.compareDocumentPosition(buttons) & Node.DOCUMENT_POSITION_FOLLOWING),
+          nonWeb: row.querySelectorAll('a[href^="ftp://"]').length
+        };
+      });
+
+      expect(place).toEqual({ inBubble: true, underWords: true, nonWeb: 0 });
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
   // A Galaxy S25's portrait width: the formatting stays inside the bubble's own width, the pre scrolling within its
   // box rather than pushing the bubble wider (docs/web.md, 「A bubble is as wide as its widest line」).
   test("keeps the formatting inside the bubble at a phone's width", async () => {
@@ -161,6 +208,22 @@ describe.skipIf(!origin || !touchReady())("a message's formatting", () => {
       });
 
       expect(fits).toEqual({ within: true, keepsLines: true });
+
+      // The inline button links stay inside their bubble and never widen the page.
+      await page.locator('[data-message="m33"] [data-buttons] a').first().waitFor({ state: "attached", timeout: 30_000 });
+      const buttons = await page.evaluate(() => {
+        const row = document.querySelector('[data-message="m33"]')!;
+        const bubble = row.querySelector("[data-bubble]")!.getBoundingClientRect();
+        const links = [...row.querySelectorAll<HTMLAnchorElement>("[data-buttons] a")];
+
+        return {
+          count: links.length,
+          within: links.every((link) => link.getBoundingClientRect().right <= bubble.right + 1),
+          page: document.documentElement.scrollWidth <= window.innerWidth + 1
+        };
+      });
+
+      expect(buttons).toEqual({ count: 2, within: true, page: true });
 
       // The spoiler's hover takes a colour of its own, apart from its rest.
       const cover = await page.locator('[data-message="m8"] .tg-spoiler').evaluate((one) => getComputedStyle(one).backgroundColor);

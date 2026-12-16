@@ -5483,7 +5483,9 @@ Four bounds keep it from growing forever.
   brackets inside the address, as a wiki page's name carries, stays in it. The link previews and every screen that draws
   markdown read addresses by this same rule. An address carried as an entity of a Telegram message opens the address
   its entity names, and an address standing inside a message's code or pre is something to copy, not a page to
-  visit, and is made no link. The rule reaches the words inside a quoted block as it reaches those outside one.
+  visit, and is made no link. The rule reaches the words inside a quoted block as it reaches those outside one. The
+  inline URL buttons Telegram attached under a message's words are links too: each stands under the message's
+  content as its label, opening its address in a new tab.
 - **Telegram formatting** — the words of a message that is not drawn as markdown stand with the formatting the chat
   service sent them with. The receiver keeps each message's metadata as it arrived, the Telegram words and their
   entities among them; for every message whose bubble may draw its words this way — a person's message with words,
@@ -5509,6 +5511,10 @@ Four bounds keep it from growing forever.
     order, each `{ text, url }`. The console server takes only a button whose text is not empty and whose address is
     a web address (`http` or `https`), and places them on the row as its `buttons`; a message carrying no such button
     has no `buttons`. Any other button stands on no row.
+  - The room screen draws a row's buttons in their order under the message's content, inside its bubble and below
+    its words and files, each as a link in the link formatting above, its label the button's words, opening its
+    address in a new tab. A message carrying buttons stands in a bubble, is not one that says it is empty, and keeps
+    the meta line below a picture it carries; its buttons set the bubble's width beside its words.
 - **링크 미리보기** — under the words, each distinct address of a message stands a card, up to three a message, the same
   for a message from any chat service and for either side of the room. A card is a link to the page and opens in a
   new tab. A card is asked for only once its message comes near the screen.

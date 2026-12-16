@@ -937,6 +937,19 @@ describe("a message that is only what it carried", () => {
     expect(gone?.place).toBeUndefined();
   });
 
+  test("carries its inline URL buttons in a bubble and drops them once it is deleted", () => {
+    const buttons = [{ text: "the page", url: "https://example.org/page" }];
+    const worded = rowOf({ ...archived(1, "see the page"), buttons });
+    const pictured = rowOf({ ...archived(2, ""), imagePath: "/kept/2.jpg", buttons });
+    const deleted = rowOf({ ...archived(3, "see the page"), buttons, deletedAt: 1 });
+
+    expect(worded?.buttons).toEqual(buttons);
+    expect(worded?.look.variant).toBe("soft");
+    expect(pictured?.buttons).toEqual(buttons);
+    expect(pictured?.look.variant).toBe("soft");
+    expect(deleted?.buttons).toBeUndefined();
+  });
+
   test("names a sticker's emoji only where nothing of it is kept to draw", () => {
     const file = { kind: "sticker", available: true } as const;
 

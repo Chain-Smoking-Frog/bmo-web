@@ -2969,6 +2969,8 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     const quoteEntities = formatEntities(quoteWords, [
       ["quoted one\nquoted two", "blockquote"], ["fold head\nfold second\nfold third\nfold fourth", "expandable_blockquote"]
     ]);
+    // The words of a message carrying inline URL buttons under them (33).
+    const buttonWords = "words with links under them";
     const mediaLine = [
       ...[1, 2, 3].map((id) => shown(id, { album: 1, imagePath: `images/${MEDIA_CHAT}/${id}.jpg` })),
       shown(4, { kind: "sticker", files: [{ kind: "sticker", source: "sticker-1.tgs", storedPath: "kept", collectedAt: LINE_AT }] }),
@@ -2979,6 +2981,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       shown(8, { text: inlineWords }),
       shown(9, { text: preWords }),
       shown(10, { text: quoteWords }),
+      shown(33, { text: buttonWords }),
       ...[11, 12].map((id) => shown(id, { text: id === 11 ? "a caption under the video" : "", files: [{ kind: "video", source: VIDEOS[id]!.name, storedPath: "kept", collectedAt: LINE_AT }] })),
       ...[13, 14, 15].map((id) => {
         const file = FILE_LINES[id]!;
@@ -3000,10 +3003,19 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
         ...(id === 17 ? { senderId: PICTURES_SENDER, senderName: "pictures" } : {})
       }))
     ];
-    const formats: Record<number, { text: string; entities: Record<string, unknown>[] }> = {
+    const formats: Record<number, { text: string; entities: Record<string, unknown>[]; buttons?: { text: string; url: string }[] }> = {
       8: { text: inlineWords, entities: inlineEntities },
       9: { text: preWords, entities: preEntities },
-      10: { text: quoteWords, entities: quoteEntities }
+      10: { text: quoteWords, entities: quoteEntities },
+      33: {
+        text: buttonWords,
+        entities: [],
+        buttons: [
+          { text: "the first page", url: "https://example.org/buttons/first" },
+          { text: "a file button", url: "ftp://example.org/not-a-page" },
+          { text: "the second page", url: "https://example.org/buttons/second" }
+        ]
+      }
     };
 
     if (path === `/rooms/${MEDIA_CHAT}/messages`) {

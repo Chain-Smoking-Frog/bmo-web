@@ -230,6 +230,37 @@ describe("a shared place", () => {
   });
 });
 
+describe("a message's inline URL buttons", () => {
+  function declaration(name: string): string {
+    const at = source.indexOf(`const ${name} = computed`);
+
+    expect(at).toBeGreaterThan(-1);
+
+    return source.slice(at, source.indexOf("\n);", at));
+  }
+
+  test("stands under the bubble's content as links opening in a new tab, outside the words", () => {
+    const anchor = tagOf("data-button :href");
+
+    expect(template.indexOf("data-buttons")).toBeGreaterThan(template.indexOf("data-attachment"));
+    expect(template.indexOf("data-buttons")).toBeLessThan(template.indexOf("<RoomReactions"));
+    expect(template).toContain('<div v-if="buttonLinks.length > 0" data-buttons');
+    expect(anchor).toContain('v-for="(button, at) in buttonLinks"');
+    expect(anchor).toContain(':href="button.url"');
+    expect(anchor).toContain('target="_blank"');
+    expect(anchor).toContain('rel="noopener noreferrer"');
+    expect(template).toContain(">{{ button.text }}</a>");
+    expect(source).toContain("const buttonLinks = computed<TelegramButton[]>(() => props.item.buttons ?? []);");
+  });
+
+  test("counts as content, so a message carrying one is not empty, not words only, and keeps the meta line below a picture", () => {
+    expect(declaration("empty")).toContain("buttonLinks.value.length === 0");
+    expect(declaration("wordsOnly")).toContain("buttonLinks.value.length === 0");
+    expect(declaration("overPicture")).toContain("buttonLinks.value.length === 0");
+    expect(source).toContain("placed.value || buttonLinks.value.length > 0 || voiced.value || carded.value ? \"relative flex flex-col gap-y-(--chat-meta-gap)\"");
+  });
+});
+
 globalsRestoredAfter(["computed", "useI18n"]);
 Object.assign(globalThis, { computed, useI18n: () => ({ t: (key: string) => key }) });
 

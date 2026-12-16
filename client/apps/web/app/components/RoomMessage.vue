@@ -394,6 +394,12 @@
                         </div>
                       </div>
 
+                      <!-- The inline URL buttons Telegram attached under the message stand under its content as links
+                           opening in a new tab (docs/web.md, the links rule). -->
+                      <div v-if="buttonLinks.length > 0" data-buttons class="flex min-w-0 max-w-full basis-full flex-col gap-1">
+                        <a v-for="(button, at) in buttonLinks" :key="at" data-button :href="button.url" target="_blank" rel="noopener noreferrer" class="break-all text-primary underline underline-offset-2 hover:text-primary/80">{{ button.text }}</a>
+                      </div>
+
                       <!-- Who reacted to the message stands on a line of its own inside the bubble, above the meta
                            line, as the messenger lays them (docs/web.md, 「What was done to a message」). -->
                       <RoomReactions v-if="reactions.length > 0" class="basis-full pt-(--chat-meta-gap)" :reactions="reactions" @react="emit('react', props.item.key, $event)" />
@@ -495,7 +501,7 @@ import { playClock } from "bmo-ui/app/domain/player";
 import { clockUnder, formatStamp } from "bmo-ui/app/domain/time";
 
 import type { ContextMenuItem, DropdownMenuItem } from "@nuxt/ui";
-import type { ExactMessageId, MessageAttachment, Quote } from "#shared/types";
+import type { ExactMessageId, MessageAttachment, Quote, TelegramButton } from "#shared/types";
 import type { FeedItem, RunPlace, SendMark } from "~/domain/room";
 
 interface Props {
@@ -544,6 +550,9 @@ const consoleBases = useConsoleBases();
 // The addresses that stand a preview card, a secret request's address left out as it stands its request card instead.
 // A place's card is its own link, so the address in the words it stands for stands no preview card.
 const links = computed(() => (props.item.place === undefined ? previewLinks(props.item.text, consoleBases.value) : []));
+// The inline URL buttons Telegram attached under the message's words, each drawn as a link under its content
+// (docs/web.md, the links rule).
+const buttonLinks = computed<TelegramButton[]>(() => props.item.buttons ?? []);
 
 // The requests for a secret the words carry, each pressed in place rather than followed (docs/web.md, the secret
 // store section).
@@ -581,20 +590,25 @@ function pressLink(event: MouseEvent): void {
 const reactions = computed(() => (props.item.deleted ? [] : (props.item.reactions ?? [])));
 
 // A message that said nothing and carried nothing says that it is empty, in the place its words
-// would have stood; one that carried a picture or a file is that picture or that file alone, and a
-// sticker standing as its emoji is that emoji alone.
+// would have stood; one that carried a picture, a file or an inline button is that content alone,
+// and a sticker standing as its emoji is that emoji alone.
 // Whether the words a message deleted on its messenger still holds stand opened under its line.
 const showingDeleted = ref(false);
 
 const empty = computed<boolean>(
-  () => !props.item.shownText && props.item.imageUrl === null && (props.item.attachments ?? []).length === 0 && stickerEmoji.value === null
+  () =>
+    !props.item.shownText &&
+    props.item.imageUrl === null &&
+    (props.item.attachments ?? []).length === 0 &&
+    stickerEmoji.value === null &&
+    buttonLinks.value.length === 0
 );
 // Whether the row's message stands as the card of the place it shares.
 const placed = computed<boolean>(() => props.item.place !== undefined);
 const worded = computed<boolean>(() => !placed.value && (props.item.shownText !== "" || empty.value));
 
 // Whether the bubble holds only its words and the running row's own, with no link card, secret
-// request, file or reaction that would set its width rather than the words.
+// request, file, inline button or reaction that would set its width rather than the words.
 const wordsOnly = computed<boolean>(
   () =>
     props.item.run === null &&
@@ -602,6 +616,7 @@ const wordsOnly = computed<boolean>(
     !(props.item.pending === null && links.value.length > 0) &&
     secretRequests.value.length === 0 &&
     filed.value.length === 0 &&
+    buttonLinks.value.length === 0 &&
     reactions.value.length === 0
 );
 // How wide the meta line stands at the bubble's trailing foot, which the words keep clear at the right
@@ -737,6 +752,7 @@ const overPicture = computed<boolean>(
     !worded.value &&
     filed.value.length === 0 &&
     links.value.length === 0 &&
+    buttonLinks.value.length === 0 &&
     reactions.value.length === 0
 );
 
@@ -750,10 +766,10 @@ const bodyLook = computed<string>(() => {
     return "contents";
   }
 
-  // A body that stands a player, a link card or a place's card stacks its parts, so the bubble is as wide as the
-  // widest of them — the words or a card's least width — rather than all of them laid end to end, as a
+  // A body that stands a player, a link card, inline buttons or a place's card stacks its parts, so the bubble is as
+  // wide as the widest of them — the words or a card's least width — rather than all of them laid end to end, as a
   // wrapping row is measured (docs/web.md, the link previews rule).
-  const flow = placed.value || voiced.value || carded.value ? "relative flex flex-col gap-y-(--chat-meta-gap)" : "relative flex flex-wrap items-end gap-x-2 gap-y-(--chat-meta-gap)";
+  const flow = placed.value || buttonLinks.value.length > 0 || voiced.value || carded.value ? "relative flex flex-col gap-y-(--chat-meta-gap)" : "relative flex flex-wrap items-end gap-x-2 gap-y-(--chat-meta-gap)";
 
   if (bare.value) {
     return "relative flex flex-wrap items-end gap-x-1 gap-y-(--chat-meta-gap)";
