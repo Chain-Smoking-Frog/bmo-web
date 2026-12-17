@@ -3921,6 +3921,7 @@ research:
     delete_topic_named: "{name} 토픽 삭제"
     edit_preset_named: "{name} 프리셋 편집"
     delete_preset_named: "{name} 프리셋 삭제"
+    export_preset_named: "{name} 프리셋 내보내기"
     link_handle: "{name}에서 링크 잇기"
   error:
     ask_conflict: 같은 항목이 이미 대기 중이거나 실행 중이거나 막혀 있습니다.
@@ -3970,6 +3971,11 @@ research:
     node_key: 소문자·숫자·-만 씁니다.
     node_key_taken: 다른 노드가 쓰는 키입니다.
     preset_save_failed: 프리셋을 저장하지 못했습니다.
+    preset_file_json: "JSON 파일이 아닙니다."
+    preset_file_format: "프리셋 파일이 아닙니다."
+    preset_file_version: "지원하지 않는 버전의 파일입니다."
+    preset_file_shape: "파일 내용이 프리셋 형식과 맞지 않습니다."
+    preset_import_failed: "프리셋을 가져오지 못했습니다."
     preset_delete_failed: 프리셋을 삭제하지 못했습니다.
     map_read_failed: 마인드맵을 읽지 못했습니다.
   message:
@@ -4144,6 +4150,7 @@ research:
     preset_purpose: 목적
     preset_nodes: 노드
     preset_links: 링크
+    preset_file_counts: "노드 {nodes}개 · 링크 {links}개"
     node_key: 키
     node_ko: 한국어 이름
     node_en: 영어 이름
@@ -4188,6 +4195,7 @@ research:
     topic_add: 토픽 추가
     topic_edit: "{name} 토픽 편집"
     preset_add: 프리셋 추가
+    preset_import: "프리셋 가져오기"
     preset_edit: "{name} 프리셋 편집"
   action:
     ask: 요청

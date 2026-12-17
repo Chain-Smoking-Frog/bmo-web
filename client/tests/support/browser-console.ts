@@ -233,7 +233,9 @@ const ACCOUNTS: readonly [string, string][] = [
   // The administrator who reads the platform's second factor requirement (tests/browser/organization-security.test.ts).
   ["second-factor-follow", "fixture-password-4711"],
   // The administrator who saves a pipeline to a file and imports one (tests/browser/pipeline-transfer.test.ts).
-  ["pipeline-transfer", "fixture-password-5139"]
+  ["pipeline-transfer", "fixture-password-5139"],
+  // The administrator who saves a node preset to a file and imports one (tests/browser/research-preset-transfer.test.ts).
+  ["preset-transfer", "fixture-password-5140"]
 ];
 
 // The account security files' members, by the name and password each signs in with; each keeps the email

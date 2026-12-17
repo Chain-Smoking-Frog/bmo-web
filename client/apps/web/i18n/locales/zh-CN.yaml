@@ -3920,6 +3920,7 @@ research:
     delete_topic_named: "删除主题{name}"
     edit_preset_named: "编辑预设 {name}"
     delete_preset_named: "删除预设 {name}"
+    export_preset_named: "导出预设 {name}"
     link_handle: "从 {name} 连出链接"
   error:
     ask_conflict: 相同条目已在等待、运行或卡住。
@@ -3969,6 +3970,11 @@ research:
     node_key: 只能使用小写字母、数字和 -。
     node_key_taken: 其他节点已使用该键。
     preset_save_failed: 未能保存预设。
+    preset_file_json: "该文件不是 JSON 文件。"
+    preset_file_format: "该文件不是预设文件。"
+    preset_file_version: "不支持该版本的文件。"
+    preset_file_shape: "文件内容与预设格式不符。"
+    preset_import_failed: "无法导入预设。"
     preset_delete_failed: 未能删除预设。
     map_read_failed: 未能读取思维导图。
   message:
@@ -4143,6 +4149,7 @@ research:
     preset_purpose: 目的
     preset_nodes: 节点
     preset_links: 链接
+    preset_file_counts: "节点 {nodes} · 链接 {links}"
     node_key: 键
     node_ko: 韩语名称
     node_en: 英语名称
@@ -4187,6 +4194,7 @@ research:
     topic_add: 添加主题
     topic_edit: "编辑主题{name}"
     preset_add: 添加预设
+    preset_import: "导入预设"
     preset_edit: "编辑预设 {name}"
   action:
     ask: 请求

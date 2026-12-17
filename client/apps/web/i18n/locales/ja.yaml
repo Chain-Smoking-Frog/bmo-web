@@ -3920,6 +3920,7 @@ research:
     delete_topic_named: "トピック{name}を削除"
     edit_preset_named: "プリセット {name} を編集"
     delete_preset_named: "プリセット {name} を削除"
+    export_preset_named: "プリセット {name} をエクスポート"
     link_handle: "{name} からリンクを引く"
   error:
     ask_conflict: 同じ項目がすでに待機中、実行中、または停滞しています。
@@ -3969,6 +3970,11 @@ research:
     node_key: 英小文字・数字・- のみ使えます。
     node_key_taken: 別のノードが使っているキーです。
     preset_save_failed: プリセットを保存できませんでした。
+    preset_file_json: "JSONファイルではありません。"
+    preset_file_format: "プリセットのファイルではありません。"
+    preset_file_version: "対応していないバージョンのファイルです。"
+    preset_file_shape: "ファイルの内容がプリセットの形式と一致しません。"
+    preset_import_failed: "プリセットをインポートできませんでした。"
     preset_delete_failed: プリセットを削除できませんでした。
     map_read_failed: マインドマップを読み込めませんでした。
   message:
@@ -4143,6 +4149,7 @@ research:
     preset_purpose: 目的
     preset_nodes: ノード
     preset_links: リンク
+    preset_file_counts: "ノード {nodes} · リンク {links}"
     node_key: キー
     node_ko: 韓国語名
     node_en: 英語名
@@ -4187,6 +4194,7 @@ research:
     topic_add: トピックを追加
     topic_edit: "トピック{name}を編集"
     preset_add: プリセットを追加
+    preset_import: "プリセットをインポート"
     preset_edit: "プリセット {name} を編集"
   action:
     ask: 依頼

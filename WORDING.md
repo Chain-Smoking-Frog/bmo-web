@@ -1152,8 +1152,8 @@
   making another from one → 복제. A node's kinds are 에이전트, 지시, 툴 호출, 감독관 검토, 검사 and 합류. Never 엣지,
   간선 or 와이어 for a wire, and 잡 is Job here as everywhere.
 - a definition saved to a file for another person → 내보내기, and one made from such a file → 가져오기: 내보내기,
-  파이프라인 가져오기, 가져오지 못했습니다. Never 익스포트, 임포트, 다운로드, 업로드 or 불러오기 for them; 내보내기 of
-  a member from a room stays its own, each on its own screen.
+  파이프라인 가져오기, 프리셋 가져오기, 가져오지 못했습니다. Never 익스포트, 임포트, 다운로드, 업로드 or
+  불러오기 for them; 내보내기 of a member from a room stays its own, each on its own screen.
 - **One screen speaks in one style.** A notice, a guidance line and an error end in 합니다 and
   했습니다 throughout; 어요 is never mixed into them.
 - **No dash between words.** A range is written `{min}~{max}`; a caveat on a title stands on its

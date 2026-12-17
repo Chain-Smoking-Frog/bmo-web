@@ -3904,6 +3904,7 @@ research:
     delete_topic_named: "Delete topic {name}"
     edit_preset_named: "Edit preset {name}"
     delete_preset_named: "Delete preset {name}"
+    export_preset_named: "Export preset {name}"
     link_handle: "Draw a link from {name}"
   error:
     ask_conflict: "The same item is already waiting, running or stuck."
@@ -3953,6 +3954,11 @@ research:
     node_key: Lower-case letters, digits and - only.
     node_key_taken: Another node holds this key.
     preset_save_failed: The preset could not be saved.
+    preset_file_json: "This is not a JSON file."
+    preset_file_format: "This is not a preset file."
+    preset_file_version: "This version of the file is not supported."
+    preset_file_shape: "The file's contents do not match the preset format."
+    preset_import_failed: "Couldn't import the preset."
     preset_delete_failed: The preset could not be deleted.
     map_read_failed: The mind map could not be read.
   message:
@@ -4127,6 +4133,7 @@ research:
     preset_purpose: Purpose
     preset_nodes: Nodes
     preset_links: Links
+    preset_file_counts: "Nodes {nodes} · Links {links}"
     node_key: Key
     node_ko: Korean name
     node_en: English name
@@ -4171,6 +4178,7 @@ research:
     topic_add: Add topic
     topic_edit: "Edit topic {name}"
     preset_add: Add preset
+    preset_import: "Import preset"
     preset_edit: "Edit preset {name}"
   action:
     ask: Request

@@ -3660,8 +3660,16 @@ archive and this week's tokens remain. That is all that can actually be known th
   - What the unit refuses — a name taken or out of shape, an empty instruction, a calendar that names no id, a preset
     that no longer stands — is said under the form in the pack's sentence for its code, every field kept as written.
 - **프리셋**, its own tab: the node presets a research's mind map starts from (the unit's `docs/api.md`,
-  「presets」), one row each — 이름 with its purpose under it, how many 노드 and 링크 it holds, and at its end 편집
-  and 삭제. 삭제 asks first; the unit refuses `default` and a preset a category names, and the notice says so.
+  「presets」), one row each — 이름 with its purpose under it, how many 노드 and 링크 it holds, and at its end
+  내보내기, 편집 and 삭제. 삭제 asks first; the unit refuses `default` and a preset a category names, and the notice
+  says so.
+  - **A preset is shared as a file.** A row's 내보내기 downloads `<name>.bmo-research-preset.json`: JSON holding
+    `format` `bmo-research-preset`, `version` 1, `name`, `purpose` and `map` as the list reads them. 가져오기, over
+    the table, reads a picked file in the console (`app/domain/research-preset-file.ts`): one that is not JSON, of
+    another format or version, or of another shape is shown with why and nothing is sent. The dialog holds the
+    file's name for the preset, which may be changed; a name out of shape or one a preset holds saves nothing, the
+    list being read again as the file is picked. The import sends `PUT /presets/{name}`, and what the unit refuses
+    is said in the dialog.
   - **프리셋 추가**, and a row's 편집, open the editor in one dialog with one save, which sends the whole preset
     (`PUT /presets/{name}`); leaving it with changes asks first. A new preset opens with `default`'s nodes and
     links, its name in lower-case letters, digits and `-` and held by no other; the name of one that stands is
