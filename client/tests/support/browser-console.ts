@@ -185,6 +185,8 @@ const ACCOUNTS: readonly [string, string][] = [
   ["deploy-truth", "fixture-password-3187"],
   ["room-presence", "fixture-password-3124"],
   ["room-bottom", "fixture-password-3188"],
+  // The reader whose room shows what a thinking round says of itself (tests/browser/room-reasoning.test.ts).
+  ["room-reasoning", "fixture-password-4117"],
   ["people-presence", "fixture-password-3293"],
   ["sidebar-agent-rows", "fixture-password-3165"],
   ["person-tabs", "fixture-password-3363"],

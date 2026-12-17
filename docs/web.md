@@ -6152,15 +6152,29 @@ Four bounds keep it from growing forever.
     words where it refused the send, and its own reason where it answered for that file. A photo, voice, audio or
     ordinary file stays as the message the receive update recorded in the archive. When the file's storage
     finishes, the same message's attachment mark is updated.
-- **지금 하는 일** — a round running in a room is shown nowhere in the conversation itself: no running row stands in
-  its answer's place, and nothing of the round's receipt, progress, state, last call or instruction pipeline stands
-  as a line of the conversation. The agent putting its answer on its way stands in the room's typing picture
+- **지금 하는 일** — a round running in a room shows nothing of itself in the conversation but the lines it says of
+  itself while it thinks (the block below): no running row stands in its answer's place, and nothing of the round's
+  receipt, state, last call or instruction pipeline stands as a line of the conversation. The agent putting its
+  answer on its way stands in the room's typing picture
   (「Presence and typing」) as a writer among the people typing there, under the name and face its answer will wear
   in that room, and the picture says 입력 중… like any writer's: the receiver's answerer `typing` mark turns on when
   the agent's `say` starts sending and off when that send ends, whether it went out or failed, so a round that
   stalls or crashes leaves no mark standing. A room two agents answer at once stands both of them there, each with
   its own name and face, each mark going as its own send ends. The answer arrives and stands as an ordinary
   message in its bubble when it is sent.
+  - **What a round says while it thinks stands at the conversation's foot.** While a round is at thinking and has
+    written lines of itself, those lines stand in one reasoning block at the conversation's foot, under the day's
+    rows and above the passing word, read off the round's picture as the stream brings it (the `said` lines of the
+    receiver's `docs/api.md`, 「Events and the live board」). The block is Nuxt UI's own reasoning block standing as
+    it streams, its words wrapping at the room's width, and it is no message: no photo, name, time, bubble, meta
+    line or menu stands with it, only the photo's room is kept so its words line up with the message column's, and
+    nothing of the choosing, copying or answering that reaches a row reaches it. A line holding nothing but spaces
+    and a line holding an answer mark are left out whole (「Nothing of the answer stands before it is sent」), so no
+    draft of the answer shows. The stage changing or the round ending takes the block away at once — it never
+    stands saying it thought — and a round standing its block through its ending is no longer at work and says
+    nothing of itself. A room two agents answer stands one block to each. A member's stream carries no such lines
+    (`said` is cut with the round's steps, `server/utils/room-stream.ts`), so the block stands on the
+    administrator's screen alone.
   - **The agent's name and face are the ones its answer wears.** The receiver names the speaker on every round,
     on the round its picture holds, and on the answerer's `typing` mark (the receiver's `docs/api.md`, 「Events and
     the live board」). A speaker whose name is the receiver's default answerer's — which the agent list carries
