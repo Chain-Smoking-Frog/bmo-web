@@ -7,7 +7,7 @@ import type { BotEvent, RunProgress } from "../../../apps/web/shared/types";
 import { ROOM_ID } from "../../support/ids";
 
 // A round's step through its round's instruction pipeline (docs/web.md, the room screen's running line): each round's
-// start puts the step on that turn, the rows written as turns are answered move nothing, and the pipeline's end
+// start puts the step on that round, the rows written as rounds are answered move nothing, and the pipeline's end
 // takes the step away.
 
 const thinking: RunProgress = { phase: "thinking", tool: null, thinkingTokens: null, contextTokens: null, cacheReadTokens: null, requestId: null, spent: null, writtenTokens: null, actions: [], droppedActions: 0, droppedContext: 0 };
@@ -54,10 +54,10 @@ describe("the pipeline's events on the room's rounds", () => {
     expect(rooms.get(ROOM_ID)?.[0]?.step?.input).toBe("message");
   });
 
-  // A round whose message turn answers a wait tells that round's start and writes no row (the receiver's
-  // docs/instruction.md); the step stands on it until the turn ends, waiting on nothing.
-  test("a start with no row after it leaves the turn on that step until the turn ends", () => {
-    const rooms = stepRoomRounds(new Map([[ROOM_ID, [turn]]]), started(1, 1, "message", "message"));
+  // A round whose message round answers a wait tells that round's start and writes no row (the receiver's
+  // docs/instruction.md); the step stands on it until the round ends, waiting on nothing.
+  test("a start with no row after it leaves the round on that step until the round ends", () => {
+    const rooms = stepRoomRounds(new Map([[ROOM_ID, [round]]]), started(1, 1, "message", "message"));
 
     expect(rooms.get(ROOM_ID)?.[0]?.step).toEqual(MESSAGE);
     expect(stepRoomRounds(rooms, { id: 99, at: 1_788_000_030, type: "waited", chatId: ROOM_ID, messageId: "1" }).get(ROOM_ID)).toBeUndefined();
