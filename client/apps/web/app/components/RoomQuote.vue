@@ -102,7 +102,7 @@ const frames = useStickerFrames();
 // The whole text of the message a quote was taken from: the archive's copy for a passage first, then a loaded room
 // message or one already read, and a read asked for once where neither holds it.
 function originOf(quote: Quote): string | null {
-  if (quote.sourceText !== undefined) return quote.sourceText;
+  if (quote.sourceText !== undefined && quote.sourceText !== "") return quote.sourceText;
 
   return origins?.textOf(quote.messageId) ?? null;
 }
@@ -121,14 +121,14 @@ const title = computed(() => {
   const quote = first.value;
   const original = originOf(quote);
 
-  return original ?? (quote.scope === "passage" ? quote.text : quoteText(t, quote).words);
+  return original === null || original === "" ? (quote.scope === "passage" ? quote.text : quoteText(t, quote).words) : original;
 });
 
 watchEffect(() => {
   if (!import.meta.client || origins === null) return;
 
   for (const quote of props.quotes) {
-    if (quote.scope !== "passage" || quote.sourceText !== undefined) continue;
+    if (quote.scope !== "passage" || (quote.sourceText !== undefined && quote.sourceText !== "")) continue;
     if (origins.textOf(quote.messageId) === null) void origins.load(quote.messageId);
   }
 });

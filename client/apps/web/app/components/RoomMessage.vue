@@ -485,6 +485,7 @@
 
 <script setup lang="ts">
 import { messageQuotes } from "~/domain/passage-quotes";
+import { QUOTE_SELECTING } from "~/domain/quote-selecting";
 import { useQuoteSources } from "~/domain/quote-sources";
 import { previewLinks } from "#shared/links";
 import { secretRequestOfLink } from "#shared/secret-kinds";
@@ -941,6 +942,7 @@ const mine = computed<boolean>(() => props.item.look.side === "right");
 // whoever reads it; an agent's words and a notice stand as they were written however they look. The read only draws
 // the cards: marking and changing a passage stay with the reader's own messages.
 const quoteSource = useQuoteSources();
+const quoteSelecting = inject(QUOTE_SELECTING, null);
 const quoted = computed(() => {
   const read = props.item.look.markdown || props.item.notice ? null : messageQuotes(props.item.shownText, quoteSource.value);
   const own = props.item.quote;
@@ -1050,6 +1052,13 @@ function onPointerDown(event: PointerEvent): void {
 // on a row is choosing, not asking for the menu, so the browser's hold is turned away too — except
 // on the words of a chosen message, where the hold is the browser's selection and copy.
 function onContextMenu(event: MouseEvent): void {
+  if (quoteSelecting?.value === true) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    return;
+  }
+
   if (event.isTrusted && touched) {
     if (!textChoosable.value) {
       event.preventDefault();
@@ -1166,7 +1175,14 @@ function onClick(event: MouseEvent): void {
   }
 
   // A mac sends a context menu of its own for this and has opened the menu already; nowhere
-  // else does, so the same click opens it here.
+  // else does, so the same click opens it here. A Ctrl drag choosing several passages opens none.
+  if ((event.ctrlKey || event.metaKey) && quoteSelecting?.value === true) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    return;
+  }
+
   if (
     !menuOff.value &&
     (event.ctrlKey || event.metaKey) &&

@@ -5859,24 +5859,37 @@ Four bounds keep it from growing forever.
   - **A reply that quoted a part in Telegram stands as that part alone**: the archive carries the passage a chat
     service's reply chose (`quotedPassage`), and the card stands it as a passage of the answered message, under that
     message's sender, in place of the whole message.
-- **Quoting passages** — words dragged across inside one message's words raise a small box beside them
-  (`RoomQuoting`): a field for words to put on the passage, 「메시지에 추가」 and 「답장 보내기」 (Ctrl+Enter). Enter adds,
-  Shift+Enter breaks the line, Esc closes. While the box is open the chosen words stay marked. The box stands inside
-  the visible screen at every size, its height capped to the screen a phone's keyboard leaves so its own words scroll
-  within it rather than run under the keyboard.
+- **Quoting passages** — words dragged across inside one message's words first raise an icon-only overlay menu
+  (`[data-quote-menu]`, `RoomQuoting`) with 복사 and 인용, placed beside the selection inside the visible screen; its
+  presses keep the selection. 복사 copies the chosen text (several passages joined with a blank line) through
+  `copyText`, announces `room.message.text_copied` or `common.error.copy_failed` through the island, and clears the
+  selection and menu. 인용 opens the quote box on the chosen passages: a field for words to put on them, 「메시지에
+  추가」 and 「답장 보내기」 (Ctrl+Enter). Enter adds, Shift+Enter breaks the line, Esc closes. While the box is open
+  the chosen passages stay marked; the box stands inside the visible screen at every size, its height capped to the
+  screen a phone's keyboard leaves so its own words scroll within it rather than run under the keyboard.
+  - **Ctrl (Meta on a Mac) multi-select** adds a dragged passage to the ones waiting instead of replacing them, and
+    clears the browser selection once the range is kept; all waiting ranges stay marked through the `CHOSEN`
+    highlight. While a Ctrl drag is under way and while more than one passage waits, `QUOTE_SELECTING`
+    (`domain/quote-selecting.ts`) lets each message row suppress its context menu and the browser's own menu. Esc,
+    a press outside the menu, copying, and opening the quote box all clear the waiting passages and end the
+    multi-selection; a press on the menu is treated as inside the quoting flow by `onQuotePress` and keeps both
+    the selection and the asking.
   - **On a phone** the message's menu carries 인용 beside 답장: choosing it opens that message's words to a finger's
     selection without entering choosing first, and says to pick the part. A hold on the words is then the browser's
-    own selection, which raises the box as a drag does; while the row is asked its message menu stands aside, so the
-    hold selects and never opens the menu over the box, and the box takes the press the hold ends in. Adding the
-    passage ends the asking and the row goes back to what it was, and so does giving it up: the hint's 취소, a press
-    outside the row and the box, and Esc where no box stands, and the box closed with nothing added. Pressing the
-    asked message itself with no words chosen in it gives the asking up and opens its menu at once. The top bar's choosing works as before, its own
-    hold on a chosen message still selecting its words.
-  - **메시지에 추가** stands the passage as a chip at the head of the input box, its words or else the passage on one
+    own selection, which raises the selection menu as a drag does; while the row is asked its message menu stands
+    aside, so the hold selects and never opens the menu over the selection, and the selection menu and box take the
+    press the hold ends in. Adding the passage ends the asking and the row goes back to what it was, and so does
+    giving it up: the hint's 취소, a press outside the row, menu and box, and Esc where no box stands, and the box
+    closed with nothing added. Pressing the asked message itself with no words chosen in it gives the asking up and
+    opens its menu at once. The top bar's choosing works as before, its own hold on a chosen message still selecting
+    its words.
+  - **메시지에 추가** stands each passage as a chip at the head of the input box, its words or else the passage on one
     line, pressed to go to its message, with an x taking it out. The whole reply's chip stands in the same row, so
     the two scopes are read and dropped together. Chips pile up across messages, are kept for the room while the
-    console stands, and all go with the next send as one message, with whatever is typed or attached.
-  - **답장 보내기** sends that one passage at once as a reply to its message, leaving the box as it stands.
+    console stands, and all go with the next send as one message, with whatever is typed or attached. Passages from
+    the same message are ordered by their place in that message, and the words put on the quote ride on the last.
+  - **답장 보내기** sends those passages at once as one message, a reply where they all came from one message,
+    leaving the box as it stands.
   - **One message carries them** (`domain/passage-quotes.ts`): the typed words first, then each message named once
     by its speaker, a phrase of it and its id (「{name}의 메시지 「{phrase}」(#{id})에서 인용」), its passages as
     markdown quotes under it in the order they were chosen, and the words put on each after it. The phrase is the

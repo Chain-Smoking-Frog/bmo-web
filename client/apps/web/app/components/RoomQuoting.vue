@@ -1,12 +1,26 @@
 <template>
   <!-- Quoting passages of the room's messages (docs/web.md, the room screen's section on quoting passages). Words
-       chosen in a bubble raise a box beside them that takes words to put on the passage and adds it to the next
-       message, or sends it at once as a reply. Every passage waiting in the box, and every passage of the reader's own
+       chosen in a bubble raise an icon-only menu beside them with copy and quote; quoting opens a box that takes words
+       to put on the passage and adds it to the next message, or sends it at once as a reply. Ctrl (Meta) drags add
+       more passages to the waiting selection. Every passage waiting in the box, and every passage of the reader's own
        messages, stays marked where it stands in its bubble; pointing at a mark, or pressing it on a touch screen, shows
        the words put on it with a way to change or delete them. Both boxes take presses of their own: the box is raised
        from a message's menu, whose closing keeps the page's pointer lock for a moment, and it stands as the layer the
        reader is on. -->
   <Teleport to="body">
+    <div
+      v-if="open === null && pending.length > 0 && menuPlace !== null"
+      ref="quoteMenu"
+      data-quote-menu
+      class="pointer-events-auto fixed z-(--bmo-layer-popper) flex items-center gap-1 rounded-md border border-default bg-elevated p-1 shadow-md"
+      :style="{ top: `${menuPlace.top}px`, left: `${menuPlace.left}px` }"
+      @pointerdown.prevent
+      @mousedown.prevent
+    >
+      <UButton icon="i-material-symbols-content-copy-outline" color="neutral" variant="ghost" square :aria-label="$t('common.action.copy')" @click="copyPending" />
+      <UButton icon="i-material-symbols-format-quote-outline" color="neutral" variant="ghost" square :aria-label="$t('room.action.quote')" @click="startQuote" />
+    </div>
+
     <div
       v-if="open !== null && place !== null"
       ref="panel"
@@ -65,11 +79,14 @@
 </template>
 
 <script setup lang="ts">
+import { copyText } from "~/domain/copy";
 import { messageQuotes, passageQuote } from "~/domain/passage-quotes";
+import { QUOTE_SELECTING } from "~/domain/quote-selecting";
 import { useQuoteSources } from "~/domain/quote-sources";
 import { passageRange } from "~/domain/passage-range";
 import { quoteText } from "~/domain/room";
 import { useCloseGuard } from "bmo-ui/app/domain/form-save";
+import { useIsland } from "bmo-ui/app/domain/island";
 import { useBackClose } from "bmo-ui/app/domain/layers";
 import { TOUCH_QUERY } from "bmo-ui/app/domain/prompt";
 import { useNarrow } from "bmo-ui/app/domain/screen";
@@ -81,16 +98,18 @@ const props = defineProps<{ root: HTMLElement | null | undefined; items: readonl
 
 const quotes = defineModel<PassageQuote[]>("quotes", { required: true });
 
-// `send` is a passage sent at once as a reply; `rewrite` a passage of the reader's own sent message given new words,
-// or taken out where they are null.
+// `send` is one or several passages sent at once as a reply; `rewrite` a passage of the reader's own sent message
+// given new words, or taken out where they are null.
 // `close` is the box given up with no passage added, which ends the asking that opened it.
 const emit = defineEmits<{
-  send: [quote: PassageQuote];
+  send: [quotes: PassageQuote[]];
   rewrite: [rowKey: string, at: number, note: string | null];
   close: [];
 }>();
 
 const { t } = useI18n();
+const island = useIsland(t);
+const quoteSelecting = inject(QUOTE_SELECTING, null);
 
 // A passage marked in its bubble: one waiting in the box, or one a message of the reader's own carries.
 type Mark = { kind: "waiting"; quote: PassageQuote } | { kind: "sent"; rowKey: string; at: number; quote: MessageQuote };
@@ -100,8 +119,15 @@ interface Drawn {
   range: Range;
 }
 
+// A run of words chosen in one message's bubble: the message whose words they came from, the range and its words.
+interface Segment {
+  item: FeedItem;
+  range: Range;
+  text: string;
+}
+
 // What the box beside the words is open on: words just chosen, or a marked passage whose words are being changed.
-type Open = { mode: "new"; item: FeedItem; range: Range; text: string } | { mode: "edit"; drawn: Drawn };
+type Open = { mode: "new"; chosen: Segment[] } | { mode: "edit"; drawn: Drawn };
 
 interface Place {
   top: number;
@@ -113,6 +139,9 @@ const CHOSEN = "bmo-quote-chosen";
 const GAP = 8;
 
 const open = shallowRef<Open | null>(null);
+// The passages chosen and waiting for the selection menu's copy or quote act.
+const pending = shallowRef<Segment[]>([]);
+const menuPlace = ref<Place | null>(null);
 const note = ref("");
 // The words the box opened with, so a box whose words were changed asks before they are thrown away.
 const opened = ref("");
@@ -125,8 +154,15 @@ const hoverPlace = ref<Place | null>(null);
 const overPopover = ref(false);
 const panel = useTemplateRef<HTMLElement>("panel");
 const popover = useTemplateRef<HTMLElement>("popover");
+const quoteMenu = useTemplateRef<HTMLElement>("quoteMenu");
 const noteBox = useTemplateRef<{ textareaRef?: HTMLTextAreaElement }>("noteBox");
 let drawn: Drawn[] = [];
+
+let multiDrag = false;
+
+function syncSelecting(): void {
+  if (quoteSelecting !== null) quoteSelecting.value = multiDrag || pending.value.length > 1;
+}
 // On a touch screen Enter breaks the line and the buttons act.
 const touch = useNarrow(TOUCH_QUERY);
 
@@ -208,10 +244,10 @@ function draw(): void {
 
   registry.set(MARKS, new Highlight(...drawn.map((one) => one.range)));
 
-  const chosen = open.value?.mode === "new" ? open.value.range : null;
+  const chosen = open.value?.mode === "new" ? open.value.chosen.map((segment) => segment.range) : pending.value.map((segment) => segment.range);
 
-  if (chosen === null) registry.delete(CHOSEN);
-  else registry.set(CHOSEN, new Highlight(chosen));
+  if (chosen.length === 0) registry.delete(CHOSEN);
+  else registry.set(CHOSEN, new Highlight(...chosen));
 }
 
 let drawFrame = 0;
@@ -242,7 +278,8 @@ watch(
   { immediate: true, flush: "post" }
 );
 
-watch([marks, open], drawSoon, { flush: "post" });
+watch([marks, open, pending], drawSoon, { flush: "post" });
+watch([pending, open], () => syncSelecting());
 
 // The screen a finger reaches, which a phone's keyboard and its address bar shrink without changing the layout
 // viewport a fixed box would otherwise be measured against.
@@ -271,7 +308,7 @@ async function placePanel(): Promise<void> {
 
   if (current === null) return;
 
-  const anchor = current.mode === "new" ? current.range.getBoundingClientRect() : current.drawn.range.getBoundingClientRect();
+  const anchor = current.mode === "new" ? current.chosen.at(-1)!.range.getBoundingClientRect() : current.drawn.range.getBoundingClientRect();
 
   panelMax.value = Math.max(120, viewport().height - GAP * 2);
   place.value ??= { top: -9999, left: -9999 };
@@ -280,6 +317,26 @@ async function placePanel(): Promise<void> {
   const box = panel.value?.getBoundingClientRect();
 
   place.value = placeBy(anchor, { width: box?.width ?? 352, height: box?.height ?? 100 });
+}
+
+// The selection menu stands beside the last passage chosen, inside the visible screen.
+async function placeMenu(): Promise<void> {
+  const last = pending.value.at(-1);
+
+  if (last === undefined) {
+    menuPlace.value = null;
+
+    return;
+  }
+
+  const anchor = last.range.getBoundingClientRect();
+
+  menuPlace.value ??= { top: -9999, left: -9999 };
+  await nextTick();
+
+  const box = quoteMenu.value?.getBoundingClientRect();
+
+  menuPlace.value = placeBy(anchor, { width: box?.width ?? 80, height: box?.height ?? 36 });
 }
 
 async function placePopover(): Promise<void> {
@@ -305,13 +362,45 @@ function close(): void {
   opened.value = "";
 }
 
+function clearPending(): void {
+  pending.value = [];
+  menuPlace.value = null;
+  getSelection()?.removeAllRanges();
+  syncSelecting();
+}
+
+async function copyPending(): Promise<void> {
+  const text = pending.value.map((segment) => segment.text).join("\n\n");
+  const copied = await copyText(text);
+
+  island.say(copied ? { title: t("room.message.text_copied"), tone: "success" } : { title: t("common.error.copy_failed"), tone: "error" });
+  clearPending();
+}
+
+function startQuote(): void {
+  if (pending.value.length === 0) return;
+
+  const chosen = pending.value.map((segment) => ({ ...segment, range: segment.range.cloneRange() }));
+
+  pending.value = [];
+  menuPlace.value = null;
+  syncSelecting();
+  hovered.value = null;
+  note.value = "";
+  opened.value = "";
+  open.value = { mode: "new", chosen };
+  getSelection()?.removeAllRanges();
+  void placePanel();
+}
+
 function inside(element: HTMLElement | null, node: Node | null): boolean {
   return element !== null && node !== null && element.contains(node);
 }
 
-// The reader's selection, read where it has settled: words chosen inside the words of one message open the box on
-// them; a selection let go closes a box still waiting on its first words.
-function readSelection(): void {
+// The reader's selection, read where it has settled: words chosen inside the words of one message fill the waiting
+// passages and raise the selection menu on them. A Ctrl drag adds another passage to those waiting; a plain drag
+// replaces them with the one just chosen.
+function readSelection(add: boolean): void {
   if (inside(panel.value, document.activeElement) || (open.value !== null && typed.value)) return;
 
   const selection = getSelection();
@@ -322,16 +411,24 @@ function readSelection(): void {
   const text = selection?.toString().trim() ?? "";
 
   if (range === null || words === null || closestWords(range.endContainer) !== words || !inside(props.root ?? null, words) || item === undefined || item.messageId === null || item.deleted === true || text === "") {
-    if (open.value?.mode === "new") close();
-
     return;
   }
 
+  const segment: Segment = { item, range: range.cloneRange(), text };
+
   hovered.value = null;
-  note.value = "";
-  opened.value = "";
-  open.value = { mode: "new", item, range: range.cloneRange(), text };
-  void placePanel();
+
+  if (add) {
+    if (!pending.value.some((one) => one.item.key === item.key && one.text === text)) pending.value = [...pending.value, segment];
+
+    getSelection()?.removeAllRanges();
+  } else {
+    pending.value = [segment];
+  }
+
+  menuPlace.value = null;
+  syncSelecting();
+  void placeMenu();
 }
 
 function closestWords(node: Node): HTMLElement | null {
@@ -341,24 +438,62 @@ function closestWords(node: Node): HTMLElement | null {
 }
 
 let pressing = false;
+let pressingUi = false;
+let settling = false;
 
 function onPointerDown(event: PointerEvent): void {
   pressing = true;
 
   const target = event.target as Node | null;
 
-  if (open.value?.mode === "edit" && !typed.value && !inside(panel.value, target)) close();
-  if (hovered.value !== null && !inside(popover.value, target) && event.pointerType !== "mouse") hovered.value = null;
+  if (inside(panel.value, target) || inside(quoteMenu.value, target) || inside(popover.value, target)) {
+    pressingUi = true;
+
+    return;
+  }
+
+  // A right press leaves a waiting selection and its menu as they stand.
+  if (event.pointerType === "mouse" && event.button !== 0) {
+    pressingUi = true;
+
+    return;
+  }
+
+  pressingUi = false;
+
+  if (open.value?.mode === "edit" && !typed.value) close();
+  if (open.value?.mode === "new" && !typed.value) close();
+  if (hovered.value !== null && event.pointerType !== "mouse") hovered.value = null;
+
+  const words = target === null ? null : closestWords(target);
+  const modifier = event.ctrlKey || event.metaKey;
+
+  if (modifier && words !== null && inside(props.root ?? null, words)) {
+    multiDrag = true;
+    syncSelecting();
+  } else if (pending.value.length > 0) {
+    clearPending();
+  }
 }
 
 function onPointerUp(event: PointerEvent): void {
   pressing = false;
 
+  if (pressingUi) {
+    pressingUi = false;
+    multiDrag = false;
+    syncSelecting();
+
+    return;
+  }
+
   // A press on a touch screen shows the words put on a mark it lands on.
-  if (event.pointerType !== "mouse" && open.value === null && getSelection()?.isCollapsed !== false) {
+  if (event.pointerType !== "mouse" && open.value === null && pending.value.length === 0 && getSelection()?.isCollapsed !== false) {
     const hit = markAt(event.clientX, event.clientY);
 
     if (hit !== null) {
+      multiDrag = false;
+      syncSelecting();
       hovered.value = hit;
       void placePopover();
 
@@ -366,19 +501,33 @@ function onPointerUp(event: PointerEvent): void {
     }
   }
 
-  setTimeout(readSelection, 0);
+  const add = multiDrag || event.ctrlKey || event.metaKey;
+
+  settling = true;
+  setTimeout(() => {
+    settling = false;
+    multiDrag = false;
+    readSelection(add);
+    syncSelecting();
+  }, 0);
 }
 
 // The browser takes the pointer stream away from the page the moment it claims the gesture for itself — a scroll,
 // or the selection a held finger makes on the words of a quoting row — and ends it with a cancel and no up. The
-// press is released all the same, so the words the browser went on to choose still open the box.
+// press is released all the same, so the words the browser went on to choose still raise the menu.
 function onPointerCancel(): void {
   pressing = false;
-  setTimeout(readSelection, 0);
+  multiDrag = false;
+  settling = true;
+  setTimeout(() => {
+    settling = false;
+    readSelection(false);
+    syncSelecting();
+  }, 0);
 }
 
 function onSelectionChange(): void {
-  if (!pressing) readSelection();
+  if (!pressing && !settling) readSelection(false);
 }
 
 function markAt(x: number, y: number): Drawn | null {
@@ -422,11 +571,21 @@ function leavePopover(): void {
 
 function onScroll(): void {
   if (open.value !== null) void placePanel();
+  if (pending.value.length > 0) void placeMenu();
   if (hovered.value !== null) hovered.value = null;
 }
 
-// Ctrl+Enter, while words just chosen wait on the box, sends them at once; a key typed in a field stays the field's.
+// Esc closes the selection menu and its waiting passages; Ctrl+Enter, while words just chosen wait on the box,
+// sends them at once; a key typed in a field stays the field's.
 function onKeyDown(event: KeyboardEvent): void {
+  if (event.key === "Escape" && open.value === null && pending.value.length > 0) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    clearPending();
+
+    return;
+  }
+
   const typing = event.target instanceof HTMLElement && event.target.closest("textarea, input, [contenteditable]") !== null;
 
   if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && open.value?.mode === "new" && !typing) {
@@ -447,49 +606,53 @@ function onEnter(event: KeyboardEvent): void {
   else saveNote();
 }
 
-function chosenQuote(): PassageQuote | null {
+function chosenQuotes(note: string): PassageQuote[] {
   const current = open.value;
 
-  if (current?.mode !== "new") return null;
+  if (current?.mode !== "new") return [];
 
-  const { item } = current;
-  const messageId = item.messageId;
+  const segments = current.chosen
+    .filter((segment) => segment.item.messageId !== null)
+    .sort((one, other) => one.range.compareBoundaryPoints(Range.START_TO_START, other.range));
 
-  if (messageId === null) return null;
+  return segments.map((segment, at) => {
+    const { item } = segment;
+    const messageId = item.messageId!;
 
-  // The words the source line names the message by are what a reply to it would show: its caption, or the word for
-  // what it carried where it said nothing.
-  const said = quoteText(t, {
-    messageId,
-    scope: "message",
-    senderName: item.senderName,
-    text: item.text,
-    pictured: item.imageUrl !== null,
-    ...(item.stickerPicture === true ? { sticker: true } : {}),
-    attachment: item.attachments?.[0] ?? null
-  }).words;
+    // The words the source line names the message by are what a reply to it would show: its caption, or the word for
+    // what it carried where it said nothing.
+    const said = quoteText(t, {
+      messageId,
+      scope: "message",
+      senderName: item.senderName,
+      text: item.text,
+      pictured: item.imageUrl !== null,
+      ...(item.stickerPicture === true ? { sticker: true } : {}),
+      attachment: item.attachments?.[0] ?? null
+    }).words;
 
-  return passageQuote(t, messageId, item.senderName, said, current.text, note.value);
+    return passageQuote(t, messageId, item.senderName, said, segment.text, at === segments.length - 1 ? note : "");
+  });
 }
 
 function addToMessage(): void {
-  const quote = chosenQuote();
+  const made = chosenQuotes(note.value);
 
-  if (quote === null) return;
+  if (made.length === 0) return;
 
-  quotes.value = [...quotes.value, quote];
-  getSelection()?.removeAllRanges();
+  quotes.value = [...quotes.value, ...made];
   close();
+  getSelection()?.removeAllRanges();
 }
 
 function sendNow(): void {
-  const quote = chosenQuote();
+  const made = chosenQuotes(note.value);
 
-  if (quote === null) return;
+  if (made.length === 0) return;
 
-  emit("send", quote);
-  getSelection()?.removeAllRanges();
+  emit("send", made);
   close();
+  getSelection()?.removeAllRanges();
 }
 
 function editMark(target: Drawn): void {
@@ -556,6 +719,7 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(pointFrame);
   highlights()?.delete(MARKS);
   highlights()?.delete(CHOSEN);
+  if (quoteSelecting !== null) quoteSelecting.value = false;
 });
 </script>
 

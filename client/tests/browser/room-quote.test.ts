@@ -256,8 +256,9 @@ async function wordsBetween(page: Page, messageId: string, first: string, last =
 // The words dragged across with the mouse, as a reader chooses them. The first navigation's modules and panels may
 // still be taking their places after the words stand, and a drag measured a moment before one of them moves lands
 // inside the words it meant; so the words are taken again from where they stand, and what the drag chose is read
-// back rather than assumed.
-async function drag(page: Page, messageId: string, first: string, last = first): Promise<void> {
+// back rather than assumed. A selection raises the icon-only menu waiting on copy or quote; the quote icon opens the
+// quote box.
+async function selectWords(page: Page, messageId: string, first: string, last = first): Promise<void> {
   for (let tries = 1; ; tries += 1) {
     await settleWords(page, messageId);
 
@@ -278,10 +279,21 @@ async function drag(page: Page, messageId: string, first: string, last = first):
     // What the wrong words opened goes, and the words are taken again once they stand still.
     await page.evaluate(() => getSelection()?.removeAllRanges());
     await page.keyboard.press("Escape");
+    await page.locator("[data-quote-menu]").waitFor({ state: "detached", timeout: 5_000 }).catch(() => undefined);
     await page.locator("[data-quote-panel]").waitFor({ state: "detached", timeout: 5_000 }).catch(() => undefined);
   }
 
+  await page.locator("[data-quote-menu]").waitFor();
+}
+
+async function drag(page: Page, messageId: string, first: string, last = first): Promise<void> {
+  await selectWords(page, messageId, first, last);
+  await page.locator("[data-quote-menu]").getByRole("button", { name: say("room.action.quote") }).click();
   await page.locator("[data-quote-panel]").waitFor();
+}
+
+async function chosenMarks(page: Page): Promise<number> {
+  return await page.evaluate(() => CSS.highlights.get("bmo-quote-chosen")?.size ?? 0);
 }
 
 async function marks(page: Page): Promise<number> {
@@ -472,6 +484,80 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
     }
   }, 120_000);
 
+  test("copies chosen words from the selection menu without opening the quote box", async () => {
+    const { context } = await roomContext({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+
+    try {
+      const page = await openRoom(context);
+
+      await selectWords(page, ANSWER_ID, "power band");
+      await page.locator("[data-quote-menu]").getByRole("button", { name: say("common.action.copy") }).click();
+      await page.locator("[data-quote-menu]").waitFor({ state: "detached", timeout: 5_000 });
+      expect(await page.locator("[data-quote-panel]").count()).toBe(0);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("power band");
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
+  test("selects several passages with Ctrl and sends them as one card of highlighted passages with one note", async () => {
+    const { context, sends } = await roomContext({ viewport: { width: 1280, height: 900 } });
+
+    try {
+      const page = await openRoom(context);
+
+      // The first passage raises the icon-only menu; holding Ctrl while dragging a second adds it to the chosen
+      // passages instead of replacing them.
+      await selectWords(page, ANSWER_ID, "cooling", "grows heavy");
+
+      await page.keyboard.down("Control");
+      await settleWords(page, ANSWER_ID);
+
+      const span = await spanOf(page, ANSWER_ID, "power band", "very narrow");
+
+      await page.mouse.move(span.from.x, span.from.y);
+      await page.mouse.down();
+      await page.mouse.move((span.from.x + span.to.x) / 2, span.to.y, { steps: 4 });
+      await page.mouse.move(span.to.x, span.to.y, { steps: 4 });
+      await page.mouse.up();
+      await page.waitForFunction(() => (CSS.highlights.get("bmo-quote-chosen")?.size ?? 0) === 2, undefined, { timeout: 10_000 });
+      await page.keyboard.up("Control");
+      expect(await chosenMarks(page)).toBe(2);
+      expect(await page.locator("[data-quote-menu]").count()).toBe(1);
+
+      // While several passages are chosen neither the message menu nor the browser's own menu opens.
+      await page.locator(`[data-message="m${ANSWER_ID}"] [data-bubble]`).first().click({ button: "right", force: true });
+      expect(await page.locator('[role="menu"]').count()).toBe(0);
+
+      // The quote icon opens the box with both passages still marked; adding piles both as chips, and the send puts
+      // both in one card with the note on the last passage once.
+      await page.locator("[data-quote-menu]").getByRole("button", { name: say("room.action.quote") }).click();
+      await page.locator("[data-quote-panel]").waitFor();
+      expect(await chosenMarks(page)).toBe(2);
+      await page.locator("[data-quote-panel] textarea").fill("Both of these");
+      await page.locator("[data-quote-panel]").getByRole("button", { name: say("room.action.quote_add") }).click();
+      await page.locator("[data-quote-chip]").first().waitFor();
+      expect(await page.locator("[data-quote-chip]").count()).toBe(2);
+
+      const box = page.locator("form textarea").first();
+
+      await box.fill("Two passages");
+      await box.press("Enter");
+
+      const card = page.locator(`[data-message="m9400"] [data-passage-quote]`);
+
+      await card.waitFor({ timeout: 30_000 });
+      expect(await card.locator("mark[data-quote-mark]").allInnerTexts()).toEqual(["power band becomes very narrow", "cooling grows heavy"]);
+      expect((await card.innerText()).match(/Both of these/gu)?.length).toBe(1);
+      expect(sends.length).toBe(1);
+      expect(sends[0]!.text.match(/Both of these/gu)?.length).toBe(1);
+      expect(sends[0]!.text).toContain("power band becomes very narrow");
+      expect(sends[0]!.text).toContain("cooling grows heavy");
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
   test("quotes a chosen part from the message menu on a phone", async () => {
     const { context } = await roomContext({ ...devices["Pixel 5"] }, [answer, sent, lookalike]);
 
@@ -530,6 +616,8 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
           if (at >= 0) getSelection()!.setBaseAndExtent(node, at, node, at + "engine life gets short".length);
         }
       }, ANSWER_ID);
+      await page.locator("[data-quote-menu]").waitFor({ timeout: 10_000 });
+      await finger.tap(await centreOf(page, `[data-quote-menu] button[aria-label='${say("room.action.quote")}']`));
       await page.locator("[data-quote-panel]").waitFor({ timeout: 10_000 });
 
       // Enter breaks the line on a phone; the button adds.

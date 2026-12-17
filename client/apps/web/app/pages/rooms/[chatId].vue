@@ -522,6 +522,7 @@ import { useTitleBarShort } from "~/domain/title-bar";
 import { stepsLanded, useBackClose } from "bmo-ui/app/domain/layers";
 import { ROOM_PICTURES } from "~/domain/gallery";
 import { QUOTE_ORIGINS, useQuoteOrigins } from "~/domain/quote-origins";
+import { QUOTE_SELECTING } from "~/domain/quote-selecting";
 import { isBackEscape } from "bmo-ui/app/domain/overlays";
 import {
   echoedKeys,
@@ -699,6 +700,7 @@ const quotingKey = ref<string | null>(null);
 // The passages quoted to go with the next message, kept for the room while the console stands (docs/web.md, the room
 // screen's section on quoting passages).
 const passageQuotes = useState<PassageQuote[]>(`room-quotes:${chatId}`, () => []);
+const quoteSelecting = ref(false);
 const quoteSource = useQuoteSources();
 const flashKey = ref<string | null>(null);
 const composer = useTemplateRef<{ focus: () => void; attach: (files: File[]) => void; clear: (options?: { keepPreviews?: boolean }) => void; handOver: () => ComposerTray; takeOver: (tray: ComposerTray) => void }>("composer");
@@ -1027,6 +1029,7 @@ provide(ROOM_PICTURES, {
   open: (messageId: ExactMessageId, named: string, place?: number) => void pictureViewer.value?.show(messageId, named, place)
 });
 provide(QUOTE_ORIGINS, quoteOrigins);
+provide(QUOTE_SELECTING, quoteSelecting);
 
 // The viewer's and the room information's show-in-message: the message the picture or the file went out in, once
 // what stood over the screen has closed and its step in the history has been taken back, brought into view and
@@ -1867,7 +1870,7 @@ function onQuotePress(event: MouseEvent): void {
 
   if (
     target instanceof Element &&
-    target.closest("[data-quoting], [data-quote-panel], [data-quote-note], [role='status']") === null &&
+    target.closest("[data-quoting], [data-quote-panel], [data-quote-note], [data-quote-menu], [role='status']") === null &&
     (getSelection()?.isCollapsed ?? true)
   ) {
     stopQuote();
@@ -1875,7 +1878,7 @@ function onQuotePress(event: MouseEvent): void {
 }
 
 function onQuoteKey(event: KeyboardEvent): void {
-  if (event.key === "Escape" && document.querySelector("[data-quote-panel]") === null) {
+  if (event.key === "Escape" && document.querySelector("[data-quote-panel]") === null && document.querySelector("[data-quote-menu]") === null) {
     stopQuote();
   }
 }
@@ -1930,13 +1933,13 @@ function quotesReply(quotes: readonly PassageQuote[]): Quote | null {
   return item === undefined ? null : replyOf(item);
 }
 
-// Sending words just chosen as a reply: the one passage goes at once as a reply to its message, leaving the box and
-// what it holds as they stand.
-function sendQuote(quote: PassageQuote): void {
-  const item = items.value.find((held): held is ArchivedItem => held.messageId === quote.messageId);
+// Sending words just chosen as a reply: one or several passages go at once as one message, a reply where they all
+// came from one message, leaving the box and what it holds as they stand.
+function sendQuote(quotes: PassageQuote[]): void {
+  if (quotes.length === 0) return;
 
   stopQuote();
-  void send({ text: quotedMessage("", [quote]), files: [] }, false, item === undefined ? null : replyOf(item));
+  void send({ text: quotedMessage("", quotes), files: [] }, false, quotesReply(quotes));
 }
 
 // A passage of the reader's own sent message given new words, or taken out where they are null: the message is
