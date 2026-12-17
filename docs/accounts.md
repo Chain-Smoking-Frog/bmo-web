@@ -400,6 +400,13 @@ route's request and answer; this section states what each does.
   reads and writes the table and holds every reader's stream to it (`docs/web.md`, 「Presence and typing」). No route
   of the service carries it.
 
+### Showing one's own photo
+
+- **Each account has one switch, to show its own photo beside its own messages,** on unless the account turns it
+  off (`docs/web.md`, 「대화방」).
+- **The console keeps it,** in its own table `web_own_photo_hidden`, one row for each account that turned it off,
+  by its login, with the user where the sign-in has one. No route of the service carries it.
+
 ### Whose BMO a supervisor is
 
 - **A supervisor is the BMO of the account the agency files it under** (its `ownerAccount`). An organisation holds
@@ -1163,7 +1170,8 @@ route's request and answer; this section states what each does.
   - `profiles` and `own-agents`: the person's profile and their own BMO profile;
   - `user-pictures`: the picture the person registered (「A person's picture」);
   - `console-settings`: the console's own rows of the account — its guide, language, palette, theme, presence switch,
-    push devices, open tabs, how far it read each room and the rooms it left, and the console login standing under its login;
+    own photo switch, push devices, open tabs, how far it read each room and the rooms it left, and the console login
+    standing under its login;
   - `sign-ins`: when it last signed in, every sign-in tried naming it and a lock on its login;
   - `supply`: its supply reservations, its settled costs and the supply audit's entries about it;
   - `memberships`: sumida's wallets, subscriptions, purchases and coupons the person owns, with everything kept under
@@ -2117,6 +2125,7 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   `m20261208_000012_desktop_machines` adds `desktop_machines` (「Desktop pairing」); its way down drops it.
   `m20261208_000013_room_leaves` adds `web_room_leaves`; its way down drops it.
   `m20261212_000018_node_install_label` adds `node_installs.label`; its way down drops it.
+  `m20261212_000019_own_photo_hidden` adds `web_own_photo_hidden`; its way down drops it.
 
 Beside sumida's own, the schema holds:
 
@@ -2163,6 +2172,7 @@ Beside sumida's own, the schema holds:
 | `web_themes` | the theme each user reads the console in |
 | `web_languages` | the language each user reads the console in, where they chose one (`docs/web.md`, 「Wording and the language pack」) |
 | `web_presence_hidden` | each account that turned its presence off, by its user, and when; an account showing its presence has no row (「Showing one's presence」) |
+| `web_own_photo_hidden` | each account that turned its own photo off, by its login, with the user where the sign-in has one, and when; an account showing it has no row (「Showing one's own photo」) |
 | `web_room_reads` | how far each user has read each room (`docs/boundary.md`, 「A room given another number」) |
 | `web_room_leaves` | each room an account left or was taken out of on the console, when, and whether the receiver still owes taking the membership away; the row goes once the account is let in again (`docs/web.md`, 「Access」). With `web_room_reads` the only tables here that name a room |
 | `web_guides` | each account's progress through the start guide, by its user: the flow, the step reached, the supply's need as read when the flow began, whether that supply was put off, the road chosen, and when it was finished or put aside (`docs/web.md`, 「The start guide」) |

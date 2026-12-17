@@ -115,6 +115,7 @@ fn account_kinds() -> Vec<Kind> {
       vec![
         Rows::new("web_guides", by_user),
         Rows::new("web_presence_hidden", by_user),
+        Rows::new("web_own_photo_hidden", console.clone()),
         Rows::new("web_languages", console.clone()),
         Rows::new("web_palettes", console.clone()),
         Rows::new("web_themes", console.clone()),

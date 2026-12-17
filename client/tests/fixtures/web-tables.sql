@@ -66,6 +66,12 @@ CREATE TABLE public.web_languages (
     user_id bigint
 );
 
+CREATE TABLE public.web_own_photo_hidden (
+    user_name text PRIMARY KEY,
+    user_id bigint,
+    hidden_at bigint NOT NULL
+);
+
 CREATE TABLE public.web_palettes (
     user_name text NOT NULL,
     palette text NOT NULL,
