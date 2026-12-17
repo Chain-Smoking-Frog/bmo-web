@@ -211,6 +211,7 @@ export function followBottom(viewport: HTMLElement, content: HTMLElement, option
 
   function jump(): void {
     letGo = false;
+    anchored = null;
     viewport.scrollTop = viewport.scrollHeight;
     lastTop = viewport.scrollTop;
     gliding = null;
@@ -277,22 +278,30 @@ export function followBottom(viewport: HTMLElement, content: HTMLElement, option
 
     if (pinned) {
       const { top, fresh } = target();
+      const from = gliding ?? viewport.scrollTop;
 
       move(top, glide && fresh);
+
+      // The follower's own move carries what a press holds along with it.
+      if (anchored !== null) {
+        anchored.top -= (gliding ?? viewport.scrollTop) - from;
+      }
     }
   }
 
   function anchor(element: Element): void {
     const box = element.getBoundingClientRect();
 
-    anchored = { element, top: box.top, height: box.height, until: performance.now() + ANCHOR_HOLD_MS };
+    // A glide under way is the follower's move too: the part is held where the glide will leave it.
+    const going = gliding === null ? 0 : gliding - viewport.scrollTop;
+
+    anchored = { element, top: box.top - going, height: box.height, until: performance.now() + ANCHOR_HOLD_MS };
   }
 
   // Scroll anchoring: the anchored part keeps its top where it stood, and what it gained opens
   // downwards; where that passes the foot, the view glides up only until the part's top reaches the
-  // top, the way a new part's first line is held. Where a glide is already under way, the part is
-  // held where the glide will leave it. The change is the reader's own, so a reader who stood at the
-  // end lets go of it here and is never carried to the end for it.
+  // top, the way a new part's first line is held. The change is the reader's own, so a reader who stood
+  // at the end lets go of it here and is never carried to the end for it.
   function hold(held: NonNullable<typeof anchored>, box: DOMRect): void {
     pinned = false;
     letGo = true;
@@ -300,9 +309,8 @@ export function followBottom(viewport: HTMLElement, content: HTMLElement, option
     const port = viewport.getBoundingClientRect();
     const edge = insets(viewport);
     const margin = Number.parseFloat(getComputedStyle(held.element).scrollMarginTop) || 0;
-    const going = gliding === null ? 0 : gliding - viewport.scrollTop;
     // Where the scroll stands with the part's top back where it stood.
-    const steady = viewport.scrollTop + going + (box.top - going - held.top);
+    const steady = viewport.scrollTop + box.top - held.top;
     const end = viewport.scrollHeight - viewport.clientHeight - spacer;
 
     // A part folding at the end leaves less below it than the window holds, and the browser has

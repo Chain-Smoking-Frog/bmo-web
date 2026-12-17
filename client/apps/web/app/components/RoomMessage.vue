@@ -53,6 +53,7 @@
       :data-message-id="props.item.messageId ?? undefined"
       :data-row="props.item.key"
       :data-mine="props.item.look.side === 'right' ? '' : undefined"
+      :data-pending="props.item.pending === null ? undefined : ''"
       :data-choosable="message && props.item.pending === null ? '' : undefined"
       :tabindex="message ? (props.roving ? 0 : -1) : undefined"
       :aria-haspopup="menuOff ? undefined : 'menu'"

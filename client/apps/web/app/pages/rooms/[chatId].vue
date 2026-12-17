@@ -3040,8 +3040,9 @@ onMounted(async () => {
       onAway: (away) => {
         awayFromEnd.value = away;
       },
-      // A message is what a reader opens, folds or loads a picture into (docs/web.md, 「Scroll anchoring」).
-      anchorOf: (target) => (target instanceof Element ? target.closest("[data-row]") : null)
+      // A message is what a reader opens, folds or loads a picture into; one still on its way is not held, as the
+      // kept line that takes its place changes it by no doing of the reader's (docs/web.md, 「Scroll anchoring」).
+      anchorOf: (target) => (target instanceof Element ? target.closest("[data-row]:not([data-pending])") : null)
     });
     releaseFullscreen = keepPlace(element, fullscreenPlace);
     element.addEventListener("scroll", onScroll, { passive: true });

@@ -5283,6 +5283,11 @@ Four bounds keep it from growing forever.
   - Where what opened passes the foot of the visible part, the conversation glides up only until the message's
     top reaches the top, under the date mark there, the same stop as a new part's first line.
   - What the message then shows counts as seen, so the next arrival is read from its own first line.
+  - Where the screen moves by itself following the end, the place a pressed message is held at moves with it,
+    so opening or folding never takes the screen back up to where the message stood at the press; the reader's
+    own way to the end drops what the press held.
+  - A message still on its way is held by no press: the height it changes by as the kept line takes its place
+    is read as content growing.
   - **A reader standing at the end lets go of it only by their own press.** Opening or folding something is the
     reader's own move, so they are never carried to the end for it, whichever message it was; what arrives
     afterwards is counted on the way down as for any reader away from the end, and the end is followed again

@@ -581,6 +581,65 @@ describe.skipIf(!ready)("scroll anchoring and the way down in Chromium", () => {
     });
   }, 20_000);
 
+  // The follower's own move after a press is no part of what the reader opened: the pressed message is held where
+  // that move carries it, whether it began after the press or was under way at it.
+  for (const underWay of [false, true]) {
+    test(`a message growing after the view followed past its press never pulls the view back up (${underWay ? "pressed during the glide" : "pressed before the arrival"})`, async () => {
+      await anchored(async page => {
+        const click = (): Promise<void> => page.evaluate(() => {
+          document.querySelector("[data-row=\"1\"]")!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        });
+        await say(page, 100);
+        await glided(page);
+        if (!underWay) await click();
+        await say(page, 200);
+        if (underWay) {
+          expect((await metrics(page)).gap).toBeGreaterThan(1);
+          await click();
+        }
+        await glided(page);
+        const top = await rowTop(page, 1);
+        await page.evaluate(() => {
+          const viewport = document.getElementById("viewport")!;
+          const scope: Window & { offsets?: number[] } = window;
+          const look = (): void => {
+            scope.offsets!.push(viewport.scrollTop);
+            requestAnimationFrame(look);
+          };
+          scope.offsets = [viewport.scrollTop];
+          requestAnimationFrame(look);
+        });
+        await page.locator("[data-row=\"1\"]").evaluate(e => { e.style.height = "140px"; });
+        await frames(page);
+        await glided(page);
+        const offsets = await page.evaluate(() => {
+          const scope: Window & { offsets?: number[] } = window;
+
+          return scope.offsets!;
+        });
+        expect(offsets.filter((at, index) => index > 0 && at < offsets[index - 1]!)).toEqual([]);
+        expect(Math.abs((await rowTop(page, 1)) - top)).toBeLessThanOrEqual(1);
+      });
+    }, 20_000);
+  }
+
+  test("the reader's own way to the end drops what a press held", async () => {
+    await anchored(async page => {
+      await say(page, 100);
+      await glided(page);
+      await page.evaluate(() => {
+        const scope: Window & { follower?: { jump: () => void } } = window;
+
+        document.querySelector("[data-row=\"1\"]")!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        scope.follower!.jump();
+      });
+      await page.locator("[data-row=\"1\"]").evaluate(e => { e.style.height = "600px"; });
+      await frames(page);
+      await glided(page);
+      expect((await metrics(page)).gap).toBeLessThanOrEqual(1);
+    });
+  }, 20_000);
+
   test("the way down is never told while the follower's own glide carries the reader", async () => {
     await anchored(async page => {
       await say(page, 300);
