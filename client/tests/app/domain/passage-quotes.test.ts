@@ -46,6 +46,15 @@ describe("passages quoted from a room's messages", () => {
     });
   });
 
+  test("read back a passage of a message whose id is negative, as a console room numbers them, the id kept exact", () => {
+    const text = quotedMessage("Again?", [passageQuote(t, "-998980998", "agent-a", SAID, "posted again", "when?")]);
+
+    expect(messageQuotes(text)).toEqual({
+      words: "Again?",
+      quotes: [{ messageId: "-998980998", scope: "passage", senderName: "agent-a", sourcePhrase: "Power band, narrow", source: named("agent-a", "-998980998"), text: "posted again", note: "when?" }]
+    });
+  });
+
   test("name one message once however many passages came from it, and read each back to it", () => {
     const one = passageQuote(t, "5", "agent-a", SAID, "first chosen", "on the first");
     const other = passageQuote(t, "6", "agent-b", SAID, "elsewhere", "");

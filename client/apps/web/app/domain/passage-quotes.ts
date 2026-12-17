@@ -90,7 +90,7 @@ export function sourceReader(shapes: readonly string[]): SourceReader {
   const holes = new Map<string, { place: string; pattern: string }>([
     [SOURCE_NAME_HOLE, { place: "name", pattern: "(.+?)" }],
     [SOURCE_PHRASE_HOLE, { place: "phrase", pattern: "(.+)" }],
-    [SOURCE_ID_HOLE, { place: "id", pattern: "(\\d+)" }]
+    [SOURCE_ID_HOLE, { place: "id", pattern: "(-?\\d+)" }]
   ]);
   const patterns = [...new Set(shapes)]
     .filter((shape) => shape.includes(SOURCE_ID_HOLE))

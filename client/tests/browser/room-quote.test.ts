@@ -68,7 +68,8 @@ afterAll(async () => {
 async function roomContext(
   options: BrowserContextOptions,
   held: ArchivedMessage[] = [answer, lookalike],
-  offPage: ArchivedMessage[] = []
+  offPage: ArchivedMessage[] = [],
+  firstSaid = 9400
 ): Promise<{ context: BrowserContext; sends: { text: string; replyTo?: string }[]; edits: string[]; originReads: string[] }> {
   const context = await browser!.newContext({ serviceWorkers: "block", reducedMotion: "reduce", ...options });
   const at = cookie.indexOf("=");
@@ -76,7 +77,7 @@ async function roomContext(
   const sends: { text: string; replyTo?: string }[] = [];
   const edits: string[] = [];
   const originReads: string[] = [];
-  let next = 9400;
+  let next = firstSaid;
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
   await context.route(/\/api\/control$/, (route) => route.fulfill({ json: { reachable: true, ownerChatId: OWNER } }));
@@ -161,16 +162,16 @@ async function settleWords(page: Page, messageId: string): Promise<void> {
   }, messageId);
 }
 
-async function openRoom(context: BrowserContext): Promise<Page> {
+async function openRoom(context: BrowserContext, answered = ANSWER_ID): Promise<Page> {
   const page = await context.newPage();
 
   await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
-  await page.locator(`[data-message="m${ANSWER_ID}"] div[data-words]`).getByText("becomes very narrow", { exact: false }).waitFor({ timeout: 30_000 });
+  await page.locator(`[data-message="m${answered}"] div[data-words]`).getByText("becomes very narrow", { exact: false }).waitFor({ timeout: 30_000 });
   // Words are measured to be dragged across, so they must stand in their own type, not a fallback swapped out later.
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  await settleWords(page, ANSWER_ID);
+  await settleWords(page, answered);
 
   return page;
 }
@@ -553,6 +554,89 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
       expect(sends[0]!.text.match(/Both of these/gu)?.length).toBe(1);
       expect(sends[0]!.text).toContain("power band becomes very narrow");
       expect(sends[0]!.text).toContain("cooling grows heavy");
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
+  // A console room numbers its messages below zero, counting up.
+  test("quotes passages in a room whose message ids are negative, the source line never shown", async () => {
+    const answerId = "-998980998";
+    const sentId = "-998980993";
+    const { context, sends } = await roomContext({ viewport: { width: 1280, height: 900 } }, [{ ...answer, messageId: answerId }], [], Number(sentId));
+
+    try {
+      const page = await openRoom(context, answerId);
+      const panel = page.locator("[data-quote-panel]");
+      const menu = page.locator("[data-quote-menu]");
+
+      // A selection raises the menu of two icons first, and the box only once its quote icon is pressed.
+      await selectWords(page, answerId, "power band", "very narrow");
+      expect(await panel.count()).toBe(0);
+      expect(await menu.getByRole("button").count()).toBe(2);
+      expect((await menu.innerText()).trim()).toBe("");
+
+      // Holding Ctrl, a second drag adds its passage, and a right press raises no menu, the console's or the browser's.
+      await page.keyboard.down("Control");
+      await settleWords(page, answerId);
+
+      const span = await spanOf(page, answerId, "engine life gets short");
+
+      await page.mouse.move(span.from.x, span.from.y);
+      await page.mouse.down();
+      await page.mouse.move(span.to.x, span.to.y, { steps: 8 });
+      await page.mouse.up();
+      await page.waitForFunction(() => (CSS.highlights.get("bmo-quote-chosen")?.size ?? 0) === 2, undefined, { timeout: 10_000 });
+      await page.evaluate(() => {
+        addEventListener("contextmenu", (event) => setTimeout(() => (document.body.dataset.menuKept = String(event.defaultPrevented))), { capture: true, once: true });
+      });
+      await page.locator(`[data-message="m${answerId}"] [data-bubble]`).first().click({ button: "right", force: true });
+      await page.waitForFunction(() => document.body.dataset.menuKept !== undefined, undefined, { timeout: 10_000 });
+      expect(await page.evaluate(() => document.body.dataset.menuKept)).toBe("true");
+      expect(await page.locator('[role="menu"]').count()).toBe(0);
+      await page.keyboard.up("Control");
+
+      await menu.getByRole("button", { name: say("room.action.quote") }).click();
+      await panel.waitFor();
+      await panel.getByRole("button", { name: say("room.action.quote_add") }).click();
+      await page.locator("[data-quote-chip]").first().waitFor();
+
+      const box = page.locator("form textarea").first();
+
+      await box.fill("Two passages");
+      await box.press("Enter");
+
+      const bubble = page.locator(`[data-message="m${sentId}"] [data-bubble]`).first();
+      const card = page.locator(`[data-message="m${sentId}"] [data-quote]`);
+
+      await card.waitFor({ timeout: 30_000 });
+      expect(await card.count()).toBe(1);
+
+      // The message carries the line naming its source; the bubble draws the typed words and the card instead.
+      const source = sends[0]!.text.split("\n").find((line) => line.includes(`#${answerId}`))!;
+
+      expect(source).toBeDefined();
+      expect(await bubble.innerText()).toContain("Two passages");
+      expect(await bubble.innerText()).not.toContain(source);
+      expect(await bubble.innerText()).not.toContain(`#${answerId}`);
+      expect(await bubble.innerText()).not.toMatch(/^>/mu);
+
+      // Each passage stands marked in its original, cut with an ellipsis on a side that runs past the context length.
+      expect(await card.locator("mark[data-quote-mark]").allInnerTexts()).toEqual(["power band becomes very narrow", "engine life gets short"]);
+
+      const [first, second] = await card.locator("span.line-clamp-4").allInnerTexts();
+
+      expect(first!.startsWith("The power band")).toBe(true);
+      expect(first!.endsWith("…")).toBe(true);
+      expect(second!.startsWith("…")).toBe(true);
+      expect(second!.endsWith("…")).toBe(true);
+
+      // One tooltip on the card, and none inside the element carrying it.
+      expect(await card.locator("[title]").count()).toBe(1);
+      expect(await card.locator("[title] [title]").count()).toBe(0);
+
+      // The reader's own passages stay marked in the message they were taken from.
+      await waitMarks(page, 2);
     } finally {
       await context.close();
     }
