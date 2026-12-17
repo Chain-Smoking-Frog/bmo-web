@@ -267,7 +267,7 @@ function stringField(line: LogLine, name: string): string | null {
   return fieldOf(line, name, (value) => (typeof value === "string" ? value : null));
 }
 
-function asLine(line: LogLine): AgentLogLine {
+export function asLine(line: LogLine): AgentLogLine {
   return {
     id: line.id,
     agent: line.agentName,

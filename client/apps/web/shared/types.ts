@@ -2341,6 +2341,8 @@ export interface AgentLogPage {
   hasOlder?: boolean;
   // The page a link names where the agency holds no such run: the screen says the log cannot be read.
   unavailable?: true;
+  // A followed background line has left its room's list, so no more lines are asked after.
+  ended?: boolean;
 }
 
 // One of a slot's two headline windows, as the bot picked it: its share and when it starts over.

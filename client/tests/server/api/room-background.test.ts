@@ -7,7 +7,7 @@ import { asked, readingIn, routeOf, testerAdministers } from "../../support/nitr
 import { answer, standIn } from "../../support/units";
 
 import type { RouteEvent } from "../../support/nitro";
-import type { BackgroundOutput, BackgroundStopped, BackgroundView } from "../../../apps/web/shared/types";
+import type { AgentLogPage, BackgroundOutput, BackgroundStopped, BackgroundView } from "../../../apps/web/shared/types";
 
 // The tester signed in is a platform administrator, as the relation store answers it.
 testerAdministers();
@@ -73,12 +73,16 @@ const JOBS = [
 ];
 
 let agencyReachable = true;
+// Whether the subagent's record cannot be reached.
+let unwritten = false;
+const RECORD = { id: 0, agentName: "agent-a", runId: 0, at: 5000, kind: "text", text: "reading", fields: {} };
 
 const agencyUnit = standIn("AGENCY", (one) => {
   if (!agencyReachable) return answer({ code: "failed", error: "down" }, 500);
   if (one.method === "GET" && one.path.startsWith("/background-work?")) return answer({ items: WORK, more: false });
   if (one.method === "POST" && one.path === "/background-work/a1/stop") return answer({ ended: [ELSEWHERE, WORK[0]], programEnded: true, left: [] });
   if (one.method === "POST" && one.path === "/background-work/b2/stop") return answer({ code: "run-working", error: "the supervisor carries a run" }, 409);
+  if (one.path.startsWith("/background-work/a1/lines?")) return unwritten ? answer({ code: "no-output", error: "nothing to read" }, 404) : answer({ items: [RECORD], hasMore: true });
   if (one.path.startsWith("/background-work/a1/output?")) return answer({ task: "a1", kind: "subagent", lines: ["one", "two"], more: !one.path.endsWith("all=true"), running: true });
   if (one.path.startsWith("/background-work/b2/output?")) return answer({ code: "no-output", error: "nothing written" }, 404);
   if (one.method === "GET" && one.path.startsWith("/jobs?")) return answer({ items: JOBS, more: false });
@@ -105,6 +109,8 @@ const READ = [ROOM, -5];
 const list = readingIn(READ, await routeOf<BackgroundView>(import("../../../apps/web/server/api/rooms/[chatId]/background.get")));
 const stop = readingIn(READ, await routeOf<BackgroundStopped>(import("../../../apps/web/server/api/rooms/[chatId]/background/[id]/stop.post")));
 const output = readingIn(READ, await routeOf<BackgroundOutput>(import("../../../apps/web/server/api/rooms/[chatId]/background/[id]/output.get")));
+
+const log = readingIn(READ, await routeOf<AgentLogPage>(import("../../../apps/web/server/api/rooms/[chatId]/background/[id]/log.get")));
 
 const params = (id?: string): Record<string, string> => ({ chatId: String(ROOM), ...(id === undefined ? {} : { id: encodeURIComponent(id) }) });
 
@@ -310,5 +316,45 @@ describe("a line's output", () => {
   test("is refused for a line that keeps no output", async () => {
     expect((await asked(output, { params: params("early") })).status).toBe(404);
     expect((await asked(output, { params: params("job:31") })).status).toBe(404);
+  });
+});
+
+describe("a subagent's log", () => {
+  const sub = (query: Record<string, unknown> = {}) => asked(log, { params: params("background-work:a1"), query });
+
+  test("reads its record as log lines, the place and the limit reaching the agency", async () => {
+    const page = (await sub()).answer;
+
+    expect(page?.hasMore).toBe(true);
+    expect(page?.lines).toMatchObject([{ id: 0, agent: "agent-a", at: 5, kind: "text", text: "reading" }]);
+    await sub({ after: "0", limit: "20" });
+    expect(agencyUnit.asked.at(-1)?.path).toBe("/background-work/a1/lines?after=0&limit=20");
+    await sub({ before: "40", after: "3", limit: "20" });
+    expect(agencyUnit.asked.at(-1)?.path).toBe("/background-work/a1/lines?before=40&limit=20");
+  });
+
+  test("stands an empty page where nothing can be read yet", async () => {
+    unwritten = true;
+
+    try {
+      expect((await sub()).answer).toEqual({ lines: [], hasMore: false });
+    } finally {
+      unwritten = false;
+    }
+  });
+
+  test("is refused for a line that is no subagent, and answers ended for one the list has dropped", async () => {
+    expect((await asked(log, { params: params("background-work:b2") })).status).toBe(404);
+    expect((await asked(log, { params: params("background-work:x9") })).answer).toEqual({ lines: [], hasMore: false, ended: true });
+  });
+
+  test("never says ended while the agency cannot be read", async () => {
+    agencyReachable = false;
+
+    try {
+      expect((await sub()).status).toBe(503);
+    } finally {
+      agencyReachable = true;
+    }
   });
 });

@@ -1,8 +1,9 @@
 import { agency, agencyCall, agencyRoute } from "./agency";
+import { asLine } from "./agentlog";
 
-import type { BackgroundWork } from "@agency/client";
+import type { BackgroundWork, LogLine } from "@agency/client";
 import type { BackgroundSource } from "./room-background";
-import type { BackgroundCall, BackgroundOutput, BackgroundStopped } from "#shared/types";
+import type { AgentLogPage, BackgroundCall, BackgroundOutput, BackgroundStopped } from "#shared/types";
 
 // The background work a supervisor's program still runs for a room after the send that launched it (the agency's
 // `docs/api.md`, 「background-work」), which the room screen's list of what is under way stands beside the tool host's
@@ -11,6 +12,9 @@ import type { BackgroundCall, BackgroundOutput, BackgroundStopped } from "#share
 
 // A task's line names it by the agency's task id under this mark, so its id is never taken for another source's.
 const MARK = "background-work:";
+
+// The most lines one page of a task's record is asked for.
+const LINES_PAGE = 500;
 
 // How many of a task's last lines the list's output opens with.
 export const OUTPUT_LINES = 200;
@@ -54,9 +58,9 @@ export async function roomWork(room: number): Promise<BackgroundCall[] | null> {
   }
 }
 
-// The agency's answers to its two background work verbs (the agency's `docs/api.md`, 「background-work」), which the
+// The agency's answers to its background work verbs (the agency's `docs/api.md`, 「background-work」), which the
 // published client the console vendors does not name yet (docs/boundary.md, 「Gaps the console meets」). Both are
-// asked through these two calls alone, so they are the one place to move onto the client's own typed routes.
+// asked through these calls alone, so they are the one place to move onto the client's own typed routes.
 export interface WorkStopped {
   ended: BackgroundWork[];
   programEnded: boolean;
@@ -71,11 +75,12 @@ export interface WorkOutput {
   running: boolean;
 }
 
-// The agency's refusals of the two verbs, each said in the pack's sentence for it.
+// The agency's refusals of these verbs, each said in the pack's sentence for it.
 const WORK_CODES: Readonly<Record<string, string>> = {
   "not-found": "room.error.background_gone",
   "run-working": "room.error.background_run_working",
-  "no-output": "room.error.background_no_output"
+  "no-output": "room.error.background_no_output",
+  "no-lines": "room.error.background_gone"
 };
 
 /** Stops one task through the agency's verb, as `service:web`; never a process ended from here. */
@@ -88,6 +93,19 @@ export async function workOutput(task: string, asked: { lines: number } | { all:
   const query = "all" in asked ? "all=true" : `lines=${asked.lines}`;
 
   return await agencyRoute<WorkOutput>("GET", `/background-work/${encodeURIComponent(task)}/output?${query}`, undefined, { codes: WORK_CODES });
+}
+
+/** One page of a subagent's record as log lines: the newest, or the page before or after an id. An id of nought names a
+ * line here, the record's first. */
+export async function workLines(task: string, read: { before?: number; after?: number }, limit: number): Promise<{ items: LogLine[]; hasMore: boolean }> {
+  const search = new URLSearchParams();
+
+  if (read.before !== undefined) search.set("before", String(read.before));
+  else if (read.after !== undefined) search.set("after", String(read.after));
+
+  search.set("limit", String(Math.min(limit, LINES_PAGE)));
+
+  return await agencyRoute<{ items: LogLine[]; hasMore: boolean }>("GET", `/background-work/${encodeURIComponent(task)}/lines?${search}`, undefined, { codes: WORK_CODES });
 }
 
 function taskOf(call: BackgroundCall): string {
@@ -120,6 +138,17 @@ export const backgroundWork: BackgroundSource = {
     } catch (error) {
       // A task that has written nothing is no failure: its output stands empty.
       if (wroteNothing(error)) return { lines: [], more: false, running: true };
+      throw error;
+    }
+  },
+
+  async lines(call, read, limit): Promise<AgentLogPage> {
+    try {
+      const page = await workLines(taskOf(call), read, limit);
+
+      return { lines: page.items.map(asLine), hasMore: page.hasMore };
+    } catch (error) {
+      if (wroteNothing(error)) return { lines: [], hasMore: false };
       throw error;
     }
   }

@@ -6455,6 +6455,9 @@ Four bounds keep it from growing forever.
     screen opens as a drawer from the screen's foot in the place of the list's, one drawer standing at a time. **전체 로그** reads the whole of it in their place, and
     **새로고침** reads it again while the work runs. Work that has written nothing says so in one line; once the work
     has ended and left the room's list, what it wrote is no longer read from here.
+    A subagent's output is instead the agent log view, read through the console's `GET /api/rooms/{chatId}/background/{id}/log`
+    from its record (the agency's `GET /background-work/{task}/lines`), new lines following while the subagent runs; what is
+    said above of the last lines holds for shell commands and other work.
   - **Job 보기**, on a job whose item the reader may open, opens the TODO panel at that item (`?todo={number}`).
 - **Whoever stands the list may act on every line of it.** The console's server reads the room's list again for each
   act and refuses a line the room's list does not hold (404), so an act reaches only what is under way in this room;
