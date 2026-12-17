@@ -856,6 +856,8 @@
 - a brain's type, shown and searched → the name the reader's language gives it (사실, 전해 들은 말, 세계관, 지식),
   with the brain's own word (fact, rumor, lore, knowledge) under it where a list shows both; the search takes
   either, and the match is marked on the name. Never show a type by its brain word alone.
+- a memory that may not be overwritten (the brain's `fixed`) → 덮어쓰기 금지, its mark and the act that sets it; lifting
+  it → 덮어쓰기 허용: 덮어쓰기가 금지된 기억. Never 고정, which is an org memory's `locked`, nor 잠금.
 - a room's due memories (its promise, follow-up and check memories whose time or event has come) → 이 방에서 지금
   할 약속. Never 때가 된 기억, 만기된 기억, 예정된 메모리.
 - an item's request in its own words → 요청 원문; the talk with the chat agent about an item, and the talk with a job over
