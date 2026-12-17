@@ -1,7 +1,7 @@
 # How the testbed tests, checks, builds and deploys this repository, in the testbed's declaration format.
 
 testbed = 0
-name = "web"
+name = "bmo-web"
 
 [test]
 # The server's crate, and the client workspace, a project of its own found by its manifest and lockfile, whose
