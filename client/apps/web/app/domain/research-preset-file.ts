@@ -44,7 +44,7 @@ export function parsePresetFile(source: string): PresetFileRead {
   if (value === null) return { file: null, fault };
   if (!whole(value)) return { file: null, fault: "shape" };
 
-  const read = value as unknown as PresetFile;
+  const { name, purpose, map } = value as Pick<PresetFile, "name" | "purpose" | "map">;
 
-  return { file: presetFileOf({ name: read.name, purpose: read.purpose ?? "", map: presetMapOf(read.map) }), fault: null };
+  return { file: presetFileOf({ name, purpose: purpose ?? "", map: presetMapOf(map) }), fault: null };
 }
