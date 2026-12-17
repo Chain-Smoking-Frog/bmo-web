@@ -80,6 +80,8 @@ const ACCOUNTS: readonly [string, string][] = [
   ["draft-close", "fixture-password-2259"],
   ["prompt-wrap", "fixture-password-1575"],
   ["room-feed", "fixture-password-1457"],
+  // The reader who hides their own photo and shows it again (tests/browser/own-photo.test.ts).
+  ["own-photo", "fixture-password-5146"],
   ["room-find", "fixture-password-2261"],
   ["room-past", "fixture-password-2943"],
   ["system-lines", "fixture-password-4127"],

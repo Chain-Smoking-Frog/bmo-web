@@ -1,6 +1,6 @@
 <template>
-  <!-- The chat room section (docs/web.md, 「Settings」): the account's palette, its preview and the way
-       back. A choice changes the bubbles at once and is kept as it is made. -->
+  <!-- The chat room section (docs/web.md, 「Settings」): the account's palette, its own-photo switch, the
+       preview and the way back. A choice changes the bubbles at once and is kept as it is made. -->
   <div class="flex flex-col gap-6">
     <SettingsGroup>
       <SettingsRow :label="$t('account.label.palette')" :description="$t('account.label.palette_description')">
@@ -22,6 +22,10 @@
             <PaletteSwatch :palette="item.palette" :scheme="pageScheme" :[PREVIEW_ITEM]="item.value" />
           </template>
         </ChoiceSelect>
+      </SettingsRow>
+
+      <SettingsRow :label="$t('account.label.own_photo')" :description="$t('account.label.own_photo_description')">
+        <USwitch :model-value="ownPhoto" :aria-label="$t('account.label.own_photo')" data-own-photo-switch @update:model-value="showOwnPhoto" />
       </SettingsRow>
     </SettingsGroup>
 
@@ -53,13 +57,14 @@ import { DEFAULT_PALETTE, PALETTES, paletteOf } from "bmo-ui/shared/palettes";
 
 import { failureText } from "bmo-ui/app/domain/errors";
 import { PREVIEW_ITEM, useListPreview } from "bmo-ui/app/domain/list-preview";
+import { chooseOwnPhoto, useOwnPhoto } from "~/domain/own-photo";
 import { choosePalette, usePalette } from "~/domain/palette";
 import { usePageScheme, usePreviewScheme } from "bmo-ui/app/domain/scheme";
 
 const { t } = useI18n();
 const { user } = useUserSession();
 
-// The account's palette, taken at once and kept as it is chosen; a refusal puts back what was kept
+// The account's choices, taken at once and kept as they are made; a refusal puts back what was kept
 // and says why under the preview.
 const palette = usePalette();
 const chosen = computed(() => paletteOf(palette.value));
@@ -74,6 +79,15 @@ const choice = computed({
     });
   }
 });
+
+const ownPhoto = useOwnPhoto();
+
+function showOwnPhoto(shown: boolean): void {
+  failure.value = "";
+  chooseOwnPhoto(ownPhoto, shown).catch((error: unknown) => {
+    failure.value = failureText(error, t("account.error.own_photo_failed"));
+  });
+}
 
 const preview = useListPreview(toRef(() => chosen.value.id));
 const pageScheme = usePageScheme();

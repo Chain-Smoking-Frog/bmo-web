@@ -1864,6 +1864,8 @@ account:
     own_bmo: "{name}の{agent}"
     bmo_name: スーパーバイザー
     own_bmo_room: "{name}"
+    own_photo: 自分のプロフィール写真
+    own_photo_description: 自分のメッセージの横に表示
     palette: パレット
     palette_description: ルームの色
     preview: プレビュー
@@ -1911,6 +1913,7 @@ account:
     bad_user_id: ユーザーIDには英字、数字、ピリオド、アンダースコア、ハイフンのみ使用できます。
     current_password_empty: 現在のパスワードを入力してください。
     current_password_wrong: 現在のパスワードが正しくありません。
+    own_photo_failed: 自分のプロフィール写真の設定を保存できませんでした。
     palette_failed: パレットを保存できませんでした。
     save_failed: アカウント情報を変更できませんでした。
     theme_failed: テーマを保存できませんでした。

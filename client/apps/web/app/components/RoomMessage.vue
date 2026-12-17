@@ -119,8 +119,9 @@
               :parts="props.item.parts"
             >
               <!-- The photo is the run's, standing once beside its last bubble (RoomSenderRun);
-                   every row keeps the photo's room, so the bubbles of a run start on one line. -->
-              <template #leading>
+                   every row keeps the photo's room, so the bubbles of a run start on one line. An account
+                   that hides its own photo keeps no room on its own rows either. -->
+              <template v-if="props.item.look.side !== 'right' || ownPhoto" #leading>
                 <span class="size-(--chat-face) shrink-0" aria-hidden="true" />
               </template>
 
@@ -484,6 +485,7 @@
 </template>
 
 <script setup lang="ts">
+import { useOwnPhoto } from "~/domain/own-photo";
 import { messageQuotes } from "~/domain/passage-quotes";
 import { QUOTE_SELECTING } from "~/domain/quote-selecting";
 import { useQuoteSources } from "~/domain/quote-sources";
@@ -539,6 +541,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), { arriving: false, quoting: false, administrator: false, governs: false, writable: false });
+const ownPhoto = useOwnPhoto();
 
 // Whether this row holds one of the room's own messages. The other kind holds the chat agent's
 // listening row: it is a row like any other and wears everything a row wears — the side, the picture,

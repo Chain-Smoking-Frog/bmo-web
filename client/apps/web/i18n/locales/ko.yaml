@@ -1878,6 +1878,8 @@ account:
     own_bmo: "{name}의 {agent}"
     bmo_name: 감독관
     own_bmo_room: "{name}"
+    own_photo: 내 프로필 사진
+    own_photo_description: 내 메시지 옆에 표시
     palette: 팔레트
     palette_description: 대화방 색
     preview: 미리보기
@@ -1929,6 +1931,7 @@ account:
     bad_user_id: 아이디는 영문, 숫자, 점, 밑줄, 하이픈만 사용할 수 있습니다.
     current_password_empty: 현재 비밀번호를 입력해 주세요.
     current_password_wrong: 현재 비밀번호가 맞지 않습니다.
+    own_photo_failed: 내 프로필 사진 설정을 저장하지 못했습니다.
     palette_failed: 팔레트를 저장하지 못했습니다.
     save_failed: 계정 정보를 변경하지 못했습니다.
     theme_failed: 테마를 저장하지 못했습니다.

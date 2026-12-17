@@ -1864,6 +1864,8 @@ account:
     own_bmo: "{name}的{agent}"
     bmo_name: 主管
     own_bmo_room: "{name}"
+    own_photo: 我的头像
+    own_photo_description: 显示在我的消息旁
     palette: 调色板
     palette_description: 房间颜色
     preview: 预览
@@ -1911,6 +1913,7 @@ account:
     bad_user_id: 用户名只能使用英文字母、数字、点、下划线和连字符。
     current_password_empty: 请输入当前密码。
     current_password_wrong: 当前密码不正确。
+    own_photo_failed: 无法保存头像设置。
     palette_failed: 无法保存调色板。
     save_failed: 无法更改账号信息。
     theme_failed: 无法保存主题。

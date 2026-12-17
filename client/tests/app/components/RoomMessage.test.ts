@@ -316,3 +316,10 @@ describe("an item number in a formatted bubble", () => {
     expect(await drawn({ kind: "link", text: "", url: "https://example.org", children: [{ kind: "words", text: "Job#13" }] })).not.toContain("data-todo");
   });
 });
+
+describe("the reader's own photo", () => {
+  test("a row on the trailing side hands no leading slot once the account hides its photo", () => {
+    expect(template).toContain(`<template v-if="props.item.look.side !== 'right' || ownPhoto" #leading>`);
+    expect(source).toContain("const ownPhoto = useOwnPhoto();");
+  });
+});
