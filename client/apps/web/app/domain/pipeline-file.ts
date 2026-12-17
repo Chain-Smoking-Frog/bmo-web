@@ -2,9 +2,11 @@
 // refused before anything is sent; whether its graph stands is the agency's to say.
 
 import { KINDS } from "./pipeline-words";
+import { flag, isRecord, listOf, oneOf, orNull, readSharedFile, shape, text } from "./shared-file";
 
 import type { PipelineAgent, PipelineDefinition, PipelineEdge, PipelineNode, PipelineTool } from "#shared/agency";
 import type { Positions } from "./pipeline-graph";
+import type { Check, FileFault } from "./shared-file";
 
 export const PIPELINE_FILE_FORMAT = "bmo-pipeline";
 export const PIPELINE_FILE_VERSION = 1;
@@ -16,10 +18,7 @@ export interface PipelineFile extends PipelineDefinition {
   layout: Positions;
 }
 
-/** Why a file is not read: not JSON, a file of another kind, a version not read here, or contents of another shape. */
-export type PipelineFileFault = "json" | "format" | "version" | "shape";
-
-export type PipelineFileRead = { file: PipelineFile; fault: null } | { file: null; fault: PipelineFileFault };
+export type PipelineFileRead = { file: PipelineFile; fault: null } | { file: null; fault: FileFault };
 
 export function pipelineFileName(name: string): string {
   return `${name.replace(/[/\\:*?"<>|\u0000-\u001f]/g, "-")}.bmo-pipeline.json`;
@@ -28,21 +27,6 @@ export function pipelineFileName(name: string): string {
 export function pipelineFileOf(name: string, definition: PipelineDefinition, layout: Positions): PipelineFile {
   return { format: PIPELINE_FILE_FORMAT, version: PIPELINE_FILE_VERSION, name, node: definition.node, edge: definition.edge, layout };
 }
-
-type Check = (value: unknown) => boolean;
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-const text: Check = (value) => typeof value === "string";
-const flag: Check = (value) => typeof value === "boolean";
-const oneOf = (...allowed: unknown[]): Check => (value) => allowed.includes(value);
-const orNull = (check: Check): Check => (value) => value === null || check(value);
-const listOf = (check: Check): Check => (value) => Array.isArray(value) && value.every(check);
-
-// Every field there and nothing beside them.
-const shape = (fields: Record<string, Check>): Check => (value) =>
-  isRecord(value) &&
-  Object.keys(value).every((key) => Object.hasOwn(fields, key)) &&
-  Object.entries(fields).every(([key, check]) => check(value[key]));
 
 const tool = shape({ namespace: text, name: text, input: isRecord } satisfies Record<keyof PipelineTool, Check>);
 const agent = shape({ prompt: text, provider: text, model: text, effort: orNull(text) } satisfies Record<keyof PipelineAgent, Check>);
@@ -73,16 +57,9 @@ function isLayout(layout: unknown, nodes: readonly PipelineNode[]): boolean {
 }
 
 export function parsePipelineFile(source: string): PipelineFileRead {
-  let value: unknown;
+  const { value, fault } = readSharedFile(source, PIPELINE_FILE_FORMAT, PIPELINE_FILE_VERSION);
 
-  try {
-    value = JSON.parse(source);
-  } catch {
-    return { file: null, fault: "json" };
-  }
-
-  if (!isRecord(value) || value.format !== PIPELINE_FILE_FORMAT) return { file: null, fault: "format" };
-  if (value.version !== PIPELINE_FILE_VERSION) return { file: null, fault: "version" };
+  if (value === null) return { file: null, fault };
 
   const { layout = {}, ...rest } = value;
   const whole = shape({ format: text, version: Number.isSafeInteger, name: text, node: listOf(node), edge: listOf(edge) });

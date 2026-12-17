@@ -299,6 +299,25 @@ export interface ResearchPreset {
   updatedAt: number;
 }
 
+/** A preset's map as the unit keeps one: a node not marked optional is not, a link with no label says nothing. */
+export function presetMapOf(map: { nodes: ResearchPresetNode[]; links?: ResearchPresetLink[] | null }): ResearchPresetMap {
+  return { nodes: map.nodes.map(presetNodeOf), links: (map.links ?? []).map(presetLinkOf) };
+}
+
+export const presetLinkOf = (link: ResearchPresetLink): ResearchPresetLink => ({ from: link.from, to: link.to, label: link.label ?? "" });
+
+function presetNodeOf(node: ResearchPresetNode): ResearchPresetNode {
+  return {
+    key: node.key,
+    ko: node.ko,
+    en: node.en,
+    holds: node.holds,
+    optional: node.optional === true,
+    ...(typeof node.x === "number" ? { x: node.x } : {}),
+    ...(typeof node.y === "number" ? { y: node.y } : {})
+  };
+}
+
 /** A preset made under its name, or replaced whole. */
 export interface ResearchPresetPut {
   purpose: string;

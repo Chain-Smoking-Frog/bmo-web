@@ -1,7 +1,9 @@
+import { presetLinkOf, presetMapOf } from "#shared/research";
+
 import { researchFetch } from "./research";
 
 import type { ResearchOwner } from "./research";
-import type { ResearchPreset, ResearchPresetLink, ResearchPresetMap, ResearchPresetNode, ResearchPresetPut, ResearchRunMap } from "#shared/research";
+import type { ResearchPreset, ResearchPresetLink, ResearchPresetNode, ResearchPresetPut, ResearchRunMap } from "#shared/research";
 
 // The research unit's mind maps: the node presets and a run's map (its `docs/api.md`, 「presets」 and 「research
 // runs」; docs/web.md, 「Research screen」). The unit judges whether a preset stands; the console only holds a body to
@@ -22,23 +24,7 @@ const PRESET_PUT = { ...CODES, "bad-request": "research.error.preset_refused" };
 const PRESET_REMOVE = { ...CODES, "not-found": "research.error.no_preset", conflict: "research.error.preset_held" };
 const RUN_MAP = { ...CODES, "not-found": "research.error.no_map" };
 
-const linkOf = (link: ResearchPresetLink): ResearchPresetLink => ({ from: link.from, to: link.to, label: link.label ?? "" });
-
-function nodeOf(node: ResearchPresetNode): ResearchPresetNode {
-  return {
-    key: node.key,
-    ko: node.ko,
-    en: node.en,
-    holds: node.holds,
-    optional: node.optional === true,
-    ...(typeof node.x === "number" ? { x: node.x } : {}),
-    ...(typeof node.y === "number" ? { y: node.y } : {})
-  };
-}
-
-const mapOf = (map: ResearchPresetMap): ResearchPresetMap => ({ nodes: map.nodes.map(nodeOf), links: (map.links ?? []).map(linkOf) });
-
-const presetOf = (preset: ResearchPreset): ResearchPreset => ({ name: preset.name, purpose: preset.purpose, map: mapOf(preset.map), updatedAt: preset.updatedAt });
+const presetOf = (preset: ResearchPreset): ResearchPreset => ({ name: preset.name, purpose: preset.purpose, map: presetMapOf(preset.map), updatedAt: preset.updatedAt });
 
 const pathOf = (name: string): string => `/presets/${encodeURIComponent(name)}`;
 
@@ -79,7 +65,7 @@ export function researchPresetPutOf(body: unknown): ResearchPresetPut | null {
 
   if (!Array.isArray(links) || !links.every(isLink) || typeof purpose !== "string") return null;
 
-  return { purpose, map: mapOf({ nodes: map.nodes as ResearchPresetNode[], links: links as ResearchPresetLink[] }) };
+  return { purpose, map: presetMapOf({ nodes: map.nodes as ResearchPresetNode[], links: links as ResearchPresetLink[] }) };
 }
 
 /** Every preset the unit keeps, by name. */
@@ -108,6 +94,6 @@ export async function readResearchRunMap(owner: ResearchOwner, runId: number): P
   return {
     subject: map.subject,
     nodes: map.nodes.map((node) => ({ key: node.key, name: node.name, parent: node.parent ?? null, required: node.required === true, stands: node.stands === true })),
-    links: map.links.map(linkOf)
+    links: map.links.map(presetLinkOf)
   };
 }

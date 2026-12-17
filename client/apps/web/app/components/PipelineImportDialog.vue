@@ -39,10 +39,11 @@ import { edgeId } from "~/domain/pipeline-graph";
 
 import type { PipelineRecord } from "#shared/agency";
 import type { PipelineFault } from "#shared/pipelines";
-import type { PipelineFileFault, PipelineFileRead } from "~/domain/pipeline-file";
+import type { PipelineFileRead } from "~/domain/pipeline-file";
 import type { Positions } from "~/domain/pipeline-graph";
+import type { FileFault } from "~/domain/shared-file";
 
-const FAULT_KEY: Record<PipelineFileFault, string> = {
+const FAULT_KEY: Record<FileFault, string> = {
   json: "pipelines.error.file_json",
   format: "pipelines.error.file_format",
   version: "pipelines.error.file_version",
