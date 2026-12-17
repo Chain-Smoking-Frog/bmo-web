@@ -979,7 +979,6 @@ room:
     room_add_supervisor: 自分のスーパーバイザーの中から選びます。選ばない場合はスーパーバイザーなしで追加されます。
     quote_source: "{name}のメッセージ「{phrase}」(#{id}) から引用"
     quote_source_numbered: "{name}のメッセージ #{id} から引用"
-    quote_phrase: "「{phrase}」"
     quote_delete_ask: この引用を削除しますか?
     quote_delete_note: 送信したメッセージからこの引用とコメントを外すよう、メッセージを編集します。
   title:

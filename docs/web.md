@@ -5860,8 +5860,8 @@ Four bounds keep it from growing forever.
     service's reply chose (`quotedPassage`), and the card stands it as a passage of the answered message, under that
     message's sender, in place of the whole message.
 - **Quoting passages** — words dragged across inside one message's words first raise an icon-only overlay menu
-  (`[data-quote-menu]`, `RoomQuoting`) with 복사 and 인용, placed beside the selection inside the visible screen; its
-  presses keep the selection. 복사 copies the chosen text (several passages joined with a blank line) through
+  (`[data-quote-menu]`, `RoomQuoting`) with 복사 and 인용, each icon button naming its act in a tooltip, placed beside
+  the selection inside the visible screen; its presses keep the selection. 복사 copies the chosen text (several passages joined with a blank line) through
   `copyText`, announces `room.message.text_copied` or `common.error.copy_failed` through the island, and clears the
   selection and menu. 인용 opens the quote box on the chosen passages: a field for words to put on them, 「메시지에
   추가」 and 「답장 보내기」 (Ctrl+Enter). Enter adds, Shift+Enter breaks the line, Esc closes. While the box is open
@@ -5871,7 +5871,7 @@ Four bounds keep it from growing forever.
     clears the browser selection once the range is kept; all waiting ranges stay marked through the `CHOSEN`
     highlight. While a Ctrl drag is under way and while more than one passage waits, `QUOTE_SELECTING`
     (`domain/quote-selecting.ts`) lets each message row suppress its context menu and the browser's own menu. Esc,
-    a press outside the menu, copying, and opening the quote box all clear the waiting passages and end the
+    Back, a press outside the menu, copying, and opening the quote box all clear the waiting passages and end the
     multi-selection; a press on the menu is treated as inside the quoting flow by `onQuotePress` and keeps both
     the selection and the asking.
   - **On a phone** the message's menu carries 인용 beside 답장: choosing it opens that message's words to a finger's

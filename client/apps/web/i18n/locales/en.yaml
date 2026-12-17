@@ -979,7 +979,6 @@ room:
     room_add_supervisor: "Choose from your own supervisors; if you choose none, the room is added without a supervisor."
     quote_source: "Quoted from {name}'s message “{phrase}” (#{id})"
     quote_source_numbered: "Quoted from {name}'s message #{id}"
-    quote_phrase: "“{phrase}”"
     quote_delete_ask: Delete this quote?
     quote_delete_note: The sent message is edited so this quote and its comment are taken out.
   title:

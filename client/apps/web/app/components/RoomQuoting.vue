@@ -17,8 +17,12 @@
       @pointerdown.prevent
       @mousedown.prevent
     >
-      <UButton icon="i-material-symbols-content-copy-outline" color="neutral" variant="ghost" square :aria-label="$t('common.action.copy')" @click="copyPending" />
-      <UButton icon="i-material-symbols-format-quote-outline" color="neutral" variant="ghost" square :aria-label="$t('room.action.quote')" @click="startQuote" />
+      <UTooltip :text="$t('common.action.copy')">
+        <UButton icon="i-material-symbols-content-copy-outline" color="neutral" variant="ghost" square :aria-label="$t('common.action.copy')" @click="copyPending" />
+      </UTooltip>
+      <UTooltip :text="$t('room.action.quote')">
+        <UButton icon="i-material-symbols-format-quote-outline" color="neutral" variant="ghost" square :aria-label="$t('room.action.quote')" @click="startQuote" />
+      </UTooltip>
     </div>
 
     <div
@@ -185,8 +189,9 @@ const guard = useCloseGuard(
   t
 );
 
-// Back closes the box, or the words shown over a mark, before anything under them.
+// Back closes the box, the waiting selection menu, or the words shown over a mark, before anything under them.
 useBackClose(computed(() => open.value !== null), () => void guard.leave());
+useBackClose(computed(() => open.value === null && pending.value.length > 0), () => clearPending());
 useBackClose(computed(() => open.value === null && hovered.value !== null), () => {
   hovered.value = null;
 });
