@@ -1,15 +1,17 @@
 <template>
   <!-- What one line of a room's list of what is under way wrote (docs/web.md, the room screen's list of what is under
-       way): its last lines in a fixed-width face, a dialog of its own on a wide screen and a drawer from the screen's
-       foot on a narrow one. Its whole-log button reads the whole of it in their place, and its refresh button reads it
-       again while the work runs. What it shows stays while it closes. -->
+       way), a dialog of its own on a wide screen and a drawer from the screen's foot on a narrow one. A subagent's is
+       its log in the agent log view. Any other line's is its last lines in a fixed-width face, where the whole-log
+       button reads the whole of it in their place and the refresh button reads it again while the work runs. What it
+       shows stays while it closes. -->
   <component :is="narrow ? UDrawer : UModal" v-bind="shell" :open="open" @update:open="open = $event">
     <template v-if="!narrow" #close="{ ui }">
       <ShellClose :class="ui.close()" @close="open = false" />
     </template>
 
     <template #body>
-      <ContentSkeleton v-if="output === null && failure === ''" :rows="6" listClass="flex flex-col gap-1" :label="$t('room.status.background_output_loading')">
+      <AgentLogView v-if="call !== null && call.kind === 'subagent'" :key="call.id" :name="call.agent ?? ''" :source="lineRoute(chatId, call, 'log')" end />
+      <ContentSkeleton v-else-if="output === null && failure === ''" :rows="6" listClass="flex flex-col gap-1" :label="$t('room.status.background_output_loading')">
         <div class="flex min-h-5 items-center"><SkeletonBar class="h-4 w-full max-w-md" /></div>
       </ContentSkeleton>
       <p v-else-if="output === null" role="alert" class="text-sm text-error" data-background-output-failed>{{ failure }}</p>
@@ -23,7 +25,7 @@
       </div>
     </template>
 
-    <template #footer>
+    <template v-if="!subagent" #footer>
       <div class="flex w-full flex-wrap items-center justify-end gap-2">
         <UButton
           v-if="output !== null && output.more && !whole"
@@ -79,10 +81,22 @@ const whole = ref(false);
 // Which read is under way: the first, the whole log, or a read again.
 const reading = ref<"first" | "whole" | "again" | null>(null);
 
+const subagent = computed(() => props.call?.kind === "subagent");
+
+// The log view scrolls inside the box it finds above itself and pads itself, so a subagent's body is that box, held
+// under the title in a sheet of one height.
 const shell = computed(() => {
   const shared = { title: t("room.title.background_output"), description: props.call === null ? undefined : lineName(props.call, t) };
 
-  return narrow.value ? { ...shared, direction: "bottom" as const, handleOnly: true, ui: { content: "h-[92dvh]" } } : { ...shared, ui: { content: "sm:max-w-3xl" } };
+  if (narrow.value) {
+    const log = subagent.value ? { container: "min-h-0 flex-1 overflow-hidden", body: "-mx-4 -mb-4 flex min-h-0 flex-col overflow-y-auto overscroll-contain" } : {};
+
+    return { ...shared, direction: "bottom" as const, handleOnly: true, ui: { content: "h-[92dvh]", ...log } };
+  }
+
+  const log = subagent.value ? { content: "sm:max-w-3xl h-[80dvh]", body: "flex min-h-0 flex-col overscroll-contain p-0 sm:p-0" } : { content: "sm:max-w-3xl" };
+
+  return { ...shared, ui: log };
 });
 
 async function read(all: boolean): Promise<void> {
@@ -115,7 +129,7 @@ async function read(all: boolean): Promise<void> {
 watch(
   () => [open.value, props.call?.id] as const,
   ([standing, id], before) => {
-    if (!standing || id === undefined) return;
+    if (!standing || id === undefined || subagent.value) return;
     if (before !== undefined && before[0] && before[1] === id) return;
 
     output.value = null;

@@ -92,6 +92,9 @@ describe("the list", () => {
     expect(source.indexOf("<RoomBackgroundOutput")).toBeGreaterThan(source.lastIndexOf("</UDrawer>"));
     expect(output).toContain('$t(\'room.action.background_output_all\')');
     expect(output).toContain("font-mono");
+    // A subagent's is its log in the agent log view, read from the line's log route.
+    expect(output).toContain("<AgentLogView");
+    expect(output).toContain("'log'");
   });
 
   test("asks before a stop", () => {

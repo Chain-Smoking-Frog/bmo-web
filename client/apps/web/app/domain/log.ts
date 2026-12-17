@@ -45,12 +45,13 @@ export interface LogRow {
 // job carries that stage's number, which each of its lines is stamped with.
 export type LogPlace = { job: number; stage?: number | null } | { run: string; only?: boolean } | { at: number; chat?: number };
 
-// Which log one screen reads: an agent's whole log, one run of it, or one job's own lines, and where within them it
-// stands.
+// Which log one screen reads: an agent's whole log, one run of it, one job's own lines, or the console route that
+// keeps a log of its own, and where within them it stands.
 export interface LogScope {
   run?: string | null;
   job?: number | null;
   stage?: number | null;
+  source?: string | null;
 }
 
 // The scope a place names, beside the one run's name the lines are kept to where the place names no job.
@@ -74,6 +75,8 @@ export interface AgentLogFeed {
   loading: Ref<boolean>;
   loadingOlder: Ref<boolean>;
   failure: Ref<string | null>;
+  // Whether a source said it takes no more lines.
+  ended: Ref<boolean>;
   load: () => Promise<void>;
   // The page one run begins at, or a moment stands in. Answers the id of the page's first line, where the view stands
   // the reader, or null where the page held none or could not be read.
@@ -644,7 +647,7 @@ export async function readRunLines(agent: string, run: string): Promise<AgentLog
 // newest lines as the whole log opens on its own, however long the run has gone, reads the older lines as the reader
 // scrolls up and the newer ones as they come (docs/web.md, the TODO panel's job log entry).
 export function useAgentLog(t: Translate, name: string, scope: LogScope = {}): AgentLogFeed {
-  const { run, job, stage } = { run: scope.run ?? null, job: scope.job ?? null, stage: scope.stage ?? null };
+  const { run, job, stage, source } = { run: scope.run ?? null, job: scope.job ?? null, stage: scope.stage ?? null, source: scope.source ?? null };
   const describe = (error: unknown): string => failureText(error, t("agents.error.log_read_failed"));
 
   const lines = ref<AgentLogLine[]>([]);
@@ -653,9 +656,10 @@ export function useAgentLog(t: Translate, name: string, scope: LogScope = {}): A
   const newer = ref(false);
   const loading = ref(true);
   const loadingOlder = ref(false);
+  const ended = ref(false);
 
   // A job's lines are read by the job, whatever agent's log they stand in.
-  const path = job === null ? `/api/agents/${encodeURIComponent(name)}/log` : `/api/jobs/${job}/log`;
+  const path = source ?? (job === null ? `/api/agents/${encodeURIComponent(name)}/log` : `/api/jobs/${job}/log`);
   // The stage this view stands at, carried on every page it asks for, so a reader following the log is never shown
   // another stage's lines.
   const staged = stage === null ? {} : { stage };
@@ -665,6 +669,7 @@ export function useAgentLog(t: Translate, name: string, scope: LogScope = {}): A
 
   function merge(page: AgentLogPage): number {
     if (page.unavailable === true) failure.value = t("agents.status.log_unavailable");
+    if (page.ended === true) ended.value = true;
 
     const byId = new Map(lines.value.map((line) => [line.id, line]));
     let added = 0;
@@ -694,7 +699,7 @@ export function useAgentLog(t: Translate, name: string, scope: LogScope = {}): A
 
   async function fetchPage(query: Record<string, number | string | undefined>, limit = AGENT_LOG_PAGE_SIZE): Promise<AgentLogPage> {
     // A job's own lines need no run, and reading them by one would lose every send the job ran before its ledger row.
-    const scoped = job === null && run !== null ? { ...query, run } : query;
+    const scoped = source === null && job === null && run !== null ? { ...query, run } : query;
 
     return await $fetch<AgentLogPage>(path, { query: { ...scoped, ...staged, limit } });
   }
@@ -794,7 +799,7 @@ export function useAgentLog(t: Translate, name: string, scope: LogScope = {}): A
     }
   }
 
-  return { rows, lines, older, newer, loading, loadingOlder, failure, load, loadAt, loadOlder, follow };
+  return { rows, lines, older, newer, loading, loadingOlder, failure, ended, load, loadAt, loadOlder, follow };
 }
 
 // A pane program's progress record, read out of the line's text (the agency's docs/run-records.md, 「Agent log」).

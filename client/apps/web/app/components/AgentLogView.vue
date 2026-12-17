@@ -94,9 +94,11 @@ interface Props {
   only?: string | null;
   // Whether the log opens at its end, the newest lines in view, whatever place it was opened at.
   end?: boolean;
+  // The console route that keeps the lines, where they are no agent's or job's log.
+  source?: string | null;
 }
 
-const props = withDefaults(defineProps<Props>(), { place: null, live: () => [], only: null, end: false });
+const props = withDefaults(defineProps<Props>(), { place: null, live: () => [], only: null, end: false, source: null });
 const emit = defineEmits<{ rows: [rows: LogRow[]]; lines: [lines: AgentLogLine[]] }>();
 
 const feedRef = useTemplateRef<{ $el?: HTMLElement }>("feed");
@@ -105,7 +107,7 @@ const feedRef = useTemplateRef<{ $el?: HTMLElement }>("feed");
 // gets a view of its own rather than a changed one.
 const { t } = useI18n();
 // A job's log is read by the job, at the stage the place names; a run's, by the name the log itself gives that run.
-const log = useAgentLog(t, props.name, scopeOfPlace(props.place, props.only));
+const log = useAgentLog(t, props.name, { ...scopeOfPlace(props.place, props.only), source: props.source });
 
 // Whether the reader is still at the newest line. New lines arrive while they read, so what
 // keeps the view at the end is this, not the scroll position.
@@ -493,18 +495,21 @@ onBeforeUnmount(() => {
 // the moment the agency's stream says one of this agent's runs or sessions moved, a send went out or
 // ended or a job moved (docs/web.md, 「The flat log」), and on the clock while that stream is down.
 // The agency announces no single line, so while one of the agent's runs is going the clock carries
-// its lines as well; a log whose runs have all ended reads on the stream alone. Nothing is read until the log stands
+// its lines as well; a log whose runs have all ended reads on the stream alone. A source's lines are followed on the
+// clock until it says it ended, and not read after that. Nothing is read until the log stands
 // at its opening place, so a slow opening read is never joined by a second, larger one: a word of the stream or a round
 // of the clock that came meanwhile is owed, and read once it stands.
 const opening = computed(() => !opened.value || log.loading.value);
 
 function followEnd(): void {
-  if (!opening.value && !log.newer.value) {
+  if (!log.ended.value && !opening.value && !log.newer.value) {
     void follow();
   }
 }
 
 const runGoing = computed(() => {
+  // A source is written to until it says it ended, whether or not it holds a line yet.
+  if (props.source !== null) return !log.ended.value;
   if (props.live.length > 0) return true;
 
   const last = [...rows.value].reverse().find((row) => row.depth === 0);

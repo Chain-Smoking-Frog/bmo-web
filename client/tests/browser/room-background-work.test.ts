@@ -331,6 +331,93 @@ describe.skipIf(!origin || !touchReady())("a supervisor's background work in the
   }
 });
 
+// A subagent's output is its log in the agent log view: it opens before anything is written, takes the lines as they
+// are written with nothing pressed, and stands at its newest one under the title (docs/web.md, the room screen's list
+// of what is under way).
+describe.skipIf(!origin || !touchReady())("a subagent's log", () => {
+  for (const viewport of WIDTHS) {
+    test(`opens in the agent log view and follows the lines as they are written, ${viewport.width}px wide`, async () => {
+      const room = await open(viewport, "light");
+      const written: { id: number }[] = [];
+      const write = (words: string): void => {
+        const id = written.length + 1;
+
+        written.push({ id, agent: "agent-a", run: "a1", chatId: CHAT, at: Math.floor(room.launchedAt / 1_000) + id, kind: "text", name: null, tool: null, parent: null, ref: null, state: null, truncated: false, text: words, patches: [], patchesMore: 0 } as { id: number });
+      };
+
+      await room.context.route(new RegExp(`/api/rooms/${CHAT}/background/[^/]+/log`), (route) => {
+        const after = Number(new URL(route.request().url()).searchParams.get("after") ?? 0);
+
+        return route.fulfill({ json: { lines: written.filter((one) => one.id > after), hasMore: false } });
+      });
+
+      try {
+        const page = await room.context.newPage();
+
+        await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
+        await openList(page, viewport.phone);
+        await page.locator("[data-room-background-list] li").first().locator("[data-background-output]").click();
+
+        const dialog = page.getByRole("dialog").filter({ hasText: wording("room.title.background_output") });
+
+        const none = dialog.getByText(wording("agents.status.no_log"));
+
+        await none.waitFor({ timeout: 15_000 });
+        // An empty log's line stands in the middle of the sheet, not at the head of its body. Both boxes are read at
+        // once, since the drawer may still be sliding.
+        const middle = await none.evaluate((line) => {
+          const sheet = line.closest('[role="dialog"]')!.getBoundingClientRect();
+          const box = line.getBoundingClientRect();
+
+          return (box.top + box.height / 2 - sheet.top) / sheet.height;
+        });
+
+        expect(middle).toBeGreaterThan(0.4);
+        expect(middle).toBeLessThan(0.7);
+
+        for (let step = 1; step <= 40; step += 1) write(`Checked file ${step}`);
+
+        const rows = dialog.locator("[data-agent-log] [data-log-row]");
+
+        await rows.filter({ hasText: "Checked file 40" }).waitFor({ timeout: 15_000 });
+        write("All checksums match");
+
+        const newest = rows.filter({ hasText: "All checksums match" });
+
+        await newest.waitFor({ timeout: 15_000 });
+        expect(await rows.count()).toBe(41);
+        expect(await dialog.locator("[data-background-output-lines], [data-background-output-refresh]").count()).toBe(0);
+
+        // The newest line stands inside the dialog, under its title, and the lines scroll in one box no wider than it.
+        const box = (await dialog.boundingBox())!;
+        const title = (await dialog.getByText(wording("room.title.background_output")).boundingBox())!;
+        const line = (await newest.boundingBox())!;
+
+        expect(title.y).toBeGreaterThanOrEqual(box.y);
+        expect(line.y).toBeGreaterThanOrEqual(title.y + title.height);
+        expect(line.y + line.height).toBeLessThanOrEqual(Math.min(box.y + box.height, viewport.height) + 1);
+        expect(
+          await dialog.locator("[data-agent-log]").evaluate((log) => {
+            const scrolls: { wide: boolean }[] = [];
+
+            for (let one = log.parentElement; one !== null && one.getAttribute("role") !== "dialog"; one = one.parentElement) {
+              if (/(auto|scroll)/.test(getComputedStyle(one).overflowY)) scrolls.push({ wide: one.scrollWidth > one.clientWidth });
+            }
+
+            return scrolls;
+          })
+        ).toEqual([{ wide: false }]);
+
+        if (viewport.phone) await page.goBack();
+        else await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+      } finally {
+        await room.context.close();
+      }
+    }, 120_000);
+  }
+});
+
 // A job of the room that waits on something, beside one at work: the waiting one stands a still pending mark where
 // the working one turns its own, how long the wait has stood counted from when it began, and the wait's own words
 // under its head, inside the list's width; and the agency's word that the job changed takes the wait away with no

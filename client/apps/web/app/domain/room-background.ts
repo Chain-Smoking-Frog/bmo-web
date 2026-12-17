@@ -115,6 +115,6 @@ export function stoppedNotice(call: BackgroundCall, stopped: BackgroundStopped, 
 }
 
 /** The address of one line's act on the console's server. */
-export function lineRoute(chatId: number, call: Pick<BackgroundCall, "id">, act: "stop" | "output"): string {
+export function lineRoute(chatId: number, call: Pick<BackgroundCall, "id">, act: "stop" | "output" | "log"): string {
   return `/api/rooms/${chatId}/background/${encodeURIComponent(call.id)}/${act}`;
 }

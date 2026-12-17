@@ -476,6 +476,45 @@ describe("a log feed scoped to one run", () => {
   });
 });
 
+// A console route that keeps a log of its own, a subagent's, is read and followed in the agent log's place, until a
+// page says it ended.
+describe("a feed reading a source", () => {
+  test("asks the source's path, follows after the last line held, and keeps its lines once a page says it ended", async () => {
+    const asked: { path: string; query: Record<string, unknown> }[] = [];
+    const pages: AgentLogPage[] = [
+      { lines: [line({ id: 1, kind: "text" })], hasMore: false },
+      { lines: [line({ id: 2, kind: "text" })], hasMore: false },
+      { lines: [], hasMore: false, ended: true }
+    ];
+
+    Object.assign(globalThis, {
+      ref,
+      computed,
+      $fetch: async (path: string, options: { query: Record<string, unknown> }) => {
+        asked.push({ path, query: options.query });
+
+        return pages.shift()!;
+      }
+    });
+
+    const source = "/api/rooms/42/background/background-work%3Aa1/log";
+    const log = useAgentLog((key) => key, "agent-a", { run: "job-1", source });
+
+    await log.load();
+
+    expect(await log.follow()).toBe(1);
+    expect(log.ended.value).toBe(false);
+    expect(await log.follow()).toBe(0);
+    expect(asked).toEqual([
+      { path: source, query: { limit: AGENT_LOG_OPENING_SIZE } },
+      { path: source, query: { after: 1, limit: AGENT_LOG_PAGE_SIZE } },
+      { path: source, query: { after: 2, limit: AGENT_LOG_PAGE_SIZE } }
+    ]);
+    expect(log.ended.value).toBe(true);
+    expect(log.lines.value.map((one) => one.id)).toEqual([1, 2]);
+  });
+});
+
 // The whole log opens on as many of its newest lines as fill a screen, so it stands at its end at once; the older
 // ones come a full page at a time as the reader scrolls up.
 describe("a whole agent log opening at its end", () => {
