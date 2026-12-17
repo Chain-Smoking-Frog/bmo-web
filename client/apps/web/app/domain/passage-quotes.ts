@@ -46,11 +46,17 @@ export type SourceReader = (line: string) => SourceRead | null;
 
 let made = 0;
 
+// What a message said in plain words: the markdown marks taken out and every run of spaces and line breaks folded to
+// one space, so a passage is found in it whatever marks and line breaks the two were written with.
+export function plainSaid(said: string): string {
+  return said.replace(/[*_~`[\]|]/gu, "").replace(/\s+/gu, " ").trim();
+}
+
 // What a source line names a message by: the first line of what it said with its spaces folded and the markdown
 // marks taken out, so the line reads as plain words, cut to the limit; empty where nothing of the words is left.
 export function sourcePhrase(said: string): string {
   const line = said.split("\n").find((one) => one.trim() !== "") ?? "";
-  const phrase = line.replace(/[*_~`[\]|]/gu, "").replace(/\s+/gu, " ").trim();
+  const phrase = plainSaid(line);
   const letters = [...phrase];
 
   return letters.length > SOURCE_PHRASE_LIMIT ? `${letters.slice(0, SOURCE_PHRASE_LIMIT - 1).join("")}…` : phrase;

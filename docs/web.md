@@ -5844,8 +5844,18 @@ Four bounds keep it from growing forever.
   - The chip at the head of the input box, while a reply is being written, says the same words on one line.
   - **A reply and a passage are one quote** (`shared/types.ts`, `Quote`): the whole message where it is answered, or a
     part chosen from it where it is quoted, each naming the message it came from and standing in the one card
-    (`RoomQuote`). Quotes from one message stand under one source — its sender and, for a sent passage, the phrase the
-    line naming it carries — and quotes from different messages each stand as a card of their own.
+    (`RoomQuote`). Quotes from one message stand under one source — its sender — and quotes from different messages
+    each stand as a card of their own.
+  - **A passage's card shows the original text around the quoted part** (`domain/quote-context.ts`): the quoted
+    part stands inside a `<mark data-quote-mark>` highlighter, with the words on either side cut to
+    `QUOTE_SNIPPET_CONTEXT` characters and an ellipsis added on each side cut, after markdown marks and runs of
+    whitespace are taken out of both the original and the passage. The original comes from the quote's `sourceText`
+    (the archive's whole text of the message a passage quoted), else the room's loaded message, else a once-only read
+    of `GET /api/rooms/{chatId}/messages?at=<id>` through the room screen's `QUOTE_ORIGINS` provider
+    (`domain/quote-origins.ts`); a message read back from its source line takes the whole reply's text where the
+    archive also carries it. Where no original can be found the passage itself stands in the mark. The card's
+    button carries one `title` with the whole original text (or the passage where none), so hovering shows a single
+    tooltip; inner elements carry no title.
   - **A reply that quoted a part in Telegram stands as that part alone**: the archive carries the passage a chat
     service's reply chose (`quotedPassage`), and the card stands it as a passage of the answered message, under that
     message's sender, in place of the whole message.
@@ -5885,10 +5895,10 @@ Four bounds keep it from growing forever.
     while a `>` line run into the words put on a passage stays those words, and the same holds for a message sent
     before a source was named once, with the line over every passage. Its bubble stands its words and then its
     quotes as the same card a reply stands (`RoomQuote`), one card for each message its passages came from: the
-    sender's name in bold and, under it, the phrase the line named the message by in 「」 on one dim line (the older
-    line names no phrase, so the name stands alone), pressed to go to that message, with each passage under it
-    keeping its line breaks and the words put on it after it. The line itself is not drawn. A reply the message
-    also carries to the same message is not drawn a second time.
+    sender's name in bold and, under it, each passage in the original text with the quoted part highlighted and the
+    surrounding words cut with `…` (the source line's phrase is not drawn), pressed to go to that message, with the
+    words put on each passage after it. The line itself is not drawn. A reply the message also carries to the same
+    message is not drawn a second time.
   - **Marks**: every passage waiting in a chip and every passage of the reader's own sent messages — not anybody else's, which are only drawn as cards — is marked on the
     words of its message like a highlighter, through the CSS Custom Highlight API. The passage is found in the
     bubble's text with whitespace ignored, and found again whenever the feed redraws. Pointing at a mark, or tapping

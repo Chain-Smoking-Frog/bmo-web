@@ -65,20 +65,34 @@ afterAll(async () => {
 
 // A browser context signed in to the room, its archive served by the page's own routes: what was said is filed under the
 // next id and read back, and an edit changes what is filed.
-async function roomContext(options: BrowserContextOptions, held: ArchivedMessage[] = [answer, lookalike]): Promise<{ context: BrowserContext; sends: { text: string; replyTo?: string }[]; edits: string[] }> {
+async function roomContext(
+  options: BrowserContextOptions,
+  held: ArchivedMessage[] = [answer, lookalike],
+  offPage: ArchivedMessage[] = []
+): Promise<{ context: BrowserContext; sends: { text: string; replyTo?: string }[]; edits: string[]; originReads: string[] }> {
   const context = await browser!.newContext({ serviceWorkers: "block", reducedMotion: "reduce", ...options });
   const at = cookie.indexOf("=");
   const archive: ArchivedMessage[] = [...held];
   const sends: { text: string; replyTo?: string }[] = [];
   const edits: string[] = [];
+  const originReads: string[] = [];
   let next = 9400;
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
   await context.route(/\/api\/control$/, (route) => route.fulfill({ json: { reachable: true, ownerChatId: OWNER } }));
   await context.route(new RegExp(`/api/rooms/${ROOM}/messages(\\?|$)`), (route) => {
-    const after = new URL(route.request().url()).searchParams.get("after");
+    const params = new URL(route.request().url()).searchParams;
+    const at = params.get("at");
+    const after = params.get("after");
+    const limit = params.get("limit");
 
-    return route.fulfill({ json: { messages: archive.filter((one) => after === null || Number(one.messageId) > Number(after)), judgements: [], hasMore: false } });
+    if (at !== null) originReads.push(at);
+
+    const rows = at !== null
+      ? [...archive, ...offPage].filter((one) => one.messageId === at)
+      : archive.filter((one) => after === null || Number(one.messageId) > Number(after));
+
+    return route.fulfill({ json: { messages: limit === null ? rows : rows.slice(-Number(limit)), judgements: [], hasMore: false } });
   });
   await context.route(new RegExp(`/api/rooms/${ROOM}/say$`), async (route) => {
     const body = route.request().postDataJSON() as { text: string; replyTo?: string };
@@ -110,7 +124,7 @@ async function roomContext(options: BrowserContextOptions, held: ArchivedMessage
     await route.fulfill({ json: { notCarried: [] } });
   });
 
-  return { context, sends, edits };
+  return { context, sends, edits, originReads };
 }
 
 // The console settles its shell around the room after the first words stand — side panels, the composer, a
@@ -339,6 +353,13 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
         expect(await sentQuotes.count()).toBe(1);
         expect(await sentQuotes.innerText()).toContain("power band becomes very narrow");
         expect(await sentQuotes.innerText()).toContain("How to make it last?");
+        // Each quoted part stands highlighted inside its original text, cut with an ellipsis where the original runs
+        // long, and the card carries a single tooltip on its button holding the whole original.
+        expect(await sentQuotes.locator("mark[data-quote-mark]").allInnerTexts()).toEqual(["power band becomes very narrow", "engine life gets short"]);
+        expect(await sentQuotes.innerText()).toContain("The ");
+        expect(await sentQuotes.innerText()).toContain("…");
+        expect(await sentQuotes.locator("[title]").count()).toBe(1);
+        expect(await sentQuotes.locator("button").first().getAttribute("title")).toContain("torque comes all at once");
         // The one source names its sender once over both passages, and the line the send wrote is not drawn.
         expect((await sentQuotes.innerText()).match(/agent-a/gu)?.length).toBe(1);
         expect(await sentQuotes.innerText()).not.toContain(`#${ANSWER_ID}`);
@@ -427,6 +448,30 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
     }, 180_000);
   }
 
+  test("reads the original text of a quoted passage it finds nowhere on the loaded page once", async () => {
+    const { context, originReads } = await roomContext({ viewport: { width: 1280, height: 900 } }, [sent, lookalike], [answer]);
+
+    try {
+      const page = await context.newPage();
+
+      await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
+      const card = page.locator(`[data-message="m${SENT_ID}"] [data-passage-quote]`);
+
+      await card.waitFor({ timeout: 30_000 });
+      await page.waitForFunction(
+        () => document.querySelector('[data-message="m9305"] [data-passage-quote] span.line-clamp-4')?.textContent?.includes("becomes very narrow") ?? false,
+        undefined,
+        { timeout: 10_000 }
+      );
+      expect(originReads).toEqual([ANSWER_ID]);
+      expect(await card.locator("mark[data-quote-mark]").allInnerTexts()).toEqual(["power band"]);
+      expect(await card.innerText()).toContain("The power band becomes very narrow");
+      expect(await card.innerText()).toContain("…");
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
   test("quotes a chosen part from the message menu on a phone", async () => {
     const { context } = await roomContext({ ...devices["Pixel 5"] }, [answer, sent, lookalike]);
 
@@ -434,15 +479,19 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
       const page = await openRoom(context);
       const finger = await fingerOn(page);
 
-      // Another member's message carrying the exact line a send writes stands as a quote card naming the sender and the
-      // phrase, its source line not shown, and leaves no mark; look-alike words stand as written with no card.
+      // Another member's message carrying the exact line a send writes stands as a quote card naming the sender with
+      // the quoted part highlighted in the original text, its source line not shown, and leaves no mark; look-alike
+      // words stand as written with no card.
       const card = page.locator(`[data-message="m${SENT_ID}"] [data-passage-quote]`);
 
       await card.waitFor();
       expect(await card.innerText()).toContain("agent-a");
-      expect(await card.innerText()).toContain(say("room.message.quote_phrase", { phrase: "The power band" }));
-      expect(await card.innerText()).toContain("power band");
       expect(await card.innerText()).not.toContain(`#${ANSWER_ID}`);
+      expect(await card.locator("mark[data-quote-mark]").allInnerTexts()).toEqual(["power band"]);
+      expect(await card.innerText()).toContain("The power band becomes very narrow");
+      expect(await card.innerText()).toContain("…");
+      expect(await card.locator("[title]").count()).toBe(1);
+      expect(await card.locator("button").first().getAttribute("title")).toContain("becomes very narrow");
       await page.locator(`[data-message="m${SENT_ID}"] div[data-words]`).getByText("sent as a quote", { exact: false }).waitFor();
       await page.locator(`[data-message="m${LOOKALIKE_ID}"] div[data-words]`).getByText("looks like a quote", { exact: false }).waitFor();
       expect(await page.locator(`[data-message="m${LOOKALIKE_ID}"] [data-passage-quote]`).count()).toBe(0);

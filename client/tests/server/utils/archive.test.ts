@@ -656,7 +656,7 @@ describe("a page of a room", () => {
   test("stands a reply that chose a passage as a quote of that passage alone, and one that chose none as the whole message", async () => {
     const [, whole, passage, none] = (await readMessagePage(-26, null, 100)).messages;
 
-    expect(passage?.replyQuote).toEqual({ messageId: "1", scope: "passage", senderName: "Carol Kim", text: "ords", pictured: false, attachment: null });
+    expect(passage?.replyQuote).toEqual({ messageId: "1", scope: "passage", senderName: "Carol Kim", text: "ords", sourceText: "words 1", pictured: false, attachment: null });
     expect(whole?.replyQuote?.scope).toBe("message");
     expect(none?.replyQuote).toEqual(whole?.replyQuote);
     expect(whole?.replyQuote?.text).toBe("words 1");

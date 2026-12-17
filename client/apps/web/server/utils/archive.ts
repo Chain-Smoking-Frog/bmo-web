@@ -449,7 +449,7 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
   const replyQuote = async (messageId: ExactMessageId, passage: string | null): Promise<Quote> => {
     const whole = await quote(messageId);
 
-    return passage === null || passage.trim() === "" ? whole : { ...whole, scope: "passage", text: passage };
+    return passage === null || passage.trim() === "" ? whole : { ...whole, scope: "passage", text: passage, sourceText: whole.text };
   };
 
   const built: ArchivedMessage[] = await Promise.all(

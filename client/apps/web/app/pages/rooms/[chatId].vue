@@ -521,6 +521,7 @@ import { NARROW_MAX_PX, STABLE_GUTTER, useNarrow, useScrollGutter } from "bmo-ui
 import { useTitleBarShort } from "~/domain/title-bar";
 import { stepsLanded, useBackClose } from "bmo-ui/app/domain/layers";
 import { ROOM_PICTURES } from "~/domain/gallery";
+import { QUOTE_ORIGINS, useQuoteOrigins } from "~/domain/quote-origins";
 import { isBackEscape } from "bmo-ui/app/domain/overlays";
 import {
   echoedKeys,
@@ -630,6 +631,7 @@ function handBack(): void {
 }
 
 const roomFeed = useRoomFeed(t, chatId, () => void followMove());
+const quoteOrigins = useQuoteOrigins(chatId, roomFeed.messages);
 
 const { data: listedRooms, status: roomsStatus } = useHeldRoomList();
 // The counts as the sidebar shows them, so the room opens at the first message unread by the newest count.
@@ -1024,6 +1026,7 @@ const pictureViewer = useTemplateRef<{ show: (messageId: ExactMessageId, title: 
 provide(ROOM_PICTURES, {
   open: (messageId: ExactMessageId, named: string, place?: number) => void pictureViewer.value?.show(messageId, named, place)
 });
+provide(QUOTE_ORIGINS, quoteOrigins);
 
 // The viewer's and the room information's show-in-message: the message the picture or the file went out in, once
 // what stood over the screen has closed and its step in the history has been taken back, brought into view and

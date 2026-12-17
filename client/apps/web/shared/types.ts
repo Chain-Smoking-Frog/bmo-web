@@ -356,6 +356,8 @@ export interface Quote {
   senderName: string | null;
   // The phrase the quote stands: a whole reply's message words, or the passage chosen from them.
   text: string;
+  // The whole text of the quoted message where the quote is a passage of it; absent on a whole reply.
+  sourceText?: string;
   // The line naming the message a passage's send wrote, as its pack writes it; absent on a whole reply.
   source?: string;
   // The phrase of the quoted message the source line names it by, where the line carries one; absent on a whole reply

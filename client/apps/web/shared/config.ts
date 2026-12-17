@@ -347,6 +347,9 @@ export const PASSAGE_QUOTE_LIMIT = 2_000;
 // How much of the quoted message's first line the source line names it by.
 export const SOURCE_PHRASE_LIMIT = 24;
 
+// How many characters of the quoted message stand before and after the quoted part in a passage's excerpt.
+export const QUOTE_SNIPPET_CONTEXT = 40;
+
 // The width at and below which the document viewer's list, document and table of contents stand one
 // at a time behind tabs, and the split view is not offered: two panes of text on a phone are two
 // panes nobody can read.
