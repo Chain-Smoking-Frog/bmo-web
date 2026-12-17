@@ -125,8 +125,10 @@ common:
     view: View
     volume: Volume
   action:
+    export: Export
     go_back: Back
     go_home: Home
+    import: Import
     retry: Try again
     share: Share
     show_translation: Show translation
@@ -4316,6 +4318,12 @@ pipelines:
     list_failed: "Couldn't load the pipelines."
     read_failed: "Couldn't load this pipeline."
     save_failed: "Couldn't save the pipeline."
+    file_json: "This is not a JSON file."
+    file_format: "This is not a pipeline file."
+    file_version: "This version of the file is not supported."
+    file_shape: "The file's contents do not match the pipeline format."
+    import_failed: "Couldn't import the pipeline."
+    name_empty: "Enter a name."
   label:
     agent_declare: "Declare here"
     agent_none: "Follow the role"
@@ -4354,6 +4362,7 @@ pipelines:
     default: "Default"
     version: "Version {version}"
     version_latest: "Version {version} (latest)"
+    file_counts: "Nodes {nodes} · Wires {edges}"
   message:
     aside_help: "Passes without a stage; only a report that falls short goes to the supervisor."
     commits_help: "Its work ends in commits, so it runs beside no other branch."
@@ -4369,6 +4378,7 @@ pipelines:
     no_pipelines: "No pipelines."
   title:
     clone: "Clone pipeline"
+    import: "Import pipeline"
     list: "Pipelines"
     node: "Node"
     wire: "Wire"

@@ -126,8 +126,10 @@ common:
     view: 보기
     volume: 볼륨
   action:
+    export: 내보내기
     go_back: 뒤로
     go_home: 홈으로
+    import: 가져오기
     retry: 다시 시도
     share: 공유
     show_translation: 번역 보기
@@ -4333,6 +4335,12 @@ pipelines:
     list_failed: "파이프라인을 불러오지 못했습니다."
     read_failed: "이 파이프라인을 불러오지 못했습니다."
     save_failed: "파이프라인을 저장하지 못했습니다."
+    file_json: "JSON 파일이 아닙니다."
+    file_format: "파이프라인 파일이 아닙니다."
+    file_version: "지원하지 않는 버전의 파일입니다."
+    file_shape: "파일 내용이 파이프라인 형식과 맞지 않습니다."
+    import_failed: "파이프라인을 가져오지 못했습니다."
+    name_empty: "이름을 입력해 주세요."
   label:
     agent_declare: "직접 선언"
     agent_none: "역할을 따름"
@@ -4371,6 +4379,7 @@ pipelines:
     default: "기본"
     version: "버전 {version}"
     version_latest: "버전 {version} (최신)"
+    file_counts: "노드 {nodes}개 · 연결선 {edges}개"
   message:
     aside_help: "통과하면 멈추지 않고 넘어가고, 모자란 보고만 감독관에게 묻습니다."
     commits_help: "작업이 커밋으로 끝나서 다른 갈래와 나란히 실행되지 않습니다."
@@ -4386,6 +4395,7 @@ pipelines:
     no_pipelines: "파이프라인이 없습니다."
   title:
     clone: "파이프라인 복제"
+    import: "파이프라인 가져오기"
     list: "파이프라인"
     node: "노드"
     wire: "연결선"

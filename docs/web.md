@@ -3756,7 +3756,7 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   standing where `layout` puts it, and a wire a node's kind has no port for stays drawn from its first port with the
   condition it had.
 - **Where the nodes stand is kept against the account** under the screen key `pipeline-layouts`, since a definition holds
-  no place: written on a save and on a clone, dropped with a pipeline that is deleted.
+  no place: written on a save, a clone and an import, dropped with a pipeline that is deleted.
 - **The panel of what is chosen** stands beside the canvas on a wide screen and opens as a bottom drawer on a phone. A node
   has its name, key, kind and instruction; its role and the agent it runs on, either a seat chosen from the agency's agents
   or one declared in the node with a role prompt, a provider, a model and an effort; whether it runs for each part and
@@ -3768,8 +3768,15 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   (`?pipeline=` and `?version=`), so choosing is a step of the history.
 - **The row over the canvas** holds the version chosen, the save and a menu. An older version opens to be read, and its
   edit button lets it be changed; a save then writes the next version. The menu holds 복제, which asks for a name and makes
-  a pipeline from the draft with its places, 기본으로 지정, and 삭제, asked first; the agency refuses the default pipeline
-  and one a job runs on, and its refusal is said by the pack's sentence.
+  a pipeline from the draft with its places, 기본으로 지정, 내보내기, 가져오기, and 삭제, asked first; the agency refuses
+  the default pipeline and one a job runs on, and its refusal is said by the pack's sentence.
+- **A pipeline is shared as a file.** 내보내기 downloads the draft as drawn, `<name>.bmo-pipeline.json`: JSON holding
+  `format` `bmo-pipeline`, `version` 1, `name`, `node` and `edge` as the definition holds them, and `layout`, each node's
+  place by its key. 가져오기 reads a picked file in the console (`app/domain/pipeline-file.ts`): one that is not JSON, of
+  another format or version, or of another shape is shown with why and nothing is sent; `layout` may be missing or name
+  only some nodes. The dialog holds the file's name for the pipeline, which may be changed; an empty name or one a
+  pipeline holds saves nothing. The import creates the pipeline through `POST /api/pipelines`, keeps the file's places
+  and opens it. A definition the agency refuses is said in the dialog with the nodes and wires it names listed.
 - **A save sends the whole definition.** The save is enabled only while the draft or a place differs from what was
   read, and leaving, choosing another pipeline or version asks first whether to throw the changes away. A refusal marks the
   nodes and the wires it names and says the pack's sentence over the canvas; the marks stand until the definition is next
@@ -3779,7 +3786,7 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
 - **`client/tests/browser/pipeline-editor.test.ts`** works the screen at a phone's width by a finger, the pipeline routes
   answered in the page: the default pipeline opened, a node added from the palette, wires drawn by pressing two ports, one
   chosen and given its most and another deleted, a fork drawn into a join, and a save refused by the agency marking the node
-  its sentence names.
+  its sentence names. **`client/tests/browser/pipeline-transfer.test.ts`** works the export and the import the same way.
 
 ### Agent management screen
 

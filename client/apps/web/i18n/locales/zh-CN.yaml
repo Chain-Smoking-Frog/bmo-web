@@ -125,8 +125,10 @@ common:
     view: 查看
     volume: 音量
   action:
+    export: 导出
     go_back: 返回
     go_home: 返回首页
+    import: 导入
     retry: 重试
     share: 共享
     show_translation: 查看译文
@@ -4332,6 +4334,12 @@ pipelines:
     list_failed: "无法加载流水线。"
     read_failed: "无法加载这条流水线。"
     save_failed: "无法保存流水线。"
+    file_json: "该文件不是 JSON 文件。"
+    file_format: "该文件不是流水线文件。"
+    file_version: "不支持该版本的文件。"
+    file_shape: "文件内容与流水线格式不符。"
+    import_failed: "无法导入流水线。"
+    name_empty: "请输入名称。"
   label:
     agent_declare: "在此声明"
     agent_none: "沿用角色"
@@ -4370,6 +4378,7 @@ pipelines:
     default: "默认"
     version: "版本 {version}"
     version_latest: "版本 {version}(最新)"
+    file_counts: "节点 {nodes} · 连线 {edges}"
   message:
     aside_help: "通过时不停下直接继续，只有不足的报告才会询问监督者。"
     commits_help: "工作以提交结束，因此不与其他分支并行运行。"
@@ -4385,6 +4394,7 @@ pipelines:
     no_pipelines: "没有流水线。"
   title:
     clone: "复制流水线"
+    import: "导入流水线"
     list: "流水线"
     node: "节点"
     wire: "连线"

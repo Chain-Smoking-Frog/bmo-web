@@ -1,9 +1,10 @@
 <!-- The pipeline screen (docs/web.md, 「Pipeline screen」): the job pipelines, each drawn as a graph of nodes and wires and
      edited as one. The pipelines stand in a list beside the canvas, and in a bottom drawer on a phone, the default one
      marked; the pipeline chosen and the version of it stand in the address. The row over the canvas holds the version
-     chosen, the save and a menu that clones the pipeline, makes it the default and deletes it. An older version opens to
-     be read, and is edited from the button that unlocks it, a save then writing the next version. A save the agency
-     refuses marks the nodes and wires its sentence names, and says the pack's sentence for the refusal. -->
+     chosen, the save and a menu that clones the pipeline, makes it the default, saves it to a file, imports one from a
+     file and deletes it. An older version opens to be read, and is edited from the button that unlocks it, a save then
+     writing the next version. A save the agency refuses marks the nodes and wires its sentence names, and says the
+     pack's sentence for the refusal. -->
 <template>
   <UDashboardPanel id="pipelines" :ui="{ body: 'p-0 sm:p-0 gap-0 overflow-hidden [&>*]:max-w-none' }">
     <template #header>
@@ -106,6 +107,8 @@
       </UDrawer>
 
       <PipelineCloneDialog v-model:open="cloning" :definition="definition" :taken="taken" @cloned="(made) => void cloned(made)" @refused="(fault) => (faults = fault)" />
+      <input ref="chooser" type="file" accept=".json,application/json" hidden :aria-label="$t('common.action.import')" data-pipeline-file @change="pick" />
+      <PipelineImportDialog v-model:open="importing" :picked="picked" :taken="taken" @imported="(made, places) => void imported(made, places)" />
     </template>
   </UDashboardPanel>
 </template>
@@ -118,6 +121,7 @@ import { useNarrow } from "bmo-ui/app/domain/screen";
 import { TAB_ROW_LINE } from "bmo-ui/app/domain/tabs";
 import { useProviderModels, useProviders } from "~/domain/axes";
 import { useConfirm } from "~/domain/confirm";
+import { downloadJson } from "~/domain/download";
 import { useReadFailure } from "~/domain/events";
 import {
   positionsOf,
@@ -133,12 +137,14 @@ import {
   withoutNode,
   withoutWire
 } from "~/domain/pipeline-graph";
+import { parsePipelineFile, pipelineFileName, pipelineFileOf } from "~/domain/pipeline-file";
 import { usePipelineLayouts } from "~/domain/pipeline-layouts-read";
 
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { PipelineChoices, PipelineList, PipelineNode, PipelineNodeKind, PipelineRecord } from "#shared/agency";
 import type { PipelineFault } from "#shared/pipelines";
-import type { PipelineDraft, PipelineSelection, Point } from "~/domain/pipeline-graph";
+import type { PipelineFileRead } from "~/domain/pipeline-file";
+import type { PipelineDraft, PipelineSelection, Point, Positions } from "~/domain/pipeline-graph";
 
 const { t } = useI18n();
 const island = useIsland(t);
@@ -176,6 +182,9 @@ const readFailureText = ref("");
 const reading = ref(false);
 const saving = ref(false);
 const cloning = ref(false);
+const chooser = useTemplateRef<HTMLInputElement>("chooser");
+const importing = ref(false);
+const picked = ref<{ fileName: string; read: PipelineFileRead } | null>(null);
 // Whether an older version, which opens only to be read, is let be edited; the save then writes the next version.
 const unlocked = ref(false);
 
@@ -263,6 +272,10 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
   [
     { label: t("pipelines.action.clone"), icon: "i-material-symbols-content-copy-outline", onSelect: () => (cloning.value = true) },
     { label: t("pipelines.action.make_default"), icon: "i-material-symbols-star-outline", disabled: name.value === list.value?.default, onSelect: () => void makeDefault() }
+  ],
+  [
+    { label: t("common.action.export"), icon: "i-material-symbols-download", onSelect: () => exportFile() },
+    { label: t("common.action.import"), icon: "i-material-symbols-upload", onSelect: () => chooser.value?.click() }
   ],
   [{ label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", color: "error", onSelect: () => void remove() }]
 ]);
@@ -399,6 +412,35 @@ async function save(): Promise<void> {
 // A pipeline made from the draft keeps where its nodes stand, and is opened.
 async function cloned(made: PipelineRecord): Promise<void> {
   await layouts.keep(made.name, positionsOf(draft.value));
+  await refreshList();
+  await router.push({ query: { pipeline: made.name } });
+}
+
+// The draft as it is drawn, unsaved changes and places with it.
+function exportFile(): void {
+  if (record.value === null) return;
+
+  const { name: pipeline } = record.value;
+
+  downloadJson(pipelineFileName(pipeline), pipelineFileOf(pipeline, definition.value, positionsOf(draft.value)));
+}
+
+async function pick(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+
+  // Emptied, so the same file picked again is read again.
+  input.value = "";
+
+  if (file === undefined) return;
+
+  picked.value = { fileName: file.name, read: parsePipelineFile(await file.text()) };
+  importing.value = true;
+}
+
+// A pipeline made from a file stands where the file has its nodes, and is opened.
+async function imported(made: PipelineRecord, places: Positions): Promise<void> {
+  await layouts.keep(made.name, places);
   await refreshList();
   await router.push({ query: { pipeline: made.name } });
 }

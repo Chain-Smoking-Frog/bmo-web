@@ -125,8 +125,10 @@ common:
     view: 表示
     volume: 音量
   action:
+    export: エクスポート
     go_back: 戻る
     go_home: ホームへ
+    import: インポート
     retry: 再試行
     share: 共有
     show_translation: 翻訳を表示
@@ -4332,6 +4334,12 @@ pipelines:
     list_failed: "パイプラインを読み込めませんでした。"
     read_failed: "このパイプラインを読み込めませんでした。"
     save_failed: "パイプラインを保存できませんでした。"
+    file_json: "JSONファイルではありません。"
+    file_format: "パイプラインのファイルではありません。"
+    file_version: "対応していないバージョンのファイルです。"
+    file_shape: "ファイルの内容がパイプラインの形式と一致しません。"
+    import_failed: "パイプラインをインポートできませんでした。"
+    name_empty: "名前を入力してください。"
   label:
     agent_declare: "ここで宣言"
     agent_none: "ロールに従う"
@@ -4370,6 +4378,7 @@ pipelines:
     default: "既定"
     version: "バージョン {version}"
     version_latest: "バージョン {version}(最新)"
+    file_counts: "ノード {nodes} · 接続線 {edges}"
   message:
     aside_help: "合格なら止まらずに進み、不十分な報告だけをスーパーバイザーに尋ねます。"
     commits_help: "作業がコミットで終わるため、ほかの分岐と並べて実行されません。"
@@ -4385,6 +4394,7 @@ pipelines:
     no_pipelines: "パイプラインがありません。"
   title:
     clone: "パイプラインを複製"
+    import: "パイプラインのインポート"
     list: "パイプライン"
     node: "ノード"
     wire: "接続線"

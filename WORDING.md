@@ -1151,6 +1151,9 @@
   최대 횟수; a pipeline's earlier saves → 버전; the pipeline a job runs where its item names none → 기본, 기본으로 지정;
   making another from one → 복제. A node's kinds are 에이전트, 지시, 툴 호출, 감독관 검토, 검사 and 합류. Never 엣지,
   간선 or 와이어 for a wire, and 잡 is Job here as everywhere.
+- a definition saved to a file for another person → 내보내기, and one made from such a file → 가져오기: 내보내기,
+  파이프라인 가져오기, 가져오지 못했습니다. Never 익스포트, 임포트, 다운로드, 업로드 or 불러오기 for them; 내보내기 of
+  a member from a room stays its own, each on its own screen.
 - **One screen speaks in one style.** A notice, a guidance line and an error end in 합니다 and
   했습니다 throughout; 어요 is never mixed into them.
 - **No dash between words.** A range is written `{min}~{max}`; a caveat on a title stands on its
@@ -1166,6 +1169,7 @@
 - 프리셋 → preset / プリセット / 预设; 마인드맵 → mind map / マインドマップ / 思维导图.
 - 노드 → node / ノード / 节点; 링크 → link / リンク / 链接.
 - 파이프라인 → pipeline / パイプライン / 流水线; 연결선 → wire / 接続線 / 连线; 합류 → join / 合流 / 汇合.
+- 내보내기, 가져오기 (a file) → Export, Import / エクスポート, インポート / 导出, 导入.
 - 플랫폼 → platform / プラットフォーム / 平台.
 - 계정 서비스 → account service / アカウントサービス / 账号服务.
 - 에이전트 → agent / エージェント / 智能体.
