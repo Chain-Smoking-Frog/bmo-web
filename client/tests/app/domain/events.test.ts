@@ -4,6 +4,7 @@ import { computed, createRenderer, defineComponent, nextTick, onMounted, onScope
 import { ANSWER_WAIT_MS, otherAnswererOf, retryDelay, runKey, shouldRefresh, ROUND_ENDED, useBotEvents, useRoomRun } from "../../../apps/web/app/domain/events";
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
 import { listeningRuns } from "../../../apps/web/app/domain/room-window";
+import { TAB_OPENED } from "../../../apps/web/app/domain/room-removal";
 
 import type { BotEvent, BotEventType, ChatRound, LiveSnapshot, RunProgress, RoundSpeaker } from "../../../apps/web/shared/types";
 import type { BotStream, RefreshCause, RefreshQuestion, RoomOutcome, RoomRun, RunState } from "../../../apps/web/app/domain/events";
@@ -167,6 +168,8 @@ const { createApp } = createRenderer<object, object>({
 // The bot's ids count one run of it and only ever go up; the screen throws away anything it has
 // already seen, so a test's events carry on from where the last test's left off.
 let lastEventId = 0;
+// The time the stream's live events stand at, after the tab opened: anything before that is ring replay.
+const BASE_AT = TAB_OPENED + 60;
 
 function botEvent(over: Partial<BotEvent> & { type: BotEventType }): BotEvent {
   lastEventId += 1;
@@ -175,15 +178,15 @@ function botEvent(over: Partial<BotEvent> & { type: BotEventType }): BotEvent {
     throw new Error("Room event fixtures do not construct an item's events");
   }
 
-  return { id: lastEventId, at: 1_788_490_000, chatId: -1003, messageId: null, ...over } as BotEvent;
+  return { id: lastEventId, at: BASE_AT, chatId: -1003, messageId: null, ...over } as BotEvent;
 }
 
 function chatRound(over: Partial<ChatRound> = {}): ChatRound {
-  return { chatId: -1003, since: 1_788_489_900, messages: 2, instructions: 0, ...over };
+  return { chatId: -1003, since: BASE_AT - 100, messages: 2, instructions: 0, ...over };
 }
 
 function picture(rounds: ChatRound[]): LiveSnapshot {
-  return { at: 1_788_490_000, runs: [], compacting: [], rounds };
+  return { at: BASE_AT, runs: [], compacting: [], rounds };
 }
 
 interface Screen {
@@ -292,7 +295,7 @@ describe("the block a room shows while the chat agent is answering it", () => {
 
       // No event began this round as far as this screen is concerned: it was not there for it, so
       // the block stands from where the round itself began.
-      expect(run?.startedAt).toBe(1_788_489_900);
+      expect(run?.startedAt).toBe(BASE_AT - 100);
       expect(run?.received).toEqual({ messages: 2, instructions: 1 });
       expect(run?.progress).toBeNull();
     });
@@ -649,9 +652,59 @@ describe("the block a room shows while the chat agent is answering it", () => {
       screen.write("bot", botEvent({ type: "run-started", messageId: "41" }));
       // A picture from a bot that does not yet carry its rounds. What it does not say about them
       // is not the same as saying there are none.
-      screen.write("live", { at: 1_788_490_000, runs: [], compacting: [] });
+      screen.write("live", { at: BASE_AT, runs: [], compacting: [] });
 
       expect(screen.run()).not.toBeNull();
+    });
+  });
+});
+
+// The stream's first open is handed what the bot's ring still holds, events dated before the tab opened. They are no
+// news to a screen: they start and end no round, show no reason and settle nothing; only the ending they hold keeps
+// the picture that follows the replay from standing the round again (docs/web.md, 「Room screen」).
+describe("events the stream replays from before the tab opened", () => {
+  test("a replayed start stands no round", () => {
+    watching(-1003, (screen) => {
+      screen.write("bot", botEvent({ type: "run-started", at: TAB_OPENED - 60, messageId: "41" }));
+
+      expect(screen.runs()).toEqual([]);
+    });
+  });
+
+  test("a replayed ending shows no reason and settles nothing", () => {
+    watching(-1003, (screen) => {
+      screen.write("bot", botEvent({ type: "run-failed", at: TAB_OPENED - 60, messageId: "41" }));
+      screen.write("bot", botEvent({ type: "waited", at: TAB_OPENED - 59, messageId: "41" }));
+
+      expect(screen.outcome()).toBeNull();
+      expect(screen.settled()).toBe(0);
+      expect(screen.runs()).toEqual([]);
+    });
+  });
+
+  test("the picture after a replayed ending does not stand its round again", () => {
+    watching(-1003, (screen) => {
+      const past = TAB_OPENED - 60;
+
+      screen.write("bot", botEvent({ type: "run-started", at: past, messageId: "41" }));
+      screen.write("bot", botEvent({ type: "sent", at: past + 1, messageId: "42" }));
+      screen.write("live", picture([chatRound({ since: past, messageId: "41" })]));
+
+      expect(screen.runs()).toEqual([]);
+      expect(screen.settled()).toBe(0);
+    });
+  });
+
+  test("a new run forgets what the stream replayed, so its picture stands its own round", () => {
+    watching(-1003, (screen) => {
+      const past = TAB_OPENED - 60;
+
+      screen.write("bot", botEvent({ type: "run-started", at: past, messageId: "41" }));
+      screen.write("bot", botEvent({ type: "sent", at: past + 1, messageId: "42" }));
+      screen.write("run", { run: "run-after-restart" });
+      screen.write("live", picture([chatRound({ since: past, messageId: "41" })]));
+
+      expect(screen.runs()).toHaveLength(1);
     });
   });
 });
@@ -665,7 +718,7 @@ describe("the block a room shows while the chat agent is answering it", () => {
 describe("the chat agent's round as the receiver names it", () => {
   const tagged: RoundSpeaker = { id: 8_000_000_001, name: "agent-a" };
   const other: RoundSpeaker = { id: 11, name: "agent-b" };
-  const open = { since: 1_788_489_000, closesAt: 1_788_491_000 };
+  const open = { since: BASE_AT - 1_000, closesAt: BASE_AT + 1_000 };
 
   afterAll(() => holdCatalogue([]));
 
@@ -942,15 +995,15 @@ describe("the chat agent's round as the receiver names it", () => {
       screen.write("live", picture([]));
 
       // The next round stands from its picture as soon as it begins, whether or not its start has come yet.
-      screen.write("live", picture([chatRound({ speaker: owner, since: 1_788_490_100 })]));
+      screen.write("live", picture([chatRound({ speaker: owner, since: BASE_AT + 100 })]));
 
-      expect(screen.runs().map((run) => run.startedAt)).toEqual([1_788_490_100]);
+      expect(screen.runs().map((run) => run.startedAt)).toEqual([BASE_AT + 100]);
 
-      screen.write("bot", botEvent({ type: "run-started", messageId: "43", at: 1_788_490_100, speaker: owner }));
+      screen.write("bot", botEvent({ type: "run-started", messageId: "43", at: BASE_AT + 100, speaker: owner }));
 
       expect(screen.runs().map((run) => run.messageId)).toEqual(["43"]);
 
-      screen.write("bot", botEvent({ type: "run-failed", at: 1_788_490_110, speaker: owner }));
+      screen.write("bot", botEvent({ type: "run-failed", at: BASE_AT + 110, speaker: owner }));
       screen.write("live", picture([]));
       await screen.finishRead();
     }, (run) => {
@@ -1018,7 +1071,7 @@ describe("the chat agent's round as the receiver names it", () => {
 
   // A round handing over to the next registers that one before it lets go of its own, so one picture holds both.
   test("a round begun in the same second as the last one's ending stands from its start, the picture holding both", async () => {
-    const both = () => picture([chatRound({ speaker: tagged }), chatRound({ speaker: tagged, since: 1_788_490_000 })]);
+    const both = () => picture([chatRound({ speaker: tagged }), chatRound({ speaker: tagged, since: BASE_AT })]);
 
     await watching(-1003, async (screen) => {
       screen.write("live", picture([]));

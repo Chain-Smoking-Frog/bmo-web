@@ -4,6 +4,7 @@ import { otherAnswererOf, defaultAnswererName } from "./agents";
 import { askWhetherLoginEnded } from "./login-end";
 import { toUnixSeconds } from "bmo-ui/app/domain/time";
 import { forgetPresent, heardAccountPresence, heardPresent } from "./presence";
+import { TAB_OPENED } from "./room-removal";
 import { appUrl } from "./urls";
 import { agencyEvent, jobEvent, voiceEvent } from "./unit-events";
 
@@ -197,6 +198,10 @@ const SILENT_LOOKS = STREAM_SILENCE_MS / STREAM_KEEPALIVE_MS;
 let roundsNow: ReadonlyMap<number, RunState[]> = new Map();
 // The rounds the stream said were over, which the bot's picture may still hold (`stepEndedRounds`).
 let endedNow: ReadonlyMap<string, RoundEnding> = new Map();
+// The rounds and endings of the events the stream replays from before the tab opened, held apart from the screens'
+// record so the picture that follows the replay does not stand a round the stream has already closed.
+let replayedRounds: ReadonlyMap<number, RunState[]> = new Map();
+let replayedEnded: ReadonlyMap<string, RoundEnding> = new Map();
 // The record as the screens were last handed it (docs/web.md, 「What the stream costs a tab」). A round's progress
 // reaches them at most once a frame, however many pictures came in it; a round beginning, ending or moving on
 // reaches them at once, with whatever progress came before it.
@@ -327,9 +332,11 @@ function hand(event: BotEvent): void {
     listener(event);
   }
 
-  const next = stepRoomRounds(roundsNow, event, endedNow);
+  const ended = replayedEnded.size === 0 ? endedNow : new Map([...replayedEnded, ...endedNow]);
 
-  endedNow = stepEndedRounds(endedNow, event, roundsNow);
+  const next = stepRoomRounds(roundsNow, event, ended);
+
+  endedNow = stepEndedRounds(ended, event, roundsNow);
 
   if (next !== roundsNow) {
     setRounds(next, event.type === "run-progress");
@@ -338,6 +345,21 @@ function hand(event: BotEvent): void {
   if (event.type === "live" && event.live !== undefined) {
     setPictured(event.live);
   }
+}
+
+function clearReplayed(): void {
+  replayedRounds = new Map();
+  replayedEnded = new Map();
+}
+
+// A numbered event the stream replayed from before the tab opened moves no screen and starts and ends no round:
+// what it says is already in what the tab read (docs/web.md, 「Room screen」). Only its round's ending is kept, so
+// the live picture that follows the replay does not stand that round again.
+function replayRound(event: BotEvent): void {
+  const next = stepRoomRounds(replayedRounds, event, replayedEnded);
+
+  replayedEnded = stepEndedRounds(replayedEnded, event, replayedRounds);
+  replayedRounds = next;
 }
 
 // The state is made on first use rather than where it stands: the module is read by the tests
@@ -405,6 +427,7 @@ function open(): void {
     run = named.run;
     // Who writes and who is here stand as this stream hands them after its replay, whatever was held before.
     forgetPresent();
+    clearReplayed();
 
     // The bot spoke, so this is a connection and not merely an open socket. The app answers a
     // request for the stream whether or not the bot is behind it — it opens, relays nothing and
@@ -467,6 +490,13 @@ function open(): void {
     }
 
     lastId = event.id;
+
+    if (toUnixSeconds(event.at) < TAB_OPENED) {
+      replayRound(event);
+
+      return;
+    }
+
     hand(event);
   });
 
@@ -714,6 +744,7 @@ function close(): void {
   // stream opens with the bot's picture, which stands it again.
   setRounds(new Map());
   endedNow = new Map();
+  clearReplayed();
   setPictured(null);
   forgetPresent();
 }

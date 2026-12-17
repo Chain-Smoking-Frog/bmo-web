@@ -6181,7 +6181,9 @@ Four bounds keep it from growing forever.
     rounds out of that record. A screen opened or reloaded mid-round, or a stream that broke and resumed, reads the
     picture the stream opens with, which carries which room has been answering what since when; a round whose
     ending the stream has already told is no running round and stands no typist, though the picture holds it
-    until its round lets go of the room.
+    until its round lets go of the room. An event the stream replays from the bot's ring from before the tab
+    opened is no news to it: it neither starts nor ends a round, stands no typist in the typing picture, and
+    shows no reason at the conversation's foot.
   A verdict attaches
   to the message the round read before the archive is re-read. A round ended with no answer shows its reason briefly and
   disappears — when it waited expecting more words, when the run failed, when the agency's restart or the rest

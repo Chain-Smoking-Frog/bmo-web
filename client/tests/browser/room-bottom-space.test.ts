@@ -67,7 +67,30 @@ function streamOf(chat: number, writing: boolean): string {
   return `${run}event: bot\ndata: ${JSON.stringify(mark)}\n\n`;
 }
 
-async function contextOf(viewport: (typeof WIDTHS)[number], chat: number, writing: boolean): Promise<BrowserContext> {
+// The first stream replaying a round whose start and ending stand before the tab opened, then the empty picture.
+function replayedStreamOf(chat: number): string {
+  const run = `event: run\ndata: ${JSON.stringify({ run: "replay-run" })}\n\n`;
+  const past = Math.floor(Date.now() / 1000) - 86_400;
+  const frame = (event: Record<string, unknown>): string => `event: bot\ndata: ${JSON.stringify(event)}\n\n`;
+  const live = { at: past + 2, runs: [], compacting: [], rounds: [] };
+
+  return (
+    run +
+    frame({ id: 1, at: past, type: "run-started", chatId: chat, messageId: "9623" }) +
+    frame({ id: 2, at: past + 1, type: "sent", chatId: chat, messageId: "9623" }) +
+    `event: live\ndata: ${JSON.stringify(live)}\n\n`
+  );
+}
+
+type ReplaySample = {
+  band: number;
+  picture: boolean;
+  gap: number;
+  bottom: number;
+  scrollTop: number;
+};
+
+async function contextOf(viewport: (typeof WIDTHS)[number], chat: number, writing: boolean, replay = false): Promise<BrowserContext> {
   const context = await browser!.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     isMobile: viewport.phone,
@@ -86,7 +109,7 @@ async function contextOf(viewport: (typeof WIDTHS)[number], chat: number, writin
     if (served) return;
 
     served = true;
-    await route.fulfill({ status: 200, contentType: "text/event-stream", body: streamOf(chat, writing) });
+    await route.fulfill({ status: 200, contentType: "text/event-stream", body: replay ? replayedStreamOf(chat) : streamOf(chat, writing) });
   });
   await context.route(new RegExp(`/api/rooms/${chat}/messages(\\?|$)`), (route) =>
     route.fulfill({ json: { messages: lineOf(chat), judgements: [], hasMore: false } })
@@ -95,7 +118,66 @@ async function contextOf(viewport: (typeof WIDTHS)[number], chat: number, writin
     route.fulfill({ json: { members: [{ person: WRITER, name: "agent-b", status: null, account: null, inConsole: false, muted: null, supervisor: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false } } })
   );
 
+  if (replay) {
+    // Every frame from the first message drawn: the band's height, the picture, how far the scroller stands from its
+    // end, the newest message's foot and the scroll offset.
+    await context.addInitScript(() => {
+      const samples: { band: number; picture: boolean; gap: number; bottom: number; scrollTop: number }[] = [];
+
+      Reflect.set(window, "replaySamples", samples);
+
+      const sample = (): void => {
+        const newest = [...document.querySelectorAll<HTMLElement>("[data-message]")].at(-1);
+        let scroller = newest ?? null;
+
+        while (scroller !== null && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+
+        if (newest !== undefined && scroller !== null) {
+          const band = document.querySelector<HTMLElement>("[data-typing-band]");
+          const picture = document.querySelector<HTMLElement>("[data-typing-picture]");
+
+          samples.push({
+            band: band === null ? 0 : Math.round(band.getBoundingClientRect().height),
+            picture: picture !== null && getComputedStyle(picture).display !== "none",
+            gap: scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight,
+            bottom: Math.round(newest.getBoundingClientRect().bottom),
+            scrollTop: Math.round(scroller.scrollTop)
+          });
+        }
+
+        requestAnimationFrame(sample);
+      };
+
+      requestAnimationFrame(sample);
+    });
+  }
+
   return context;
+}
+
+async function replayFrames(page: Page, chat: number): Promise<ReplaySample[]> {
+  await page.goto(`${origin}/rooms/${chat}`, { waitUntil: "load" });
+  await page.locator(`[data-message="m${9_623}"]`).waitFor({ timeout: 60_000 });
+  await page.locator("form textarea").first().waitFor({ timeout: 60_000 });
+  await page.evaluate(
+    async () =>
+      await new Promise<void>((done) => {
+        let frames = 0;
+        const next = (): void => {
+          frames += 1;
+
+          if (frames >= 90) {
+            done();
+          } else {
+            requestAnimationFrame(next);
+          }
+        };
+
+        requestAnimationFrame(next);
+      })
+  );
+
+  return await page.evaluate(() => Reflect.get(window, "replaySamples") as ReplaySample[]);
 }
 
 type Bottom = {
@@ -177,4 +259,28 @@ describe.skipIf(!origin || !touchReady())("the space under a room's newest messa
       expect(writing.space).toBe(quiet.space + writing.band);
     }, 240_000);
   }
+
+  test("stays at its end with no typing band when the first stream replays a round from before the tab opened", async () => {
+    for (const viewport of WIDTHS) {
+      const context = await contextOf(viewport, ROOMS[1].chat, false, true);
+
+      try {
+        const samples = await replayFrames(await context.newPage(), ROOMS[1].chat);
+
+        expect(samples.length).toBeGreaterThan(0);
+
+        const first = samples[0]!;
+
+        for (const sample of samples) {
+          expect(sample.band).toBe(0);
+          expect(sample.picture).toBe(false);
+          expect(sample.gap).toBeLessThanOrEqual(1);
+          expect(sample.scrollTop).toBe(first.scrollTop);
+          expect(sample.bottom).toBe(first.bottom);
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  }, 240_000);
 });
