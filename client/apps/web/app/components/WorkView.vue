@@ -137,7 +137,7 @@
       <section v-if="$slots.result || selectedStage !== null" class="flex min-w-0 flex-col gap-1" data-work-result>
         <h3 class="text-sm font-medium text-muted">{{ $t("agents.title.work_result") }}</h3>
         <slot name="result">
-          <!-- The held-open stage's own account: what its turn last reported, or that the work has not come to it
+          <!-- The held-open stage's own account: what its send last reported, or that the work has not come to it
                or it has reported nothing yet. -->
           <article v-if="selectedStage !== null" class="rounded-md border border-default bg-elevated/40 p-3" data-stage-report>
             <template v-if="selectedStage.report !== null">

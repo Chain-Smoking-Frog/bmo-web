@@ -15,7 +15,7 @@ declare global {
 }
 
 // A supervisor's background work in the room's list of what is under way (docs/web.md, the room screen's list of what
-// is under way): a subagent still running after the turn that launched it stands as a line of its own — its kind's word,
+// is under way): a subagent still running after the round that launched it stands as a line of its own — its kind's word,
 // the description it was launched with, the supervisor, how long it has run and what may be done to it — and it leaves the open list once the agency says it ended, without
 // a reload and before the minute's read: the lines left close up and the list stays open, and the last line's end closes
 // the list and takes its button away. Read at a desk's width and a phone's, where the list opens from the room's menu,

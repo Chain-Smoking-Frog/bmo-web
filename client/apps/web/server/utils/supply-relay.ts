@@ -333,7 +333,7 @@ async function signIn(event: H3Event, method: string, parts: string[], body: Rec
   throw absent();
 }
 
-// A source the reader just gained carries their own BMO onto its provider where its own road takes no turn now, as a
+// A source the reader just gained carries their own BMO onto its provider where its own road takes no send now, as a
 // member's BMO born on a road they supply nothing for stands (docs/web.md, 「Settings」, the supply section). The source
 // stands either way: a BMO that could not be carried keeps its road, said on the server's log. The administrator's
 // BMO answers on the platform's supply and is never moved here.

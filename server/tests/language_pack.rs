@@ -63,7 +63,7 @@ fn every_part_reads_as_its_type() {
   assert!(!machine_stand_in::MACHINE_STAND_IN.usage.is_empty());
   assert!(!providers::PROVIDER_WORDS.off.is_empty());
   assert!(!remote_desktop::REMOTE_DESKTOP.dials.is_empty());
-  assert!(!resident_turn::TURN_WORDS.confirm.mark.is_empty());
+  assert!(!resident_run::RUN_WORDS.confirm.mark.is_empty());
   assert!(!roads::ROAD_WORDS.telegram.kinds.photo.is_empty());
   assert!(!room_removal::ROOM_REMOVAL.warned.road.is_empty());
   assert!(!sends::SENDS.capabilities.is_empty());

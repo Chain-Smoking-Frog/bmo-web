@@ -495,7 +495,7 @@ describe.skipIf(!origin || !touchReady())("every kind of waiting, on the rows of
   }
 });
 
-// A turn that stands without progress, and one that keeps failing the same check over a checkout that did not change,
+// A job that stands without progress, and one that keeps failing the same check over a checkout that did not change,
 // each on a line of its row in the warning tone with a mark of its own (docs/web.md, the TODO panel's section).
 describe.skipIf(!origin || !touchReady())("a job that makes no progress, on the rows of the queue", () => {
   const STUCK = [

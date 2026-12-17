@@ -7,7 +7,7 @@ import type { ExactMessageId, PushPayload } from "#shared/types";
 
 // What an agent said in a room, turned into the notification that tells the owner of it
 // (docs/web.md, 「Notifications」). Every room's words reach the bot's stream by the same two words —
-// an answer a turn filed, and any row written in a room — so this is where all of them are caught,
+// an answer a round filed, and any row written in a room — so this is where all of them are caught,
 // whichever agent spoke: the row is read, and only an agent's rings.
 
 // How long one room's words are gathered before they go as one notification. An answer filed in

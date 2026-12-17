@@ -11,8 +11,8 @@ use support::Scratch;
 const SAY: &str = r#"INSERT INTO "document_talk" ("document", "speaker", "text", "said_at", "passage", "heading", "version", "translated")
   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"#;
 
-// One turn as it reads back: speaker, words, second said, passage, heading, version, translated.
-type Turn = (String, String, i64, Option<String>, Option<String>, Option<String>, i64);
+// One message as it reads back: speaker, words, second said, passage, heading, version, translated.
+type Message = (String, String, i64, Option<String>, Option<String>, Option<String>, i64);
 
 const ANSWER: &str =
   r#"INSERT INTO "document_talk" ("document", "speaker", "text", "said_at") VALUES ($1, $2, $3, $4)"#;
@@ -72,7 +72,7 @@ async fn a_documents_talk_reads_back_in_the_order_it_was_said() {
     ))
     .await
     .expect("the talk reads");
-  let read: Vec<Turn> = rows
+  let read: Vec<Message> = rows
     .iter()
     .map(|row| {
       (

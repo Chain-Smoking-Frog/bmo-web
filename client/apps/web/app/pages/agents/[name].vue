@@ -18,7 +18,7 @@
         <div class="flex min-w-0 flex-1 items-center gap-2" data-screen-row-status>
           <span class="hidden shrink-0 text-sm text-muted sm:inline">{{ groupLabel($t, meta.group) }}</span>
 
-          <!-- A supervisor's rooms and whether its road can take a turn now. -->
+          <!-- A supervisor's rooms and whether its road can take a send now. -->
           <SupervisorRooms v-if="settingsKind === 'supervisor'" :name="name" :label="meta.label" :run="placeRun" :rooms="rooms" />
 
           <!-- The uptime ticks every second, so its digits are the fixed-width ones: a badge
@@ -111,7 +111,7 @@
       </template>
       <!-- A screen opened at one job stands that job's head even under an agent the catalogue holds no worker for,
            since the job is what its lines and its figures are read by. -->
-      <WorkView v-else ref="view" :agent="name" :place="place" :live="chatTurns" :run="placeRun" :job="placeJob !== null" :end="opensAtEnd" />
+      <WorkView v-else ref="view" :agent="name" :place="place" :live="chatRounds" :run="placeRun" :job="placeJob !== null" :end="opensAtEnd" />
 
       <SupervisorSettingsDialog v-if="writable && settingsKind === 'supervisor'" v-model:open="settingsOpen" :name="name" :reread="refreshCatalogue" />
       <RoleSettingsDialog v-else-if="writable && settingsKind === 'role'" v-model:open="settingsOpen" :name="name" @saved="() => void refreshCatalogue()" />
@@ -152,7 +152,7 @@ import { useAgentCatalogue } from "~/domain/catalogue";
 import { useControlStatus } from "~/domain/control";
 import { agentVitals } from "~/domain/vitals";
 import { agentUsage, emptyUsage } from "~/domain/usage";
-import { TURN_ENDED, useBotEvents, useChatTurns, useLiveRefresh } from "~/domain/events";
+import { ROUND_ENDED, useBotEvents, useChatRounds, useLiveRefresh } from "~/domain/events";
 import { useBackClose } from "bmo-ui/app/domain/layers";
 import { usePolling } from "~/domain/polling";
 import { stopTargetOf, uptimeClock } from "~/domain/status";
@@ -246,7 +246,7 @@ const vitals = computed<AgentVitals>(() =>
     usage: agentUsage((usage.value ?? emptyUsage()).agents, name),
     live: [],
     compacting: [],
-    turn: null
+    ongoing: null
   })
 );
 
@@ -307,7 +307,7 @@ onMounted(() => void readRepositoryJob());
 // Whether the log opens at its end whatever run it was opened at, as the log dialog that sent the reader here did.
 const opensAtEnd = computed<boolean>(() => route.query.end === "1");
 
-// The job the screen was opened at, whose own lines the log then reads whatever turn of it the ledger has lost.
+// The job the screen was opened at, whose own lines the log then reads whatever send of it the ledger has lost.
 const placeJob = computed<number | null>(() => {
   const id = Number(route.query.job);
 
@@ -372,12 +372,12 @@ const rowActions = computed<BarAction[]>(() => {
   return actions;
 });
 
-// The turns of the chat agent's going now, shown at the foot of its log with what each has spent so far.
-// Only the chat's turns tell the screen what they spend as they go, so no other agent has any.
-const turnsGoing = useChatTurns();
-const chatTurns = computed(() =>
+// The rounds of the chat agent's going now, shown at the foot of its log with what each has spent so far.
+// Only the chat's rounds tell the screen what they spend as they go, so no other agent has any.
+const roundsGoing = useChatRounds();
+const chatRounds = computed(() =>
   row.value?.defaultAnswerer === true
-    ? turnsGoing.value.filter((turn) => meta.value.chatId === null || turn.chatId === meta.value.chatId)
+    ? roundsGoing.value.filter((round) => meta.value.chatId === null || round.chatId === meta.value.chatId)
     : []
 );
 
@@ -450,10 +450,10 @@ onMounted(async () => {
   await readLiveStatus();
 });
 
-// Whether the bot is there decides only whether this screen may launch anything. A turn that
+// Whether the bot is there decides only whether this screen may launch anything. A round that
 // ended is the bot answering, so that is when it is asked again; while the stream is down it is
 // asked at the pace the rest of the console keeps.
-useLiveRefresh(() => void readControl(), { on: TURN_ENDED, everyMs: POLL_INTERVAL_MS });
+useLiveRefresh(() => void readControl(), { on: ROUND_ENDED, everyMs: POLL_INTERVAL_MS });
 useLiveRefresh(
   () => {
     void readLiveStatus();

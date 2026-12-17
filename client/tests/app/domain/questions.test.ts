@@ -370,18 +370,18 @@ describe("the talk over a question", () => {
   const said = (id: number, byAsker: boolean) => ({ id, byAsker, name: byAsker ? "agent-a" : "agent-b", text: "words", at: 0 });
 
   test("waits on nothing while nothing was said or the job spoke last", () => {
-    expect(talkWait({ turns: [], heardThrough: null, open: true })).toBeNull();
-    expect(talkWait({ turns: [said(1, false), said(2, true)], heardThrough: 1, open: true })).toBeNull();
+    expect(talkWait({ messages: [], heardThrough: null, open: true })).toBeNull();
+    expect(talkWait({ messages: [said(1, false), said(2, true)], heardThrough: 1, open: true })).toBeNull();
   });
 
   test("is the job writing once it was handed the last word, and unheard before", () => {
-    expect(talkWait({ turns: [said(1, false)], heardThrough: null, open: true })).toBe("unheard");
-    expect(talkWait({ turns: [said(1, false), said(2, true), said(3, false)], heardThrough: 1, open: true })).toBe("unheard");
-    expect(talkWait({ turns: [said(1, false), said(2, true), said(3, false)], heardThrough: 3, open: true })).toBe("writing");
+    expect(talkWait({ messages: [said(1, false)], heardThrough: null, open: true })).toBe("unheard");
+    expect(talkWait({ messages: [said(1, false), said(2, true), said(3, false)], heardThrough: 1, open: true })).toBe("unheard");
+    expect(talkWait({ messages: [said(1, false), said(2, true), said(3, false)], heardThrough: 3, open: true })).toBe("writing");
   });
 
   test("waits on nothing once the question no longer waits", () => {
-    expect(talkWait({ turns: [said(1, false)], heardThrough: 1, open: false })).toBeNull();
+    expect(talkWait({ messages: [said(1, false)], heardThrough: 1, open: false })).toBeNull();
   });
 });
 

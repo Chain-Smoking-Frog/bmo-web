@@ -93,7 +93,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
         page.route("**/api/supervisors/agent-a", async (route) => {
           const response = await route.fetch();
 
-          await route.fulfill({ response, json: { ...(await response.json()), turnShape: "none" } });
+          await route.fulfill({ response, json: { ...(await response.json()), promptShape: "none" } });
         }));
 
       try {

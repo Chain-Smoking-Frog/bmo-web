@@ -76,7 +76,7 @@ describe.skipIf(!origin || !touchReady())("one person's agents tab", () => {
       const rooms = (await (await fetch(`${origin}/api/rooms`, { headers: { cookie } })).json()) as { chatId: number; title: string }[];
       const now = Math.floor(Date.now() / 1000);
       // The person's seeded supervisor answering in the first room.
-      const live = { at: now, compacting: [], turns: [{ chatId: rooms[0]!.chatId, since: now - 75, messages: 1, instructions: 0, speaker: { id: null, name: "subject-seeded" } }] };
+      const live = { at: now, compacting: [], rounds: [{ chatId: rooms[0]!.chatId, since: now - 75, messages: 1, instructions: 0, speaker: { id: null, name: "subject-seeded" } }] };
 
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
       await context.route(/\/api\/events(\?.*)?$/, (route) =>

@@ -37,7 +37,7 @@ pub fn command() -> Command {
         .long("via")
         .global(true)
         .hide(true)
-        .help("The road bmo was told the turn is read on"),
+        .help("The road bmo was told the send is read on"),
     )
     .arg(
       Arg::new("as")

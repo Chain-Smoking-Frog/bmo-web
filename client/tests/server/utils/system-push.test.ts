@@ -15,7 +15,7 @@ describe("a login's end on agency's stream", () => {
   test("is none where the event tells no login's end", () => {
     expect(loginEndOf({ kind: "account.changed", data: { account: "4" } })).toBeNull();
     expect(loginEndOf({ kind: "events.missed", data: { after: 3, keptFrom: 9 } })).toBeNull();
-    expect(loginEndOf({ kind: "turn.ended", data: end })).toBeNull();
+    expect(loginEndOf({ kind: "session.changed", data: end })).toBeNull();
   });
 });
 

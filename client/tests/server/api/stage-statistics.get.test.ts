@@ -9,7 +9,7 @@ import type { StageStatistics } from "../../../apps/web/shared/types";
 testerAdministers();
 
 // The stage times over the jobs (docs/web.md, 「Stage time statistics」): the seats each job's review says its stages
-// took, and the spans its turns hold on the run ledger, folded by kind, role and model.
+// took, and the spans its sends hold on the run ledger, folded by kind, role and model.
 
 const at = 1_790_000_000_000;
 
@@ -51,7 +51,7 @@ describe("the stage time statistics", () => {
   test("sums and averages each kind of stage, by the role and model that ran it", async () => {
     jobs = [jobRow(1), jobRow(2), jobRow(3, {}, "model-d")];
     runs = [
-      // The first job's implementation was sent back and ran again: one stage of two turns.
+      // The first job's implementation was sent back and ran again: one stage of two sends.
       runRow(11, 1, 1, 60), runRow(12, 1, 2, 100), runRow(13, 1, 2, 50), runRow(14, 1, 3, 30),
       runRow(21, 2, 1, 120), runRow(22, 2, 2, 250),
       runRow(31, 3, 2, 40)
@@ -85,9 +85,9 @@ describe("the stage time statistics", () => {
     const review = jobRow(1).review;
 
     jobs = [
-      // Its implementation is under way: between two of its turns it has not taken its time yet.
+      // Its implementation is under way: between two of its sends it has not taken its time yet.
       jobRow(1, { state: "reviewing", review: { ...review, stage: 2 } }),
-      // Its final report's turn still goes, under the plan's last stage.
+      // Its final report's send still goes, under the plan's last stage.
       jobRow(2, { state: "running" }),
       jobRow(3),
       jobRow(4, { review: { stages: [], stage: null, stageSeats: [] } })

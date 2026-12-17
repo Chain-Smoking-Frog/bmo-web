@@ -1,14 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
-// What a turn's figures are drawn as, read off the files that ship: one line per run, how long it
+// What a round's figures are drawn as, read off the files that ship: one line per run, how long it
 // took in figures that line up, and under it the four kinds as one group of bars named beside their
 // figures — the group every other split of tokens on the console is drawn with.
 
-const block = await Bun.file(new URL("../../../apps/web/app/components/AgentTurnFigures.vue", import.meta.url)).text();
+const block = await Bun.file(new URL("../../../apps/web/app/components/AgentRunFigures.vue", import.meta.url)).text();
 const view = await Bun.file(new URL("../../../apps/web/app/components/AgentLogView.vue", import.meta.url)).text();
 const template = block.slice(0, block.indexOf("<script"));
 
-describe("a turn's figures", () => {
+describe("a round's figures", () => {
   test("stand one line per run, with its stage, its road and how it ended where it did not answer", () => {
     expect(template).toContain('v-for="line in props.lines"');
     expect(template).toContain("{{ line.stage }}");
@@ -30,9 +30,9 @@ describe("a turn's figures", () => {
     const spend = await Bun.file(new URL("../../../apps/web/app/components/RunSpend.vue", import.meta.url)).text();
     const at = view.indexOf("<RunSpend");
 
-    expect(spend).toContain('<AgentTurnFigures v-if="open" :lines="props.chip.lines"');
+    expect(spend).toContain('<AgentRunFigures v-if="open" :lines="props.chip.lines"');
     expect(at).toBeGreaterThan(view.indexOf('<AgentLogRow :row="row" />'));
     expect(view).toContain('v-if="chipOf(row) !== null"');
-    expect(view).not.toContain("<AgentTurnFigures");
+    expect(view).not.toContain("<AgentRunFigures");
   });
 });

@@ -29,7 +29,7 @@
 
 <script setup lang="ts">
 import { useNowSeconds } from "bmo-ui/app/domain/time";
-import { turnName, windowClockLines } from "~/domain/working";
+import { speakerName, windowClockLines } from "~/domain/working";
 
 interface Props {
   // When the window closes, in unix seconds on this screen's clock.
@@ -43,5 +43,5 @@ const { now, sync } = useNowSeconds(1000);
 // A window moved on is counted from the moment it was read, not from the last tick before it.
 watch(() => props.closesAt, sync);
 const left = computed(() => props.closesAt - now.value);
-const lines = computed(() => windowClockLines(t, turnName(t, undefined), left.value));
+const lines = computed(() => windowClockLines(t, speakerName(t, undefined), left.value));
 </script>

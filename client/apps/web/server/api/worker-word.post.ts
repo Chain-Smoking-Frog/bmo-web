@@ -59,10 +59,10 @@ async function readWord(event: H3Event): Promise<{ body: WordBody; files: WordFi
 }
 
 // Saying something to one worker rather than telling the agent to launch a job. Nothing is launched
-// and nothing is queued: the words go to that worker's own session — into the turn it is in the
-// middle of, or into a turn of its own where nothing is running — and the words and what it
+// and nothing is queued: the words go to that worker's own session — into the send it is in the
+// middle of, or into a send of its own where nothing is running — and the words and what it
 // answers stand in that worker's own log, on the screen they were typed on. The agency takes them as words
-// from the console, its `by` `owner` (its `docs/api.md`, words said to a repository's worker), and a worker's turn reads
+// from the console, its `by` `owner` (its `docs/api.md`, words said to a repository's worker), and a worker's send reads
 // them so. Whoever writes an agent's page sends them, as the console's route scope judges (docs/web.md, 「Access」),
 // and the call carries that person, so the agency judges their rights over the repository.
 export default defineEventHandler(async (event): Promise<WorkerWordSent> => {
@@ -93,7 +93,7 @@ export default defineEventHandler(async (event): Promise<WorkerWordSent> => {
   }
 
   // The screen's worker is the repository whose worker the words are for, and the words go to that worker's own
-  // session: the agency hands them over, holds them while a turn runs, or refuses them (the agency's `docs/api.md`,
+  // session: the agency hands them over, holds them while a send runs, or refuses them (the agency's `docs/api.md`,
   // `POST /repositories/{repositoryName}/words`).
   const answer = await agencyRoute<WordAnswer>(
     "POST",

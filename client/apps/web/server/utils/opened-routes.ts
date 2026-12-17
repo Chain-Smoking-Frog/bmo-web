@@ -268,7 +268,7 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "GET", path: /^\/api\/node-installs\/[^/]+\/[^/]+$/, scope: "user" },
   // The reader's own sections, which the navigation and the page guard read.
   { method: "GET", path: /^\/api\/me\/sections$/, scope: "user" },
-  // The reader's own supervisors, whose log and turns open to them.
+  // The reader's own supervisors, whose log and run figures open to them.
   { method: "GET", path: /^\/api\/me\/agents$/, scope: "user" },
   // The reader's own start guide: where it stands, whether it opens by itself, its progress written, a source of the
   // reader's tried and the room its last step opens (docs/web.md, 「The start guide」). A local AI added there is a

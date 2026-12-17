@@ -118,7 +118,7 @@ async function jobLineOf(job: AgencyJob, agent: string): Promise<JobLine> {
     finishedAt: job.endedAt === null ? null : seconds(job.endedAt),
     tools: figures.calls,
     models: [],
-    // The agency's own figure once the turn has ended; what the run has reported so far while it runs.
+    // The agency's own figure once the send has ended; what the run has reported so far while it runs.
     spent: job.endedAt === null ? figures.spent : (job.usage ?? null)
   };
 }
@@ -243,7 +243,7 @@ export async function readLiveRuns(): Promise<LiveRun[]> {
 // a run longer than this has both in the lines read.
 const RUN_LINES = 500;
 
-// The most runs one page of the agency's ledger answers, and the pages of them this read walks: an item's turns
+// The most runs one page of the agency's ledger answers, and the pages of them this read walks: an item's sends
 // across all its jobs stay far under what ten pages hold, and a walk that ends short of the whole still sums what
 // it read.
 const RUNS_PAGE = 500;
@@ -300,8 +300,8 @@ export async function ledgerRuns(names: readonly string[]): Promise<LedgerRun[]>
   });
 }
 
-// The reports of the item's review, which tell the stage a turn run before the agency stamped stages worked
-// (`placeUnstaged`). A review that cannot be read places no such turn, and the figures stand without it.
+// The reports of the item's review, which tell the stage a send run before the agency stamped stages worked
+// (`placeUnstaged`). A review that cannot be read places no such send, and the figures stand without it.
 async function stageReports(todoId: number): Promise<StageReport[]> {
   try {
     const entries = await readTodoReviews(todoId);
@@ -324,7 +324,7 @@ function roadOf(text: string): RanOn | null {
   }
 }
 
-// One job of an item as its line in the item's job record reads it: under way while its turn or its review goes on.
+// One job of an item as its line in the item's job record reads it: under way while its send or its review goes on.
 function itemJobOf(job: AgencyJob): ItemJob {
   return {
     job: job.id,
@@ -382,13 +382,13 @@ export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
   try {
     const [read, reports] = await Promise.all([ledgerRuns(newestFirst.map((job) => jobRunName(job))), stageReports(todoId)]);
     const ledger = placeUnstaged(read, reports, new Map(jobs.map((job) => [jobRunName(job), { job: job.id, endedAt: job.endedAt }])));
-    // The running job's turn is read from its own lines since its newest open run started (docs/boundary.md,
+    // The running job's send is read from its own lines since its newest open run started (docs/boundary.md,
     // 「What a job has called and spent so far」).
     const openRun = ledger
       .filter((run) => run.unit === jobRunName(latest) && run.endedAt === null)
       .reduce<LedgerRun | null>((newest, run) => (newest === null || run.startedAt > newest.startedAt ? run : newest), null);
-    const turn = latest.endedAt === null && openRun !== null ? await jobFigures(latest.id, openRun.startedAt) : null;
-    const live = turn === null ? null : { unit: jobRunName(latest), tools: turn.calls, spent: turn.spent };
+    const figures = latest.endedAt === null && openRun !== null ? await jobFigures(latest.id, openRun.startedAt) : null;
+    const live = figures === null ? null : { unit: jobRunName(latest), tools: figures.calls, spent: figures.spent };
 
     runs.figures = stageFigures(ledger, Date.now(), live);
   } catch {

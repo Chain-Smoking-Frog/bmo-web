@@ -1,5 +1,5 @@
 import { POLL_INTERVAL_MS } from "#shared/config";
-import { TURN_ENDED, useLiveRefresh } from "./events";
+import { ROUND_ENDED, useLiveRefresh } from "./events";
 import { usePolling } from "./polling";
 import { stageNameText } from "./stage-kind";
 
@@ -13,7 +13,7 @@ import type { Ref } from "vue";
 // tool wherever the screen speaks of a job by its number and its answer holds a plan of stages. The words are the
 // place's; the dots are the stepper's (「The progress stepper」).
 
-// Where a stage stands, in the place's own words: over and done, its turn going, or not come to yet.
+// Where a stage stands, in the place's own words: over and done, its send going, or not come to yet.
 const STATE_WORDS: Record<JobStage["state"], { state: StepState; label: string }> = {
   done: { state: "done", label: "todo.label.state_done" },
   running: { state: "running", label: "todo.label.state_working" },
@@ -30,7 +30,7 @@ function titleOf(t: Translate, stage: JobStage): string {
 }
 
 /**
- * The stages of one job as the stepper draws them, each owned by the agent its own turn took and run on the model
+ * The stages of one job as the stepper draws them, each owned by the agent its own send took and run on the model
  * it settled on. `sinceRead` is how many seconds the screen's clock has moved since the read answered: a stage
  * going now counts its seconds on from the reading to here, so its counter moves between reads as every running
  * figure does.
@@ -73,7 +73,7 @@ export interface JobStageRead {
 
 /**
  * The stages of the job the screen stands, read while it stands one: once as it opens, again the moment the
- * stream says a run, a turn or a job moved, and on the clock while the job runs, since a stage's state and its
+ * stream says a run, a send or a job moved, and on the clock while the job runs, since a stage's state and its
  * seconds move with no event of their own. A read that cannot answer sets `failed` and leaves the
  * stages already read standing beside it.
  */
@@ -123,7 +123,7 @@ export function useJobStages(jobId: Readonly<Ref<number | null>>, live: Readonly
     );
   }
 
-  useLiveRefresh(() => void read(), { on: [...TURN_ENDED, "agency-turn", "agency-run", "worker-run"], everyMs });
+  useLiveRefresh(() => void read(), { on: [...ROUND_ENDED, "agency-run", "worker-run"], everyMs });
   usePolling(() => {
     if (live.value) void read();
   }, everyMs);

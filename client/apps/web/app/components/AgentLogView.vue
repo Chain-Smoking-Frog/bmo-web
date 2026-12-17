@@ -27,14 +27,14 @@
       <template v-for="row in shownRows" :key="row.key">
         <AgentLogRow :row="row" />
 
-        <!-- A run ends with what it spent: for a turn of the chat agent's, the whole round it answered. -->
+        <!-- A run ends with what it spent: for a round of the chat agent's, the whole round it answered. -->
         <li v-if="chipOf(row) !== null" class="list-none">
           <RunSpend :chip="chipOf(row)!" />
         </li>
       </template>
     </ul>
 
-    <!-- The turns of the chat agent's going right now, each with what it has spent so far. -->
+    <!-- The rounds of the chat agent's going right now, each with what it has spent so far. -->
     <ul v-if="props.live.length > 0" class="flex flex-col gap-1">
       <li v-for="one in props.live" :key="one.chatId" class="list-none">
         <RunSpend :chip="liveChip($t, one.progress)" />
@@ -78,17 +78,17 @@ import { scopeOfPlace, useAgentLog } from "~/domain/log";
 import { useNextPages } from "bmo-ui/app/domain/next-pages";
 import { useFootInView } from "bmo-ui/app/domain/foot";
 import { SCROLL_BOTTOM_THRESHOLD_PX, usePolling } from "~/domain/polling";
-import { liveChip, runEnds, useRunChips } from "~/domain/turns";
+import { liveChip, runEnds, useRunChips } from "~/domain/run-figures";
 
 import type { AgentLogLine, RunProgress } from "#shared/types";
 import type { LogPlace, LogRow } from "~/domain/log";
-import type { SpendChip } from "~/domain/turns";
+import type { SpendChip } from "~/domain/run-figures";
 
 interface Props {
   name: string;
   // Where to stand the reader: at one job's own lines, which open on their newest, at one run's place, or at a moment.
   place?: LogPlace | null;
-  // The turns of this agent's chat that are running now, with what their streams have said.
+  // The rounds of this agent's chat that are running now, with what their streams have said.
   live?: { chatId: number; progress: RunProgress | null }[];
   // One run's name, where the view stands at a stage's run and shows its lines alone.
   only?: string | null;
@@ -490,11 +490,11 @@ onBeforeUnmount(() => {
 
 // New lines are followed only while the screen holds the end of the log. One opened at an
 // older run stands still until the reader has read forward to the end of it. The log is read again
-// the moment the agency's stream says one of this agent's runs or sessions moved, a turn went out or
+// the moment the agency's stream says one of this agent's runs or sessions moved, a send went out or
 // ended or a job moved (docs/web.md, 「The flat log」), and on the clock while that stream is down.
 // The agency announces no single line, so while one of the agent's runs is going the clock carries
 // its lines as well; a log whose runs have all ended reads on the stream alone. Nothing is read until the log stands
-// at its opening place, so a slow opening read is never joined by a second, larger one: a word of the stream or a turn
+// at its opening place, so a slow opening read is never joined by a second, larger one: a word of the stream or a round
 // of the clock that came meanwhile is owed, and read once it stands.
 const opening = computed(() => !opened.value || log.loading.value);
 
@@ -513,7 +513,7 @@ const runGoing = computed(() => {
 });
 
 useLiveRefresh(followEnd, {
-  on: ["agency-run", "agency-turn", "worker-run"],
+  on: ["agency-run", "worker-run"],
   where: (event) => event.type !== "agency-run" || event.agent === null || event.agent === props.name,
   everyMs: AGENT_LOG_POLL_MS,
   busy: () => opening.value

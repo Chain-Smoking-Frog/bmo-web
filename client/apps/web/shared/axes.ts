@@ -127,12 +127,12 @@ export interface SupervisorView {
   // The words its answers carry in its owner's own account; null keeps the default made of its label.
   nameTag: string | null;
   sessionScope: string;
-  turnShape: string;
+  promptShape: string;
   defaultAnswerer: boolean;
   // Whether the deployment seeds it or it is the default answerer, either of which the agency never removes.
   seeded: boolean;
   repository: string | null;
-  // The road in use, which its turns go out on; none where its row names no road.
+  // The road in use, which its sends go out on; none where its row names no road.
   road: RoadView | null;
   // Its roads in their order, its own road first (the agency's `docs/provider-order.md`, 「A row's roads, in their
   // order」).
@@ -300,7 +300,7 @@ export interface RolesView {
 }
 
 // One session a role's runs opened (the agency's `docs/sessions.md`, 「The session history of a role」): moments in
-// epoch milliseconds, and the context its last answered turn carried as tokens and a share of the window.
+// epoch milliseconds, and the context its last answered send carried as tokens and a share of the window.
 export interface RoleSessionView {
   id: number;
   path: string;
@@ -380,9 +380,9 @@ export interface WorkNodeView {
   kind: string;
 }
 
-// The settings a supervisor whose turns its settings' pieces make holds of its own: its generation settings with their
+// The settings a supervisor whose sends its settings' pieces make holds of its own: its generation settings with their
 // bounds and the values it holds, its reference switch, its persona — null where it keeps none and its file's text
-// stands — the system prompt its next turn sends, and how many room sessions a change of its generation starts afresh.
+// stands — the system prompt its next send carries, and how many room sessions a change of its generation starts afresh.
 export interface SupervisorSettingsView {
   name: string;
   sessions: number;
@@ -413,7 +413,7 @@ export interface ResearchSupervisorView {
   supervisor: string | null;
 }
 
-// One room a supervisor's turns went into (the agency's `docs/api.md`, 「supervisors」): how many of its runs went there
+// One room a supervisor's rounds went into (the agency's `docs/api.md`, 「supervisors」): how many of its runs went there
 // and its latest, the run a screen opens its log at, moments in epoch milliseconds.
 export interface SupervisorRoomView {
   chatId: number;
@@ -423,7 +423,7 @@ export interface SupervisorRoomView {
   lastFinishedAt: number | null;
 }
 
-// Whether a supervisor's road can take a turn now (the agency's `docs/api.md`, 「supervisors」), and the agency's
+// Whether a supervisor's road can take a send now (the agency's `docs/api.md`, 「supervisors」), and the agency's
 // sentence for why where it cannot.
 export interface SupervisorRoadStateView {
   answers: boolean;

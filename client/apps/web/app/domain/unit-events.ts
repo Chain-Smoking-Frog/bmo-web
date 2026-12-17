@@ -4,7 +4,7 @@ import { briefingStateOf } from "#shared/voice-briefings";
 import type { BotEvent, VoiceBriefing } from "#shared/types";
 
 // bmo-job's and the agency's events, as the relay hands them on (docs/web.md, 「How the units are talked to」),
-// read into the console's own events, so a screen that reads back on the TODO moving or a turn ending hears
+// read into the console's own events, so a screen that reads back on the TODO moving or a send ending hears
 // them as it hears the receiver's. bmo-job's are numbered in its own run and read under its own cursor; the
 // agency's are numbered by its stream and read by what each carries.
 
@@ -79,8 +79,8 @@ export function jobEvent(data: Fields): BotEvent | null {
 }
 
 /**
- * One of the agency's events as the console's (the agency's `docs/api.md`, 「Events」): a turn going out or
- * ending as an agent's turn, a job starting, changing or ending as work running for its room, and a supervisor's
+ * One of the agency's events as the console's (the agency's `docs/api.md`, 「Events」): a send going out or
+ * ending as an agent's run, a job starting, changing or ending as work running for its room, and a supervisor's
  * background work beginning or ending as what waits for its room, and a login found near its end or gone as the
  * accounts moving. The event's
  * own kind is the outer `kind`; what it carries is the event's `data`.
@@ -93,19 +93,13 @@ export function agencyEvent(data: Fields): BotEvent | null {
 
   if (kind === null) return null;
 
-  if (kind === "turn.created" || kind === "turn.ended" || kind === "turn-started" || kind === "turn-ended") {
-    const turn = member ?? data;
-    const session = text(turn.session);
-    const run = text(turn.run);
+  if (kind === "session.changed") {
+    const moved = member ?? data;
 
-    if (session === null || run === null) return null;
-
-    const phase = kind === "turn.created" || kind === "turn-started" ? "started" : "ended";
-
-    return { id, at: number(turn.at) ?? at, type: "agency-turn", chatId: 0, messageId: null, phase, session, run };
+    return { id, at: number(moved.at) ?? at, type: "agency-run", chatId: 0, messageId: null, agent: null, run: text(moved.run) };
   }
 
-  if (kind === "run.created" || kind === "run.changed" || kind === "run.stopped" || kind === "session.created" || kind === "session.changed") {
+  if (kind === "run.created" || kind === "run.changed" || kind === "run.stopped" || kind === "session.created") {
     const moved = member ?? data;
     const agent = text(moved.agentName) ?? text(moved.agent);
     const run = kind.startsWith("run.") ? (text(moved.unitName) ?? text(moved.name) ?? text(moved.run)) : text(moved.run);

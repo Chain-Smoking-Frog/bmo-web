@@ -2,7 +2,7 @@ import { POLL_INTERVAL_MS } from "#shared/config";
 import { shortModel } from "#shared/model-short";
 import { spanClock } from "bmo-ui/app/domain/time";
 
-import { TURN_ENDED, useLiveRefresh } from "./events";
+import { ROUND_ENDED, useLiveRefresh } from "./events";
 import { countText } from "./numbers";
 import { usePolling } from "./polling";
 import { uptimeClock } from "./status";
@@ -59,7 +59,7 @@ function tallyOf(split: TokenSplit): TokenSplit & { tokens: number } {
   };
 }
 
-// The job's new tokens: what its turn has spent, else every model's together, or null where nothing said what it
+// The job's new tokens: what its send has spent, else every model's together, or null where nothing said what it
 // spent.
 export function writtenTokens(job: JobLine): number | null {
   const spent = job.spent === null ? null : newTokens(job.spent);
@@ -100,7 +100,7 @@ export function jobLineView(t: Translate, job: JobLine, now: number): JobLineVie
 
 // The prompt of the job the line shows, asked each time the line is spread and again when it comes
 // to speak of another job, never on the poll: the Korean of a prompt handed over in English lands
-// beside the job's first turn, and spreading the line again is what shows it.
+// beside the job's first send, and spreading the line again is what shows it.
 export function useJobPrompt(
   agent: string,
   run: Readonly<Ref<string | null>>,
@@ -145,7 +145,7 @@ export function useJobPrompt(
   return { prompt, loaded, failed };
 }
 
-// The job a worker's screen keeps its line for, read again on the poll and whenever a turn ends. A
+// The job a worker's screen keeps its line for, read again on the poll and whenever a send ends. A
 // question that failed leaves the line as it stood: it is beside the log, not part of it.
 export function useJobLine(
   agent: string,
@@ -174,10 +174,10 @@ export function useJobLine(
     watch([run, jobId ?? ref<number | null>(null)], () => void read(), { immediate: true });
   }
 
-  // The line is read again the moment the agency's stream says a turn, a run, a session or a job moved, and on
+  // The line is read again the moment the agency's stream says a send, a run, a session or a job moved, and on
   // the clock while that stream is down. Its tool calls and tokens move with no event of their own, so while the
   // job runs the clock carries them too; a job that has ended reads on the stream alone.
-  useLiveRefresh(() => void read(), { on: [...TURN_ENDED, "agency-turn", "agency-run", "worker-run"], everyMs });
+  useLiveRefresh(() => void read(), { on: [...ROUND_ENDED, "agency-run", "worker-run"], everyMs });
   usePolling(() => {
     if (job.value !== null && job.value.finishedAt === null) void read();
   }, everyMs);

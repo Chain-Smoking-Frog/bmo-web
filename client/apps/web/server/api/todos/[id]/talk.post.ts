@@ -5,7 +5,7 @@ interface TalkBody {
   text?: unknown;
 }
 
-// One turn of the talk about an item: the words are written down at once and the chat agent's answer later, and
+// One message of the talk about an item: the words are written down at once and the chat agent's answer later, and
 // every tab reading the live section hears the talk move. Whoever may write the item talks, as the console's route
 // scope judges (docs/web.md, 「Talking about an item」).
 export default defineEventHandler(async (event): Promise<{ ok: true }> => {

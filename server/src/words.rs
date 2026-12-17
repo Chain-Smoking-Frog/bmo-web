@@ -55,7 +55,7 @@ pub enum FixedLine {
     reason: String,
   },
   Draw(DrawLine),
-  /// A round's draft turn ran past its bound and goes on: said once in the round.
+  /// A round's draft ran past its bound and goes on: said once in the round.
   StillWorking,
   /// The chat agent's session is replaced and its memory tidied: the room's words wait for the fresh session.
   MemoryTidying,
@@ -226,7 +226,7 @@ fn people_named<'a>(names: impl IntoIterator<Item = &'a str>) -> Option<String> 
   (!named.is_empty()).then(|| named.join(&FIXED_LINES.people_joiner))
 }
 
-/// How a supervisor's engine ended its turn.
+/// How a supervisor's engine ended its answer.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum EngineError {

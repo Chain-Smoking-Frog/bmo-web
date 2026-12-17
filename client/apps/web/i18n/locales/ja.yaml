@@ -631,7 +631,7 @@ room:
     not_room_leader: このルームを管理している人だけができます。
     background_gone: "すでに終了したか、このルームにない項目です。"
     background_stop_failed: "停止できませんでした。"
-    background_turn_working: "スーパーバイザーが回答中のため、今は停止できません。\n回答が終わってからもう一度お試しください。"
+    background_run_working: "スーパーバイザーが回答中のため、今は停止できません。\n回答が終わってからもう一度お試しください。"
     background_no_output: "出力がありません。"
     background_output_failed: "出力を読み込めませんでした。"
     open_title: ルーム名を入力してください。
@@ -739,12 +739,12 @@ room:
     draft_kind_end: 終了
     draft_kind_other: "その他の記録"
     draft_kind_supervisor: 判断
-    draft_kind_turn: ターン
+    draft_kind_round: 回答
     draft_outcome_answered: 返信済み
     draft_outcome_failed: 失敗
     draft_outcome_send: 送信
     draft_outcome_skip: 見送り
-    draft_turn_arrived: 到着確認
+    draft_question_arrived: 到着確認
     draft_reads: "既読: {names}"
     background: 進行中
     background_count: "進行中 {n}件"
@@ -927,9 +927,9 @@ room:
     draft_outcome_pass: 通過
     draft_outcome_revised: 修正済み
     draft_outcome_other: "その他の結果"
-    draft_turn_message: メッセージ作成
+    draft_question_message: メッセージ作成
     draft_kind_audit: 呼び方の確認
-    draft_turn_audit: 呼び方の確認
+    draft_question_audit: 呼び方の確認
     draft_outcome_no_verdict: 理由なしで見送り
     quote_send_hint: Ctrl+Enter
   message:
@@ -1643,9 +1643,9 @@ todo:
     phase_run_by: "{runner} 実行"
     phase_wait: 待機
     priority: 優先順位
-    queue_turn_held: 保留
-    queue_turn_passed: 順番を譲っています
-    queue_turn_resume: 再開の順番
+    queue_place_held: 保留
+    queue_place_passed: 順番を譲っています
+    queue_place_resume: 再開の順番
     removed_at: "削除 {time}"
     rejections: "差し戻し {n} 回"
     report_count: "報告 {n} 件"
@@ -1743,7 +1743,7 @@ todo:
     done_all_found: "検索された完了項目 {n} 件をすべて読み込みました。"
     done_all_loaded: "完了項目 {n} 件をすべて読み込みました。"
     note_delivered: この指示を含むチャットエージェントの修正内容は、実行中の Job にすでに届いているため、その Job にはそのまま残ります。
-    queue_all_busy: 待っている作業はすべて、使用中のノードチェックアウトか、エージェントの順番ではないターンの後ろにあります。
+    queue_all_busy: 待っている作業はすべて、使用中のノードチェックアウトか、エージェント以外の作業の後ろにあります。
     queue_machine_short: マシンに Job をもう1つ実行する余裕がないため、余裕ができたら改めて知らせます。
     queue_nothing_waiting: 待っている作業はありません。
     queue_paused: オーナーの一時停止またはデプロイ保留がまだ有効です。
@@ -2857,9 +2857,9 @@ agent_session:
     reset_effect: "{name}のセッションが眠って記憶を整理し、引き継ぎメモを書かずに終わります。\n次の発言から何も引き継がない新しいセッションで始めます。"
     record_stays: "会話の記録はそのまま残ります。\nルームのメッセージ、ファイル、エージェントの記憶は削除されません。"
     handoff_asked: "セッションの引き継ぎを依頼しました"
-    handoff_asked_detail: "{name}は今のターンを終えると眠って記憶を整理します。\n次の発言から新しいセッションで目覚めて続けます。"
+    handoff_asked_detail: "{name}は今の作業を終えると眠って記憶を整理します。\n次の発言から新しいセッションで目覚めて続けます。"
     reset_asked: "セッションの初期化を依頼しました"
-    reset_asked_detail: "今のターンが終わると{name}のセッションが眠って記憶を整理します。\n次の発言からメモのない新しいセッションで始めます。"
+    reset_asked_detail: "今の作業が終わると{name}のセッションが眠って記憶を整理します。\n次の発言からメモのない新しいセッションで始めます。"
     none: "引き継ぎや初期化をするセッションがありません"
     none_detail: "{name}には今開いているセッションがありません。\n次の発言が来ると新しいセッションが開きます。"
   error:
@@ -3287,7 +3287,7 @@ agents:
     supervisor_provider: "{provider} プロバイダーはスーパーバイザーを担当できません。"
     supervisor_repository: "リポジトリ {repository} がありません。"
     supervisor_room: ルーム名を入力してください。
-    supervisor_running: "{label} は今回答中のため削除できませんでした。ターンが終わってから、もう一度削除してください。"
+    supervisor_running: "{label} は今回答中のため削除できませんでした。回答が終わってから、もう一度削除してください。"
     supervisor_seeded_refused: "{label} はデプロイが設定したスーパーバイザーのため削除できません。"
     supervisor_unknown: "スーパーバイザー {supervisor} がありません。"
     word_empty: メッセージを入力してください。
@@ -3385,7 +3385,7 @@ agents:
     clock_loop: 繰り返し
     clock_pid: "プロセス {pid}"
     clock_running: "実行中 {time}"
-    clock_turn_ended: ターンとともに終了
+    clock_send_ended: 回答の終了とともに終了
     column_role: ロール
     context_archive: 過去の会話
     context_attached: 今回読んだもの
@@ -3481,7 +3481,7 @@ agents:
     review_actor_owner: オーナー
     review_actor_supervisor: 監督者
     review_actor_verifier: 検証者
-    review_move_close_handed: マージのターンを引き渡し
+    review_move_close_handed: マージ段階を引き渡し
     review_move_gave_up: 長く待ったためチェックアウトを手放した
     review_move_raised: 長く待ったためオーナーに通知
     review_move_ran_on: 審査なしで段階を進行
@@ -3689,7 +3689,7 @@ agents:
     node_checkouts_need_here: ノードチェックアウトは、実行ノードがこのデバイスのときだけ置けます。
     umbrella_means: ほかのリポジトリのチェックアウトを入れるフォルダーで、Job はこのフォルダー自体を変更しません。
     umbrella_no_node_checkouts: アンブレラリポジトリはノードチェックアウトを置きません。
-    generation_resets: "ルームのセッション {n} 件が、次のターンから新しく始まります。"
+    generation_resets: "ルームのセッション {n} 件が、次の発言から新しく始まります。"
     log_of_agent: このエージェントのログ
     log_of_watch: このウォッチの待機対象と記録
     log_start: ログの先頭です。
@@ -3766,11 +3766,11 @@ agents:
     run_worker: 作業中
     running: 進行中
     road_closed: 回答できません
-    turn_thinking: 思考中
-    turn_tool: ツールを使用中
-    turn_tool_named: "{tool} を使用中"
-    turn_waiting_engine: Job の終了を待機中
-    turn_writing: 回答を作成中
+    thinking: 思考中
+    tool: ツールを使用中
+    tool_named: "{tool} を使用中"
+    waiting_engine: Job の終了を待機中
+    writing: 回答を作成中
     use_done: 完了
     use_failed: "失敗 · {reason}"
     use_running: "進行中 · {step}"
@@ -4409,7 +4409,7 @@ job:
     brief_not_english: ブリーフと変更内容は英語で書く必要があります。
     build_move: ビルドタスクまたはその基準が待機中ではないため、移動できません。
     build_running: ビルドタスクが実行中です。
-    builder_running: 実行中のビルダーターンはスキップできません。
+    builder_running: ビルダー作業が実行中のためスキップできません。
     builtin_not_removed: 組み込みのワーカーは削除できません。
     builtin_path_fixed: 組み込みのワーカーのパスは移動できません。
     builtin_stays_here: 組み込みのワーカーはノードに置けません。
@@ -4423,13 +4423,13 @@ job:
     checkout_not_on_node: そのノードにチェックアウトがありません。
     checkout_not_removed: チェックアウトのワーカーを片付けられませんでした。
     checkout_of_done: 終了した作業指示書のチェックアウトは変更できません。
-    close_builder_running: ビルダーターンが実行中のため、閉じられません。
+    close_builder_running: ビルダー作業が実行中のため、閉じられません。
     close_reason_size: 閉じる理由は1〜2000文字にしてください。
     closing_refused: 完了報告または未決事項が完了条件を満たしませんでした。
     commit_already_live: すでにライブのコミットです。
     commit_not_on_main: main にないコミットのため、デプロイしてもライブになりません。
     condition_both: 保留の再開条件は項目かデプロイのどちらか一方だけです。
-    control_turn_untouched: 計画、統合、完了のターンは編集できません。
+    control_work_untouched: 計画、統合、完了の作業は編集できません。
     cowork_needs_item: 共同作業の実行には項目が必要です。
     cowork_needs_switch: 共同作業はオンかオフにする必要があります。
     coworker_tier_wrong: コワーカーが使えるティアではありません。
@@ -4502,7 +4502,7 @@ job:
     merge_running: Job が作業中の項目は統合できません。
     merged_finished: 統合先の項目と一緒にすでに終了した項目です。
     message_not_archived: 引用したメッセージがルームに残っていません。
-    middle_step_closes: 作業指示書の途中のステップは項目を閉じられません。最後のターンが閉じます。
+    middle_step_closes: 作業指示書の途中のステップは項目を閉じられません。最後のステップが閉じます。
     model_needed: モデル設定は auto かモデル名にしてください。
     model_tier_wrong: 存在しないモデルティアです。
     move_kinds: 種類の異なるタスクの間には移動できません。
@@ -4574,7 +4574,7 @@ job:
     receiver: bmo-job がレシーバーを呼び出せませんでした。
     recover_job_known: 作業指示書にすでにある Job です。
     recover_job_running: まだ終わっていない Job です。
-    recover_no_builder: 範囲内に目的と指示を読み取るビルダーターンがありません。
+    recover_no_builder: 範囲内に目的と指示を読み取るビルダー作業がありません。
     recover_no_jobs: 範囲内にこの項目の Job がありません。
     recover_no_success: 範囲内に成功したステップがありません。
     recover_not_done: 終わっていない作業指示書は復旧しません。

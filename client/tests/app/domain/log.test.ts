@@ -98,7 +98,7 @@ describe("how a line is shown", () => {
     }
   });
 
-  test("the prompt a session was launched with wears its own word, and a turn's prompt does not", () => {
+  test("the prompt a session was launched with wears its own word, and a round's prompt does not", () => {
     expect(lineLook(wording, { kind: "prompt", name: "system" })).toMatchObject({ label: KO.line_105, words: false });
     expect(lineLook(wording, { kind: "prompt", name: null }).label).toBe(KO.line_106);
     expect(lineLook(wording, { kind: "text", name: "system" }).label).toBe(wording("agents.label.line_text"));
@@ -132,7 +132,7 @@ describe("how a line is shown", () => {
     expect(reviewWords(wording, {})).toBeNull();
   });
 
-  test("each sort of thing a turn was handed wears the owner's own word for it", () => {
+  test("each sort of thing a round was handed wears the owner's own word for it", () => {
     const sorts: [string, string][] = [
       ["room", KO.line_116],
       ["memory", KO.line_117],
@@ -151,7 +151,7 @@ describe("how a line is shown", () => {
     expect(new Set(sorts.map(([name]) => lineLook(wording, { kind: "context", name }).color))).toEqual(new Set(["success"]));
   });
 
-  test("what a turn was handed is a record, and a sort the screen does not know still says it was handed", () => {
+  test("what a round was handed is a record, and a sort the screen does not know still says it was handed", () => {
     expect(lineLook(wording, { kind: "context", name: "archive" }).words).toBe(false);
     expect(lineLook(wording, { kind: "context", name: KO.line_136 }).label).toBe(KO.line_136_2);
     expect(lineLook(wording, { kind: "context", name: null }).label).toBe(KO.line_137);
@@ -534,7 +534,7 @@ describe("a feed standing one stage of a job", () => {
     await log.loadOlder();
     await log.follow();
 
-    // Nothing of a run's name reaches the read, which is the job's, whatever turn of it the ledger has lost.
+    // Nothing of a run's name reaches the read, which is the job's, whatever send of it the ledger has lost.
     expect(reads).toEqual([
       { path: "/api/jobs/77/log", query: { stage: 2, limit: AGENT_LOG_OPENING_SIZE } },
       { path: "/api/jobs/77/log", query: { before: 24, stage: 2, limit: AGENT_LOG_PAGE_SIZE } },

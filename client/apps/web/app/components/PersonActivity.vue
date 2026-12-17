@@ -148,7 +148,7 @@ function endingText(run: RosterRun): string {
 }
 
 // Where a run's row leads: to its job's own lines where the run is a job's, since the job is what its lines carry
-// and the turn the ledger holds a row for is only one of them; to the moment it began for every other run.
+// and the run the ledger holds a row for is only one of them; to the moment it began for every other run.
 function runLink(run: RosterRun): string {
   const job = jobOfRunName(run.run);
 

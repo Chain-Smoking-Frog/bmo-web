@@ -41,7 +41,7 @@ export interface LogRow {
 // Where in a log a screen is to open: one job's own lines, the log's own name for one run, or the second one began
 // and the room it ran for. A run to open at, and whether the log stands that run's lines alone, as a run's log does;
 // or a moment. A job is opened by its number, which is what its lines carry: no screen has to know the agent, the
-// checkout or the turn's ledger row behind them. Where the screen stands at one stage of a job that ran several, the
+// checkout or the send's ledger row behind them. Where the screen stands at one stage of a job that ran several, the
 // job carries that stage's number, which each of its lines is stamped with.
 export type LogPlace = { job: number; stage?: number | null } | { run: string; only?: boolean } | { at: number; chat?: number };
 
@@ -105,7 +105,7 @@ const KIND_LOOKS: Record<AgentLogKind, KindLook> = {
 const UNKNOWN_LOOK: KindLook = { label: "agents.label.line_unknown", color: "neutral", words: false };
 
 // The prompt a session was launched with is written as a prompt line of its own name, and it is a
-// different thing to read from the prompt of one turn.
+// different thing to read from the prompt of one send.
 const SYSTEM_PROMPT = "system";
 const SYSTEM_LOOK: KindLook = { label: "agents.label.line_system_prompt", color: "info", words: false };
 
@@ -161,9 +161,9 @@ export function reviewWords(t: Translate, line: Pick<AgentLogLine, "review">): s
   return [where, REVIEW_ACTORS[review.actor] === undefined ? null : t(REVIEW_ACTORS[review.actor]!), t(move)].filter((part): part is string => part !== null).join(" · ");
 }
 
-// What a turn was handed, in the owner's own word for each sort. They share one tone because they
-// are one thing — what went in front of the turn before it ran — and the word is what tells a
-// person book from a rulebook from the stretch of the room the turn read back.
+// What a send was handed, in the owner's own word for each sort. They share one tone because they
+// are one thing — what went in front of the send before it ran — and the word is what tells a
+// person book from a rulebook from the stretch of the room the send read back.
 const CONTEXT_LABELS: Record<AgentLogContext, string> = {
   room: "agents.label.context_room",
   memory: "agents.label.context_memory",
@@ -174,7 +174,7 @@ const CONTEXT_LABELS: Record<AgentLogContext, string> = {
   archive: "agents.label.context_archive"
 };
 
-// Whether a reference document went in full with its turn or as a mark for a version the session
+// Whether a reference document went in full with its send or as a mark for a version the session
 // already held: an icon alone, named by its tooltip.
 export interface ContextStateLook {
   icon: string;
@@ -209,7 +209,7 @@ export function kindLook(t: Translate, kind: string): KindLook {
 }
 
 // How one line is shown: its kind's look, except where the name says more than the kind does — the
-// prompt a session was launched with, the owner's word to a worker, and which sort of thing a turn
+// prompt a session was launched with, the owner's word to a worker, and which sort of thing a send
 // was handed.
 export function lineLook(t: Translate, line: Pick<AgentLogLine, "kind" | "name" | "review">): KindLook {
   if (line.kind === "note" && line.review != null) {
@@ -599,7 +599,7 @@ export function buildLog(lines: AgentLogLine[]): LogRow[] {
     // A run's end ends every call of it still running.
     if (line.kind === "end") {
       for (const held of clocks.values()) {
-        if (held.clock !== undefined && held.line.run === line.run) settleClock(held.clock, "ended-with-turn", line.at);
+        if (held.clock !== undefined && held.line.run === line.run) settleClock(held.clock, "ended-with-send", line.at);
       }
     }
 
@@ -628,7 +628,7 @@ export function buildLog(lines: AgentLogLine[]): LogRow[] {
 // whatever landed after the last id held on every poll.
 // The lines one finished run left, read once and whole enough for a reader to see what that run
 // did. It is the archive's own answer, so the same run read again reads the same — which is what
-// lets a room show a turn's actions long after the turn ended. A page begins at the run and runs
+// lets a room show a round's actions long after the round ended. A page begins at the run and runs
 // on into what followed it, so what is not this run's is dropped here; a run longer than one page
 // comes back short, and whoever shows it says so rather than passing it off as the whole. It is read from its start: the
 // lines after none.
@@ -693,7 +693,7 @@ export function useAgentLog(t: Translate, name: string, scope: LogScope = {}): A
   }
 
   async function fetchPage(query: Record<string, number | string | undefined>, limit = AGENT_LOG_PAGE_SIZE): Promise<AgentLogPage> {
-    // A job's own lines need no run, and reading them by one would lose every turn the job ran before its ledger row.
+    // A job's own lines need no run, and reading them by one would lose every send the job ran before its ledger row.
     const scoped = job === null && run !== null ? { ...query, run } : query;
 
     return await $fetch<AgentLogPage>(path, { query: { ...scoped, ...staged, limit } });

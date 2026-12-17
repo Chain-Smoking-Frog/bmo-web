@@ -33,9 +33,9 @@ export interface AgentWork {
   since: number;
 }
 
-// A chat session's own turn, as the bot's stream tells it: when it began, and where it stands.
-// The progress is null until the first word of it arrives, which is where every turn begins.
-export interface ChatTurn {
+// A chat session's own round, as the bot's stream tells it: when it began, and where it stands.
+// The progress is null until the first word of it arrives, which is where every round begins.
+export interface ChatOngoing {
   startedAt: number;
   progress: RunProgress | null;
 }
@@ -57,7 +57,7 @@ export interface VitalsInput {
   usage: AgentTokenUsage | null;
   live: LiveRun[];
   compacting: ChatCompaction[];
-  turn: ChatTurn | null;
+  ongoing: ChatOngoing | null;
 }
 
 // What each kind of run reads as. A gate is judging, a runner is out searching — the browser
@@ -69,29 +69,29 @@ const RUN_WORDS: Record<LiveRunKind, string> = {
   worker: "agents.status.run_worker"
 };
 
-// Where a chat's own turn stands, in the words the room uses shortened to fit a row. A turn
+// Where a chat's own round stands, in the words the room uses shortened to fit a row. A round
 // that has not said anything of itself yet is thinking: that is where the CLI starts. A tool is
 // named by the word a person calls it by, as it is in the room, and never by the name the
 // program calls it: this row and that line say one state and say it the same way.
-export function turnWord(t: Translate, progress: RunProgress | null): string {
+export function workWord(t: Translate, progress: RunProgress | null): string {
   if (progress === null || progress.phase === "thinking") {
-    return t("agents.status.turn_thinking");
+    return t("agents.status.thinking");
   }
 
   if (progress.phase === "writing") {
-    return t("agents.status.turn_writing");
+    return t("agents.status.writing");
   }
 
   if (progress.phase === "waiting") {
-    return t("agents.status.turn_waiting_engine");
+    return t("agents.status.waiting_engine");
   }
 
-  return progress.tool === null ? t("agents.status.turn_tool") : t("agents.status.turn_tool_named", { tool: toolFace(t, progress.tool) });
+  return progress.tool === null ? t("agents.status.tool") : t("agents.status.tool_named", { tool: toolFace(t, progress.tool) });
 }
 
 // What this agent is doing at this second, or nothing. Only what the machine actually writes
 // down reaches here. A gate, a runner, an editor and the worker are in the bot's live picture,
-// which is settled against their own units; a chat session's turn and the folding of its context
+// which is settled against their own units; a chat session's round and the folding of its context
 // happen inside the bot and reach a screen as the bot's own word for them. An agent that is not
 // in any of those shows nothing at all — a guessed state would be worse than none.
 export function agentWork(t: Translate, input: VitalsInput): AgentWork | null {
@@ -102,7 +102,7 @@ export function agentWork(t: Translate, input: VitalsInput): AgentWork | null {
       return { label: t("agents.status.compacting"), since: fold.since };
     }
 
-    return input.turn === null ? null : { label: turnWord(t, input.turn.progress), since: input.turn.startedAt };
+    return input.ongoing === null ? null : { label: workWord(t, input.ongoing.progress), since: input.ongoing.startedAt };
   }
 
   // A repository's line is at work while any job runs in it, since the one that started first.

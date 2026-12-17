@@ -5,7 +5,7 @@ import { readJobStages } from "../../../utils/job-stages";
 import type { JobStages } from "#shared/types";
 
 // The stages of one job, in its plan's order, for the job modal's stage list (docs/web.md, 「Where the log comes
-// from」): each stage with the plan's own sentence for it, the seat its turn took, how it stands, what it took,
+// from」): each stage with the plan's own sentence for it, the seat its send took, how it stands, what it took,
 // how many times it was sent back, and its newest report. A screen reads one stage's lines by handing its number to
 // the job's log route.
 //

@@ -23,7 +23,7 @@ export interface AgentRun {
   // The item the run is a job of, where it is one.
   itemId: number | null;
   // The job the run is a run of, where it is one: its number is what its log is read by, whatever the run ledger
-  // holds for the turn.
+  // holds for the send.
   job: number | null;
   // What this run's job waits on, as the agency answers it, and null where it waits on nothing, where the run is
   // no job's, or where the answer was not read. An agent whose job waits works on nothing meanwhile and is told so.
@@ -31,7 +31,7 @@ export interface AgentRun {
   // The run its log opens at: its job's run where the agency names the job, else the run its binding names; none
   // while no run is named.
   log: string | null;
-  // The role session the slot is bound to, which with no run named holds the slot between two of its turns; none
+  // The role session the slot is bound to, which with no run named holds the slot between two of its sends; none
   // where it is bound to no session.
   session: string | null;
   // What a stop of the run names: a job's run is stopped through its item, as every job is; a run the console can

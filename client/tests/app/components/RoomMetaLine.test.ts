@@ -18,7 +18,7 @@ describe("the line and its clock", () => {
     expect(template).toContain('<slot name="clock" />');
     expect(template).not.toContain('<slot name="lead"');
     expect(template).not.toContain('<slot name="took"');
-    // Nothing of the chips, their spreads or the turn's record stands here any more.
+    // Nothing of the chips, their spreads or the round's record stands here any more.
     expect(template).not.toContain("data-spread");
     expect(template).not.toContain("LineChip");
     expect(template).not.toContain("TokenChip");

@@ -1,7 +1,7 @@
 // The one name of a run, as every reader that shows it names it (docs/web.md, 「Where the log comes from」,
 // 「One run reads one name, everywhere」). A job's run is named by its job, which is how the agency builds the
-// name, how the run ledger keys its row, and how every line the run left carries it. A screen never reaches for a turn's ledger row,
-// a checkout's name or a session id in its place: those name the turn, the folder and the session, not the run.
+// name, how the run ledger keys its row, and how every line the run left carries it. A screen never reaches for a send's ledger row,
+// a checkout's name or a session id in its place: those name the send, the folder and the session, not the run.
 //
 // The rule is stated once here because the server reads it off the agency's job record and the client names a run
 // it holds only as a number.

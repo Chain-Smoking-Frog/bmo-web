@@ -1,7 +1,7 @@
 <template>
   <!-- A supervisor's rooms, at the left of its screen's own row (docs/web.md, 「Agent screen」): one menu choosing among
-       every room its turns went into, the latest first, each opening this screen's log at its latest run there, then
-       a mark while its road cannot take a turn now, the agency's sentence for why in its tooltip. -->
+       every room its rounds went into, the latest first, each opening this screen's log at its latest run there, then
+       a mark while its road cannot take a send now, the agency's sentence for why in its tooltip. -->
   <div
     v-if="closed || rooms.length > 0"
     class="flex min-w-0 items-center gap-2"

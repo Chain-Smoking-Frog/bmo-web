@@ -40,12 +40,10 @@ export interface RelayCursors {
   job: StreamCursor;
 }
 
-// The agency's events the console's screens read back on: a turn going out, a turn ending, a job starting, changing
+// The agency's events the console's screens read back on: a send going out or ending, a job starting, changing
 // or ending beside the chat, a supervisor, a role, a repository or a role's slot moving, a supervisor's background
 // work beginning or ending, and a Claude account's login near its end or gone.
 export const AGENCY_KINDS = [
-  "turn.created",
-  "turn.ended",
   "job.created",
   "job.changed",
   "job.ended",
@@ -159,7 +157,7 @@ function jobFrames(cursor: StreamCursor): (frame: string) => string[] {
 }
 
 // The frames of the agency's stream as the tab reads them: each event of a kind the screens read under
-// `agency`, with its kind beside what it carries. The agency numbers its events, and the tab reads a turn or a
+// `agency`, with its kind beside what it carries. The agency numbers its events, and the tab reads a send or a
 // job by what it carries rather than by that number, so none moves a cursor.
 function agencyFrames(frame: string): string[] {
   const event = frameEvent(frame);
@@ -247,7 +245,7 @@ async function readStream(name: string, path: string, signal: AbortSignal, chunk
 
 // The receiver's live stream from a cursor, the run and the numbered events it states (the receiver's
 // `docs/boundary-api.md`, 「The receiver's own routes」), relayed event by event; beside it bmo-job's stream from
-// its own cursor (bmo-job's `docs/api.md`, 「The event stream」) and the agency's turns (the agency's
+// its own cursor (bmo-job's `docs/api.md`, 「The event stream」) and the agency's sends (the agency's
 // `docs/api.md`, 「Events」); and this app's own frames — the keepalive every few seconds, the word that it is
 // stopping, the console's events — written between them (docs/web.md, 「How the units are talked to」). Each
 // unit's stream is cut into whole events on its own, so whatever lands between two of one unit's events is

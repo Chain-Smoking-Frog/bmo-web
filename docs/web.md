@@ -617,7 +617,7 @@ console page. No answer says which framework drew it. Strict transport is the re
   dialog's, which only the administrator opens. An agent's own page opens on a read of the supervisors, the
   roles or the repositories, and its stop, its settings and the box that launches work stand only where that
   part writes.
-- **An agent's log, its turns, its job lines and its own settings are its owner's to read, and the
+- **An agent's log, its run figures, its job lines and its own settings are its owner's to read, and the
   administrator's.** They quote what was said in the agent's rooms, a person's private room with their own BMO
   among them, so a reader other than the administrator reads them of the agents their own account owns alone —
   their own BMO and a role agent standing as theirs, as the agency names each agent's owner account — whatever
@@ -628,7 +628,7 @@ console page. No answer says which framework drew it. Strict transport is the re
     judge: the reader must see the job at all, which the agency answers for the reader alone, and then may read the
     agent its lines stand under. A job is never reached through the checkout its run ledger names, which is no
     agent's owner and holds none of its lines, nor through the name the screen reading it happens to stand under:
-    the number is what its parts are kept under, and the agent, the checkout and the turn behind it are three names
+    the number is what its parts are kept under, and the agent, the checkout and the run behind it are three names
     the agency may each change. Every other agent's — another
   person's BMO, a shared role agent, a repository's worker — answers them as if it did not stand, its supervisor's
   page, road, rooms and settings among them. What runs for them on the shared engines is read there; what
@@ -714,17 +714,17 @@ nothing.
   silent at once on every stream of theirs, until their rooms, read again, say they still
   read it. Their rooms are read again each minute besides, for what changes outside the console, such as their own
   BMO's private room standing.
-  - It carries a message arriving, a turn beginning and the way it ended, each with the room, the
+  - It carries a message arriving, a round beginning and the way it ended, each with the room, the
     message and who answered, the word that a room's registration was removed, and the word that a room was given
     another number (「A room given another number」); of the bot's
-    picture, the turns going in those rooms and how much each was handed, and the message each holds
-    queued for a turn; and a turn's progress, its phase and what it has counted alone — its thinking and written
+    picture, the rounds going in those rooms and how much each was handed, and the message each holds
+    queued for a round; and a round's progress, its phase and what it has counted alone — its thinking and written
     tokens, its context and what its requests spent — so its live chip climbs for them, none of its steps. A later
-    turn of the round, or a fresh picture of it, counts from nothing again, so the chip carries what the round
+    send of the round, or a fresh picture of it, counts from nothing again, so the chip carries what the round
     counted before it and never falls back while the round goes on; the round's end lets that go. Beside
     the rooms, it carries the presence of the people of their own company, by account and with no room (「Presence
     and typing」).
-  - What a turn is doing step by step — its tool, its actions, its thinking and what it said —, the verdicts, the other work running anywhere, the queue, the
+  - What a round is doing step by step — its tool, its actions, its thinking and what it said —, the verdicts, the other work running anywhere, the queue, the
     console's own events, bmo-job's and the agency's events, and anything of a room they do not read never reach
     them. The console words that do are `deploy`, which carries nothing but
     that the deployment moved (「Deployment in the title bar」), and `sidebar-counts`, which carries nothing
@@ -736,12 +736,12 @@ nothing.
   a reply by the item or the question it stands under, read of bmo-job where the stream has not told it; the queue,
   an item filed under a scope that is no room, and a deletion carrying nothing but the key of what was deleted where
   the stream has not told its room, are the deployment's. The agency tells a room by the `roomId` a
-  job, a run, a session or a background work carries, a job of none by its item's scope, and a turn by the session it
-  went in, read of the agency where the stream has not told it; a turn, a run or a session of no room may carry what
+  job, a run, a session or a background work carries, a job of none by its item's scope, and a send by the session it
+  went in, read of the agency where the stream has not told it; a send, a run or a session of no room may carry what
   was said in one and is dropped, and a supervisor's, a role's, a repository's and a slot's change carry nothing of a
   room and reach him. The voice engine tells a room by a briefing's room;
   every bot event that names no room reaches him, and so do his rooms' news whole, the steps and the verdicts among
-  them, but for the word that a room was given another number, which he is told as a member is; an event of a room he does not read is dropped, and the bot's picture reaches him with the turns, the queue
+  them, but for the word that a room was given another number, which he is told as a member is; an event of a room he does not read is dropped, and the bot's picture reaches him with the rounds, the queue
   and the compactions of his rooms alone. Of the console's own words, one naming an account or a login reaches him
   only where it is his, and a document's talk only where his account is the owner's, whose talk it is; a document's
   translation, of the deployment's documents, reaches him. Each unit's events reach him in the order they came: what
@@ -876,7 +876,7 @@ asks for the same login reads them where they stand, and the console owes it tha
   change to either is a change to that contract, not to this app alone.
 
 Every screen reads through this app's server, which asks the unit the screen's data is that unit's: rooms and
-messages the receiver, verdicts and turns the receiver, execution records and agent logs the agency, the queue
+messages the receiver, verdicts and rounds the receiver, execution records and agent logs the agency, the queue
 bmo-job (`docs/boundary.md`). The server makes each of those calls through the unit's published TypeScript client,
 and the unit's fixed path reaches a browser as it stands under the relay, `/api/<unit>/`. When a unit does not
 answer, the screens that read it say so and the rest stand; a room whose receiver does not answer writes that fact
@@ -896,8 +896,8 @@ answers again (the room screen's **대기**).
   reading as a failure. Only an answer of this app's — the bot's state as it reported it, or a refusal
   of its own — moves the reading.
 - **A reading other than an answer is asked again on its own clock,** every poll interval until the bot
-  answers, whatever the event stream is doing: the stream says when a turn ends, and a screen whose
-  one read missed would otherwise stand on that miss until the next turn anywhere.
+  answers, whatever the event stream is doing: the stream says when a round ends, and a screen whose
+  one read missed would otherwise stand on that miss until the next round anywhere.
 - **Asking reads 「API 로드 중」 in the quiet colour; a failure reads 「API 로드 실패」 in the error
   colour; an answer reads as nothing.** One module holds the three and every screen that speaks of the
   bot says it through that module, so none of them can call a question not yet answered, or a bot
@@ -1479,7 +1479,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 
 - **Tokens stand as four — 「읽기」, 「쓰기」, 「캐시읽기」, 「캐시쓰기」 — with 「총 …」 beside them.** Those
   four are the tokens one run reports: what was sent, what was written, what was read from cache, what was
-  newly written to cache. A continued session resends the same prefix each turn, so the cache-read share
+  newly written to cache. A continued session resends the same prefix each send, so the cache-read share
   is most of the total, and the total of the four only rises the whole life of a session, so it is no
   answer to what used how much. Nor are the four folded into one — which value is being asked is the
   reader's to decide, and a figure chosen for them is no answer to their question. Nor is the total hidden
@@ -1544,7 +1544,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   「초기화 지남」 — the account tells its window only when a run answers within a new window, so a passed time
   standing means the old window still stands. The time the account gave rides on that line and comes up on
   hover. The same context value stands in that agent's screen header too. The value is written to the
-  archive whenever the bot answers, and the screen rereads on the bot's word that a turn ended, so it
+  archive whenever the bot answers, and the screen rereads on the bot's word that a round ended, so it
   changes soon after a run ends.
 
 ### Deployment in the title bar
@@ -1723,7 +1723,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   console where one stands, else the face that agent wears everywhere (above), its name's letter on the agent's own
   colour where it has no picture; the picture its chat service gave such a room is never answered. The person
   stands only in 방 정보's 대화상대. The receiver's own title for the room stays the person's name, which the agent's
-  turns read (「The join page」).
+  rounds read (「The join page」).
 - **An agent's words wear the agent's face in every room.** The receiver names the agent whose words a message is
   on every send it makes, so each agent that speaks in a room — every supervisor alike — stands with its own
   face beside its lines, on a chat service's road and on the record road alike, where its words stand under no
@@ -2141,7 +2141,7 @@ Four groups.
 - The three branches stand only while the agency answers, and a branch whose list is empty does not stand. An entry
   carries its name and, at the line's end, only a role's count badge and the chevron of a row with lines under
   it, so the name is never crowded out. A
-  supervisor whose turn runs, a role whose runs go and a repository a job works in get a spinning circle — so that
+  supervisor whose round runs, a role whose runs go and a repository a job works in get a spinning circle — so that
   seeing the list alone tells what is alive, it carries a turning mark, not a stopped dot. The circle turns around
   the entry's own picture or mark rather than taking a place of its own in the line, so a face stays seen inside
   it, the name loses no width to it, and the name stands where it stood whether the circle turns or not.
@@ -2449,20 +2449,20 @@ Four groups.
   each named in the legend beside its figure, the legend standing at every width and folding onward where the width runs short. The
   bar stands where some run reported tokens, and a reader who cannot see it hears the kinds after the whole. A
   tooltip on the first line holds the time worked, the tokens whole and the calls. The figures are the item's runs summed by the stage each
-  turn worked (bmo-agency's `docs/run-records.md`, 「The run ledger」): every job that carried the item counts to
-  the stage of its plan it worked, so rework, an answer to a question and the close's turn fall to the stage under
-  way, and a stage sent back again gathers what its second run worked. Turns run one after another, so their
-  seconds add, and the waits between them — the examination, the deployment — are counted to no stage. A turn
+  send worked (bmo-agency's `docs/run-records.md`, 「The run ledger」): every job that carried the item counts to
+  the stage of its plan it worked, so rework, an answer to a question and the close's send fall to the stage under
+  way, and a stage sent back again gathers what its second run worked. Sends run one after another, so their
+  seconds add, and the waits between them — the examination, the deployment — are counted to no stage. A send
   going now counts its seconds to the reading and moves on with the screen's clock, and what it has called and
   spent comes from the job's lines written since its run started (`docs/boundary.md`, 「What a job has called and
   spent so far」), a kind none of them reported staying none. A figure no run reported reads as a dash, never as nought; a stage not begun shows no figures. A stage
   the work has begun and settled, done or failed, that no run read off the ledger names reads **기록 없음** where
   its figures would stand, in the same muted words, and its reader hears it after the state and the title: its
   work happened but left no record to sum, which is never nought and never a stage not begun.
-  A turn the ledger stamped no stage on, one run before the agency stamped stages, is counted to the stage of the
-  first report of the item's review written from its end on, within its own job: a job's turn ends on its report,
-  so that report names the stage the turn worked. A turn no such report follows, or whose report names no stage,
-  stays unplaced, and a stage only such turns worked reads 기록 없음. A stage still running carries no such line, since its turn's run may simply not stand on the
+  A send the ledger stamped no stage on, one run before the agency stamped stages, is counted to the stage of the
+  first report of the item's review written from its end on, within its own job: a job's send ends on its report,
+  so that report names the stage the send worked. A send no such report follows, or whose report names no stage,
+  stays unplaced, and a stage only such sends worked reads 기록 없음. A stage still running carries no such line, since its send's run may simply not stand on the
   ledger yet, and a skipped stage carries none, since no work ran on it. Where the runs could not be read at all,
   no stage says anything of figures.
   Over the stages, under the order's start-and-span line, one line gives the whole in the same words, led by
@@ -2470,7 +2470,7 @@ Four groups.
   no stage the stepper shows, the stages' sum falls short of it, and a second line under the whole says where the
   rest comes from, in the same muted words: **어느 단계에도 들지 않은 실행 {n}번**, then those runs' time, tokens and
   calls. Such a run is one that names no stage and no report of the review places, or one naming a stage the plan
-  does not hold; a turn going now that is such a run moves its time on with the screen's
+  does not hold; a run going now that is such a run moves its time on with the screen's
   clock. The line stands only where such a run was read, so where every run falls to a stage the stepper shows, the
   stages add up to the whole and nothing more is said. The figures reach the console on the same read as the item's jobs
   (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」).
@@ -2503,16 +2503,16 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
   recorded as a character position.
 - **Agent screen** — thinking, words, prompt, notes, end.
 - **TODO item** — the original instruction, approval comments, completion report, an unfinished item and its
-  resolution reason, appended words, the turns of that item's talk, and what a job asked.
+  resolution reason, appended words, the messages of that item's talk, and what a job asked.
 - **Work order** — the intent and instruction, and the instruction and result of a window opening one task.
 - **Verdicts** — the record's own words of each verdict, as a copy stands them (「What a copy holds」).
 - **A job's question** — the question and its reason on a question card, and the question bar's question over
   every screen.
 - **Gate screen** — the gate's answer.
 - **Artifact screen** — a document's findings.
-- **Document viewer** — the markdown documents the chat agent reads, their translation, and the turns of talk about a
+- **Document viewer** — the markdown documents the chat agent reads, their translation, and the messages of talk about a
   passage.
-- **Code review** — markdown files and review thread turns.
+- **Code review** — markdown files and review thread messages.
 
 - **Some places stand literal.** A machine-written value, or a place whose job is to show what was sent as it
   was — a tool call's arguments and a tool result, an agent log's start line, a work order's and a task's
@@ -2986,7 +2986,7 @@ measure, and the two differ.
 - **정리 중** — while a digest's or person-book writer's run runs.
 - **작업 중** — while a worker's job runs.
 - **판정 중** — while a gate judges.
-- **생각 중 · 답 쓰는 중 · 〈툴 이름〉 사용 중** — while a room's chat agent runs its turn. Which phase is as that run's
+- **생각 중 · 답 쓰는 중 · 〈툴 이름〉 사용 중** — while a room's chat agent answers. Which phase is as that run's
   stream itself says, and the tool is named by the word a person calls it by rather than by the name the CLI
   sends — the same word the room's own line uses, so one state does not read two ways on two screens. A phase
   the stream gave no tool name to stands 툴 사용 중.
@@ -2994,7 +2994,7 @@ measure, and the two differ.
 An agent with nothing running has no state. A guessed state is worse than none.
 
 Figures are not crammed into one line but wrap to the next when room is short. So at phone-ish width all five are
-read to the end and nothing is cut. Values are reread often — context on the bot's word that a turn ended, the
+read to the end and nothing is cut. Values are reread often — context on the bot's word that a round ended, the
 running state on the bot's live events, uptime every second — but rereading does not make the screen jump or
 anything return to the start. The line is held by name and swapped in place instead of redrawn.
 
@@ -3048,7 +3048,7 @@ archive and this week's tokens remain. That is all that can actually be known th
   no accounting attached), start (a session's first request), growth (cache hit but new tokens large), cold
   (re-prefill), refusal (model auto-switch), burst (new tokens clustered within 60 seconds), and besides those quota,
   error, compact, notice, and each kind wears a mark of its own in its colour at the line head. notice is not the
-  model but a note the CLI left — a line a turn with no answer to return, like
+  model but a note the CLI left — a line a send with no answer to return, like
   compaction, leaves, and being no failure it does not stand as an error. A line rising red is the line the siren
   sounds, and it stands the same colour in the list.
 - **A burst line is not one request but one 60-second window.** It is a line summing every request this machine's
@@ -3898,7 +3898,7 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
 - **A supervisor holds roads by rank, one of them in use** (the agency's `docs/supervisors.md` and
   `docs/provider-order.md`): each a provider, a model on it, an effort, thinking, on the registry's provider an
   answer ceiling, and, on a provider that takes one, an advisor: a second model the road's own model consults when it
-  chooses. Its turns go out on the road in use and, where that one clearly cannot answer, on the others from the top.
+  chooses. Its runs go out on the road in use and, where that one clearly cannot answer, on the others from the top.
   Which road is in use is the agency's word, never worked out here.
 - **Its cell, 공급자 · 모델, is the road in use on one line:** the provider by the pack's word for its code, the model
   whole and its effort, joined by middle dots; a supervisor with no road stands as a dash.
@@ -3958,9 +3958,9 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
     A seat whose place is not `todo` or none serves a queue apart: no list of agents or roles here holds it, its
     run or its wait, and a role's cap and counts leave them out.
   - **A supervisor** takes no slot, so what it is doing is read from the receiver's live picture the console's stream
-    already holds: the rooms a turn of it runs in now, a turn naming no speaker being the default answerer's. Until the
+    already holds: the rooms a round of it runs in now, a round naming no speaker being the default answerer's. Until the
     stream has handed that picture, and until the runs have first been read, the cell holds a dash.
-  - **A press of a working cell opens the agent's log** at the run or turn pressed; with several runs a menu offers each.
+  - **A press of a working cell opens the agent's log** at the run or round pressed; with several runs a menu offers each.
   - **While the deployment rests, an agent its rest closes reads 휴식 중** in place of 유휴 or the dash, as the band
     below says it; an agent at work keeps its working line.
 - **No introduction stands above a section.** What a setting does is its label and its place; the reasons behind
@@ -4003,7 +4003,7 @@ table.
   the shared sortable list's (bmo-ui's `docs/components.md`, 「Sortable lists」): carried by its handle, the road
   lifts and follows the pointer, the others slide to make room, and a drop sends the one move. The road in use is
   marked 지금 사용 중, and every other road carries **지금 사용**, which puts it in use at once with the order left as it
-  is, so the supervisor's next turn goes out on it, the agency handing a supervisor's session over as the road in use
+  is, so the supervisor's next send goes out on it, the agency handing a supervisor's session over as the road in use
   changes (its `docs/supervisors.md`). A road added, one removed, one moved, one put in use and one's account or advisor chosen
   each go to the agency at once, one at a time, without the dialog's save, and the list stands as the agency answers;
   a refusal stands under it.
@@ -4012,12 +4012,12 @@ table.
   작업 저장소, the repository its TODO items go to,
   a list of the repositories; 수면, whether it sleeps each night (매일 밤 수면) and at what hour (수면 시각), each hour of the
   day with the agency's own marked `(기본값)`, and the night it last slept, as the agency holds them (its `docs/sleep.md`,
-  「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); and, for a supervisor whose turns its settings'
-  pieces make (its `turnShape`), its own
+  「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); and, for a supervisor whose sends its settings'
+  pieces make (its `promptShape`), its own
   settings as the agency holds them (its `docs/api.md`, 「supervisors」, a supervisor's settings): 생성 파라미터, each
   setting with what it is for and its bounds and an empty box the engine's own default, saying how many room sessions
   a change of them starts afresh; 참조 주입; 페르소나, its own text or its file's; and 보낼 시스템 프롬프트, what the next
-  turn sends, opened whole from its line; for the supervisor whose turns its window
+  round carries, opened whole from its line; for the supervisor whose sends its window
   makes, the texts its system prompt is composed of — its opening, the absolute rules and the manual — each kept as
   the owner's own text or put back to its file (the agency's `docs/api.md`, 「chat-documents」). A save sends the
   supervisor's change and then the rest, and a refusal keeps every field as written with the reason under the one it
@@ -4084,7 +4084,7 @@ table.
 - **세션 기록** stands in the same dialog under the form, read from `GET /roles/{name}/sessions`: the sessions the
   role's runs opened, newest first, one row each — the path, the provider and model with its effort, the account
   where the provider holds logins, when it opened and last answered, how many runs it carried, the context its last
-  turn carried as tokens and a share of the window, and 유효 or 만료, whether the next run there would resume it. The
+  send carried as tokens and a share of the window, and 유효 or 만료, whether the next run there would resume it. The
   next page is read as the list's end comes into view. It is a record, not a setting, and nothing in it is pressed.
 - **추가** in the tab row opens the same dialog for a new role, sent through `POST /roles`; a refused save keeps
   every field as written with the pack's sentence for the agency's code under the field it names, or under the form.
@@ -4230,7 +4230,7 @@ table.
   model's context and that run's system prompt. Words sent to a room and attached to an upload take up to 100,000
   characters, and what does not fit one Telegram message the agency splits (the room screen's **input box**).
 - **The title bar's limit follows the provider the chat agent runs on.** It shows the provider the default
-  answerer's last turn went out on, the login it walks to where that provider holds more than one, and that
+  answerer's last send went out on, the login it walks to where that provider holds more than one, and that
   provider's own session and weekly windows as the agency states them; the expanded panel holds a group for every
   registered Claude account, in the order the agency lists them, each headed by its name numbered within that list and holding its
   own session and weekly figures and reset times (「Usage in the title bar」). An account with no reading still has
@@ -4271,29 +4271,29 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   the account service's unit check answers for the person's unit and each unit they hold a post in. A supervisor
   filed under no account is nobody's, and nobody acts on its session.
 - **세션 넘기기** asks a short reason, one line of at most 200 characters, required, then 넘기기. The agent sleeps: its
-  session tidies its memories and writes its handoff note, and the next turn wakes a fresh session that reads it, which
+  session tidies its memories and writes its handoff note, and the next message wakes a fresh session that reads it, which
   the dialog and its notice say in those words (the receiver's `docs/unified-bmo.md`,
   「Replacing the session」):
   - the one session across rooms is asked through the receiver's `POST /handovers/{agentName}`, handed the reason,
     the room it was asked from where it was asked from one, and the reader's account as `by`; the receiver replaces
     it once the agent is quiet, at once where it is in no round, else as the round it is in ends;
   - a session kept in each room is asked through the agency's `POST /session-reset` for that room, which the agency
-    carries out as that session's handover: the session writes its note in one more turn and the next generation
+    carries out as that session's handover: the session writes its note in one more send and the next generation
     opens on it (the agency's `docs/supervisors.md`, 「Clearing it」). Asked from a row rather than a room, every room
     session the supervisor holds is asked so.
 - **세션 초기화** starts the session clean and asks first, in a confirmation saying what goes and what stays: the
-  agent sleeps to tidy its memories, writes no handoff note, and the next turn opens a new session that carries
+  agent sleeps to tidy its memories, writes no handoff note, and the next message opens a new session that carries
   nothing of the old one; the room's conversation, its files and the agent's memories stay. Confirmed, it asks the
   agency's `POST /session-reset` `clean` for the agent, and for the room where its sessions are kept in each room,
   with the reader's account as `by`; the agency settles it once nothing of that session runs (the agency's
   `docs/session-resets.md`). A room's session handed over is the same ask without `clean`, which keeps the note.
 - **What happened is said in plain words** once the unit answers, in a notice at the head of the screen, one short
   line and what follows it under it, the dialog closing:
-  - 넘기기 asked: the session hands over once the agent's current turn ends, and the next turn starts a fresh session
+  - 넘기기 asked: the session hands over once the agent's current work ends, and the next message starts a fresh session
     reading the note;
-  - 초기화 asked: the next turn starts a new session;
+  - 초기화 asked: the next message starts a new session;
   - nothing to act on — the receiver knows no such agent, or the agency holds no session of it there: the agent
-    holds no session now, and its next turn opens a new one all the same;
+    holds no session now, and its next message opens a new one all the same;
   - a refusal or a unit that does not answer, in the pack's words for it, the dialog staying open.
 - **The room shows it.** The receiver writes one system line into the room as the handover or reset is made —
   whoever asked it, the console, the receiver's `handoff` command or the agent's own replacement — kept in the room's
@@ -4309,7 +4309,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
 - The place to read one agent's log. Not a summary or a verdict but the lines that agent actually left
   inside, as they are. A supervisor's room session shows its standing pane
   the same way for every supervisor: what the session was handed and how it answered, as the pane shows it
-  (the agency's `docs/supervisors.md`, 「What a turn shows」). A running run appends new lines as they arrive, and a finished run scrolls up to
+  (the agency's `docs/supervisors.md`, 「What a send shows」). A running run appends new lines as they arrive, and a finished run scrolls up to
   rewind. While standing at the very bottom it follows new lines down, and while scrolled up to read it
   does not follow. Only the reader takes it off the bottom: the window growing shorter under the input box
   that arrives at the foot of a worker's screen, or the lines reflowing, leaves a reader at the bottom there.
@@ -4355,27 +4355,27 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   latest first, by its title, with how many of its runs went there and when the latest began, the room the screen
   stands at marked. Choosing one opens this screen's log at that latest run. A room it answers and never spoke in is
   not among them.
-- **답할 수 없음** stands after that menu, in the same row, while the supervisor's road cannot take a turn now, as
+- **답할 수 없음** stands after that menu, in the same row, while the supervisor's road cannot take a send now, as
   the agency's `GET /supervisors/{name}/road` answers it (its `docs/api.md`, 「supervisors」), the agency's sentence
-  for why in its tooltip; on a narrow row its words are cut. Where the road can take a turn, or the read fails,
+  for why in its tooltip; on a narrow row its words are cut. Where the road can take a send, or the read fails,
   nothing stands there.
 - A line has a time, a kind and content. There are eight kinds.
   - **시작** — a run opened. Which room's work, and which model and depth it runs at, attach.
   - **생각** — the thinking the run wrote itself.
   - **말** — the text the run wrote.
   - **프롬프트** — the input handed to the model. The prompt a gate received and the script handed to a
-    Claude workflow stand here. The chat agent's chat agent stands here each turn's request prompt as it was sent —
-    the turn scope, the room context, the references the gates chose, the quiet instructions and the
+    Claude workflow stand here. The chat agent's chat agent stands here each send's request prompt as it was sent —
+    the send scope, the room context, the references the gates chose, the quiet instructions and the
     message blocks — and, as a line of its own labelled **시스템 프롬프트**, the system prompt its session
     was launched with. The system prompt line is written when a launch composes a system prompt whose
     text differs from the last one written for that agent, so each distinct version stands once, in the
     run that first carried it.
-  - **What it was handed** — what the turn was handed before it ran, one line per piece and in the order it entered the
+  - **What it was handed** — what the send was handed before it ran, one line per piece and in the order it entered the
     prompt. Each wears the word its own sort has — **방 문맥**, **기억**, **인물북**, **참조 문서**, **룰**,
     **지식**, **지난 대화** — and they share one tone, so they read as one family and the word is what tells
     one from another. The line names the piece: the slug or path of a document, a person's own sheet, and for
     the archive the room with the numbers read back and how many messages that was. A reference document
-    wears one more mark left of its word, an icon alone: one for a body that went in full on this turn,
+    wears one more mark left of its word, an icon alone: one for a body that went in full on this send,
     another for one the session already held, which went as a one-line mark (the gate unit's documents,
     「Loaded once per session」). The mark names itself in a tooltip on hover and on a held finger. Only an
     agent whose log keeps whole what its runs were handed writes them, which is the chat agent's chat and nothing else.
@@ -4383,7 +4383,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
     why the run could not answer, what instruction a branch received.
   - **A call** — what was called and what came back, as one block in the Claude Code terminal look (「A tool
     call」 below). It wears no kind word.
-  - **답** — the answer a pane program's turn gave, its words standing as markdown; the record's own fields
+  - **답** — the answer a pane program's send gave, its words standing as markdown; the record's own fields
     around them — the model, the usage, how full the session stood — are no part of the line.
   - **끝** — how the run ended.
 - **A pane program's progress lines are no line of the log.** The agency files a pane program's `progress`
@@ -4406,7 +4406,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   gone silent and idle, when the supervisor keeps it or the ask fails, when it is cut and when it ends, each
   carrying its facts as fields — the call's id, the tool, the command's one-line summary, the process id, how long
   it had run and what befell it — and a note filed before those fields were kept is answered with them read back
-  out of its words (the agency's `docs/agent-control.md`, 「A job turn's tool calls are held to a clock」). The
+  out of its words (the agency's `docs/agent-control.md`, 「A run's tool calls are held to a clock」). The
   console reads the fields and never the words: every clock note of one call becomes the clock of that call's one
   block (「A tool call」 below), and none stands as a 메모 row however many the clock wrote.
   1. **Which call a note is of** is its call's id, the id the call's own line carries; a note that carries no id is
@@ -4425,7 +4425,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      it, until when (「감독관 유지 · 05:09까지」); the ask that could not be put (「감독관 확인 실패」), its reason
      in a tooltip.
   4. **When it ends** the line settles to how it ended and how long it took: 「완료 · 29분 7초」, 「실패 · 4초」, or
-     「턴과 함께 끝 · 3분 2초」 for one the turn's end left unanswered, in the stretch words a finished length takes;
+     「답변 종료와 함께 끝 · 3분 2초」 for one the send's end left unanswered, in the stretch words a finished length takes;
      a cut call reads 「중지 · 진행 없음」, 「중지 · 응답 없음」 for one that held no process of its own, 「중지 ·
      감독관」 with the supervisor's reason under it, or 「중지 · 작업 중지」. Done is in the success tone, failed in
      the error tone, and the rest in the quiet one.
@@ -4502,18 +4502,18 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   - A run with no usage row and no road — a job on an OpenRouter dsh line, a run killed
     before its result — has no chip. So has a run whose rows were written before the record carried
     the run's name.
-- **A the chat agent turn carries its round.** On the chat agent's chat agent screen the chip of a turn's run adds up the
-  whole round that turn belongs to, and pressing it spreads one
-  line per run of the round — the turn itself, every gate that read its messages or its answer, and
+- **A chat agent's round carries its spend.** On the chat agent's chat agent screen the chip of a send's run adds up the
+  whole round that send belongs to, and pressing it spreads one
+  line per run of the round — the send itself, every gate that read its messages or its answer, and
   every rewrite: the stage, the provider and model that answered, how long it took and the four
   figures. A road written before its tokens were kept on it shows 「—」 for them. The run of a rewrite
   is a run of the same session too, and its own chip carries its own reading only, so the round is
-  counted once, on the turn.
-  - The round is named on the gate road record, on the turn's own road and on the messages it sent,
-    so a turn's round is read by that name.
-  - A turn whose call failed still carries its round: its own road is written as failed, with no
-    figures, and the chip reads the gates that did report plus the turn as unmeasured.
-  - While a turn of the chat is running, the foot of its agent screen carries that turn's live chip.
+  counted once, on the send.
+  - The round is named on the gate road record, on the send's own road and on the messages it sent,
+    so a send's round is read by that name.
+  - A send whose call failed still carries its round: its own road is written as failed, with no
+    figures, and the chip reads the gates that did report plus the send as unmeasured.
+  - While a round of the chat is running, the foot of its agent screen carries that round's live chip.
     No other agent's stream tells the screen what it
     spends as it goes, so no other run has such a chip; its chip arrives when the run ends. A job
     worker's job has its job line instead (below).
@@ -4530,18 +4530,18 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
     as the popover's bar (「Usage in the title bar」). The item's number opens the item.
   - The tool calls are the calls whose result has come back on the job's run, which the console server counts off
     the run's whole log, whether the job runs or has ended (`docs/boundary.md`, 「Gaps the console meets」).
-  - The tokens are the job's spend. Once the job has ended they are the agency's own figure for its turn. While it
+  - The tokens are the job's spend. Once the job has ended they are the agency's own figure for its send. While it
     runs the agency answers none (`docs/boundary.md`, 「Gaps the console meets」), so they are the newest usage
     record a pane program's run filed where the log holds one, and otherwise what the console server sums off the
     run's whole log: the usage each request of the run reported on its lines, every request counted once. While the
     job runs the head stands them as 입력, 출력 and 캐시 읽기; a finished job's head and a job's compact line stand
     the 출력 alone. 「—」 stands only for a job whose run has reported no spend yet, and for a finished job that
     reported none.
-  - They are asked again on the poll, whenever a turn ends, and whenever the agency says a job started, changed or
+  - They are asked again on the poll, whenever a round ends, and whenever the agency says a job started, changed or
     ended, so the view follows a job without the screen being reopened.
-  - A road written before the record carried the round is placed by time instead. The turn's own
-    road is the one of its room written inside the turn's log lines, and every other road of the room
-    goes to the turn before or after it by the message it was about and by nearness in time.
+  - A road written before the record carried the round is placed by time instead. The round's own
+    road is the one of its room written inside the round's log lines, and every other road of the room
+    goes to the round before or after it by the message it was about and by nearness in time.
 - **A subagent** has its own place. When a job or runner calls a tool that spreads a branch, that call
   becomes the subagent's head, and what happened inside that branch — the tools it called, results and
   words — attaches indented one step under that head. Each branch's doing is read separately. A line
@@ -4588,14 +4588,14 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      the job's answer holds two or more of them, they are the job's own stages, read from
      `GET /api/jobs/{jobId}/stages` (「Where the log comes from」) and re-read while the job runs: each on the
      stepper with the kind it is (조사, 구현, 검증) and its part among several parts, the plan's own sentence for it,
-     the agent and the model its turn took, the time it took and the times its work was sent back. **시간 통계**,
+     the agent and the model its send took, the time it took and the times its work was sent back. **시간 통계**,
      beside the stages' title, opens the stage times of every job (「Stage time statistics」). Elsewhere — the
      job is a co-work item, or the worker laid out a plan of its own — the plan's steps stand, as before. A read of the
      job's stages that fails says so in the stages' place (작업 단계를 불러오지 못했습니다) and stands no other plan in
      their place. A stage whose kind the console has no word for stands as 기타 단계. A job of those stages opens
      **held on one**: the stage under way, else the last one the work has come to, and the view moves with the work
      from stage to stage. A stage held open stands its newest report in **결과** whole, with who wrote it and when
-     above it, and the log holds that stage's lines alone, both turns of a stage that was sent back among them.
+     above it, and the log holds that stage's lines alone, both sends of a stage that was sent back among them.
      Pressing another stage holds that one, and **전체 로그**, standing beside the stages' title while one is held,
      lets it go and reads the job whole, as pressing the held stage does; what the reader pressed stays until the
      view speaks of another job. A stage the work has not come to holds open with its result place saying it has
@@ -4653,11 +4653,11 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   items while the word is being answered, and no job chip stands under the screen for it. This box is where
   the owner tells a worker something at once, so the words go straight into that worker's own pane, within seconds,
   by whichever of the two roads fits:
-  - **A turn of the worker's own is running** — a job of it, or a turn answering an earlier word — the words
-    are put into that turn's input queue, exactly as words appended to a job's own item are, and the turn
+  - **A send of the worker's own is running** — a job of it, or a send answering an earlier word — the words
+    are put into that send's input queue, exactly as words appended to a job's own item are, and the send
     takes them into what it is doing.
-  - **Nothing is running in its pane** — a turn of the worker's own is started on the spot, on the session a
-    job would resume. With no session standing, that turn brings one up: the same road the worker's keepalive
+  - **Nothing is running in its pane** — a send of the worker's own is started on the spot, on the session a
+    job would resume. With no session standing, that send brings one up: the same road the worker's keepalive
     takes to wake it.
   - **Another worker's job in the same checkout is no obstacle.** What a word waits on is the worker's own
     pane, not the checkout: two workers pointed at one directory each take words in their own pane whatever
@@ -4668,15 +4668,15 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   - **Why a word has not gone in stands under it.** A pane waiting on a question a person has to answer, a
     machine at rest or a provider switched off leaves a line under the word saying so, once; such a word
     is tried again a minute later, or at once when another word is said. A word put into a running job's
-    turn says so under it too.
+    send says so under it too.
 - **A word and its answer stand on that worker's screen and nowhere else.** The bot writes the word into the
   worker's own log the moment it is said, as a line of its own labelled 보낸 말, so it stands above the box
-  whether it has reached a session yet or not. What the worker answers to a turn of its own is written into
+  whether it has reached a session yet or not. What the worker answers to a send of its own is written into
   the same log, in the run that word opened; what it answers inside a running job is part of that job's own
   run and report. Neither is sent to any room: the owner's private chat is the chat agent's, and a word said to a worker
   never becomes something the chat agent said there.
 - **A word to a worker is sent by whoever writes the agent's page.** The agency takes it as the console's (its `by` is
-  `owner`) and the worker's turn reads it so; the route scope refuses anyone the section does not open before anything
+  `owner`) and the worker's send reads it so; the route scope refuses anyone the section does not open before anything
   reaches the agency, and the call carries that person, so the agency judges their rights over the repository.
 - **This box is the room's own box** (「Room screen」): the same Enter rule, growth, draft, long-paste marks and
   attachment tray, from one component. On a worker's screen it takes files too — by the clip, a paste or a drop,
@@ -4700,7 +4700,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   with how many stages it counts, their time together and the average of one. At a phone's width a row's figures stand
   on a line under its name, and nothing is cut. A line over the parts says how many jobs are counted and when the oldest of them started.
 - **The server folds it from two reads,** the newest 500 jobs the agency answers the reader and those jobs' runs on the
-  run ledger. A stage's time is its turns' spans, rework included; its role and model are the seat the job's review
+  run ledger. A stage's time is its sends' spans, rework included; its role and model are the seat the job's review
   says the stage took. A stage under way and a stage no run is stamped with are counted nowhere.
 - Like the job routes, the read is the platform administrator's alone (「Access」).
 
@@ -4716,13 +4716,13 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   agent or run opens at the page a moment stands in, narrowed to a room where the link names one.
   - **A job's log is read by the job because the job is the one name its lines carry.** They stand under the agent
     that did the work, while the run ledger names a job's run for the checkout it ran in and holds a row of its own
-    for every turn of it, and a turn that has published no row leaves the ledger with nothing to read by. Narrowing
+    for every send of it, and a send that has published no row leaves the ledger with nothing to read by. Narrowing
     a job's read to a ledger row, or to the agent a screen happens to stand under, therefore answers a page with
-    nothing of the job in it: the row names the checkout for one turn, and the lines of the other turns stand where
+    nothing of the job in it: the row names the checkout for one send, and the lines of the other sends stand where
     that row never reaches. The agent a job's lines stand under is still read, both to judge whether the reader may
     see them (「Access」) and to name the job's agent beside it.
 - **A log that stands one run's lines alone opens on that run's newest lines.** This is how a run that is no job's is
-  read — a supervisor's turn, a search, a browse, a co-work branch. The agency's read of one run answers from the
+  read — a supervisor's send, a search, a browse, a co-work branch. The agency's read of one run answers from the
   run's start only, so the console server reads the newest of a run, and the page before a line of it it holds, out
   of the log of the agent its lines stand under: the agent the run's first line names, which is never the agent the
   run ledger names the run for, and which is the only log that holds them.
@@ -4734,37 +4734,37 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   found by its newest line first — a few one-line reads of the run's own lines after an id, the stretch halved each time — and read back
   from there. What lies above a page so read is said to wait, and is read as the reader scrolls up; the run's
   newer lines are read from the run's own lines after the newest one held, and a run read whole from its start, a
-  room's turn among them, asks for the lines after none.
+  room's round among them, asks for the lines after none.
 - **A stage's lines are read by the stage they are stamped with.** The agency stamps each line of a job with the
-  stage of the job's plan its turn worked (the agency's `docs/run-records.md`, 「Agent log」), and `/log-lines`
+  stage of the job's plan its send worked (the agency's `docs/run-records.md`, 「Agent log」), and `/log-lines`
   narrows a job's lines to one stage by it, so a screen standing at one stage of a job that carried several asks for
   `GET /api/jobs/{jobId}/log?stage=` and every page it reads, older and newer alike, holds that stage's lines alone.
-  A stage that was sent back and ran again holds both of its turns and nothing of the stages that ran between them.
+  A stage that was sent back and ran again holds both of its sends and nothing of the stages that ran between them.
 - **A job's stages, their seats and times are answered in one read.** The job modal stands the stages of a job that
   ran several, and asks them of `GET /api/jobs/{jobId}/stages`: the console server folds the job's own review — the
-  plan's sentence for each stage and, where the agency answers them, the seat each stage's turn took
-  (docs/boundary.md, 「The seat each stage took」) — the spans the job's turns hold on the run ledger, each stamped
+  plan's sentence for each stage and, where the agency answers them, the seat each stage's send took
+  (docs/boundary.md, 「The seat each stage took」) — the spans the job's sends hold on the run ledger, each stamped
   with the stage it worked, and the item's review — each stage's newest report and its rejections — into one list.
-  Where the ledger stamps no stage, the review's moments bound a stage's time — the turn before reported at one end,
-  its own report at the other, running on while its turn does; where neither speaks, or the work has not come to the
+  Where the ledger stamps no stage, the review's moments bound a stage's time — the send before reported at one end,
+  its own report at the other, running on while its send does; where neither speaks, or the work has not come to the
   stage, it is answered with no time rather than one the console made up. A job of one stage runs no plan of stages
   and is answered with none. A run ledger or an item's review that cannot be read fails the whole read with the
   unit's own refusal; the stages are never answered without the times and reports only it holds.
-- **A turn picked up across the agency's restart is logged as it goes.** The agency files what its program's
-  record gained while the turn was carried, so the log a screen follows follows that turn rather than standing
-  at the last line the process before it wrote. A line of the log marks where the agency takes the turn up, and
-  where no record the agency can read names the turn, the log says so on a line of its own: the screen never
+- **A send picked up across the agency's restart is logged as it goes.** The agency files what its program's
+  record gained while the send was carried, so the log a screen follows follows that send rather than standing
+  at the last line the process before it wrote. A line of the log marks where the agency takes the send up, and
+  where no record the agency can read names the send, the log says so on a line of its own: the screen never
   stands a line from before the restart as the live one.
 - **One run reads one name, everywhere.** A job's run is named by its job, `job-<job id>` — the name the run ledger
   keys its row by, the name every line the run left carries, and the name the agency gives the run itself where its
   record has none yet — and the console shows that name wherever it shows the run: in a log dialog's head, on a
   room's run line, in a person's recent activity, on a work order's task, and beside the figures of a job. Each of
   those stands the run's item and the agent that did the work beside the name, in that order, the item left out
-  where no item is named and the agent where none is named yet. A screen never names a run by a turn's ledger row,
-  by the checkout it ran in, or by the session it went out on: those are the turn, the folder and the session, and
+  where no item is named and the agent where none is named yet. A screen never names a run by a send's ledger row,
+  by the checkout it ran in, or by the session it went out on: those are the send, the folder and the session, and
   each of them says something the run's name does not. Where a screen speaks of the session itself, it says session
   and gives the session's own id. The name is built in one place, and every reader of a job's number builds it the
-  same way, so the row the console draws, the pane the owner watches in herdr and the place that turn speaks in all
+  same way, so the row the console draws, the pane the owner watches in herdr and the place that send speaks in all
   carry the one name.
 - **Why it is written rather than streamed:** each arriving line is kept, so a run killed from outside stays up to
   just before it died, and a finished run rewinds by going back by id. Relaying the stream alone would lose a killed
@@ -4799,11 +4799,11 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   log's line-count and age cleanup deletes only lines not bound to a job, and does not return the latest log
   instead when a nonexistent job or an already-gone record is asked.
 
-#### What a turn was handed
+#### What a send was handed
 
-- A turn of the chat agent's chat does not ask for most of what it reads: the room's own context, its standing memories, the
+- A send of the chat agent's chat does not ask for most of what it reads: the room's own context, its standing memories, the
   sheets of whoever spoke, the chunks the reference gates and the person-book search picked, and the
-  stretch of the room the turn went back and read are all put in front of it while its prompt is built. None of
+  stretch of the room the send went back and read are all put in front of it while its prompt is built. None of
   it is a tool call, so nothing of it would be visible anywhere; each piece is written as a `context` line of
   its own, after the prompt line and in the order it entered the prompt.
 - The line's name says which sort of thing it is — `room`, `memory`, `person`, `document`, `rule`, `knowledge`,
@@ -4812,8 +4812,8 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   person, and for the archive the room with the numbers it read and how many messages that was. A reply
   reaching back for a message not otherwise on the page is its own archive line.
 - What is already written down elsewhere is not written twice: the system prompt is a prompt line of its own,
-  the turn's own prompt holds the quiet instruction whole, and messages the chat agent re-reads by running a script of its
-  own during the turn are that tool call's lines.
+  the send's own prompt holds the quiet instruction whole, and messages the chat agent re-reads by running a script of its
+  own during the send are that tool call's lines.
 - A room whose context this run does not restate leaves no `room` line — the session it continues already holds
   it, so nothing entered there.
 - Only a log that keeps whole what its runs were handed writes these, which is the chat agent's chat and nothing else.
@@ -4854,7 +4854,7 @@ Four bounds keep it from growing forever.
 - **Bytes per agent** — the lines not bound to a job hold at most 64 MB of text per agent; past that the
   oldest are deleted first.
 - A run that has not written its end line is reached by neither the line count nor the bytes. One agent
-  answers for every room the chat agent talks in, so a turn waiting on a tool would otherwise lose its own opening
+  answers for every room the chat agent talks in, so a round waiting on a tool would otherwise lose its own opening
   lines to the rooms writing beside it and could no longer be read from its start. The age still takes it:
   a run open a week later is not one anybody is waiting on.
 - An agent's newest system prompt line is deleted by none of these bounds, so the version its session runs
@@ -4886,7 +4886,7 @@ Four bounds keep it from growing forever.
     person's everywhere else, whatever number it stands under and whatever account the messenger sent it from. The
     console reads that mark and nothing else: it never asks the room's answerers, their numbers or whether a number is
     the owner's, so a line reads the same alone, on a page past what the screen holds and on a whole page. So a row
-    standing for a turn and the answer that takes its place wear one look, whichever agent answers, and a person's
+    standing for a round and the answer that takes its place wear one look, whichever agent answers, and a person's
     words and an agent's under one and the same number stay apart.
   - **An answer sent in a person's own account wears the agent's face.** An agent whose own bot account is
     not in a room answers it in the chat service's `human-avatar` voice, its words going out under a person's
@@ -5064,7 +5064,7 @@ Four bounds keep it from growing forever.
     bubble's breaks, between words and at the bubble's narrower width, and the flight shows them at those
     breaks from its first frame (「What arrives comes in at the end, and nothing standing moves」).
   - Over the bar stands the band the room's typing picture floats in, only while the picture stands; while nobody
-    else writes and no agent is answering a turn, the conversation's end stands the same step above the bar in
+    else writes and no agent is answering a round, the conversation's end stands the same step above the bar in
     every room (「Presence and typing」).
   - Choosing opens no bar of its own: the top bar grows downward and the choosing row unfolds inside it, on the
     same ground, under the same edge, and folds back the same way when choosing ends (「선택」). The grown bar lies over
@@ -5237,7 +5237,7 @@ Four bounds keep it from growing forever.
   - The row the new part begins with is the first row after the owner's own last message — that message itself
     while nothing has answered it — so a reply in several messages is read from its first; where that row has
     already been scrolled past, or nothing new comes after it, it is the first row not yet seen whole. A running
-    turn's row counts as a row, and the answer that takes its place stands where it stood.
+    round's row counts as a row, and the answer that takes its place stands where it stood.
   - Sending is the reader's own move: what stood before it counts as read, a reader scrolled up is brought to
     the end at once, and the sent message is the new part, held by its first line like any other. A row
     standing before the owner's own last message never begins a new part, however it grows afterwards: a
@@ -5587,7 +5587,7 @@ Four bounds keep it from growing forever.
   - A tooltip of one of its parts comes up above it, clear of it, and nothing in it is picked up or dragged by a
     held finger.
 - **생각** — a message the receiver's record holds under the kind `thinking` (its `docs/messages.md`, 「A working
-  turn's thinking」) is told by that kind and never by its words. It stands in the agent's run as a bubble like any
+  round's thinking」) is told by that kind and never by its words. It stands in the agent's run as a bubble like any
   of its lines, its words muted, its meta line carrying its time as any message's does. It is no answer: no label
   opens its line, and it carries no waiting time and no spoken reading.
 - **판정** — the screen shows no verdict on a message: what judged the round is kept in the record, and what a
@@ -5601,9 +5601,9 @@ Four bounds keep it from growing forever.
     them all under its answer: a verdict filed under an agent's message that is not the answer's stands under the
     person's message carrying the same round's verdicts on the page, and under nothing where the page has none.
     An answer's verdict whose round's answer the page does not carry stands under nothing.
-  - **A turn's verdicts stand under the last message it read**, so every earlier message of the same turn
-    carries one verdict of its own, 함께 읽음, naming that last message. A message a turn read and passed over
-    in its answer then never looks like one no turn read: a message with no verdict at all is one that woke
+  - **A round's verdicts stand under the last message it read**, so every earlier message of the same round
+    carries one verdict of its own, 함께 읽음, naming that last message. A message a round read and passed over
+    in its answer then never looks like one no round read: a message with no verdict at all is one that woke
     nobody.
   - **A verdict the gate holds under no message stands under the message its round answered with.** The gate
     puts a round's verdicts under the answering message once the answer is sent (the gate's `docs/api.md`,
@@ -5617,13 +5617,13 @@ Four bounds keep it from growing forever.
   - **A page carries the verdicts of the time it covers.** Each page of the room — its end, a page further
     back, the stretch around a message, a single message — reads the gate's verdicts of the room written from
     ten minutes before its first message was sent, to an hour past its last message's sending for a page short of
-    the end — a turn's verdicts are written while it goes on, after the message it read — and to now for the end,
+    the end — a round's verdicts are written while it goes on, after the message it read — and to now for the end,
     and keeps those that stand under one of its messages; a stretch with more verdicts than
     one of the gate's pages holds is read page after page. A gate that does not answer leaves the page without
     verdicts rather than unread, since the room is the receiver's. The gate states its times in epoch
     milliseconds, and the console reads them as unix seconds, as it reads the receiver's.
   - **Verdicts arrive with the room's reads.** No unit's stream says a verdict was written, so a message's
-    verdicts arrive with the read that follows a turn's ending and with every other read of the room; a
+    verdicts arrive with the read that follows a round's ending and with every other read of the room; a
     verdict a stream does announce stands until the read carrying it arrives.
 - **The words are the reader's** — with a mouse, the conversation's letters can be dragged to select and copied, except while
   selecting, when pressing a line is selecting. On a touch screen a held finger chooses messages rather than letters
@@ -5736,7 +5736,7 @@ Four bounds keep it from growing forever.
   where it differs from the verdict; 드래프트, the gate's rows of the round's pipeline and then each row of its round log
   — its number, name, kind, outcome, characters and milliseconds; 툴 사용, each call by its
   tool's name with the size of its result, or that it failed; 브레인, each piece the round's end names as read — its
-  group's word, its name and its path — or, where the end names none, each document the turn was handed, and then
+  group's word, its name and its path — or, where the end names none, each document the round was handed, and then
   each call that read the brain; 사용 토큰, each road the round's runs took with its figure; and 전송 last. What the record
   holds beyond the page — the verdicts whole, the round rows, the calls — is read for the copy, and a read that fails leaves
   that record out rather than holding the copy, its verdicts then standing without what was written under them. Copying one message or several has the same shape.
@@ -5770,7 +5770,7 @@ Four bounds keep it from growing forever.
   message, and that room's chat agent takes them like any words and answers. If the reader is not connected it is
   not sent and says so. Up to 100,000 characters are sent at once. A Telegram message holds up to 4,096, so words
   longer than that are split at paragraph and line boundaries and put up in order — dropping no character
-  and splitting no character in two. That room's chat agent takes the consecutive pieces merged into one turn and reads
+  and splitting no character in two. That room's chat agent takes the consecutive pieces merged into one round and reads
   them as one block. A line stood at the conversation's end becomes that message when the first piece goes up, and
   the rest follow as ordinary messages.
   - **The box carries one tool: the clip.** It takes files on every screen and in every room — a file goes in the way
@@ -5783,10 +5783,10 @@ Four bounds keep it from growing forever.
   - **In a room the console made,** the words never leave this machine: they are kept as the speaker's message under
     the speaker's own number and the supervisors the room names take them, the default answerer where it names none
     (the receiver's `docs/api.md`, 「Rooms」). Each supervisor's answer stands on the left with its own name and
-    picture, and each turn running shows in the room's typing picture as its answering agent typing, under the
+    picture, and each round running shows in the room's typing picture as its answering agent typing, under the
     name and picture of whoever is answering (「Presence and typing」). Each speaker stands on its own there, so
-    a room two supervisors answer at once shows both agents typing, and each goes when its own turn ends; a
-    screen opened or reloaded in the middle of either reads the running turns off the bot's picture. A file attaches in such
+    a room two supervisors answer at once shows both agents typing, and each goes when its own round ends; a
+    screen opened or reloaded in the middle of either reads the running rounds off the bot's picture. A file attaches in such
     a room as in any other: the composer's clip takes it, a dropped file is taken, and it goes in through the same road as
     words — the record road, which keeps it in the room's own archive as the speaker's.
 - **멘션** — an @ typed in the box offers the room's people and its agents. The list stands over the box, the names
@@ -5818,14 +5818,14 @@ Four bounds keep it from growing forever.
   text split into parts goes as ordinary messages after it.
   - **In a room**, the reply is a Telegram reply made by the owner's account, so the room sees it as one and the
     receiver takes it the way it takes any reply: the archive records the message it answers, and that room's chat agent
-    reads the turn with the same `[replies to message N, sent by …, which said: …]` note a reply typed in Telegram carries.
+    reads the round with the same `[replies to message N, sent by …, which said: …]` note a reply typed in Telegram carries.
     The message to answer is named to Telegram by the number the owner's account knows it by. A supergroup numbers
     its messages once for everyone, so that is the archive's number. A basic group and the private chat number them
     per account: a line the archive took from the account's own history carries that number under its offset, and a
     line the receiver took in is found in the account's history by its time and words. A message that cannot be found
     there — gone from Telegram, or never in it — is refused with a sentence rather than sent without the reply.
   - **In the owner's private chat**, words from the console never reach Telegram (「입력창」), so the reply is recorded
-    on the archived message itself and the turn carries the same note. A file sent from there goes through
+    on the archived message itself and the round carries the same note. A file sent from there goes through
     Telegram and is a Telegram reply as in a room.
   - A line on its way stands the reply it carries, and 다시 보내기 sends it as the same reply.
 - **답장 인용** — a message that answers another stands a quote at the head of its bubble: a bar on the leading edge,
@@ -6128,43 +6128,43 @@ Four bounds keep it from growing forever.
     words where it refused the send, and its own reason where it answered for that file. A photo, voice, audio or
     ordinary file stays as the message the receive update recorded in the archive. When the file's storage
     finishes, the same message's attachment mark is updated.
-- **지금 하는 일** — a turn running in a room is shown nowhere in the conversation itself: no running row stands in
-  its answer's place, and nothing of the turn's receipt, progress, state, last call or instruction pipeline stands
+- **지금 하는 일** — a round running in a room is shown nowhere in the conversation itself: no running row stands in
+  its answer's place, and nothing of the round's receipt, progress, state, last call or instruction pipeline stands
   as a line of the conversation. The agent answering it stands in the room's typing picture (「Presence and
   typing」) as a writer among the people typing there, under the name and face its answer will wear in that room,
   and the picture says 입력 중… like any writer's. A room two agents answer at once stands both of them there,
   each with its own name and face. The answer arrives and stands as an ordinary message in its bubble when it is
   sent.
-  - **The agent's name and face are the ones its answer wears.** The receiver names the speaker on every turn
-    and on the turn its picture holds (the receiver's `docs/api.md`, 「Events and the live board」). A speaker
+  - **The agent's name and face are the ones its answer wears.** The receiver names the speaker on every round
+    and on the round its picture holds (the receiver's `docs/api.md`, 「Events and the live board」). A speaker
     whose name is the receiver's default answerer's — which the agent list carries beside its agents, read from
     the receiver's default answerer setting, the deployment's chat agent standing for it before the list has
     arrived — wears the name and face the chat agent's own answer in that room wears; a speaker of any other
-    name wears its own. A turn whose speaker is absent or null is the default answerer's. The name is the
+    name wears its own. A round whose speaker is absent or null is the default answerer's. The name is the
     agent's label in the `agents` table, never the registration name the event carries: each supervisor's from
     its own row, the default answerer's from the row of the session answering every room, falling back — the
     default answerer to the language pack's word for the chat agent, any other to its registration name — only
     before the catalogue has arrived.
   - **Nothing of the answer stands before it is sent.** A text holding one of the instruction pipeline's answer
     marks (the receiver's `docs/instruction.md`), such as `<<SEND>>`, `<<SKIP: …>>`, `<<WAIT>>` or `<<REFUSE>>`,
-    is a draft of the turn's message: it may still change, and the message appears only as the message sent. Such
+    is a draft of the round's message: it may still change, and the message appears only as the message sent. Such
     a text is drawn nowhere, whole and never with its mark cut off, since what would remain is the draft itself.
     The console holds to this whatever a unit's picture or log carries.
-  - **The room's running turns are the receiver's picture's.** The tab keeps one record of every room's running
-    turns, moved by the same notices and pictures whichever room is on screen, and a room's screen reads its
-    turns out of that record. A screen opened or reloaded mid-turn, or a stream that broke and resumed, reads the
-    picture the stream opens with, which carries which room has been answering what since when; a turn whose
-    ending the stream has already told is no running turn and stands no typist, though the picture holds it
+  - **The room's running rounds are the receiver's picture's.** The tab keeps one record of every room's running
+    rounds, moved by the same notices and pictures whichever room is on screen, and a room's screen reads its
+    rounds out of that record. A screen opened or reloaded mid-round, or a stream that broke and resumed, reads the
+    picture the stream opens with, which carries which room has been answering what since when; a round whose
+    ending the stream has already told is no running round and stands no typist, though the picture holds it
     until its round lets go of the room.
   A verdict attaches
-  to the message the turn read before the archive is re-read. A turn ended with no answer shows its reason briefly and
+  to the message the round read before the archive is re-read. A round ended with no answer shows its reason briefly and
   disappears — when it waited expecting more words, when the run failed, when the agency's restart or the rest
   cut it, saying it was cut and is carried on rather than that it failed, when somebody stopped it. The reason
-  names the agent whose turn it was, by the same name the agent wears in the room's typing picture, so a
-  supervisor's failed turn says that supervisor failed. That reason is not a bubble but a line standing centred
+  names the agent whose round it was, by the same name the agent wears in the room's typing picture, so a
+  supervisor's failed round says that supervisor failed. That reason is not a bubble but a line standing centred
   like a date mark, with no photo, so the agent does not appear to have said what it did not. It stands at the
   conversation's foot.
-- **A turn that passed without a word leaves nothing in any room,** no line under a message and no word at the
+- **A round that passed without a word leaves nothing in any room,** no line under a message and no word at the
   conversation's foot. Its judgement of the stage `skipped` stays on the message it read, as a record.
 - **A system notice stands as a system line, not a bubble.** A line the service says as itself rather than in an
   agent's voice — its stop for a deployment or a restart (the receiver's `docs/voiced-notices.md`, 「System
@@ -6193,22 +6193,22 @@ Four bounds keep it from growing forever.
     (`docs/boundary.md`, 「Fixed lines」), so a line a chat service handed over reads in the console's words rather
     than the plain sentence the service wrote beside it, and a reply quoting the line quotes those words. Where the pack
     holds no sentence for the code, or the server does not answer, the words the message was kept with stand.
-- **The listening row** — in a group room, while the chat agent's window there is open and no turn of its is
+- **The listening row** — in a group room, while the chat agent's window there is open and no round of its is
   running, a separate row stands at the conversation's foot as four plain lines: its name, at its head wherever
   the row opens a run of its own as on any row; "채팅 활성화"; "〈이름〉가 듣는 중"; and "앞으로 2:41 동안". So
-  the room reads it as present for the whole conversation rather than coming and going with every turn, and reads
+  the room reads it as present for the whole conversation rather than coming and going with every round, and reads
   how long the conversation still has before it stops listening. No badge or mark stands among them.
   - **The time left counts down by the second,** in minutes and seconds as a timer reads them, its figures tabular
     and turning as every changing number does (「Motion」). It is counted from what the console last answered,
     so each read that finds the window moved on — a call or an answer restarting it — sets it again at once.
     It stands alone on the row's last line, which never wraps onto a second one, so the row keeps its height.
-  - **It is hidden while the chat agent's turn runs.** The running turn is shown in the typing picture (「지금
-    하는 일」), so the listening row stands nothing of the chat agent's own while its turn runs, and returns
-    under the answer once that turn ends with the window still open. It is a row of its own, not the turn's.
+  - **It is hidden while the chat agent's round runs.** The running round is shown in the typing picture (「지금
+    하는 일」), so the listening row stands nothing of the chat agent's own while its round runs, and returns
+    under the answer once that round ends with the window still open. It is a row of its own, not the round's.
   - **The window is the receiver's,** as the receiver and the conversation write it for the chat agent's own agent
     (the receiver's `docs/wake.md`, 「The names and the window」), read through its
     `GET /console/rooms/{chat}/window`. The room asks the console how long it has left when it
-    opens, again on each thing in the room that may move it — a message filed or queued, a turn beginning or
+    opens, again on each thing in the room that may move it — a message filed or queued, a round beginning or
     ending, the window itself written or closed (`window-closed`), early or by its time — and once more as that
     time runs out, so the row goes when the window closes and never on a guess of the screen's. The countdown only reads that answer down between reads and
     never closes anything itself.
@@ -6217,7 +6217,7 @@ Four bounds keep it from growing forever.
     owner's chat from its own answer, or from the bot's health answer where its own has none; a room it cannot tell
     stands as the owner's chat does.
 - **The window's time left stands in the top bar.** While the chat agent's window in a group room is open, the
-  room's top bar carries how long it has left, last after the room's name, its menu, 진행 중 and the pinned button, whether a turn
+  room's top bar carries how long it has left, last after the room's name, its menu, 진행 중 and the pinned button, whether a round
   is running or the listening row stands, so how long the conversation still has is read without going to the room's end. It is
   a listening mark and the time left as a timer reads it, counting down by the second in tabular figures that turn
   as every changing number does, and its tooltip and the name a screen reader hears say that the chat agent
@@ -6339,7 +6339,7 @@ Four bounds keep it from growing forever.
   - the tool host's asynchronous calls that stand running with their wake for this room (the tool host's
     `GET /uses`, read on its console face for the reader who keeps the list, their user in `Owner-Key`): a watch an
     agent set, a reminder, a call still running;
-  - the background work a supervisor's program still runs for this room after the turn that launched it, a
+  - the background work a supervisor's program still runs for this room after the send that launched it, a
     subagent or workflow, or a shell command or other long command (the agency's `GET /background-work`, by the room);
   - the jobs launched from this room that are still under way, starting, running or under review (the agency's
     `GET /jobs`, by the room and running).
@@ -6368,7 +6368,7 @@ Four bounds keep it from growing forever.
   row says them (`data-background-wait`). It is told from a job at work by its mark and not by colour alone. The list
   reads itself again as the agency says a job of the room started, changed or ended, so the wait comes and goes on its
   line with no reload.
-  Background work's note is the description it was launched with, and its start the turn's end that launched it, as
+  Background work's note is the description it was launched with, and its start the send's end that launched it, as
   the agency writes its launch down; a shell command launched with no description stands its command as its note. A
   job's note is its item, `#{number}` with the item's title, where the reader may open that item on the TODO panel
   (the administrator, a reader of the live section, or a member whose own supervisor filed it); for anyone else the
@@ -6384,7 +6384,7 @@ Four bounds keep it from growing forever.
     never by ending a process from the console: a shell command on a local place ends alone, while a subagent or any
     other kind ends only with the supervisor's program, which ends every background task of that supervisor with it,
     in every room, so its question says so before it is asked through. The agency refuses that end while the
-    supervisor carries a turn (`turn-working`), said in the pack's sentence for it. Once it ends, a notice says what
+    supervisor carries a run (`run-working`), said in the pack's sentence for it. Once it ends, a notice says what
     ended, naming the other tasks the program took with it.
   - **출력 보기**, on background work alone, opens what it wrote (the agency's `GET /background-work/{task}/output`): its
     last lines, in a fixed-width face, standing at the newest of them, in a dialog of their own, which on a narrow
@@ -6400,7 +6400,7 @@ Four bounds keep it from growing forever.
   watch that held, a reminder whose moment came or a job that ended leaves the list without a reload. For the
   administrator, whose stream carries the agency's events, it is read again too as the agency says background work of
   this room began or ended (`background-work.created`, `background-work.ended`), so a subagent stands from the end of
-  the turn that launched it and leaves the list as it ends, whatever ended it; a member's stream carries none of the
+  the send that launched it and leaves the list as it ends, whatever ended it; a member's stream carries none of the
   agency's events, so for anyone else who governs the room those wait on the minute's read and the list's opening. How
   it ended is the supervisor's to tell the room, in the answer its end wakes. A line
   that comes or goes while the list stands open unfolds or folds where it stands, the others closing up, and the
@@ -6429,7 +6429,7 @@ Four bounds keep it from growing forever.
   typed into its box are said in that private room as the room screen says them. What arrives there while the
   panel stands open is read again as it comes.
 - **Nothing said in the panel reaches the room it was opened from or its minutes:** it stands in the private room
-  alone, where the BMO reads the reader's own thread of that room as every turn there does. A reader with no BMO of their
+  alone, where the BMO reads the reader's own thread of that room as every round there does. A reader with no BMO of their
   own, or one that answers no room alone, is told so in the panel.
 
 #### 대화상대
@@ -7163,9 +7163,9 @@ Four bounds keep it from growing forever.
   1. **Job 로그** on a line a job is running for, or one whose job has ended and whose commit is still on its way
      live — both read off the row's place, which names the job under way where a job's place is what was answered,
      and is the close's own place while its commits wait to go live — that job's log and nothing else: the lines that
-     job left, all of its turns, opened at once over the panel and followed where the job still goes, in the same log dialog a room's run line opens. It is opened
+     job left, all of its sends, opened at once over the panel and followed where the job still goes, in the same log dialog a room's run line opens. It is opened
      **at the job, by its number** — not at a run name, a checkout or an agent the screen happens to stand under —
-     so a job whose turn has published no run row, and a job whose turns were worked at by more than one seat, open
+     so a job whose send has published no run row, and a job whose sends were worked at by more than one seat, open
      as whole as any other (「Where the log comes from」). It opens on the job's newest lines alone, as many as fill a
      screen (`AGENT_LOG_OPENING_SIZE`), stood at their end at once, however long the job has gone: its older lines
      are read a page at a time as the reader scrolls up, and its newer ones as they come. Only that job's lines
@@ -7268,7 +7268,7 @@ Four bounds keep it from growing forever.
     - **진행** always stands, right after 결과, its label carrying the same badge of times sent back as the line. It
       holds, in this order, the item's **보류 사유** reports, the newest first, each drawn as 결과 draws a report,
       the item's **작업 단계**, its **Job 기록**, the question its job waits on, the 병합 card, what each of its
-      questions became, and every entry of the item's 보고 턴, the newest first
+      questions became, and every entry of the item's 보고, the newest first
       (bmo-job's `docs/api.md`, 「Reviews」): the worker's 보고, the chat agent's 질의 and the worker's 답변, 반려
       with its reason, 바로잡기 with the examiner's own words for what was written, 통과 with the check it passed, 오너
       보고 and 오너 결정, 수락 and 검수 시작, each headed by its kind, its stage (or 최종 보고 for the work whole) and
@@ -7321,7 +7321,7 @@ Four bounds keep it from growing forever.
         the order nowhere of its own.
       The owner's approval comment stands at the end of this group, and after it **추가 지시**, the words added to the
       item, each with who said it and when, a 지우기 that takes one back, and the box 지시 사항 that adds one. A note
-      is carried to the job working on the item as words added to the turn it stands in, and it widens no step of the
+      is carried to the job working on the item as words added to the send it works now, and it widens no step of the
       plan that job runs in and leaves the stage under way as it is (the agency's `docs/api.md`, 「Words and notes for
       a running job」); what moves an item's own words or its plan is a rewrite, made where the work is ordered and
       not from this screen (bmo-job's `docs/api.md`, 「Its three texts」).
@@ -7361,7 +7361,7 @@ Four bounds keep it from growing forever.
   - **The original, and its translation in its place.** A text a worker or a job wrote is read in the language it
     was written in or in the reader's own, one at a time in the same place: each of an item's three texts, the brief of an
     item raised before them and each change to it, the
-    running work order's purpose and instruction, each report, each entry of the item's 보고 턴 — a report, a
+    running work order's purpose and instruction, each report, each entry of the item's 보고 — a report, a
     question, an answer, a rejection, a pass —, a co-work task's work order and result, the room's situation
     note and the note each call waiting in a room's 진행 중 was set
     with. A question card waiting for the owner is not among them: the supervisor puts it to him in his language and
@@ -7412,9 +7412,9 @@ Four bounds keep it from growing forever.
       of says that some parts stand in the original.
   - **Right: 의논 and 제어** — the talk about the item and what the owner does to it.
     - **의논** is the place for a talk with the chat agent about the item (「Talking about an item」 below). The talk takes the tab's
-      whole height and the words box, the room's own box, attaches to the tab's bottom edge — with no turns yet, while they load
+      whole height and the words box, the room's own box, attaches to the tab's bottom edge — with no messages yet, while they load
       and when they fail alike, the empty place above it takes the height; the talk drops to its end when a new word comes. The
-      turns scroll on their own, and the column around them does not scroll.
+      messages scroll on their own, and the column around them does not scroll.
     - **제어** is approval/order/hold/stop/notices/discard. On an approval-awaiting line their first act is approve or discard, so those
       buttons are at the top, under the item's assignment alone where the dialog is too narrow for two columns and the
       head carries only its approval line. It carries nothing about an unfinished-item, which is written about where it is read. A
@@ -7431,7 +7431,7 @@ Four bounds keep it from growing forever.
     phone's width rather than scrolling the last of them out of sight. The head, that row and the tab shown stand in
     the one scroll, so the head scrolls away with the reading and the tab shown takes the whole height under the row:
     the row holds to the top of the sheet or the modal once it reaches it, and stays there however far the tab is
-    read. 의논 takes exactly that height, its turns scrolling above its box as a room's do, so once the head has
+    read. 의논 takes exactly that height, its messages scrolling above its box as a room's do, so once the head has
     scrolled away the talk fills the sheet under the row.
   - Opening an item selects the row's first tab — **결과** where the item carries one, **진행** otherwise — in the
     left column and in the single row each, and the right column opens on **의논**. The reports are read as the item
@@ -7459,12 +7459,12 @@ Four bounds keep it from growing forever.
   - **A stage the work has not come to has no log**, and the dialog says so: **아직 시작 전 · 로그 없음** stands where
     the log would stand, and the head holds no job line over it, since no job has carried the stage. A stage the work
     came to long ago and that was later sent back keeps the part it left in the job it ran in then.
-  - A builder turn's result, which is JSON the bot reads, is laid out to read: a plan as its steps and their tasks —
+  - A builder send's result, which is JSON the bot reads, is laid out to read: a plan as its steps and their tasks —
     title, role, model and instruction — a list of things to build as its tasks, and any other JSON as its fields. The
     text as it was written stands whole under 원문, never folded. The JSON the bot reads is not changed.
   - A co-worker writes in English (bmo-job's `docs/work-orders.md`, 「Reading a co-worker's English on the console」),
     so the task's work order and its result each stand in the original with the translation a press away (「The
-    original, and its translation in its place」). A builder turn's result is laid out from the original and its fields are not
+    original, and its translation in its place」). A builder send's result is laid out from the original and its fields are not
     translated: what it holds is the bot's to read, and 원문 under it is the text as written.
   - The verbs the task's state takes — 지시 수정, 건너뛰기, 되돌리기, 다시 실행 — stand in the foot at its right end. What a
     verb asks for before it is sent stands at the end of the body, and the foot then holds 취소 and the verb's own button.
@@ -7535,9 +7535,9 @@ Four bounds keep it from growing forever.
     item with an unfinished job line, so the pin, the 진행 중 filter and its badge never disagree about a line. Each line has a number, title and state;
     under the title stand the lines the row says in words, and its chips — the state, the model, the worker and every other tag —
     stand last, at the row's foot,
-    and an item nobody has taken yet is **대기**, as is an item whose job waits for its turn — for its agent's seat, a
+    and an item nobody has taken yet is **대기**, as is an item whose job waits for its send — for its agent's seat, a
     road or a card, which the agency's job names as its `heldFor` (its `docs/api.md`, 「assignments and jobs」),
-    whether before its first turn or before a turn its review asks for — since nothing works on it meanwhile; an item whose job is launching its worker is **시작 중**,
+    whether before its first send or before a send its review asks for — since nothing works on it meanwhile; an item whose job is launching its worker is **시작 중**,
     one its job is working, or whose job is `reviewing` — its report awaiting its orderer's move, the job keeping its
     agent's seat (the agency's `docs/job-review.md`) — **진행 중**, a work-order-stopped item **멈춤**. An item leased
     with no job of the agency's starting, running or reviewing for it is **대기**: a launch leases its item in bmo-job
@@ -7675,9 +7675,9 @@ Four bounds keep it from growing forever.
     under way turns a mark of its own, so a job waiting on something is told from a job at work by its mark and not by
     colour alone, and the hourglass stays the wait the job marked for itself two lines down. The line is 「<그 기다림의 말> · <그 것의 이름> · <시작 시각>부터 · <기다린 시간>」. The first part is the
     console's own word for each of the ten kinds the agency names: its own background work left running, the shell
-    commands its turn holds open, an answer owed it (and, where it gave its checkout up while that answer waits, that
+    commands its send holds open, an answer owed it (and, where it gave its checkout up while that answer waits, that
     beside it), a seat, a road, a card, a supply, its work order, a checkout, and a review (a report standing before its
-    supervisor for a check, said 감독관 검토를 기다리는 중 with the supervisor's name; the turn a review owes where no check
+    supervisor for a check, said 감독관 검토를 기다리는 중 with the supervisor's name; the send a review owes where no check
     stands, the merge or the live check; and, where the job gave its checkout up, that beside it). A job whose rejected
     work waits for the seat of its rework says that seat and the moment it began, never 검토 중. The name is the one thing
     that kind carries: the agent whose seat, the repository whose checkout, the card service, the supervisor whose review,
@@ -7686,7 +7686,7 @@ Four bounds keep it from growing forever.
     is counted from it, in the shortest true figure: seconds under a minute, whole minutes after. The line wraps inside the row at its spaces alone, so a figure is never parted from its unit
     and a word never cut in two; a token too long for the row still breaks where it must. A command is no wait until the agency says it is one: a short command is a step of the work
     going on, and the agency tells one only once the oldest of them has stood as long as its
-    `policy/machine-turn.toml` `command_wait_seconds` asks, so a job running a quick check keeps saying 진행 중 with no
+    `policy/resting.toml` `command_wait_seconds` asks, so a job running a quick check keeps saying 진행 중 with no
     line under it. The words are `todo.label.job_wait_*`, made by the one shared reading `#shared/job-wait` that the
     item's page and an agent's row read the same way; the line is `data-item-job-wait`. It stands before the job's own
     marked wait below, moves on the panel's clock with no reload, and is searched like every other word on the row. In
@@ -7802,7 +7802,7 @@ Four bounds keep it from growing forever.
   병합 중, 결과 보고 중 and 배포 확인 중 are the console's primary, the job's own work going on; 배포 대기 and 검토 중 are its info,
   work already past the queue's hands; 배포 중 is its secondary, a deployment carrying the commit. The warning colour asks
   somebody something: 결재 대기 waits on the owner, 중지됨 waits on a work order that stopped, a line winding down into a hold
-  waits on its run ending, and the two waits before a turn goes out (에이전트 대기, 모델 대기) wait on a seat or an engine the
+  waits on its run ending, and the two waits before a send goes out (에이전트 대기, 모델 대기) wait on a seat or an engine the
   queue cannot settle. Each of them wears a mark of its own beside the colour. And **a completed line reads at the same
   brightness as others**, a record of what was done, not to be dimmed.
 - **The state tabs and the filter narrow the groups together.** The tabs under the search pick a state — 전체, 대기,
@@ -7957,17 +7957,17 @@ Four bounds keep it from growing forever.
   again closes it; while the talk stands open the button loses its outline and its icon is filled. The owner asks there in his own words what the question means,
   what each choice would lead to and what the job recommends and why, and the job that asked answers — the run that stands waiting
   on the question is handed his words, answers, and waits on the same question again (bmo-job's `docs/cli.md`, 「`bmo-job job ask`」,
-  its `--talk`). Each turn stands with who said it: the job by its number, and the owner by his name.
+  its `--talk`). Each message stands with who said it: the job by its number, and the owner by his name.
   - The talk is the question's own replies that settle nothing, kept by bmo-job with the question, so reopening the question, the
-    window or the screen shows every earlier turn, and a talk the owner had in his chat stands there too.
+    window or the screen shows every earlier message, and a talk the owner had in his chat stands there too.
   - A word sent here stops the question's timer as a word in the chat does, and leaves the question open: answering stays the choices
     and the send button under the talk, a separate and deliberate press, possible once the talk has made the question clear. A job
     that puts the question again in other words or with other choices in its answer changes the card at once.
-  - While the job is writing its answer the talk says so under its last turn; until the job has been handed the owner's words it
+  - While the job is writing its answer the talk says so under its last message; until the job has been handed the owner's words it
     says the job has not read them yet — a job busy elsewhere, or no run waiting on the question at all, never reads them, and the
     line says no more than that. A word that could not be sent says so in the error colour and stays in the box.
   - The talk is read when it opens and again on bmo-job's notice that a reply or a question moved; its first read stands as a
-    skeleton of two turns.
+    skeleton of two messages.
 - **A job standing on a question says so where the owner looks, and is answered there.** An item one of whose
   questions is put to a person and not yet settled, open or stopped, is waiting on his answer, and says so with one
   chip in the warning colour, 답변 대기: on its row in the TODO panel, in the row's chips beside its state and never on
@@ -8076,8 +8076,7 @@ Four bounds keep it from growing forever.
   word is appended by the box below. A condition coming to mind an hour after work started always happens. A word written here goes
   to the chat agent, which is the one that judges it: the item's own words and the steps its work has not begun move by a
   rewrite the chat agent files, and a stage under way is stopped only where the new words make that stage wrong (the agency's
-  `docs/api.md`, 「assignments and jobs」). The job working on the item hears the word itself too, as words added to the turn it
-  stands in, with what it does not do said beside it — it widens no step of the plan the job runs in, and the stage under way
+  `docs/api.md`, 「assignments and jobs」). The job working on the item hears the word itself too, as words added to the send it works now, with what it does not do said beside it — it widens no step of the plan the job runs in, and the stage under way
   stands as it is (the agency's `docs/api.md`, 「Words and notes for a running job」). An appended word is one line and
   is never rewritten, and who appended it when stands per line. How many stands in the box header. A completed item stands no box. A word
   appended to work nobody will take again reaches nobody, and if there is something to say to such an item, reopen it and append. Writing
@@ -8094,14 +8093,14 @@ Four bounds keep it from growing forever.
 - The word-appending box stands right above the talk place because both are where they write on an open line, and above because a word
   written here attaches to the item as their words as is, while the talk is the place for a conversation with the chat agent about the item. It stands off the words
   above it by the gap this modal keeps between its own sections rather than the one it keeps between two words said, or the place one more
-  word is written into reads as one more word already said. The talk's own box stands off its turns the same way, for the same reason.
+  word is written into reads as one more word already said. The talk's own box stands off its messages the same way, for the same reason.
 - **Talking about an item.** Opening a line opens that item's talk place, 의논, on every item whatever its state. The talk
   is the owner's private chat with the chat agent about the item, kept by the console, since bmo-job keeps no talk of an
   item: the console's own `todo_talk` (`docs/accounts.md`, 「The tables」) holds the owner's words as soon as they are
   sent and the chat agent's answer when it comes, by the item's number. A word is handed to the receiver's talk with an
-  `item` topic, the item's number, title and state, and the turns said before it, and the chat agent reads the item
-  itself with its TODO verb; one turn of an item's talk is answered at a time, a word sent while the last is answered
-  is refused by its own sentence, and while one is answered the talk reads as answering. A turn that comes back with
+  `item` topic, the item's number, title and state, and the messages said before it, and the chat agent reads the item
+  itself with its TODO verb; one message of an item's talk is answered at a time, a word sent while the last is answered
+  is refused by its own sentence, and while one is answered the talk reads as answering. A message that comes back with
   nothing leaves the reason under the talk, the words the document talk uses for it. Every tab of a reader of the live
   section hears the talk move, by the console's own `todo-talk` word; a stream of anyone else carries none of it. Whoever
   writes the live section talks, as the route scope judges, and anyone else is refused before anything is written; an empty box sends nothing, and a word past the talk's length is refused by its own sentence. The chat agent rewrites no item from here, and
@@ -8286,9 +8285,9 @@ Four bounds keep it from growing forever.
   and once more when it ends: how many ran it, their time, and of the latest job its
   start and end as its record holds them, its tool calls and tokens as its line counts them, and, from its own lines,
   the road it answered on and the plan it laid out. The read goes on to the runs every one of those jobs left, asked
-  of the ledger by their names, and sums them by the stage each turn worked into the figures the **작업 단계** stepper
+  of the ledger by their names, and sums them by the stage each send worked into the figures the **작업 단계** stepper
   stands (「The progress stepper」): what each stage and the whole worked,
-  called and spent, with the turn going now counted to the reading. The latest job is the one of the item that started last, picked
+  called and spent, with the send going now counted to the reading. The latest job is the one of the item that started last, picked
   from the item's own jobs, never from the worker's other work. The time of every job that carried this item summed stands at the top,
   and an item run twice or more attaches how many times beside it. A failed attempt is time the item paid so it is summed too, and a still-running job is
   counted as none — while running, one line attaches which run is going. An item with no job run stands one line that no job has run yet, and an item run
@@ -8436,7 +8435,7 @@ the screen, the screen's whole width on a phone, opened to every signed-in perso
   test that passes on a provider's road also puts their own BMO, their first own supervisor, onto that provider where
   it stands on another — the provider's first model, at medium effort with no advisor, a provider that takes no
   medium effort keeping its own — so the road they chose and connected is the one their BMO answers on from its
-  first turn; a local AI, a test that fails and the administrator's own test move no supervisor.
+  first send; a local AI, a test that fails and the administrator's own test move no supervisor.
 - **기기** stands where the person's machine is not attached (`GET /api/me/machine`): the desktop app's way of the join
   page — the download, the console's address for the app, and signing in on the app, which connects the PC
   (「Access」) — and it asks every few seconds whether the machine has attached (`POST /api/me/machine/proof`), 다음
@@ -8877,7 +8876,7 @@ account the reader's user is, so a reader reaches their own apps alone.
   saying the earlier versions cannot be read, and every 이전 버전으로 off.
 - **None says 개인 앱 없음.** The rows keep their place with a skeleton while they are first read; a read that failed says
   its reason with 새로고침, and a change refused says its reason under the list, the rows read again.
-- **A change reaches the reader's BMO from its next turn,** as the tool host reads the registry again.
+- **A change reaches the reader's BMO from its next send,** as the tool host reads the registry again.
 
 #### 내 스킬
 
@@ -9474,7 +9473,7 @@ account's rooms or agents (「Access」).
     room or 그룹, and its message count. A row opens the room's screen, read as the administrator reads any room not
     his own: read-only in a private room, and nothing he reads there reaches its people.
   - **세션:** the sessions of those agents, as the agency answers them, one row each with the agent, the room it
-    serves or its scope, its road and how much context it held at its last turn.
+    serves or its scope, its road and how much context it held at its last send.
   - **최근 활동:** the person's last twenty runs, those of the agents filed under their account as the agency's run
     ledger holds them, the newest first, one row each with when it began, the agent, the room it ran for or, where it
     ran for none, the run's own name — never the ledger's row name, which stands the checkout before it — how long
@@ -9677,7 +9676,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 - **A person's own BMO and its private room are titled by the name people read the person by,** their person's
   name, else their login: the BMO's label is that name with the name the BMO's profile stands with, `{name}의 BMO`
   where nothing else stands (「A person's BMO profile on the agency and the receiver」), and the room's title the name
-  alone, each in the language pack's words (WORDING.md). The room's title is the receiver's, which the agent's turns
+  alone, each in the language pack's words (WORDING.md). The room's title is the receiver's, which the agent's rounds
   read; the console names the room by its agent (「Profile photos」). The titles follow the name: as the account is made
   ready, at every sign-in, and as the person's name is saved on 계정's 프로필, the console's server sets the BMO's
   label through the agency and the room's title through the receiver wherever either still stands as a title the
@@ -9856,7 +9855,7 @@ it, are the account service's word.
   에이전트를 설정할 권한이 없습니다. Each group reads on its own, keeps its place with a skeleton while it is first read
   and says its reason with 새로고침 where its read failed, and a refusal of a choice is said under its group, the
   choice going back to what stands.
-- **A change reaches the agents at once:** the instructions and the persona at each person's next turn, what the people
+- **A change reaches the agents at once:** the instructions and the persona at each person's next send, what the people
   may change at their next change; the declarations are what each person's 내 에이전트 reads as received from then on,
   and what a new account is given as it is made ready, and a change of a declaration its people may not change is laid
   on every agent given of it.
@@ -10030,7 +10029,7 @@ by the agency for them; the console decides none of it.
   withholds it for a unit and for each person below it with that unit's 저장소 관리 (「System and organisation」, the
   agents tab).
 - **A change reaches the agents at once:** a road and a switch at the agent's next run, instructions at each agent's next
-  turn, an attached skill or MCP server at the agent's next turn. A read that failed says its reason with 새로고침, and a refused act is said under the list, which is read again.
+  send, an attached skill or MCP server at the agent's next send. A read that failed says its reason with 새로고침, and a refused act is said under the list, which is read again.
 
 #### 앱·도구·스킬
 
@@ -10117,9 +10116,9 @@ through routes of the same set naming the platform in the unit's place, the admi
 - **긴급 회수 turns the app off everywhere at once:** the platform's link of its on holds 끔 and a lock, so every
   company, unit and person under it is off whatever they said, and any platform rule turning it on for someone is
   taken away. A screen of it meets 403 `app-off` at its next relayed call and leaves every reader's list at their next
-  read of the screens, and a session's issuer withholds its tools from the next turn on. What companies, units and
+  read of the screens, and a session's issuer withholds its tools from the next send on. What companies, units and
   people said below stays kept and unread, so lifting the recall finds it as it was. Taking a tool out of the tool
-  host at once, mid-turn, stays the tool host's own `take` (bmo-pocket's `docs/registry.md`).
+  host at once, mid-send, stays the tool host's own `take` (bmo-pocket's `docs/registry.md`).
   - **It is asked first as a step the row grows** (「Messages」), marked on its leading edge in the error colour:
     `<app> 앱을 모든 곳에서 끌까요?`, then what it does — off for every company and person at once, nobody turning it
     back on until the recall is lifted, and their own settings coming back then — and 취소 and then 회수, the way
@@ -10645,9 +10644,9 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   plain secret name, a path or another space's address refused by the relay — and a provider the reader already carries a key for, or one the
   gateways serve none of, is refused in the dialog. The names are read apart from the rest of the tab: where that read
   fails its reason stands in the secret's place with 새로고침, and the form offers no name until it answers.
-- **A login signed in or a key added carries the reader's own BMO onto its provider where its road takes no turn
+- **A login signed in or a key added carries the reader's own BMO onto its provider where its road takes no send
   now.** Once 로그인 완료 is taken or a key added, the console's server asks the agency whether the reader's own BMO,
-  their first own supervisor, can take a turn on its road now (`GET /supervisors/{supervisorName}/road`). Where it
+  their first own supervisor, can take a send on its road now (`GET /supervisors/{supervisorName}/road`). Where it
   cannot, as a BMO born on a road the reader supplies nothing for cannot, it is put onto the provider the new source
   serves, Claude Code for a login and the key's road for a key, at that provider's first model, medium effort and no
   advisor, a provider that takes no medium effort keeping its own, as the start guide's test puts it (「The start
@@ -11333,7 +11332,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
 - **Every place the console shows a TODO item by its number alone names it in a tooltip:** the
   number and title, then the worker it names and where it stands, in the TODO panel's own words for
   that (진행 중, 대기, 보류 and the rest). That covers a run's item in a room's
-  running lines and on an agent's job line, the turn waiting on an item's Job for its engine, the machine's memory holders, the
+  running lines and on an agent's job line, the send waiting on an item's Job for its engine, the machine's memory holders, the
   item a question belongs to, a memory's item, the items a code review filed, a just-raised item's
   link in the TODO panel and an item number linked in a room message's words. A place that already
   shows the whole title beside the number, wrapping it rather than cutting it, carries none.
@@ -11558,7 +11557,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
   therefore no notification: one rung as the item closed would carry the worker's English before the chat agent had said
   anything.
 - **A room message is caught where every room's words reach the stream,** not agent by agent. The bot's stream says
-  `sent` for an answer a turn filed and `message` for any row written in a room, whoever wrote it — any supervisor,
+  `sent` for an answer a round filed and `message` for any row written in a room, whoever wrote it — any supervisor,
   a job's report, a script's send. The console reads the row each names and rings only where an agent filed it, by
   the same test the room screen uses to stand a row as an agent's, so an agent added later rings with nothing changed
   here. A person's own words never ring, and neither does a voice message: it speaks a line that rang on its own.
@@ -11576,8 +11575,8 @@ so a reader sees and does what their own account may alone, and the agency's wor
 - **The rooms open are also told to the account service.** The same report carries the visible rooms to the
   account service's `PUT /watching`, which keeps them for two minutes; the receiver reads `GET /watching` as it
   starts and serves each open room's unread lines to the chat agent, one room at a time and in room order. A room
-  whose window closes before its turn waits, and a line already served is not served again. The agent never asks
-  for this; the serving path hands the turn.
+  whose window closes before its round waits, and a line already served is not served again. The agent never asks
+  for this; the serving path hands the round.
 
 - **One room's messages are bundled.** What a room says is gathered for a couple of seconds and sent as one
   notification, so an answer filed in several parts rings once. Every notification of a room carries that room's tag,
@@ -11771,7 +11770,7 @@ in a table.
   the administrator and the account itself included, whichever source the receiver gathered it from. Until this
   server has read the switches, every account's presence is handed that way.
 - **The reader's own typing and presence are drawn nowhere for them,** and neither is the room's answerer's typing
-  mark: a turn running in the room stands in the typing picture under the answering agent's name and face
+  mark: a round running in the room stands in the typing picture under the answering agent's name and face
   (「Room screen」).
 
 ### The switch
@@ -11799,7 +11798,7 @@ in a table.
 - **The room's 대화상대:** each member's face carries the same dot, and the line under their name says their presence
   in words, 온라인, 자리 비움 or 최근 접속 and the time since, before the status line their chat service read. The
   reader's own row says nothing of their own.
-- **The room's typing picture:** while somebody writes in the room or an agent answers a running turn there, a
+- **The room's typing picture:** while somebody writes in the room or an agent answers a running round there, a
   small picture floats over the foot of the conversation the way the briefing's player does (「Messages」, the
   briefing's player), on the same dark surface that player wears. It is the one place the room screen tells who
   writes: the input bar carries no line of its own, and no running row stands in the conversation.
@@ -11820,7 +11819,7 @@ in a table.
   - **Every writer is named,** in a tooltip on the picture and in its accessible name, the whole list of names
     before 입력 중…, the count included in neither. A screen reader hears the same words from a status line that
     stands whether or not anybody writes, so each change is announced.
-  - **Agents answering a turn stand in it as writers:** each running turn of the room stands under the agent's
+  - **Agents answering a round stand in it as writers:** each running round of the room stands under the agent's
     name and face its answer will wear (「지금 하는 일」), after the people writing there. A room two agents
     answer at once stands both, each with its own key, name and face. The receiver's typing mark for the room's
     answerer is not drawn on its own, since the running turns the bot's picture holds already say it. Agents do
@@ -11835,7 +11834,7 @@ in a table.
     box, at the leading gutter, where the lines of the others stand. The band takes its height only while the picture
     stands, from the moment a writer is drawn until the picture's fade out has ended, and the conversation's end
     stands above it, so the picture covers neither the box nor the newest line; a reader at the end stays at the end
-    as the band comes and goes. While nobody writes and no agent answers a turn, no room is kept for it, and the
+    as the band comes and goes. While nobody writes and no agent answers a round, no room is kept for it, and the
     conversation's end stands as far above the input bar as the picture's band allows.
     The band is a bar at the screen's foot to the briefing's player, which stands above it, so the two never
     overlap at any width. The picture is not dragged and leads nowhere: a pointer resting on it or a tap brings
@@ -12134,10 +12133,10 @@ reader (bmo-ui's `docs/console-bundles.md`, 「A bundle that differs per reader�
     a unit whose address is not set is not asked.
   - **Each reaches the tab under names of its own,** so nothing of one is read as another's: bmo-job's events as
     `job`, its numbers counted apart from the receiver's, each event naming its kind and what it carries; the
-    agency's turns going out and ending and its jobs starting, changing and ending as `agency`, with their kind
+    agency's sends going out and ending and its jobs starting, changing and ending as `agency`, with their kind
     beside what they carry. The tab reads bmo-job's item and queue moving as the TODO moving, a work order or task
     changing as that item's work order and an item's notes, reports and replies as that item's talk; and it reads
-    an agency turn as an agent's turn going out or ending, which the worker's job line reads back
+    an agency send as an agent's run going out or ending, which the worker's job line reads back
     on, and an agency job as work running, which the home screen, an agent's screen and the TODO read back
     on.
 - **A message's id.** The receiver numbers a message with a signed 64-bit integer, and a chat service may number its
@@ -12145,7 +12144,7 @@ reader (bmo-ui's `docs/console-bundles.md`, 「A bundle that differs per reader�
   numbered there. So the console carries every message id as the decimal digits the unit wrote, as a string, and
   never as a number, on the server and in the browser alike, and so does every id that names a message: the one a
   reply answers, the one a forward copies, the album a picture went out in, the line a voice briefing speaks and
-  the voice message it went out as, the message a judgement, a turn or a queued message stands under.
+  the voice message it went out as, the message a judgement, a round or a queued message stands under.
   - **Every answer naming a message is read from its digits.** The console's server reads each answer of the
     receiver's, the gate's and the voice engine's that names a message from its text, taking each such id as the
     digits the unit wrote, and passes it on as those digits: a page of a room, one message, a room's pins and
@@ -12223,7 +12222,7 @@ reader (bmo-ui's `docs/console-bundles.md`, 「A bundle that differs per reader�
 - **The cache siren does not ride the stream.** Its screen runs its own clock: the siren publishes no stream the
   console relays.
 - **An agent's log and its job line ride the agency's stream.** The console relays the agency's `GET /events` — its
-  turns, its runs and sessions created, changed or stopped, and its jobs — and an open log, a work view's job line
+  sends, its runs and sessions created, changed or stopped, and its jobs — and an open log, a work view's job line
   and its stepper read again the moment one of them concerns that agent. While the stream is down they read on their
   own clock. The agency announces no single line of a log and no tool call of a job, so while one of the agent's
   runs is going, or its job runs, that clock carries its lines and figures as well; a log whose runs have all ended,
@@ -12232,7 +12231,7 @@ reader (bmo-ui's `docs/console-bundles.md`, 「A bundle that differs per reader�
 
 ## What the stream costs a tab
 
-An administrator's tab hears the rooms he reads and the deployment's running. While rounds work, the receiver hands a picture of each running turn about
+An administrator's tab hears the rooms he reads and the deployment's running. While rounds work, the receiver hands a picture of each running round about
 once a second, often the same picture again, and bmo-job and the agency speak beside it; a tab that reopens is handed
 the minutes it missed at once. The console stays light under that whatever a unit sends.
 
@@ -12250,16 +12249,16 @@ the minutes it missed at once. The console stays light under that whatever a uni
   shape into a console holding about ninety rooms and a few hundred TODO lines, on a processor slowed to half its
   speed against the development console, and fails where the stream's tasks, a typed character or a room switch go
   past it.
-- **A picture saying again what the last one said moves nothing.** The tab's record of every room's turns (「Room
-  screen」, the line belonging to the room) compares a turn's new progress with what it holds and takes nothing from a
-  repeat; a live picture that leaves a room's turns as they were hands that room's screen nothing new.
-- **A turn's progress reaches the screens once a frame.** However many pictures arrive between two frames, the screens
+- **A picture saying again what the last one said moves nothing.** The tab's record of every room's rounds (「Room
+  screen」, the line belonging to the room) compares a round's new progress with what it holds and takes nothing from a
+  repeat; a live picture that leaves a room's rounds as they were hands that room's screen nothing new.
+- **A round's progress reaches the screens once a frame.** However many pictures arrive between two frames, the screens
   are handed the record once, on the next frame, and a tab the browser is not drawing hands them nothing until it is
-  looked at again. A turn beginning, ending or moving on to its next question is handed at once, with whatever
+  looked at again. A round beginning, ending or moving on to its next question is handed at once, with whatever
   progress came before it, so nothing is drawn out of order. A reopened stream's backlog is one such burst.
-- **A screen is handed only what it shows.** A room's screen reads its own room's turns, so another room's picture
-  draws nothing there. The sidebar reads which supervisors have a turn running, which a picture of progress does not
-  change. The home screen and an agent's page, which show every turn's progress, read the whole record once a frame.
+- **A screen is handed only what it shows.** A room's screen reads its own room's rounds, so another room's picture
+  draws nothing there. The sidebar reads which supervisors have a round running, which a picture of progress does not
+  change. The home screen and an agent's page, which show every round's progress, read the whole record once a frame.
 - **A word naming one row reads that row.** bmo-job names the item an item's change, a lease, a question or a reply
   is of, and the agency names the item a job works on: the TODO panel reads those items' lines alone and puts them in
   where they stand (the TODO panel's section). The board is read whole only on a word naming none, a burst holding
@@ -12727,7 +12726,7 @@ journalctl --user -u <unit> -f
   The buttons filter by state only and the phase condition the bot judges, so the screen holds no second rulebook. Reorder and recover
   an overwritten round are done by script only.
 - **The list is the procedure, one item to a step, with no section headings.** A step is one thing the
-  order did in turn: the plan, one stage of branches, the synthesis, one build task, the final turn, and an
+  order did in turn: the plan, one stage of branches, the synthesis, one build task, the final send, and an
   earlier round of a reopened order. Steps stand in the order they ran; a step not yet started stands after
   them in the order the plan put it. A stage of several branches is one item, not one line per branch — a
   stage of three votes standing as three lines made the list too long to read.
@@ -12766,8 +12765,8 @@ journalctl --user -u <unit> -f
   long the result, the height is the modal's and the inside scrolls.
 - Progress re-reads at once on the shared SSE's TODO event and corrects once on reconnect. No periodic query
   or warning while broken. Resuming a stopped state preserves successful tasks and proceeds from the failed
-  (bmo-job's `docs/work-orders.md`). A stopped work order the bot resumes itself in its turn, and the panel's resume
-  button resumes now without waiting the turn. A stopped work order's panel shows its place in the queue —
+  (bmo-job's `docs/work-orders.md`). A stopped work order the bot resumes itself on its own, and the panel's resume
+  button resumes now without waiting in line. A stopped work order's panel shows its place in the queue —
   whether its turn to resume, and if yielding, because of what — and the counted failure count in the same
   words as its line in the TODO panel. A finished work order is reopened where the intent, run instruction
   and builder model are edited, and a reopened work order's previous-round tasks stand under the draft as

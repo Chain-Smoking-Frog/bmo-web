@@ -12,7 +12,7 @@ import KO from "../fixtures/shared/translation.test.ko.json";
 
 // How a text is cut for the translator and put back together. What is pinned here is that nothing is
 // lost on the round trip — the parts joined with no translation at all are the text as it was — and
-// that a builder turn's JSON answer survives it as JSON, with the words a machine keys on untouched.
+// that a builder round's JSON answer survives it as JSON, with the words a machine keys on untouched.
 
 describe("the language of a text", () => {
   test("tells English from Korean by the letters outside code", () => {
@@ -87,7 +87,7 @@ const PLAN = JSON.stringify({
   ]
 });
 
-describe("cutting a builder turn's JSON answer", () => {
+describe("cutting a builder round's JSON answer", () => {
   test("takes the sentences inside it and leaves the words a machine keys on alone", () => {
     const cut = translationCut(PLAN);
 

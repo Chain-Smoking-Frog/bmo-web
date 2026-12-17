@@ -8,7 +8,7 @@ import type { Translate } from "#shared/wording";
 import type { LogPlace } from "./log";
 
 // How agent management's agents tab reads what each agent is doing now (docs/web.md, 「What each agent is doing now」):
-// a role's agent by every run let in on it, a supervisor by the rooms its turns run in, and nothing going as idle.
+// a role's agent by every run let in on it, a supervisor by the rooms its rounds run in, and nothing going as idle.
 
 // The width the state column stands at most at, cutting its line there; the whole of it is in the cell's tooltip.
 export const STATE_CEILING = 320;
@@ -31,20 +31,20 @@ export interface AgentDoing {
   since: number | null;
   // Where pressing the cell opens the log; null for the log's newest lines.
   place: LogPlace | null;
-  // The run this is, named as every screen names it, with its item and its agent beside it; none for a turn of a
+  // The run this is, named as every screen names it, with its item and its agent beside it; none for a round of a
   // supervisor's room, which is a room's own and not one run of work.
   identity: RunIdentity | null;
 }
 
-/** Every run let in on an agent of a role, the earliest first. An agent carries more than one where a job of its waits
- * in the machine's turn and it takes another meanwhile (the agency's `docs/role-agents.md`, 「When an agent is busy」). */
+/** Every run let in on an agent of a role, the earliest first. An agent carries more than one where a job of its rests
+ * and it takes another meanwhile (the agency's `docs/role-agents.md`, 「When an agent is busy」). */
 export function runsOfAgent(runs: readonly AgentRun[], agent: string): AgentRun[] {
   return runs
     .filter((run) => run.agent === agent)
     .sort((one, other) => (one.since ?? Number.MAX_SAFE_INTEGER) - (other.since ?? Number.MAX_SAFE_INTEGER));
 }
 
-/** Where a run opens its log: at its job, which is what the job's own lines carry and which reaches every turn of
+/** Where a run opens its log: at its job, which is what the job's own lines carry and which reaches every send of
  * it; else at the run the agency names, from its start; with no run named but a role session held, at the log's
  * newest lines, which is no place (null); with neither, at the moment the run took the slot; and at the newest
  * lines where even that is not known. */
@@ -59,7 +59,7 @@ export function runLogPlace(run: Pick<AgentRun, "job" | "log" | "session" | "sin
 }
 
 /** How one run is named wherever it stands: its run's name, with the item its job is a run of and the agent that
- * did the work beside it. A turn of a room is no run of work and is named by its room instead. */
+ * did the work beside it. A round of a room is no run of work and is named by its room instead. */
 export function runIdentityOf(run: AgentRun): RunIdentity | null {
   if (run.job === null) return null;
 
@@ -95,19 +95,19 @@ export function runDoing(t: Translate, run: AgentRun): AgentDoing {
   };
 }
 
-/** A supervisor's turn in one room: the room it runs in and when it began, in epoch seconds. */
-export interface SupervisorTurn {
+/** A supervisor's round in one room: the room it runs in and when it began, in epoch seconds. */
+export interface SupervisorRound {
   chatId: number;
   startedAt: number;
 }
 
-/** A supervisor at work: the answering word and the rooms its turns run in, opening its log at its earliest turn. */
-export function turnsDoing(t: Translate, turns: readonly SupervisorTurn[], roomName: (chatId: number) => string): AgentDoing | null {
-  if (turns.length === 0) return null;
+/** A supervisor at work: the answering word and the rooms its rounds run in, opening its log at its earliest round. */
+export function roundsDoing(t: Translate, rounds: readonly SupervisorRound[], roomName: (chatId: number) => string): AgentDoing | null {
+  if (rounds.length === 0) return null;
 
-  const ordered = [...turns].sort((one, other) => one.startedAt - other.startedAt);
+  const ordered = [...rounds].sort((one, other) => one.startedAt - other.startedAt);
   const first = ordered[0]!;
-  const line = t("live.label.answering", { rooms: ordered.map((turn) => roomName(turn.chatId)).join(", ") });
+  const line = t("live.label.answering", { rooms: ordered.map((round) => roomName(round.chatId)).join(", ") });
 
   return { line, waiting: null, note: null, item: null, detail: [], since: first.startedAt * 1000, place: { at: first.startedAt, chat: first.chatId }, identity: null };
 }

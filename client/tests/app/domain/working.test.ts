@@ -5,9 +5,9 @@ import { DEPLOYED_CHAT_AGENT } from "../../support/chat-agent";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
-import { brainActions, listeningLines, outcomeLine, subjectOf, turnActions, turnName, windowClockLines } from "../../../apps/web/app/domain/working";
+import { brainActions, listeningLines, outcomeLine, subjectOf, runActions, speakerName, windowClockLines } from "../../../apps/web/app/domain/working";
 
-import type { AgentLogLine, AgentSummary, TurnAction } from "../../../apps/web/shared/types";
+import type { AgentLogLine, AgentSummary, RunAction } from "../../../apps/web/shared/types";
 
 import KO from "../../fixtures/app/domain/working.test.ko.json";
 
@@ -34,7 +34,7 @@ beforeEach(() =>
 
 
 describe("what the room says the answering agent is doing", () => {
-  test("listening reads by its own keys, under the name the turn's line wears, with the window's time left turning", () => {
+  test("listening reads by its own keys, under the name the round's line wears, with the window's time left turning", () => {
     expect(listeningLines(wording, "Bob", 161)).toEqual({
       enabled: wording("room.status.chat_enabled"),
       state: wording("room.status.agent_listening", { subject: subjectOf(wording, "Bob") }),
@@ -59,21 +59,21 @@ describe("what the room says the answering agent is doing", () => {
   test("another supervisor's turn wears the label the agents table gives it, never the registration name the turn carries", () => {
     holdCatalogue([catalogued("agent-c", "chat", "Agent C")]);
 
-    expect(turnName(wording, { id: 11, name: "agent-c" })).toBe("Agent C");
+    expect(speakerName(wording, { id: 11, name: "agent-c" })).toBe("Agent C");
   });
 
   test("another supervisor the agents table has no label for is named by its registration, and the chat agent by the catalogue's label for it", () => {
-    expect(turnName(wording, { id: 11, name: KO.line_154 })).toBe(KO.line_154);
+    expect(speakerName(wording, { id: 11, name: KO.line_154 })).toBe(KO.line_154);
     // The label the deployment gives the chat agent stands for it only while the catalogue holds no session serving
     // every room.
-    expect(turnName(wording, undefined)).toBe(DEPLOYED_CHAT_AGENT.label);
+    expect(speakerName(wording, undefined)).toBe(DEPLOYED_CHAT_AGENT.label);
 
     holdCatalogue([catalogued("agent-c", "room", KO.line_158), catalogued("agent-b", "chat", KO.line_158_2)]);
 
-    expect(turnName(wording, undefined)).toBe(KO.line_160);
+    expect(speakerName(wording, undefined)).toBe(KO.line_160);
   });
 
-  test("a turn that left no answer names the agent whose turn it was", () => {
+  test("a round that left no answer names the agent whose round it was", () => {
     expect(outcomeLine(wording, { key: "room.status.outcome_run_failed", speaker: { id: 11, name: KO.line_164 } })).toBe(wording("room.status.outcome_run_failed", { name: KO.line_164 }));
     expect(outcomeLine(wording, { key: "room.status.outcome_waited" })).toBe(wording("room.status.outcome_waited", { subject: subjectOf(wording, DEPLOYED_CHAT_AGENT.label) }));
   });
@@ -99,7 +99,7 @@ describe("what a finished turn did, read back out of its run", () => {
   });
 
   test("is what it was handed and what it called, in the order the run wrote them", () => {
-    const actions = turnActions([
+    const actions = runActions([
       line({ kind: "start", text: "claude-opus-5" }),
       line({ kind: "prompt", text: KO.line_432 }),
       line({ kind: "context", name: "room", text: "chat -1003" }),
@@ -121,7 +121,7 @@ describe("what a finished turn did, read back out of its run", () => {
   });
 
   test("a result is how its call ended, and never a line of its own", () => {
-    const failed = turnActions([
+    const failed = runActions([
       line({ kind: "tool", name: "Bash", ref: "t2", text: '{"command":"ls"}' }),
       line({ kind: "tool-result", ref: "t2", state: "failed", text: KO.line_454 }),
       // A result whose call is not on this page belongs to nothing here.
@@ -133,13 +133,13 @@ describe("what a finished turn did, read back out of its run", () => {
   });
 
   test("a call still without its result stands as one still out", () => {
-    expect(turnActions([line({ kind: "tool", name: "Bash", ref: "t3", text: "{}" })])[0]?.state).toBeNull();
+    expect(runActions([line({ kind: "tool", name: "Bash", ref: "t3", text: "{}" })])[0]?.state).toBeNull();
   });
 });
 
-describe("what a turn read from the brain", () => {
+describe("what a round read from the brain", () => {
   test("is the documents it was handed and its calls to the brain's reading tools, by any road's name", () => {
-    const actions: TurnAction[] = [
+    const actions: RunAction[] = [
       { kind: "context", name: "doc-a", text: "doc-a", state: "attached" },
       { kind: "tool", name: "mcp__bmo__brain_recall", tool: { name: "brain_recall", icon: null }, text: "{}", state: "succeeded" },
       { kind: "tool", name: "bmo/brain_list", tool: null, text: "{}", state: null },

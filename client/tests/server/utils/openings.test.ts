@@ -5,7 +5,7 @@ import { answer, standIn } from "../../support/units";
 
 import type { Judgement, RoundOpening } from "../../../apps/web/shared/types";
 
-// What opened a room's turns, asked of the receiver once for every round a page's judgements name and worn by
+// What opened a room's rounds, asked of the receiver once for every round a page's judgements name and worn by
 // each judgement of those rounds. A stand-in answers for the receiver. The gate's offers are no part of the
 // receiver's answer: an opening keeps the ones the judgement came with from the gate, and wears none otherwise.
 

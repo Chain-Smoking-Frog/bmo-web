@@ -55,8 +55,8 @@ export interface Stage {
   // Whether the stage's work began and settled while the runs, read, name none of it: its figures are missing
   // rather than nought, and its line says there is no record instead of standing bare as a stage not begun.
   unrecorded: boolean;
-  // The second the run going now started, where a turn is going on this stage: its seconds are counted to the
-  // present, between the reading and the next one. Null where no turn of this stage is going.
+  // The second the run going now started, where a send is going on this stage: its seconds are counted to the
+  // present, between the reading and the next one. Null where no send of this stage is going.
   runningFrom: number | null;
   subs: Stage[];
 }

@@ -1,7 +1,7 @@
 <template>
-  <!-- A supervisor's own settings, for one whose turns its settings' pieces make (docs/web.md, 「Agent management
-       screen」, the settings dialog): how its answers are sampled, whether a turn is given its reference, its persona
-       and the system prompt its next turn sends. The fields are part of the form around them (「Forms」): what is changed
+  <!-- A supervisor's own settings, for one whose sends its settings' pieces make (docs/web.md, 「Agent management
+       screen」, the settings dialog): how its answers are sampled, whether a send is given its reference, its persona
+       and the system prompt its next send carries. The fields are part of the form around them (「Forms」): what is changed
        here waits for that form's one save, which goes to the agency, keeps the change with who made it, and the fields
        then stand as the agency answered. -->
   <section class="flex flex-col gap-6" :aria-label="$t('agents.label.generation')">
@@ -16,7 +16,7 @@
       <p v-if="refusalAt('generation') !== ''" role="alert" class="break-words text-sm text-error">{{ refusalAt("generation") }}</p>
     </div>
 
-    <!-- The reference injection: whether a turn is given its reference block. -->
+    <!-- The reference injection: whether a send is given its reference block. -->
     <div class="flex flex-col gap-2">
       <div class="flex min-h-8 items-center gap-2">
         <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.label.reference") }}</h3>
@@ -38,7 +38,7 @@
       </div>
     </div>
 
-    <!-- The system prompt to send: what the next turn sends, as the settings saved make it. -->
+    <!-- The system prompt to send: what the next send carries, as the settings saved make it. -->
     <div class="flex min-h-8 items-center gap-2">
       <h3 class="shrink-0 text-sm font-medium text-highlighted">{{ $t("agents.label.system_prompt_sent") }}</h3>
       <span class="min-w-0 truncate text-sm tabular-nums text-muted">

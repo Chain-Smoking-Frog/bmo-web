@@ -154,7 +154,7 @@ const agency = standIn("AGENCY", (one) => {
   return answer({ code: "not-found", error: "no route" }, 404);
 });
 
-standIn("RECEIVER", (one) => (one.path === "/live" ? answer({ at, turns: [], compacting: [], queued: [] }) : answer({ code: "not-found", error: "no route" }, 404)));
+standIn("RECEIVER", (one) => (one.path === "/live" ? answer({ at, rounds: [], compacting: [], queued: [] }) : answer({ code: "not-found", error: "no route" }, 404)));
 
 const jobs = standIn("JOB", (one) => (
   one.path === "/items/41"

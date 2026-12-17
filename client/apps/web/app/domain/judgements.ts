@@ -21,7 +21,7 @@ export const STAGES: readonly StageMeta[] = [
   { slug: "chat", label: "room.label.stage_chat" },
   { slug: "supervisor", label: "room.label.stage_supervisor" },
   // The content gate, the leak check that no longer runs, the rewrite it asked for and an addition it
-  // once asked for. Nothing records under these names any more and the turns that did are still
+  // once asked for. Nothing records under these names any more and the rounds that did are still
   // read, so they keep their names here.
   { slug: "content-judge", label: "gates.label.content_judge", answer: true },
   { slug: "content-rewrite", label: "room.label.stage_content_rewrite", answer: true },
@@ -38,12 +38,12 @@ export const STAGES: readonly StageMeta[] = [
   { slug: "situation-rules", label: "gates.label.situation_rules" },
   { slug: "room-memories", label: "gates.label.room_memories" },
   // The gate that picked the room's own rules, which went with the rules themselves. Nothing records
-  // under this name any more and the turns that did are still read, so it keeps its name here.
+  // under this name any more and the rounds that did are still read, so it keeps its name here.
   { slug: "room-rules", label: "gates.label.room_rules" },
   // The one gate that picked every kind of reference before the three did. Nothing records under
-  // this name any more and the turns that did are still read, so it keeps its name here.
+  // this name any more and the rounds that did are still read, so it keeps its name here.
   { slug: "classifier", label: "gates.label.classifier" },
-  // Two gates that no longer run, whose recorded turns are still read under their names.
+  // Two gates that no longer run, whose recorded rounds are still read under their names.
   { slug: "output-decide", label: "gates.label.output_decide", answer: true },
   { slug: "output-verify", label: "gates.label.output_verify", answer: true },
   // The person book's search is a picker like the three and stands beside them, but it is not one
@@ -53,7 +53,7 @@ export const STAGES: readonly StageMeta[] = [
   { slug: "send", label: "room.label.stage_send", answer: true },
   // The round's instruction pipeline, row by row as the gate wrote it (the receiver's docs/instruction.md).
   { slug: "draft", label: "room.label.stage_draft", answer: true },
-  // A message a turn read before the last one it read, pointing at the message its verdicts stand under.
+  // A message a round read before the last one it read, pointing at the message its verdicts stand under.
   { slug: "read-with", label: "room.label.stage_read_with" },
   // The ending of a round that went silent, which the room also stands as a line of its own.
   { slug: "skipped", label: "room.label.stage_skipped" }
@@ -92,7 +92,7 @@ function opensWith(verdict: string, marker: string): boolean {
 // A stage the app does not know stands as the pack's word for another stage, never as the code the record wrote
 // (docs/web.md, 「A code the console has no word for」); `stageCode` hands the code on for the administrator's tooltip.
 export function stageLabel(t: Translate, stage: string): string {
-  // The chat stage is the chat agent's own turn, called by the label the deployment gives it.
+  // The chat stage is the chat agent's own round, called by the label the deployment gives it.
   if (stage === "chat") return chatAgent().label;
 
   const key = STAGE_LABELS.get(stage);
@@ -312,21 +312,21 @@ export function openedCards(judgements: readonly Judgement[], expanded: boolean)
   return expanded ? [...judgements] : [];
 }
 
-// The cards of one turn, with what opened it said once above them (docs/web.md, 「Room screen」).
-export interface OpenedTurn {
+// The cards of one round, with what opened it said once above them (docs/web.md, 「Room screen」).
+export interface OpenedRound {
   key: string;
   opening: RoundOpening | null;
   judgements: Judgement[];
 }
 
-// A row's cards in the turns they belong to, in the order they stand. A card whose round the record
-// does not name is a turn of its own.
-export function openedTurns(judgements: readonly Judgement[]): OpenedTurn[] {
-  const turns: OpenedTurn[] = [];
+// A row's cards in the rounds they belong to, in the order they stand. A card whose round the record
+// does not name is a round of its own.
+export function openedRounds(judgements: readonly Judgement[]): OpenedRound[] {
+  const rounds: OpenedRound[] = [];
 
   for (const judgement of judgements) {
     const key = judgement.round ?? `judgement:${judgement.id}`;
-    const last = turns.at(-1);
+    const last = rounds.at(-1);
 
     if (last?.key === key) {
       last.judgements.push(judgement);
@@ -334,10 +334,10 @@ export function openedTurns(judgements: readonly Judgement[]): OpenedTurn[] {
       continue;
     }
 
-    turns.push({ key, opening: judgement.opening ?? null, judgements: [judgement] });
+    rounds.push({ key, opening: judgement.opening ?? null, judgements: [judgement] });
   }
 
-  return turns;
+  return rounds;
 }
 
 // What a gate's card says of the narrowing where the gate was asked about none: how many candidates
@@ -427,18 +427,18 @@ export interface HomedMessage {
   round?: string | null;
 }
 
-// The stages that are the round's own turn deciding about the message it read, or saying it read one along with
+// The stages that are the round deciding about the message it read, or saying it read one along with
 // another: what they say is the message's outcome rather than a card under it.
-const TURN_STAGES = new Set(["chat", "supervisor", "skipped", "read-with"]);
+const ROUND_STAGES = new Set(["chat", "supervisor", "skipped", "read-with"]);
 const READ_WITH_STAGE = "read-with";
 
-/** Whether a verdict is the round's own turn's word on the message it read. */
+/** Whether a verdict is the round's own word on the message it read. */
 export function decidesMessage(judgement: JudgementMark): boolean {
-  return TURN_STAGES.has(judgement.stage);
+  return ROUND_STAGES.has(judgement.stage);
 }
 
 // The last message of each round's answer on the page, and, for each round, the person's message carrying the
-// round's own turn verdict, else any of the round's verdicts on a person's message.
+// round's own verdict, else any of the round's verdicts on a person's message.
 export interface RoundPlaces {
   answers: Map<string, ExactMessageId>;
   read: Map<string, ExactMessageId>;

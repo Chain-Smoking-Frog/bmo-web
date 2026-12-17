@@ -408,8 +408,8 @@ route's request and answer; this section states what each does.
   under the administrator's account (its `docs/agent-ownership.md`, 「What the supervisor's row carries」).
 - **A supervisor the agency files under no account is nobody's, and no act is taken up for it.** It
   stands in no list of the console's, and every route naming it answers as if it did not stand — to a platform
-  administrator as to anyone else; the agency likewise refuses such a row its turns rather than run it as anyone's.
-- **Everything that asks whose a supervisor is reads it so:** a person's own agents and the log and turns they read,
+  administrator as to anyone else; the agency likewise refuses such a row its sends rather than run it as anyone's.
+- **Everything that asks whose a supervisor is reads it so:** a person's own agents and the log and run figures they read,
   the BMO beside a group room, the supervisor a group room may name, whose profile picture a reader sees, and whether
   an account made ready already holds a supervisor of its own, so an account standing with one is given none again.
 

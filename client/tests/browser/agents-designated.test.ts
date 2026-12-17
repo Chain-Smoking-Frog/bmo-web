@@ -69,7 +69,7 @@ function catalogue(list: AgentList, chatName: string): AgentList {
     defaultAnswerer: chatName,
     agents: [
       ...list.agents.filter((agent) => agent.name !== chatName),
-      catalogueEntry(chatName, "supervisor", CHAT_LABEL, { defaultAnswerer: true, sessionScope: "agent", turnShape: "window" }),
+      catalogueEntry(chatName, "supervisor", CHAT_LABEL, { defaultAnswerer: true, sessionScope: "agent", promptShape: "window" }),
       catalogueEntry(`chat:${ROOM}`, "supervisor", ROOM_TITLE)
     ]
   };

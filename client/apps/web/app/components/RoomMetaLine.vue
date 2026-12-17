@@ -19,7 +19,7 @@ interface Props {
   // Whether the line closes a sticker standing with no bubble, so it may stand beside the sticker's foot.
   besidePicture?: boolean;
   // Whether anything stands in the line's clock: a message's time and send mark, which a running
-  // turn has none of.
+  // round has none of.
   clock?: boolean;
 }
 

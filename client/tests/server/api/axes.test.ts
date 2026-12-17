@@ -23,7 +23,7 @@ const SECOND = { provider: "deepseek", model: "deepseek-v4-pro", effort: null, t
 // The reader's own account, which the two supervisors the lists below hold are filed under.
 const READER = 1;
 const SUPERVISOR = {
-  name: "agent-a", label: null, ownerAccount: READER, aliases: null, icon: null, sessionScope: "agent", turnShape: "window",
+  name: "agent-a", label: null, ownerAccount: READER, aliases: null, icon: null, sessionScope: "agent", promptShape: "window",
   brainFolder: null, repository: "repo-a", ...ENTRY, warming: { "claude-code": true, deepseek: "yes" }, foldRatio: 0.8, gates: null, voice: null,
   sampling: null, seeded: false, resetPoint: null, roads: [ENTRY], roadInUse: 0
 };
@@ -202,7 +202,7 @@ describe("the supervisors", () => {
 
     expect(got.status).toBe(200);
     expect(got.answer?.[0]).toEqual({
-      name: "agent-a", label: "agent-a", ownerAccount: 1, runsAsOwner: false, icon: null, aliases: null, nameTag: null, sessionScope: "agent", turnShape: "window", defaultAnswerer: false,
+      name: "agent-a", label: "agent-a", ownerAccount: 1, runsAsOwner: false, icon: null, aliases: null, nameTag: null, sessionScope: "agent", promptShape: "window", defaultAnswerer: false,
       seeded: false, repository: "repo-a", road: ENTRY, roads: [{ ...ENTRY, account: null }], roadInUse: 0, warming: { "claude-code": true }, foldRatio: 0.8, researchRoad: { kind: "agent", provider: "", model: "" }
     });
   });
@@ -616,7 +616,7 @@ describe("a supervisor's rooms and its road", () => {
     expect(got.answer).toEqual([{ chatId: 5, runs: 3, lastRun: "chat-agent-a-41", lastStartedAt: 1_700_000_000_000, lastFinishedAt: null }]);
   });
 
-  test("say whether its road can take a turn now, with the agency's sentence for why it cannot", async () => {
+  test("say whether its road can take a send now, with the agency's sentence for why it cannot", async () => {
     calls.length = 0;
 
     const got = await asked(supervisorRoad, { params: { name: "agent-a" } });

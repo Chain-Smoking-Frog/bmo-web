@@ -231,9 +231,9 @@ describe.skipIf(!origin || !touchReady())("a briefing that arrives", () => {
   }, 120_000);
 });
 
-// A console whose stream says, one opening after another, what each of `turns` gives once it is let go: each stream
+// A console whose stream says, one opening after another, what each of `openings` gives once it is let go: each stream
 // ends after its frames, and the tab opens the next. The sounds the page asked for are kept by briefing.
-async function openTurns(turns: Array<() => Promise<string>>): Promise<{ page: Page; sounds: number[]; close: () => Promise<void> }> {
+async function openOpenings(openings: Array<() => Promise<string>>): Promise<{ page: Page; sounds: number[]; close: () => Promise<void> }> {
   const launched = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   const context = await launched.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
@@ -252,12 +252,12 @@ async function openTurns(turns: Array<() => Promise<string>>): Promise<{ page: P
     return route.fulfill({ status: 200, headers: { "content-type": "audio/wav" }, body: sound });
   });
   await context.route(/\/api\/events(\?|$)/, async (route) => {
-    const turn = turns[opened];
+    const opening = openings[opened];
 
     opened += 1;
 
-    // Past the last turn the stream stays open and says nothing until the browser goes.
-    const body = await Promise.race([turn === undefined ? closed : turn(), closed]);
+    // Past the last opening the stream stays open and says nothing until the browser goes.
+    const body = await Promise.race([opening === undefined ? closed : opening(), closed]);
 
     if (body !== null) await route.fulfill({ status: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-cache" }, body: `${RUN_FRAME}${body}` }).catch(() => undefined);
   });
@@ -286,7 +286,7 @@ describe.skipIf(!origin || !touchReady())("the engine's stop", () => {
     let letOn: () => void = () => undefined;
     const stopGiven = new Promise<void>((resolve) => (letStop = resolve));
     const onGiven = new Promise<void>((resolve) => (letOn = resolve));
-    const held = await openTurns([
+    const held = await openOpenings([
       // Two briefings of the room end: the first plays, the second waits behind it.
       async () => `${endedFrame(81, Date.now())}${endedFrame(82, Date.now())}`,
       // The whole briefing is switched off.

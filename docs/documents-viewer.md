@@ -144,13 +144,13 @@ brain's library is no root of the viewer's: it is read on the brain's own screen
   console's route scope judges; anyone else is refused before anything of it is read or written, nothing reaching
   the receiver.
 
-### A document turn
+### A document talk
 
 - **What it carries:** the topic, of kind `document`, with the document's name, its group's label, its writer, a
   path the agent can open with its tools, its version, the heading and the selected passage (its length has a
-  ceiling); the last few turns of the talk about that document; and the words just said.
+  ceiling); the last few messages of the talk about that document; and the words just said.
 - **No full document:** the agent reads it with its tools.
-- **This place's rules,** which the receiver's turn carries: answers come only here; the agent does not edit
+- **This place's rules,** which the receiver's request carries: answers come only here; the agent does not edit
   documents here; a change the owner asks for is filed as an item.
 
 ### The record
@@ -163,7 +163,7 @@ brain's library is no root of the viewer's: it is read on the brain's own screen
   answers. A talk that comes back with nothing writes no answer, and its refusal is shown under the words.
 - **Where a talk stands** — whether its last words are being answered, and why they came back with nothing — is
   held by the console's server, and every tab hears that a document's talk moved as the words are written and as
-  the turn ends.
+  the answer ends.
 
 ### What an answer never touches
 

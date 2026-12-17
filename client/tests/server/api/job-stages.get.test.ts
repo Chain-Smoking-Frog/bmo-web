@@ -9,12 +9,12 @@ import type { JobStageSeat, JobStages } from "../../../apps/web/shared/types";
 testerAdministers();
 
 // The stages of one job, as the job modal's stage list reads them (docs/web.md, 「Where the log comes from」):
-// the plan the job's review carries, each stage with the seat its own turn took, what its turns took by the run
+// the plan the job's review carries, each stage with the seat its own send took, what its sends took by the run
 // ledger, and its newest report and its rejections from the item's review.
 
 const at = 1_790_000_000_000;
 
-// The plan's sentences are the orderer's own words — data, not the pack's — and the seats what each stage's turn
+// The plan's sentences are the orderer's own words — data, not the pack's — and the seats what each stage's send
 // took, as the agency's review answers them (the agency's `docs/job-review.md`, 「Stages」).
 const SEATS: [JobStageSeat, JobStageSeat, JobStageSeat] = [
   { key: "investigation", role: "seeker", agent: "seeker-01", provider: "road-a", model: "model-a", taken: true, part: null, partIndex: null, parts: null },
@@ -104,7 +104,7 @@ describe("the stages of a job", () => {
 
     const read = await asked(stages, { params: { id: "77" } });
 
-    // The job first, to hold the reader to the agent its lines stand under; then its turns' rows by the run's one
+    // The job first, to hold the reader to the agent its lines stand under; then its sends' rows by the run's one
     // name, and the item's review.
     expect(askedPaths()).toEqual(["/jobs/77", "/runs?names=job-77&limit=500"]);
     expect(jobUnit.asked.map((one) => one.path)).toEqual(["/items/3989/reviews?limit=500"]);
@@ -112,7 +112,7 @@ describe("the stages of a job", () => {
     expect(read.answer?.job).toBe(77);
     expect(read.answer?.stages.length).toBe(3);
 
-    // The stage over: its time is the ledger's, its report and its one rejection the review's, its seat its own turn's.
+    // The stage over: its time is the ledger's, its report and its one rejection the review's, its seat its own send's.
     expect(read.answer?.stages[0]).toEqual({
       n: 1,
       label: "investigate",
@@ -144,7 +144,7 @@ describe("the stages of a job", () => {
 
   test("times a stage by its reports' moments where the ledger stamps no stage", async () => {
     // An agency that stamps no stage on its runs (docs/boundary.md, 「An item's jobs, and the job a stage ran
-    // in」): the report of the stage before opens a stage's turn and its own report closes it, the job's own start
+    // in」): the report of the stage before opens a stage's send and its own report closes it, the job's own start
     // opening the first.
     job = jobRow({ review: { stages: ["investigate", "implement", "verify"], stage: 3, round: 1, check: null, rejections: 0, question: null, parked: false, stageSeats: SEATS } });
     runs = [runRow(11, undefined, at + 1_000, at + 31_000), runRow(12, undefined, at + 40_000, at + 71_000)];
@@ -158,7 +158,7 @@ describe("the stages of a job", () => {
   });
 
   test("answers no time for a stage neither the ledger nor the review times", async () => {
-    // Nothing stamped the stages and no report named them: a passed stage is not given a time that says its turn
+    // Nothing stamped the stages and no report named them: a passed stage is not given a time that says its send
     // still goes, and a running one whose opening no report names stands without one too.
     job = jobRow();
     runs = [];

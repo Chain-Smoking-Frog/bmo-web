@@ -10,7 +10,7 @@ import type { StageKindTime, StageSeatTime, StageStatistics, StageTime } from "#
 import type { LedgerRun } from "./stage-figures";
 
 // How long the stages of the jobs took, by kind, role and model (docs/web.md, 「Stage time statistics」): each
-// stage's time is its turns' spans on the run ledger, and its role and model the seat the job's review says it took.
+// stage's time is its sends' spans on the run ledger, and its role and model the seat the job's review says it took.
 
 // The agency's largest page of jobs: the statistics stand over the newest of them.
 const JOBS_PAGE = 500;
@@ -62,17 +62,17 @@ export function stageStatisticsOf(jobs: readonly AgencyJob[], runs: readonly Led
     let timed = false;
 
     seats.forEach((seat, index) => {
-      const turns = own.filter((run) => run.stage === index + 1);
-      const underWay = turns.some((run) => run.endedAt === null) || (isJobUnderWay(job.state) && review.stage === index + 1);
+      const stageRuns = own.filter((run) => run.stage === index + 1);
+      const underWay = stageRuns.some((run) => run.endedAt === null) || (isJobUnderWay(job.state) && review.stage === index + 1);
 
-      if (seat === null || seat.key === null || turns.length === 0 || underWay) return;
+      if (seat === null || seat.key === null || stageRuns.length === 0 || underWay) return;
 
       const sums = byKind.get(seat.key) ?? new Map<string, Sum>();
       const named = JSON.stringify([seat.role, seat.model]);
       const sum = sums.get(named) ?? { role: seat.role, model: seat.model, stages: 0, milliseconds: 0 };
 
       sum.stages += 1;
-      sum.milliseconds += turns.reduce((all, run) => all + Math.max(0, (run.endedAt ?? run.startedAt) - run.startedAt), 0);
+      sum.milliseconds += stageRuns.reduce((all, run) => all + Math.max(0, (run.endedAt ?? run.startedAt) - run.startedAt), 0);
       sums.set(named, sum);
       byKind.set(seat.key, sums);
       timed = true;

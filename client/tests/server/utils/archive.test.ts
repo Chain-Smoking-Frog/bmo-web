@@ -32,7 +32,7 @@ const message = (id: number, over: Record<string, unknown> = {}) => ({
   ...over
 });
 
-// A working turn's thinking as the record keeps it: the agent's line under the thinking kind, and a person's words
+// A working round's thinking as the record keeps it: the agent's line under the thinking kind, and a person's words
 // that claim the kind, which no agent sent.
 const thought = message(6, { senderId: 22, senderName: "agent-a", agentName: "agent-a", kind: "thinking", text: "weighing the room's words" });
 
@@ -337,7 +337,7 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-// The agency holding the two runs of the room's one round: its own turn, which called a tool, and a question its draft
+// The agency holding the two runs of the room's one round: its own round, which called a tool, and a question its draft
 // process asked, each with what it spent.
 const usage = (inputTokens: number) => ({ inputTokens, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 });
 const agency = standIn("AGENCY", (one) => {

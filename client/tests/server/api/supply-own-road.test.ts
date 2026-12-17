@@ -7,7 +7,7 @@ import { answer, standIn } from "../../support/units";
 import type { RouteEvent } from "../../support/nitro";
 
 // A source a member gains in the settings (docs/web.md, 「Settings」, the supply section): a Claude login signed in or a
-// gateway key or an Anthropic API key added carries their own BMO onto its provider where the agency answers that its own road takes no turn
+// gateway key or an Anthropic API key added carries their own BMO onto its provider where the agency answers that its own road takes no send
 // now, the provider's first model with no advisor, at medium effort where the model lists it; a BMO whose road answers, one on that provider
 // already and the administrator's own stay where they stand, and a carry the agency refuses leaves the source added.
 
@@ -67,7 +67,7 @@ function standing(provider: string, answering: boolean): void {
 }
 
 describe("a source a member gains in the settings", () => {
-  test("carries their BMO onto Claude Code once a sign-in is done, where its own road takes no turn now", async () => {
+  test("carries their BMO onto Claude Code once a sign-in is done, where its own road takes no send now", async () => {
     standing("deepseek", false);
 
     expect((await call(`signin/${LOGIN}/code`, { code: "code-a" })).status).toBe(200);
@@ -81,7 +81,7 @@ describe("a source a member gains in the settings", () => {
     expect(patches()).toEqual([[`/supervisors/${OWN}`, { provider: "deepseek", model: "deepseek-flash", advisor: null }]]);
   });
 
-  test("carries their BMO onto Claude Code once an Anthropic API key of theirs is added, where its own road takes no turn now", async () => {
+  test("carries their BMO onto Claude Code once an Anthropic API key of theirs is added, where its own road takes no send now", async () => {
     standing("deepseek", false);
 
     expect((await call("logins", { action: "add-account", keyFile: "anthropic-key" })).status).toBe(200);

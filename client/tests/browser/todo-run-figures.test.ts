@@ -98,7 +98,7 @@ async function open(viewport: (typeof WIDTHS)[number], running: boolean, latest:
     await route.fulfill({ json: runs(latest()) });
   });
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
+  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { messages: [], answering: false, unanswered: null } }));
 
   return context;
 }

@@ -2,7 +2,7 @@ import { readLiveRuns, readRecentJobs } from "../utils/job-runs";
 
 import type { JobRecord, StatusView } from "#shared/types";
 
-// What is running now: the chat's turns and the rooms folding, from the receiver's live picture at the moment it
+// What is running now: the chat's rounds and the rooms folding, from the receiver's live picture at the moment it
 // was read, and the jobs running beside the chat, from the agency's job list. The other runs going on beside the
 // chat and the other records of what has just run are lists no unit serves, so they stand empty (docs/boundary.md,
 // 「Gaps the console meets」). A unit that does not answer leaves its part of the picture empty rather than

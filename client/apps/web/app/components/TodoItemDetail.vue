@@ -88,7 +88,7 @@
                log last grew, and how long it has stood (docs/web.md, the TODO panel's section). -->
           <JobWaitLine v-if="openedItem !== null && jobWaits(openedItem.place.jobWaiting)" :item="openedItem" query="" detail />
 
-          <!-- A turn standing without progress, or one failing the same check again over a checkout that did not
+          <!-- A send standing without progress, or one failing the same check again over a checkout that did not
                change, on a line of its own under the wait in the warning tone. -->
           <JobStuckLine v-if="openedItem !== null && jobStuck(openedItem.place)" :item="openedItem" query="" />
 
@@ -123,15 +123,15 @@
             </div>
           </dl>
 
-          <!-- A stopped order at the head of its worker's queue, whole: what stopped it, its turn and
-               why it waits, and how many times it failed. The card in the queue says the turn alone. -->
+          <!-- A stopped order at the head of its worker's queue, whole: what stopped it, its place and
+               why it waits, and how many times it failed. The card in the queue says the place alone. -->
           <dl v-if="openedStop !== null" class="flex flex-col gap-1 text-sm">
             <div v-if="openedStop.reason !== null" class="flex min-w-0 gap-2">
               <dt class="shrink-0 text-muted">{{ $t("todo.label.stop_reason") }}</dt>
               <dd class="min-w-0 break-words text-highlighted">{{ openedStop.reason }}</dd>
             </div>
             <div class="flex min-w-0 gap-2">
-              <dt class="shrink-0 text-muted">{{ openedStop.turn }}</dt>
+              <dt class="shrink-0 text-muted">{{ openedStop.place }}</dt>
               <dd class="min-w-0 break-words text-highlighted">{{ openedStop.why }}</dd>
             </div>
           </dl>
@@ -485,7 +485,7 @@
                 <!-- Words added to an item that already stands. What he thinks of an hour into
                      the work is said here. The chat agent is the one that judges it and rewrites the item's own
                      words or its plan when the words ask for it, and the job working on the item hears the word as
-                     words added to its turn — widening no step of the plan it runs in and leaving the stage under
+                     words added to its send — widening no step of the plan it runs in and leaving the stage under
                      way as it is. So the words stand with what was said about the item, and the item's rewritten
                      words stand above them.
 
@@ -702,25 +702,25 @@
               :aria-label="$t('todo.aria.item_control')"
             />
 
-            <!-- The talk scrolls its own turns above the box it is typed into, so its column does not
+            <!-- The talk scrolls its own messages above the box it is typed into, so its column does not
                  scroll around it; every other part scrolls with the column. -->
             <div class="flex min-h-0 flex-1 flex-col gap-2 px-4 py-3" :class="[shownRight === 'talk' ? 'overflow-hidden' : twoColumns ? 'overflow-y-auto' : '', twoColumns ? 'overscroll-contain' : '']">
 
               <template v-if="shownRight === 'talk'">
               <!-- Talking about this item with the chat agent, and about whatever hangs off it. The chat agent's own
-                   session answers, with its tools, so a draft is shaped here turn by turn and
-                   the parts beside it show what the item now says. The turns are kept with the
+                   session answers, with its tools, so a draft is shaped here message by message and
+                   the parts beside it show what the item now says. The messages are kept with the
                    item, so opening it again brings the whole talk back; nothing about it holds
                    the queue. It takes the tab's whole height, with the box it is typed into
-                   under the turns. -->
+                   under the messages. -->
               <div class="flex min-h-0 flex-1 flex-col gap-4">
 
                 <UButton v-if="talkFailure" class="self-end" size="sm" color="neutral" variant="subtle" @click="loadTalk(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
 
-                <!-- The turns take whatever height the tab has, however few there are — none yet,
+                <!-- The messages take whatever height the tab has, however few there are — none yet,
                      still loading or not read — so the box under them stands on the tab's bottom
-                     edge the way a room's box does. The turns stand on the smaller gap and the box
-                     on the larger, or the place a turn is written into reads as one more turn. -->
+                     edge the way a room's box does. The messages stand on the smaller gap and the box
+                     on the larger, or the place a message is written into reads as one more message. -->
                 <div ref="talkList" class="flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto" :class="twoColumns ? 'overscroll-contain' : ''">
                   <ContentSkeleton
                     v-if="talkLoading && talk.length === 0"
@@ -735,11 +735,11 @@
                   </ContentSkeleton>
                   <EmptyState v-else-if="talk.length === 0 && !talkFailure" :text="$t('todo.status.no_talk')" />
 
-                  <div v-for="turn in talk" :key="turn.id">
-                    <p class="text-sm font-medium" :class="turn.speaker === 'owner' ? 'text-primary' : 'text-muted'">
-                      {{ turn.speaker === "owner" ? $t("common.label.speaker_owner") : $t("common.label.speaker_bmo") }}
+                  <div v-for="message in talk" :key="message.id">
+                    <p class="text-sm font-medium" :class="message.speaker === 'owner' ? 'text-primary' : 'text-muted'">
+                      {{ message.speaker === "owner" ? $t("common.label.speaker_owner") : $t("common.label.speaker_bmo") }}
                     </p>
-                    <MarkdownText :text="turn.text" class="text-sm text-highlighted" />
+                    <MarkdownText :text="message.text" class="text-sm text-highlighted" />
                   </div>
                 </div>
 
@@ -1114,7 +1114,7 @@ import type {
   TodoReport,
   TodoReview,
   TodoTalk,
-  TodoTalkTurn
+  TodoTalkMessage
 } from "#shared/types";
 import type { QuestionCard } from "~/domain/questions";
 
@@ -1658,10 +1658,10 @@ const stopWhy = ref("");
 // says what makes the note no longer outstanding. It belongs to the row that is open, so it goes when another one is.
 const why = ref("");
 // The talk the open item carries, whether it is being read, what is typed into its box, whether his
-// words are on their way to the bot, whether the chat agent is answering, why the last turn came back with
+// words are on their way to the bot, whether the chat agent is answering, why the last message came back with
 // nothing, and what came back when the talk could not be read or sent. It belongs to whichever item
 // is open and is read again every time one is.
-const talk = ref<TodoTalkTurn[]>([]);
+const talk = ref<TodoTalkMessage[]>([]);
 const talkLoading = ref(false);
 const talkText = ref("");
 const talking = ref(false);
@@ -1714,7 +1714,7 @@ let reportsGeneration = 0;
 let approvalsGeneration = 0;
 let settledGeneration = 0;
 onScopeDispose(() => { detailGeneration++; });
-// Where the talk's turns scroll. A turn that has just arrived is the one he is waiting for, so the
+// Where the talk's messages scroll. A message that has just arrived is the one he is waiting for, so the
 // list goes to its foot whenever the talk grows rather than leaving the answer below the box.
 const talkList = useTemplateRef<HTMLElement>("talkList");
 watch(
@@ -1873,8 +1873,8 @@ async function loadTalk(id: number): Promise<void> {
   try {
     const answer = await $fetch<TodoTalk>(`/api/todos/${id}/talk`);
     if (latest() && opened.value === id) {
-      // A talk that answers no turns, as a unit answering in another shape does, stands as none.
-      talk.value = Array.isArray(answer.turns) ? answer.turns : [];
+      // A talk that answers no messages, as a unit answering in another shape does, stands as none.
+      talk.value = Array.isArray(answer.messages) ? answer.messages : [];
       talkAnswering.value = answer.answering;
       talkUnanswered.value = answer.failure;
     }
@@ -1885,9 +1885,9 @@ async function loadTalk(id: number): Promise<void> {
   }
 }
 
-// One turn. bmo-job writes the words down at once and the chat agent's own session answers when its place in
+// One message. bmo-job writes the words down at once and the chat agent's own session answers when its place in
 // line comes, so what is sent is read straight back and the answer arrives later, as the news that
-// the talk moved. Nothing is named or launched any later for it: a turn is a round of the chat agent's
+// the talk moved. Nothing is named or launched any later for it: a message is a round of the chat agent's
 // session, not a job.
 async function ask(id: number): Promise<void> {
   const said = talkText.value.trim();
@@ -2057,7 +2057,7 @@ async function unappend(id: number, noteId: number): Promise<void> {
 }
 
 // The open item's talk is read again when the bot says it moved: his words written down, or
-// The chat agent's turn on it over, answered or not. The talk of any other item is not this dialog's news.
+// The chat agent's answer on it over, answered or not. The talk of any other item is not this dialog's news.
 useLiveRefresh(
   () => {
     if (opened.value !== null) {

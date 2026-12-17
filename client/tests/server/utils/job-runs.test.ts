@@ -4,8 +4,8 @@ import "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 // What the runs an item's jobs left say of each stage of its plan: the console reads the item's jobs, then the runs
-// they left off the ledger by their names, and folds every turn's time, calls and spend into the stage its row names
-// (the agency's `docs/api.md`, 「runs」; docs/web.md, 「The progress stepper」). The turn going now adds what the job's
+// they left off the ledger by their names, and folds every send's time, calls and spend into the stage its row names
+// (the agency's `docs/api.md`, 「runs」; docs/web.md, 「The progress stepper」). The send going now adds what the job's
 // lines written since its open run started hold (docs/boundary.md, 「What a job has called and spent so far」), and
 // an agency that answers no stage leaves the item with no stage to show.
 
@@ -79,7 +79,7 @@ const agency = standIn("AGENCY", (one) => {
   return answer({ code: "not-found", error: "no such route" }, 404);
 });
 
-// The item's review by item number: the reports that tell the stage a turn the ledger stamped no stage on worked.
+// The item's review by item number: the reports that tell the stage a send the ledger stamped no stage on worked.
 let reviews = new Map<number, unknown[]>();
 let reviewsFail = false;
 
@@ -112,7 +112,7 @@ const { itemRunsOf } = await import("../../../apps/web/server/utils/job-runs");
 const stageOf = (figures: { stages: { stage: number; figures: unknown }[] }, stage: number) => figures.stages.find((one) => one.stage === stage)?.figures;
 
 describe("the stage figures of an item", () => {
-  test("closed turns of one and two jobs fold into the stage each worked", async () => {
+  test("closed sends of one and two jobs fold into the stage each worked", async () => {
     jobs = new Map([[701, [jobRow(901, 701), jobRow(902, 701, { startedAt: T0 + 1_000_000, endedAt: T0 + 1_060_000 })]]]);
     lines = new Map([[902, []]]);
     runsAnswer = () => ({
@@ -127,7 +127,7 @@ describe("the stage figures of an item", () => {
 
     const figures = (await itemRunsOf(701)).figures!;
 
-    // Stage 2 took both jobs' turns; the stage-less row counts to the whole and to no stage.
+    // Stage 2 took both jobs' sends; the stage-less row counts to the whole and to no stage.
     expect(figures.stages).toEqual([
       { stage: 1, runs: 1, figures: { seconds: 60, tools: 3, spent: { inputTokens: 100, outputTokens: 50, cacheReadTokens: 20, cacheWriteTokens: 5 } } },
       { stage: 2, runs: 2, figures: { seconds: 40, tools: 6, spent: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0 } } }
@@ -143,15 +143,15 @@ describe("the stage figures of an item", () => {
     expect(new URL(reads[0]!.path, "http://agency").searchParams.get("names")).toBe("job-902,job-901");
   });
 
-  test("a turn the ledger stamped no stage on falls to the stage of its job's first report from its end on", async () => {
+  test("a send the ledger stamped no stage on falls to the stage of its job's first report from its end on", async () => {
     jobs = new Map([[709, [jobRow(981, 709, { startedAt: T0, endedAt: T0 + 900_000 }), jobRow(982, 709, { startedAt: T0 + 1_000_000, endedAt: T0 + 1_100_000 })]]]);
     lines = new Map([[982, []]]);
     runsAnswer = () => ({
       items: [
         runRow(87, "job-982", 3, T0 + 1_000_000, T0 + 1_050_000, { tools: 9 }, null),
-        // A turn after its job's last report: what follows names another job, so it stays apart.
+        // A send after its job's last report: what follows names another job, so it stays apart.
         runRow(86, "job-981", undefined, T0 + 700_000, T0 + 710_000, { tools: 8 }, null),
-        // Two turns of stage 2, the first ending on no report of its own; the review keeps the second to the second.
+        // Two sends of stage 2, the first ending on no report of its own; the review keeps the second to the second.
         runRow(85, "job-981", undefined, T0 + 300_000, T0 + 400_000, { tools: 4 }, null),
         runRow(84, "job-981", undefined, T0 + 400_000, T0 + 600_400, { tools: 2 }, null),
         runRow(83, "job-981", undefined, T0, T0 + 200_000, { tools: 1 }, null)
@@ -173,7 +173,7 @@ describe("the stage figures of an item", () => {
     expect(stageOf(figures, 3)).toEqual({ seconds: 50, tools: 9, spent: null });
     expect(figures.unstaged).toEqual({ runs: 1, figures: { seconds: 10, tools: 8, spent: null } });
 
-    // A review that does not answer places nothing: every such turn stays apart, the whole as it was.
+    // A review that does not answer places nothing: every such send stays apart, the whole as it was.
     reviewsFail = true;
 
     const unread = (await itemRunsOf(709)).figures!;
@@ -185,11 +185,11 @@ describe("the stage figures of an item", () => {
     reviews = new Map();
   });
 
-  test("a turn going now counts its seconds to the reading and the lines written since its run started", async () => {
+  test("a send going now counts its seconds to the reading and the lines written since its run started", async () => {
     const now = Date.now();
 
     jobs = new Map([[702, [jobRow(911, 702, { state: "running", startedAt: now - 300_000, endedAt: null })]]]);
-    // Five calls and one request of the closed turn, then two calls and one request of the turn going now.
+    // Five calls and one request of the closed send, then two calls and one request of the send going now.
     lines = new Map([
       [
         911,
@@ -210,7 +210,7 @@ describe("the stage figures of an item", () => {
     const figures = (await itemRunsOf(702)).figures!;
 
     // The open run stores nothing: its stage holds only the lines written since it started — five calls and the
-    // closed turn's share of the spend stay with stage 1, and the two calls and the fresh spend go to stage 2.
+    // closed send's share of the spend stay with stage 1, and the two calls and the fresh spend go to stage 2.
     expect(stageOf(figures, 1)).toEqual({ seconds: 120, tools: 5, spent: { inputTokens: 100, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 } });
     expect(stageOf(figures, 2)).toEqual({ seconds: 45, tools: 2, spent: { inputTokens: 200, outputTokens: 40, cacheReadTokens: 0, cacheWriteTokens: 0 } });
     expect(figures.total).toEqual({ seconds: 165, tools: 7, spent: { inputTokens: 300, outputTokens: 60, cacheReadTokens: 0, cacheWriteTokens: 0 } });
@@ -219,11 +219,11 @@ describe("the stage figures of an item", () => {
     expect(Math.abs(figures.readAt - Math.floor(now / 1000))).toBeLessThanOrEqual(1);
   });
 
-  test("a turn going now keeps its own figures where the closed runs stored more than the job's lines tally", async () => {
+  test("a send going now keeps its own figures where the closed runs stored more than the job's lines tally", async () => {
     const now = Date.now();
 
     jobs = new Map([[703, [jobRow(921, 703, { state: "running", startedAt: now - 200_000, endedAt: null })]]]);
-    // The closed turn's lines hold less than its run stored; the turn going now reports its own spend.
+    // The closed send's lines hold less than its run stored; the send going now reports its own spend.
     lines = new Map([[921, [toolResult(1, T0 + 5_000), spentLine(2, T0 + 6_000, "req-0", 8, 3), toolResult(3, now - 40_000), spentLine(4, now - 30_000, "req-1", 10, 4)]]]);
     runsAnswer = () => ({
       items: [runRow(51, "job-921", 2, now - 60_000, null, {}, null), runRow(50, "job-921", 1, T0, T0 + 30_000, { tools: 9 }, { inputTokens: 500, outputTokens: 90, cacheReadTokens: 40, cacheWriteTokens: 8 })],
@@ -237,7 +237,7 @@ describe("the stage figures of an item", () => {
     expect(figures.running).toEqual({ stage: 2, from: Math.floor((now - 60_000) / 1000) });
   });
 
-  test("a kind no line of the turn going now reported stays none, never nought", async () => {
+  test("a kind no line of the send going now reported stays none, never nought", async () => {
     const now = Date.now();
 
     jobs = new Map([[709, [jobRow(981, 709, { state: "running", startedAt: now - 100_000, endedAt: null })]]]);
@@ -262,7 +262,7 @@ describe("the stage figures of an item", () => {
     expect(figures.running).toBeNull();
   });
 
-  test("a turn going now that names no stage counts its live part to the runs naming none", async () => {
+  test("a send going now that names no stage counts its live part to the runs naming none", async () => {
     const now = Date.now();
 
     jobs = new Map([[708, [jobRow(971, 708, { state: "running", startedAt: now - 100_000, endedAt: null })]]]);

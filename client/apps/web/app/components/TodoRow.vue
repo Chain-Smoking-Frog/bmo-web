@@ -30,7 +30,7 @@
            stands before the wait the job marked for itself, whose words the job chose. -->
       <JobWaitLine v-if="jobWaits(item.place.jobWaiting)" key="job-wait" :item="item" :query="query" />
 
-      <!-- A job whose turn stands without progress, or keeps failing one check over a checkout that did not change. -->
+      <!-- A job whose send stands without progress, or keeps failing one check over a checkout that did not change. -->
       <JobStuckLine v-if="jobStuck(item.place)" key="job-stuck" :item="item" :query="query" />
 
       <!-- A long wait the running job marked for itself, which reads the panel's clock on its own. -->
@@ -56,7 +56,7 @@
         <SearchText class="min-w-0" :text="deployWaitsLine($t, item) ?? ''" :query="query" />
       </p>
 
-      <!-- A stopped order at the head of its worker's queue says its turn alone, one short line; what stopped it and
+      <!-- A stopped order at the head of its worker's queue says its place alone, one short line; what stopped it and
            why it waits stand whole in the item's detail, and how many times it failed is a badge below. -->
       <p v-if="stoppedLine($t, item) !== null" key="stopped" class="pt-1 text-sm break-words text-warning">
         <SearchText :text="stoppedLine($t, item) ?? ''" :query="query" />

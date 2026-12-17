@@ -33,9 +33,9 @@ const RESULT = Array.from({ length: 40 }, (_, index) => `output line ${index + 1
 
 // The agent writing a line: the role's agents in turn, the run's first line falling to the seat that runs the job.
 function agentOf(id: number): string {
-  const turn = (((id - RUN_FROM) % 3) + 3) % 3;
+  const pick = (((id - RUN_FROM) % 3) + 3) % 3;
 
-  return turn === 0 ? ROLE_LOG.seat : ROLE_LOG.others[turn - 1]!;
+  return pick === 0 ? ROLE_LOG.seat : ROLE_LOG.others[pick - 1]!;
 }
 
 function lineAt(id: number): Record<string, unknown> {

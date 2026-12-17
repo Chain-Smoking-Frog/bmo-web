@@ -51,7 +51,7 @@ export function waitReasonWords(t: Translate, code: string | null | undefined): 
   return key === undefined ? null : t(key);
 }
 
-/** One of the agency's reason codes in the console's own words, read off what holds a room's or an agent's turn
+/** One of the agency's reason codes in the console's own words, read off what holds a room's or an agent's round
  * back; nothing for a code this console has no words for yet. */
 export function reasonWords(t: Translate, code: string): string | null {
   const key = CODED[code];

@@ -6,7 +6,7 @@ usage: |-
 
   Called with no arguments, lists what is running now with its targets.
   A target is the word bmo run list prints on each line: unit:bmo-search-9, execution:bmo-execution-…, item:623.
-  Chat turns and gates are named by execution, runners, editors and Job workers by unit, and work orders by item.
+  Chat runs and gates are named by execution, runners, editors and Job workers by unit, and work orders by item.
   A co-worker can't be stopped on its own; the answer says to name the run that started it instead.
   item needs --why '<reason>'. The item is put on hold by the stop and stands with that reason. Write the reason in Korean.
   --all stops every target running now at once.
@@ -25,7 +25,7 @@ list:
   unnamed: "No run can be stopped. There are {count} to show, but none has a target to name yet."
   head: "{count} runs"
   left_out: " ({left} with no target to name are left out)"
-  turn: "Conversation · room {chat}"
+  run: "Conversation · room {chat}"
   room: "Room {chat}"
 done:
   confirmed: "Stopped: {what}. {runs} runs, confirmed ended."

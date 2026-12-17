@@ -27,7 +27,7 @@ verb_refused: "{road}无法{what}。"
 # An agent sending into a room another agent answers, {subject} its name with its subject particle.
 another_agents_room: "这个房间由其他智能体回复，{subject}无法在此发送。"
 
-# An agent sending in its own turn where its role gives no sending, {name} its name.
+# An agent sending on its own where its role gives no sending, {name} its name.
 role_without_sends: "{name}的角色没有发送功能，无法发送。"
 
 # A sticker the set does not carry: the road's own {refusal}, then where to look.

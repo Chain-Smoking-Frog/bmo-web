@@ -398,7 +398,7 @@ export function questionSendLabel(t: Translate, picked: number | null, words: st
 export type TalkWait = "writing" | "unheard" | null;
 
 export function talkWait(talk: QuestionTalk): TalkWait {
-  const last = talk.turns.at(-1);
+  const last = talk.messages.at(-1);
 
   if (last === undefined || last.byAsker || !talk.open) return null;
 

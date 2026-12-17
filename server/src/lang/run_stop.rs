@@ -46,7 +46,7 @@ pub struct List {
   pub unnamed: String,
   pub head: String,
   pub left_out: String,
-  pub turn: String,
+  pub run: String,
   pub room: String,
 }
 
@@ -146,7 +146,7 @@ pub struct Nodes {
   pub next_here: String,
 }
 
-/// The testbed's lanes: who holds each turn and who waits behind it.
+/// The testbed's lanes: who holds each lane seat and who waits behind it.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TestbedLines {

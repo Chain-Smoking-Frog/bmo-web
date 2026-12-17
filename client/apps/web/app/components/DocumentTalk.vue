@@ -1,11 +1,11 @@
 <template>
   <!-- The talk about the open document, in a drawer at the side. The passage being asked about is
-       quoted over the box; each of the owner's turns carries the passage it was said over, and pressing
+       quoted over the box; each of the owner's messages carries the passage it was said over, and pressing
        that quote goes to where it stands. -->
   <component :is="narrow ? UDrawer : USlideover" v-bind="shell" v-model:open="open" :title="$t('documents.title.talk')" :description="props.title">
     <template #body>
       <div class="flex h-full min-h-0 flex-col gap-3">
-        <ContentSkeleton v-if="loading && turns.length === 0" :rows="3" listClass="flex flex-col gap-3" :label="$t('documents.status.talk_loading')">
+        <ContentSkeleton v-if="loading && messages.length === 0" :rows="3" listClass="flex flex-col gap-3" :label="$t('documents.status.talk_loading')">
           <div class="flex flex-col gap-1">
             <SkeletonLine width="w-16" />
             <SkeletonText :lines="2" size="sm" lastWidth="w-2/3" />
@@ -15,24 +15,24 @@
           <p class="min-w-0 flex-1 text-sm break-words text-error">{{ failure }}</p>
           <UButton class="shrink-0" size="sm" color="neutral" variant="subtle" :label="$t('common.action.refresh')" :loading="loading" @click="load" />
         </div>
-        <EmptyState v-if="!loading && turns.length === 0 && failure === ''" :text="$t('documents.status.no_talk')" />
+        <EmptyState v-if="!loading && messages.length === 0 && failure === ''" :text="$t('documents.status.no_talk')" />
 
         <ol ref="list" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain" :aria-label="$t('documents.aria.talk_log')">
-          <li v-for="turn in turns" :key="turn.id" class="flex flex-col gap-1">
-            <p class="text-sm font-medium" :class="turn.speaker === 'owner' ? 'text-primary' : 'text-muted'">
-              {{ turn.speaker === "owner" ? $t("common.label.speaker_owner") : $t("common.label.speaker_bmo") }}
+          <li v-for="message in messages" :key="message.id" class="flex flex-col gap-1">
+            <p class="text-sm font-medium" :class="message.speaker === 'owner' ? 'text-primary' : 'text-muted'">
+              {{ message.speaker === "owner" ? $t("common.label.speaker_owner") : $t("common.label.speaker_bmo") }}
             </p>
             <button
-              v-if="turn.passage !== null"
+              v-if="message.passage !== null"
               type="button"
               class="rounded-sm border-s-2 border-(--ui-text-muted) ps-2 text-start text-sm text-muted hover:text-default focus-inset"
-              :aria-label="turn.heading === null ? $t('documents.aria.jump_quote') : $t('documents.aria.jump_quote_named', { heading: turn.heading })"
-              @click="emit('jump', turn.heading)"
+              :aria-label="message.heading === null ? $t('documents.aria.jump_quote') : $t('documents.aria.jump_quote_named', { heading: message.heading })"
+              @click="emit('jump', message.heading)"
             >
-              <span v-if="turn.heading !== null" class="block font-medium">{{ turn.heading }}<template v-if="turn.translated"> · {{ $t("documents.label.from_translation") }}</template></span>
-              <span class="line-clamp-3 whitespace-pre-wrap">{{ turn.passage }}</span>
+              <span v-if="message.heading !== null" class="block font-medium">{{ message.heading }}<template v-if="message.translated"> · {{ $t("documents.label.from_translation") }}</template></span>
+              <span class="line-clamp-3 whitespace-pre-wrap">{{ message.passage }}</span>
             </button>
-            <MarkdownText :text="turn.text" class="text-sm text-highlighted" />
+            <MarkdownText :text="message.text" class="text-sm text-highlighted" />
           </li>
         </ol>
 
@@ -77,10 +77,10 @@ import { useNarrow } from "bmo-ui/app/domain/screen";
 import { bmoLabel } from "~/domain/agents";
 import { useLiveRefresh } from "~/domain/events";
 
-import type { DocumentTalk, DocumentTalkTurn } from "#shared/types";
+import type { DocumentTalk, DocumentTalkMessage } from "#shared/types";
 
 // The talk about one document, the way the TODO panel talks about an item: the owner's words are written
-// down at once, the chat agent's session answers in its turn, and the answer arrives as the news that the
+// down at once, the chat agent's session answers in its round, and the answer arrives as the news that the
 // talk moved. Nothing here reaches a room.
 
 interface Props {
@@ -101,7 +101,7 @@ const shell = computed(() => (narrow.value ? { ui: { content: "h-[85svh]" } } : 
 // The passage being asked about, and whether it was selected in the translation.
 const quote = defineModel<{ text: string; heading: string | null; translated: boolean } | null>("quote", { default: null });
 
-const turns = ref<DocumentTalkTurn[]>([]);
+const messages = ref<DocumentTalkMessage[]>([]);
 const loading = ref(false);
 const failure = ref("");
 const answering = ref(false);
@@ -119,7 +119,7 @@ async function load(): Promise<void> {
   const document = props.document;
 
   if (document === null) {
-    turns.value = [];
+    messages.value = [];
 
     return;
   }
@@ -133,7 +133,7 @@ async function load(): Promise<void> {
     const answer = await $fetch<DocumentTalk>("/api/documents/talk", { query: document });
 
     if (mine === asked) {
-      turns.value = answer.turns;
+      messages.value = answer.messages;
       answering.value = answer.answering;
       unanswered.value = answer.failure;
     }
@@ -182,7 +182,7 @@ async function send(): Promise<void> {
 }
 
 watch(documentName, () => {
-  turns.value = [];
+  messages.value = [];
   unanswered.value = null;
   sendFailure.value = "";
 
@@ -201,9 +201,9 @@ watch(open, async (opened) => {
   box.value?.focus();
 });
 
-// The newest turn is the one waited for, so the list goes to its foot when the talk grows.
+// The newest message is the one waited for, so the list goes to its foot when the talk grows.
 watch(
-  () => turns.value.length,
+  () => messages.value.length,
   async () => {
     await nextTick();
 

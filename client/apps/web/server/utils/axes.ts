@@ -190,7 +190,7 @@ export function supervisorViewOf(supervisor: Supervisor, answerer: string | null
     aliases: supervisor.aliases,
     nameTag: supervisor.nameTag ?? null,
     sessionScope: supervisor.sessionScope,
-    turnShape: supervisor.turnShape,
+    promptShape: supervisor.promptShape,
     defaultAnswerer: supervisor.name === answerer,
     seeded: supervisor.seeded,
     repository: supervisor.repository,
@@ -936,7 +936,7 @@ export async function removeRepository(name: string, confirmation: string, madeF
   await agencyRoute("DELETE", `/repositories/${encodeURIComponent(name)}?confirmation=${encodeURIComponent(confirmation)}`, undefined, { codes: REPOSITORY_REMOVAL_CODES }, madeFor);
 }
 
-/** The rooms a supervisor's turns went into, the latest first, each with its latest run there (the agency's `docs/api.md`,
+/** The rooms a supervisor's rounds went into, the latest first, each with its latest run there (the agency's `docs/api.md`,
  * 「supervisors」). */
 export async function readSupervisorRooms(name: string, madeFor: H3Event): Promise<SupervisorRoomView[]> {
   const page = await agencyCall(agency(madeFor).GET("/supervisors/{supervisorName}/rooms", { params: { path: { supervisorName: name } } }));
@@ -944,7 +944,7 @@ export async function readSupervisorRooms(name: string, madeFor: H3Event): Promi
   return page.items.map((room) => ({ chatId: room.roomId, runs: room.runs, lastRun: room.lastRunUnit, lastStartedAt: room.lastStartedAt, lastFinishedAt: room.lastFinishedAt }));
 }
 
-/** Whether a supervisor's road can take a turn now, as a turn's start judges it, with the agency's sentence for why where
+/** Whether a supervisor's road can take a send now, as a send's start judges it, with the agency's sentence for why where
  * it cannot (the agency's `docs/api.md`, 「supervisors」). */
 export async function readSupervisorRoadState(name: string, madeFor: H3Event): Promise<SupervisorRoadStateView> {
   const road = await agencyCall(agency(madeFor).GET("/supervisors/{supervisorName}/road", { params: { path: { supervisorName: name } } }));

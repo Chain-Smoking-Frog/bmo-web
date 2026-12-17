@@ -27,7 +27,7 @@ verb_refused: "{road} can't {what}."
 # An agent sending into a room another agent answers, {subject} its name with its subject particle.
 another_agents_room: "Another agent answers in this room, so {subject} can't send here."
 
-# An agent sending in its own turn where its role gives no sending, {name} its name.
+# An agent sending on its own where its role gives no sending, {name} its name.
 role_without_sends: "{name}'s role has no sending, so it can't send."
 
 # A sticker the set does not carry: the road's own {refusal}, then where to look.

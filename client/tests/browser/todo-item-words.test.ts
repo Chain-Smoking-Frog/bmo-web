@@ -60,9 +60,9 @@ const LEGACY_INSTRUCTION = [
 // How a row that has ended was told: bmo-job keeps each report's kind, its words, who wrote them and when.
 const CLOSING: TodoReport = { id: 41, kind: "final", body: "the three texts stand, and the plan reads under them", actor: "worker-a", at: 1_790_000_900 };
 const LISTED_REPORT: TodoReport = { id: 61, kind: "final", body: "the closing report read from the item's own read", actor: "worker-a", at: 1_790_000_900 };
-// A talk about an ended item, its last turn said after the closing report.
+// A talk about an ended item, its last message said after the closing report.
 const TALK: TodoTalk = {
-  turns: [{ id: 51, todoId: TALKED, speaker: "owner", text: "talk-after-the-report", saidAt: 1_790_001_000 }],
+  messages: [{ id: 51, todoId: TALKED, speaker: "owner", text: "talk-after-the-report", saidAt: 1_790_001_000 }],
   answering: false,
   failure: null
 };
@@ -359,7 +359,7 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
     }
   }
   for (const viewport of WIDTHS) {
-    // The talk is read after the item opens, and its last turn is newer than the closing report. Nothing moves the
+    // The talk is read after the item opens, and its last message is newer than the closing report. Nothing moves the
     // row: the tabs stand in the order the work goes through however new a tab's record is, and the item keeps
     // standing on its result (docs/web.md, the TODO modal's section).
     test(`a finished item opens on its result however newer its talk, at ${viewport.width}px`, async () => {
@@ -369,7 +369,7 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
         const page = await context.newPage();
         const sheet = await visit(page, TALKED, wording("todo.label.result"));
 
-        // The talk's read has landed once its turn stands in the right column, or once the phone's row holds it.
+        // The talk's read has landed once its message stands in the right column, or once the phone's row holds it.
         if (viewport.phone) {
           await sheet.getByRole("tab").filter({ hasText: wording("todo.label.discussion") }).first().waitFor({ timeout: 30_000 });
         } else {

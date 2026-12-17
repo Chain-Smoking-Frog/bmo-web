@@ -78,7 +78,7 @@ const agencyUnit = standIn("AGENCY", (one) => {
   if (!agencyReachable) return answer({ code: "failed", error: "down" }, 500);
   if (one.method === "GET" && one.path.startsWith("/background-work?")) return answer({ items: WORK, more: false });
   if (one.method === "POST" && one.path === "/background-work/a1/stop") return answer({ ended: [ELSEWHERE, WORK[0]], programEnded: true, left: [] });
-  if (one.method === "POST" && one.path === "/background-work/b2/stop") return answer({ code: "turn-working", error: "the supervisor carries a turn" }, 409);
+  if (one.method === "POST" && one.path === "/background-work/b2/stop") return answer({ code: "run-working", error: "the supervisor carries a run" }, 409);
   if (one.path.startsWith("/background-work/a1/output?")) return answer({ task: "a1", kind: "subagent", lines: ["one", "two"], more: !one.path.endsWith("all=true"), running: true });
   if (one.path.startsWith("/background-work/b2/output?")) return answer({ code: "no-output", error: "nothing written" }, 404);
   if (one.method === "GET" && one.path.startsWith("/jobs?")) return answer({ items: JOBS, more: false });
@@ -280,11 +280,11 @@ describe("a line's stop", () => {
     expect(agencyUnit.asked.at(-1)).toMatchObject({ method: "POST", path: "/background-work/a1/stop" });
   });
 
-  test("says the agency's refusal while the supervisor carries a turn in the pack's sentence", async () => {
+  test("says the agency's refusal while the supervisor carries a run in the pack's sentence", async () => {
     const refused = await asked(stop, { params: params("background-work:b2") });
 
     expect(refused.status).toBe(409);
-    expect(refused.message).toBe(wording("room.error.background_turn_working"));
+    expect(refused.message).toBe(wording("room.error.background_run_working"));
   });
 
   test("stops a job by its state on the agency", async () => {

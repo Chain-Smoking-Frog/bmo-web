@@ -27,7 +27,7 @@ globals.requireUserSession = async () => ({ sid: "session-a", user: { id: ADMIN,
 
 const ROAD = { provider: "codex", model: "model-a", effort: "high", thinking: null, answerTokens: null };
 const SUPERVISOR = (name: string, ownerAccount: number | null) => ({
-  name, label: name, ownerAccount, aliases: null, icon: null, sessionScope: "agent", turnShape: "window", brainFolder: null, repository: null,
+  name, label: name, ownerAccount, aliases: null, icon: null, sessionScope: "agent", promptShape: "window", brainFolder: null, repository: null,
   warming: {}, foldRatio: 0.8, gates: null, voice: null, sampling: null, ...ROAD, roads: [], roadInUse: 0
 });
 

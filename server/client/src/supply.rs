@@ -34,7 +34,7 @@ pub struct SupplyHookOp {
   pub provider: Option<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub model: Option<String>,
-  /// `job` or `turn`, for an order ask.
+  /// `job` or `send`, for an order ask.
   #[serde(default, rename = "kind", skip_serializing_if = "Option::is_none")]
   pub run_kind: Option<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]

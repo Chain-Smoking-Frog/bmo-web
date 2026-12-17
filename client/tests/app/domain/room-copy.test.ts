@@ -69,7 +69,7 @@ describe("a copied message whose verdicts could not be read whole", () => {
 });
 
 // Every chip's content, in the chips' order: the verdicts, the draft rows of the round's pipeline, the calls with
-// their results' sizes, what the turn read from the brain, what it spent, and the send last.
+// their results' sizes, what the round read from the brain, what it spent, and the send last.
 describe("a copied answer", () => {
   const line = (id: number, kind: string, fields: Record<string, unknown>) => ({
     id, agent: "agent-a", run: "run-a", chatId: -7, at: 1_790_000_000, kind, name: null, tool: null, parent: null, ref: null, state: null,
@@ -83,7 +83,7 @@ describe("a copied answer", () => {
     line(5, "tool-result", { name: "web_fetch", ref: "call-b", state: "failed", text: "refused" })
   ] as Parameters<typeof copyCalls>[0];
 
-  test("names each call with its result's size, or that it failed, and what the turn read", () => {
+  test("names each call with its result's size, or that it failed, and what the round read", () => {
     expect(copyCalls(lines)).toEqual([
       { name: "bash", resultChars: 1_234, failed: false },
       { name: "web_fetch", resultChars: 7, failed: true }

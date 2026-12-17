@@ -217,12 +217,12 @@ export async function gateOrderView(): Promise<GatePartView[] | null> {
     return null;
   }
 
-  const inTurn = (part: "pre" | "post"): GatePartView => {
+  const inRound = (part: "pre" | "post"): GatePartView => {
     const steps = [...new Set(rows.filter((row) => row.part === part).map((row) => row.step))].sort((left, right) => left - right);
 
     return {
       part,
-      inTurn: true,
+      inRound: true,
       steps: steps.map((step) => ({
         places: rows.filter((row) => row.part === part && row.step === step).map((row) => ({ key: row.gateName, condition: knownCondition(row.condition) }))
       }))
@@ -230,7 +230,7 @@ export async function gateOrderView(): Promise<GatePartView[] | null> {
   };
   const apart = rows.filter((row) => row.part === "apart").map((row) => ({ places: [{ key: row.gateName, condition: null }] }));
 
-  const parts: GatePartView[] = [inTurn("pre"), inTurn("post"), { part: "apart", inTurn: false, steps: apart }];
+  const parts: GatePartView[] = [inRound("pre"), inRound("post"), { part: "apart", inRound: false, steps: apart }];
 
   return parts.filter((part) => part.steps.length > 0);
 }

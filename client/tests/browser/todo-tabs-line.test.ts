@@ -79,7 +79,7 @@ async function consoleWithHeldReports(viewport: (typeof WIDTHS)[number]): Promis
     await route.fulfill({ json: REPORTS });
   });
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|reviews|approvals)$`), (route) => route.fulfill({ json: [] }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
+  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { messages: [], answering: false, unanswered: null } }));
 
   return { context, release };
 }

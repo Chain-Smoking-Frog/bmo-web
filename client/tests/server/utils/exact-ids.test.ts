@@ -42,11 +42,11 @@ describe("a relayed event's message ids", () => {
     expect(frame).toBe(`id: 41\nevent: bot\ndata: {"id":41,"type":"message","chatId":7,"messageId":"${HIGH}"}\n\n`);
   });
 
-  test("the live picture's turns and queue name their messages as strings", () => {
-    const frame = exactFrame(`event: live\ndata: {"at":1,"turns":[{"chatId":7,"messageId":${HIGH}}],"queued":[{"chatId":7,"messageId":${NEXT}}]}\n\n`);
-    const data = JSON.parse(frame.split("data: ")[1]!) as { turns: { messageId: unknown }[]; queued: { messageId: unknown }[] };
+  test("the live picture's rounds and queue name their messages as strings", () => {
+    const frame = exactFrame(`event: live\ndata: {"at":1,"rounds":[{"chatId":7,"messageId":${HIGH}}],"queued":[{"chatId":7,"messageId":${NEXT}}]}\n\n`);
+    const data = JSON.parse(frame.split("data: ")[1]!) as { rounds: { messageId: unknown }[]; queued: { messageId: unknown }[] };
 
-    expect([data.turns[0]!.messageId, data.queued[0]!.messageId]).toEqual([HIGH, NEXT]);
+    expect([data.rounds[0]!.messageId, data.queued[0]!.messageId]).toEqual([HIGH, NEXT]);
   });
 
   test("a comment and an event whose data is no object stand as they came", () => {

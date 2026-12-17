@@ -631,7 +631,7 @@ room:
     not_room_leader: Only someone who manages this room can do that.
     background_gone: "It has already ended or isn't in this room."
     background_stop_failed: "Couldn't stop it."
-    background_turn_working: "The supervisor is answering, so it can't be stopped now.\nTry again once the answer ends."
+    background_run_working: "The supervisor is answering, so it can't be stopped now.\nTry again once the answer ends."
     background_no_output: "There is no output."
     background_output_failed: "Couldn't load the output."
     open_title: Enter a room name.
@@ -739,12 +739,12 @@ room:
     draft_kind_end: End
     draft_kind_other: "Other entry"
     draft_kind_supervisor: Judgement
-    draft_kind_turn: Turn
+    draft_kind_round: Answer
     draft_outcome_answered: Answered
     draft_outcome_failed: Failed
     draft_outcome_send: Sent
     draft_outcome_skip: Passed
-    draft_turn_arrived: Arrival check
+    draft_question_arrived: Arrival check
     draft_reads: "Read: {names}"
     background: In progress
     background_count: "{n} in progress"
@@ -927,9 +927,9 @@ room:
     draft_outcome_pass: Passed
     draft_outcome_revised: Revised
     draft_outcome_other: "Other result"
-    draft_turn_message: Writing a message
+    draft_question_message: Writing a message
     draft_kind_audit: Form of address check
-    draft_turn_audit: Form of address check
+    draft_question_audit: Form of address check
     draft_outcome_no_verdict: Passed without a reason
     quote_send_hint: Ctrl+Enter
   message:
@@ -1643,9 +1643,9 @@ todo:
     phase_run_by: "{runner} run"
     phase_wait: Waiting
     priority: Priority
-    queue_turn_held: On hold
-    queue_turn_passed: Passing the turn
-    queue_turn_resume: Up to resume
+    queue_place_held: On hold
+    queue_place_passed: Passing on
+    queue_place_resume: Up to resume
     removed_at: "Deleted {time}"
     rejections: "Rejected {n} times"
     report_count: "{n} reports"
@@ -1743,7 +1743,7 @@ todo:
     done_all_found: "Loaded all {n} completed items found."
     done_all_loaded: "Loaded all {n} completed items."
     note_delivered: "The chat agent's edit carrying this instruction has already reached the running Job, so it stays in that Job."
-    queue_all_busy: "Everything waiting stands behind a node checkout in use or a turn that isn't the agent's."
+    queue_all_busy: "Everything waiting stands behind a node checkout in use or work that isn't the agent's."
     queue_machine_short: "The machine has no room for another Job; you'll be told again when there is."
     queue_nothing_waiting: Nothing is waiting.
     queue_paused: "The owner's pause or deploys on hold are still in place."
@@ -2845,9 +2845,9 @@ agent_session:
     reset_effect: "{name}'s session goes to sleep to tidy its memories and ends without a handoff note.\nFrom the next message it starts in a new session that carries nothing over."
     record_stays: "The conversation history stays as it is.\nThe room's messages, files and the agent's memories are not deleted."
     handoff_asked: "Asked to hand the session over"
-    handoff_asked_detail: "Once {name} finishes its current turn it sleeps and tidies its memories.\nFrom the next message it wakes in a fresh session and carries on."
+    handoff_asked_detail: "Once {name} finishes its current work it sleeps and tidies its memories.\nFrom the next message it wakes in a fresh session and carries on."
     reset_asked: "Asked to reset the session"
-    reset_asked_detail: "Once its current turn ends, {name}'s session sleeps to tidy its memories.\nFrom the next message it starts in a new session with no note."
+    reset_asked_detail: "Once its current work ends, {name}'s session sleeps to tidy its memories.\nFrom the next message it starts in a new session with no note."
     none: "No session to hand over or reset"
     none_detail: "{name} holds no open session right now.\nA new session opens when the next message comes."
   error:
@@ -3273,7 +3273,7 @@ agents:
     supervisor_provider: "The {provider} provider can't serve as a supervisor."
     supervisor_repository: "There's no repository {repository}."
     supervisor_room: Enter a room name.
-    supervisor_running: "{label} is answering right now, so it couldn't be deleted. Delete it again after the turn ends."
+    supervisor_running: "{label} is answering right now, so it couldn't be deleted. Delete it again after the answer ends."
     supervisor_seeded_refused: "{label} is a supervisor set up by the deployment and can't be deleted."
     supervisor_unknown: "There's no supervisor {supervisor}."
     word_empty: Enter a message.
@@ -3371,7 +3371,7 @@ agents:
     clock_loop: Loop
     clock_pid: "Process {pid}"
     clock_running: "Running {time}"
-    clock_turn_ended: Ended with the turn
+    clock_send_ended: Ended with the answer
     column_role: Role
     context_archive: Past conversations
     context_attached: Read this time
@@ -3467,7 +3467,7 @@ agents:
     review_actor_owner: Owner
     review_actor_supervisor: Supervisor
     review_actor_verifier: Verifier
-    review_move_close_handed: Merge turn handed over
+    review_move_close_handed: Merge step handed over
     review_move_gave_up: Waited too long, checkout let go
     review_move_raised: Waited long, owner told
     review_move_ran_on: Stage ran on without a review
@@ -3673,7 +3673,7 @@ agents:
     node_checkouts_need_here: Node checkouts are available only when the execution node is this device.
     umbrella_means: "A folder that holds other repositories' checkouts. Jobs never modify this folder itself."
     umbrella_no_node_checkouts: An umbrella repository has no node checkouts.
-    generation_resets: "{n} room sessions will start fresh from the next turn."
+    generation_resets: "{n} room sessions will start fresh from the next message."
     log_of_agent: "This agent's log"
     log_of_watch: "What this watch is waiting on, and its record"
     log_start: This is the start of the log.
@@ -3750,11 +3750,11 @@ agents:
     run_worker: Working
     running: In progress
     road_closed: "Can't answer"
-    turn_thinking: Thinking
-    turn_tool: Using tools
-    turn_tool_named: "Using {tool}"
-    turn_waiting_engine: Waiting for the Job to end
-    turn_writing: Writing an answer
+    thinking: Thinking
+    tool: Using tools
+    tool_named: "Using {tool}"
+    waiting_engine: Waiting for the Job to end
+    writing: Writing an answer
     use_done: Done
     use_failed: "Failed · {reason}"
     use_running: "In progress · {step}"
@@ -4393,7 +4393,7 @@ job:
     brief_not_english: The brief and what changed must be written in English.
     build_move: "The build task or its anchor isn't waiting, so it can't be moved."
     build_running: The build task is running.
-    builder_running: "A running builder turn can't be skipped."
+    builder_running: "Builder work is running, so it can't be skipped."
     builtin_not_removed: "Built-in workers can't be removed."
     builtin_path_fixed: "A built-in worker's path can't be moved."
     builtin_stays_here: "Built-in workers can't be placed on a node."
@@ -4407,13 +4407,13 @@ job:
     checkout_not_on_node: That node has no checkout.
     checkout_not_removed: "Couldn't clear the checkout's worker."
     checkout_of_done: "A finished work order's checkout can't be changed."
-    close_builder_running: "A builder turn is running, so it can't be closed."
+    close_builder_running: "Builder work is running, so it can't be closed."
     close_reason_size: The closing reason must be 1 to 2000 characters.
     closing_refused: "The closing report or open issues didn't pass the closing conditions."
     commit_already_live: That commit is already live.
     commit_not_on_main: "The commit isn't on main, so a deploy won't make it live."
     condition_both: "An on-hold item's resume condition takes either an item or a deploy, not both."
-    control_turn_untouched: "Plan, synthesis and closing turns can't be edited."
+    control_work_untouched: "Plan, synthesis and closing work can't be edited."
     cowork_needs_item: Cowork needs an item to run.
     cowork_needs_switch: Cowork must be turned on or off.
     coworker_tier_wrong: "That tier isn't available to the coworker."
@@ -4484,7 +4484,7 @@ job:
     merge_running: "An item a Job is working on can't be merged."
     merged_finished: The item is already finished along with the item it was merged into.
     message_not_archived: The quoted message is no longer in the room.
-    middle_step_closes: "A middle step of a work order can't close the item. The last turn closes it."
+    middle_step_closes: "A middle step of a work order can't close the item. The final step closes it."
     model_needed: The model setting must be auto or a model name.
     model_tier_wrong: "That model tier doesn't exist."
     move_kinds: "A task can't be moved between tasks of another kind."
@@ -4514,7 +4514,7 @@ job:
     order_done: "A finished work order isn't run again."
     order_draft: "It's a draft that hasn't run yet."
     order_finished: "A finished work order isn't reopened."
-    order_paused: "The work order is paused, waiting its turn in the worker's line."
+    order_paused: "The work order is paused, waiting its place in the worker's line."
     order_step_holds: "A work order step can't put its own item on hold now."
     path_absent: "The worker's path doesn't exist."
     path_empty: "The worker's path is empty."
@@ -4556,7 +4556,7 @@ job:
     receiver: "bmo-job couldn't reach the receiver."
     recover_job_known: This Job is already in the work order.
     recover_job_running: "This Job hasn't finished yet."
-    recover_no_builder: The range has no builder turn to read the goal and instruction from.
+    recover_no_builder: The range has no builder work to read the goal and instruction from.
     recover_no_jobs: The range has no Jobs of this item.
     recover_no_success: The range has no successful step.
     recover_not_done: "An unfinished work order isn't recovered."

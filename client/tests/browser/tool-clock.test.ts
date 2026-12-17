@@ -81,7 +81,7 @@ const LOG: AgentLogPage = {
     call(NOW - 1_630, "c-cut", { command: "sleep 3600" }),
     note(NOW - 1_628, "c-cut", "sleep 3600", "started", { elapsedMs: 2_000 }),
     note(NOW - 1_330, "c-cut", "sleep 3600", "asked", { elapsedMs: 300_000, silentMs: 300_000 }),
-    note(NOW - 1_320, "c-cut", "sleep 3600", "cut", { cut: "supervisor", why: "It waits on another job's close, which does not come while the call holds the turn.", elapsedMs: 310_000 }),
+    note(NOW - 1_320, "c-cut", "sleep 3600", "cut", { cut: "supervisor", why: "It waits on another job's close, which does not come while the call holds the send.", elapsedMs: 310_000 }),
     note(NOW - 1_319, "c-cut", "sleep 3600", "ended", { outcome: "failed", elapsedMs: 311_000 }),
     call(WAIT_STARTED, "c-wait", { command: POLL }),
     note(WAIT_STARTED + 2, "c-wait", POLL.slice(0, 160), "started", { pid: null, elapsedMs: 2_000 }),

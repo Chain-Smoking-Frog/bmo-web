@@ -7,7 +7,7 @@ rest_begins:
   months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 chat_denied: "This room is blocked. I won't listen to or save anything said here anymore."
 still_working: "Still preparing an answer. Please wait a moment."
-supervisor_cut: "Cut {name}'s turn short. {reason} From the next message on, it answers in a new session."
+supervisor_cut: "Cut {name}'s answer short. {reason} From the next message on, it answers in a new session."
 memory_tidying: "Tidying up memory. I'll answer once it's done. Please wait a moment."
 account_let_in: "{by} added {account} to the chat."
 account_left: "{account} left."
@@ -36,9 +36,9 @@ supply_closed:
 # 「Replacing the session」): the line, by the {agent}'s name with its subject particle, {subject}, then why and who
 # asked where the line names them. Nothing of the room's record goes with it.
 session_handed_over:
-  # The session wrote its handoff note, and the next turn opens a fresh session reading it.
+  # The session wrote its handoff note, and the next message opens a fresh session reading it.
   handed_over: "{subject} went to sleep to tidy its memories and wakes in a fresh session"
-  # The session was reset, and the next turn opens a new one.
+  # The session was reset, and the next message opens a new one.
   reset: "{agent}'s session slept to tidy its memories and started afresh. The conversation history stays as it is"
   # Why, after the line: the asker's words, or the words of its cause.
   why: " · {why}"

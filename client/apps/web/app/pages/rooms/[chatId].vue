@@ -119,7 +119,7 @@
                 </UButton>
               </UTooltip>
               <!-- How long the chat agent's window here has left, for as long as it is open, whether a
-                   turn runs or the listening row stands (docs/web.md, 「The window's time left stands in
+                   round runs or the listening row stands (docs/web.md, 「The window's time left stands in
                    the top bar」). -->
               <RoomWindowClock v-if="listeningWindow !== null" :closes-at="listeningWindow.closesAt" />
               <RoomInfoSheet
@@ -339,7 +339,7 @@
           <RoomMessageSkeleton />
           </ContentSkeleton>
 
-          <!-- A passing word about the turn stands at the conversation's foot. The word is no
+          <!-- A passing word about the round stands at the conversation's foot. The word is no
                message, so it keeps room of its own from the conversation above it. -->
           <MovingList v-if="outcome !== null" tag="div" filling="unfolds" :class="['mt-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]" data-passing>
             <p key="said">{{ outcomeLine(t, outcome) }}</p>
@@ -387,7 +387,7 @@
         </Transition>
       </div>
 
-      <!-- Who else is writing here, and the agents answering a turn, floating in a band of its own over the input bar,
+      <!-- Who else is writing here, and the agents answering a round, floating in a band of its own over the input bar,
            or at the conversation's foot for a reader with no box (docs/web.md, 「Presence and typing」, the room's
            typing picture). -->
       <RoomTypingPicture
@@ -510,7 +510,7 @@ import { copyText } from "~/domain/copy";
 import { bodyOf, copyChipsOf, messageRef, reportOf } from "~/domain/room-copy";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { deleteMessage as deleteOwnMessage, editMessage as editOwnMessage, forwardMessage as forwardCopy, mineReaction, pinMessage, reactTo, readPins as loadPins } from "~/domain/message-acts";
-import { TURN_ENDED, useBotEvents, useLiveRefresh, useRoomRun } from "~/domain/events";
+import { ROUND_ENDED, useBotEvents, useLiveRefresh, useRoomRun } from "~/domain/events";
 import { firstOpening, handedLines, secretRequestsOf, useConsoleBases, useSecretForm, useSecretRequest, useSecretSaved } from "~/domain/secret-form";
 import { useDragSelect } from "bmo-ui/app/domain/dragselect";
 import { useIsland } from "bmo-ui/app/domain/island";
@@ -564,7 +564,7 @@ import {
   runPlace,
   runningTypists,
   senderRuns,
-  turnAnswer,
+  roundAnswer,
   useRoomFeed,
   withLives,
   wordsWrap
@@ -807,8 +807,8 @@ const focusedKey = ref<string | null>(null);
 const { runs, outcome } = useRoomRun(chatId, {
   onJudgement: (judgement: Judgement) => roomFeed.addLiveJudgement(judgement),
   onSettled: () => settle(),
-  // A turn that sent its answer stands its row until that answer is in the feed, found as its row finds it.
-  answered: (run: RunState) => turnAnswer(run, (otherAnswererOf(run.speaker) ?? botSpeaker(roomFeed.messages.value)).id, roomFeed.messages.value) !== undefined
+  // A round that sent its answer stands its row until that answer is in the feed, found as its row finds it.
+  answered: (run: RunState) => roundAnswer(run, (otherAnswererOf(run.speaker) ?? botSpeaker(roomFeed.messages.value)).id, roomFeed.messages.value) !== undefined
 });
 
 // The room's pinned messages as the receiver lists them (docs/web.md, 「What was done to a message」), newest pin
@@ -1036,7 +1036,7 @@ async function showInMessage(messageId: ExactMessageId): Promise<void> {
 }
 
 
-// Whether this room is a group, where the chat agent listens through its window and passes turns over without
+// Whether this room is a group, where the chat agent listens through its window and passes rounds over without
 // a word (docs/web.md, 「The listening row」). The owner's chat is this app's own answer, or the bot's
 // for a reader this app does not answer it for.
 const group = computed<boolean>(() => groupRoom(chatId, owner.value.chatId ?? control.value?.ownerChatId ?? null));
@@ -1359,7 +1359,7 @@ useBackClose(selecting, () => stopSelecting());
 // What the row waiting on the chat agent wears: the picture the chat agent's own answer will wear in this room.
 const botFace = computed(() => botAvatar(roomFeed.messages.value, avatars.value));
 
-// The agents answering a running turn, as the typing picture draws them among the people writing.
+// The agents answering a running round, as the typing picture draws them among the people writing.
 const agentTypists = computed(() => runningTypists(runs.value, roomFeed.messages.value, avatars.value, t));
 
 // The name and face the listening row wears: the default answerer's are the ones its answer will wear
@@ -1373,7 +1373,7 @@ function runShown(run: RunState): { speaker: Speaker; avatar: AvatarProps } {
     : { speaker: { id: other.id, name: agentLabel(t, other.name) }, avatar: agentAvatar(avatars.value, other.name) };
 }
 
-// The chat agent's listening row, while its window in a group room is open and it runs no turn. A
+// The chat agent's listening row, while its window in a group room is open and it runs no round. A
 // row is built the way every other row is and handed to the same component; the default answerer's
 // wears the name and picture its answer will wear in this room.
 const turnRows = computed<FeedItem[]>(() =>
@@ -1497,7 +1497,7 @@ watch(
     const rows = new Map(dayRuns.value.flatMap((entry) => entry.runs.flatMap((run) => run.rows)).map((row) => [row.key, row]));
     const rising = fresh.filter((key) => !pending.has(key) && !(handedOver && rows.get(key)?.look.side === "right"));
 
-    // More rows at once than a turn says is the room being read back — a page landing after a read
+    // More rows at once than a round says is the room being read back — a page landing after a read
     // that failed, a stream that came back — and nothing of it rises.
     if (rising.length === 0 || fresh.length > ARRIVALS_AT_ONCE) {
       return;
@@ -2949,7 +2949,7 @@ function drop(keys: readonly string[], handed: ReadonlySet<string> = new Set()):
 // A run that ended wrote its message and its judgements; the archive is asked again at once,
 // and once more a moment later for whatever landed just after.
 //
-// The first read is what this answers with, and the row standing for the turn waits on it: that
+// The first read is what this answers with, and the row standing for the round waits on it: that
 // row gives its place up only once the answer is in the feed to take it, so the conversation is
 // never short by the row's height in between. Everything after that read — holding the feed at
 // the bottom, and the second read — happens once the row has changed hands.
@@ -3219,10 +3219,10 @@ useLiveRefresh(
   }
 );
 
-// Whether the bot is there decides what this room may do. A turn that ended anywhere is the bot
+// Whether the bot is there decides what this room may do. A round that ended anywhere is the bot
 // answering, so that is when it is asked again. It moves only the box a member is not given.
 if (administrator.value) {
-  useLiveRefresh(() => void readControl(), { on: TURN_ENDED, everyMs: POLL_INTERVAL_MS });
+  useLiveRefresh(() => void readControl(), { on: ROUND_ENDED, everyMs: POLL_INTERVAL_MS });
 }
 
 async function refreshFeed(): Promise<void> {

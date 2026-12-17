@@ -76,8 +76,8 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents table", () =>
           }
         })
       );
-      // The default answerer answering in the first room, a turn naming no speaker being its own.
-      const live = { at: now, compacting: [], turns: [{ chatId: rooms[0]!.chatId, since: now - 75, messages: 1, instructions: 0, speaker: null }] };
+      // The default answerer answering in the first room, a round naming no speaker being its own.
+      const live = { at: now, compacting: [], rounds: [{ chatId: rooms[0]!.chatId, since: now - 75, messages: 1, instructions: 0, speaker: null }] };
 
       await context.route(/\/api\/events(\?.*)?$/, (route) =>
         route.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: `retry: 60000\nevent: live\ndata: ${JSON.stringify(live)}\n\n` })

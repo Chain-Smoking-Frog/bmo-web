@@ -2,7 +2,7 @@ import { wording } from "#shared/wording";
 
 import { signedInUser } from "../utils/accounts";
 
-import type { QuestionTalk, QuestionTalkTurn } from "#shared/types";
+import type { QuestionTalk, QuestionTalkMessage } from "#shared/types";
 
 // The most bmo-job hands in one page of replies; a talk longer than that is read page by page.
 const PAGE = 500;
@@ -20,7 +20,7 @@ export default defineEventHandler(async (event): Promise<QuestionTalk> => {
   }
 
   const question = await ownersQuestion(id, reach);
-  const turns: QuestionTalkTurn[] = [];
+  const messages: QuestionTalkMessage[] = [];
   let after: number | undefined;
 
   for (;;) {
@@ -30,7 +30,7 @@ export default defineEventHandler(async (event): Promise<QuestionTalk> => {
 
     for (const reply of page.items) {
       if (!reply.settles) {
-        turns.push({ id: reply.id, byAsker: reply.actorName === question.askerName, name: reply.actorName, text: reply.text, at: reply.createdAt });
+        messages.push({ id: reply.id, byAsker: reply.actorName === question.askerName, name: reply.actorName, text: reply.text, at: reply.createdAt });
       }
     }
 
@@ -41,5 +41,5 @@ export default defineEventHandler(async (event): Promise<QuestionTalk> => {
     after = last.id;
   }
 
-  return { turns, heardThrough: question.heardThrough, open: question.state === "open" || question.state === "paused" };
+  return { messages, heardThrough: question.heardThrough, open: question.state === "open" || question.state === "paused" };
 });

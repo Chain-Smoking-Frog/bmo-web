@@ -331,10 +331,10 @@ async fn person_left_names_who_went_and_who_took_them_out_where_given() {
 #[tokio::test]
 async fn supervisor_cut_names_the_supervisor_and_the_guards_reason() {
   assert_eq!(
-    rendered("supervisor-cut", json!({ "agent": "agent-a", "reason": "The turn ran too long." })).await,
+    rendered("supervisor-cut", json!({ "agent": "agent-a", "reason": "The send ran too long." })).await,
     fill_marks(
       &FIXED_LINES.supervisor_cut,
-      &[("name", "agent-a"), ("reason", "The turn ran too long.")]
+      &[("name", "agent-a"), ("reason", "The send ran too long.")]
     ),
   );
 }

@@ -43,7 +43,7 @@ runner:
   # The waits a node's line names: the {seconds} it waited for a free node, and a card other work held.
   node_waited: "빈 노드를 {seconds}초 기다림"
   card_queued: "다른 일이 쥔 카드의 줄에 섰음"
-  # A line that waited its turn on this machine's card, and a full reading that waited behind the summaries.
+  # A line that waited its place on this machine's card, and a full reading that waited behind the summaries.
   queued: "다른 브리핑이 말하는 중이라 줄을 섰다"
   behind_summaries: "요약 브리핑이 먼저라 뒤에 줄을 섰다"
   # What stands where a gate gave no reason.

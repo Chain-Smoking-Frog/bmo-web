@@ -6,7 +6,7 @@ import { answer, standIn } from "../../support/units";
 
 import type { RouteEvent } from "../../support/nitro";
 
-// Whose agents a person reads (docs/web.md, 「Access」): an agent's log, its turns, its job lines and its own settings
+// Whose agents a person reads (docs/web.md, 「Access」): an agent's log, its run figures, its job lines and its own settings
 // quote what was said in its rooms, a person's private room among them, so a reader other than the administrator reads
 // the agents their own account is filed as the owner of alone — their own BMO and a role agent standing as theirs —
 // and every other agent answers them as if it did not stand, nothing of it asked. The administrator reads every agent
@@ -61,7 +61,7 @@ globals.requireUserSession = async () => session;
 // Every read keyed by an agent's name, each with the request that reads it.
 const READS: { name: string; handler: (event: RouteEvent) => Promise<unknown>; params: (agent: string) => Record<string, string> }[] = [
   { name: "log", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents/[name]/log.get")), params: (agent) => ({ name: agent }) },
-  { name: "turns", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents/[name]/turns.get")), params: (agent) => ({ name: agent }) },
+  { name: "run figures", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents/[name]/run-figures.get")), params: (agent) => ({ name: agent }) },
   { name: "job line", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents/[name]/job.get")), params: (agent) => ({ name: agent }) },
   { name: "job prompt", handler: await routeOf<unknown>(import("../../../apps/web/server/api/agents/[name]/job-prompt.get")), params: (agent) => ({ name: agent }) },
   { name: "supervisor", handler: await routeOf<unknown>(import("../../../apps/web/server/api/supervisors/[name].get")), params: (agent) => ({ name: agent }) },

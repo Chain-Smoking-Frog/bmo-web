@@ -8,13 +8,13 @@ import { scratchWebDatabase } from "../../support/web-database";
 import type { TodoItem } from "../../../apps/web/shared/types";
 
 // The talk about an item as the console keeps it in its own table (docs/web.md, 「Talking about an item」): the
-// owner's words written at once, more refused while they are answered, the turn handed to the receiver with the item
-// as its topic and the turns said before it, the chat agent's answer written when it comes, and why a turn came back
+// owner's words written at once, more refused while they are answered, the message handed to the receiver with the item
+// as its topic and the messages said before it, the chat agent's answer written when it comes, and why a message came back
 // with nothing where it did; each item's talk read back alone, and every change told as the console's word.
 
 await scratchWebDatabase();
 
-// The receiver's talk, held until the test lets it answer, as a turn waits behind a running round.
+// The receiver's talk, held until the test lets it answer, as a message waits behind a running round.
 let release: (reply: Response) => void = () => undefined;
 
 const receiver = standIn("RECEIVER", (one) => {
@@ -66,20 +66,20 @@ test("writes the owner's words at once, refuses more while they are answered, an
   const waiting = await readTodoTalk(41);
 
   expect(waiting.answering).toBe(true);
-  expect(waiting.turns.map((turn) => [turn.todoId, turn.speaker, turn.text])).toEqual([[41, "owner", "Why is this held?"]]);
+  expect(waiting.messages.map((message) => [message.todoId, message.speaker, message.text])).toEqual([[41, "owner", "Why is this held?"]]);
   expect(sayAboutItem(item(41), "And then?")).rejects.toMatchObject({ statusCode: 409, message: wording("job.error.talk_busy") });
 
   await handed(1);
   expect(receiver.asked.at(-1)).toMatchObject({
     path: "/talks",
-    body: { topic: { kind: "item", id: 41, title: "Item 41", status: "pending", held: false, hold: null }, turns: [], said: "Why is this held?" }
+    body: { topic: { kind: "item", id: 41, title: "Item 41", status: "pending", held: false, hold: null }, messages: [], said: "Why is this held?" }
   });
 
   release(answer({ answer: "It waits on its deployment." }));
 
   const done = await settled(41);
 
-  expect(done.turns.map((turn) => [turn.speaker, turn.text])).toEqual([
+  expect(done.messages.map((message) => [message.speaker, message.text])).toEqual([
     ["owner", "Why is this held?"],
     ["bmo", "It waits on its deployment."]
   ]);
@@ -88,14 +88,14 @@ test("writes the owner's words at once, refuses more while they are answered, an
     { name: "todo-talk", data: { todoId: 41 } },
     { name: "todo-talk", data: { todoId: 41 } }
   ]);
-  expect((await readTodoTalk(42)).turns).toEqual([]);
+  expect((await readTodoTalk(42)).messages).toEqual([]);
 });
 
-test("hands on the earlier turns, and a turn refused for a rest writes no answer and says why", async () => {
+test("hands on the earlier messages, and a message refused for a rest writes no answer and says why", async () => {
   await sayAboutItem(item(41), "When does it go live?");
   await handed(2);
 
-  expect(receiver.asked.at(-1)?.body?.turns).toEqual([
+  expect(receiver.asked.at(-1)?.body?.messages).toEqual([
     { owner: true, text: "Why is this held?" },
     { owner: false, text: "It waits on its deployment." }
   ]);
@@ -104,7 +104,7 @@ test("hands on the earlier turns, and a turn refused for a rest writes no answer
 
   const done = await settled(41);
 
-  expect(done.turns.at(-1)?.text).toBe("When does it go live?");
+  expect(done.messages.at(-1)?.text).toBe("When does it go live?");
   expect(done.failure).toBe(wording("documents.message.unanswered_resting"));
 });
 

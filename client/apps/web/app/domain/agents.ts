@@ -5,7 +5,7 @@ import { isLaunchAgent, WORKER_AGENT } from "#shared/config";
 
 import type { LaunchAgent } from "#shared/config";
 
-import type { AgentAxis, AgentSummary, GatePartView, RoleSlotRun, RoomSummary, TurnSpeaker } from "#shared/types";
+import type { AgentAxis, AgentSummary, GatePartView, RoleSlotRun, RoomSummary, RoundSpeaker } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
 // Who the agents are is the agency's answer, not this app's. Its supervisors, its roles and its repositories — which
@@ -191,20 +191,20 @@ function sharedAnswerer(catalogue: readonly AgentSummary[]): AgentSummary | unde
   return catalogue.find((agent) => agent.kind === "supervisor" && agent.defaultAnswerer);
 }
 
-// The registration name of the default answerer, the agent a turn is the chat agent's under: the receiver's, as the
+// The registration name of the default answerer, the agent a round is the chat agent's under: the receiver's, as the
 // list carries it, the catalogue's session answering every room where the list names none, and before the list has
 // arrived the chat agent the deployment's settings name.
 export function defaultAnswererName(catalogue: readonly AgentSummary[] = held.value): string {
   return heldAnswerer.value ?? sharedAnswerer(catalogue)?.name ?? chatAgent().name;
 }
 
-// The supervisor a turn or one of its events names where it is not the default answerer, or undefined where the turn
-// is the default answerer's. The receiver names the speaker of every turn by the answering agent's registration name:
-// the default answerer's turn runs on the default answerer's row, any other on a row of its own, and a turn that names
+// The supervisor a round or one of its events names where it is not the default answerer, or undefined where the round
+// is the default answerer's. The receiver names the speaker of every round by the answering agent's registration name:
+// the default answerer's round runs on the default answerer's row, any other on a row of its own, and a round that names
 // none — its speaker absent or null — is the default answerer's (docs/web.md, 「The name is the one answering on that
-// row」). It is read as a turn is shown, so the default answerer's name
-// arriving after the turn began moves the turn to its own row.
-export function otherAnswererOf(speaker: TurnSpeaker | null | undefined, answerer: string = defaultAnswererName()): TurnSpeaker | undefined {
+// row」). It is read as a round is shown, so the default answerer's name
+// arriving after the round began moves the round to its own row.
+export function otherAnswererOf(speaker: RoundSpeaker | null | undefined, answerer: string = defaultAnswererName()): RoundSpeaker | undefined {
   return speaker === undefined || speaker === null || speaker.name === answerer ? undefined : speaker;
 }
 

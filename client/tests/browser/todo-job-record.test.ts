@@ -44,7 +44,7 @@ const RUNS: ItemRuns = {
   ]
 };
 
-// The two stages of the newest job's plan, each with the seat its turn took and its newest report (docs/web.md,
+// The two stages of the newest job's plan, each with the seat its run took and its newest report (docs/web.md,
 // 「Where the log comes from」).
 const STAGES: JobStages = {
   job: NEWER,
@@ -123,7 +123,7 @@ async function open(stages: JobStages | null = null, logRequests: string[] = [],
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item() }));
   await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: RUNS }));
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
+  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { messages: [], answering: false, unanswered: null } }));
   await context.route(/\/api\/jobs\/(\d+)\/log(\?|$)/, (route) => {
     const url = route.request().url();
 

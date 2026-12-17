@@ -7,7 +7,7 @@ rest_begins:
   months: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
 chat_denied: "此房间已被屏蔽。这里的话我以后既不听也不保存了。"
 still_working: "还在准备回答，请稍等。"
-supervisor_cut: "已中断 {name} 的这一轮。{reason} 从下一条消息起将在新会话中回答。"
+supervisor_cut: "已中断 {name} 的本次回答。{reason} 从下一条消息起将在新会话中回答。"
 memory_tidying: "正在整理记忆，完成后回答。请稍等。"
 account_let_in: "{by} 邀请 {account} 加入了聊天。"
 account_left: "{account} 退出了房间。"
@@ -36,9 +36,9 @@ supply_closed:
 # 「Replacing the session」): the line, by the {agent}'s name with its subject particle, {subject}, then why and who
 # asked where the line names them. Nothing of the room's record goes with it.
 session_handed_over:
-  # The session wrote its handoff note, and the next turn opens a fresh session reading it.
+  # The session wrote its handoff note, and the next message opens a fresh session reading it.
   handed_over: "{subject} 进入睡眠整理记忆，将在新会话中醒来"
-  # The session was reset, and the next turn opens a new one.
+  # The session was reset, and the next message opens a new one.
   reset: "{agent} 的会话进入睡眠整理记忆后重新开始。对话记录保持不变"
   # Why, after the line: the asker's words, or the words of its cause.
   why: " · {why}"

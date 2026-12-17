@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, spyOn, test } from "bun:test";
 import { computed, createRenderer, defineComponent, nextTick, onMounted, onScopeDispose, readonly, ref, shallowRef, watch } from "vue";
 
-import { ANSWER_WAIT_MS, otherAnswererOf, retryDelay, runKey, shouldRefresh, TURN_ENDED, useBotEvents, useRoomRun } from "../../../apps/web/app/domain/events";
+import { ANSWER_WAIT_MS, otherAnswererOf, retryDelay, runKey, shouldRefresh, ROUND_ENDED, useBotEvents, useRoomRun } from "../../../apps/web/app/domain/events";
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
 import { listeningRuns } from "../../../apps/web/app/domain/room-window";
 
-import type { BotEvent, BotEventType, ChatTurn, LiveSnapshot, RunProgress, TurnSpeaker } from "../../../apps/web/shared/types";
+import type { BotEvent, BotEventType, ChatRound, LiveSnapshot, RunProgress, RoundSpeaker } from "../../../apps/web/shared/types";
 import type { BotStream, RefreshCause, RefreshQuestion, RoomOutcome, RoomRun, RunState } from "../../../apps/web/app/domain/events";
 import KO from "../../fixtures/app/domain/events.test.ko.json";
 
@@ -65,20 +65,20 @@ describe("a screen with something in hand", () => {
   });
 });
 
-describe("what ends a turn", () => {
+describe("what ends a round", () => {
   test("the endings are the whole of it, a stop among them", () => {
-    expect([...TURN_ENDED].sort()).toEqual(["run-cut", "run-failed", "run-stopped", "sent", "skipped", "waited"]);
+    expect([...ROUND_ENDED].sort()).toEqual(["run-cut", "run-failed", "run-stopped", "sent", "skipped", "waited"]);
   });
 
   test("a downgraded model is not an ending: the run goes on to answer", () => {
-    expect(TURN_ENDED).not.toContain("downgraded");
+    expect(ROUND_ENDED).not.toContain("downgraded");
   });
 });
 
 describe("news that belongs to another screen", () => {
-  test("a room speaking moves that room's archive and no screen watching turns", () => {
-    expect(TURN_ENDED).not.toContain("message");
-    expect(shouldRefresh(question("event", { type: "message", on: TURN_ENDED }))).toBe(false);
+  test("a room speaking moves that room's archive and no screen watching rounds", () => {
+    expect(ROUND_ENDED).not.toContain("message");
+    expect(shouldRefresh(question("event", { type: "message", on: ROUND_ENDED }))).toBe(false);
   });
 
   test("a room's own screen takes it, since nothing else tells that room a message landed", () => {
@@ -129,7 +129,7 @@ class FakeStream {
 Object.assign(globalThis, { EventSource: FakeStream });
 
 // The browser's frames, run when a test reads a screen, as a browser would have drawn them by then: the record hands a
-// turn's progress to the screens on the next frame.
+// round's progress to the screens on the next frame.
 const frames = new Map<number, () => void>();
 let frameCount = 0;
 
@@ -178,19 +178,19 @@ function botEvent(over: Partial<BotEvent> & { type: BotEventType }): BotEvent {
   return { id: lastEventId, at: 1_788_490_000, chatId: -1003, messageId: null, ...over } as BotEvent;
 }
 
-function chatTurn(over: Partial<ChatTurn> = {}): ChatTurn {
+function chatRound(over: Partial<ChatRound> = {}): ChatRound {
   return { chatId: -1003, since: 1_788_489_900, messages: 2, instructions: 0, ...over };
 }
 
-function picture(turns: ChatTurn[]): LiveSnapshot {
-  return { at: 1_788_490_000, runs: [], compacting: [], turns };
+function picture(rounds: ChatRound[]): LiveSnapshot {
+  return { at: 1_788_490_000, runs: [], compacting: [], rounds };
 }
 
 interface Screen {
   // The one block of a room only the chat agent answers in these tests.
   run: () => RunState | null;
   runs: () => RunState[];
-  // The turns as the screen holds them before the browser draws its next frame.
+  // The rounds as the screen holds them before the browser draws its next frame.
   undrawn: () => RunState[];
   outcome: () => RoomOutcome | null;
   settled: () => number;
@@ -282,16 +282,16 @@ function watching(chatId: number, body: (screen: Screen) => void | Promise<void>
 }
 
 describe("the block a room shows while the chat agent is answering it", () => {
-  test("a screen arriving in the middle of a turn reads it off the picture alone", () => {
+  test("a screen arriving in the middle of a round reads it off the picture alone", () => {
     watching(-1003, (screen) => {
       expect(screen.run()).toBeNull();
 
-      screen.write("live", picture([chatTurn({ messages: 2, instructions: 1 })]));
+      screen.write("live", picture([chatRound({ messages: 2, instructions: 1 })]));
 
       const run = screen.run();
 
-      // No event began this turn as far as this screen is concerned: it was not there for it, so
-      // the block stands from where the turn itself began.
+      // No event began this round as far as this screen is concerned: it was not there for it, so
+      // the block stands from where the round itself began.
       expect(run?.startedAt).toBe(1_788_489_900);
       expect(run?.received).toEqual({ messages: 2, instructions: 1 });
       expect(run?.progress).toBeNull();
@@ -300,15 +300,15 @@ describe("the block a room shows while the chat agent is answering it", () => {
 
   test("the picture reaches the screen the same whether it opened the stream or the bot sent it", () => {
     watching(-1003, (screen) => {
-      screen.write("bot", botEvent({ type: "live", chatId: 0, live: picture([chatTurn({ messages: 3 })]) }));
+      screen.write("bot", botEvent({ type: "live", chatId: 0, live: picture([chatRound({ messages: 3 })]) }));
 
       expect(screen.run()?.received).toEqual({ messages: 3, instructions: 0 });
     });
   });
 
-  test("another room's turn is not this room's block", () => {
+  test("another room's round is not this room's block", () => {
     watching(-1003, (screen) => {
-      screen.write("live", picture([chatTurn({ chatId: -1009 })]));
+      screen.write("live", picture([chatRound({ chatId: -1009 })]));
 
       expect(screen.run()).toBeNull();
     });
@@ -316,39 +316,39 @@ describe("the block a room shows while the chat agent is answering it", () => {
 
   test("the event that follows the picture fills that same block rather than opening a second", () => {
     watching(-1003, (screen) => {
-      screen.write("live", picture([chatTurn({ messages: 2, instructions: 1 })]));
+      screen.write("live", picture([chatRound({ messages: 2, instructions: 1 })]));
       screen.write("bot", botEvent({ type: "run-started", messageId: "41" }));
 
       const run = screen.run();
 
       // One block: the event fills the block the picture opened, and what the picture said the
-      // turn was handed is still there, the event having said nothing of it.
+      // round was handed is still there, the event having said nothing of it.
       expect(run?.messageId).toBe("41");
       expect(run?.received).toEqual({ messages: 2, instructions: 1 });
     });
   });
 
-  // A screen that missed the turn's start has the message the turn reads last from the picture, and a message pushed
+  // A screen that missed the round's start has the message the round reads last from the picture, and a message pushed
   // into the round moves it on with no event of its own; a picture from a bot that names none leaves it as it was.
-  test("the message the turn reads last is the picture's, and a push moves it on", () => {
+  test("the message the round reads last is the picture's, and a push moves it on", () => {
     watching(-1003, (screen) => {
-      screen.write("live", picture([chatTurn({ messageId: "41" })]));
+      screen.write("live", picture([chatRound({ messageId: "41" })]));
 
       expect(screen.run()?.messageId).toBe("41");
 
-      screen.write("live", picture([chatTurn({ messages: 3, messageId: "42" })]));
+      screen.write("live", picture([chatRound({ messages: 3, messageId: "42" })]));
 
       expect(screen.run()?.messageId).toBe("42");
 
-      screen.write("live", picture([chatTurn({ messages: 3 })]));
+      screen.write("live", picture([chatRound({ messages: 3 })]));
 
       expect(screen.run()?.messageId).toBe("42");
     });
   });
 
-  // Another supervisor's turn names who answers (the agency's docs/supervisors.md), and its block wears that name rather
-  // than the chat agent's; the chat agent's own turn names nobody. In a room both answer, each turn is a block of its own.
-  test("another supervisor's turn and the chat agent's stand as two blocks, and each ending closes its own", async () => {
+  // Another supervisor's round names who answers (the agency's docs/supervisors.md), and its block wears that name rather
+  // than the chat agent's; the chat agent's own round names nobody. In a room both answer, each round is a block of its own.
+  test("another supervisor's round and the chat agent's stand as two blocks, and each ending closes its own", async () => {
     const other = { id: 1_000_000_007, name: KO.line_316 };
 
     await watching(-1003, async (screen) => {
@@ -364,39 +364,39 @@ describe("the block a room shows while the chat agent is answering it", () => {
     });
   });
 
-  test("a screen arriving in the middle of another supervisor's turn reads it off the picture beside the chat agent's", () => {
+  test("a screen arriving in the middle of another supervisor's round reads it off the picture beside the chat agent's", () => {
     const other = { id: 1_000_000_007, name: KO.line_332 };
 
     watching(-1003, (screen) => {
-      screen.write("live", picture([chatTurn({ messages: 1 }), chatTurn({ messages: 3, speaker: other })]));
+      screen.write("live", picture([chatRound({ messages: 1 }), chatRound({ messages: 3, speaker: other })]));
 
       expect(screen.runs().map((run) => [run.received?.messages, run.speaker])).toEqual([[1, undefined], [3, other]]);
 
-      // The picture lets the chat agent's turn go and keeps that supervisor's: only the agent's block comes down.
-      screen.write("live", picture([chatTurn({ messages: 3, speaker: other })]));
+      // The picture lets the chat agent's round go and keeps that supervisor's: only the agent's block comes down.
+      screen.write("live", picture([chatRound({ messages: 3, speaker: other })]));
 
       expect(screen.runs().map((run) => run.speaker)).toEqual([other]);
     });
   });
 
-  // Another supervisor's turn waiting for its engine stands in the picture with the Job it waits on, so a
+  // Another supervisor's round waiting for its engine stands in the picture with the Job it waits on, so a
   // screen opened in the middle of the wait reads it as waiting, and as waiting no longer once the
   // picture lets the wait go (the agency's docs/supervisors.md, 「The engine it shares」).
-  test("a screen arriving while another supervisor's turn waits for its engine reads the wait off the picture", () => {
+  test("a screen arriving while another supervisor's round waits for its engine reads the wait off the picture", () => {
     const other = { id: 1_000_000_007, name: KO.line_350 };
 
     watching(-1003, (screen) => {
-      screen.write("live", picture([chatTurn({ messages: 1, speaker: other, waiting: { jobId: 5, todoId: 1099 } })]));
+      screen.write("live", picture([chatRound({ messages: 1, speaker: other, waiting: { jobId: 5, todoId: 1099 } })]));
 
       expect(screen.runs().map((run) => [run.progress?.phase, run.progress?.waitingFor])).toEqual([["waiting", { jobId: 5, todoId: 1099 }]]);
 
-      screen.write("live", picture([chatTurn({ messages: 2, speaker: other, waiting: null })]));
+      screen.write("live", picture([chatRound({ messages: 2, speaker: other, waiting: null })]));
 
       expect(screen.runs().map((run) => [run.progress, run.received?.messages])).toEqual([[null, 2]]);
     });
   });
 
-  test("what the turn has done arrives with the picture and replaces the one before it", () => {
+  test("what the round has done arrives with the picture and replaces the one before it", () => {
     watching(-1003, (screen) => {
       const progress = (actions: { kind: "context" | "tool"; name: string; text: string }[], dropped = 0) => ({
         phase: "tool" as const,
@@ -440,9 +440,9 @@ describe("the block a room shows while the chat agent is answering it", () => {
     });
   });
 
-  // Every event of another supervisor's turn names its speaker (the receiver's live picture, 「What a running turn
+  // Every event of another supervisor's round names its speaker (the receiver's live picture, 「What a running round
   // says of itself」), so its progress moves its own block and its ending settles that block alone.
-  test("another supervisor's turn shows what it did and spent while it runs, and stands with it through its ending", async () => {
+  test("another supervisor's round shows what it did and spent while it runs, and stands with it through its ending", async () => {
     const other = { id: 11, name: "Agent B" };
     const progress: RunProgress = {
       phase: "tool",
@@ -485,14 +485,14 @@ describe("the block a room shows while the chat agent is answering it", () => {
       // The picture's own clock is a unix time, far past any id this run of the bot will reach.
       // Were it taken for one, every event after it would read as already seen and the screen
       // would sit there connected and deaf.
-      screen.write("live", picture([chatTurn()]));
+      screen.write("live", picture([chatRound()]));
       screen.write("bot", botEvent({ type: "run-progress", progress: { phase: "writing", tool: null, thinkingTokens: null, contextTokens: null, cacheReadTokens: null, requestId: null, spent: null, writtenTokens: null, actions: [], droppedActions: 0, droppedContext: 0 } }));
 
       expect(screen.run()?.progress?.phase).toBe("writing");
     });
   });
 
-  test("a picture that no longer holds the turn takes the block down with it", () => {
+  test("a picture that no longer holds the round takes the block down with it", () => {
     watching(-1003, (screen) => {
       screen.write("bot", botEvent({ type: "run-started", messageId: "41" }));
 
@@ -505,9 +505,9 @@ describe("the block a room shows while the chat agent is answering it", () => {
   });
 
   test("each of the four endings tells the screen to read the room again, and the block stands until that read is in", async () => {
-    for (const ending of TURN_ENDED) {
+    for (const ending of ROUND_ENDED) {
       await watching(-1003, async (screen) => {
-        screen.write("live", picture([chatTurn()]));
+        screen.write("live", picture([chatRound()]));
 
         expect(screen.run()).not.toBeNull();
 
@@ -528,12 +528,12 @@ describe("the block a room shows while the chat agent is answering it", () => {
     }
   });
 
-  test("a picture that lets the turn go while the read is out does not take the block with it", async () => {
+  test("a picture that lets the round go while the read is out does not take the block with it", async () => {
     await watching(-1003, async (screen) => {
-      screen.write("live", picture([chatTurn()]));
+      screen.write("live", picture([chatRound()]));
       screen.write("bot", botEvent({ type: "sent", messageId: "41" }));
 
-      // The bot drops the turn from its picture the moment it ends, which is the same ending the
+      // The bot drops the round from its picture the moment it ends, which is the same ending the
       // block is already standing through rather than a second one.
       screen.write("live", picture([]));
 
@@ -545,22 +545,22 @@ describe("the block a room shows while the chat agent is answering it", () => {
     });
   });
 
-  test("a turn that starts while the last one's read is out owns the block from that moment", async () => {
+  test("a round that starts while the last one's read is out owns the block from that moment", async () => {
     await watching(-1003, async (screen) => {
-      screen.write("live", picture([chatTurn()]));
+      screen.write("live", picture([chatRound()]));
       screen.write("bot", botEvent({ type: "sent", messageId: "41" }));
       screen.write("bot", botEvent({ type: "run-started", messageId: "42" }));
 
       expect(screen.run()?.messageId).toBe("42");
 
-      // The read that was out belongs to the turn before it and has no block left to clear.
+      // The read that was out belongs to the round before it and has no block left to clear.
       await screen.finishRead();
 
       expect(screen.run()?.messageId).toBe("42");
     });
   });
 
-  test("a turn that ended in a wait says so, and one that answered says nothing", () => {
+  test("a round that ended in a wait says so, and one that answered says nothing", () => {
     watching(-1003, (screen) => {
       screen.write("bot", botEvent({ type: "waited", messageId: "41" }));
 
@@ -568,7 +568,7 @@ describe("the block a room shows while the chat agent is answering it", () => {
 
       screen.write("bot", botEvent({ type: "sent", messageId: "42" }));
 
-      // The answer is its own word for how the turn went; nothing is written over the room.
+      // The answer is its own word for how the round went; nothing is written over the room.
       expect(screen.outcome()).toBeNull();
     });
   });
@@ -585,7 +585,7 @@ describe("the block a room shows while the chat agent is answering it", () => {
     });
   });
 
-  test("a turn the agency's restart cut is said as cut, never as failed", () => {
+  test("a round the agency's restart cut is said as cut, never as failed", () => {
     watching(-1003, (screen) => {
       screen.write("bot", botEvent({ type: "run-cut", messageId: "41", speaker: { id: 11, name: KO.line_545 } }));
 
@@ -593,7 +593,7 @@ describe("the block a room shows while the chat agent is answering it", () => {
     });
   });
 
-  test("another supervisor's turn that failed says whose turn it was", () => {
+  test("another supervisor's round that failed says whose round it was", () => {
     watching(-1003, (screen) => {
       screen.write("bot", botEvent({ type: "run-failed", messageId: "41", speaker: { id: 11, name: KO.line_545 } }));
 
@@ -602,8 +602,8 @@ describe("the block a room shows while the chat agent is answering it", () => {
   });
 
   // The tab keeps one stream open across rooms, so a room's screen built afresh on coming back hears
-  // no picture of its own; the turn that began while another room was on screen is still its block.
-  test("a screen opened onto a room after its turn began, on a stream already open, stands the turn as it stood", () => {
+  // no picture of its own; the round that began while another room was on screen is still its block.
+  test("a screen opened onto a room after its round began, on a stream already open, stands the round as it stood", () => {
     watching(-1009, (elsewhere) => {
       elsewhere.write("bot", botEvent({ type: "run-started", messageId: "41", received: { messages: 2, instructions: 0 } }));
       elsewhere.write("bot", botEvent({ type: "run-progress", progress: { phase: "writing", tool: null, thinkingTokens: null, contextTokens: null, cacheReadTokens: null, requestId: null, spent: null, writtenTokens: null, actions: [], droppedActions: 0, droppedContext: 0 } }));
@@ -618,7 +618,7 @@ describe("the block a room shows while the chat agent is answering it", () => {
   });
 
   // An administrator's stream carries every room's pictures, several a second while rounds work (docs/web.md, 「What
-  // the stream costs a tab」): a room's screen is handed its own room's turns alone, a turn's progress once a frame, and
+  // the stream costs a tab」): a room's screen is handed its own room's rounds alone, a round's progress once a frame, and
   // a picture repeating the last one not at all.
   test("progress reaches a room's screen once a frame, and nothing of another room's or a repeat moves it", () => {
     const writing: RunProgress = { phase: "writing", tool: null, thinkingTokens: null, contextTokens: null, cacheReadTokens: null, requestId: null, spent: null, writtenTokens: 1, actions: [], droppedActions: 0, droppedContext: 0 };
@@ -644,10 +644,10 @@ describe("the block a room shows while the chat agent is answering it", () => {
     });
   });
 
-  test("a bot that says nothing about its turns leaves the block to the events alone", () => {
+  test("a bot that says nothing about its rounds leaves the block to the events alone", () => {
     watching(-1003, (screen) => {
       screen.write("bot", botEvent({ type: "run-started", messageId: "41" }));
-      // A picture from a bot that does not yet carry its turns. What it does not say about them
+      // A picture from a bot that does not yet carry its rounds. What it does not say about them
       // is not the same as saying there are none.
       screen.write("live", { at: 1_788_490_000, runs: [], compacting: [] });
 
@@ -656,15 +656,15 @@ describe("the block a room shows while the chat agent is answering it", () => {
   });
 });
 
-// The receiver names the speaker on every event of a turn by the answering agent's registration name: the default
-// answerer's is the chat agent's turn and any other name another supervisor's, and a turn's sending and draft rows reach the
+// The receiver names the speaker on every event of a round by the answering agent's registration name: the default
+// answerer's is the chat agent's round and any other name another supervisor's, and a round's sending and draft rows reach the
 // row of the speaker they name (docs/web.md, 「The name is the one answering on that row」). The row standing for the
-// chat agent's turn is its own, so its listening row never stands beside it, and it stands until the answer it sent
-// is in the feed rather than until the picture lets the turn go (docs/web.md, the room screen's section on what is
+// chat agent's round is its own, so its listening row never stands beside it, and it stands until the answer it sent
+// is in the feed rather than until the picture lets the round go (docs/web.md, the room screen's section on what is
 // being done now).
-describe("the chat agent's turn as the receiver names it", () => {
-  const tagged: TurnSpeaker = { id: 8_000_000_001, name: "agent-a" };
-  const other: TurnSpeaker = { id: 11, name: "agent-b" };
+describe("the chat agent's round as the receiver names it", () => {
+  const tagged: RoundSpeaker = { id: 8_000_000_001, name: "agent-a" };
+  const other: RoundSpeaker = { id: 11, name: "agent-b" };
   const open = { since: 1_788_489_000, closesAt: 1_788_491_000 };
 
   afterAll(() => holdCatalogue([]));
@@ -680,7 +680,7 @@ describe("the chat agent's turn as the receiver names it", () => {
     expect(runKey({ id: 11, name: "agent-c" })).not.toBe(runKey(other));
   });
 
-  test("an event whose speaker is null, a verdict's among them, is the chat agent's and moves no other turn", async () => {
+  test("an event whose speaker is null, a verdict's among them, is the chat agent's and moves no other round", async () => {
     expect(otherAnswererOf(null)).toBeUndefined();
     expect(runKey(null)).toBe(runKey(undefined));
 
@@ -706,7 +706,7 @@ describe("the chat agent's turn as the receiver names it", () => {
     }
   });
 
-  test("a turn begun before the default answerer's name arrived moves to the chat agent's row once it does", () => {
+  test("a round begun before the default answerer's name arrived moves to the chat agent's row once it does", () => {
     watching(-1003, (screen) => {
       screen.write("live", picture([]));
       screen.write("bot", botEvent({ type: "run-started", messageId: "41", speaker: other }));
@@ -741,7 +741,7 @@ describe("the chat agent's turn as the receiver names it", () => {
       expect(screen.runs().map((run) => run.step?.question)).toEqual([undefined, "review"]);
 
       screen.write("bot", botEvent({ type: "sent", messageId: "43", speaker: other }));
-      screen.write("live", picture([chatTurn({ speaker: tagged })]));
+      screen.write("live", picture([chatRound({ speaker: tagged })]));
       await screen.finishRead();
 
       expect(screen.runs().map((run) => [run.messageId, otherAnswererOf(run.speaker)])).toEqual([["41", undefined]]);
@@ -750,7 +750,7 @@ describe("the chat agent's turn as the receiver names it", () => {
     }, () => true);
   });
 
-  test("its turn stands as the chat agent's own row, and the listening row gives way to it", () => {
+  test("its round stands as the chat agent's own row, and the listening row gives way to it", () => {
     watching(-1003, (screen) => {
       screen.write("live", picture([]));
 
@@ -761,8 +761,8 @@ describe("the chat agent's turn as the receiver names it", () => {
       expect(screen.runs().map((run) => otherAnswererOf(run.speaker))).toEqual([undefined]);
       expect(listeningRuns(screen.runs(), open)).toEqual([]);
 
-      // A screen arriving mid-turn reads the same turn off the picture, named the same way.
-      screen.write("live", picture([chatTurn({ speaker: tagged })]));
+      // A screen arriving mid-round reads the same round off the picture, named the same way.
+      screen.write("live", picture([chatRound({ speaker: tagged })]));
 
       expect(screen.runs().map((run) => otherAnswererOf(run.speaker))).toEqual([undefined]);
       expect(listeningRuns(screen.runs(), open)).toEqual([]);
@@ -771,7 +771,7 @@ describe("the chat agent's turn as the receiver names it", () => {
     });
   });
 
-  test("its pipeline reaches it: a turn's start puts it on that turn and the end takes it off", () => {
+  test("its pipeline reaches it: a round's start puts it on that round and the end takes it off", () => {
     watching(-1003, (screen) => {
       screen.write("live", picture([]));
       screen.write("bot", botEvent({ type: "run-started", messageId: "41", speaker: tagged }));
@@ -780,7 +780,7 @@ describe("the chat agent's turn as the receiver names it", () => {
       expect(screen.run()?.step).toEqual({ number: 1, count: 1, question: "message", input: "message" });
       expect(listeningRuns(screen.runs(), open)).toEqual([]);
 
-      screen.write("bot", botEvent({ type: "draft", number: 1, kind: "turn", question: "message", outcome: "answered", speaker: tagged }));
+      screen.write("bot", botEvent({ type: "draft", number: 1, kind: "round", question: "message", outcome: "answered", speaker: tagged }));
 
       expect(screen.run()?.step?.number).toBe(1);
 
@@ -792,14 +792,14 @@ describe("the chat agent's turn as the receiver names it", () => {
     });
   });
 
-  test("a turn that sent stands past the ending's read until its answer is in the feed, and the listening row after", async () => {
+  test("a round that sent stands past the ending's read until its answer is in the feed, and the listening row after", async () => {
     const answer = ref(false);
 
     await watching(-1003, async (screen) => {
       screen.write("live", picture([]));
       screen.write("bot", botEvent({ type: "run-started", messageId: "41", speaker: tagged }));
       screen.write("bot", botEvent({ type: "sent", messageId: "42", round: "round:a", speaker: tagged }));
-      // The picture lets the turn go once it sent, well before the answer is read into the room.
+      // The picture lets the round go once it sent, well before the answer is read into the room.
       screen.write("live", picture([]));
 
       expect(screen.runs()).toHaveLength(1);
@@ -822,7 +822,7 @@ describe("the chat agent's turn as the receiver names it", () => {
     }, () => answer.value);
   });
 
-  test("a turn whose answer the feed holds already gives its place up without waiting on the read", async () => {
+  test("a round whose answer the feed holds already gives its place up without waiting on the read", async () => {
     await watching(-1003, async (screen) => {
       screen.write("live", picture([]));
       screen.write("bot", botEvent({ type: "run-started", messageId: "41", speaker: tagged }));
@@ -839,7 +839,7 @@ describe("the chat agent's turn as the receiver names it", () => {
     }, () => true);
   });
 
-  test("a turn that failed gives its place up at the ending's read, waiting on no answer", async () => {
+  test("a round that failed gives its place up at the ending's read, waiting on no answer", async () => {
     await watching(-1003, async (screen) => {
       screen.write("live", picture([]));
       screen.write("bot", botEvent({ type: "run-started", messageId: "41", speaker: tagged }));
@@ -854,7 +854,7 @@ describe("the chat agent's turn as the receiver names it", () => {
     }, () => false);
   });
 
-  test("a turn whose answer never reaches the feed gives its place up a while after the read", async () => {
+  test("a round whose answer never reaches the feed gives its place up a while after the read", async () => {
     const clocks = spyOn(globalThis, "setTimeout");
 
     try {
@@ -880,7 +880,7 @@ describe("the chat agent's turn as the receiver names it", () => {
     }
   });
 
-  test("a turn beginning while the last one waits on its answer owns the block from that moment", async () => {
+  test("a round beginning while the last one waits on its answer owns the block from that moment", async () => {
     await watching(-1003, async (screen) => {
       screen.write("live", picture([]));
       screen.write("bot", botEvent({ type: "run-started", messageId: "41", speaker: tagged }));
@@ -900,10 +900,10 @@ describe("the chat agent's turn as the receiver names it", () => {
   });
 
   // A notice round of the owner's own chat, as the receiver tells it: the review question writes the message, the
-  // process ends, the answer is filed and the turn says it sent; the round still holds the room in its picture while
+  // process ends, the answer is filed and the round says it sent; the round still holds the room in its picture while
   // the same session writes the voice briefing's summary, and lets it go after.
-  test("a turn that sent stays over while the picture still holds its round, and the summary after stands nothing", async () => {
-    const owner: TurnSpeaker = { id: -1, name: "agent-a" };
+  test("a round that sent stays over while the picture still holds its round, and the summary after stands nothing", async () => {
+    const owner: RoundSpeaker = { id: -1, name: "agent-a" };
     const thinking: RunProgress = {
       phase: "thinking",
       tool: null,
@@ -920,14 +920,14 @@ describe("the chat agent's turn as the receiver names it", () => {
     const asked: RunState[] = [];
 
     await watching(-1003, async (screen) => {
-      screen.write("live", picture([chatTurn({ speaker: owner, messageId: "41" })]));
+      screen.write("live", picture([chatRound({ speaker: owner, messageId: "41" })]));
       screen.write("bot", botEvent({ type: "run-started", messageId: "41", speaker: owner }));
       screen.write("bot", botEvent({ type: "draft", number: 2, count: 2, kind: "start", question: "review", speaker: owner }));
       screen.write("bot", botEvent({ type: "draft", number: 2, kind: "end", outcome: "message", speaker: owner }));
       screen.write("bot", botEvent({ type: "message", messageId: "42" }));
       screen.write("bot", botEvent({ type: "sent", messageId: "42", round: "round:a", speaker: owner }));
       // A picture redrawn for another room while the summary is written still holds this round.
-      screen.write("live", picture([chatTurn({ speaker: owner, messageId: "41" })]));
+      screen.write("live", picture([chatRound({ speaker: owner, messageId: "41" })]));
       screen.write("bot", botEvent({ type: "run-progress", messageId: "41", progress: thinking, speaker: owner }));
 
       await nextTick();
@@ -942,7 +942,7 @@ describe("the chat agent's turn as the receiver names it", () => {
       screen.write("live", picture([]));
 
       // The next round stands from its picture as soon as it begins, whether or not its start has come yet.
-      screen.write("live", picture([chatTurn({ speaker: owner, since: 1_788_490_100 })]));
+      screen.write("live", picture([chatRound({ speaker: owner, since: 1_788_490_100 })]));
 
       expect(screen.runs().map((run) => run.startedAt)).toEqual([1_788_490_100]);
 
@@ -963,11 +963,11 @@ describe("the chat agent's turn as the receiver names it", () => {
     expect(asked.some((run) => run.answer === "42")).toBe(true);
   });
 
-  // A round that answers and goes on, as the receiver told it in a group room: the turn sends its first answer and
+  // A round that answers and goes on, as the receiver told it in a group room: the round sends its first answer and
   // keeps working, two messages of the owner's are queued into the same round with no start of their own, and the
   // round sends its second answer. Its picture is dated from the round's start throughout.
   test("a round that took in a message after its answer stands its block again until its next answer", async () => {
-    const round = (messageId: string) => picture([chatTurn({ speaker: tagged, messageId })]);
+    const round = (messageId: string) => picture([chatRound({ speaker: tagged, messageId })]);
     const working: RunProgress = {
       phase: "tool",
       tool: "Bash",
@@ -989,12 +989,12 @@ describe("the chat agent's turn as the receiver names it", () => {
       await screen.finishRead();
       await nextTick();
 
-      // The round still holds the turn that answered, and that turn stays over.
+      // The round still holds the answer that came back, which stays over.
       screen.write("live", round("41"));
 
       expect(screen.runs()).toEqual([]);
 
-      // The owner's message pushed into the round is a later turn of it.
+      // The owner's message pushed into the round is a later send of it.
       screen.write("bot", botEvent({ type: "queued", messageId: "43", speaker: tagged }));
       screen.write("live", round("43"));
 
@@ -1017,8 +1017,8 @@ describe("the chat agent's turn as the receiver names it", () => {
   });
 
   // A round handing over to the next registers that one before it lets go of its own, so one picture holds both.
-  test("a turn begun in the same second as the last one's ending stands from its start, the picture holding both", async () => {
-    const both = () => picture([chatTurn({ speaker: tagged }), chatTurn({ speaker: tagged, since: 1_788_490_000 })]);
+  test("a round begun in the same second as the last one's ending stands from its start, the picture holding both", async () => {
+    const both = () => picture([chatRound({ speaker: tagged }), chatRound({ speaker: tagged, since: 1_788_490_000 })]);
 
     await watching(-1003, async (screen) => {
       screen.write("live", picture([]));

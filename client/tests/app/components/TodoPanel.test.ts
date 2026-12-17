@@ -357,7 +357,7 @@ describe("the words added to an open item", () => {
     expect(detailTemplate).toContain('<p v-else class="mt-1 text-sm text-muted" data-review-empty>{{ $t("todo.message.review_no_body") }}</p>');
   });
 
-  // The chat agent answers when its session's turn comes, so the answer arrives as news of the talk moving,
+  // The chat agent answers when its session's send comes, so the answer arrives as news of the talk moving,
   // and only the open item's news is this panel's to read.
   test("the talk beneath them is read again when the bot says the open item's talk moved", () => {
     expect(detailSource).toContain('on: ["todo-talk"]');

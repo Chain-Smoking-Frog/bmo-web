@@ -1,5 +1,5 @@
 // A round's instruction pipeline as its round log keeps it (the receiver's `docs/instruction.md`, 「The round log」):
-// what each turn of a round wrote, read for the room's draft chip.
+// what each send of a round wrote, read for the room's draft chip.
 import { receiver, receiverCall } from "./receiver";
 
 import type { DraftRead, DraftReadHow, DraftRow, DraftSummary, DraftVersion } from "#shared/drafting";
@@ -27,7 +27,7 @@ function rowOf(row: Schemas["PipelineRound"]): DraftRow {
   };
 }
 
-// The answers a turn's row names it wrote, once the receiver's log carries them; one of a shape the console does not
+// The answers a row names it wrote, once the receiver's log carries them; one of a shape the console does not
 // know is left out.
 function versionsOf(versions: unknown): DraftVersion[] {
   if (!Array.isArray(versions)) return [];
@@ -63,11 +63,11 @@ export async function readRoundDrafts(chatId: number, rounds: readonly string[],
   return new Map(page.items.map((round) => [round.round, round.rows.map(rowOf)]));
 }
 
-/** What a round's rows say in short: how many turns the pipeline asked once the message stood — its instruction stages
- * and the check of what arrived meanwhile, and no row of the round's own message turn or of the agent's judgement
+/** What a round's rows say in short: how many sends the pipeline asked once the message stood — its instruction stages
+ * and the check of what arrived meanwhile, and no row of the round's own send or of the agent's judgement
  * before it — how it ended and what it read from the brain; null for a round whose pipeline left no other row. */
 export function draftSummaryOf(round: string, rows: readonly DraftRow[]): DraftSummary | null {
-  const past = rows.filter((row) => row.kind !== "turn" && row.kind !== "supervisor");
+  const past = rows.filter((row) => row.kind !== "round" && row.kind !== "supervisor");
 
   if (past.length === 0) return null;
 

@@ -6,7 +6,7 @@
 telegram:
   # The API id and hash missing from the environment.
   unconfigured: "Put BMO_TG_API_ID and BMO_TG_API_HASH in the environment (.env) first. You can get them at my.telegram.org."
-  # The questions asked in turn while signing in.
+  # The questions asked one after another while signing in.
   phone: "Phone number (+8210...): "
   code: "Code received in Telegram: "
   password: "Two-step verification password (Enter if none): "

@@ -1,5 +1,5 @@
 import { EVENT_FIRST_RETRY_MS, EVENT_RETRY_MS, RESTART_GRACE_MS, STREAM_KEEPALIVE_MS, STREAM_SILENCE_MS } from "#shared/config";
-import { ACCOUNT_PRESENCE_EVENT, TURN_ENDED } from "#shared/types";
+import { ACCOUNT_PRESENCE_EVENT, ROUND_ENDED } from "#shared/types";
 import { otherAnswererOf, defaultAnswererName } from "./agents";
 import { askWhetherLoginEnded } from "./login-end";
 import { toUnixSeconds } from "bmo-ui/app/domain/time";
@@ -7,43 +7,43 @@ import { forgetPresent, heardAccountPresence, heardPresent } from "./presence";
 import { appUrl } from "./urls";
 import { agencyEvent, jobEvent, voiceEvent } from "./unit-events";
 
-import type { AccountPresenceEvent, BotEvent, BotEventType, ChatTurn, ExactMessageId, Judgement, LiveSnapshot, PresenceEvent, RunProgress, TurnReceived, TurnSpeaker, TypingEvent } from "#shared/types";
+import type { AccountPresenceEvent, BotEvent, BotEventType, ChatRound, ExactMessageId, Judgement, LiveSnapshot, PresenceEvent, RunProgress, RoundReceived, RoundSpeaker, TypingEvent } from "#shared/types";
 import type { InjectionKey, Ref } from "vue";
 
 export interface RunState {
   messageId: ExactMessageId | null;
   startedAt: number;
-  // What this turn was handed. Null while the bot has said nothing of it, which is the only
+  // What this round was handed. Null while the bot has said nothing of it, which is the only
   // honest answer: a count is never worked out from what else the screen happens to hold.
-  received: TurnReceived | null;
-  // What the turn last said of itself: which phase it is in and what its stream has counted.
+  received: RoundReceived | null;
+  // What the round last said of itself: which phase it is in and what its stream has counted.
   // Null until the first word of it arrives, which is where every run begins.
   progress: RunProgress | null;
-  // What the round counted before the picture it stands on now began: a later turn of the same round, or a fresh
+  // What the round counted before the picture it stands on now began: a later send of the same round, or a fresh
   // picture of it, counts from nothing again, and the round's live chip adds this to it so it never falls back while
   // the round goes on. Absent until a picture started over.
   carried?: CountedSoFar;
-  // Who is answering, as the receiver named the turn; absent where it named nobody. Whether it is the default answerer's
-  // or another supervisor's is read off it as the turn is shown (`otherAnswererOf`).
-  speaker?: TurnSpeaker;
-  // The turn of the round's instruction pipeline the turn is on, as its start told it: absent until the first starts,
+  // Who is answering, as the receiver named the round; absent where it named nobody. Whether it is the default answerer's
+  // or another supervisor's is read off it as the round is shown (`otherAnswererOf`).
+  speaker?: RoundSpeaker;
+  // The step of the round's instruction pipeline the round is on, as its start told it: absent until the first starts,
   // and again once the pipeline has ended.
   step?: PipelineStep;
-  // Set on the state the chat agent's row holds while it only listens in a group room's open window: no turn
+  // Set on the state the chat agent's row holds while it only listens in a group room's open window: no round
   // runs, so nothing was handed and nothing is in progress (docs/web.md, 「The listening row」). It
   // carries when that window closes, in unix seconds on this screen's clock, which the line counts
   // down to.
   listening?: { closesAt: number };
-  // The message the turn's ending said it sent, on a turn standing through its ending: the answer its block gives
-  // its place to (docs/web.md, 「The answer is the turn's own line」). Absent on a turn still going and on one that
+  // The message the round's ending said it sent, on a round standing through its ending: the answer its block gives
+  // its place to (docs/web.md, 「The answer is the round's own line」). Absent on a round still going and on one that
   // ended any other way.
   answer?: ExactMessageId;
 }
 
-// A turn of the round's instruction pipeline as the running line reads it, from the event that tells it starting (the
+// A round of the instruction pipeline as the running line reads it, from the event that tells it starting (the
 // receiver's docs/instruction.md, 「The round log」; docs/receiver.md, 「The event stream」): its place from 1 among the
-// turns of its sort and how many there are, its name — `message`, `arrived` or the stage's — and what it carries:
-// `message` for the message turn, which carries the room's words, `system` for a system instruction, a stage or the
+// rounds of its sort and how many there are, its name — `message`, `arrived` or the stage's — and what it carries:
+// `message` for the message round, which carries the room's words, `system` for a system instruction, a stage or the
 // check of the words that arrived meanwhile (docs/bmo-window.md, 「A message and an instruction」).
 export interface PipelineStep {
   number: number;
@@ -55,17 +55,17 @@ export interface PipelineStep {
 export type StepInput = "message" | "system";
 
 export interface RoomRun {
-  // The turns going in the room, one to a speaker, in the order they began.
+  // The rounds going in the room, one to a speaker, in the order they began.
   runs: Readonly<Ref<RunState[]>>;
   // Why the last run left no message. A run that answered says nothing: its answer is the answer.
   outcome: Ref<RoomOutcome | null>;
 }
 
-// Why a turn ended with nothing to read: the key of the reason, and whose turn it was where it was not the default
-// answerer's. Absent for the default answerer, as on the turn itself.
+// Why a round ended with nothing to read: the key of the reason, and whose round it was where it was not the default
+// answerer's. Absent for the default answerer, as on the round itself.
 export interface RoomOutcome {
   key: string;
-  speaker?: TurnSpeaker;
+  speaker?: RoundSpeaker;
 }
 
 export interface RoomRunHandlers {
@@ -74,7 +74,7 @@ export interface RoomRunHandlers {
   // The run ended, one way or another; whatever it produced is in the archive now. What it answers
   // with is the read that brings that in, and the block waits on it before giving its place up.
   onSettled: () => void | Promise<void>;
-  // Whether the answer a turn sent stands in the room's feed. A turn that ended by sending its answer stands its
+  // Whether the answer a round sent stands in the room's feed. A round that ended by sending its answer stands its
   // block until this holds, rather than only until the ending's read is in; without it, that read is the end.
   answered?: (run: RunState) => boolean;
 }
@@ -104,8 +104,8 @@ const SETTLE_MS = 500;
 // How long a frame lasts where the page has no frames to wait on.
 const FRAME_MS = 16;
 
-// The ways a turn ends, which the server reading a listener's presence counts the same way.
-export { TURN_ENDED };
+// The ways a round ends, which the server reading a listener's presence counts the same way.
+export { ROUND_ENDED };
 
 // What the one stream says of itself. Connected is the bot being on the other end of it, which
 // is a stricter thing than an open socket: false before the first stream has carried the bot's
@@ -189,35 +189,35 @@ const SILENT_LOOKS = STREAM_SILENCE_MS / STREAM_KEEPALIVE_MS;
 
 // What every room is doing right now, kept for the tab rather than for the screen showing one
 // room (docs/web.md, 「Room screen」). A room's screen is taken down the moment another room is
-// opened, and the bot says a turn began once: a screen built afresh on coming back would have
-// nothing to read the turn off until the bot's next picture. This record is moved by every notice
-// and picture whichever room is on screen, so a room's screen opens onto its turns as they stand.
+// opened, and the bot says a round began once: a screen built afresh on coming back would have
+// nothing to read the round off until the bot's next picture. This record is moved by every notice
+// and picture whichever room is on screen, so a room's screen opens onto its rounds as they stand.
 // The record itself moves from the stream's first event, whether or not any screen has asked for it
 // yet; what a screen reads is a ref over it, made the first time one asks.
-let turnsNow: ReadonlyMap<number, RunState[]> = new Map();
-// The turns the stream said were over, which the bot's picture may still hold (`stepEndedTurns`).
-let endedNow: ReadonlyMap<string, TurnEnding> = new Map();
-// The record as the screens were last handed it (docs/web.md, 「What the stream costs a tab」). A turn's progress
-// reaches them at most once a frame, however many pictures came in it; a turn beginning, ending or moving on
+let roundsNow: ReadonlyMap<number, RunState[]> = new Map();
+// The rounds the stream said were over, which the bot's picture may still hold (`stepEndedRounds`).
+let endedNow: ReadonlyMap<string, RoundEnding> = new Map();
+// The record as the screens were last handed it (docs/web.md, 「What the stream costs a tab」). A round's progress
+// reaches them at most once a frame, however many pictures came in it; a round beginning, ending or moving on
 // reaches them at once, with whatever progress came before it.
-let published: ReadonlyMap<number, RunState[]> = turnsNow;
+let published: ReadonlyMap<number, RunState[]> = roundsNow;
 let publishing: (() => void) | null = null;
-// Every room's turns, for a screen that shows them all.
-let roomTurnsHeld: Ref<ReadonlyMap<number, RunState[]>> | null = null;
-// The record for a screen that reads which turns stand and not what they are doing: handed a new record only when a
-// turn begins, ends or changes anything but its progress, so a picture of progress draws none of it again.
-let turnShapeHeld: Ref<ReadonlyMap<number, RunState[]>> | null = null;
-let turnShapeForm = "";
-// One room's turns, for the screen of that room, which an event of another room leaves alone.
+// Every room's rounds, for a screen that shows them all.
+let allRoomRoundsHeld: Ref<ReadonlyMap<number, RunState[]>> | null = null;
+// The record for a screen that reads which rounds stand and not what they are doing: handed a new record only when a
+// round begins, ends or changes anything but its progress, so a picture of progress draws none of it again.
+let standsShapeHeld: Ref<ReadonlyMap<number, RunState[]>> | null = null;
+let standsShapeForm = "";
+// One room's rounds, for the screen of that room, which an event of another room leaves alone.
 const roomRunsHeld = new Map<number, Ref<RunState[]>>();
 const NO_RUNS: RunState[] = [];
 // The bot's last picture of what is running, for the same reason.
 let pictured: LiveSnapshot | null = null;
-// Whether the record has heard the bot's picture since the stream opened: until then it holds no turn because it has
+// Whether the record has heard the bot's picture since the stream opened: until then it holds no round because it has
 // not been told, not because none runs. A screen reads it through a ref made the first time one asks.
 let picturedHeld: Ref<boolean> | null = null;
 
-function turnsPictured(): Ref<boolean> {
+function roundsPictured(): Ref<boolean> {
   picturedHeld ??= ref(pictured !== null);
 
   return picturedHeld;
@@ -231,24 +231,24 @@ function setPictured(next: LiveSnapshot | null): void {
   }
 }
 
-function roomTurns(): Ref<ReadonlyMap<number, RunState[]>> {
-  roomTurnsHeld ??= shallowRef<ReadonlyMap<number, RunState[]>>(published);
+function allRoomRounds(): Ref<ReadonlyMap<number, RunState[]>> {
+  allRoomRoundsHeld ??= shallowRef<ReadonlyMap<number, RunState[]>>(published);
 
-  return roomTurnsHeld;
+  return allRoomRoundsHeld;
 }
 
-// The record's turns with their progress and what it carried left out: what a screen reading which turns stand compares.
+// The record's rounds with their progress and what it carried left out: what a screen reading which rounds stand compares.
 function shapeOf(rooms: ReadonlyMap<number, RunState[]>): string {
   return JSON.stringify([...rooms].map(([chatId, runs]) => [chatId, runs.map(({ progress: _progress, carried: _carried, ...standing }) => standing)]));
 }
 
-function turnShape(): Ref<ReadonlyMap<number, RunState[]>> {
-  if (turnShapeHeld === null) {
-    turnShapeHeld = shallowRef<ReadonlyMap<number, RunState[]>>(published);
-    turnShapeForm = shapeOf(published);
+function standsShape(): Ref<ReadonlyMap<number, RunState[]>> {
+  if (standsShapeHeld === null) {
+    standsShapeHeld = shallowRef<ReadonlyMap<number, RunState[]>>(published);
+    standsShapeForm = shapeOf(published);
   }
 
-  return turnShapeHeld;
+  return standsShapeHeld;
 }
 
 function roomRuns(chatId: number): Ref<RunState[]> {
@@ -267,20 +267,20 @@ function publish(): void {
   publishing?.();
   publishing = null;
 
-  if (published === turnsNow) return;
+  if (published === roundsNow) return;
 
-  published = turnsNow;
+  published = roundsNow;
 
-  if (roomTurnsHeld !== null) {
-    roomTurnsHeld.value = published;
+  if (allRoomRoundsHeld !== null) {
+    allRoomRoundsHeld.value = published;
   }
 
-  if (turnShapeHeld !== null) {
+  if (standsShapeHeld !== null) {
     const form = shapeOf(published);
 
-    if (form !== turnShapeForm) {
-      turnShapeForm = form;
-      turnShapeHeld.value = published;
+    if (form !== standsShapeForm) {
+      standsShapeForm = form;
+      standsShapeHeld.value = published;
     }
   }
 
@@ -309,9 +309,9 @@ function publishSoon(): void {
   }
 }
 
-// A turn's progress waits for the next frame; anything else about the turns is handed at once.
-function setTurns(next: ReadonlyMap<number, RunState[]>, progressOnly = false): void {
-  turnsNow = next;
+// A round's progress waits for the next frame; anything else about the rounds is handed at once.
+function setRounds(next: ReadonlyMap<number, RunState[]>, progressOnly = false): void {
+  roundsNow = next;
 
   if (progressOnly) {
     publishSoon();
@@ -321,18 +321,18 @@ function setTurns(next: ReadonlyMap<number, RunState[]>, progressOnly = false): 
 }
 
 // One event to every screen, and then to the tab's own record. The record moves last so a screen
-// hearing a turn end still finds the turn as it stood, which is the block it keeps standing.
+// hearing a round end still finds the round as it stood, which is the block it keeps standing.
 function hand(event: BotEvent): void {
   for (const listener of listeners) {
     listener(event);
   }
 
-  const next = stepRoomTurns(turnsNow, event, endedNow);
+  const next = stepRoomRounds(roundsNow, event, endedNow);
 
-  endedNow = stepEndedTurns(endedNow, event, turnsNow);
+  endedNow = stepEndedRounds(endedNow, event, roundsNow);
 
-  if (next !== turnsNow) {
-    setTurns(next, event.type === "run-progress");
+  if (next !== roundsNow) {
+    setRounds(next, event.type === "run-progress");
   }
 
   if (event.type === "live" && event.live !== undefined) {
@@ -425,8 +425,8 @@ function open(): void {
 
   // The picture as it stands the moment this stream opened. The bot's own events say what
   // changed, and a screen that was not there for the change — one that opened in the middle of a
-  // turn, or whose stream was down long enough for that change to fall out of the bot's ring —
-  // has nothing to read the turn off. It carries no id and never moves the cursor: the cursor
+  // round, or whose stream was down long enough for that change to fall out of the bot's ring —
+  // has nothing to read the round off. It carries no id and never moves the cursor: the cursor
   // counts the bot's numbered events, and this frame is not one of them. What it does carry is
   // handed to the same listeners the live event goes to, so every screen reads the picture in
   // one place rather than growing a second reader for it.
@@ -531,7 +531,7 @@ function open(): void {
     }
   });
 
-  // One of the agency's turns going out or ending, which no cursor counts.
+  // One of the agency's runs going out or ending, which no cursor counts.
   source.addEventListener("agency", (message) => {
     heard = true;
 
@@ -564,7 +564,7 @@ function open(): void {
     }
   });
 
-  // The console's word that a document's talk moved: the owner's words written, or the chat agent's turn ended.
+  // The console's word that a document's talk moved: the owner's words written, or the chat agent's round ended.
   // It is this app's own, so no cursor counts it.
   source.addEventListener("document-talk", (message) => {
     heard = true;
@@ -576,7 +576,7 @@ function open(): void {
     }
   });
 
-  // The console's word that an item's talk moved: the owner's words written, or the chat agent's turn ended. It is
+  // The console's word that an item's talk moved: the owner's words written, or the chat agent's round ended. It is
   // this app's own, so no cursor counts it.
   source.addEventListener("todo-talk", (message) => {
     heard = true;
@@ -712,7 +712,7 @@ function close(): void {
 
   // Nothing moves the record while no stream is open, so it is let go of, the endings it kept with it; the next
   // stream opens with the bot's picture, which stands it again.
-  setTurns(new Map());
+  setRounds(new Map());
   endedNow = new Map();
   setPictured(null);
   forgetPresent();
@@ -756,7 +756,7 @@ export type RefreshCause = "event" | "reopen" | "clock";
 
 export interface RefreshQuestion {
   cause: RefreshCause;
-  // What arrived, on an event's own turn; null for the other two causes.
+  // What arrived, on an event's own arrival; null for the other two causes.
   type: BotEventType | null;
   // The news this screen reads back on.
   on: readonly BotEventType[];
@@ -960,32 +960,32 @@ export function useReadFailure(options: ReadFailureOptions): ReadFailure {
 }
 
 // Each ending's key into the language pack; the room puts the words on the screen. A skip has
-// none: a turn that passed without a word leaves nothing in the room.
+// none: a round that passed without a word leaves nothing in the room.
 const SILENT_OUTCOMES: Record<string, string> = {
   "run-failed": "room.status.outcome_run_failed",
-  // A turn the agency's restart or the rest cut is said as cut and carried on, never as failed or finished.
+  // A round the agency's restart or the rest cut is said as cut and carried on, never as failed or finished.
   "run-cut": "room.status.outcome_run_cut",
   "run-stopped": "room.status.outcome_run_stopped",
-  // The commonest silent ending of the lot: the turn read what was said and judged that the
+  // The commonest silent ending of the lot: the round read what was said and judged that the
   // person is still typing, so it said nothing and left the room to finish.
   waited: "room.status.outcome_waited"
 };
 export { otherAnswererOf };
 
-// Which turn of a room a run is: its speaker's name, which every event of the turn carries. A room two agents answer
-// holds a turn of each at once, and each begins, moves and ends by this key alone; whose the name is plays no part.
-export function runKey(speaker: TurnSpeaker | null | undefined): string {
+// Which round of a room a run is: its speaker's name, which every event of the round carries. A room two agents answer
+// holds a round of each at once, and each begins, moves and ends by this key alone; whose the name is plays no part.
+export function runKey(speaker: RoundSpeaker | null | undefined): string {
   return speaker === undefined || speaker === null ? "" : `speaker:${speaker.name}`;
 }
 
-// The turns this room's picture holds right now, one to a speaker. A round that hands over to the
+// The rounds this room's picture holds right now, one to a speaker. A round that hands over to the
 // next one registers that one before it lets go of its own, so for a moment two stand for the
 // same speaker; the newer is the one that is still going.
-// Where a turn stands by the picture: waiting where the picture names the Job it waits on, and what
+// Where a round stands by the picture: waiting where the picture names the Job it waits on, and what
 // the events last said otherwise — save a wait the picture no longer holds, which is over.
-export function pictureProgress(turn: Pick<ChatTurn, "waiting">, progress: RunProgress | null): RunProgress | null {
-  if (turn.waiting !== undefined && turn.waiting !== null) {
-    return { ...emptyRunProgress, phase: "waiting", waitingFor: turn.waiting };
+export function pictureProgress(round: Pick<ChatRound, "waiting">, progress: RunProgress | null): RunProgress | null {
+  if (round.waiting !== undefined && round.waiting !== null) {
+    return { ...emptyRunProgress, phase: "waiting", waitingFor: round.waiting };
   }
 
   return progress?.phase === "waiting" ? null : progress;
@@ -1007,7 +1007,7 @@ const emptyRunProgress: RunProgress = {
   said: []
 };
 
-// A room's turns with one speaker's put in where it stood, or after the others where it is new.
+// A room's rounds with one speaker's put in where it stood, or after the others where it is new.
 /** What a round's pictures counted: its thinking and written tokens, and what its requests spent. */
 export interface CountedSoFar {
   thinkingTokens: number;
@@ -1051,7 +1051,7 @@ function carriedPast(was: RunState, next: RunProgress): CountedSoFar | undefined
   return countedTotal(countedOf(next)) < countedTotal(last) ? addedCounts(was.carried, last) : was.carried;
 }
 
-function putTurn(runs: readonly RunState[], state: RunState): RunState[] {
+function putRun(runs: readonly RunState[], state: RunState): RunState[] {
   const key = runKey(state.speaker);
 
   return runs.some((run) => runKey(run.speaker) === key)
@@ -1071,39 +1071,39 @@ function withRoom(rooms: ReadonlyMap<number, RunState[]>, chatId: number, runs: 
   return next;
 }
 
-// The bot's picture standing the whole record: a turn it holds stands from where the turn itself
-// began, keeping what the events last said of it, and a turn it has let go of is over. The message a
-// turn reads last is the picture's where it names one, since a message pushed into the round moves
-// it on with no event of its own, and the turn's start is not the only screen that needs it.
-function picturedTurns(rooms: ReadonlyMap<number, RunState[]>, turns: ChatTurn[], ended: ReadonlyMap<string, TurnEnding>): ReadonlyMap<number, RunState[]> {
+// The bot's picture standing the whole record: a round it holds stands from where the round itself
+// began, keeping what the events last said of it, and a round it has let go of is over. The message a
+// round reads last is the picture's where it names one, since a message pushed into the round moves
+// it on with no event of its own, and the round's start is not the only screen that needs it.
+function picturedRounds(rooms: ReadonlyMap<number, RunState[]>, rounds: ChatRound[], ended: ReadonlyMap<string, RoundEnding>): ReadonlyMap<number, RunState[]> {
   const next = new Map<number, RunState[]>();
 
-  for (const turn of turns) {
-    const over = ended.get(endedKey(turn.chatId, turn.speaker));
+  for (const round of rounds) {
+    const over = ended.get(endedKey(round.chatId, round.speaker));
 
-    // A turn its speaker's ending in this room already closed, which the picture holds until its round lets go. A
-    // round that has taken in a message since reads past that ending, so it is a later turn and stands.
-    if (over !== undefined && turn.since <= over.at && (turn.messageId == null || turn.messageId === over.read)) continue;
+    // A round its speaker's ending in this room already closed, which the picture holds until the round lets go. A
+    // round that has taken in a message since reads past that ending, so it is a later send and stands.
+    if (over !== undefined && round.since <= over.at && (round.messageId == null || round.messageId === over.read)) continue;
 
-    const key = runKey(turn.speaker);
-    const was = rooms.get(turn.chatId)?.find((run) => runKey(run.speaker) === key);
-    const received: TurnReceived = { messages: turn.messages, instructions: turn.instructions };
-    // A turn the picture says waits for its engine reads as waiting, and stops reading so once it
+    const key = runKey(round.speaker);
+    const was = rooms.get(round.chatId)?.find((run) => runKey(run.speaker) === key);
+    const received: RoundReceived = { messages: round.messages, instructions: round.instructions };
+    // A round the picture says waits for its engine reads as waiting, and stops reading so once it
     // says it does not, so a screen opened mid-wait shows the wait as one that watched it begin.
-    const progress = pictureProgress(turn, was?.progress ?? null);
-    const messageId = turn.messageId === undefined ? was?.messageId ?? null : turn.messageId;
-    const speaker = turn.speaker ?? undefined;
+    const progress = pictureProgress(round, was?.progress ?? null);
+    const messageId = round.messageId === undefined ? was?.messageId ?? null : round.messageId;
+    const speaker = round.speaker ?? undefined;
     const state: RunState = was === undefined
-      ? { messageId, startedAt: turn.since, received, progress, ...(speaker === undefined ? {} : { speaker }) }
+      ? { messageId, startedAt: round.since, received, progress, ...(speaker === undefined ? {} : { speaker }) }
       : { ...was, messageId, received, progress };
 
-    next.set(turn.chatId, putTurn(next.get(turn.chatId) ?? [], state));
+    next.set(round.chatId, putRun(next.get(round.chatId) ?? [], state));
   }
 
   return sameRoomsKept(rooms, next);
 }
 
-// The record a picture stands, with every room it left as it was kept as the very turns already held, and the
+// The record a picture stands, with every room it left as it was kept as the very rounds already held, and the
 // very record where it left every room so, so a picture that moved nothing hands the screens nothing new.
 function sameRoomsKept(before: ReadonlyMap<number, RunState[]>, next: Map<number, RunState[]>): ReadonlyMap<number, RunState[]> {
   let moved = before.size !== next.size;
@@ -1121,18 +1121,18 @@ function sameRoomsKept(before: ReadonlyMap<number, RunState[]>, next: Map<number
   return moved ? next : before;
 }
 
-// The tab's record of every room's turns after one event. A turn is in flight from the moment the
+// The tab's record of every room's rounds after one event. A round is in flight from the moment the
 // session is handed something to read until the bot says it sent, skipped, waited or failed, and
 // it is read from two places that say the same thing: the events that begin and end it, and the
 // bot's own picture, which is what a tab has when it was not there for the beginning. A room two supervisors
-// answer can have a turn of each going at once, one to a speaker. An event
+// answer can have a round of each going at once, one to a speaker. An event
 // that moves nothing hands the same record back.
-export function stepRoomTurns(rooms: ReadonlyMap<number, RunState[]>, event: BotEvent, ended: ReadonlyMap<string, TurnEnding> = new Map()): ReadonlyMap<number, RunState[]> {
+export function stepRoomRounds(rooms: ReadonlyMap<number, RunState[]>, event: BotEvent, ended: ReadonlyMap<string, RoundEnding> = new Map()): ReadonlyMap<number, RunState[]> {
   if (event.type === "live") {
-    // A bot that says nothing about its turns leaves the record to the events alone.
-    const turns = event.live?.turns;
+    // A bot that says nothing about its rounds leaves the record to the events alone.
+    const rounds = event.live?.rounds;
 
-    return turns === undefined ? rooms : picturedTurns(rooms, turns, ended);
+    return rounds === undefined ? rooms : picturedRounds(rooms, rounds, ended);
   }
 
   const held = rooms.get(event.chatId) ?? [];
@@ -1141,11 +1141,11 @@ export function stepRoomTurns(rooms: ReadonlyMap<number, RunState[]>, event: Bot
 
   if (event.type === "run-started") {
     const speaker = event.speaker ?? undefined;
-    // A start while the speaker's round still stands is a later turn of it: what the round counted so far is carried,
-    // since the new turn's picture counts from nothing.
+    // A start while the speaker's round still stands is a later send of it: what the round counted so far is carried,
+    // since the new send's picture counts from nothing.
     const carried = was === undefined ? undefined : was.progress === null ? was.carried : addedCounts(was.carried, countedOf(was.progress));
 
-    return withRoom(rooms, event.chatId, putTurn(held, {
+    return withRoom(rooms, event.chatId, putRun(held, {
       messageId: event.messageId,
       startedAt: toUnixSeconds(event.at),
       received: event.received ?? was?.received ?? null,
@@ -1155,12 +1155,12 @@ export function stepRoomTurns(rooms: ReadonlyMap<number, RunState[]>, event: Bot
     }));
   }
 
-  // What the turn is doing right now. It replaces the last picture rather than adding to it: it is
-  // only where the turn stands at this second.
+  // What the round is doing right now. It replaces the last picture rather than adding to it: it is
+  // only where the round stands at this second.
   if (event.type === "run-progress") {
     if (was === undefined || event.progress === undefined) return rooms;
 
-    // The lines the round wrote as it worked stand until a picture brings lines of its own: a later turn of the
+    // The lines the round wrote as it worked stand until a picture brings lines of its own: a later round of the
     // instruction pipeline opens a fresh picture, which has written none yet (docs/web.md, the room screen's progress
     // lines).
     const said = (event.progress.said ?? []).length > 0 ? event.progress.said : was.progress?.said;
@@ -1171,69 +1171,69 @@ export function stepRoomTurns(rooms: ReadonlyMap<number, RunState[]>, event: Bot
 
     const carried = carriedPast(was, progress);
 
-    return withRoom(rooms, event.chatId, putTurn(held, { ...was, progress, ...(carried === undefined ? {} : { carried }) }));
+    return withRoom(rooms, event.chatId, putRun(held, { ...was, progress, ...(carried === undefined ? {} : { carried }) }));
   }
 
-  // A turn of the instruction pipeline starting: the speaker's turn is now on it. The pipeline's end leaves the line as
-  // any turn's again until the turn itself ends. The rows written as turns are answered move nothing, so a round that
-  // waits after its message turn's start stands on it with no row to come. A start that names no input is the
-  // message turn's, the one that carries the room's words. A draft event reaches the turn of the speaker it names.
+  // A round of the instruction pipeline starting: the speaker's round is now on it. The pipeline's end leaves the line as
+  // any round's again until the round itself ends. The rows written as rounds are answered move nothing, so a round that
+  // waits after its message round's start stands on it with no row to come. A start that names no input is the
+  // message round's, the one that carries the room's words. A draft event reaches the round of the speaker it names.
   if (event.type === "draft") {
     if (was === undefined) return rooms;
 
     if (event.kind === "end") {
       const { step: _ended, ...rest } = was;
 
-      return was.step === undefined ? rooms : withRoom(rooms, event.chatId, putTurn(held, rest));
+      return was.step === undefined ? rooms : withRoom(rooms, event.chatId, putRun(held, rest));
     }
 
     if (event.kind !== "start" || typeof event.number !== "number" || typeof event.count !== "number") return rooms;
 
     const step: PipelineStep = { number: event.number, count: event.count, question: event.question ?? "", input: event.input === "system" ? "system" : "message" };
 
-    return withRoom(rooms, event.chatId, putTurn(held, { ...was, step }));
+    return withRoom(rooms, event.chatId, putRun(held, { ...was, step }));
   }
 
-  // A turn ends four ways and nothing else closes one. The room's own archive and the queue move
+  // A round ends four ways and nothing else closes one. The room's own archive and the queue move
   // while a run is still going, and neither of them is news about the run.
-  if (TURN_ENDED.includes(event.type) && was !== undefined) {
+  if (ROUND_ENDED.includes(event.type) && was !== undefined) {
     return withRoom(rooms, event.chatId, held.filter((run) => runKey(run.speaker) !== key));
   }
 
   return rooms;
 }
 
-// One speaker's turns in one room, as the marks of turns already over are kept.
-function endedKey(chatId: number, speaker: TurnSpeaker | null | undefined): string {
+// One speaker's rounds in one room, as the marks of rounds already over are kept.
+function endedKey(chatId: number, speaker: RoundSpeaker | null | undefined): string {
   return `${chatId} ${runKey(speaker)}`;
 }
 
-// A turn the stream said was over: the moment it said so, and the message the turn read last as the record held it.
-export interface TurnEnding {
+// A round the stream said was over: the moment it said so, and the message the round read last as the record held it.
+export interface RoundEnding {
   at: number;
   read: ExactMessageId | null;
 }
 
-// The turns the stream said were over, by room and speaker, each with the moment it said so and the message it read
-// last, after one event (docs/web.md, 「A turn the bot said is over stays over」). The bot keeps a round in its picture
+// The rounds the stream said were over, by room and speaker, each with the moment it said so and the message it read
+// last, after one event (docs/web.md, 「A round the bot said is over stays over」). The bot keeps a round in its picture
 // until the round lets go of the room, which is after its answer went out — the voice briefing's summary of a notice
-// asked of the same session, a fold, the round's own bookkeeping — so a picture taken in between still holds the turn
-// the events closed, and the record would take it back and stand its block again under the answer. A turn of the
-// picture that began no later than the mark and reads the same message is that turn; one reading a message pushed
-// into the round since is a later turn of it. The speaker's next start lets the mark go, and so does a picture
-// holding no turn of that speaker in that room, the round having let go. An event that moves nothing hands the same
+// asked of the same session, a fold, the round's own bookkeeping — so a picture taken in between still holds the round
+// the events closed, and the record would take it back and stand its block again under the answer. A round of the
+// picture that began no later than the mark and reads the same message is that round; one reading a message pushed
+// into the round since is a later send of it. The speaker's next start lets the mark go, and so does a picture
+// holding no round of that speaker in that room, the round having let go. An event that moves nothing hands the same
 // marks back.
-export function stepEndedTurns(
-  ended: ReadonlyMap<string, TurnEnding>,
+export function stepEndedRounds(
+  ended: ReadonlyMap<string, RoundEnding>,
   event: BotEvent,
   rooms: ReadonlyMap<number, RunState[]> = new Map()
-): ReadonlyMap<string, TurnEnding> {
+): ReadonlyMap<string, RoundEnding> {
   if (event.type === "live") {
-    const turns = event.live?.turns;
+    const rounds = event.live?.rounds;
 
-    if (turns === undefined || ended.size === 0) return ended;
+    if (rounds === undefined || ended.size === 0) return ended;
 
-    const held = new Set(turns.map((turn) => endedKey(turn.chatId, turn.speaker)));
+    const held = new Set(rounds.map((round) => endedKey(round.chatId, round.speaker)));
     const kept = new Map([...ended].filter(([key]) => held.has(key)));
 
     return kept.size === ended.size ? ended : kept;
@@ -1251,7 +1251,7 @@ export function stepEndedTurns(
     return next;
   }
 
-  if (!TURN_ENDED.includes(event.type)) return ended;
+  if (!ROUND_ENDED.includes(event.type)) return ended;
 
   const read = rooms.get(event.chatId)?.find((run) => runKey(run.speaker) === runKey(event.speaker))?.messageId ?? null;
 
@@ -1260,14 +1260,14 @@ export function stepEndedTurns(
 
 // How long the reason for a silent run stays on the screen.
 const OUTCOME_LIFETIME_MS = 20_000;
-// How long a turn that sent its answer stands its block past the ending's read while the answer is not yet in the
-// room's feed. The bot files the answer before it says the turn sent it, so that read brings it in the ordinary run
+// How long a round that sent its answer stands its block past the ending's read while the answer is not yet in the
+// room's feed. The bot files the answer before it says the round sent it, so that read brings it in the ordinary run
 // of things; this is only how long a read that failed, or an answer filed out of sight, holds the block.
 export const ANSWER_WAIT_MS = 15_000;
 
-// What one room is doing right now, read off the tab's record of every room's turns, so a screen
-// opened onto a room — coming back from another, as much as arriving mid-turn — stands the turns
-// already going there. A room two supervisors answer can have a turn of each going at once, and each stands as
+// What one room is doing right now, read off the tab's record of every room's rounds, so a screen
+// opened onto a room — coming back from another, as much as arriving mid-round — stands the rounds
+// already going there. A room two supervisors answer can have a round of each going at once, and each stands as
 // its own block.
 export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
   const going = roomRuns(chatId);
@@ -1275,7 +1275,7 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
 
   let fading: ReturnType<typeof setTimeout> | null = null;
 
-  // A turn that has ended and whose answer the room is still reading. The block stands through it:
+  // A round that has ended and whose answer the room is still reading. The block stands through it:
   // taking it away at the ending would leave the conversation short by the block's own height
   // until the read came back, so the feed would shrink and grow again and a reader at the bottom
   // would be jerked twice for one answer. The count is what tells one ending from the next — a run
@@ -1283,12 +1283,12 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
   // earlier read no longer has anything to clear. Both are kept per speaker.
   const endings = new Map<string, number>();
   const settling = ref<RunState[]>([]);
-  // The speakers whose turn sent its answer and whose block stands until that answer is in the room's feed, each
+  // The speakers whose round sent its answer and whose block stands until that answer is in the room's feed, each
   // with the clock that lets it go should the answer never come.
   const awaiting = shallowRef<ReadonlyMap<string, ReturnType<typeof setTimeout> | null>>(new Map());
 
-  // The turns going here, after the blocks still standing through their ending. A speaker whose
-  // next turn has begun stands as that turn.
+  // The rounds going here, after the blocks still standing through their ending. A speaker whose
+  // next round has begun stands as that round.
   const runs = computed<RunState[]>(() => {
     const speaking = new Set(going.value.map((run) => runKey(run.speaker)));
 
@@ -1388,15 +1388,15 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
       return;
     }
 
-    if (!TURN_ENDED.includes(event.type)) {
+    if (!ROUND_ENDED.includes(event.type)) {
       return;
     }
 
     const ending = (endings.get(key) ?? 0) + 1;
-    // The record has not yet heard this ending, so it still holds the turn as it stood, with the progress a frame
-    // not yet drawn may still hold. A turn that sent stands naming the message it sent, which is the answer its block
+    // The record has not yet heard this ending, so it still holds the round as it stood, with the progress a frame
+    // not yet drawn may still hold. A round that sent stands naming the message it sent, which is the answer its block
     // waits on.
-    const held = turnsNow.get(chatId)?.find((run) => runKey(run.speaker) === key);
+    const held = roundsNow.get(chatId)?.find((run) => runKey(run.speaker) === key);
     const last = held !== undefined && event.type === "sent" && event.messageId !== null ? { ...held, answer: event.messageId } : held;
 
     endings.set(key, ending);
@@ -1405,7 +1405,7 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
       settling.value = [...settling.value.filter((run) => runKey(run.speaker) !== key), last];
     }
 
-    // A turn that sent its answer stands its block until that answer is in the feed, by whichever read brings it.
+    // A round that sent its answer stands its block until that answer is in the feed, by whichever read brings it.
     const answers = event.type === "sent" && last !== undefined && handlers.answered !== undefined;
 
     if (answers) {
@@ -1418,7 +1418,7 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
 
     // A read that failed is still a read that is over: the block has waited as long as there was
     // anything to wait for, and standing on because the archive would not answer would leave a
-    // turn that ended hours ago saying it was still going. A turn that sent waits a little longer for its
+    // round that ended hours ago saying it was still going. A round that sent waits a little longer for its
     // answer, and no longer than that.
     void Promise.resolve(handlers.onSettled()).catch(() => undefined).finally(() => {
       if (endings.get(key) !== ending || !settling.value.some((run) => runKey(run.speaker) === key)) {
@@ -1450,8 +1450,8 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
   return { runs, outcome };
 }
 
-// A turn of the chat agent's going right now, in whichever room, with what its stream last said.
-export interface ChatTurnProgress {
+// A round of the chat agent's going right now, in whichever room, with what its stream last said.
+export interface ChatRoundProgress {
   chatId: number;
   progress: RunProgress | null;
 }
@@ -1471,11 +1471,11 @@ export function useLivePicture(onPicture: (picture: LiveSnapshot) => void): void
   });
 }
 
-// The default answerer's own turn in each room that has one, out of the tab's record of every room's turns. Another
-// supervisor's turn is not the default answerer's, so it is passed over here. The stream is held
+// The default answerer's own round in each room that has one, out of the tab's record of every room's rounds. Another
+// supervisor's round is not the default answerer's, so it is passed over here. The stream is held
 // for as long as the screen asking stands, since nothing moves the record while no stream is open.
-export function useBmoTurns(): Readonly<Ref<ReadonlyMap<number, RunState>>> {
-  const record = roomTurns();
+export function useBmoRounds(): Readonly<Ref<ReadonlyMap<number, RunState>>> {
+  const record = allRoomRounds();
 
   useBotEvents(() => undefined);
 
@@ -1494,17 +1494,17 @@ export function useBmoTurns(): Readonly<Ref<ReadonlyMap<number, RunState>>> {
   });
 }
 
-// Every turn of the chat agent's that is going, in the order the rooms began answering.
-export function useChatTurns(): Readonly<Ref<ChatTurnProgress[]>> {
-  const own = useBmoTurns();
+// Every round of the chat agent's that is going, in the order the rooms began answering.
+export function useChatRounds(): Readonly<Ref<ChatRoundProgress[]>> {
+  const own = useBmoRounds();
 
   return computed(() => [...own.value].map(([chatId, run]) => ({ chatId, progress: run.progress })));
 }
 
-// The supervisors whose turn runs now in any room: each turn's speaker by its name, and a turn naming none under the
+// The supervisors whose round runs now in any room: each round's speaker by its name, and a round naming none under the
 // default answerer's.
 export function useSupervisorsAnswering(): Readonly<Ref<ReadonlySet<string>>> {
-  const record = turnShape();
+  const record = standsShape();
 
   useBotEvents(() => undefined);
 
@@ -1515,30 +1515,30 @@ export function useSupervisorsAnswering(): Readonly<Ref<ReadonlySet<string>>> {
   });
 }
 
-// Every supervisor's turns that run now, by the supervisor's name: the room each runs in and when it began, in epoch
-// seconds, a turn naming no speaker standing under the default answerer's. A row only listening, or one standing
-// through its ending, is no turn running. Null until the stream has handed the bot's picture, since an empty record
+// Every supervisor's rounds that run now, by the supervisor's name: the room each runs in and when it began, in epoch
+// seconds, a round naming no speaker standing under the default answerer's. A row only listening, or one standing
+// through its ending, is no round running. Null until the stream has handed the bot's picture, since an empty record
 // then says nothing of what runs.
-export function useSupervisorTurns(): Readonly<Ref<ReadonlyMap<string, { chatId: number; startedAt: number }[]> | null>> {
-  const record = turnShape();
-  const heard = turnsPictured();
+export function useSupervisorRounds(): Readonly<Ref<ReadonlyMap<string, { chatId: number; startedAt: number }[]> | null>> {
+  const record = standsShape();
+  const heard = roundsPictured();
 
   useBotEvents(() => undefined);
 
   return computed(() => {
     if (!heard.value) return null;
 
-    const turns = new Map<string, { chatId: number; startedAt: number }[]>();
+    const rounds = new Map<string, { chatId: number; startedAt: number }[]>();
 
     for (const [chatId, runs] of record.value) {
       for (const run of runs.filter((held) => held.listening === undefined && held.answer === undefined)) {
         const name = otherAnswererOf(run.speaker)?.name ?? defaultAnswererName();
 
-        turns.set(name, [...(turns.get(name) ?? []), { chatId, startedAt: run.startedAt }]);
+        rounds.set(name, [...(rounds.get(name) ?? []), { chatId, startedAt: run.startedAt }]);
       }
     }
 
-    return turns;
+    return rounds;
   });
 }
 

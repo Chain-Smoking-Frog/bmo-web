@@ -3,7 +3,7 @@ import { shownInside, spanFace } from "./spans";
 import { formatDateClock, formatStamp, remainingText, spanClock, toUnixSeconds } from "bmo-ui/app/domain/time";
 import { receivedWord } from "./received-word";
 import { heldLabel } from "~/domain/queue-place";
-import { queueTurnWord } from "~/domain/queue-place";
+import { queuePlaceWord } from "~/domain/queue-place";
 import { jobWaitParts, jobWaitWords } from "#shared/job-wait";
 import { heldForDeploy, jobAtWork, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "#shared/item-place";
 import { waitReasonWords, waitingWords } from "#shared/queue-standing";
@@ -123,23 +123,23 @@ export function reportsTip(t: Translate, reports: readonly TodoReport[]): string
 
 // The line a stopped row carries under its badge: what stopped it, and — while it stands at the head
 // of its worker's queue — where it stands and why it is not resumed yet, in the bot's own words.
-// The one short line a stopped order at the head of its worker's queue says on its card: its turn
-// alone — "held, its turn to resume". What stopped it and why it waits stand whole in the item's detail
+// The one short line a stopped order at the head of its worker's queue says on its card: its place
+// alone — "held, its place to resume". What stopped it and why it waits stand whole in the item's detail
 // (stopDetail), and how many times it failed is a badge of its own.
 export function stoppedLine(t: Translate, item: TodoItem): string | null {
   const stop = item.stopped;
 
-  return stop === null || stop.place === null ? null : queueTurnWord(t, stop.place);
+  return stop === null || stop.place === null ? null : queuePlaceWord(t, stop.place);
 }
 
-// A stopped order's stand whole, for the item's detail: what stopped it, its turn with why, and the
+// A stopped order's stand whole, for the item's detail: what stopped it, its place with why, and the
 // failures counted.
-export function stopDetail(t: Translate, item: TodoItem): { reason: string | null; turn: string; why: string; failures: number } | null {
+export function stopDetail(t: Translate, item: TodoItem): { reason: string | null; place: string; why: string; failures: number } | null {
   const stop = item.stopped;
 
   return stop === null || stop.place === null
     ? null
-    : { reason: stop.reason, turn: queueTurnWord(t, stop.place), why: stop.place.why, failures: stop.failures };
+    : { reason: stop.reason, place: queuePlaceWord(t, stop.place), why: stop.place.why, failures: stop.failures };
 }
 
 // The line a running row carries while its job stands on a long wait it marked: what it waits on,
@@ -203,7 +203,7 @@ export function jobWaitDetail(t: Translate, item: TodoItem, now: number): JobWai
   });
 }
 
-// A job whose turn stands without progress, said on a line of its own under what it waits for: a check it keeps
+// A job whose send stands without progress, said on a line of its own under what it waits for: a check it keeps
 // failing again over a checkout that did not change is the sharper telling and stands first, with the command, how
 // many runs failed that way, how many cases the last one failed, since when, and when a checkout last changed; else the
 // plain mark, since when it has stood and for how long. Null where neither mark stands, which is the usual case: a
@@ -284,7 +284,7 @@ export const PANEL_DEFAULT_WIDTH = 320;
 // asked the same way by the queue's counts, the filters, a row's acts and the console's server.
 //
 // Whether a row stands under the queue's own rest chip, which is the panel's own cut: nothing is being worked on it,
-// whether because no job has taken it, because its job is held before its first turn for want of a model, or because
+// whether because no job has taken it, because its job is held before its first send for want of a model, or because
 // the console read nothing that decides it. A job waiting for its seat has been launched, so it goes on.
 function inQueueRest(code: ItemPlaceState): boolean {
   return code === "waiting" || code === "waiting-model" || code === "unread";
@@ -359,7 +359,7 @@ export function itemModelTip(t: Translate, item: Pick<TodoItem, "id" | "model" |
 export function stateLabel(t: Translate, item: TodoItem): string {
   const code = item.place.state;
 
-  // A row waiting because its work order stopped says so: it is not waiting its turn like the rows
+  // A row waiting because its work order stopped says so: it is not waiting in the queue like the rows
   // around it, and what stopped it is read under the badge.
   if (code === "waiting" && item.stopped !== null) {
     return t("todo.label.state_stopped");
@@ -493,7 +493,7 @@ const PLACE_FACES: Record<ItemPlaceState, PlaceFace> = {
   // Work already merged stands apart from the queue's own: waiting for its deployment, or being put live by one.
   "awaiting-deploy": { label: "todo.label.state_awaiting_deploy", colour: "info", icon: "i-material-symbols-rocket-outline", spins: false },
   deploying: { label: "todo.label.state_deploying", colour: "secondary", icon: "i-material-symbols-rocket-launch-outline", spins: false },
-  // The two waits before a turn goes out: the seat it runs on, and the engine its turn goes out on. Each is a
+  // The two waits before a send goes out: the seat it runs on, and the engine its send goes out on. Each is a
   // thing the queue cannot settle by itself, so each warns, and each is told apart from the other by its mark.
   "waiting-seat": { label: "todo.label.state_waiting_seat", colour: "warning", icon: "i-material-symbols-engineering-outline", spins: false },
   "waiting-model": { label: "todo.label.state_waiting_model", colour: "warning", icon: "i-material-symbols-memory-outline", spins: false },
@@ -560,7 +560,7 @@ export function canResolve(item: TodoItem): boolean {
 }
 
 // Whether the owner can stop the item now: something of it is in flight — a run, an order under way, or
-// an order stopped and waiting its turn — and it is not already his stop. A plain hold whose run
+// an order stopped and waiting in line — and it is not already his stop. A plain hold whose run
 // still goes can be turned into one, since the hold alone lets that run finish.
 export function canStop(item: TodoItem): boolean {
   return !item.done && item.heldKind !== "stop" && (jobGoingOn(item.place.state) || item.orderActive || item.stopped !== null);
@@ -1505,7 +1505,7 @@ function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boo
 
 // Whether a filter shows a row standing at `code`. Every code whose job is still going on stands under the running
 // chip, whatever word that row wears, and the queue's own rest holds the rows no job is working — including the wait
-// for a model before a turn goes out and the row the console could not read at all.
+// for a model before a send goes out and the row the console could not read at all.
 function shownBy(code: ItemPlaceState, filter: TodoFilter): boolean {
   if (filter === "all") return true;
   if (filter === "running") return jobGoingOn(code);

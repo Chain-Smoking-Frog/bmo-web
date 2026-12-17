@@ -4,7 +4,7 @@ import type { DocumentLanguage, DocumentTranslationFailure } from "./types";
 
 // How the console cuts a text for the translator and joins what comes back. Two texts go through it: a
 // document the viewer shows, which is markdown, and a work order's plan or step result, which is either
-// prose or the JSON a builder turn answers in. The translator behind both is one, so only the cutting
+// prose or the JSON a builder send answers in. The translator behind both is one, so only the cutting
 // differs.
 //
 // Nothing here touches the disk or the network: the server cuts a text into the parts it hands over,
@@ -38,7 +38,7 @@ export interface TranslationCut {
 }
 
 // A JSON answer read as data, a fence around it allowed; null where the text is prose. This is how a
-// builder turn's answer is told apart from everything else, and it reads the text the same way the
+// builder send's answer is told apart from everything else, and it reads the text the same way the
 // console's own reading of that answer does.
 export function parsedAnswer(text: string): Record<string, unknown> | null {
   const trimmed = text.trim().replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, "");
@@ -128,7 +128,7 @@ function answerCut(data: Record<string, unknown>, budget: number): TranslationCu
   };
 }
 
-// How one text is cut and put back together: a builder turn's JSON answer at the sentences inside it,
+// How one text is cut and put back together: a builder send's JSON answer at the sentences inside it,
 // anything else at its headings and paragraphs.
 export function translationCut(text: string, budget = TRANSLATION_PART_TOKENS): TranslationCut {
   const answer = parsedAnswer(text);

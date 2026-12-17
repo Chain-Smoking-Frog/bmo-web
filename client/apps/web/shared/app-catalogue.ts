@@ -68,7 +68,7 @@ export interface CatalogueReview {
 }
 
 /** One lesson of a version's memory pack, as its maker wrote it: it stands in the brain of every agent a holder of a
- * copy owns, read whenever a turn meets its situation. */
+ * copy owns, read whenever a round meets its situation. */
 export interface CatalogueLesson {
   key: string;
   type: "tip" | "check";

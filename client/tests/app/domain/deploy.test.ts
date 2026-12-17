@@ -179,7 +179,7 @@ describe("the deployment mark", () => {
       plan: ["check", "backup"],
       stages: [{ stage: "check", at: NOW - 300_000 }],
       steps: [
-        { name: "turn", code: 0, waitedSeconds: 20, ranSeconds: 0, at: NOW - 280_000, stage: "check" },
+        { name: "stage", code: 0, waitedSeconds: 20, ranSeconds: 0, at: NOW - 280_000, stage: "check" },
         { name: "types", code: 2, waitedSeconds: 0, ranSeconds: 40, at: NOW - 240_000, stage: "check" },
       ],
       running: { name: "tests", stage: "check", at: NOW - 240_000 },
@@ -188,7 +188,7 @@ describe("the deployment mark", () => {
     const [check, backup] = stageRows(checking, NOW);
 
     expect(check?.steps.map((row) => [row.key, row.state, row.seconds, row.code])).toEqual([
-      ["turn|#0", "done", 20, null],
+      ["stage|#0", "done", 20, null],
       ["types|#0", "done", 40, 2],
       ["tests|#0", "current", 240, null],
       ["after-tests|#0", "ahead", null, null],

@@ -65,7 +65,7 @@ export function stageFiguresTip(t: Translate, stage: Stage): string {
 }
 
 // The item's figures whole over every run, as the line over its stages reads it: the worked time, the tokens whole
-// and the calls, a turn going now counted to the panel's clock. Empty where the runs could not be read.
+// and the calls, a send going now counted to the panel's clock. Empty where the runs could not be read.
 export function itemFiguresLine(t: Translate, figures: ItemFigures | null | undefined, now: number): string {
   if (figures === null || figures === undefined) return "";
 

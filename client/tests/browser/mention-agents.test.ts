@@ -49,14 +49,14 @@ async function open(width: number, height: number): Promise<BrowserContext> {
   );
   await context.route(/\/api\/agents(\?|$)/, async (route) => {
     const list = (await (await route.fetch()).json()) as AgentList;
-    const named = (name: string, label: string, extra: Partial<AgentSummary>) => catalogueEntry(name, "supervisor", label, { sessionScope: "room", turnShape: "pieces", ...extra });
+    const named = (name: string, label: string, extra: Partial<AgentSummary>) => catalogueEntry(name, "supervisor", label, { sessionScope: "room", promptShape: "pieces", ...extra });
 
     await route.fulfill({
       json: {
         ...list,
         agents: [
           ...list.agents.filter((agent) => agent.name !== `chat:${CHAT}` && agent.name !== "agent-b"),
-          named("agent-a", "Agent A", { defaultAnswerer: true, sessionScope: "agent", turnShape: "window" }),
+          named("agent-a", "Agent A", { defaultAnswerer: true, sessionScope: "agent", promptShape: "window" }),
           named("agent-b", "Agent B", {})
         ]
       }

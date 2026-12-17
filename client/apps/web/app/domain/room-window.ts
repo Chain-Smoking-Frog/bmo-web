@@ -1,5 +1,5 @@
 import { POLL_INTERVAL_MS } from "#shared/config";
-import { TURN_ENDED } from "#shared/types";
+import { ROUND_ENDED } from "#shared/types";
 import { otherAnswererOf } from "./agents";
 import { useLiveRefresh } from "./events";
 
@@ -7,10 +7,10 @@ import type { BotEventType, RoomWindow } from "#shared/types";
 import type { Ref } from "vue";
 import type { RunState } from "./events";
 
-// What can move a room's window: a call filed or queued opens it, a turn beginning takes it over and
-// a turn ending restarts or leaves it, and the bot tells each write of it as it makes it and each close of it,
+// What can move a room's window: a call filed or queued opens it, a round beginning takes it over and
+// a round ending restarts or leaves it, and the bot tells each write of it as it makes it and each close of it,
 // by its time or early (docs/wake.md, 「The names and the window」).
-export const WINDOW_NEWS: readonly BotEventType[] = ["message", "queued", "run-started", ...TURN_ENDED, "window", "window-closed"];
+export const WINDOW_NEWS: readonly BotEventType[] = ["message", "queued", "run-started", ...ROUND_ENDED, "window", "window-closed"];
 
 // Whether a room is a group in the bot's own split of rooms: every room but the owner's own chat. A
 // room the screen cannot yet tell stands as the owner's chat does, so no listening row flashes there.
@@ -25,8 +25,8 @@ export interface OpenWindow {
   closesAt: number;
 }
 
-// The row the chat agent stands while its window in a group room is open and no turn of its runs: its running
-// row, holding no turn (docs/web.md, 「The listening row」). It is keyed as its turn's row is, so a turn beginning
+// The row the chat agent stands while its window in a group room is open and no round of its runs: its running
+// row, holding no round (docs/web.md, 「The listening row」). It is keyed as its round's row is, so a round beginning
 // changes this row's line rather than putting another row in its place.
 export function listeningRuns(runs: readonly RunState[], open: OpenWindow | null): RunState[] {
   if (open === null || runs.some((run) => otherAnswererOf(run.speaker) === undefined)) {

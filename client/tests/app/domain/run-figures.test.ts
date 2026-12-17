@@ -3,11 +3,11 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 import { DEPLOYED_CHAT_AGENT } from "../../support/chat-agent";
 
-import { liveChip, requestsText, roundChip, runEnds, spendChip, spendText, turnLines } from "../../../apps/web/app/domain/turns";
+import { liveChip, requestsText, roundChip, runEnds, spendChip, spendText, runLines } from "../../../apps/web/app/domain/run-figures";
 
-import type { AgentLogLine, RunProgress, SpendFigure, TurnRoad } from "../../../apps/web/shared/types";
+import type { AgentLogLine, RunProgress, SpendFigure, RunRoad } from "../../../apps/web/shared/types";
 import type { LogRow } from "../../../apps/web/app/domain/log";
-import KO from "../../fixtures/app/domain/turns.test.ko.json";
+import KO from "../../fixtures/app/domain/run-figures.test.ko.json";
 
 function row(key: string, run: string, kind = "text", depth = 0): LogRow {
   const line = { id: Number(key), agent: "agent-a", run, chatId: -1, at: 1, kind, name: null, tool: null, parent: null, ref: null, state: null, truncated: false, text: "", patches: [], patchesMore: 0 } as AgentLogLine;
@@ -56,7 +56,7 @@ describe("what a chip reads", () => {
   });
 
   test("a round spreads into its runs, and a run with none of its own into its own reading", () => {
-    const road: TurnRoad = { id: 7, stage: "chat", provider: "claude-code", model: "m", outcome: "answered", ms: 1_000, tokens: null };
+    const road: RunRoad = { id: 7, stage: "chat", provider: "claude-code", model: "m", outcome: "answered", ms: 1_000, tokens: null };
 
     expect(roundChip(wording, { ...figure(), roads: [road], context: null }).lines.map((line) => line.key)).toEqual([7]);
 
@@ -69,7 +69,7 @@ describe("what a chip reads", () => {
   });
 });
 
-describe("what a turn still running reads", () => {
+describe("what a round still running reads", () => {
   const progress = (over: Partial<RunProgress> = {}): RunProgress => ({
     phase: "writing",
     tool: null,
@@ -99,8 +99,8 @@ describe("what a turn still running reads", () => {
   });
 });
 
-describe("what a turn's line says", () => {
-  const road = (fields: Partial<TurnRoad>): TurnRoad => ({
+describe("what a round's line says", () => {
+  const road = (fields: Partial<RunRoad>): RunRoad => ({
     id: 1,
     stage: "chat",
     provider: "claude-code",
@@ -112,15 +112,15 @@ describe("what a turn's line says", () => {
   });
 
   test("the stage by its name, the road it took, how long and the four kinds it spent", () => {
-    const [line] = turnLines(wording, [road({})]);
+    const [line] = runLines(wording, [road({})]);
 
     expect(line).toMatchObject({ stage: DEPLOYED_CHAT_AGENT.label, road: "CC/CO5", outcome: null, took: "12,345ms" });
     expect(line?.tally).toEqual({ inputTokens: 1_200, outputTokens: 30, cacheReadTokens: 250_000, cacheWriteTokens: 0, tokens: 251_230 });
   });
 
   test("a road that did not answer says how it ended, and one never measured knows none of the four", () => {
-    const [line] = turnLines(wording, [road({ stage: "output-verify", outcome: "timeout", tokens: null })]);
-    const unmeasured = turnLines(wording, [road({ tokens: undefined })])[0]?.tally;
+    const [line] = runLines(wording, [road({ stage: "output-verify", outcome: "timeout", tokens: null })]);
+    const unmeasured = runLines(wording, [road({ tokens: undefined })])[0]?.tally;
 
     expect(line?.outcome).toBe(KO.line_122);
     expect(line?.tally).toEqual({ inputTokens: null, outputTokens: null, cacheReadTokens: null, cacheWriteTokens: null, tokens: 0 });

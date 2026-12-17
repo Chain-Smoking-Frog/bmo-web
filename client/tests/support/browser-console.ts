@@ -1222,8 +1222,8 @@ function silentStream(present = ""): Response {
   });
 }
 
-// One supervisor as the agency's supervisor resource serves it: the default answerer, whose turns its window makes, and
-// a supervisor of the room scope, whose turns its settings' pieces make.
+// One supervisor as the agency's supervisor resource serves it: the default answerer, whose sends its window makes, and
+// a supervisor of the room scope, whose sends its settings' pieces make.
 // The owner parameters of a scoped list read by the agency's stand-in (its `docs/api.md`, 「Who a caller acts for」,
 // as the agency really reads them): one account, or one unit and — where the read asks for the subtree — every unit
 // under it, taken from the account service in the platform administrator's name.
@@ -1252,7 +1252,7 @@ async function unitSpan(unit: number, subtree: boolean, request: Request): Promi
 
 function supervisor(name: string, label: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return onItsRoad({
-    name, label, ownerAccount: null, aliases: null, icon: null, sessionScope: "room", turnShape: "pieces",
+    name, label, ownerAccount: null, aliases: null, icon: null, sessionScope: "room", promptShape: "pieces",
     brainFolder: `agents/${name}`, repository: "repo-a", provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null,
     answerTokens: null, warming: { "claude-code": true, deepseek: false }, foldRatio: 0.8, gates: null, voice: null, sampling: null, seeded: false,
     resetPoint: null, researchRoad: { kind: "agent" }, ...extra
@@ -1270,15 +1270,15 @@ function onItsRoad(row: Record<string, unknown>): Record<string, unknown> {
 // stand-in serves, so a road changed on the screen is read back as changed.
 const supervisorChanges = new Map<string, Record<string, unknown>>();
 
-// The supervisors the stand-in holds: the default answerer, whose turns its window makes, and a supervisor of the room
-// scope, whose turns its settings' pieces make, each with what the tests changed of it. They are the deployment's own,
+// The supervisors the stand-in holds: the default answerer, whose sends its window makes, and a supervisor of the room
+// scope, whose sends its settings' pieces make, each with what the tests changed of it. They are the deployment's own,
 // which the agency files under the administrator's account (its `docs/role-agents.md`, 「What an agent is」); every
 // fixture login is a platform administrator, so each is filed under the administrator asking, the first fixture
 // account where the read names none.
 function heldSupervisor(name: string, request?: Request): Record<string, unknown> {
   const base = name === "agent-c"
     ? supervisor("agent-c", "Agent C", { foldRatio: 0.85, provider: "deepseek", model: "deepseek-v4-pro", effort: null })
-    : supervisor(name, name === "agent-a" ? "Agent A" : name, { sessionScope: "agent", turnShape: "window" });
+    : supervisor(name, name === "agent-a" ? "Agent A" : name, { sessionScope: "agent", promptShape: "window" });
 
   return onItsRoad({ ...base, ownerAccount: administratorAsking(request), ...supervisorChanges.get(name) });
 }
@@ -2579,7 +2579,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       const name = decodeURIComponent(path.slice("/supervisors/".length, -"/road".length));
 
       const { provider, model, effort, thinking } = heldSupervisor(name);
-      // The room-scope supervisor's road cannot take a turn now; the default answerer's can.
+      // The room-scope supervisor's road cannot take a send now; the default answerer's can.
       const closed = name === "agent-c";
 
       return Response.json({ supervisor: name, provider, model, effort, thinking, answers: !closed, reason: closed ? "The provider's quota is spent." : null });
@@ -2946,7 +2946,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     // The record identity every signed-in person speaks under on the record road: the one sender the browser tests stand
     // as their own words, so their messages stand on the right.
     if (/^\/accounts\/\d+\/identity$/.test(path) && request.method === "PUT") return Response.json({ account: Number(path.split("/")[2]), sender: OWNER_SENDER });
-    if (path === "/live") return Response.json({ at: now, compacting: [], queued: [], turns: [] });
+    if (path === "/live") return Response.json({ at: now, compacting: [], queued: [], rounds: [] });
     // The pictures account's linked sender stood in this room, which is what lets that account read it (docs/web.md,
     // 「Access」).
     const media = { ...room, id: MEDIA_CHAT, title: "media-room", ownerRoom: false, workRoom: MEDIA_CHAT, lastMessageAt: LINE_AT - 500, senders: [PICTURES_SENDER] };

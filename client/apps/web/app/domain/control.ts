@@ -49,7 +49,7 @@ function answeredHere(error: unknown): boolean {
 // The screen's own reading of the control API. Nothing is known until the first answer; the bot
 // reported gone, or a refusal of this app's, is a bot that did not answer; a call this app never
 // answered leaves the reading as it stood. A reading other than an answer is asked again on its own
-// clock, so one missed read never stands until the next turn ends somewhere.
+// clock, so one missed read never stands until the next round ends somewhere.
 export function useControlStatus(
   fetcher: () => Promise<ControlStatus> = () => $fetch<ControlStatus>("/api/control"),
   later: Later = onTheClock,

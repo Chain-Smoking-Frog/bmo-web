@@ -1,7 +1,7 @@
 <template>
   <!-- One chip of a row's thin line: a mark and, beside it, a figure or nothing. The chip carries
        no word of its own, so its name is its tooltip and what a screen reader hears; pressing it
-       spreads what is under it or puts it away again. The figures move while a turn runs, so they
+       spreads what is under it or puts it away again. The figures move while a round runs, so they
        keep a fixed width and the chip does not change size under the reader's pointer. -->
   <HintTip
     :text="props.label"

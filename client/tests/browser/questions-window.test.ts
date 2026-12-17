@@ -183,18 +183,18 @@ async function open(viewport: { width: number; height: number }, scheme: (typeof
   await context.route(api("question-talk"), async (route) => {
     if (route.request().method() === "POST") {
       const body = route.request().postDataJSON() as { id: number; say: string };
-      const talk = stand.talks.get(body.id) ?? { turns: [], heardThrough: null, open: true };
-      const id = Math.max(100, ...talk.turns.map((turn) => turn.id)) + 1;
+      const talk = stand.talks.get(body.id) ?? { messages: [], heardThrough: null, open: true };
+      const id = Math.max(100, ...talk.messages.map((message) => message.id)) + 1;
 
       stand.sent.push({ path: "question-talk", body });
-      stand.talks.set(body.id, { ...talk, turns: [...talk.turns, { id, byAsker: false, name: "questions-window", text: body.say, at: Date.now() }], heardThrough: id });
+      stand.talks.set(body.id, { ...talk, messages: [...talk.messages, { id, byAsker: false, name: "questions-window", text: body.say, at: Date.now() }], heardThrough: id });
 
       return await route.fulfill({ json: { ok: true } });
     }
 
     const id = Number(new URL(route.request().url()).searchParams.get("id"));
 
-    return await route.fulfill({ json: stand.talks.get(id) ?? { turns: [], heardThrough: null, open: true } });
+    return await route.fulfill({ json: stand.talks.get(id) ?? { messages: [], heardThrough: null, open: true } });
   });
   await context.route(api("todos/items"), async (route) => {
     const ids = (new URL(route.request().url()).searchParams.get("ids") ?? "").split(",").map(Number);
@@ -333,11 +333,11 @@ describe.skipIf(!origin || !touchReady())("the questions window on a desk", () =
         await page.locator(WINDOW).waitFor({ timeout: 10_000 });
         expect(await rectOf(page, WINDOW)).toEqual(placed);
 
-        // The talk: its turns, the job writing its answer, and an answer chosen from within it.
+        // The talk: its messages, the job writing its answer, and an answer chosen from within it.
         stand.talks.set(1, {
           open: true,
           heardThrough: 103,
-          turns: [
+          messages: [
             { id: 101, byAsker: false, name: "questions-window", text: "What does the shared cache change for the readers?", at: Date.now() - 90_000 },
             { id: 102, byAsker: true, name: "agent-a", text: "Every reader would wait on the cache's own refresh instead of the table, which can lag by a minute.", at: Date.now() - 60_000 },
             { id: 103, byAsker: false, name: "questions-window", text: "And if the table stays, what does it cost?", at: Date.now() - 10_000 }
@@ -408,7 +408,7 @@ describe.skipIf(!origin || !touchReady())("the questions sheet on a phone", () =
       stand.talks.set(1, {
         open: true,
         heardThrough: 102,
-        turns: [
+        messages: [
           { id: 101, byAsker: false, name: "questions-window", text: "What would the cache change?", at: Date.now() - 60_000 },
           { id: 102, byAsker: true, name: "agent-a", text: "Readers would wait on its refresh.", at: Date.now() - 30_000 }
         ]

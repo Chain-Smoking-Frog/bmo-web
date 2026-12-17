@@ -276,7 +276,7 @@ function refused(error: unknown, fallback: string): void {
   refusal.value = failureText(error, fallback);
 }
 
-let turn = 0;
+let tick = 0;
 
 // The pipeline and the version the address names, drawn where the account kept its nodes and by the layout otherwise.
 async function load(): Promise<void> {
@@ -284,7 +284,7 @@ async function load(): Promise<void> {
 
   if (wanted === null) return;
 
-  const mine = (turn += 1);
+  const mine = (tick += 1);
 
   reading.value = true;
   readFailureText.value = "";
@@ -297,7 +297,7 @@ async function load(): Promise<void> {
       layouts.read()
     ]);
 
-    if (mine !== turn) return;
+    if (mine !== tick) return;
 
     record.value = read;
     draft.value = toFlow(read, layouts.placesOf(wanted));
@@ -308,12 +308,12 @@ async function load(): Promise<void> {
     reading.value = false;
     await opened.take();
   } catch (error) {
-    if (mine !== turn) return;
+    if (mine !== tick) return;
 
     record.value = null;
     readFailureText.value = failureText(error, t("pipelines.error.read_failed"));
   } finally {
-    if (mine === turn) reading.value = false;
+    if (mine === tick) reading.value = false;
   }
 }
 

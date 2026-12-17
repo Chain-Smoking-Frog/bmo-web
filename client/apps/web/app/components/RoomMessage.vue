@@ -494,7 +494,7 @@ import { carryFiles, carryReason, undeliveredTitle } from "#shared/not-carried";
 import { keepFitted } from "~/domain/bubble-fit";
 import { otherAnswererOf } from "~/domain/agents";
 import { quoteGroups, senderIdentity } from "~/domain/room";
-import { turnName } from "~/domain/working";
+import { speakerName } from "~/domain/working";
 import { messageMenu, reactionStrip } from "~/domain/messagemenu";
 import { mineReaction } from "~/domain/message-acts";
 import { mediaUrl } from "~/domain/player";
@@ -677,7 +677,7 @@ const { t } = useI18n();
 
 // What the listening row says, and the name the line wears.
 const listening = computed(() => props.item.run?.listening ?? null);
-const listeningName = computed(() => turnName(t, otherAnswererOf(props.item.run?.speaker)));
+const listeningName = computed(() => speakerName(t, otherAnswererOf(props.item.run?.speaker)));
 
 // The bubble's ground and corners, and whether it carries the tail. The listening row stands its
 // lines on no ground and with no tail.

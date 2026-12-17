@@ -47,7 +47,7 @@ pub mod providers;
 pub mod reference_benches;
 pub mod remote_browser;
 pub mod remote_desktop;
-pub mod resident_turn;
+pub mod resident_run;
 pub mod roads;
 pub mod room_removal;
 pub mod run_stop;

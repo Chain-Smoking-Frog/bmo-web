@@ -8,7 +8,7 @@ import type { ItemRuns } from "../../../apps/web/shared/types";
 // What the jobs that carried an item say of it (docs/web.md, the TODO modal's state tab and its job record): how many ran
 // it and for how long, every one of them, its latest job's line with that job's start and end, the road it answered on
 // and the newest plan it laid out of its own, and what the runs those jobs left worked, summed by the stage each
-// turn worked (docs/web.md, 「The progress stepper」) — nothing of it standing where the ledger answers no stage.
+// send worked (docs/web.md, 「The progress stepper」) — nothing of it standing where the ledger answers no stage.
 
 const AT = 1_790_000_000_000;
 const SPENT = { inputTokens: 5, outputTokens: 1_200, cacheReadTokens: 80_000, cacheWriteTokens: 900 };
@@ -101,7 +101,7 @@ test("is nothing where no job of the item ran", async () => {
   expect((await asked(handler, { params: { id: "10" } })).answer).toEqual({ attempts: 0, seconds: null, ranOn: null, plan: [], latest: null, jobs: [], figures: null });
 });
 
-test("the read sums the runs the item's jobs left into the stage each turn worked", async () => {
+test("the read sums the runs the item's jobs left into the stage each send worked", async () => {
   runsReply = () =>
     answer({
       items: [
@@ -115,7 +115,7 @@ test("the read sums the runs the item's jobs left into the stage each turn worke
 
   runsReply = null;
 
-  // The stage row's turn counts to stage 1; the row naming no stage counts to the whole and to no stage.
+  // The stage row's send counts to stage 1; the row naming no stage counts to the whole and to no stage.
   expect(read?.figures?.stages).toEqual([{ stage: 1, runs: 1, figures: { seconds: 10, tools: 3, spent: { inputTokens: 7, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 } } }]);
   expect(read?.figures?.total).toEqual({ seconds: 15, tools: 4, spent: { inputTokens: 7, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 } });
   expect(read?.figures?.running).toBeNull();

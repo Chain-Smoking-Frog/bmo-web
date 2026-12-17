@@ -10,5 +10,5 @@ export default defineEventHandler(async (event): Promise<DocumentTalk> => {
   const named = requireDocument(asked.root, asked.path);
   const document = documentName(named.root.key, named.path);
 
-  return { turns: await readDocumentTalk(document), ...talkState(document) };
+  return { messages: await readDocumentTalk(document), ...talkState(document) };
 });

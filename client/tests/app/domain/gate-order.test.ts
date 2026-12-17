@@ -13,12 +13,12 @@ describe("where each gate stands", () => {
 
     expect(placements.map((one) => `${one.part}:${one.step ?? "-"}:${one.key}`)).toEqual(
       order.flatMap((part) =>
-        part.steps.flatMap((step, index) => step.places.map((place) => `${part.part}:${part.inTurn ? index + 1 : "-"}:${place.key}`))
+        part.steps.flatMap((step, index) => step.places.map((place) => `${part.part}:${part.inRound ? index + 1 : "-"}:${place.key}`))
       )
     );
   });
 
-  test("numbers the steps within each turn part, and none outside a turn", () => {
+  test("numbers the steps within each round part, and none outside a round", () => {
     const placements = gatePlacements(order);
 
     for (const part of ["pre", "post"] as const) {
@@ -40,7 +40,7 @@ describe("where each gate stands", () => {
     expect(new Set(together.map((one) => one.step)).size).toBe(1);
   });
 
-  test("stands a gate that runs in both turn parts in each", () => {
+  test("stands a gate that runs in both round parts in each", () => {
     const placements = gatePlacements(order);
     const twice = [...new Set(placements.map((one) => one.key))].filter((key) => placements.filter((one) => one.key === key).length > 1);
 

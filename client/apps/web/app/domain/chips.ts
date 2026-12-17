@@ -1,4 +1,4 @@
-// The marks of what a turn read, called, spent and drafted — as the work line and the usage panel
+// The marks of what a round read, called, spent and drafted — as the work line and the usage panel
 // stand them, and as the copy of an answer names what it holds — and how each chip answers a
 // pointer. They stand side by side, and those that spread what is under them answer alike.
 //

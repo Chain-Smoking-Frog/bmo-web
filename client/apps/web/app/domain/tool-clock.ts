@@ -11,8 +11,8 @@ import type { AgentLogClock, AgentLogLine } from "#shared/types";
 // A call running at least this long wears the quiet mark of a long one.
 export const LONG_CALL_SECONDS = 600;
 
-// How a call stands: running, ended as its result said, ended with the turn that held it, or cut.
-export type ToolClockState = "running" | "completed" | "failed" | "ended-with-turn" | "cut";
+// How a call stands: running, ended as its result said, ended with the send that held it, or cut.
+export type ToolClockState = "running" | "completed" | "failed" | "ended-with-send" | "cut";
 
 // One thing the supervisor's side said of the call while it ran, at its moment.
 export interface ToolClockMoment {

@@ -1,5 +1,5 @@
 <template>
-  <!-- What one turn ran and spent: the turn itself, then each gate its messages and its answer
+  <!-- What one round ran and spent: the round itself, then each gate its messages and its answer
        went through. The stage and the road it took lead a line with how long it took; under it, where the context
        it carried is known, how many requests it made with that context and its cache read, then the
        four kinds stand as one track with each kind named beside its figure, and a run never
@@ -22,10 +22,10 @@
 </template>
 
 <script setup lang="ts">
-import type { TurnLine } from "~/domain/turns";
+import type { RunLine } from "~/domain/run-figures";
 
 interface Props {
-  lines: TurnLine[];
+  lines: RunLine[];
   // Whether the figures stand in a box of their own: not inside a bubble, which is already one.
   boxed?: boolean;
 }

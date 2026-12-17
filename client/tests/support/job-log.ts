@@ -2,8 +2,8 @@
 // browser checks that open it from the TODO panel (tests/browser/agent-log-open.test.ts, tests/browser/todo-job-log.test.ts).
 // The seat that ran the job holds a log of thousands of lines across two jobs, the running one's lines carrying the
 // job by number and a `runId` of nought, their results running to tens of thousands of characters. The run ledger
-// names the job's run for the checkout it ran in, one row per turn of it, under a name no line stands under, and a
-// turn that has published no row leaves the job with no run name at all; the job's lines answer to the job alone,
+// names the job's run for the checkout it ran in, one row per send of it, under a name no line stands under, and a
+// send that has published no row leaves the job with no run name at all; the job's lines answer to the job alone,
 // which is what every screen opens them by (docs/web.md, 「Where the log comes from」).
 
 export const JOB_LOG = {

@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
-import { readTurnActionsFolds } from "../../../apps/web/app/domain/turn-actions-fold";
+import { readRunActionsFolds } from "../../../apps/web/app/domain/run-actions-fold";
 
 // The one chip every chip of a row's thin line is, and the fold behind the lists two of them
 // spread. Both are read off the files that ship: what a rendered screen would not name is that every
 // chip wears the one look out of the one component, and that the browser keeps where a running
-// turn's lists start, one sort at a time.
+// round's lists start, one sort at a time.
 
 const chip = await Bun.file(new URL("../../../apps/web/app/components/LineChip.vue", import.meta.url)).text();
 const token = await Bun.file(new URL("../../../apps/web/app/components/TokenChip.vue", import.meta.url)).text();
-const settings = await Bun.file(new URL("../../../apps/web/app/domain/turn-actions-fold.ts", import.meta.url)).text();
+const settings = await Bun.file(new URL("../../../apps/web/app/domain/run-actions-fold.ts", import.meta.url)).text();
 
 describe("a chip of the thin line", () => {
   test("is a mark named by its tooltip, and says which way it goes for a reader who cannot see it", () => {
@@ -40,31 +40,31 @@ describe("a chip of the thin line", () => {
 
 describe("the fold the console keeps", () => {
   test("is a choice per sort in the browser it was made in, both folded until one is spread", () => {
-    expect(settings).toContain('const TURN_ACTIONS_KEY = "bmo-web.turn-actions";');
-    expect(settings).toContain('useState<TurnActionsFolds>("bmo-turn-actions", () => ({ context: true, tool: true }))');
+    expect(settings).toContain('const RUN_ACTIONS_KEY = "bmo-web.run-actions";');
+    expect(settings).toContain('useState<RunActionsFolds>("bmo-run-actions", () => ({ context: true, tool: true }))');
     expect(settings).toContain("folded.value = { ...folded.value, [kind]: next };");
-    expect(settings).toContain("window.localStorage.setItem(TURN_ACTIONS_KEY, JSON.stringify(folded.value))");
+    expect(settings).toContain("window.localStorage.setItem(RUN_ACTIONS_KEY, JSON.stringify(folded.value))");
   });
 
   test("reads back one sort at a time, and anything not kept for a sort stands it folded", () => {
-    expect(readTurnActionsFolds({ context: true, tool: false })).toEqual({ context: true, tool: false });
-    expect(readTurnActionsFolds({ tool: false })).toEqual({ context: true, tool: false });
-    expect(readTurnActionsFolds("folded")).toEqual({ context: true, tool: true });
-    expect(readTurnActionsFolds(null)).toEqual({ context: true, tool: true });
-    expect(readTurnActionsFolds({ context: "yes", tool: 1 })).toEqual({ context: true, tool: true });
+    expect(readRunActionsFolds({ context: true, tool: false })).toEqual({ context: true, tool: false });
+    expect(readRunActionsFolds({ tool: false })).toEqual({ context: true, tool: false });
+    expect(readRunActionsFolds("folded")).toEqual({ context: true, tool: true });
+    expect(readRunActionsFolds(null)).toEqual({ context: true, tool: true });
+    expect(readRunActionsFolds({ context: "yes", tool: 1 })).toEqual({ context: true, tool: true });
   });
 
   test("is put back after the mount, the way every other kept choice is", () => {
-    const opened = settings.indexOf("export function useTurnActionsFold");
-    const body = settings.slice(opened, settings.indexOf("\nfunction readTurnActionsFold", opened));
+    const opened = settings.indexOf("export function useRunActionsFold");
+    const body = settings.slice(opened, settings.indexOf("\nfunction readRunActionsFold", opened));
 
     expect(body).toContain("afterMount(");
-    expect(body).toContain("import.meta.client && !restoredTurnActions");
+    expect(body).toContain("import.meta.client && !restoredRunActions");
   });
 
   test("a browser that refuses storage still folds for this visit", () => {
-    const opened = settings.indexOf("export function useTurnActionsFold");
-    const body = settings.slice(opened, settings.indexOf("\nfunction readTurnActionsFold", opened));
+    const opened = settings.indexOf("export function useRunActionsFold");
+    const body = settings.slice(opened, settings.indexOf("\nfunction readRunActionsFold", opened));
 
     expect(body).toContain("try {");
     expect(body).toContain("} catch {");

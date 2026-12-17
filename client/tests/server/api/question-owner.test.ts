@@ -76,7 +76,7 @@ describe("the talk over a job's question", () => {
   test("is read back where the question is put to a person", async () => {
     session = OWNER_SESSION;
 
-    expect(await asked(readTalk, { query: { id: String(QUESTION.id) } })).toMatchObject({ status: 200, answer: { turns: [], open: true } });
+    expect(await asked(readTalk, { query: { id: String(QUESTION.id) } })).toMatchObject({ status: 200, answer: { messages: [], open: true } });
   });
 
   test("is not read back while the job's supervisor holds the question", async () => {

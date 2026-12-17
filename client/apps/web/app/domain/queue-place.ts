@@ -3,15 +3,15 @@ import type { Translate } from "#shared/wording";
 
 // What an item's place in the queue and its holds stand on, in the words the console's card in the queue says them.
 
-const TURN_WORDS: Record<WorkQueuePlace["turn"], string> = {
-  resume: "todo.label.queue_turn_resume",
-  passed: "todo.label.queue_turn_passed",
-  held: "todo.label.queue_turn_held"
+const PLACE_WORDS: Record<WorkQueuePlace["state"], string> = {
+  resume: "todo.label.queue_place_resume",
+  passed: "todo.label.queue_place_passed",
+  held: "todo.label.queue_place_held"
 };
 
-/** The word naming a stopped order's turn alone, as the console's card in the queue says it. */
-export function queueTurnWord(t: Translate, place: WorkQueuePlace): string {
-  return t(TURN_WORDS[place.turn]);
+/** The word naming a stopped order's place alone, as the console's card in the queue says it. */
+export function queuePlaceWord(t: Translate, place: WorkQueuePlace): string {
+  return t(PLACE_WORDS[place.state]);
 }
 
 const HELD_WORDS = {

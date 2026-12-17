@@ -1539,7 +1539,7 @@
         "type": "object"
       },
       "EngineError": {
-        "description": "How a supervisor's engine ended its turn.",
+        "description": "How a supervisor's engine ended its answer.",
         "enum": [
           "busy",
           "refused",
@@ -1796,7 +1796,7 @@
             "type": "object"
           },
           {
-            "description": "A round's draft turn ran past its bound and goes on: said once in the round.",
+            "description": "A round's draft ran past its bound and goes on: said once in the round.",
             "properties": {
               "code": {
                 "const": "still-working",
@@ -5698,7 +5698,7 @@
             ]
           },
           "kind": {
-            "description": "`job` or `turn`, for an order ask.",
+            "description": "`job` or `send`, for an order ask.",
             "type": [
               "string",
               "null"

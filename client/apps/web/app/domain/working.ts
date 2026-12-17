@@ -3,7 +3,7 @@ import { agentNameLabel, bmoLabel } from "./agents";
 import { subjectOf as joinedSubject } from "#shared/particles";
 import { timerClock } from "bmo-ui/app/domain/time";
 
-import type { AgentLogLine, TurnAction, TurnSpeaker } from "#shared/types";
+import type { AgentLogLine, RunAction, RoundSpeaker } from "#shared/types";
 import type { RoomOutcome } from "./events";
 import type { Translate } from "#shared/wording";
 
@@ -13,15 +13,15 @@ export function subjectOf(t: Translate, name: string): string {
   return joinedSubject(t, name);
 }
 
-// Who a turn is, by the name a person calls it: a supervisor under the label its row in the agents table carries,
-// and the default answerer under the chat agent's own; never the registration name the turn carries, but where the catalogue holds no
+// Who a round is, by the name a person calls it: a supervisor under the label its row in the agents table carries,
+// and the default answerer under the chat agent's own; never the registration name the round carries, but where the catalogue holds no
 // label for it.
-export function turnName(t: Translate, speaker: TurnSpeaker | undefined): string {
+export function speakerName(t: Translate, speaker: RoundSpeaker | undefined): string {
   return speaker === undefined ? bmoLabel() : agentNameLabel(t, { name: speaker.name });
 }
 
 // What the chat agent's row says while it only listens in a group room's open window: that the room's chat is
-// on, that it listens, under the name its turn's line wears there, and how long the window has left,
+// on, that it listens, under the name its round's line wears there, and how long the window has left,
 // which turns as it ticks down (docs/web.md, 「The listening row」).
 export interface ListeningLines {
   enabled: string;
@@ -56,28 +56,28 @@ export function windowClockLines(t: Translate, name: string, secondsLeft: number
   };
 }
 
-// Why a turn left no answer, naming the agent whose turn it was by the name a person calls it.
+// Why a turn left no answer, naming the agent whose round it was by the name a person calls it.
 export function outcomeLine(t: Translate, outcome: RoomOutcome): string {
-  const name = turnName(t, outcome.speaker);
+  const name = speakerName(t, outcome.speaker);
 
   return t(outcome.key, { name, subject: subjectOf(t, name) });
 }
 
 // What a turn read from the brain: the documents the reference put in front of it, and its calls to the brain's
 // reading tools (docs/web.md, the room screen's brain chip).
-export function brainActions(actions: readonly TurnAction[]): TurnAction[] {
+export function brainActions(actions: readonly RunAction[]): RunAction[] {
   return actions.filter((action) => action.kind === "context" || (action.kind === "tool" && isBrainCall(action.tool?.name ?? action.name, action.text)));
 }
 
-export function turnActions(lines: readonly AgentLogLine[]): TurnAction[] {
-  const actions: TurnAction[] = [];
-  const calls = new Map<string, TurnAction>();
+export function runActions(lines: readonly AgentLogLine[]): RunAction[] {
+  const actions: RunAction[] = [];
+  const calls = new Map<string, RunAction>();
 
   for (const line of lines) {
     if (line.kind === "context" || line.kind === "tool") {
       // A reference document keeps how it went in; a call's ending is written onto it below.
       const state = line.kind === "context" && (line.state === "attached" || line.state === "held") ? line.state : null;
-      const action: TurnAction = { kind: line.kind, name: line.name, tool: line.tool, text: line.text, state };
+      const action: RunAction = { kind: line.kind, name: line.name, tool: line.tool, text: line.text, state };
 
       actions.push(action);
 

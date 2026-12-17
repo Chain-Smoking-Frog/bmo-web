@@ -9,12 +9,12 @@ import type { JobStage, JobStageReport, JobStageSeat, JobStages, TodoReview } fr
 import type { LedgerRun } from "./stage-figures";
 
 // The stages of one job, as the job modal stands them (docs/web.md, 「Where the log comes from」): the plan the
-// job's review carries, each stage with the seat its own turn took, what its turns took, and its newest report and
+// job's review carries, each stage with the seat its own send took, what its sends took, and its newest report and
 // its rejections from the item's review.
 //
-// The ledger is the first word on what a stage took: it stamps the stage on the run when the turn opens (the
+// The ledger is the first word on what a stage took: it stamps the stage on the run when the send opens (the
 // agency's `docs/run-records.md`, 「The run ledger」). An agency that stamps none leaves a stage's time to the item's
-// review, whose report of the stage before opened a stage's turn and whose own report closed it (docs/boundary.md,
+// review, whose report of the stage before opened a stage's send and whose own report closed it (docs/boundary.md,
 // 「An item's jobs, and the job a stage ran in」); where neither the ledger nor the review speaks of a stage, it is
 // answered with no time rather than the console guessing one.
 
@@ -83,7 +83,7 @@ function reportOf(entry: TodoReview): JobStageReport {
 }
 
 /**
- * The stages of one job, in its plan's order, folded from the runs its turns left on the ledger and the entries of
+ * The stages of one job, in its plan's order, folded from the runs its sends left on the ledger and the entries of
  * its item's review, read at `readAt` (epoch milliseconds). The plan's sentences give the stages; where the job
  * runs no plan of stages the answer holds none, and the screen stands what it reads today in their place.
  */
@@ -106,19 +106,19 @@ export function jobStagesOf(job: AgencyJob, runs: readonly LedgerRun[], reviews:
     // names it under way, or the review has left the stages behind for its final report.
     const reached = own.length > 0 || latest !== null || current === null || n <= current;
 
-    // Whether its turn goes now: a run of it stands open on the ledger, or the review names it under way while the
+    // Whether its send goes now: a run of it stands open on the ledger, or the review names it under way while the
     // job still holds its seat.
     const running = open || (underWay && current === n);
 
-    // What the stage took: its turns' spans added, the one going counted to the reading; where the ledger stamped
-    // none, the span its reports tie it to, running on to the reading while its turn goes with no report to close
-    // it. A stage passed with no report has no time rather than one that says its turn still goes.
+    // What the stage took: its sends' spans added, the one going counted to the reading; where the ledger stamped
+    // none, the span its reports tie it to, running on to the reading while its send goes with no report to close
+    // it. A stage passed with no report has no time rather than one that says its send still goes.
     let ran: number | null = null;
 
     if (own.length > 0) {
       ran = Math.max(0, Math.floor(own.reduce((sum, one) => sum + (one.endedAt ?? readAt) - one.startedAt, 0) / 1000));
     } else if (running || latest !== null) {
-      // The turn before this stage's own reported, which is where this stage's turn opened; the job's own start for
+      // The send before this stage's own reported, which is where this stage's send opened; the job's own start for
       // the first stage, which no report opens.
       const opener = newest(reports.filter((one) => (one.stage ?? 0) < n));
       const from = opener !== null ? opener.at : n === 1 ? started : null;

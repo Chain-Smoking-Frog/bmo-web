@@ -209,7 +209,7 @@ function wholeField(field: string): string {
 }
 
 // The states a job stands in while it is still going: `starting` while its worker is launched, `running` while its
-// turn goes and `reviewing` while its report awaits its orderer's move, its agent's seat, checkout and lease still its
+// send goes and `reviewing` while its report awaits its orderer's move, its agent's seat, checkout and lease still its
 // own; the agency's `running` filter asks for all three in one list (its `docs/api.md`, 「assignments and jobs」, and
 // `docs/job-review.md`). The published client names no `reviewing` state, so a state is read here as text.
 const JOB_STATES_UNDER_WAY: ReadonlySet<string> = new Set(["starting", "running", "reviewing"]);

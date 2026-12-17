@@ -18,7 +18,7 @@ globals.requireReadableRoom = async () => undefined;
 
 const PIPELINE_ROWS = [
   {
-    id: 1, agentName: "agent-a", number: 1, question: "message", kind: "turn", answerChars: 42, changed: false, outcome: "answered", detail: null, ms: 900, at: 1_788_000_000_000, answer: "message",
+    id: 1, agentName: "agent-a", number: 1, question: "message", kind: "round", answerChars: 42, changed: false, outcome: "answered", detail: null, ms: 900, at: 1_788_000_000_000, answer: "message",
     reads: [], session: null, loaded: null,
     versions: [
       { text: "message", opened: "handed" },
@@ -51,7 +51,7 @@ const receiver = standIn("RECEIVER", (one) => {
 const drafts = await routeOf<{ rows: DraftRow[] }>(import("../../../apps/web/server/api/rooms/[chatId]/drafts.get"));
 
 describe("a round's summary", () => {
-  test("counts the stages and the arrived check, never the message turn or the agent's judgement before the round, and carries the end's reads and running count", async () => {
+  test("counts the stages and the arrived check, never the message round or the agent's judgement before the round, and carries the end's reads and running count", async () => {
     const { draftSummaryOf } = await import("../../../apps/web/server/utils/drafting");
     const row = (id: number, kind: string, outcome = "answered"): DraftRow => ({
       id, number: id, question: kind, kind, answerChars: 0, changed: false, outcome, detail: null, ms: 0, at: 0, answer: null,
@@ -59,7 +59,7 @@ describe("a round's summary", () => {
       ...(kind === "end" ? { session: "session-a", loaded: 2 } : {})
     });
 
-    expect(draftSummaryOf("round-1", [row(0, "supervisor"), row(1, "turn"), row(2, "arrived"), row(3, "stage", "pass"), row(4, "end", "message")])).toEqual({
+    expect(draftSummaryOf("round-1", [row(0, "supervisor"), row(1, "round"), row(2, "arrived"), row(3, "stage", "pass"), row(4, "end", "message")])).toEqual({
       round: "round-1", asked: 2, end: "message", reads: [{ path: "core/facts.md", holds: null, how: "attached" }], loaded: 2
     });
     expect(draftSummaryOf("round-2", [row(0, "supervisor", "skip")])).toBeNull();
@@ -73,12 +73,12 @@ describe("one round's rows", () => {
     const read = await asked(drafts, { params: { chatId: "-7" }, query: { round: "round-1" } });
 
     expect(read.status).toBe(200);
-    expect(read.answer?.rows.map((row) => [row.kind, row.outcome])).toEqual([["turn", "answered"], ["stage", "pass"], ["end", "message"]]);
+    expect(read.answer?.rows.map((row) => [row.kind, row.outcome])).toEqual([["round", "answered"], ["stage", "pass"], ["end", "message"]]);
     expect(read.answer?.rows[0]?.answer).toBe("message");
     // The end names what the round read from the brain, a way the console does not know left out; other rows none.
     expect(read.answer?.rows[2]?.reads.map((one) => one.how)).toEqual(["attached", "read", "held"]);
     expect(read.answer?.rows[1]?.reads).toEqual([]);
-    // A turn's row names each answer its turn wrote, one opened in a way the console does not know left out.
+    // A round's row names each answer its round wrote, one opened in a way the console does not know left out.
     expect(read.answer?.rows[0]?.versions?.map((one) => one.opened)).toEqual(["handed", "handed", "program"]);
     expect(read.answer?.rows[1]?.versions).toEqual([]);
     expect(receiver.asked[0]?.path).toBe("/rounds/pipeline?room=-7&rounds=round-1");

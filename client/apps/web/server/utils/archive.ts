@@ -28,7 +28,7 @@ import type { JudgementSpan } from "./gate";
 // room」): the rooms, a room's name, and its line walked by a cursor the reader holds, read into the shapes the room
 // screen draws. A page holds only what a person said themselves, as the receiver hands it. What the receiver's
 // pages do not carry stands empty (docs/boundary.md, 「Gaps the console meets」): the judgements beside a page, which
-// are the gate's; what a round cost and what its turn did; and a line's voice briefing. A message that carries files
+// are the gate's; what a round cost and what its round did; and a line's voice briefing. A message that carries files
 // is read again for them and for the metadata it arrived with (`server/utils/message-media.ts`).
 
 // A file a message carried, as the receiver's store keeps it.
@@ -534,8 +534,8 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
 // How far before a page's first message a judgement about it can have been written: one written earlier was left by
 // an earlier message that held the same number (docs/web.md, the room screen's verdicts).
 const JUDGED_BEFORE_SECONDS = 600;
-// How far past a page's last message its judgements are read, for a page short of the room's end: a turn's
-// verdicts stand under the last message it read and are written while the turn goes on.
+// How far past a page's last message its judgements are read, for a page short of the room's end: a round's
+// verdicts stand under the last message it read and are written while the round goes on.
 const JUDGED_AFTER_SECONDS = 3_600;
 
 /** The judgements standing under a page's messages: each under the message the gate filed it under where it could
@@ -654,7 +654,7 @@ export async function readDayStart(chatId: number, from: number): Promise<{ mess
 }
 
 /**
- * The judgements of a room that `ids` names, whole and each worn by what opened its turn, read for the stretch of time
+ * The judgements of a room that `ids` names, whole and each worn by what opened its round, read for the stretch of time
  * they were written in (docs/web.md, the room screen's chip line). One the gate does not hold within it is left out.
  */
 export async function readWholeJudgements(chatId: number, ids: readonly number[], span: JudgementSpan): Promise<Judgement[]> {

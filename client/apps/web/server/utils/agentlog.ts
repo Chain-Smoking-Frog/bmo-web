@@ -186,7 +186,7 @@ export async function readRunBack(run: string, before: number | null, limit: num
  * written under that stage of the job's plan answer.
  *
  * The job is the one name that reaches a job's lines whole: they carry their job and stand under the agent that did
- * the work, while the run ledger holds a row per turn under a name built from the checkout, and a screen can be
+ * the work, while the run ledger holds a row per send under a name built from the checkout, and a screen can be
  * standing under the checkout, the role or the agent alike (docs/web.md, 「Where the log comes from」). */
 export async function readJobLog(jobId: number, read: AgentLogRead, limit: number, stage: number | null = null): Promise<AgentLogPage> {
   // An id of nought names no line, so asking after it is the read from the job's first line, not the newest page.
@@ -292,7 +292,7 @@ function asLine(line: LogLine): AgentLogLine {
 
 const CLOCK_EVENTS: readonly AgentLogClockEvent[] = ["started", "running", "asked", "kept", "ask-failed", "cut", "ended"];
 const CLOCK_CUTS: readonly NonNullable<AgentLogClock["cut"]>[] = ["no-progress", "no-process", "supervisor", "stop"];
-const CLOCK_OUTCOMES: readonly NonNullable<AgentLogClock["outcome"]>[] = ["completed", "failed", "ended-with-turn"];
+const CLOCK_OUTCOMES: readonly NonNullable<AgentLogClock["outcome"]>[] = ["completed", "failed", "ended-with-send"];
 
 function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | null {
   return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : null;
@@ -304,7 +304,7 @@ function numberOr(value: unknown): number | null {
 
 /**
  * What the agency's call clock said of a tool call, as the fields it keeps on the note it wrote (the agency's
- * `docs/agent-control.md`, 「A job turn's tool calls are held to a clock」); null for a note that carries none. The
+ * `docs/agent-control.md`, 「A run's tool calls are held to a clock」); null for a note that carries none. The
  * agency answers a note filed before it kept them with the same fields, so the sentence is never read here.
  */
 export function clockOf(line: Pick<LogLine, "fields"> & { metadata?: unknown }): AgentLogClock | null {

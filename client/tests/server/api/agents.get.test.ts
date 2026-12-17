@@ -59,12 +59,12 @@ standIn("AGENCY", (call) => {
       items: [
         {
           name: "agent-a", label: "Agent A", ownerAccount: ADMIN, aliases: null, icon: "i-material-symbols-mark-a", sessionScope: "agent",
-          turnShape: "window", brainFolder: null, repository: null, warming: {}, foldRatio: 0.8, gates: null, voice: null,
+          promptShape: "window", brainFolder: null, repository: null, warming: {}, foldRatio: 0.8, gates: null, voice: null,
           sampling: null, provider: "codex", model: "model-a", effort: "high", thinking: null, answerTokens: null
         },
         {
           name: "agent-b", label: "Agent B", ownerAccount: OTHER, aliases: null, icon: null, sessionScope: "agent",
-          turnShape: "window", brainFolder: null, repository: null, warming: {}, foldRatio: 0.8, gates: null, voice: null,
+          promptShape: "window", brainFolder: null, repository: null, warming: {}, foldRatio: 0.8, gates: null, voice: null,
           sampling: null, provider: "codex", model: "model-a", effort: "high", thinking: null, answerTokens: null
         }
       ],
@@ -140,7 +140,7 @@ standIn("AGENCY", (call) => {
 });
 standIn("RECEIVER", (call) => {
   if (call.path === "/default-answerer") return answer({ supervisor: "agent-a" });
-  // The default answerer answers the room its turns went into, and a room naming none it never spoke in; the room it
+  // The default answerer answers the room its rounds went into, and a room naming none it never spoke in; the room it
   // spoke in and that names another supervisor now is not its own.
   if (call.path === "/supervisors/agent-a/rooms") {
     return answer({ items: [{ id: 42, title: null, named: false, alone: true }, { id: -7, title: "Room", named: false, alone: true }, { id: -9, title: "Theirs", named: false, alone: true }], more: false });

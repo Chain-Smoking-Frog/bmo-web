@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { agencyEvent, jobEvent, voiceEvent } from "../../../apps/web/app/domain/unit-events";
 
 // bmo-job's and the agency's events read into the console's own, so a screen that reads back on the TODO, a work
-// order, an item's talk or a turn ending hears them as it hears the receiver's.
+// order, an item's talk or a round ending hears them as it hears the receiver's.
 
 describe("bmo-job's events", () => {
   test("the queue moving is the TODO moving", () => {
@@ -46,43 +46,25 @@ describe("bmo-job's events", () => {
   });
 });
 
-describe("the agency's turns", () => {
-  test("a turn going out and a turn ending, with its session and run", () => {
-    expect(agencyEvent({ kind: "turn-started", session: "worker-b", run: "run-a", at: 1_790_000_000_000 })).toEqual({
-      id: 0,
-      at: 1_790_000_000_000,
-      type: "agency-turn",
-      chatId: 0,
-      messageId: null,
-      phase: "started",
-      session: "worker-b",
-      run: "run-a"
-    });
-    expect(agencyEvent({ kind: "turn-ended", session: "worker-b", run: "run-a", outcome: "answered" })).toMatchObject({ type: "agency-turn", phase: "ended" });
-  });
-
-  test("another kind, or a turn naming no session, is nothing", () => {
-    expect(agencyEvent({ kind: "turn-question", session: "worker-b", run: "run-a" })).toBeNull();
-    expect(agencyEvent({ kind: "turn-ended", run: "run-a" })).toBeNull();
-  });
-
-  test("the stream's own kind and what it carries name the turn or the job", () => {
-    expect(agencyEvent({
-      id: 28,
-      at: 1_790_000_000_100,
-      kind: "turn.created",
-      data: { session: "worker-b", run: "run-a", turnId: 1, at: 1_790_000_000_000 }
-    })).toEqual({
+describe("the agency's runs", () => {
+  test("a session that changed names its run", () => {
+    expect(agencyEvent({ id: 28, at: 1_790_000_000_100, kind: "session.changed", data: { session: "worker-b", run: "run-a", at: 1_790_000_000_000 } })).toEqual({
       id: 28,
       at: 1_790_000_000_000,
-      type: "agency-turn",
+      type: "agency-run",
       chatId: 0,
       messageId: null,
-      phase: "started",
-      session: "worker-b",
+      agent: null,
       run: "run-a"
     });
+  });
 
+  test("another kind, or a session that changed naming no run, is read as a run of no name", () => {
+    expect(agencyEvent({ kind: "round-question", session: "worker-b", run: "run-a" })).toBeNull();
+    expect(agencyEvent({ id: 5, at: 9, kind: "session.changed", data: { session: "worker-b" } })).toMatchObject({ type: "agency-run", run: null });
+  });
+
+  test("the stream's own kind and what it carries name the run, the job or the account", () => {
     expect(agencyEvent({
       id: 29,
       at: 1_790_000_000_100,
@@ -120,7 +102,7 @@ describe("the agency's turns", () => {
       agent: "worker-b",
       run: "run-a"
     });
-    expect(agencyEvent({ id: 32, at: 8, kind: "session.changed", data: { agentName: "worker-b" } })).toMatchObject({ type: "agency-run", agent: "worker-b", run: null });
+    expect(agencyEvent({ id: 32, at: 8, kind: "session.created", data: { agentName: "worker-b" } })).toMatchObject({ type: "agency-run", agent: "worker-b", run: null });
     expect(agencyEvent({ id: 33, at: 9, kind: "run.stopped", data: { id: 4 } })).toMatchObject({ type: "agency-run", agent: null, run: null });
   });
 });

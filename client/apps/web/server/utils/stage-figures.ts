@@ -1,26 +1,26 @@
 import type { ItemFigures, StageFigures, TokenSplit } from "#shared/types";
 
 // What the runs an item's jobs left say of each stage of its plan (the agency's `docs/api.md`, 「runs」): the
-// stage a run's turn worked, its span, its calls and its spend, summed per stage and over the whole. Turns run
+// stage a run's send worked, its span, its calls and its spend, summed per stage and over the whole. Sends run
 // one after another, so their seconds add rather than overlap, and every waiting between them — the
 // examination, the deployment — stands outside every run and is counted for none of it.
 //
-// A run going now holds no figures until it ends: its seconds are counted to the reading, and what its turn has
-// called and spent so far comes from the job's lines written since that run started, the turn's own reading of its
-// lines, which the closed runs' stored figures take nothing from. A kind no line of the turn reported stays none.
+// A run going now holds no figures until it ends: its seconds are counted to the reading, and what its send has
+// called and spent so far comes from the job's lines written since that run started, the send's own reading of its
+// lines, which the closed runs' stored figures take nothing from. A kind no line of the send reported stays none.
 
 // One run of the ledger, as far as the figures need it.
 export interface LedgerRun {
-  // The run's unit: the job's run name, which is where its turn's lines stand too.
+  // The run's unit: the job's run name, which is where its send's lines stand too.
   unit: string;
-  // The stage of the plan the turn worked, or null where the run names none.
+  // The stage of the plan the send worked, or null where the run names none.
   stage: number | null;
-  // Epoch milliseconds; the end is null while the turn still goes.
+  // Epoch milliseconds; the end is null while the send still goes.
   startedAt: number;
   endedAt: number | null;
   // The calls the closed run counted within its span; null where the ledger answered none.
   tools: number | null;
-  // What the turn spent, the four together; null where its road reported no figures.
+  // What the send spent, the four together; null where its road reported no figures.
   spent: TokenSplit | null;
 }
 
@@ -46,14 +46,14 @@ export interface UnitJob {
   endedAt: number | null;
 }
 
-// The review keeps a report's moment to the second, so a report written as its turn closed may stand up to a second
+// The review keeps a report's moment to the second, so a report written as its send closed may stand up to a second
 // before the run's own end.
 const REPORT_SLACK_MS = 1_000;
 
 /**
- * The runs with the stage each closed turn that names none worked, read off the item's review (docs/web.md, 「The
- * progress stepper」). A job's turn ends on its report, so such a turn worked the stage of the first report written
- * from its end on, within its own job: one naming that job or none, written before the job ended. A turn no such
+ * The runs with the stage each closed send that names none worked, read off the item's review (docs/web.md, 「The
+ * progress stepper」). A job's send ends on its report, so such a run worked the stage of the first report written
+ * from its end on, within its own job: one naming that job or none, written before the job ended. A send no such
  * report follows, or whose report names no stage, keeps naming none; a run that names a stage keeps it.
  */
 export function placeUnstaged(runs: readonly LedgerRun[], reports: readonly StageReport[], jobs: ReadonlyMap<string, UnitJob>): LedgerRun[] {
@@ -148,7 +148,7 @@ export function stageFigures(runs: readonly LedgerRun[], readAt: number, live: L
     }
   }
 
-  // The turn going now: what its job's lines report since its open run started, added to its stage and the whole.
+  // The send going now: what its job's lines report since its open run started, added to its stage and the whole.
   if (live !== null && liveRun !== null) {
     whole.tools = addFigure(whole.tools, live.tools);
     whole.spent = addSpent(whole.spent, live.spent);

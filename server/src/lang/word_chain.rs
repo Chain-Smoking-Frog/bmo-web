@@ -83,8 +83,9 @@ pub struct Lines {
   pub first_word: String,
   pub new_word: String,
   pub meaning: String,
-  pub turn: String,
-  pub turn_limit: String,
+  #[serde(rename = "move")]
+  pub move_: String,
+  pub move_limit: String,
   pub taken: String,
   pub taken_robot: String,
   pub timeout: String,

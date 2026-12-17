@@ -7,7 +7,7 @@ import type { BriefingReading } from "#shared/types";
 // `POST /rooms/{roomId}/messages/{messageId}/reading`): the receiver has the voice engine read the line in its
 // agent's voice, or names the reading already made; the chip waits on the briefing it names. A refusal is said in
 // its sentence: the whole briefing switched off, an agent with no voice, a line the receiver does not hold, or a
-// voice engine it could not reach. Launching a reading writes in the line's room — a turn of the line's agent there
+// voice engine it could not reach. Launching a reading writes in the line's room — a round of the line's agent there
 // writing its script, and a briefing the engine keeps for the room — so it is a change of the room: asked as the
 // signed-in account, it is refused in a room that is another account's private room, here and by the receiver
 // (docs/web.md, 「Access」).

@@ -16,7 +16,7 @@ reasons:
   # The held session's record names no prefix to compare against.
   no_prefix: "Session has no prompt baseline"
   # A session the account's safeguard answered on a lesser model, replaced to bring the room back: as a
-  # room's turn heals it, and as the one shared session is told to replace it.
+  # room's round heals it, and as the one shared session is told to replace it.
   downgrade: "Downgrade detected · session replaced"
   downgrade_forced: "Session replaced after automatic model fallback"
 

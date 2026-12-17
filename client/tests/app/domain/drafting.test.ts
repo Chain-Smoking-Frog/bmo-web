@@ -18,7 +18,7 @@ import type { DraftRow } from "../../../apps/web/shared/drafting";
 import type { Judgement } from "../../../apps/web/shared/types";
 
 // The room's draft chip (docs/web.md, the room screen's draft chip): what it counts of a round's instruction pipeline
-// and how it says each turn.
+// and how it says each round.
 
 function judgement(id: number, verdict: string, stage = "draft"): Judgement {
   return { id, chatId: 5, messageId: "9", stage, verdict, detail: null, createdAt: 1_788_000_000 + id, round: "round-1" };
@@ -38,7 +38,7 @@ describe("the draft chip", () => {
     expect(verdicts.map((one) => one.id)).toEqual([3]);
   });
 
-  test("counts the turns asked once the message stood, from the page's summary or else the gate's rows", () => {
+  test("counts the rounds asked once the message stood, from the page's summary or else the gate's rows", () => {
     const { drafts } = splitDraftJudgements(gate);
 
     expect(draftAsked({ round: "round-1", asked: 2, end: "message", reads: [] }, drafts)).toBe(2);
@@ -47,9 +47,9 @@ describe("the draft chip", () => {
     expect(draftRound(null, [])).toBeNull();
   });
 
-  test("words each turn in a person's words, stands only a revision's message, and marks the slow one where it took twice any other", () => {
+  test("words each round in a person's words, stands only a revision's message, and marks the slow one where it took twice any other", () => {
     const lines = roundLines(wording, [
-      logRow(1, { question: "message", kind: "turn", outcome: "answered", ms: 11_818, answer: "the message" }),
+      logRow(1, { question: "message", kind: "round", outcome: "answered", ms: 11_818, answer: "the message" }),
       logRow(2, { question: "arrived", kind: "arrived", outcome: "no-verdict", ms: 900, answer: "the message, with the new words" }),
       logRow(3, { question: "audit", kind: "audit", outcome: "revised", changed: true, answer: "the message, its names right", ms: 1_500 }),
       logRow(4, { ms: 3_515 }),
@@ -59,9 +59,9 @@ describe("the draft chip", () => {
     ]);
 
     expect(lines.map((line) => [line.number, line.asked, line.decided, line.slow, line.changed, line.answer])).toEqual([
-      [1, wording("room.label.draft_turn_message"), wording("room.label.draft_outcome_answered"), true, false, null],
-      [2, wording("room.label.draft_turn_arrived"), wording("room.label.draft_outcome_no_verdict"), false, false, null],
-      [3, wording("room.label.draft_turn_audit"), wording("room.label.draft_outcome_revised"), false, true, "the message, its names right"],
+      [1, wording("room.label.draft_question_message"), wording("room.label.draft_outcome_answered"), true, false, null],
+      [2, wording("room.label.draft_question_arrived"), wording("room.label.draft_outcome_no_verdict"), false, false, null],
+      [3, wording("room.label.draft_question_audit"), wording("room.label.draft_outcome_revised"), false, true, "the message, its names right"],
       [4, "review", wording("room.label.draft_outcome_pass"), false, false, null],
       [5, "tone", wording("room.label.draft_outcome_revised"), false, true, "the message, revised"],
       [6, "sources", wording("room.label.draft_outcome_failed"), false, false, null]
@@ -83,7 +83,7 @@ describe("the draft chip", () => {
     expect(draftKindText(wording, "toString")).toBe(wording("room.label.draft_kind_other"));
   });
 
-  test("stands the gate's rows for the turns where the log holds none, with no length and no time", () => {
+  test("stands the gate's rows for the rounds where the log holds none, with no length and no time", () => {
     const { drafts } = splitDraftJudgements(gate);
     const lines = gateRoundLines(wording, drafts);
 
@@ -115,8 +115,8 @@ describe("the draft chip", () => {
     expect(draftKindText(wording, "audit")).toBe(wording("room.label.draft_kind_audit"));
   });
 
-  test("says a turn's outcome and the end's apart, and an outcome it does not know as another result", () => {
-    expect(draftOutcomeText(wording, "skip", "turn")).toBe(wording("room.label.draft_outcome_skip"));
+  test("says a round's outcome and the end's apart, and an outcome it does not know as another result", () => {
+    expect(draftOutcomeText(wording, "skip", "round")).toBe(wording("room.label.draft_outcome_skip"));
     expect(draftOutcomeText(wording, "skip", "end")).toBe(wording("room.label.draft_end_skip"));
     expect(draftOutcomeText(wording, "later", "end")).toBe(wording("room.label.draft_outcome_other"));
   });

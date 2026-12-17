@@ -112,7 +112,7 @@ async function open(width: number, sent: Sent[]): Promise<BrowserContext> {
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item() }));
   await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: RUNS }));
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
+  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { messages: [], answering: false, unanswered: null } }));
   await context.route(new RegExp(`/api/todos/${ITEM}/workspace$`), (route) => route.fulfill({ json: workspace() }));
   await context.route(new RegExp(`/api/todos/${ITEM}/workspace/(merge|clean)$`), async (route) => {
     const request = route.request();

@@ -638,7 +638,7 @@ room:
     not_room_leader: 이 방을 관리하는 사람만 할 수 있습니다.
     background_gone: "이미 끝났거나 이 방에 없는 항목입니다."
     background_stop_failed: "중지하지 못했습니다."
-    background_turn_working: "감독관이 답하는 중이라 지금은 중지할 수 없습니다.\n답이 끝난 뒤 다시 시도해 주세요."
+    background_run_working: "감독관이 답하는 중이라 지금은 중지할 수 없습니다.\n답이 끝난 뒤 다시 시도해 주세요."
     background_no_output: "출력이 없습니다."
     background_output_failed: "출력을 불러오지 못했습니다."
     open_title: 방 이름을 입력해 주세요.
@@ -746,12 +746,12 @@ room:
     draft_kind_end: 끝
     draft_kind_other: "기타 기록"
     draft_kind_supervisor: 판단
-    draft_kind_turn: 턴
+    draft_kind_round: 답변
     draft_outcome_answered: 답함
     draft_outcome_failed: 실패
     draft_outcome_send: 보냄
     draft_outcome_skip: 넘김
-    draft_turn_arrived: 도착 확인
+    draft_question_arrived: 도착 확인
     draft_reads: "읽음: {names}"
     background: 진행 중
     background_count: "진행 중 {n}개"
@@ -934,9 +934,9 @@ room:
     draft_outcome_pass: 통과
     draft_outcome_revised: 수정함
     draft_outcome_other: "기타 결과"
-    draft_turn_message: 메시지 작성
+    draft_question_message: 메시지 작성
     draft_kind_audit: 호칭 확인
-    draft_turn_audit: 호칭 확인
+    draft_question_audit: 호칭 확인
     draft_outcome_no_verdict: 사유 없이 넘김
     quote_send_hint: Ctrl+Enter
   message:
@@ -1652,9 +1652,9 @@ todo:
     phase_run_by: "{runner} 실행"
     phase_wait: 대기
     priority: 우선순위
-    queue_turn_held: 보류
-    queue_turn_passed: 차례를 넘기는 중
-    queue_turn_resume: 재개할 차례
+    queue_place_held: 보류
+    queue_place_passed: 차례를 넘기는 중
+    queue_place_resume: 재개할 차례
     removed_at: "삭제 {time}"
     rejections: "반려 {n}회"
     report_count: "보고 {n}건"
@@ -1752,7 +1752,7 @@ todo:
     done_all_found: "검색된 완료 항목 {n}건을 모두 불러왔습니다."
     done_all_loaded: "완료 항목 {n}건을 모두 불러왔습니다."
     note_delivered: 이 지시를 담은 채팅 에이전트의 수정 내용이 이미 실행 중인 Job에 전달되어 그 Job에는 그대로 남습니다.
-    queue_all_busy: 기다리는 일이 모두 작업 중인 노드 체크아웃이나 에이전트 차례가 아닌 턴 뒤에 서 있습니다.
+    queue_all_busy: 기다리는 일이 모두 작업 중인 노드 체크아웃이나 다른 에이전트의 작업 뒤에 서 있습니다.
     queue_machine_short: 머신에 Job을 하나 더 돌릴 여유가 없어, 여유가 생기면 다시 알립니다.
     queue_nothing_waiting: 기다리는 일이 없습니다.
     queue_paused: 소유자의 일시정지나 배포 보류가 아직 서 있습니다.
@@ -2862,9 +2862,9 @@ agent_session:
     reset_effect: "{name}의 세션이 잠들며 기억을 정리하고, 인수인계 메모 없이 끝납니다.\n다음 말부터 아무것도 이어받지 않은 새 세션으로 시작합니다."
     record_stays: "대화 기록은 그대로 남습니다.\n방의 메시지, 파일과 에이전트의 기억은 지워지지 않습니다."
     handoff_asked: "세션 넘기기를 요청했습니다"
-    handoff_asked_detail: "지금 하던 차례가 끝나면 {name}의 세션이 잠들며 기억을 정리합니다.\n다음 말부터 새 세션으로 깨어나 이어갑니다."
+    handoff_asked_detail: "지금 하던 작업이 끝나면 {name}의 세션이 잠들며 기억을 정리합니다.\n다음 말부터 새 세션으로 깨어나 이어갑니다."
     reset_asked: "세션 초기화를 요청했습니다"
-    reset_asked_detail: "지금 하던 차례가 끝나면 {name}의 세션이 잠들며 기억을 정리합니다.\n다음 말부터 메모 없이 새 세션으로 시작합니다."
+    reset_asked_detail: "지금 하던 작업이 끝나면 {name}의 세션이 잠들며 기억을 정리합니다.\n다음 말부터 메모 없이 새 세션으로 시작합니다."
     none: "넘기거나 초기화할 세션이 없습니다"
     none_detail: "{name}에게 지금 열린 세션이 없습니다.\n다음 말이 오면 새 세션이 열립니다."
   error:
@@ -3290,7 +3290,7 @@ agents:
     supervisor_provider: "{provider} 공급자는 감독관을 맡을 수 없습니다."
     supervisor_repository: "저장소 {repository}이(가) 없습니다."
     supervisor_room: 방 이름을 입력해 주세요.
-    supervisor_running: "{label}이(가) 지금 답하는 중이라 삭제하지 못했습니다. 턴이 끝난 뒤 다시 삭제해 주세요."
+    supervisor_running: "{label}이(가) 지금 답하는 중이라 삭제하지 못했습니다. 답변이 끝난 뒤 다시 삭제해 주세요."
     supervisor_seeded_refused: "{label}은(는) 배포가 세운 감독관이라 삭제할 수 없습니다."
     supervisor_unknown: "감독관 {supervisor}이(가) 없습니다."
     word_empty: 메시지를 입력해 주세요.
@@ -3388,7 +3388,7 @@ agents:
     clock_loop: 반복
     clock_pid: "프로세스 {pid}"
     clock_running: "실행 중 {time}"
-    clock_turn_ended: 턴과 함께 끝
+    clock_send_ended: 답변 종료와 함께 끝
     column_role: 역할
     context_archive: 지난 대화
     context_attached: 이번에 읽음
@@ -3484,7 +3484,7 @@ agents:
     review_actor_owner: 소유자
     review_actor_supervisor: 감독관
     review_actor_verifier: 검증자
-    review_move_close_handed: 병합 턴을 넘김
+    review_move_close_handed: 병합 단계를 넘김
     review_move_gave_up: 오래 기다려 체크아웃을 놓음
     review_move_raised: 오래 기다려 소유자에게 알림
     review_move_ran_on: 검수 없이 단계 진행
@@ -3690,7 +3690,7 @@ agents:
     node_checkouts_need_here: 실행 노드가 이 기기일 때만 노드 체크아웃을 둘 수 있습니다.
     umbrella_means: 다른 저장소의 체크아웃을 담는 폴더로, Job은 이 폴더 자체를 수정하지 않습니다.
     umbrella_no_node_checkouts: 우산 저장소는 노드 체크아웃을 두지 않습니다.
-    generation_resets: "방 세션 {n}개가 다음 턴부터 새로 시작됩니다."
+    generation_resets: "방 세션 {n}개가 다음 메시지부터 새로 시작됩니다."
     log_of_agent: 이 에이전트의 로그
     log_of_watch: 이 워치의 대기 대상과 기록
     log_start: 로그의 처음입니다.
@@ -3767,11 +3767,11 @@ agents:
     run_worker: 작업 중
     running: 진행 중
     road_closed: 답할 수 없음
-    turn_thinking: 생각 중
-    turn_tool: 툴 사용 중
-    turn_tool_named: "{tool} 사용 중"
-    turn_waiting_engine: Job 종료 대기 중
-    turn_writing: 답 쓰는 중
+    thinking: 생각 중
+    tool: 툴 사용 중
+    tool_named: "{tool} 사용 중"
+    waiting_engine: Job 종료 대기 중
+    writing: 답 쓰는 중
     use_done: 완료
     use_failed: "실패 · {reason}"
     use_running: "진행 중 · {step}"
@@ -4410,7 +4410,7 @@ job:
     brief_not_english: 브리프와 바뀐 내용은 영어로 써야 합니다.
     build_move: 빌드 태스크나 그 기준이 기다리는 중이 아니라 옮길 수 없습니다.
     build_running: 빌드 태스크가 실행 중입니다.
-    builder_running: 실행 중인 빌더 턴은 건너뛸 수 없습니다.
+    builder_running: 빌더 작업이 실행 중이라 건너뛸 수 없습니다.
     builtin_not_removed: 기본 제공 워커는 지울 수 없습니다.
     builtin_path_fixed: 기본 제공 워커의 경로는 옮길 수 없습니다.
     builtin_stays_here: 기본 제공 워커는 노드에 둘 수 없습니다.
@@ -4424,13 +4424,13 @@ job:
     checkout_not_on_node: 그 노드에 체크아웃이 없습니다.
     checkout_not_removed: 체크아웃의 워커를 치우지 못했습니다.
     checkout_of_done: 끝난 작업 지시서의 체크아웃은 바꿀 수 없습니다.
-    close_builder_running: 빌더 턴이 실행 중이라 닫을 수 없습니다.
+    close_builder_running: 빌더 작업이 실행 중이라 닫을 수 없습니다.
     close_reason_size: 닫는 이유는 1자에서 2000자 사이여야 합니다.
     closing_refused: 마무리 보고나 미결이 마무리 조건을 통과하지 못했습니다.
     commit_already_live: 이미 라이브인 커밋입니다.
     commit_not_on_main: main에 없는 커밋이라 배포로 라이브가 되지 않습니다.
     condition_both: 보류의 재개 조건은 항목과 배포 중 하나만 받습니다.
-    control_turn_untouched: 계획, 종합, 마무리 턴은 고칠 수 없습니다.
+    control_work_untouched: 계획, 종합, 마무리 작업은 고칠 수 없습니다.
     cowork_needs_item: 공동 작업은 항목이 있어야 실행합니다.
     cowork_needs_switch: 공동 작업은 켜거나 꺼야 합니다.
     coworker_tier_wrong: 코워커가 쓸 수 있는 티어가 아닙니다.
@@ -4501,7 +4501,7 @@ job:
     merge_running: Job이 일하는 중인 항목은 병합할 수 없습니다.
     merged_finished: 병합해 들어간 항목과 함께 이미 끝난 항목입니다.
     message_not_archived: 인용한 메시지가 방에 남아 있지 않습니다.
-    middle_step_closes: 작업 지시서의 중간 단계는 항목을 닫을 수 없습니다. 마지막 턴이 닫습니다.
+    middle_step_closes: 작업 지시서의 중간 단계는 항목을 닫을 수 없습니다. 마지막 단계가 닫습니다.
     model_needed: 모델 설정은 auto나 모델 이름이어야 합니다.
     model_tier_wrong: 있는 모델 티어가 아닙니다.
     move_kinds: 다른 종류의 태스크 사이로 옮길 수 없습니다.
@@ -4573,7 +4573,7 @@ job:
     receiver: bmo-job이 리시버를 부르지 못했습니다.
     recover_job_known: 작업 지시서에 이미 있는 Job입니다.
     recover_job_running: 아직 끝나지 않은 Job입니다.
-    recover_no_builder: 범위에 목적과 지시를 읽을 빌더 턴이 없습니다.
+    recover_no_builder: 범위에 목적과 지시를 읽을 빌더 작업이 없습니다.
     recover_no_jobs: 범위에 이 항목의 Job이 없습니다.
     recover_no_success: 범위에 성공한 단계가 없습니다.
     recover_not_done: 끝나지 않은 작업 지시서는 복구하지 않습니다.

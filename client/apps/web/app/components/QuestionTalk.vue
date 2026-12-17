@@ -1,5 +1,5 @@
 <template>
-  <!-- The talk over one question with the job that asked it (docs/web.md, 「Talking a question over」): every turn
+  <!-- The talk over one question with the job that asked it (docs/web.md, 「Talking a question over」): every round
        said so far, kept by bmo-job with the question, where the job's answer stands, and the box a word to the job is
        written in. It stands inside the question's card between the reason and the choices, set off by a rule rather
        than a box of its own, since the card may already be one. It scrolls with whatever holds the card. -->
@@ -16,11 +16,11 @@
       </div>
     </ContentSkeleton>
 
-    <EmptyState v-else-if="talk !== null && talk.turns.length === 0" :text="$t('question.status.no_talk')" />
+    <EmptyState v-else-if="talk !== null && talk.messages.length === 0" :text="$t('question.status.no_talk')" />
 
-    <div v-for="turn in talk?.turns ?? []" :key="turn.id" class="flex min-w-0 flex-col gap-1">
-      <p class="text-sm font-medium" :class="turn.byAsker ? 'text-warning' : 'text-primary'">{{ speaker(turn) }}</p>
-      <MarkdownText :text="turn.text" class="text-sm break-words text-highlighted" />
+    <div v-for="message in talk?.messages ?? []" :key="message.id" class="flex min-w-0 flex-col gap-1">
+      <p class="text-sm font-medium" :class="message.byAsker ? 'text-warning' : 'text-primary'">{{ speaker(message) }}</p>
+      <MarkdownText :text="message.text" class="text-sm break-words text-highlighted" />
     </div>
 
     <p v-if="wait === 'writing'" role="status" class="flex items-center gap-1 text-sm text-muted">
@@ -48,7 +48,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useLiveRefresh } from "~/domain/events";
 import { talkWait } from "~/domain/questions";
 
-import type { QuestionTalk, QuestionTalkTurn } from "#shared/types";
+import type { QuestionTalk, QuestionTalkMessage } from "#shared/types";
 
 interface Props {
   // The question talked over, and the item whose job asked it.
@@ -70,10 +70,10 @@ const sending = ref(false);
 
 const wait = computed(() => (talk.value === null ? null : talkWait(talk.value)));
 
-function speaker(turn: QuestionTalkTurn): string {
-  if (turn.byAsker) return t("question.label.job", { id: props.todoId });
+function speaker(message: QuestionTalkMessage): string {
+  if (message.byAsker) return t("question.label.job", { id: props.todoId });
 
-  return turn.name === CHAT_OWNER ? t("common.label.speaker_owner") : turn.name;
+  return message.name === CHAT_OWNER ? t("common.label.speaker_owner") : message.name;
 }
 
 // One read of the talk. A read that fails keeps what was shown and says why; the first one that fails stands in the
@@ -108,7 +108,7 @@ async function send(): Promise<void> {
   }
 }
 
-// bmo-job says a reply came or a question moved as the TODO moving, which is when a turn may have been added or the
+// bmo-job says a reply came or a question moved as the TODO moving, which is when a round may have been added or the
 // job handed one.
 useLiveRefresh(() => void load(), { on: ["todo"] });
 

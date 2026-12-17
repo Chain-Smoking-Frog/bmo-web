@@ -32,7 +32,7 @@ standIn("WEB_SERVER", (call) => {
 const ROAD = { provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: null };
 // The reader's own supervisor, filed under the account the reader signs in with.
 const SUPERVISOR = {
-  name: "agent-a", label: null, ownerAccount: Number(HEAD), aliases: null, icon: null, sessionScope: "agent", turnShape: "window",
+  name: "agent-a", label: null, ownerAccount: Number(HEAD), aliases: null, icon: null, sessionScope: "agent", promptShape: "window",
   brainFolder: null, repository: null, ...ROAD, warming: {}, foldRatio: null, gates: null, voice: null, sampling: null, seeded: false, resetPoint: null, roads: [], roadInUse: 0
 };
 // The supervisor of a person of unit 5, filed under that person's account, which the console's own whose-row rule keeps

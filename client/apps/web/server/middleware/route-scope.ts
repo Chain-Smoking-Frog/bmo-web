@@ -77,7 +77,7 @@ export default defineEventHandler(async (event) => {
     return;
   }
 
-  // A person reads their own BMO's log and turns, whatever sections they hold (docs/web.md, 「Access」).
+  // A person reads their own BMO's log and run figures, whatever sections they hold (docs/web.md, 「Access」).
   if (event.method === "GET" && id !== undefined && (await ownAgentRead(path, Number(id)))) {
     event.context.routeScope = "user";
 
@@ -226,9 +226,9 @@ async function itemOfReader(id: number, reader: number): Promise<boolean> {
   return item !== null && itemOfAccount(item.labels, reader);
 }
 
-// Whether a path reads the log or the turns of a supervisor whose owner account is the reader.
+// Whether a path reads the log or the run figures of a supervisor whose owner account is the reader.
 async function ownAgentRead(path: string, reader: number): Promise<boolean> {
-  const name = /^\/api\/agents\/([^/]+)\/(?:log|turns)$/.exec(path)?.[1];
+  const name = /^\/api\/agents\/([^/]+)\/(?:log|run-figures)$/.exec(path)?.[1];
 
   if (name === undefined || !Number.isSafeInteger(reader)) return false;
 

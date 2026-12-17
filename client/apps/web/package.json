@@ -11,8 +11,8 @@
     "typecheck": "touch -c .nuxt/tsconfig.*.json && NODE_OPTIONS=--max-old-space-size=4096 nuxi typecheck"
   },
   "dependencies": {
-    "@agency/client": "file:../../vendor/agency-client-0.0.0-a3e8dd07.tgz",
-    "@bmo/receiver-client": "file:../../vendor/bmo-receiver-client-0.0.0-3c63cc0.tgz",
+    "@agency/client": "file:../../vendor/agency-client-0.0.0-c44fc17d.tgz",
+    "@bmo/receiver-client": "file:../../vendor/bmo-receiver-client-0.0.0-f72ccc0.tgz",
     "@internationalized/date": "3.12.4",
     "@nuxt/ui": "4.12.2",
     "@nuxtjs/i18n": "^10.6.0",

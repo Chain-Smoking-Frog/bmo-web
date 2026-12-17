@@ -13,7 +13,7 @@ Object.assign(globalThis, { computed, ref });
 const { stopKey, useStops } = await import("../../../apps/web/app/domain/stopping");
 
 const runner = { kind: "unit", id: "bmo-search-9" } as const;
-const turn = { kind: "execution", id: "bmo-execution-turn" } as const;
+const round = { kind: "execution", id: "bmo-execution-round" } as const;
 
 function held(): { resolve: (value?: unknown) => void; reject: (error: unknown) => void; promise: Promise<never> } {
   let resolve!: (value?: unknown) => void;
@@ -31,7 +31,7 @@ const settle = async (): Promise<void> => { await new Promise((resolve) => setTi
 describe("the key a row is known by", () => {
   test("is the target in the shape every road writes it", () => {
     expect(stopKey(runner)).toBe("unit:bmo-search-9");
-    expect(stopKey(turn)).toBe("execution:bmo-execution-turn");
+    expect(stopKey(round)).toBe("execution:bmo-execution-round");
   });
 });
 
@@ -43,9 +43,9 @@ describe("asking before stopping", () => {
     stops.ask(runner);
     expect(stops.isAsking(runner)).toBe(true);
 
-    stops.ask(turn);
+    stops.ask(round);
     expect(stops.isAsking(runner)).toBe(false);
-    expect(stops.isAsking(turn)).toBe(true);
+    expect(stops.isAsking(round)).toBe(true);
 
     stops.cancel();
     expect(stops.asking.value).toBeNull();
@@ -61,7 +61,7 @@ describe("a stop that was asked and not confirmed", () => {
     await stops.stop(runner);
 
     expect(stops.isStopping(runner)).toBe(true);
-    expect(stops.isStopping(turn)).toBe(false);
+    expect(stops.isStopping(round)).toBe(false);
     // The question is answered, so it closes; what stands in its place is the word on the row.
     expect(stops.asking.value).toBeNull();
 
@@ -95,16 +95,16 @@ describe("while a stop is out", () => {
 
     await settle();
     expect(stops.isSending(runner)).toBe(true);
-    expect(stops.isSending(turn)).toBe(false);
+    expect(stops.isSending(round)).toBe(false);
 
     // A second press on the same row while its stop is out is not a second call.
     await stops.stop(runner);
     expect(calls).toBe(1);
 
     // Another row's stop goes on its own, while the first still waits.
-    await stops.stop(turn);
+    await stops.stop(round);
     expect(calls).toBe(2);
-    expect(stops.isStopping(turn)).toBe(true);
+    expect(stops.isStopping(round)).toBe(true);
     expect(stops.isSending(runner)).toBe(true);
 
     waiting.resolve({ state: "asked" });
@@ -120,10 +120,10 @@ describe("while a stop is out", () => {
     stops.ask(runner);
     const sent = stops.stop(runner);
 
-    stops.ask(turn);
+    stops.ask(round);
     waiting.resolve({ state: "asked" });
     await sent;
-    expect(stops.isAsking(turn)).toBe(true);
+    expect(stops.isAsking(round)).toBe(true);
   });
 });
 
@@ -135,14 +135,14 @@ describe("what goes wrong", () => {
     await stops.stop(runner);
 
     expect(stops.errorOf(runner)).toBe(KO.line_116);
-    expect(stops.errorOf(turn)).toBe("");
+    expect(stops.errorOf(round)).toBe("");
     // The question stays open on a refusal: the reader may try again or leave it.
     expect(stops.isAsking(runner)).toBe(true);
     expect(stops.isSending(runner)).toBe(false);
 
     // The row is still drawn, so what it was told stays with it — switching sections draws other
     // rows and never touches this one's.
-    stops.seen([stopKey(runner), stopKey(turn)]);
+    stops.seen([stopKey(runner), stopKey(round)]);
     expect(stops.errorOf(runner)).toBe(KO.line_125);
 
     // Asking again clears what the last press was told.

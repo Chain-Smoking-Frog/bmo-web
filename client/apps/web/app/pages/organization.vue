@@ -536,7 +536,7 @@ watch(
   async ([key]) => {
     if (key === null) return;
 
-    for (let turn = 0; turn < 20; turn++) {
+    for (let attempt = 0; attempt < 20; attempt++) {
       await nextTick();
 
       const target = document.getElementById(sectionAnchor(key));
@@ -872,7 +872,7 @@ async function go(hit: SettingsHit): Promise<void> {
     await router.push(organizationAddress(hit.entry.tab as AgentTab, route.query));
   }
 
-  for (let turn = 0; turn < 20; turn++) {
+  for (let attempt = 0; attempt < 20; attempt++) {
     await nextTick();
 
     const target = document.getElementById(settingsAnchor(hit.entry.id));

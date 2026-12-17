@@ -14,7 +14,7 @@ const UNREACHABLE = 503;
 // role agents, their runs and the repositories the reader's own and those filed under a unit, one filed under no
 // account and no unit being nobody's. An agency that does not answer leaves the list empty and says so. Beside it
 // stand the gate order as the gate unit serves it, none where that unit is not reached, and the supervisor the receiver's
-// default answerer setting names, by which a turn is told the default answerer's (docs/web.md, 「The name is the one answering on that row」).
+// default answerer setting names, by which a round is told the default answerer's (docs/web.md, 「The name is the one answering on that row」).
 export default defineEventHandler(async (event): Promise<AgentList> => {
   const reader = (await signedInUser(event)).id;
 

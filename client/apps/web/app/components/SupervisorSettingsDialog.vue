@@ -1,7 +1,7 @@
 <template>
   <!-- A supervisor's settings (docs/web.md, 「Agent management screen」, the agents tab): one form with one save at its foot,
-       its fields in tabs as an agent's are — its own settings and its sleep; for a supervisor whose turns its settings'
-       pieces make its generation settings, reference, persona and system prompt, and for the one whose turns its window
+       its fields in tabs as an agent's are — its own settings and its sleep; for a supervisor whose sends its settings'
+       pieces make its generation settings, reference, persona and system prompt, and for the one whose sends its window
        makes the texts its system prompt is composed of. Every tab stays mounted while another is shown, so a change made
        in one is kept and saved with the rest. The agents tab and the supervisor's own screen open this one dialog. A
        save sends the supervisor's change and then the rest; a refusal keeps every field as written with the reason under
@@ -44,8 +44,8 @@
       <SupervisorSleepFields :name="props.name" />
     </div>
 
-    <div v-if="supervisor.turnShape === 'pieces' || supervisor.turnShape === 'window'" v-show="tab === 'prompt'" class="flex flex-col gap-8" data-supervisor-tab="prompt">
-      <template v-if="supervisor.turnShape === 'pieces'">
+    <div v-if="supervisor.promptShape === 'pieces' || supervisor.promptShape === 'window'" v-show="tab === 'prompt'" class="flex flex-col gap-8" data-supervisor-tab="prompt">
+      <template v-if="supervisor.promptShape === 'pieces'">
         <p v-if="piecesFailed" role="alert" class="text-sm text-error">{{ $t("agents.error.supervisors_read_failed") }}</p>
         <ContentSkeleton v-else-if="pieces === null" :rows="1" :label="$t('agents.status.supervisors_loading')">
           <SkeletonBar class="h-8 w-full rounded-md" />
@@ -110,12 +110,12 @@ const faces = useAgentFaces();
 const { data: faceRows } = useFetch<AgentFace[]>("/api/agent-faces", { key: "agent-faces", lazy: true, server: false, default: () => [] });
 const numbered = computed(() => faceRows.value.some((face) => face.name === props.name && face.numbered));
 
-// The tabs its fields stand in; the system prompt's only for a supervisor whose turns are made of pieces or a window.
+// The tabs its fields stand in; the system prompt's only for a supervisor whose sends are made of pieces or a window.
 type Tab = "general" | "prompt";
 const tab = ref<Tab>("general");
 const tabs = computed<TabsItem[]>(() => [
   { label: t("agents.label.agent_tab_general"), value: "general" },
-  ...(supervisor.value?.turnShape === "pieces" || supervisor.value?.turnShape === "window"
+  ...(supervisor.value?.promptShape === "pieces" || supervisor.value?.promptShape === "window"
     ? [{ label: t("agents.label.agent_prompt"), value: "prompt" }]
     : [])
 ]);
@@ -147,7 +147,7 @@ watch(open, async (now) => {
     return;
   }
 
-  if (supervisor.value.turnShape !== "pieces") return;
+  if (supervisor.value.promptShape !== "pieces") return;
 
   try {
     pieces.value = await $fetch<SupervisorSettingsView>(`/api/supervisors/${encodeURIComponent(props.name)}/settings`);

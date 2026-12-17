@@ -43,7 +43,7 @@ runner:
   # The waits a node's line names: the {seconds} it waited for a free node, and a card other work held.
   node_waited: "waited {seconds}s for a free node"
   card_queued: "queued for a card held by other work"
-  # A line that waited its turn on this machine's card, and a full reading that waited behind the summaries.
+  # A line that waited its place on this machine's card, and a full reading that waited behind the summaries.
   queued: "Queued while another briefing was speaking"
   behind_summaries: "Queued behind summary briefings, which go first"
   # What stands where a gate gave no reason.

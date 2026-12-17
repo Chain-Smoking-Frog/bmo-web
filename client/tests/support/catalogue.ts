@@ -15,7 +15,7 @@ export function catalogueEntry(name: string, kind: AgentAxis, label: string | nu
     aliases: null,
     icon: null,
     sessionScope: null,
-    turnShape: null,
+    promptShape: null,
     defaultAnswerer: false,
     provider: null,
     model: null,
@@ -39,7 +39,7 @@ export function catalogueRow(name: string, kind: "chat" | "room", label: string 
 
   return catalogueEntry(name, "supervisor", label, {
     sessionScope: carried?.scope ?? null,
-    turnShape: carried?.shape ?? null,
+    promptShape: carried?.shape ?? null,
     defaultAnswerer: carried?.defaultAnswerer ?? false
   });
 }

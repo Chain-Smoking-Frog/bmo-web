@@ -22,7 +22,7 @@ const ROAD = { provider: "claude-code", model: "claude-opus-5-5", effort: "high"
 // The reader's own account, whose supervisors the rest's closed list is read for.
 const READER = 1;
 const SUPERVISOR = {
-  name: "agent-a", label: null, ownerAccount: READER, aliases: null, icon: null, sessionScope: "agent", turnShape: "window", brainFolder: null,
+  name: "agent-a", label: null, ownerAccount: READER, aliases: null, icon: null, sessionScope: "agent", promptShape: "window", brainFolder: null,
   repository: null, ...ROAD, warming: {}, foldRatio: 0.8, gates: null, voice: null, sampling: null, seeded: false, resetPoint: null, roads: [], roadInUse: 0
 };
 // A supervisor on another provider, which answers through the rest, and one filed under another account.

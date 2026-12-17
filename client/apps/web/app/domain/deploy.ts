@@ -450,7 +450,7 @@ export function itemWayLiveLabel(t: Translate, way: ItemWayLive): string {
   return [phase, place, commit].filter((part) => part !== null).join(" · ");
 }
 
-/** The colour a row's way-live chip wears: waiting for its deployment or its turn, being put live, or its deployment
+/** The colour a row's way-live chip wears: waiting for its deployment or its place in the line, being put live, or its deployment
  * failed. Both waits wear one colour, told apart by their words. */
 export const ITEM_DEPLOY_COLOURS: Record<ItemDeployPhase, "info" | "secondary" | "error"> = {
   "waiting-live": "info",

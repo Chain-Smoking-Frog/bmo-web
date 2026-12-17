@@ -3,16 +3,16 @@ import { isBrainCall } from "#shared/mcp-names";
 import { agency, agencyCall } from "./agency";
 
 import type { LogLine } from "@agency/client";
-import type { RoundSpend, TurnActionsRef } from "#shared/types";
+import type { RoundSpend, RunActionsRef } from "#shared/types";
 
 // The most lines one read of the agency answers (the agency's `docs/api.md`, 「log-lines」).
 const LINES_PAGE = 500;
 
-// What one answer cost and what its turn did, as a message's chip line reads it.
+// What one answer cost and what its run did, as a message's chip line reads it.
 export interface RoundFigures {
   settled: boolean;
   spend: RoundSpend | null;
-  actions: TurnActionsRef | null;
+  actions: RunActionsRef | null;
 }
 
 // The lines a run left, every page of them from the first.
@@ -55,7 +55,7 @@ function nameOf(line: LogLine, record: Record<string, unknown> | null): string |
   return typeof named === "string" && named !== "" ? named : null;
 }
 
-// The most runs one round is read as: its own turn and the turns its instruction pipeline asked.
+// The most runs one round is read as: its own send and the sends its instruction pipeline asked.
 const ROUND_RUNS = 50;
 
 // What a run's ledger row says it spent, where it says anything.
@@ -75,7 +75,7 @@ function usageOf(usage: unknown): Omit<RoundSpend, "measured" | "unmeasured" | "
 
 /**
  * What the round's runs spent and what they did, read from the agency's ledger and its log of every run of the round
- * (docs/boundary.md, 「Gaps the console meets」): the round's own turn and each turn its instruction pipeline asked the
+ * (docs/boundary.md, 「Gaps the console meets」): the round's own send and each send its instruction pipeline asked the
  * same session. Every `tool` line is one call; a pane program that leaves no such line names its calls on its
  * progress lines instead. The reference documents are its `context` lines, held or attached. None where the agency
  * holds no run of the round.
@@ -151,7 +151,7 @@ export async function figuresOf(round: string): Promise<RoundFigures | null> {
     if (spent !== null) add(spent);
   }
 
-  const actions: TurnActionsRef = {
+  const actions: RunActionsRef = {
     agent: first.agentName,
     runs: runs.map((run) => run.unitName),
     documents,

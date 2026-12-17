@@ -12,7 +12,7 @@ import type { DocumentList, DocumentSeekResult, DocumentTalk, DocumentTranslatio
 // The document viewer's routes over a checkout of the test's own and a stood-in receiver for the talk. What is pinned here is that the list holds the checkout's documents and stands
 // the other units' roots unread, that a question is answered from the text, that a translation is the stood-in
 // translator's — the parts it kept, each failed part's sentence, and the parts handed to it — and unavailable where no
-// translator is named, and that a turn of the talk writes the owner's words at once,
+// translator is named, and that a message of the talk writes the owner's words at once,
 // the chat agent's answer when the receiver's talk comes back, and why it came back with nothing where it did.
 
 await scratchWebDatabase();
@@ -45,7 +45,7 @@ const translator = standIn("GATE", (one) => {
   return answer({ code: "no-route", error: "Not served here." }, 404);
 });
 
-// The receiver's talk, held until the test lets it answer, as a turn waits behind a running round.
+// The receiver's talk, held until the test lets it answer, as a message waits behind a running round.
 let release: (reply: Response) => void = () => undefined;
 
 const receiver = standIn("RECEIVER", (one) => {
@@ -71,14 +71,14 @@ const say = await routeOf<{ ok: true }>(import("../../../apps/web/server/api/doc
 
 const deploy = { root: "first", path: "docs/deploy.md" };
 
-// Until the receiver has been handed the given count of turns.
+// Until the receiver has been handed the given count of messages.
 async function handed(count: number): Promise<void> {
   for (let tries = 0; tries < 100 && receiver.asked.filter((one) => one.path === "/talks").length < count; tries += 1) {
     await Bun.sleep(10);
   }
 }
 
-// Until the turn handed to the receiver has come back and the drawer would read it as done.
+// Until the message handed to the receiver has come back and the drawer would read it as done.
 async function settled(): Promise<DocumentTalk> {
   for (let tries = 0; tries < 100; tries += 1) {
     const now = await talk({ query: deploy });
@@ -166,16 +166,16 @@ describe("the talk about a document", () => {
     const waiting = await talk({ query: deploy });
 
     expect(waiting.answering).toBe(true);
-    expect(waiting.turns.map((turn) => [turn.speaker, turn.text, turn.passage, turn.heading])).toEqual([["owner", "Why roll back?", "The release before is put back", "rolling-back"]]);
+    expect(waiting.messages.map((message) => [message.speaker, message.text, message.passage, message.heading])).toEqual([["owner", "Why roll back?", "The release before is put back", "rolling-back"]]);
     expect(await asked(say, { body: { ...deploy, text: "And then?" } })).toMatchObject({ status: 409, message: wording("documents.error.talk_busy") });
 
-    // The turn went to the receiver with the document as its topic and nothing said before it.
+    // The message went to the receiver with the document as its topic and nothing said before it.
     await handed(1);
     expect(receiver.asked.at(-1)).toMatchObject({
       path: "/talks",
       body: {
         topic: { kind: "document", document: "first/docs/deploy.md", label: "First", file: join(checkout, "docs", "deploy.md"), heading: "rolling-back", passage: "The release before is put back", translated: false },
-        turns: [],
+        messages: [],
         said: "Why roll back?"
       }
     });
@@ -184,7 +184,7 @@ describe("the talk about a document", () => {
 
     const done = await settled();
 
-    expect(done.turns.map((turn) => [turn.speaker, turn.text])).toEqual([
+    expect(done.messages.map((message) => [message.speaker, message.text])).toEqual([
       ["owner", "Why roll back?"],
       ["bmo", "So a failed release never stays up."]
     ]);
@@ -195,11 +195,11 @@ describe("the talk about a document", () => {
     ]);
   });
 
-  test("hands on the earlier turns, and a turn refused for a rest writes no answer and says why", async () => {
+  test("hands on the earlier messages, and a message refused for a rest writes no answer and says why", async () => {
     await say({ body: { ...deploy, text: "Is it automatic?" } });
     await handed(2);
 
-    expect(receiver.asked.at(-1)?.body?.turns).toEqual([
+    expect(receiver.asked.at(-1)?.body?.messages).toEqual([
       { owner: true, text: "Why roll back?" },
       { owner: false, text: "So a failed release never stays up." }
     ]);
@@ -208,7 +208,7 @@ describe("the talk about a document", () => {
 
     const done = await settled();
 
-    expect(done.turns.at(-1)?.text).toBe("Is it automatic?");
+    expect(done.messages.at(-1)?.text).toBe("Is it automatic?");
     expect(done.failure).toBe(wording("documents.message.unanswered_resting"));
   });
 

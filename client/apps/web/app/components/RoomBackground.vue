@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
   if (timer !== null) clearInterval(timer);
 });
 
-// Background work of this room beginning or ending is told by the agency, so the list stands it from the turn's end
+// Background work of this room beginning or ending is told by the agency, so the list stands it from the round's end
 // and lets it go as it ends; a job of the room starting, changing or ending is told the same way, so the wait it
 // begins or ends stands on its line with no reload. The tool host tells nothing, so its calls wait on the minute's
 // read.

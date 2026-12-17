@@ -1184,8 +1184,8 @@ const logOpenings = useOpenings(() => logOpen.value);
 
 // The row says a job runs it, or ran it: which job that is, the live picture of runs says, and where no run of the
 // item is live, the item's runs name its latest job. Its log is then opened at the job, which is what its lines
-// carry: the agent that did the work, the checkout it was done in and the ledger's row for one turn each name the
-// same work differently, and a turn that published no row leaves a screen with nothing to open by. A job that cannot
+// carry: the agent that did the work, the checkout it was done in and the ledger's row for one send each name the
+// same work differently, and a send that published no row leaves a screen with nothing to open by. A job that cannot
 // be found has no log to open, so the press answers with the message pill rather than leaving only a line under
 // the list.
 async function openJobLog(item: TodoItem): Promise<void> {

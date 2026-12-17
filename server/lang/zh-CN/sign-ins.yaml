@@ -6,7 +6,7 @@
 telegram:
   # The API id and hash missing from the environment.
   unconfigured: "请先在环境（.env）中设置 BMO_TG_API_ID 和 BMO_TG_API_HASH。可在 my.telegram.org 申请。"
-  # The questions asked in turn while signing in.
+  # The questions asked one after another while signing in.
   phone: "电话号码（+8210...）: "
   code: "在 Telegram 收到的验证码: "
   password: "两步验证密码（没有请按回车）: "

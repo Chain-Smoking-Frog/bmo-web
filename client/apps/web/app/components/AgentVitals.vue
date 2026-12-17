@@ -37,7 +37,7 @@
       />
 
       <!-- What the week burnt, as one number. The total is mostly the same cached prefix read
-           again on every resumed turn, so it says how much went past rather than what the agent
+           again on every resumed send, so it says how much went past rather than what the agent
            cost, and it stands over the kinds rather than instead of them. Where some of the
            week's runs were written before the kinds were kept apart, what those runs carry
            stands beside it, which is also the answer to a track that stops short of its end. -->

@@ -5,7 +5,7 @@ import { frameEvent } from "./sse-frames";
 // Which room a frame of bmo-job's, the agency's or the voice engine's stream is of, as the console relays them
 // (docs/web.md, 「Access」). bmo-job names a room as its number written as text in a member's `scope`, an item's and a
 // question's, and the members under an item or a question name it through theirs (bmo-job's `docs/api.md`, 「Events」);
-// the agency names a room as a `roomId` on a run, a session or a background work, and a turn through the session it
+// the agency names a room as a `roomId` on a run, a session or a background work, and a send through the session it
 // went in (the agency's `docs/api.md`, 「Events」); the voice engine as a briefing's `chatId`. What a frame needs read to
 // tell its room is read once for the stream, a burst of frames about one member waiting on the same read, and kept
 // with what the stream's own events said of the same member. A deletion that carries nothing but the key of what was
@@ -161,7 +161,7 @@ export class UnitFrameRooms {
       if (item !== null) return await this.scoped(this.itemScopes, item, async (one) => await this.reads.itemScope(one, signal));
     }
 
-    if (kind.startsWith("turn.") && session !== null) {
+    if (kind === "session.changed" && session !== null) {
       const held = await this.held(this.sessionRooms, session, async (one) => await this.reads.sessionRoom(one, signal));
 
       return held === undefined || held === null ? "unknown" : { room: held };

@@ -49,7 +49,7 @@ export type ReceiverPerson = Schemas["Person"];
 export type ReceiverTalkAnswer = Schemas["TalkAnswer"];
 
 // The keys whose integers name a message wherever they stand in the receiver's answers (its `docs/api.md`): a
-// message's own `id`, the message it replies to, the message a forward copies, a picture or a turn stands for, and the
+// message's own `id`, the message it replies to, the message a forward copies, a picture or a round stands for, and the
 // album a picture went out in, named by its first picture. An event and the live board number other things `id`
 // (the event, a speaker), so they are read with `EVENT_IDS` alone.
 type MessageIdKey = "id" | "replyToMessageId" | "messageId" | "album";

@@ -266,29 +266,29 @@ function load(): void {
 }
 
 // Every opening and closing is counted, so a read knows whether the opening it was made for still stands.
-let turns = 0;
+let reads = 0;
 
 watch(open, async (now) => {
-  const turn = ++turns;
+  const read = ++reads;
 
   if (!now) return;
 
   load();
   failed.value = false;
 
-  let read = true;
+  let succeeded = true;
 
   try {
     await refresh();
   } catch {
-    read = false;
+    succeeded = false;
   }
 
   // A read that lands once the dialog has closed, or has opened again, belongs to no form standing now (docs/web.md,
   // 「Forms」).
-  if (turn !== turns) return;
+  if (read !== reads) return;
 
-  failed.value = !read;
+  failed.value = !succeeded;
 
   // A form nobody has changed takes what was read; one being written keeps what was written, read against what it
   // opened with.

@@ -10,9 +10,9 @@ pub struct FixedLines {
   pub rest_begins: RestBegins,
   /// The owner shut the room.
   pub chat_denied: String,
-  /// A supervisor's turn its guard cut short.
+  /// A supervisor's answer its guard cut short.
   pub supervisor_cut: String,
-  /// A round's draft turn ran past its bound and goes on.
+  /// A round's draft ran past its bound and goes on.
   pub still_working: String,
   /// The chat agent's session is replaced and its memory tidied; the answer comes once it is done.
   pub memory_tidying: String,
@@ -51,9 +51,9 @@ pub struct FixedLines {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SessionHandedOver {
-  /// The session handed over, the next turn opening a fresh one on its note.
+  /// The session handed over, the next message opening a fresh one on its note.
   pub handed_over: String,
-  /// The session reset, the next turn opening a new one.
+  /// The session reset, the next message opening a new one.
   pub reset: String,
   /// Why, after the line.
   pub why: String,

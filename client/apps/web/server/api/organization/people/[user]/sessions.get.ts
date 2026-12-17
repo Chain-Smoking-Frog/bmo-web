@@ -7,7 +7,7 @@ type Held = Record<string, unknown>;
 
 const count = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
-// The context a session's last turn left, as the agency states it: `carried` tokens against the model's `window`.
+// The context a session's last send left, as the agency states it: `carried` tokens against the model's `window`.
 function contextOf(value: unknown): RosterSession["context"] {
   const held: Held = typeof value === "object" && value !== null ? (value as Held) : {};
   const carried = count(held.carried);

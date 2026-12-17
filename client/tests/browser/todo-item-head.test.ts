@@ -86,7 +86,7 @@ async function open(viewport: (typeof WIDTHS)[number], over: Partial<TodoItem> =
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item(over) }));
   await context.route(new RegExp(`/api/todos/${ITEM}/approvals$`), (route) => route.fulfill({ json: approvals }));
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
+  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { messages: [], answering: false, unanswered: null } }));
 
   return context;
 }

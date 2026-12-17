@@ -104,7 +104,7 @@ describe("what a job under way waits for, in one line's words", () => {
     expect(jobWaitWords(t, wait({ for: "answer" }))?.head).toBe(wording("todo.label.job_wait_answer"));
   });
 
-  test("says a report before its supervisor by its own word, and the turn a review owes where no check stands", () => {
+  test("says a report before its supervisor by its own word, and the send a review owes where no check stands", () => {
     const standing = wait({ for: "review", since: 1_700_000_000_000, orderer: "supervisor-a", check: "promises" });
 
     expect(jobWaitWords(t, standing)).toEqual({
@@ -116,7 +116,7 @@ describe("what a job under way waits for, in one line's words", () => {
     expect(jobWaitWords(t, { ...standing, parked: true })?.head).toBe(wording("todo.label.job_wait_review_parked"));
     expect(jobWaitWords(t, { ...standing, check: null, owes: "close" })?.head).toBe(wording("todo.label.job_wait_review_close"));
     expect(jobWaitWords(t, { ...standing, check: null, owes: "live" })?.head).toBe(wording("todo.label.job_wait_review_live"));
-    // A review that names neither a check nor a turn it owes is still a review waiting, said by the plain word.
+    // A review that names neither a check nor a send it owes is still a review waiting, said by the plain word.
     expect(jobWaitWords(t, wait({ for: "review" }))?.head).toBe(wording("todo.label.job_wait_review"));
   });
 

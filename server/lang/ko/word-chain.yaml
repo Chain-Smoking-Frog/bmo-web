@@ -43,7 +43,7 @@ lines:
   loanword: "{topic} 외래어라 이번 판에선 안 돼."
   used: "{topic} 이미 나왔어."
   manner: "{topic} 한방단어라 이번 판에선 안 돼."
-  # What happens in a game: a player joins with {count} in it, a round starts in an {order}, a turn with
+  # What happens in a game: a player joins with {count} in it, a round starts in an {order}, a move with
   # its {limit}, a word taken for its {points}, what a word means, a player out ({by} scoring the 한방 its
   # {points}), and the end with each {place} of the ranking and its {score} and {words}.
   joined: "{name} 참가 ({count}명)"
@@ -52,8 +52,8 @@ lines:
   first_word: "제시어: {word}"
   new_word: "새 제시어: {word}"
   meaning: "{word}: {meaning}"
-  turn: "{name} 차례: {openings} 시작{limit}"
-  turn_limit: " · {seconds}초"
+  move: "{name} 차례: {openings} 시작{limit}"
+  move_limit: " · {seconds}초"
   taken: "좋아, {word} (+{points})"
   taken_robot: "{name}: {word} (+{points})"
   timeout: "시간 끝! {name} 탈락."

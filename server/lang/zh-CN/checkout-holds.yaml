@@ -5,15 +5,15 @@ waits:
   ended_units: "工作器 {worker} 已结束的 Job 单元 {units} 仍在运行"
   ended_record: "工作器 {worker} 已结束的 Job 单元 {unit} 的运行记录 {id} ({label}) 尚未关闭{more}"
   ended_records: " · 这样的记录共 {count} 条"
-  own_turns: "停止前我的轮次 {live} 仍在运行"
+  own_runs: "停止前我的运行 {live} 仍在运行"
   checking: "正在用我改动的 {count} 个文件运行仓库检查 (第 {starts} 次检查)"
-  release: "正在等待轮到释放检出"
+  release: "正在等待释放检出的顺序"
 
 place:
-  line: "{turn}: {why}{failures}"
+  line: "{place}: {why}{failures}"
   failures: " · 失败 {failures} 次"
   resume: "等待恢复"
-  passed: "正在让出轮次"
+  passed: "正在让出顺序"
   held: "暂缓"
   owner_stop: "{owner} 已停止: {why}"
 

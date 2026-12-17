@@ -30,10 +30,10 @@ describe("a translated text", () => {
     expect(template).toContain(':disabled="blockedText !== \'\'"');
   });
 
-  // Each entry of an item's review turns — a report, a question, an answer, a rejection, a pass — is a text a worker
+  // Each entry of an item's review moves — a report, a question, an answer, a rejection, a pass — is a text a worker
   // or a supervisor wrote, read as every other such text is. An entry whose body holds no letter and no figure is
   // no text to read, and its place says nothing was written instead (docs/web.md, the TODO modal's section).
-  test("stands for each entry of an item's review turns", async () => {
+  test("stands for each entry of an item's review moves", async () => {
     const detail = await Bun.file(new URL("../../../apps/web/app/components/TodoItemDetail.vue", import.meta.url)).text();
 
     expect(detail).toContain('<TranslatedText v-if="isWritten(entry.body)" :text="entry.body" class="mt-1" />');

@@ -2,14 +2,14 @@ import { readProviderModels, supervisorsOwnedBy } from "./axes";
 
 import type { H3Event } from "h3";
 
-/** When a person's own BMO is carried onto a provider: on their choice, or only where its own road takes no turn now. */
+/** When a person's own BMO is carried onto a provider: on their choice, or only where its own road takes no send now. */
 export type OwnCarry = "chosen" | "where-closed";
 
 /**
  * The reader's own BMO, their first own supervisor, put onto a provider they supply, where it stands on another (docs/web.md,
  * 「The start guide」 and 「Settings」, the supply section): the provider's first model, at medium effort with no
  * advisor, a provider that takes no medium effort keeping its own. The start guide carries it on the reader's choice;
- * a source the settings gain carries it only where the agency answers that its own road takes no turn now
+ * a source the settings gain carries it only where the agency answers that its own road takes no send now
  * (`GET /supervisors/{supervisorName}/road`), so a road that answers stays the reader's. Each call is made in the
  * reader's name, on their own supervisor alone.
  */

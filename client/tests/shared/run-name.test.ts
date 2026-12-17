@@ -11,15 +11,15 @@ describe("a job's run name", () => {
     expect(jobRunName({ id: 908260, runName: "job-908260" })).toBe("job-908260");
   });
 
-  // A job whose turn has yet to publish its ledger row carries no name, and the screen that shows its run must still
+  // A job whose round has yet to publish its ledger row carries no name, and the screen that shows its run must still
   // name it the same way the lines it left carry it.
   test("is built from the job's number where the record carries none", () => {
     expect(jobRunName({ id: 908260, runName: null })).toBe("job-908260");
     expect(jobRunNameOf(12)).toBe("job-12");
   });
 
-  test("names no run of a turn, a session or a checkout", () => {
-    // The ledger's composite row name, a turn's session id, a checkout's own name and a place's folder each name
+  test("names no run of a round, a session or a checkout", () => {
+    // The ledger's composite row name, a round's session id, a checkout's own name and a place's folder each name
     // something else, and none of them is read as a job's.
     for (const name of ["bmo-web-w2:job-908260", "bmo-web-w2@run:4975", "apart-bmo-web-w2-run-4975", "bmo-web-w2", "run-4975", "", "job-", "job-0", "job--3", "job-1.5", "job-1e3", "job- 3", null, undefined]) {
       expect(jobOfRunName(name)).toBeNull();

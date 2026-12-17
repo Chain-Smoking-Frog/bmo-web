@@ -20,13 +20,13 @@ const WAIT_HEADS: Record<JobWait["for"], string> = {
   review: "todo.label.job_wait_review"
 };
 
-// What a review owes of its own, where no check stands: the turn it has yet to hand over.
+// What a review owes of its own, where no check stands: the send it has yet to hand over.
 const REVIEW_OWES: Record<"close" | "live", string> = {
   close: "todo.label.job_wait_review_close",
   live: "todo.label.job_wait_review_live"
 };
 
-// The head of a review wait: the report standing before its supervisor for a check, or the turn the review owes; a
+// The head of a review wait: the report standing before its supervisor for a check, or the send the review owes; a
 // report whose job gave its checkout up says so, as an answer owed does.
 function reviewHead(t: Translate, waiting: JobWait): string {
   if (waiting.check === null && waiting.owes !== null) return t(REVIEW_OWES[waiting.owes]);
@@ -51,7 +51,7 @@ export function jobWaits(waiting: JobWait | null | undefined): waiting is JobWai
   return waiting !== null && waiting !== undefined;
 }
 
-/** Whether an answer says the job's turn stands without progress, or keeps failing one check over a checkout that did
+/** Whether an answer says the job's send stands without progress, or keeps failing one check over a checkout that did
  * not change. An agency older than the telling answers neither, which is the usual case and says nothing. */
 export function jobStuck(place: Pick<ItemPlace, "jobStalled" | "jobLooping">): boolean {
   return (place.jobStalled ?? null) !== null || (place.jobLooping ?? null) !== null;

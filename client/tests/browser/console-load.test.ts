@@ -187,7 +187,7 @@ async function open(): Promise<BrowserContext> {
         this.dispatchEvent(new Event("open"));
         this.send("run", { run: "run-a" });
         this.send("job-run", { run: "job-run-a" });
-        this.send("live", { at: now, compacting: [], runs: [], turns: working.map((chatId) => ({ chatId, since: now - 60, messages: 3, instructions: 1, messageId: null, speaker: null })) });
+        this.send("live", { at: now, compacting: [], runs: [], rounds: working.map((chatId) => ({ chatId, since: now - 60, messages: 3, instructions: 1, messageId: null, speaker: null })) });
 
         // The minutes the stream missed, at once.
         for (let sent = 0; sent < 300; sent += 1) this.picture(working[sent % working.length]!);

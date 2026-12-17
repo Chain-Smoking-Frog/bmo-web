@@ -1,5 +1,5 @@
 <template>
-  <!-- A job whose turn holds its seat with no progress, or keeps failing the same check over a checkout that did not
+  <!-- A job whose send holds its seat with no progress, or keeps failing the same check over a checkout that did not
        change, said on a line of the row in the warning tone and with a mark of its own, so it is told from a plain wait
        by both and never by colour alone. Like the wait line it has no hover or press of its own and reads the panel's
        clock itself, so a tick redraws this line alone. Its figures stand tabular, its long command wraps inside the

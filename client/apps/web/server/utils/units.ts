@@ -114,7 +114,7 @@ export async function unitFetch<T>(name: string, path: string, init?: RequestIni
     });
   }
 
-  // An answer with no body — a 204, or a turn taken to be answered later — answers nothing.
+  // An answer with no body — a 204, or a request taken to be answered later — answers nothing.
   const text = response.status === 204 ? "" : await response.text();
 
   if (text === "") return null as T;

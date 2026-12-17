@@ -571,7 +571,7 @@ describe.skipIf(!origin || !touchReady())("the platform's ledger and audit", () 
         })).toEqual({ last: true, scroller: false });
 
         // The wheel turned over the ledger, as a reader scrolling the tab does, until what is waited for holds; the point
-        // is taken afresh on every turn inside the part of the ledger the window shows, since the tab moves under it.
+        // is taken afresh on every page inside the part of the ledger the window shows, since the tab moves under it.
         const scrollUntil = async (holds: () => Promise<boolean>) => {
           const end = Date.now() + 20_000;
 

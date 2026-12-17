@@ -6,7 +6,7 @@ import type { SignedIn } from "./accounts";
 import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 
-// Whose agents a signed-in user reads (docs/web.md, 「Access」): an agent's log, its turns, its job lines and its own
+// Whose agents a signed-in user reads (docs/web.md, 「Access」): an agent's log, its run figures, its job lines and its own
 // settings quote what was said in its rooms, a person's private room with their own BMO among them, so the
 // administrator reads every agent that has an owner, and anyone else the agents their own account is filed as the
 // owner of alone — their own BMO, and an agent of a role standing as theirs. Every other agent answers them as if it

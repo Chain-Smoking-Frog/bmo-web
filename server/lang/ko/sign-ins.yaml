@@ -6,7 +6,7 @@
 telegram:
   # The API id and hash missing from the environment.
   unconfigured: "BMO_TG_API_ID와 BMO_TG_API_HASH를 먼저 환경(.env)에 넣어주세요. my.telegram.org에서 발급받습니다."
-  # The questions asked in turn while signing in.
+  # The questions asked one after another while signing in.
   phone: "전화번호 (+8210...): "
   code: "텔레그램으로 받은 코드: "
   password: "2단계 인증 비밀번호 (없으면 엔터): "

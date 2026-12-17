@@ -88,7 +88,7 @@
     <EmptyState v-else data-agent-roads-none :text="props.emptyText ?? $t('agents.message.roads_none')" />
 
     <!-- A supervisor that runs as the owner's own user, holding a road on a provider whose engine is not the owner's:
-         any road of the list may answer its turns. -->
+         any road of the list may answer its sends. -->
     <p v-for="outside in outsideProviders" :key="outside" role="note" class="whitespace-pre-line break-words break-keep text-sm text-warning">{{ $t("agents.message.road_outside_owner", { provider: outside }) }}</p>
 
     <div v-if="!props.disabled" class="flex min-w-0 flex-col gap-2 rounded-md border border-dashed border-default p-2" data-agent-road-new>

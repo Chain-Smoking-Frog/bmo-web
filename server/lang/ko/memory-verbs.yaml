@@ -14,7 +14,7 @@ action_missing: "--action '<무엇을>' is what attaches; give it, or --action -
 # A state moved on with no text of where it now stands.
 state_missing: "--action '<지금 어디까지>' is where the state now stands; give it, or --action - with the text on stdin"
 # A situation row filed with neither a condition nor an event.
-situation_unpaired: "a situation row is a pair: --condition '<언제>' is the half the matcher reads, or --on <event> the fact it waits for, and without either it would attach every turn"
+situation_unpaired: "a situation row is a pair: --condition '<언제>' is the half the matcher reads, or --on <event> the fact it waits for, and without either it would attach to every run"
 # A situation row, named by {handle}, asked to be checked off; {slug} is what takes it down instead.
 situation_unfinished: "memory '{handle}' is a situation row, which is never finished: take it down with --retire {slug} --why '<사유>'"
 

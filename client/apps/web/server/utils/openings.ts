@@ -1,5 +1,5 @@
-// What opened a room's turns, read by the receiver (the receiver's `docs/boundary-api.md`, 「What opened a turn」) and
-// worn by the judgements of those turns. One asking covers every round the judgements name; a receiver that cannot
+// What opened a room's rounds, read by the receiver (the receiver's `docs/boundary-api.md`, 「What opened a round」) and
+// worn by the judgements of those rounds. One asking covers every round the judgements name; a receiver that cannot
 // be reached leaves them as they were.
 import { receiver, receiverCall } from "./receiver";
 
@@ -35,7 +35,7 @@ export async function withOpenings(chatId: number, judgements: Judgement[]): Pro
   });
 }
 
-// One instruction's whole text, for the room whose turn it opened.
+// One instruction's whole text, for the room whose round it opened.
 export async function readInstructionText(chatId: number, id: number): Promise<{ id: number; text: string }> {
   return await receiverCall(
     receiver().GET("/rounds/openings/{instructionId}", { params: { path: { instructionId: id }, query: { room: chatId } } })

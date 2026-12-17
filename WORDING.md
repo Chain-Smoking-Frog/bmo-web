@@ -71,7 +71,7 @@
   name.
 - spoiler (hidden message text) → 스포일러: 스포일러 표시, and its block folds by the in-place pair below.
   Never 가린 글, 숨김 글.
-- hand a supervisor's session over, its next turn opening a fresh session on the note it writes → 세션 넘기기: 세션
+- hand a supervisor's session over, its next message opening a fresh session on the note it writes → 세션 넘기기: 세션
   넘기기, 넘기기, 세션 넘기기를 요청했습니다, 인수인계 메모; start it afresh → 세션 초기화: 세션 초기화, 초기화, 새 세션으로
   시작합니다. Never 핸드오프, 세션 리셋, 세션 삭제 — neither deletes anything of a room, which every sentence about them
   keeps saying (대화 기록은 그대로 남습니다).
@@ -237,13 +237,13 @@
   `enabled`, another thing. Never 자동 수령, 대기, 유휴.
 - a job or a seat waiting because the model's own server refused it for the runs it serves at once → exactly
   `서버 동접 한계 도달`, on the agent's row whose road it is and on a room's working
-  line while a turn's request waits on that server, with nothing added
+  line while a run's request waits on that server, with nothing added
   and nothing taken away. Its kind is the agency's reason code `server-concurrency`. Never 동시 접속 초과, 서버
   대기, 처리량 한도.
 - the place an agent takes work of its own from, the supervisors' own queue or one project → 소속, its values
   `전체 대기열`, `프로젝트 · {번호}` and `직접 지정한 일감만` for an agent of no place, which takes only the jobs named
   for it. Never 소속 큐, 담당 or 영역. The word for the seat itself stays 자리.
-- an agency reason code, read off what holds a room's or an agent's turn back → one fixed phrase of the console's
+- an agency reason code, read off what holds a room's or an agent's run back → one fixed phrase of the console's
   own per reason: `감독관 답 대기`, `실행하지 못해 대기`, `기기 여유 없음`, `빈 체크아웃 대기`,
   `실행 준비 중`, `지정한 조건 대기`, `서버 동접 한계 도달`, `맡을 에이전트 없음`, `대기열이 멈춤`,
   `시작할 수 없는 저장소`, `일을 받을 저장소 없음`, `알 수 없는 역할`,
@@ -294,11 +294,11 @@
   waits → 체크아웃을 놓고 답변을 기다리는 중, `seat` → 에이전트 자리가 비기를 기다리는 중, `road` → 모델이 답할 수
   있기를 기다리는 중, `supply` → 모델 공급을 기다리는 중, `card` → 카드가 비기를 기다리는 중, `work-order` → 작업 지시가
   준비되기를 기다리는 중, `checkout` → 체크아웃이 놓이기를 기다리는 중, `review` → 감독관 검토를 기다리는 중 (where the job gave its
-  checkout up → 체크아웃을 놓고 감독관 검토를 기다리는 중; the turn a review owes where no check stands → 감독관이 병합 단계로
+  checkout up → 체크아웃을 놓고 감독관 검토를 기다리는 중; the send a review owes where no check stands → 감독관이 병합 단계로
   넘기기를 기다리는 중 or 감독관이 배포 확인 단계로 넘기기를 기다리는 중). Beside the kind's own word the line carries what
   it stands on (the words the program launched the work with, or its command line where it was launched with none),
   how far its runner says it has come as `<n>개 통과 · <m>개 실패`, when its log last grew as `마지막 기록 <시각> 전`, and
-  when it began as `<시각>부터`, and how long the wait has stood. A turn that stands without progress → 진척 없음, and a check
+  when it began as `<시각>부터`, and how long the wait has stood. A run that stands without progress → 진척 없음, and a check
   that keeps failing over a checkout that did not change → 같은 검사가 고친 것 없이 <n>번 실패, each with `<시각>부터`; the field that finds them → 멈춤.
   A kind the console has no word for is said as `<이름> · 기다리는 중`, never left unsaid,
   and the agency's own English sentence is never shown. A job resting on work its program left running, or standing in
@@ -306,7 +306,7 @@
   and the hourglass stays the wait the job marked for itself. Never 대기 중 for a kind the console names, which says
   only that something waits, and never 자리 대기, which names the seat rather than the agent the job waits for.
 - a repository the agency runs jobs in → 저장소: 저장소, 저장소 추가. Never 리포지토리, 레포, 워커 for the place.
-- a supervisor's road in use, the provider and model its turns go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
+- a supervisor's road in use, the provider and model its runs go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
   생각 and 답변 상한; a session's compaction threshold → 압축 기준; keeping a prefix warm → 캐시 유지;
   a role's sessions kept or opened anew → 유지, 새로. Never 라우트, 라우팅, 우선순위 목록.
 - the second model a road's own model consults when it chooses → 어드바이저: 어드바이저, 어드바이저 모델, 어드바이저 호출;
@@ -324,7 +324,7 @@
 - a value the service settles itself rather than one fixed → 자동, `자동 (기본값)` among the choices. Never 오토, 알아서.
 - the road a role's next run goes out on → 지금. What chose a job's road → 항목 지정 (the
   item's own model), 강제 지정, 고정 모델 or 공급자 순서. Never 고정 for a force, which is a repository's pin.
-- putting one road of a supervisor's list in use at once, its place in the list kept, so its next turn goes out on it
+- putting one road of a supervisor's list in use at once, its place in the list kept, so its next run goes out on it
   → 지금 사용, its button's name `{road} 지금 사용`; the mark on the road in use → 지금 사용 중. Never 즉시 활성화,
   우선 사용, 강제 사용.
 - the button at a table row's trailing edge opening that row's settings → `{name} 설정`, a gear with no words; a
@@ -334,7 +334,7 @@
   placeholder; a setting whose default no service states stands empty, with no word.
 - a role → its name alone, the kebab-case key the agency holds it under (`worker`, `scout`, `voyager`,
   `seeker`, `producer` …): never translated and never the row's label, on every screen that names one.
-- a supervisor whose road cannot take a turn now → 답할 수 없음.
+- a supervisor whose road cannot take a run now → 답할 수 없음.
 - a supervisor's tool limit, the capabilities its sessions may hold → 도구 제한; a capability stands by its own name
   (`program.files`), never translated. Never 도구 한도, 허용 도구 목록.
 - the operating system's user a program runs as → 시스템 사용자: 소유자의 시스템 사용자. Never 계정 for it, which stays
@@ -345,9 +345,9 @@
   중지할까요? or 감시를 해제할까요?, done 중지했습니다 or 해제했습니다, with `함께 끝남: {names}` for what ended with it;
   what it wrote → 출력, opened by 출력 보기, its last lines `마지막 {n}줄` and the whole of it 전체 로그; its item → Job
   보기. Never 하위 에이전트, 백그라운드 작업, 쉘, 잡, 멈추기, 종료 or 킬.
-- the answers one turn of a round wrote, before the one it went on with → 쓴 답, each opened by 받은 말 (words handed
+- the answers one send of a round wrote, before the one it went on with → 쓴 답, each opened by 받은 말 (words handed
   over) or 작업 알림 (the program's own notice); never 판, which reads as 판정.
-- a round's record on its answer → 판정 기록: 판정 기록, 기록, 펼치기, 접기. The one press carrying the turn's
+- a round's record on its answer → 판정 기록: 판정 기록, 기록, 펼치기, 접기. The one press carrying the send's
   brain, calls, drafts and judgement; its parts say 브레인, 툴 사용, 드래프트, 판정.
 - one of the system instructions a supervisor's message passes in order before it goes out → 지시 단계, the kind its
   record stands under. A stage stands under its own name, a kebab-case key
@@ -356,10 +356,9 @@
   or 이름 점검.
 - the check of the words that arrived while a round worked → 도착 확인. Never
   새 말 확인 or 추가 메시지 점검.
-- how a turn of a round's pipeline ended, in its 드래프트 line → 답함, 보냄, 넘김, 실패, and 사유 없이 넘김 for a skip that
+- how a send of a round's pipeline ended, in its 드래프트 line → 답함, 보냄, 넘김, 실패, and 사유 없이 넘김 for a skip that
   named no reason and was asked once more; how the 호칭 확인 or a stage ended → 통과 where the message went on as it stood,
-  수정함 where it rewrote it, 실패. The turn that took longest → 오래 걸린 턴. Never 다시 질문, 패스, 리비전 or 라운드 for a
-  turn.
+  수정함 where it rewrote it, 실패. Never 다시 질문, 패스 or 리비전 for a send.
 - a room's situation note → 상황: 상황, 방의 상황, 방의 상황 보기, 이 방의 지금 상황, 갱신, 상황 노트 없음. Never 현황,
   상태 노트, 컨텍스트 노트.
 - the calendar → 캘린더 (the screen, and one calendar in it); an event → 일정, as in 내 일정, 조직 일정; a reminder → 알림; a recurrence → 반복.
@@ -853,7 +852,7 @@
 - a model's reasoning effort → 강도; an answer's token ceiling → 답변 상한. Never 노력, 답 천장.
 - the rest of a list a line leaves unshown → 외 {n}: `Claude Code 외 2`; people → 외 {n}명, which a row of faces'
   count of the rest is heard as. Never 그 밖에, +{n}.
-- brain (what a turn read from the agent's memory store) → 브레인. Never 기억 저장소, 두뇌, 읽은 문서.
+- brain (what a run read from the agent's memory store) → 브레인. Never 기억 저장소, 두뇌, 읽은 문서.
 - a brain's type, shown and searched → the name the reader's language gives it (사실, 전해 들은 말, 세계관, 지식),
   with the brain's own word (fact, rumor, lore, knowledge) under it where a list shows both; the search takes
   either, and the match is marked on the name. Never show a type by its brain word alone.
@@ -881,20 +880,20 @@
 - launch, start a run → 실행. Never 띄우다, 뜨다, 발사.
 - a tool call's clock in an agent's log → `실행 중 {time}` while it runs, `{n}분 넘게 실행 중` past the long mark; its
   supervisor's moments → 감독관 확인 요청 (with ` · 출력 없이 {time}`), 감독관 유지 (with ` · {time}까지`), 감독관 확인
-  실패; how it settled → 완료, 실패, 턴과 함께 끝, or 중지 followed by what stopped it: 진행 없음, 응답 없음, 감독관, 작업
+  실패; how it settled → 완료, 실패, 답변 종료와 함께 끝, or 중지 followed by what stopped it: 진행 없음, 응답 없음, 감독관, 작업
   중지; its process → 프로세스 {pid}; a command that is a loop's → 반복. Never 타임아웃, 컷, 킬, 확인 요청됨, 대기 중
   for a call, or 종료 for its end.
 - the moments a job or a run started and ended → 시작, 끝, each before its time: `시작 {time}`, `끝 {time}`, as
   a run's log names them. Never 완료 for the end, which a stopped or failed job never reached, and never 종료.
 - stop a run → 중지; pause and resume a timer → 정지, 재개; run out of time → 시간 초과. Never 멈추기,
   다시 흐르게, 때를 놓침.
-- a turn the agency's restart or the rest cut before it ended, which the room's next turn carries on → 중단되었습니다,
+- a run the agency's restart or the rest cut before it ended, which the room's next round carries on → 중단되었습니다,
   followed by 이어서 진행합니다. Never 실패 for it, which reads as broken, nor 완료, which it never reached.
 - a thing a unit stopped before it was made, a voice briefing among them → 중지됨; asking for it again → 다시
   요청: 보이스브리핑 중지됨 · 다시 요청 가능. Never 재요청, 멈춤.
 - leave the queue → 대기열에서 제외. Never 대기열에서 빠지다.
-- why a supervisor's turn sent nothing to a room → 사유: `사유: {reason}` on its own line under the line saying it did
-  not answer, and 사유를 밝히지 않았습니다 where the turn named none. Never 까닭, 이유 없음.
+- why a supervisor's round sent nothing to a room → 사유: `사유: {reason}` on its own line under the line saying it did
+  not answer, and 사유를 밝히지 않았습니다 where the round named none. Never 까닭, 이유 없음.
 - the approval pairs in a TODO item's head → 요청, 추천 and 결재, the owner's approval of an item being 결재 (결재됨,
   and 결재 대기 for one awaiting it, in its state and its pair alike). 추천 stands only where the item carries one, its
   tooltip saying it is not a 결재. Never 승인란, 서명란, 결재 전.
@@ -917,7 +916,7 @@
   for a run withdrawn before it ended. Never 배포 안 함, which reads as a choice not to deploy, nor 배포 취소.
 - where a change stands on its way live, in the title bar and on a TODO row → 배포 대기 for a merged commit waiting
   for its repository's batch deployment, and for the deployment's hold on the queue; 배포 순서 대기 for a deployment
-  started and waiting its turn in the testbed's deployment line; 배포 중 for a deployment under way. Each names its
+  started and waiting its place in the testbed's deployment line; 배포 중 for a deployment under way. Each names its
   repository after ` · ` where one is known: 배포 중 · bmo-drive, 배포 중 · bmo-web 외 1, 배포 순서 대기 · bmo-job
   외 4. The list of the deployments waiting in the line → 순서 대기; the list of the deployments under way beside
   the one shown → 함께 배포 중. Never 줄 서는 중, 대기열 or 배포 큐 for the line.
@@ -944,7 +943,7 @@
   the first step examined at or after the stage the work stands in. Never 묶음, 그룹 or 뭉치 for the bundle, and never
   검토 for 검수, which is the review's word already in this guide.
 - the TODO modal's tab of an item's work steps, its questions and its review → 진행; the tab beside 의논 where the item is
-  approved, thrown out, moved in the queue and assigned → 제어. Never 관리 for that tab, nor 보고 턴 or 상태 for the 진행 tab.
+  approved, thrown out, moved in the queue and assigned → 제어. Never 관리 for that tab, nor 상태 for the 진행 tab.
 - the words each of an item's jobs was started on, on the 지시 tab → Job이 받은 지시, each job card naming the job, its
   agent and when it started; the English its worker was handed beside them → Job에 전달된 영어; an item whose jobs left
   nothing to read → 지시 없음. A review entry or a stage report whose body holds no letter and no figure — the dash a
@@ -969,11 +968,11 @@
   model, under it the kinds' bar names 읽기, 쓰기, 캐시읽기 and 캐시쓰기 each beside its figure, a kind no run reported
   standing as its word and —, its tooltip `실행 {time} · 총 {tokens} · 툴 {n}회`, and the whole over every stage
   `전체 · {time} · 토큰 {tokens} · 툴 {n}회`, and under the whole, for the runs no stage shown holds,
-  `어느 단계에도 들지 않은 실행 {n}번 · {time} · 토큰 {tokens} · 툴 {n}회`. 실행 counts only the turns that ran: the examination, the
-  deployment and the waits between turns are none of it. A figure no run reported reads as —, and a stage not begun
+  `어느 단계에도 들지 않은 실행 {n}번 · {time} · 토큰 {tokens} · 툴 {n}회`. 실행 counts only the runs that ran: the examination, the
+  deployment and the waits between runs are none of it. A figure no run reported reads as —, and a stage not begun
   says nothing at all. Never 공수, 사용 시간 or 소모량 for the worked time, and never 호출 for the tool calls, which
   stays the mention's never-word.
-- a job's review → 보고 턴; its entries → 검수 시작, 보고, 질의, 답변, 반려, 바로잡기, 통과, 소유자 보고, 소유자 결정,
+- a job's review → 보고; its entries → 검수 시작, 보고, 질의, 답변, 반려, 바로잡기, 통과, 소유자 보고, 소유자 결정,
   수락; its checks → 약속 이행, 결정 근거. The note a review's move leaves in the job's log → badge 검토, its movers
   → 감독관, 소유자 and 검증자. Never 리젝, 거절, 컨펌, and never 수정 or 정정 for what the examiner wrote
   again in place of the worker's words, which is 바로잡기.

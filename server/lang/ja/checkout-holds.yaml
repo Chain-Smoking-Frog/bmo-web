@@ -5,12 +5,12 @@ waits:
   ended_units: "{worker} ワーカーの終了した Job ユニット {units} がまだ生きています"
   ended_record: "{worker} ワーカーの終了した Job ユニット {unit} の実行記録 {id} ({label}) が閉じられていません{more}"
   ended_records: " · このような記録が {count} 件あります"
-  own_turns: "停止前の自分のターン {live} がまだ生きています"
+  own_runs: "停止前の自分の実行 {live} がまだ生きています"
   checking: "自分の変更ファイル {count} 個でリポジトリ検査を実行中です ({starts} 回目の検査)"
   release: "チェックアウトを手放す順番を待っています"
 
 place:
-  line: "{turn}: {why}{failures}"
+  line: "{place}: {why}{failures}"
   failures: " · 失敗 {failures} 回"
   resume: "再開の順番"
   passed: "順番を譲っています"

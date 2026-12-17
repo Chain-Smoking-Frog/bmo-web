@@ -116,7 +116,7 @@ async function open(
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item() }));
   await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: runs(carried) }));
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews|questions)$`), (route) => route.fulfill({ json: [] }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
+  await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { messages: [], answering: false, unanswered: null } }));
   await context.route(/\/api\/agents\/[^/]+\/job-prompt(\?|$)/, (route) => {
     asked.push(route.request().url());
 

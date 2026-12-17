@@ -27,7 +27,7 @@ verb_refused: "{road}では{what}ことができません。"
 # An agent sending into a room another agent answers, {subject} its name with its subject particle.
 another_agents_room: "このルームは別のエージェントが応答するルームなので、{subject}は送信できません。"
 
-# An agent sending in its own turn where its role gives no sending, {name} its name.
+# An agent sending on its own where its role gives no sending, {name} its name.
 role_without_sends: "{name}のロールには送信機能がないため、送信できません。"
 
 # A sticker the set does not carry: the road's own {refusal}, then where to look.

@@ -59,7 +59,7 @@ nodes:
   next: "다음 무거운 실행: {next}"
   next_here: "이 기기 (노드에 보내는 곳 없음)"
 
-# 「[테스트베드]」: who holds a lane's turn, or that nobody does, and who waits behind it at each place {at},
+# 「[테스트베드]」: who holds a lane's seat, or that nobody does, and who waits behind it at each place {at},
 # each {entry} by its {place} with its {job} and {todo} where it is a job's, its checkout and its command
 # joined, then the {minutes} it has stood and its marks; and the narrow lane's own line with its {width}.
 testbed:

@@ -439,7 +439,7 @@ why = "a unit's bundle module and stylesheet are served to readers not signed in
 # no relation: the job lines read as the deployment's own are the agency's, agency/job
 # no relation: the node list and ownership changes are the node unit's to declare for service:web
 # no relation: the receiver reads with the web token are the receiver's, receiver/...
-# no relation: the talk turns run on the owner's session are the receiver's, receiver/session
+# no relation: the talk sends that run on the owner's session are the receiver's, receiver/session
 # no relation: the link preview through the console's tool session is the explorer's, explorer/tool
 
 # Console server utils n-z

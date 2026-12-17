@@ -15,14 +15,14 @@ export const DRAFT_STAGE = "draft";
 // word for」).
 const KIND_LABELS: Record<string, string> = {
   supervisor: "room.label.draft_kind_supervisor",
-  turn: "room.label.draft_kind_turn",
+  round: "room.label.draft_kind_round",
   arrived: "room.label.draft_kind_arrived",
   audit: "room.label.draft_kind_audit",
   stage: "room.label.draft_kind_stage",
   end: "room.label.draft_kind_end"
 };
 
-// A turn's and the arrived check's outcomes, and the audit's and a stage's, which pass the message or revise it.
+// A send's and the arrived check's outcomes, and the audit's and a stage's, which pass the message or revise it.
 const OUTCOME_LABELS: Record<string, string> = {
   answered: "room.label.draft_outcome_answered",
   send: "room.label.draft_outcome_send",
@@ -38,19 +38,19 @@ const END_LABELS: Record<string, string> = {
   skip: "room.label.draft_end_skip"
 };
 
-// The names a row goes by that are no stage's: the round's message turn, the check of the words that arrived
+// The names a row goes by that are no stage's: the round's message, the check of the words that arrived
 // meanwhile and the audit before the stages, each said in the pack's word for it. A stage stands under its own name, as
 // the supervisor's settings name it.
-const TURN_LABELS: Record<string, string> = {
-  message: "room.label.draft_turn_message",
-  arrived: "room.label.draft_turn_arrived",
-  audit: "room.label.draft_turn_audit"
+const QUESTION_LABELS: Record<string, string> = {
+  message: "room.label.draft_question_message",
+  arrived: "room.label.draft_question_arrived",
+  audit: "room.label.draft_question_audit"
 };
 
-// What a row of the round log is named by: the pack's word for the message turn, the arrived check and the audit, and
+// What a row of the round log is named by: the pack's word for the message send, the arrived check and the audit, and
 // a stage's own name.
-function draftTurnLabel(t: Translate, question: string): string {
-  const key = TURN_LABELS[question];
+function draftQuestionLabel(t: Translate, question: string): string {
+  const key = QUESTION_LABELS[question];
 
   return key === undefined ? question : t(key);
 }
@@ -67,7 +67,7 @@ export function draftRound(summary: DraftSummary | null, drafts: readonly Judgem
   return summary?.round ?? drafts.find((one) => one.round != null)?.round ?? null;
 }
 
-/** The chip's figure: the turns the pipeline asked once the message stood, from the page's summary or, without it,
+/** The chip's figure: the rounds the pipeline asked once the message stood, from the page's summary or, without it,
  * the gate's rows of them. */
 export function draftAsked(summary: DraftSummary | null, drafts: readonly JudgementMark[]): number {
   return summary?.asked ?? drafts.filter((one) => one.verdict.startsWith("ROUND ")).length;
@@ -84,7 +84,7 @@ export function draftKindCode(kind: string): string | null {
   return Object.hasOwn(KIND_LABELS, kind) ? null : kind;
 }
 
-/** How a row ended: a turn's or a stage's outcome, or the pipeline's end's where the row is its end. */
+/** How a row ended: a round's or a stage's outcome, or the pipeline's end's where the row is its end. */
 export function draftOutcomeText(t: Translate, outcome: string, kind: string): string {
   const table = kind === "end" ? END_LABELS : OUTCOME_LABELS;
   const key = Object.hasOwn(table, outcome) ? table[outcome] : undefined;
@@ -99,12 +99,12 @@ export function draftOutcomeCode(outcome: string, kind: string): string | null {
 
 /** Whether a row's answer stands under it: the audit's or a stage's that revised the message, its answer being the
  * message as revised. One that passed answered `PASS` alone and one that failed wrote no message, which its outcome
- * already says; every other turn's answer is the message the bubble holds or none. */
+ * already says; every other round's answer is the message the bubble holds or none. */
 export function draftAnswerShown(row: DraftRow): boolean {
   return (row.kind === "stage" || row.kind === "audit") && row.outcome === "revised" && row.answer !== null && row.answer !== "";
 }
 
-// How a round read a piece of the brain, in the order the brain chip lists them: what went whole with the turn, what
+// How a round read a piece of the brain, in the order the brain chip lists them: what went whole with the round, what
 // the agent pulled itself during the round, and what went as a mark of a version the session already held.
 export const READ_ORDER: readonly DraftReadHow[] = ["attached", "read", "held"];
 
@@ -152,7 +152,7 @@ export function readList(reads: readonly DraftRead[]): DraftRead[] {
 
 // The draft spread's lines (docs/web.md, the room screen's draft chip), in a person's words.
 
-/** One turn of the pipeline as its line says it. */
+/** One send of the pipeline as its line says it. */
 export interface RoundLine {
   key: string;
   number: number;
@@ -174,7 +174,7 @@ export interface RoundLine {
 function askedText(t: Translate, kind: string, question: string): string {
   if (kind === "supervisor") return t("room.label.draft_kind_supervisor");
 
-  return question === "" ? draftKindText(t, kind) : draftTurnLabel(t, question);
+  return question === "" ? draftKindText(t, kind) : draftQuestionLabel(t, question);
 }
 
 // A round is the slow one where more than one ran and it took at least twice as long as any other.
@@ -225,7 +225,7 @@ export function gateRoundLines(t: Translate, drafts: readonly JudgementMark[]): 
       return [{
         key: `judgement:${judgement.id}`,
         number: Number(round[1]),
-        asked: draftTurnLabel(t, round[2]!),
+        asked: draftQuestionLabel(t, round[2]!),
         decided: draftOutcomeText(t, round[3]!, "stage"),
         askedCode: null,
         decidedCode: draftOutcomeCode(round[3]!, "stage"),

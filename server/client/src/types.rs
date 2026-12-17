@@ -1367,7 +1367,7 @@ pub enum FixedLineAsk {
     reason: String,
   },
   Draw(DrawLine),
-  /// A round's draft turn ran past its bound and goes on: said once in the round.
+  /// A round's draft ran past its bound and goes on: said once in the round.
   StillWorking,
   /// People came into a room of a chat service (bmo-chat's `docs/contract.md`, 「Lines」): `by` is given only where
   /// someone other than those who came brought them in.
@@ -1401,7 +1401,7 @@ pub struct LinePerson {
   pub name: String,
 }
 
-/// How a supervisor's engine ended its turn.
+/// How a supervisor's engine ended its answer.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum EngineError {

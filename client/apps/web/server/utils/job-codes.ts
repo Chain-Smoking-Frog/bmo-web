@@ -40,7 +40,7 @@ export const JOB_CODES: Readonly<Record<string, string>> = {
   commit_already_live: "job.error.commit_already_live",
   commit_not_on_main: "job.error.commit_not_on_main",
   condition_both: "job.error.condition_both",
-  control_turn_untouched: "job.error.control_turn_untouched",
+  control_work_untouched: "job.error.control_work_untouched",
   cowork_needs_item: "job.error.cowork_needs_item",
   cowork_needs_switch: "job.error.cowork_needs_switch",
   coworker_tier_wrong: "job.error.coworker_tier_wrong",

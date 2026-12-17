@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { kindFigures } from "../../../apps/web/app/domain/usage";
-import { agentVitals, agentWork, turnWord } from "../../../apps/web/app/domain/vitals";
+import { agentVitals, agentWork, workWord } from "../../../apps/web/app/domain/vitals";
 
 import type { AgentTokenUsage, LiveRun, LiveRunKind, RunProgress } from "../../../apps/web/shared/types";
 import type { VitalsInput } from "../../../apps/web/app/domain/vitals";
@@ -36,7 +36,7 @@ function input(over: Partial<VitalsInput> = {}): VitalsInput {
     usage: null,
     live: [],
     compacting: [],
-    turn: null,
+    ongoing: null,
     ...over
   };
 }
@@ -75,7 +75,7 @@ describe("what one agent has to show of itself", () => {
         model: "claude-opus-5",
         contextTokens: 99_931,
         usage: week({ agent: "chat:-1001" }),
-        turn: { startedAt: 100, progress: progress() }
+        ongoing: { startedAt: 100, progress: progress() }
       })
     );
 
@@ -87,7 +87,7 @@ describe("what one agent has to show of itself", () => {
       work: { label: KO.line_87, since: 100 }
     });
     // The week's traffic is seventy-five million and seventy-four of them came back out of the
-    // cache: the room's own prefix, read again on every turn it takes. The kinds are what say so,
+    // cache: the room's own prefix, read again on every send it takes. The kinds are what say so,
     // and the row hands them on whole.
     expect(kindFigures(wording, vitals.usage as AgentTokenUsage).map((one) => `${one.label} ${one.text}`)).toEqual([
       KO.line_93,
@@ -167,19 +167,19 @@ describe("what an agent is doing at this second", () => {
           name: "chat:-1001",
           chatId: -1001,
           compacting: [{ chatId: -1001, since: 700 }],
-          turn: { startedAt: 800, progress: progress({ phase: "writing" }) }
+          ongoing: { startedAt: 800, progress: progress({ phase: "writing" }) }
         })
       )
     ).toEqual({ label: wording("agents.status.compacting"), since: 700 });
   });
 
-  test("a chat's own turn reads as the phase its stream says it is in", () => {
-    expect(turnWord(wording, null)).toBe(wording("agents.status.turn_thinking"));
-    expect(turnWord(wording, progress({ phase: "thinking" }))).toBe(wording("agents.status.turn_thinking"));
-    expect(turnWord(wording, progress({ phase: "writing" }))).toBe(wording("agents.status.turn_writing"));
-    expect(turnWord(wording, progress({ phase: "waiting", waitingFor: { jobId: 5, todoId: 1099 } }))).toBe(wording("agents.status.turn_waiting_engine"));
-    expect(turnWord(wording, progress({ phase: "tool", tool: "Bash" }))).toBe(wording("agents.status.turn_tool_named", { tool: KO.line_173 }));
-    expect(turnWord(wording, progress({ phase: "tool", tool: null }))).toBe(wording("agents.status.turn_tool"));
+  test("a chat's own round reads as the phase its stream says it is in", () => {
+    expect(workWord(wording, null)).toBe(wording("agents.status.thinking"));
+    expect(workWord(wording, progress({ phase: "thinking" }))).toBe(wording("agents.status.thinking"));
+    expect(workWord(wording, progress({ phase: "writing" }))).toBe(wording("agents.status.writing"));
+    expect(workWord(wording, progress({ phase: "waiting", waitingFor: { jobId: 5, todoId: 1099 } }))).toBe(wording("agents.status.waiting_engine"));
+    expect(workWord(wording, progress({ phase: "tool", tool: "Bash" }))).toBe(wording("agents.status.tool_named", { tool: KO.line_173 }));
+    expect(workWord(wording, progress({ phase: "tool", tool: null }))).toBe(wording("agents.status.tool"));
   });
 
   test("a run of another agent is not this agent's work", () => {

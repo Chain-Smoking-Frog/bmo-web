@@ -4,7 +4,7 @@ import type { BackgroundWork } from "@agency/client";
 import type { BackgroundSource } from "./room-background";
 import type { BackgroundCall, BackgroundOutput, BackgroundStopped } from "#shared/types";
 
-// The background work a supervisor's program still runs for a room after the turn that launched it (the agency's
+// The background work a supervisor's program still runs for a room after the send that launched it (the agency's
 // `docs/api.md`, 「background-work」), which the room screen's list of what is under way stands beside the tool host's
 // calls, with the agency's own verbs to stop a task and to read what it wrote (docs/web.md, the room screen's list of
 // what is under way).
@@ -21,7 +21,7 @@ const ENDS_ALONE = "shell";
 
 /** One task as the list shows it: a subagent or a shell command by its kind, any other kind the program names by
  * that name, as any other call stands by its tool's; its note the description it was launched with, a shell's
- * command where it has none; its moment the turn's end its launch was written down at. */
+ * command where it has none; its moment the send's end its launch was written down at. */
 export function workCall(work: BackgroundWork): BackgroundCall {
   const command = work.command?.trim() ?? "";
   const note = work.description.trim() !== "" ? work.description : command !== "" ? command : null;
@@ -74,7 +74,7 @@ export interface WorkOutput {
 // The agency's refusals of the two verbs, each said in the pack's sentence for it.
 const WORK_CODES: Readonly<Record<string, string>> = {
   "not-found": "room.error.background_gone",
-  "turn-working": "room.error.background_turn_working",
+  "run-working": "room.error.background_run_working",
   "no-output": "room.error.background_no_output"
 };
 

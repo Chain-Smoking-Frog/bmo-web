@@ -4,7 +4,7 @@ import type { GateCondition, GatePart, GatePartView } from "#shared/types";
 // with the agent list, and a screen reads where each gate stands out of it rather than keeping a list
 // of gates of its own.
 
-// One place a gate stands: its part, its step's number within the part (none outside a turn),
+// One place a gate stands: its part, its step's number within the part (none outside a round),
 // whether its step starts other gates with it, and the condition its step runs under.
 export interface GatePlacement {
   key: string;
@@ -14,7 +14,7 @@ export interface GatePlacement {
   condition: GateCondition | null;
 }
 
-// Every place of the gate order, part by part and step by step. A gate that runs in both turn parts
+// Every place of the gate order, part by part and step by step. A gate that runs in both round parts
 // stands once in each.
 export function gatePlacements(order: readonly GatePartView[]): GatePlacement[] {
   return order.flatMap((part) =>
@@ -22,7 +22,7 @@ export function gatePlacements(order: readonly GatePartView[]): GatePlacement[] 
       step.places.map((place) => ({
         key: place.key,
         part: part.part,
-        step: part.inTurn ? index + 1 : null,
+        step: part.inRound ? index + 1 : null,
         together: step.places.length > 1,
         condition: place.condition
       }))

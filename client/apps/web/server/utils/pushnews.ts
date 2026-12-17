@@ -74,7 +74,7 @@ export function ringsFromThisServer(dev: unknown, asked: string | undefined): bo
 
 // Whether an event is worth reading the archive for at all. The stream carries a great deal
 // that moves nothing a notification is about, and reading the archive for each of those would
-// be work done to send nothing. A room's message comes by two words: `sent` for an answer a turn
+// be work done to send nothing. A room's message comes by two words: `sent` for an answer a round
 // filed, `message` for any row written in a room.
 export function mayRing(type: string): boolean {
   return type === "todo" || type === "sent" || type === "message";

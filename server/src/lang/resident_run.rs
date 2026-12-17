@@ -1,12 +1,12 @@
-//! What a turn put into a standing program writes as it goes (`lang/<language>/resident-turn.yaml`), each line with the `{name}`
+//! What a send put into a standing program writes as it goes (`lang/<language>/resident-run.yaml`), each line with the `{name}`
 //! marks its file names.
 
 use serde::Deserialize;
 
-/// What a turn put into a standing program writes as it goes.
+/// What a send put into a standing program writes as it goes.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct TurnWords {
+pub struct RunWords {
   pub notes: Notes,
   pub screens: Screens,
   pub confirm: Confirm,
@@ -55,7 +55,7 @@ pub struct Notes {
   pub trust_written: String,
   pub trust_unwritten: String,
   pub trusted_folder: String,
-  pub person_turn: String,
+  pub person_send: String,
   pub stand_again: String,
   pub untrusted: String,
   pub not_ready: String,
@@ -71,4 +71,4 @@ pub struct Notes {
   pub error_menu: String,
 }
 
-crate::part!(pub TURN_WORDS: TurnWords = "resident-turn");
+crate::part!(pub RUN_WORDS: RunWords = "resident-run");

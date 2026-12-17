@@ -631,7 +631,7 @@ room:
     not_room_leader: 只有管理此房间的人才能执行此操作。
     background_gone: "该项已结束或不在此房间中。"
     background_stop_failed: "无法停止。"
-    background_turn_working: "主管正在回答，现在无法停止。\n请在回答结束后重试。"
+    background_run_working: "主管正在回答，现在无法停止。\n请在回答结束后重试。"
     background_no_output: "没有输出。"
     background_output_failed: "无法加载输出。"
     open_title: 请输入房间名称。
@@ -739,12 +739,12 @@ room:
     draft_kind_end: 结束
     draft_kind_other: "其他记录"
     draft_kind_supervisor: 判断
-    draft_kind_turn: 轮次
+    draft_kind_round: 回复
     draft_outcome_answered: 已回复
     draft_outcome_failed: 失败
     draft_outcome_send: 已发送
     draft_outcome_skip: 跳过
-    draft_turn_arrived: 到达确认
+    draft_question_arrived: 到达确认
     draft_reads: "已读：{names}"
     background: 进行中
     background_count: "进行中{n}项"
@@ -927,9 +927,9 @@ room:
     draft_outcome_pass: 通过
     draft_outcome_revised: 已修改
     draft_outcome_other: "其他结果"
-    draft_turn_message: 撰写消息
+    draft_question_message: 撰写消息
     draft_kind_audit: 称呼检查
-    draft_turn_audit: 称呼检查
+    draft_question_audit: 称呼检查
     draft_outcome_no_verdict: 无理由跳过
     quote_send_hint: Ctrl+Enter
   message:
@@ -1643,9 +1643,9 @@ todo:
     phase_run_by: "{runner} 运行"
     phase_wait: 等待
     priority: 优先级
-    queue_turn_held: 暂缓
-    queue_turn_passed: 正在让出轮次
-    queue_turn_resume: 轮到恢复
+    queue_place_held: 暂缓
+    queue_place_passed: 正在让出顺序
+    queue_place_resume: 等待恢复
     removed_at: "删除 {time}"
     rejections: "退回 {n} 次"
     report_count: "报告 {n} 条"
@@ -1743,7 +1743,7 @@ todo:
     done_all_found: "已加载找到的全部 {n} 个已完成条目。"
     done_all_loaded: "已加载全部 {n} 个已完成条目。"
     note_delivered: 包含此指示的聊天智能体修改已送达正在运行的 Job，因此会保留在该 Job 中。
-    queue_all_busy: 所有等待的工作都排在正在使用的节点检出或不属于智能体的轮次之后。
+    queue_all_busy: 所有等待的工作都排在正在使用的节点检出或其他智能体的工作之后。
     queue_machine_short: 机器没有余量再运行一个 Job，有余量时会再次通知。
     queue_nothing_waiting: 没有等待中的工作。
     queue_paused: 所有者的暂停或部署暂缓仍然有效。
@@ -2857,9 +2857,9 @@ agent_session:
     reset_effect: "{name} 的会话会进入睡眠整理记忆，不写交接备忘就结束。\n从下一条消息起以不继承任何内容的新会话开始。"
     record_stays: "对话记录保持不变。\n房间的消息、文件和智能体的记忆都不会被删除。"
     handoff_asked: "已请求交接会话"
-    handoff_asked_detail: "{name} 结束当前这一轮后会进入睡眠整理记忆。\n从下一条消息起在新会话中醒来继续。"
+    handoff_asked_detail: "{name} 结束当前工作后会进入睡眠整理记忆。\n从下一条消息起在新会话中醒来继续。"
     reset_asked: "已请求重置会话"
-    reset_asked_detail: "当前这一轮结束后，{name} 的会话会进入睡眠整理记忆。\n从下一条消息起以没有备忘的新会话开始。"
+    reset_asked_detail: "当前工作结束后，{name} 的会话会进入睡眠整理记忆。\n从下一条消息起以没有备忘的新会话开始。"
     none: "没有可以交接或重置的会话"
     none_detail: "{name} 当前没有打开的会话。\n下一条消息到来时会开启新会话。"
   error:
@@ -3287,7 +3287,7 @@ agents:
     supervisor_provider: "{provider} 提供商不能担任主管。"
     supervisor_repository: "没有仓库 {repository}。"
     supervisor_room: 请输入房间名称。
-    supervisor_running: "{label} 正在回复，无法删除。请在本轮结束后再删除。"
+    supervisor_running: "{label} 正在回复，无法删除。请在回复结束后再删除。"
     supervisor_seeded_refused: "{label} 是由部署创建的主管，无法删除。"
     supervisor_unknown: "没有主管 {supervisor}。"
     word_empty: 请输入消息。
@@ -3385,7 +3385,7 @@ agents:
     clock_loop: 循环
     clock_pid: "进程 {pid}"
     clock_running: "运行中 {time}"
-    clock_turn_ended: 随本轮结束
+    clock_send_ended: 随回复结束
     column_role: 角色
     context_archive: 过往对话
     context_attached: 本次读取
@@ -3481,7 +3481,7 @@ agents:
     review_actor_owner: 所有者
     review_actor_supervisor: 主管
     review_actor_verifier: 验证者
-    review_move_close_handed: 已交出合并轮次
+    review_move_close_handed: 已交出合并阶段
     review_move_gave_up: 等待过久，已释放检出副本
     review_move_raised: 等待较久，已通知所有者
     review_move_ran_on: 未经审查直接进入下一阶段
@@ -3689,7 +3689,7 @@ agents:
     node_checkouts_need_here: 只有执行节点是本设备时，才能设置节点检出。
     umbrella_means: 存放其他仓库检出的文件夹，Job 不会修改该文件夹本身。
     umbrella_no_node_checkouts: 伞形仓库不设置节点检出。
-    generation_resets: "{n} 个房间会话将从下一轮起重新开始。"
+    generation_resets: "{n} 个房间会话将从下一条消息起重新开始。"
     log_of_agent: 此智能体的日志
     log_of_watch: 此监视的等待对象和记录
     log_start: 这是日志的开头。
@@ -3766,11 +3766,11 @@ agents:
     run_worker: 工作中
     running: 进行中
     road_closed: 无法回复
-    turn_thinking: 思考中
-    turn_tool: 正在使用工具
-    turn_tool_named: "正在使用 {tool}"
-    turn_waiting_engine: 等待 Job 结束
-    turn_writing: 正在撰写回答
+    thinking: 思考中
+    tool: 正在使用工具
+    tool_named: "正在使用 {tool}"
+    waiting_engine: 等待 Job 结束
+    writing: 正在撰写回答
     use_done: 完成
     use_failed: "失败 · {reason}"
     use_running: "进行中 · {step}"
@@ -4409,7 +4409,7 @@ job:
     brief_not_english: 简报和更改内容须用英语书写。
     build_move: 构建任务或其基准不在等待中，无法移动。
     build_running: 构建任务正在运行。
-    builder_running: 正在运行的构建者轮次无法跳过。
+    builder_running: 构建者工作正在运行，无法跳过。
     builtin_not_removed: 内置工作器无法删除。
     builtin_path_fixed: 内置工作器的路径无法移动。
     builtin_stays_here: 内置工作器不能放在节点上。
@@ -4423,13 +4423,13 @@ job:
     checkout_not_on_node: 该节点上没有检出。
     checkout_not_removed: 无法清理检出的工作器。
     checkout_of_done: 已结束工单的检出无法更改。
-    close_builder_running: 构建者轮次正在运行，无法关闭。
+    close_builder_running: 构建者工作正在运行，无法关闭。
     close_reason_size: 关闭原因须为 1 到 2000 个字符。
     closing_refused: 收尾报告或待决事项未通过收尾条件。
     commit_already_live: 该提交已上线。
     commit_not_on_main: 该提交不在 main 上，部署后不会上线。
     condition_both: 暂缓的恢复条件只能是条目或部署之一。
-    control_turn_untouched: 计划、综合和收尾轮次无法编辑。
+    control_work_untouched: 计划、综合和收尾工作无法编辑。
     cowork_needs_item: 协同工作需要条目才能运行。
     cowork_needs_switch: 协同工作须开启或关闭。
     coworker_tier_wrong: 这不是协作者可用的层级。
@@ -4502,7 +4502,7 @@ job:
     merge_running: Job 正在处理的条目无法合并。
     merged_finished: 该条目已与合并目标条目一同结束。
     message_not_archived: 引用的消息已不在房间中。
-    middle_step_closes: 工单的中间步骤不能关闭条目，由最后一个轮次关闭。
+    middle_step_closes: 工单的中间步骤不能关闭条目，由最后一步关闭。
     model_needed: 模型设置须为 auto 或模型名称。
     model_tier_wrong: 该模型层级不存在。
     move_kinds: 不能移动到其他类型的任务之间。
@@ -4532,7 +4532,7 @@ job:
     order_done: 已结束的工单不会重新运行。
     order_draft: 这是尚未运行的草稿。
     order_finished: 已结束的工单不会重新打开。
-    order_paused: 工单已暂停，正在工作器队列中等待轮到它。
+    order_paused: 工单已暂停，正在工作器队列中等待。
     order_step_holds: 此时工单步骤不能暂缓自己的条目。
     path_absent: 工作器的路径不存在。
     path_empty: 工作器的路径为空。
@@ -4574,7 +4574,7 @@ job:
     receiver: bmo-job 无法调用接收器。
     recover_job_known: 该 Job 已在工单中。
     recover_job_running: 该 Job 尚未结束。
-    recover_no_builder: 范围内没有可读取目的和指示的构建者轮次。
+    recover_no_builder: 范围内没有可读取目的和指示的构建者工作。
     recover_no_jobs: 范围内没有此条目的 Job。
     recover_no_success: 范围内没有成功的步骤。
     recover_not_done: 未结束的工单不会恢复。

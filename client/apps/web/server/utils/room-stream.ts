@@ -1,5 +1,5 @@
 import { mayRead } from "#shared/sections";
-import { TURN_ENDED } from "#shared/types";
+import { ROUND_ENDED } from "#shared/types";
 
 import { SIDEBAR_COUNTS_WORD } from "./bundle-streams";
 import { SENDERS_WORD } from "./console-events";
@@ -7,17 +7,17 @@ import { frameEvent } from "./sse-frames";
 import { UnitFrameRooms, unitRoomReads } from "./unit-frame-rooms";
 
 import type { SectionAccessMap } from "#shared/sections";
-import type { BotEventType, ChatTurn, ExactMessageId, LiveSnapshot, PresenceWho, RunProgress, TurnReceived, TurnSpeaker } from "#shared/types";
+import type { BotEventType, ChatRound, ExactMessageId, LiveSnapshot, PresenceWho, RunProgress, RoundReceived, RoundSpeaker } from "#shared/types";
 import type { SignedIn } from "./accounts";
 import type { RelayFilter } from "./bot-relay";
 import type { ConsoleEvent } from "./console-events";
 import type { UnitRoomReads } from "./unit-frame-rooms";
 
 // What the bot's stream carries to a user who reads only some rooms (docs/web.md, 「Access」): a
-// message arriving, a turn beginning and the way it ended, a room's registration removed, a room given another number,
+// message arriving, a round beginning and the way it ended, a room's registration removed, a room given another number,
 // and who is writing and who is reachable (docs/web.md, 「Presence and typing」), in the rooms they read, and of the bot's
-// picture the turns going there and the message queued there. Each is written afresh with only what their room screen reads of
-// it, so what a turn is doing step by step, the verdicts, the work running anywhere, the queue, the
+// picture the rounds going there and the message queued there. Each is written afresh with only what their room screen reads of
+// it, so what a round is doing step by step, the verdicts, the work running anywhere, the queue, the
 // console's own events but the deployment's word and everything of another room never reach them. The word that the bot's run
 // changed and the word that it is stopping pass as they are, since the reader counts by them.
 
@@ -28,8 +28,8 @@ interface RoomEvent {
   type: BotEventType;
   chatId: number;
   messageId: ExactMessageId | null;
-  speaker?: TurnSpeaker;
-  received?: TurnReceived;
+  speaker?: RoundSpeaker;
+  received?: RoundReceived;
   progress?: RunProgress;
   live?: LiveSnapshot;
   who?: PresenceWho;
@@ -45,7 +45,7 @@ interface RoomEvent {
  * open (`LiveRooms`) is read as it stands now. */
 export type ReadRooms = Pick<ReadonlySet<number>, "has">;
 
-const CARRIED: readonly BotEventType[] = ["message", "run-started", "run-progress", ...TURN_ENDED, "room-removed", "room-cleared", "typing", "presence"];
+const CARRIED: readonly BotEventType[] = ["message", "run-started", "run-progress", ...ROUND_ENDED, "room-removed", "room-cleared", "typing", "presence"];
 
 /** The console's word that an account's rooms changed, which that account's open tabs alone hear, carrying the
  * account it is said for and nothing of the room (docs/web.md, the room screen's section on opening a room and
@@ -122,9 +122,9 @@ export interface StreamReader {
 
 /** The relay's filter for the administrator, who reads these rooms (docs/web.md, 「Access」): the deployment's own
  * streams, bmo-job's, the agency's and the voice engine's, pass where a frame is of no room or of one of his, so the
- * queue and the slots pass and another room's item, question, job, turn or background work does not, nor a frame whose
+ * queue and the slots pass and another room's item, question, job, round or background work does not, nor a frame whose
  * room cannot be told (`UnitFrameRooms`); every event of the bot's that names no room
- * or one of his passes, an event of another room is dropped, and the bot's picture is written again with the turns,
+ * or one of his passes, an event of another room is dropped, and the bot's picture is written again with the rounds,
  * the queue and the compactions of his rooms alone. Of the console's own words one naming an account or a login passes
  * only where it is his, and a document's or an item's talk only where he reads its section; the documents' translations are
  * of the deployment's documents, which are no account's, and pass. */
@@ -191,7 +191,7 @@ function administratorsPicture(picture: LiveSnapshot, rooms: ReadRooms): LiveSna
   return {
     ...picture,
     compacting: (picture.compacting ?? []).filter((one) => rooms.has(one.chatId)),
-    turns: (picture.turns ?? []).filter((turn) => rooms.has(turn.chatId)),
+    rounds: (picture.rounds ?? []).filter((round) => rooms.has(round.chatId)),
     ...(picture.queued === undefined ? {} : { queued: picture.queued.filter((message) => rooms.has(message.chatId)) })
   };
 }
@@ -250,7 +250,7 @@ export function roomFrame(frame: string, rooms: ReadRooms): string | null {
   return `${cut.id === null ? "" : `id: ${cut.id}\n`}event: bot\ndata: ${JSON.stringify(cut)}\n\n`;
 }
 
-// A turn's progress as a member reads it: where it stands and what it has counted, none of its steps.
+// A round's progress as a member reads it: where it stands and what it has counted, none of its steps.
 function countedProgress(progress: RunProgress): RunProgress {
   return {
     phase: progress.phase === "tool" ? "thinking" : progress.phase,
@@ -279,7 +279,7 @@ function roomEvent(event: RoomEvent, rooms: ReadRooms): RoomEvent | null {
     ...head,
     ...(event.speaker === undefined ? {} : { speaker: event.speaker }),
     ...(event.type === "run-started" && event.received !== undefined ? { received: event.received } : {}),
-    // A turn's progress in a room the reader reads, so its live chip climbs for them as it does for the owner: its
+    // A round's progress in a room the reader reads, so its live chip climbs for them as it does for the owner: its
     // phase and counts alone, never its steps — the tool, the actions, the thinking and what it said.
     ...(event.type === "run-progress" && event.progress !== undefined ? { progress: countedProgress(event.progress) } : {}),
     ...(event.type === "typing" ? { who: event.who, on: event.on, lastsMs: event.lastsMs ?? null } : {}),
@@ -288,16 +288,16 @@ function roomEvent(event: RoomEvent, rooms: ReadRooms): RoomEvent | null {
 }
 
 function roomPicture(picture: LiveSnapshot, rooms: ReadRooms): LiveSnapshot {
-  const turns = (picture.turns ?? []).filter((turn) => rooms.has(turn.chatId)).map((turn): ChatTurn => ({
-    chatId: turn.chatId,
-    since: turn.since,
-    messages: turn.messages,
-    instructions: turn.instructions,
-    ...(turn.messageId === undefined ? {} : { messageId: turn.messageId }),
-    ...(turn.speaker === undefined ? {} : { speaker: turn.speaker }),
+  const rounds = (picture.rounds ?? []).filter((round) => rooms.has(round.chatId)).map((round): ChatRound => ({
+    chatId: round.chatId,
+    since: round.since,
+    messages: round.messages,
+    instructions: round.instructions,
+    ...(round.messageId === undefined ? {} : { messageId: round.messageId }),
+    ...(round.speaker === undefined ? {} : { speaker: round.speaker }),
   }));
 
   const queued = (picture.queued ?? []).filter((message) => rooms.has(message.chatId));
 
-  return { at: picture.at, compacting: [], turns, queued };
+  return { at: picture.at, compacting: [], rounds, queued };
 }

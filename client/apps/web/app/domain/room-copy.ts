@@ -6,11 +6,11 @@ import { readWholeJudgements, stageLabel, wholeOf } from "./judgements";
 import { readRunLines } from "./log";
 import { countText } from "./numbers";
 import { toolName } from "./tool-view";
-import { roundChip } from "./turns";
-import { brainActions, turnActions } from "./working";
+import { roundChip } from "./run-figures";
+import { brainActions, runActions } from "./working";
 
 import type { DraftRead, DraftRow, DraftSummary } from "#shared/drafting";
-import type { AgentLogLine, ExactMessageId, Judgement, JudgementMark, RoundSpend, TurnActionsRef } from "#shared/types";
+import type { AgentLogLine, ExactMessageId, Judgement, JudgementMark, RoundSpend, RunActionsRef } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
 // What the room screen copies of its messages: the record of several with every judgement left on them, the bare
@@ -29,7 +29,7 @@ export interface CopyItem {
   chips?: CopyChips;
 }
 
-// One call of the turn as a copy names it: its tool, and how much its result came to or that it failed.
+// One call of the round as a copy names it: its tool, and how much its result came to or that it failed.
 export interface CopyCall {
   name: string;
   resultChars: number | null;
@@ -52,7 +52,7 @@ export interface CopyChips {
 export interface ChipSource {
   judgements: readonly JudgementMark[];
   drafts: DraftSummary | null;
-  actions: TurnActionsRef | null;
+  actions: RunActionsRef | null;
   spend: RoundSpend | null;
 }
 
@@ -131,7 +131,7 @@ function spendLines(t: Translate, spend: RoundSpend): string[] {
   ];
 }
 
-/** The calls of a turn's runs as a copy names them, each with its result's size where the result came back. */
+/** The calls of a round's runs as a copy names them, each with its result's size where the result came back. */
 export function copyCalls(lines: readonly AgentLogLine[]): CopyCall[] {
   const results = new Map(lines.filter((line) => line.kind === "tool-result" && line.ref !== null).map((line) => [line.ref!, line]));
 
@@ -145,11 +145,11 @@ export function copyCalls(lines: readonly AgentLogLine[]): CopyCall[] {
 }
 
 /**
- * What the turn's log says it read from the brain: each document it was handed — where its round's end names no piece,
+ * What the round's log says it read from the brain: each document it was handed — where its round's end names no piece,
  * since the end's pieces stand in their place — and each call that read the brain.
  */
 export function copyBrain(lines: readonly AgentLogLine[], reads: readonly DraftRead[] = []): string[] {
-  const actions = brainActions(turnActions(lines)).filter((action) => reads.length === 0 || action.kind !== "context");
+  const actions = brainActions(runActions(lines)).filter((action) => reads.length === 0 || action.kind !== "context");
 
   return actions.map((action) => (action.kind === "context" ? (action.name ?? action.text) : `${action.tool?.name ?? toolName(action.name)} ${action.text}`.trim()));
 }

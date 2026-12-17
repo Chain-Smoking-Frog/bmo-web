@@ -1,6 +1,6 @@
 import { wording } from "#shared/wording";
 
-// One quiet instruction's whole text, for the room whose turn it opened, as the receiver reads it.
+// One quiet instruction's whole text, for the room whose round it opened, as the receiver reads it.
 export default defineEventHandler(async (event): Promise<{ id: number; text: string }> => {
   await requireUserSession(event);
 

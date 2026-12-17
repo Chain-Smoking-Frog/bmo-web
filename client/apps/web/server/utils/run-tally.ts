@@ -3,7 +3,7 @@ import { agency, agencyCall } from "./agency";
 import type { TokenSplit } from "#shared/types";
 
 // What a job has done so far, read off its own lines: the calls whose result has come back, and what its model's
-// requests have reported spending. The agency answers a job's usage only once its turn has ended and no count of its
+// requests have reported spending. The agency answers a job's usage only once its send has ended and no count of its
 // calls at all (docs/boundary.md, 「Gaps the console meets」), while every line a model's request produced keeps that
 // request's id and its usage in the metadata the writer filed, the same usage on every line of one request. So a
 // run's lines are read once, only the newer ones on each later read, and every request's usage counts once. A kind a
@@ -110,10 +110,10 @@ function tallyOf(jobId: number): RunTally {
 }
 
 /** What one job has done so far, read on from where the last read of its lines stopped, and read by the job — the
- * one name its lines carry, which reaches every turn of it and asks nothing of the run ledger (docs/web.md,
+ * one name its lines carry, which reaches every send of it and asks nothing of the run ledger (docs/web.md,
  * 「Where the log comes from」). `since` (epoch milliseconds) narrows the figures to the lines written from that
- * moment, a request counted at its first line, which is how the turn going now is read apart from the job's
- * earlier turns. A read that fails leaves the figures as far as they were read: they stand beside the job's line,
+ * moment, a request counted at its first line, which is how the send going now is read apart from the job's
+ * earlier sends. A read that fails leaves the figures as far as they were read: they stand beside the job's line,
  * not as part of it. */
 export async function jobFigures(jobId: number, since = 0): Promise<RunFigures> {
   const tally = tallyOf(jobId);

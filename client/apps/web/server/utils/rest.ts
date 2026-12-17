@@ -4,7 +4,7 @@ import type { H3Event } from "h3";
 import type { NoticeSwitchesView, RestEndView, RestView } from "#shared/rest";
 
 // The rest (the agency's `docs/api.md`, 「accounts, rest and usage」; docs/web.md, 「System and organisation」, the
-// operations page). While the deployment rests, a supervisor's road is asked whether it takes a turn now, and a role
+// operations page). While the deployment rests, a supervisor's road is asked whether it takes a send now, and a role
 // agent is closed where its own road is on the provider the rest holds, on the platform's supply.
 
 // The provider whose platform logins the rest holds.
@@ -26,7 +26,7 @@ function restMoment(until: unknown): number | null {
   return typeof until === "number" && Number.isFinite(until) && until > 0 ? until : null;
 }
 
-// The supervisors the reader's lists hold whose road takes no turn now; a road that cannot be read is left out, so a
+// The supervisors the reader's lists hold whose road takes no send now; a road that cannot be read is left out, so a
 // row stands as the agency last told it rather than marked on a guess.
 async function closedSupervisors(event: H3Event, reader: number | null): Promise<string[]> {
   const supervisors = listedSupervisors(await readSupervisors(event), reader);

@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 import { secondsText } from "../../../apps/web/app/domain/numbers";
 
-import { homedJudgements, instructionParts, verdictWords, judgementText, keptOffer, lineAnswer, lineKept, narrowedOffer, openedCards, openedTurns, roadName, roadOutcome, roadOutcomeCode, sortCode, sortLabel, stageCode, stageLabel, verdictTone, wholeOf } from "../../../apps/web/app/domain/judgements";
+import { homedJudgements, instructionParts, verdictWords, judgementText, keptOffer, lineAnswer, lineKept, narrowedOffer, openedCards, openedRounds, roadName, roadOutcome, roadOutcomeCode, sortCode, sortLabel, stageCode, stageLabel, verdictTone, wholeOf } from "../../../apps/web/app/domain/judgements";
 
 import type { GateOfferRecord, Judgement, RoundOpening } from "../../../apps/web/shared/types";
 import { WORKER } from "../../support/ids";
@@ -81,8 +81,8 @@ describe("what stands open when a row of judgements is opened", () => {
   });
 });
 
-// What opened a turn is said once above its cards, and a gate asked about none says what it narrowed.
-describe("what opened a turn", () => {
+// What opened a round is said once above its cards, and a gate asked about none says what it narrowed.
+describe("what opened a round", () => {
   const offer = (stage: string, asked: number, rules: string[] | null): GateOfferRecord =>
     ({ stage, held: 20, asked, kept: { item: 0, keyword: asked, word: 2, person: 0, recent: 1 }, capped: 0, rules });
   const opening: RoundOpening = {
@@ -92,10 +92,10 @@ describe("what opened a turn", () => {
   const judgement = (id: number, stage: string, round: string | null, opened: RoundOpening | null = opening): Judgement =>
     ({ id, chatId: -1, messageId: "7", stage, verdict: KO.line_128, detail: null, createdAt: 100, round, ...(opened === null ? {} : { opening: opened }) });
 
-  test("stands each turn's cards together under the one opening, in the order they stand", () => {
-    const turns = openedTurns([judgement(1, "people-search", "r1"), judgement(2, "room-memories", "r1"), judgement(3, "chat", "r2", null), judgement(4, "chat", null)]);
+  test("stands each round's cards together under the one opening, in the order they stand", () => {
+    const rounds = openedRounds([judgement(1, "people-search", "r1"), judgement(2, "room-memories", "r1"), judgement(3, "chat", "r2", null), judgement(4, "chat", null)]);
 
-    expect(turns.map((turn) => [turn.key, turn.judgements.map((one) => one.id), turn.opening === opening])).toEqual([
+    expect(rounds.map((round) => [round.key, round.judgements.map((one) => one.id), round.opening === opening])).toEqual([
       ["r1", [1, 2], true],
       ["r2", [3], false],
       ["judgement:4", [4], true],

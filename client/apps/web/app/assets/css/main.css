@@ -53,7 +53,7 @@
 /* The conversation's one set of measures (docs/web.md, 「The conversation's measures」): a bubble,
    its parts and the room around it, the face beside a run and the bars over the list. Every part
    of a room names one of these rather than a number of its own, so the shape is decided here and
-   the turn still running, the answer, a picture and a flying bubble all wear the same one.
+   the round still running, the answer, a picture and a flying bubble all wear the same one.
    - The bubble's corners: the shared radius every box of the console takes, the small tier where
      two bubbles of a run meet on the photo's side, and square where its tail hangs. Anything standing inside a bubble near its edge
      takes that radius less its inset (none where the inset is the radius or more), and a picture

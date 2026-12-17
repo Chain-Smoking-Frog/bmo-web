@@ -43,7 +43,7 @@ runner:
   # The waits a node's line names: the {seconds} it waited for a free node, and a card other work held.
   node_waited: "空きノードを {seconds}秒待機"
   card_queued: "他の作業が使っているカードの列に並びました"
-  # A line that waited its turn on this machine's card, and a full reading that waited behind the summaries.
+  # A line that waited its place on this machine's card, and a full reading that waited behind the summaries.
   queued: "別のブリーフィングが話しているため列に並びました"
   behind_summaries: "要約ブリーフィングが先のため後ろに並びました"
   # What stands where a gate gave no reason.

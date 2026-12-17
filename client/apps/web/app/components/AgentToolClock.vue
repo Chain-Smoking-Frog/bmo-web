@@ -64,7 +64,7 @@ const LOOKS: Record<ToolClockState, { icon: string; tone: string; word: string }
   running: { icon: "i-material-symbols-progress-activity", tone: "text-primary", word: "agents.status.call_running" },
   completed: { icon: "i-material-symbols-check-circle-outline", tone: "text-success", word: "agents.label.call_done" },
   failed: { icon: "i-material-symbols-error-outline", tone: "text-error", word: "agents.label.call_failed" },
-  "ended-with-turn": { icon: "i-material-symbols-stop-circle-outline", tone: "text-muted", word: "agents.label.clock_turn_ended" },
+  "ended-with-send": { icon: "i-material-symbols-stop-circle-outline", tone: "text-muted", word: "agents.label.clock_send_ended" },
   cut: { icon: "i-material-symbols-stop-circle-outline", tone: "text-muted", word: "agents.label.clock_cut" }
 };
 

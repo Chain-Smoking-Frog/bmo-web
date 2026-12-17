@@ -59,7 +59,7 @@ const job = standIn("JOB", (asked: Asked) => {
 });
 
 const agency = standIn("AGENCY", () =>
-  sse('event: turn.created\ndata: {"id":28,"kind":"turn.created","at":1,"data":{"session":"worker-b","run":"run-a"}}\n\nevent: job.created\ndata: {"id":29,"kind":"job.created","at":2,"data":{"id":8,"roomId":7}}\n\nevent: nodes-moved\ndata: {}\n\nevent: supervisor.changed\ndata: {"id":30,"kind":"supervisor.changed","at":3,"data":{"name":"agent-a"}}\n\n', true)
+  sse('event: session.changed\ndata: {"id":28,"kind":"session.changed","at":1,"data":{"session":"worker-b","run":"run-a","at":1}}\n\nevent: job.created\ndata: {"id":29,"kind":"job.created","at":2,"data":{"id":8,"roomId":7}}\n\nevent: nodes-moved\ndata: {}\n\nevent: supervisor.changed\ndata: {"id":30,"kind":"supervisor.changed","at":3,"data":{"name":"agent-a"}}\n\n', true)
 );
 
 const { relayBotStream, UnitFrameQueue, UNIT_RETRY_MS } = await import("../../../apps/web/server/utils/bot-relay");
@@ -115,7 +115,7 @@ describe("the relay to a tab", () => {
 
     expect(receiver.asked.at(-1)?.path).toBe("/events?after=5&run=receiver-run");
     expect(job.asked.map((one) => one.path)).toEqual(["/events?after=3", "/events?after=4"]);
-    expect(agency.asked.at(-1)?.path).toBe("/events?kinds=turn.created,turn.ended,job.created,job.changed,job.ended,run.created,run.changed,run.stopped,session.created,session.changed,supervisor.changed,role.changed,repository.changed,repository.deleted,slot-request.changed,background-work.created,background-work.ended,account.changed,account-login-notice");
+    expect(agency.asked.at(-1)?.path).toBe("/events?kinds=job.created,job.changed,job.ended,run.created,run.changed,run.stopped,session.created,session.changed,supervisor.changed,role.changed,repository.changed,repository.deleted,slot-request.changed,background-work.created,background-work.ended,account.changed,account-login-notice");
 
     // The receiver's events pass as they came.
     expect(text).toContain('event: run\ndata: {"run":"receiver-run"}\n\n');
@@ -124,8 +124,8 @@ describe("the relay to a tab", () => {
     expect(text).toContain('event: job\ndata: {"id":4,"kind":"item.changed","at":1,"data":{"id":41}}\n\n');
     expect(text).not.toContain("id: 4");
     expect(text).not.toContain(": hello");
-    // The agency's turns and jobs with their kind; a kind the screens read nothing of is left out.
-    expect(text).toContain('event: agency\ndata: {"id":28,"kind":"turn.created","at":1,"data":{"session":"worker-b","run":"run-a"}}\n\n');
+    // The agency's sends and jobs with their kind; a kind the screens read nothing of is left out.
+    expect(text).toContain('event: agency\ndata: {"id":28,"kind":"session.changed","at":1,"data":{"session":"worker-b","run":"run-a","at":1}}\n\n');
     expect(text).toContain('event: agency\ndata: {"id":29,"kind":"job.created","at":2,"data":{"id":8,"roomId":7}}\n\n');
     expect(text).not.toContain("nodes-moved");
   }, 10_000);
@@ -149,7 +149,7 @@ describe("the relay to a tab", () => {
     const text = await readUntil(relayBotStream({ receiver: { after: 0, run: null }, job: { after: 0, run: null } }, aborted, filter), aborted, "supervisor.changed");
     const agencyFrames = text.split("\n\n").filter((frame) => frame.startsWith("event: agency"));
 
-    expect(agencyFrames.map((frame) => JSON.parse(frame.split("data: ")[1]!).kind)).toEqual(["turn.created", "supervisor.changed"]);
+    expect(agencyFrames.map((frame) => JSON.parse(frame.split("data: ")[1]!).kind)).toEqual(["session.changed", "supervisor.changed"]);
   });
 
   test("carries neither bmo-job's nor the agency's events to a reader of some rooms", async () => {

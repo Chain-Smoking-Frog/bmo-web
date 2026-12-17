@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { reservedOf, runDoing, runLogPlace, runsOfAgent, turnsDoing } from "../../../apps/web/app/domain/agent-state";
+import { reservedOf, runDoing, runLogPlace, runsOfAgent, roundsDoing } from "../../../apps/web/app/domain/agent-state";
 import { wording } from "../../../apps/web/shared/wording";
 
 import type { AgentRun } from "../../../apps/web/shared/agent-runs";
@@ -98,15 +98,15 @@ describe("where a working role's agent opens its log", () => {
 });
 
 describe("a supervisor at work", () => {
-  test("is idle with no turn running", () => {
-    expect(turnsDoing(t, [], String)).toBeNull();
+  test("is idle with no round running", () => {
+    expect(roundsDoing(t, [], String)).toBeNull();
   });
 
-  test("names the rooms its turns run in, and opens its log at the earliest turn in that turn's room", () => {
-    const doing = turnsDoing(t, [{ chatId: 7, startedAt: 200 }, { chatId: 3, startedAt: 100 }], (chatId) => `room-${chatId}`)!;
+  test("names the rooms its rounds run in, and opens its log at the earliest round in that round's room", () => {
+    const doing = roundsDoing(t, [{ chatId: 7, startedAt: 200 }, { chatId: 3, startedAt: 100 }], (chatId) => `room-${chatId}`)!;
 
     expect(doing.line).toBe(wording("live.label.answering", { rooms: "room-3, room-7" }));
-    // A turn of a room is no job at work, so it never stands a wait's mark beside it.
+    // A round of a room is no job at work, so it never stands a wait's mark beside it.
     expect(doing.waiting).toBeNull();
     expect(doing.since).toBe(100_000);
     expect(doing.place).toEqual({ at: 100, chat: 3 });

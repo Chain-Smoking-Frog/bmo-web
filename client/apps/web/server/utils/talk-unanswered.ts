@@ -1,6 +1,6 @@
 import { wording } from "#shared/wording";
 
-// Why a turn came back with nothing, by the receiver's code for it.
+// Why a round came back with nothing, by the receiver's code for it.
 const UNANSWERED: Readonly<Record<string, string>> = {
   resting: "documents.message.unanswered_resting",
   limit: "documents.message.unanswered_limit",

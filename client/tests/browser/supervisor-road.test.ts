@@ -8,7 +8,7 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 // A supervisor's road in use (docs/web.md, 「Agent management screen」 and 「Agent screen」): the reader's own agents
 // table stands it on one line, its settings hold the road list and no road field of their own, the new road's field
-// takes an advisor, and a supervisor's screen marks a road that cannot take a turn now. A road on an outside engine
+// takes an advisor, and a supervisor's screen marks a road that cannot take a send now. A road on an outside engine
 // warns where the supervisor runs as the owner's own user, and nowhere else. No call the screen makes names a route of
 // the console's that reads a stand-in. It drives the console tests/support/browser-console.ts stands up; the suite
 // stands up no console, so there it skips.
@@ -177,7 +177,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
     }
   }, 90_000);
 
-  test("is marked on a supervisor's screen while it cannot take a turn now, and not while it can", async () => {
+  test("is marked on a supervisor's screen while it cannot take a send now, and not while it can", async () => {
     const { context, asked } = await signedIn();
 
     try {

@@ -623,7 +623,7 @@ describe("where an item stands is the code the agency answers", () => {
   });
 });
 
-// A job whose turn stands without progress, or that keeps failing the same check over a checkout that did not change,
+// A job whose send stands without progress, or that keeps failing the same check over a checkout that did not change,
 // is said on a line of its own, the sharper telling first (docs/web.md, the TODO panel's section).
 describe("a job that makes no progress", () => {
   const BEGIN = (NOW + 60) * 1_000;
@@ -1788,7 +1788,7 @@ describe("the approval line and the job record of an opened item", () => {
 
 // A waiting row whose work order stopped (docs/web.md, the TODO panel's queue).
 describe("a row whose work order stopped", () => {
-  const stop = (place: { turn: "resume" | "passed" | "held"; why: string } | null) => ({ reason: "the run gave no proper answer", place, failures: 2 });
+  const stop = (place: { state: "resume" | "passed" | "held"; why: string } | null) => ({ reason: "the run gave no proper answer", place, failures: 2 });
 
   test("wears the stopped word in the colour that asks to be looked at", () => {
     const stopped = item(4, { stopped: stop(null) });
@@ -1799,17 +1799,17 @@ describe("a row whose work order stopped", () => {
     expect(stateLabel(wording, item(4, { place: place(4, "working"), stopped: stop(null) }))).toBe(wording("todo.label.state_working"));
   });
 
-  test("says its turn alone on the card, only while it stands at the head of its queue", () => {
-    expect(stoppedLine(wording, item(4, { stopped: stop({ turn: "resume", why: "Job #7 of the worker is still open" }) }))).toBe(wording("todo.label.queue_turn_resume"));
-    expect(stoppedLine(wording, item(4, { stopped: stop({ turn: "held", why: "held" }) }))).toBe(wording("todo.label.queue_turn_held"));
+  test("says its place alone on the card, only while it stands at the head of its queue", () => {
+    expect(stoppedLine(wording, item(4, { stopped: stop({ state: "resume", why: "Job #7 of the worker is still open" }) }))).toBe(wording("todo.label.queue_place_resume"));
+    expect(stoppedLine(wording, item(4, { stopped: stop({ state: "held", why: "held" }) }))).toBe(wording("todo.label.queue_place_held"));
     expect(stoppedLine(wording, item(4, { stopped: stop(null) }))).toBeNull();
     expect(stoppedLine(wording, item(4))).toBeNull();
   });
 
-  test("stands whole in the item's detail: what stopped it, its turn with why, and the failures", () => {
-    expect(stopDetail(wording, item(4, { stopped: stop({ turn: "resume", why: "Job #7 of the worker is still open" }) }))).toEqual({
+  test("stands whole in the item's detail: what stopped it, its place with why, and the failures", () => {
+    expect(stopDetail(wording, item(4, { stopped: stop({ state: "resume", why: "Job #7 of the worker is still open" }) }))).toEqual({
       reason: "the run gave no proper answer",
-      turn: wording("todo.label.queue_turn_resume"),
+      place: wording("todo.label.queue_place_resume"),
       why: "Job #7 of the worker is still open",
       failures: 2
     });
@@ -2022,7 +2022,7 @@ describe("the face a place wears", () => {
     expect(placeFace(code)).toEqual({ label, colour, icon, spins });
   });
 
-  test("tells the two waits before a turn apart from each other and from the work, by mark", () => {
+  test("tells the two waits before a run apart from each other and from the work, by mark", () => {
     const seat = placeFace("waiting-seat");
     const model = placeFace("waiting-model");
     const work = placeFace("working");

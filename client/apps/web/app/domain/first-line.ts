@@ -14,8 +14,8 @@ export interface FirstLineReader {
 }
 
 export function readsFromFirstLine(list: () => Element | null): FirstLineReader {
-  // The row elements themselves: a row that goes and comes back, a running turn standing again for the
-  // next turn, is a new element and new again.
+  // The row elements themselves: a row that goes and comes back, a running round standing again for the
+  // next round, is a new element and new again.
   const read = new WeakSet<Element>();
   const rowsOf = (): HTMLElement[] => [...(list()?.querySelectorAll<HTMLElement>("[data-row]") ?? [])];
 

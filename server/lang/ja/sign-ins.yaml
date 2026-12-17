@@ -6,7 +6,7 @@
 telegram:
   # The API id and hash missing from the environment.
   unconfigured: "まず BMO_TG_API_ID と BMO_TG_API_HASH を環境（.env）に設定してください。my.telegram.org で発行できます。"
-  # The questions asked in turn while signing in.
+  # The questions asked one after another while signing in.
   phone: "電話番号（+8210...）: "
   code: "Telegram で受け取ったコード: "
   password: "2 段階認証のパスワード（なければ Enter）: "

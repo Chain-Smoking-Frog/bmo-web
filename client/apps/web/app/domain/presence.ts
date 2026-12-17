@@ -14,8 +14,8 @@ import type { ComputedRef, Ref, ShallowRef } from "vue";
 // typing」): held by room and by who, dropped each time the stream opens, since what stands is handed again then, and
 // drawn quietly where the room is shown. The presence of the people of the reader's company is held by account as well,
 // as the stream hands it with no room, for the screens that show a person outside a room. The reader's own typing and
-// presence are never drawn for them, and neither is the answerer's mark, whose turn at work already stands where its
-// answer will.
+// presence are never drawn for them, and neither is the answerer's mark, whose working round already stands where
+// its answer will.
 
 /** A presence told in a room. A presence told as unknown or hidden is no entry. */
 export interface PresenceEntry {

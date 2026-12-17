@@ -43,7 +43,7 @@ lines:
   loanword: "{topic} 外来語なので今回はダメだよ。"
   used: "{topic} もう出たよ。"
   manner: "{topic} とどめ単語なので今回はダメだよ。"
-  # What happens in a game: a player joins with {count} in it, a round starts in an {order}, a turn with
+  # What happens in a game: a player joins with {count} in it, a round starts in an {order}, a move with
   # its {limit}, a word taken for its {points}, what a word means, a player out ({by} scoring the 한방 its
   # {points}), and the end with each {place} of the ranking and its {score} and {words}.
   joined: "{name} 参加 ({count}人)"
@@ -52,8 +52,8 @@ lines:
   first_word: "お題: {word}"
   new_word: "新しいお題: {word}"
   meaning: "{word}: {meaning}"
-  turn: "{name} の番: {openings} 始まる単語{limit}"
-  turn_limit: " · {seconds}秒"
+  move: "{name} の番: {openings} 始まる単語{limit}"
+  move_limit: " · {seconds}秒"
   taken: "いいね、{word} (+{points})"
   taken_robot: "{name}: {word} (+{points})"
   timeout: "時間切れ! {name} 脱落。"

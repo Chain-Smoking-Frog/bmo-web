@@ -180,7 +180,7 @@ export interface RosterSession {
   roomTitle: string | null;
   provider: string;
   model: string;
-  // The context its last turn left, tokens against the model's window; none where none is known.
+  // The context its last send left, tokens against the model's window; none where none is known.
   context: { carried: number; window: number } | null;
 }
 

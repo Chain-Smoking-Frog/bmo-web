@@ -19,7 +19,7 @@ no_worker: "{worker}라는 워커가 없습니다."
 # A worker brought back from a node with no path of this machine to work in.
 back_here_path: "이 기기로 돌아올 때는 이 기기의 경로를 --path로 입력해 주세요."
 nothing_to_change: "변경할 내용이 없습니다."
-# The two parts of a turn a gate stands in.
+# The two parts of a round a gate stands in.
 pre_gate: "프리게이트"
 post_gate: "포스트게이트"
 

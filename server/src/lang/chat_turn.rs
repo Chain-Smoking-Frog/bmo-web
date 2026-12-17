@@ -1,8 +1,8 @@
-//! A turn of the chat agent's chat as a person sees it go (`lang/<language>/chat-turn.yaml`).
+//! A round of the chat agent's chat as a person sees it go (`lang/<language>/chat-turn.yaml`).
 
 use serde::Deserialize;
 
-/// The title a round's turn stands under, and a fold's.
+/// The title a round stands under, and a fold's.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChatTurnWords {

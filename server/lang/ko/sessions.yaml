@@ -16,7 +16,7 @@ reasons:
   # The held session's record names no prefix to compare against.
   no_prefix: "세션의 프롬프트 기준 없음"
   # A session the account's safeguard answered on a lesser model, replaced to bring the room back: as a
-  # room's turn heals it, and as the one shared session is told to replace it.
+  # room's round heals it, and as the one shared session is told to replace it.
   downgrade: "강등 감지 · 세션 교체"
   downgrade_forced: "모델 자동 대체 뒤 세션 교체"
 

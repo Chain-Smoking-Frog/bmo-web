@@ -44,7 +44,7 @@ rest:
   outage: "{chat_agent} 머리가 연결이 안 돼... 서버가 말을 안 들어서 잠깐 쉬다 올게."
 
 # A full session folded: the line before it where the session cannot be asked, the line where it did not
-# happen, what the owner hears of a room's fold failing ({room}, {reason}), and why the room's next turn is
+# happen, what the owner hears of a room's fold failing ({room}, {reason}), and why the room's next round is
 # told its memory was replaced.
 fold:
   going: "으으, 머리가 꽉 찼어... 잠깐만 자고 올게."

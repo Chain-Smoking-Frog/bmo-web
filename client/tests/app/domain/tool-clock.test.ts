@@ -173,7 +173,7 @@ describe("a call's clock", () => {
 
     const ended = buildLog([CALL, note(2, 1_062, clock("running", { elapsedMs: 62_000 })), line(3, "end", 1_200, { text: "done" })]);
 
-    expect(ended[0]?.clock).toMatchObject({ state: "ended-with-turn", tookMs: 200_000 });
+    expect(ended[0]?.clock).toMatchObject({ state: "ended-with-send", tookMs: 200_000 });
   });
 
   test("a note the clock did not write stays a line of the log", () => {

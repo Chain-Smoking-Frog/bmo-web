@@ -43,7 +43,7 @@ lines:
   loanword: "{topic} 是外来词，本局不能用。"
   used: "{topic} 已经出过了。"
   manner: "{topic} 是绝杀词，本局不能用。"
-  # What happens in a game: a player joins with {count} in it, a round starts in an {order}, a turn with
+  # What happens in a game: a player joins with {count} in it, a round starts in an {order}, a move with
   # its {limit}, a word taken for its {points}, what a word means, a player out ({by} scoring the 한방 its
   # {points}), and the end with each {place} of the ranking and its {score} and {words}.
   joined: "{name} 加入（{count} 人）"
@@ -52,8 +52,8 @@ lines:
   first_word: "起始词：{word}"
   new_word: "新起始词：{word}"
   meaning: "{word}：{meaning}"
-  turn: "轮到 {name}：以 {openings} 开头{limit}"
-  turn_limit: " · {seconds} 秒"
+  move: "轮到 {name}：以 {openings} 开头{limit}"
+  move_limit: " · {seconds} 秒"
   taken: "好，{word}（+{points}）"
   taken_robot: "{name}：{word}（+{points}）"
   timeout: "时间到！{name} 出局。"

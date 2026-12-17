@@ -14,7 +14,7 @@ function optional(value: unknown, limit: number): string | null {
   return typeof value === "string" && value.trim() !== "" ? value.trim().slice(0, limit) : null;
 }
 
-// One turn of the talk about a document. The document is read here, so the turn carries the version the reader was
+// One message of the talk about a document. The document is read here, so the message carries the version the reader was
 // looking at and the file the agent can open; the passage and its heading come as they selected them. The words
 // are written down at once and the chat agent's answer later, and every tab hears the talk move. Whoever writes the
 // documents section talks, as the console's route scope judges (docs/documents-viewer.md, 「Asking about a passage」).

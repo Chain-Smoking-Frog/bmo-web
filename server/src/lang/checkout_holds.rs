@@ -21,7 +21,7 @@ pub struct Waits {
   pub ended_units: String,
   pub ended_record: String,
   pub ended_records: String,
-  pub own_turns: String,
+  pub own_runs: String,
   pub checking: String,
   pub release: String,
 }

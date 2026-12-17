@@ -1,4 +1,4 @@
-// The supervisors whose owner account is the signed-in reader, by name: the BMOs whose log and turns they read
+// The supervisors whose owner account is the signed-in reader, by name: the BMOs whose log and run figures they read
 // whatever sections they hold (docs/web.md, 「Access」).
 export default defineEventHandler(async (event): Promise<string[]> => {
   const signed = await signedInUser(event);

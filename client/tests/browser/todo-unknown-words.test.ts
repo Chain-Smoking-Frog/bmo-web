@@ -89,7 +89,7 @@ async function open(viewport: (typeof WIDTHS)[number]): Promise<BrowserContext> 
   await context.route(new RegExp(`/api/todos/${ITEM}/reviews$`), (route) => route.fulfill({ json: REVIEWS }));
   await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: RUNS }));
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|talk)$`), (route) =>
-    route.fulfill({ json: route.request().url().includes("/talk") ? { turns: [], answering: false, unanswered: null } : [] })
+    route.fulfill({ json: route.request().url().includes("/talk") ? { messages: [], answering: false, unanswered: null } : [] })
   );
 
   return context;

@@ -3,14 +3,14 @@ causes:
   exit: "The run ended abnormally (exit code {code})"
   signal: "The run was cut off from outside (signal {signal})"
   error_result: "The run went all the way, but an error came back instead of an answer"
-  silent: "The run itself was fine, but when it was its turn to answer it only said it would wait"
+  silent: "The run itself was fine, but when it came time to answer it only said it would wait"
   transport: "Couldn't get a pane to start the run in"
   unknown: "Couldn't tell how the run ended"
 
 account:
   line: "{opening}{room}. {cause}.{said}\n{rest}"
   broke: "{agent}'s run failed"
-  silent: "{subject} couldn't answer this turn"
+  silent: "{subject} couldn't answer this round"
   room: " ({room})"
   said: " What came back: {said}"
   action: "It was last using the {tool} tool{detail}."

@@ -43,7 +43,7 @@ runner:
   # The waits a node's line names: the {seconds} it waited for a free node, and a card other work held.
   node_waited: "等待空闲节点 {seconds} 秒"
   card_queued: "排在被其他任务占用的显卡队列中"
-  # A line that waited its turn on this machine's card, and a full reading that waited behind the summaries.
+  # A line that waited its place on this machine's card, and a full reading that waited behind the summaries.
   queued: "另一条简报正在播报，已排队"
   behind_summaries: "摘要简报优先，已排在其后"
   # What stands where a gate gave no reason.

@@ -1,4 +1,4 @@
-# What a work order holding its checkout says (docs/work-orders.md, 「A stopped work order's turn」 and
+# What a work order holding its checkout says (docs/work-orders.md, 「A stopped work order's place」 and
 # 「Measuring a stage that has not produced a result」): what keeps it waiting to let go, where it stands
 # in its worker's line, what it writes down of the change it leaves behind, and what it says where git
 # refused it; the commit messages it writes that change under are English and stand in the shared policy
@@ -7,7 +7,7 @@
 
 # What a stopped order waits on before it lets its checkout go: an open {job}, a lock with nothing behind
 # it, ended {units} still alive or one {unit} whose run record {id} with its {label} is not closed ({more}
-# such records), its own turns still {live}, or the check run over its {count} changed files for the
+# such records), its own runs still {live}, or the check run over its {count} changed files for the
 # {starts}th time.
 waits:
   open_job: "{worker} 워커의 Job #{job}이 아직 열려 있어요"
@@ -15,17 +15,17 @@ waits:
   ended_units: "{worker} 워커의 끝난 Job 유닛 {units}이 아직 살아 있어요"
   ended_record: "{worker} 워커의 끝난 Job 유닛 {unit}의 실행 기록 {id}({label})이 닫히지 않았어요{more}"
   ended_records: " · 이런 기록이 {count}개예요"
-  own_turns: "멈추기 전 제 턴 {live}이 아직 살아 있어요"
+  own_runs: "멈추기 전 제 실행 {live}이 아직 살아 있어요"
   checking: "제 변경 파일 {count}개로 저장소 검사를 실행하는 중이에요 ({starts}번째 검사)"
-  release: "체크아웃을 놓을 차례를 기다리는 중"
+  release: "체크아웃을 놓을 순서를 기다리는 중"
 
 # Where a stopped order stands in its worker's line, with why and the {failures} counted against it, and
 # the reason the owner's stop gave it ({owner}, {why}).
 place:
-  line: "{turn}: {why}{failures}"
+  line: "{place}: {why}{failures}"
   failures: " · 실패 {failures}번"
-  resume: "재개할 차례"
-  passed: "차례를 넘기는 중"
+  resume: "재개할 순서"
+  passed: "순서를 넘기는 중"
   held: "보류"
   owner_stop: "{owner}가 중지: {why}"
 

@@ -6,7 +6,7 @@ usage: |-
 
   不带参数调用时，列出当前正在运行的内容及其目标。
   目标就是 bmo run list 每行打印的那个词：unit:bmo-search-9、execution:bmo-execution-…、item:623。
-  聊天轮次和门控用 execution，运行器、编辑器和 Job 工作器用 unit，工作指令单用 item 来指定。
+  聊天运行和门控用 execution，运行器、编辑器和 Job 工作器用 unit，工作指令单用 item 来指定。
   协作者不能单独停止，会回复改为指定启动它的那次运行。
   item 需要 --why '<原因>'。条目会因停止而暂缓，并带着该原因保留。原因用韩语填写。
   --all 一次停止当前正在运行的全部目标。
@@ -25,7 +25,7 @@ list:
   unnamed: "没有可停止的运行。有 {count} 个可显示，但还没有可指定的目标。"
   head: "运行 {count} 个"
   left_out: "（已省略 {left} 个没有可指定目标的项）"
-  turn: "对话 · 房间 {chat}"
+  run: "对话 · 房间 {chat}"
   room: "房间 {chat}"
 done:
   confirmed: "已停止：{what}。运行 {runs} 个，已确认结束。"

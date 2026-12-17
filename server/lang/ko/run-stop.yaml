@@ -10,7 +10,7 @@ usage: |-
 
   인자 없이 부르면 지금 실행 중인 것을 대상과 함께 내놓는다.
   대상은 bmo run list 가 줄마다 찍는 그 말이다: unit:bmo-search-9, execution:bmo-execution-…, item:623.
-  채팅 턴과 게이트는 execution, 러너·에디터·Job 워커는 unit, 작업 지시서는 item 으로 가리킨다.
+  채팅 실행과 게이트는 execution, 러너·에디터·Job 워커는 unit, 작업 지시서는 item 으로 가리킨다.
   코워커는 따로 중지하지 못하고, 띄운 실행을 대신 가리키라고 답한다.
   item 에는 --why '<사유>' 이 필요하다. 항목이 중지로 보류되며 그 사유를 달고 선다. 사유는 한국어로 적는다.
   --all 은 지금 실행 중인 대상 전부를 한 번에 멈춘다.
@@ -40,7 +40,7 @@ list:
   unnamed: "중지할 수 있는 실행이 없습니다. 그릴 것은 {count}개 있지만 아직 가리킬 대상이 없습니다."
   head: "실행 {count}개"
   left_out: " (가리킬 대상이 없는 것 {left}개는 빠졌습니다)"
-  turn: "대화 · 방 {chat}"
+  run: "대화 · 방 {chat}"
   room: "방 {chat}"
 
 # What one stop came to, {what} its target and {runs} the runs it reached: confirmed ended, or only asked.

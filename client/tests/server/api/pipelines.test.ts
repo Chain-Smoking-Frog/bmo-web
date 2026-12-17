@@ -169,7 +169,7 @@ describe("where a sentence of the agency points in a draft", () => {
     ["pipeline AHAS Dev has review implementation-review, which not one edge leads into", { nodes: ["implementation-review"], edges: [] }],
     ["pipeline AHAS Dev has review implementation-review with no fail edge back to node implementation, the one it reviews", { nodes: ["implementation", "implementation-review"], edges: [] }],
     ["pipeline AHAS Dev has review implementation-review standing aside with an edge implementation-review -> verification that is no pass edge, the only kind that leaves it", { nodes: ["implementation-review", "verification"], edges: ["implementation-review>pass>verification"] }],
-    ["pipeline AHAS Dev has join merge naming an agent, and a join runs no turn", { nodes: ["merge"], edges: [] }],
+    ["pipeline AHAS Dev has join merge naming an agent, and a join runs no round", { nodes: ["merge"], edges: [] }],
     ["pipeline AHAS Dev has node scout declaring an agent with no model", { nodes: ["scout"], edges: [] }],
     ["pipeline AHAS Dev has branches meeting at node merge, which is no join", { nodes: ["merge"], edges: [] }],
     ["pipeline AHAS Dev forks at node scout straight into join merge", { nodes: ["scout", "merge"], edges: [] }],

@@ -42,8 +42,8 @@ export type WaitTarget = { kind: "unit"; name: string } | { kind: "pid"; pid: nu
 
 /** A stopped work order's place in its worker's queue. */
 export interface WorkQueuePlace {
-  // Its turn to be resumed, a turn it is passing to what stands behind it, or set aside.
-  turn: "resume" | "passed" | "held";
+  // Its place to be resumed, a place it is passing to what stands behind it, or set aside.
+  state: "resume" | "passed" | "held";
   // Why it has not been resumed yet, in the judgement's own words.
   why: string;
 }
@@ -73,7 +73,7 @@ export interface ItemRuns {
   // Every job that carried it, newest first, each a line whose log opens at the job.
   jobs: ItemJob[];
   // What the runs of the item's jobs say of each stage of its plan (the agency's `docs/api.md`, 「runs」): the
-  // figures per numbered stage, the whole over every run, and the turn going now. Null where the ledger was not
+  // figures per numbered stage, the whole over every run, and the send going now. Null where the ledger was not
   // read or nothing ran; numbered stages stay empty where the agency answers no stage on its runs, which is what
   // an older agency leaves the stage lines without.
   figures: ItemFigures | null;
@@ -96,14 +96,14 @@ export interface StageFiguresAt {
   figures: StageFigures;
 }
 
-// The runs that name no stage, a turn run before the agency stamped stages among them: how many, and what they
+// The runs that name no stage, a send run before the agency stamped stages among them: how many, and what they
 // worked, which the whole counts and no stage does.
 export interface UnstagedFigures {
   runs: number;
   figures: StageFigures;
 }
 
-// The whole of an item's work as its runs report it, and where a turn stands going.
+// The whole of an item's work as its runs report it, and where a send stands going.
 export interface ItemFigures {
   // Numbered stages, in the plan's order; empty where no run named a stage.
   stages: StageFiguresAt[];
@@ -113,7 +113,7 @@ export interface ItemFigures {
   // What of the whole the runs naming no stage hold; null where every run named one, so the stages add up to it.
   unstaged: UnstagedFigures | null;
   // When the reading was made, in epoch seconds: the run going now holds no figures until it ends, so a screen
-  // counts its seconds on from here. Null where no turn is going; its stage is null where the agency answers no
+  // counts its seconds on from here. Null where no send is going; its stage is null where the agency answers no
   // stage on its runs, which is where the seconds go to the whole but to no stage line.
   running: { stage: number | null; from: number } | null;
   readAt: number;
@@ -158,11 +158,11 @@ export const agentProviderNames = ["claude-code", "codex", "openrouter", "regist
 
 export type AgentProviderName = (typeof agentProviderNames)[number];
 
-/** What a turn's record says it wrote: a note, a memory, a rule, a TODO row or a watch. */
-export type TurnRecordKind = "note" | "memory" | "rule" | "todo-add" | "todo-append" | "watch";
+/** What a run's record says it wrote: a note, a memory, a rule, a TODO row or a watch. */
+export type RunRecordKind = "note" | "memory" | "rule" | "todo-add" | "todo-append" | "watch";
 
-export interface TurnRecord {
-  kind: TurnRecordKind;
+export interface RunRecord {
+  kind: RunRecordKind;
   // What was written, as the call handed it over. Empty where the call carried it some way the reading
   // does not follow.
   text: string;
@@ -485,9 +485,9 @@ export interface ArchivedMessage {
   // How the round's instruction pipeline made its answer, on that same last message: a summary of the round's log,
   // read with the page.
   drafts?: DraftSummary | null;
-  // Where what the turn did is kept, on that same last message: the room opens it from here and
+  // Where what the round did is kept, on that same last message: the room opens it from here and
   // the lines themselves are read out of the log when it does.
-  actions?: TurnActionsRef | null;
+  actions?: RunActionsRef | null;
   // The voice briefing that speaks this line, where one was asked for it.
   briefing?: MessageBriefing | null;
   // On a voice briefing that speaks a line standing in the room, that line: the room stands the
@@ -592,23 +592,23 @@ export interface BriefingReading {
   briefingId: number | null;
 }
 
-// A finished turn's own actions, as a message points at them: the agent whose log holds the run,
+// A finished round's own actions, as a message points at them: the agent whose log holds the run,
 // the run its lines stand under, and how many documents it was handed and calls it made — enough for
 // the room to stand a chip for each without reading a single line of the log — beside what the
 // round wrote down, which is carried whole.
-export interface TurnActionsRef {
+export interface RunActionsRef {
   agent: string;
-  // Every run of the round by the name its log lines are kept under: its own turn, then each turn its instruction
+  // Every run of the round by the name its log lines are kept under: its own send, then each send its instruction
   // pipeline asked the same session.
   runs: string[];
   documents: number;
-  // The reference documents the turn went on holding from earlier in its session, which went as a
+  // The reference documents the send went on holding from earlier in its session, which went as a
   // one-line mark: listed with the rest, but not counted among what it was handed.
   held: number;
   tools: number;
   // The calls among them that read from the brain.
   brain: number;
-  records: TurnRecord[];
+  records: RunRecord[];
 }
 
 // What a run, or a set of runs, reported spending: each kind added over the runs that reported
@@ -627,7 +627,7 @@ export interface SpendFigure {
 // themselves in the order they ran; and how full the answering session's context window stood once
 // the last of its runs that reported it ended, as a share of it, or null where none did.
 export interface RoundSpend extends SpendFigure {
-  roads: TurnRoad[];
+  roads: RunRoad[];
   context: number | null;
   // The tokens the session's context held as the last of the round's runs that reported it closed: what each
   // request carried in again, so the cache read over it says how many requests the round made. Absent or null
@@ -637,7 +637,7 @@ export interface RoundSpend extends SpendFigure {
 
 /**
  * One road a gate run walked on its way to a verdict: the provider and model it asked, how that
- * road ended, and how long it held the turn. A stage that asked the local model, waited out its share and
+ * road ended, and how long it held the round. A stage that asked the local model, waited out its share and
  * was answered by the Claude line carries two of these, in the order they were walked.
  */
 export interface JudgementRoad {
@@ -651,9 +651,9 @@ export interface JudgementRoad {
   tokens?: TokenSplit | null;
 }
 
-// One run a chat turn made, the turn's own included: which stage it was, the road it took and what
+// One run a chat round made, the round's own included: which stage it was, the road it took and what
 // it spent.
-export interface TurnRoad extends JudgementRoad {
+export interface RunRoad extends JudgementRoad {
   stage: string;
 }
 
@@ -692,7 +692,7 @@ export interface JudgementLine {
 
 // One quiet instruction a round settled, without its text (docs/web.md, the room screen's judgements). Its sort is the
 // word its producer named it by, and none where it named none.
-export interface TurnInstruction {
+export interface RoundInstruction {
   id: number;
   sort: string | null;
   summary: string;
@@ -712,7 +712,7 @@ export interface GateOfferRecord {
 }
 
 // How many candidates each of a gate's rules kept, as the gate's offers record counts them: by an item number the
-// turn named, by a keyword, by a word, by a person and by recency.
+// round named, by a keyword, by a word, by a person and by recency.
 export interface KeptCounts {
   item: number;
   keyword: number;
@@ -724,7 +724,7 @@ export interface KeptCounts {
 // What one round settled and was offered: its quiet instructions as the receiver reads them, and its offers
 // record as the gate hands it with each of the round's verdicts.
 export interface RoundOpening {
-  instructions: TurnInstruction[];
+  instructions: RoundInstruction[];
   offers: GateOfferRecord[];
 }
 
@@ -800,7 +800,7 @@ export interface WaitingCommit {
 }
 
 // One thing a job's own wait stands on: a round of background work its program left running, or a shell command its
-// turn holds open. `kind` is the agency's word for what it is (`subagent`, `workflow`, `shell` and the rest of the
+// send holds open. `kind` is the agency's word for what it is (`subagent`, `workflow`, `shell` and the rest of the
 // kinds it writes down), `description` the words the program launched it with and `command` the command line itself,
 // each the machine's own text rather than anybody's UI words. `since` is when it began, in epoch milliseconds;
 // `lastWroteAt` when its log last grew, `passed` and `failed` how far its runner says it has come — each null where
@@ -820,7 +820,7 @@ export interface JobWaitItem {
 // states」): the kind of wait under `for`, the moment it began under `since`, the kind's own value under the key that
 // names it, and each thing it stands on under `waits`. Every key stands in every answer, null or empty where the kind
 // names nothing beside it, so a screen reads one shape of every wait. `resting` is told for the two kinds read of the
-// machine's turn: `true` while its round rests on work its program left behind, `false` while its turn itself holds
+// machine's send: `true` while its round rests on work its program left behind, `false` while its send itself holds
 // commands open. A short shell command is answered no wait at all: the agency tells one only once the oldest of them
 // has stood as long as its `command_wait_seconds` asks.
 export type JobWaitKind =
@@ -851,18 +851,18 @@ export interface JobWait {
   // The check a `review` wait stands at, the report being before its orderer for it, and the orderer it stands before.
   check: string | null;
   orderer: string | null;
-  // The turn a `review` wait with no check owes of its own, `close` or `live`.
+  // The send a `review` wait with no check owes of its own, `close` or `live`.
   owes: "close" | "live" | null;
   waits: JobWaitItem[];
 }
 
-// A job whose turn has made no progress for the stall span while it still works: `since` is the moment the span began,
+// A job whose send has made no progress for the stall span while it still works: `since` is the moment the span began,
 // in epoch milliseconds (the agency's `docs/api.md`, 「item states」).
 export interface JobStalled {
   since: number;
 }
 
-// A job whose turn keeps running the same check over a checkout that did not change, and keeps failing it: the command,
+// A job whose send keeps running the same check over a checkout that did not change, and keeps failing it: the command,
 // how many runs failed that way, how many cases the last run failed where it said, the moment the first of them ended
 // and the moment the checkout last changed, each in epoch milliseconds.
 export interface JobLooping {
@@ -945,7 +945,7 @@ export interface ItemPlace {
   // item. The same answer `GET /jobs` gives beside the job, so a row, an item's page and an agent's row say one wait in
   // one way (`#shared/job-wait`).
   jobWaiting: JobWait | null;
-  // Whether the job's turn stands without progress, and whether it keeps failing the same check over a checkout that
+  // Whether the job's send stands without progress, and whether it keeps failing the same check over a checkout that
   // did not change; each null where the mark does not stand.
   jobStalled: JobStalled | null;
   jobLooping: JobLooping | null;
@@ -1217,7 +1217,7 @@ export interface JobQuestion {
   // The item the asking job is a run of, or 0 for a question asked with no item. A question is read back with its item
   // afterwards.
   todoId: number;
-  // Who asked: the name the asking run gave, which its talk turns carry too.
+  // Who asked: the name the asking run gave, which its talk messages carry too.
   asker: string;
   // The person the question is put to, where it names the account whose person answers it: that account's name, null
   // where the account service does not name it; null where the question names no account.
@@ -1252,7 +1252,7 @@ export interface JobQuestion {
 // units of their own, and the bot asks the unit whether the run is still there.
 /**
  * What a stop is aimed at, as every row of the picture names it (the agency's `docs/agent-control.md`
- * 「Stopping」). The kind decides the reach: a chat turn and a gate stand in the bot's own host and
+ * 「Stopping」). The kind decides the reach: a chat round and a gate stand in the bot's own host and
  * are named by their execution, a runner, an editor and a job worker by their unit, and a work
  * order by its item.
  */
@@ -1315,45 +1315,45 @@ export interface ChatCompaction {
   since: number;
 }
 
-// What a turn was handed to read: the room's own messages, and the quiet instructions put in
+// What a round was handed to read: the room's own messages, and the quiet instructions put in
 // front of them. A figure the bot did not supply is not made up from anything else on screen.
-export interface TurnReceived {
+export interface RoundReceived {
   messages: number;
   instructions: number;
 }
 
 // A chat answering a round right now. Like a fold it opens no row and writes no ending, so the
 // bot's own picture is the only place it can be read while it is going on — which is what lets a
-// screen that arrives in the middle of a turn, or comes back from a dropped stream, show it.
-// Who answers a turn, as the receiver names it on every event of the turn and on the turn its picture holds: the
+// screen that arrives in the middle of a round, or comes back from a dropped stream, show it.
+// Who answers a round, as the receiver names it on every event of the round and on the round its picture holds: the
 // number the agent's words stand under in the room, or null where the room gives it none, and the agent's
-// registration name, which tells the default answerer's turn from another supervisor's and is never shown as it is.
-export interface TurnSpeaker {
+// registration name, which tells the default answerer's round from another supervisor's and is never shown as it is.
+export interface RoundSpeaker {
   id: number | null;
   name: string;
 }
 
-export interface ChatTurn extends TurnReceived {
+export interface ChatRound extends RoundReceived {
   chatId: number;
   since: number;
   // The newest message the round carries, which it reads last and which its gates and answer judge;
   // null for a round carrying none, absent from a bot that does not say.
   messageId?: ExactMessageId | null;
-  // Whose turn it is, so a room two agents answer holds a turn of each at once; null where the room gives none.
-  speaker?: TurnSpeaker | null;
-  // The Job the turn waits on for its engine, while it waits; null or absent once it runs.
+  // Whose round it is, so a room two agents answer holds a round of each at once; null where the room gives none.
+  speaker?: RoundSpeaker | null;
+  // The Job the round waits on for its engine, while it waits; null or absent once it runs.
   waiting?: EngineHold | null;
-  // The chat agent answering stands in no unit, so its stop is named by the execution the turn's run opened.
+  // The chat agent answering stands in no unit, so its stop is named by the execution the round's run opened.
   stop?: StopTarget | null;
 }
 
-// The Job a turn waits on: its number, and the item it is a run of, where it is one.
+// The Job a round waits on: its number, and the item it is a run of, where it is one.
 export interface EngineHold {
   jobId: number;
   todoId: number | null;
 }
 
-// A message the bot has put into its room's queue for the chat agent which no turn of its has taken yet, the
+// A message the bot has put into its room's queue for the chat agent which no round of its has taken yet, the
 // newest of each room alone; it is waiting to be judged.
 export interface QueuedMessage {
   chatId: number;
@@ -1367,7 +1367,7 @@ export interface LiveSnapshot {
   // (docs/boundary.md, 「Gaps the console meets」).
   runs?: LiveRun[];
   compacting: ChatCompaction[];
-  turns: ChatTurn[];
+  rounds: ChatRound[];
   // Absent from a bot that does not say.
   queued?: QueuedMessage[];
 }
@@ -1380,7 +1380,7 @@ export type BotEventType =
   | "sent"
   | "skipped"
   | "run-failed"
-  // The round's turn was cut before it ended, by the agency's restart or the rest, and the room's next round
+  // The round's send was cut before it ended, by the agency's restart or the rest, and the room's next round
   // carries its work on: nothing broke, and nothing is finished either.
   | "run-cut"
   // The round ended because somebody stopped the run: nothing failed and nothing is reported as a
@@ -1390,14 +1390,14 @@ export type BotEventType =
   // nothing failed.
   | "waited"
   | "live"
-  // What the session's own turn is doing right now, as its stream says it.
+  // What the session's own send is doing right now, as its stream says it.
   | "run-progress"
-  // A turn of the round's instruction pipeline started or ended, or the pipeline did, as the receiver's round log
+  // A round of the instruction pipeline started or ended, or the pipeline did, as the receiver's round log
   // wrote it (the receiver's docs/instruction.md, 「The round log」).
   | "draft"
   // The TODO changed. What it holds now is read from the archive, so the event says only that.
   | "todo"
-  // The talk about one item moved: the owner said something, or the chat agent's turn on it ended.
+  // The talk about one item moved: the owner said something, or the chat agent's answer on it ended.
   | "todo-talk"
   // The talk about one document in the document viewer moved, the same way.
   | "document-talk"
@@ -1439,9 +1439,6 @@ export type BotEventType =
   // A room was given another number and is the room under that number now. It names the number the room was under;
   // where the room is now is asked of the server, which answers whoever reads it there.
   | "room-moved"
-  // An agent's turn went out or ended, as the agency publishes it: any agent's, a worker's among them, which
-  // the receiver's turns say nothing of.
-  | "agency-turn"
   // One of an agent's runs or sessions began, moved or stopped, as the agency publishes it: what a log and a
   // stepper of that agent read again on.
   | "agency-run"
@@ -1514,11 +1511,11 @@ export interface AccountPresenceEvent {
   lastSeenAt: number | null;
 }
 
-// The ways a turn ends: the bot answered, it held its peace, its run failed, its run was cut to be carried on,
-// somebody stopped it, or it did nothing but wait for the rest of what someone is typing. Whatever a turn moves — a
+// The ways a round ends: the bot answered, it held its peace, its run failed, its run was cut to be carried on,
+// somebody stopped it, or it did nothing but wait for the rest of what someone is typing. Whatever a round moves — a
 // session's context, a usage window, the archive of a room — stands still again by the time one
 // arrives.
-export const TURN_ENDED: readonly BotEventType[] = ["sent", "skipped", "run-failed", "run-cut", "run-stopped", "waited"];
+export const ROUND_ENDED: readonly BotEventType[] = ["sent", "skipped", "run-failed", "run-cut", "run-stopped", "waited"];
 
 // What a listener needs of a briefing beyond the message it went out as.
 export interface BriefingNews {
@@ -1550,12 +1547,12 @@ interface BotEventFields {
   lines?: JudgementLine[];
   // A live event belongs to no room and carries the whole picture rather than a change to it.
   live?: LiveSnapshot;
-  // A run-started event alone: what the turn was handed, as it stood when the round opened.
-  received?: TurnReceived;
-  // A turn's events: who is answering, so each speaker's ending closes that speaker's turn and not another one
-  // going in the same room. Null on an event that is no turn's, or of a room no turn has begun in.
-  speaker?: TurnSpeaker | null;
-  // A run-progress event alone: where the turn is and what its stream has counted so far.
+  // A run-started event alone: what the round was handed, as it stood when the round opened.
+  received?: RoundReceived;
+  // A round's events: who is answering, so each speaker's ending closes that speaker's round and not another one
+  // going in the same room. Null on an event that is no round's, or of a room no round has begun in.
+  speaker?: RoundSpeaker | null;
+  // A run-progress event alone: where the round is and what its stream has counted so far.
   progress?: RunProgress;
   // A sent event and a draft event: the round the answer went out in, which every message of that answer names.
   round?: string;
@@ -1565,8 +1562,8 @@ interface BotEventFields {
   question?: string;
   kind?: string;
   outcome?: string;
-  // A draft event of kind `start` alone: how many turns of its sort the pipeline asks, the one it tells being `number`
-  // of them, and what it carries: `message` for the message turn, `system` for a system instruction.
+  // A draft event of kind `start` alone: how many rounds of its sort the pipeline asks, the one it tells being `number`
+  // of them, and what it carries: `message` for the message round, `system` for a system instruction.
   count?: number;
   input?: string;
   // A briefing event alone.
@@ -1621,27 +1618,18 @@ export type BotEvent = BotEventFields & ({
   document?: never;
   review?: never;
 } | {
-  type: "agency-turn";
-  // Whether the turn went out or ended, the session it is a turn of and the run it went out as.
-  phase: "started" | "ended";
-  session: string;
-  run: string;
-  todoId?: never;
-  document?: never;
-  review?: never;
-} | {
-  type: Exclude<BotEventType, "todo" | "worker-run" | "todo-talk" | "document-talk" | "document-translation" | "code-review-talk" | "code-review" | "agency-turn" | "agency-run" | "voice-briefing" | "voice-briefings-stopped">;
+  type: Exclude<BotEventType, "todo" | "worker-run" | "todo-talk" | "document-talk" | "document-translation" | "code-review-talk" | "code-review" | "agency-run" | "voice-briefing" | "voice-briefings-stopped">;
   todoId?: never;
   document?: never;
   review?: never;
 });
 
-// What a running turn says of itself. Only what the stream actually carries: the output count
+// What a running round says of itself. Only what the stream actually carries: the output count
 // is absent because the stream's own is a placeholder until the run ends.
-// One thing a running turn has done, as the bot publishes it: what it was handed before it began,
+// One thing a running round has done, as the bot publishes it: what it was handed before it began,
 // and each tool it has called since. The kind and the name are the log line's own, so the room's
 // block reads them with the same look the agent's own page reads a line with.
-export interface TurnAction {
+export interface RunAction {
   kind: "context" | "tool";
   name: string | null;
   // How a call shows its tool, where the log line it was read off says it; a call read off the bot's live
@@ -1653,8 +1641,8 @@ export interface TurnAction {
   state: "succeeded" | "failed" | AgentLogContextState | null;
 }
 
-// A line a running turn wrote and then went on working, shown as its words in progress: the words, run into one
-// line and redacted by the bot, and how many actions the turn had made, those dropped counted, when the call it led
+// A line a running round wrote and then went on working, shown as its words in progress: the words, run into one
+// line and redacted by the bot, and how many actions the round had made, those dropped counted, when the call it led
 // to was made.
 export interface SaidLine {
   text: string;
@@ -1669,21 +1657,21 @@ export interface RunProgress {
   cacheReadTokens: number | null;
   // The message the last request answered with.
   requestId: string | null;
-  // What the turn's requests have reported so far, each added once; null before the first.
+  // What the round's requests have reported so far, each added once; null before the first.
   spent: { inputTokens: number; cacheReadTokens: number; cacheWriteTokens: number } | null;
-  // An estimate, from their length, of the tokens the turn's answer and tool calls have taken.
+  // An estimate, from their length, of the tokens the round's answer and tool calls have taken.
   writtenTokens: number | null;
-  // What the turn has done so far, oldest first and bounded, with how many fell off the front.
-  actions: TurnAction[];
+  // What the round has done so far, oldest first and bounded, with how many fell off the front.
+  actions: RunAction[];
   droppedActions: number;
   droppedContext: number;
-  // The turn's last few progress lines, oldest first; a bot that tells none leaves it out.
+  // The round's last few progress lines, oldest first; a bot that tells none leaves it out.
   said?: SaidLine[];
-  // The last thinking block the turn's run wrote, redacted and cut by the bot, on a turn whose picture carries one.
+  // The last thinking block the round's run wrote, redacted and cut by the bot, on a round whose picture carries one.
   thinking?: string | null;
-  // The Job the turn waits on, in the waiting phase alone.
+  // The Job the round waits on, in the waiting phase alone.
   waitingFor?: EngineHold | null;
-  // What the agency holds the turn's program back for, as its own reason code (`server-concurrency` among them), in
+  // What the agency holds the round's program back for, as its own reason code (`server-concurrency` among them), in
   // whatever the phase, since the program may already be at work; null or absent where nothing holds it.
   waitingOn?: string | null;
 }
@@ -1819,10 +1807,10 @@ export interface ProfileAsk {
 }
 
 // The sorts of thing a `context` line carries, as its name: which of the things put in front of a
-// turn before it ran this one was. The writer settles it — a picker's library and a standing entry
+// send before it ran this one was. The writer settles it — a picker's library and a standing entry
 // each answer for their own — and a sort this list does not know still reads as what it is.
 // What a line says became of what it records, in the writer's own words.
-// How a reference document went in, on its `context` line: its full text with that turn, or a
+// How a reference document went in, on its `context` line: its full text with that send, or a
 // one-line mark for a version the session already held.
 export type AgentLogContextState = "attached" | "held";
 
@@ -1869,12 +1857,12 @@ export type AgentMode = AgentProviderName;
 
 // The agency screens' shapes, as the agency, bmo-job and the receiver answer them (each one's `docs/api.md` or `docs/boundary-api.md`).
 
-// What one run of an agent spent, named by the run its log lines are kept under. A turn of the chat agent's
+// What one run of an agent spent, named by the run its log lines are kept under. A send of the chat agent's
 // chat carries its whole round — the roads of every run of it and their sum — and any other run
 // carries its own reading with no roads. A run nothing was recorded for has no spend.
-export interface TurnFigures {
+export interface RunFigures {
   run: string;
-  roads: TurnRoad[];
+  roads: RunRoad[];
   spend: SpendFigure | null;
 }
 
@@ -1885,7 +1873,7 @@ export type AgentAxis = "supervisor" | "role" | "repository";
 // One run a role's slot is let in for now, as the agency's `GET /slots` answers it: the path it works at, the
 // provider and model it went out on, the source that asked for it, since when it holds the slot, in epoch
 // milliseconds, the role session it is bound to, the run its binding names — for a slot on a role session, the run of
-// that session's turn while one runs —, the job whose run it is, and the line naming its work. A field the answer
+// that session's send while one runs —, the job whose run it is, and the line naming its work. A field the answer
 // does not carry stands as none.
 export interface RoleSlotRun {
   role: string;
@@ -1930,9 +1918,9 @@ export interface AgentSummary {
   // The mark the agency answers for a supervisor and a repository; null where it answers none.
   icon: string | null;
   // How a supervisor's session is carried (the agency's docs/supervisors.md): one session across its rooms or one in
-  // each, its window's turns or its settings' pieces, and whether it answers every room that names nobody.
+  // each, its window's rounds or its settings' pieces, and whether it answers every room that names nobody.
   sessionScope: "agent" | "room" | null;
-  turnShape: "window" | "pieces" | null;
+  promptShape: "window" | "pieces" | null;
   defaultAnswerer: boolean;
   // A supervisor's road, or the provider a role's next run goes out on with the model and effort its roads name there,
   // and why a role's runs wait; each null where the agency names none.
@@ -1972,7 +1960,7 @@ export interface JobLine {
   // One entry a model, read off the usage rows of a finished job and off the session record of a
   // running one. Empty where neither has anything to say.
   models: Array<TokenSplit & { model: string }>;
-  // What the job's turn spent, every model's together: the agency's own figure once the job has ended, and while it
+  // What the job's send spent, every model's together: the agency's own figure once the job has ended, and while it
   // runs what its run's requests have reported so far. Null where nothing has been reported.
   spent: TokenSplit | null;
 }
@@ -2132,13 +2120,13 @@ export interface AgentList {
   jobLine?: string | null;
   // The gate order is the gate unit's; null while no unit answers it.
   gateOrder: GatePartView[] | null;
-  // The registration name of the receiver's default answerer, whose turns are the chat agent's; null where the
+  // The registration name of the receiver's default answerer, whose rounds are the chat agent's; null where the
   // receiver did not say.
   defaultAnswerer: string | null;
 }
 
 // The kinds of line an agent's log holds, in the words the writer stores. A `context` line is
-// what a turn was handed before it ran, and its name says which sort of thing that was.
+// what a send was handed before it ran, and its name says which sort of thing that was.
 export type AgentLogKind =
   | "start"
   | "thinking"
@@ -2149,7 +2137,7 @@ export type AgentLogKind =
   | "context"
   | "note"
   | "end"
-  // A pane program's record of what its turn is doing — the phase, a call starting or settling, the usage, how full
+  // A pane program's record of what its send is doing — the phase, a call starting or settling, the usage, how full
   // the session stands — and the answer it gave (the agency's docs/run-records.md, 「Agent log」).
   | "progress"
   | "answer";
@@ -2196,7 +2184,7 @@ export interface AgentLogLine {
   // Files a shell command changed that the provider counted but did not record.
   patchesMore: number;
   // What the agency's call clock said of a tool call, on a note it wrote; absent or null on every other line (the
-  // agency's `docs/agent-control.md`, 「A job turn's tool calls are held to a clock」).
+  // agency's `docs/agent-control.md`, 「A run's tool calls are held to a clock」).
   clock?: AgentLogClock | null;
   // The move of a job's review a note records, as the fields the agency kept on it (its `docs/job-review.md`, 「The
   // record」); absent or null on every other line.
@@ -2231,7 +2219,7 @@ export interface AgentLogClock {
   keptMs: number | null;
   why: string | null;
   cut: "no-progress" | "no-process" | "supervisor" | "stop" | null;
-  outcome: "completed" | "failed" | "ended-with-turn" | null;
+  outcome: "completed" | "failed" | "ended-with-send" | null;
 }
 
 // One run of changed lines as the provider recorded it: where it starts and how long it is on
@@ -2258,8 +2246,8 @@ export interface AgentLogPatch {
   tooLarge: boolean;
 }
 
-// The seat one stage's own turn took, as the job's review answers it (the agency's `docs/job-review.md`,
-// 「Stages」): what it runs as, and what it settled on once its turn opened. Every field is null where the answer
+// The seat one stage's own send took, as the job's review answers it (the agency's `docs/job-review.md`,
+// 「Stages」): what it runs as, and what it settled on once its send opened. Every field is null where the answer
 // names none, which is what an agency that answers no per-stage seat leaves every stage with.
 export interface JobStageSeat {
   // The kind of stage it is — `investigation`, `implementation` or `verification` — as the agency's plan names it.
@@ -2268,7 +2256,7 @@ export interface JobStageSeat {
   agent: string | null;
   provider: string | null;
   model: string | null;
-  // Whether its turn has settled a seat yet; false for a stage the job has not reached.
+  // Whether its send has settled a seat yet; false for a stage the job has not reached.
   taken: boolean;
   // The part it works where the work was divided into parts, its place among them counted from 1, and how many
   // there are; each null where it works no part.
@@ -2277,17 +2265,17 @@ export interface JobStageSeat {
   parts: number | null;
 }
 
-// What a stage's turn last reported, off the item's review: its words, who wrote them and when, in epoch seconds.
+// What a stage's send last reported, off the item's review: its words, who wrote them and when, in epoch seconds.
 export interface JobStageReport {
   body: string;
   actor: string;
   at: number;
 }
 
-// Where one stage of a job stands: over and done, its turn going or its report under review, or not come to yet.
+// Where one stage of a job stands: over and done, its send going or its report under review, or not come to yet.
 export type JobStageState = "done" | "running" | "waiting";
 
-// One stage of a job's plan, as the console server folds the job's own review, the runs its turns left on the
+// One stage of a job's plan, as the console server folds the job's own review, the runs its sends left on the
 // ledger and its item's review into it, for the job modal's stage list (docs/web.md, 「Where the log comes
 // from」).
 export interface JobStage {
@@ -2297,7 +2285,7 @@ export interface JobStage {
   label: string | null;
   seat: JobStageSeat | null;
   state: JobStageState;
-  // What its turns took, in seconds, summed over the ledger's spans and counted to the reading while one runs;
+  // What its runs took, in seconds, summed over the ledger's spans and counted to the reading while one runs;
   // null where neither the ledger nor the review says how long it stood.
   seconds: number | null;
   // How many times its work was sent back, counted from the item's review.
@@ -2503,12 +2491,12 @@ export type NodeState = (typeof NODE_STATES)[number];
 // How a state reads at a glance: reached, not reached, or not yet asked.
 export type NodeTone = "good" | "bad" | "unknown";
 
-// What a gate order is: where each gate stands against a chat turn (`the gate unit's docs/gates.md`). The pre-gate
-// and post-gate parts are steps in the order a turn passes them, a step holding the gates the turn
-// starts together; the off-turn part is the gates that run outside any turn. Which gates there are
+// What a gate order is: where each gate stands against a chat round (`the gate unit's docs/gates.md`). The pre-gate
+// and post-gate parts are steps in the order a round passes them, a step holding the gates the round
+// starts together; the apart part is the gates that run outside any round. Which gates there are
 // and where each stands is the deployment's own order, handed to whatever reads it.
 
-// What a step of the gate order may run under, where it runs in some turns only: the turn replaces
+// What a step of the gate order may run under, where it runs in some rounds only: the round replaces
 // the agent's session, or the room's dialect folds its answers (`the gate unit's docs/chat-providers.md`).
 export const gateConditions = ["fresh-session", "folding-dialect"] as const;
 
@@ -2536,9 +2524,9 @@ export interface GateStepView {
 
 export interface GatePartView {
   part: GatePart;
-  // Whether the steps are a turn's order. The off-turn part's are not: each of its gates is a step of
+  // Whether the steps are a round's order. The apart part's are not: each of its gates is a step of
   // its own, in the order the part lists them.
-  inTurn: boolean;
+  inRound: boolean;
   steps: GateStepView[];
 }
 
@@ -2702,10 +2690,10 @@ export interface QuestionPauseResult {
   dueAt: number | null;
 }
 
-// One turn of the talk over a job's question (docs/web.md, 「Talking a question over」): the question's replies
+// One message of the talk over a job's question (docs/web.md, 「Talking a question over」): the question's replies
 // that settle nothing, the asker's own and everyone else's, in the order they were said. Its moment is in
 // milliseconds.
-export interface QuestionTalkTurn {
+export interface QuestionTalkMessage {
   id: number;
   // Whether the job that asked said it; everyone else is a person talking to it.
   byAsker: boolean;
@@ -2718,7 +2706,7 @@ export interface QuestionTalkTurn {
 // The talk over one question, and how far its asker has heard it: the last reply the waiting run was handed, or
 // null where it was handed none.
 export interface QuestionTalk {
-  turns: QuestionTalkTurn[];
+  messages: QuestionTalkMessage[];
   heardThrough: number | null;
   // Whether the question still waits for an answer, so a word on it reaches a run waiting there.
   open: boolean;
@@ -2728,12 +2716,12 @@ export interface QuestionTalkResult {
   ok: true;
 }
 
-// Who said one turn of the talk about an item: the owner, or the chat agent answering them.
+// Who said one message of the talk about an item: the owner, or the chat agent answering them.
 export type TalkSpeaker = "owner" | "bmo";
 
-// One turn of the talk an item carries, kept with the item so reopening it reads the whole talk
+// One message of the talk an item carries, kept with the item so reopening it reads the whole talk
 // back.
-export interface TodoTalkTurn {
+export interface TodoTalkMessage {
   id: number;
   todoId: number;
   speaker: TalkSpeaker;
@@ -2741,18 +2729,18 @@ export interface TodoTalkTurn {
   saidAt: number;
 }
 
-// The talk as the panel reads it: the turns kept with the item, and where the chat agent stands on it —
-// whether it is answering now, and why the last turn came back with nothing. Those two live in
+// The talk as the panel reads it: the messages kept with the item, and where the chat agent stands on it —
+// whether it is answering now, and why the last message came back with nothing. Those two live in
 // the running bot, and a bot that cannot be asked is answering nothing.
 export interface TodoTalk {
-  turns: TodoTalkTurn[];
+  messages: TodoTalkMessage[];
   answering: boolean;
   failure: string | null;
 }
 
-// One turn of the talk about a document, kept in the console's own table: for the owner's words, the passage,
+// One message of the talk about a document, kept in the console's own table: for the owner's words, the passage,
 // heading and version selected as they were said, and whether the document was read translated then.
-export interface DocumentTalkTurn {
+export interface DocumentTalkMessage {
   id: number;
   speaker: TalkSpeaker;
   text: string;
@@ -2763,10 +2751,10 @@ export interface DocumentTalkTurn {
   translated: boolean;
 }
 
-// The talk as the drawer reads it: the turns kept, whether the chat agent is answering the last one now, and
+// The talk as the drawer reads it: the messages kept, whether the chat agent is answering the last one now, and
 // why the last came back with nothing.
 export interface DocumentTalk {
-  turns: DocumentTalkTurn[];
+  messages: DocumentTalkMessage[];
   answering: boolean;
   failure: string | null;
 }
@@ -3226,7 +3214,7 @@ export interface RoundFiguresOf {
   round: string;
   settled: boolean;
   spend: RoundSpend | null;
-  actions: TurnActionsRef | null;
+  actions: RunActionsRef | null;
 }
 
 export interface RoomRoundFigures {

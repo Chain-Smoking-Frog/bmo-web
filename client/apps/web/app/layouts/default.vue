@@ -95,7 +95,7 @@
             <template #item-leading="{ item, ui, active }">
               <SidebarBusyMark v-if="item.avatar || item.icon" :busy="item.busy === true" :folded="collapsed">
                 <!-- An agent's face is drawn by the one profile-photo component, held no press here: the row opens the
-                     agent, and on the agent's own screen its bar already opens the picture; a name stands the busy turn
+                     agent, and on the agent's own screen its bar already opens the picture; a name stands the busy round
                      inside it (docs/web.md, 「Profile photos」). -->
                 <ProfilePhoto
                   v-if="item.avatar"
@@ -407,7 +407,7 @@ const agentsWaiting = computed<boolean>(() => agentsInitial.value || roomsInitia
 // The groups stay the ones in hand while a read of the agents or the rooms leaves them as they were, so a room's
 // message draws nothing of the agents' menu again (docs/web.md, 「What the stream costs a tab」).
 const groups = computed<AgentGroup[]>((before) => sameKept(before, roomsInitial.value ? [] : agentGroups(t, [...agents.value.agents], rooms.value)));
-// The supervisors whose turn runs now in a room.
+// The supervisors whose round runs now in a room.
 const answering = useSupervisorsAnswering();
 
 // Which groups the owner has folded away, and which are left open. The choice stays in this browser, so the
@@ -470,7 +470,7 @@ const openGroups = computed<string[]>({
   set: (open) => setFolds(withFolds(folds.value, groups.value.map((group) => group.key), open))
 });
 
-// Whether an entry is at work (docs/web.md, 「Sidebar」): a supervisor whose turn runs, a role whose runs go, and a
+// Whether an entry is at work (docs/web.md, 「Sidebar」): a supervisor whose round runs, a role whose runs go, and a
 // repository a job works in.
 function busy(agent: AgentMeta): boolean {
   if (agent.group === "supervisor") return answering.value.has(agent.name) || isAgentRunning(agent, live.value);

@@ -1,5 +1,5 @@
 <!-- The node the canvas has chosen (docs/web.md, 「Pipeline screen」): its name, key, kind and words, the role and the
-     agent its turn runs on, and for a tool node the tool and its input. A field is applied as it is written, and every
+     agent its send runs on, and for a tool node the tool and its input. A field is applied as it is written, and every
      change is told to the screen, which holds the draft. Where the pipeline is an old version nothing can be changed. -->
 <template>
   <div class="flex min-w-0 flex-col gap-4" data-pipeline-node-panel>

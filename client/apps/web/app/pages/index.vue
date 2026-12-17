@@ -49,7 +49,7 @@
                        that serves it. -->
                   <div class="flex min-w-0 grow flex-col gap-1">
                     <p class="truncate text-sm font-medium">{{ room.title }}</p>
-                    <p v-if="hasSharedBmo" class="text-sm text-muted">{{ turns.has(room.chatId) ? $t("home.status.bmo_answering") : $t("home.label.bmo_link") }}</p>
+                    <p v-if="hasSharedBmo" class="text-sm text-muted">{{ ongoing.has(room.chatId) ? $t("home.status.bmo_answering") : $t("home.label.bmo_link") }}</p>
                     <AgentVitals :loading="usageInitial" v-else :vitals="vitalsOf(chatAgentName(room.chatId), room.chatId)" :now="now" />
                   </div>
                   <div class="shrink-0 text-right text-sm text-muted">
@@ -97,7 +97,7 @@ import { controlLine, controlLink } from "~/domain/control";
 import { agentNameLabel, defaultAnswererName, metaOf } from "~/domain/agents";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { roomFace, useAgentAvatars } from "~/domain/agent-face";
-import { TURN_ENDED, useBmoTurns, useLivePicture, useLiveRefresh } from "~/domain/events";
+import { ROUND_ENDED, useBmoRounds, useLivePicture, useLiveRefresh } from "~/domain/events";
 import { formatStamp } from "bmo-ui/app/domain/time";
 import { useRoomSummaries } from "~/domain/room-list";
 import { emptyUsage, usageOver } from "~/domain/usage";
@@ -107,7 +107,7 @@ import { agentProviderNames } from "#shared/types";
 
 import type { AgentList, AgentMode, AgentSummary, ChatCompaction, LiveRun, StatusView, UsageView } from "#shared/types";
 import type { AgentMeta } from "~/domain/agents";
-import type { AgentVitals, ChatTurn } from "~/domain/vitals";
+import type { AgentVitals, ChatOngoing } from "~/domain/vitals";
 
 const { t } = useI18n();
 
@@ -154,11 +154,11 @@ const jobs = ref<LiveRun[]>([]);
 const live = computed<LiveRun[]>(() => [...pictured.value, ...jobs.value]);
 const compacting = ref<ChatCompaction[]>([]);
 
-// The chat agent's own turn, room by room, out of the tab's record of every room's turns: a room's line here is
-// the chat agent's session in it, so another supervisor's turn there neither starts nor ends it. The record outlives
-// this page, so coming back to it finds the turns that began while another screen was up.
-const bmoTurns = useBmoTurns();
-const turns = computed(() => new Map<number, ChatTurn>([...bmoTurns.value].map(([chatId, run]) => [chatId, { startedAt: run.startedAt, progress: run.progress }])));
+// The chat agent's own round, room by room, out of the tab's record of every room's rounds: a room's line here is
+// the chat agent's session in it, so another supervisor's round there neither starts nor ends it. The record outlives
+// this page, so coming back to it finds the rounds that began while another screen was up.
+const bmoOngoing = useBmoRounds();
+const ongoing = computed(() => new Map<number, ChatOngoing>([...bmoOngoing.value].map(([chatId, run]) => [chatId, { startedAt: run.startedAt, progress: run.progress }])));
 
 // The blocks that stand below the rooms (docs/web.md, 「Home screen」), each read out of the agency's lists rather than
 // written out here, so a role or a repository the owner adds stands on its own under its own name: the runners — the
@@ -233,7 +233,7 @@ function vitalsOf(name: string, chatId: number | null): AgentVitals {
 
   return agentVitals(t, {
     name,
-    chatId: name === answerer ? (turns.value.keys().next().value ?? compacting.value[0]?.chatId ?? null) : chatId,
+    chatId: name === answerer ? (ongoing.value.keys().next().value ?? compacting.value[0]?.chatId ?? null) : chatId,
     repository,
     mode: modeOf(reported?.provider ?? null),
     model: reported?.model ?? null,
@@ -241,7 +241,7 @@ function vitalsOf(name: string, chatId: number | null): AgentVitals {
     usage: usageOver(usage.value.agents, [name, ...checkouts]),
     live: live.value,
     compacting: compacting.value,
-    turn: name === answerer ? (turns.value.values().next().value ?? null) : chatId === null ? null : (turns.value.get(chatId) ?? null)
+    ongoing: name === answerer ? (ongoing.value.values().next().value ?? null) : chatId === null ? null : (ongoing.value.get(chatId) ?? null)
   });
 }
 
@@ -273,12 +273,12 @@ async function readLiveStatus(): Promise<void> {
 
 useLiveRefresh(() => void readLiveStatus(), { on: ["worker-run"], everyMs: POLL_INTERVAL_MS });
 
-// The context a session carries moves when a turn ends, when a session is replaced by a fresh
+// The context a session carries moves when a round ends, when a session is replaced by a fresh
 // one, and when an answer came off a lesser model, so the bot's list is read again on exactly
 // those. The rows are keyed by name, so what comes back is patched into the ones already on the
 // screen rather than drawn afresh.
 useLiveRefresh(() => void refreshAgents(), {
-  on: [...TURN_ENDED, "session-replaced", "downgraded"],
+  on: [...ROUND_ENDED, "session-replaced", "downgraded"],
   everyMs: POLL_INTERVAL_MS
 });
 

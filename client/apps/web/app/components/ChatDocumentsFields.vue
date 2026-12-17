@@ -1,5 +1,5 @@
 <template>
-  <!-- The texts the system prompt of the supervisor whose turns its window makes is composed of — its opening, the
+  <!-- The texts the system prompt of the supervisor whose sends its window makes is composed of — its opening, the
        absolute rules and the manual (the agency's docs/api.md, 「chat-documents」) — as a block of its settings form:
        each kept as the owner's own text or put back to its file, every change waiting for the form's one save. -->
   <div class="flex min-w-0 flex-col gap-4">

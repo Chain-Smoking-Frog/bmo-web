@@ -29,7 +29,7 @@ import type {
   TelegramExpression,
   TelegramFormat,
   TelegramWords,
-  TurnActionsRef
+  RunActionsRef
 } from "#shared/types";
 import type { DraftSummary } from "#shared/drafting";
 import type { AvatarProps } from "@nuxt/ui";
@@ -311,12 +311,12 @@ export interface FeedItem {
   // again (docs/web.md, the room screen's section on a message being sent).
   life?: string;
   // The archived message's id (docs/web.md, 「A message's id」); null on a row that stands for no archived message, a
-  // line still on its way or an agent's turn.
+  // line still on its way or an agent's round.
   messageId: ExactMessageId | null;
   senderId: number | null;
   senderName: string;
   // The console account the row's sender stands under, as the archived message carried it; absent for a row of a
-  // person no account holds, for the owner's own row on its way, and for an agent's turn.
+  // person no account holds, for the owner's own row on its way, and for an agent's round.
   personKey?: string;
   sentAt: number;
   // The words as the archive holds them, which is what is copied.
@@ -356,8 +356,8 @@ export interface FeedItem {
   judgements: JudgementMark[];
   // What the round this message ended cost, on the last message a round of the chat agent's sent.
   spend: RoundSpend | null;
-  // Where what that turn did is kept, on that same message; null on every other row.
-  actions: TurnActionsRef | null;
+  // Where what that round did is kept, on that same message; null on every other row.
+  actions: RunActionsRef | null;
   // How that round's instruction pipeline made the answer, on that same message; null on every other row.
   drafts: DraftSummary | null;
   // Null for everything the archive holds; set while a message of the owner's own is still on
@@ -1222,7 +1222,7 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   }
 
   // The bot said a message landed in this room. What that costs is one row rather than the end of
-  // the room again: what to ask for is worked out above, and on the ordinary turn it is that one
+  // the room again: what to ask for is worked out above, and on the ordinary round it is that one
   // message.
   async function catchUp(messageId: ExactMessageId | null): Promise<void> {
     const read = feedRead(messages.value, messageId, PAGING.defaultSize);
@@ -1311,7 +1311,7 @@ export interface DayGroup {
 // person, a notice — stands on the left, whether the room is their own chat or a group. What the
 // row wears is a separate question from the side it stands on: an agent's answer — whichever
 // supervisor gave it, as the server says of each message — is markdown, the look the row standing for its
-// turn already wore, and everything a person wrote is the characters it is. Each stands in a
+// round already wore, and everything a person wrote is the characters it is. Each stands in a
 // bubble, unless it is only what it carried.
 //
 // Where the console knows no sender as the signed-in person's there is nobody to put on the right,
@@ -1590,7 +1590,7 @@ export function runningTypists(runs: readonly RunState[], messages: readonly Arc
 // stand in the same room at once, and the default answerer's row is one key whether it holds a turn
 // or only listens, so a turn beginning or ending leaves the key where it was.
 export function runFeedKey(run: RunState): string {
-  return `turn:${otherAnswererOf(run.speaker) === undefined ? "bmo" : runKey(run.speaker)}`;
+  return `run:${otherAnswererOf(run.speaker) === undefined ? "bmo" : runKey(run.speaker)}`;
 }
 
 // The row a room stands while the chat agent only listens in a group room's open window. It is a
@@ -1621,14 +1621,14 @@ export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): F
   };
 }
 
-// The answer a turn sent, or undefined while none is in the feed: the message the turn's ending
-// named where it said it sent, and otherwise the newest line of the turn's own agent since the turn began and after
+// The answer a round sent, or undefined while none is in the feed: the message the round's ending
+// named where it said it sent, and otherwise the newest line of the round's own agent since the round began and after
 // the message it reads last, a system notice and a voice briefing aside, since neither stands as an answer
-// (docs/web.md, 「The answer is the turn's own line」). A later turn of a round that already answered began with the
+// (docs/web.md, 「The answer is the round's own line」). A later round of a round that already answered began with the
 // round, so that earlier answer stands before what the later turn reads and is not its answer. A line is the agent's by
 // the agent the receiver names on it, and by the number its words stand under only where it names none: on the record
 // road an agent's words stand under no number at all.
-export function turnAnswer(run: RunState, senderId: number | null, messages: readonly ArchivedMessage[]): ArchivedMessage | undefined {
+export function roundAnswer(run: RunState, senderId: number | null, messages: readonly ArchivedMessage[]): ArchivedMessage | undefined {
   const named = run.answer === undefined ? undefined : messages.find((message) => message.messageId === run.answer);
 
   if (named !== undefined) return named;
@@ -1695,7 +1695,7 @@ export function archivedRows(
       gathered.album = [...(gathered.album ?? []), ...picturesOf(message, imageUrlFor)];
       // Several pictures stand as one album in a bubble, even where the first of them would stand alone.
       gathered.look = { ...gathered.look, variant: "soft" };
-      // A turn reads the whole send and is pinned to its last picture, which stands in this row.
+      // A round reads the whole send and is pinned to its last picture, which stands in this row.
       gathered.judgements = [...gathered.judgements, ...(judgements.get(message.messageId) ?? [])];
       continue;
     }

@@ -1,23 +1,23 @@
 import { POLL_INTERVAL_MS } from "#shared/config";
 
-import { TURN_ENDED, useLiveRefresh } from "./events";
+import { ROUND_ENDED, useLiveRefresh } from "./events";
 import { roadName, roadOutcome, stageLabel } from "./judgements";
 import { countText } from "./numbers";
 import { newTokens, tokenText } from "./usage";
 import { shortModel } from "#shared/model-short";
 
-import type { RoundSpend, RunProgress, SpendFigure, TokenSplit, TurnFigures, TurnRoad } from "#shared/types";
+import type { RoundSpend, RunProgress, SpendFigure, TokenSplit, RunFigures, RunRoad } from "#shared/types";
 import type { CountedSoFar } from "./events";
 import type { LogRow } from "./log";
 import type { Translate } from "#shared/wording";
 import type { Ref } from "vue";
 
 // What a run spent, as a chip beside what the run answered: one figure, the tokens it wrote, and
-// under it, when pressed, one line for every run the figure adds up — for a turn of the chat agent's the
+// under it, when pressed, one line for every run the figure adds up — for a round of the chat agent's the
 // whole round it belongs to, for any other run that run alone — each with its four kinds.
 //
 // The chip is what this one answer made. Read, cache read and cache write are what each request
-// carried in, and a continued session carries the whole of itself in again on every turn, so they
+// carried in, and a continued session carries the whole of itself in again on every round, so they
 // say how long the session is rather than what the answer cost; they stand in the spread alone.
 
 // A road written before the record kept what its run spent, or one whose run read nothing, has
@@ -27,7 +27,7 @@ const UNMEASURED: TokenSplit = { inputTokens: null, outputTokens: null, cacheRea
 // What a figure reads where nothing was measured.
 const NOTHING = "—";
 
-export interface TurnLine {
+export interface RunLine {
   key: number;
   stage: string;
   road: string;
@@ -46,9 +46,9 @@ export interface SpendChip {
   text: string;
   // The count the text reads, which turns as it changes; none where the text is no count.
   figure: number | null;
-  // Whether the figure is still an estimate, which a running turn's is.
+  // Whether the figure is still an estimate, which a running round's is.
   estimated: boolean;
-  lines: TurnLine[];
+  lines: RunLine[];
 }
 
 // The row each run's chip stands under: the end of the run, which is where what it answered is.
@@ -67,14 +67,14 @@ export function runEnds(rows: readonly LogRow[]): Map<string, string> {
 
 // A figure's line inside a bubble names its road short where a rule shortens it (docs/web.md, 「Model names where room
 // is short」), and whole otherwise.
-function compactRoad(road: TurnRoad): string {
+function compactRoad(road: RunRoad): string {
   const whole = `${road.provider}/${road.model}`;
   const short = road.model === "" ? whole : shortModel(whole);
 
   return short === whole ? roadName(road) : short;
 }
 
-export function turnLines(t: Translate, roads: readonly TurnRoad[]): TurnLine[] {
+export function runLines(t: Translate, roads: readonly RunRoad[]): RunLine[] {
   return roads.map((road) => ({
     key: road.id,
     stage: stageLabel(t, road.stage),
@@ -125,10 +125,10 @@ export function requestsText(t: Translate, cacheReadTokens: number | null, conte
   ].join(" · ");
 }
 
-export function spendChip(t: Translate, figure: SpendFigure & { contextTokens?: number | null }, roads: readonly TurnRoad[]): SpendChip {
+export function spendChip(t: Translate, figure: SpendFigure & { contextTokens?: number | null }, roads: readonly RunRoad[]): SpendChip {
   const lines =
     roads.length > 0
-      ? turnLines(t, roads)
+      ? runLines(t, roads)
       : [
           {
             key: 0,
@@ -148,13 +148,13 @@ export function roundChip(t: Translate, spend: RoundSpend): SpendChip {
   return spendChip(t, spend, spend.roads);
 }
 
-// The chip of a turn still running, from what its stream has said so far. What it wrote is its
+// The chip of a round still running, from what its stream has said so far. What it wrote is its
 // thinking as the CLI counts it and its words and calls by their length, so it is marked as an
 // estimate until the round's own figure replaces the chip; read, cache read and cache write are
 // what the requests reported, and stand in the spread.
 export function liveChip(t: Translate, progress: RunProgress | null, carried: CountedSoFar | null = null): SpendChip {
   // What the round's earlier pictures counted stands under the picture's own, so the figure never falls back as a
-  // later turn of the round, or a fresh picture of it, counts from nothing again.
+  // later send of the round, or a fresh picture of it, counts from nothing again.
   const own =
     progress === null || (progress.thinkingTokens === null && progress.writtenTokens === null)
       ? null
@@ -183,7 +183,7 @@ export function liveChip(t: Translate, progress: RunProgress | null, carried: Co
 
 // The chips of the runs a view is showing, asked for the runs whose end it holds and has not been
 // told about yet. A run is written down as it ends, so the newest run without a chip is asked
-// again whenever a turn ends and on the poll; one that has a chip is never asked twice.
+// again whenever a round ends and on the poll; one that has a chip is never asked twice.
 export function useRunChips(t: Translate, agent: string, rows: Readonly<Ref<LogRow[]>>): Ref<Map<string, SpendChip>> {
   const found = ref(new Map<string, SpendChip>());
   let asking = false;
@@ -196,14 +196,14 @@ export function useRunChips(t: Translate, agent: string, rows: Readonly<Ref<LogR
     asking = true;
 
     try {
-      const answer = await $fetch<{ turns: TurnFigures[] }>(`/api/agents/${encodeURIComponent(agent)}/turns`, {
+      const answer = await $fetch<{ runs: RunFigures[] }>(`/api/agents/${encodeURIComponent(agent)}/run-figures`, {
         query: { runs: runs.join(",") }
       });
       const next = new Map(found.value);
 
-      for (const turn of answer.turns) {
-        if (turn.spend !== null) {
-          next.set(turn.run, spendChip(t, turn.spend, turn.roads));
+      for (const figure of answer.runs) {
+        if (figure.spend !== null) {
+          next.set(figure.run, spendChip(t, figure.spend, figure.roads));
         }
       }
 
@@ -223,7 +223,7 @@ export function useRunChips(t: Translate, agent: string, rows: Readonly<Ref<LogR
     { immediate: true }
   );
 
-  useLiveRefresh(() => void ask(missing().slice(-1)), { on: TURN_ENDED, everyMs: POLL_INTERVAL_MS });
+  useLiveRefresh(() => void ask(missing().slice(-1)), { on: ROUND_ENDED, everyMs: POLL_INTERVAL_MS });
 
   return found;
 }

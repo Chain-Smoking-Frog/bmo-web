@@ -16,13 +16,13 @@ rest_begins:
 # What a room the owner shut is told: the receiver no longer listens to it nor keeps its words.
 chat_denied: "이 방 차단됨. 여기 이야기는 이제 듣지도 저장하지도 않을게."
 
-# What a room is told once in a round whose draft turn ran past its bound, the turn still going on, said as the
+# What a room is told once in a round whose draft ran past its bound, still going on, said as the
 # chat agent.
 still_working: "아직 답을 준비하고 있어요. 조금만 기다려 주세요."
 
-# What a room is told of a supervisor's turn its guard cut short: the supervisor's {name} and the guard's
-# {reason}, the next turn opening a new session.
-supervisor_cut: "{name}의 이번 턴을 끊었어요. {reason} 다음 말부터는 새 세션에서 답해요."
+# What a room is told of a supervisor's answer its guard cut short: the supervisor's {name} and the guard's
+# {reason}, the next message opening a new session.
+supervisor_cut: "{name}의 이번 응답을 끊었어요. {reason} 다음 말부터는 새 세션에서 답해요."
 
 # What a room is told, once, when its words arrive while the chat agent's session is replaced and its memory
 # tidied: the fresh session answers once that is done.
@@ -102,9 +102,9 @@ supply_closed:
 # 「Replacing the session」): the line, by the {agent}'s name with its subject particle, {subject}, then why and who
 # asked where the line names them. Nothing of the room's record goes with it.
 session_handed_over:
-  # The session wrote its handoff note, and the next turn opens a fresh session reading it.
+  # The session wrote its handoff note, and the next message opens a fresh session reading it.
   handed_over: "{subject} 잠들어 기억을 정리하고 새 세션으로 깨어납니다"
-  # The session was reset, and the next turn opens a new one.
+  # The session was reset, and the next message opens a new one.
   reset: "{agent}의 세션이 잠들어 기억을 정리하고 새로 시작했습니다. 대화 기록은 그대로 남습니다"
   # Why, after the line: the asker's words, or the words of its cause.
   why: " · {why}"

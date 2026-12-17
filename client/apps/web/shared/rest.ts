@@ -9,7 +9,7 @@ export interface RestView {
   until: number | null;
   // `limit` for the logins' usage limit, `outage` for the service being down; none where it does not rest.
   kind: "limit" | "outage" | null;
-  // The supervisors the reader's lists hold whose road takes no turn while it rests, by name.
+  // The supervisors the reader's lists hold whose road takes no send while it rests, by name.
   supervisors: string[];
   // The role agents the reader's lists hold whose road the rest closes, by name: those on Claude Code on the
   // platform's own supply.

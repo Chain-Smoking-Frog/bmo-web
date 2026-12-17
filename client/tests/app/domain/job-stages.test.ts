@@ -6,7 +6,7 @@ import { jobStageSteps } from "../../../apps/web/app/domain/job-stages";
 import type { JobStage, JobStageSeat } from "../../../apps/web/shared/types";
 
 // The job's own stages as the work view's stepper draws them (docs/web.md, 「The work view」): the kind the plan
-// runs the stage under with the plan's sentence beside it, the seat its turn took, its time and its sendings-back.
+// runs the stage under with the plan's sentence beside it, the seat its run took, its time and its sendings-back.
 
 const seat = (over: Partial<JobStageSeat>): JobStageSeat => ({
   key: "investigation",
@@ -33,7 +33,7 @@ const stage = (over: Partial<JobStage>): JobStage => ({
 });
 
 describe("a job's own stages on the work view's stepper", () => {
-  test("a stage stands by its kind, the plan's sentence for it, and the agent and model its turn took", () => {
+  test("a stage stands by its kind, the plan's sentence for it, and the agent and model its run took", () => {
     const one = jobStageSteps(wording, [stage({})], 0)[0]!;
 
     expect(one).toMatchObject({

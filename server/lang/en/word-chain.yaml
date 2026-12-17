@@ -27,7 +27,7 @@ lines:
   call_join_named: "「join {name}」, with the name of someone in this game, since several games are recruiting,"
   call_how: "Type {how} to get in. I'll start in {seconds} seconds, or when a player says 「start」."
   call_opening: "The starting word is {openings}."
-  call_moves: "When it's your turn, just type a word. 「give up」 to give up, 「stop word chain」 to end the game."
+  call_moves: "When it's your move, just type a word. 「give up」 to give up, 「stop word chain」 to end the game."
   rule_joint: " · "
   rule_nouns: "Nouns only"
   rule_loanwords_on: "Loanwords allowed"
@@ -35,7 +35,7 @@ lines:
   rule_manner_on: "No killer words"
   rule_manner_off: "Killer words allowed"
   rule_no_limit: "No time limit (ends after {minutes} min with no moves)"
-  rule_limit: "{seconds}s per turn"
+  rule_limit: "{seconds}s per move"
   rule_robot: "{agent} plays too ({difficulty})"
   # A move refused, and why.
   off_chain: "{topic} doesn't follow. Give me a word starting with {openings}."
@@ -43,7 +43,7 @@ lines:
   loanword: "{topic} is a loanword, so it's not allowed this game."
   used: "{topic} has already been played."
   manner: "{topic} is a killer word, so it's not allowed this game."
-  # What happens in a game: a player joins with {count} in it, a round starts in an {order}, a turn with
+  # What happens in a game: a player joins with {count} in it, a round starts in an {order}, a move with
   # its {limit}, a word taken for its {points}, what a word means, a player out ({by} scoring the 한방 its
   # {points}), and the end with each {place} of the ranking and its {score} and {words}.
   joined: "{name} joined ({count} players)"
@@ -52,8 +52,8 @@ lines:
   first_word: "Starting word: {word}"
   new_word: "New starting word: {word}"
   meaning: "{word}: {meaning}"
-  turn: "{name}'s turn: start with {openings}{limit}"
-  turn_limit: " · {seconds}s"
+  move: "{name}'s move: start with {openings}{limit}"
+  move_limit: " · {seconds}s"
   taken: "Nice, {word} (+{points})"
   taken_robot: "{name}: {word} (+{points})"
   timeout: "Time's up! {name} is out."

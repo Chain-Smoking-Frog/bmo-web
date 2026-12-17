@@ -17,12 +17,12 @@ function data(frame: string | null): unknown {
   return frame === null ? null : JSON.parse(/^data: (.*)$/m.exec(frame)![1]!);
 }
 
-const turn = { chatId: ROOM_ID, since: 5, messages: 2, instructions: 1, waiting: { job: 9 }, stop: { execution: 4 } };
+const round = { chatId: ROOM_ID, since: 5, messages: 2, instructions: 1, waiting: { job: 9 }, stop: { execution: 4 } };
 const picture = {
   at: 7,
   runs: [{ agent: "search" }],
   compacting: [{ chatId: ROOM_ID }],
-  turns: [turn, { ...turn, chatId: -200 }],
+  rounds: [round, { ...round, chatId: -200 }],
   queued: [{ chatId: ROOM_ID, messageId: 13, since: 6 }, { chatId: -200, messageId: 2, since: 6 }]
 };
 
@@ -51,7 +51,7 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     expect(roomFrame(present({ ...presence, chatId: -200 }), rooms)).toBeNull();
   });
 
-  test("a turn's progress in a room read passes as its phase and counts alone, none of its steps", () => {
+  test("a round's progress in a room read passes as its phase and counts alone, none of its steps", () => {
     const progress = {
       phase: "tool",
       tool: "Bash",
@@ -95,11 +95,11 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     }
   });
 
-  test("the bot's picture keeps only the turns going in the rooms read, how much each was handed, and the message each holds queued", () => {
+  test("the bot's picture keeps only the rounds going in the rooms read, how much each was handed, and the message each holds queued", () => {
     const cut = {
       at: 7,
       compacting: [],
-      turns: [{ chatId: ROOM_ID, since: 5, messages: 2, instructions: 1 }],
+      rounds: [{ chatId: ROOM_ID, since: 5, messages: 2, instructions: 1 }],
       queued: [{ chatId: ROOM_ID, messageId: 13, since: 6 }]
     };
 
@@ -131,7 +131,7 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     expect(ownConsoleWord({ id: null, name: "console" })({ name: "rooms", data: { account: 12 } })).toBe(false);
   });
 
-  test("a message arriving and a room removed or cleared change the room list, and a turn going does not", () => {
+  test("a message arriving and a room removed or cleared change the room list, and a round going does not", () => {
     const frame = (type: string, extra: Record<string, unknown> = {}) => bot({ id: 3, at: 1, type, chatId: ROOM_ID, messageId: null, ...extra });
 
     expect(["message", "room-removed", "room-cleared"].map((type) => changesRoomList(frame(type)))).toEqual([true, true, true]);
@@ -213,7 +213,7 @@ const reads: UnitRoomReads & { asked: string[] } = {
 describe("the administrator's stream cut to his own rooms", () => {
   const filter = administratorStreamFilter(rooms, { id: 1, name: "account-a", talks: new Set<string>() }, reads);
 
-  test("his rooms' news, a turn's steps and verdicts pass whole, and so does news that names no room, never another room's", () => {
+  test("his rooms' news, a round's steps and verdicts pass whole, and so does news that names no room, never another room's", () => {
     for (const event of [
       { id: 3, at: 1, type: "message", chatId: ROOM_ID, messageId: 12 },
       { id: 7, at: 1, type: "run-progress", chatId: ROOM_ID, messageId: null, progress: { phase: "tool", tool: "Bash" } },
@@ -235,7 +235,7 @@ describe("the administrator's stream cut to his own rooms", () => {
     expect(filter.units).toBe(true);
     expect(filter.frame!(`event: live\ndata: ${JSON.stringify(picture)}\n\n`)).toBe(false);
 
-    const cut = { ...picture, turns: [turn], queued: [{ chatId: ROOM_ID, messageId: 13, since: 6 }] };
+    const cut = { ...picture, rounds: [round], queued: [{ chatId: ROOM_ID, messageId: 13, since: 6 }] };
     const derived = filter.derived!();
 
     expect(derived(`event: live\ndata: ${JSON.stringify(picture)}\n\n`).map(data)).toEqual([cut]);
@@ -272,7 +272,7 @@ describe("the administrator's stream cut to his own rooms", () => {
     expect(reads.asked.sort()).toEqual(["item 41", "item 42", "item 43", "item 99", "question 51"]);
   });
 
-  test("the agency's frames pass where they are of his room or carry nothing of a room, and a turn by its session's", async () => {
+  test("the agency's frames pass where they are of his room or carry nothing of a room, and a send by its session's", async () => {
     reads.asked.length = 0;
 
     expect(
@@ -285,10 +285,10 @@ describe("the administrator's stream cut to his own rooms", () => {
         agency("job.changed", { id: 8, itemId: 42 }),
         agency("job.changed", { id: 9, itemId: 43 }),
         agency("background-work.created", { roomId: -200 }),
-        agency("turn.ended", { session: "session-a", run: "run-a", answer: "an answer" }),
-        agency("turn.ended", { session: "session-b", run: "run-b", answer: "an answer" }),
-        agency("turn.ended", { session: "session-c", run: "run-c", answer: "an answer" }),
-        agency("turn.ended", { session: "session-d", run: "run-d", answer: "an answer" }),
+        agency("session.changed", { session: "session-a", run: "run-a", at: 1 }),
+        agency("session.changed", { session: "session-b", run: "run-b", at: 1 }),
+        agency("session.changed", { session: "session-c", run: "run-c", at: 1 }),
+        agency("session.changed", { session: "session-d", run: "run-d", at: 1 }),
         agency("run.changed", { agentName: "agent-a" }),
         `event: voice\ndata: ${JSON.stringify({ id: 6, kind: "briefing.created", data: { id: 1, chatId: -200 } })}\n\n`,
         `event: voice\ndata: ${JSON.stringify({ id: 7, kind: "briefings.stopped", data: {} })}\n\n`
@@ -323,7 +323,7 @@ describe("the administrator's stream cut to his own rooms", () => {
       }
     );
     const burst = passes(
-      [1, 2, 3].map((at) => agency("turn.created", { session: "session-z", run: `run-${at}` })),
+      [1, 2, 3].map((at) => agency("session.changed", { session: "session-z", run: `run-${at}`, at })),
       slow
     );
 
@@ -333,10 +333,10 @@ describe("the administrator's stream cut to his own rooms", () => {
     expect(asked).toEqual([{ session: "session-z", signal }]);
   });
 
-  test("a turn in a session the stream told of is judged by the room the session named", async () => {
+  test("a send in a session the stream told of is judged by the room the session named", async () => {
     reads.asked.length = 0;
 
-    expect(await passes([agency("session.created", { id: "session-e", roomId: -200 }), agency("turn.created", { session: "session-e", run: "run-e" })])).toEqual([false, false]);
+    expect(await passes([agency("session.created", { id: "session-e", roomId: -200 }), agency("session.changed", { session: "session-e", run: "run-e", at: 1 })])).toEqual([false, false]);
     expect(reads.asked).toEqual([]);
   });
 

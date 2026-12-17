@@ -17,7 +17,7 @@ const at = 1_790_000_000_000;
 const FIRST = 2_001;
 const COUNT = 60;
 
-// The stage a line was written under: the first stage, sent back after the second, ran in two turns.
+// The stage a line was written under: the first stage, sent back after the second, ran in two sends.
 const stageOf = (index: number): number => (index >= 20 && index < 40 ? 2 : 1);
 
 function lineOf(index: number, id = FIRST + index): Record<string, unknown> {
@@ -37,7 +37,7 @@ function lineOf(index: number, id = FIRST + index): Record<string, unknown> {
 
 const LINES: Record<string, unknown>[] = Array.from({ length: COUNT }, (_, index) => lineOf(index));
 
-// The job as the agency holds it: no run name and no ledger row, which is how a job whose turn has published none
+// The job as the agency holds it: no run name and no ledger row, which is how a job whose send has published none
 // stands, and an agent no screen was opened under.
 const JOB = {
   id: 77,
@@ -161,7 +161,7 @@ describe("a job's own log", () => {
 // One stage's part of a job that ran several, read by the stage each line was written under (docs/web.md,
 // 「The co-work step dialog」).
 describe("a job's log held to one stage of it", () => {
-  test("opens on the stage's newest lines, both turns of a stage sent back and none of the stage between", async () => {
+  test("opens on the stage's newest lines, both sends of a stage sent back and none of the stage between", async () => {
     agency.asked.length = 0;
 
     const read = await asked(log, { params: { id: "77" }, query: { limit: 30, stage: 1 } });

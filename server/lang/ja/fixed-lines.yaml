@@ -7,7 +7,7 @@ rest_begins:
   months: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
 chat_denied: "このルームはブロックされたよ。ここでの話はもう聞かないし、保存もしないね。"
 still_working: "まだ回答を準備しています。少々お待ちください。"
-supervisor_cut: "{name} の今回のターンを打ち切りました。{reason} 次の発言からは新しいセッションで答えます。"
+supervisor_cut: "{name} の今回の回答を途中で打ち切りました。{reason} 次の発言からは新しいセッションで答えます。"
 memory_tidying: "記憶を整理しています。完了したら返答します。少々お待ちください。"
 account_let_in: "{by}さんが{account}さんをトークに招待しました。"
 account_left: "{account}さんが退出しました。"
@@ -36,9 +36,9 @@ supply_closed:
 # 「Replacing the session」): the line, by the {agent}'s name with its subject particle, {subject}, then why and who
 # asked where the line names them. Nothing of the room's record goes with it.
 session_handed_over:
-  # The session wrote its handoff note, and the next turn opens a fresh session reading it.
+  # The session wrote its handoff note, and the next message opens a fresh session reading it.
   handed_over: "{subject}が眠って記憶を整理し、新しいセッションで目覚めます"
-  # The session was reset, and the next turn opens a new one.
+  # The session was reset, and the next message opens a new one.
   reset: "{agent}のセッションが眠って記憶を整理し、新しく始めました。会話の記録はそのまま残ります"
   # Why, after the line: the asker's words, or the words of its cause.
   why: " · {why}"

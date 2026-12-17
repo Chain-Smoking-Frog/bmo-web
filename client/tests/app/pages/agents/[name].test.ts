@@ -44,8 +44,8 @@ describe("what an agent's row says about that agent", () => {
     expect(source).not.toContain("contextText");
   });
 
-  test("hands the log the turns of the chat going now, and no other agent's", () => {
-    expect(template).toContain(':live="chatTurns"');
+  test("hands the log the rounds of the chat going now, and no other agent's", () => {
+    expect(template).toContain(':live="chatRounds"');
     expect(source).toContain("row.value?.defaultAnswerer === true");
   });
 

@@ -1,5 +1,5 @@
 <template>
-  <!-- Whether a reference document was read on this turn or was already in the session: an icon
+  <!-- Whether a reference document was read on this round or was already in the session: an icon
        alone, named by its tooltip. A pointer names it on hover, a keyboard on focus and a finger
        by resting on it, as every tooltip of the console does where a tap would act. The finger is
        held here and never reaches the row: a finger resting on a message chooses it, and this

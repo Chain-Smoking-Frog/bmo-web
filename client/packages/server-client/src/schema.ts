@@ -2567,6 +2567,7 @@ export interface paths {
         trace?: never;
     };
 }
+export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
@@ -3066,7 +3067,7 @@ export interface components {
             enabled: boolean;
         };
         /**
-         * @description How a supervisor's engine ended its turn.
+         * @description How a supervisor's engine ended its answer.
          * @enum {string}
          */
         EngineError: "busy" | "refused" | "too-long" | "failed";
@@ -4471,7 +4472,7 @@ export interface components {
             job?: unknown;
             /** @description The idempotency key `<run>:<step>:<op>`, taken once end to end. */
             key?: string | null;
-            /** @description `job` or `turn`, for an order ask. */
+            /** @description `job` or `send`, for an order ask. */
             kind?: string | null;
             model?: string | null;
             op: string;
@@ -4961,6 +4962,7 @@ export interface components {
     headers: never;
     pathItems: never;
 }
+export type $defs = Record<string, never>;
 export interface operations {
     modelState: {
         parameters: {

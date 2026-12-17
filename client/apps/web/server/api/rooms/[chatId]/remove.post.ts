@@ -8,7 +8,7 @@ import { mayChangeRoom, requireReadableRoom } from "../../../utils/room-reach";
 import type { RoomRemovalAnswer } from "#shared/types";
 
 // This room's registration removed with its whole record, carried to the receiver under the administrator's name and
-// as his account. It waits for the receiver's answer, which waits out the room's turns ending and every holder's part.
+// as his account. It waits for the receiver's answer, which waits out the room's rounds ending and every holder's part.
 // It is taken only of a room he governs as anyone does, which the console judges first and the receiver again; any
 // other is refused 403 `not-room-leader`, said in the pack's sentence (docs/web.md, 「Access」, the room menu's
 // removal of its registration). A room no account and no unit leads is governed by nobody.

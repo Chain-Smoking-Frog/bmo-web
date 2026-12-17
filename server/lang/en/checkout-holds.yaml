@@ -5,15 +5,15 @@ waits:
   ended_units: "Ended Job units {units} on worker {worker} are still alive"
   ended_record: "Run record {id} ({label}) of ended Job unit {unit} on worker {worker} isn't closed{more}"
   ended_records: " · {count} such records"
-  own_turns: "My turns from before the stop, {live}, are still alive"
+  own_runs: "My runs from before the stop, {live}, are still alive"
   checking: "Running the repository check on my {count} changed files (check #{starts})"
-  release: "Waiting for my turn to let the checkout go"
+  release: "Waiting for my place to let the checkout go"
 
 place:
-  line: "{turn}: {why}{failures}"
+  line: "{place}: {why}{failures}"
   failures: " · {failures} failures"
-  resume: "Up to resume"
-  passed: "Passing the turn"
+  resume: "Next to resume"
+  passed: "Passing on"
   held: "On hold"
   owner_stop: "Stopped by {owner}: {why}"
 

@@ -16,7 +16,7 @@ reasons:
   # The held session's record names no prefix to compare against.
   no_prefix: "セッションにプロンプトの基準がない"
   # A session the account's safeguard answered on a lesser model, replaced to bring the room back: as a
-  # room's turn heals it, and as the one shared session is told to replace it.
+  # room's round heals it, and as the one shared session is told to replace it.
   downgrade: "ダウングレードを検知 · セッションを交換"
   downgrade_forced: "モデルの自動代替後にセッションを交換"
 
