@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-// What a round at work says of itself while it thinks stands at the room's conversation foot in Nuxt UI's own
+// What a round at work says of itself while it works stands at the room's conversation foot in Nuxt UI's own
 // reasoning block, as no message (docs/web.md, 「What it is doing right now」). What the block draws, where the
 // screen places it and what it never wears are read off the files that ship.
 
@@ -36,9 +36,9 @@ describe("the room's reasoning block", () => {
 describe("the room screen's reasoning blocks", () => {
   test("reads the rounds at work alone, one block to a round saying something", () => {
     expect(room).toContain("const { runs, running, outcome } = useRoomRun(chatId, {");
-    expect(room).toContain("running.value.map((run) => ({ key: runFeedKey(run), lines: thinkingSaid(run.progress) })).filter((entry) => entry.lines.length > 0)");
+    expect(room).toContain("running.value.map((run) => ({ key: runFeedKey(run), lines: roundSaid(run.progress) })).filter((entry) => entry.lines.length > 0)");
     expect(room).toContain("  runFeedKey,\n");
-    expect(room).toContain("import { outcomeLine, thinkingSaid } from \"~/domain/working\";");
+    expect(room).toContain("import { outcomeLine, roundSaid } from \"~/domain/working\";");
   });
 
   test("stands the blocks at the conversation's foot, under the day's rows and above the passing word", () => {

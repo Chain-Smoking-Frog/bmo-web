@@ -335,7 +335,7 @@
             </template>
           </template>
 
-          <!-- What a round at work says of itself while it thinks stands at the conversation's foot, under the
+          <!-- What a round at work says of itself while it works stands at the conversation's foot, under the
                day's rows and above the passing word. It is no message row: it rises and goes with its round
                alone, and nothing of the choosing, copying or answering that reaches a row reaches it
                (docs/web.md, 「What it is doing right now」). -->
@@ -584,7 +584,7 @@ import { SCROLL_BOTTOM_THRESHOLD_PX, SCROLL_TOP_THRESHOLD_PX } from "~/domain/po
 import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/time";
 import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, usePresence, useTyping, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
-import { outcomeLine, thinkingSaid } from "~/domain/working";
+import { outcomeLine, roundSaid } from "~/domain/working";
 import { groupRoom, listeningRuns, useRoomWindow } from "~/domain/room-window";
 import { clearFound, foundMessages, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
@@ -1485,12 +1485,11 @@ const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(()
   atFoot(t, days.value, roomFeed.newer.value ? [] : turnRows.value).map((day) => ({ key: day.key, day, runs: senderRuns(day.items, `day:${day.key}`) }))
 );
 
-// What each round at work says of itself while it thinks, one block to a round, standing at the conversation's
-// foot under the day's rows (docs/web.md, 「What it is doing right now」). A round at any other stage says nothing
-// of itself, and a round with nothing written yet stands no block; the rounds standing their block through their
-// ending are no longer at work and say nothing either.
+// What each round at work says of itself while it works, one block to a round, standing at the conversation's
+// foot under the day's rows (docs/web.md, 「What it is doing right now」). A round with nothing written yet stands
+// no block, and the rounds standing their block through their ending are no longer at work and say nothing.
 const reasoningRuns = computed<{ key: string; lines: string[] }[]>(() =>
-  running.value.map((run) => ({ key: runFeedKey(run), lines: thinkingSaid(run.progress) })).filter((entry) => entry.lines.length > 0)
+  running.value.map((run) => ({ key: runFeedKey(run), lines: roundSaid(run.progress) })).filter((entry) => entry.lines.length > 0)
 );
 
 // Which rows arrive, read off the rows standing before and after each change (docs/web.md, 「What

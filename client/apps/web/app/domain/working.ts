@@ -114,11 +114,9 @@ function holdsAnswerMark(text: string): boolean {
   return ANSWER_MARK.test(text);
 }
 
-// What a round says of itself while it thinks, as the room's reasoning block stands it: the round's progress lines,
-// in the order it wrote them, lines holding nothing but spaces and lines holding an answer mark left out whole.
-// Nothing where the round is at anything but thinking, so the block stands only while the round thinks.
-export function thinkingSaid(progress: RunProgress | null): string[] {
-  if (progress?.phase !== "thinking") return [];
-
-  return (progress.said ?? []).map((line) => line.text).filter((text) => text.trim() !== "" && !holdsAnswerMark(text));
+// What a round says of itself while it works, at whatever stage, as the room's reasoning block stands it: the
+// round's progress lines, in the order it wrote them, lines holding nothing but spaces and lines holding an answer
+// mark left out whole.
+export function roundSaid(progress: RunProgress | null): string[] {
+  return (progress?.said ?? []).map((line) => line.text).filter((text) => text.trim() !== "" && !holdsAnswerMark(text));
 }

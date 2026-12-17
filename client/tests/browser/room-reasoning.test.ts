@@ -6,10 +6,10 @@ import { BROWSER_HOOK_MS, centreOf, fingerOn, touchReady } from "./touch";
 import type { Browser, Page } from "playwright-core";
 import type { ArchivedMessage } from "../../apps/web/shared/types";
 
-// What a round at work says of itself while it thinks stands at the conversation's foot in the reasoning block,
+// What a round at work says of itself while it works stands at the conversation's foot in the reasoning block,
 // as no message (docs/web.md, 「What it is doing right now」): the round's own lines under the day's rows, the
 // blank line and the draft of its answer left out, its words on the message column's line with no photo drawn,
-// nothing of a message's own marks about it, and gone the moment the round is at anything but thinking. Read at
+// nothing of a message's own marks about it, standing while the round is at a tool and gone once it ends. Read at
 // a desk's width and a phone's, the fold a finger reaches on the phone.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and
@@ -68,22 +68,22 @@ function frame(id: number, at: number, event: Record<string, unknown>): string {
   return `event: bot\ndata: ${JSON.stringify({ id, at, ...event })}\n\n`;
 }
 
-// The body one open of the stream hands, opening with the run's own id. The round starts and thinks with the
-// lines it wrote; the frame that moves it to a tool is what takes the block away, and it comes on the stream's
-// next open, so the block is read standing before it goes.
-function thinkingBody(): string {
+// The body one open of the stream hands, opening with the run's own id. The round starts and is at a tool with the
+// lines it wrote, as a round that has said something stands live; the ending that takes the block away comes on the
+// stream's next open, so the block is read standing before it goes.
+function workingBody(): string {
   const now = Math.floor(Date.now() / 1000);
   const said = [{ text: KEPT, before: 1 }, { text: "   ", before: 2 }, { text: DRAFT, before: 3 }, { text: LONG, before: 4 }];
 
   return (
     `event: run\ndata: ${JSON.stringify({ run: "reasoning-run" })}\n\n` +
     frame(1, now, { type: "run-started", chatId: ROOM, messageId: null }) +
-    frame(2, now, { type: "run-progress", chatId: ROOM, messageId: null, speaker: null, progress: progressOf("thinking", said) })
+    frame(2, now, { type: "run-progress", chatId: ROOM, messageId: null, speaker: null, progress: progressOf("tool", said) })
   );
 }
 
-function toolBody(): string {
-  return `event: run\ndata: ${JSON.stringify({ run: "reasoning-run" })}\n\n${frame(3, Math.floor(Date.now() / 1000) + 1, { type: "run-progress", chatId: ROOM, messageId: null, speaker: null, progress: progressOf("tool") })}`;
+function endedBody(): string {
+  return `event: run\ndata: ${JSON.stringify({ run: "reasoning-run" })}\n\n${frame(3, Math.floor(Date.now() / 1000) + 1, { type: "run-failed", chatId: ROOM, messageId: null, speaker: null })}`;
 }
 
 let browser: Browser | null = null;
@@ -92,7 +92,7 @@ const pages: Page[] = [];
 
 // The tab is opened onto the room, and each body is handed on the stream's next open; an open past the last
 // body is left waiting, so the round the frames left stands while it is read.
-async function opened(bodies: string[], viewport: (typeof WIDTHS)[number]): Promise<Page> {
+async function opened(bodies: string[], viewport: (typeof WIDTHS)[number], next: Promise<void> = Promise.resolve()): Promise<Page> {
   const context = await browser!.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     isMobile: viewport.phone,
@@ -112,6 +112,7 @@ async function opened(bodies: string[], viewport: (typeof WIDTHS)[number]): Prom
     if (body === undefined) return;
 
     served += 1;
+    if (served > 1) await next;
     await route.fulfill({ status: 200, contentType: "text/event-stream", body });
   });
   await context.route(new RegExp(`/api/rooms/${ROOM}/messages(\\?|$)`), (route) =>
@@ -199,10 +200,10 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-describe.skipIf(!origin || !touchReady())("what a thinking round says of itself", () => {
+describe.skipIf(!origin || !touchReady())("what a working round says of itself", () => {
   for (const viewport of WIDTHS) {
     test(`stands at the conversation's foot as no message, ${viewport.width}px`, async () => {
-      const page = await opened([thinkingBody()], viewport);
+      const page = await opened([workingBody()], viewport);
       const read = await standing(page);
 
       // The round's own lines, in the order it wrote them, the blank line and the draft of its answer left out.
@@ -226,16 +227,20 @@ describe.skipIf(!origin || !touchReady())("what a thinking round says of itself"
     }, 240_000);
   }
 
-  test("goes the moment the round is at a tool", async () => {
-    const page = await opened([thinkingBody(), toolBody()], WIDTHS[0]);
+  test("stands while the round is at a tool and goes once it ends", async () => {
+    let end = (): void => undefined;
+    const ending = new Promise<void>((resolve) => {
+      end = resolve;
+    });
+    const page = await opened([workingBody(), endedBody()], WIDTHS[0], ending);
 
-    // The thinking frames bring the block, and the frame that moves the round to a tool takes it away.
     await page.locator("[data-reasoning]").waitFor({ timeout: 30_000 });
+    end();
     await page.locator("[data-reasoning]").waitFor({ state: "detached", timeout: 30_000 });
   }, 240_000);
 
   test("a finger folds its words and lifts them again", async () => {
-    const page = await opened([thinkingBody()], WIDTHS[1]);
+    const page = await opened([workingBody()], WIDTHS[1]);
 
     await page.locator("[data-reasoning]").waitFor({ timeout: 30_000 });
     await page.locator("[data-reasoning] [data-slot='trigger']").scrollIntoViewIfNeeded();

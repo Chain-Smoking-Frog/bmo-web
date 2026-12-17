@@ -5,7 +5,7 @@ import { DEPLOYED_CHAT_AGENT } from "../../support/chat-agent";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
-import { brainActions, listeningLines, outcomeLine, subjectOf, runActions, speakerName, thinkingSaid, windowClockLines } from "../../../apps/web/app/domain/working";
+import { brainActions, listeningLines, outcomeLine, subjectOf, runActions, speakerName, roundSaid, windowClockLines } from "../../../apps/web/app/domain/working";
 
 import type { AgentLogLine, AgentSummary, RunAction, RunProgress, SaidLine } from "../../../apps/web/shared/types";
 
@@ -137,9 +137,9 @@ describe("what a finished turn did, read back out of its run", () => {
   });
 });
 
-// What the room's reasoning block reads off a round's picture: the lines the round wrote as it worked, kept only
-// while it thinks, with nothing of the answer's draft among them.
-describe("what a round says of itself while it thinks", () => {
+// What the room's reasoning block reads off a round's picture: the lines the round wrote as it worked, at
+// whatever stage it is, with nothing of the answer's draft among them.
+describe("what a round says of itself while it works", () => {
   const progress = (over: Partial<RunProgress> = {}): RunProgress => ({
     phase: "thinking",
     tool: null,
@@ -158,7 +158,7 @@ describe("what a round says of itself while it thinks", () => {
   const said = (texts: string[]): SaidLine[] => texts.map((text, at) => ({ text, before: at }));
 
   test("are the lines the round wrote, in the order it wrote them", () => {
-    expect(thinkingSaid(progress({ said: said(["Reading the plan first.", "Checking the second step.", "Listing the folder."]) }))).toEqual([
+    expect(roundSaid(progress({ said: said(["Reading the plan first.", "Checking the second step.", "Listing the folder."]) }))).toEqual([
       "Reading the plan first.",
       "Checking the second step.",
       "Listing the folder."
@@ -167,7 +167,7 @@ describe("what a round says of itself while it thinks", () => {
 
   test("are blank lines and drafts of the answer left out whole, and a here-document opening kept", () => {
     expect(
-      thinkingSaid(
+      roundSaid(
         progress({
           said: said([
             "Reading the plan first.",
@@ -185,15 +185,18 @@ describe("what a round says of itself while it thinks", () => {
     ).toEqual(["Reading the plan first.", "Reading with cat <<EOF is no mark.", "Done."]);
   });
 
-  test("is nothing while the round is at anything but thinking, or has written none", () => {
+  test("stands the same at a tool or writing, where the lines come from", () => {
     const lines = said(["Reading the plan first."]);
 
-    expect(thinkingSaid(progress({ phase: "tool", tool: "Read", said: lines }))).toEqual([]);
-    expect(thinkingSaid(progress({ phase: "writing", said: lines }))).toEqual([]);
-    expect(thinkingSaid(progress({ phase: "waiting", said: lines }))).toEqual([]);
-    expect(thinkingSaid(progress())).toEqual([]);
-    expect(thinkingSaid(progress({ said: [] }))).toEqual([]);
-    expect(thinkingSaid(null)).toEqual([]);
+    expect(roundSaid(progress({ phase: "tool", tool: "Read", said: lines }))).toEqual(["Reading the plan first."]);
+    expect(roundSaid(progress({ phase: "writing", said: lines }))).toEqual(["Reading the plan first."]);
+  });
+
+  test("is nothing where the round has written none", () => {
+    expect(roundSaid(progress({ phase: "waiting" }))).toEqual([]);
+    expect(roundSaid(progress())).toEqual([]);
+    expect(roundSaid(progress({ said: [] }))).toEqual([]);
+    expect(roundSaid(null)).toEqual([]);
   });
 });
 
