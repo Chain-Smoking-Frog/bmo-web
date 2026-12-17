@@ -5,7 +5,7 @@ import { avatarFor } from "./avatars";
 import { countText } from "./numbers";
 
 import type { AvatarIndex } from "./avatars";
-import type { AccountPresenceEvent, PresenceEvent, PresenceState, PresenceWho, RoomMember, TypingEvent } from "#shared/types";
+import type { AccountPresenceEvent, PresenceEvent, PresenceState, PresenceWho, RoomMember, RoundSpeaker, TypingEvent } from "#shared/types";
 import type { AvatarProps } from "@nuxt/ui";
 import type { Translate } from "#shared/wording";
 import type { ComputedRef, Ref, ShallowRef } from "vue";
@@ -14,8 +14,8 @@ import type { ComputedRef, Ref, ShallowRef } from "vue";
 // typing」): held by room and by who, dropped each time the stream opens, since what stands is handed again then, and
 // drawn quietly where the room is shown. The presence of the people of the reader's company is held by account as well,
 // as the stream hands it with no room, for the screens that show a person outside a room. The reader's own typing and
-// presence are never drawn for them, and neither is the answerer's mark, whose working round already stands where
-// its answer will.
+// presence are never drawn for them; the answerer's mark is drawn as the agent answering in the room's typing picture,
+// per speaker, so two supervisors answering at once each stand as their own.
 
 /** A presence told in a room. A presence told as unknown or hidden is no entry. */
 export interface PresenceEntry {
@@ -24,20 +24,23 @@ export interface PresenceEntry {
   lastSeenAt: number | null;
 }
 
-/** A typing mark standing in a room, until the moment its life ends, or with none for one that stands until told off. */
+/** A typing mark standing in a room, until the moment its life ends, or with none for one that stands until told off;
+ * an answerer's mark carries the speaker whose agent is answering. */
 export interface TypingEntry {
   who: PresenceWho;
+  speaker?: RoundSpeaker;
   until: number | null;
 }
 
 export type RoomHeld<T> = ReadonlyMap<number, ReadonlyMap<string, T>>;
 
-/** The key a who is held under in its room. */
-export function whoKey(who: PresenceWho): string {
+/** The key a who is held under in its room; an answerer's mark is kept per speaker, since two supervisors may answer
+ * in one room at once. */
+export function whoKey(who: PresenceWho, speaker?: RoundSpeaker | null): string {
   if (who.kind === "account") return `account:${who.account}`;
   if (who.kind === "person") return `person:${who.via}:${who.personId}`;
 
-  return "answerer";
+  return `answerer:${speaker?.name ?? ""}`;
 }
 
 function withEntry<T>(rooms: RoomHeld<T>, chatId: number, key: string, entry: T | null): RoomHeld<T> {
@@ -66,9 +69,15 @@ export function stepPresence(rooms: RoomHeld<PresenceEntry>, event: PresenceEven
 
 /** The rooms' marks with one told at `now`: on for its life from then, off taken away. */
 export function stepTyping(rooms: RoomHeld<TypingEntry>, event: TypingEvent, now: number): RoomHeld<TypingEntry> {
-  const entry = event.on ? { who: event.who, until: event.lastsMs === null ? null : now + event.lastsMs } : null;
+  const entry = event.on
+    ? {
+        who: event.who,
+        ...(event.speaker == null ? {} : { speaker: event.speaker }),
+        until: event.lastsMs === null ? null : now + event.lastsMs
+      }
+    : null;
 
-  return withEntry(rooms, event.chatId, whoKey(event.who), entry);
+  return withEntry(rooms, event.chatId, whoKey(event.who, event.speaker), entry);
 }
 
 /** The rooms' marks without those whose life ended by `now`; the same map where none did. */
@@ -193,6 +202,11 @@ export function memberPresenceLook(t: Translate, entry: PresenceEntry | null, no
 /** Who writes in a room now, other than the reader and the room's answerer. */
 export function typingPeople(room: ReadonlyMap<string, TypingEntry> | undefined, me: number | null): PresenceWho[] {
   return [...(room?.values() ?? [])].filter((entry) => isOther(entry.who, me)).map((entry) => entry.who);
+}
+
+/** The room's answerers writing now, each mark carrying the speaker whose agent is answering. */
+export function typingAnswerers(room: ReadonlyMap<string, TypingEntry> | undefined): TypingEntry[] {
+  return [...(room?.values() ?? [])].filter((entry) => entry.who.kind === "answerer");
 }
 
 /** The height of the band a room's typing picture floats in, its 28px picture with 8px on each side. */

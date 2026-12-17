@@ -30,7 +30,7 @@ import {
   RUN_JOIN_SECONDS,
   runItem,
   runPlace,
-  runningTypists,
+  answererTypists,
   sendMark,
   senderIdentity,
   senderRuns,
@@ -49,6 +49,7 @@ import { outboxOf, withChecking, withFailed, withSent } from "../../../apps/web/
 import { listeningRuns } from "../../../apps/web/app/domain/room-window";
 
 import type { ArchivedMessage, Judgement } from "../../../apps/web/shared/types";
+import type { TypingEntry } from "../../../apps/web/app/domain/presence";
 import { bmoLabel, holdCatalogue } from "../../../apps/web/app/domain/agents";
 import { catalogueRow } from "../../support/catalogue";
 import { avatarFor, FACE_TONES, hueOf } from "../../../apps/web/app/domain/avatars";
@@ -242,9 +243,9 @@ describe("the row that stands while the chat agent is working", () => {
   });
 });
 
-// The agents answering a running round, as the typing picture draws them beside the people writing.
-describe("the agents answering a running round", () => {
-  const turn = (over: Partial<RunState> = {}): RunState => ({ messageId: null, startedAt: 1_788_000_000, received: null, progress: null, ...over });
+// The agents the answerer typing marks name, as the typing picture draws them beside the people writing.
+describe("the agents answering as their typing marks say", () => {
+  const mark = (name: string): TypingEntry => ({ who: { kind: "answerer" }, speaker: { id: null, name }, until: null });
 
   afterAll(() => holdCatalogue([]));
 
@@ -252,9 +253,9 @@ describe("the agents answering a running round", () => {
     holdCatalogue([]);
 
     const messages = [archived(1, KO.line_195, "agent-a"), { ...archived(2, KO.line_195, "agent-a"), agent: true }];
-    const [typist] = runningTypists([turn({ speaker: { id: 87, name: "agent-a" } })], messages, avatars, wording);
+    const [typist] = answererTypists([mark("agent-a")], messages, avatars, wording);
 
-    expect(typist?.key).toBe("run:bmo");
+    expect(typist?.key).toBe("answerer:agent-a");
     expect(typist?.name).toBe(bmoLabel());
     expect(typist?.face).toEqual(botAvatar(messages, avatars));
   });
@@ -263,21 +264,15 @@ describe("the agents answering a running round", () => {
     holdCatalogue([catalogueRow("agent-b", "room", "Supervisor B")]);
 
     const faces: AvatarIndex = new Map([["agent:agent-b", "/agent-b.jpg"]]);
-    const [typist] = runningTypists([turn({ speaker: { id: 5, name: "agent-b" } })], [], faces, wording);
+    const [typist] = answererTypists([mark("agent-b")], [], faces, wording);
 
-    expect(typist).toEqual({ key: "run:speaker:agent-b", name: "Supervisor B", face: agentAvatar(faces, "agent-b") });
-  });
-
-  test("leaves a listening window out, which is no turn", () => {
-    const window = listeningRuns([], { since: 1_788_000_000, closesAt: 1_788_000_180 })[0]!;
-
-    expect(runningTypists([window], [], avatars, wording)).toEqual([]);
+    expect(typist).toEqual({ key: "answerer:agent-b", name: "Supervisor B", face: agentAvatar(faces, "agent-b") });
   });
 
   test("stands two supervisors answering at once as two typists", () => {
     holdCatalogue([catalogueRow("agent-b", "room", "Supervisor B")]);
 
-    const typists = runningTypists([turn({ speaker: { id: 87, name: "agent-a" } }), turn({ speaker: { id: 5, name: "agent-b" } })], [], avatars, wording);
+    const typists = answererTypists([mark("agent-a"), mark("agent-b")], [], avatars, wording);
 
     expect(typists.map((typist) => typist.name)).toEqual([bmoLabel(), "Supervisor B"]);
     expect(new Set(typists.map((typist) => typist.key)).size).toBe(2);
@@ -286,7 +281,7 @@ describe("the agents answering a running round", () => {
   test("joins their names under the room's typing words", () => {
     holdCatalogue([catalogueRow("agent-b", "room", "Supervisor B")]);
 
-    const typists = runningTypists([turn({ speaker: { id: 87, name: "agent-a" } }), turn({ speaker: { id: 5, name: "agent-b" } })], [], avatars, wording);
+    const typists = answererTypists([mark("agent-a"), mark("agent-b")], [], avatars, wording);
 
     expect(typingWords(wording, typists)).toBe(wording("room.label.typing_names", { names: `${bmoLabel()}, Supervisor B` }));
   });

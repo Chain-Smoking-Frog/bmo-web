@@ -22,8 +22,8 @@ describe("the room's typing picture with agents", () => {
 });
 
 describe("the room screen's typing picture", () => {
-  test("hands the picture runningTypists' result for the room's running turns", () => {
-    expect(room).toContain("const agentTypists = computed(() => runningTypists(runs.value, roomFeed.messages.value, avatars.value, t));");
+  test("hands the picture answererTypists' result for the room's answerer typing marks", () => {
+    expect(room).toContain("const agentTypists = computed(() => answererTypists(typingAnswerers(typingHeld.value.get(chatId)), roomFeed.messages.value, avatars.value, t));");
     expect(room).toContain(':agents="agentTypists"');
   });
 

@@ -41,11 +41,13 @@ describe("the bot's stream cut to the rooms a user reads", () => {
   test("who writes and who is here pass in the rooms read with no id, and never from another room", () => {
     const present = (event: Record<string, unknown>): string => `event: bot\ndata: ${JSON.stringify(event)}\n\n`;
     const typing = { id: null, at: 1, type: "typing", chatId: ROOM_ID, messageId: null, who: { kind: "account", account: 4 }, on: true, lastsMs: 6000 };
+    const answering = { id: null, at: 1, type: "typing", chatId: ROOM_ID, messageId: null, who: { kind: "answerer" }, speaker: { id: 87, name: "agent-a" }, on: true, lastsMs: null };
     const presence = { id: null, at: 1, type: "presence", chatId: ROOM_ID, messageId: null, who: { kind: "person", via: "chat-a", personId: 7 }, state: "away", lastSeenAt: 900 };
     const typed = roomFrame(present(typing), rooms);
 
     expect(typed).not.toMatch(/^id:/m);
     expect(data(typed)).toEqual(typing);
+    expect(data(roomFrame(present(answering), rooms))).toEqual(answering);
     expect(data(roomFrame(present(presence), rooms))).toEqual(presence);
     expect(roomFrame(present({ ...typing, chatId: -200 }), rooms)).toBeNull();
     expect(roomFrame(present({ ...presence, chatId: -200 }), rooms)).toBeNull();

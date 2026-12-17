@@ -1484,6 +1484,8 @@ export interface TypingEvent {
   type: "typing";
   chatId: number;
   who: PresenceWho;
+  // The speaker whose mark the answerer's typing is, or absent where the mark is a person's.
+  speaker?: RoundSpeaker | null;
   on: boolean;
   lastsMs: number | null;
 }

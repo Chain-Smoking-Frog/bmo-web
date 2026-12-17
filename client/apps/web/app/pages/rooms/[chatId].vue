@@ -547,6 +547,7 @@ import { outboxStore } from "~/domain/outbox-store";
 import { messageQuotes, quotedMessage, rewrittenQuote } from "~/domain/passage-quotes";
 import { useQuoteSources } from "~/domain/quote-sources";
 import {
+  answererTypists,
   archivedRows,
   atFoot,
   agentAvatar,
@@ -562,7 +563,6 @@ import {
   pendingItems,
   runItem,
   runPlace,
-  runningTypists,
   senderRuns,
   roundAnswer,
   useRoomFeed,
@@ -571,7 +571,7 @@ import {
 } from "~/domain/room";
 import { SCROLL_BOTTOM_THRESHOLD_PX, SCROLL_TOP_THRESHOLD_PX } from "~/domain/polling";
 import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/time";
-import { presenceWords, roomPresence, TYPING_BAND_PX, usePresence, useTypingTeller } from "~/domain/presence";
+import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, usePresence, useTyping, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
 import { outcomeLine } from "~/domain/working";
 import { groupRoom, listeningRuns, useRoomWindow } from "~/domain/room-window";
@@ -1359,8 +1359,9 @@ useBackClose(selecting, () => stopSelecting());
 // What the row waiting on the chat agent wears: the picture the chat agent's own answer will wear in this room.
 const botFace = computed(() => botAvatar(roomFeed.messages.value, avatars.value));
 
-// The agents answering a running round, as the typing picture draws them among the people writing.
-const agentTypists = computed(() => runningTypists(runs.value, roomFeed.messages.value, avatars.value, t));
+// The agents the room's answerer typing marks say are writing, as the typing picture draws them among the people writing.
+const typingHeld = useTyping();
+const agentTypists = computed(() => answererTypists(typingAnswerers(typingHeld.value.get(chatId)), roomFeed.messages.value, avatars.value, t));
 
 // The name and face the listening row wears: the default answerer's are the ones its answer will wear
 // in this room; any other supervisor's are its own, the label the agents table gives it and the face its

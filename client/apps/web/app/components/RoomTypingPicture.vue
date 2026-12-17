@@ -81,7 +81,7 @@ function readMembers(): void {
   const readFor = props.chatId;
 
   reading = true;
-  awaited.value = new Set(missing.map(whoKey));
+  awaited.value = new Set(missing.map((who) => whoKey(who)));
   $fetch<RoomMembersView>(`/api/rooms/${readFor}/members`)
     .then((view) => {
       if (readFor === room) members.value = view.members;

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { avatarKey } from "../../../apps/web/app/domain/avatars";
-import { accountEntry, expireTyping, memberPresence, nextExpiry, personChip, presenceChip, presenceWords, roomPresence, stepAccountPresence, stepPresence, stepTyping, typingPeople, typingWords, typistsOf } from "../../../apps/web/app/domain/presence";
+import { accountEntry, expireTyping, memberPresence, nextExpiry, personChip, presenceChip, presenceWords, roomPresence, stepAccountPresence, stepPresence, stepTyping, typingAnswerers, typingPeople, typingWords, typistsOf } from "../../../apps/web/app/domain/presence";
 
 import type { PresenceEvent, RoomMember, TypingEvent } from "../../../apps/web/shared/types";
 
@@ -96,13 +96,32 @@ describe("who writes in a room", () => {
     expect(nextExpiry(stepTyping(new Map(), typing(2, true, null), 0))).toBeNull();
   });
 
-  test("leaves out the reader and the room's answerer", () => {
+  test("leaves the reader out of the people writing and keeps each answerer's mark by its speaker", () => {
     let held = stepTyping(new Map(), typing(ME, true), 0);
+    const answerer = (name: string, on: boolean): TypingEvent =>
+      ({ id: null, type: "typing", chatId: ROOM, who: { kind: "answerer" }, speaker: { id: null, name }, on, lastsMs: null });
+    const answererKeys = (rooms: ReturnType<typeof stepTyping>): string[] =>
+      [...(rooms.get(ROOM)?.keys() ?? [])].filter((key) => key.startsWith("answerer:"));
 
-    held = stepTyping(held, { id: null, type: "typing", chatId: ROOM, who: { kind: "answerer" }, on: true, lastsMs: null }, 0);
+    held = stepTyping(held, answerer("agent-a", true), 0);
     expect(typingPeople(held.get(ROOM), ME)).toEqual([]);
+    expect(typingAnswerers(held.get(ROOM)).map((entry) => entry.speaker)).toEqual([{ id: null, name: "agent-a" }]);
+    expect(answererKeys(held)).toEqual(["answerer:agent-a"]);
+
+    held = stepTyping(held, answerer("agent-b", true), 0);
+    expect(typingAnswerers(held.get(ROOM)).map((entry) => entry.speaker?.name)).toEqual(["agent-a", "agent-b"]);
+    expect(typingPeople(held.get(ROOM), ME)).toEqual([]);
+    expect(answererKeys(held)).toEqual(["answerer:agent-a", "answerer:agent-b"]);
+
+    held = stepTyping(held, answerer("agent-a", false), 0);
+    expect(typingAnswerers(held.get(ROOM)).map((entry) => entry.speaker?.name)).toEqual(["agent-b"]);
 
     held = stepTyping(held, { id: null, type: "typing", chatId: ROOM, who: { kind: "person", via: "chat-a", personId: 9 }, on: true, lastsMs: 6_000 }, 0);
+    expect(typingPeople(held.get(ROOM), ME)).toEqual([{ kind: "person", via: "chat-a", personId: 9 }]);
+    expect(typingAnswerers(held.get(ROOM)).map((entry) => entry.speaker?.name)).toEqual(["agent-b"]);
+
+    held = stepTyping(held, answerer("agent-b", false), 0);
+    expect(typingAnswerers(held.get(ROOM))).toEqual([]);
     expect(typingPeople(held.get(ROOM), ME)).toEqual([{ kind: "person", via: "chat-a", personId: 9 }]);
   });
 });

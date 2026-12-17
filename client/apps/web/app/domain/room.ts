@@ -6,6 +6,7 @@ import { agentNameLabel, agentRowName, bmoLabel, otherAnswererOf, defaultAnswere
 import { agentKey, avatarFor, hueOf, pictureMark } from "./avatars";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { runKey } from "./events";
+import { whoKey } from "./presence";
 import { dayKey, formatDay } from "bmo-ui/app/domain/time";
 import { roomMissing } from "./room-move";
 
@@ -39,7 +40,7 @@ import type { CopyItem } from "./room-copy";
 import type { RunState } from "./events";
 import type { PickedFile } from "./attachments";
 import type { OutboxItem, OutboxState } from "./outbox";
-import type { Typist } from "./presence";
+import type { TypingEntry, Typist } from "./presence";
 import type { Translate } from "#shared/wording";
 
 // Which side of the conversation a row stands on.
@@ -1569,21 +1570,19 @@ export function botAvatar(messages: readonly ArchivedMessage[], avatars: AvatarI
   return said === undefined ? agentAvatar(avatars, defaultAnswererName()) : faceOf(said, avatars);
 }
 
-// The agents whose turns are running in this room, as the typing picture draws them beside the people writing: each
-// under the name and face its answer wears in this room, the default answerer's its own and any other supervisor's
-// from its catalogue row and its face. A listening window is no turn and stands no typist.
-export function runningTypists(runs: readonly RunState[], messages: readonly ArchivedMessage[], avatars: AvatarIndex, t: Translate): Typist[] {
-  return runs
-    .filter((run) => run.listening === undefined)
-    .map((run) => {
-      const other = otherAnswererOf(run.speaker);
+// The agents the room's answerer typing marks say are writing, as the typing picture draws them beside the people
+// writing: each under the name and face its answer wears in this room, the default answerer's its own and any other
+// supervisor's from its catalogue row and its face, keyed by its speaker so two supervisors answer as two typists.
+export function answererTypists(marks: readonly TypingEntry[], messages: readonly ArchivedMessage[], avatars: AvatarIndex, t: Translate): Typist[] {
+  return marks.map((mark) => {
+    const other = otherAnswererOf(mark.speaker);
 
-      return {
-        key: runFeedKey(run),
-        name: other === undefined ? bmoLabel() : agentNameLabel(t, { name: other.name }),
-        face: other === undefined ? botAvatar(messages, avatars) : agentAvatar(avatars, other.name)
-      };
-    });
+    return {
+      key: whoKey(mark.who, mark.speaker),
+      name: other === undefined ? bmoLabel() : agentNameLabel(t, { name: other.name }),
+      face: other === undefined ? botAvatar(messages, avatars) : agentAvatar(avatars, other.name)
+    };
+  });
 }
 
 // The key a room's row stands under for its whole life, one to a speaker: two supervisors' turns can

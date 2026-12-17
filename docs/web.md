@@ -5783,12 +5783,13 @@ Four bounds keep it from growing forever.
   - **In a room the console made,** the words never leave this machine: they are kept as the speaker's message under
     the speaker's own number and the supervisors the room names take them, the default answerer where it names none
     (the receiver's `docs/api.md`, 「Rooms」). Each supervisor's answer stands on the left with its own name and
-    picture, and each round running shows in the room's typing picture as its answering agent typing, under the
-    name and picture of whoever is answering (「Presence and typing」). Each speaker stands on its own there, so
-    a room two supervisors answer at once shows both agents typing, and each goes when its own round ends; a
-    screen opened or reloaded in the middle of either reads the running rounds off the bot's picture. A file attaches in such
-    a room as in any other: the composer's clip takes it, a dropped file is taken, and it goes in through the same road as
-    words — the record road, which keeps it in the room's own archive as the speaker's.
+    picture, and an answering agent shows in the room's typing picture while its `say` puts its answer on its way,
+    under the name and picture of whoever is answering (「Presence and typing」). Each speaker stands on its own
+    there, so a room two supervisors answer at once shows both agents typing, and each goes as its own send ends;
+    a round that stalls or fails leaves no typing mark standing. A screen opened or reloaded in the middle of either
+    reads the standing marks off the stream. A file attaches in such a room as in any other: the composer's clip
+    takes it, a dropped file is taken, and it goes in through the same road as words — the record road, which keeps
+    it in the room's own archive as the speaker's.
 - **멘션** — an @ typed in the box offers the room's people and its agents. The list stands over the box, the names
   it offers filtered by what follows the @, and it goes on filtering as those words do; the up and down arrows move
   the choice, Enter or Tab takes it, Esc puts the list away, and a press takes the choice it stands on. The list opens
@@ -6130,17 +6131,19 @@ Four bounds keep it from growing forever.
     finishes, the same message's attachment mark is updated.
 - **지금 하는 일** — a round running in a room is shown nowhere in the conversation itself: no running row stands in
   its answer's place, and nothing of the round's receipt, progress, state, last call or instruction pipeline stands
-  as a line of the conversation. The agent answering it stands in the room's typing picture (「Presence and
-  typing」) as a writer among the people typing there, under the name and face its answer will wear in that room,
-  and the picture says 입력 중… like any writer's. A room two agents answer at once stands both of them there,
-  each with its own name and face. The answer arrives and stands as an ordinary message in its bubble when it is
-  sent.
-  - **The agent's name and face are the ones its answer wears.** The receiver names the speaker on every round
-    and on the round its picture holds (the receiver's `docs/api.md`, 「Events and the live board」). A speaker
-    whose name is the receiver's default answerer's — which the agent list carries beside its agents, read from
-    the receiver's default answerer setting, the deployment's chat agent standing for it before the list has
-    arrived — wears the name and face the chat agent's own answer in that room wears; a speaker of any other
-    name wears its own. A round whose speaker is absent or null is the default answerer's. The name is the
+  as a line of the conversation. The agent putting its answer on its way stands in the room's typing picture
+  (「Presence and typing」) as a writer among the people typing there, under the name and face its answer will wear
+  in that room, and the picture says 입력 중… like any writer's: the receiver's answerer `typing` mark turns on when
+  the agent's `say` starts sending and off when that send ends, whether it went out or failed, so a round that
+  stalls or crashes leaves no mark standing. A room two agents answer at once stands both of them there, each with
+  its own name and face, each mark going as its own send ends. The answer arrives and stands as an ordinary
+  message in its bubble when it is sent.
+  - **The agent's name and face are the ones its answer wears.** The receiver names the speaker on every round,
+    on the round its picture holds, and on the answerer's `typing` mark (the receiver's `docs/api.md`, 「Events and
+    the live board」). A speaker whose name is the receiver's default answerer's — which the agent list carries
+    beside its agents, read from the receiver's default answerer setting, the deployment's chat agent standing for
+    it before the list has arrived — wears the name and face the chat agent's own answer in that room wears; a
+    speaker of any other name wears its own. A round whose speaker is absent or null is the default answerer's. The name is the
     agent's label in the `agents` table, never the registration name the event carries: each supervisor's from
     its own row, the default answerer's from the row of the session answering every room, falling back — the
     default answerer to the language pack's word for the chat agent, any other to its registration name — only
@@ -11769,9 +11772,10 @@ in a table.
 - **An account that turned its presence off is handed with neither state nor last moment seen,** to every reader,
   the administrator and the account itself included, whichever source the receiver gathered it from. Until this
   server has read the switches, every account's presence is handed that way.
-- **The reader's own typing and presence are drawn nowhere for them,** and neither is the room's answerer's typing
-  mark: a round running in the room stands in the typing picture under the answering agent's name and face
-  (「Room screen」).
+- **The reader's own typing and presence are drawn nowhere for them.** The room's answerer `typing` mark is drawn
+  as the agent writing in the typing picture, under the answering agent's name and face, one mark per speaker: the
+  receiver turns it on when the agent's `say` starts sending and off when that send ends, whether it went out or
+  failed, so a stalled round leaves no mark standing (「Room screen」).
 
 ### The switch
 
@@ -11798,7 +11802,7 @@ in a table.
 - **The room's 대화상대:** each member's face carries the same dot, and the line under their name says their presence
   in words, 온라인, 자리 비움 or 최근 접속 and the time since, before the status line their chat service read. The
   reader's own row says nothing of their own.
-- **The room's typing picture:** while somebody writes in the room or an agent answers a running round there, a
+- **The room's typing picture:** while somebody writes in the room or an agent's answer is on its way there, a
   small picture floats over the foot of the conversation the way the briefing's player does (「Messages」, the
   briefing's player), on the same dark surface that player wears. It is the one place the room screen tells who
   writes: the input bar carries no line of its own, and no running row stands in the conversation.
@@ -11819,12 +11823,13 @@ in a table.
   - **Every writer is named,** in a tooltip on the picture and in its accessible name, the whole list of names
     before 입력 중…, the count included in neither. A screen reader hears the same words from a status line that
     stands whether or not anybody writes, so each change is announced.
-  - **Agents answering a round stand in it as writers:** each running round of the room stands under the agent's
-    name and face its answer will wear (「지금 하는 일」), after the people writing there. A room two agents
-    answer at once stands both, each with its own key, name and face. The receiver's typing mark for the room's
-    answerer is not drawn on its own, since the running turns the bot's picture holds already say it. Agents do
-    not wait for the room's members read: their names come from the agents table and their faces from the agent's
-    own, so they stand at once. This stands in every room, the owner's own private chat included.
+  - **Agents with an answer on their way stand in it as writers:** the receiver's answerer `typing` mark for the
+    room stands under the agent's name and face its answer will wear (「지금 하는 일」), after the people writing
+    there. The mark is on while that agent's `say` sends and off as the send ends, whether it went out or failed,
+    so a round that stalls or crashes leaves no mark standing. A room two agents answer at once stands both, each
+    mark kept by its `speaker`, with its own key, name and face. Agents do not wait for the room's members read:
+    their names come from the agents table and their faces from the agent's own, so they stand at once. This
+    stands in every room, the owner's own private chat included.
   - **The names and faces of the people writing are the room's members'** (「대화상대」), read when a mark first
     stands in the room and read again when a mark stands for somebody the read does not hold, and a writer it
     looks for joins the picture once it has ended, so nobody stands unnamed while their name is on its way. A
