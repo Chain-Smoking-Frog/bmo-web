@@ -44,8 +44,11 @@
             <template #description>
               <OrganizationMemoryMarks :memory="memory" />
             </template>
-            <template v-if="memory.source === null">
+            <!-- One that may not be overwritten is neither edited nor deleted until it is allowed again. -->
+            <IconButton v-if="memory.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${memory.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(memory, false)" />
+            <template v-else-if="memory.source === null">
               <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_memory.action.edit')" :disabled="busy" data-org-memory-edit @click="openEdit(memory)" />
+              <IconButton icon="i-material-symbols-shield-lock-outline" :label="$t('org_memory.action.fix')" :loading="working === `fix:${memory.id}`" :disabled="busy" data-org-memory-fix @click="setFixed(memory, true)" />
               <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete')" :loading="working === `drop:${memory.id}`" :disabled="busy" data-org-memory-delete @click="drop(memory)" />
             </template>
           </SettingsRow>
@@ -54,8 +57,11 @@
         <SettingsGroup :title="$t('org_memory.label.proposals', { count: countText(view.proposals.length) })" data-org-memory-proposals>
           <EmptyState v-if="view.proposals.length === 0" :text="$t('org_memory.label.no_proposals')" />
           <SettingsRow v-for="memory in view.proposals" :key="memory.id" :label="memory.text" :description="proposedLine(memory)" data-org-memory-proposal>
-            <IconButton icon="i-material-symbols-check" :label="$t('org_memory.action.accept')" :loading="working === `accept:${memory.id}`" :disabled="busy" data-org-memory-accept @click="accept(memory)" />
-            <IconButton icon="i-material-symbols-close" color="error" :label="$t('org_memory.action.decline')" :loading="working === `drop:${memory.id}`" :disabled="busy" data-org-memory-decline @click="decline(memory)" />
+            <IconButton v-if="memory.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${memory.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(memory, false)" />
+            <template v-else>
+              <IconButton icon="i-material-symbols-check" :label="$t('org_memory.action.accept')" :loading="working === `accept:${memory.id}`" :disabled="busy" data-org-memory-accept @click="accept(memory)" />
+              <IconButton icon="i-material-symbols-close" color="error" :label="$t('org_memory.action.decline')" :loading="working === `drop:${memory.id}`" :disabled="busy" data-org-memory-decline @click="decline(memory)" />
+            </template>
           </SettingsRow>
         </SettingsGroup>
 
@@ -109,7 +115,7 @@ const view = ref<OrgMemoryView | null>(null);
 const failure = ref("");
 const reading = ref(false);
 const refreshingUnits = ref(false);
-// The act under way, by its mark: `drop:<memory>` or `accept:<memory>`.
+// The act under way, by its mark: `drop:<memory>`, `accept:<memory>` or `fix:<memory>`.
 const working = ref("");
 const editing = ref(false);
 const edited = ref<OrgMemory | null>(null);
@@ -120,7 +126,9 @@ const inheritedCount = computed(() => (view.value?.inherited ?? []).reduce((sum,
 const editTitle = computed(() => t(edited.value === null ? "org_memory.action.add" : "org_memory.action.edit"));
 
 function proposedLine(memory: OrgMemory): string {
-  return t("org_memory.label.proposed_by", { name: memory.writtenBy, when: formatDateClock(Math.floor(memory.writtenAt / 1000)) });
+  const proposed = t("org_memory.label.proposed_by", { name: memory.writtenBy, when: formatDateClock(Math.floor(memory.writtenAt / 1000)) });
+
+  return memory.fixed ? `${proposed} · ${t("org_memory.label.fixed")}` : proposed;
 }
 
 async function refreshUnitsNow(): Promise<void> {
@@ -214,6 +222,10 @@ async function drop(memory: OrgMemory): Promise<void> {
 
 async function accept(memory: OrgMemory): Promise<void> {
   await acting(`accept:${memory.id}`, () => $fetch(`/api/organization/memory/${unit.value}/${memory.id}/accept`, { method: "POST" }), read, failure);
+}
+
+async function setFixed(memory: OrgMemory, fixed: boolean): Promise<void> {
+  await acting(`fix:${memory.id}`, () => $fetch(`/api/organization/memory/${unit.value}/${memory.id}/fixed`, { method: fixed ? "PUT" : "DELETE" }), read, failure);
 }
 
 async function decline(memory: OrgMemory): Promise<void> {

@@ -2302,6 +2302,7 @@ org_memory:
     locked_help: 下位組織が同じトピックで上書きできません。
     internal: 社内限定
     internal_help: 社外の人がいるルームではスーパーバイザーは話しません。
+    fixed: 上書き禁止
     instead: "{unit}の記憶が代わりに適用されます。"
     instead_locked: "{unit}の固定された記憶が代わりに適用されます。"
     source_work_pattern: 勤務パターンから取り込んだ記憶です。
@@ -2322,6 +2323,8 @@ org_memory:
     add: 記憶を追加
     edit: 記憶を編集
     delete: 記憶を削除
+    fix: 上書きを禁止
+    unfix: 上書きを許可
     accept: 受け入れる
     decline: 断る
     raise: "全体へ"
@@ -2352,6 +2355,7 @@ org_memory:
 
       再読み込みして確認してください。'
     kept_by_source: 別のサービスが管理している記憶はここでは変更できません。
+    fixed: 上書きが禁止された記憶のため、変更しませんでした。
     head_only: 管理者またはこの組織の組織長のみ実行できます。
     writer_left: 退会した人には権限を付与できません。
     person_outside: "この組織または下位組織にいる人だけを選べます。"

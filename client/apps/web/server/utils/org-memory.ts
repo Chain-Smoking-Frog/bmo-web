@@ -65,6 +65,7 @@ export interface BrainRow {
   locked: boolean;
   internalOnly: boolean;
   shared?: boolean;
+  fixed?: boolean;
   actorName: string;
   validFrom: number | null;
   createdAt: number;
@@ -211,6 +212,7 @@ export async function orgMemoryView(signed: SignedIn, unit: number): Promise<Org
       topic,
       locked: row.locked,
       internalOnly: row.internalOnly,
+      fixed: row.fixed === true,
       source: sourceLine(row.key),
       writtenBy: row.actorName,
       writtenAt: row.validFrom ?? row.createdAt,
@@ -276,6 +278,24 @@ async function checkedPerson(signed: SignedIn, unit: number, draft: OrgMemoryDra
 
 export function posted(path: string, body: Record<string, unknown>, method = "POST"): Promise<unknown> {
   return unitFetch(BRAIN, path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }, BRAIN_CALL);
+}
+
+/** A memory of a brain forbidden to be overwritten under the writer's standing, or allowed again. Allowing it
+ * sends no body, and the brain answers that to the console's key and to no service token. */
+export function setFixed(brainId: number, memory: number, fixed: boolean, actorName: string, standing: "head" | "member"): Promise<unknown> {
+  const path = `/brains/${brainId}/memories/${memory}/fixed`;
+
+  return fixed ? posted(path, { actorName, standing }, "PUT") : unitFetch(BRAIN, path, { method: "DELETE" }, BRAIN_CALL);
+}
+
+/** One of the unit's memories forbidden to be overwritten, or allowed again. */
+export async function setOrgMemoryFixed(signed: SignedIn, unit: number, memory: number, fixed: boolean): Promise<void> {
+  const { company } = await writtenUnit(signed, unit);
+  const brainId = await brainOfUnit(company, unit);
+
+  // A service's own memory is never forbidden here, and is allowed again so its service may write it.
+  if (fixed) await memoryOf(brainId, memory);
+  await setFixed(brainId, memory, fixed, signed.name, await standingOf(signed, unit));
 }
 
 /** A memory written into the unit's org brain under the reader's name, the brain made where none stands. */
@@ -348,7 +368,7 @@ export async function ownMemoryView(signed: SignedIn): Promise<OwnMemoryView> {
     unit: own.unit,
     memories: rows
       .filter((row) => row.shared === true && personOf(row) === key && row.subjects.filter((subject) => subject.type === PERSON).length === 1)
-      .map((row) => ({ id: row.id, text: row.text, writtenAt: row.validFrom ?? row.createdAt }))
+      .map((row) => ({ id: row.id, text: row.text, writtenAt: row.validFrom ?? row.createdAt, fixed: row.fixed === true }))
   };
 }
 

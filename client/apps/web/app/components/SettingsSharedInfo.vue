@@ -20,7 +20,9 @@
     <template v-else>
       <EmptyState v-if="view.memories.length === 0" :text="$t('org_memory.label.no_shared_mine')" />
       <SettingsRow v-for="memory in view.memories" :key="memory.id" :label="memory.text" :description="formatDateClock(Math.floor(memory.writtenAt / 1000))" data-shared-info-row>
-        <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete_info')" :loading="working === `drop:${memory.id}`" :disabled="working !== ''" data-shared-info-delete @click="drop(memory)" />
+        <!-- One a writer forbade overwriting stays until a writer allows it again. -->
+        <UBadge v-if="memory.fixed" :label="$t('org_memory.label.fixed')" color="neutral" variant="subtle" size="sm" data-shared-info-fixed />
+        <IconButton v-else icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete_info')" :loading="working === `drop:${memory.id}`" :disabled="working !== ''" data-shared-info-delete @click="drop(memory)" />
       </SettingsRow>
       <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
     </template>

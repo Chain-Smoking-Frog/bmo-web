@@ -23,8 +23,10 @@
           <template #description>
             <OrganizationMemoryMarks :memory="memory" />
           </template>
-          <template v-if="memory.source === null">
+          <IconButton v-if="memory.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${memory.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(memory, false)" />
+          <template v-else-if="memory.source === null">
             <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_memory.action.edit')" :disabled="busy" data-org-memory-edit @click="openEdit(memory)" />
+            <IconButton icon="i-material-symbols-shield-lock-outline" :label="$t('org_memory.action.fix')" :loading="working === `fix:${memory.id}`" :disabled="busy" data-org-memory-fix @click="setFixed(memory, true)" />
             <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete')" :loading="working === `drop:${memory.id}`" :disabled="busy" data-org-memory-delete @click="drop(memory)" />
           </template>
         </SettingsRow>
@@ -99,7 +101,7 @@ const confirm = useConfirm();
 const view = ref<BaseMemoryView | null>(null);
 const failure = ref("");
 const reading = ref(false);
-// The act under way, by its mark: `drop:<memory>`, `raise:<candidate>`, `keep:<candidate>`.
+// The act under way, by its mark: `drop:<memory>`, `fix:<memory>`, `raise:<candidate>`, `keep:<candidate>`.
 const working = ref("");
 const busy = computed(() => reading.value || working.value !== "");
 const editing = ref(false);
@@ -189,13 +191,20 @@ async function send(draft: OrgMemoryDraft): Promise<void> {
 async function drop(memory: OrgMemory): Promise<void> {
   const taken = await confirm({ title: t("org_memory.message.delete"), item: memory.text, effect: t("org_memory.message.delete_effect"), confirm: t("common.action.delete") });
 
-  if (!taken) return;
+  if (taken) await acting(`drop:${memory.id}`, () => $fetch(`/api/organization/platform/memory/${memory.id}`, { method: "DELETE" }));
+}
 
-  working.value = `drop:${memory.id}`;
+async function setFixed(memory: OrgMemory, fixed: boolean): Promise<void> {
+  await acting(`fix:${memory.id}`, () => $fetch(`/api/organization/platform/memory/${memory.id}/fixed`, { method: fixed ? "PUT" : "DELETE" }));
+}
+
+// An act on one memory of the base, its mark standing while it goes, and the base read again once it has gone.
+async function acting(mark: string, act: () => Promise<unknown>): Promise<void> {
+  working.value = mark;
   failure.value = "";
 
   try {
-    await $fetch(`/api/organization/platform/memory/${memory.id}`, { method: "DELETE" });
+    await act();
     await read();
   } catch (error) {
     failure.value = failureText(error, t("org_memory.error.failed"));

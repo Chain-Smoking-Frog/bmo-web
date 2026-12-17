@@ -2315,6 +2315,7 @@ org_memory:
     locked_help: 하위 조직이 같은 주제로 덮어쓸 수 없습니다.
     internal: 사내 한정
     internal_help: 회사 밖 사람이 있는 방에서는 감독관이 말하지 않습니다.
+    fixed: 덮어쓰기 금지
     instead: "{unit}의 기억이 대신 적용됩니다."
     instead_locked: "{unit}의 고정 기억이 대신 적용됩니다."
     source_work_pattern: 근무 패턴에서 가져온 기억입니다.
@@ -2335,6 +2336,8 @@ org_memory:
     add: 기억 추가
     edit: 기억 편집
     delete: 기억 삭제
+    fix: 덮어쓰기 금지
+    unfix: 덮어쓰기 허용
     accept: 수락
     decline: 거절
     raise: "전역으로"
@@ -2363,6 +2366,7 @@ org_memory:
     not_found: 그 조직이나 기억이 없습니다.
     conflict: "그사이 기억이 바뀌었습니다.\n다시 불러와 확인해 주세요."
     kept_by_source: 다른 서비스가 관리하는 기억은 여기서 바꿀 수 없습니다.
+    fixed: 덮어쓰기가 금지된 기억이라 바꾸지 않았습니다.
     head_only: 플랫폼 관리자나 이 조직의 조직장만 할 수 있습니다.
     writer_left: 탈퇴한 사람에게는 권한을 줄 수 없습니다.
     person_outside: 이 조직이나 하위 조직에 있는 사람만 고를 수 있습니다.

@@ -2302,6 +2302,7 @@ org_memory:
     locked_help: 下级组织不能以相同主题覆盖。
     internal: 仅限公司内部
     internal_help: 在有公司外部人员的房间中，主管不会提及。
+    fixed: 禁止覆盖
     instead: "改为适用{unit}的记忆。"
     instead_locked: "改为适用{unit}的固定记忆。"
     source_work_pattern: 此记忆来自工作模式。
@@ -2322,6 +2323,8 @@ org_memory:
     add: 添加记忆
     edit: 编辑记忆
     delete: 删除记忆
+    fix: 禁止覆盖
+    unfix: 允许覆盖
     accept: 接受
     decline: 拒绝
     raise: "提升为全局"
@@ -2352,6 +2355,7 @@ org_memory:
 
       请重新加载并确认。'
     kept_by_source: 由其他服务管理的记忆无法在此更改。
+    fixed: 这条记忆禁止覆盖，未做任何更改。
     head_only: 仅管理员或本组织的负责人可以执行此操作。
     writer_left: 不能为已离职的人授予权限。
     person_outside: "只能选择本组织或下级组织中的人员。"

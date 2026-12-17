@@ -5,7 +5,8 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { answer, standIn } from "../../support/units";
 
 import { fail } from "../../../apps/web/server/utils/fail";
-import { acceptOrgMemory, dropOwnMemory, editOrgMemory, orgMemoryView, ownMemoryView, writeOrgMemory, writeOwnMemory } from "../../../apps/web/server/utils/org-memory";
+import { decideCandidate, setBaseMemoryFixed } from "../../../apps/web/server/utils/base-memory";
+import { acceptOrgMemory, dropOwnMemory, editOrgMemory, orgMemoryView, ownMemoryView, setOrgMemoryFixed, writeOrgMemory, writeOwnMemory } from "../../../apps/web/server/utils/org-memory";
 import { wording } from "../../../apps/web/shared/wording";
 
 import type { SignedIn } from "../../../apps/web/server/utils/accounts";
@@ -27,6 +28,8 @@ const COMPANY = 1;
 const TEAM = 5;
 const COMPANY_BRAIN = 10;
 const TEAM_BRAIN = 20;
+const BASE_BRAIN = 30;
+const AGENT_BRAIN = 40;
 
 // The users the account service says write the team's memory.
 const writers = new Set(["7"]);
@@ -61,14 +64,16 @@ const memories: Record<string, unknown>[] = [
   row(101, COMPANY_BRAIN, { key: "attendance-working-hours", subjects: [HOURS], locked: true }),
   row(201, TEAM_BRAIN, { subjects: [HOURS] }),
   row(202, TEAM_BRAIN, { type: "rumor" }),
-  row(203, TEAM_BRAIN, { subjects: [{ type: "person", key: "9" }], shared: true })
+  row(203, TEAM_BRAIN, { subjects: [{ type: "person", key: "9" }], shared: true }),
+  row(301, BASE_BRAIN, { status: "pending", labels: { sourceBrainId: String(AGENT_BRAIN), sourceMemoryId: "401" } }),
+  row(401, AGENT_BRAIN, { fixed: true })
 ];
 
 const brain = standIn("ORG_BRAIN", (call) => {
   const url = new URL(call.path, "http://brain");
 
   if (call.method === "GET" && url.pathname === "/brains") {
-    const id = { [String(COMPANY)]: COMPANY_BRAIN, [String(TEAM)]: TEAM_BRAIN }[url.searchParams.get("agentKey") ?? ""];
+    const id = { [String(COMPANY)]: COMPANY_BRAIN, [String(TEAM)]: TEAM_BRAIN, platform: BASE_BRAIN }[url.searchParams.get("agentKey") ?? ""];
 
     return answer({ items: id === undefined ? [] : [{ id }], more: false });
   }
@@ -87,6 +92,7 @@ const brain = standIn("ORG_BRAIN", (call) => {
 
   if (call.method === "GET" && one !== null) return answer(memories.find((each) => each.id === Number(one[2])));
   if (call.method === "POST") return answer({ id: 900 }, 201);
+  if (call.method === "PUT" || call.method === "DELETE") return answer({ id: 900 });
   if (call.method === "PATCH") return answer({ id: 900 });
 
   return answer({ code: "not-found", error: "no route" }, 404);
@@ -136,6 +142,43 @@ describe("a unit's org memory", () => {
   });
 });
 
+describe("a memory that may not be overwritten", () => {
+  const ADMINISTRATOR: SignedIn = { name: "writer-a", id: 7, administrator: true };
+  const written = (): unknown[][] => brain.asked.filter((call) => call.method !== "GET").map((call) => [call.method, call.path, call.body]);
+
+  test("is set and lifted by a writer of the unit, under the writer's standing, and by no one else", async () => {
+    brain.asked.length = 0;
+
+    await setOrgMemoryFixed(WRITER, TEAM, 201, true);
+    await setOrgMemoryFixed(WRITER, TEAM, 201, false);
+    await expect(setOrgMemoryFixed(MEMBER, TEAM, 201, false)).rejects.toMatchObject({ statusCode: 403 });
+
+    expect(written()).toEqual([
+      ["PUT", `/brains/${TEAM_BRAIN}/memories/201/fixed`, { actorName: "writer-a", standing: "head" }],
+      ["DELETE", `/brains/${TEAM_BRAIN}/memories/201/fixed`, null]
+    ]);
+  });
+
+  test("is never set on a service's own memory, which is lifted all the same", async () => {
+    brain.asked.length = 0;
+
+    await expect(setOrgMemoryFixed(WRITER, TEAM, 101, true)).rejects.toMatchObject({ statusCode: 409 });
+    await setOrgMemoryFixed(WRITER, TEAM, 101, false);
+
+    expect(written().map((call) => call[0])).toEqual(["DELETE"]);
+  });
+
+  test("of the base is the administrator's, and keeps a candidate raised from it from being discarded", async () => {
+    brain.asked.length = 0;
+
+    await expect(setBaseMemoryFixed(WRITER, 301, true)).rejects.toMatchObject({ statusCode: 403 });
+    await expect(decideCandidate(ADMINISTRATOR, 301, "drop")).rejects.toMatchObject({ statusCode: 409, message: expect.stringContaining(wording("org_memory.error.fixed")) });
+    await setBaseMemoryFixed(ADMINISTRATOR, 301, true);
+
+    expect(written()).toEqual([["PUT", `/brains/${BASE_BRAIN}/memories/301/fixed`, { actorName: "writer-a", standing: "head" }]]);
+  });
+});
+
 describe("a memory about one person", () => {
   test("is written shared about a person standing in the unit or under it, and refused for anyone else", async () => {
     brain.asked.length = 0;
@@ -156,7 +199,7 @@ describe("a memory about one person", () => {
 
     const own = await ownMemoryView(PERSON);
 
-    expect(own).toEqual({ unit: { id: TEAM, name: "team-a" }, memories: [{ id: 203, text: "memory 203", writtenAt: 1_000 }] });
+    expect(own).toEqual({ unit: { id: TEAM, name: "team-a" }, memories: [{ id: 203, text: "memory 203", writtenAt: 1_000, fixed: false }] });
 
     await writeOwnMemory(PERSON, "Reached by chat first");
     await dropOwnMemory(PERSON, 203);

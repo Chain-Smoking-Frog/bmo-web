@@ -271,6 +271,8 @@ describe("a console route as another user meets it", () => {
       { file: "organization/platform/memory.get", method: "GET", path: "/api/organization/platform/memory" },
       { file: "organization/platform/memory.post", method: "POST", path: "/api/organization/platform/memory" },
       { file: "organization/platform/memory/candidates/[memory].post", method: "POST", path: "/api/organization/platform/memory/candidates/1" },
+      { file: "organization/platform/memory/[memory]/fixed.put", method: "PUT", path: "/api/organization/platform/memory/1/fixed" },
+      { file: "organization/platform/memory/[memory]/fixed.delete", method: "DELETE", path: "/api/organization/platform/memory/1/fixed" },
       { file: "organization/platform/brain-layers.put", method: "PUT", path: "/api/organization/platform/brain-layers" }
     ]) {
       expect({ route: route.file, status: await answer(route) }).toEqual({ route: route.file, status: 404 });

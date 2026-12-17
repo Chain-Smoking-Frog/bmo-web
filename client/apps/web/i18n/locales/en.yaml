@@ -2292,6 +2292,7 @@ org_memory:
     locked_help: "Sub-organizations can't override it on the same topic."
     internal: Internal only
     internal_help: "The supervisor won't mention it in rooms with people from outside the company."
+    fixed: Not overwritable
     instead: "{unit}'s memory applies instead."
     instead_locked: "{unit}'s fixed memory applies instead."
     source_work_pattern: This memory comes from a work pattern.
@@ -2312,6 +2313,8 @@ org_memory:
     add: Add memory
     edit: Edit memory
     delete: Delete memory
+    fix: Forbid overwriting
+    unfix: Allow overwriting
     accept: Accept
     decline: Decline
     raise: "Raise to the platform"
@@ -2342,6 +2345,7 @@ org_memory:
 
       Reload and check again.'
     kept_by_source: "Memories managed by another service can't be changed here."
+    fixed: This memory cannot be overwritten, so nothing was changed.
     head_only: Only an administrator or a head of this organization can do this.
     writer_left: "A person who has left can't be granted access."
     person_outside: "You can only choose people in this organization or its sub-organizations."

@@ -1,7 +1,7 @@
 import { wording } from "#shared/wording";
 
 import { fail } from "./fail";
-import { BRAIN, BRAIN_CALL, NOT_STANDING, memoriesOf, posted, sourceLine, topicOf } from "./org-memory";
+import { BRAIN, BRAIN_CALL, NOT_STANDING, memoriesOf, posted, setFixed, sourceLine, topicOf } from "./org-memory";
 import { unitFetch } from "./units";
 
 import type { SignedIn } from "./accounts";
@@ -70,6 +70,7 @@ function shown(row: BrainRow): OrgMemory {
     topic: topicOf(row),
     locked: row.locked,
     internalOnly: row.internalOnly,
+    fixed: row.fixed === true,
     source: sourceLine(row.key),
     writtenBy: row.actorName,
     writtenAt: row.validFrom ?? row.createdAt,
@@ -159,6 +160,16 @@ export async function editBaseMemory(signed: SignedIn, memory: number, draft: Or
   await posted(`/brains/${brainId}/memories/${memory}/versions`, { text: draft.text, actorName: signed.name, subjects: subjectsOf(draft), locked: draft.locked, internalOnly: false, shared: false, standing: HEAD });
 }
 
+/** One of the base's memories forbidden to be overwritten, or allowed again. */
+export async function setBaseMemoryFixed(signed: SignedIn, memory: number, fixed: boolean): Promise<void> {
+  administratorOnly(signed);
+
+  const brainId = await baseOrRefused();
+
+  if (fixed) await baseRow(brainId, memory);
+  await setFixed(brainId, memory, fixed, signed.name, HEAD);
+}
+
 /** One of the base's memories moved to `invalidated`: it stops holding, and its history stays. */
 export async function dropBaseMemory(signed: SignedIn, memory: number): Promise<void> {
   administratorOnly(signed);
@@ -188,6 +199,11 @@ export async function decideCandidate(signed: SignedIn, memory: number, decision
   }
 
   if (decision === "drop") {
+    const held = await unitFetch<BrainRow>(BRAIN, `/brains/${source.brainId}/memories/${source.memoryId}`, undefined, BRAIN_CALL);
+
+    // Said here, since the brain's refusal reads as a memory changed meanwhile.
+    if (held.fixed === true) throw fail(409, wording("org_memory.error.fixed"));
+
     await posted(`/brains/${source.brainId}/memories/${source.memoryId}`, { status: "invalidated", reason: DROPPED, actorName: signed.name }, "PATCH");
   }
 

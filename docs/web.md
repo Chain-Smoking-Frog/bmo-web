@@ -8713,7 +8713,8 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
 - **The section** stands for a person with a user of the account service: what their organisation may know of them, the shared
   memories about them in their home unit's org memory (`docs/accounts.md`, 「A unit's org memory」), read and written
   through the console's own routes (`/api/organization/memory/own`). One row each, the text whole and, muted, the
-  day it was written; 정보 삭제 at the row's end, asked first, moves it to `invalidated`. 정보 추가 at the list's
+  day it was written; 정보 삭제 at the row's end, asked first, moves it to `invalidated`; one a writer forbade
+  overwriting carries the 덮어쓰기 금지 badge in that place until a writer allows it again. 정보 추가 at the list's
   top opens a form of one 내용, several lines, its line saying that it holds only what the organisation may know,
   such as the reader's role, duties or how they prefer to be reached, and never their circumstances or health; 저장 is
   open once it holds words. With none it says 공유한 정보 없음. A person in no unit is told 속한 조직이 없습니다.
@@ -10367,18 +10368,24 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
   offers no unit of its own to choose. Where the reader does not write the node chosen's memory, the tab says in one
   line to choose a unit whose memory they write in the tree, and nothing else.
 - **이 조직의 기억** lists the unit's own memories, the standing ones, one row each: the text whole, and under it, muted,
-  its 인물 where it is about a person and its 주제 where it has one, and 고정 and 사내 한정 as small neutral badges where
-  they are set. A memory whose topic is
+  its 인물 where it is about a person and its 주제 where it has one, and 고정, 사내 한정 and 덮어쓰기 금지 as small neutral
+  badges where they are set. A memory whose topic is
   answered from another unit on the path, a unit above holding a locked memory of it, says so under it, muted,
-  `{unit}의 고정 기억이 대신 적용됩니다.`. Two marks stand at the row's end, 기억 편집 and 기억 삭제, the second asked first;
-  삭제 moves the memory to `invalidated`, so it stops holding and its history stays in the brain. With none the list
-  says 기억 없음. 기억 추가 stands as the section's add.
+  `{unit}의 고정 기억이 대신 적용됩니다.`. Three marks stand at the row's end, 기억 편집, 덮어쓰기 금지 and 기억 삭제, the
+  last asked first; 삭제 moves the memory to `invalidated`, so it stops holding and its history stays in the brain.
+  With none the list says 기억 없음. 기억 추가 stands as the section's add.
+- **A memory that may not be overwritten** (the brain's `fixed`, `docs/boundary-api.md` of the brain) is edited,
+  accepted and deleted by no one until it is allowed again: whoever writes the unit's memory forbids one with
+  덮어쓰기 금지, and its row then carries that badge and 덮어쓰기 허용 alone, under 제안 as well. The console asks the same
+  org memory check before either, and writes them as `PUT` and `DELETE
+  /api/organization/memory/{unit}/{memory}/fixed`. 고정 is another thing, what a unit below cannot override.
 - **A memory another service keeps is shown, never edited here.** A service that is the source of a fact writes it
   into the unit's org brain under a key of its own, and the tab writes no key, so a memory carrying a key is that
   service's: its row carries no marks, and a muted line under it says where it comes from, the sentence the pack holds
   for its key, such as `근무 패턴에서 가져온 기억입니다.` for the attendance service's working hours, or
   `다른 서비스가 관리하는 기억입니다.` for a key the pack holds none for (「The codes the packs render」 in
-  `docs/boundary.md`). It changes where its source changes.
+  `docs/boundary.md`). It changes where its source changes. One forbidden to be overwritten by another road carries
+  덮어쓰기 허용, so its service may write it again.
 - **The memory form** is the one 기억 추가 and 기억 편집 open (「Forms」): 내용, the text, several lines and required, its
   line saying that it holds a fact of the whole unit and never a person's circumstances or private words (the brain's
   `docs/design.md`, 「Org brains」);
@@ -10421,7 +10428,8 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
 - **With 플랫폼 전체 chosen, the tab is the base** (the brain's `docs/design.md`, 「The base」): the org brain keyed
   `platform` for both its keys, what holds for any agent anywhere, which the administrator alone writes, every write
   carrying the standing `head`. The base is found as a unit's org brain is, and made with its first memory.
-  - **전역 베이스** lists the base's standing memories as 이 조직의 기억 lists a unit's, each row with 기억 편집 and 기억 삭제;
+  - **전역 베이스** lists the base's standing memories as 이 조직의 기억 lists a unit's, each row with the same marks, 덮어쓰기
+    금지 and 덮어쓰기 허용 among them;
     기억 추가 as the section's add opens the same memory form, less 인물 and 사내 한정, since the base holds no
     memory about a person and none of its memories is kept from a room. 전역 베이스 없음 where it holds none.
   - **검토** lists the base's candidates (the brain's `docs/design.md`, 「Raising a memory to the base」), oldest first,
@@ -10430,13 +10438,15 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
     Three icon buttons stand at its end, each named by its tooltip: 전역으로, which raises it at once, the candidate
     moved to `active`; `{brain}`에 남김, which keeps it in its source, the candidate moved to `invalidated` with the
     reason `kept-in-source`; and 버림, in the error colour, which moves the source to `invalidated` in its own brain
-    with the reason `dropped`, then the candidate the same way. The last two grow a step of the row that asks first
+    with the reason `dropped`, then the candidate the same way, and is refused where that source may not be
+    overwritten, 덮어쓰기가 금지된 기억이라 바꾸지 않았습니다. The last two grow a step of the row that asks first
     (「Messages」), saying what going through does, 취소 first and the way through last. A decided candidate leaves the
     list, and a refusal is said under its row, which stays. 검토할 후보 없음 where none is left. This is the one place a
     candidate is decided; the brain's screen reads the base, as every org brain, and writes none.
   - **읽기 범위** stands as at a company, the platform's own link, through `/api/organization/platform/brain-layers`.
   - The console reads and writes the base through `GET` and `POST /api/organization/platform/memory`, `PATCH` and
-    `DELETE /api/organization/platform/memory/{memory}`, and `POST
+    `DELETE /api/organization/platform/memory/{memory}`, `PUT` and `DELETE
+    /api/organization/platform/memory/{memory}/fixed`, and `POST
     /api/organization/platform/memory/candidates/{memory}` with `decision` `raise`, `keep` or `drop`, the
     administrator's alone.
 - The tab's groups read on their own, each keeping its place with a skeleton while it is first read and saying its

@@ -229,6 +229,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "POST", path: /^\/api\/organization\/memory\/\d+(?:\/\d+\/accept)?$/, scope: "user" },
   { method: "PATCH", path: /^\/api\/organization\/memory\/\d+\/\d+$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/organization\/memory\/\d+\/\d+$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/organization\/memory\/\d+\/\d+\/fixed$/, scope: "user" },
+  { method: "DELETE", path: /^\/api\/organization\/memory\/\d+\/\d+\/fixed$/, scope: "user" },
   { method: "PUT", path: /^\/api\/organization\/memory\/\d+\/writers\/\d+$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/organization\/memory\/\d+\/writers\/\d+$/, scope: "user" },
   // The people roster, its companies, a page of it, a person and their BMO: every signed-in login asks, and the account

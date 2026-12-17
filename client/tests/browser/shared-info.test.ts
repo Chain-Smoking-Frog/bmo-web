@@ -171,5 +171,67 @@ describe.skipIf(!origin || !touchReady())("what the organisation may know of a p
         await context.close();
       }
     }, 120_000);
+
+    test(`a memory of the unit and one of the base forbidden to be overwritten are marked, keep from edit and delete, and are allowed again, at ${width}px`, async () => {
+      const context = await contextFor(width, height);
+
+      try {
+        const page = await context.newPage();
+        const user = (await call<{ user: string; name: string }[]>("/api/users", "GET")).find((one) => one.name === ACCOUNT.name)!.user;
+        const own = `Deploys go out on weekdays ${RUN} ${width}`;
+        const about = `Answers for the release ${RUN} ${width}`;
+        const base = `Say what was not checked ${RUN} ${width}`;
+        const draft = { topic: null, locked: false, internalOnly: true };
+
+        await call(`/api/organization/memory/${team}`, "POST", { ...draft, text: own, about: null });
+        await call(`/api/organization/memory/${team}`, "POST", { ...draft, text: about, about: user });
+        await call("/api/organization/platform/memory", "POST", { ...draft, text: base, about: null });
+
+        const fixAndAllow = async (text: string, keptFixed: boolean): Promise<void> => {
+          const row = page.locator("[data-org-memory-row]", { hasText: text });
+          const mark = row.locator("[data-org-memory-fixed-mark]");
+          const fix = row.locator("[data-org-memory-fix]");
+          const unfix = row.locator("[data-org-memory-unfix]");
+
+          await row.waitFor({ timeout: 20_000 });
+          expect(await mark.count()).toBe(0);
+          expect(await reachable(fix)).toBe(true);
+          await fix.click();
+          await mark.waitFor({ timeout: 20_000 });
+          expect((await mark.innerText()).trim()).toBe(wording("org_memory.label.fixed"));
+          expect(await row.locator("[data-org-memory-edit], [data-org-memory-delete], [data-org-memory-fix]").count()).toBe(0);
+          expect(await unfix.getAttribute("aria-label")).toBe(wording("org_memory.action.unfix"));
+          expect(await reachable(unfix)).toBe(true);
+          expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+          if (keptFixed) return;
+
+          await unfix.click();
+          await mark.waitFor({ state: "detached", timeout: 20_000 });
+          expect(await row.locator("[data-org-memory-edit], [data-org-memory-delete], [data-org-memory-fix]").count()).toBe(3);
+        };
+
+        await page.goto(`${origin}/organization?tab=memory&company=${company}&unit=${team}`, { waitUntil: "load" });
+        await standing(page);
+        await fixAndAllow(own, false);
+        await fixAndAllow(about, true);
+
+        // The person it is about reads the mark and is offered no delete while it stands.
+        await page.goto(`${origin}/rooms?settings=shared-info`, { waitUntil: "load" });
+        await standing(page);
+
+        const shared = page.locator("[data-shared-info-row]", { hasText: about });
+
+        await shared.locator("[data-shared-info-fixed]").waitFor({ timeout: 20_000 });
+        expect(await shared.locator("[data-shared-info-delete]").count()).toBe(0);
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+        await page.goto(`${origin}/organization?company=platform&tab=memory`, { waitUntil: "load" });
+        await standing(page);
+        await fixAndAllow(base, false);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
   }
 });

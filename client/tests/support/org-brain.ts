@@ -15,6 +15,7 @@ interface Held {
   locked: boolean;
   internalOnly: boolean;
   shared: boolean;
+  fixed?: boolean;
   status: string;
   actorName: string;
   validFrom: number;
@@ -111,11 +112,22 @@ export async function orgBrainAnswer(path: string, request: Request): Promise<Re
     return Response.json(memory, { status: 201 });
   }
 
+  const fix = /^\/brains\/(\d+)\/memories\/(\d+)\/fixed$/.exec(path);
+  const marked = fix === null ? undefined : memories.find((each) => each.id === Number(fix[2]) && each.brainId === Number(fix[1]));
+
+  if (marked !== undefined && (request.method === "PUT" || request.method === "DELETE")) {
+    marked.fixed = request.method === "PUT";
+
+    return Response.json(marked);
+  }
+
   const one = /^\/brains\/(\d+)\/memories\/(\d+)$/.exec(path);
   const memory = one === null ? undefined : memories.find((each) => each.id === Number(one[2]));
 
   if (memory !== undefined && request.method === "GET") return Response.json(memory);
   if (memory !== undefined && request.method === "PATCH") {
+    if (memory.fixed === true && memory.status !== "pending") return Response.json({ code: "conflict", error: "the memory is fixed" }, { status: 409 });
+
     memory.status = ((await request.json()) as { status: string }).status;
 
     return Response.json(memory);

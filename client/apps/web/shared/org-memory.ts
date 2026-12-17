@@ -12,6 +12,8 @@ export interface OrgMemory {
   topic: string | null;
   locked: boolean;
   internalOnly: boolean;
+  // Whether it may not be overwritten: no edit, accept or delete holds on it until it is allowed again.
+  fixed: boolean;
   // Where it comes from, said in the pack's words, where a service that is the source of the fact keeps it under a key
   // of its own; null for one written on the screen, which writes no key and may be changed there.
   source: string | null;
@@ -64,7 +66,7 @@ export interface OrgMemoryPerson {
  * and each memory about them that the organisation may know. */
 export interface OwnMemoryView {
   unit: { id: number; name: string } | null;
-  memories: { id: number; text: string; writtenAt: number }[];
+  memories: { id: number; text: string; writtenAt: number; fixed: boolean }[];
 }
 
 /** A unit whose org memory the reader writes, as the tab's unit choice offers it. */
