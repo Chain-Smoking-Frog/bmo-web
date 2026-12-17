@@ -58,6 +58,9 @@ export type StepInput = "message" | "system";
 export interface RoomRun {
   // The rounds going in the room, one to a speaker, in the order they began.
   runs: Readonly<Ref<RunState[]>>;
+  // The rounds working in the room right now: `runs` without those that have ended and stand their block while the
+  // room reads their answer, so a screen that shows only what a round is at can leave the ended ones out.
+  running: Readonly<Ref<RunState[]>>;
   // Why the last run left no message. A run that answered says nothing: its answer is the answer.
   outcome: Ref<RoomOutcome | null>;
 }
@@ -1478,7 +1481,7 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
     }
   });
 
-  return { runs, outcome };
+  return { runs, running: going, outcome };
 }
 
 // A round of the chat agent's going right now, in whichever room, with what its stream last said.

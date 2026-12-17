@@ -3,7 +3,7 @@ import { agentNameLabel, bmoLabel } from "./agents";
 import { subjectOf as joinedSubject } from "#shared/particles";
 import { timerClock } from "bmo-ui/app/domain/time";
 
-import type { AgentLogLine, RunAction, RoundSpeaker } from "#shared/types";
+import type { AgentLogLine, RunAction, RoundSpeaker, RunProgress } from "#shared/types";
 import type { RoomOutcome } from "./events";
 import type { Translate } from "#shared/wording";
 
@@ -99,4 +99,26 @@ export function runActions(lines: readonly AgentLogLine[]): RunAction[] {
   }
 
   return actions;
+}
+
+// The opening of one of the instruction pipeline's answer marks, as the receiver's `docs/instruction.md` writes them: doubled
+// angle brackets and a capitalised word, then either the brackets that close the mark or what the mark carries — a
+// reason after a colon, a message's number after a space. Read by its opening, a mark whose reason a bound cut off
+// is still one, and a shell's here-document opening is none.
+const ANSWER_MARK = /<<[A-Z]+(?:>>|:|\s#)/;
+
+// Whether a text the round wrote holds an answer mark, which makes it a draft of the round's message: drawn nowhere
+// before the message is sent, and left out whole, since what its mark cut off would leave is the draft itself
+// (docs/web.md, 「Nothing of the answer stands before it is sent」).
+function holdsAnswerMark(text: string): boolean {
+  return ANSWER_MARK.test(text);
+}
+
+// What a round says of itself while it thinks, as the room's reasoning block stands it: the round's progress lines,
+// in the order it wrote them, lines holding nothing but spaces and lines holding an answer mark left out whole.
+// Nothing where the round is at anything but thinking, so the block stands only while the round thinks.
+export function thinkingSaid(progress: RunProgress | null): string[] {
+  if (progress?.phase !== "thinking") return [];
+
+  return (progress.said ?? []).map((line) => line.text).filter((text) => text.trim() !== "" && !holdsAnswerMark(text));
 }

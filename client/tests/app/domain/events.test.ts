@@ -193,6 +193,8 @@ interface Screen {
   // The one block of a room only the chat agent answers in these tests.
   run: () => RunState | null;
   runs: () => RunState[];
+  // The rounds at work, without those standing their block through their ending.
+  running: () => RunState[];
   // The rounds as the screen holds them before the browser draws its next frame.
   undrawn: () => RunState[];
   outcome: () => RoomOutcome | null;
@@ -252,6 +254,11 @@ function watching(chatId: number, body: (screen: Screen) => void | Promise<void>
       drawFrames();
 
       return view.runs.value;
+    },
+    running: () => {
+      drawFrames();
+
+      return view.running.value;
     },
     undrawn: () => view.runs.value,
     outcome: () => view.outcome.value,
@@ -480,6 +487,27 @@ describe("the block a room shows while the chat agent is answering it", () => {
       await screen.finishRead();
 
       expect(screen.runs().map((run) => run.messageId)).toEqual(["42"]);
+    });
+  });
+
+  // A screen that shows only what a round is at reads its rounds off `running`: the round going stands there, and a
+  // round that has ended and stands its block while the room reads its answer stands in `runs` alone, gone from both
+  // once the read is in.
+  test("running holds the rounds at work, and an ended round stands in runs alone until its read is in", async () => {
+    await watching(-1003, async (screen) => {
+      screen.write("bot", botEvent({ type: "run-started", messageId: "41" }));
+
+      expect(screen.running().map((run) => run.messageId)).toEqual(["41"]);
+
+      screen.write("bot", botEvent({ type: "sent", messageId: "42" }));
+
+      expect(screen.runs().map((run) => [run.messageId, run.answer])).toEqual([["41", "42"]]);
+      expect(screen.running()).toEqual([]);
+
+      await screen.finishRead();
+
+      expect(screen.runs()).toEqual([]);
+      expect(screen.running()).toEqual([]);
     });
   });
 

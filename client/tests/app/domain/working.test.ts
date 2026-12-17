@@ -5,9 +5,9 @@ import { DEPLOYED_CHAT_AGENT } from "../../support/chat-agent";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
-import { brainActions, listeningLines, outcomeLine, subjectOf, runActions, speakerName, windowClockLines } from "../../../apps/web/app/domain/working";
+import { brainActions, listeningLines, outcomeLine, subjectOf, runActions, speakerName, thinkingSaid, windowClockLines } from "../../../apps/web/app/domain/working";
 
-import type { AgentLogLine, AgentSummary, RunAction } from "../../../apps/web/shared/types";
+import type { AgentLogLine, AgentSummary, RunAction, RunProgress, SaidLine } from "../../../apps/web/shared/types";
 
 import KO from "../../fixtures/app/domain/working.test.ko.json";
 
@@ -134,6 +134,66 @@ describe("what a finished turn did, read back out of its run", () => {
 
   test("a call still without its result stands as one still out", () => {
     expect(runActions([line({ kind: "tool", name: "Bash", ref: "t3", text: "{}" })])[0]?.state).toBeNull();
+  });
+});
+
+// What the room's reasoning block reads off a round's picture: the lines the round wrote as it worked, kept only
+// while it thinks, with nothing of the answer's draft among them.
+describe("what a round says of itself while it thinks", () => {
+  const progress = (over: Partial<RunProgress> = {}): RunProgress => ({
+    phase: "thinking",
+    tool: null,
+    thinkingTokens: null,
+    contextTokens: null,
+    cacheReadTokens: null,
+    requestId: null,
+    spent: null,
+    writtenTokens: null,
+    actions: [],
+    droppedActions: 0,
+    droppedContext: 0,
+    ...over
+  });
+
+  const said = (texts: string[]): SaidLine[] => texts.map((text, at) => ({ text, before: at }));
+
+  test("are the lines the round wrote, in the order it wrote them", () => {
+    expect(thinkingSaid(progress({ said: said(["Reading the plan first.", "Checking the second step.", "Listing the folder."]) }))).toEqual([
+      "Reading the plan first.",
+      "Checking the second step.",
+      "Listing the folder."
+    ]);
+  });
+
+  test("are blank lines and drafts of the answer left out whole, and a here-document opening kept", () => {
+    expect(
+      thinkingSaid(
+        progress({
+          said: said([
+            "Reading the plan first.",
+            "   ",
+            "",
+            "<<SEND>>",
+            "Now the answer. <<SKIP: the person is still typing>>",
+            "<<WAIT>>",
+            "<<REFUSE>>",
+            "Reading with cat <<EOF is no mark.",
+            "Done."
+          ])
+        })
+      )
+    ).toEqual(["Reading the plan first.", "Reading with cat <<EOF is no mark.", "Done."]);
+  });
+
+  test("is nothing while the round is at anything but thinking, or has written none", () => {
+    const lines = said(["Reading the plan first."]);
+
+    expect(thinkingSaid(progress({ phase: "tool", tool: "Read", said: lines }))).toEqual([]);
+    expect(thinkingSaid(progress({ phase: "writing", said: lines }))).toEqual([]);
+    expect(thinkingSaid(progress({ phase: "waiting", said: lines }))).toEqual([]);
+    expect(thinkingSaid(progress())).toEqual([]);
+    expect(thinkingSaid(progress({ said: [] }))).toEqual([]);
+    expect(thinkingSaid(null)).toEqual([]);
   });
 });
 
