@@ -1905,6 +1905,7 @@ account:
     user_password_short: "パスワードは{min}文字以上にしてください。"
     user_service_failed: "アカウントサービスのユーザーを作成できませんでした: {reason}"
     bad_palette: 存在しないパレットです。
+    bad_own_photo: 自分のプロフィール写真の表示設定の値が正しくありません。
     bad_theme: 存在しないテーマです。
     bad_language: 存在しない言語です。
     bad_user_id: ユーザーIDには英字、数字、ピリオド、アンダースコア、ハイフンのみ使用できます。

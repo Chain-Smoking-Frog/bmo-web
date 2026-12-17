@@ -1905,6 +1905,7 @@ account:
     user_password_short: "密码至少需要 {min} 个字符。"
     user_service_failed: "无法在账号服务中创建用户：{reason}"
     bad_palette: 该调色板不存在。
+    bad_own_photo: 我的头像显示设置的值无效。
     bad_theme: 该主题不存在。
     bad_language: 该语言不存在。
     bad_user_id: 用户名只能使用英文字母、数字、点、下划线和连字符。

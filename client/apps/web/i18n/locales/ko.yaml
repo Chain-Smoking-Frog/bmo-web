@@ -1923,6 +1923,7 @@ account:
     user_password_short: "비밀번호는 {min}자 이상이어야 합니다."
     user_service_failed: "계정 서비스의 사용자를 만들지 못했습니다: {reason}"
     bad_palette: 없는 팔레트입니다.
+    bad_own_photo: 내 프로필 사진 표시 값이 올바르지 않습니다.
     bad_theme: 없는 테마입니다.
     bad_language: "없는 언어입니다."
     bad_user_id: 아이디는 영문, 숫자, 점, 밑줄, 하이픈만 사용할 수 있습니다.

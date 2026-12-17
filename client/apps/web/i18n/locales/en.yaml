@@ -1901,6 +1901,7 @@ account:
     user_password_short: "Passwords must be at least {min} characters."
     user_service_failed: "Couldn't create the user in the account service: {reason}"
     bad_palette: "That palette doesn't exist."
+    bad_own_photo: The own photo setting is not valid.
     bad_theme: "That theme doesn't exist."
     bad_language: "That language isn't available."
     bad_user_id: "User IDs can only use letters, digits, dots, underscores and hyphens."
