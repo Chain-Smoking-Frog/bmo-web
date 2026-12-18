@@ -5,6 +5,7 @@ import { asked, readingIn, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
 import { accountRooms } from "../../../apps/web/server/utils/console-rooms";
+import { ownRooms } from "../../../apps/web/server/utils/room-reach";
 import { markRoomLeft, roomsLeft } from "../../../apps/web/server/utils/room-leaves";
 
 // A room added from a chat service (the receiver's docs/api.md, 「Rooms」): every chat service with what
@@ -15,13 +16,20 @@ import { markRoomLeft, roomsLeft } from "../../../apps/web/server/utils/room-lea
 const OWNER_SENDER = 900;
 
 standIn("WEB_SERVER", (call) =>
-  call.path === "/senders/users" ? answer({ links: [{ sender: OWNER_SENDER, user: "1", signsIn: true }] }) : answer({ code: "failed", error: "Not served here." }, 500)
+  call.path === "/senders/users"
+    ? answer({ links: [{ sender: OWNER_SENDER, user: "1", signsIn: true }] })
+    : call.path === "/users/1"
+      ? answer({ user: "1", name: "account-1", fullName: "", administrator: true, senders: [] })
+      : answer({ code: "failed", error: "Not served here." }, 500)
 );
 
 await scratchWebDatabase();
 
 // The rooms the receiver holds the owner's account a member of; a room added is joined by it.
 const members: number[] = [];
+
+// Entries a test adds to what the service lists of its contacts and of the people it finds.
+const listed: Record<string, unknown>[] = [];
 
 const receiver = standIn("RECEIVER", (call) => {
   if (call.path === "/accounts/1/rooms") return answer({ rooms: members });
@@ -53,7 +61,8 @@ const receiver = standIn("RECEIVER", (call) => {
     return answer({
       items: [
         { id: 51, name: "Contact One", kind: "person", roomId: 9, held: true, added: false },
-        { id: 52, name: "Helper", kind: "bot", roomId: null, held: false, added: false }
+        { id: 52, name: "Helper", kind: "bot", roomId: null, held: false, added: false },
+        ...listed
       ],
       more: false
     });
@@ -65,7 +74,8 @@ const receiver = standIn("RECEIVER", (call) => {
     return answer({
       items: [
         { id: 61, name: "Far Person", kind: "person", roomId: null, held: false, added: false },
-        { id: 62, name: "Far Person", kind: "person", roomId: null, held: false, added: false }
+        { id: 62, name: "Far Person", kind: "person", roomId: null, held: false, added: false },
+        ...listed
       ],
       more: false
     });
@@ -292,6 +302,24 @@ describe("adding a room", () => {
     expect(read.answer).toEqual({ chatId: 70, title: "Contact" });
     expect((await roomsLeft(1)).left.has(70)).toBe(false);
     expect(await accountRooms(1)).toContain(70);
+    expect((await ownRooms({ name: "account-1", id: 1, administrator: true })).has(70)).toBe(true);
+  });
+
+  test("marks a contact and a found person by a room the reader left as neither held nor added, though the receiver says both", async () => {
+    listed.push({ id: 80, name: "Left One", kind: "person", roomId: 71, held: true, added: true });
+
+    try {
+      const mark = (items: unknown) => (items as { items: { id: number }[] }).items.find((item) => item.id === 80);
+      const kept = { id: 80, name: "Left One", kind: "person", roomId: 71, held: true, added: true };
+      const dropped = { ...kept, held: false, added: false };
+
+      for (const [route, query] of [[contactsRoute, {}], [peopleRoute, { name: "Left" }]] as const) {
+        expect(mark((await asked(readingIn([71], route), { params: { key: "service-a" }, query })).answer)).toEqual(kept);
+        expect(mark((await asked(readingIn([], route), { params: { key: "service-a" }, query })).answer)).toEqual(dropped);
+      }
+    } finally {
+      listed.length = 0;
+    }
   });
 
   test("refuses a body of no shape it knows, asking the receiver nothing", async () => {
