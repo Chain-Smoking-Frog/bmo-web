@@ -17,6 +17,7 @@ import { notCarriedOf } from "./message-acts";
 import { carriesFiles, messageMedia } from "./message-media";
 import { pictureShape } from "./picture-sizes";
 import { exactAnswer, exactHoldingMessages, exactMessage, exactMessages, receiver, receiverCall, receiverRooms } from "./receiver";
+import { exactIdsJson } from "./exact-json";
 
 import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessagePlace, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, RoundFiguresOf, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
 import type { KeptLine } from "./account-service";
@@ -651,6 +652,15 @@ export async function readDayStart(chatId: number, from: number): Promise<{ mess
   ));
 
   return messageId === null ? null : { messageId };
+}
+
+/** Every message of the whole room carrying a phrase, oldest first; none for a blank phrase. */
+export async function readMessageHits(chatId: number, q: string): Promise<ExactMessageId[]> {
+  const text = await receiverCall(
+    receiver().GET("/rooms/{roomId}/message-hits", { params: { path: { roomId: chatId }, query: { q } }, parseAs: "text" })
+  );
+
+  return (exactIdsJson(text) as { items: ExactMessageId[] }).items;
 }
 
 /**

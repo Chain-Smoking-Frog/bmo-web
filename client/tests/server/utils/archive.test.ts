@@ -333,6 +333,7 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === "/rooms/-7/messages/1") return answer(page[0]);
   if (path === "/rooms/-7/messages/2") return answer(page[1]);
   if (path === "/rooms/-7/day-start") return answer({ messageId: 2 });
+  if (path === "/rooms/-7/message-hits") return answer({ items: [2, ...numberedHigh.map(rawNumber)] });
 
   return answer({ code: "no-route", error: "no route" }, 404);
 });
@@ -418,7 +419,7 @@ function profileNamed(name: Record<string, unknown>): Record<string, unknown> {
   return { personalize: false, name, callNames: { ...deployment, callNames: [] }, persona: deployment, picture: deployment, own: { callNames: [], picture: false } };
 }
 
-const { listRooms, readDayStart, readMessagePage, readMessagesAfter, readOneMessage, readWholeJudgements, roundFigures, roomTitleOf } = await import("../../../apps/web/server/utils/archive");
+const { listRooms, readDayStart, readMessageHits, readMessagePage, readMessagesAfter, readOneMessage, readWholeJudgements, roundFigures, roomTitleOf } = await import("../../../apps/web/server/utils/archive");
 const { registerChatAgent } = await import("../../../apps/web/shared/agent-names");
 const { figuresOf } = await import("../../../apps/web/server/utils/runfigures");
 
@@ -854,6 +855,13 @@ describe("a page of a room", () => {
     expect((await readMessagesAfter(-7, "4", 20)).messages.map((one) => one.messageId)).toEqual(["5", "6"]);
     expect(await readDayStart(-7, 1_790_000_000)).toEqual({ messageId: "2" });
     expect(await readWholeJudgements(-7, [1], { from: 0, to: 1 })).toEqual([]);
+  });
+
+  test("where a phrase stands in the whole room, each id exact", async () => {
+    receiver.asked.length = 0;
+
+    expect(await readMessageHits(-7, "a room?")).toEqual(["2", ...numberedHigh]);
+    expect(receiver.asked.map((one) => new URL(one.path, "http://receiver").searchParams.get("q"))).toEqual(["a room?"]);
   });
 });
 

@@ -10,8 +10,20 @@ import type { ExactMessageId } from "#shared/types";
 /** The JSON text read whole, each integer under one of `keys`, at any depth, kept as its digits (ExactMessageId). */
 export function exactJson(text: string, keys: ReadonlySet<string>): unknown {
   return JSON.parse(text, (key: string, value: unknown, context?: { source?: string }) =>
-    keys.has(key) && typeof value === "number" ? exactMessageIdOf(context?.source) ?? String(value) : value
+    keys.has(key) && typeof value === "number" ? exactIdAt(value, context) : value
   );
+}
+
+/** The JSON text of an answer whose every number names a message, as a bare list of ids holds them, each kept as its
+ * digits: an item of a list stands under no key that could name it. */
+export function exactIdsJson(text: string): unknown {
+  return JSON.parse(text, (_key: string, value: unknown, context?: { source?: string }) =>
+    typeof value === "number" ? exactIdAt(value, context) : value
+  );
+}
+
+function exactIdAt(value: number, context?: { source?: string }): string {
+  return exactMessageIdOf(context?.source) ?? String(value);
 }
 
 /** The JSON text of a body a unit reads, each message id under one of `keys`, at any depth, written as the integer

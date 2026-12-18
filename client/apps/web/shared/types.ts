@@ -3268,6 +3268,11 @@ export interface RoomDayStart {
   start: { messageId: ExactMessageId } | null;
 }
 
+// Where a phrase stands in the whole of a room: every message carrying it, oldest first.
+export interface RoomHits {
+  messageIds: ExactMessageId[];
+}
+
 export interface JudgementPage {
   judgements: Judgement[];
   hasMore: boolean;
