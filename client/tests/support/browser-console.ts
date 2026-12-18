@@ -2985,6 +2985,9 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     // A long message with an expandable quote between its words and a long closing paragraph (34).
     const foldedWords = Array.from({ length: 8 }, (_, at) => `held line ${at + 1} of the part that folds away`).join("\n");
     const longWords = `the opening words of a long note\nwritten over two lines\n${foldedWords}\nand a closing paragraph that runs on well past one line of the bubble, word after word, so that it wraps several times and its last line comes to stand beside the time it was sent at the foot of the bubble.`;
+    // A note whose words end with an expandable quote (35), so the quote's fold mark stands where the time does.
+    const foldedEnd = Array.from({ length: 5 }, (_, at) => `held line ${at + 1} of the part that folds away`).join("\n");
+    const endingWords = `a short note that ends in its quote\n${foldedEnd}`;
     const mediaLine = [
       ...[1, 2, 3].map((id) => shown(id, { album: 1, imagePath: `images/${MEDIA_CHAT}/${id}.jpg` })),
       shown(4, { kind: "sticker", files: [{ kind: "sticker", source: "sticker-1.tgs", storedPath: "kept", collectedAt: LINE_AT }] }),
@@ -2997,6 +3000,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       shown(10, { text: quoteWords }),
       shown(33, { text: buttonWords }),
       shown(34, { text: longWords }),
+      shown(35, { text: endingWords }),
       ...[11, 12].map((id) => shown(id, { text: id === 11 ? "a caption under the video" : "", files: [{ kind: "video", source: VIDEOS[id]!.name, storedPath: "kept", collectedAt: LINE_AT }] })),
       ...[13, 14, 15].map((id) => {
         const file = FILE_LINES[id]!;
@@ -3023,6 +3027,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       9: { text: preWords, entities: preEntities },
       10: { text: quoteWords, entities: quoteEntities },
       34: { text: longWords, entities: formatEntities(longWords, [[foldedWords, "expandable_blockquote"]]) },
+      35: { text: endingWords, entities: formatEntities(endingWords, [[foldedEnd, "expandable_blockquote"]]) },
       33: {
         text: buttonWords,
         entities: [],

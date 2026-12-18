@@ -27,6 +27,8 @@ interface Reservation {
 
 interface BubblePlan {
   bubble: HTMLElement;
+  // Whether the bubble is held to its widest line.
+  fitted: boolean;
   reservations: Reservation[];
   // The border-box width to stand at before the reservation is settled, or null to leave the width
   // as it is.
@@ -81,7 +83,7 @@ function fit(items: readonly { bubble: HTMLElement; fitted: boolean }[]): void {
 }
 
 function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
-  const plan: BubblePlan = { bubble, reservations: [], width: null, limit: Number.POSITIVE_INFINITY, remeasure: null };
+  const plan: BubblePlan = { bubble, fitted, reservations: [], width: null, limit: Number.POSITIVE_INFINITY, remeasure: null };
   let wordsReservation: Reservation | null = null;
   const meta = bubble.querySelector<HTMLElement>("[data-meta]");
   const words = bubble.querySelector<HTMLElement>("[data-words]:not([data-name])");
@@ -106,11 +108,11 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
           standing = new DOMRect(metaBox.left + delta, metaBox.top, metaBox.width, metaBox.height);
         }
 
-        const apart = apartBoxes(target);
-
-        if (![...letterBoxes(target, true), ...apart].some((box) => overlaps(box, standing))) {
+        if (!crowded(target, standing)) {
           continue;
         }
+
+        const apart = apartBoxes(target);
 
         const reservation: Reservation = {
           target,
@@ -207,20 +209,52 @@ function settle(plan: BubblePlan): void {
 
   convergeHeights(plan.reservations);
 
-  if (plan.remeasure === null) {
+  if (plan.remeasure !== null) {
+    const { words, reserve } = plan.remeasure;
+    const needed = wordsWidth(plan.bubble, words, reserve);
+
+    if (needed !== null) {
+      plan.bubble.style.width = `${Math.min(plan.limit, Math.ceil(needed))}px`;
+      convergeHeights(plan.reservations);
+    }
+  }
+
+  guard(plan);
+}
+
+// A last run that cannot break is pushed down by the blank and the blank then follows it, so the
+// reservation beside the last line can end with letters still under the meta line. Such a line has no
+// room beside the meta line: the blank goes to a row of its own under the words instead.
+function guard(plan: BubblePlan): void {
+  const meta = plan.bubble.querySelector<HTMLElement>("[data-meta]");
+
+  if (meta === null) {
     return;
   }
 
-  const { words, reserve } = plan.remeasure;
-  const needed = wordsWidth(plan.bubble, words, reserve);
+  const standing = meta.getBoundingClientRect();
+  const crowdedOnes = plan.reservations.filter((reservation) => reservation.row === null && crowded(reservation.target, standing));
 
-  if (needed === null) {
+  if (crowdedOnes.length === 0) {
     return;
   }
 
-  const width = Math.min(plan.limit, Math.ceil(needed));
+  for (const reservation of crowdedOnes) {
+    reservation.row = standing.height;
+    measure(reservation);
+    place(reservation);
+  }
 
-  plan.bubble.style.width = `${width}px`;
+  const words = plan.bubble.querySelector<HTMLElement>("[data-words]:not([data-name])");
+
+  if (plan.fitted && words !== null && crowdedOnes.some((reservation) => reservation.target === words)) {
+    const bare = wordsWidth(plan.bubble, words, null);
+
+    if (bare !== null) {
+      plan.bubble.style.width = `${Math.min(maxWidthOf(plan.bubble), Math.ceil(bare))}px`;
+    }
+  }
+
   convergeHeights(plan.reservations);
 }
 
@@ -239,9 +273,33 @@ function measure(reservation: Reservation): void {
     return;
   }
 
-  // Rounded up: a float starting a fraction of a pixel inside a box narrows it.
-  reservation.top = Math.ceil(Math.max(foot, footOf(apartBoxes(reservation.target), reservation.target.getBoundingClientRect())));
+  const apartFoot = footOf(apartBoxes(reservation.target), reservation.target.getBoundingClientRect());
+
+  // Rounded up: a float starting a fraction of a pixel inside a box narrows it. Where letters end the
+  // content, the float stands under their line box, which reaches past the letters.
+  reservation.top = Math.ceil(Math.max(foot, apartFoot, foot >= apartFoot ? linesHeight(reservation.target) : 0));
   reservation.height = reservation.top + reservation.row;
+}
+
+// The height of the target's lines and boxes alone, with the reservation taken out.
+function linesHeight(target: HTMLElement): number {
+  const float = target.querySelector<HTMLElement>(":scope > [data-meta-float]");
+
+  if (float === null) {
+    return 0;
+  }
+
+  const look = getComputedStyle(target);
+
+  target.removeAttribute("data-meta-reserve");
+  float.style.display = "none";
+
+  const height = target.getBoundingClientRect().height - Number.parseFloat(look.paddingBottom) - Number.parseFloat(look.borderBottomWidth);
+
+  float.style.display = "";
+  target.setAttribute("data-meta-reserve", "");
+
+  return height;
 }
 
 // The foot of the lowest of the boxes, from the head of the box they stand in.
@@ -250,7 +308,7 @@ function footOf(boxes: readonly DOMRect[], within: DOMRect): number {
 }
 
 // The boxes under the target that stand beside no float: each lays out its own content, and narrows where
-// a float stands next to it.
+// a float stands next to it, and a box marked `data-meta-apart` holds a mark of its own at its corner.
 function apartBoxes(target: HTMLElement): DOMRect[] {
   const boxes: DOMRect[] = [];
 
@@ -261,7 +319,8 @@ function apartBoxes(target: HTMLElement): DOMRect[] {
       continue;
     }
 
-    if (/flex|grid|table|flow-root|-webkit-box/.test(look.display) || !["visible", "clip"].includes(look.overflowX) || element.matches("table, img, svg, video, canvas, iframe, hr")) {
+    // A fold's chevron stands in the box's own corner, where no float can reach it.
+    if (element.matches("[data-meta-apart]") || /flex|grid|table|flow-root|-webkit-box/.test(look.display) || !["visible", "clip"].includes(look.overflowX) || element.matches("table, img, svg, video, canvas, iframe, hr")) {
       boxes.push(element.getBoundingClientRect());
     }
   }
@@ -298,6 +357,11 @@ function clearReservations(bubble: HTMLElement): void {
     target.style.removeProperty("--chat-meta-reserve-top");
     target.style.removeProperty("--chat-meta-reserve-height");
   }
+}
+
+// Whether any letter in sight of the target, or any box of its own standing in it, is under the meta line.
+function crowded(target: HTMLElement, meta: DOMRect): boolean {
+  return [...letterBoxes(target, true), ...apartBoxes(target)].some((box) => overlaps(box, meta));
 }
 
 function overlaps(line: DOMRect, meta: DOMRect): boolean {

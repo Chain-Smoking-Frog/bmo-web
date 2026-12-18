@@ -8,7 +8,7 @@ import type { Browser } from "playwright-core";
 // What a person's message sent with Telegram formatting stands as in a room (docs/web.md, 「Telegram
 // formatting」): the inline styles, a spoiler that uncovers on a press, a text link and a bare address, a pre
 // block, a plain and an expandable quote, and inline URL buttons under the words. The harness browser-console.ts
-// seeds those messages into MEDIA_CHAT (ids 8, 9, 10, 33, 34 → rows m8, m9, m10, m33, m34); it drives the console that
+// seeds those messages into MEDIA_CHAT (ids 8, 9, 10, 33, 34, 35 → rows m8, m9, m10, m33, m34, m35); it drives the console that
 // harness stands up, so the suite skips this where no console is served.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
@@ -292,6 +292,83 @@ describe.skipIf(!origin || !touchReady())("a message's formatting", () => {
         }
 
         expect(closed.width).toBe(open.width);
+      } finally {
+        await context.close();
+      }
+    }
+  }, 120_000);
+
+  // A note ending in an expandable quote: its fold mark stands in the quote's corner, so the time stands on a row
+  // under the quote, clear of every letter and of the mark; a folded quote fades at its foot and an open one does not.
+  test("keeps the time clear of the letters and the fold mark of a message ending in its quote, and fades the folded quote", async () => {
+    const at = cookie.indexOf("=");
+
+    for (const viewport of [{ width: 360, height: 780 }, { width: 1280, height: 1400 }]) {
+      const context = await browser!.newContext({ viewport, isMobile: viewport.width < 640, hasTouch: viewport.width < 640, serviceWorkers: "block" });
+
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/rooms/${MEDIA_CHAT}`, { waitUntil: "load" });
+
+        const quote = page.locator('[data-message="m35"] blockquote.tg-quote--press');
+
+        await quote.waitFor({ timeout: 30_000 });
+
+        // The fit follows the quote opening or closing a frame later, so the time is read once it has stood under the quote.
+        const read = async () => {
+          await page.waitForFunction(() => {
+            const row = document.querySelector('[data-message="m35"]')!;
+
+            return row.querySelector("[data-meta]")!.getBoundingClientRect().top >= row.querySelector("blockquote")!.getBoundingClientRect().bottom - 0.5;
+          });
+
+          return page.evaluate(() => {
+            const row = document.querySelector('[data-message="m35"]')!;
+            const words = row.querySelector("[data-words]:not([data-name])")!;
+            const quote = words.querySelector("blockquote")!;
+            const box = quote.getBoundingClientRect();
+            const cut = quote.classList.contains("tg-quote--closed") ? box.bottom - Number.parseFloat(getComputedStyle(quote).paddingBottom) : Infinity;
+            const range = document.createRange();
+            const walker = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
+            const letters: DOMRect[] = [];
+
+            for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+              range.selectNodeContents(node);
+              letters.push(...[...range.getClientRects()].filter((line) => line.width > 0 && !(quote.contains(node) && line.top >= cut)));
+            }
+
+            const touches = (one: DOMRect, other: DOMRect) =>
+              one.right > other.left + 0.5 && one.left < other.right - 0.5 && one.bottom > other.top + 0.5 && one.top < other.bottom - 0.5;
+            const clocks = [row.querySelector("[data-clock]")!.getBoundingClientRect(), row.querySelector("[data-meta]")!.getBoundingClientRect()];
+            const mark = quote.querySelector(".tg-quote-mark")!.getBoundingClientRect();
+            const after = getComputedStyle(quote, "::after");
+
+            return {
+              letters: letters.filter((line) => clocks.some((clock) => touches(line, clock))).length,
+              mark: clocks.some((clock) => touches(mark, clock)),
+              under: clocks[0]!.top >= box.bottom - 0.5,
+              fade: after.backgroundImage,
+              content: after.content
+            };
+          });
+        };
+        const closed = await read();
+
+        await quote.click();
+        expect(await quote.getAttribute("aria-expanded")).toBe("true");
+
+        const open = await read();
+
+        for (const state of [closed, open]) {
+          expect({ letters: state.letters, mark: state.mark, under: state.under }).toEqual({ letters: 0, mark: false, under: true });
+        }
+
+        expect(closed.fade).toContain("linear-gradient");
+        expect(open.fade).toBe("none");
+        expect(open.content).toBe("none");
       } finally {
         await context.close();
       }

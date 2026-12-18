@@ -69,6 +69,7 @@ function copied(event: ClipboardEvent): void {
 
 /* A quoted block under a leading rule, as the console already draws every other quote. */
 .tg-quote {
+  --tg-quote-ground: var(--bubble, var(--ui-bg));
   position: relative;
   margin: 0.25em 0;
   padding: 0.15em 0.5em 0.15em 0.9em;
@@ -85,10 +86,12 @@ function copied(event: ClipboardEvent): void {
 }
 
 .tg-quote--press:hover {
+  --tg-quote-ground: var(--ui-bg-elevated);
   background-color: var(--ui-bg-elevated);
 }
 
 .tg-quote--press:active {
+  --tg-quote-ground: var(--ui-bg-accented);
   background-color: var(--ui-bg-accented);
 }
 
@@ -100,9 +103,22 @@ function copied(event: ClipboardEvent): void {
   overflow-clip-margin: content-box;
 }
 
-/* The chevron that says a quote may fold rides in its corner, drawn in the quote's own ink. */
+/* A folded quote fades into its own ground at the foot, so folded reads apart from open at a glance; an open
+   one has no fade. */
+.tg-quote--closed::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1lh;
+  background-image: linear-gradient(to bottom, transparent, var(--tg-quote-ground));
+  pointer-events: none;
+}
+
+/* The chevron that says a quote may fold rides in its corner, drawn in the quote's own ink, above the fade. */
 .tg-quote-mark {
   position: absolute;
+  z-index: 1;
   inset-inline-end: 0.5em;
   bottom: 4px;
   color: var(--ui-text-muted);

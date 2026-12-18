@@ -25,7 +25,7 @@ const script = built === null ? "" : (await Promise.all(built.outputs.map((outpu
 const ROOM = 52;
 const RESERVE = ROOM + 8;
 const style = `
-  :root { --spacing: 0.25rem; --chat-meta-gap: 4px; --chat-meta-line: 20px; }
+  :root { --spacing: 0.25rem; --chat-meta-gap: 4px; --chat-meta-line: 20px; --bubble: rgb(34, 51, 68); --ui-bg-elevated: rgb(60, 80, 100); --ui-bg-accented: rgb(80, 100, 120); }
   *, ::before, ::after { box-sizing: border-box; }
   body { margin: 0; font: 16px/24px monospace; }
   .tg-message { white-space: pre-wrap; }
@@ -301,7 +301,7 @@ describe.skipIf(!ready)("a bubble on the owner's side in the room's right-hand c
 
 // A formatted message as TelegramText lays one with an expandable quote: words, the quote, and words after it.
 const quoteBubbleOf = (after: string, held = "held") =>
-  `<div data-bubble><div class="body"><div data-words><div class="tg-message"><span>one two\nthree\n</span><blockquote class="tg-quote tg-quote--press tg-quote--closed"><span>${Array.from({ length: 8 }, (_, at) => `${held} ${at + 1}`).join("\n")}</span><span class="tg-quote-mark"></span></blockquote>${after === "" ? "" : `<span>${after}</span>`}</div></div><div data-meta></div></div></div>`;
+  `<div data-bubble><div class="body"><div data-words><div class="tg-message"><span>one two\nthree\n</span><blockquote class="tg-quote tg-quote--press tg-quote--closed" data-meta-apart><span>${Array.from({ length: 8 }, (_, at) => `${held} ${at + 1}`).join("\n")}</span><span class="tg-quote-mark"></span></blockquote>${after === "" ? "" : `<span>${after}</span>`}</div></div><div data-meta></div></div></div>`;
 
 interface Quoted {
   width: number;
@@ -356,6 +356,8 @@ async function quoted(html: string): Promise<{ closed: Quoted; open: Quoted }> {
   }, html);
 }
 
+const META_ROW = 21;
+
 describe.skipIf(!ready)("a bubble holding an expandable quote", () => {
   test("ends at its last shown line and its quote fills the words' width, closed or open", async () => {
     // The quote's own foot margin, the most that may stand under the last thing shown.
@@ -366,7 +368,8 @@ describe.skipIf(!ready)("a bubble holding an expandable quote", () => {
       const { closed, open } = await quoted(quoteBubbleOf(after, held));
 
       for (const state of [closed, open]) {
-        expect(state.spare).toBeLessThanOrEqual(margin + 0.5);
+        // A quote ending the words holds the meta line in a row of its own under it.
+        expect(state.spare).toBeLessThanOrEqual(margin + (after === "" ? META_ROW : 0) + 0.5);
         expect(Math.abs(state.quoteWidth - state.wordsWidth)).toBeLessThanOrEqual(0.5);
         expect(state.overlap).toBe(0);
         expect(state.quoteLines).toBe(8);
@@ -429,5 +432,117 @@ describe.skipIf(!ready)("a bubble holding a box of its own", () => {
         expect(found.spare).toBeLessThanOrEqual(after === "" ? 21 : 4.5);
       }
     }
+  });
+});
+
+interface Probed {
+  metaTop: number;
+  quoteFoot: number;
+  // How many letter boxes in sight, and whether the fold's chevron, stand under the meta line.
+  letterHits: number;
+  markHit: boolean;
+  // The bubble's height past the foot of its last letter: the bubble's padding and what stands under the words.
+  below: number;
+  width: number;
+  height: number;
+  fade: string;
+  fadeContent: string;
+}
+
+// The bubble fitted, and every letter and mark checked against the meta line it ended up standing under.
+async function probe(markup: string, options: { wide: boolean; open: boolean }): Promise<Probed> {
+  return page.evaluate(
+    ({ html, wide, open }) => {
+      document.querySelector("main")!.innerHTML = html;
+
+      const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
+      const quote = bubble.querySelector<HTMLElement>("blockquote");
+      const scope: Window & { fit?: { fitBubbles: (bubbles: HTMLElement[]) => void } } = window;
+
+      if (wide) {
+        bubble.style.maxWidth = "560px";
+      }
+
+      if (open) {
+        quote?.classList.remove("tg-quote--closed");
+      }
+
+      scope.fit!.fitBubbles([bubble]);
+
+      const meta = bubble.querySelector<HTMLElement>("[data-meta]")!.getBoundingClientRect();
+      const quoteBox = quote?.getBoundingClientRect() ?? null;
+      const cut = quote !== null && quote.classList.contains("tg-quote--closed") ? quoteBox!.bottom - Number.parseFloat(getComputedStyle(quote).paddingBottom) : Infinity;
+      const touches = (box: DOMRect): boolean => box.width > 0 && box.height > 0 && box.right > meta.left + 0.5 && box.left < meta.right - 0.5 && box.bottom > meta.top + 0.5 && box.top < meta.bottom - 0.5;
+      const range = document.createRange();
+      const walker = document.createTreeWalker(bubble.querySelector("[data-words]")!, NodeFilter.SHOW_TEXT);
+      const letters: DOMRect[] = [];
+
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        range.selectNodeContents(node);
+        letters.push(...[...range.getClientRects()].filter((box) => box.width > 0 && !(quote?.contains(node) && box.top >= cut)));
+      }
+
+      const mark = bubble.querySelector<HTMLElement>(".tg-quote-mark");
+      const after = quote === null ? null : getComputedStyle(quote, "::after");
+
+      return {
+        metaTop: meta.top,
+        quoteFoot: quoteBox?.bottom ?? 0,
+        letterHits: letters.filter(touches).length,
+        markHit: mark !== null && touches(mark.getBoundingClientRect()),
+        below: bubble.getBoundingClientRect().bottom - Math.max(...letters.map((box) => box.bottom)),
+        width: bubble.getBoundingClientRect().width,
+        height: bubble.getBoundingClientRect().height,
+        fade: after?.backgroundImage ?? "",
+        fadeContent: after?.content ?? ""
+      };
+    },
+    { html: markup, ...options }
+  );
+}
+
+describe.skipIf(!ready)("the meta line standing clear of the last line", () => {
+  test("a quote ending the words holds the meta line in a row under it, folded or open, at a phone and a wide bubble", async () => {
+    const held = KO.quoted;
+
+    for (const wide of [false, true]) {
+      for (const open of [false, true]) {
+        const found = await probe(quoteBubbleOf("", held), { wide, open });
+
+        expect({ wide, open, hits: found.letterHits, mark: found.markHit }).toEqual({ wide, open, hits: 0, mark: false });
+        expect(found.metaTop).toBeGreaterThanOrEqual(found.quoteFoot - 0.5);
+      }
+    }
+  });
+
+  test("a quote followed by words keeps the meta line beside the last line", async () => {
+    for (const open of [false, true]) {
+      const found = await probe(quoteBubbleOf("end"), { wide: false, open });
+
+      expect({ open, hits: found.letterHits, mark: found.markHit }).toEqual({ open, hits: 0, mark: false });
+      expect(found.metaTop).toBeLessThan(found.quoteFoot + 24);
+      expect(found.below).toBeLessThanOrEqual(8 + 4.5);
+    }
+  });
+
+  test("a last run that cannot break and cannot stand beside the meta line goes to a row of its own", async () => {
+    // Wider than the room beside the meta line at the bubble's widest, narrower than its whole inner room.
+    for (const run of ["a".repeat(20), KO.nowrap_run]) {
+      const found = await probe(bubbleOf(`one two three four <span style="white-space: nowrap">${run}</span>`), { wide: false, open: false });
+
+      expect({ run, hits: found.letterHits }).toEqual({ run, hits: 0 });
+      expect(found.width).toBeLessThanOrEqual(240 + 0.5);
+      // The bubble's padding, the two lines of the words, and the meta line's row under them.
+      expect(found.height).toBeLessThanOrEqual(16 + 2 * 24 + 20 + 1);
+    }
+  });
+
+  test("a folded quote fades at its foot and an open one does not", async () => {
+    const closed = await probe(quoteBubbleOf("end"), { wide: false, open: false });
+    const open = await probe(quoteBubbleOf("end"), { wide: false, open: true });
+
+    expect(closed.fade).toContain("linear-gradient");
+    expect(open.fade).toBe("none");
+    expect(open.fadeContent).toBe("none");
   });
 });
