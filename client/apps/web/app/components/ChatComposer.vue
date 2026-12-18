@@ -111,33 +111,40 @@
                 />
               </UTooltip>
             </li>
-            <li
-              v-for="picked in attached"
-              :key="picked.key"
-              data-picked
-              class="flex min-w-0 items-center gap-2 rounded-sm border border-default px-2 py-1"
-            >
-              <AudioPlayer
+            <li v-for="picked in attached" :key="picked.key" data-picked class="min-w-0">
+              <div
                 v-if="picked.voice !== undefined && picked.previewUrl !== null"
-                class="w-64 max-w-full shrink-0"
-                :src="picked.previewUrl"
-                :download="picked.previewUrl"
-                :name="$t('room.label.voice_note')"
-                :size="fileSizeText(picked.file.size)"
-              />
-              <img v-else-if="picked.previewUrl !== null" :src="picked.previewUrl" alt="" class="size-8 shrink-0 object-cover" />
-              <UIcon v-else name="i-material-symbols-draft-outline" class="size-5 shrink-0 text-dimmed" />
-              <span v-if="picked.voice === undefined" class="max-w-60 truncate text-sm text-muted">{{ attachmentLabel(picked.file) }}</span>
-              <UTooltip :text="$t('room.aria.remove_named', { name: picked.file.name })">
-                <UButton
-                  icon="i-material-symbols-close"
-                  color="neutral"
-                  variant="ghost"
-                  size="xs"
-                  :aria-label="$t('room.aria.remove_named', { name: picked.file.name })"
-                  @click="remove(picked.key)"
+                class="flex min-w-0 items-center gap-2 rounded-sm border border-default px-2 py-1"
+              >
+                <AudioPlayer
+                  class="w-64 max-w-full shrink-0"
+                  :src="picked.previewUrl"
+                  :download="picked.previewUrl"
+                  :name="$t('room.label.voice_note')"
+                  :size="fileSizeText(picked.file.size)"
                 />
-              </UTooltip>
+                <UTooltip :text="$t('room.aria.remove_named', { name: picked.file.name })">
+                  <UButton
+                    icon="i-material-symbols-close"
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    :aria-label="$t('room.aria.remove_named', { name: picked.file.name })"
+                    @click="remove(picked.key)"
+                  />
+                </UTooltip>
+              </div>
+              <UChatAttachment
+                v-else
+                :name="picked.file.name"
+                :type="picked.file.type"
+                :url="picked.previewUrl ?? undefined"
+                :description="fileSizeText(picked.file.size)"
+                size="sm"
+                removable
+                class="max-w-72"
+                @remove="remove(picked.key)"
+              />
             </li>
           </ul>
         </div>
@@ -183,7 +190,7 @@
 </template>
 
 <script setup lang="ts">
-import { attachmentLabel, isPreviewable, pickFiles, refusalFor } from "~/domain/attachments";
+import { isPreviewable, pickFiles, refusalFor } from "~/domain/attachments";
 import { fileSizeText } from "#shared/file-sizes";
 import { useDraft, useDraftPastes } from "~/domain/drafts";
 import { useMentions } from "~/domain/mentions";
