@@ -5035,7 +5035,7 @@ Four bounds keep it from growing forever.
   | --- | --- | --- |
   | Bubble corner | 8px, the large tier; 4px where two bubbles of a run meet; the tail's corner square | 15–16px, 5px |
   | A run's join time | 10 minutes between one message and the next | |
-  | Bubble inner room | 8px top and foot, 12px sides | 8px and 11px |
+  | Bubble inner room | 8px top and foot, 12px sides; a reasoning block keeps the same room round its title line and words | 8px and 11px |
   | Step between messages | 4px between two messages of one run, whoever sent it — a person or any supervisor — so the run reads as one; 8px between runs: a quarter of the 8px is each row's own room round its box and a quarter each run's round its rows. Only a day mark and a passing word keep room of their own round them | 2px within a run, 6–8px between runs |
   | Day mark | centred, 32px from the bubble above it and 32px from the one below, the same on both sides wherever it stands | |
   | Photo | 32px, a circle | 33px |
@@ -6201,7 +6201,7 @@ Four bounds keep it from growing forever.
     as it streams, its words wrapping inside its width, which leaves the choosing column clear on its far side as a
     row's does. It wears its speaker's photo exactly as the answer's run
     does, the same face at the same size on the same leading edge, its foot level with the block's, and the block and
-    photo take the rows' slide while messages are being chosen; its words stand on the message column's line. A room
+    photo take the rows' slide while messages are being chosen; its title line and words stand in from its edge by the bubble's inner room (「The conversation's measures」), so they begin on the line an answer's words begin on. A room
     holds one round to a speaker, so one speaker stands one block and one photo. It is no message: no name, time,
     bubble, meta line or menu stands with it, and nothing of the choosing, copying or answering that reaches a row
     reaches it. A line holding

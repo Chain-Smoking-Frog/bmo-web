@@ -20,6 +20,10 @@ describe("the room's reasoning block", () => {
     expect(source).toContain("max-h-none overflow-visible whitespace-pre-wrap break-keep wrap-anywhere");
   });
 
+  test("keeps the bubble's inner room round its title line and words", () => {
+    expect(source).toContain("px-(--chat-pad-x) py-(--chat-pad-y)");
+  });
+
   test("stands as a block of its own, keeping the photo's room and sliding as a row does while choosing", () => {
     expect(source).toContain(':class="asideSlide(props.selecting)" data-reasoning');
     expect(source).toContain('<span class="size-(--chat-face) shrink-0" aria-hidden="true" />');

@@ -8,8 +8,8 @@ import type { ArchivedMessage } from "../../apps/web/shared/types";
 
 // What a round at work says of itself while it works stands at the conversation's foot in the reasoning block,
 // as no message (docs/web.md, 「What it is doing right now」): the round's own lines under the day's rows, the
-// blank line and the draft of its answer left out, its words on the message column's line beside its speaker's
-// photo, drawn as the answer's run draws it, nothing of a message's own marks about it, two supervisors' blocks each
+// blank line and the draft of its answer left out, its box on the message column's line and its title line and
+// words in from it by the bubble's inner room, beside its speaker's photo, drawn as the answer's run draws it, nothing of a message's own marks about it, two supervisors' blocks each
 // with their own photo, standing while the round is at a tool and gone once it ends. Read at a desk's width and a
 // phone's, the fold and the slide while choosing a finger reaches on the phone.
 //
@@ -195,8 +195,11 @@ type Standing = {
   words: string;
   // From the newest message's foot to the block's top.
   under: number;
-  // How far the block's words stand from the bubble's line, and the room's edges.
+  // How far the block's box stands from the bubble's left edge, and how far its title line and words stand in
+  // from the box, against the bubble's inner room read off the bubble's own padding.
   apart: number;
+  inset: { trigger: number; body: number; top: number; foot: number };
+  room: { x: number; y: number };
   overflow: number;
   // What of a message stands inside it.
   rows: number;
@@ -211,8 +214,12 @@ async function standing(page: Page): Promise<Standing> {
   return await page.evaluate(() => {
     const block = document.querySelector<HTMLElement>("[data-reasoning]")!;
     const body = block.querySelector<HTMLElement>('[data-slot="body"]')!;
+    const root = block.querySelector<HTMLElement>('[data-slot="root"]')!;
+    const trigger = block.querySelector<HTMLElement>('[data-slot="trigger"]')!;
     const newest = [...document.querySelectorAll<HTMLElement>("[data-message]")].at(-1)!;
     const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
+    const shown = getComputedStyle(root);
+    const rootBox = root.getBoundingClientRect();
     let scroller: HTMLElement | null = block;
 
     while (scroller !== null && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
@@ -220,7 +227,14 @@ async function standing(page: Page): Promise<Standing> {
     return {
       words: body.innerText,
       under: Math.round(block.getBoundingClientRect().top - newest.getBoundingClientRect().bottom),
-      apart: Math.abs(body.getBoundingClientRect().left - bubble.getBoundingClientRect().left),
+      apart: Math.abs(rootBox.left - bubble.getBoundingClientRect().left),
+      inset: {
+        trigger: trigger.getBoundingClientRect().left - rootBox.left,
+        body: body.getBoundingClientRect().left - rootBox.left,
+        top: trigger.getBoundingClientRect().top - rootBox.top,
+        foot: rootBox.bottom - body.getBoundingClientRect().bottom
+      },
+      room: { x: parseFloat(shown.paddingLeft), y: parseFloat(shown.paddingTop) },
       overflow: scroller === null ? 0 : Math.round(scroller.scrollWidth - scroller.clientWidth),
       rows: block.querySelectorAll("[data-message]").length,
       bubbles: block.querySelectorAll("[data-bubble]").length,
@@ -270,9 +284,15 @@ describe.skipIf(!origin || !touchReady())("what a working round says of itself",
       expect(read.words).not.toContain(DRAFT);
       expect(read.words).not.toContain("<<");
 
-      // Under the day's rows, and on the message column's line.
+      // Under the day's rows, its box on the message column's line, its title line and words in from it by the
+      // bubble's inner room: 12px at the sides, 8px above and below.
       expect(read.under).toBeGreaterThan(0);
       expect(read.apart).toBeLessThanOrEqual(1);
+      expect(read.room).toEqual({ x: 12, y: 8 });
+      expect(Math.abs(read.inset.trigger - read.room.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(read.inset.body - read.room.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(read.inset.top - read.room.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(read.inset.foot - read.room.y)).toBeLessThanOrEqual(1);
 
       // No message's own marks stand with it.
       expect(read.rows).toBe(0);
