@@ -1285,7 +1285,7 @@ screens:
     rooms: 房间
     brain: Brain
     catalogue: 应用商店
-    todo_description: 队列与待审批
+    todo_description: 等待与队列
   placeholder:
     find: 查找界面·房间·智能体
   status:
@@ -1675,7 +1675,7 @@ todo:
     strands: 待决事项
     span_times: "{n} 次"
     span_tokens: "token {tokens}"
-    state_awaiting_approval: 待审批
+    state_awaiting_approval: 等待
     state_awaiting_deploy: 等待部署
     state_checking_live: 部署确认中
     state_closing: 合并中
@@ -1684,7 +1684,7 @@ todo:
     state_dropped: 已丢弃
     state_held: 暂缓
     state_merged: 已合并
-    state_pending: 待审批
+    state_pending: 等待
     state_reporting: 结果汇报中
     state_reviewing: 审查中
     state_stage: "{state} {stage}/{stages}"
@@ -1693,7 +1693,7 @@ todo:
     state_stopping: 停止中
     state_stopped: 已停止
     state_unread: 状态未读取
-    state_waiting: 等待
+    state_waiting: 队列
     state_waiting_model: 等待模型
     state_waiting_seat: 等待智能体
     state_working: 进行中
@@ -1712,7 +1712,7 @@ todo:
     summary_deploying: "部署中 {n}"
     summary_held: "暂缓 {n}"
     summary_merged: "合并 {n}"
-    summary_pending: "待审批 {n}"
+    summary_pending: "等待 {n}"
     summary_queue: "{n} 项"
     testbed_holding: "测试中 · {command}"
     testbed_waiting: "等待测试第 {n} 位 · {command}"
@@ -1747,8 +1747,8 @@ todo:
     queue_told: 已将队列状况告知智能体。
     queue_unchanged: 与已告知的队列状况相比没有变化。
     queue_unreadable: 无法读取当前正在运行的内容。
-    raised: "已从 {from} 的待决事项创建条目。\n已进入待审批。"
-    raised_item: "已从 {from} 的待决事项创建 #{id}。\n已进入待审批。"
+    raised: "已从 {from} 的待决事项创建条目。\n已进入等待。"
+    raised_item: "已从 {from} 的待决事项创建 #{id}。\n已进入等待。"
     release_hold_confirm: 要解除部署等待吗？
     release_hold_effect: '本次部署将不应用任何内容而结束，提交会继续等待。
 
@@ -1833,7 +1833,7 @@ todo:
     section_held: 暂缓
     section_merged: 已合并
     section_dropped: 已丢弃
-    section_pending: 待审批
+    section_pending: 等待
     section_queue: 队列
     time_inside: 智能体运行期间各工具用时
     time_inside_by: "{runner} 运行期间各工具用时"
@@ -5845,7 +5845,7 @@ side:
     check: "待确认"
     question_number: "问题 #{id}"
     check_number: "确认 #{id}"
-    held: "暂缓项"
+    held: "等待中的条目"
     held_waits: "等待条件"
     held_waits_none: "未写明条件"
     wait_done: "#{id} 完成"

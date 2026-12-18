@@ -8,7 +8,7 @@ line:
   merged: "#{id}に統合済み"
   merging: "#{id}に統合"
   done: "完了{merge}"
-  pending: "決裁待ち（{requester}）"
+  pending: "待機（{requester}）"
   cowork: " · 協業"
   note: " · 決裁意見あり"
   report: " · 報告あり"

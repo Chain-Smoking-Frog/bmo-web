@@ -16,7 +16,7 @@ import { countText } from "./numbers";
 import { stageNameText } from "./stage-kind";
 
 import type { SearchField } from "bmo-ui/shared/search";
-import type { ItemPlace, ItemPlaceState, ItemTestbedTurn, JobChosenBy, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
+import type { HeldItem, ItemPlace, ItemPlaceState, ItemTestbedTurn, JobChosenBy, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
 import type { JobWaitPart } from "#shared/job-wait";
 import type { BarColor } from "bmo-ui/app/domain/bars";
 import type { Translate } from "#shared/wording";
@@ -414,16 +414,22 @@ function wearsAStage(code: ItemPlaceState): boolean {
 // stopped, and the owner's own stop among the holds.
 const SPINNING = "animate-spin motion-reduce:animate-none";
 
+// A hold standing in the queue is no pause: one waiting on an earlier item starts by itself, one waiting on a check
+// is looked at by whoever set it. Each wears a colour and a mark of its own, on a row and in the side panel's list.
+export type QueuedHold = "follow" | "check";
+
+export const QUEUED_HOLD_FACES: Record<QueuedHold, { colour: PlaceColour; icon: string }> = {
+  follow: { colour: "info", icon: "i-material-symbols-hourglass-top" },
+  check: { colour: "warning", icon: "i-material-symbols-fact-check-outline" }
+};
+
 export function stateIcon(item: TodoItem): string {
   const code = item.place.state;
 
   if (code === "waiting" && item.stopped !== null) return "i-material-symbols-stop-circle-outline";
   // The owner's own stop wears a raised hand, told apart from a hold at a glance.
   if ((code === "held" || code === "stopping") && item.heldKind === "stop") return "i-material-symbols-back-hand-outline";
-  // A hold standing in the queue is no pause: one waiting on an earlier item starts by itself, one waiting on a check
-  // is looked at by whoever set it.
-  if (code === "held" && item.heldKind === "follow") return "i-material-symbols-hourglass-top";
-  if (code === "held" && item.heldKind === "check") return "i-material-symbols-fact-check-outline";
+  if (code === "held" && (item.heldKind === "follow" || item.heldKind === "check")) return QUEUED_HOLD_FACES[item.heldKind].icon;
   return placeFace(code).icon;
 }
 
@@ -435,10 +441,19 @@ export function stateIconClass(item: TodoItem): string {
 export function stateColour(item: TodoItem): PlaceColour {
   // Waiting because a work order stopped is what anybody reading the row would want to see first.
   if (item.place.state === "waiting" && item.stopped !== null) return "warning";
-  if (item.place.state === "held" && item.heldKind === "follow") return "info";
-  if (item.place.state === "held" && item.heldKind === "check") return "warning";
+  if (item.place.state === "held" && (item.heldKind === "follow" || item.heldKind === "check")) {
+    return QUEUED_HOLD_FACES[item.heldKind].colour;
+  }
 
   return placeFace(item.place.state).colour;
+}
+
+/** The chip a held item wears in the list: the word of its kind of hold, with the colour and mark the TODO row gives the
+ * same kind, so a wait that starts by itself and a hold only the owner can lift read apart. */
+export function heldChip(t: Translate, item: Pick<HeldItem, "kind">): { label: string; color: PlaceColour; icon: string } {
+  const face = item.kind === null ? placeFace("held") : QUEUED_HOLD_FACES[item.kind];
+
+  return { label: heldLabel(t, item.kind, false), color: face.colour, icon: face.icon };
 }
 
 // Where an item stands, worn as one face: the word, its colour and its mark, read off the code the agency answers

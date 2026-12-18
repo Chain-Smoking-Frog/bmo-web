@@ -1294,7 +1294,7 @@ screens:
     rooms: 방
     brain: 브레인
     catalogue: 스토어
-    todo_description: 대기열과 결재 대기
+    todo_description: 대기와 대기열
   placeholder:
     find: 화면·방·에이전트 찾기
   status:
@@ -1684,7 +1684,7 @@ todo:
     strands: 미결 건
     span_times: "{n}회"
     span_tokens: "토큰 {tokens}"
-    state_awaiting_approval: 결재 대기
+    state_awaiting_approval: 대기
     state_awaiting_deploy: 배포 대기
     state_checking_live: 배포 확인 중
     state_closing: 병합 중
@@ -1693,7 +1693,7 @@ todo:
     state_dropped: 폐기
     state_held: 보류
     state_merged: 병합됨
-    state_pending: 결재 대기
+    state_pending: 대기
     state_reporting: 결과 보고 중
     state_reviewing: 검토 중
     state_stage: "{state} {stage}/{stages}"
@@ -1702,7 +1702,7 @@ todo:
     state_stopping: 멈추는 중
     state_stopped: 중지됨
     state_unread: 상태 확인 안 됨
-    state_waiting: 대기
+    state_waiting: 대기열
     state_waiting_model: 모델 대기
     state_waiting_seat: 에이전트 대기
     state_working: 진행 중
@@ -1721,7 +1721,7 @@ todo:
     summary_deploying: "배포 중 {n}"
     summary_held: "보류 {n}"
     summary_merged: "병합 {n}"
-    summary_pending: "결재 대기 {n}"
+    summary_pending: "대기 {n}"
     summary_queue: "{n}건"
     testbed_holding: "테스트 중 · {command}"
     testbed_waiting: "테스트 대기 {n}번째 · {command}"
@@ -1758,10 +1758,10 @@ todo:
     queue_unreadable: 지금 무엇이 실행 중인지 읽지 못했습니다.
     raised: "{from}의 미결에서 항목을 만들었습니다.
 
-      결재 대기로 올라갔습니다."
+      대기로 올라갔습니다."
     raised_item: "{from}의 미결에서 #{id}번을 만들었습니다.
 
-      결재 대기로 올라갔습니다."
+      대기로 올라갔습니다."
     release_hold_confirm: 배포 대기를 해제할까요?
     release_hold_effect: "이번 배포는 아무것도 반영하지 않고 끝나며, 커밋은 그대로 대기합니다.
 
@@ -1846,7 +1846,7 @@ todo:
     section_held: 보류
     section_merged: 병합됨
     section_dropped: 폐기
-    section_pending: 결재 대기
+    section_pending: 대기
     section_queue: 대기열
     time_inside: 에이전트 실행 중 도구별 시간
     time_inside_by: "{runner} 실행 중 도구별 시간"
@@ -5847,7 +5847,7 @@ side:
     check: "확인"
     question_number: "질문 #{id}"
     check_number: "확인 #{id}"
-    held: "보류 항목"
+    held: "기다리는 항목"
     held_waits: "기다리는 조건"
     held_waits_none: "조건이 적히지 않음"
     wait_done: "#{id} 끝나기"

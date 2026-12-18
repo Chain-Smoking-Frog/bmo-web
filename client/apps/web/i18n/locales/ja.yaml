@@ -1285,7 +1285,7 @@ screens:
     rooms: ルーム
     brain: ブレイン
     catalogue: ストア
-    todo_description: 待ち行列と承認待ち
+    todo_description: 待機と待ち行列
   placeholder:
     find: 画面・ルーム・エージェントを検索
   status:
@@ -1675,7 +1675,7 @@ todo:
     strands: 未決事項
     span_times: "{n} 回"
     span_tokens: "トークン {tokens}"
-    state_awaiting_approval: 承認待ち
+    state_awaiting_approval: 待機
     state_awaiting_deploy: デプロイ待ち
     state_checking_live: デプロイ確認中
     state_closing: 統合中
@@ -1684,7 +1684,7 @@ todo:
     state_dropped: 破棄済み
     state_held: 保留
     state_merged: 統合済み
-    state_pending: 承認待ち
+    state_pending: 待機
     state_reporting: 結果報告中
     state_reviewing: レビュー中
     state_stage: "{state} {stage}/{stages}"
@@ -1693,7 +1693,7 @@ todo:
     state_stopping: 停止中
     state_stopped: 停止済み
     state_unread: 状態未確認
-    state_waiting: 待機
+    state_waiting: 待ち行列
     state_waiting_model: モデル待ち
     state_waiting_seat: エージェント待ち
     state_working: 進行中
@@ -1712,7 +1712,7 @@ todo:
     summary_deploying: "デプロイ中 {n}"
     summary_held: "保留 {n}"
     summary_merged: "統合 {n}"
-    summary_pending: "承認待ち {n}"
+    summary_pending: "待機 {n}"
     summary_queue: "{n} 件"
     testbed_holding: "テスト中 · {command}"
     testbed_waiting: "テスト待ち {n} 番目 · {command}"
@@ -1747,8 +1747,8 @@ todo:
     queue_told: エージェントにキューの状況を知らせました。
     queue_unchanged: すでに知らせたキューの状況から変わったことはありません。
     queue_unreadable: 現在何が実行中かを読み取れませんでした。
-    raised: "{from} の未決事項から項目を作成しました。\n承認待ちになりました。"
-    raised_item: "{from} の未決事項から #{id} を作成しました。\n承認待ちになりました。"
+    raised: "{from} の未決事項から項目を作成しました。\n待機になりました。"
+    raised_item: "{from} の未決事項から #{id} を作成しました。\n待機になりました。"
     release_hold_confirm: デプロイ待ちを解除しますか？
     release_hold_effect: '今回のデプロイは何も反映せずに終了し、コミットはそのまま待機します。
 
@@ -1833,7 +1833,7 @@ todo:
     section_held: 保留
     section_merged: 統合済み
     section_dropped: 破棄済み
-    section_pending: 承認待ち
+    section_pending: 待機
     section_queue: 待ち行列
     time_inside: エージェント実行中のツール別時間
     time_inside_by: "{runner} 実行中のツール別時間"
@@ -5845,7 +5845,7 @@ side:
     check: "確認"
     question_number: "質問 #{id}"
     check_number: "確認 #{id}"
-    held: "保留項目"
+    held: "待っている項目"
     held_waits: "待っている条件"
     held_waits_none: "条件の記載なし"
     wait_done: "#{id} の完了"

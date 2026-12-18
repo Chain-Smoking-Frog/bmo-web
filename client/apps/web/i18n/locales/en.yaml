@@ -1285,7 +1285,7 @@ screens:
     rooms: Rooms
     brain: Brain
     catalogue: Store
-    todo_description: Queue and pending approvals
+    todo_description: Pending and queue
   placeholder:
     find: "Find a screen, room or agent"
   status:
@@ -1675,7 +1675,7 @@ todo:
     strands: Open issues
     span_times: "{n} times"
     span_tokens: "{tokens} tokens"
-    state_awaiting_approval: Awaiting approval
+    state_awaiting_approval: Pending
     state_awaiting_deploy: Awaiting deploy
     state_checking_live: Checking live
     state_closing: Merging
@@ -1684,7 +1684,7 @@ todo:
     state_dropped: Discarded
     state_held: On hold
     state_merged: Merged
-    state_pending: Awaiting approval
+    state_pending: Pending
     state_reporting: Reporting result
     state_reviewing: Under review
     state_stage: "{state} {stage}/{stages}"
@@ -1693,7 +1693,7 @@ todo:
     state_stopping: Stopping
     state_stopped: Stopped
     state_unread: State unread
-    state_waiting: Waiting
+    state_waiting: Queue
     state_waiting_model: Awaiting model
     state_waiting_seat: Awaiting agent
     state_working: In progress
@@ -1712,7 +1712,7 @@ todo:
     summary_deploying: "Deploying {n}"
     summary_held: "On hold {n}"
     summary_merged: "Merged {n}"
-    summary_pending: "Awaiting approval {n}"
+    summary_pending: "Pending {n}"
     summary_queue: "{n}"
     testbed_holding: "Testing · {command}"
     testbed_waiting: "Waiting to test, No. {n} · {command}"
@@ -1747,8 +1747,8 @@ todo:
     queue_told: Told the agent about the queue.
     queue_unchanged: Nothing has changed since the queue was last reported.
     queue_unreadable: "Couldn't read what's running right now."
-    raised: "Created an item from the open issues of {from}.\nIt's now awaiting approval."
-    raised_item: "Created #{id} from the open issues of {from}.\nIt's now awaiting approval."
+    raised: "Created an item from the open issues of {from}.\nIt's now pending."
+    raised_item: "Created #{id} from the open issues of {from}.\nIt's now pending."
     release_hold_confirm: Release the deploy hold?
     release_hold_effect: "This deploy ends without applying anything, and the commits keep waiting.\nIt's waiting because applying now could make running Jobs fail on restart, using a deleted schema with the old code.\nOnce released, new Jobs start, and the deploy proceeds again when no Job is running."
     resolved_by_lines: "Resolved by completing {lines}"
@@ -1829,7 +1829,7 @@ todo:
     section_held: On hold
     section_merged: Merged
     section_dropped: Discarded
-    section_pending: Awaiting approval
+    section_pending: Pending
     section_queue: Queue
     time_inside: Time per tool during the agent run
     time_inside_by: "Time per tool during the {runner} run"
@@ -5823,7 +5823,7 @@ side:
     check: "To check"
     question_number: "Question #{id}"
     check_number: "Check #{id}"
-    held: "Held items"
+    held: "Waiting items"
     held_waits: "Waits for"
     held_waits_none: "Nothing named"
     wait_done: "#{id} done"

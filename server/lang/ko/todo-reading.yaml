@@ -8,7 +8,7 @@ line:
   merged: "#{id}에 병합됨"
   merging: "#{id}에 병합"
   done: "완료{merge}"
-  pending: "결재 대기 ({requester})"
+  pending: "대기 ({requester})"
   cowork: " · 협업"
   note: " · 결재 의견 있음"
   report: " · 보고 있음"

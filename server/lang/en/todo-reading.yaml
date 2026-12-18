@@ -8,7 +8,7 @@ line:
   merged: "Merged into #{id}"
   merging: "Merging into #{id}"
   done: "Done{merge}"
-  pending: "Awaiting approval ({requester})"
+  pending: "Pending ({requester})"
   cowork: " · co-work"
   note: " · approval note"
   report: " · has report"

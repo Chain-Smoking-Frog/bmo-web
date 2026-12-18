@@ -24,6 +24,7 @@ import {
   canResolve,
   canStop,
   canSwitchNotices,
+  heldChip,
   heldLine,
   noticesOffLine,
   mergedLine,
@@ -2244,5 +2245,21 @@ describe("what the job under way waits for", () => {
         (field) => field.label === wording("todo.label.field_job_wait") && field.text !== null
       )
     ).toBe(false);
+  });
+});
+
+describe("the chip a held item wears in the side panel's list", () => {
+  test("the owner's own hold wears the plain hold word, a wait for an earlier item and a check each their own word, colour and mark", () => {
+    expect(heldChip(wording, { kind: null }).label).toBe(wording("todo.label.held_plain"));
+    expect(heldChip(wording, { kind: "follow" })).toEqual({
+      label: wording("todo.label.held_follow"),
+      color: "info",
+      icon: "i-material-symbols-hourglass-top"
+    });
+    expect(heldChip(wording, { kind: "check" })).toEqual({
+      label: wording("todo.label.held_check"),
+      color: "warning",
+      icon: "i-material-symbols-fact-check-outline"
+    });
   });
 });

@@ -8,7 +8,7 @@ line:
   merged: "已合并到 #{id}"
   merging: "合并到 #{id}"
   done: "已完成{merge}"
-  pending: "待审批（{requester}）"
+  pending: "等待（{requester}）"
   cowork: " · 协作"
   note: " · 有审批意见"
   report: " · 有报告"

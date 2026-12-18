@@ -169,6 +169,7 @@
                 <span class="tabular-nums">#{{ item.id }}</span> {{ item.title }}
               </ULink>
             </span>
+            <UBadge v-bind="heldChip(t, item)" variant="subtle" size="sm" class="self-start" data-held-chip />
             <span v-if="item.reason !== ''" class="text-sm text-highlighted" data-held-reason><MarkdownText :text="item.reason" kind="line" /></span>
             <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" data-held-waits>
               <span>{{ $t("side.label.held_waits") }}</span>
@@ -205,6 +206,7 @@ import { useOwnerChecks } from "~/domain/owner-checks";
 import { useOpenQuestions, useQuestionsUnfolded } from "~/domain/questions";
 import { useOwnerNotices, useSideTab } from "~/domain/side-panel";
 import { systemNoticeText, systemTokenText } from "~/domain/system-notices";
+import { heldChip } from "~/domain/todos";
 
 import type { HeldWait } from "#shared/types";
 import type { RouteLocationRaw } from "vue-router";
