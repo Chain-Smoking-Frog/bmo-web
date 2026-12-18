@@ -650,7 +650,7 @@ describe.skipIf(!ready)("a bubble kept fitted while a fold opens and shuts", () 
             }
           };
           const size = (): string => `${bubble.getBoundingClientRect().width}x${bubble.getBoundingClientRect().height}`;
-          const message = bubble.querySelector(".tg-message")!;
+          const words = bubble.querySelector("[data-words]")!;
           const found: string[] = [];
 
           bubble.style.maxWidth = `${limit}px`;
@@ -662,7 +662,7 @@ describe.skipIf(!ready)("a bubble kept fitted while a fold opens and shuts", () 
             const paragraph = document.createElement("p");
 
             paragraph.textContent = extra;
-            message.append(paragraph);
+            words.append(paragraph);
             await frames();
             found.push(size());
             paragraph.remove();
