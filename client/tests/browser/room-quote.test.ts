@@ -748,7 +748,7 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
             await press();
           } else {
             if (way === "the hint's cancel") await page.locator('[role="status"]').getByRole("button", { name: say("common.action.cancel") }).click();
-            else if (way === "a press elsewhere") await page.locator("textarea").last().click();
+            else if (way === "a press elsewhere") await page.locator("[data-composer-words]").first().click();
             else await page.keyboard.press("Escape");
 
             await page.locator(`[data-message="m${ANSWER_ID}"][data-quoting]`).waitFor({ state: "detached", timeout: 10_000 });

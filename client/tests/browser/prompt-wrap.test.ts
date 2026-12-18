@@ -182,7 +182,10 @@ describe.skipIf(!origin || !touchReady())("the room's input box while it is writ
         // and a letter drawn before its subset is read stands in another face for that moment. Every letter this run
         // writes is read in the box's own face first, so a line that moves is the box's doing alone.
         await box.evaluate(async (one, letters) => {
-          await document.fonts.load(getComputedStyle(one).font, letters);
+          const style = getComputedStyle(one);
+
+          // The shorthand reads empty where the editor sets a longhand it cannot hold, so the face is named by its parts.
+          await document.fonts.load(`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`, letters);
         }, [...new Set(writing().map((step) => ("compose" in step ? step.compose : step.commit)))].join(""));
         await box.fill("");
         await box.focus();
