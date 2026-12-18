@@ -16,6 +16,9 @@ Restart=always
 RestartSec=2
 # The server ends on SIGTERM once the requests it holds have answered; a stop waits for that end.
 TimeoutStopSec=infinity
+# Every unit checks its callers here, so each caller's connection is an open file; the user manager's soft default
+# of 1024 is reached under a burst.
+LimitNOFILE=65536:1048576
 
 [Install]
 WantedBy=default.target
