@@ -3212,6 +3212,7 @@ agents:
     provider_remove_refused: "Something uses this provider's models, so it cannot be removed."
     road_failed: "The road could not be changed."
     provider_key_failed: "The key could not be saved."
+    provider_key_exists: "The secret vault already holds a key named {name}. Choose it from the list, or replace it in the provider's settings."
     sleep_read_failed: "The sleep setting could not be read."
     login_which: "Choose either an account to sign in again or a name for a new account, not both."
     login_not_directory: Only config directory accounts can sign in here.
@@ -3327,6 +3328,8 @@ agents:
     account_roads: "Named by {count} roads"
     roads: "Roads"
     provider_key: "API key"
+    provider_key_new: "Enter a new key"
+    provider_key_value: "New API key"
     sleep_on: "Sleep every night"
     sleep_hour: "Sleep hour"
     agency: Platform
@@ -3659,6 +3662,7 @@ agents:
     name_tag_hint: "Goes before its answers when it replies from your own account. Leave it empty to use the default."
     provider_key_hint: "A saved key is never shown again; saving a new one replaces it."
     provider_key_saved: "The key is saved."
+    provider_key_new_hint: "Saved in the secret vault as {name} and named on the provider."
     rest_end_confirm: "End the rest?"
     rest_end_takes: "The platform's Claude logins answer again at once, and a login still at its limit rests again at the next usage check."
     rest_still: "A login reads full again, so the rest goes on."

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { emptyProviderForm, laidAddresses, providerAdd, providerChange, providerForm, providerRefusalPlace } from "../../../apps/web/app/domain/provider-forms";
+import { emptyProviderForm, laidAddresses, providerAdd, providerChange, providerForm, providerKeyFile, providerKeyName, providerRefusalPlace } from "../../../apps/web/app/domain/provider-forms";
 import { standsOnItsOwnRoad } from "../../../apps/web/shared/axes";
 
 import type { ProviderFormView } from "../../../apps/web/shared/axes";
@@ -60,6 +60,26 @@ describe("a custom provider's form", () => {
 
     expect(providerChange({ ...opened, label: "" }, opened)).toEqual({ label: "engine-a" });
     expect(providerForm(custom({ label: "engine-a" })).label).toBe("");
+  });
+
+  test("a key typed in the form names its vault file in the request and never carries its value", () => {
+    const form = { ...emptyProviderForm(), name: " engine-a ", newKey: "sk-typed-value", addresses: [{ node: "lab", url: "https://engine.example/v1/chat/completions", mostRuns: "" }], models: [] };
+
+    expect(providerKeyName(form.name)).toBe("engine-a.key");
+    expect(providerKeyFile(form)).toBe("engine-a.key");
+
+    const added = providerAdd(form);
+
+    expect(added.keyFile).toBe("engine-a.key");
+    expect(JSON.stringify(added)).not.toContain("sk-typed-value");
+
+    const opened = providerForm(custom({ keyFile: null }));
+    const typed = { ...opened, newKey: "sk-typed-value" };
+    const changed = providerChange(typed, opened);
+
+    expect(changed).toEqual({ keyFile: "engine-a.key" });
+    expect(JSON.stringify(changed)).not.toContain("sk-typed-value");
+    expect(providerChange({ ...opened, newKey: null }, opened)).toEqual({});
   });
 
   test("a refused field stands under its box, an indexed one under its list, any other under the form", () => {

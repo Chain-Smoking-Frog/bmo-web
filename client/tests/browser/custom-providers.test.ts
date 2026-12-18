@@ -159,6 +159,78 @@ describe.skipIf(!origin)("a custom provider", () => {
     }
   }, 120_000);
 
+  test("is added with a newly typed key kept in the secret vault and named on the provider", async () => {
+    const page = await pageAt(1280, 800);
+    const secrets: Record<string, unknown>[] = [];
+    const providers: Record<string, unknown>[] = [];
+
+    page.on("request", (request) => {
+      if (request.method() !== "POST") return;
+
+      const body = request.postDataJSON() as Record<string, unknown>;
+
+      if (request.url().endsWith("/api/secrets")) secrets.push(body);
+      if (request.url().endsWith("/api/providers")) providers.push(body);
+    });
+
+    try {
+      await open(page, TAB, '[data-provider="deepseek"]');
+
+      const dialog = page.getByRole("dialog");
+      const fillIn = async (name: string, url: string): Promise<void> => {
+        await dialog.getByRole("textbox", { name: wording("common.label.name"), exact: true }).fill(name);
+        await dialog.getByLabel(wording("agents.label.provider_node", { number: 1 })).fill("lab");
+        await dialog.getByLabel(wording("agents.label.provider_url", { number: 1 }), { exact: true }).fill(url);
+      };
+      const typeKey = async (value: string): Promise<void> => {
+        await dialog.getByRole("button", { name: wording("agents.label.provider_key"), exact: true }).click();
+        await page.getByRole("option", { name: wording("agents.label.provider_key_new") }).click();
+        await dialog.locator("[data-provider-key-new]").fill(value);
+      };
+      const add = dialog.getByRole("button", { name: wording("common.action.add"), exact: true });
+
+      // The key goes into the vault first without replacing; the address the agency refuses keeps the form open with
+      // the key still typed, and the save after it replaces the key it kept itself and names its file.
+      await page.locator(PROVIDER_ADD).click();
+      await fillIn("engine-k", "https://engine.example/v1");
+      await typeKey("sk-first-value");
+      await add.click();
+      await dialog.getByText(wording("agents.error.provider_addresses_refused")).waitFor({ timeout: 10_000 });
+      expect(secrets).toEqual([{ name: "engine-k.key", value: "sk-first-value", replace: false }]);
+      expect(providers).toEqual([expect.objectContaining({ name: "engine-k", keyFile: "engine-k.key" })]);
+      expect(await dialog.locator("[data-provider-key-new]").inputValue()).toBe("sk-first-value");
+
+      await dialog.getByLabel(wording("agents.label.provider_url", { number: 1 }), { exact: true }).fill(ADDRESS);
+      await add.click();
+      await dialog.waitFor({ state: "detached", timeout: 10_000 });
+      expect(secrets[1]).toEqual({ name: "engine-k.key", value: "sk-first-value", replace: true });
+      expect(JSON.stringify(providers)).not.toContain("sk-first-value");
+
+      const row = page.locator('tr:has([data-provider="engine-k"])');
+
+      await row.locator('[data-provider-key-status="held"]').waitFor({ timeout: 10_000 });
+
+      // A name the vault already holds is refused under the key's box, nothing of the provider sent.
+      await page.locator('tr:has([data-provider="engine-k"])').getByRole("button", { name: wording("common.aria.menu_of", { name: "engine-k" }) }).click();
+      await page.getByRole("menuitem", { name: wording("common.action.delete") }).click();
+      await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: wording("common.action.delete") }).click();
+      await page.locator('[data-provider="engine-k"]').waitFor({ state: "detached", timeout: 10_000 });
+
+      const sentBefore = providers.length;
+
+      await page.locator(PROVIDER_ADD).click();
+      await fillIn("engine-k", ADDRESS);
+      await typeKey("sk-second-value");
+      await add.click();
+      await dialog.getByText(wording("agents.error.provider_key_exists", { name: "engine-k.key" })).waitFor({ timeout: 10_000 });
+      expect(secrets[2]).toEqual({ name: "engine-k.key", value: "sk-second-value", replace: false });
+      expect(providers.length).toBe(sentBefore);
+      await expect(page.locator('[data-provider="engine-k"]').count()).resolves.toBe(0);
+    } finally {
+      await page.context().close();
+    }
+  }, 120_000);
+
   test("opens its form whole on a phone", async () => {
     const page = await pageAt(360, 740);
 

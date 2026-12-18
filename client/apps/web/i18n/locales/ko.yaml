@@ -3229,6 +3229,7 @@ agents:
     provider_remove_refused: "이 공급자의 모델을 쓰는 곳이 있어 삭제할 수 없습니다."
     road_failed: "경로를 바꾸지 못했습니다."
     provider_key_failed: "키를 저장하지 못했습니다."
+    provider_key_exists: "비밀 보관함에 {name} 키가 이미 있습니다. 목록에서 고르거나 공급자 설정에서 바꿔 주세요."
     sleep_read_failed: "수면 설정을 읽지 못했어요."
     login_which: 다시 로그인할 계정이나 새 계정의 이름 중 하나만 정해 주세요.
     login_not_directory: 설정 디렉터리 계정만 여기서 로그인할 수 있습니다.
@@ -3344,6 +3345,8 @@ agents:
     account_roads: "경로 {count}개가 사용 중"
     roads: "경로"
     provider_key: "API 키"
+    provider_key_new: "새 키 입력"
+    provider_key_value: "새 API 키"
     sleep_on: "매일 밤 수면"
     sleep_hour: "수면 시각"
     agency: 플랫폼
@@ -3674,6 +3677,7 @@ agents:
     name_tag_hint: "내 계정으로 대신 답할 때 답 앞에 붙어요. 비워 두면 기본값을 써요."
     provider_key_hint: "저장한 키는 다시 보여 주지 않습니다. 새로 저장하면 바뀝니다."
     provider_key_saved: "키를 저장했습니다."
+    provider_key_new_hint: "비밀 보관함에 {name}으로 저장하고 공급자에 그 이름을 적습니다."
     rest_end_confirm: "휴식을 끝낼까요?"
     rest_end_takes: "플랫폼의 Claude 로그인이 바로 다시 답하고, 한도가 아직 찬 로그인은 다음 사용량 확인 때 다시 쉽니다."
     rest_still: "한도가 다시 가득 찬 로그인이 있어 휴식이 이어집니다."

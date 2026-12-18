@@ -3226,6 +3226,7 @@ agents:
     provider_remove_refused: "有地方正在使用此提供方的模型，无法删除。"
     road_failed: "无法更改路径。"
     provider_key_failed: "无法保存密钥。"
+    provider_key_exists: "密钥库中已有名为 {name} 的密钥。请从列表中选择，或在提供商设置中替换它。"
     sleep_read_failed: "无法读取睡眠设置。"
     login_which: 请只指定要重新登录的账号或新账号的名称之一。
     login_not_directory: 只有配置目录账号可以在此登录。
@@ -3341,6 +3342,8 @@ agents:
     account_roads: "有 {count} 条路径在使用"
     roads: "路径"
     provider_key: "API 密钥"
+    provider_key_new: "输入新密钥"
+    provider_key_value: "新的 API 密钥"
     sleep_on: "每晚睡眠"
     sleep_hour: "睡眠时间"
     agency: 平台
@@ -3673,6 +3676,7 @@ agents:
     name_tag_hint: "用你的账号代为回答时加在回答前面。留空则使用默认值。"
     provider_key_hint: "已保存的密钥不再显示；保存新的会替换它。"
     provider_key_saved: "密钥已保存。"
+    provider_key_new_hint: "以 {name} 为名保存在密钥库中，并在提供商上指定该名称。"
     rest_end_confirm: "要结束休息吗？"
     rest_end_takes: "平台的 Claude 登录会立即重新应答，仍达上限的登录会在下次用量检查时再次休息。"
     rest_still: "有登录再次达到上限，休息仍在继续。"

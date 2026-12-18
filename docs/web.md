@@ -10841,7 +10841,10 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   with no address, is said in a notice. 공급자 추가, the section's add (「The title bar」), opens the same form empty. The form is
   one dialog with one 저장 (「Forms」): 이름, fixed once made; 표시 이름, the name standing for it where it is left
   empty; 프로토콜, OpenAI 호환 or Anthropic; API 키, a choice among the platform's saved secrets by name, the one the
-  provider names standing first where it is none of them, then 없음, the agency keeping the name alone; 주소, one row
+  provider names standing first where it is none of them, then 새 키 입력, which shows a password field and keeps the
+  typed key in the vault as `<provider name>.key` before the provider is saved naming that file (the first write
+  refuses a name the vault holds, under the key's box; a save repeated after the provider was refused replaces the key
+  this dialog wrote, and the key is never in the provider's request), then 없음, the agency keeping the name alone; 주소, one row
   each of 노드 이름, the address, which ends with the protocol's path, and 동시 요청, empty for no limit, with a row
   added and removed, one always standing; and 모델, a choice of several among the registry's registrations that name
   no card service. An add sends the whole form and a change only the fields that differ from the form as it opened,

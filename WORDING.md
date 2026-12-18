@@ -462,7 +462,7 @@
 - the secrets the agency's provider tools read, each chosen by name → 공급자 비밀: 공급자 비밀, `<provider>` 결제 카드,
   `<provider>` 로그인 for the account it signs in with, `{kind}` 종류 비밀, 없음 for none. Never 시크릿 설정, 연결된 비밀.
 - a provider the owner adds beside the built-in ones → 공급자, marked 직접 추가 and added by 공급자 추가; its form's
-  fields 이름, 표시 이름, 프로토콜 (OpenAI 호환, Anthropic), API 키, 주소 and 모델; an address's node → 노드 이름; the
+  fields 이름, 표시 이름, 프로토콜 (OpenAI 호환, Anthropic), API 키 (with 새 키 입력 for a key typed in the form), 주소 and 모델; an address's node → 노드 이름; the
   most requests an address is sent at once → 동시 요청, said `동시 요청 2`, and none → 동시 요청 제한 없음. Never 커스텀,
   사용자 정의 or 엔드포인트.
 - what a run goes out on and what pays for it → 공급: the section, tab and pane are 공급; a person's runs go out on

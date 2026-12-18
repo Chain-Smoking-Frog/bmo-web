@@ -2,7 +2,8 @@
   <!-- A custom provider's form (docs/web.md, 「System and organisation」, the providers tab; the agency's
        docs/providers.md): its name, fixed once made, its label, its protocol, the saved secret its key is read from, its
        addresses each with the most requests it is sent at once, and the registered models it lists, saved together by
-       one button. A field the agency refuses keeps the box open with the reason under that field. -->
+       one button. A key typed in the form is kept in the secret vault under `<name>.key` first, then named on the
+       provider by the same save. A field the agency refuses keeps the box open with the reason under that field. -->
   <SettingsDialog v-model:open="open" :title="adding ? $t('agents.title.provider_add') : shownName({ name: opened.name, label: opened.label })" :description="adding || opened.label === '' ? undefined : opened.name" :dirty="changes">
     <form id="provider-form" class="flex flex-col gap-4" @submit.prevent="save">
       <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
@@ -17,15 +18,18 @@
         <ChoiceSelect v-model="form.protocol" :items="protocols" value-key="value" class="w-full" :aria-label="$t('agents.label.provider_protocol')" />
       </UFormField>
 
-      <UFormField :label="$t('agents.label.provider_key')" :description="$t('agents.message.provider_key_line')" name="keyFile" :error="errorAt('keyFile')">
-        <ChoiceSelect
-          :model-value="form.keyFile ?? NONE"
-          :items="keyChoices"
-          value-key="value"
-          class="w-full"
-          :aria-label="$t('agents.label.provider_key')"
-          @update:model-value="(value: string) => (form.keyFile = value === NONE ? null : value)"
-        />
+      <UFormField :label="$t('agents.label.provider_key')" :description="$t('agents.message.provider_key_line')" :help="form.newKey === null ? undefined : $t('agents.message.provider_key_new_hint', { name: providerKeyName(form.name) })" name="keyFile" :error="errorAt('keyFile')">
+        <div class="flex flex-col gap-2">
+          <ChoiceSelect
+            :model-value="form.newKey === null ? (form.keyFile ?? NONE) : NEW"
+            :items="keyChoices"
+            value-key="value"
+            class="w-full"
+            :aria-label="$t('agents.label.provider_key')"
+            @update:model-value="chooseKey"
+          />
+          <UInput v-if="form.newKey !== null" v-model="form.newKey" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" :disabled="busy" :aria-label="$t('agents.label.provider_key_value')" data-provider-key-new />
+        </div>
       </UFormField>
 
       <UFormField :label="$t('agents.label.provider_addresses')" :description="$t('agents.message.provider_addresses_line')" name="addresses" :error="errorAt('addresses')">
@@ -51,7 +55,7 @@
 
     <template #footer="{ close }">
       <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
-      <UButton type="submit" form="provider-form" :label="adding ? $t('common.action.add') : $t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value" />
+      <UButton type="submit" form="provider-form" :label="adding ? $t('common.action.add') : $t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value || (form.newKey !== null && form.newKey.trim() === '')" />
     </template>
   </SettingsDialog>
 </template>
@@ -61,8 +65,11 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { failureText } from "bmo-ui/app/domain/errors";
 
 import { shownName } from "~/domain/axes";
-import { emptyAddress, emptyProviderForm, providerAdd, providerChange, providerForm, providerRefusalPlace } from "~/domain/provider-forms";
+import { emptyAddress, emptyProviderForm, providerAdd, providerChange, providerForm, providerKeyName, providerRefusalPlace } from "~/domain/provider-forms";
+import { PROVIDER_KEYS_KEY } from "~/domain/provider-keys";
 import { registrationName } from "~/domain/registry";
+
+import { secretNameIsPlain } from "#shared/secrets";
 
 import type { ModelPage } from "#shared/agency";
 import type { ProviderFormView } from "#shared/axes";
@@ -73,6 +80,7 @@ const emit = defineEmits<{ saved: [provider: ProviderFormView] }>();
 const { t } = useI18n();
 
 const NONE = "__none__";
+const NEW = "__new__";
 const open = ref(false);
 const adding = ref(false);
 const busy = ref(false);
@@ -80,6 +88,9 @@ const form = ref<ProviderForm>(emptyProviderForm());
 const opened = ref<ProviderForm>(emptyProviderForm());
 const changes = useOpenedWith(() => form.value, { open });
 const refusal = ref<{ place: string; text: string } | null>(null);
+// The vault name a key was written under in this dialog, so a save after the provider was refused replaces that key
+// where it stands and no other.
+const keptKey = ref<string | null>(null);
 
 function errorAt(place: string): string | undefined {
   return refusal.value?.place === place ? refusal.value.text : undefined;
@@ -100,8 +111,13 @@ const keyChoices = computed(() => {
   const held = form.value.keyFile;
   const listed = held !== null && !names.includes(held) ? [held, ...names] : names;
 
-  return [...listed.map((name) => ({ label: name, value: name })), { label: t("common.label.none"), value: NONE }];
+  return [...listed.map((name) => ({ label: name, value: name })), { label: t("agents.label.provider_key_new"), value: NEW }, { label: t("common.label.none"), value: NONE }];
 });
+
+function chooseKey(value: string): void {
+  form.value.newKey = value === NEW ? (form.value.newKey ?? "") : null;
+  if (value !== NEW) form.value.keyFile = value === NONE ? null : value;
+}
 
 // The registry's own registrations a provider may list: a registration naming a card service is the arbiter's to
 // place, so none is offered. A model the provider lists that the read does not carry stands as its key.
@@ -124,6 +140,7 @@ function show(provider: ProviderFormView | null): void {
   form.value = provider === null ? emptyProviderForm() : providerForm(provider);
   opened.value = provider === null ? emptyProviderForm() : providerForm(provider);
   refusal.value = null;
+  keptKey.value = null;
   open.value = true;
   void readSecrets();
   void readModels();
@@ -135,16 +152,46 @@ function refusalOf(error: unknown): { place: string; text: string } {
   return { place: providerRefusalPlace(typeof data?.field === "string" ? data.field : null), text: failureText(error, t("common.error.save_failed")) };
 }
 
+// A key typed in the form kept under its name before the provider names it, the first time without replacing: a name
+// the vault holds is refused. A save after the provider was refused replaces what this dialog wrote. False where the
+// key was not kept, the refusal stood under the key's box.
+async function keepKey(): Promise<boolean> {
+  const name = providerKeyName(form.value.name);
+
+  if (!secretNameIsPlain(name)) {
+    refusal.value = { place: "name", text: t("agents.error.provider_name_refused") };
+
+    return false;
+  }
+
+  try {
+    await $fetch("/api/secrets", { method: "POST", body: { name, value: form.value.newKey!.trim(), replace: keptKey.value === name } });
+    keptKey.value = name;
+    await refreshNuxtData(PROVIDER_KEYS_KEY);
+
+    return true;
+  } catch (error) {
+    const taken = (error as { statusCode?: unknown } | null)?.statusCode === 409;
+
+    refusal.value = { place: "keyFile", text: taken ? t("agents.error.provider_key_exists", { name }) : failureText(error, t("agents.error.provider_key_failed")) };
+
+    return false;
+  }
+}
+
 async function save(): Promise<void> {
   busy.value = true;
   refusal.value = null;
 
   try {
+    if (form.value.newKey !== null && !(await keepKey())) return;
+
     const saved = adding.value
       ? await $fetch<ProviderFormView>("/api/providers", { method: "POST", body: providerAdd(form.value) })
       : await $fetch<ProviderFormView>(`/api/providers/${encodeURIComponent(opened.value.name)}`, { method: "PATCH", body: providerChange(form.value, opened.value) });
 
-    // What was saved is the box's saved value from here on (docs/web.md, 「Forms」).
+    // What was saved is the box's saved value from here on (docs/web.md, 「Forms」); the key typed is not kept.
+    if (form.value.newKey !== null) form.value.newKey = "";
     await changes.take();
     emit("saved", saved);
     open.value = false;

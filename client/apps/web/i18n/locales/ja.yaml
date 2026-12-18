@@ -3226,6 +3226,7 @@ agents:
     provider_remove_refused: "このプロバイダーのモデルを使っているところがあるため削除できません。"
     road_failed: "経路を変更できませんでした。"
     provider_key_failed: "キーを保存できませんでした。"
+    provider_key_exists: "シークレット保管庫に {name} のキーがすでにあります。一覧から選ぶか、プロバイダーの設定で置き換えてください。"
     sleep_read_failed: "睡眠の設定を読み込めませんでした。"
     login_which: 再ログインするアカウントか、新しいアカウントの名前のどちらか一方だけを指定してください。
     login_not_directory: ここでログインできるのは設定ディレクトリのアカウントだけです。
@@ -3341,6 +3342,8 @@ agents:
     account_roads: "{count} 件の経路が使用中"
     roads: "経路"
     provider_key: "API キー"
+    provider_key_new: "新しいキーを入力"
+    provider_key_value: "新しい API キー"
     sleep_on: "毎晩眠る"
     sleep_hour: "睡眠の時刻"
     agency: プラットフォーム
@@ -3673,6 +3676,7 @@ agents:
     name_tag_hint: "あなたのアカウントで代わりに答えるとき、答えの前に付きます。空にすると既定値を使います。"
     provider_key_hint: "保存したキーは再び表示しません。新しく保存すると置き換わります。"
     provider_key_saved: "キーを保存しました。"
+    provider_key_new_hint: "シークレット保管庫に {name} として保存し、プロバイダーにその名前を指定します。"
     rest_end_confirm: "休憩を終えますか？"
     rest_end_takes: "プラットフォームの Claude ログインはすぐにまた応答し、まだ上限に達しているログインは次の使用量確認でまた休憩します。"
     rest_still: "上限に再び達したログインがあるため、休憩が続きます。"
