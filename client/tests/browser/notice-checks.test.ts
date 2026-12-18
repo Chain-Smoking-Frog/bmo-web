@@ -395,19 +395,27 @@ describe("a notice's number, item link and reply", () => {
         await press(reply, viewport.phone);
         await page.waitForURL((url) => room.id !== null && url.pathname.endsWith(`/rooms/${room.id}`), { timeout: STEP_MS });
 
-        const box = page.locator("[data-screen-foot] textarea").first();
+        const box = page.locator("[data-screen-foot] [data-composer-words]").first();
 
         await box.waitFor({ timeout: STEP_MS });
         await page.waitForFunction(
           (seeded) => {
-            const area = document.querySelector<HTMLTextAreaElement>("[data-screen-foot] textarea");
+            const area = document.querySelector<HTMLElement>("[data-screen-foot] [data-composer-words]");
+            const caret = window.getSelection();
 
-            return area !== null && area.value.startsWith(seeded) && document.activeElement === area && area.selectionStart === area.value.length;
+            return (
+              area !== null &&
+              area.innerText.startsWith(seeded) &&
+              document.activeElement === area &&
+              caret !== null &&
+              caret.isCollapsed &&
+              area.contains(caret.focusNode)
+            );
           },
           line,
           { timeout: STEP_MS }
         );
-        expect(await box.inputValue()).toBe(line);
+        expect(await box.innerText()).toBe(line);
 
         // The drawer a phone's reply was made in closes for the room, and is opened again once it has gone.
         const settled = async (): Promise<void> => {
@@ -422,9 +430,9 @@ describe("a notice's number, item link and reply", () => {
         await press(again, viewport.phone);
         await page.waitForFunction(
           (seeded) => {
-            const area = document.querySelector<HTMLTextAreaElement>("[data-screen-foot] textarea");
+            const area = document.querySelector<HTMLElement>("[data-screen-foot] [data-composer-words]");
 
-            return area !== null && area.value === seeded && document.activeElement === area;
+            return area !== null && area.innerText === seeded && document.activeElement === area;
           },
           `${asked}${line}`,
           { timeout: STEP_MS }

@@ -73,7 +73,7 @@ async function openRoom(chat: number): Promise<Page> {
   const limitRead = page.waitForResponse((response) => response.url().endsWith(`/api/rooms/${chat}/file-limit`), { timeout: 60_000 });
 
   await page.goto(`${origin}/rooms/${chat}`, { waitUntil: "domcontentloaded" });
-  await page.locator("textarea").first().waitFor({ timeout: 30_000 });
+  await page.locator("[data-composer-words]").first().waitFor({ timeout: 30_000 });
   await page.locator(`button[aria-label="${wording("room.action.attach_file")}"]`).first().waitFor({ timeout: 20_000 });
   expect((await limitRead).ok()).toBe(true);
 
@@ -92,7 +92,7 @@ describe.skipIf(!origin || !touchReady())("a file and the largest its room takes
 
       const sending = page.waitForResponse((response) => response.url().endsWith(`/api/rooms/${RECORD_CHAT}/attach`), { timeout: 180_000 });
 
-      await page.locator("textarea").first().press("Enter");
+      await page.locator("[data-composer-words]").first().press("Enter");
 
       const answered = await sending;
 

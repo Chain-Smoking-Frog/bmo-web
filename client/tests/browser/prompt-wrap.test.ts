@@ -11,7 +11,7 @@ import type { Browser, CDPSession, Page } from "playwright-core";
 // open form before it is committed, and after every step no break standing before the letter being
 // written has moved, gone or come.
 //
-// A textarea gives no rectangle for its letters, so its lines are read off a copy of it laid out by its
+// The box gives no rectangle for its letters, so its lines are read off a copy of it laid out by its
 // own computed style, one span to a letter, and the copy is held to the box by its line count at every
 // step.
 //
@@ -96,7 +96,7 @@ afterAll(async () => {
 // the box itself holds.
 async function lines(page: Page): Promise<{ starts: number[]; held: number }> {
   return await page.evaluate(() => {
-    const box = [...document.querySelectorAll("textarea")].filter((each) => each.getClientRects().length > 0).at(-1)!;
+    const box = [...document.querySelectorAll<HTMLElement>("[data-composer-words]")].filter((each) => each.getClientRects().length > 0).at(-1)!;
     const style = getComputedStyle(box);
     const copy = document.createElement("div");
 
@@ -116,7 +116,7 @@ async function lines(page: Page): Promise<{ starts: number[]; held: number }> {
     });
     document.body.append(copy);
 
-    const letters = [...box.value].map((letter) => copy.appendChild(Object.assign(document.createElement("span"), { textContent: letter })));
+    const letters = [...box.innerText].map((letter) => copy.appendChild(Object.assign(document.createElement("span"), { textContent: letter })));
     const starts: number[] = [];
     let top: number | null = null;
 
@@ -175,7 +175,7 @@ describe.skipIf(!origin || !touchReady())("the room's input box while it is writ
         });
         await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
 
-        const box = page.locator("textarea:visible").last();
+        const box = page.locator("[data-composer-words]:visible").last();
 
         await box.waitFor();
         // The interface's face comes in subsets by range of letters, each read the first time a letter of it is drawn,
@@ -213,7 +213,7 @@ describe.skipIf(!origin || !touchReady())("the room's input box while it is writ
           lineCount = now.held;
 
           if ("commit" in step) {
-            written = [...(await box.inputValue())].length;
+            written = [...(await box.innerText())].length;
           }
         }
 

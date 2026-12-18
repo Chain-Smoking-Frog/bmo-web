@@ -77,7 +77,7 @@ async function open(context: BrowserContext): Promise<{ page: Page; box: Locator
   await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
   await page.locator(`[data-message="m${EARLIER.messageId}"]`).waitFor({ timeout: 60_000 });
 
-  return { page, box: page.locator("form textarea").first() };
+  return { page, box: page.locator("[data-composer-words]").first() };
 }
 
 describe.skipIf(!origin || !touchReady())("a room's write controls", () => {

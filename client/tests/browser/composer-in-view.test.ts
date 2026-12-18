@@ -169,7 +169,7 @@ async function loadFresh(context: BrowserContext): Promise<Page> {
 
   await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
   await page.locator("[data-message]").first().waitFor({ state: "visible", timeout: 30_000 });
-  await page.locator("form textarea").first().waitFor({ state: "attached" });
+  await page.locator("[data-composer-words]").first().waitFor({ state: "attached" });
 
   return page;
 }
@@ -189,7 +189,7 @@ async function placed(page: Page): Promise<Placed> {
         // Two frames, so what the last report changed is laid out before it is measured.
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
-            const box = document.querySelector("form textarea")!.closest("form")!.getBoundingClientRect();
+            const box = document.querySelector("[data-composer-words]")!.closest("form")!.getBoundingClientRect();
             const visual = window.visualViewport!;
 
             resolve({ top: box.top, bottom: box.bottom, visibleTop: visual.offsetTop, visibleBottom: visual.offsetTop + visual.height });
@@ -244,7 +244,7 @@ describe.skipIf(!origin || !touchReady())("the room's input bar stands within wh
         const page = await loadFresh(context);
 
         await page.reload({ waitUntil: "load" });
-        await page.locator("form textarea").first().waitFor({ state: "attached" });
+        await page.locator("[data-composer-words]").first().waitFor({ state: "attached" });
         // The bar comes over the page's foot after the first frames, and the browser says nothing of it.
         await page.evaluate((visible) => window.reportQuietly({ windowHeight: visible, height: visible, offsetTop: 0 }), phone.height - BAR_PX);
         await page.waitForTimeout(2_800);

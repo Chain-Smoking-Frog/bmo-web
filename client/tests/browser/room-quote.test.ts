@@ -354,7 +354,7 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
         expect(await page.locator("[data-quote-chip]").first().innerText()).toBe("How to widen the band?");
 
         // The send: one message, the words first, the answer named once with its passages under it, as a reply to it.
-        const box = page.locator("form textarea").first();
+        const box = page.locator("[data-composer-words]").first();
 
         await box.fill("Two questions");
         await box.press("Enter");
@@ -540,7 +540,7 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
       await page.locator("[data-quote-chip]").first().waitFor();
       expect(await page.locator("[data-quote-chip]").count()).toBe(2);
 
-      const box = page.locator("form textarea").first();
+      const box = page.locator("[data-composer-words]").first();
 
       await box.fill("Two passages");
       await box.press("Enter");
@@ -601,7 +601,7 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
       await panel.getByRole("button", { name: say("room.action.quote_add") }).click();
       await page.locator("[data-quote-chip]").first().waitFor();
 
-      const box = page.locator("form textarea").first();
+      const box = page.locator("[data-composer-words]").first();
 
       await box.fill("Two passages");
       await box.press("Enter");

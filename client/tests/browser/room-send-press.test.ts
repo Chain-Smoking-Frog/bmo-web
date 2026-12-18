@@ -150,7 +150,7 @@ describe.skipIf(!origin || !touchReady())("a line pressed while it is being sent
         await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
         await page.locator(`[data-message="m9623"]`).waitFor({ timeout: 60_000 });
 
-        const box = page.locator("form textarea").first();
+        const box = page.locator("[data-composer-words]").first();
 
         await box.fill(WORDS);
 

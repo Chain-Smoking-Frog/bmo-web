@@ -65,7 +65,7 @@ describe.skipIf(!origin || !touchReady())("a file into a room kept on this machi
 
       try {
         await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "domcontentloaded" });
-        await page.locator("textarea").first().waitFor({ timeout: 30_000 });
+        await page.locator("[data-composer-words]").first().waitFor({ timeout: 30_000 });
 
         // The clip is offered here, and the two buttons are not.
         const clip = page.locator(`button[aria-label="${wording("room.action.attach_file")}"]`).first();

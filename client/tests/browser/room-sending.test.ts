@@ -140,7 +140,7 @@ describe.skipIf(!origin || !touchReady())("a line being sent", () => {
       await page.locator(`[data-message="m${earlier.messageId}"]`).waitFor({ timeout: 30_000 });
       await page.evaluate(SAMPLER);
 
-      const box = page.locator("form textarea").first();
+      const box = page.locator("[data-composer-words]").first();
 
       // Words: the line stands, the archive files them while the send is out, the send answers.
       await stretch(page, "words");
@@ -273,7 +273,7 @@ describe.skipIf(!origin || !touchReady())("a line being sent", () => {
         requestAnimationFrame(look);
       })()`);
 
-      const box = page.locator("form textarea").first();
+      const box = page.locator("[data-composer-words]").first();
 
       await box.fill("first of three");
       await box.press("Enter");

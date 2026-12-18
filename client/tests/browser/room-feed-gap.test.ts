@@ -247,7 +247,7 @@ describe.skipIf(!origin || !touchReady())("the room's line after a send and afte
         expect(room.asked).toContain(`before=${unread}&limit=${Math.floor(PAGING.defaultSize / 2)}`);
         expect(await shown(page)).not.toContain(room.ids().at(-1)!);
 
-        const box = page.locator("form textarea").first();
+        const box = page.locator("[data-composer-words]").first();
 
         await box.fill(KO.line_242);
         await page.locator("form [type='submit']").first().click();

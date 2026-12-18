@@ -151,7 +151,7 @@ describe.skipIf(!origin || !touchReady())("a room numbered past 2^53", () => {
       await fresh.locator("[data-reply-bar]").waitFor({ timeout: 15_000 });
       expect(await fresh.locator("[data-reply-bar]").innerText()).toContain(highWords(HIGH_LINE.length - 1));
 
-      const box = fresh.locator("form textarea").first();
+      const box = fresh.locator("[data-composer-words]").first();
       const said = fresh.waitForResponse((answer) => answer.url().endsWith(`/api/rooms/${HIGH_ROOM}/say`) && answer.request().method() === "POST", { timeout: 60_000 });
 
       await box.fill(words);

@@ -158,7 +158,7 @@ async function contextOf(viewport: (typeof WIDTHS)[number], chat: number, writin
 async function replayFrames(page: Page, chat: number): Promise<ReplaySample[]> {
   await page.goto(`${origin}/rooms/${chat}`, { waitUntil: "load" });
   await page.locator(`[data-message="m${9_623}"]`).waitFor({ timeout: 60_000 });
-  await page.locator("form textarea").first().waitFor({ timeout: 60_000 });
+  await page.locator("[data-composer-words]").first().waitFor({ timeout: 60_000 });
   await page.evaluate(
     async () =>
       await new Promise<void>((done) => {
@@ -191,7 +191,7 @@ type Bottom = {
 async function bottomOf(page: Page, chat: number, writing: boolean): Promise<Bottom> {
   await page.goto(`${origin}/rooms/${chat}`, { waitUntil: "load" });
   await page.locator(`[data-message="m${9_623}"]`).waitFor({ timeout: 60_000 });
-  await page.locator("form textarea").first().waitFor({ timeout: 60_000 });
+  await page.locator("[data-composer-words]").first().waitFor({ timeout: 60_000 });
 
   if (writing) await page.locator("[data-typing-picture]").waitFor({ timeout: 30_000 });
 

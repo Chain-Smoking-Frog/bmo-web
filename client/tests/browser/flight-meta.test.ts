@@ -91,7 +91,7 @@ async function fly(): Promise<Flown> {
     const scope: Window & { flight?: { riseOutOf: (...args: unknown[]) => Promise<void> } } = window;
     const flight = scope.flight!;
     const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
-    const words = document.querySelector("textarea")!.getBoundingClientRect();
+    const words = document.querySelector("[data-composer-words]")!.getBoundingClientRect();
     const at = (meta: Element, box: Element) => ({
       x: Math.round(meta.getBoundingClientRect().left - box.getBoundingClientRect().left),
       y: Math.round(meta.getBoundingClientRect().top - box.getBoundingClientRect().top)

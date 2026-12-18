@@ -4703,7 +4703,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
 - **A word to a worker is sent by whoever writes the agent's page.** The agency takes it as the console's (its `by` is
   `owner`) and the worker's send reads it so; the route scope refuses anyone the section does not open before anything
   reaches the agency, and the call carries that person, so the agency judges their rights over the repository.
-- **This box is the room's own box** (「Room screen」): the same Enter rule, growth, draft, long-paste marks and
+- **This box is the room's own box** (「Room screen」): the same Enter rule, growth, draft, long-paste chips and
   attachment tray, from one component. On a worker's screen it takes files too — by the clip, a paste or a drop,
   up to ten at 8 MiB each, the most the agency takes with one word (its `policy/worker-words.toml`), a file past
   that turned away on the spot as a room's box turns one away — and words may be left out when files are there.
@@ -6019,15 +6019,18 @@ Four bounds keep it from growing forever.
     it into the room as a message of the reader's own, under their own sender, and closes the set. The record's set
     is the deployment's, so the console holds no sticker list of its own; a message a sticker went out as stands as
     a sticker stands, and a refusal is said by the pack's sentence for its code.
-- **A long paste** — pasting 2,000 or more characters at once does not spill into the input box. A mark —
-  `[붙여넣기 1 · 3,210자]` — goes in at the caret, and a one-line entry above the box stands the mark's name, the
-  text's head and how many characters. Sending puts each text back where its mark stands, so the pastes and the
-  typed words keep the order they were written in. Deleting a mark drops its text; undo brings the mark and the
-  text back. Removing an entry takes its mark out of the box. The texts are kept with the draft, so a mark left
-  in a draft still has its words after a reload. A file cannot be placed this way: each file goes up as a
-  Telegram message of its own, so there is no place inside the words for it. It is not uploaded as a file because that room's chat agent cannot read a file's
-  content — a file uploaded to a room stands only by name in the conversation. It must go as words for the chat agent to
-  read.
+- **A long paste** — pasting 2,000 or more characters at once does not spill into the input box. The box is an
+  editor, and the paste goes in at the caret as a chip: a small attachment card with the text's head, how many
+  characters it holds and an x button. The chip is one unit among the words. It is dragged to another place in the
+  words, and removed by its x button or by Backspace or Delete beside it; undo brings it back. Shorter text is
+  pasted as words. The texts are kept with the draft, so a chip left in a draft still has its words after a
+  reload. Sending puts each text back where its chip stands, as a fenced block inside the message's text, so the
+  pastes and the typed words keep the order they were written in, and the text survives a reload, another device
+  and the agent reading it. In the bubble a paste shows at most three lines; a press opens a dialog holding the
+  whole text to scroll, where words are selected to copy or to quote as in the bubble. A file cannot be placed this
+  way: each file goes up as a Telegram message of its own, so there is no place inside the words for it. It is not
+  uploaded as a file because that room's chat agent cannot read a file's content — a file uploaded to a room stands
+  only by name in the conversation. It must go as words for the chat agent to read.
 - **보내는 중** — a word pressed to send stands at the conversation's end on the spot without waiting, and the input
   box is emptied at once. Where it stands is told by one small mark in the line its name and time already stand
   in, beside the time: a clock while it goes, waits and is checked, a check once the bot has numbered it, the
@@ -6844,9 +6847,9 @@ Four bounds keep it from growing forever.
   as they stand now. A stream whose reader read the old number reads its rooms again at the event, so the room is
   heard under the new one.
 - **What the browser keeps for the room goes with the page:**
-  - The unsent words and the long pastes their marks stand for become the new room's. Where words stand there
-    already they stay, and the old room's go on a line of their own behind them; a paste whose mark the new room's
-    words already use takes the next free number, in its mark as well.
+  - The unsent words and the long pastes their chips stand for become the new room's. Where words stand there
+    already they stay, and the old room's go on a line of their own behind them; a paste whose token the new room's
+    words already use takes the next free number, in its token as well.
   - The lines on their way become the new room's, each message a line answers or went out as under its number there,
     and the new room's screen sends on what had not been answered.
   - The files attached in the box, the secrets put in it and the message it answers stand in the new room's box. A

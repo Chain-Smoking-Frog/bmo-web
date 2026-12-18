@@ -62,7 +62,7 @@ describe.skipIf(!origin || !touchReady())("the people an @ offers", () => {
       try {
         await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "domcontentloaded" });
 
-        const box = page.locator("textarea").first();
+        const box = page.locator("[data-composer-words]").first();
 
         await box.waitFor({ timeout: 30_000 });
         await page.waitForTimeout(2_500);
@@ -84,7 +84,7 @@ describe.skipIf(!origin || !touchReady())("the people an @ offers", () => {
         await page.locator("[data-mentions]").waitFor({ timeout: 30_000 });
         await box.press("Enter");
 
-        expect(await box.inputValue()).toBe("hi @person-a ");
+        expect(await box.innerText()).toBe("hi @person-a ");
         expect(await page.locator("[data-mentions]").count()).toBe(0);
 
         await box.type("ok", { delay: 40 });

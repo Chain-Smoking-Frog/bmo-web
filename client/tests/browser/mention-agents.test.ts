@@ -68,7 +68,7 @@ async function open(width: number, height: number): Promise<BrowserContext> {
 
 // The names the list offers after an @.
 async function offered(page: Page): Promise<string[]> {
-  const box = page.locator("textarea").first();
+  const box = page.locator("[data-composer-words]").first();
 
   await box.click();
   await box.type("@", { delay: 40 });
@@ -87,7 +87,7 @@ describe.skipIf(!origin || !touchReady())("the agents an @ offers", () => {
 
       try {
         await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "domcontentloaded" });
-        await page.locator("textarea").first().waitFor({ timeout: 30_000 });
+        await page.locator("[data-composer-words]").first().waitFor({ timeout: 30_000 });
         // The room settles before the box is used, as a reader finds it.
         await page.waitForTimeout(2_500);
 

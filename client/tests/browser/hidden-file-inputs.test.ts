@@ -81,7 +81,7 @@ describe.skipIf(!origin || !touchReady())("the file inputs the console hides", (
 
       try {
         await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "domcontentloaded" });
-        await page.locator("textarea").first().waitFor({ timeout: 30_000 });
+        await page.locator("[data-composer-words]").first().waitFor({ timeout: 30_000 });
         await page.locator("[data-attach-picker]").waitFor({ state: "attached", timeout: 20_000 });
 
         // No unit's screen has been in play: the room's two pickers are mounted and drawn nowhere.

@@ -109,7 +109,7 @@ describe.skipIf(!origin || !touchReady())("several files sent with one caption",
         { name: "b.png", mimeType: "image/png", buffer: PNG }
       ]);
       await page.locator("[data-picked]").nth(2).waitFor();
-      await page.locator("form textarea").first().fill(WORDS);
+      await page.locator("[data-composer-words]").first().fill(WORDS);
       await page.locator("form [type='submit']").first().tap();
       await page.locator("[data-picked]").first().waitFor({ state: "detached" });
 

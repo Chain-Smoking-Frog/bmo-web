@@ -173,7 +173,7 @@ async function opened(viewport: (typeof WIDTHS)[number], motion = false): Promis
   pages.push(page);
   await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load", timeout: 60_000 });
   await page.locator(`[data-message="${ANSWER}"]`).waitFor({ timeout: 60_000 });
-  await page.locator("form textarea").first().waitFor({ timeout: 60_000 });
+  await page.locator("[data-composer-words]").first().waitFor({ timeout: 60_000 });
 
   return page;
 }

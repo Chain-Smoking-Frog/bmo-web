@@ -151,7 +151,7 @@ async function answerRoom(route: Route, room: Room): Promise<void> {
 async function visit(page: Page, path: string): Promise<void> {
   await page.goto(`${origin}${path}`, { waitUntil: "load" });
   await hydrated(page);
-  await page.locator("textarea").first().waitFor({ timeout: 30_000 });
+  await page.locator("[data-composer-words]").first().waitFor({ timeout: 30_000 });
 }
 
 // The page has taken over what the server drew, so what is typed into it stays.

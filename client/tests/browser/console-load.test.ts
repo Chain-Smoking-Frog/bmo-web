@@ -240,7 +240,7 @@ async function switchTo(page: Page, rooms: Locator, href: string): Promise<numbe
 
   await rooms.locator(`a[href="${href}"]`).first().click();
   await page.waitForURL((url) => url.pathname === href, { timeout: 20_000 });
-  await page.locator("form textarea").first().waitFor({ timeout: 20_000 });
+  await page.locator("[data-composer-words]").first().waitFor({ timeout: 20_000 });
 
   return Date.now() - pressedAt;
 }
@@ -262,7 +262,7 @@ describe.skipIf(!origin || !touchReady())("the console under an administrator's 
 
       await page.goto(`${origin}/rooms/${OWNER_CHAT}`, { waitUntil: "load" });
       await page.locator(`a[href$="/rooms/${MORE_ROOMS.at(-1)}"]`).first().waitFor({ state: "attached", timeout: 60_000 });
-      await page.locator("form textarea").first().waitFor({ timeout: 60_000 });
+      await page.locator("[data-composer-words]").first().waitFor({ timeout: 60_000 });
 
       const others = (await rooms.locator('a[href*="/rooms/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? "")))
         .filter((href) => !/\/rooms\/1\d{3}$/.test(href) && !href.endsWith(`/rooms/${OWNER_CHAT}`))
@@ -283,7 +283,7 @@ describe.skipIf(!origin || !touchReady())("the console under an administrator's 
 
       expect(await page.evaluate(() => window.longTasks)).toEqual([]);
 
-      const box = page.locator("form textarea").first();
+      const box = page.locator("[data-composer-words]").first();
 
       await box.click();
       await forget(page);

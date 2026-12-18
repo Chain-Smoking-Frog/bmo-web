@@ -81,7 +81,7 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
 
       const room = page.frameLocator("#room");
 
-      await room.locator("textarea").first().waitFor();
+      await room.locator("[data-composer-words]").first().waitFor();
       expect(await room.locator("#member, [data-slot='sidebar']").count()).toBe(0);
       await page.close();
     }
@@ -355,7 +355,7 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
 
       await room.getByText("project-a", { exact: true }).first().waitFor();
       await room.locator(`[data-message="m${LINE.messageId}"]`).waitFor();
-      await room.locator("textarea").first().tap();
+      await room.locator("[data-composer-words]").first().tap();
       expect(await room.getByText(String(CHAT), { exact: true }).count()).toBe(0);
     } finally {
       list.resolve();
@@ -368,7 +368,7 @@ describe.skipIf(!origin || !touchReady())("a room embedded", () => {
     const plain = await page.goto(`${origin}/rooms/${CHAT}`);
 
     expect(plain?.headers()["content-security-policy"]).toBe("frame-ancestors 'none'");
-    await page.locator("textarea").first().waitFor();
+    await page.locator("[data-composer-words]").first().waitFor();
 
     const embedded = await page.goto(`${origin}/rooms/${CHAT}?embed=1`);
 

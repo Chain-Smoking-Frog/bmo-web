@@ -89,7 +89,7 @@ async function standing(moved: boolean): Promise<Standing> {
   return { context, said, tried, move: () => { moved = true; } };
 }
 
-const box = (page: Page) => page.locator("form textarea").first();
+const box = (page: Page) => page.locator("[data-composer-words]").first();
 
 describe.skipIf(!origin || !touchReady())("a room given another number", () => {
   test("is opened by a link to its old one at the message the link names, the rest of the query kept", async () => {
@@ -143,7 +143,7 @@ describe.skipIf(!origin || !touchReady())("a room given another number", () => {
       await page.waitForURL(`${origin}/rooms/${HIGH_ROOM}`, { timeout: 60_000 });
       await sending;
 
-      expect(await box(page).inputValue()).toBe("new words\nold words");
+      expect(await box(page).innerText()).toBe("new words\nold words");
       expect(await page.locator("[data-picked]").count()).toBe(1);
       expect(said.map((one) => [one.text, one.key])).toEqual([["a line on its way", tried[0]!.key]]);
       expect(await page.evaluate((key) => localStorage.getItem(key), `bmo-web.draft.room.${OLD}`)).toBeNull();
