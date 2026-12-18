@@ -7724,15 +7724,20 @@ Four bounds keep it from growing forever.
     commit goes live, its last check needing the commit live, is not set
     aside: the agency answers where its change stands rather than the hold, so the row stands in the queue as
     waiting, never as held, and carries the same words, until its hold is let go once the commit is live and a job of
-    it runs again. While any deployment under way carries a commit the item waits on — several
-    units deploy at once, so every run under way is read, not only the one the title bar stands (「Deployment in the
-    title bar」); a run carries the commit where it brings it live, and the one commit of an item read from the pair
-    with no repository also where one of the commits it brings names the item by its number — that commit's chip
-    says 배포 중 and the run's unit as the title bar names it in place of the repository, 「배포 중 · bmo-drive ·
-    46da4c906ce5」, through every stage of that run, its 검사·테스트 stage among them, until the run ends. A run under way
-    that brings a commit naming the item by its number but none the item waits on, an item whose close has not
-    merged among them, says so in a chip of its own, 「배포 중 · bmo-drive」, and so does a waiting deployment of that
-    kind. An item counts under the 배포 중 chip while any of its commits is being put live. The
+    it runs again. The chips follow the tab the item stands in, which its place's code says, never the deployment
+    reading alone, so a chip and its tab never disagree, and the reading reaches the chips only through the tab's code.
+    An item in the 배포 중 tab always carries 배포 중: where a run under way, read from every unit deploying at once
+    (「Deployment in the title bar」), carries a commit the item waits on — by the commit, and for the one commit of an
+    item read from the pair with no repository also by a commit it brings naming the item by its number — that commit's
+    chip says 배포 중 and the run's unit as the title bar names it in place of the repository, 「배포 중 · bmo-drive ·
+    46da4c906ce5」, through every stage of that run, its 검사·테스트 stage among them, until the run ends; where the
+    reading is empty or not read, as it is for a person who may not read the deployment, or does not say which commit
+    is being put live, the one commit the item waits on says 배포 중, and of several commits a 배포 중 chip naming no
+    repository stands first, ahead of each commit's own chip, since which of them is being put live is not known. An
+    item in the 대기 tab as 배포 대기 never says 배포 중, whatever the reading shows: its chips say only 배포 대기, 배포
+    순서 대기 or 배포 실패. An item still in its close says only the commits a run under way or the line already
+    carries. A run that brings a commit naming the item by its number but none the item waits on gives the item no chip
+    of its own: the tabs do not count such a deployment. The board is read again when the set of running deployments changes, so a row moves to the 배포 중 tab as its run starts and leaves it as the run ends, after a row in the air or an order on its way lets go. An item in the 배포 중 tab counts under the 배포 중 chip while any of its commits is being put live. The
     commits a run brings live are those since the last deploy its root's deployed log wrote before the run began, its
     own commit last, as its popover lists them: an item whose commit an earlier deploy
     put live is not carried again, a run of the commit already live brings nothing, and the unit named is the repository the item's commit goes live in, which need not be
@@ -7740,7 +7745,7 @@ Four bounds keep it from growing forever.
     line brings it — the commits from the release its root has live to the commit the waiting deployment's command
     names, read from the same build tree — its chip says 「배포 순서 대기 3번 · bmo-job」 in the info colour, the number the place that
     deployment stands at in the line, the first to go being 1, and an item
-    none of whose commits is being put live stands in the 대기 tab as 배포 대기; a waiting deployment whose commit
+    stands in the 대기 tab as 배포 대기; a waiting deployment whose commit
     that tree does not hold yet brings nothing, and the chip stays 배포 대기. Where the run the title bar reads brought
     a commit the item still waits on and ended 「배포 실패」 or 「배포 실패 · 롤백」 — a gate that did not pass among
     them — that commit's chip says 배포 실패 and that run's unit, until a job of the item runs again or another run

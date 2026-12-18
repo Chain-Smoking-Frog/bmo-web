@@ -1431,6 +1431,34 @@ useLiveRefresh(
   }
 );
 
+// A deployment starting or ending moves its items between the waiting and deploying tabs before any word of theirs
+// says so, so the board is read again when the set of running deployments changes: not at each of their stages, and
+// after a row in the air or an order on its way lets go.
+const runningDeploys = computed(() => {
+  const view = deployView.value;
+  const running = [...(view?.runs ?? []), ...(view?.run != null ? [view.run] : [])].filter((one) => one.phase === "running");
+
+  return [...new Set(running.map((one) => `${one.unitName ?? ""}@${one.startedAt}`))].sort().join("|");
+});
+let deployReadOwed = false;
+
+watch(runningDeploys, () => {
+  if (carrying.value || saving.value) {
+    deployReadOwed = true;
+
+    return;
+  }
+
+  void reload();
+});
+
+watch(() => carrying.value || saving.value, (held) => {
+  if (held || !deployReadOwed) return;
+
+  deployReadOwed = false;
+  void reload();
+});
+
 // A notification about one item opens that item. The number rides in the address, so the press
 // lands on the row itself rather than on a list to search through, and it stays there for as
 // long as the row is open: the panel stands twice on this page — beside the room on a wide

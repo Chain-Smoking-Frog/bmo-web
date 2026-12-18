@@ -232,6 +232,7 @@ describe("an item on its way live", () => {
     return { id, done: false, place: placeOf(id, close?.state ?? "waiting", { waitingCommits: close?.commits ?? [] }), ...rest };
   };
   const waiting = (commit: string | null) => ({ state: "awaiting-deploy" as const, commits: [{ repository: null, commit }] });
+  const deploying = (commit: string | null) => ({ state: "deploying" as const, commits: [{ repository: null, commit }] });
   // The phases a row's chips say, as they stand: what its row says of where its work stands on its way live.
   const phases = (read: DeployView | null | undefined, row: ItemOnItsWayLive) => itemWaysLive(read, row).map((way) => way.phase);
 
@@ -242,14 +243,14 @@ describe("an item on its way live", () => {
   test("is being put live while the run's check stage is under way, and before the first stage of a plan that opens with it", () => {
     const checking = view({ run: run({ brings: carried, stages: [{ stage: "check", at: NOW - 1_000 }] }) });
 
-    expect(phases(checking, item(1201))).toEqual(["deploying"]);
-    expect(phases(checking, item(1202))).toEqual(["deploying"]);
-    expect(phases(view({ run: run({ brings: carried, plan: ["check", "build"], stages: [] }) }), item(1201))).toEqual(["deploying"]);
+    expect(phases(checking, item(1201, { close: deploying("a".repeat(40)) }))).toEqual(["deploying"]);
+    expect(phases(checking, item(1202, { close: deploying("b".repeat(40)) }))).toEqual(["deploying"]);
+    expect(phases(view({ run: run({ brings: carried, plan: ["check", "build"], stages: [] }) }), item(1201, { close: deploying("a".repeat(40)) }))).toEqual(["deploying"]);
   });
 
   test("is being put live through every later stage until the run ends", () => {
-    expect(phases(view({ run: run({ brings: carried }) }), item(1201))).toEqual(["deploying"]);
-    expect(phases(view({ run: run({ brings: carried, stages: [{ stage: "restart", at: NOW }] }) }), item(1202))).toEqual(["deploying"]);
+    expect(phases(view({ run: run({ brings: carried }) }), item(1201, { close: deploying("a".repeat(40)) }))).toEqual(["deploying"]);
+    expect(phases(view({ run: run({ brings: carried, stages: [{ stage: "restart", at: NOW }] }) }), item(1202, { close: deploying("b".repeat(40)) }))).toEqual(["deploying"]);
   });
 
   // Several units deploy at once: a run under way that the title bar does not stand still says it carries the item.
@@ -257,15 +258,17 @@ describe("an item on its way live", () => {
     const other = run({ brings: [{ commit: "e".repeat(40), subject: "Keep the toolbar small", todoId: null }] });
     const behind = run({ brings: carried, stages: [{ stage: "restart", at: NOW }] });
 
-    expect(phases(view({ run: other, runs: [other, behind] }), item(1201))).toEqual(["deploying"]);
+    expect(phases(view({ run: other, runs: [other, behind] }), item(1201, { close: deploying("a".repeat(40)) }))).toEqual(["deploying"]);
     expect(phases(view({ run: other, runs: [other] }), item(1201, { close: waiting("a".repeat(40)) }))).toEqual(["waiting-live"]);
   });
 
   test("is carried by a run whose commit is the one its close handed over, named whole or shortened", () => {
-    expect(phases(view({ run: run({ brings: carried }) }), item(1203, { close: waiting("c".repeat(40)) }))).toEqual(["deploying"]);
-    expect(phases(view({ run: run({ brings: carried }) }), item(1203, { close: waiting("c".repeat(12)) }))).toEqual(["deploying"]);
-    expect(phases(view({ run: run({ brings: carried }) }), item(1203, { close: waiting("d".repeat(40)) }))).toEqual(["waiting-live"]);
-    expect(phases(view({ run: run({ brings: carried }) }), item(1203, { close: waiting("ccc") }))).toEqual(["waiting-live"]);
+    const two = (commit: string) => ({ state: "deploying" as const, commits: [{ repository: "repo-a", commit }, { repository: "repo-b", commit: "f".repeat(40) }] });
+
+    expect(itemWaysLive(view({ run: run({ brings: carried }) }), item(1203, { close: two("c".repeat(40)) })).map((way) => [way.phase, way.repository])).toEqual([["deploying", "repo-a"], ["waiting-live", "repo-b"]]);
+    expect(itemWaysLive(view({ run: run({ brings: carried }) }), item(1203, { close: two("c".repeat(12)) })).map((way) => [way.phase, way.repository])).toEqual([["deploying", "repo-a"], ["waiting-live", "repo-b"]]);
+    expect(itemWaysLive(view({ run: run({ brings: carried }) }), item(1203, { close: two("d".repeat(40)) })).map((way) => [way.phase, way.repository])).toEqual([["deploying", null], ["waiting-live", "repo-a"], ["waiting-live", "repo-b"]]);
+    expect(phases(view({ run: run({ brings: carried }) }), item(1203, { close: waiting("c".repeat(40)) }))).toEqual(["waiting-live"]);
   });
 
   test("says nothing while a close checks its change before the merge, the row's testbed line saying it", () => {
@@ -280,7 +283,7 @@ describe("an item on its way live", () => {
 
     expect(phases(view(), item(1203, { close: batch("c".repeat(40)) }))).toEqual(["waiting-live"]);
     expect(phases(view(), item(1203, { close: batch(null) }))).toEqual(["waiting-live"]);
-    expect(phases(view({ run: run({ brings: carried }) }), item(1203, { close: batch("c".repeat(40)) }))).toEqual(["deploying"]);
+    expect(phases(view({ run: run({ brings: carried }) }), item(1203, { close: batch("c".repeat(40)) }))).toEqual(["waiting-live"]);
     expect(phases(view({ run: run({ brings: carried, phase: "ended", endedAt: NOW, end: "failed" }) }), item(1203, { close: batch("c".repeat(40)) }))).toEqual(["deploy-failed"]);
   });
 
@@ -323,7 +326,7 @@ describe("an item on its way live", () => {
   test("names the unit whose deployment it stands in", () => {
     const drive = run({ unitName: "unit-b", brings: carried });
 
-    expect(itemWaysLive(view({ run: drive, runs: [drive] }), item(1203, { close: waiting("c".repeat(40)) }))).toEqual([{ phase: "deploying", unitName: "unit-b", repository: null, commit: "c".repeat(40), place: null }]);
+    expect(itemWaysLive(view({ run: drive, runs: [drive] }), item(1203, { close: deploying("c".repeat(40)) }))).toEqual([{ phase: "deploying", unitName: "unit-b", repository: null, commit: "c".repeat(40), place: null }]);
     expect(itemWaysLive(view(), item(1203, { close: waiting("c".repeat(40)) }))).toEqual([{ phase: "waiting-live", unitName: null, repository: null, commit: "c".repeat(40), place: null }]);
     expect(itemWayLiveLabel(wording, { phase: "deploying", unitName: "unit-b", repository: "repo-a", commit: "c".repeat(40), place: null })).toBe(`${wording("todo.label.deploy_deploying")} · unit-b · ${"c".repeat(12)}`);
     expect(itemWayLiveLabel(wording, { phase: "waiting-live", unitName: null, repository: "repo-a", commit: null, place: null })).toBe(`${wording("todo.label.deploy_waiting_live")} · repo-a`);
@@ -337,17 +340,17 @@ describe("an item on its way live", () => {
     const merged = item(1203, { close: waiting("c".repeat(40)) });
 
     expect(phases(view({ line }), merged)).toEqual(["in-line"]);
-    expect(itemWaysLive(view({ line }), item(1201))).toEqual([{ phase: "in-line", unitName: "unit-c", repository: null, commit: null, place: 1 }]);
+    expect(itemWaysLive(view({ line }), item(1201))).toEqual([]);
     expect(phases(view({ line: [{ ...line[0]!, commit: null, brings: [] }] }), merged)).toEqual(["waiting-live"]);
 
     const under = run({ unitName: "unit-c", brings: carried });
 
-    expect(phases(view({ run: under, runs: [under], line }), merged)).toEqual(["deploying"]);
+    expect(phases(view({ run: under, runs: [under], line }), item(1203, { close: deploying("c".repeat(40)) }))).toEqual(["deploying"]);
   });
 
   // An item whose work spans repositories waits on a commit of each, and is live only once every one of them is.
   describe("whose work spans repositories", () => {
-    const spanning = (state: "closing" | "awaiting-deploy" = "awaiting-deploy") => ({
+    const spanning = (state: "closing" | "awaiting-deploy" | "deploying" = "awaiting-deploy") => ({
       state,
       commits: [{ repository: "repo-a", commit: "c".repeat(40) }, { repository: "repo-b", commit: "d".repeat(40) }]
     });
@@ -356,7 +359,7 @@ describe("an item on its way live", () => {
       const drive = run({ unitName: "unit-b", brings: carried });
 
       expect(itemWaysLive(view(), item(1203, { close: spanning() })).map((way) => [way.phase, way.repository])).toEqual([["waiting-live", "repo-a"], ["waiting-live", "repo-b"]]);
-      expect(itemWaysLive(view({ run: drive, runs: [drive] }), item(1203, { close: spanning() })).map((way) => [way.phase, way.unitName, way.commit])).toEqual([
+      expect(itemWaysLive(view({ run: drive, runs: [drive] }), item(1203, { close: spanning("deploying") })).map((way) => [way.phase, way.unitName, way.commit])).toEqual([
         ["deploying", "unit-b", "c".repeat(40)],
         ["waiting-live", null, "d".repeat(40)]
       ]);
@@ -371,16 +374,21 @@ describe("an item on its way live", () => {
       expect(itemWaysLive(failed, item(1203, { close: spanning() })).map((way) => way.phase)).toEqual(["deploy-failed", "waiting-live"]);
     });
 
-    // A named repository's commit is carried by itself alone; a run that names the item by its number but brings
-    // none of its commits says so apart.
-    test("says a run carrying the item by its number alone apart from the commits it waits on", () => {
-      const named = run({ unitName: "unit-c", brings: [carried[0]!] });
+    // The item's tab says a deployment is under way; the reading may be empty, missing, or not name which commit.
+    test("says being put live whenever the item stands in the deploying tab, however the reading stands", () => {
+      const own = (n: number) => ({ state: "deploying" as const, commits: Array.from({ length: n }, (_, at) => ({ repository: `repo-${at}`, commit: `${at}`.repeat(40) })) });
 
-      expect(itemWaysLive(view({ run: named, runs: [named] }), item(1201, { close: spanning() }))).toEqual([
-        { phase: "waiting-live", unitName: null, repository: "repo-a", commit: "c".repeat(40), place: null },
-        { phase: "waiting-live", unitName: null, repository: "repo-b", commit: "d".repeat(40), place: null },
-        { phase: "deploying", unitName: "unit-c", repository: null, commit: null, place: null }
-      ]);
+      for (const read of [null, view(), view({ run: run({ brings: [] }) })]) {
+        expect(itemWaysLive(read, item(1203, { close: own(1) })).map((way) => [way.phase, way.repository])).toEqual([["deploying", "repo-0"]]);
+        expect(itemWaysLive(read, item(1203, { close: own(2) })).map((way) => [way.phase, way.repository])).toEqual([["deploying", null], ["waiting-live", "repo-0"], ["waiting-live", "repo-1"]]);
+        expect(phases(read, item(1203, { close: own(0) }))).toEqual(["deploying"]);
+      }
+    });
+
+    test("never says being put live for an item standing in the awaiting-deploy tab, a run carrying it or not", () => {
+      const drive = run({ unitName: "unit-b", brings: carried });
+
+      expect(itemWaysLive(view({ run: drive, runs: [drive] }), item(1203, { close: spanning() })).map((way) => way.phase)).toEqual(["waiting-live", "waiting-live"]);
     });
 
     test("keeps a commit only waiting off the row while a repository's close checks, and a run bringing it on", () => {

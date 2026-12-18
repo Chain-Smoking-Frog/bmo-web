@@ -386,22 +386,24 @@ const NO_WAYS: readonly ItemWayLive[] = Object.freeze([]);
 const NO_COMMITS: readonly WaitingCommit[] = Object.freeze([]);
 
 /**
- * Where an item's work stands on its way live (docs/web.md, the TODO panel's section): one way for each commit its
- * close left waiting, in name order of the repository, its work live only once each of them is. A commit a run under
- * way brings is being put live through every stage of that run, its check and suite among them; else a deployment
- * waiting in the line that brings it has it waiting its turn. Else, once the close merged, it waits for its
- * repository's batch deployment, whether or not the item's job still runs, and its deployment failed where the run
- * the title bar reads brought it and ended failed or rolled back. A run under way, else a waiting deployment, that
- * carries the item by a commit naming it but none it waits on is a way of its own after them. None for a finished
- * item. The unit is the deploy root the deployment is of, which need not be the repository the item is assigned to.
- * What a deployment brings is what it brings live, not the whole release its popover lists.
+ * Where an item's work stands on its way live (docs/web.md, the TODO panel's section), following the tab the item
+ * stands in: one way for each commit its close left waiting, in name order of the repository. An item in the
+ * deploying tab always says being put live, the commit a run under way brings where the reading names it, else the
+ * one commit it waits on or, of several, a chip naming no repository ahead of them; an item in the awaiting-deploy tab
+ * says only waiting for its batch, waiting its turn in the deployment line, or its deployment failed; an item in its
+ * close says only the commits a run or the line already carries. None for a finished item. The unit is the deploy
+ * root the deployment is of, which need not be the repository the item is assigned to.
  */
 export function itemWaysLive(view: DeployView | null | undefined, item: ItemOnItsWayLive): readonly ItemWayLive[] {
   if (item.done) return NO_WAYS;
 
   const run = view?.run ?? null;
+  const state = item.place.state;
+  // A run under way is read only where the item stands in the deploying tab or in its close: an item still waiting for
+  // its batch says so whatever the deployment reading shows, so its chip never disagrees with its tab.
+  const reading = state === "deploying" || state === "closing";
   // Several units deploy at once: any run under way says so, not only the one the bar stands.
-  const under = [...(view?.runs ?? []), ...(run !== null ? [run] : [])].filter((one) => one.phase === "running");
+  const under = reading ? [...(view?.runs ?? []), ...(run !== null ? [run] : [])].filter((one) => one.phase === "running") : [];
   const line = view?.line ?? [];
   const close = closeSaying(item.place);
   const waiting = close.waiting;
@@ -427,16 +429,13 @@ export function itemWaysLive(view: DeployView | null | undefined, item: ItemOnIt
     return way("waiting-live", null);
   });
 
-  const apart = (commits: readonly DeployCommit[]) => commits.some((one) => namesItem(one, item)) && !waiting.some((one) => carries(commits, item, one));
-  const deploying = under.find((deployment) => apart(deployment.brings));
+  if (state !== "deploying" || ways.some((one) => one.phase === "deploying")) return ways.length === 0 ? NO_WAYS : ways;
 
-  if (deploying !== undefined) return [...ways, { phase: "deploying", unitName: deploying.unitName, repository: null, commit: null, place: null }];
+  // The tab says a deployment is under way but the reading does not say which commit: the one commit waiting is the
+  // one being put live; of several, none is named, so the chip names no repository.
+  if (ways.length === 1) return [{ ...ways[0]!, phase: "deploying" }];
 
-  const inLine = line.findIndex((deployment) => apart(deployment.brings));
-
-  if (inLine !== -1) return [...ways, { phase: "in-line", unitName: line[inLine]!.unitName, repository: null, commit: null, place: inLine + 1 }];
-
-  return ways.length === 0 ? NO_WAYS : ways;
+  return [{ phase: "deploying", unitName: null, repository: null, commit: null, place: null }, ...ways];
 }
 
 /** The words a way-live chip says: the phase, then the unit whose deployment it stands in, else the repository it

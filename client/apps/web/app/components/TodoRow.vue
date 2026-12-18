@@ -91,7 +91,7 @@
     </template>
 
     <template #chips>
-      <!-- Where the item's work stands on its way live is what its state chips say while it applies: a chip for each
+      <!-- Where the item's work stands on its way live is what its state chips say in the deploying and awaiting-deploy tabs, and stands beside the state chip elsewhere: a chip for each
            commit it waits on, waiting for its batch, waiting its turn in the deployment line, being put live, or its
            deployment failed, in the colour of that phase, with the unit whose deployment it stands in, as the title bar
            names it, else its repository, and the commit. -->
@@ -108,7 +108,7 @@
       </template>
       <!-- The state chip: its word, and where the job works a plan of more than one stage, the stage it stands in, in
            figures of one width so a stage turning moves nothing beside it. -->
-      <UBadge v-else :color="stateColour(item)" variant="subtle" size="sm" :icon="stateIcon(item)" :ui="{ leadingIcon: stateIconClass(item) }" class="tabular-nums" data-item-state-chip><SearchText :text="stateLabel($t, item)" :query="query" /></UBadge>
+      <UBadge v-if="!deployStands" :color="stateColour(item)" variant="subtle" size="sm" :icon="stateIcon(item)" :ui="{ leadingIcon: stateIconClass(item) }" class="tabular-nums" data-item-state-chip><SearchText :text="stateLabel($t, item)" :query="query" /></UBadge>
 
       <!-- A job standing still behind a question put to the owner, pressed for the card it is answered on. -->
       <TodoQuestionBadge v-if="questions !== null" :questions="questions" @press="emit('question', item.id)" />
@@ -237,6 +237,9 @@ const SortableHandle = resolveComponent("SortableHandle");
 const RowHandle = () => h(SortableHandle, { index: props.place, "data-drag-handle": props.carried ? "" : undefined });
 
 // Every press is the panel's to act on, which knows the board and the menu.
+// Whether the way live replaces the state chip: the item stands in the awaiting-deploy or the deploying tab.
+const deployStands = computed(() => props.waysLive.length > 0 && (props.item.place.state === "awaiting-deploy" || props.item.place.state === "deploying"));
+
 const emit = defineEmits<{
   open: [id: number];
   // The item opened at the card its question waiting on the owner is answered on.

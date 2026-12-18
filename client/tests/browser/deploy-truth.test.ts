@@ -19,7 +19,8 @@ declare global {
 // The title bar and the TODO panel tell one deployment truth (docs/web.md, 「Deployment in the title bar」 and the TODO
 // panel's section): the run under way stands as running with its unit in the bar and on the row whose commit it brings,
 // a deployment waiting in the line stands as waiting its turn with its unit in both, and a deployment that has finished
-// is marked nowhere, its row back to waiting for its batch. Which item a deployment brings is the domain tests'; this
+// is marked nowhere, its row back to waiting for its batch. A row moves to the deploying tab as the run starts, the
+// board read again when the running deployments change. Which item a deployment brings is the domain tests'; this
 // reads what the screen draws as the console's word moves the deployment from one state to the next.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and serves
@@ -34,7 +35,7 @@ const NOW = Date.now();
 const COMMITS = ["a".repeat(40), "b".repeat(40), "c".repeat(40)] as const;
 const ITEMS = [1, 2, 3] as const;
 
-function item(id: number, commit: string): TodoItem {
+function item(id: number, commit: string, state: "awaiting-deploy" | "deploying"): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [],
     id,
     title: `deploy-fixture-${id}`,
@@ -72,7 +73,7 @@ function item(id: number, commit: string): TodoItem {
     holding: null,
     waiting: null,
     deployWaits: false,
-    place: placeOf(id, "awaiting-deploy", { waitingCommits: [{ repository: null, commit }] }),
+    place: placeOf(id, state, { waitingCommits: [{ repository: null, commit }] }),
     orderActive: false,
     seconds: null,
     spans: [],
@@ -189,7 +190,7 @@ describe.skipIf(!origin || !touchReady())("one deployment truth on the title bar
 
         const board = (await (await route.fetch()).json()) as TodoBoard;
 
-        await route.fulfill({ json: { ...board, queue: ITEMS.map((id, index) => item(id, COMMITS[index]!)) } });
+        await route.fulfill({ json: { ...board, queue: ITEMS.map((id, index) => item(id, COMMITS[index]!, (VIEWS[step]!.runs ?? []).some((one) => one.brings.some((brings) => brings.commit === COMMITS[index]!)) ? "deploying" : "awaiting-deploy")) } });
       });
 
       const page = await context.newPage();
