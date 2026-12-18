@@ -1282,7 +1282,7 @@ screens:
     rooms: 房间
     brain: Brain
     catalogue: 应用商店
-    todo_description: 等待与队列
+    todo_description: 审批与等待
   placeholder:
     find: 查找界面·房间·智能体
   status:
@@ -1523,7 +1523,7 @@ todo:
     reason_hold_released: 已解除暂缓
     reason_lease_released: 租约已归还
     reason_lease_expired: 租约已过期
-    reason_queued: 队列中等待
+    reason_queued: 等待轮到
     wait_condition: 等待的条件
     wait_note: 留下的说明
     wait_none: 没有写明条件
@@ -1671,7 +1671,7 @@ todo:
     strands: 待决事项
     span_times: "{n} 次"
     span_tokens: "token {tokens}"
-    state_awaiting_approval: 等待
+    state_awaiting_approval: 审批
     state_awaiting_deploy: 等待部署
     state_checking_live: 部署确认中
     state_closing: 合并中
@@ -1680,7 +1680,7 @@ todo:
     state_dropped: 已丢弃
     state_held: 暂缓
     state_merged: 已合并
-    state_pending: 等待
+    state_pending: 待审批
     state_reporting: 结果汇报中
     state_reviewing: 审查中
     state_stage: "{state} {stage}/{stages}"
@@ -1690,7 +1690,7 @@ todo:
     state_stopped: 已停止
     state_close_wait: 等待关闭
     state_unread: 状态未读取
-    state_waiting: 队列
+    state_waiting: 等待
     state_waiting_model: 等待模型
     state_waiting_seat: 等待智能体
     state_working: 进行中
@@ -1709,7 +1709,7 @@ todo:
     summary_deploying: "部署中 {n}"
     summary_held: "暂缓 {n}"
     summary_merged: "合并 {n}"
-    summary_pending: "等待 {n}"
+    summary_pending: "审批 {n}"
     summary_queue: "{n} 项"
     testbed_holding: "测试中 · {command}"
     testbed_waiting: "等待测试第 {n} 位 · {command}"
@@ -1744,8 +1744,8 @@ todo:
     queue_told: 已将队列状况告知智能体。
     queue_unchanged: 与已告知的队列状况相比没有变化。
     queue_unreadable: 无法读取当前正在运行的内容。
-    raised: "已从 {from} 的待决事项创建条目。\n已进入等待。"
-    raised_item: "已从 {from} 的待决事项创建 #{id}。\n已进入等待。"
+    raised: "已从 {from} 的待决事项创建条目。\n已进入审批。"
+    raised_item: "已从 {from} 的待决事项创建 #{id}。\n已进入审批。"
     release_hold_confirm: 要解除部署等待吗？
     release_hold_effect: '本次部署将不应用任何内容而结束，提交会继续等待。
 
@@ -1758,7 +1758,7 @@ todo:
     section_held_empty: 无暂缓条目
     section_merged_empty: 无已合并条目
     section_dropped_empty: 无已丢弃条目
-    section_pending_empty: 无等待中的请求
+    section_pending_empty: 无待审批的请求
     section_waiting_empty: 无等待中的条目
     section_running_empty: 无进行中的条目
     section_deploying_empty: 无部署中的条目

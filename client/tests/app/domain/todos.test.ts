@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { wording } from "../../../apps/web/shared/wording";
+import { wording, wordingIn } from "../../../apps/web/shared/wording";
 
 import { setModelRegistrations } from "../../../apps/web/shared/model-short";
 import { heldForDeploy, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "../../../apps/web/shared/item-place";
@@ -663,6 +663,14 @@ describe("where an item stands is the code the agency answers", () => {
     expect(filterLabel(wording, "pending")).toBe(wording("todo.label.state_awaiting_approval"));
     expect(filterLabel(wording, "waiting")).toBe(wording("todo.label.state_waiting"));
     expect(filterLabel(wording, "all")).toBe(wording("common.label.all"));
+  });
+
+  test("the nine tab names differ from each other in every language", () => {
+    for (const language of ["ko", "en", "ja", "zh-CN"] as const) {
+      const names = todoFilters().map((filter) => filterLabel(wordingIn(language), filter));
+
+      expect(new Set(names).size).toBe(names.length);
+    }
   });
 
   test("the tabs stand in the order work takes them, and a stored deploy tab no longer names one", () => {

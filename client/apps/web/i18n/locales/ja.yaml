@@ -1282,7 +1282,7 @@ screens:
     rooms: ルーム
     brain: ブレイン
     catalogue: ストア
-    todo_description: 待機と待ち行列
+    todo_description: 承認と待機
   placeholder:
     find: 画面・ルーム・エージェントを検索
   status:
@@ -1523,7 +1523,7 @@ todo:
     reason_hold_released: 保留解除済み
     reason_lease_released: リース返却済み
     reason_lease_expired: リース期限切れ
-    reason_queued: キューで待機中
+    reason_queued: 順番待ち
     wait_condition: 待っている条件
     wait_note: 記された事情
     wait_none: 条件が記されていません
@@ -1671,7 +1671,7 @@ todo:
     strands: 未決事項
     span_times: "{n} 回"
     span_tokens: "トークン {tokens}"
-    state_awaiting_approval: 待機
+    state_awaiting_approval: 承認
     state_awaiting_deploy: デプロイ待ち
     state_checking_live: デプロイ確認中
     state_closing: 統合中
@@ -1680,7 +1680,7 @@ todo:
     state_dropped: 破棄済み
     state_held: 保留
     state_merged: 統合済み
-    state_pending: 待機
+    state_pending: 承認待ち
     state_reporting: 結果報告中
     state_reviewing: レビュー中
     state_stage: "{state} {stage}/{stages}"
@@ -1690,7 +1690,7 @@ todo:
     state_stopped: 停止済み
     state_close_wait: クローズ待ち
     state_unread: 状態未確認
-    state_waiting: 待ち行列
+    state_waiting: 待機
     state_waiting_model: モデル待ち
     state_waiting_seat: エージェント待ち
     state_working: 進行中
@@ -1709,7 +1709,7 @@ todo:
     summary_deploying: "デプロイ中 {n}"
     summary_held: "保留 {n}"
     summary_merged: "統合 {n}"
-    summary_pending: "待機 {n}"
+    summary_pending: "承認 {n}"
     summary_queue: "{n} 件"
     testbed_holding: "テスト中 · {command}"
     testbed_waiting: "テスト待ち {n} 番目 · {command}"
@@ -1744,8 +1744,8 @@ todo:
     queue_told: エージェントにキューの状況を知らせました。
     queue_unchanged: すでに知らせたキューの状況から変わったことはありません。
     queue_unreadable: 現在何が実行中かを読み取れませんでした。
-    raised: "{from} の未決事項から項目を作成しました。\n待機になりました。"
-    raised_item: "{from} の未決事項から #{id} を作成しました。\n待機になりました。"
+    raised: "{from} の未決事項から項目を作成しました。\n承認待ちになりました。"
+    raised_item: "{from} の未決事項から #{id} を作成しました。\n承認待ちになりました。"
     release_hold_confirm: デプロイ待ちを解除しますか？
     release_hold_effect: '今回のデプロイは何も反映せずに終了し、コミットはそのまま待機します。
 
@@ -1758,7 +1758,7 @@ todo:
     section_held_empty: 保留した項目なし
     section_merged_empty: 統合された項目なし
     section_dropped_empty: 破棄された項目なし
-    section_pending_empty: 待機中の依頼なし
+    section_pending_empty: 承認待ちの依頼なし
     section_waiting_empty: 待機中の項目なし
     section_running_empty: 進行中の項目なし
     section_deploying_empty: デプロイ中の項目なし

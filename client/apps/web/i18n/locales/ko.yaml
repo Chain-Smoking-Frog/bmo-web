@@ -1291,7 +1291,7 @@ screens:
     rooms: 방
     brain: 브레인
     catalogue: 스토어
-    todo_description: 대기와 대기열
+    todo_description: 결재와 대기
   placeholder:
     find: 화면·방·에이전트 찾기
   status:
@@ -1534,7 +1534,7 @@ todo:
     reason_hold_released: 보류 해제됨
     reason_lease_released: 임대가 반납됨
     reason_lease_expired: 임대가 만료됨
-    reason_queued: 대기열에서 대기 중
+    reason_queued: 순서를 기다리는 중
     wait_condition: 기다리는 조건
     wait_note: 적어 둔 사정
     wait_none: 조건이 적히지 않음
@@ -1680,7 +1680,7 @@ todo:
     strands: 미결 건
     span_times: "{n}회"
     span_tokens: "토큰 {tokens}"
-    state_awaiting_approval: 대기
+    state_awaiting_approval: 결재
     state_awaiting_deploy: 배포 대기
     state_checking_live: 배포 확인 중
     state_closing: 병합 중
@@ -1689,7 +1689,7 @@ todo:
     state_dropped: 폐기
     state_held: 보류
     state_merged: 병합됨
-    state_pending: 대기
+    state_pending: 결재 대기
     state_reporting: 결과 보고 중
     state_reviewing: 검토 중
     state_stage: "{state} {stage}/{stages}"
@@ -1699,7 +1699,7 @@ todo:
     state_stopped: 중지됨
     state_close_wait: 마감 대기
     state_unread: 상태 확인 안 됨
-    state_waiting: 대기열
+    state_waiting: 대기
     state_waiting_model: 모델 대기
     state_waiting_seat: 에이전트 대기
     state_working: 진행 중
@@ -1718,7 +1718,7 @@ todo:
     summary_deploying: "배포 중 {n}"
     summary_held: "보류 {n}"
     summary_merged: "병합 {n}"
-    summary_pending: "대기 {n}"
+    summary_pending: "결재 {n}"
     summary_queue: "{n}건"
     testbed_holding: "테스트 중 · {command}"
     testbed_waiting: "테스트 대기 {n}번째 · {command}"
@@ -1755,10 +1755,10 @@ todo:
     queue_unreadable: 지금 무엇이 실행 중인지 읽지 못했습니다.
     raised: "{from}의 미결에서 항목을 만들었습니다.
 
-      대기로 올라갔습니다."
+      결재로 올라갔습니다."
     raised_item: "{from}의 미결에서 #{id}번을 만들었습니다.
 
-      대기로 올라갔습니다."
+      결재로 올라갔습니다."
     release_hold_confirm: 배포 대기를 해제할까요?
     release_hold_effect: "이번 배포는 아무것도 반영하지 않고 끝나며, 커밋은 그대로 대기합니다.
 
@@ -1771,7 +1771,7 @@ todo:
     section_held_empty: 보류한 항목 없음
     section_merged_empty: 병합된 항목 없음
     section_dropped_empty: 폐기한 항목 없음
-    section_pending_empty: 대기 중인 요청 없음
+    section_pending_empty: 결재할 요청 없음
     section_waiting_empty: 대기 중인 항목 없음
     section_running_empty: 진행 중인 항목 없음
     section_deploying_empty: 배포 중인 항목 없음

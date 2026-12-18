@@ -7631,16 +7631,16 @@ Four bounds keep it from growing forever.
     item with an unfinished job line, so the pin, the 진행 중 filter and its badge never disagree about a line. Each line has a number, title and state;
     under the title stand the lines the row says in words, and its chips — the state, the model, the worker and every other tag —
     stand last, at the row's foot,
-    and an item nobody has taken yet is **대기열**, as is an item whose job waits for its send — for its agent's seat, a
+    and an item nobody has taken yet is **대기**, as is an item whose job waits for its send — for its agent's seat, a
     road or a card, which the agency's job names as its `heldFor` (its `docs/api.md`, 「assignments and jobs」),
     whether before its first send or before a send its review asks for — since nothing works on it meanwhile; an item whose
-    work is done and which only waits for its close wears **마감 대기** on its chip, and stands under 대기열 all the
+    work is done and which only waits for its close wears **마감 대기** on its chip, and stands under 대기 all the
     same, with no line below its title for it; an item whose job is launching its worker is **시작 중**,
     one its job is working, or whose job is `reviewing` — its report awaiting its orderer's move, the job keeping its
     agent's seat (the agency's `docs/job-review.md`) — **진행 중**, a work-order-stopped item **멈춤**. An item leased
-    with no job of the agency's starting, running or reviewing for it is **대기열**: a launch leases its item in bmo-job
+    with no job of the agency's starting, running or reviewing for it is **대기**: a launch leases its item in bmo-job
     before the agency writes its job, so the job's state, not the lease, says whether anything works on it, and a
-    launch whose agent is busy reads 대기열 from the lease on, never 진행 중 first.
+    launch whose agent is busy reads 대기 from the lease on, never 진행 중 first.
     The first line under a title is **why the item waits**, where the item is in the queue with no job of it under way
     (its `docs/api.md`, 「item states」; the job service's docs, "Its waiting reason"): one quiet line in muted type
     with the hourglass, the note whoever ordered the item left under `적어 둔 사정` standing as it was written, and
@@ -7648,7 +7648,7 @@ Four bounds keep it from growing forever.
     code the agency answers as a `waiting` item's `waitReason`: `새로 올려짐` where the raise opened it,
     `결재되어 대기 중` where an approval opened it, `마지막 Job이 중지됨` where a job ended any other way and the item went back to the queue
     for a rerun, `보류 해제됨` where this console took the item off its hold and back to the queue, `임대가 반납됨`
-    or `임대가 만료됨` where its lease was given back or ran out, and `대기열에서 대기 중` where the item stood in
+    or `임대가 만료됨` where its lease was given back or ran out, and `순서를 기다리는 중` where the item stood in
     the queue before its reason was kept. The reason is kept on the item at the moment the event that put it in the
     queue happened, so the line stands as soon as the board reads the item again and no clock's look is waited on;
     the agency's own sentence is never shown, and a code the console has no words for yet is left unsaid. The board's
@@ -7660,12 +7660,12 @@ Four bounds keep it from growing forever.
     A stopped
     item does not leave the line but stands in its priority place, and standing first in its worker line it carries under its
     title, above its chips, the first line of the stop reason, the reason not yet resumed and the counted failure count — reading the bot's
-    judgement as is and not guessing separately (bmo-job's `docs/work-orders.md`, 「A stopped work order's turn」). Which of 대기열 and
+    judgement as is and not guessing separately (bmo-job's `docs/work-orders.md`, 「A stopped work order's turn」). Which of 대기 and
     진행 중 is answered by the place the agency gave the row, not by a reading of the job: every place whose job has not
     ended (its work, a wait for the seat it runs on, the examination of its report, its close, its work read off the
     running system, its report going out, its way into a hold) stands under 진행 중, and every other place that waits
-    (대기열, 모델 대기, 배포 대기, a hold that is not the owner's, the row the console could not read) stands under 대기열, whatever word its row wears; only a place a deployment is putting live has a tab of its own, 배포 중. The letters on the item and its lease are not asked. The 진행 중 tab's badge counts the same lines, and the
-    대기열 tab's badge the rest of the queue. The queue's own figures — how many lines a job works on, how many wait on
+    (대기, 모델 대기, 배포 대기, a hold that is not the owner's, the row the console could not read) stands under 대기, whatever word its row wears; only a place a deployment is putting live has a tab of its own, 배포 중. The letters on the item and its lease are not asked. The 진행 중 tab's badge counts the same lines, and the
+    대기 tab's badge the rest of the queue. The queue's own figures — how many lines a job works on, how many wait on
     a deployment, how many are being put live — are read off the same codes the rows wear their words and their tabs
     off, at the console's server as on the screen, so a badge, the strip and a row can never say three things of one
     item. The number a person sees is the item number alone, so no job number stands anywhere. **A line whose job works a plan of more than one stage says which stage it stands in**, named as
@@ -7682,9 +7682,9 @@ Four bounds keep it from growing forever.
     alone or with subagents of its own, is its agent's. An item bmo-job marks done while the agency's job for it is
     still going stands **결과 보고 중** until the agency tells its stream that the job ended (its `job.ended`), however long
     that takes; the agency keeps the job's lease through the close (its `docs/role-slots.md`, 「The line」), so the line
-    never falls back to 대기열 on its way out. **배포 중** is a state of its own, with its own
-    filter chip, count and colour, apart from 대기열: an item whose close merged its commit has its work done, and no
-    queue would take it again. **배포 대기** is no tab but a chip on the 대기열 tab, since such an item starts nothing by itself
+    never falls back to 대기 on its way out. **배포 중** is a state of its own, with its own
+    filter chip, count and colour, apart from 대기: an item whose close merged its commit has its work done, and no
+    queue would take it again. **배포 대기** is no tab but a chip on the 대기 tab, since such an item starts nothing by itself
     and leaves once its deployment runs; it (the console's info colour) stands for such an item, whether or not its job still goes on past
     its close: a row says one state, so one whose close merged is never 진행 중, and neither the 진행 중 chip nor its
     count takes it; and
@@ -7693,7 +7693,7 @@ Four bounds keep it from growing forever.
     being put live while a run of the repository taking one of them stands under way. What one code cannot say — whose
     run carries which commit, and which place in the line a deployment waiting for its turn stands at — the panel reads
     from the deploy view the title bar stands on (「Deployment in the title bar」), and says on the chip of each
-    commit. The strip counts them apart from the queue's own; the 배포 중 tab counts the ones being put live, and the 대기열 tab the ones waiting for a deployment. **배포 실패** is the chip's
+    commit. The strip counts them apart from the queue's own; the 배포 중 tab counts the ones being put live, and the 대기 tab the ones waiting for a deployment. **배포 실패** is the chip's
     word, in the error colour, on a row still waiting on its commit whose deployment failed. The chip says each with the rocket
     mark. Where an item stands, its close among the rest of it, is read from the one answer the agency gives for an
     item's place (its `docs/api.md`, 「item states」, reached as `GET /item-states`), which the agency reads from the
@@ -7740,7 +7740,7 @@ Four bounds keep it from growing forever.
     line brings it — the commits from the release its root has live to the commit the waiting deployment's command
     names, read from the same build tree — its chip says 「배포 순서 대기 3번 · bmo-job」 in the info colour, the number the place that
     deployment stands at in the line, the first to go being 1, and an item
-    none of whose commits is being put live stands in the 대기열 tab as 배포 대기; a waiting deployment whose commit
+    none of whose commits is being put live stands in the 대기 tab as 배포 대기; a waiting deployment whose commit
     that tree does not hold yet brings nothing, and the chip stays 배포 대기. Where the run the title bar reads brought
     a commit the item still waits on and ended 「배포 실패」 or 「배포 실패 · 롤백」 — a gate that did not pass among
     them — that commit's chip says 배포 실패 and that run's unit, until a job of the item runs again or another run
@@ -7898,10 +7898,10 @@ Four bounds keep it from growing forever.
   stay waiting, since restarting now could break the jobs running across the restart — and then goes to bmo-job. The hold
   is read from bmo-job's holds with the board.
 - **A line reads first by its tag colour.** Completion wears the finished colour, told at a glance from states beside it.
-  대기열, 보류, 병합됨, 폐기 and the row the console could not read at all stand neutral, having nothing to say. 진행 중, 시작 중,
+  대기, 보류, 병합됨, 폐기 and the row the console could not read at all stand neutral, having nothing to say. 진행 중, 시작 중,
   병합 중, 결과 보고 중 and 배포 확인 중 are the console's primary, the job's own work going on; 배포 대기, 후속 대기 and 검토 중 are its info,
   work already past the queue's hands; 배포 중 is its secondary, a deployment carrying the commit. The warning colour asks
-  somebody something: 대기 waits on the owner, 확인 대기 on whoever set the hold, 중지됨 waits on a work order that stopped, a line winding down into a hold
+  somebody something: 결재 waits on the owner, 확인 대기 on whoever set the hold, 중지됨 waits on a work order that stopped, a line winding down into a hold
   waits on its run ending, and the two waits before a send goes out (에이전트 대기, 모델 대기) wait on a seat or an engine the
   queue cannot settle. Each of them wears a mark of its own beside the colour. And **a completed line reads at the same
   brightness as others**, a record of what was done, not to be dimmed.
@@ -7933,10 +7933,10 @@ Four bounds keep it from growing forever.
   matched, a figure at its right end before the clear button, or beside the button the search folds to, 0 where none did. The lists a condition is picked from are read from the whole table and never narrowed, so a condition that
   empties the panel can still be changed.
 - **The tab badges count the whole table.** They are
-  counted apart from whatever a search or a condition left on screen — a badge says how that state stands. 대기열 and 진행 중 split the queue between them, a line held while its run
+  counted apart from whatever a search or a condition left on screen — a badge says how that state stands. 대기 and 진행 중 split the queue between them, a line held while its run
   still ends counting under 진행 중 where its filter shows it; a 결과 보고 중 line is finished and counts under neither.
   The folded strip keeps the whole count in one line, since it has no tabs.
-- **Nothing drags under a condition or a search**, for the reason nothing drags under a state tab other than 대기열: the
+- **Nothing drags under a condition or a search**, for the reason nothing drags under a state tab other than 대기: the
   lines between are hidden.
 - **The tab, the order and the conditions are put back once the panel has mounted.** The server draws the defaults,
   and putting a kept choice back before hydration would leave the server's attributes — the filter button's name,
@@ -8326,7 +8326,7 @@ Four bounds keep it from growing forever.
   hold's moment belonging to an earlier hold. A hold stands as the owner's where it carries that label, where its last
   note is a stop, or where bmo-job kept no hold for it (a hold from before it did). A hold waiting for an item that has not
   ended is 후속 대기 whoever took it, since it starts by itself once that item ends; every other hold is 확인 대기. Both
-  stand in the 대기열 tab, and the code the agency answers the place by stays `held`.
+  stand in the 대기 tab, and the code the agency answers the place by stays `held`.
 - **An item's job notices are switched off with a reason, and only with one.** bmo-job keeps the switch and its reason as the item's
   `noticesOff`, and which notices it holds back is the agency's, which sends them (bmo-job's `docs/api.md`, 「Notices switched off」);
   the reason is what the item carries meanwhile.
@@ -8353,14 +8353,14 @@ Four bounds keep it from growing forever.
   always writes the table, and approval happens only in the owner's place. That intake is not approval, and that a room's chat agent cannot approve, this panel does
   not weaken.
 - **An item waits on approval while its state is `draft`, and only then.** The item's state is the job service's word on
-  whether its work may begin (bmo-job's `docs/api.md`, 「States and moves」): a `draft` stands among 대기, and an item in any
+  whether its work may begin (bmo-job's `docs/api.md`, 「States and moves」): a `draft` stands among 결재, and an item in any
   other state is past approval — in the queue, running, held or ended. An item raised with an unattended label opens at once
   with no approval recorded (bmo-job's `docs/api.md`, 「Unattended labels」), so it stands in the queue and its line reads 결재 없이
   열림 rather than 결재됨. The approvals an item carries say who approved or recommended it and nothing more: an
   approval of the `approval` kind, which the console gives for the signed-in person — the console sends an approval with no name
   of its own, naming that person in `Acting-Account`, and bmo-job lets it through only where the account service says the person
   may edit the item (bmo-job's `docs/api.md`, 「Access」) — is what moves a `draft` to `open`, and
-  its line then reads 결재됨. A draft carrying only the chat agent's **추천** still waits on the owner among 대기, its line
+  its line then reads 결재됨. A draft carrying only the chat agent's **추천** still waits on the owner among 결재, its line
   saying it is recommended, and the owner's 결재 still decides it.
 - **Approval makes the queue re-examined.** Putting an item in the queue is approval, so where approved the bot re-examines the queue and if no job is
   running assigns the front item there. A job's launching is grounded on that assignment alone, and a chat session cannot launch unassigned work.

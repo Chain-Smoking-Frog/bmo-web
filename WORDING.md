@@ -268,13 +268,13 @@
   the item has not been taken up, the line under them says `조건은 모두 이루어졌고 아직 시작되지 않음`; where only some
   have, each of those carries `이루어짐`, and a part whose having come could not be read says
   `이루어졌는지 알 수 없음`. The state inside the brackets is the word the row of that item already wears (진행 중,
-  대기열, 완료, 배포 대기), never a second vocabulary for one item. Never a bare seat name with no 자리 beside it.
+  대기, 완료, 배포 대기), never a second vocabulary for one item. Never a bare seat name with no 자리 beside it.
 - why an item in the queue with no job of it under way waits, kept on the item itself at the moment the event that
   put it in the queue happened (the job service's docs, "Its waiting reason"; the agency's docs, 「item states」),
   read off the agency's one answer of where an item stands → one fixed phrase of the console's own per reason, on
   the row: `raised` → `새로 올려짐`, `approved` → `결재되어 대기 중`,
   `job-stopped` → `마지막 Job이 중지됨`, `hold-released` → `보류 해제됨`, `lease-released` → `임대가 반납됨`,
-  `lease-expired` → `임대가 만료됨`, `queued` → `대기열에서 대기 중`. The 적어 둔 사정 the orderer left stands
+  `lease-expired` → `임대가 만료됨`, `queued` → `순서를 기다리는 중`. The 적어 둔 사정 the orderer left stands
   on the same row ahead of the codes, its own words as written. A code the console has no phrase for yet is left
   unsaid, and the agency's own sentence is never shown. Never 잡 for Job (above), and never 이유, 사유 followed by
   the agency's words.
@@ -282,16 +282,16 @@
   `docs/api.md`, 「item states」), the same word on the list, the item's own page and the job's page: `unread` →
   상태 확인 안 됨, `dropped` → 폐기, `merged` → 병합됨, `reporting` → 결과 보고 중, `done` → 완료, `stopping` →
   멈추는 중, `held` → 보류 (the owner's own hold alone; a hold waiting for an item not ended yet reads 후속 대기, any
-  other hold reads 확인 대기, and both stand in the 대기열 beside the places that start by themselves),
-  `awaiting-approval` → 대기,
+  other hold reads 확인 대기, and both stand in the 대기 beside the places that start by themselves),
+  `awaiting-approval` → 결재,
   `closing` → 병합 중, `awaiting-deploy` → 배포 대기, `deploying` → 배포 중, `waiting-seat` → 에이전트 대기,
   `waiting-model` → 모델 대기, `starting` → 시작 중, `reviewing` → 검토 중, `checking-live` → 배포 확인 중,
-  `working` → 진행 중, `waiting` → 대기열, and `waiting` with the reason `close-wait` → 마감 대기, an item whose work is
-  done and which only waits for its close, standing in the 대기열 all the same. 대기 names an item awaiting the owner's
-  결재, 대기열 the items that start by
+  `working` → 진행 중, `waiting` → 대기, and `waiting` with the reason `close-wait` → 마감 대기, an item whose work is
+  done and which only waits for its close, standing in the 대기 all the same. 결재 names an item awaiting the owner's
+  approval, 대기 the items that start by
   themselves once what they wait for is there: a place waiting for an agent or a model, a hold waiting for an earlier
   item (후속 대기), a hold left for a check (확인 대기) and a merged commit waiting to go live (배포 대기), each a chip on
-  the row. The TODO tabs follow the order work is taken up: 전체, 대기, 대기열, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료;
+  the row. The TODO tabs follow the order work is taken up: 전체, 결재, 대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료;
   there is no 배포 대기 tab. A place is never
   written as the code itself and never as a second word for a state the row already wears: `병합 중` is the close
   taking its commit in, `배포 확인 중` is work read off the running system, `멈추는 중` is the way into a hold the
@@ -915,12 +915,12 @@
 - why a supervisor's round sent nothing to a room → 사유: `사유: {reason}` on its own line under the line saying it did
   not answer, and 사유를 밝히지 않았습니다 where the round named none. Never 까닭, 이유 없음.
 - the approval pairs in a TODO item's head → 요청, 추천 and 결재, the owner's approval of an item being 결재 (결재됨,
-  and 대기 for one awaiting it, in its state and its pair alike). 추천 stands only where the item carries one, its
+  and 결재 대기 for one awaiting it, in its state and its pair alike). 추천 stands only where the item carries one, its
   tooltip saying it is not a 결재. Never 승인란, 서명란, 결재 전.
 - set a TODO item aside → 보류, taking the hold back → 보류 해제: 보류, 보류 해제, 보류 사유, 보류 항목. The act and the
   state mark are the same word, and a held item's menu shows 보류 해제 in place of 보류. 보류 is the owner's own
   hold alone, one an item waits in until he says so again; a wait that ends by itself or is left to a check stands in
-  the 대기열 as 후속 대기 or 확인 대기, never as 보류. Never 보류 풀기, 재개, 대기로 돌리기
+  the 대기 as 후속 대기 or 확인 대기, never as 보류. Never 보류 풀기, 재개, 대기로 돌리기
   for the release; 재개 stays a stopped work order's own word. A hold always carries its reason: its box is 보류 사유,
   never 사유 (선택). The notices tab lists every item held, under 기다리는 항목, each with its chip (보류, 후속 대기 or
   확인 대기), its reason and the moments its hold waits for under 기다리는 조건, as the agency's line words them: `#<번호> 끝나기`, `#<번호> 라이브에 올라가기`, followed by
@@ -1138,7 +1138,7 @@
   confirmed → 확정.
 - the TODO items that carry a work, and the work's tab listing them → TODO, each item `#{number}` and its title;
   filing a new one for the work → 항목 만들기; linking one that stands by its number → 연결, its field 항목 번호;
-  ending a link → 연결 해제, ended 연결 해제됨, with its 사유; its state as the TODO panel names it (대기, 대기열,
+  ending a link → 연결 해제, ended 연결 해제됨, with its 사유; its state as the TODO panel names it (결재, 대기,
   진행 중, 보류, 완료, 병합됨), and dropped → 취소됨; how it came to carry the work → 여기서 만듦, 연결함, 병합으로 옮김,
   파생 항목; a work no item carries any more → 실행 항목 없음, one whose item is held → 항목 보류; keeping the work open
   past its items → 항목 완료 후에도 진행; an entry an item wrote → TODO 작성, `TODO #{item} 작성`. Never 캐리어, 운반,
@@ -1198,8 +1198,8 @@
 - 브레인 → Brain / ブレイン / Brain.
 - 미결 → open issues / 未決事項 / 待决事项.
 - 보류 → on hold / 保留 / 暂缓.
-- 대기 (an item awaiting the owner's approval) → Pending / 待機 / 等待; 대기열 (the items that start by themselves) →
-  Queue / 待ち行列 / 队列; 후속 대기 → Waiting for a predecessor / 後続待ち / 等待前序.
+- 결재 (an item awaiting the owner's approval) → Approval / 承認 / 审批; 대기 (the items that start by themselves) →
+  Pending / 待機 / 等待; 후속 대기 → Waiting for a predecessor / 後続待ち / 等待前序.
 - 확인 (a check left to the reader) → To check / 確認 / 待确认; 확인 완료 → Checked / 確認済み / 已确认.
 - 중요 → important / 重要 / 重要.
 - 노드용 토큰 → node token / ノード用トークン / 节点令牌.
