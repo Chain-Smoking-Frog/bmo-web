@@ -1670,7 +1670,8 @@ export interface RunProgress {
   actions: RunAction[];
   droppedActions: number;
   droppedContext: number;
-  // The round's last few progress lines, oldest first; a bot that tells none leaves it out.
+  // What the round says of itself now: the one line of the stage it is at, and empty once nothing is being said;
+  // a bot that tells none leaves it out.
   said?: SaidLine[];
   // The last thinking block the round's run wrote, redacted and cut by the bot, on a round whose picture carries one.
   thinking?: string | null;

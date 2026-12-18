@@ -109,9 +109,12 @@ function holdsAnswerMark(text: string): boolean {
   return ANSWER_MARK.test(text);
 }
 
-// What a round says of itself while it works, at whatever stage, as the room's reasoning block stands it: the
-// round's progress lines, in the order it wrote them, lines holding nothing but spaces and lines holding an answer
-// mark left out whole.
-export function roundSaid(progress: RunProgress | null): string[] {
-  return (progress?.said ?? []).map((line) => line.text).filter((text) => text.trim() !== "" && !holdsAnswerMark(text));
+// What a round says of itself while it works, as the room's reasoning block stands it: the last line its stream
+// brought, which is the stage it is at now. A line holding nothing but spaces or an answer mark says nothing, and
+// an earlier line is never shown in its place — what a round said of itself a stage ago is not what it is doing
+// now (docs/web.md, the room screen's progress lines).
+export function roundSaid(progress: RunProgress | null): string | null {
+  const line = progress?.said?.at(-1)?.text;
+
+  return line === undefined || line.trim() === "" || holdsAnswerMark(line) ? null : line;
 }

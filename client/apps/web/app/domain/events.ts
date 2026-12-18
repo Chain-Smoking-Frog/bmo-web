@@ -59,6 +59,10 @@ export interface RoomRun {
   // The rounds working in the room right now: `runs` without those that have ended and stand their block while the
   // room reads their answer, so a screen that shows only what a round is at can leave the ended ones out.
   running: Readonly<Ref<RunState[]>>;
+  // Whether the record stands what the bot last said: true once this tab's stream has carried the bot's picture,
+  // false while it opens or replays and false again while it is gone. A screen that shows only what a round is at
+  // right now shows nothing while this is false, so a line from before a break or a reload never stands again.
+  current: Readonly<Ref<boolean>>;
   // Why the last run left no message. A run that answered says nothing: its answer is the answer.
   outcome: Ref<RoomOutcome | null>;
 }
@@ -125,6 +129,11 @@ interface StreamState {
   connected: Ref<boolean>;
   dropped: Ref<boolean>;
   restarting: Ref<boolean>;
+  // Whether the record stands what the bot last said: true once this stream has carried the bot's own picture,
+  // false while it is still opening or replaying what came before the tab, and false again the moment it goes.
+  // `connected` turns true at the run's name, before the replay and the picture have come, so a screen that shows
+  // only what is happening now cannot read that one; this is what it reads.
+  current: Ref<boolean>;
   // How many times the stream has opened again after a drop. The first open is the page load,
   // which has read everything it shows already; every one after it stands for a gap.
   reopens: Ref<number>;
@@ -345,6 +354,9 @@ function hand(event: BotEvent): void {
 
   if (event.type === "live" && event.live !== undefined) {
     setPictured(event.live);
+    // The bot's picture has come on this stream: what the record says of the rounds is what the bot
+    // last said of them. Only a live frame says so — a replayed event is no one's current word.
+    streamState().current.value = true;
   }
 }
 
@@ -366,7 +378,7 @@ function replayRound(event: BotEvent): void {
 // The state is made on first use rather than where it stands: the module is read by the tests
 // too, and there is no Vue there to make a ref with.
 function streamState(): StreamState {
-  state ??= { connected: ref(false), dropped: ref(false), restarting: ref(false), reopens: ref(0) };
+  state ??= { connected: ref(false), dropped: ref(false), restarting: ref(false), current: ref(false), reopens: ref(0) };
 
   return state;
 }
@@ -438,6 +450,9 @@ function open(): void {
     attempts = 0;
     stream.connected.value = true;
     stream.dropped.value = false;
+    // The run's name is the first word of this stream: what the bot last said of its rounds has not
+    // been carried yet, and until the picture that follows it the record is no one's current word.
+    stream.current.value = false;
     endRestart();
 
     if (opened) {
@@ -693,6 +708,8 @@ function lost(): void {
   heard = false;
   quietLooks = 0;
   stream.connected.value = false;
+  // The stream is gone: whatever the record still holds, nothing says the bot is still saying it.
+  stream.current.value = false;
 
   if (stopAnnounced) {
     // A restart the bot announced: the screen says so, and says it only for as long as a
@@ -740,6 +757,7 @@ function close(): void {
   endRestart();
   stream.connected.value = false;
   stream.dropped.value = false;
+  stream.current.value = false;
 
   // Nothing moves the record while no stream is open, so it is let go of, the endings it kept with it; the next
   // stream opens with the bot's picture, which stands it again.
@@ -1118,7 +1136,12 @@ function picturedRounds(rooms: ReadonlyMap<number, RunState[]>, rounds: ChatRoun
     if (over !== undefined && round.since <= over.at && (round.messageId == null || round.messageId === over.read)) continue;
 
     const key = runKey(round.speaker);
-    const was = rooms.get(round.chatId)?.find((run) => runKey(run.speaker) === key);
+    const held = rooms.get(round.chatId)?.find((run) => runKey(run.speaker) === key);
+    // A picture whose round began after the one the record holds is a later round of the same speaker, not that
+    // round seen again: the record's line of it is let go of whole, so what the last round said of itself — its
+    // progress and the line it was reading — never stands under this one (docs/web.md, the room screen's
+    // progress lines). A round that began no later is the same round, and keeps what was last said of it.
+    const was = held !== undefined && round.since <= held.startedAt ? held : undefined;
     const received: RoundReceived = { messages: round.messages, instructions: round.instructions };
     // A round the picture says waits for its engine reads as waiting, and stops reading so once it
     // says it does not, so a screen opened mid-wait shows the wait as one that watched it begin.
@@ -1188,15 +1211,13 @@ export function stepRoomRounds(rooms: ReadonlyMap<number, RunState[]>, event: Bo
   }
 
   // What the round is doing right now. It replaces the last picture rather than adding to it: it is
-  // only where the round stands at this second.
+  // only where the round stands at this second, and what it says of itself goes with it whole — a
+  // picture that brings no line leaves none standing, so a line shows only while the round is at the
+  // stage that wrote it (docs/web.md, the room screen's progress lines).
   if (event.type === "run-progress") {
     if (was === undefined || event.progress === undefined) return rooms;
 
-    // The lines the round wrote as it worked stand until a picture brings lines of its own: a later round of the
-    // instruction pipeline opens a fresh picture, which has written none yet (docs/web.md, the room screen's progress
-    // lines).
-    const said = (event.progress.said ?? []).length > 0 ? event.progress.said : was.progress?.said;
-    const progress = said === undefined ? event.progress : { ...event.progress, said };
+    const progress = event.progress;
 
     // A picture saying again what the last one said moves nothing (docs/web.md, 「What the stream costs a tab」).
     if (was.progress !== null && JSON.stringify(was.progress) === JSON.stringify(progress)) return rooms;
@@ -1479,7 +1500,7 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
     }
   });
 
-  return { runs, running: going, outcome };
+  return { runs, running: going, current: readonly(streamState().current), outcome };
 }
 
 // A round of the chat agent's going right now, in whichever room, with what its stream last said.

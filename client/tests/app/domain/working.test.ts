@@ -134,8 +134,8 @@ describe("what a finished turn did, read back out of its run", () => {
   });
 });
 
-// What the room's reasoning block reads off a round's picture: the lines the round wrote as it worked, at
-// whatever stage it is, with nothing of the answer's draft among them.
+// What the room's reasoning block reads off a round's picture: the one line the round says of the stage it is at
+// now, at whatever stage that is, with nothing of the answer's draft among it and no earlier line shown in its place.
 describe("what a round says of itself while it works", () => {
   const progress = (over: Partial<RunProgress> = {}): RunProgress => ({
     phase: "thinking",
@@ -154,46 +154,34 @@ describe("what a round says of itself while it works", () => {
 
   const said = (texts: string[]): SaidLine[] => texts.map((text, at) => ({ text, before: at }));
 
-  test("are the lines the round wrote, in the order it wrote them", () => {
-    expect(roundSaid(progress({ said: said(["Reading the plan first.", "Checking the second step.", "Listing the folder."]) }))).toEqual([
-      "Reading the plan first.",
-      "Checking the second step.",
-      "Listing the folder."
-    ]);
+  test("is the last line the round wrote, and never one before it", () => {
+    expect(roundSaid(progress({ said: said(["Reading the plan first.", "Checking the second step.", "Listing the folder."]) }))).toBe("Listing the folder.");
   });
 
-  test("are blank lines and drafts of the answer left out whole, and a here-document opening kept", () => {
-    expect(
-      roundSaid(
-        progress({
-          said: said([
-            "Reading the plan first.",
-            "   ",
-            "",
-            "<<SEND>>",
-            "Now the answer. <<SKIP: the person is still typing>>",
-            "<<WAIT>>",
-            "<<REFUSE>>",
-            "Reading with cat <<EOF is no mark.",
-            "Done."
-          ])
-        })
-      )
-    ).toEqual(["Reading the plan first.", "Reading with cat <<EOF is no mark.", "Done."]);
+  test("is nothing where the last line is blank or a draft of the answer, though earlier lines said something", () => {
+    expect(roundSaid(progress({ said: said(["Reading the plan first.", "   "]) }))).toBeNull();
+    expect(roundSaid(progress({ said: said(["Reading the plan first.", ""]) }))).toBeNull();
+    expect(roundSaid(progress({ said: said(["Reading the plan first.", "<<SEND>>"]) }))).toBeNull();
+    expect(roundSaid(progress({ said: said(["Reading the plan first.", "Now the answer. <<SKIP: the person is still typing>>"]) }))).toBeNull();
+    expect(roundSaid(progress({ said: said(["Reading the plan first.", "<<WAIT>>"]) }))).toBeNull();
   });
 
-  test("stands the same at a tool or writing, where the lines come from", () => {
+  test("is a here-document opening kept, which is no answer mark", () => {
+    expect(roundSaid(progress({ said: said(["Reading with cat <<EOF is no mark."]) }))).toBe("Reading with cat <<EOF is no mark.");
+  });
+
+  test("stands the same at a tool or writing, where the line comes from", () => {
     const lines = said(["Reading the plan first."]);
 
-    expect(roundSaid(progress({ phase: "tool", tool: "Read", said: lines }))).toEqual(["Reading the plan first."]);
-    expect(roundSaid(progress({ phase: "writing", said: lines }))).toEqual(["Reading the plan first."]);
+    expect(roundSaid(progress({ phase: "tool", tool: "Read", said: lines }))).toBe("Reading the plan first.");
+    expect(roundSaid(progress({ phase: "writing", said: lines }))).toBe("Reading the plan first.");
   });
 
   test("is nothing where the round has written none", () => {
-    expect(roundSaid(progress({ phase: "waiting" }))).toEqual([]);
-    expect(roundSaid(progress())).toEqual([]);
-    expect(roundSaid(progress({ said: [] }))).toEqual([]);
-    expect(roundSaid(null)).toEqual([]);
+    expect(roundSaid(progress({ phase: "waiting" }))).toBeNull();
+    expect(roundSaid(progress())).toBeNull();
+    expect(roundSaid(progress({ said: [] }))).toBeNull();
+    expect(roundSaid(null)).toBeNull();
   });
 });
 

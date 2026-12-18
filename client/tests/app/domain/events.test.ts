@@ -197,6 +197,8 @@ interface Screen {
   running: () => RunState[];
   // The rounds as the screen holds them before the browser draws its next frame.
   undrawn: () => RunState[];
+  // Whether the record stands what the bot last said.
+  current: () => boolean;
   outcome: () => RoomOutcome | null;
   settled: () => number;
   // One frame of the stream, by the name the control API wrote it under.
@@ -261,6 +263,7 @@ function watching(chatId: number, body: (screen: Screen) => void | Promise<void>
       return view.running.value;
     },
     undrawn: () => view.runs.value,
+    current: () => view.current.value,
     outcome: () => view.outcome.value,
     settled: () => settled,
     write: (name, data) => stream.write(name, data),
@@ -437,16 +440,56 @@ describe("the block a room shows while the chat agent is answering it", () => {
       expect(screen.run()?.progress?.actions.map((action) => action.name)).toEqual(["Bash"]);
       expect(screen.run()?.progress?.droppedActions).toBe(3);
 
-      // The lines the round wrote stand through a picture that has written none, as a later question's first is,
-      // and give way to a picture's own lines.
+      // A picture that brings no line leaves none standing: what the round said of a stage it has left is not
+      // what it is doing now, and the next line it writes replaces what came before it whole.
       screen.write("bot", botEvent({ type: "run-progress", progress: { ...progress([]), said: [{ text: "looking it up", before: 0 }] } }));
       screen.write("bot", botEvent({ type: "run-progress", progress: { ...progress([]), said: [] } }));
 
-      expect(screen.run()?.progress?.said?.map((line) => line.text)).toEqual(["looking it up"]);
+      expect(screen.run()?.progress?.said).toEqual([]);
 
       screen.write("bot", botEvent({ type: "run-progress", progress: { ...progress([]), said: [{ text: "writing it down", before: 0 }] } }));
 
       expect(screen.run()?.progress?.said?.map((line) => line.text)).toEqual(["writing it down"]);
+    });
+  });
+
+  // A stream that was down over a round's ending missed the word that took its block down, and the record still
+  // holds that round's line of itself. The bot's next picture naming a round that began after the one held is the
+  // speaker's next round, so the line goes with the round it was written for and never stands under this one; a
+  // picture of the round still held keeps what its events last said of it.
+  test("the picture of a later round lets the round whose ending was missed go, and one of the same round keeps its word", () => {
+    const said: RunProgress = {
+      phase: "thinking",
+      tool: null,
+      thinkingTokens: null,
+      contextTokens: null,
+      cacheReadTokens: null,
+      requestId: null,
+      spent: null,
+      writtenTokens: null,
+      actions: [],
+      droppedActions: 0,
+      droppedContext: 0,
+      said: [{ text: "looking it up", before: 0 }]
+    };
+
+    watching(-1003, (screen) => {
+      screen.write("bot", botEvent({ type: "run-started", messageId: "41" }));
+      screen.write("bot", botEvent({ type: "run-progress", progress: said }));
+
+      expect(screen.run()?.progress?.said?.map((line) => line.text)).toEqual(["looking it up"]);
+
+      // The same round read again by the picture — its `since` is where the round began: what its events last
+      // said of it stands, line and all.
+      screen.write("live", picture([chatRound({ since: BASE_AT, messageId: "41" })]));
+
+      expect(screen.run()?.progress?.said?.map((line) => line.text)).toEqual(["looking it up"]);
+
+      // A round begun after the one held is a later send of the speaker's: the ending missed while the stream
+      // was down, and nothing of that round stands under this one.
+      screen.write("live", picture([chatRound({ since: BASE_AT + 30, messageId: "42" })]));
+
+      expect(screen.run()?.progress).toBeNull();
     });
   });
 
@@ -683,6 +726,37 @@ describe("the block a room shows while the chat agent is answering it", () => {
       screen.write("live", { at: BASE_AT, runs: [], compacting: [] });
 
       expect(screen.run()).not.toBeNull();
+    });
+  });
+});
+
+// Whether what the record holds is the bot's current word: the screen that shows only what a round is at right now
+// stands nothing until the stream has carried the bot's picture, and nothing again while the stream is gone — so a
+// line from before a break, or from before the tab was opened, never stands as what the bot is doing now.
+describe("whether the record stands the bot's last word", () => {
+  test("the run's name is not yet the bot's word, and its picture is", () => {
+    watching(-1003, (screen) => {
+      expect(screen.current()).toBe(false);
+
+      // The stream opened and the bot named its run: what it last said of its rounds has not come yet.
+      screen.write("run", { run: "run-now" });
+      expect(screen.current()).toBe(false);
+
+      screen.write("live", picture([chatRound()]));
+      expect(screen.current()).toBe(true);
+    });
+  });
+
+  test("a break takes the bot's word back", () => {
+    watching(-1003, (screen) => {
+      screen.write("run", { run: "run-back" });
+      screen.write("live", picture([chatRound()]));
+
+      expect(screen.current()).toBe(true);
+
+      // The stream is gone: whatever the record still holds, nothing says the bot is still saying it.
+      screen.write("error", {});
+      expect(screen.current()).toBe(false);
     });
   });
 });

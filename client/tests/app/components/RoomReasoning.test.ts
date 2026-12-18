@@ -9,11 +9,11 @@ const room = await Bun.file(new URL("../../../apps/web/app/pages/rooms/[chatId].
 const message = await Bun.file(new URL("../../../apps/web/app/components/RoomMessage.vue", import.meta.url)).text();
 
 describe("the room's reasoning block", () => {
-  test("is Nuxt UI's reasoning block streaming the round's lines joined by their newlines", () => {
+  test("is Nuxt UI's reasoning block streaming the one line the round last said", () => {
     expect(source).toContain("<UChatReasoning");
     expect(source).toMatch(/<UChatReasoning[^>]*\n\s+streaming\b/s);
-    expect(source).toContain(`:text="props.lines.join('\\n')"`);
-    expect(source).toContain("lines: readonly string[];");
+    expect(source).toContain(':text="props.line"');
+    expect(source).toContain("line: string;");
   });
 
   test("keeps its words at the room's width instead of a scroll of its own", () => {
@@ -41,7 +41,7 @@ describe("the room's reasoning block", () => {
 describe("the room screen's reasoning blocks", () => {
   test("reads the rounds at work alone, one block to a round saying something", () => {
     expect(room).toContain("const { runs, running, outcome } = useRoomRun(chatId, {");
-    expect(room).toContain("running.value.map((run) => ({ key: runFeedKey(run), ...runShown(run), lines: roundSaid(run.progress) })).filter((entry) => entry.lines.length > 0)");
+    expect(room).toContain("running.value.flatMap((run) => {\n    const line = roundSaid(run.progress);\n\n    return line === null ? [] : [{ key: runFeedKey(run), ...runShown(run), line }];\n  })");
     expect(room).toContain("  runFeedKey,\n");
     expect(room).toContain("import { outcomeLine, roundSaid } from \"~/domain/working\";");
   });
@@ -60,7 +60,7 @@ describe("the room screen's reasoning blocks", () => {
 
   test("stands each block in a sender run wearing its speaker's photo", () => {
     expect(room).toMatch(
-      /<MovingList v-if="reasoningRuns\.length > 0"[^>]*>\s*<RoomSenderRun v-for="entry in reasoningRuns" :key="entry\.key" side="left" :sender-name="entry\.speaker\.name" :avatar="entry\.avatar" :selecting="selecting">\s*<RoomReasoning :lines="entry\.lines" :selecting="selecting" \/>\s*<\/RoomSenderRun>/s
+      /<MovingList v-if="reasoningRuns\.length > 0"[^>]*>\s*<RoomSenderRun v-for="entry in reasoningRuns" :key="entry\.key" side="left" :sender-name="entry\.speaker\.name" :avatar="entry\.avatar" :selecting="selecting">\s*<RoomReasoning :line="entry\.line" :selecting="selecting" \/>\s*<\/RoomSenderRun>/s
     );
   });
 

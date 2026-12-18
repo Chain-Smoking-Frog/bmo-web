@@ -338,7 +338,7 @@
                (docs/web.md, 「What it is doing right now」). -->
           <MovingList v-if="reasoningRuns.length > 0" tag="div" filling="unfolds" class="mt-4 flex flex-col">
             <RoomSenderRun v-for="entry in reasoningRuns" :key="entry.key" side="left" :sender-name="entry.speaker.name" :avatar="entry.avatar" :selecting="selecting">
-              <RoomReasoning :lines="entry.lines" :selecting="selecting" />
+              <RoomReasoning :line="entry.line" :selecting="selecting" />
             </RoomSenderRun>
           </MovingList>
 
@@ -1486,10 +1486,14 @@ const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(()
 
 // What each round at work says of itself while it works, one block to a round, standing at the conversation's
 // foot under the day's rows beside its speaker's photo (docs/web.md, 「What it is doing right now」). A round with
-// nothing written yet stands no block, and the rounds standing their block through their ending are no longer at
+// nothing to say stands no block, and the rounds standing their block through their ending are no longer at
 // work and say nothing.
-const reasoningRuns = computed<{ key: string; speaker: Speaker; avatar: AvatarProps; lines: string[] }[]>(() =>
-  running.value.map((run) => ({ key: runFeedKey(run), ...runShown(run), lines: roundSaid(run.progress) })).filter((entry) => entry.lines.length > 0)
+const reasoningRuns = computed<{ key: string; speaker: Speaker; avatar: AvatarProps; line: string }[]>(() =>
+  running.value.flatMap((run) => {
+    const line = roundSaid(run.progress);
+
+    return line === null ? [] : [{ key: runFeedKey(run), ...runShown(run), line }];
+  })
 );
 
 // Which rows arrive, read off the rows standing before and after each change (docs/web.md, 「What

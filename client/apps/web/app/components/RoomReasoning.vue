@@ -1,6 +1,6 @@
 <template>
-  <!-- What a round at work says of itself while it works (docs/web.md, 「What it is doing right now」): the
-       round's own words in Nuxt UI's reasoning block, standing at the conversation's foot. It wears its
+  <!-- What a round at work says of itself while it works (docs/web.md, 「What it is doing right now」): the one
+       line the round last said of itself in Nuxt UI's reasoning block, standing at the conversation's foot. It wears its
        speaker's photo, which the sender run round it draws into the room kept here, and the bubble's inner room
        (--chat-pad-x, --chat-pad-y) so its words start where an answer's do, and it is still no message: no name,
        time, bubble, meta line or menu stands with it. The block is mounted while the round works and
@@ -12,7 +12,7 @@
     <UChatReasoning
       class="min-w-0 flex-1 px-(--chat-pad-x) py-(--chat-pad-y)"
       streaming
-      :text="props.lines.join('\n')"
+      :text="props.line"
       :ui="{ body: 'max-h-none overflow-visible whitespace-pre-wrap break-keep wrap-anywhere' }"
     />
   </div>
@@ -22,9 +22,9 @@
 import { asideSlide } from "~/domain/room";
 
 interface Props {
-  // The lines the round wrote as it worked, in the order it wrote them, blank lines and drafts of its answer
-  // left out (working.ts, roundSaid).
-  lines: readonly string[];
+  // What the round says of itself right now: the one line its stream last brought, blank and answer-marked lines
+  // read as nothing said (working.ts, roundSaid).
+  line: string;
   selecting: boolean;
 }
 
