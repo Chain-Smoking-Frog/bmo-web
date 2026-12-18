@@ -821,7 +821,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
   for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
     test(`are added, carried, put in use, given an account and an advisor and removed, each sent at once, ${width}px wide`, async () => {
       const context = phone
-        ? await browser!.newContext({ ...devices["Pixel 5"], serviceWorkers: "block" })
+        ? await browser!.newContext({ ...devices["Pixel 5"], viewport: { width, height }, serviceWorkers: "block" })
         : await browser!.newContext({ viewport: { width, height }, serviceWorkers: "block" });
       const at = cookie.indexOf("=");
       const road = (provider: string, model: string, account: string | null = null) => ({ provider, account, model, effort: null, thinking: null, answerTokens: null, advisor: null, subagentModel: null });
@@ -916,12 +916,8 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         expect(await inUse(1)).toBe(0);
         expect(await useNow(0).isDisabled()).toBe(true);
         expect(await useNow(1).isDisabled()).toBe(false);
-        // A supervisor's road names no subagent model.
-        expect(await section.locator("[data-agent-road-subagent-model]").count()).toBe(0);
-        // At a desk's width each road reads whole.
-        if (!phone) {
-          expect(await section.locator("[data-agent-road-words]").evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth).length)).toBe(0);
-        }
+        // Every road's words read whole at the width the context stands at, however narrow the screen.
+        expect(await section.locator("[data-agent-road-words]").evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth).length)).toBe(0);
 
         // The second carried above the first by its handle: sent at once as one move, and the list stands so.
         // The finger is put on the page before anything is measured: opening it moves the page a hair, and a finger
@@ -1010,6 +1006,9 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         const words = () => row.locator("[data-agent-road-words]").innerText();
 
         await row.locator("[data-agent-road-edit]").click();
+        await row.locator("[data-agent-road-editor]").waitFor({ timeout: 10_000 });
+        // A supervisor's road names no subagent model: neither its open edit form nor the field that adds one holds a select for it.
+        expect(await section.locator("[data-road-subagent-model]").count()).toBe(0);
         await choose("opus");
         await row.locator("[data-agent-road-save]").click();
         expect(await until(async () => sent.length, (count) => count === 6)).toBe(6);
