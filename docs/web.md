@@ -5016,6 +5016,11 @@ Four bounds keep it from growing forever.
   - A box of its own in the words — a scrolling code block, a table, a passage's card — keeps the words' whole
     width beside the meta line's blank, and a line cut from sight counts for the width alone, never for the
     height or the blank.
+  - Where the meta line takes a row under a box — a code block, a table, a picture, a card or a fold — the row stands
+    8px clear of the box, the same gap the last line keeps beside the blank, folded or open and at every width.
+  - A fold opening and shutting again returns the bubble to its first width and height, however often it is
+    repeated, with no blank left under it: the blank under a box holds the height the box had, so what stands
+    in the words is watched along with the row and the bubble is fitted again when it changes size.
   - Each line wraps where it wrapped before; only the empty room past the longest line is taken away.
   - A bubble holding anything but words under its head — a picture, a link card, a
     secret request's card, a file — keeps the width its contents ask
@@ -5053,7 +5058,7 @@ Four bounds keep it from growing forever.
   | Bubble's widest | under 640px the row less its own photo column and the choosing column; from 640px the row less both photo columns, and at most three quarters of the row less one | 430px |
   | Name to what follows it | 4px | 4px |
   | Name colour | one of eight theme colours — red, orange, amber, emerald, teal, sky, violet, pink — at the 700 step in the light theme and the 400 step in the dark, chosen by the sender's number, so a person, an agent included, wears one colour in every room | a colour per person |
-  | Meta line | 14px letters on a 20px line, muted, tabular figures, 4px between its parts, at the bubble's trailing foot on a blank kept beside its last line | 13px |
+  | Meta line | 14px letters on a 20px line, muted, tabular figures, 4px between its parts, at the bubble's trailing foot on a blank kept beside its last line, or 8px under the box it follows | 13px |
   | The owner's ground | one token, `--chat-mine`, its tail the same token: the account's palette's own ground for the screen mode (「Palettes」) — under 청록 a dark teal, `#17504f`, in the dark mode and a light teal, `#d8f3f3`, in the light | green |
   | Everyone else's ground | one token, `--chat-theirs`: the palette's other ground for the screen mode (「Palettes」) — under 청록 the zinc grey of the page's raised surface — so the surfaces inside the bubble can step from it | |
   | Surfaces inside a bubble | every surface drawn inside a bubble — a raised panel such as a reply's quote card, a press, a badge's ground and edge, inline code, a table's head, a hairline — is a step of that bubble's own ground, the owner's teal and everyone else's grey alike: its hue and chroma are the ground's, and its lightness the ground's moved a set share towards black in the light theme and white in the dark, the dark theme's shares larger as the page's own surfaces stand further apart there. The sunk well a code block stands in, and the page's own ground, take the ground's hue at the lightness the page gives them, with no more chroma than a screen shows there, so a colour fixed against the page — a code block's syntax colours — reads inside a bubble as it does outside one. So a surface stays of its bubble's colour whatever colour the ground takes, and the inks above read on the raised panel and the sunk well at the same 4.5:1, a mark at 3:1 | |
@@ -5608,6 +5613,7 @@ Four bounds keep it from growing forever.
     (「A bubble is as wide as its widest line」). It takes a row of its own too where an expandable quote ends
     the words, its fold mark holding the end of the quote's last line, and where the last line cannot stand
     beside the blank at the widest the bubble may be; it never covers a letter or a mark of the words.
+    The row stands 8px under the box it follows (「A bubble is as wide as its widest line」).
   - Only over a picture with nothing under it does it stand on the picture's foot instead, as the image
     overlay chip; beside a sticker standing with no bubble it stands in the sticker row's flow beside its
     trailing edge at its foot (「The image overlay chip」).

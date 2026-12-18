@@ -8,7 +8,7 @@ import type { Browser } from "playwright-core";
 // What a person's message sent with Telegram formatting stands as in a room (docs/web.md, 「Telegram
 // formatting」): the inline styles, a spoiler that uncovers on a press, a text link and a bare address, a pre
 // block, a plain and an expandable quote, and inline URL buttons under the words. The harness browser-console.ts
-// seeds those messages into MEDIA_CHAT (ids 8, 9, 10, 33, 34, 35 → rows m8, m9, m10, m33, m34, m35); it drives the console that
+// seeds those messages into MEDIA_CHAT (ids 8, 9, 10, 33, 34, 35, 36 → rows m8, m9, m10, m33, m34, m35, m36); it drives the console that
 // harness stands up, so the suite skips this where no console is served.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
@@ -369,6 +369,72 @@ describe.skipIf(!origin || !touchReady())("a message's formatting", () => {
         expect(closed.fade).toContain("linear-gradient");
         expect(open.fade).toBe("none");
         expect(open.content).toBe("none");
+      } finally {
+        await context.close();
+      }
+    }
+  }, 120_000);
+
+  // A note ending in its quote folds and unfolds twice: the bubble returns to its first size each time it is
+  // folded again, and the time stands 8px clear under the quote, folded or open. A note ending in a code block keeps
+  // the same gap under the block.
+  test("returns the bubble to its first size when a quote is folded again and keeps 8px under a quote and a code block", async () => {
+    const at = cookie.indexOf("=");
+
+    for (const viewport of [{ width: 360, height: 780 }, { width: 1280, height: 1400 }]) {
+      const context = await browser!.newContext({ viewport, isMobile: viewport.width < 640, hasTouch: viewport.width < 640, serviceWorkers: "block" });
+
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/rooms/${MEDIA_CHAT}`, { waitUntil: "load" });
+
+        const quote = page.locator('[data-message="m35"] blockquote.tg-quote--press');
+
+        await quote.waitFor({ timeout: 30_000 });
+        await page.locator('[data-message="m36"] pre.tg-pre').first().waitFor({ timeout: 30_000 });
+
+        // The gap between the foot of the last box in the words and the time's top.
+        const read = async (id: string, box: string) => {
+          await page.waitForTimeout(400);
+
+          return page.evaluate(
+            ({ message, selector }) => {
+              const row = document.querySelector(`[data-message="${message}"]`)!;
+              const bubble = row.querySelector("[data-bubble]")!.getBoundingClientRect();
+
+              return {
+                size: `${Math.round(bubble.width)}x${Math.round(bubble.height)}`,
+                gap: row.querySelector("[data-meta]")!.getBoundingClientRect().top - row.querySelector(selector)!.getBoundingClientRect().bottom
+              };
+            },
+            { message: id, selector: box }
+          );
+        };
+        const first = await read("m35", "blockquote");
+        const code = await read("m36", "pre.tg-pre");
+
+        expect(code.gap).toBeGreaterThanOrEqual(8 - 0.5);
+        expect(code.gap).toBeLessThanOrEqual(9 + 0.5);
+        expect(first.gap).toBeGreaterThanOrEqual(8 - 0.5);
+        expect(first.gap).toBeLessThanOrEqual(9 + 0.5);
+
+        for (let round = 0; round < 2; round += 1) {
+          await quote.click();
+          expect(await quote.getAttribute("aria-expanded")).toBe("true");
+
+          const open = await read("m35", "blockquote");
+
+          expect(open.size).not.toBe(first.size);
+          expect(open.gap).toBeGreaterThanOrEqual(8 - 0.5);
+          expect(open.gap).toBeLessThanOrEqual(9 + 0.5);
+
+          await quote.click();
+          expect(await quote.getAttribute("aria-expanded")).toBe("false");
+          expect(await read("m35", "blockquote")).toEqual(first);
+        }
       } finally {
         await context.close();
       }

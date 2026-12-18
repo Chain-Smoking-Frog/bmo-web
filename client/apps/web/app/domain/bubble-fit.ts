@@ -263,7 +263,8 @@ function place(reservation: Reservation): void {
   reservation.target.style.setProperty("--chat-meta-reserve-height", `${reservation.height}px`);
 }
 
-// Beside the last line the blank ends at the content's foot; in a row of its own it starts there.
+// Beside the last line the blank ends at the content's foot; in a row of its own it starts there, with
+// the same gap under the box that stands beside a last line.
 function measure(reservation: Reservation): void {
   const foot = contentHeight(reservation.target);
 
@@ -278,7 +279,7 @@ function measure(reservation: Reservation): void {
   // Rounded up: a float starting a fraction of a pixel inside a box narrows it. Where letters end the
   // content, the float stands under their line box, which reaches past the letters.
   reservation.top = Math.ceil(Math.max(foot, apartFoot, foot >= apartFoot ? linesHeight(reservation.target) : 0));
-  reservation.height = reservation.top + reservation.row;
+  reservation.height = reservation.top + RESERVE_GAP + reservation.row;
 }
 
 // The height of the target's lines and boxes alone, with the reservation taken out.
@@ -320,7 +321,7 @@ function apartBoxes(target: HTMLElement): DOMRect[] {
     }
 
     // A fold's chevron stands in the box's own corner, where no float can reach it.
-    if (element.matches("[data-meta-apart]") || /flex|grid|table|flow-root|-webkit-box/.test(look.display) || !["visible", "clip"].includes(look.overflowX) || element.matches("table, img, svg, video, canvas, iframe, hr")) {
+    if (element.matches("[data-meta-apart], pre") || /flex|grid|table|flow-root|-webkit-box/.test(look.display) || !["visible", "clip"].includes(look.overflowX) || element.matches("table, img, svg, video, canvas, iframe, hr")) {
       boxes.push(element.getBoundingClientRect());
     }
   }
@@ -384,28 +385,62 @@ function contentHeight(target: HTMLElement, box: DOMRect = target.getBoundingCli
 
 // Keeps a bubble fitted while it stands: `fit` fits it with the others put in by the same update, and
 // the row it stands in changing size — the room around it widening or narrowing, or what the bubble
-// holds growing or shrinking — fits it again a frame later. Fitting changes the bubble's width alone,
-// never its row's size, so a fit never asks for another one.
+// holds growing or shrinking — fits it again a frame later. What stands in a reserved part is watched
+// as well: the blank under a box holds the height the box had, so a box folding shut leaves the row as
+// tall as it was and only the box's own size says it changed. Fitting changes the bubble's width, and
+// the row and those boxes with it, so what it lays is recorded as the size to compare against.
 export function keepFitted(bubble: HTMLElement, fitted: () => boolean): { fit: () => void; stop: () => void } {
   const row = bubble.closest<HTMLElement>("[data-row]") ?? bubble;
+  const watched = new Set<Element>();
   let laid = "";
   let frame = 0;
+  let observer: ResizeObserver | null = null;
 
-  const sizeOf = (): string => `${row.offsetWidth}x${row.offsetHeight}`;
+  const boxes = (): Element[] =>
+    [...bubble.querySelectorAll<HTMLElement>(RESERVED_TARGETS)].flatMap((target) => [...target.querySelectorAll(":scope > :not([data-meta-float])")]);
+
+  // The boxes standing in the reserved parts now: those gone are let go and those new are watched.
+  function sync(): void {
+    const now = new Set(boxes());
+
+    for (const box of watched) {
+      if (!now.has(box)) {
+        observer?.unobserve(box);
+        watched.delete(box);
+      }
+    }
+
+    for (const box of now) {
+      if (!watched.has(box)) {
+        observer?.observe(box);
+        watched.add(box);
+      }
+    }
+  }
+
+  const sizeOf = (): string => `${row.offsetWidth}x${row.offsetHeight}:${[...watched].map((box) => (box as HTMLElement).offsetHeight).join(",")}`;
 
   function fit(): void {
     if (waiting.size === 0) {
       queueMicrotask(fitWaiting);
     }
 
-    waiting.set(bubble, { fitted: fitted(), done: () => (laid = sizeOf()) });
+    waiting.set(bubble, {
+      fitted: fitted(),
+      done: () => {
+        sync();
+        laid = sizeOf();
+      },
+    });
   }
 
   if (typeof ResizeObserver === "undefined") {
     return { fit, stop: () => waiting.delete(bubble) };
   }
 
-  const observer = new ResizeObserver(() => {
+  observer = new ResizeObserver(() => {
+    sync();
+
     if (sizeOf() === laid) {
       return;
     }
@@ -423,7 +458,8 @@ export function keepFitted(bubble: HTMLElement, fitted: () => boolean): { fit: (
     stop: () => {
       waiting.delete(bubble);
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      observer?.disconnect();
+      watched.clear();
     },
   };
 }

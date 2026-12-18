@@ -99,7 +99,7 @@ beforeAll(async () => {
   browser = await chromium.launch();
   page = await browser.newPage({ viewport: { width: 360, height: 640 } });
   await page.setContent(`<!doctype html><style>${style}</style><main></main>`);
-  await page.addScriptTag({ type: "module", content: `${script}\nwindow.fit = { fitBubbles };` });
+  await page.addScriptTag({ type: "module", content: `${script}\nwindow.fit = { fitBubbles, keepFitted };` });
   await page.waitForFunction(() => "fit" in window);
 }, BROWSER_HOOK_MS);
 
@@ -356,7 +356,8 @@ async function quoted(html: string): Promise<{ closed: Quoted; open: Quoted }> {
   }, html);
 }
 
-const META_ROW = 21;
+// The meta line's row, rounded up, and the gap kept clear above it.
+const META_ROW = 21 + 8;
 
 describe.skipIf(!ready)("a bubble holding an expandable quote", () => {
   test("ends at its last shown line and its quote fills the words' width, closed or open", async () => {
@@ -388,6 +389,7 @@ const BOXES = {
   // A line wider than the bubble, scrolled inside its box, and lines too short to reach the meta line.
   wide: `<pre class="tg-pre" data-language="python">${ROW} ${ROW} ${ROW}\n${ROW}</pre>`,
   brief: `<pre class="tg-pre" data-language="python">${ROW}\nx</pre>`,
+  plain: `<pre class="tg-pre" data-language="text">${ROW}\n${ROW}</pre>`,
   table: `<div style="overflow-x: auto"><table><tr><td>${ROW}</td></tr></table></div>`,
   card: `<div style="display: flex; flex-direction: column"><span>${ROW}</span></div>`
 };
@@ -429,7 +431,7 @@ describe.skipIf(!ready)("a bubble holding a box of its own", () => {
         }, `<div data-bubble><div class="body"><div data-words><div class="tg-message">${box}${after === "" ? "" : `<span>${after}</span>`}</div></div><div data-meta></div></div></div>`);
 
         expect({ name, after, short: Math.round(found.short), overlap: found.overlap, covered: found.covered }).toEqual({ name, after, short: 0, overlap: 0, covered: false });
-        expect(found.spare).toBeLessThanOrEqual(after === "" ? 21 : 4.5);
+        expect(found.spare).toBeLessThanOrEqual(after === "" ? 29 : 4.5);
       }
     }
   });
@@ -532,8 +534,8 @@ describe.skipIf(!ready)("the meta line standing clear of the last line", () => {
 
       expect({ run, hits: found.letterHits }).toEqual({ run, hits: 0 });
       expect(found.width).toBeLessThanOrEqual(240 + 0.5);
-      // The bubble's padding, the two lines of the words, and the meta line's row under them.
-      expect(found.height).toBeLessThanOrEqual(16 + 2 * 24 + 20 + 1);
+      // The bubble's padding, the two lines of the words, and the meta line's row and its gap under them.
+      expect(found.height).toBeLessThanOrEqual(16 + 2 * 24 + 8 + 20 + 1);
     }
   });
 
@@ -544,5 +546,91 @@ describe.skipIf(!ready)("the meta line standing clear of the last line", () => {
     expect(closed.fade).toContain("linear-gradient");
     expect(open.fade).toBe("none");
     expect(open.fadeContent).toBe("none");
+  });
+});
+
+// A box ending the words, with the meta line's row under it.
+const endedBy = (box: string) => `<div data-bubble><div class="body"><div data-words><div class="tg-message">${box}</div></div><div data-meta></div></div></div>`;
+
+describe.skipIf(!ready)("the gap under a box ending the words", () => {
+  test("the meta line stands 8px clear under every box and a quote, folded or open, narrow or wide", async () => {
+    const quote = quoteBubbleOf("", "held");
+
+    for (const [name, markup] of [...Object.entries(BOXES).map(([key, box]) => [key, endedBy(box)] as const), ["quote", quote] as const]) {
+      for (const wide of [false, true]) {
+        for (const open of [false, true]) {
+          const gap = await page.evaluate(
+            ({ html, wide: wideOne, open: openOne }) => {
+              document.querySelector("main")!.innerHTML = html;
+
+              const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
+              const scope: Window & { fit?: { fitBubbles: (bubbles: HTMLElement[]) => void } } = window;
+
+              if (wideOne) {
+                bubble.style.maxWidth = "560px";
+              }
+
+              if (openOne) {
+                bubble.querySelector("blockquote")?.classList.remove("tg-quote--closed");
+              }
+
+              scope.fit!.fitBubbles([bubble]);
+
+              const inner = bubble.querySelector<HTMLElement>(".tg-message > *:last-child")!;
+
+              return bubble.querySelector<HTMLElement>("[data-meta]")!.getBoundingClientRect().top - inner.getBoundingClientRect().bottom;
+            },
+            { html: markup, wide, open }
+          );
+
+          expect({ name, wide, open, gap: gap >= 8 - 0.5 && gap <= 9 + 0.5 }).toEqual({ name, wide, open, gap: true });
+        }
+      }
+    }
+  });
+});
+
+describe.skipIf(!ready)("a bubble kept fitted while a fold opens and shuts", () => {
+  test("returns to its first width and height every time it is folded again", async () => {
+    for (const after of ["", "end"]) {
+      for (const max of [240, 560]) {
+        const sizes = await page.evaluate(
+          async ({ html, limit }) => {
+            document.querySelector("main")!.innerHTML = html;
+
+            const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
+            const scope: Window & { fit?: { keepFitted: (bubble: HTMLElement, fitted: () => boolean) => { fit: () => void } } } = window;
+            const frames = async (): Promise<void> => {
+              for (let count = 0; count < 4; count += 1) {
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+              }
+            };
+            const size = (): string => `${bubble.getBoundingClientRect().width}x${bubble.getBoundingClientRect().height}`;
+            const quote = bubble.querySelector("blockquote")!;
+            const found: string[] = [];
+
+            bubble.style.maxWidth = `${limit}px`;
+            scope.fit!.keepFitted(bubble, () => true).fit();
+            await frames();
+            found.push(size());
+
+            for (let round = 0; round < 2; round += 1) {
+              quote.classList.remove("tg-quote--closed");
+              await frames();
+              found.push(size());
+              quote.classList.add("tg-quote--closed");
+              await frames();
+              found.push(size());
+            }
+
+            return found;
+          },
+          { html: quoteBubbleOf(after), limit: max }
+        );
+
+        expect({ after, max, shut: [sizes[0], sizes[2], sizes[4]] }).toEqual({ after, max, shut: [sizes[0], sizes[0], sizes[0]] });
+        expect(sizes[1]).not.toBe(sizes[0]);
+      }
+    }
   });
 });
