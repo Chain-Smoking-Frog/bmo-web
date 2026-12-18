@@ -6966,7 +6966,7 @@ Four bounds keep it from growing forever.
   2. From then until it stops, the button is the pause button, and a press stops it at once. A stall
      for bytes while it plays, a seek into a stretch not yet fetched among them, leaves the button as
      it is: the waveform's accent standing still and the aura falling to its quiet ring say it.
-     The console carries bmo-ui's patch of `@nuxt/icon`, under `client/patches/`, by which an icon's stylesheet
+     The console carries bmo-ui's patch of `@nuxt/icon`, by which an icon's stylesheet
      rule is written under the name it was loaded for, so the spinner's drawing arriving after the sound is heard
      never stands in the pause mark's place.
   3. A sound the browser cannot play says so in place of the meta line, the waveform dims, and the download stays.

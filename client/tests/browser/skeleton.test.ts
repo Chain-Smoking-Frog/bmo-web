@@ -485,9 +485,9 @@ describe.skipIf(!origin || !touchReady())('asking the bot is not a failure', () 
         await page.route('**/api/control', async route => { await hold; await route.continue(); });
         await page.goto(`${origin}/rooms/-1004`, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => (document.querySelector('#__nuxt') as any)?.__vue_app__?.$nuxt?.isHydrating === false);
-        await page.locator(`textarea[placeholder="${wording('control.status.checking')}"]`).waitFor();
+        await page.locator(`[data-composer-words] [data-placeholder="${wording('control.status.checking')}"]`).waitFor();
         release();
-        await page.locator(`textarea[placeholder="${wording('control.error.unreachable')}"]`).waitFor();
+        await page.locator(`[data-composer-words] [data-placeholder="${wording('control.error.unreachable')}"]`).waitFor();
       } finally { release(); await page.context().close(); }
     }, 60000);
   }
