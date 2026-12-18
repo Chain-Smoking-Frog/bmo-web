@@ -26,6 +26,7 @@ import {
   requireCandidateOfLabels,
   requireModelCandidate
 } from "../utils/todo-assignment";
+import { HELD_BY_OWNER_LABEL } from "../utils/todo-hold";
 
 import type { components, Item } from "bmo-job-client";
 import type { RaisedSource } from "#shared/raised-from";
@@ -328,16 +329,22 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
 });
 
 // Setting an item aside: the state and its reason in one change, which bmo-job keeps as the item's hold and writes as its
-// held report itself (docs/web.md, the TODO panel's section).
+// held report itself, then the mark that the owner ordered it, valued with the moment of that hold so a hold any other
+// takes after it is never read as the owner's by a mark left from this one (docs/web.md, the TODO panel's section).
 async function holdItem(id: number, reason: string): Promise<void> {
-  await patchItem(id, { state: "held", reason });
+  const held = await patchItem(id, { state: "held", reason });
+
+  if (held.hold === null) return;
+
+  await patchItem(id, { labels: { ...held.labels, [HELD_BY_OWNER_LABEL]: String(held.hold.at) } });
 }
 
 // Taking an item off its hold and back to the queue: the item goes open again, and the reason it waits is kept on
 // it under the agency's `wait-reason` label in the same change, so the row is never left in the queue without one
-// (the agency's `docs/api.md`, 「item states」). Every other label stands as it stands.
+// (the agency's `docs/api.md`, 「item states」). The owner's mark of the hold goes with it; every other label stands as
+// it stands.
 async function releaseItem(id: number): Promise<void> {
-  const labels = (await readItem(id)).labels;
+  const labels = Object.fromEntries(Object.entries((await readItem(id)).labels).filter(([name]) => name !== HELD_BY_OWNER_LABEL));
 
   await patchItem(id, { state: "open", labels: { ...labels, [WAIT_REASON_LABEL]: HOLD_RELEASED } });
 }

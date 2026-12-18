@@ -605,6 +605,37 @@ describe("the lists each item stands in", () => {
     held.notes.delete(6);
   });
 
+  // Only a hold the owner ordered stands among the holds: the console's own hold carries its mark under the moment of
+  // the hold, and a stop is told by its note. A hold that waits for an item not ended yet, or that a supervisor or the
+  // agency took, is in the queue, with the kind that tells which (docs/web.md, the TODO panel's section).
+  test("only the owner's holds stand among the holds, and the others wait in the queue by their kind", async () => {
+    const hold = (at: number, waitsFor: Record<string, unknown>[] = []) => ({ reason: "later", callerName: "agent-a", at, waitsFor });
+    const waiting = { item: 5, until: "live", outcome: null, endedAt: null };
+
+    stand([
+      item(1, { state: "held", hold: hold(100), labels: { "held-by-owner": "100" } }),
+      item(2, { state: "held", hold: hold(200), labels: { "held-by-owner": "100" } }),
+      item(3, { state: "held", hold: hold(300, [waiting]), labels: { "held-by-owner": "300" } }),
+      item(4, { state: "held", hold: hold(400, [{ ...waiting, outcome: "met", endedAt: 1 }]) }),
+      item(5, { state: "held", hold: hold(500) }),
+      item(6, { state: "held" })
+    ]);
+    held.notes.set(5, [{ id: 3, itemId: 5, actorName: "owner", text: "wrong direction", createdAt: 1_790_000_000_000, labels: { kind: "stop" } }]);
+
+    try {
+      const board = await readTodoBoard();
+
+      expect(ids(board.held)).toEqual([1, 5, 6]);
+      expect(board.held.map((row) => row.heldKind)).toEqual([null, "stop", null]);
+      expect(ids(board.queue)).toEqual([2, 3, 4]);
+      expect(board.queue.map((row) => row.heldKind)).toEqual(["check", "follow", "check"]);
+      expect(board.queue.map((row) => row.status)).toEqual(["held", "held", "held"]);
+      expect(board.standing).toMatchObject({ queue: 3, held: 3 });
+    } finally {
+      held.notes.delete(5);
+    }
+  });
+
   test("a running job's row names the agent the job runs on, never the item's label", async () => {
     stand([
       item(1, { state: "leased", leaseId: 1, labels: { agent: "agent-b" } }),
@@ -1085,7 +1116,7 @@ describe("the rows a reading asks the agency where they stand", () => {
       item(9_001, { state: "open" }),
       item(9_002, { state: "leased", leaseId: 2 }),
       item(9_003, { state: "draft", approvals: [] }),
-      item(9_004, { state: "held", hold: { reason: "waiting on a card", callerName: "bmo", at: 1_790_000_020_000 } }),
+      item(9_004, { state: "held", hold: { reason: "waiting on a card", callerName: "bmo", at: 1_790_000_020_000 }, labels: { "held-by-owner": "1790000020000" } }),
       // Merged into an item still open, so its own row is drawn as the merge's list, not as finished work.
       item(9_005, { state: "merged", mergedInto: 9_001, endedAt: 1_790_000_030_000 }),
       ...Array.from({ length: 1_000 }, (_, at) => item(at + 9_100, { state: "done", endedAt: 1_790_000_060_000 }))

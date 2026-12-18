@@ -1109,8 +1109,9 @@ export interface TodoItem {
   heldAt: number | null;
   heldReason: string | null;
   // Which kind of setting aside: the owner stopping the work mid-run (a stop), the owner winding it down to be
-  // resumed (waiting to resume), the failure count (held for failures), or null for a plain hold.
-  heldKind: "stop" | "pause" | "failure" | null;
+  // resumed (waiting to resume), the failure count (held for failures), waiting for an item that has not ended
+  // (follow), a hold neither the owner nor an item's wait made (check), or null for the owner's plain hold.
+  heldKind: "stop" | "pause" | "failure" | "follow" | "check" | null;
   // Its job notices switched off: why, and since when. Null while they are on.
   noticesOff: { reason: string; at: number } | null;
   // The item this one was merged into — its number, its title and when — and null on a row never
@@ -2672,6 +2673,9 @@ export interface HeldItem {
   id: number;
   title: string;
   reason: string;
+  // `follow` where the hold waits for an item that has not ended, `check` where neither the owner nor such a wait
+  // made it, null for the owner's own hold.
+  kind: "follow" | "check" | null;
   waits: HeldWait[];
 }
 

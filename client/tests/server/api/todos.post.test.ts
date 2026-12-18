@@ -15,6 +15,8 @@ let refusal: { status: number; code: string; method?: string } | null = null;
 // The labels item 7 holds as bmo-job answers it, the state it stands in and the reports kept of it.
 let itemLabels: Record<string, string> = {};
 let itemState = "open";
+// The hold item 7 answers with, as bmo-job keeps it once a change has held the item.
+let itemHold: unknown = null;
 let itemReports: Record<string, unknown>[] = [];
 // The reports kept of the other items, by item.
 const otherReports = new Map<number, Record<string, unknown>[]>();
@@ -53,7 +55,7 @@ const job = standIn("JOB", (one) => {
   if (one.method === "GET" && one.path.startsWith("/items/7/notes")) return answer({ items: [], more: false });
   if (one.method === "GET" && one.path.startsWith("/items?")) return answer({ items: listed, more: false });
 
-  return answer({ id: 7, itemId: 7, title: "Item 7", brief: "do it", goal: null, background: null, conversation: [], queueName: "default", priority: 0, state: itemState, assigneeName: null, requesterName: "tester", labels: itemLabels, approvals: [], createdAt: 0, changedAt: 1_790_000_050_000, endedAt: null, leaseId: null, mergedInto: null, position: 0, scope: null, hold: null, noticesOff: null, rejections: 0 });
+  return answer({ id: 7, itemId: 7, title: "Item 7", brief: "do it", goal: null, background: null, conversation: [], queueName: "default", priority: 0, state: itemState, assigneeName: null, requesterName: "tester", labels: itemLabels, approvals: [], createdAt: 0, changedAt: 1_790_000_050_000, endedAt: null, leaseId: null, mergedInto: null, position: 0, scope: null, hold: itemHold, noticesOff: null, rejections: 0 });
 }, { headers: true });
 
 // The jobs the agency answers as running.
@@ -141,6 +143,19 @@ describe("holding an item from the console", () => {
     expect(job.asked[0]?.body).toEqual({ state: "held", reason: "not this week" });
   });
 
+  test("a hold marks the item as the owner's under the moment of the hold, every other label kept", async () => {
+    fresh();
+    itemLabels = { model: "model-a" };
+    itemHold = { at: 1_790_000_060_000, callerName: "tester", reason: "not this week", waitsFor: [] };
+
+    await post({ action: "hold", id: 7, why: "not this week" });
+    expect(job.asked.map((one) => `${one.method} ${one.path}`)).toEqual(["PATCH /items/7", "PATCH /items/7"]);
+    expect(job.asked[1]?.body).toEqual({ labels: { model: "model-a", "held-by-owner": "1790000060000" } });
+
+    itemLabels = {};
+    itemHold = null;
+  });
+
   test("a hold with no reason is refused in the pack's words without calling bmo-job", async () => {
     fresh();
 
@@ -168,10 +183,11 @@ describe("holding an item from the console", () => {
 
   // Taking an item off its hold sends it back to the queue, and the reason it waits is kept on it under the
   // agency's `wait-reason` label in the same change, so the row is never left in the queue without one (the
-  // agency's `docs/api.md`, 「item states」). Every other label stands as it stands.
-  test("a release keeps the waiting reason on the item in the change that opens it", async () => {
+  // agency's `docs/api.md`, 「item states」). The owner's mark of the hold is taken off; every other label stands as
+  // it stands.
+  test("a release keeps the waiting reason on the item in the change that opens it and takes the owner's mark off", async () => {
     fresh();
-    itemLabels = { model: "model-a" };
+    itemLabels = { model: "model-a", "held-by-owner": "1790000060000" };
 
     expect(await post({ action: "release", id: 7 })).toEqual({ status: 200, message: "" });
     expect(job.asked.map((one) => `${one.method} ${one.path}`)).toEqual(["GET /items/7", "PATCH /items/7"]);

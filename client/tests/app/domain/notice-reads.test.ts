@@ -5,7 +5,7 @@ import { noticeKeys, readKeys, unreadCount } from "../../../apps/web/app/domain/
 import type { HeldItem } from "../../../apps/web/shared/types";
 
 function held(id: number, outcome: "met" | null): HeldItem {
-  return { id, title: `item-${id}`, reason: "", waits: [{ item: 1, until: "done", outcome }] };
+  return { id, title: `item-${id}`, reason: "", kind: null, waits: [{ item: 1, until: "done", outcome }] };
 }
 
 const questions = [{ id: 4 }, { id: 5 }];

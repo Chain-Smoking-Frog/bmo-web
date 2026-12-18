@@ -25,7 +25,7 @@ const HELD_WORDS = {
 } as const;
 
 /** The word a held item wears, by who set it aside and whether its run still ends; the kinds never share a word. */
-export function heldLabel(t: Translate, kind: "stop" | "pause" | "failure" | null, pending: boolean): string {
+export function heldLabel(t: Translate, kind: "stop" | "pause" | "failure" | "follow" | "check" | null, pending: boolean): string {
   if (kind === "stop") return t(pending ? HELD_WORDS.stopping : HELD_WORDS.stop);
   if (kind === "pause") return t(pending ? HELD_WORDS.pausing : HELD_WORDS.pause);
   if (pending) return t(HELD_WORDS.pending);

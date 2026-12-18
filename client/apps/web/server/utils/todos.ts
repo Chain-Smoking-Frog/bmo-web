@@ -9,6 +9,7 @@ import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";
 import { job, jobCall, ownersWaitingQuestions } from "./job";
 import { reviewOf, seatOf } from "./job-stages";
 import { namedLabel } from "./todo-assignment";
+import { heldKindOf, heldWaitsItself } from "./todo-hold";
 import { ACCOUNT_LABEL, itemOfAccount } from "./todo-reach";
 
 import type { components, Note, Item, Report, Queue } from "bmo-job-client";
@@ -446,12 +447,23 @@ function listOfState(item: Item, items: Items): List | null {
   return null;
 }
 
-function listOf(item: Item, items: Items, places: Places): List {
+// Whether each held item was stopped by the owner, by `heldStops`: a hold taken for the owner's stop is the owner's
+// whoever wrote the label, so the lists are cut with the stops read first.
+type Stops = ReadonlyMap<number, boolean>;
+
+function listOf(item: Item, items: Items, places: Places, stops: Stops): List {
   const settled = listOfState(item, items);
 
   if (settled !== null) return settled;
 
-  if (item.state === "held" && !heldForDeploy(item.state, placeOfItem(places, item.id).state)) return "held";
+  // Only the owner's own hold stands among the holds. A hold waiting for an item that has not ended, and one a
+  // supervisor or the agency took, stand in the queue, as a hold the deployment keeps does (docs/web.md, the TODO
+  // panel's section).
+  if (
+    item.state === "held" &&
+    !heldForDeploy(item.state, placeOfItem(places, item.id).state) &&
+    !heldWaitsItself(heldKindOf(item, stops.get(item.id) ?? false))
+  ) return "held";
   // A draft waits on the owner wherever it was filed; every other state is past approval, an item opened by itself
   // under an unattended label among them (bmo-job's `docs/api.md`, 「Unattended labels」).
   if (item.state === "draft") return "pending";
@@ -527,9 +539,9 @@ function itemOf(
     dropReason: null,
     heldAt: item.state === "held" ? held.heldAt : null,
     heldReason: item.state === "held" ? held.heldReason : null,
-    // Held by the owner's stop, or a plain hold: bmo-job keeps no wind-down of its own, so none reads as one (docs/web.md,
-    // the TODO panel's section).
-    heldKind: item.state === "held" && !heldForDeploy(item.state, place.state) && stopped ? "stop" : null,
+    // Held by the owner's stop or a plain hold of the owner's, or waiting for an item or for a check: bmo-job keeps no
+    // wind-down of its own, so none reads as one (docs/web.md, the TODO panel's section).
+    heldKind: item.state === "held" && !heldForDeploy(item.state, place.state) ? heldKindOf(item, stopped) : null,
     noticesOff: item.noticesOff === null ? null : { reason: item.noticesOff.reason, at: Math.floor(item.noticesOff.at / 1000) },
     mergedInto: item.mergedInto,
     // bmo-job ends an item as it merges it, so the moment it ended is the moment of its merge.
@@ -710,8 +722,9 @@ export async function readTodoItems(ids: readonly number[]): Promise<TodoItem[]>
 
   const all = await mergesAmong(page.items);
   const children = mergedChildrenOf(all);
+  const stops = await heldStops(page.items, places);
 
-  return withWaitingOn(page.items.map((item) => itemOf(item, placeOfItem(places, item.id), [], null, underWay.get(item.id) ?? null, false, all, NO_RAISED, children)));
+  return withWaitingOn(page.items.map((item) => itemOf(item, placeOfItem(places, item.id), [], null, underWay.get(item.id) ?? null, stops.get(item.id) ?? false, all, NO_RAISED, children)));
 }
 
 async function notesOf(todoId: number): Promise<Note[]> {
@@ -907,8 +920,8 @@ async function awaitingItems(conditions: TodoConditions): Promise<Set<number>> {
 // is what the agency answers, and it stands in the queue under that word until the run has ended and joins the holds
 // after (docs/web.md, the TODO panel's section). An item held by its own job only until its close's commits go live
 // stands in the queue too, where `listOf` already left it.
-function rowList(item: Item, items: Items, places: Places): List {
-  const list = listOf(item, items, places);
+function rowList(item: Item, items: Items, places: Places, stops: Stops): List {
+  const list = listOf(item, items, places, stops);
 
   return list === "held" && placeOfItem(places, item.id).state === "stopping" ? "queue" : list;
 }
@@ -917,8 +930,8 @@ function rowList(item: Item, items: Items, places: Places): List {
 // as running while a job of it works on it and its change is not on its way live, as waiting on a deployment while
 // its place is one the deployment speaks of, and as being put live while a deployment under way carries its change
 // (docs/web.md, the TODO panel's section).
-function standingOf(items: readonly Item[], all: Items, places: Places): TodoStanding {
-  const inList = (item: Item, list: List) => rowList(item, all, places) === list;
+function standingOf(items: readonly Item[], all: Items, places: Places, stops: Stops): TodoStanding {
+  const inList = (item: Item, list: List) => rowList(item, all, places, stops) === list;
   const code = (item: Item) => placeOfItem(places, item.id).state;
 
   return {
@@ -932,15 +945,14 @@ function standingOf(items: readonly Item[], all: Items, places: Places): TodoSta
   };
 }
 
-// Whether each held item was stopped by the owner, by the last label of its last note: read in bounded batches so the
-// board asks the job service no more notes at once than it does reports.
-async function heldStops(items: readonly Item[], all: Items, places: Places): Promise<Map<number, boolean>> {
+// Whether each of the items was stopped by the owner, by the last label of its last note: read in bounded batches so
+// the board asks the job service no more notes at once than it does reports.
+export async function stopsAmong(items: readonly Item[]): Promise<Map<number, boolean>> {
   const found = new Map<number, boolean>();
-  const held = items.filter((item) => listOf(item, all, places) === "held");
 
-  for (let at = 0; at < held.length; at += ITEM_READS_AT_ONCE) {
+  for (let at = 0; at < items.length; at += ITEM_READS_AT_ONCE) {
     await Promise.all(
-      held.slice(at, at + ITEM_READS_AT_ONCE).map(async (item) => {
+      items.slice(at, at + ITEM_READS_AT_ONCE).map(async (item) => {
         found.set(item.id, (await notesOf(item.id)).at(-1)?.labels.kind === "stop");
       })
     );
@@ -949,9 +961,20 @@ async function heldStops(items: readonly Item[], all: Items, places: Places): Pr
   return found;
 }
 
+// The items held for themselves rather than for a deployment: the ones whose kind of hold the lists are cut by.
+const heldOnTheirOwn = (items: readonly Item[], places: Places): Item[] =>
+  items.filter((item) => item.state === "held" && !heldForDeploy(item.state, placeOfItem(places, item.id).state));
+
+// Whether each of them was stopped, read for the items the owner's stop can still make a hold of: those not waiting
+// for an item that has not ended, whose kind no note changes.
+function heldStops(items: readonly Item[], places: Places): Promise<Map<number, boolean>> {
+  return stopsAmong(heldOnTheirOwn(items, places).filter((item) => heldKindOf(item, false) !== "follow"));
+}
+
 // Each item as its line on the board reads it: the reports of the ones given, which are the finished and the held,
 // and why a held one was set aside, by its last note: the owner's stop, or a plain hold. The reports and the held
-// items' stop notes are read together, never one after the other.
+// items' stop notes are read together, never one after the other. The stops come back with the rows, since the lists
+// are cut by them.
 async function boardRows(
   items: readonly Item[],
   reported: readonly Item[],
@@ -960,12 +983,12 @@ async function boardRows(
   raised: RaisedLines,
   places: Places,
   full: boolean
-): Promise<Map<number, TodoItem>> {
-  const [reports, stopped] = await Promise.all([boardReports(reported), heldStops(items, all, places)]);
+): Promise<{ rows: Map<number, TodoItem>; stops: Stops }> {
+  const [reports, stopped] = await Promise.all([boardReports(reported), heldStops(items, places)]);
   const children = mergedChildrenOf(all);
   const rows = await withWaitingOn(items.map((item) => itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, underWay.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised, children)));
 
-  return new Map((full ? rows : rows.map(listItem)).map((row) => [row.id, row]));
+  return { rows: new Map((full ? rows : rows.map(listItem)).map((row) => [row.id, row])), stops: stopped };
 }
 
 /**
@@ -982,13 +1005,13 @@ export async function readBoardRows(ids: readonly number[], account: number | nu
   ]);
   const page = { ...read, items: read.items.filter((item) => onBoard(item) && (account === null || itemOfAccount(item.labels, account))) };
   const [all, raised] = await Promise.all([mergesAmong(page.items), readRaisedLines()]);
-  const reported = page.items.filter((item) => listOf(item, all, places) === "done" || listOf(item, all, places) === "held");
-  const rows = await boardRows(page.items, reported, underWay, all, raised, places, false);
+  const reported = [...new Set([...page.items.filter((item) => listOfState(item, all) === "done"), ...heldOnTheirOwn(page.items, places)])];
+  const { rows, stops } = await boardRows(page.items, reported, underWay, all, raised, places, false);
 
   return page.items.flatMap((item) => {
     const row = rows.get(item.id);
 
-    return row === undefined ? [] : [{ list: rowList(item, all, places), item: row }];
+    return row === undefined ? [] : [{ list: rowList(item, all, places, stops), item: row }];
   });
 }
 
@@ -1047,9 +1070,8 @@ export async function readTodoBoard(
   // stands, nor builds its row (docs/web.md, the TODO panel's section; docs/boundary.md, 「Gaps the console meets」).
   const unended = matching.filter((item) => !isFinished(item, all));
   const places = await readPlaces([...unended, ...page, ...droppedPage].map((item) => item.id));
-  const held = unended.filter((item) => listOf(item, all, places) === "held");
-  const [rows, reasons] = await Promise.all([
-    boardRows([...unended, ...page, ...droppedPage], [...page, ...droppedPage, ...held], underWay, all, raised, places, query !== null),
+  const [{ rows, stops }, reasons] = await Promise.all([
+    boardRows([...unended, ...page, ...droppedPage], [...page, ...droppedPage, ...heldOnTheirOwn(unended, places)], underWay, all, raised, places, query !== null),
     dropReasons(droppedPage)
   ]);
   for (const [id, reason] of reasons) {
@@ -1059,7 +1081,7 @@ export async function readTodoBoard(
   }
   const found = (row: TodoItem) => query === null || filterRecords([row], (one) => todoSearchFields(wording, one, [], undefined), query).length > 0;
   const listed = (name: List, from: readonly Item[]) =>
-    from.filter((item) => rowList(item, all, places) === name).flatMap((item) => rows.get(item.id) ?? []).filter(found);
+    from.filter((item) => rowList(item, all, places, stops) === name).flatMap((item) => rows.get(item.id) ?? []).filter(found);
   const choices: TodoChoices = {
     workers: [...new Set(items.map((item) => item.assigneeName ?? WORKER_AGENT))],
     chats: [],
@@ -1077,7 +1099,7 @@ export async function readTodoBoard(
     dropped: droppedPage.flatMap((item) => rows.get(item.id) ?? []),
     droppedTotal: droppedFound.length,
     choices,
-    standing: standingOf(unended, all, places),
+    standing: standingOf(unended, all, places, stops),
     paused: queues.length > 0 && queues.every((queue) => queue.state === "paused"),
     deployHold: deployHeld === null ? null : holdOf(deployHeld.hold)
   };

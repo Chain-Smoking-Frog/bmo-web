@@ -26,17 +26,18 @@ const WIDTHS = [
 // How long a step the page takes on its own is waited for.
 const STEP_MS = 30_000;
 const HELD: HeldItem[] = [
-  { id: 4756, title: "second follow-up", reason: "do it once #4745 goes live", waits: [{ item: 4745, until: "live", outcome: null }] },
+  { id: 4756, title: "second follow-up", reason: "do it once #4745 goes live", kind: "follow", waits: [{ item: 4745, until: "live", outcome: null }] },
   {
     id: 4755,
     title: "first follow-up",
     reason: "do it once #4745 goes live",
+    kind: "check",
     waits: [
       { item: 4745, until: "live", outcome: "met" },
       { item: 4744, until: "done", outcome: "unreachable" }
     ]
   },
-  { id: 4700, title: "set aside", reason: "the owner set it aside", waits: [] }
+  { id: 4700, title: "set aside", reason: "the owner set it aside", kind: null, waits: [] }
 ];
 
 let browser: Browser | null = null;
