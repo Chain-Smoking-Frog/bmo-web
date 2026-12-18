@@ -377,6 +377,8 @@ const signInPreparing = ref(false);
 
 async function openSignIn(account: ClaudeAccountView | null): Promise<void> {
   signInFailed.value = "";
+  // The last sign-in's code is gone before the box can open on the wait, so the box opens holding none.
+  signInCode.value = "";
   const name = account === null ? "Claude" : labelOf(account);
   // Whether the box was opened on the wait, so a box closed meanwhile ends it and takes nothing the start answers.
   let waited = false;
@@ -408,7 +410,6 @@ async function openSignIn(account: ClaudeAccountView | null): Promise<void> {
     signInId.value = started.login;
     signInUrl.value = started.url;
     signInName.value = started.name === "" ? name : loginText(t, started.name, account === null ? nextLoginNumber(shownLogins.value, started.name) : ownNumbers.value.get(account.id));
-    signInCode.value = "";
     signingIn.value = true;
   } catch (error) {
     if (closed()) return;

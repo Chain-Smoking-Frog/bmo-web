@@ -499,6 +499,34 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       }
     }, 90_000);
 
+    test(`a supervisor's dialog pressed before its sleep setting lands holds no change, at ${width}px`, async () => {
+      const context = await contextAt(width, height);
+      const page = await context.newPage();
+      const name = page.getByRole("dialog").getByRole("textbox", { name: wording("agents.label.name_tag"), exact: true });
+      let land = (): void => {};
+      const landed = new Promise<void>((resolve) => {
+        land = resolve;
+      });
+
+      await context.route(`**/api/supervisors/${SUPERVISOR.name}/sleep`, async (route) => {
+        await landed;
+        await route.fulfill({ json: { on: true, hour: null, defaultHour: 3, sleptOn: null, triedAt: null } }).catch(() => undefined);
+      });
+
+      try {
+        await visit(page, `/organization?company=me&tab=agents`);
+        await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
+        await name.waitFor({ timeout: 15_000 });
+        await name.click();
+        land();
+        await page.locator("[data-sleep-fields] [role=switch]").waitFor({ timeout: 10_000 });
+        await saveIs(page, "disabled");
+        await closesAtOnce(page, name);
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+
     test(`a CPU limit typed and emptied again on a machine with none holds no change, at ${width}px`, async () => {
       const context = await contextAt(width, height);
       const page = await context.newPage();

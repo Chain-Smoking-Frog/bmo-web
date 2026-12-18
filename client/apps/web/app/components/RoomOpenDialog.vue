@@ -38,6 +38,7 @@ import { useIsland } from "bmo-ui/app/domain/island";
 import { useOpenings } from "bmo-ui/app/domain/openings";
 
 import { AGENT_CHOICE, PERSON_CHOICE, UNIT_CHOICE, choiceMatches, chosenOf, headedChoices, useRoomChoices } from "~/domain/room-choices";
+import { sameValue } from "~/domain/form-values";
 import { ROOM_TITLE_LIMIT } from "#shared/config";
 
 import type { RoomChoice, RoomChoiceHeading } from "~/domain/room-choices";
@@ -56,15 +57,26 @@ const picked = ref<string[]>([]);
 const busy = ref(false);
 const failure = ref("");
 
-// Mounted afresh at each opening, and closing asks first while the dialog holds a name or a choice not yet made.
-const openings = useOpenings(() => open.value);
-const changes = useOpenedWith(() => [title.value, picked.value], { open });
-
 // The people the reader may open the room with, the whole of their company read as the dialog opens; null until the
 // road answers, so the list waits under the select's skeleton instead of saying nobody is there.
 const opening = ref<PersonView[] | null>(null);
 // The agents the reader may name, each saying whether it stands chosen and whether the reader may take it away.
 const agents = ref<RoomOpenSupervisor[] | null>(null);
+// The agents that stand chosen as the roads answer, none until they have.
+const chosenByDefault = computed<string[]>(() => (agents.value ?? []).filter((agent) => agent.chosen).map((agent) => `${AGENT_CHOICE}${agent.name}`));
+
+// Mounted afresh at each opening, and closing asks first while the dialog holds a name or a choice not yet made; the
+// agents chosen by default are no change of the reader's until the choice moves off them.
+const openings = useOpenings(() => open.value);
+const changes = useOpenedWith(() => [title.value, pickedChange()], { open });
+
+// What the choice stands for in the snapshot: nothing while it is the agents chosen by default, and a word of its own
+// where the reader took every one of them away, which an empty list would read as nothing.
+function pickedChange(): string[] | string {
+  if (sameValue(picked.value, chosenByDefault.value)) return [];
+
+  return picked.value.length === 0 ? "none" : picked.value;
+}
 
 // Everything a search found since the dialog opened, so the field goes on naming what was chosen once the list closes.
 const seen = new Map<string, RoomChoice>();
@@ -179,10 +191,8 @@ watch(
 
       opening.value = people;
       agents.value = offered;
-      // Chosen as the roads answer, the snapshot the dialog closes against following it, so the agents that stand
-      // chosen are no change of the reader's.
       for (const one of listed.value) if ("value" in one) seen.set(one.value, one);
-      picked.value = offered.filter((agent) => agent.chosen).map((agent) => `${AGENT_CHOICE}${agent.name}`);
+      picked.value = chosenByDefault.value;
     })();
   },
   { immediate: true }

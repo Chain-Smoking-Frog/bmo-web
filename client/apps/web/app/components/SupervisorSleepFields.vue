@@ -89,7 +89,8 @@ async function read(): Promise<void> {
   }
 }
 
-const changes = useOpenedWith(() => draft.value);
+// The snapshot is taken once the read has landed, so a press made while it is awaited is no change.
+const changes = useOpenedWith(() => draft.value, { ready: () => draft.value !== null });
 
 async function save(): Promise<boolean> {
   if (draft.value === null) return true;

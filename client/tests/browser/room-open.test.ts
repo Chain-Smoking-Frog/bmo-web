@@ -83,6 +83,38 @@ async function openedDialog(page: Page, phone: boolean) {
 
 describe.skipIf(!origin || !touchReady())("the room open dialog", () => {
   for (const [width, size] of [["a desk", WIDE], ["a phone", PHONE]] as const) {
+    test(`pressing the name before the agents land leaves the dialog with no change, on ${width}`, async () => {
+      const context = await contextFor(size);
+      let land = (): void => {};
+      const landed = new Promise<void>((resolve) => {
+        land = resolve;
+      });
+
+      await context.route(/\/api\/rooms\/open-people(\?|$)/, (route) => route.fulfill({ json: PEOPLE }));
+      await context.route(/\/api\/rooms\/open-supervisors$/, async (route) => {
+        await landed;
+        await route.fulfill({ json: AGENTS }).catch(() => undefined);
+      });
+      await context.route(/\/api\/people\/units(\?|$)/, (route) => route.fulfill({ json: [] }));
+
+      try {
+        const phone = size.width < 640;
+        const page = await context.newPage();
+        const dialog = await openedDialog(page, phone);
+        const title = dialog.getByRole("textbox", { name: wording("room.label.room_open_title") });
+
+        // The press comes before the agents are read, and the agents chosen by default are no change of the reader's.
+        await press(title, phone);
+        land();
+        await dialog.locator("[data-room-chosen]").filter({ hasText: "Agent A" }).waitFor({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await page.getByRole("button", { name: wording("common.action.discard"), exact: true }).count()).toBe(0);
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+
     test(`opens the room with the people and agents chosen and names who could not be let in, on ${width}`, async () => {
       const context = await contextFor(size);
       const asked: unknown[] = [];

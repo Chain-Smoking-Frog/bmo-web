@@ -103,6 +103,55 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude sign-in while t
       }
     }, 120_000);
 
+    test(`a sign-in opened on the wait after one finished with a code holds no change once pressed, at ${width}px`, async () => {
+      let asks = 0;
+      let land = (): void => {};
+      const landed = new Promise<void>((resolve) => {
+        land = resolve;
+      });
+      const { page, close } = await supplyPage(width, height, phone, async (route) => {
+        asks += 1;
+
+        if (asks === 1) return json(route, { login: LOGIN, url: "https://example.invalid/authorize", name: "claude-05" }, 201);
+        if (asks === 2) return json(route, PREPARING, 409);
+
+        await landed;
+        await json(route, { login: LOGIN, url: "https://example.invalid/authorize", name: "claude-06" }, 201).catch(() => undefined);
+      });
+
+      try {
+        await page.route(new RegExp(`/api/supply/signin/${LOGIN}/code$`), (route) => route.fulfill({ status: 204 }));
+
+        const add = page.getByRole("button", { name: wording("supply.action.login_add"), exact: true });
+
+        await add.waitFor({ timeout: 30_000 });
+        await press(page, add, phone);
+
+        const dialog = page.getByRole("dialog");
+        const code = dialog.locator("[data-sign-in-code]");
+
+        await code.fill("abc#state");
+        await press(page, dialog.getByRole("button", { name: wording("agents.action.sign_in_finish"), exact: true }), phone);
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+
+        // The next sign-in opens on the wait; it is pressed in, and the space answers.
+        await press(page, add, phone);
+
+        const waiting = dialog.locator("[data-sign-in-space-preparing]");
+
+        await waiting.waitFor({ timeout: 10_000 });
+        await press(page, waiting, phone);
+        land();
+        await code.waitFor({ timeout: 30_000 });
+        expect(await code.inputValue()).toBe("");
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await page.getByRole("button", { name: wording("common.action.discard"), exact: true }).count()).toBe(0);
+      } finally {
+        await close();
+      }
+    }, 120_000);
+
     test(`ends the wait when the box is closed, asking nothing more, at ${width}px`, async () => {
       let asks = 0;
       const { page, close } = await supplyPage(width, height, phone, (route) => {
