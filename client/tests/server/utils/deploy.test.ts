@@ -122,7 +122,7 @@ describe("the record", () => {
 describe("what a deploy carries", () => {
   test("is every commit since the deploy before it, oldest first, with the item a subject names", () => {
     const root = join(scratch, "unit-carried");
-    const tree = join(root, "deploy-expand");
+    const tree = join(root, "deploy-expand", "srv", "agent-a", "unit");
     const git = (...args: string[]): string => execFileSync("git", ["-C", tree, ...args], { encoding: "utf8" });
 
     mkdirSync(tree, { recursive: true });
@@ -167,7 +167,7 @@ describe("what a deploy carries", () => {
 
   test("a deploy with no earlier line shows its own commit, so a deploy of one says one", () => {
     const root = join(scratch, "unit-first");
-    const tree = join(root, "deploy-expand");
+    const tree = join(root, "deploy-expand", "srv", "agent-a", "unit");
     const git = (...args: string[]): string => execFileSync("git", ["-C", tree, ...args], { encoding: "utf8" });
 
     mkdirSync(tree, { recursive: true });
@@ -190,7 +190,7 @@ describe("what a deploy carries", () => {
   // a run of the commit already live brings nothing again, and a run of a later commit brings only what is new.
   test("a run under way brings what is new since the last deploy before it began, nothing where its commit is live", () => {
     const root = join(scratch, "unit-again");
-    const tree = join(root, "deploy-expand");
+    const tree = join(root, "deploy-expand", "srv", "agent-a", "unit");
     const git = (...args: string[]): string => execFileSync("git", ["-C", tree, ...args], { encoding: "utf8" });
     const commit = (subject: string): string => {
       writeFileSync(join(tree, "work.txt"), `${subject}\n`);
@@ -225,7 +225,7 @@ describe("what a deploy carries", () => {
 
   test("a deployment waiting in the line would bring the commits from the release live to its own, none it cannot read", () => {
     const root = join(scratch, "unit-waiting");
-    const tree = join(root, "deploy-expand");
+    const tree = join(root, "deploy-expand", "srv", "agent-a", "unit");
     const git = (...args: string[]): string => execFileSync("git", ["-C", tree, ...args], { encoding: "utf8" });
     const commit = (subject: string): string => {
       writeFileSync(join(tree, "work.txt"), `${subject}\n`);

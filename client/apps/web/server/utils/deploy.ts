@@ -300,12 +300,39 @@ function readDeployLog(root: string): DeployLogEntry[] {
   });
 }
 
+// The checkout inside the build folder: the testbed puts the working tree under the folder at the repository's
+// original absolute path, so the first folder holding a `.git` is it. Links are not followed, so a repository
+// lying beside it by link is never taken. None where the folder holds no checkout.
+function checkoutIn(expand: string): string | null {
+  let level = [expand];
+
+  while (level.length > 0) {
+    const next: string[] = [];
+
+    for (const folder of level) {
+      if (existsSync(join(folder, ".git"))) return folder;
+
+      try {
+        for (const entry of readdirSync(folder, { withFileTypes: true })) {
+          if (entry.isDirectory()) next.push(join(folder, entry.name));
+        }
+      } catch {
+        continue;
+      }
+    }
+
+    level = next.sort();
+  }
+
+  return null;
+}
+
 // The repository's own log, read in the build tree the deploy root keeps, which is a checkout of the repository at
 // the commit it last expanded.
 function gitIn(root: string, args: readonly string[]): string | null {
-  const tree = join(root, EXPAND_DIR);
+  const tree = checkoutIn(join(root, EXPAND_DIR));
 
-  if (!existsSync(tree)) return null;
+  if (tree === null) return null;
 
   const done = Bun.spawnSync(["git", "-C", tree, ...args], { stdout: "pipe", stderr: "ignore", stdin: "ignore" });
 
