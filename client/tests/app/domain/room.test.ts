@@ -614,6 +614,21 @@ describe("a message that is still on its way", () => {
 
     expect(buildDays(wording, [refused], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark)).toEqual(["undelivered"]);
   });
+
+  // The news that one message changed re-reads that message alone and hands it to the line the room already holds,
+  // so a message the room held unread can turn read without the feed moving around it.
+  test("turns a message it holds read when that message comes back with a count, and keeps every line where it stands", () => {
+    const held = [archived(1, KO.line_387), archived(2, KO.line_387), archived(3, KO.line_387)];
+    const feed = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+    const before = feed(held);
+    const after = feed(mergedMessages(held, [{ ...held[1]!, readCount: 1 }], "newer"));
+
+    expect(before.map(sendMark)).toEqual(["sent", "sent", "sent"]);
+    expect(after.map(sendMark)).toEqual(["sent", "read", "sent"]);
+    expect(after.map((item) => item.readCount ?? null)).toEqual([null, 1, null]);
+    expect(after.map((item) => item.messageId)).toEqual(["1", "2", "3"]);
+    expect(after).toHaveLength(before.length);
+  });
 });
 
 describe("the feed the room walks", () => {

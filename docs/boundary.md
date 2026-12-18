@@ -1023,7 +1023,9 @@ for it, and no file or table of that unit is read meanwhile.
   on a message nor the `code` of a `notCarried` entry, so the console reads both off the answer, the `provider`, the
   `reason` and the `code` alone (`docs/web.md`, the room screen's section on a message being sent).
 - **How many read a message.** The receiver's published client does not type `readCount` on a message, so the
-  console reads it off the answer: a count of people other than the sender, or none where no chat service told one.
+  console reads it off the answer: a count of people other than the sender, every read teller of the room counted
+  together — the chat services that tell reads, or the receiver's own mark where the record keeps the room as one
+  account's private room — or none where no teller told one.
 - **Where a room's old number leads.** The receiver's published client carries no `GET /room-moves/{roomId}`, so the
   console asks it on the receiver's address as every unit call is made, with `messageId` as the message's digits, and
   reads `toRoomId` and `messageId`, the latter exact. A number that leads nowhere is the receiver's 404, and a receiver

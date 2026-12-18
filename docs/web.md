@@ -6031,9 +6031,13 @@ Four bounds keep it from growing forever.
 - **보내는 중** — a word pressed to send stands at the conversation's end on the spot without waiting, and the input
   box is emptied at once. Where it stands is told by one small mark in the line its name and time already stand
   in, beside the time: a clock while it goes, waits and is checked, a check once the bot has numbered it, the
-  same check in the success colour once the record's `readCount` says anyone but its sender read it (its tooltip
-  counting them, `{n}명 읽음`), and a red exclamation mark when it failed. A messenger that tells no reads leaves
-  the check as it is. Every message of the owner's own carries that mark, the check once it
+  same check in the success colour once the record's `readCount` says the message was read (its tooltip
+  counting them, `{n}명 읽음`), and a red exclamation mark when it failed. The count is every read teller of the
+  room counted together: what its chat services tell, or — where the record keeps the room as one account's
+  private room — the receiver's own mark, put the moment the message was handed to that account's session, so a
+  line of the owner's own in the room the owner shares with the chat agent turns read once the agent's session
+  takes it. A room whose tellers tell no reads leaves the check as it is. Every message of the owner's own
+  carries that mark, the check once it
   stands in the archive, so the mark's column is always there and a change of state changes only the mark and
   its tooltip — never a line under the bubble, the bubble's height or width, or where the time stands. When it
   actually goes up and that message is re-read from the archive, that line becomes an ordinary message, and it is the
