@@ -4,7 +4,7 @@ const ADDRESS = "/api/account/own-photo";
 
 // Whether the signed-in account's own photo stands beside its messages (docs/web.md, 「One photo to a run」).
 export function useOwnPhoto(): Ref<boolean> {
-  return useState<boolean>("own-photo", () => true);
+  return useState<boolean>("own-photo", () => false);
 }
 
 // The switch as the server keeps it, null where it could not be read, so the caller keeps what it holds.

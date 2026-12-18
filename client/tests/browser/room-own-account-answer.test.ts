@@ -72,6 +72,13 @@ beforeAll(async () => {
 
   expect(login.ok).toBe(true);
   cookie = login.headers.get("set-cookie")!.split(";")[0]!;
+  const shown = await fetch(`${origin}/api/account/own-photo`, {
+    method: "PUT",
+    headers: { "content-type": "application/json", cookie },
+    body: JSON.stringify({ shown: true })
+  });
+
+  expect(shown.ok).toBe(true);
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
 

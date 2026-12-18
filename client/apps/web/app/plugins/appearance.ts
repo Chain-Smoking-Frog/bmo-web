@@ -33,7 +33,7 @@ export default defineNuxtPlugin(async () => {
       if (signedIn) {
         await again();
       } else {
-        [theme.value, palette.value, ownPhoto.value] = [DEFAULT_THEME.id, DEFAULT_PALETTE.id, true];
+        [theme.value, palette.value, ownPhoto.value] = [DEFAULT_THEME.id, DEFAULT_PALETTE.id, false];
       }
     });
 

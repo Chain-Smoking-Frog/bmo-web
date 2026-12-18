@@ -29,18 +29,19 @@ const read = standInHandler((await import("../../../../apps/web/server/api/accou
 const write = standInHandler((await import("../../../../apps/web/server/api/account/own-photo.put")).default);
 
 describe("an account's own photo switch", () => {
-  test("is on until turned off, kept for that account alone, and comes back on", async () => {
+  test("is off until turned on, kept for that account alone, and goes off again", async () => {
     user = "tester";
-    expect(await read({ body: null })).toEqual({ shown: true });
-    expect(await write({ body: { shown: false } })).toEqual({ shown: false });
     expect(await read({ body: null })).toEqual({ shown: false });
-
-    user = "guest";
-    expect(await read({ body: null })).toEqual({ shown: true });
-
-    user = "tester";
     expect(await write({ body: { shown: true } })).toEqual({ shown: true });
     expect(await read({ body: null })).toEqual({ shown: true });
+
+    user = "guest";
+    expect(await read({ body: null })).toEqual({ shown: false });
+
+    user = "tester";
+    expect(await write({ body: { shown: false } })).toEqual({ shown: false });
+    expect(await read({ body: null })).toEqual({ shown: false });
+    expect(await write({ body: { shown: true } })).toEqual({ shown: true });
   });
 
   test("refuses a value that is not a boolean, and keeps what it had", async () => {

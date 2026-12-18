@@ -5024,7 +5024,7 @@ Four bounds keep it from growing forever.
   - Each run has its own photo, and it never leaves its run: scrolled past the run's head, it goes up with it.
   - Whose photo stands is what 「Profile photos」 says, the owner's own included: the run only decides where it
     stands.
-  - An account that hides its own photo (「대화방」) has no photo on its own runs and no room kept for one: its
+  - An account that does not show its own photo (「대화방」) has no photo on its own runs and no room kept for one: its
     bubbles stand at the trailing edge, their tails as before.
 - **The conversation's measures** are one set, declared once on the stylesheet's root, and every part of the
   room — a message, a picture, the bubble rising out of the input bar — names them rather than
@@ -9010,7 +9010,7 @@ their own skills alone; whether they may make one is the delegation chain's `per
   in the one under the pointer or the keyboard, under the account's theme; the list closing hands it
   back to the palette chosen, whatever the focus lands on as it closes. 밝게 and 어둡게 beside its
   name work as the theme's preview's do.
-- **내 프로필 사진** is a switch, on until the account turns it off, for the account's own photo beside its
+- **내 프로필 사진** is a switch, off until the account turns it on, for the account's own photo beside its
   messages (「One photo to a run」). The preview and the room change at once, it is kept against the account as
   it is switched, and a refusal puts the switch back and says why under the preview.
 - **초기화** goes back to 청록.
@@ -12363,7 +12363,7 @@ the minutes it missed at once. The console stays light under that whatever a uni
 
 - **The console's own tables are the server's** (`docs/accounts.md`, 「The tables」): the console accounts, the push
   devices, the tab states, the palettes, themes and languages, the accounts that turned their presence off, the
-  accounts that hide their own photo, how far each user has read each room, and the threads about a document. The
+  accounts that show their own photo, how far each user has read each room, and the threads about a document. The
   console reads and writes those and no other unit's.
 - **Everything else a screen shows is another unit's,** read through that unit's routes (`docs/boundary.md`): the
   agents, their log and their runs are the agency's; the TODO items, their talk, the questions, the jobs and the

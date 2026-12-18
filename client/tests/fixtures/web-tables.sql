@@ -66,10 +66,10 @@ CREATE TABLE public.web_languages (
     user_id bigint
 );
 
-CREATE TABLE public.web_own_photo_hidden (
+CREATE TABLE public.web_own_photo_shown (
     user_name text PRIMARY KEY,
     user_id bigint,
-    hidden_at bigint NOT NULL
+    shown_at bigint NOT NULL
 );
 
 CREATE TABLE public.web_palettes (

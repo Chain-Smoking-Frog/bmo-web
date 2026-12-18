@@ -402,9 +402,9 @@ route's request and answer; this section states what each does.
 
 ### Showing one's own photo
 
-- **Each account has one switch, to show its own photo beside its own messages,** on unless the account turns it
-  off (`docs/web.md`, 「대화방」).
-- **The console keeps it,** in its own table `web_own_photo_hidden`, one row for each account that turned it off,
+- **Each account has one switch, to show its own photo beside its own messages,** off unless the account turns it
+  on (`docs/web.md`, 「대화방」).
+- **The console keeps it,** in its own table `web_own_photo_shown`, one row for each account that turned it on,
   by its login, with the user where the sign-in has one. No route of the service carries it.
 
 ### Whose BMO a supervisor is
@@ -2126,6 +2126,8 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   `m20261208_000013_room_leaves` adds `web_room_leaves`; its way down drops it.
   `m20261212_000018_node_install_label` adds `node_installs.label`; its way down drops it.
   `m20261212_000019_own_photo_hidden` adds `web_own_photo_hidden`; its way down drops it.
+  `m20261218_000020_own_photo_shown` adds `web_own_photo_shown` and drops `web_own_photo_hidden`; its way down does
+  the reverse.
 
 Beside sumida's own, the schema holds:
 
@@ -2172,7 +2174,7 @@ Beside sumida's own, the schema holds:
 | `web_themes` | the theme each user reads the console in |
 | `web_languages` | the language each user reads the console in, where they chose one (`docs/web.md`, 「Wording and the language pack」) |
 | `web_presence_hidden` | each account that turned its presence off, by its user, and when; an account showing its presence has no row (「Showing one's presence」) |
-| `web_own_photo_hidden` | each account that turned its own photo off, by its login, with the user where the sign-in has one, and when; an account showing it has no row (「Showing one's own photo」) |
+| `web_own_photo_shown` | each account that turned its own photo on, by its login, with the user where the sign-in has one, and when; an account not showing it has no row (「Showing one's own photo」) |
 | `web_room_reads` | how far each user has read each room (`docs/boundary.md`, 「A room given another number」) |
 | `web_room_leaves` | each room an account left or was taken out of on the console, when, and whether the receiver still owes taking the membership away; the row goes once the account is let in again (`docs/web.md`, 「Access」). With `web_room_reads` the only tables here that name a room |
 | `web_guides` | each account's progress through the start guide, by its user: the flow, the step reached, the supply's need as read when the flow began, whether that supply was put off, the road chosen, and when it was finished or put aside (`docs/web.md`, 「The start guide」) |
