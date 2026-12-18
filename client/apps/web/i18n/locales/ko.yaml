@@ -5280,6 +5280,7 @@ supply:
     policy: 공급 정책
     audit: 감사 기록
     key_add: 공급 키 추가
+    login_rename: "공급 로그인 이름 변경"
     credit_grant: 크레딧 부여
     local_ai: "로컬 AI"
     local_ai_add: "로컬 AI 추가"
@@ -5314,6 +5315,7 @@ supply:
     secrets_none: 내 비밀 보관함에 아직 비밀이 없습니다.
     logins_none: 공급 로그인 없음
     login_numbered: "Claude {number}번 계정"
+    login_numbered_short: "{number}번 계정"
     credentials_none: "AI 계정·키 없음"
     credential_key: "{provider} 공급 키 {place}"
     credential_key_short: "공급 키 {place}"
@@ -5379,6 +5381,7 @@ supply:
     allowance_line: "사람마다 한 달에 쓸 수 있는 양: {limit}"
   action:
     login_add: 공급 로그인 추가
+    login_rename: "이름 변경"
     login_again: 로그인
     key_add: 공급 키 추가
     open_store: 비밀 보관함으로
@@ -5409,6 +5412,7 @@ supply:
     read_failed: 공급 정보를 불러오지 못했습니다.
     secrets_read_failed: 내 비밀을 불러오지 못했습니다.
     logins_failed: 공급 로그인을 변경하지 못했습니다.
+    login_name_taken: "다른 공급 로그인이 이미 쓰는 이름입니다."
     signin_failed: 로그인을 시작하지 못했습니다.
     key_failed: 공급 키를 변경하지 못했습니다.
     grant_failed: 크레딧을 부여하지 못했습니다.

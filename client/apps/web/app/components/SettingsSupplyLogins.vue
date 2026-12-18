@@ -133,6 +133,22 @@
       </template>
     </SettingsDialog>
 
+    <!-- A login's name: the one the screens call it by, which the reader chooses. -->
+    <SettingsDialog v-model:open="renaming" :title="$t('supply.title.login_rename')" :dirty="renameChanges">
+      <form id="supply-login-rename-form" class="flex flex-col gap-4" @submit.prevent="void saveRename()">
+        <UFormField :label="$t('common.label.name')" name="name" required>
+          <UInput v-model="renameName" class="w-full" autofocus autocomplete="off" :maxlength="NAME_LIMIT" :aria-label="$t('common.label.name')" data-supply-login-name />
+        </UFormField>
+        <p v-if="renameTaken" role="alert" class="break-words text-sm text-error" data-supply-login-name-taken>{{ $t("supply.error.login_name_taken") }}</p>
+        <p v-if="renameFailed !== ''" role="alert" class="break-words text-sm text-error">{{ renameFailed }}</p>
+      </form>
+
+      <template #footer="{ close }">
+        <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" @click="close()" />
+        <UButton type="submit" form="supply-login-rename-form" :label="$t('common.action.save')" :loading="busy === 'login-rename'" :disabled="busy !== '' || !renameSavable" />
+      </template>
+    </SettingsDialog>
+
     <!-- A key added: the provider, and one of the reader's own secrets picked by name — the reason the list
          cannot be read in its place, or the way to the secret store where their space holds none yet. The
          value never passes through this form. -->
@@ -273,9 +289,59 @@ async function removeClaudeKey(account: ClaudeAccountView): Promise<void> {
   await askLogins({ action: "remove-account", account: account.id }, "key-remove", "supply.error.key_failed");
 }
 
-// The row's more-menu: the sign-in again where its directory can hold one, and the taking away.
+// --- A login renamed ---
+
+const NAME_LIMIT = 40;
+
+const renaming = ref(false);
+const renameOf = ref<ClaudeAccountView | null>(null);
+const renameName = ref("");
+const renameFailed = ref("");
+const renameChanges = useOpenedWith(() => renameName.value, { open: renaming });
+
+// Another account of the reader's own, an API key's among them, that already stands under the name: the agency holds
+// one name for one account, so the box says so and sends nothing. A platform account given to a unit is not the
+// reader's own to be named alike.
+const renameTaken = computed(() => {
+  const name = renameName.value.trim();
+
+  return name !== "" && (logins.value ?? []).some((one) => one.id !== renameOf.value?.id && (one.unitId === null || one.unitId === undefined) && one.name === name);
+});
+const renameSavable = computed(() => {
+  const name = renameName.value.trim();
+
+  return renameOf.value !== null && name !== "" && name !== labelOf(renameOf.value) && !renameTaken.value;
+});
+
+function openRename(account: ClaudeAccountView): void {
+  renameOf.value = account;
+  renameName.value = labelOf(account);
+  renameFailed.value = "";
+  renaming.value = true;
+}
+
+async function saveRename(): Promise<void> {
+  const account = renameOf.value;
+
+  if (account === null || !renameSavable.value || busy.value !== "") return;
+
+  busy.value = "login-rename";
+  renameFailed.value = "";
+  try {
+    await $fetch("/api/supply/logins", { method: "POST", body: { action: "update-account", account: account.id, name: renameName.value.trim() } });
+    logins.value = (await $fetch<FallbackView>("/api/supply/logins")).accounts;
+    renaming.value = false;
+    await refreshNuxtData("usage");
+  } catch (error) {
+    renameFailed.value = failureText(error, t("supply.error.logins_failed"));
+  } finally {
+    busy.value = "";
+  }
+}
+
+// The row's more-menu: the name changed, the sign-in again where its directory can hold one, and the taking away.
 function loginMenu(account: ClaudeAccountView): DropdownMenuItem[] {
-  const items: DropdownMenuItem[] = [];
+  const items: DropdownMenuItem[] = [{ label: t("supply.action.login_rename"), icon: "i-material-symbols-edit-outline", disabled: busy.value !== "", onSelect: () => openRename(account) }];
 
   if (account.credentialKind === "directory") {
     items.push({ label: t("supply.action.login_again"), icon: "i-material-symbols-login", disabled: busy.value !== "", onSelect: () => void openSignIn(account) });

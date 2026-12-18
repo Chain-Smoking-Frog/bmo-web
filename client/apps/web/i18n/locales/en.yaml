@@ -5256,6 +5256,7 @@ supply:
     policy: Supply policy
     audit: Audit log
     key_add: Add supply key
+    login_rename: "Rename supply login"
     credit_grant: Grant credits
     local_ai: "Local AI"
     local_ai_add: "Add local AI"
@@ -5290,6 +5291,7 @@ supply:
     secrets_none: Your secret store has no secrets yet.
     logins_none: No supply logins
     login_numbered: "Claude account {number}"
+    login_numbered_short: "Account {number}"
     credentials_none: "No AI accounts or keys"
     credential_key: "{provider} supply key {place}"
     credential_key_short: "Supply key {place}"
@@ -5355,6 +5357,7 @@ supply:
     allowance_line: "Per person, a month: {limit}"
   action:
     login_add: Add supply login
+    login_rename: "Rename"
     login_again: Log in
     key_add: Add supply key
     open_store: Go to secret store
@@ -5385,6 +5388,7 @@ supply:
     read_failed: "Couldn't load supply info."
     secrets_read_failed: "Couldn't load your secrets."
     logins_failed: "Couldn't change the supply login."
+    login_name_taken: "Another supply login already uses this name."
     signin_failed: "Couldn't start the login."
     key_failed: "Couldn't change the supply key."
     grant_failed: "Couldn't grant credits."

@@ -9,7 +9,7 @@ import { answer, standIn } from "../../support/units";
 import type { RouteEvent } from "../../support/nitro";
 
 // A person's own Claude accounts through the supply relay (docs/web.md, 「System and organisation」, the supply tab at the
-// reader's own node): a switch and a removal each reach the agency naming the account, and an Anthropic API key of
+// reader's own node): a switch, a rename and a removal each reach the agency naming the account, and an Anthropic API key of
 // theirs is added as an `api-key` account handed the plain name of one of their own secrets and nothing else, whatever
 // else the page sent. A secret named by a path or an address of another space, or none, is refused before the agency
 // is asked.
@@ -47,6 +47,24 @@ describe("a person's own Claude accounts", () => {
     ]);
   });
 
+  test("carries a rename as the account and its new name alone", async () => {
+    agency.asked.length = 0;
+
+    const renamed = await call({ action: "update-account", account: ACCOUNT_ID, name: " work ", kind: "directory", path: "/home/user/.claude", unitId: 7 });
+
+    expect(renamed.status).toBe(200);
+    expect(changes()).toEqual([{ action: "update-account", account: ACCOUNT_ID, name: "work" }]);
+  });
+
+  test("refuses a rename naming no account or no name, asking the agency nothing", async () => {
+    agency.asked.length = 0;
+
+    expect(await call({ action: "update-account", name: "work" })).toMatchObject({ status: 400, message: wording("agents.error.pick_account") });
+    expect(await call({ action: "update-account", account: ACCOUNT_ID, name: "  " })).toMatchObject({ status: 400, message: wording("supply.error.bad_request") });
+    expect(await call({ action: "update-account", account: ACCOUNT_ID })).toMatchObject({ status: 400, message: wording("supply.error.bad_request") });
+    expect(changes()).toEqual([]);
+  });
+
   test("adds an Anthropic API key as an api-key account by its secret's name alone", async () => {
     agency.asked.length = 0;
 
@@ -74,7 +92,7 @@ describe("a person's own Claude accounts", () => {
   test("refuses the platform list's own actions", async () => {
     agency.asked.length = 0;
 
-    for (const action of ["update-account", "set-account-order"]) {
+    for (const action of ["set-account-order"]) {
       expect(await call({ action, account: ACCOUNT_ID, unitId: 7 })).toMatchObject({ status: 400, message: wording("common.error.bad_action") });
     }
 

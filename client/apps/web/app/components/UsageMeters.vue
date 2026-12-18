@@ -195,7 +195,9 @@ const titleInitial = computed(() => usageInitial.value || !pinsSettled.value || 
 const tipText = computed(() => {
   if (pinned.value) return t("usage.title.remaining_of", { name: pinnedNow.value.map((item) => (item.group !== null ? groupName(item.group) : item.source.name)).join(", ") });
 
-  return accountName.value === null ? t("usage.title.remaining") : t("usage.title.remaining_of", { name: accountName.value });
+  if (accountName.value === null || usage.value.active === null) return t("usage.title.remaining");
+
+  return t("usage.title.remaining_of", { name: `${slotName(usage.value.active)} · ${accountName.value}` });
 });
 
 const loudest = computed<UsageTone>(() => {
@@ -208,7 +210,7 @@ const loudest = computed<UsageTone>(() => {
 
 // A group of the popover under its provider's name, and the login after it where it is one.
 function groupName(group: UsageGroup): string {
-  return group.name === null ? slotName(group) : `${slotName(group)} · ${loginText(t, group.name, group.loginNumber)}`;
+  return group.name === null ? slotName(group) : `${slotName(group)} · ${loginText(t, group.name, group.loginNumber, false)}`;
 }
 
 // A provider under this console's own name for it where it has one, and under the agency's label otherwise.

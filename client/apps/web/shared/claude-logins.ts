@@ -90,9 +90,10 @@ export function nextLoginNumber(logins: readonly LoginRow[], name: string, owner
 }
 
 /** What a screen calls a login: its number within the account that owns it, in the pack's words. A name the agency
- * made reads by the number it carries where none was counted for it, and only a name a person gave stands as it is. */
-export function loginText(t: Translate, name: string, number: number | null | undefined): string {
+ * made reads by the number it carries where none was counted for it, and only a name a person gave stands as it is.
+ * Where the provider's name stands beside it (`withProvider` false) the number reads without the provider's name. */
+export function loginText(t: Translate, name: string, number: number | null | undefined, withProvider = true): string {
   const shown = number ?? namedLoginNumber(name);
 
-  return shown === null ? name : t("supply.label.login_numbered", { number: String(shown).padStart(2, "0") });
+  return shown === null ? name : t(withProvider ? "supply.label.login_numbered" : "supply.label.login_numbered_short", { number: String(shown).padStart(2, "0") });
 }

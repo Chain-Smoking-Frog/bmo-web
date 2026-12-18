@@ -5278,6 +5278,7 @@ supply:
     policy: 供给策略
     audit: 审计记录
     key_add: 添加供给密钥
+    login_rename: "重命名供给登录"
     credit_grant: 发放积分
     local_ai: "本地 AI"
     local_ai_add: "添加本地 AI"
@@ -5312,6 +5313,7 @@ supply:
     secrets_none: 你的密钥库中还没有密钥。
     logins_none: 无供给登录
     login_numbered: "Claude 账号 {number}"
+    login_numbered_short: "账号 {number}"
     credentials_none: "无 AI 账号与密钥"
     credential_key: "{provider} 供给密钥 {place}"
     credential_key_short: "供给密钥 {place}"
@@ -5377,6 +5379,7 @@ supply:
     allowance_line: "每人每月可用: {limit}"
   action:
     login_add: 添加供给登录
+    login_rename: "重命名"
     login_again: 登录
     key_add: 添加供给密钥
     open_store: 前往密钥库
@@ -5407,6 +5410,7 @@ supply:
     read_failed: 无法加载供给信息。
     secrets_read_failed: 无法加载你的密钥。
     logins_failed: 无法更改供给登录。
+    login_name_taken: "另一个供给登录已使用此名称。"
     signin_failed: 无法开始登录。
     key_failed: 无法更改供给密钥。
     grant_failed: 无法发放积分。

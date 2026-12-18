@@ -125,4 +125,10 @@ describe("what a screen calls a login", () => {
     expect(loginText(wording, "u5-claude-01", undefined)).toBe(wording("supply.label.login_numbered", { number: "01" }));
     expect(loginText(wording, "work-machine", null)).toBe("work-machine");
   });
+
+  test("is the short number beside the provider's name, and a name a person gave as it is", () => {
+    expect(loginText(wording, "claude-04", 1, false)).toBe(wording("supply.label.login_numbered_short", { number: "01" }));
+    expect(loginText(wording, "u5-claude-02", null, false)).toBe(wording("supply.label.login_numbered_short", { number: "02" }));
+    expect(loginText(wording, "work-machine", null, false)).toBe("work-machine");
+  });
 });

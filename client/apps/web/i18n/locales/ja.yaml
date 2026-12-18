@@ -5278,6 +5278,7 @@ supply:
     policy: 供給ポリシー
     audit: 監査記録
     key_add: 供給キーを追加
+    login_rename: "供給ログインの名前を変更"
     credit_grant: クレジット付与
     local_ai: "ローカルAI"
     local_ai_add: "ローカルAIを追加"
@@ -5312,6 +5313,7 @@ supply:
     secrets_none: あなたのシークレット保管庫にはまだシークレットがありません。
     logins_none: 供給ログインなし
     login_numbered: "Claude アカウント {number}"
+    login_numbered_short: "アカウント {number}"
     credentials_none: "AI アカウント・キーなし"
     credential_key: "{provider} 供給キー {place}"
     credential_key_short: "供給キー {place}"
@@ -5377,6 +5379,7 @@ supply:
     allowance_line: "1人あたり月に使える量: {limit}"
   action:
     login_add: 供給ログインを追加
+    login_rename: "名前を変更"
     login_again: ログイン
     key_add: 供給キーを追加
     open_store: シークレット保管庫へ
@@ -5407,6 +5410,7 @@ supply:
     read_failed: 供給情報を読み込めませんでした。
     secrets_read_failed: あなたのシークレットを読み込めませんでした。
     logins_failed: 供給ログインを変更できませんでした。
+    login_name_taken: "別の供給ログインがすでにこの名前を使っています。"
     signin_failed: ログインを開始できませんでした。
     key_failed: 供給キーを変更できませんでした。
     grant_failed: クレジットを付与できませんでした。

@@ -8,7 +8,7 @@
     <template v-if="props.item.group !== null">
       <template v-if="props.item.group.name !== null">
         <span class="text-muted">·</span>
-        <span class="max-w-32 truncate text-sm text-muted">{{ loginText($t, props.item.group.name, props.item.group.loginNumber) }}</span>
+        <span class="max-w-32 truncate text-sm text-muted">{{ loginText($t, props.item.group.name, props.item.group.loginNumber, false) }}</span>
       </template>
       <span class="text-muted">·</span>
       <template v-if="props.item.group.windows.length > 0">

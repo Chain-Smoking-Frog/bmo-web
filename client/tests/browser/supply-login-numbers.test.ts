@@ -202,6 +202,67 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
       }
     }, 120_000);
 
+    // The reader names a login themselves from its menu: the box opens on the name the row shows, sends the account and
+    // the name alone, and says in itself that another account of theirs already holds a name instead of sending it.
+    test(`renames a login of theirs from its menu, sending the account and the name alone, at ${width}px`, async () => {
+      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
+
+      try {
+        const page = await context.newPage();
+        const own = [login("acct-3", "claude-03", 1), login("acct-7", "work-box", 2), login("acct-k", "key-box", 3, { credentialKind: "api-key", keyFile: "key-secret" }), login("acct-u", "unit-box", 4, { unitId: 4 })];
+        const sent: unknown[] = [];
+
+        await page.route(/\/api\/supply\/logins$/, (route) => {
+          if (route.request().method() === "POST") {
+            const body = route.request().postDataJSON() as { account: string; name: string };
+
+            sent.push(body);
+            own.find((one) => one.id === body.account)!.name = body.name;
+
+            return json(route, { ok: true });
+          }
+
+          return json(route, { active: { provider: "claude-code", account: null, accountName: "", accounts: own.length, session: null, week: null }, accounts: own });
+        });
+        await open(page, "/organization?company=me&tab=supply-credentials");
+
+        const row = page.locator('[data-supply-login="acct-3"]');
+
+        await row.waitFor({ timeout: 30_000 });
+        await press(page, row.getByRole("button", { name: wording("common.aria.menu_of", { name: numbered("01") }), exact: true }), phone);
+        await press(page, page.getByRole("menuitem", { name: wording("supply.action.login_rename"), exact: true }), phone);
+
+        const dialog = page.getByRole("dialog").filter({ hasText: wording("supply.title.login_rename") });
+        const field = dialog.locator("[data-supply-login-name]");
+        const save = dialog.getByRole("button", { name: wording("common.action.save"), exact: true });
+
+        await field.waitFor({ timeout: 10_000 });
+        expect(await field.inputValue()).toBe(numbered("01"));
+        expect(await dialog.innerText()).not.toMatch(/claude-|u7-/);
+        expect(await save.isDisabled()).toBe(true);
+
+        // A name another login or an API key of theirs holds is told in the box and never sent; a unit's account of the
+        // same name is not theirs, so it stands in no one's way.
+        for (const taken of ["work-box", "key-box"]) {
+          await field.fill(taken);
+          await dialog.locator("[data-supply-login-name-taken]").waitFor({ timeout: 10_000 });
+          expect(await save.isDisabled()).toBe(true);
+        }
+
+        expect(sent).toEqual([]);
+        await field.fill("unit-box");
+        await dialog.locator("[data-supply-login-name-taken]").waitFor({ state: "detached", timeout: 10_000 });
+        await field.fill("  main-box ");
+        await press(page, save, phone);
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+        expect(sent).toEqual([{ action: "update-account", account: "acct-3", name: "main-box" }]);
+        await expect(row.innerText()).resolves.toContain("main-box");
+        await fitsTheScreen(page);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
     test(`numbers the platform's own logins and another account's on one list with no number twice, at ${width}px`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
 

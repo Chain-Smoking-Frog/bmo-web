@@ -51,7 +51,7 @@ describe("the mark the figures fold into", () => {
   // Folded there is nowhere on the bar to name the login, and the mark is named on hover like
   // every icon button, so the login is said there.
   test("names the login in the tooltip it already carries", () => {
-    expect(source).toContain('t("usage.title.remaining_of", { name: accountName.value })');
+    expect(source).toContain('t("usage.title.remaining_of", { name: `${slotName(usage.value.active)} · ${accountName.value}` })');
     expect(source).toContain('t("usage.title.remaining_of", { name: pinnedNow.value.map');
     expect(tagOf(':text="tipText"')).toContain(':disabled="!short && !pinned"');
   });

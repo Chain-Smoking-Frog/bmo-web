@@ -564,11 +564,13 @@
   사용 가능, 사용량 전부 소진됨, 로그인 필요, 키 거부됨 or 꺼짐 alone. The key's secret is chosen as a 이름 and the value
   never shows, as the secret store words it.
 - one Claude login, numbered within the account that owns it → `Claude {number}번 계정`: the label of its row, the
-  name of its controls and its dialogs, and the head of its usage group, all alike, the count running over that
-  account's own logins from 01. A login whose name numbers nothing, and one whose owning account the screen is not
-  told, stands under the name it holds. Never the number the agency put in its name (`claude-03`), which counts other
-  accounts' logins among them; the stored name, its id and its credential path stand only where the account itself is
-  edited, which the administrator alone reads.
+  name of its controls and its dialogs, all alike, the count running over that account's own logins from 01. Where
+  the provider's name stands beside it — the title bar, the usage panel and its hint — it is `{number}번 계정`
+  alone, as in `Claude Code · 01번 계정`. A login whose name numbers nothing, a name its owner gave, and one whose
+  owning account the screen is not told, stands under the name it holds. Never the number the agency put in its name
+  (`claude-03`), which counts other accounts' logins among them; the stored name, its id and its credential path stand
+  only where the account itself is edited by the administrator. A person gives their own login a name from its menu
+  with 이름 변경.
 - every credential a road may name, read whole: the Claude logins and the 공급 키 → AI 계정·키, the list's title and
   its empty state AI 계정·키 없음; a road's choice of one → 계정·키, its choices grouped under their owner 나, 조직 or
   `조직 · {name}` and 주인 없음, a key reading `{provider} 공급 키 {place}`, or `공급 키 {place}` beside a road that names
@@ -1203,7 +1205,8 @@
   スケジュール管理 / 画图, 语音, 网页搜索, 日程管理.
 - 공급 → supply / 供給 / 供给; 공급자 → provider / プロバイダー / 提供商.
 - 로그인 (a sign-in of one's own at a provider) → login / ログイン / 登录; one of them numbered within its own account →
-  `Claude account {number}` / `Claude アカウント {number}` / `Claude 账号 {number}`.
+  `Claude account {number}` / `Claude アカウント {number}` / `Claude 账号 {number}`; beside the provider's name
+  `Account {number}` / `アカウント {number}` / `账号 {number}`.
 - AI 계정·키 → AI accounts and keys / AI アカウント・キー / AI 账号与密钥; 공급 키 → supply key / 供給キー / 供给密钥.
 - 로그인 기록 → Sign-in history / ログイン履歴 / 登录记录.
 - 인증 → Authentication / 認証 / 身份验证; 자격 증명 → Credentials / 認証情報 / 凭据; 공급 로그인·키 → Supply logins and

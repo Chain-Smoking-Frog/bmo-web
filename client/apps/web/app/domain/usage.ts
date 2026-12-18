@@ -232,7 +232,7 @@ export function titleAccountLabel(active: ActiveUsage | null): string | null {
 export function slotLoginText(t: Translate, active: ActiveUsage | null): string | null {
   const name = titleAccountLabel(active);
 
-  return name === null || active === null ? null : loginText(t, name, active.loginNumber);
+  return name === null || active === null ? null : loginText(t, name, active.loginNumber, false);
 }
 
 // The two figures the title bar shows: the slot's session and weekly windows, as the agency picked them out of the

@@ -22,8 +22,9 @@ const TEST_MS = 120_000;
 // The agency's names for a person's logins and for the platform's, neither of which a reader is ever shown.
 const AGENCY_NAME = /u\d+-|claude-\d/;
 
-// The console's own name for the login an account counts as its own nth.
-const numbered = (n: string) => wording("supply.label.login_numbered", { number: n });
+// The console's own name for the login an account counts as its own nth, as it reads beside its provider's name.
+const numbered = (n: string) => wording("supply.label.login_numbered_short", { number: n });
+const PROVIDER = "Claude Code";
 
 let browser: Browser | null = null;
 
@@ -166,7 +167,7 @@ describe.skipIf(!origin || !touchReady())("a person's own usage items", () => {
       await page.setViewportSize({ width: 700, height: 900 });
       await mark.hover();
 
-      const hint = page.getByText(wording("usage.title.remaining_of", { name: numbered("01") })).first();
+      const hint = page.getByText(wording("usage.title.remaining_of", { name: `${PROVIDER} · ${numbered("01")}` })).first();
 
       await hint.waitFor({ timeout: 10_000 });
       expect(await page.locator("body").innerText()).not.toMatch(AGENCY_NAME);

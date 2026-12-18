@@ -1402,7 +1402,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   line that is cut off at its end. The bar is not drawn until the pins are read, so the slot the chat runs on is
   not shown for a moment and taken away. The slot is
   named — its provider, and the login where the provider holds more than one, by its number within the list it stands
-  in (「System and organisation」, 「공급」) — and beside it stand two
+  in, without the provider's name again (「System and organisation」, 「공급」), or by the name its owner gave it — and beside it stand two
   windows, **session** (a 5-hour window) and **weekly** (a 7-day window), each as the share remaining, read
   yellow at 40% or under and red at 10% or under.
 - **The slot is the agency's answer, not the screen's pick.** The agency names the agent serving the chat now:
@@ -1427,10 +1427,11 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   (with nothing pinned, of the two windows), so if any is red the icon is red; a balance and a request allowance state no
   share and stand out of it. Pressing that place opens the same panel
   whether folded or not. Folded, what the figures are of is named in the mark's own tooltip, since
-  there is nowhere else on the bar to say it; with anything pinned the tooltip stands on a wide bar too, naming it.
+  there is nowhere else on the bar to say it, as 「provider · login」 where it names the slot; with anything pinned the tooltip stands on a wide bar too, naming it.
 - **The panel is each account's remaining usage, then the reader's own usage items.** Every Claude account that is switched
   on, on a provider that is switched on, stands as a group of its own, in the order the agency lists them and
-  under its numbered name, counted within the list (「System and organisation」, 「공급」) — a group whose login
+  under its numbered name, counted within the list and read without the provider's name that heads the group
+  (「System and organisation」, 「공급」) — a group whose login
   the panel is not told the owner of stands under the name it holds — an account or a provider the owner switched
   off answers nothing, so its
   figures are not shown, whichever of them the road last ran on —
@@ -10541,11 +10542,13 @@ secret value stands on it.
   platform's `claude-NN`, one past every login the platform holds, so its number counts other people's logins among
   them, and a person's own `u<account>-claude-NN`, their account in front. Either is the agency's code and never a word
   a person reads: the screen counts the list's logins from 01 instead, each owner's together in the order those
-  numbers run and the owners in the order the list first names them, and names one 「Claude 01번 계정」. The account a
+  numbers run and the owners in the order the list first names them, and names one 「Claude 01번 계정」; where the
+  provider's name stands beside it — the title bar, the usage panel and its hint — the number reads without it,
+  「01번 계정」, so the bar says 「Claude Code · 01번 계정」. The account a
   login belongs to is the agency's word for it: the person's own number, or the
   platform where no person owns it; where the screen is not told, a person's login is theirs by the account its name
   carries. A name the agency made whose account is still untold reads by the number it carries, and only a name a
-  person gave stands as they wrote it. What the login is called inside the agency, how it is addressed, and where its
+  person gave stands as they wrote it, in either form. What the login is called inside the agency, how it is addressed, and where its
   credential is reached are untouched: the stored name, its id and its path stand on the row's edit box and under the
   platform's row, which only the administrator reads.
 - **월 상한**, the organisation credits one person under the unit may spend in a calendar month, is the unit's credit
@@ -10727,7 +10730,12 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   within the reader's own account (「공급」 above — the first of their own is 「Claude 01번 계정」, and the number the agency
   put in its name is never what the reader is shown), its state in one word — 사용 가능, 사용량 전부 소진됨, 로그인 필요, 로그인 안 됨 — and its
   switch, and every control of the row — its menu, its switch and the question that asks before 삭제 — names it by that
-  label. 로그인 추가 at the heading's end starts the sign-in the agency runs on the reader's isolation node on the server,
+  label. The row's menu holds 이름 변경: a box with the one name field, filled with the name the row shows and kept to
+  40 characters, which sends the account and the new name alone — never a path or a kind of credential — and so the
+  login reads by that name wherever it is shown (a name a person gave stands as written), the title bar and the panel
+  read again as it is saved. Saving is held while the name is empty or unchanged, and where another of the reader's
+  own accounts, an API key's among them, already holds the name the box says so and sends nothing; a refusal stands in
+  the box, which stays open. 로그인 추가 at the heading's end starts the sign-in the agency runs on the reader's isolation node on the server,
   whatever PC of theirs is attached, naming no name: account names are one namespace across every owner and the reader
   sees only their own, so the agency names the new login `u<account>-claude-NN`, their account in front, and the box's
   title carries the number that name gives it among the reader's own logins, never the name. The box opens the sign-in's address in the reader's browser, the code that page shows is pasted

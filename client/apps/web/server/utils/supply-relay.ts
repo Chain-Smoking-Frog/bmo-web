@@ -37,8 +37,8 @@ import type { H3Event } from "h3";
 //   PUT  local-ai/{name}            a local AI tried from the reader's PC and kept once it answers
 //   PATCH local-ai/{name}           one local AI's switch;  DELETE local-ai/{name} takes it away
 //   GET  logins                     the reader's own Claude logins, in their order
-//   POST logins                     the reader's own change: a switch, a row removed, or an Anthropic API key
-//                                   added as a Claude account of theirs by the name of one of their own secrets
+//   POST logins                     the reader's own change: a switch, a row renamed, a row removed, or an Anthropic
+//                                   API key added as a Claude account of theirs by the name of one of their own secrets
 //   POST signin                     a sign-in started on the reader's node: a new one, named by the agency where
 //                                   the body names none, or a standing login by its id
 //   POST signin/{login}/code        the code the sign-in page showed, handed back
@@ -238,10 +238,10 @@ async function localAi(event: H3Event, method: string, parts: string[], body: Re
   throw absent();
 }
 
-// The Claude accounts as the signed-in person walks them. Only the person's own actions pass: a switch, a row taken
-// away, and an Anthropic API key of theirs added as an `api-key` account; every other action of the fallback's change
-// belongs to the platform's list.
-const PERSON_ACTIONS = ["set-account-enabled", "remove-account", "add-account"];
+// The Claude accounts as the signed-in person walks them. Only the person's own actions pass: a switch, a new name
+// for a row, a row taken away, and an Anthropic API key of theirs added as an `api-key` account; every other action
+// of the fallback's change belongs to the platform's list.
+const PERSON_ACTIONS = ["set-account-enabled", "update-account", "remove-account", "add-account"];
 
 // A secret of the person's own space, by its plain name alone: the agency reads it in its owner's space, so no
 // address and no path naming another space passes.
@@ -266,6 +266,16 @@ async function logins(event: H3Event, method: string, body: Record<string, unkno
     if (account === null || typeof body.enabled !== "boolean") throw fail(400, wording("agents.error.account_switch_needed"));
     asked.account = account;
     asked.enabled = body.enabled;
+  }
+
+  // A rename sends the account and its new name alone: the path and the kind of a credential stay the agency's.
+  if (action === "update-account") {
+    const name = textValue(body.name);
+
+    if (account === null) throw fail(400, wording("agents.error.pick_account"));
+    if (name === null) throw bad();
+    asked.account = account;
+    asked.name = name;
   }
 
   if (action === "remove-account") {
