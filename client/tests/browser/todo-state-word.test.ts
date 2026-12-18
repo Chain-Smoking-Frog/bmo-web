@@ -36,6 +36,8 @@ const WIDTHS = [
 const words = {
   waiting: () => wording("todo.label.state_waiting"),
   held: () => wording("todo.label.state_held"),
+  reviewing: () => wording("todo.label.state_reviewing"),
+  unread: () => wording("todo.label.state_unread"),
   deploy: () => wording("todo.label.state_awaiting_deploy")
 };
 
@@ -153,9 +155,9 @@ describe.skipIf(!origin || !modeFile || !touchReady())("where an item stands, re
 
         expect(await rowText(DEPLOY)).toContain(words.deploy());
         expect(await rowText(HELD_DEPLOY)).toContain(words.deploy());
-        // A row the answer cannot tell more about wears the word its own state has always worn, and stands.
-        expect(await rowText(REVIEWING)).toContain(words.waiting());
-        expect(await rowText(ANSWERLESS)).toContain(words.waiting());
+        // A row the answer names wears its word, and one the answer has no row for says it could not read it.
+        expect(await rowText(REVIEWING)).toContain(words.reviewing());
+        expect(await rowText(ANSWERLESS)).toContain(words.unread());
 
         // A phone carries the whole board inside its own width: nothing stands over or beside what a finger reaches.
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -219,9 +221,9 @@ describe.skipIf(!origin || !modeFile || !touchReady())("where an item stands, re
           await chooseTab(page, words.held());
 
         // Nothing waits for a deployment the queue cannot see: the deploy's word stands down till the answer comes
-        // back, and a hand's hold says itself whatever the agency answers.
+        // back, and every row says it could not be read.
         expect(await page.locator(`[data-todo-id="${DEPLOY}"]:visible`).first().innerText()).not.toContain(words.deploy());
-        expect(await page.locator(`[data-todo-id="${HELD}"]:visible`).first().innerText()).toContain(words.held());
+        expect(await page.locator(`[data-todo-id="${HELD}"]:visible`).first().innerText()).toContain(words.unread());
 
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 

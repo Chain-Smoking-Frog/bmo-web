@@ -302,6 +302,9 @@ describe.skipIf(!origin || !touchReady())("what waits stands in the queue under 
         const page = await shown(context);
 
         await tabOf(page, wording("todo.label.state_held")).click();
+        // The owner's row stands under every tab that lists it too, so the held tab is chosen once the waits are gone.
+        for (const id of [FOLLOW, CHECK, DEPLOY, PLAIN]) await rowOf(page, id).waitFor({ state: "hidden", timeout: 10_000 });
+
         await rowOf(page, OWNER).waitFor({ timeout: 10_000 });
         await settled(page);
 
