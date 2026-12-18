@@ -185,7 +185,18 @@ async function shown(context: BrowserContext): Promise<Page> {
     await row.waitFor({ timeout: 10_000 });
   }
 
+  await settled(page);
+
   return page;
+}
+
+// Nothing on the panel is still moving, so a read row is a row at rest.
+async function settled(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => document.getAnimations().every((one) => one.playState !== "running" || one.effect?.getComputedTiming().endTime === Infinity),
+    null,
+    { timeout: 10_000 }
+  );
 }
 
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -198,6 +209,21 @@ function tabOf(page: Page, label: string) {
 
 const rowOf = (page: Page, id: number) => page.locator(`[data-todo-id="${id}"]:visible`).first();
 
+// The row's words once it has drawn any: the browser draws a row a panel has only just slid in a moment after it stands.
+async function textOf(page: Page, id: number): Promise<string> {
+  await page.waitForFunction(
+    (todo) => {
+      const shown = [...document.querySelectorAll<HTMLElement>(`[data-todo-id="${todo}"]`)].find((one) => one.getBoundingClientRect().width > 0);
+
+      return shown !== undefined && shown.innerText.trim() !== "";
+    },
+    id,
+    { timeout: 10_000 }
+  );
+
+  return await rowOf(page, id).innerText();
+}
+
 async function standing(page: Page, id: number): Promise<boolean> {
   return await rowOf(page, id).isVisible().catch(() => false);
 }
@@ -209,7 +235,7 @@ describe.skipIf(!origin || !touchReady())("what waits stands in the queue under 
 
       try {
         const page = await shown(context);
-        const tabs = page.getByRole("tablist", { name: wording("todo.aria.filter") }).filter({ visible: true }).first();
+        const tabs = page.locator('[role="tablist"]:visible').filter({ has: tabOf(page, wording("todo.label.state_waiting")) }).first();
 
         await tabs.waitFor({ timeout: 10_000 });
 
@@ -236,8 +262,9 @@ describe.skipIf(!origin || !touchReady())("what waits stands in the queue under 
 
         await tabOf(page, wording("todo.label.state_waiting")).click();
         await rowOf(page, FOLLOW).waitFor({ timeout: 10_000 });
+        await settled(page);
 
-        const text = async (id: number): Promise<string> => await rowOf(page, id).innerText();
+        const text = (id: number): Promise<string> => textOf(page, id);
 
         expect(await text(FOLLOW)).toContain(words.follow());
         expect(await text(CHECK)).toContain(words.check());
@@ -276,8 +303,9 @@ describe.skipIf(!origin || !touchReady())("what waits stands in the queue under 
 
         await tabOf(page, wording("todo.label.state_held")).click();
         await rowOf(page, OWNER).waitFor({ timeout: 10_000 });
+        await settled(page);
 
-        expect(await rowOf(page, OWNER).innerText()).toContain(words.owner());
+        expect(await textOf(page, OWNER)).toContain(words.owner());
 
         for (const id of [FOLLOW, CHECK, DEPLOY, PLAIN]) expect(await standing(page, id)).toBe(false);
 
