@@ -1,10 +1,9 @@
 <template>
   <!-- What is under way for this room, for the administrator and whoever governs the room (docs/web.md, the room
-       screen's list of what is under way): a watch, a reminder or a call an agent left running, a supervisor's
-       background subagent or shell command, and a job the room launched, read as the screen opens, every minute, at
-       each opening and as the agency says background work or a job of the room began, changed or ended. It stands
-       nowhere while nothing is under way. On a wide screen it is a button with how many, opening the list over it,
-       however short the bar stands; on a narrow screen the room's menu opens the list, as a drawer from the screen's
+       screen's list of what is under way): a watch, a reminder or a call an agent left running and a supervisor's
+       background subagent or shell command, read as the screen opens, every minute, at each opening and as the agency
+       says background work of the room began or ended. It stands nowhere while nothing is under way. On a wide screen it
+       is a button with how many, opening the list over it, however short the bar stands; on a narrow screen the room's menu opens the list, as a drawer from the screen's
        foot, so the bar keeps room for the room's name. Where the last of it ends while the list stands open, the
        list closes and keeps what it showed until it is off the screen. Each line's stop asks first and is said once it lands, and what a line wrote opens in a dialog of its
        own, which stays while the list closes. -->
@@ -23,12 +22,12 @@
       </UTooltip>
 
       <template #content>
-        <RoomBackgroundList :calls="shown" :stopping="stopping" @stop="(call) => void stop(call)" @output="showOutput" @leave="open = false" />
+        <RoomBackgroundList :calls="shown" :stopping="stopping" @stop="(call) => void stop(call)" @output="showOutput" />
       </template>
     </UPopover>
     <UDrawer v-else v-model:open="open" :title="$t('room.label.background')">
       <template #body>
-        <RoomBackgroundList :calls="shown" :stopping="stopping" @stop="(call) => void stop(call)" @output="showOutput" @leave="open = false" />
+        <RoomBackgroundList :calls="shown" :stopping="stopping" @stop="(call) => void stop(call)" @output="showOutput" />
       </template>
     </UDrawer>
   </template>
@@ -138,10 +137,8 @@ onBeforeUnmount(() => {
 });
 
 // Background work of this room beginning or ending is told by the agency, so the list stands it from the round's end
-// and lets it go as it ends; a job of the room starting, changing or ending is told the same way, so the wait it
-// begins or ends stands on its line with no reload. The tool host tells nothing, so its calls wait on the minute's
-// read.
-useLiveRefresh(() => void read(), { on: ["agency-background", "worker-run"], where: (event) => event.chatId === props.chatId });
+// and lets it go as it ends. The tool host tells nothing, so its calls wait on the minute's read.
+useLiveRefresh(() => void read(), { on: ["agency-background"], where: (event) => event.chatId === props.chatId });
 
 // A room changed under the same screen reads its own list; an opened list is read afresh.
 watch(() => props.chatId, () => void read());

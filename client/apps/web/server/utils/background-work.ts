@@ -39,11 +39,8 @@ export function workCall(work: BackgroundWork): BackgroundCall {
     until: null,
     agent: work.agentName ?? null,
     startedAt: work.launchedAt,
-    status: "running",
     stop: work.kind === ENDS_ALONE ? "alone" : "program",
-    output: true,
-    item: null,
-    waiting: null
+    output: true
   };
 }
 

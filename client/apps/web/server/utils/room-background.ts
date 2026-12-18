@@ -4,7 +4,6 @@ import { signedInUser } from "./accounts";
 import { backgroundWork } from "./background-work";
 import { fail } from "./fail";
 import { toolHostCalls } from "./pocket";
-import { roomJobsSource } from "./room-jobs";
 import { governsRoom } from "./room-governance";
 import { mayChangeRoom } from "./room-reach";
 
@@ -27,7 +26,7 @@ export interface BackgroundSource {
 }
 
 /** The sources a room's list of what is under way reads, in no order of their own: the list stands oldest first. */
-const SOURCES: readonly BackgroundSource[] = [toolHostCalls, backgroundWork, roomJobsSource];
+const SOURCES: readonly BackgroundSource[] = [toolHostCalls, backgroundWork];
 
 /** One line with the source that listed it, which answers every act on it. */
 export interface BackgroundLine {

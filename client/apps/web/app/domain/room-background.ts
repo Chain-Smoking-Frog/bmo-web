@@ -2,8 +2,6 @@ import { inject, provide, ref, type InjectionKey, type Ref } from "vue";
 
 import { toUnixSeconds } from "bmo-ui/app/domain/time";
 
-import { jobWaitSaying, jobWaits } from "#shared/job-wait";
-
 import type { BackgroundCall, BackgroundStopped } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
@@ -24,8 +22,8 @@ export function useBackgroundClock(): Readonly<Ref<number>> {
   return inject(BACKGROUND_CLOCK, () => ref(toUnixSeconds(Date.now())), true);
 }
 
-/** What a line is, in a person's words: a watch, a reminder, a subagent, a shell command, a job, or the tool's or the
- * kind's own name. */
+/** What a line is, in a person's words: a watch, a reminder, a subagent, a shell command, or the tool's or the kind's
+ * own name. */
 export function kindWord(call: Pick<BackgroundCall, "kind" | "tool">, t: Translate): string {
   switch (call.kind) {
     case "watch":
@@ -36,41 +34,14 @@ export function kindWord(call: Pick<BackgroundCall, "kind" | "tool">, t: Transla
       return t("room.label.background_subagent");
     case "shell":
       return t("room.label.background_shell");
-    case "job":
-      return t("room.label.background_job");
     case "call":
       return call.tool;
   }
 }
 
-/** The sentence a line's state takes, its time the figure in it. A job that waits on something says how long the wait
- * has stood and nothing more: its still mark and the wait's own words under its head say what it waits on. */
-export function stateKey(call: Pick<BackgroundCall, "status" | "waiting">): string {
-  if (jobWaits(call.waiting)) return "room.message.background_waiting";
-
-  switch (call.status) {
-    case "starting":
-      return "room.message.background_starting";
-    case "reviewing":
-      return "room.message.background_reviewing";
-    case "running":
-      return "room.message.background_running";
-  }
-}
-
-/** How long a line has stood at the clock's second, in whole seconds, never below nought. A job that waits has stood
- * since its wait began, where the agency holds that moment, rather than since it started. */
-export function elapsedSeconds(call: Pick<BackgroundCall, "startedAt" | "waiting">, now: number): number {
-  const since = call.waiting?.since ?? null;
-  const from = since === null ? toUnixSeconds(call.startedAt) : Math.floor(since / 1000);
-
-  return Math.max(0, Math.floor(now - from));
-}
-
-/** What a job's wait says on its line, in the same words an agent's row says it: the kind's word and the one thing it
- * names; null for a line that waits on nothing. */
-export function waitWords(call: Pick<BackgroundCall, "waiting">, t: Translate): string | null {
-  return jobWaitSaying(t, call.waiting);
+/** How long a line has stood at the clock's second, in whole seconds, never below nought. */
+export function elapsedSeconds(call: Pick<BackgroundCall, "startedAt">, now: number): number {
+  return Math.max(0, Math.floor(now - toUnixSeconds(call.startedAt)));
 }
 
 /** The words a line's stop takes: release for a watch, stop for everything else — the button, the question and what
@@ -82,10 +53,8 @@ export function stopWords(call: Pick<BackgroundCall, "kind">): { action: string;
 }
 
 /** A line named in one row of words, as the question and the notice name it: what it is and its note. */
-export function lineName(call: Pick<BackgroundCall, "kind" | "tool" | "note" | "item">, t: Translate): string {
-  const note = call.item !== null ? `#${call.item.id}${call.item.title === null ? "" : ` ${call.item.title}`}` : call.note;
-
-  return note === null || note === call.tool ? kindWord(call, t) : `${kindWord(call, t)} · ${note}`;
+export function lineName(call: Pick<BackgroundCall, "kind" | "tool" | "note">, t: Translate): string {
+  return call.note === null || call.note === call.tool ? kindWord(call, t) : `${kindWord(call, t)} · ${call.note}`;
 }
 
 /** The question a stop asks first: the line it ends, and, where the stop ends the supervisor's program, that it ends
@@ -110,7 +79,7 @@ export function stoppedNotice(call: BackgroundCall, stopped: BackgroundStopped, 
 
   return {
     title: t(stopWords(call).done),
-    description: others.length === 0 ? null : t("room.message.background_ended_with", { names: others.map((one) => lineName({ ...one, item: null }, t)).join(", ") })
+    description: others.length === 0 ? null : t("room.message.background_ended_with", { names: others.map((one) => lineName(one, t)).join(", ") })
   };
 }
 

@@ -14,10 +14,10 @@ testerAdministers();
 
 // What is under way for a room (docs/web.md, the room screen's list of what is under way): the tool host's running
 // asynchronous calls whose wake is for the room, read on its console face in the reader's own key and role, each a watch, a
-// reminder or another call; the background work a supervisor's program still runs for the room, each a subagent, a
-// shell command or another kind by its name; and the jobs the room launched that are under way. The administrator and
-// whoever governs the room read it and act on it, each act reaching only a line the room's list holds, through the
-// verb of the unit that listed it.
+// reminder or another call; and the background work a supervisor's program still runs for the room, each a subagent, a
+// shell command or another kind by its name. A job the room launched is no line of it. The administrator and whoever
+// governs the room read it and act on it, each act reaching only a line the room's list holds, through the verb of the
+// unit that listed it.
 
 const globals: Record<string, unknown> = globalThis;
 
@@ -67,11 +67,6 @@ const WORK = [
 // A task of the same supervisor in another room, which its program's end takes with it.
 const ELSEWHERE = { task: "x9", kind: "subagent", description: "Index the archive", command: null, roomId: -8, agentName: "agent-a", runName: null, launchedAt: 900, status: "running" };
 
-const JOBS = [
-  { id: 31, itemId: 401, state: "running", agentName: "agent-b", startedAt: 500, jobWaiting: { for: "road", since: 900_000, resting: null, seat: null, checkout: null, service: null, question: null, parked: null, waits: [] } },
-  { id: 32, itemId: 402, state: "reviewing", agentName: "agent-c", startedAt: 3500 }
-];
-
 let agencyReachable = true;
 // Whether the subagent's record cannot be reached.
 let unwritten = false;
@@ -85,24 +80,9 @@ const agencyUnit = standIn("AGENCY", (one) => {
   if (one.path.startsWith("/background-work/a1/lines?")) return unwritten ? answer({ code: "no-output", error: "nothing to read" }, 404) : answer({ items: [RECORD], hasMore: true });
   if (one.path.startsWith("/background-work/a1/output?")) return answer({ task: "a1", kind: "subagent", lines: ["one", "two"], more: !one.path.endsWith("all=true"), running: true });
   if (one.path.startsWith("/background-work/b2/output?")) return answer({ code: "no-output", error: "nothing written" }, 404);
-  if (one.method === "GET" && one.path.startsWith("/jobs?")) return answer({ items: JOBS, more: false });
-  if (one.method === "PATCH" && one.path === "/jobs/31") return answer({ ...JOBS[0], state: "stopped" });
 
   return answer({ code: "not-found", error: "no route" }, 404);
 });
-
-// The items the jobs work on: one filed by the leader's own supervisor, one by somebody else's.
-const jobUnit = standIn("JOB", (one) =>
-  one.path.startsWith("/items?")
-    ? answer({
-        items: [
-          { id: 401, title: "Mend the build", labels: { account: String(LEADER) } },
-          { id: 402, title: "Someone else's item", labels: { account: "99" } }
-        ],
-        more: false
-      })
-    : answer({ code: "not-found", error: "no route" }, 404)
-);
 
 // The rooms the reader reads, their own private room among them; which rooms those are is the room reach's own test.
 const READ = [ROOM, -5];
@@ -128,32 +108,25 @@ async function asMember<T>(account: number, handler: (event: RouteEvent) => Prom
 }
 
 describe("what is under way for a room", () => {
-  test("lists the room's calls, background work and jobs oldest first, each by its kind", async () => {
+  test("lists the room's calls and background work oldest first, each by its kind, and asks for no job", async () => {
     pocket.asked.length = 0;
 
     const calls = (await asked(list, { params: params() })).answer?.calls ?? [];
 
     expect(calls.map((call) => [call.id, call.kind])).toEqual([
-      ["job:31", "job"],
       ["early", "reminder"],
       ["background-work:a1", "subagent"],
       ["plain", "call"],
       ["background-work:b2", "shell"],
-      ["late", "watch"],
-      ["job:32", "job"]
+      ["late", "watch"]
     ]);
-    expect(calls[1]?.until).toBe(61_000);
-    expect(calls[5]?.everySeconds).toBe(900);
-    expect(calls[5]?.note).toBe("the fetch ended");
-    expect(calls[2]).toMatchObject({ note: "Fetch the model files", agent: "agent-a", startedAt: 1500, stop: "program", output: true });
-    expect(calls[4]).toMatchObject({ stop: "alone", output: true });
-    expect(calls[0]).toMatchObject({ status: "running", agent: "agent-b", stop: "alone", output: false, item: { id: 401, title: "Mend the build" } });
-    expect(calls[6]).toMatchObject({ status: "reviewing", item: { id: 402, title: "Someone else's item" } });
-    // A job carries what it waits on as the agency answered it beside the job; every other line waits on nothing.
-    expect(calls[0]?.waiting).toMatchObject({ for: "road", since: 900_000 });
-    expect(calls.filter((call) => call.id !== "job:31").every((call) => call.waiting === null)).toBe(true);
+    expect(calls[0]?.until).toBe(61_000);
+    expect(calls[4]?.everySeconds).toBe(900);
+    expect(calls[4]?.note).toBe("the fetch ended");
+    expect(calls[1]).toMatchObject({ note: "Fetch the model files", agent: "agent-a", startedAt: 1500, stop: "program", output: true });
+    expect(calls[3]).toMatchObject({ stop: "alone", output: true });
     expect(agencyUnit.asked.some((one) => one.path === `/background-work?roomId=${ROOM}`)).toBe(true);
-    expect(agencyUnit.asked.some((one) => one.path.startsWith("/jobs?") && one.path.includes(`roomId=${ROOM}`) && one.path.includes("running=true"))).toBe(true);
+    expect(agencyUnit.asked.filter((one) => one.path.startsWith("/jobs"))).toEqual([]);
     expect(pocket.asked[0]?.path).toBe("/uses?state=running");
     expect([pocket.asked[0]?.headers?.["owner-key"], pocket.asked[0]?.headers?.["owner-role"]]).toEqual(["1", "administrator"]);
   });
@@ -186,7 +159,7 @@ describe("what is under way for a room", () => {
     reachable = false;
 
     try {
-      expect((await asked(list, { params: params() })).answer?.calls.map((call) => call.kind)).toEqual(["job", "subagent", "shell", "job"]);
+      expect((await asked(list, { params: params() })).answer?.calls.map((call) => call.kind)).toEqual(["subagent", "shell"]);
       agencyReachable = false;
       expect((await asked(list, { params: params() })).answer).toEqual({ calls: [] });
     } finally {
@@ -214,12 +187,10 @@ describe("who reads it and acts on it", () => {
     expect(agencyUnit.asked).toEqual([]);
   });
 
-  test("lets the room's leader read it, a job's item standing only where the leader may open it", async () => {
+  test("lets the room's leader read it", async () => {
     const calls = (await asMember(LEADER, list, { params: params() })).answer?.calls ?? [];
 
-    expect(calls.find((call) => call.id === "job:31")?.item).toEqual({ id: 401, title: "Mend the build" });
-    expect(calls.find((call) => call.id === "job:32")?.item).toBeNull();
-    expect(jobUnit.asked.some((one) => one.path.startsWith("/items?"))).toBe(true);
+    expect(calls.map((call) => call.id)).toContain("early");
   });
 
   test("lets the room's leader stop a line", async () => {
@@ -237,7 +208,7 @@ describe("a line's stop", () => {
     pocket.asked.length = 0;
     agencyUnit.asked.length = 0;
 
-    for (const id of ["other-room", "background-work:x9", "job:99"]) {
+    for (const id of ["other-room", "background-work:x9"]) {
       expect((await asked(stop, { params: params(id) })).status).toBe(404);
     }
 
@@ -292,13 +263,6 @@ describe("a line's stop", () => {
     expect(refused.status).toBe(409);
     expect(refused.message).toBe(wording("room.error.background_run_working"));
   });
-
-  test("stops a job by its state on the agency", async () => {
-    const stopped = await asked(stop, { params: params("job:31") });
-
-    expect(stopped.answer?.ended.map((one) => one.id)).toEqual(["job:31"]);
-    expect(agencyUnit.asked.at(-1)).toMatchObject({ method: "PATCH", path: "/jobs/31", body: { state: "stopped" } });
-  });
 });
 
 describe("a line's output", () => {
@@ -315,7 +279,6 @@ describe("a line's output", () => {
 
   test("is refused for a line that keeps no output", async () => {
     expect((await asked(output, { params: params("early") })).status).toBe(404);
-    expect((await asked(output, { params: params("job:31") })).status).toBe(404);
   });
 });
 

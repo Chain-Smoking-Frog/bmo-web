@@ -90,8 +90,7 @@ export function jobWaitWords(t: Translate, waiting: JobWait | null | undefined):
 }
 
 /** The wait in one short line, as a screen with room for a line alone says it beside what else it shows (an agent's
- * row, a room's list of what is under way): the kind's word and the one thing it names, null where it waits on
- * nothing. */
+ * row): the kind's word and the one thing it names, null where it waits on nothing. */
 export function jobWaitSaying(t: Translate, waiting: JobWait | null | undefined): string | null {
   const wait = jobWaitWords(t, waiting);
 

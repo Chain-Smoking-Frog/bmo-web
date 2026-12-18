@@ -3073,31 +3073,24 @@ export interface RoomProvidersView {
 
 // One thing under way for a room (docs/web.md, the room screen's list of what is under way): an asynchronous call the tool host keeps running with its
 // wake for the room — a watch with how often its check runs, a reminder with the moment it waits for, or any other call
-// by its tool's name — background work a supervisor's program still runs for the room, a subagent, a shell command, or
-// any other kind by the name the program gives it as its `tool`; or a job the room launched that is still under way.
-// Its id is unique within its source and names it to the room's acts. It carries the note it was set or launched with,
-// the agent it wakes or runs on, when it started, in epoch milliseconds, how it stands, and what may be done to it.
+// by its tool's name — or background work a supervisor's program still runs for the room, a subagent, a shell command,
+// or any other kind by the name the program gives it as its `tool`. Its id is unique within its source and names it to
+// the room's acts. It carries the note it was set or launched with, the agent it wakes or runs on, when it started, in
+// epoch milliseconds, and what may be done to it.
 export interface BackgroundCall {
   id: string;
-  kind: "watch" | "reminder" | "call" | "subagent" | "shell" | "job";
+  kind: "watch" | "reminder" | "call" | "subagent" | "shell";
   tool: string;
   note: string | null;
   everySeconds: number | null;
   until: number | null;
   agent: string | null;
   startedAt: number;
-  // Running for a call and background work; a job's own state while it is under way.
-  status: "running" | "starting" | "reviewing";
   // Whether it may be stopped, and what a stop ends: the line alone, or the supervisor's program with every background
   // task of that supervisor, in every room; null where nothing stops it from here.
   stop: "alone" | "program" | null;
   // Whether what it wrote may be read.
   output: boolean;
-  // The item a job works on, where the reader may open it on the TODO panel; its title where it could be read.
-  item: { id: number; title: string | null } | null;
-  // What a job under way waits on, as the agency answers it beside the job (`#shared/job-wait`), and null while it works
-  // and for every line that is not a job.
-  waiting: JobWait | null;
 }
 
 export interface BackgroundView {

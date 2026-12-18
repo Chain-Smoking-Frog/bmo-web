@@ -89,11 +89,8 @@ export function backgroundCall(call: unknown, room: number, ownersChat: number |
     until: until === null || Number.isNaN(until) ? null : until,
     agent: text(field(call, "agent")),
     startedAt,
-    status: "running",
     stop: "alone",
-    output: false,
-    item: null,
-    waiting: null
+    output: false
   };
 }
 

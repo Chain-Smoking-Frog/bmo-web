@@ -90,8 +90,8 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
     await route.fulfill({
       json: {
         calls: [
-          { id: "background-work:a1", kind: "subagent", tool: "subagent", note: DESCRIPTION, everySeconds: null, until: null, agent: "agent-a", startedAt: launchedAt, status: "running", stop: "program", output: true, item: null },
-          { id: "background-work:b2", kind: "shell", tool: "shell", note: COMMAND, everySeconds: null, until: null, agent: "agent-a", startedAt: launchedAt + 60_000, status: "running", stop: "alone", output: true, item: null }
+          { id: "background-work:a1", kind: "subagent", tool: "subagent", note: DESCRIPTION, everySeconds: null, until: null, agent: "agent-a", startedAt: launchedAt, stop: "program", output: true },
+          { id: "background-work:b2", kind: "shell", tool: "shell", note: COMMAND, everySeconds: null, until: null, agent: "agent-a", startedAt: launchedAt + 60_000, stop: "alone", output: true }
         ].filter((call) => !ended.has(call.id.replace("background-work:", "")))
       }
     });
@@ -132,7 +132,7 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
 
 // The list opened, from its own button on a wide screen and from the room's menu on a phone; a press made before the
 // page's handlers land is lost, so it is opened again a bounded number of times.
-async function openList(page: Page, phone: boolean, count = 2): Promise<void> {
+async function openList(page: Page, phone: boolean): Promise<void> {
   const opener = phone ? page.locator("[data-title-bar] [data-room-menu]") : page.locator("[data-room-background]");
   const line = page.locator("[data-room-background-list] li");
 
@@ -141,7 +141,7 @@ async function openList(page: Page, phone: boolean, count = 2): Promise<void> {
   for (let tries = 0; tries < 3 && !(await line.first().isVisible()); tries += 1) {
     if (tries > 0) await page.keyboard.press("Escape");
     await opener.click().catch(() => undefined);
-    if (phone) await page.getByRole("menuitem", { name: wording("room.label.background_count", { n: String(count) }), exact: true }).click({ timeout: 10_000 }).catch(() => undefined);
+    if (phone) await page.getByRole("menuitem", { name: wording("room.label.background_count", { n: "2" }), exact: true }).click({ timeout: 10_000 }).catch(() => undefined);
     await line.first().waitFor({ timeout: 5_000 }).catch(() => undefined);
   }
 
@@ -232,25 +232,14 @@ describe.skipIf(!origin || !touchReady())("a supervisor's background work in the
 
   // The acts a line offers, driven: a shell's output opens on its last lines and reads the whole log in their place, a
   // subagent's stop asks first, saying that the supervisor's program ends with it, and goes through only once asked
-  // through, and a job's link opens its item on the TODO panel. On a phone the output opens as a drawer that Back closes.
+  // through. On a phone the output opens as a drawer that Back closes.
   for (const viewport of WIDTHS) {
-    test(`acts on its lines: reads a shell's output, stops a subagent once asked, opens a job's item, ${viewport.width}px wide`, async () => {
+    test(`acts on its lines: reads a shell's output, stops a subagent once asked, ${viewport.width}px wide`, async () => {
       const room = await open(viewport, "light");
       const asked = { output: [] as string[], stops: [] as string[] };
 
-      // Registered after the room's own routes, so these answer first: a job joins the list, and the output and the
-      // stop answer as the console's server would.
-      await room.context.route(new RegExp(`/api/rooms/${CHAT}/background$`), (route) =>
-        route.fulfill({
-          json: {
-            calls: [
-              { id: "background-work:a1", kind: "subagent", tool: "subagent", note: DESCRIPTION, everySeconds: null, until: null, agent: "agent-a", startedAt: room.launchedAt, status: "running", stop: "program", output: true, item: null },
-              { id: "background-work:b2", kind: "shell", tool: "shell", note: COMMAND, everySeconds: null, until: null, agent: "agent-a", startedAt: room.launchedAt + 60_000, status: "running", stop: "alone", output: true, item: null },
-              { id: "job:7", kind: "job", tool: "job", note: null, everySeconds: null, until: null, agent: "worker-a", startedAt: room.launchedAt + 120_000, status: "running", stop: "alone", output: false, item: { id: 77, title: "Check the archive" } }
-            ]
-          }
-        })
-      );
+      // Registered after the room's own routes, so these answer first: the output and the stop answer as the console's
+      // server would.
       await room.context.route(new RegExp(`/api/rooms/${CHAT}/background/[^/]+/output`), (route) => {
         const all = new URL(route.request().url()).searchParams.has("all");
 
@@ -266,20 +255,12 @@ describe.skipIf(!origin || !touchReady())("a supervisor's background work in the
       const line = page.locator("[data-room-background-list] li");
       // The list opened again where an act closed it.
       const reopen = async (): Promise<void> => {
-        if (!(await line.first().isVisible())) await openList(page, viewport.phone, 3);
+        if (!(await line.first().isVisible())) await openList(page, viewport.phone);
       };
 
       try {
         await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
-        await openList(page, viewport.phone, 3);
-        await line.nth(2).waitFor({ timeout: 5_000 });
-
-        // A job stands its item and offers its link and its stop, and no output.
-        expect(await line.nth(2).locator("[data-background-item]").innerText()).toBe("#77 Check the archive");
-        expect(await line.nth(2).locator("[data-background-acts] [aria-label]").evaluateAll((acts) => acts.map((act) => act.getAttribute("aria-label")))).toEqual([
-          wording("room.action.background_item"),
-          wording("room.action.background_stop")
-        ]);
+        await openList(page, viewport.phone);
 
         // The shell's output: its last lines first, said as the last of more, then the whole log in their place.
         await line.nth(1).locator("[data-background-output]").click();
@@ -319,11 +300,6 @@ describe.skipIf(!origin || !touchReady())("a supervisor's background work in the
         await question.getByRole("button", { name: wording("room.action.background_stop"), exact: true }).click();
         await page.getByText(wording("room.message.background_ended_with", { names: `${wording("room.label.background_shell")} · ${COMMAND}` }), { exact: false }).waitFor({ timeout: 10_000 });
         expect(asked.stops).toEqual(["background-work:a1"]);
-
-        // The job's link opens its item on the TODO panel.
-        await reopen();
-        await line.nth(2).locator("[data-background-open-item]").click();
-        await page.waitForURL((url) => url.searchParams.get("todo") === "77", { timeout: 10_000 });
       } finally {
         await room.context.close();
       }
@@ -411,98 +387,6 @@ describe.skipIf(!origin || !touchReady())("a subagent's log", () => {
         if (viewport.phone) await page.goBack();
         else await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
-      } finally {
-        await room.context.close();
-      }
-    }, 120_000);
-  }
-});
-
-// A job of the room that waits on something, beside one at work: the waiting one stands a still pending mark where
-// the working one turns its own, how long the wait has stood counted from when it began, and the wait's own words
-// under its head, inside the list's width; and the agency's word that the job changed takes the wait away with no
-// reload (docs/web.md, the room screen's list of what is under way).
-describe.skipIf(!origin || !touchReady())("a job of the room that waits on something", () => {
-  for (const viewport of WIDTHS) {
-    test(`says what it waits for and since when, apart from a job at work, and lets it go as the job changes, ${viewport.width}px wide`, async () => {
-      const room = await open(viewport, "light");
-      // The job started long ago; its wait for a seat began two and a half minutes ago.
-      const waitedFrom = Date.now() - 150_000;
-      let waits = true;
-      let reads = 0;
-
-      await room.context.route(new RegExp(`/api/rooms/${CHAT}/background$`), (route) => {
-        reads += 1;
-
-        return route.fulfill({
-          json: {
-            calls: [
-              {
-                id: "job:9", kind: "job", tool: "job", note: null, everySeconds: null, until: null, agent: "worker-a", startedAt: room.launchedAt, status: "running", stop: "alone", output: false,
-                item: { id: 51, title: "Waiting item" },
-                waiting: waits ? { for: "seat", since: waitedFrom, resting: null, seat: "worker-03", checkout: null, service: null, question: null, parked: null, waits: [] } : null
-              },
-              { id: "job:10", kind: "job", tool: "job", note: null, everySeconds: null, until: null, agent: "worker-b", startedAt: room.launchedAt, status: "running", stop: "alone", output: false, item: { id: 52, title: "Working item" }, waiting: null }
-            ]
-          }
-        });
-      });
-
-      try {
-        const page = await room.context.newPage();
-
-        await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
-        await openList(page, viewport.phone);
-
-        const waiting = page.locator('[data-room-background-list] li[data-background-kind="job"]').filter({ hasText: "Waiting item" });
-        const working = page.locator('[data-room-background-list] li[data-background-kind="job"]').filter({ hasText: "Working item" });
-        const words = waiting.locator("[data-background-wait]");
-
-        await words.waitFor({ timeout: 15_000 });
-
-        // The wait's words, the kind's and the seat it names, as an agent's row says them.
-        expect((await words.innerText()).trim()).toBe(`${wording("todo.label.job_wait_seat")} · worker-03`);
-        expect(await working.locator("[data-background-wait]").count()).toBe(0);
-
-        // Told apart by their marks: the waiting one's stands still on a glyph of its own, the working one's turns.
-        const markOf = (line: typeof waiting, selector: string) =>
-          line.locator(selector).first().evaluate((one) => {
-            const style = getComputedStyle(one);
-
-            return { glyph: style.maskImage || style.webkitMaskImage, spins: style.animationName !== "none" };
-          });
-        const still = await markOf(waiting, "[data-background-wait-mark]");
-        const turning = await markOf(working, ".animate-spin");
-
-        expect(still.glyph).not.toBe("none");
-        expect(still.glyph).not.toBe(turning.glyph);
-        expect(still.spins).toBe(false);
-
-        // How long it has stood is the wait's, a few minutes, where the job at work beside it says its own days.
-        const stood = await waiting.locator("[data-background-state]").innerText();
-        const ran = await working.locator("[data-background-state]").innerText();
-
-        expect(stood).not.toBe(ran);
-        expect(Number(/\d+/.exec(stood)?.[0])).toBeLessThanOrEqual(3);
-
-        // The words wrap inside the line, and the line inside the list: nothing runs past what a finger reaches.
-        const listBox = (await page.locator("[data-room-background-list]").boundingBox())!;
-        const wordsBox = (await words.boundingBox())!;
-
-        expect(wordsBox.x + wordsBox.width).toBeLessThanOrEqual(listBox.x + listBox.width + 1);
-        expect(wordsBox.x).toBeGreaterThanOrEqual(listBox.x - 1);
-
-        // The agency's word that the job changed reads the list again at once, and the wait leaves its line.
-        const before = reads;
-
-        waits = false;
-        await page.evaluate(
-          ({ chatId }) => window.playAgency({ id: 11, kind: "job.changed", at: Date.now(), data: { id: 9, itemId: 51, roomId: chatId, state: "running", startedAt: Date.now() - 600_000 } }),
-          { chatId: CHAT }
-        );
-        await words.waitFor({ state: "detached", timeout: 15_000 });
-        expect(reads).toBeGreaterThan(before);
-        expect(await waiting.locator(".animate-spin").count()).toBe(1);
       } finally {
         await room.context.close();
       }

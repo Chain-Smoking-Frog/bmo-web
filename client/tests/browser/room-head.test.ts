@@ -80,7 +80,7 @@ async function open(viewport: { width: number; height: number; phone: boolean },
     route.fulfill({
       json: {
         calls: [
-          { id: "call-a", kind: "reminder", tool: "bmo/remind", note: NOTE, everySeconds: null, until: Date.now() + 3_600_000, agent: "agent-a", startedAt: Date.now() - 60_000, status: "running", stop: "alone", output: false, item: null }
+          { id: "call-a", kind: "reminder", tool: "bmo/remind", note: NOTE, everySeconds: null, until: Date.now() + 3_600_000, agent: "agent-a", startedAt: Date.now() - 60_000, stop: "alone", output: false }
         ]
       }
     })
