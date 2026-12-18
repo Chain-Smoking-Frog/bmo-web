@@ -139,9 +139,26 @@ function region(page: Page): Locator {
   return page.locator("[data-roster-person-region], [data-roster-person-sheet] > div");
 }
 
-// One of this file's people found by the list's search and chosen.
+// One of this file's people found by the list's search and chosen. Where the head's row leaves the
+// search no room for a box it stands as the layer's search button; a press drops the field open, which
+// takes the focus for typing, and the field is closed again before the row is reached.
 async function find(page: Page, user: string, words = "person-tabs-"): Promise<void> {
-  await page.locator("[data-roster-search]").locator("xpath=descendant-or-self::input").fill(words);
+  const field = page.locator("[data-roster-search]").locator("xpath=descendant-or-self::input");
+  let opened = false;
+
+  if ((await field.count()) === 0) {
+    const searchName = wording("common.aria.search_named", { name: wording("roster.label.tab") });
+
+    await page.locator(`[data-roster-head] button[aria-label="${searchName}"]`).click();
+    await field.waitFor({ timeout: 20_000 });
+    opened = true;
+  }
+
+  await field.fill(words);
+
+  if (opened) {
+    await page.keyboard.press("Escape");
+  }
 
   const row = page.locator(`[data-roster-row="${user}"]`);
 

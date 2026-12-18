@@ -4725,6 +4725,7 @@ documents:
     kind: 종류
     language_en: 영어
     language_ko: 한국어
+    name: 문서
     other_candidates: 다른 후보
     root_agents: 에이전트 지시문
     root_rules: 룰북

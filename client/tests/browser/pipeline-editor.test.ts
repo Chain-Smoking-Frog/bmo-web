@@ -44,16 +44,20 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-interface Phone {
+interface Session {
   context: BrowserContext;
   page: Page;
-  finger: Finger;
   saved: PipelineDefinition[];
 }
 
-// `refuse` is what the first save is answered with: the node the agency's sentence names.
-async function phone(refuse: string | null): Promise<Phone> {
-  const context = await browser!.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+interface Phone extends Session {
+  finger: Finger;
+}
+
+// A signed-in context at the given viewport with the pipeline routes answered in the page. `refuse` is
+// what the first save is answered with: the node the agency's sentence names.
+async function session(viewport: { width: number; height: number }, touch: boolean, refuse: string | null): Promise<Session> {
+  const context = await browser!.newContext({ viewport, isMobile: touch, hasTouch: touch, reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
   const saved: PipelineDefinition[] = [];
   let refused = refuse === null;
@@ -86,7 +90,13 @@ async function phone(refuse: string | null): Promise<Phone> {
 
   const page = await context.newPage();
 
-  return { context, page, finger: await fingerOn(page), saved };
+  return { context, page, saved };
+}
+
+async function phone(refuse: string | null): Promise<Phone> {
+  const { context, page, saved } = await session({ width: 360, height: 780 }, true, refuse);
+
+  return { context, page, saved, finger: await fingerOn(page) };
 }
 
 async function middle(target: Locator): Promise<TouchPoint> {
@@ -225,6 +235,37 @@ describe.skipIf(!origin || !touchReady())("a pipeline's node graph on a phone", 
       await page.getByRole("dialog").locator("[data-node-delete]").tap();
       await page.locator("[data-pipeline-refusal]").waitFor({ state: "hidden", timeout: 10_000 });
       expect(await page.locator("[data-pipeline-node][data-fault]").count()).toBe(0);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+});
+
+describe.skipIf(!origin || !touchReady())("the pipeline list's search on a desk", () => {
+  test("stands as a button where the list's column leaves no room for a box, and drops the field open when pressed", async () => {
+    const { context, page } = await session({ width: 1280, height: 800 }, false, null);
+
+    try {
+      await page.goto(`${origin}/pipelines`, { waitUntil: "load" });
+      await page.locator("[data-choice-sidebar-list]").first().waitFor({ timeout: 60_000 });
+
+      const searchName = wording("common.aria.search_named", { name: wording("pipelines.title.list") });
+      const button = page.locator(`[data-choice-sidebar-list] button[aria-label="${searchName}"]`);
+
+      // The list's column is narrower than a search box needs, so the search stands as the layer's button.
+      await button.waitFor({ timeout: 20_000 });
+      expect(await page.locator("[data-choice-sidebar-list] input").count()).toBe(0);
+
+      await button.click();
+
+      // The field drops open below the button and takes the focus, at a comfortable width.
+      await page.waitForFunction((name: string) => document.activeElement?.getAttribute("aria-label") === name, searchName, { timeout: 20_000 });
+      const box = await page.locator("[data-choice-sidebar-search]").boundingBox();
+
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThanOrEqual(240);
+
+      await page.keyboard.press("Escape");
     } finally {
       await context.close();
     }

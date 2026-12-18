@@ -28,17 +28,29 @@
         :aria-label="$t('monitor_logs.label.level')"
         @update:model-value="setLevel"
       />
-      <UInput
-        :model-value="words"
-        class="w-48"
-        size="sm"
-        color="neutral"
-        variant="subtle"
-        icon="i-material-symbols-search"
-        :placeholder="$t('monitor_logs.label.search')"
-        :aria-label="$t('monitor_logs.label.search')"
-        @update:model-value="setWords"
-      />
+      <!-- The search shares the tab row with the two choices; where the row leaves it less than a box
+           needs it stands as the layer's search button, which drops the field at a comfortable width. -->
+      <div ref="searchPlace" class="w-48">
+        <SearchButton
+          v-if="folded"
+          :model-value="words"
+          size="sm"
+          :label="$t('monitor_logs.aria.list')"
+          @update:model-value="setWords"
+        />
+        <UInput
+          v-else
+          :model-value="words"
+          class="w-full"
+          size="sm"
+          color="neutral"
+          variant="subtle"
+          icon="i-material-symbols-search"
+          :placeholder="$t('monitor_logs.label.search')"
+          :aria-label="$t('monitor_logs.label.search')"
+          @update:model-value="setWords"
+        />
+      </div>
     </div>
 
     <UPopover :content="{ align: 'end' }" :ui="{ content: 'flex w-64 flex-col gap-2 p-3' }">
@@ -95,12 +107,15 @@
 
 <script setup lang="ts">
 import { ALL_CHOICE, levelChoices, setFilterCount, sourceChoices, sourceFilter, sourceValue, useMonitorLogFilter } from "~/domain/monitor-logs";
+import { useSearchFolds } from "bmo-ui/app/domain/search-fold";
 import { isLogLevel, MONITOR_LOG_SOURCES_URL } from "#shared/monitor-logs";
 
 import type { LogSources } from "#shared/monitor-logs";
 
 const { t } = useI18n();
 const { filter, change } = useMonitorLogFilter();
+const searchPlace = useTemplateRef<HTMLElement>("searchPlace");
+const folded = useSearchFolds(() => searchPlace.value);
 
 // The categories and the servers' units are read once the tab stands; until they come, every category and the
 // servers' category stand alone.

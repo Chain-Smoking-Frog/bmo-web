@@ -65,6 +65,12 @@ describe("the page", () => {
     expect(tree).toContain(':text="(item as DocumentTreeItem).unread"');
   });
 
+  test("folds its search to the layer's button where the list's column leaves no room for a box", () => {
+    expect(tree).toContain("<SearchButton");
+    expect(tree).toContain("useSearchFolds(() => searchPlace.value)");
+    expect(tree).toContain('v-if="folded"');
+  });
+
   test("does not offer the split on a narrow screen", () => {
     expect(page).toContain('narrow.value && chosenView.value === "split" ? "rendered"');
     expect(pane).toContain('!props.narrow || one.value !== "split"');

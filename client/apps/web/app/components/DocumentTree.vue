@@ -6,22 +6,34 @@
     <!-- The search takes the panel's padding; the tree below reaches the panel's edges and lines its
          rows up with the search's text by its own padding. -->
     <div class="flex shrink-0 flex-col gap-2 p-3">
-    <UInput
-      v-model="query"
-      size="sm"
-      icon="i-material-symbols-search"
-      :loading="searching"
-      :placeholder="$t('common.action.find')"
-      :aria-label="$t('documents.placeholder.find')"
-      class="w-full"
-      :ui="{ trailing: 'pe-1' }"
-    >
-      <template v-if="query !== ''" #trailing>
-        <UTooltip :text="$t('common.action.clear_search')">
-          <UButton size="sm" color="neutral" variant="link" icon="i-material-symbols-close" :aria-label="$t('common.action.clear_search')" @click="query = ''" />
-        </UTooltip>
-      </template>
-    </UInput>
+    <!-- The panel can be dragged narrower than a box needs; where it is, the search stands as the
+         layer's search button, which drops the field at a comfortable width. -->
+    <div ref="searchPlace">
+      <SearchButton
+        v-if="folded"
+        v-model="query"
+        size="sm"
+        :label="$t('documents.label.name')"
+        :loading="searching"
+      />
+      <UInput
+        v-else
+        v-model="query"
+        size="sm"
+        icon="i-material-symbols-search"
+        :loading="searching"
+        :placeholder="$t('common.action.find')"
+        :aria-label="$t('documents.placeholder.find')"
+        class="w-full"
+        :ui="{ trailing: 'pe-1' }"
+      >
+        <template v-if="query !== ''" #trailing>
+          <UTooltip :text="$t('common.action.clear_search')">
+            <UButton size="sm" color="neutral" variant="link" icon="i-material-symbols-close" :aria-label="$t('common.action.clear_search')" @click="query = ''" />
+          </UTooltip>
+        </template>
+      </UInput>
+    </div>
 
     <p v-if="searchFailure !== ''" class="text-sm text-error" role="alert">{{ searchFailure }}</p>
     <EmptyState v-else-if="matches !== null && tree.length === 0" role="status" :text="$t('documents.status.no_documents_found')" />
@@ -92,6 +104,7 @@
 import { branchesOf, branchValues, documentKey, documentTree } from "~/domain/documents";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { folderIcon } from "bmo-ui/app/domain/file-icons";
+import { useSearchFolds } from "bmo-ui/app/domain/search-fold";
 import { countText } from "~/domain/numbers";
 
 import type { DocumentTreeItem } from "~/domain/documents";
@@ -110,6 +123,8 @@ const props = defineProps<Props>();
 const emit = defineEmits<{ open: [target: { root: string; path: string; line: number | null }] }>();
 
 const query = ref("");
+const searchPlace = useTemplateRef<HTMLElement>("searchPlace");
+const folded = useSearchFolds(() => searchPlace.value);
 const matches = ref<DocumentMatch[] | null>(null);
 // The words the standing matches were found with, which is what their marks are drawn from.
 const found = ref("");

@@ -4708,6 +4708,7 @@ documents:
     kind: Type
     language_en: English
     language_ko: Korean
+    name: documents
     other_candidates: Other candidates
     root_agents: Agent instructions
     root_rules: Rulebook

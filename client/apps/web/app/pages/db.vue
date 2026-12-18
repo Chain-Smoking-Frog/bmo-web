@@ -71,10 +71,19 @@
               />
             </div>
 
-            <div>
-              <UInput
+            <!-- The search shares the toolbar's row; where the row leaves it less than a box needs it
+                 stands as the layer's search button, which drops the field at a comfortable width. -->
+            <div ref="searchPlace" class="w-28 sm:w-56">
+              <SearchButton
+                v-if="searchFolded"
                 v-model="typed"
-                class="w-28 sm:w-56"
+                size="sm"
+                :label="table ?? $t('db.label.table')"
+              />
+              <UInput
+                v-else
+                v-model="typed"
+                class="w-full"
                 size="sm"
                 color="neutral"
                 variant="ghost"
@@ -231,6 +240,7 @@ import {
 } from "~/domain/dbview";
 import { countText } from "~/domain/numbers";
 import { useNarrow } from "bmo-ui/app/domain/screen";
+import { useSearchFolds } from "bmo-ui/app/domain/search-fold";
 import { useDbView } from "~/domain/db-settings";
 
 import type { DbPage, DbResult, DbRow, DbRowDetail, DbTable, DbValue } from "#shared/types";
@@ -265,6 +275,8 @@ const result = ref<DbResult | null>(null);
 const sort = ref<DbSort | null>(null);
 const atPage = ref(1);
 const typed = ref("");
+const searchPlace = useTemplateRef<HTMLElement>("searchPlace");
+const searchFolded = useSearchFolds(() => searchPlace.value);
 const searched = ref<string | null>(null);
 const sql = ref("");
 const reading = ref(false);

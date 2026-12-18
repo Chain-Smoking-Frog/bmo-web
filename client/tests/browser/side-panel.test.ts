@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { wordingIn } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { ClaudeAccountView, JobQuestion } from "../../apps/web/shared/types";
@@ -227,24 +228,57 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
 
         expect(await shown()).toContain("Notices");
 
-        // The TODO tab lays its search in the row of its buttons, on one centre line.
+        // The TODO tab lays its search in the row of its buttons, on one centre line: the box where the row
+        // leaves it room, the layer's search button where it does not. Pressed, the button drops the field,
+        // which takes the focus for typing.
         await page.locator('[role="tab"]:visible', { hasText: "TODO" }).last().click();
 
-        await page.waitForFunction(() => document.querySelector('[data-search-row] input') !== null, null, { timeout: 20_000 });
+        // The context reads in English, so the button's name is the English pack's.
+        const en = wordingIn("en");
+        const searchName = en("common.aria.search_named", { name: en("side.label.todo") });
 
-        const centres = await page.evaluate(() =>
+        await page.waitForFunction(
+          (name: string) =>
+            [...document.querySelectorAll("[data-search-row]")].some(
+              (row) => (row as HTMLElement).offsetParent !== null && (row.querySelector("input") !== null || row.querySelector(`button[aria-label="${name}"]`) !== null)
+            ),
+          searchName,
+          { timeout: 20_000 }
+        );
+
+        const centres = await page.evaluate((name: string) =>
           [...document.querySelectorAll("[data-search-row]")]
             .filter((row) => (row as HTMLElement).offsetParent !== null)
             .map((row) => {
-              const input = row.querySelector("input")!.getBoundingClientRect();
+              const search = row.querySelector("input") ?? row.querySelector(`button[aria-label="${name}"]`)!;
+              const input = search.getBoundingClientRect();
               const button = row.querySelector("button:last-of-type")!.getBoundingClientRect();
 
               return Math.abs((input.top + input.bottom) / 2 - (button.top + button.bottom) / 2);
-            })
+            }),
+        searchName
         );
 
         expect(centres.length).toBe(1);
         expect(centres[0]!).toBeLessThan(2);
+
+        // Where the row stands the search as a button, a press drops the field open and it takes the focus.
+        const folded = await page.evaluate((name: string) => {
+          const row = [...document.querySelectorAll("[data-search-row]")].find((r) => (r as HTMLElement).offsetParent !== null)!;
+
+          return row.querySelector("input") === null && row.querySelector(`button[aria-label="${name}"]`) !== null;
+        }, searchName);
+
+        if (folded) {
+          await page.locator(`[data-search-row] button[aria-label="${searchName}"]`).last().click();
+          await page.waitForFunction((name: string) => document.activeElement?.getAttribute("aria-label") === name, searchName, { timeout: 20_000 });
+          await page.keyboard.type("search-words");
+          expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).value)).toBe("search-words");
+
+          // The field is closed again and let go, so the panel's drawer is the only layer left standing.
+          await page.keyboard.press("Escape");
+          await page.waitForFunction((name: string) => document.querySelector(`input[aria-label="${name}"]`) === null, searchName, { timeout: 20_000 });
+        }
 
         await page.locator('[role="tab"]:visible', { hasText: "Notices" }).last().click();
 

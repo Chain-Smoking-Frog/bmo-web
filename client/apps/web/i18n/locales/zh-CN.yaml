@@ -4726,6 +4726,7 @@ documents:
     kind: 类型
     language_en: 英语
     language_ko: 韩语
+    name: 文档
     other_candidates: 其他候选
     root_agents: 智能体指令
     root_rules: 规则手册

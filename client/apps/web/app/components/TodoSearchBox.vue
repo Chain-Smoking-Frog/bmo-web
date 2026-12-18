@@ -2,8 +2,19 @@
   <!-- Looking for one row among all of them. It reaches the archive rather than the rows on the screen, so the queue
        and the requests waiting on him are searched along with every finished item, and it matches what a row shows
        as well as what the item holds. -->
-  <div :class="inline ? 'min-w-0 flex-1' : 'border-b border-default px-3 py-2'">
+  <div ref="searchPlace" :class="inline ? 'min-w-0 flex-1' : 'border-b border-default px-3 py-2'">
+    <!-- In the tab's row the box has no room of its own, so where the row leaves it less than a box needs it
+         stands as the layer's search button, which drops the field at a comfortable width. -->
+    <SearchButton
+      v-if="inline && folded"
+      v-model="text"
+      size="sm"
+      :label="$t('side.label.todo')"
+      :maxlength="TODO_SEARCH_LIMIT"
+      :loading="reading && text.trim() !== ''"
+    />
     <UInput
+      v-else
       v-model="text"
       size="sm"
       class="w-full"
@@ -35,6 +46,7 @@
 // The TODO panel's search box. What is typed stands here alone and goes to the panel as the phrase, so a keystroke
 // draws the box and nothing of the list (docs/web.md, the TODO panel's section).
 import { TODO_SEARCH_LIMIT } from "#shared/config";
+import { useSearchFolds } from "bmo-ui/app/domain/search-fold";
 
 defineProps<{
   // Whether the board is being read, which the box says while there is a phrase.
@@ -50,6 +62,9 @@ const emit = defineEmits<{
 }>();
 
 const text = ref("");
+
+const searchPlace = useTemplateRef<HTMLElement>("searchPlace");
+const folded = useSearchFolds(() => searchPlace.value);
 
 watch(text, (phrase) => emit("search", phrase));
 </script>

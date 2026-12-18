@@ -20,15 +20,28 @@
                screen so the count changing never moves it. -->
           <div class="flex shrink-0 flex-col gap-2 border-b border-default p-4" data-roster-head>
             <div class="flex min-w-0 items-center gap-2">
-              <UInput
-                v-model="words"
-                icon="i-material-symbols-search"
-                :placeholder="$t('roster.placeholder.search')"
-                :aria-label="$t('roster.placeholder.search')"
-                :loading="typing"
-                class="min-w-0 flex-1"
-                data-roster-search
-              />
+              <!-- The search shares the head's row with the count and the filters; where the row leaves it
+                   less than a box needs it stands as the layer's search button, which drops the field at a
+                   comfortable width. -->
+              <div ref="searchPlace" class="flex min-w-0 flex-1">
+                <SearchButton
+                  v-if="searchFolded"
+                  v-model="words"
+                  :label="$t('roster.label.tab')"
+                  :loading="typing"
+                  data-roster-search
+                />
+                <UInput
+                  v-else
+                  v-model="words"
+                  icon="i-material-symbols-search"
+                  :placeholder="$t('roster.placeholder.search')"
+                  :aria-label="$t('roster.placeholder.search')"
+                  :loading="typing"
+                  class="w-full"
+                  data-roster-search
+                />
+              </div>
               <UBadge v-if="total !== null" v-bind="COUNT_BADGE" color="neutral" class="shrink-0" :label="countText(total)" :aria-label="$t('roster.aria.count', { count: countText(total) })" data-roster-count />
               <UButton v-if="narrow" color="neutral" variant="outline" icon="i-material-symbols-filter-list" :label="$t('roster.action.filter')" class="shrink-0" data-roster-filter-open @click="filtersOpen = true">
                 <template v-if="filtersSet > 0" #trailing>
@@ -231,6 +244,7 @@ import { tableHeaders } from "bmo-ui/app/domain/column-widths";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useFootInView } from "bmo-ui/app/domain/foot";
 import { SCREEN_FRAME, useNarrow, useWidth } from "bmo-ui/app/domain/screen";
+import { useSearchFolds } from "bmo-ui/app/domain/search-fold";
 import { SPLIT_HANDLE } from "bmo-ui/app/domain/side-parts";
 import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 
@@ -337,6 +351,8 @@ function signInText(person: RosterPerson): string {
 const SEARCH_PAUSE_MS = 250;
 const words = ref(view.value.q);
 const typing = ref(false);
+const searchPlace = useTemplateRef<HTMLElement>("searchPlace");
+const searchFolded = useSearchFolds(() => searchPlace.value);
 let typed: ReturnType<typeof setTimeout> | null = null;
 
 watch(words, (now) => {

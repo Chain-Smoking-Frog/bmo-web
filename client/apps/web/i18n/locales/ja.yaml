@@ -4726,6 +4726,7 @@ documents:
     kind: 種類
     language_en: 英語
     language_ko: 韓国語
+    name: 文書
     other_candidates: ほかの候補
     root_agents: エージェント指示文
     root_rules: ルールブック

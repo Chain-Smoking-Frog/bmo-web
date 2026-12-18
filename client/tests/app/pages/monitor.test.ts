@@ -14,6 +14,7 @@ const scriptOf = (source: string) => source.slice(source.indexOf("<script"));
 const page = await read("../../../apps/web/app/pages/monitor/index.vue");
 const live = await read("../../../apps/web/app/pages/live.vue");
 const layout = await read("../../../apps/web/app/layouts/default.vue");
+const logFilters = await read("../../../apps/web/app/components/MonitorLogFilters.vue");
 
 describe("the monitor's tabs", () => {
   test("are the machines, the node list, the card board and the logs, in that order, each a value of the address", () => {
@@ -38,5 +39,15 @@ describe("what runs now", () => {
     expect(templateOf(layout)).toContain(':to="streamNoticeTarget"');
     expect(layout).toContain('const streamNoticeTarget = organizationLinkAddress(PERSON_NODE, {}, "agents");');
     expect(layout).not.toContain("tab=slots");
+  });
+});
+
+describe("the logs tab's filters", () => {
+  test("fold the search to the layer's button where the tab row leaves it no room for a box", () => {
+    // The desk's row holds the category, the level and the search; the search takes the layer's
+    // search button when its own place is too narrow, and the phone's popover keeps its full box.
+    expect(logFilters).toContain("<SearchButton");
+    expect(logFilters).toContain("useSearchFolds(() => searchPlace.value)");
+    expect(logFilters).toContain('v-if="folded"');
   });
 });
