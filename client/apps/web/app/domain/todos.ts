@@ -31,7 +31,7 @@ export interface TodoSection {
 
 // What the filter chips name. A code a row wears only on its way out has no chip of its own, and every code whose
 // job is still going on stands under the running one, whatever word that row wears.
-export type TodoFilter = "all" | "waiting" | "running" | "deploy" | "deploying" | "pending" | "held" | "merged" | "dropped" | "done";
+export type TodoFilter = "all" | "pending" | "waiting" | "running" | "deploying" | "held" | "merged" | "dropped" | "done";
 
 export interface TodoView {
   filter: TodoFilter;
@@ -62,20 +62,20 @@ export const NO_CONDITIONS: TodoConditions = { worker: null, unfinished: null, c
 
 const CONDITION_KEYS = Object.keys(NO_CONDITIONS) as (keyof TodoConditions)[];
 
-const FILTERS: readonly TodoFilter[] = ["all", "waiting", "running", "deploy", "deploying", "pending", "held", "merged", "dropped", "done"];
+const FILTERS: readonly TodoFilter[] = ["all", "pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"];
 
 export const DEFAULT_VIEW: TodoView = { filter: "all", conditions: NO_CONDITIONS };
 
 // Every item waiting on the owner's answer in one list: every state, and the question condition alone.
 export const AWAITING_VIEW: TodoView = { filter: "all", conditions: { ...NO_CONDITIONS, question: "awaiting" } };
 
-// The place each chip of the panel's state row stands for. A chip holds one code of its own, except the running
-// one, which holds every code whose job has not ended; its word is the word the console wears for a job at work.
+// The place each chip of the panel's state row stands for, in the order work takes them. A chip holds one code of its
+// own, except the running one, which holds every code whose job has not ended and the queue's, which holds every wait
+// that starts by itself; its word is the word the console wears for a job at work.
 const FILTER_PLACES: Record<Exclude<TodoFilter, "all">, ItemPlaceState> = {
   pending: "awaiting-approval",
   waiting: "waiting",
   running: "working",
-  deploy: "awaiting-deploy",
   deploying: "deploying",
   held: "held",
   merged: "merged",
@@ -284,10 +284,12 @@ export const PANEL_DEFAULT_WIDTH = 320;
 // asked the same way by the queue's counts, the filters, a row's acts and the console's server.
 //
 // Whether a row stands under the queue's own rest chip, which is the panel's own cut: nothing is being worked on it,
-// whether because no job has taken it, because its job is held before its first send for want of a model, or because
-// the console read nothing that decides it. A job waiting for its seat has been launched, so it goes on.
+// whether because no job has taken it, because its job is held before its first send for want of a model, because
+// it waits on an earlier item or a check, because its change waits for its deployment, or because the console read
+// nothing that decides it. A job waiting for its seat has been launched, so it goes on. A hold standing in the queue
+// is one the owner did not set: his own stand in the held list.
 function inQueueRest(code: ItemPlaceState): boolean {
-  return code === "waiting" || code === "waiting-model" || code === "unread";
+  return code === "waiting" || code === "waiting-model" || code === "unread" || code === "held" || code === "awaiting-deploy";
 }
 
 // The agent a row names (docs/web.md, the TODO panel's section): while a job of it is under way, the agent that job runs
@@ -418,6 +420,10 @@ export function stateIcon(item: TodoItem): string {
   if (code === "waiting" && item.stopped !== null) return "i-material-symbols-stop-circle-outline";
   // The owner's own stop wears a raised hand, told apart from a hold at a glance.
   if ((code === "held" || code === "stopping") && item.heldKind === "stop") return "i-material-symbols-back-hand-outline";
+  // A hold standing in the queue is no pause: one waiting on an earlier item starts by itself, one waiting on a check
+  // is looked at by whoever set it.
+  if (code === "held" && item.heldKind === "follow") return "i-material-symbols-hourglass-top";
+  if (code === "held" && item.heldKind === "check") return "i-material-symbols-fact-check-outline";
   return placeFace(code).icon;
 }
 
@@ -429,6 +435,8 @@ export function stateIconClass(item: TodoItem): string {
 export function stateColour(item: TodoItem): PlaceColour {
   // Waiting because a work order stopped is what anybody reading the row would want to see first.
   if (item.place.state === "waiting" && item.stopped !== null) return "warning";
+  if (item.place.state === "held" && item.heldKind === "follow") return "info";
+  if (item.place.state === "held" && item.heldKind === "check") return "warning";
 
   return placeFace(item.place.state).colour;
 }
@@ -748,7 +756,7 @@ export function todoSections(
     .map((section) => ({ key: section.key, label: t(section.label), empty: t(section.empty), items: held[section.key] }))
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => shownBy(item.place.state, view.filter))
+      items: section.items.filter((item) => shownBy(item.place.state, view.filter, section.key))
     }));
 
   // Under a condition an empty section is the ordinary case rather than news — an outstanding note is only ever
@@ -1190,7 +1198,7 @@ export function busyBlocks(busy: ReadonlySet<string>, id: number, action: TodoAc
 // row or one waiting on the owner is not in the queue at all, an unapproved request having no
 // place in the order until he approves it.
 export function canDrag(item: TodoItem, view: TodoView = DEFAULT_VIEW, searching: boolean = false): boolean {
-  return !dragBlocked(view, searching) && inQueueRest(item.place.state);
+  return !dragBlocked(view, searching) && inQueueRest(item.place.state) && !setAside(item) && !waitsForDeploy(item.place.state);
 }
 
 // Whether the handles are taken away. Dragging saves the whole queue in the order its rows stand
@@ -1352,7 +1360,7 @@ export function patchedBoard(board: TodoBoard, rows: readonly TodoBoardRow[]): T
 // how the queue stands.
 export function todoSummary(t: Translate, board: TodoBoard): string {
   const waiting = board.standing.pending;
-  const queue = board.standing.queue - board.standing.deploy + reportingOf(board).length;
+  const queue = board.standing.queue - board.standing.deploying + reportingOf(board).length;
   // What is set aside is counted in the header even though its rows are not shown. Out of the
   // way is the point of it; forgotten is not, and a number he can see is what keeps the two
   // apart.
@@ -1360,10 +1368,6 @@ export function todoSummary(t: Translate, board: TodoBoard): string {
 
   if (board.standing.deploying > 0) {
     parts.push(t("todo.label.summary_deploying", { n: board.standing.deploying }));
-  }
-
-  if (board.standing.deploy - board.standing.deploying > 0) {
-    parts.push(t("todo.label.summary_deploy", { n: board.standing.deploy - board.standing.deploying }));
   }
 
   if (waiting > 0) {
@@ -1390,11 +1394,9 @@ export function filterCount(board: TodoBoard, filter: TodoFilter): number | null
 
   switch (filter) {
     case "waiting":
-      return standing.queue - standing.running - standing.deploy;
+      return standing.queue - standing.running - standing.deploying;
     case "running":
       return standing.running + reportingOf(board).length;
-    case "deploy":
-      return standing.deploy - standing.deploying;
     case "deploying":
       return standing.deploying;
     case "pending":
@@ -1497,7 +1499,7 @@ function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boo
   }
 
   if (key === "queue") {
-    return filter === "waiting" || filter === "running" || filter === "deploy" || filter === "deploying";
+    return filter === "waiting" || filter === "running" || filter === "deploying";
   }
 
   return key === filter;
@@ -1505,11 +1507,13 @@ function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boo
 
 // Whether a filter shows a row standing at `code`. Every code whose job is still going on stands under the running
 // chip, whatever word that row wears, and the queue's own rest holds the rows no job is working — including the wait
-// for a model before a send goes out and the row the console could not read at all.
-function shownBy(code: ItemPlaceState, filter: TodoFilter): boolean {
+// for a model before a send goes out, the holds and the deployment waits that start by themselves, and the row the
+// console could not read at all. The queue's rest is the queue's own: a hold in the held list is the owner's, which
+// only starts when he says so.
+function shownBy(code: ItemPlaceState, filter: TodoFilter, key: TodoSection["key"]): boolean {
   if (filter === "all") return true;
   if (filter === "running") return jobGoingOn(code);
-  if (filter === "waiting") return inQueueRest(code);
+  if (filter === "waiting") return key === "queue" && inQueueRest(code);
 
   return code === FILTER_PLACES[filter];
 }

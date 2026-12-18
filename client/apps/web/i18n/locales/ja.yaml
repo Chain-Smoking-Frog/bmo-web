@@ -1579,7 +1579,9 @@ todo:
 
       Job を停止すると変更できます。'
     filter: フィルター
+    held_check: 確認待ち
     held_failure: 失敗で保留
+    held_follow: 後続待ち
     held_pause: 再開待ち
     held_pausing: 仕上げ中
     held_pending: 中断待ち
@@ -1707,7 +1709,6 @@ todo:
     notices_reason: 通知をオフにする理由
     notices_off: "通知オフ · {reason}"
     notices_off_since: "{since} から通知オフ · {reason}"
-    summary_deploy: "デプロイ待ち {n}"
     summary_deploying: "デプロイ中 {n}"
     summary_held: "保留 {n}"
     summary_merged: "統合 {n}"

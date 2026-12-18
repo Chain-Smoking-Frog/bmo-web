@@ -1579,7 +1579,9 @@ todo:
 
       停止该 Job 后即可更改。'
     filter: 筛选
+    held_check: 等待确认
     held_failure: 因失败暂缓
+    held_follow: 等待前序
     held_pause: 等待恢复
     held_pausing: 收尾中
     held_pending: 等待中断
@@ -1707,7 +1709,6 @@ todo:
     notices_reason: 关闭通知的原因
     notices_off: "通知已关闭 · {reason}"
     notices_off_since: "自 {since} 起通知已关闭 · {reason}"
-    summary_deploy: "等待部署 {n}"
     summary_deploying: "部署中 {n}"
     summary_held: "暂缓 {n}"
     summary_merged: "合并 {n}"

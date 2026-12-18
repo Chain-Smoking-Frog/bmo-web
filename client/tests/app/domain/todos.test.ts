@@ -421,27 +421,31 @@ describe("an item whose close merged its commit", () => {
     expect(stateColour(item(35))).toBe("neutral");
   });
 
-  test("is counted apart from what waits in the queue, and shown under its own filters", () => {
+  test("a wait for its deployment stands in the queue tab with its chip, and one being put live under its own tab", () => {
     const deployBoard: TodoBoard = {
       ...board,
       queue: [...board.queue, merged(31), merged(32, "deploying")],
       standing: { ...board.standing, queue: 5, deploy: 2, deploying: 1 }
     };
 
-    expect(filterCount(deployBoard, "waiting")).toBe(2);
-    expect(filterCount(deployBoard, "deploy")).toBe(1);
+    expect(filterCount(deployBoard, "waiting")).toBe(3);
     expect(filterCount(deployBoard, "deploying")).toBe(1);
-    expect(todoFilters()).toContain("deploy");
+    expect(todoFilters()).not.toContain("deploy");
     expect(todoFilters()).toContain("deploying");
 
     const rows = (filter: TodoFilter) =>
       todoSections(wording, deployBoard, { filter, conditions: NO_CONDITIONS }).flatMap((section) => section.items.map((one) => one.id));
 
-    expect(rows("deploy")).toEqual([31]);
     expect(rows("deploying")).toEqual([32]);
-    expect(rows("waiting")).not.toContain(31);
-    expect(todoSummary(wording, deployBoard)).toContain(wording("todo.label.summary_deploy", { n: 1 }));
-    expect(todoSummary(wording, deployBoard)).toContain(wording("todo.label.summary_deploying", { n: 1 }));
+    expect(rows("waiting")).toEqual([1, 3, 31]);
+    expect(rows("running")).not.toContain(31);
+    expect(todoSummary(wording, deployBoard)).toBe(
+      [
+        wording("todo.label.summary_queue", { n: "4" }),
+        wording("todo.label.summary_deploying", { n: "1" }),
+        wording("todo.label.summary_pending", { n: "1" })
+      ].join(" · ")
+    );
   });
 });
 
@@ -449,7 +453,9 @@ describe("where an item stands is the code the agency answers", () => {
   // Whether a chip's own list holds the row: the sections are the one reading the panel shows by, so this asks
   // them rather than a private rule of the test's.
   function shownUnder(filter: TodoFilter, row: TodoItem): boolean {
-    const every = { queue: [row], pending: [row], held: [row], merged: [row], dropped: [row], done: [row] };
+    // A hold the owner set stands in the held list alone; one waiting on an earlier item or a check stands in the queue.
+    const owners = row.place.state === "held" && row.heldKind !== "follow" && row.heldKind !== "check";
+    const every = { queue: owners ? [] : [row], pending: [row], held: owners || row.place.state !== "held" ? [row] : [], merged: [row], dropped: [row], done: [row] };
 
     return todoSections(wording, { ...board, ...every }, { filter, conditions: NO_CONDITIONS })
       .flatMap((section) => section.items.map((one) => one.id))
@@ -558,7 +564,7 @@ describe("where an item stands is the code the agency answers", () => {
       ["waiting", "waiting"],
       ["waiting-model", "waiting"],
       ["unread", "waiting"],
-      ["awaiting-deploy", "deploy"],
+      ["awaiting-deploy", "waiting"],
       ["deploying", "deploying"],
       ["held", "held"],
       ["stopping", "running"],
@@ -591,10 +597,83 @@ describe("where an item stands is the code the agency answers", () => {
 
   test("the chip's word is the word the console wears for the code it stands for", () => {
     expect(filterLabel(wording, "running")).toBe(wording("todo.label.state_working"));
-    expect(filterLabel(wording, "deploy")).toBe(wording("todo.label.state_awaiting_deploy"));
+    expect(filterLabel(wording, "deploying")).toBe(wording("todo.label.state_deploying"));
     expect(filterLabel(wording, "pending")).toBe(wording("todo.label.state_awaiting_approval"));
     expect(filterLabel(wording, "waiting")).toBe(wording("todo.label.state_waiting"));
     expect(filterLabel(wording, "all")).toBe(wording("common.label.all"));
+  });
+
+  test("the tabs stand in the order work takes them, and a stored deploy tab no longer names one", () => {
+    expect(todoFilters()).toEqual(["all", "pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
+    expect(isTodoFilter("deploy")).toBe(false);
+  });
+
+  test("a hold standing in the queue wears its own word, mark and colour, and is shown by the queue tab alone", () => {
+    const follow = item(22, { place: place(22, "held"), status: "held", heldAt: NOW, heldKind: "follow" });
+    const check = item(23, { place: place(23, "held"), status: "held", heldAt: NOW, heldKind: "check" });
+    const owners = item(24, { place: place(24, "held"), status: "held", heldAt: NOW });
+
+    expect(stateLabel(wording, follow)).toBe(wording("todo.label.held_follow"));
+    expect(stateLabel(wording, check)).toBe(wording("todo.label.held_check"));
+    expect(stateLabel(wording, follow)).not.toBe(stateLabel(wording, owners));
+    expect(stateIcon(follow)).not.toBe(stateIcon(owners));
+    expect(stateIcon(check)).not.toBe(stateIcon(follow));
+    expect(stateColour(follow)).toBe("info");
+    expect(stateColour(check)).toBe("warning");
+    expect(stateColour(owners)).toBe("neutral");
+
+    for (const row of [follow, check]) {
+      expect(shownUnder("waiting", row)).toBe(true);
+      expect(shownUnder("held", row)).toBe(false);
+      expect(shownUnder("running", row)).toBe(false);
+      expect(canDrag(row)).toBe(false);
+      expect(rowVerbs(row, [])).toContain("release");
+      expect(heldLine(wording, row, () => "yesterday")).toBe(
+        wording("todo.label.held_since", { since: "yesterday", kind: stateLabel(wording, row) })
+      );
+    }
+
+    expect(shownUnder("waiting", owners)).toBe(false);
+    expect(shownUnder("held", owners)).toBe(true);
+  });
+
+  test("a hold of the owner's is shown by no queue tab even while a search reaches every section", () => {
+    const owners = item(24, { place: place(24, "held"), status: "held", heldAt: NOW });
+    const queued = item(25, { place: place(25, "held"), status: "held", heldAt: NOW, heldKind: "follow" });
+    const held: TodoBoard = { ...board, queue: [queued], held: [owners] };
+    const ids = (filter: TodoFilter) =>
+      todoSections(wording, held, { ...DEFAULT_VIEW, filter }, true).flatMap((section) => section.items.map((one) => one.id));
+
+    expect(ids("waiting")).toEqual([25]);
+    expect(ids("held")).toEqual([24]);
+  });
+
+  test("the queue tab counts the waits of the queue, the holds and the deployment's among them", () => {
+    const mixed: TodoBoard = {
+      ...board,
+      queue: [
+        ...board.queue,
+        item(22, { place: place(22, "held"), status: "held", heldAt: NOW, heldKind: "follow" }),
+        item(23, { place: place(23, "held"), status: "held", heldAt: NOW, heldKind: "check" }),
+        item(31, { place: place(31, "awaiting-deploy", { waitingCommits: [{ repository: null, commit: "abc" }] }) }),
+        item(32, { place: place(32, "deploying", { waitingCommits: [{ repository: null, commit: "abc" }] }) })
+      ],
+      standing: { ...board.standing, queue: 7, running: 1, deploy: 2, deploying: 1, held: 1 }
+    };
+
+    expect(filterCount(mixed, "waiting")).toBe(5);
+    expect(filterCount(mixed, "held")).toBe(1);
+    expect(filterCount(mixed, "pending")).toBe(1);
+    expect(filterCount(mixed, "deploying")).toBe(1);
+    expect(filterCount(mixed, "all")).toBeNull();
+    expect(todoSummary(wording, mixed)).toBe(
+      [
+        wording("todo.label.summary_queue", { n: "6" }),
+        wording("todo.label.summary_deploying", { n: "1" }),
+        wording("todo.label.summary_pending", { n: "1" }),
+        wording("todo.label.summary_held", { n: "1" })
+      ].join(" · ")
+    );
   });
 
   test("the pin lifts every row a job is still going on for, a wait for its seat among them, and leaves the rest in order", () => {

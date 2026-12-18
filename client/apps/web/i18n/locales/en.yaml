@@ -1579,7 +1579,9 @@ todo:
 
       Stop the Job to change it.'
     filter: Filter
+    held_check: Waiting for a check
     held_failure: On hold after failure
+    held_follow: Waiting for a predecessor
     held_pause: Waiting to resume
     held_pausing: Wrapping up
     held_pending: Waiting to pause
@@ -1707,7 +1709,6 @@ todo:
     notices_reason: Reason for turning notices off
     notices_off: "Notices off · {reason}"
     notices_off_since: "Notices off since {since} · {reason}"
-    summary_deploy: "Waiting to deploy {n}"
     summary_deploying: "Deploying {n}"
     summary_held: "On hold {n}"
     summary_merged: "Merged {n}"

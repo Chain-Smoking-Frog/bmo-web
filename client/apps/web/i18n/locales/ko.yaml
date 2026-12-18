@@ -1588,7 +1588,9 @@ todo:
     assign_free_any_tip: "{model} 모델을 실행하는 에이전트 중 Job을 시작할 때 비어 있는 에이전트가 맡습니다."
     agent_job_running: "실행 중인 Job의 에이전트입니다.\nJob을 중지한 뒤 바꿀 수 있습니다."
     filter: 필터
+    held_check: 확인 대기
     held_failure: 실패로 보류
+    held_follow: 후속 대기
     held_pause: 재개 대기
     held_pausing: 마무리 중
     held_pending: 중단 대기 중
@@ -1716,7 +1718,6 @@ todo:
     notices_reason: 알림 끄기 사유
     notices_off: "알림 꺼짐 · {reason}"
     notices_off_since: "{since}부터 알림 꺼짐 · {reason}"
-    summary_deploy: "배포 대기 {n}"
     summary_deploying: "배포 중 {n}"
     summary_held: "보류 {n}"
     summary_merged: "병합 {n}"
