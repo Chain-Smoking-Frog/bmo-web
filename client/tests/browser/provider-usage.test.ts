@@ -201,24 +201,33 @@ describe.skipIf(!origin || !touchReady())("what the platform's supply and the pr
   }, TEST_MS);
 });
 
-// A provider that takes a workspace, its key and workspace under its row on the providers tab (docs/web.md, the
-// providers tab): the key typed once and sent to the platform's secret store under the file the provider reads, the field
-// emptied and nothing read back; the workspace chosen as an id, sent to the agency, and set back to the default; at a
-// desk's width and a phone's, each control reached and pressed as a finger does.
+// A provider's key and workspace in its settings on the providers tab (docs/web.md, the providers tab): the key typed
+// once and sent to the platform's secret vault under the file the provider reads, the field emptied and nothing read
+// back, the provider's row turning from no key to a key held, and that for a provider taking no workspace as well; the
+// workspace chosen as an id, sent to the agency, and set back to the default; at a desk's width and a phone's, each
+// control reached and pressed as a finger does.
 describe.skipIf(!origin || !touchReady())("a provider's key and workspace on the providers tab", () => {
   for (const viewport of [DESK, PHONE]) {
     test(`are saved each on its own, ${viewport.width}px wide`, async () => {
       const page = await opened(viewport);
       const context = page.context();
       const sent: { path: string; body: Record<string, unknown> }[] = [];
+      const kept = new Set<string>();
       let workspace: string | null = null;
-      const anthropic = () => ({
-        name: "anthropic", label: "Anthropic API", enabled: true, registered: false, lines: ["worker"], reason: null, reasonEnglish: null,
-        foldRatioDefault: 0.5, keyFile: "anthropic-api-key", takesWorkspace: true, workspace, ownersEngine: false, takesAdvisor: true, advisorWords: []
+      const view = (name: string, keyFile: string, takesWorkspace: boolean) => ({
+        name, label: name === "anthropic" ? "Anthropic API" : "Engine X", enabled: true, registered: false, lines: ["worker"],
+        reason: kept.has(keyFile) ? null : "no key", reasonEnglish: null,
+        foldRatioDefault: 0.5, keyFile, takesWorkspace, workspace: takesWorkspace ? workspace : null, ownersEngine: false, takesAdvisor: true, advisorWords: []
       });
+      const anthropic = () => view("anthropic", "anthropic-api-key", true);
 
       // The tab reads every provider in the one form, a built-in one carrying no addresses and no models of its own.
-      await context.route(/\/api\/provider-forms$/, (route) => route.fulfill({ json: [{ ...anthropic(), builtIn: true, road: "anthropic", protocol: null, addresses: null, models: null }] }));
+      await context.route(/\/api\/provider-forms$/, (route) => route.fulfill({
+        json: [
+          { ...anthropic(), builtIn: true, road: "anthropic", protocol: null, addresses: null, models: null },
+          { ...view("engine-x", "engine-x.key", false), builtIn: true, road: "engine-x", protocol: null, addresses: null, models: null }
+        ]
+      }));
       await context.route(/\/api\/providers\/anthropic$/, async (route) => {
         const body = route.request().postDataJSON() as Record<string, unknown>;
 
@@ -228,15 +237,24 @@ describe.skipIf(!origin || !touchReady())("a provider's key and workspace on the
         return await route.fulfill({ json: anthropic() });
       });
       await context.route(/\/api\/secrets$/, async (route) => {
-        if (route.request().method() !== "POST") return await route.fallback();
+        if (route.request().method() !== "POST") return await route.fulfill({ json: { secrets: [...kept].map((name) => ({ name, changedAt: 1_700_000_000_000 })) } });
 
-        sent.push({ path: "secret", body: route.request().postDataJSON() as Record<string, unknown> });
+        const body = route.request().postDataJSON() as Record<string, unknown>;
 
-        return await route.fulfill({ json: { name: "anthropic-api-key" } });
+        sent.push({ path: "secret", body });
+        kept.add(body.name as string);
+
+        return await route.fulfill({ json: { name: body.name } });
       });
 
       try {
         await page.goto(`${origin}/organization?company=platform&tab=providers`, { waitUntil: "load" });
+
+        // Neither provider's key stands yet, and the table says so.
+        const row = (name: string) => page.locator(`[data-provider-key-cell="${name}"]`);
+
+        await row("anthropic").locator('[data-provider-key-status="missing"]').waitFor({ timeout: 30_000 });
+        await row("engine-x").locator('[data-provider-key-status="missing"]').waitFor({ timeout: 30_000 });
 
         // The key and the workspace stand in the provider's settings, opened from its row's settings button.
         const settings = page.locator('tr:has([data-provider="anthropic"]) [data-row-settings]');
@@ -244,13 +262,14 @@ describe.skipIf(!origin || !touchReady())("a provider's key and workspace on the
         await settings.waitFor({ timeout: 30_000 });
         await settings.click();
 
+        const dialog = page.locator('[data-provider-settings="anthropic"]');
         const form = page.locator('[data-provider-workspace="anthropic"]');
 
-        await form.waitFor({ timeout: 30_000 });
+        await dialog.waitFor({ timeout: 30_000 });
         await form.scrollIntoViewIfNeeded();
 
         // The save stands beside the key's box on its line, and the field's line under both.
-        const placed = await form.evaluate((root) => {
+        const placed = await dialog.evaluate((root) => {
           const input = root.querySelector("[data-provider-key-input]")!.getBoundingClientRect();
           const button = root.querySelector("[data-provider-key-save]")!.getBoundingClientRect();
           const help = root.querySelector("[data-provider-key] [data-slot=help]")!.getBoundingClientRect();
@@ -262,12 +281,16 @@ describe.skipIf(!origin || !touchReady())("a provider's key and workspace on the
         expect(placed.beside).toBe(true);
         expect(placed.under).toBe(8);
 
-        // The key, typed and saved, goes to the secret store under the provider's key file, and the field empties.
-        await form.locator("[data-provider-key-input]").fill("sk-ant-example");
-        await form.locator("[data-provider-key-save]").click();
-        await form.locator("[data-provider-key-saved]").waitFor({ timeout: 10_000 });
+        // The key, typed and saved, goes to the secret vault under the provider's key file, and the field empties; the
+        // settings and the provider's row turn to a key held.
+        await dialog.locator("[data-provider-key-input]").fill("sk-ant-example");
+        await dialog.locator("[data-provider-key-save]").click();
+        await dialog.locator("[data-provider-key-saved]").waitFor({ timeout: 10_000 });
         expect(sent[0]).toEqual({ path: "secret", body: { name: "anthropic-api-key", value: "sk-ant-example", replace: true } });
-        expect(await form.locator("[data-provider-key-input]").inputValue()).toBe("");
+        expect(await dialog.locator("[data-provider-key-input]").inputValue()).toBe("");
+        await dialog.locator('[data-provider-key-status="held"]').waitFor({ timeout: 10_000 });
+        await row("anthropic").locator('[data-provider-key-status="held"]').waitFor({ timeout: 10_000 });
+        expect(await row("engine-x").locator('[data-provider-key-status="missing"]').count()).toBe(1);
 
         // A workspace's id chosen and saved goes to the agency; the default saved takes it away.
         await form.getByRole("radio", { name: wording("agents.label.workspace_id") }).click();
@@ -282,6 +305,20 @@ describe.skipIf(!origin || !touchReady())("a provider's key and workspace on the
         await form.locator("[data-provider-workspace-save]").and(page.locator(":disabled")).waitFor({ timeout: 10_000 });
         expect(sent[2]).toEqual({ path: "provider", body: { workspace: null } });
         expect(await form.locator("[data-provider-workspace-id]").count()).toBe(0);
+
+        // A provider taking no workspace sets its key in place as well, and carries no workspace form.
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+        await page.locator('tr:has([data-provider="engine-x"]) [data-row-settings]').click();
+
+        const plain = page.locator('[data-provider-settings="engine-x"]');
+
+        await plain.locator("[data-provider-key-input]").fill("sk-engine-example");
+        await plain.locator("[data-provider-key-save]").click();
+        await plain.locator("[data-provider-key-saved]").waitFor({ timeout: 10_000 });
+        expect(sent[3]).toEqual({ path: "secret", body: { name: "engine-x.key", value: "sk-engine-example", replace: true } });
+        expect(await plain.locator("[data-provider-workspace]").count()).toBe(0);
+        await row("engine-x").locator('[data-provider-key-status="held"]').waitFor({ timeout: 10_000 });
       } finally {
         await context.close();
       }

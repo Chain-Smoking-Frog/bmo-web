@@ -1,21 +1,8 @@
 <template>
-  <!-- A provider's key and workspace, under its row on the providers tab for a provider that takes a workspace (docs/web.md,
-       「System and organisation」, the providers tab; the agency's docs/provider-presence.md, 「A provider's workspace」):
-       the key typed once into the platform's secret store under the file the provider reads, never read back, and the
-       workspace its requests are spent in — the key's default, or a workspace's id — each saved on its own. -->
+  <!-- A provider's workspace, in its settings for a provider that takes one (docs/web.md, 「System and organisation」, the
+       providers tab; the agency's docs/provider-presence.md, 「A provider's workspace」): the workspace its requests are
+       spent in — the key's default, or a workspace's id. -->
   <div class="flex w-full min-w-0 flex-col gap-3 pt-2" :data-provider-workspace="props.provider.name">
-    <!-- The save stands beside the key's box, and the field's line under both. A provider naming no key file reads
-         no key, so no key form stands for it. -->
-    <form v-if="props.provider.keyFile !== null" class="min-w-0" data-provider-key @submit.prevent="void saveKey()">
-      <UFormField :label="$t('agents.label.provider_key')" :help="$t('agents.message.provider_key_hint')" name="key">
-        <div class="flex min-w-0 gap-2">
-          <UInput v-model="key" class="min-w-0 flex-1 font-mono" type="password" autocomplete="off" spellcheck="false" :disabled="busy" data-provider-key-input />
-          <UButton type="submit" color="neutral" variant="soft" :label="$t('common.action.save')" :loading="busy && saving === 'key'" :disabled="busy || key.trim() === ''" data-provider-key-save />
-        </div>
-      </UFormField>
-    </form>
-    <p v-if="keySaved" role="status" class="text-sm text-success" data-provider-key-saved>{{ $t("agents.message.provider_key_saved") }}</p>
-
     <form class="flex min-w-0 flex-col gap-2" data-provider-workspace-form @submit.prevent="void saveWorkspace()">
       <UFormField :label="$t('agents.label.workspace')" :help="$t('agents.message.workspace_hint')" name="workspace">
         <URadioGroup v-model="choice" :items="choices" value-key="value" :disabled="busy" data-provider-workspace-choice />
@@ -30,7 +17,7 @@
           variant="soft"
           class="sm:ms-auto"
           :label="$t('common.action.save')"
-          :loading="busy && saving === 'workspace'"
+          :loading="busy"
           :disabled="busy || !workspaceChanged || (choice === 'id' && id.trim() === '')"
           data-provider-workspace-save
         />
@@ -58,10 +45,7 @@ const emit = defineEmits<{ changed: [provider: ProviderView] }>();
 const { t } = useI18n();
 
 const busy = ref(false);
-const saving = ref<"key" | "workspace" | "">("");
 const failed = ref("");
-const key = ref("");
-const keySaved = ref(false);
 const choice = ref<"default" | "id">(props.provider.workspace === null ? "default" : "id");
 const id = ref(props.provider.workspace ?? "");
 
@@ -82,30 +66,8 @@ watch(
   }
 );
 
-async function saveKey(): Promise<void> {
-  const value = key.value.trim();
-  const file = props.provider.keyFile;
-
-  if (value === "" || file === null) return;
-  busy.value = true;
-  saving.value = "key";
-  failed.value = "";
-  keySaved.value = false;
-  try {
-    await $fetch("/api/secrets", { method: "POST", body: { name: file, value, replace: true } });
-    key.value = "";
-    keySaved.value = true;
-  } catch (error) {
-    failed.value = failureText(error, t("agents.error.provider_key_failed"));
-  } finally {
-    busy.value = false;
-    saving.value = "";
-  }
-}
-
 async function saveWorkspace(): Promise<void> {
   busy.value = true;
-  saving.value = "workspace";
   failed.value = "";
   try {
     emit("changed", await $fetch<ProviderView>(`/api/providers/${encodeURIComponent(props.provider.name)}`, { method: "PATCH", body: { workspace: asked.value } }));
@@ -113,7 +75,6 @@ async function saveWorkspace(): Promise<void> {
     failed.value = failureText(error, t("agents.error.workspace_failed"));
   } finally {
     busy.value = false;
-    saving.value = "";
   }
 }
 </script>

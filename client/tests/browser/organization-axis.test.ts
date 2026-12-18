@@ -226,7 +226,6 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         expect(await overflow(page)).toBeLessThanOrEqual(0);
         await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
         await standing(page);
-        await page.locator("[data-platform-keys]").waitFor({ timeout: 20_000 });
         await page.locator("#accounts").waitFor({ timeout: 20_000 });
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 

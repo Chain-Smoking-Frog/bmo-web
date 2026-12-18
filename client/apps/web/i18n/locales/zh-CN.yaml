@@ -3187,7 +3187,6 @@ agents:
     full_log: 全部日志
     stage_statistics: "时间统计"
     account_add: 添加账号
-    key_set: 设置密钥
     use_model: 切换到此模型
     role_settings: 角色设置
   aria:
@@ -5269,7 +5268,6 @@ supply:
   title:
     platform_settings: 积分设置
     ledger: "账本"
-    platform_keys: "平台供应密钥"
     logins: 供给登录
     keys: 供给密钥
     sources: 供给来源
@@ -5287,7 +5285,6 @@ supply:
   label:
     sources_none: 无供给来源
     source_none: 无所有者
-    platform_keys_none: "没有从文件读取密钥的供应商"
     note: 登录和密钥的值不会显示在此页面，只显示名称和状态。
     tab: 供给
     credits: 积分

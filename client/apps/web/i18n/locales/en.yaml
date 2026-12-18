@@ -3173,7 +3173,6 @@ agents:
     full_log: Full log
     stage_statistics: "Time statistics"
     account_add: Add account
-    key_set: Set key
     use_model: Switch to this model
     role_settings: Role settings
   aria:
@@ -5247,7 +5246,6 @@ supply:
   title:
     platform_settings: Credit settings
     ledger: "Ledger"
-    platform_keys: "Platform supply keys"
     logins: Supply logins
     keys: Supply keys
     sources: Supply sources
@@ -5265,7 +5263,6 @@ supply:
   label:
     sources_none: No source
     source_none: No owner
-    platform_keys_none: "No provider reads its key from a file"
     note: Login and key values never appear on this screen. Only names and statuses are shown.
     tab: Supply
     credits: Credits

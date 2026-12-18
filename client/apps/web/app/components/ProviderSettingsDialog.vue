@@ -1,8 +1,8 @@
 <template>
   <!-- One provider's settings, opened from its row's settings button on the providers tab (docs/web.md, 「System and
        organisation」, the providers tab): the owner's switch, taking effect as it is thrown, with why the provider cannot
-       answer now under it; for a provider that takes a workspace its key and its workspace, each saved on its own; and
-       for a custom provider its addresses and the models it lists, with the way to its own form. -->
+       answer now under it; for a provider naming a plain key file its key, set in place; for a provider that takes a
+       workspace its workspace; and for a custom provider its addresses and the models it lists, with the way to its own form. -->
   <SettingsDialog v-model:open="open" :title="props.provider?.label ?? ''" :description="props.provider === null || props.provider.label === props.provider.name ? undefined : props.provider.name">
     <div v-if="props.provider !== null" class="flex min-w-0 flex-col gap-4" :data-provider-settings="props.provider.name">
       <USwitch
@@ -15,6 +15,8 @@
         data-provider-switch
         @update:model-value="(on: boolean) => emit('switch', on)"
       />
+
+      <ProviderKey v-if="props.provider.keyFile !== null && secretNameIsPlain(props.provider.keyFile)" :provider="props.provider" @saved="emit('keySaved')" />
 
       <ProviderWorkspace v-if="props.provider.takesWorkspace" :provider="props.provider" @changed="(answered: ProviderView) => emit('changed', answered)" />
 
@@ -35,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { secretNameIsPlain } from "#shared/secrets";
 import { mostRunsText } from "~/domain/provider-forms";
 
 import type { ProviderFormView, ProviderView } from "#shared/axes";
@@ -50,6 +53,7 @@ interface Props {
 const props = defineProps<Props>();
 const open = defineModel<boolean>("open", { default: false });
 
-// The switch thrown, the provider the agency answered after its workspace changed, and its own form asked for.
-const emit = defineEmits<{ switch: [on: boolean]; changed: [provider: ProviderView]; edit: [] }>();
+// The switch thrown, the provider the agency answered after its workspace changed, its key saved, and its own form
+// asked for.
+const emit = defineEmits<{ switch: [on: boolean]; changed: [provider: ProviderView]; keySaved: []; edit: [] }>();
 </script>

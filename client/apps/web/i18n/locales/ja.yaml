@@ -3187,7 +3187,6 @@ agents:
     full_log: 全体のログ
     stage_statistics: "時間統計"
     account_add: アカウントを追加
-    key_set: キーを設定
     use_model: このモデルに変更
     role_settings: ロール設定
   aria:
@@ -5269,7 +5268,6 @@ supply:
   title:
     platform_settings: クレジット設定
     ledger: "台帳"
-    platform_keys: "プラットフォーム供給キー"
     logins: 供給ログイン
     keys: 供給キー
     sources: 供給元
@@ -5287,7 +5285,6 @@ supply:
   label:
     sources_none: 供給元なし
     source_none: 所有者なし
-    platform_keys_none: "ファイルからキーを読む供給元なし"
     note: ログインとキーの値はこの画面に表示されません。名前と状態のみ表示されます。
     tab: 供給
     credits: クレジット

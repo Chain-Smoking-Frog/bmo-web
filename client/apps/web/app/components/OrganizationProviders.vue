@@ -7,8 +7,9 @@
        provider's addresses and models with the way to its form; a custom provider is removed from its menu and added
        by the tab row's add. The deploy queue and the notices
        stand on a page of their own. The page names the section, so its first group carries no title of its own.
-       The platform's own keys and Claude accounts stand on the organisation screen's supply tab with the platform
-       chosen. No key the agency holds is read here. Each stands as a group under its heading, keeping its place with a
+       Whether each provider's key stands is a column, read from the administrator's secret vault by the name of its
+       key file; the key itself is set in the provider's settings and never read back. The platform's Claude accounts
+       stand on the organisation screen's supply tab with the platform chosen. Each stands as a group under its heading, keeping its place with a
        skeleton while it is first read. -->
   <div class="flex flex-col gap-4">
     <ReadFailure :failure="usageFailure" :message="usageFailureText" :reading="usageReading" @retry="refreshUsage()" />
@@ -55,6 +56,16 @@
           </span>
         </template>
 
+        <!-- Whether the key it reads from a file stands and when it changed; a provider reading none has no key to say. -->
+        <template #key-cell="{ row }">
+          <span :class="CELL_TEXT" class="w-full" :data-provider-key-cell="row.original.name">
+            <span v-if="row.original.keyFile === null" class="text-sm text-muted">—</span>
+            <span v-else-if="keyOf(row.original.keyFile) !== null" class="break-words text-sm tabular-nums text-muted" data-provider-key-status="held">{{ $t("agents.label.key_held", { time: formatStamp(Math.floor(keyOf(row.original.keyFile)!.changedAt / 1000)) }) }}</span>
+            <span v-else-if="secrets !== undefined" class="break-words text-sm text-warning" data-provider-key-status="missing">{{ $t("agents.label.key_missing") }}</span>
+            <span v-else class="text-sm text-muted">—</span>
+          </span>
+        </template>
+
         <template #owner-cell="{ row }">
           <span :class="CELL_TEXT" class="w-full">
             <span v-if="owners.has(row.original.name)" class="truncate text-sm text-muted" data-provider-owner>{{ roadOwnerLine($t, owners.get(row.original.name), names) }}</span>
@@ -89,6 +100,7 @@
       :models-line="settingsFor === null ? '' : modelsLine(settingsFor)"
       @switch="(on: boolean) => settingsFor !== null && void throwSwitch(settingsFor, on)"
       @changed="(answered: ProviderView) => void replaced(answered)"
+      @key-saved="void keySaved()"
       @edit="editCustom()"
     />
 
@@ -100,6 +112,7 @@
 <script setup lang="ts">
 import { tableHeaders } from "bmo-ui/app/domain/column-widths";
 import { failureText } from "bmo-ui/app/domain/errors";
+import { formatStamp } from "bmo-ui/app/domain/time";
 import { useIsland } from "bmo-ui/app/domain/island";
 
 import { loginText } from "#shared/claude-logins";
@@ -109,6 +122,7 @@ import { useConfirm } from "~/domain/confirm";
 import { CELL_TEXT, CELL_TEXT_LINE } from "~/domain/settings-cells";
 import { useReadFailure } from "~/domain/events";
 import { useAccountNames } from "~/domain/nodes";
+import { useProviderKeys } from "~/domain/provider-keys";
 import { roadOwner, roadOwnerLine } from "~/domain/supply";
 import { platformGroups, providerGroups } from "~/domain/usage";
 import { useUsageRead } from "~/domain/usage-read";
@@ -128,6 +142,8 @@ const askFirst = useConfirm();
 // Every provider in the one form, the administrator's alone; the road choosers elsewhere read the providers a road
 // names under a key of their own.
 const { data: providers, refresh, status } = useFetch<ProviderFormView[]>("/api/provider-forms", { key: "agency-provider-forms", lazy: true, server: false });
+// Which key files the vault holds, to say whether each provider's key stands.
+const { secrets, keyOf, refresh: refreshKeys } = useProviderKeys();
 const dialog = ref<{ openAdd: () => void; openEdit: (provider: ProviderFormView) => void } | null>(null);
 
 // Whose each gateway road and each Claude account is, read off the gateway's members and the accounts' own owners, the
@@ -206,6 +222,7 @@ function menuOf(provider: ProviderFormView): DropdownMenuItem[] {
 const columns = computed<SettingsColumn<ProviderFormView>[]>(() => [
   { id: "provider", header: t("agents.label.agent_provider") },
   { id: "state", header: t("agents.label.column_state"), ceiling: 288 },
+  { id: "key", header: t("agents.label.provider_key"), ceiling: 240 },
   { id: "usage", header: t("agents.label.column_usage"), ceiling: 320 },
   { id: "owner", header: t("agents.label.column_owner"), ceiling: 240 },
   { id: "enabled", header: t("agents.label.column_enabled") },
@@ -239,6 +256,11 @@ async function stood(saved: ProviderFormView): Promise<void> {
 
   providers.value = held.some((one) => one.name === saved.name) ? held.map((one) => (one.name === saved.name ? saved : one)) : [...held, saved];
   await refreshNuxtData(["agency-providers", "models:all"]);
+}
+
+// A key saved changes whether the provider can answer, so the keys and the providers are read again.
+async function keySaved(): Promise<void> {
+  await Promise.all([refreshKeys(), refresh(), refreshNuxtData(["agency-providers", "models:all"])]);
 }
 
 // A removal is asked first, naming the provider; what the agency refuses it for is said in a notice.

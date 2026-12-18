@@ -3190,7 +3190,6 @@ agents:
     full_log: 전체 로그
     stage_statistics: "시간 통계"
     account_add: 계정 추가
-    key_set: 키 설정
     use_model: 이 모델로 변경
     role_settings: 역할 설정
   aria:
@@ -5271,7 +5270,6 @@ supply:
   title:
     platform_settings: 크레딧 설정
     ledger: "장부"
-    platform_keys: "플랫폼 공급 키"
     logins: 공급 로그인
     keys: 공급 키
     sources: 공급원
@@ -5289,7 +5287,6 @@ supply:
   label:
     sources_none: 공급원 없음
     source_none: 주인 없음
-    platform_keys_none: "파일에서 키를 읽는 공급자 없음"
     note: 로그인과 키의 값은 이 화면에 나타나지 않습니다. 이름과 상태만 보입니다.
     tab: 공급
     credits: 크레딧

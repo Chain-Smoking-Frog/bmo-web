@@ -8510,8 +8510,8 @@ the screen, the screen's whole width on a phone, opened to every signed-in perso
     standing there replaced, then added as their 공급 키 for the road under that name (`POST /api/supply/personal`); the
     value goes to the secret store alone;
   - the administrator's Claude: the platform's own 여기서 로그인, naming no name (「플랫폼 전체」, Claude 계정);
-  - the administrator's key: written into their own space under the file name the provider reads, as 플랫폼 공급
-    키's 키 설정 leads to;
+  - the administrator's key: written into their own space under the file name the provider reads, as the provider's
+    settings on 공급자 write it;
   - 로컬 AI: 이름, the registration's name by the registry's rule; 주소, the OpenAI-compatible base address, to which
     the chat completions path is added where it does not end in it; 모델; and 키 (선택), all through
     `POST /api/me/guide/local-ai`, a refusal said under the field it names:
@@ -10355,8 +10355,8 @@ alone: no route of the console or of the account service answers a value.
   its place with a skeleton while it is first read, and a read that failed says its reason with 새로고침.
 - **At 나** the space is the signed-in login's own, read and written through the console's `/api/secrets` routes and
   drawn the same for every reader. The administrator's stands there like anyone's, though the store keeps it in
-  `env/`, where every unit reads the deployment's secrets by file name; 공급's 플랫폼 공급 키 leads its 키 설정 here
-  (「공급」).
+  `env/`, where every unit reads the deployment's secrets by file name; a provider's key, set in its settings on
+  모델·공급's providers tab (「공급자」), is written into this space under the file the provider reads.
 - **At a company or a unit** the space is the unit's own, held by its heads and the administrator: the keys it
   registers as its own supply among them (「에이전트」, 조직 공급 키), each read by its name. It is read and written through
   `GET` and `POST /api/organization/units/{unit}/secrets`, the name travelling in the body with the value, and `DELETE
@@ -10626,7 +10626,7 @@ secret value stands on it.
 ##### 플랫폼 전체
 
 With 플랫폼 전체 chosen, the tab is the platform's own supply, the administrator's: the numbers credits run on, its ledger
-and audit, and its own keys and Claude accounts. Each group reads on its own.
+and audit, and its Claude accounts. Each group reads on its own.
 The providers themselves, switched on and off with what they have left, stand on this screen's 공급자 tab with 플랫폼 전체 chosen (「공급자」).
 
 - **The groups of the platform's supply** read and write `GET`/`PUT /api/supply/platform`,
@@ -10643,13 +10643,6 @@ The providers themselves, switched on and off with what they have left, stand on
   name.
 - **A grant is made at the wallet it fills:** an organisation's on its own node's 크레딧 (above).
 - No balance is shown for anyone here, and no top-up control stands: payments are off.
-- **플랫폼 공급 키**: each provider that reads its own key from a file of the platform administrator's secret space —
-  the agency's `keyFile`, OpenRouter's and DeepSeek's — one row, its name, under it whether that file stands, 키 있음
-  with when it last changed or 키 없음, and 키 설정, a link to 비밀 보관함 at 나 with the secret form open on the
-  file's name and the kind API 키 chosen (「비밀 보관함」, and 「Settings」, 비밀 보관함, for a request in the address), so the
-  key is written in the administrator's own space and the provider reads it at its next look. The key
-  is never read back or shown here, and the row is read again as the tab is next opened; 파일에서 키를 읽는 공급자 없음 where
-  none does.
 - **Claude 계정** — the Claude accounts the agency holds, its subscription logins and its API keys, a group under its heading
   with 계정 추가 at the heading's right end, which opens the add form below. The address
   `/organization?company=platform&tab=supply#accounts` names the group: the tab opens with it brought to the top of the
@@ -10805,10 +10798,14 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 
 #### 공급자
 
+- **A provider's key**, in its settings for every provider that names a plain key file, `keyFile`, whether it takes
+  a workspace or not, a custom one included: API 키, a password field with the line that a saved key is never shown
+  again and, beside the label, whether the file stands, 키 있음 with when it last changed or 키 없음. Its save writes
+  the key into the platform's secret vault under the file the provider reads, replacing what stood, and says
+  키를 저장했습니다; nothing is read back. The key is set here alone, and the providers table and the settings are read
+  again as it is saved. A provider that names no key file, the agency's Codex, has no key form.
 - **A provider that takes a workspace** (the agency's `docs/provider-presence.md`, 「A provider's workspace」), the
-  Anthropic API, holds two forms in its settings, each saved on its own. API 키, a password field with the line that a
-  saved key is never shown again: its save writes the key into the platform's secret store under the file the
-  provider reads, `keyFile`, replacing what stood, and says 키를 저장했습니다; nothing is read back. 워크스페이스, with
+  Anthropic API, holds 워크스페이스 in its settings, saved on its own, with
   the line saying an organisation's key belongs to no one workspace and a key made inside one takes the default:
   기본 워크스페이스 or 워크스페이스 ID, the second with its field, saved through the agency's `PATCH
   /providers/{name}` as `workspace`, the id or null for the default, the row standing as the agency answers.
@@ -10817,12 +10814,14 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   after them, every value a cell that shows it (「Agent management screen」): 공급자, a built-in provider's pack word
   for its code or a custom one's label as the agency answers it, on a custom one the badge 직접 추가 and the line naming
   the models it lists; 상태, a status mark and the pack's sentence for the reason it cannot answer now where it
-  cannot, with the agency's own English as its tooltip; 사용량, what the provider itself has left; 소유, a gateway
+  cannot, with the agency's own English as its tooltip; API 키, whether the key file the provider reads stands, 키 있음
+  with when it last changed or 키 없음, and — where the provider names no key file; 사용량, what the provider itself has left; 소유, a gateway
   road's owner where every member of the road is owned by one account or one unit — 개인 with that person's name, or
   조직 with the unit's name, after a middle dot, read off the agency's `GET /gateway-members` — and nothing where
   the road is the platform's or its members' owners differ; 사용, 켬 or 끔, the owner's switch; and at its end its
   settings button. The settings button opens the provider's settings: 사용, the owner's switch, taking effect as it is
-  thrown, with the reason it cannot answer now under it; a workspace provider's key and workspace (above); and a
+  thrown, with the reason it cannot answer now under it; the provider's key and, for a workspace provider, its workspace
+  (above); and a
   custom provider's addresses with 편집, which opens its form. What it has left is the title bar panel's own figures, read under
   the same key so both stand the same numbers (「Usage in the title bar」), drawn as that panel draws a group: the
   slot the chat runs on where that slot is this provider with no login, its own road's balance with its request
@@ -10832,8 +10831,8 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   and a provider that is off or reports nothing stands none. A failed read of the figures is said once in the error
   band above the groups and keeps what was read last. Lowering a switch turns that provider off at once and every
   order passes it over; its row stands dimmed. Turning off the last one on is refused by the agency, its sentence said
-  in a notice. No key the agency holds is read here; a provider's own key file is shown on 공급 with 플랫폼 전체
-  chosen, its 키 설정 leading to 비밀 보관함 at 나 (「공급」, 「비밀 보관함」).
+  in a notice. No key the agency holds is read here: the table says only whether each provider's key file stands, and the key is
+  typed in the provider's settings (above).
 - **A custom provider is the owner's own, and the tab holds its form.** Its settings carry each of its addresses by its
   node label, its address and 동시 요청 with its most requests at once, or 동시 요청 제한 없음, and the line naming the
   models it lists by their labels, with 편집, which opens its form; it stands no figures of its own, since its runs go
