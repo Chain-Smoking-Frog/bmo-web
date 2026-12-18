@@ -20,6 +20,12 @@ export function isPasteEntry(text: string): boolean {
   return text.length >= PASTE_ENTRY_CHARS;
 }
 
+// The mark that stands for a paste in the box: a token no one types, so it is found again by what it is and never by
+// what it says.
+export function pasteMark(key: string): string {
+  return `\uE000${key}\uE001`;
+}
+
 // A new paste, numbered with the lowest number no paste held beside the same box carries — a paste
 // whose mark was deleted still holds its number until the message goes, so an undo that puts the
 // mark back finds its own words.
@@ -31,8 +37,9 @@ export function pastedOf(text: string, held: readonly PastedText[] = []): Pasted
     number += 1;
   }
 
-  // The mark is a token no one types, so it is found again by what it is and never by what it says.
-  return { key: `paste${number}`, text, mark: `\uE000paste${number}\uE001` };
+  const key = `paste${number}`;
+
+  return { key, text, mark: pasteMark(key) };
 }
 
 // What an entry says about its paste: the head of its first line with words in it, and how long the
@@ -51,11 +58,6 @@ export function pastedLabel(t: Translate, pasted: PastedText): { head: string; s
 // and comes back with the mark if an undo puts it back.
 export function standingPastes(typed: string, pasted: readonly PastedText[]): PastedText[] {
   return pasted.filter((entry) => typed.includes(entry.mark));
-}
-
-// The box with one paste's mark taken out, which is what removing its entry does.
-export function withoutMark(typed: string, entry: PastedText): string {
-  return typed.split(entry.mark).join("");
 }
 
 // The fenced block a paste travels as: a line of backticks one longer than the longest run in the

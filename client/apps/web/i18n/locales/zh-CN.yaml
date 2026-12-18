@@ -677,7 +677,6 @@ room:
     find_next: 下一个结果
     find_previous: 上一个结果
     pin: 置顶
-    remove_paste: 删除粘贴的文本
     remove_registration: 删除房间登记
     react: 回应
     reply: 回复

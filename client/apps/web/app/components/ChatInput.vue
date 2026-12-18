@@ -35,6 +35,20 @@
       <slot name="header" />
     </template>
 
+    <!-- A place that writes in its own editor fills the body; the textarea's attributes, which the prompt binds on
+         the textarea alone, are handed to it here. -->
+    <template v-if="$slots.body" #body="{ placeholder, disabled, ui }">
+      <slot
+        name="body"
+        :placeholder="placeholder"
+        :label="props.label ?? props.placeholder"
+        :disabled="disabled"
+        :root-class="ui.body({ class: props.inline ? INLINE_UI.body : undefined })"
+        :words-class="wordsClass"
+        :enter="enter"
+      />
+    </template>
+
     <template #footer>
       <div :class="props.inline ? 'order-1 flex shrink-0 items-end gap-1' : 'contents'">
         <slot name="tools" />
@@ -108,6 +122,16 @@ const promptUi = computed(() => {
   return props.inline ? { ...INLINE_UI, base: `${wrapped} rounded-none px-2 py-1 leading-6` } : { ...growth, base: wrapped };
 });
 
+// The words' own element when an editor stands in the body, given what the textarea has: the prompt's flat edges, the
+// growth and the wrap, and the padding the box sets, which the editor's own `sm:` padding would otherwise outrun.
+const wordsClass = computed(() => {
+  const base = promptUi.value.base;
+
+  return props.inline
+    ? `w-full text-highlighted outline-none sm:px-2 *:my-0 [&_p]:leading-[inherit] ${base}`
+    : `w-full px-0 sm:px-0 py-1.5 text-base/5 text-highlighted outline-none *:my-0 [&_p]:leading-[inherit] ${base}`;
+});
+
 const narrow = useNarrow();
 const bounded = computed(() => props.split || !narrow.value);
 
@@ -128,5 +152,5 @@ const prompt = useTemplateRef<{ textareaRef?: HTMLTextAreaElement }>("prompt");
 // Where a place puts the cursor in the box as it opens, and the box itself, which a mention reads for its caret.
 defineExpose({ focus: () => prompt.value?.textareaRef?.focus(), textarea: () => prompt.value?.textareaRef ?? null });
 
-const { submitOnEnter, enter } = usePromptEnter(() => void submit(), () => props.holds);
+const { submitOnEnter, enter } = usePromptEnter(() => void submit(), () => props.holds || text.value.trim() !== "");
 </script>

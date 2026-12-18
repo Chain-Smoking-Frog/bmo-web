@@ -10,7 +10,6 @@
     @dragleave="dragging = false"
     @drop.prevent.stop="onDrop"
     @keydown.capture="mentionKeydown"
-    @input="onInput"
     @keyup="mentionFollow"
     @click="mentionFollow"
     @focusout="onFocusOut"
@@ -40,7 +39,6 @@
     </div>
 
     <ChatInput
-      ref="box"
       v-model="typed"
       :split="props.split"
       :inline="props.inline"
@@ -49,11 +47,26 @@
       :disabled="props.disabled"
       :busy="props.busy"
       :holds="attached.length > 0 || handed.length > 0 || props.adds"
-      @keydown.esc="emit('escape', $event)"
-      @paste="onPaste"
       @submit="submit"
     >
-      <template v-if="$slots.lead || recording || attached.length > 0 || shownPastes.length > 0 || handed.length > 0" #header>
+      <template #body="{ placeholder, label, disabled, rootClass, wordsClass, enter }">
+        <ComposerWords
+          ref="words"
+          v-model="typed"
+          :pastes="pasted"
+          :placeholder="placeholder"
+          :label="label"
+          :disabled="disabled"
+          :root-class="rootClass"
+          :words-class="wordsClass"
+          :enter="enter"
+          @update="onInput"
+          @paste="onPaste"
+          @keydown.esc="emit('escape', $event)"
+        />
+      </template>
+
+      <template v-if="$slots.lead || recording || attached.length > 0 || handed.length > 0" #header>
         <div class="flex min-w-0 flex-col gap-2">
           <slot name="lead" />
 
@@ -69,7 +82,7 @@
             </UTooltip>
           </div>
 
-          <ul v-if="attached.length > 0 || shownPastes.length > 0 || handed.length > 0" class="flex flex-wrap gap-2">
+          <ul v-if="attached.length > 0 || handed.length > 0" class="flex flex-wrap gap-2">
             <!-- A secret saved through the clip stands as its name and kind until it is sent, holding no value
                  (docs/web.md, the room screen's attachments). -->
             <li
@@ -88,25 +101,6 @@
                   size="xs"
                   :aria-label="$t('secrets.action.remove_handed', { name: secret.name })"
                   @click="unhand(secret.name)"
-                />
-              </UTooltip>
-            </li>
-            <li
-              v-for="entry in shownPastes"
-              :key="entry.key"
-              class="flex min-w-0 items-center gap-2 rounded-sm border border-default px-2 py-1"
-            >
-              <UIcon name="i-material-symbols-content-paste" class="size-5 shrink-0 text-dimmed" />
-              <span class="max-w-60 truncate text-sm text-muted">{{ pastedLabel($t, entry).head }}</span>
-              <span class="shrink-0 text-sm text-dimmed tabular-nums">{{ pastedLabel($t, entry).size }}</span>
-              <UTooltip :text="$t('room.action.remove_paste')">
-                <UButton
-                  icon="i-material-symbols-close"
-                  color="neutral"
-                  variant="ghost"
-                  size="xs"
-                  :aria-label="$t('room.action.remove_paste')"
-                  @click="unpaste(entry)"
                 />
               </UTooltip>
             </li>
@@ -191,10 +185,11 @@
 <script setup lang="ts">
 import { isPreviewable, pickFiles, refusalFor } from "~/domain/attachments";
 import { fileSizeText } from "#shared/file-sizes";
+import ComposerWords from "~/components/ComposerWords.vue";
 import { useDraft, useDraftPastes } from "~/domain/drafts";
 import { useMentions } from "~/domain/mentions";
 import { useIsland } from "bmo-ui/app/domain/island";
-import { composedText, isPasteEntry, pastedLabel, pastedOf, standingPastes, withoutMark } from "~/domain/pasted";
+import { composedText, isPasteEntry, pastedOf, standingPastes } from "~/domain/pasted";
 import { playClock } from "~/domain/player";
 import { TOUCH_QUERY } from "bmo-ui/app/domain/prompt";
 import { useNarrow } from "bmo-ui/app/domain/screen";
@@ -202,7 +197,7 @@ import { askSecret, composerPlace, emptyAsk, handedLines, useSecretForm, useSecr
 import { recordingType, voiceFileName } from "~/domain/voice";
 
 import type { ComposedMessage, PickedFile } from "~/domain/attachments";
-import type { MentionSources } from "~/domain/mentions";
+import type { MentionBox, MentionSources } from "~/domain/mentions";
 import type { DraftKind } from "~/domain/drafts";
 import type { AttachLimits } from "#shared/types";
 import type { PastedText } from "~/domain/pasted";
@@ -264,7 +259,7 @@ const typed = useDraft(props.kind, props.draftId);
 // nobody to mention offers none.
 const { open: mentionOpen, items: mentionItems, active: mentionActive, track: mentionTrack, follow: mentionFollow, key: mentionKey, choose: chooseMention, aim: aimMention, close: closeMention } = useMentions(
   typed,
-  () => box.value?.textarea() ?? null,
+  () => words.value?.mentionBox() ?? null,
   () => props.mention ?? { people: [], agents: [] },
   () => props.mention !== undefined
 );
@@ -346,7 +341,7 @@ watch(secretSaved, (saved) => {
 function unhand(name: string): void {
   handed.value = handed.value.filter((one) => one.name !== name);
 }
-const box = useTemplateRef<{ focus: () => void; textarea: () => HTMLTextAreaElement | null }>("box");
+const words = useTemplateRef<{ focus: () => void; element: () => HTMLElement | null; insertPaste: (key: string) => void; mentionBox: () => MentionBox | null }>("words");
 
 // Recording stands in the box the way an attachment does: one note at a time, with its own length, and a way to
 // stop it or throw it away before it goes.
@@ -644,10 +639,9 @@ function onDrop(event: DragEvent): void {
   attach([...(event.dataTransfer?.files ?? [])]);
 }
 
-// A picture in the clipboard arrives as a file with no name of its own; the box keeps the text it
-// was carrying, so pasted words still land in it — unless there are so many of them that they are
-// text to hand over rather than to edit, and then a mark stands for them where the caret is, and
-// the words go back in that place when the message is sent.
+// A picture in the clipboard arrives as a file with no name of its own; the editor keeps the text it was carrying, so
+// pasted words still land in it — unless there are so many of them that they are text to hand over rather than to edit,
+// and then a chip stands for them where the caret is, and the words go back in that place when the message is sent.
 function onPaste(event: ClipboardEvent): void {
   const files = [...(event.clipboardData?.files ?? [])];
 
@@ -669,32 +663,7 @@ function onPaste(event: ClipboardEvent): void {
   const entry = pastedOf(text, pasted.value);
 
   pasted.value = [...pasted.value, entry];
-  insertAtCaret(event.target, entry.mark);
-}
-
-// Text put where the caret is, as typing would put it: through the editing command, so undo takes
-// it back, and by hand where the browser no longer has the command.
-function insertAtCaret(target: EventTarget | null, text: string): void {
-  const area = target as HTMLTextAreaElement | null;
-
-  if (area === null || typeof area.setRangeText !== "function") {
-    typed.value += text;
-
-    return;
-  }
-
-  area.focus();
-
-  if (document.execCommand("insertText", false, text)) {
-    return;
-  }
-
-  area.setRangeText(text, area.selectionStart, area.selectionEnd, "end");
-  area.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
-function unpaste(entry: PastedText): void {
-  typed.value = withoutMark(typed.value, entry);
+  words.value?.insertPaste(entry.key);
 }
 
 // What the box holds and keeps nowhere, taken out of it for the box that takes its place, and put into that one. The
@@ -713,5 +682,5 @@ function takeOver(tray: ComposerTray): void {
   handed.value = [...tray.handed, ...handed.value];
 }
 
-defineExpose({ focus: () => box.value?.focus(), attach, clear, handOver, takeOver });
+defineExpose({ focus: () => words.value?.focus(), attach, clear, handOver, takeOver });
 </script>

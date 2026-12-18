@@ -2626,7 +2626,7 @@ function riseStarts(fresh: readonly OutboxItem[]): (Point | null)[] {
   }
 
   const previews = [...form.querySelectorAll("[data-picked]")];
-  const words = form.querySelector("textarea");
+  const words = form.querySelector<HTMLElement>("[data-composer-words]");
   const wordsAt = words === null ? null : wordsOrigin(words);
   let picked = 0;
 
@@ -2638,8 +2638,8 @@ function riseStarts(fresh: readonly OutboxItem[]): (Point | null)[] {
   });
 }
 
-// Where the first line of words stood in the box they were typed in: inside its own padding.
-function wordsOrigin(words: HTMLTextAreaElement): { left: number; top: number } {
+// Where the first line of words stood in the editor they were typed in: inside its own padding.
+function wordsOrigin(words: HTMLElement): { left: number; top: number } {
   const at = words.getBoundingClientRect();
   const style = getComputedStyle(words);
 

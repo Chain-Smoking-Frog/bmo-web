@@ -2,12 +2,11 @@ import { describe, expect, test } from "bun:test";
 
 // The mention an @ starts in the room's input box (docs/web.md, the room screen's section on mentions), read off the files that ship
 // where a rendered screen would name none of it: the composer's list, the keys it takes before the box sees them, the
-// textarea it reads the caret from, and the room that feeds it its people and agents.
+// editor it reads the caret from, and the room that feeds it its people and agents.
 
 const read = async (name: string) => await Bun.file(new URL(name, new URL("../../../apps/web/app/", import.meta.url))).text();
 
 const composer = await read("components/ChatComposer.vue");
-const input = await read("components/ChatInput.vue");
 const screen = await read("pages/rooms/[chatId].vue");
 const template = composer.slice(0, composer.indexOf("<script"));
 
@@ -31,10 +30,9 @@ describe("the composer's mention list", () => {
   });
 
   test("reads the caret from the box, opens the list on what is typed and only follows a click or a key's release", () => {
-    expect(composer).toContain("() => box.value?.textarea() ?? null");
-    expect(input).toContain("textarea: () => prompt.value?.textareaRef ?? null");
+    expect(composer).toContain("() => words.value?.mentionBox() ?? null");
     // What is typed moves the mention and, beside it, says whether the box holds words (docs/web.md, 「Presence and typing」).
-    expect(template).toContain('@input="onInput"');
+    expect(template).toContain('@update="onInput"');
     expect(composer).toMatch(/function onInput\(\): void \{\n  mentionTrack\(\);\n  emit\("typing", /);
     expect(template).toContain('@keyup="mentionFollow"');
     expect(template).toContain('@click="mentionFollow"');

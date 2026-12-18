@@ -677,7 +677,6 @@ room:
     find_next: Next result
     find_previous: Previous result
     pin: Pin
-    remove_paste: Remove pasted text
     remove_registration: Delete room registration
     react: React
     reply: Reply

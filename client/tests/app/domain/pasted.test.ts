@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { PASTE_ENTRY_CHARS } from "../../../apps/web/shared/config";
-import { composedText, isPasteEntry, pastedLabel, pastedOf, pasteSegments, readPasted, standingPastes, withoutMark } from "../../../apps/web/app/domain/pasted";
+import { composedText, isPasteEntry, pastedLabel, pastedOf, pasteSegments, readPasted, standingPastes } from "../../../apps/web/app/domain/pasted";
 import KO from "../../fixtures/app/domain/pasted.test.ko.json";
 
 describe("a long paste in the room prompt", () => {
@@ -81,12 +81,6 @@ describe("sending a box that holds marks", () => {
     expect(standingPastes(second.mark, [first, second])).toEqual([second]);
     expect(composedText(second.mark, standingPastes(second.mark, [first, second]))).toBe("```paste\ntwo\n```");
     expect(standingPastes(`${first.mark}${second.mark}`, [first, second])).toEqual([first, second]);
-  });
-
-  test("removing an entry takes its mark out of the box", () => {
-    const first = pastedOf("one");
-
-    expect(withoutMark(`${KO.before}${first.mark}${KO.after}`, first)).toBe(KO.before_after_removed);
   });
 });
 

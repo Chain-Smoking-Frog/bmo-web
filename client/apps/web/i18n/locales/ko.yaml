@@ -684,7 +684,6 @@ room:
     find_next: 다음 결과
     find_previous: 이전 결과
     pin: 고정
-    remove_paste: 붙여넣은 텍스트 삭제
     remove_registration: 방 등록 삭제
     react: 반응
     reply: 답장

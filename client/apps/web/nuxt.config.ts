@@ -118,7 +118,17 @@ export default defineNuxtConfig({
         "@vue-flow/core",
         "lottie-web",
         "marked",
-        "motion-v"
+        "motion-v",
+        "@tiptap/core",
+        "@tiptap/vue-3",
+        "@nuxt/ui > @tiptap/extension-code",
+        "@nuxt/ui > @tiptap/extension-horizontal-rule",
+        "@nuxt/ui > @tiptap/extension-image",
+        "@nuxt/ui > @tiptap/extension-mention",
+        "@nuxt/ui > @tiptap/extension-placeholder",
+        "@nuxt/ui > @tiptap/markdown",
+        "@nuxt/ui > @tiptap/pm/state",
+        "@nuxt/ui > @tiptap/starter-kit"
       ]
     },
     plugins: [yamlData],

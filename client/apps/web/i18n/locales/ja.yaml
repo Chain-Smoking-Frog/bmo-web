@@ -677,7 +677,6 @@ room:
     find_next: 次の結果
     find_previous: 前の結果
     pin: 固定
-    remove_paste: 貼り付けたテキストを削除
     remove_registration: ルームの登録を削除
     react: リアクション
     reply: 返信
