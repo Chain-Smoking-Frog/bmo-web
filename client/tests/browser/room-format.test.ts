@@ -8,7 +8,7 @@ import type { Browser } from "playwright-core";
 // What a person's message sent with Telegram formatting stands as in a room (docs/web.md, 「Telegram
 // formatting」): the inline styles, a spoiler that uncovers on a press, a text link and a bare address, a pre
 // block, a plain and an expandable quote, and inline URL buttons under the words. The harness browser-console.ts
-// seeds those messages into MEDIA_CHAT (ids 8, 9, 10, 33 → rows m8, m9, m10, m33); it drives the console that
+// seeds those messages into MEDIA_CHAT (ids 8, 9, 10, 33, 34 → rows m8, m9, m10, m33, m34); it drives the console that
 // harness stands up, so the suite skips this where no console is served.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
@@ -232,6 +232,69 @@ describe.skipIf(!origin || !touchReady())("a message's formatting", () => {
       expect(await page.locator('[data-message="m8"] .tg-spoiler').evaluate((one) => getComputedStyle(one).backgroundColor)).not.toBe(cover);
     } finally {
       await context.close();
+    }
+  }, 120_000);
+
+  // A long message with a quote that folds: the bubble ends where its words do, and the quote fills their width,
+  // closed or open.
+  test("ends a long message's bubble at its words, its expandable quote as wide as they are", async () => {
+    const at = cookie.indexOf("=");
+
+    for (const viewport of [{ width: 360, height: 780 }, { width: 1280, height: 1400 }]) {
+      const context = await browser!.newContext({ viewport, isMobile: viewport.width < 640, hasTouch: viewport.width < 640, serviceWorkers: "block" });
+
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/rooms/${MEDIA_CHAT}`, { waitUntil: "load" });
+
+        const quote = page.locator('[data-message="m34"] blockquote.tg-quote--press');
+
+        await quote.waitFor({ timeout: 30_000 });
+
+        const read = () =>
+          page.evaluate(async () => {
+            await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+
+            const row = document.querySelector('[data-message="m34"]')!;
+            const bubble = row.querySelector("[data-bubble]")!.getBoundingClientRect();
+            const words = row.querySelector("[data-words]:not([data-name])")!;
+            const wordsBox = words.getBoundingClientRect();
+            const last = words.querySelector("blockquote ~ span")!;
+            const range = document.createRange();
+
+            range.selectNodeContents(last);
+
+            return {
+              width: bubble.width,
+              footRoom: bubble.bottom - row.querySelector("[data-meta]")!.getBoundingClientRect().bottom,
+              padding: Number.parseFloat(getComputedStyle(words.parentElement!).paddingBottom),
+              // The room under the last line's letters, within a line's own leading.
+              spare: wordsBox.bottom - Math.max(...[...range.getClientRects()].map((line) => line.bottom)),
+              leading: Number.parseFloat(getComputedStyle(words).lineHeight) / 2,
+              quoteWidth: words.querySelector("blockquote")!.getBoundingClientRect().width,
+              wordsWidth: wordsBox.width
+            };
+          });
+        const closed = await read();
+
+        await quote.click();
+        expect(await quote.getAttribute("aria-expanded")).toBe("true");
+
+        const open = await read();
+
+        for (const state of [closed, open]) {
+          expect(state.footRoom).toBeLessThanOrEqual(state.padding + 0.5);
+          expect(state.spare).toBeLessThanOrEqual(state.leading);
+          expect(Math.abs(state.quoteWidth - state.wordsWidth)).toBeLessThanOrEqual(0.5);
+        }
+
+        expect(closed.width).toBe(open.width);
+      } finally {
+        await context.close();
+      }
     }
   }, 120_000);
 });

@@ -260,7 +260,7 @@
                             :key="group.messageId"
                             :quotes="group.quotes"
                             :chat-id="props.chatId"
-                            class="mt-2 first:mt-0"
+                            class="mt-2 first:mt-0 [[data-meta-float]+&]:mt-0"
                             @jump="emit('jump', $event)"
                           />
                         </template>
@@ -1221,15 +1221,20 @@ function onClick(event: MouseEvent): void {
 </style>
 
 <style>
-/* The blank the meta line keeps beside the last line: a float at the trailing edge whose shape
-   reserves the meta line's width only from where the meta line stands down to the content's foot,
-   without taking a line or adding height of its own (docs/web.md, the room screen's meta line
-   section). */
+/* The blank the meta line keeps at the trailing foot: a strut of no width down to where the meta line stands,
+   and the blank itself under it, so a box standing above keeps its whole width (docs/web.md, the room screen's
+   meta line section). */
 [data-meta-reserve]::before {
   content: "";
   float: inline-end;
+  width: 0;
+  height: var(--chat-meta-reserve-top);
+}
+
+[data-meta-float] {
+  float: inline-end;
+  clear: inline-end;
   width: var(--chat-meta-reserve-width);
-  height: var(--chat-meta-reserve-height);
-  shape-outside: polygon(0px var(--chat-meta-reserve-top), 100% var(--chat-meta-reserve-top), 100% 100%, 0px 100%);
+  height: calc(var(--chat-meta-reserve-height) - var(--chat-meta-reserve-top));
 }
 </style>

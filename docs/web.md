@@ -5004,7 +5004,10 @@ Four bounds keep it from growing forever.
   - The meta line stands at the bubble's trailing foot on a blank kept beside its last line (「메타 줄」): the
     bubble's width includes that blank beside the last line, so the words keep their lines and height and the
     meta line stands inside the bubble's box. Only where the room caps the bubble at its widest does the last
-    line shorten to leave the blank clear, and the meta line never takes a row or a line break of its own.
+    line shorten to leave the blank clear, and the meta line takes a row of its own only under a box (「메타 줄」).
+  - A box of its own in the words — a scrolling code block, a table, a passage's card — keeps the words' whole
+    width beside the meta line's blank, and a line cut from sight counts for the width alone, never for the
+    height or the blank.
   - Each line wraps where it wrapped before; only the empty room past the longest line is taken away.
   - A bubble holding anything but words under its head — a picture, a link card, a
     secret request's card, a file — keeps the width its contents ask
@@ -5520,8 +5523,9 @@ Four bounds keep it from growing forever.
     emoji and the bare addresses 「링크」 lays out: bold, italic, underline and strikethrough as letter styles on the
     run they cover; inline code in the monospace face on a surface stepped from the bubble's own ground; a pre in
     a block of monospace of its own, its language the one its fence gave; a blockquote as a quoted block under a
-    leading rule, and an expandable one standing closed to a few lines until pressed, opening whole on the press
-    and closing again on the next; a spoiler held under cover until pressed, and covered again by the next; a text
+    leading rule, and an expandable one standing closed to three lines until pressed, opening whole on the press
+    and closing again on the next, as wide as the words either way and taking no room for the lines it holds
+    back; a spoiler held under cover until pressed, and covered again by the next; a text
     link opening the address its entity carries in a new tab, the address read by the server for the row and taken
     only when it is a web address.
   - A block entity standing inside another stands as a block within the one holding it: a pre inside a quote
@@ -5588,7 +5592,9 @@ Four bounds keep it from growing forever.
     says — its words, a voice note's words heard or its unheard line — its trailing end the bubble's inner room
     from its edge. The bubble's width takes that blank beside the last line so the meta line never covers the
     letters, and only where the room caps the bubble at its widest does the last line shorten to leave the
-    blank clear. The meta line makes no separate row and no line break of its own, and the bubble is never
+    blank clear. The meta line makes no separate row and no line break of its own, but where the words end in a
+    box no line runs through — a scrolling code block, a table, a passage's card — reaching down beside it: it
+    then stands in a row under the box, the box keeping its whole width. The bubble is never
     narrower than the meta line, so the line stands inside the bubble's box even where the words are short
     (「A bubble is as wide as its widest line」).
   - Only over a picture with nothing under it does it stand on the picture's foot instead, as the image

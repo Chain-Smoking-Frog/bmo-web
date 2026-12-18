@@ -157,13 +157,14 @@ async function laid(words: string, withMeta: boolean, fixedWidth?: number): Prom
 }
 
 describe("the blank's rules", () => {
-  test("are the message component's unscoped float, shaped to keep the meta line clear without a row of its own", () => {
+  test("are the message component's unscoped floats, a strut and the blank under it", () => {
     expect(rules).toContain("[data-meta-reserve]::before");
     expect(rules).toContain("float: inline-end");
     expect(rules).toContain("--chat-meta-reserve-width");
     expect(rules).toContain("--chat-meta-reserve-top");
     expect(rules).toContain("--chat-meta-reserve-height");
-    expect(rules).toContain("shape-outside: polygon(");
+    expect(rules).toContain("[data-meta-float] {");
+    expect(rules).toContain("clear: inline-end");
     expect(source).not.toContain("[data-meta-room]");
     expect(source).not.toContain("var(--chat-meta-room)");
     expect(source).not.toContain("data-meta-inline");

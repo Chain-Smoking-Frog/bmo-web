@@ -15,6 +15,8 @@ import type { Browser, Page } from "playwright-core";
 
 const source = await Bun.file(new URL("../../apps/web/app/components/RoomMessage.vue", import.meta.url)).text();
 const rules = source.slice(source.lastIndexOf("<style>") + "<style>".length, source.lastIndexOf("</style>"));
+const textSource = await Bun.file(new URL("../../apps/web/app/components/TelegramText.vue", import.meta.url)).text();
+const textRules = textSource.slice(textSource.lastIndexOf("<style>") + "<style>".length, textSource.lastIndexOf("</style>"));
 
 const ready = touchReady();
 const built = ready ? await Bun.build({ entrypoints: [new URL("../../apps/web/app/domain/bubble-fit.ts", import.meta.url).pathname], target: "browser" }) : null;
@@ -24,7 +26,10 @@ const ROOM = 52;
 const RESERVE = ROOM + 8;
 const style = `
   :root { --spacing: 0.25rem; --chat-meta-gap: 4px; --chat-meta-line: 20px; }
+  *, ::before, ::after { box-sizing: border-box; }
   body { margin: 0; font: 16px/24px monospace; }
+  .tg-message { white-space: pre-wrap; }
+  .tg-quote-mark { width: 16px; height: 16px; }
   [data-bubble] { display: block; width: fit-content; max-width: 240px; }
   .body { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 8px; row-gap: 4px; padding: 8px 12px; }
   [data-words] { min-width: 0; max-width: 100%; flex-grow: 1; }
@@ -40,6 +45,7 @@ const style = `
   .room .ms-auto { margin-inline-start: auto; }
   .room [data-bubble] { display: block; width: fit-content; max-width: 100%; }
   .room .clip { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 8px; }
+  ${textRules}
   ${rules}`;
 
 // Words with the time standing on the blank beside the bubble's last line, as a short message of the owner's stands.
@@ -290,5 +296,138 @@ describe.skipIf(!ready)("a bubble on the owner's side in the room's right-hand c
     expect(after.metaInside).toBe(true);
     expect(after.reaches.at(-1)!).toBeLessThanOrEqual(after.width - 24 - RESERVE + 1);
     expect(Math.abs(after.right - after.columnRight)).toBeLessThanOrEqual(0.5);
+  });
+});
+
+// A formatted message as TelegramText lays one with an expandable quote: words, the quote, and words after it.
+const quoteBubbleOf = (after: string, held = "held") =>
+  `<div data-bubble><div class="body"><div data-words><div class="tg-message"><span>one two\nthree\n</span><blockquote class="tg-quote tg-quote--press tg-quote--closed"><span>${Array.from({ length: 8 }, (_, at) => `${held} ${at + 1}`).join("\n")}</span><span class="tg-quote-mark"></span></blockquote>${after === "" ? "" : `<span>${after}</span>`}</div></div><div data-meta></div></div></div>`;
+
+interface Quoted {
+  width: number;
+  // The room between the foot of the last line or box shown and the foot of the words.
+  spare: number;
+  quoteWidth: number;
+  wordsWidth: number;
+  // How many lines the quote's words were laid on, those cut from sight among them.
+  quoteLines: number;
+  // How many lines in sight overlap the meta line's box.
+  overlap: number;
+}
+
+// The quote bubble fitted closed, then opened and fitted again.
+async function quoted(html: string): Promise<{ closed: Quoted; open: Quoted }> {
+  return page.evaluate((markup) => {
+    document.querySelector("main")!.innerHTML = markup;
+
+    const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
+    const scope: Window & { fit?: { fitBubbles: (bubbles: HTMLElement[]) => void } } = window;
+    const fitted = (): Quoted => {
+      scope.fit!.fitBubbles([bubble]);
+
+      const words = bubble.querySelector<HTMLElement>("[data-words]")!.getBoundingClientRect();
+      const quote = bubble.querySelector<HTMLElement>("blockquote")!;
+      const box = quote.getBoundingClientRect();
+      const cut = quote.classList.contains("tg-quote--closed") ? box.bottom - Number.parseFloat(getComputedStyle(quote).paddingBottom) : Infinity;
+      const meta = bubble.querySelector<HTMLElement>("[data-meta]")!.getBoundingClientRect();
+      const range = document.createRange();
+      const lines = [...bubble.querySelectorAll("[data-words] span")].flatMap((span) => {
+        range.selectNodeContents(span);
+
+        return [...range.getClientRects()].filter((line) => line.width > 0 && (!quote.contains(span) || line.top < cut));
+      });
+
+      return {
+        width: bubble.getBoundingClientRect().width,
+        spare: words.bottom - Math.max(box.bottom, ...lines.filter((line) => line.top > box.bottom).map((line) => line.bottom)),
+        quoteWidth: box.width,
+        wordsWidth: words.width,
+        quoteLines: (range.selectNodeContents(quote.querySelector("span")!), new Set([...range.getClientRects()].filter((line) => line.width > 0).map((line) => Math.round(line.bottom))).size),
+        overlap: lines.filter(
+          (line) => line.right > meta.left + 0.5 && line.left < meta.right - 0.5 && line.bottom > meta.top + 0.5 && line.top < meta.bottom - 0.5
+        ).length
+      };
+    };
+    const closed = fitted();
+
+    bubble.querySelector("blockquote")!.classList.remove("tg-quote--closed");
+
+    return { closed, open: fitted() };
+  }, html);
+}
+
+describe.skipIf(!ready)("a bubble holding an expandable quote", () => {
+  test("ends at its last shown line and its quote fills the words' width, closed or open", async () => {
+    // The quote's own foot margin, the most that may stand under the last thing shown.
+    const margin = 4;
+
+    // The last holds the bubble's longest line inside the quote, which keeps room after it.
+    for (const [after, held] of [[LONG, "held"], ["end", "held"], ["", "held"], ["end", "held in quote"]] as const) {
+      const { closed, open } = await quoted(quoteBubbleOf(after, held));
+
+      for (const state of [closed, open]) {
+        expect(state.spare).toBeLessThanOrEqual(margin + 0.5);
+        expect(Math.abs(state.quoteWidth - state.wordsWidth)).toBeLessThanOrEqual(0.5);
+        expect(state.overlap).toBe(0);
+        expect(state.quoteLines).toBe(8);
+      }
+
+      expect(closed.width).toBe(open.width);
+    }
+  });
+});
+
+// The boxes of their own the words may hold, which would narrow beside a float standing next to them: a code
+// block, a table's scrolling box and a card laid out as a column.
+const ROW = "abcdefghij klmnopqr";
+const BOXES = {
+  code: `<pre class="tg-pre" data-language="python">${ROW}\n${ROW}</pre>`,
+  // A line wider than the bubble, scrolled inside its box, and lines too short to reach the meta line.
+  wide: `<pre class="tg-pre" data-language="python">${ROW} ${ROW} ${ROW}\n${ROW}</pre>`,
+  brief: `<pre class="tg-pre" data-language="python">${ROW}\nx</pre>`,
+  table: `<div style="overflow-x: auto"><table><tr><td>${ROW}</td></tr></table></div>`,
+  card: `<div style="display: flex; flex-direction: column"><span>${ROW}</span></div>`
+};
+
+describe.skipIf(!ready)("a bubble holding a box of its own", () => {
+  test("keeps the box as wide as the words, with the meta line clear of its letters", async () => {
+    for (const [name, box] of Object.entries(BOXES)) {
+      for (const after of [LONG, "end", ""]) {
+        const found = await page.evaluate((markup) => {
+          document.querySelector("main")!.innerHTML = markup;
+
+          const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
+          const scope: Window & { fit?: { fitBubbles: (bubbles: HTMLElement[]) => void } } = window;
+
+          scope.fit!.fitBubbles([bubble]);
+
+          const words = bubble.querySelector<HTMLElement>("[data-words]")!;
+          const inner = words.querySelector<HTMLElement>(".tg-message > pre, .tg-message > div")!;
+          const meta = bubble.querySelector<HTMLElement>("[data-meta]")!.getBoundingClientRect();
+          const range = document.createRange();
+          const walker = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
+          const lines: DOMRect[] = [];
+
+          for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+            range.selectNodeContents(node);
+            lines.push(...[...range.getClientRects()].filter((line) => line.width > 0));
+          }
+
+          return {
+            // Whether the meta line stands over the box.
+            covered: meta.top < inner.getBoundingClientRect().bottom - 0.5,
+            short: words.getBoundingClientRect().width - inner.getBoundingClientRect().width,
+            // Room under both the last line and the box: the meta line's own row, rounded up to a whole pixel, at most.
+            spare: words.getBoundingClientRect().bottom - Math.max(inner.getBoundingClientRect().bottom, ...lines.map((line) => line.bottom)),
+            overlap: lines.filter(
+              (line) => line.right > meta.left + 0.5 && line.left < meta.right - 0.5 && line.bottom > meta.top + 0.5 && line.top < meta.bottom - 0.5
+            ).length
+          };
+        }, `<div data-bubble><div class="body"><div data-words><div class="tg-message">${box}${after === "" ? "" : `<span>${after}</span>`}</div></div><div data-meta></div></div></div>`);
+
+        expect({ name, after, short: Math.round(found.short), overlap: found.overlap, covered: found.covered }).toEqual({ name, after, short: 0, overlap: 0, covered: false });
+        expect(found.spare).toBeLessThanOrEqual(after === "" ? 21 : 4.5);
+      }
+    }
   });
 });

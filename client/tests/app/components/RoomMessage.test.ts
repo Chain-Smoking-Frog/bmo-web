@@ -152,7 +152,8 @@ describe("a voice bubble", () => {
     expect(source).toContain("--chat-meta-reserve-width");
     expect(source).toContain("--chat-meta-reserve-top");
     expect(source).toContain("--chat-meta-reserve-height");
-    expect(source).toContain("shape-outside: polygon(");
+    expect(source).toContain("[data-meta-float] {");
+    expect(source).toContain("clear: inline-end");
     expect(fit).toContain('const RESERVED_TARGETS = "[data-words]:not([data-name]), [data-transcript], [data-voice-failed]";');
     expect(template).toContain("data-transcript");
     expect(template).toContain("data-voice-failed");

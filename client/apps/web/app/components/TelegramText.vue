@@ -92,18 +92,18 @@ function copied(event: ClipboardEvent): void {
   background-color: var(--ui-bg-accented);
 }
 
+/* Three lines, cut by `clip` on both axes: a box that is its own formatting context would narrow beside the meta
+   line's float. */
 .tg-quote--closed {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
+  max-height: calc(3lh + 0.3em);
+  overflow: clip;
+  overflow-clip-margin: content-box;
 }
 
 /* The chevron that says a quote may fold rides in its corner, drawn in the quote's own ink. */
 .tg-quote-mark {
   position: absolute;
-  inset-inline-end: 4px;
+  inset-inline-end: 0.5em;
   bottom: 4px;
   color: var(--ui-text-muted);
 }

@@ -6,8 +6,9 @@
 // off the page as they were laid, and the bubble is held to the widest, never narrower than the meta
 // line standing at its foot. Where the last line would reach the meta line, the bubble is widened so
 // the last line keeps its break beside a reserved blank; when the bubble is already as wide as it may
-// be, a float with a shaped exclusion reserves that blank in the last line alone and the words wrap
-// around it. Each line still fits at that width, so every line wraps where it did and only the blank
+// be, a float standing under a strut of no width reserves that blank beside the last line alone and the
+// words wrap around it; where a box of its own stands at the foot, the blank stands in a row under it
+// instead. Each line still fits at that width, so every line wraps where it did and only the blank
 // goes.
 
 // Two --spacing steps, the gap the last line keeps before the meta line standing beside it.
@@ -20,6 +21,8 @@ interface Reservation {
   width: number;
   top: number;
   height: number;
+  // The meta line's height where the blank stands in a row of its own under a box, else null.
+  row: number | null;
 }
 
 interface BubblePlan {
@@ -96,13 +99,16 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
         // with its trailing edge, so the overlap is read at the width it will take.
         if (bare !== null && target === words) {
           const current = bubble.getBoundingClientRect().width;
-          const width = Math.ceil(bare);
+          // Lines a box scrolls sideways count past what the bubble may take.
+          const width = Math.min(Math.ceil(bare), maxWidthOf(bubble));
           const delta = (Math.abs(width - current) < 1 ? current : width) - current;
 
           standing = new DOMRect(metaBox.left + delta, metaBox.top, metaBox.width, metaBox.height);
         }
 
-        if (!letterBoxes(target).some((line) => overlaps(line, standing))) {
+        const apart = apartBoxes(target);
+
+        if (![...letterBoxes(target, true), ...apart].some((box) => overlaps(box, standing))) {
           continue;
         }
 
@@ -110,9 +116,16 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
           target,
           width: metaBox.width + RESERVE_GAP,
           top: metaBox.top - targetBox.top,
-          height: contentHeight(target, targetBox),
+          height: 0,
+          row: null,
         };
 
+        // A box of its own reaching down beside the meta line would narrow beside the blank.
+        if (footOf(apart, targetBox) > reservation.top + 0.5) {
+          reservation.row = metaBox.height;
+        }
+
+        measure(reservation);
         plan.reservations.push(reservation);
 
         if (target === words) {
@@ -130,7 +143,8 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
     return plan;
   }
 
-  const reserve = wordsReservation === null ? null : { width: wordsReservation.width, top: wordsReservation.top };
+  // A blank in a row of its own takes no width beside any line.
+  const reserve = wordsReservation === null || wordsReservation.row !== null ? null : { width: wordsReservation.width, top: wordsReservation.top };
 
   if (reserve === null) {
     if (bare === null) {
@@ -171,10 +185,14 @@ function planBubble(bubble: HTMLElement, fitted: boolean): BubblePlan {
 
 function applyReservation(plan: BubblePlan): void {
   for (const reservation of plan.reservations) {
+    const blank = reservation.target.ownerDocument.createElement("i");
+
+    blank.setAttribute("data-meta-float", "");
+    blank.setAttribute("aria-hidden", "true");
+    reservation.target.prepend(blank);
     reservation.target.setAttribute("data-meta-reserve", "");
     reservation.target.style.setProperty("--chat-meta-reserve-width", `${reservation.width}px`);
-    reservation.target.style.setProperty("--chat-meta-reserve-top", `${reservation.top}px`);
-    reservation.target.style.setProperty("--chat-meta-reserve-height", `${reservation.height}px`);
+    place(reservation);
   }
 
   if (plan.width !== null) {
@@ -206,30 +224,75 @@ function settle(plan: BubblePlan): void {
   convergeHeights(plan.reservations);
 }
 
+function place(reservation: Reservation): void {
+  reservation.target.style.setProperty("--chat-meta-reserve-top", `${reservation.top}px`);
+  reservation.target.style.setProperty("--chat-meta-reserve-height", `${reservation.height}px`);
+}
+
+// Beside the last line the blank ends at the content's foot; in a row of its own it starts there.
+function measure(reservation: Reservation): void {
+  const foot = contentHeight(reservation.target);
+
+  if (reservation.row === null) {
+    reservation.height = foot;
+
+    return;
+  }
+
+  // Rounded up: a float starting a fraction of a pixel inside a box narrows it.
+  reservation.top = Math.ceil(Math.max(foot, footOf(apartBoxes(reservation.target), reservation.target.getBoundingClientRect())));
+  reservation.height = reservation.top + reservation.row;
+}
+
+// The foot of the lowest of the boxes, from the head of the box they stand in.
+function footOf(boxes: readonly DOMRect[], within: DOMRect): number {
+  return Math.max(0, ...boxes.map((box) => box.bottom - within.top));
+}
+
+// The boxes under the target that stand beside no float: each lays out its own content, and narrows where
+// a float stands next to it.
+function apartBoxes(target: HTMLElement): DOMRect[] {
+  const boxes: DOMRect[] = [];
+
+  for (const element of target.querySelectorAll<HTMLElement>("*")) {
+    const look = getComputedStyle(element);
+
+    if (look.display.startsWith("inline") || look.position === "absolute" || look.position === "fixed") {
+      continue;
+    }
+
+    if (/flex|grid|table|flow-root|-webkit-box/.test(look.display) || !["visible", "clip"].includes(look.overflowX) || element.matches("table, img, svg, video, canvas, iframe, hr")) {
+      boxes.push(element.getBoundingClientRect());
+    }
+  }
+
+  return boxes;
+}
+
 // The reservation's float is as tall as the text it stands beside, so it never adds a line or height
 // to the bubble. Once its width has flowed the words again a line may have joined them, so its height
-// is measured again until it settles; the top stays where the meta line first stood so the exclusion
-// does not jump up and down as the words grow.
+// is measured again until it settles. Beside the last line the top stays where the meta line first stood
+// so the blank does not jump up and down as the words grow.
 function convergeHeights(reservations: readonly Reservation[]): void {
   for (const reservation of reservations) {
-    let height = reservation.height;
-
     for (let pass = 0; pass < 3; pass += 1) {
-      const next = contentHeight(reservation.target);
+      const { height } = reservation;
 
-      if (Math.abs(next - height) <= 0.5) {
+      measure(reservation);
+
+      if (Math.abs(reservation.height - height) <= 0.5) {
+        reservation.height = height;
         break;
       }
 
-      height = Math.round(next * 100) / 100;
-      reservation.height = height;
-      reservation.target.style.setProperty("--chat-meta-reserve-height", `${height}px`);
+      place(reservation);
     }
   }
 }
 
 function clearReservations(bubble: HTMLElement): void {
   for (const target of bubble.querySelectorAll<HTMLElement>(`${RESERVED_TARGETS}, [data-meta-reserve]`)) {
+    target.querySelector(":scope > [data-meta-float]")?.remove();
     target.removeAttribute("data-meta-reserve");
     target.style.removeProperty("--chat-meta-reserve-width");
     target.style.removeProperty("--chat-meta-reserve-top");
@@ -244,7 +307,7 @@ function overlaps(line: DOMRect, meta: DOMRect): boolean {
 // The height of what the target holds, measured from the foot of its lines and blocks so a float of
 // the same height never stands past the content and adds a line or height of its own.
 function contentHeight(target: HTMLElement, box: DOMRect = target.getBoundingClientRect()): number {
-  const boxes = wordBoxes(target);
+  const boxes = wordBoxes(target, true);
 
   if (boxes.length === 0) {
     return Math.round(box.height * 100) / 100;
@@ -330,10 +393,22 @@ function wordsWidth(bubble: HTMLElement, words: HTMLElement, reserve: { width: n
   const floor = reserve === null ? Number.POSITIVE_INFINITY : wordsBox.top + reserve.top + 0.01;
   let widest = 0;
 
+  // Lines cut from sight count for the width, so opening and closing them never moves it, but keep no blank.
   for (const line of wordBoxes(words)) {
-    const reach = line.right - start + (reserve !== null && line.bottom > floor ? reserve.width : 0);
+    widest = Math.max(widest, line.right - start);
+  }
 
-    widest = Math.max(widest, reach);
+  if (reserve !== null) {
+    for (const line of wordBoxes(words, true)) {
+      if (line.bottom > floor) {
+        widest = Math.max(widest, line.right - start + reserve.width);
+      }
+    }
+  }
+
+  // A quote, a pre block and a passage's card keep room after their lines.
+  for (const block of words.querySelectorAll<HTMLElement>("blockquote, pre, [data-quote] > button")) {
+    widest = Math.max(widest, partReach(block, start));
   }
 
   const meta = body.querySelector<HTMLElement>("[data-meta]");
@@ -343,7 +418,7 @@ function wordsWidth(bubble: HTMLElement, words: HTMLElement, reserve: { width: n
   }
 
   for (const part of bubble.querySelectorAll<HTMLElement>("[data-name], [data-quote]")) {
-    widest = Math.max(widest, headReach(part, start));
+    widest = Math.max(widest, partReach(part, start));
   }
 
   return widest + sides;
@@ -379,43 +454,62 @@ function maxWidthOf(bubble: HTMLElement): number {
 
 // The boxes the words stand in: every line of their letters and every inline box among them, and the
 // whole box of anything laid out as a box rather than as lines — a code block, a table, a picture —
-// which keeps its own width.
-function wordBoxes(words: HTMLElement): DOMRect[] {
+// which keeps its own width. `shownOnly` leaves out the lines a box above them cuts from sight.
+function wordBoxes(words: HTMLElement, shownOnly = false): DOMRect[] {
   const blocks = [...words.querySelectorAll<HTMLElement>("*")].filter((element) => {
     const look = getComputedStyle(element);
 
-    return !look.display.startsWith("inline") && (look.overflowX !== "visible" || element.matches("table, img, svg, video, canvas, iframe, hr"));
+    // A box that only clips what it holds, as a closed quote does, keeps no width of its own.
+    return !look.display.startsWith("inline") && (!["visible", "clip"].includes(look.overflowX) || element.matches("table, img, svg, video, canvas, iframe, hr"));
   });
 
-  return [...letterBoxes(words), ...blocks.map((element) => element.getBoundingClientRect())];
+  return [...letterBoxes(words, shownOnly), ...blocks.map((element) => element.getBoundingClientRect())];
 }
 
 // Every line of a part's letters, laid out whole even where only their start is shown, and every
 // inline box among them: inline code keeps room round its letters, and a picture inline is a box of
 // its own.
-function letterBoxes(part: HTMLElement): DOMRect[] {
+function letterBoxes(part: HTMLElement, shownOnly = false): DOMRect[] {
   const boxes: DOMRect[] = [];
   const range = part.ownerDocument.createRange();
   const walker = part.ownerDocument.createTreeWalker(part, NodeFilter.SHOW_TEXT);
 
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     range.selectNodeContents(node);
-    boxes.push(...[...range.getClientRects()].filter((box) => box.width > 0));
+
+    const foot = shownOnly ? shownFoot(node.parentElement, part) : Number.POSITIVE_INFINITY;
+
+    boxes.push(...[...range.getClientRects()].filter((box) => box.width > 0 && box.top < foot));
   }
 
   for (const element of part.querySelectorAll<HTMLElement>("*")) {
     if (getComputedStyle(element).display.startsWith("inline")) {
-      boxes.push(...element.getClientRects());
+      const foot = shownOnly ? shownFoot(element.parentElement, part) : Number.POSITIVE_INFINITY;
+
+      boxes.push(...[...element.getClientRects()].filter((box) => box.top < foot));
     }
   }
 
   return boxes;
 }
 
-// How far a part of the head would reach on one line of its own, where it may be cut short to the
-// bubble — the name, and the line of the message answered: its letters and pictures, and the room the
-// part keeps after them.
-function headReach(part: HTMLElement, start: number): number {
+// The foot of what is shown inside the nearest box under `part` that cuts its content, from `from` up.
+function shownFoot(from: Element | null, part: HTMLElement): number {
+  for (let element = from; element !== null && element !== part; element = element.parentElement) {
+    const look = getComputedStyle(element);
+
+    if (look.overflowY !== "visible") {
+      return element.getBoundingClientRect().bottom - Number.parseFloat(look.paddingBottom) - Number.parseFloat(look.borderBottomWidth);
+    }
+  }
+
+  return Number.POSITIVE_INFINITY;
+}
+
+// How far a part would reach: its letters and pictures, and the room the part keeps after them. A part of
+// the head — the name, and the line of the message answered — reaches so on one line of its own, where it
+// may be cut short to the bubble.
+function partReach(part: HTMLElement, start: number): number {
   const look = getComputedStyle(part);
   const after = Number.parseFloat(look.paddingRight) + Number.parseFloat(look.borderRightWidth);
   const boxes = [...letterBoxes(part), ...[...part.querySelectorAll("img, video")].map((element) => element.getBoundingClientRect())];

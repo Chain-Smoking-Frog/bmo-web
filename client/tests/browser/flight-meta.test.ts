@@ -29,7 +29,8 @@ const fixture = `<!doctype html><meta name="viewport" content="width=device-widt
     [data-words] { min-width: 0; max-width: 100%; flex-grow: 1; }
     p { margin: 0; white-space: pre-wrap; }
     [data-meta] { position: absolute; right: 12px; bottom: 8px; width: ${ROOM}px; height: 20px; background: #888; }
-    [data-meta-reserve]::before { content: ""; float: inline-end; width: var(--chat-meta-reserve-width); height: var(--chat-meta-reserve-height); shape-outside: polygon(0px var(--chat-meta-reserve-top), 100% var(--chat-meta-reserve-top), 100% 100%, 0px 100%); }
+    [data-meta-reserve]::before { content: ""; float: inline-end; width: 0; height: var(--chat-meta-reserve-top); }
+    [data-meta-float] { float: inline-end; clear: inline-end; width: var(--chat-meta-reserve-width); height: calc(var(--chat-meta-reserve-height) - var(--chat-meta-reserve-top)); }
     ${KO.line_32}${KO.line_39}`;
 
 interface Flown {
