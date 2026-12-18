@@ -142,7 +142,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         expect(await page.getByRole("dialog").filter({ has: dialog }).innerText()).not.toMatch(/-u\d+\b/);
         await expect(dialog.locator("[data-road-dialog-provider]").count()).resolves.toBe(0);
         await expect(dialog.locator("[data-agent-road-edit]").count()).resolves.toBe(0);
-        await expect(dialog.locator("[data-agent-road-words]").first().textContent()).resolves.not.toBe("");
+        await expect(dialog.locator("[data-agent-road-words]").first().textContent()).resolves.toContain(wording("agents.label.road_advisor", { advisor: "opus" }));
         await expect(dialog.locator("[data-agent-road-remove]").first().isDisabled()).resolves.toBe(true);
         await expect(dialog.locator("[data-sortable-handle]").count()).resolves.toBe(0);
         await expect(dialog.locator("[data-agent-road-new]").count()).resolves.toBe(0);

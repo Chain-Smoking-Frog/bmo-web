@@ -4003,17 +4003,17 @@ table.
 - **캐시 유지** is set in the settings dialog by the switch of the provider of the road in use, by the provider's word,
   sent with `warming` whole; **압축 기준** takes a whole percent from 1 to 100.
 - **경로** stands in the settings dialog: the supervisor's roads by rank, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
-  drag handle at the left and its edit and remove buttons at the right; a road whose provider holds a credential the row's
-  owner may name carries the select of the one it goes out on (`GET /api/credentials`, `?account=` for
+  drag handle at the left and its edit and remove buttons at the right.
+  A road whose provider takes an advisor shows it in its words, and the account it goes out on when it names one.
+  Its edit button opens, in the road's own place in the list, its model,
+  effort, thinking, answer ceiling and advisor, in a road field whose provider is held fixed, and under it the account
+  select where the provider has credentials to name (`GET /api/credentials`, `?account=` for
   the supervisor's owner, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a
   credential」): 공급에 맡김, naming none, first, then
   that provider's Claude accounts or 공급 키 grouped under 나, the unit and 주인 없음, each by its label, one that is
   not open or that the reader's supply keeps them off disabled with its reason in its words. A road names a
   Claude account by its id and a key as `key:<id>`; the agency's refusal `road-choice-withheld` stands in the pack's
-  words. A road whose
-  provider takes an advisor shows it in its words. Its edit button opens in that place its model,
-  effort, thinking, answer ceiling and advisor, in a road field whose provider is held fixed, and under it the account
-  select where the provider has credentials to name, with 취소 and 저장; while
+  words. The form has 취소 and 저장; while
   a road is open no other control of the list moves, puts in use, removes or adds a road, and 저장 sends the fields
   that changed, the account with them in the one request, a refusal leaving the road open; closing the dialog over a change not saved asks first. The line under
   the heading says a run goes out on the road in use first, on the others from the top while it is blocked, and

@@ -1887,7 +1887,7 @@ const OWN = {
   all: "Answer in short lines." as string | null,
   made: 0
 };
-const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; then?: OwnStandInRoad[]; from: string | null; fixed?: string[] }> = {};
+const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; then?: OwnStandInRoad[]; advisor?: string; from: string | null; fixed?: string[] }> = {};
 
 function ownSeat(account: string, role: string): string {
   return `${role}-u${account}`;
@@ -1939,12 +1939,12 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
   if (OWN.agents.size === 0) {
     OWN_SUPPLIED[worker] = { role: "worker", road: { provider: "claude-code", model: "claude-opus-5-5", effort: "high" }, from: company === null ? null : `unit:${company}` };
     OWN_SUPPLIED[seeker] = { role: ASKED_RUN.role, road: null, from: null };
-    OWN_SUPPLIED[ownSeat(account!, "scout")] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["roads", "switch", "instructions", "extensions", "settings"] };
+    OWN_SUPPLIED[ownSeat(account!, "scout")] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, advisor: "opus", from: company === null ? null : `unit:${company}`, fixed: ["roads", "switch", "instructions", "extensions", "settings"] };
     // A second seat of a declaration that holds only its switch fixed, leaving its road the reader's.
     OWN_SUPPLIED[`${ownSeat(account!, "scout")}-2`] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["switch"] };
     // The worker seat holds a second road, on a provider that takes no advisor.
     OWN_SUPPLIED[worker]!.then = [{ provider: "deepseek", model: "deepseek-flash", effort: null }];
-    for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, then: seat.then, enabled: true, projectUse: true, supplied: true });
+    for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, advisor: seat.advisor, then: seat.then, enabled: true, projectUse: true, supplied: true });
   }
 
   const view = (name: string) => {
