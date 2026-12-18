@@ -141,7 +141,8 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         // The box is titled by what the reader calls the seat, never by its registration.
         expect(await page.getByRole("dialog").filter({ has: dialog }).innerText()).not.toMatch(/-u\d+\b/);
         await expect(dialog.locator("[data-road-dialog-provider]").count()).resolves.toBe(0);
-        await expect(dialog.locator("[data-agent-road-advisor] button").first().isDisabled()).resolves.toBe(true);
+        await expect(dialog.locator("[data-agent-road-edit]").count()).resolves.toBe(0);
+        await expect(dialog.locator("[data-agent-road-words]").first().textContent()).resolves.not.toBe("");
         await expect(dialog.locator("[data-agent-road-remove]").first().isDisabled()).resolves.toBe(true);
         await expect(dialog.locator("[data-sortable-handle]").count()).resolves.toBe(0);
         await expect(dialog.locator("[data-agent-road-new]").count()).resolves.toBe(0);
@@ -350,48 +351,46 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         const worker = list.locator("tr:has([data-own-agent^='worker-u'])").first();
         const dialog = page.locator("[data-road-dialog]");
         const roads = dialog.locator("[data-agent-roads]");
-        const advisor = roads.locator("[data-agent-road='0'] [data-agent-road-advisor]");
+        const row = roads.locator("[data-agent-road='0']");
+        const advisor = row.locator("[data-agent-road-editor] [data-road-advisor]");
         const none = wording("agents.label.default_marked", { value: wording("agents.label.switch_off") });
-        const chosen = async (name: string) => await page.waitForFunction((word) => document.querySelector("[data-road-dialog] [data-agent-road='0'] [data-agent-road-advisor]")?.textContent?.includes(word) === true, name, { timeout: 10_000 });
+        const chosen = async (name: string) => await page.waitForFunction((word) => document.querySelector("[data-road-dialog] [data-agent-road='0'] [data-agent-road-words]")?.textContent?.includes(word) === true, name, { timeout: 10_000 });
+        const change = async (name: string) => {
+          await press(page, row.locator("[data-agent-road-edit]"), phone);
+          await pick(page, advisor.getByRole("button"), name, phone);
+          await press(page, row.locator("[data-agent-road-save]"), phone);
+          await row.locator("[data-agent-road-editor]").waitFor({ state: "detached", timeout: 10_000 });
+        };
 
         await worker.waitFor({ timeout: 30_000 });
         await press(page, worker.locator("[data-row-settings]"), phone);
         await roads.waitFor({ timeout: 10_000 });
         await expect(roads.locator("[data-agent-road]").count()).resolves.toBe(2);
-        // The road of a provider that takes an advisor carries its select; the other carries none.
-        await advisor.waitFor({ timeout: 10_000 });
-        await expect(roads.locator("[data-agent-road-advisor]").count()).resolves.toBe(1);
-        // The road's two selects stand clear of one another in the box's width.
-        const first = (await advisor.boundingBox())!;
-        const account = (await roads.locator("[data-agent-road='0'] [data-agent-road-account]").boundingBox())!;
-
-        expect(first.x + first.width <= account.x || first.y + first.height <= account.y).toBe(true);
+        // No road carries a select of its own: the advisor is held in the edit form.
+        await expect(roads.locator("[data-agent-road-advisor]").count()).resolves.toBe(0);
+        await expect(roads.locator("[data-agent-road-account]").count()).resolves.toBe(0);
         // The road's remove button stands at the row's right end, on a phone's own line as much as beside the words.
         const held = (await roads.locator("[data-agent-road='0']").boundingBox())!;
         const remove = (await roads.locator("[data-agent-road='0'] [data-agent-road-remove]").boundingBox())!;
 
         expect(held.x + held.width - (remove.x + remove.width)).toBeLessThanOrEqual(8);
 
-        await pick(page, advisor.getByRole("button"), "opus", phone);
-        await chosen("opus");
+        await change("opus");
+        await chosen(wording("agents.label.road_advisor", { advisor: "opus" }));
         expect(sent).toEqual([{ method: "PATCH", path: "/roads/0", body: { advisor: "opus" } }]);
-        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
-        expect((await advisor.boundingBox())!.x + (await advisor.boundingBox())!.width).toBeLessThanOrEqual(width);
 
         // Saved already, so the box closes with no question, and it opens again on what was chosen.
         await press(page, page.getByRole("button", { name: wording("common.action.cancel"), exact: true }), phone);
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
         await press(page, worker.locator("[data-row-settings]"), phone);
-        await chosen("opus");
-        await pick(page, advisor.getByRole("button"), none, phone);
-        await chosen(none);
+        await chosen(wording("agents.label.road_advisor", { advisor: "opus" }));
+        await change(none);
         expect(sent[1]).toEqual({ method: "PATCH", path: "/roads/0", body: { advisor: null } });
-        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+        await expect(row.locator("[data-agent-road-words]").textContent()).resolves.not.toContain(wording("agents.label.road_advisor", { advisor: "opus" }));
 
         // The list's order is changed by its handle alone, no road being put in use beside it: the road carried to the
         // top is the agent's road, which its row shows.
         await expect(roads.locator("[data-agent-road-use-now]").count()).resolves.toBe(0);
-        await expect(roads.locator("[data-agent-road-in-use]").count()).resolves.toBe(0);
 
         const finger = phone ? await fingerOn(page) : null;
 

@@ -896,27 +896,27 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         const section = page.locator("[data-agent-roads]");
 
         await section.scrollIntoViewIfNeeded();
-        // Its own road first, a subscription and a key each named on its Claude Code road.
+        // Its own road first, a subscription and a key each named on its Claude Code road, the advisor in the words.
         expect(await until(listed, (now) => now[0]?.includes("Subscription") === true)).toEqual([
-          "claude-code · claude-opus-5-5 · Subscription",
+          `claude-code · claude-opus-5-5 · ${wording("agents.label.road_advisor", { advisor: "fable" })} · Subscription`,
           "deepseek · deepseek-flash",
           "claude-code · claude-opus-5-5 · Key"
         ]);
-        expect(await section.locator("[data-agent-road-account]").count()).toBe(2);
-        // The dialog's one provider field is the new road's, and the road in use is marked, carrying no use-now button.
+        // No row carries a select: the advisor and the account are changed in the edit form.
+        expect(await section.locator("[data-agent-road-account]").count()).toBe(0);
+        expect(await section.locator("[data-agent-road-advisor]").count()).toBe(0);
+        // The dialog's one provider field is the new road's, and the road in use is the one switch that is on.
         const provider = { name: wording("agents.label.agent_provider"), exact: true } as const;
-        const inUse = (index: number) => section.locator(`[data-agent-road='${index}'] [data-agent-road-in-use]`);
-        const useNow = (index: number) => section.locator(`[data-agent-road='${index}'] [data-agent-road-use-now]`);
+        const useNow = (index: number) => section.locator(`[data-agent-road='${index}'] [data-agent-road-use-now][role='switch'], [data-agent-road='${index}'] [data-agent-road-use-now] [role='switch']`).first();
+        const inUse = async (index: number) => ((await useNow(index).getAttribute("aria-checked")) === "true" ? 1 : 0);
 
         expect(await page.getByRole("dialog").getByRole("button", provider).count()).toBe(1);
         expect(await section.locator("[data-agent-road-new]").getByRole("button", provider).count()).toBe(1);
-        expect(await inUse(0).count()).toBe(1);
-        expect(await useNow(0).count()).toBe(0);
-        // Each Claude Code road shows its advisor beside it, and the road of a provider that takes none shows no select.
-        expect(await section.locator("[data-agent-road-advisor]").count()).toBe(2);
-        expect(await section.locator("[data-agent-road='0'] [data-agent-road-advisor]").innerText()).toContain("fable");
-        expect(await section.locator("[data-agent-road='1'] [data-agent-road-advisor]").count()).toBe(0);
-        // The selects take none of the words' width: at a desk's width each road reads whole.
+        expect(await inUse(0)).toBe(1);
+        expect(await inUse(1)).toBe(0);
+        expect(await useNow(0).isDisabled()).toBe(true);
+        expect(await useNow(1).isDisabled()).toBe(false);
+        // At a desk's width each road reads whole.
         if (!phone) {
           expect(await section.locator("[data-agent-road-words]").evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth).length)).toBe(0);
         }
@@ -945,10 +945,10 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         expect(await until(listed, (now) => now[0] === "deepseek · deepseek-flash")).toHaveLength(3);
 
         // The mark stayed on the road it was on, now second.
-        expect(await until(async () => await inUse(1).count(), (count) => count === 1)).toBe(1);
+        expect(await until(async () => await inUse(1), (count) => count === 1)).toBe(1);
 
-        // A road put in use by its use-now button, which the first road carries too: sent as that, the order as it was,
-        // and the road marked.
+        // A road put in use by its switch, which the first road carries too: sent as that, the order as it was, and the
+        // road's switch the one that is on.
         const frame = (await page.getByRole("dialog").boundingBox())!;
         const button = (await useNow(2).boundingBox())!;
 
@@ -956,13 +956,16 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         await useNow(2).click();
         expect(await until(async () => sent.length, (count) => count === 2)).toBe(2);
         expect(sent[1]).toEqual({ method: "POST", path: "/2/use", body: null });
-        expect(await until(async () => await inUse(2).count(), (count) => count === 1)).toBe(1);
-        expect(await useNow(0).count()).toBe(1);
-        expect(await listed()).toEqual(["deepseek · deepseek-flash", "claude-code · claude-opus-5-5 · Subscription", "claude-code · claude-opus-5-5 · Key"]);
+        expect(await until(async () => await inUse(2), (count) => count === 1)).toBe(1);
+        expect(await inUse(1)).toBe(0);
+        expect(await useNow(1).isDisabled()).toBe(false);
+        expect(await listed()).toEqual(["deepseek · deepseek-flash", `claude-code · claude-opus-5-5 · ${wording("agents.label.road_advisor", { advisor: "fable" })} · Subscription`, "claude-code · claude-opus-5-5 · Key"]);
 
-        // The key's road given another account in its place, chosen beside it where a finger reaches it.
-        await section.locator("[data-agent-road='2'] [data-agent-road-account]").click();
+        // The key's road given another account in its place, chosen in its edit form and saved with it.
+        await section.locator("[data-agent-road='2'] [data-agent-road-edit]").click();
+        await section.locator("[data-agent-road='2'] [data-agent-road-edit-account]").click();
         await page.getByRole("option", { name: "Spare" }).click();
+        await section.locator("[data-agent-road='2'] [data-agent-road-save]").click();
         expect(await until(async () => sent.length, (count) => count === 3)).toBe(3);
         expect(sent[2]).toEqual({ method: "PATCH", path: "/2", body: { account: "acct-c" } });
 
@@ -971,7 +974,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         expect(await until(async () => sent.length, (count) => count === 4)).toBe(4);
         expect(sent[3]).toEqual({ method: "DELETE", path: "/0", body: null });
         expect(await until(listed, (now) => now.length === 2)).toHaveLength(2);
-        expect(await inUse(1).count()).toBe(1);
+        expect(await inUse(1)).toBe(1);
 
         // A Claude Code road chosen in the field under the list, on the key, is added at its end.
         const fresh = section.locator("[data-agent-road-new]");
@@ -992,33 +995,48 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         expect(sent[4]!.body).toMatchObject({ provider: "claude-code", account: "acct-b" });
         expect(await until(listed, (now) => now.length === 3)).toHaveLength(3);
 
-        // The advisor of one road chosen beside it, sent at once as that road's alone; one the agency refuses goes back
-        // to the advisor the road holds, under the sentence of the refusal.
-        const advisor = section.locator("[data-agent-road='0'] [data-agent-road-advisor]");
+        // The advisor and the account of one road changed in its edit form: a change of the advisor alone is sent as that,
+        // and one the agency refuses keeps the form open under the sentence of the refusal, with a change of the account
+        // beside it sent in the same request.
+        const row = section.locator("[data-agent-road='0']");
+        const advisor = row.locator("[data-agent-road-editor] [data-road-advisor]");
         const choose = async (name: string) => {
           await advisor.getByRole("button").click();
           await page.getByRole("option", { name, exact: true }).click();
           await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
         };
+        const words = () => row.locator("[data-agent-road-words]").innerText();
 
-        expect(await advisor.innerText()).toContain("fable");
+        await row.locator("[data-agent-road-edit]").click();
         await choose("opus");
+        await row.locator("[data-agent-road-save]").click();
         expect(await until(async () => sent.length, (count) => count === 6)).toBe(6);
         expect(sent[5]).toEqual({ method: "PATCH", path: "/0", body: { advisor: "opus" } });
-        expect(await until(() => advisor.innerText(), (now) => now.includes("opus"))).toContain("opus");
-        await choose("sonnet");
-        expect(await until(async () => sent.length, (count) => count === 7)).toBe(7);
-        await section.locator("[data-agent-road-failed]").waitFor({ timeout: 10_000 });
-        expect(await until(() => advisor.innerText(), (now) => now.includes("opus"))).toContain("opus");
-        await choose(wording("agents.label.default_marked", { value: wording("agents.label.switch_off") }));
-        expect(await until(async () => sent.length, (count) => count === 8)).toBe(8);
-        expect(sent[7]).toEqual({ method: "PATCH", path: "/0", body: { advisor: null } });
-        // Nothing of the row runs past the dialog's list.
-        const row = (await section.locator("[data-agent-road='0']").boundingBox())!;
-        const chosen = (await advisor.boundingBox())!;
+        expect(await until(words, (now) => now.includes("opus"))).toContain("opus");
+        await row.locator("[data-agent-road-editor]").waitFor({ state: "detached", timeout: 10_000 });
 
-        expect(chosen.x).toBeGreaterThanOrEqual(row.x);
-        expect(chosen.x + chosen.width).toBeLessThanOrEqual(row.x + row.width);
+        await row.locator("[data-agent-road-edit]").click();
+        await choose("sonnet");
+        await row.locator("[data-agent-road-edit-account]").click();
+        await page.getByRole("option", { name: "Spare" }).click();
+        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+        await row.locator("[data-agent-road-save]").click();
+        expect(await until(async () => sent.length, (count) => count === 7)).toBe(7);
+        expect(sent[6]).toEqual({ method: "PATCH", path: "/0", body: { advisor: "sonnet", account: "acct-c" } });
+        await section.locator("[data-agent-road-failed]").waitFor({ timeout: 10_000 });
+        expect(await row.locator("[data-agent-road-editor]").count()).toBe(1);
+        expect(await words()).toContain(wording("agents.label.road_advisor", { advisor: "opus" }));
+        await choose(wording("agents.label.default_marked", { value: wording("agents.label.switch_off") }));
+        await row.locator("[data-agent-road-save]").click();
+        expect(await until(async () => sent.length, (count) => count === 8)).toBe(8);
+        expect(sent[7]).toEqual({ method: "PATCH", path: "/0", body: { advisor: null, account: "acct-c" } });
+        await row.locator("[data-agent-road-editor]").waitFor({ state: "detached", timeout: 10_000 });
+        expect(await until(words, (now) => now.includes("Spare"))).not.toContain(wording("agents.label.road_advisor", { advisor: "opus" }));
+        // Nothing of the row runs past the dialog's list.
+        const held = (await row.boundingBox())!;
+        const edit = (await row.locator("[data-agent-road-remove]").boundingBox())!;
+
+        expect(edit.x + edit.width).toBeLessThanOrEqual(held.x + held.width);
 
         // Every change is saved already, so the dialog closes with no question.
         await page.getByRole("button", { name: wording("common.action.cancel"), exact: true }).click();

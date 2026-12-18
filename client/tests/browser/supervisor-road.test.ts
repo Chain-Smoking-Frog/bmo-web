@@ -117,7 +117,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
       const form = page.getByRole("dialog");
       const provider = { name: wording("agents.label.agent_provider"), exact: true } as const;
 
-      expect(await form.locator("[data-agent-road='0'] [data-agent-road-in-use]").count()).toBe(1);
+      expect(await form.locator("[data-agent-road='0'] [data-agent-road-use-now][role='switch'], [data-agent-road='0'] [data-agent-road-use-now] [role='switch']").first().getAttribute("aria-checked")).toBe("true");
       expect(await form.getByRole("button", provider).count()).toBe(1);
       expect(await field.getByRole("button", provider).count()).toBe(1);
       expect(asked.filter((one) => one.includes("stand-in"))).toEqual([]);
