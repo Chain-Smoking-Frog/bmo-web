@@ -8,11 +8,11 @@
        takes levels. Then the switches its row holds, a group of them under its title, and, where the row has one, the
        reader's own instruction to it. One save sends what changed, the road whole, and a refusal stands under the
        form. -->
-  <SettingsDialog v-model:open="open" :title="props.title" :description="props.description" :dirty="changed">
+  <SettingsDialog v-model:open="open" :title="props.title" :description="props.description" :dirty="changed || roadUnsaved">
     <form :id="formId" class="flex flex-col gap-4" data-road-dialog @submit.prevent="void save()">
       <template v-if="props.roadList !== null">
         <p v-if="props.roadNote !== null" class="whitespace-pre-line break-keep text-sm text-muted">{{ props.roadNote }}</p>
-        <AgentRoads :url="props.roadList.url" :line="props.line" :roads="props.roadList.roads" :disabled="props.roadDisabled" :empty-text="props.noneLabel" :supply="{ providers: props.providers, modelsUrl: props.modelsUrl }" @changed="emit('roadsChanged')" />
+        <AgentRoads :url="props.roadList.url" :line="props.line" :roads="props.roadList.roads" :disabled="props.roadDisabled" :empty-text="props.noneLabel" :supply="{ providers: props.providers, modelsUrl: props.modelsUrl }" @changed="emit('roadsChanged')" @unsaved="(held) => (roadUnsaved = held)" />
       </template>
       <UFormField v-else :label="$t('agents.label.agent_provider')" name="provider" :description="props.roadNote ?? undefined">
         <ChoiceSelect
@@ -150,6 +150,8 @@ const reading = ref(false);
 const readFailure = ref("");
 const failure = ref("");
 const saving = ref(false);
+// A road row of the list open with a change, which saves on its own.
+const roadUnsaved = ref(false);
 
 const roadChanged = computed(() => {
   if (props.roadList !== null) return false;

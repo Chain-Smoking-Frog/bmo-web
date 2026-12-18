@@ -32,6 +32,7 @@
       :runs-as-owner="props.supervisor.runsAsOwner"
       :account="props.supervisor.ownerAccount"
       @changed="() => void roadsChanged()"
+      @unsaved="(held) => emit('unsaved', held)"
     />
 
     <!-- The road the researches it asks go out on: the research agents' own, its own roads, or one chosen here, whose
@@ -97,7 +98,7 @@ import type { RepositoryView, ResearchRoadKind, ResearchRoadView, RoadView, Supe
 
 // `callNames` stands the names it is called by among its fields; the reader's own BMO holds them in its profile instead.
 const props = withDefaults(defineProps<{ supervisor: SupervisorView; callNames?: boolean }>(), { callNames: true });
-const emit = defineEmits<{ saved: [supervisor: SupervisorView] }>();
+const emit = defineEmits<{ saved: [supervisor: SupervisorView]; unsaved: [held: boolean] }>();
 
 const { t } = useI18n();
 const { data: providers } = useProviders();

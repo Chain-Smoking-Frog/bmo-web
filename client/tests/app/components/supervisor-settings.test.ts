@@ -17,6 +17,7 @@ const listing = await server("api/chat-documents.get.ts");
 const changing = await server("api/chat-documents/[documentName].patch.ts");
 const patch = await server("api/supervisors/[name].patch.ts");
 const road = await read("components/RoadField.vue");
+const roadList = await read("components/AgentRoads.vue");
 const sleep = await read("components/SupervisorSleepFields.vue");
 const sleepRead = await server("api/supervisors/[name]/sleep.get.ts");
 const sleepSave = await server("api/supervisors/[name]/sleep.put.ts");
@@ -55,6 +56,22 @@ describe("a supervisor's settings", () => {
     expect(road).toContain("change({ model, effort: keptEffort(model), advisor: null });");
     expect(road).toContain("road.value = { provider: name, model: \"\", effort: null, thinking: null, answerTokens: null, advisor: null };");
     expect(road).toContain('t("agents.message.advisor_follows")');
+  });
+
+  // A standing road changed in its row (docs/web.md, 「Agent management screen」): its provider stays, the change names
+  // the fields that moved alone, and the rest of the list is held while the row is open.
+  test("change a standing road in its row, its provider fixed and the rest of the list held", () => {
+    expect(road).toContain(':disabled="props.disabled || props.providerFixed"');
+    expect(roadList).toContain('<RoadField v-model="editing.road" :line="props.line" whole provider-fixed');
+    expect(roadList).toContain("data-agent-road-edit");
+    expect(roadList).toContain("t('agents.aria.road_edit'");
+    expect(roadList).toContain('const EDITABLE = ["model", "effort", "thinking", "answerTokens", "advisor"] as const;');
+    expect(roadList).toContain("EDITABLE.filter((field) => open.road[field] !== standing[field])");
+    expect(roadList).toContain('$fetch<RoadsAnswer>(at(`/${index}`), { method: "PATCH", body: part })');
+    expect(roadList).toContain("busy.value || props.disabled || editing.value !== null");
+    expect(roadList).toContain(':movable="() => !props.disabled && editing === null"');
+    expect(fields).toContain("@unsaved=\"(held) => emit('unsaved', held)\"");
+    expect(dialog).toContain(':dirty="form.dirty.value || roadUnsaved"');
   });
 
   // A supervisor's nightly sleep (the agency's docs/sleep.md, 「Its setting」): a block of the same form, every hour of

@@ -6,7 +6,7 @@
        in one is kept and saved with the rest. The agents tab and the supervisor's own screen open this one dialog. A
        save sends the supervisor's change and then the rest; a refusal keeps every field as written with the reason under
        the one it names. -->
-  <SettingsDialog v-model:open="open" wide :title="supervisor?.label ?? props.name" :description="supervisor === null || supervisor.label === props.name ? undefined : props.name" :dirty="form.dirty.value">
+  <SettingsDialog v-model:open="open" wide :title="supervisor?.label ?? props.name" :description="supervisor === null || supervisor.label === props.name ? undefined : props.name" :dirty="form.dirty.value || roadUnsaved">
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.supervisors_read_failed") }}</p>
     <ContentSkeleton v-else-if="supervisor === null" :rows="3" :label="$t('agents.status.supervisors_loading')">
       <div class="flex flex-col gap-2">
@@ -33,7 +33,7 @@
         </div>
       </SettingsGroup>
 
-      <SupervisorFields :supervisor="supervisor" :call-names="!ownBmo" @saved="(saved) => (supervisor = saved)" />
+      <SupervisorFields :supervisor="supervisor" :call-names="!ownBmo" @saved="(saved) => (supervisor = saved)" @unsaved="(held) => (roadUnsaved = held)" />
 
       <!-- What the place that opened the dialog adds of its own, a block of the same form: the reader's own
            instruction to their supervisor, where their own agents' table opens it. -->
@@ -87,6 +87,8 @@ const open = defineModel<boolean>("open", { required: true });
 
 const { t } = useI18n();
 const form = useFormSave(t);
+// A road row open with a change, which saves on its own and is asked about like the rest on closing.
+const roadUnsaved = ref(false);
 const supervisor = ref<SupervisorView | null>(null);
 const pieces = ref<SupervisorSettingsView | null>(null);
 const failed = ref(false);

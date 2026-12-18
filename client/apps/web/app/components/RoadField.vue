@@ -4,7 +4,8 @@
        fields, each under its own label — its model, its effort, its thinking, on the registry's provider its answer
        ceiling. Where the provider takes no advisor, or the road follows the supervisor that asks it, a muted line
        under the provider says why no advisor stands. A field the form does not take stands out of it.
-       Every change waits for the form's one save, and a refusal stands under the field it names. -->
+       Every change waits for the form's one save, and a refusal stands under the field it names. A form that changes a
+       standing road holds its provider fixed. -->
   <div class="flex min-w-0 flex-col gap-2">
     <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start">
       <UFormField :label="$t('agents.label.agent_provider')" name="provider" :error="errorAt('provider')" :help="providerNote" class="min-w-0" :class="advisorStands ? 'sm:flex-1' : 'sm:w-1/2'" data-road-provider>
@@ -13,7 +14,7 @@
           :items="providerItems"
           value-key="value"
           class="w-full min-w-0"
-          :disabled="props.disabled"
+          :disabled="props.disabled || props.providerFixed"
           :aria-label="$t('agents.label.agent_provider')"
           @update:model-value="(value: string) => pickProvider(value)"
         />
@@ -131,9 +132,11 @@ interface Props {
   follows?: boolean;
   // What the reader's supply allows, where the road is their own agent's.
   supply?: RoadSupply | null;
+  // Whether the provider stays as it stands, where the form changes a standing road.
+  providerFixed?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { whole: true, refusal: null, disabled: false, runsAsOwner: false, follows: false, supply: null });
+const props = withDefaults(defineProps<Props>(), { whole: true, refusal: null, disabled: false, runsAsOwner: false, follows: false, supply: null, providerFixed: false });
 // A road whose provider is empty names none: not yet, or, where it may follow, none at all.
 const road = defineModel<RoadView>({ required: true });
 

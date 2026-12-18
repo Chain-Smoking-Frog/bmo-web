@@ -3202,6 +3202,7 @@ agents:
     role_settings: ロール設定
   aria:
     road_remove: "{road} の経路を外す"
+    road_edit: "{road} の経路を編集"
     road_use_now: "{road}を今すぐ使う"
     road_account: "{road} の経路のアカウント・キー"
     road_advisor: "{road} の経路のアドバイザー"

@@ -3202,6 +3202,7 @@ agents:
     role_settings: 角色设置
   aria:
     road_remove: "移除路径 {road}"
+    road_edit: "编辑路径 {road}"
     road_use_now: "立即使用 {road}"
     road_account: "路径 {road} 的账号或密钥"
     road_advisor: "路径 {road} 的顾问"

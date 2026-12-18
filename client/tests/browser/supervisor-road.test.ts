@@ -177,6 +177,100 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
     }
   }, 90_000);
 
+  test("changes a standing road's model and effort in its row, sending what moved alone, on a phone", async () => {
+    const { context } = await signedIn();
+    const changes: { url: string; body: Record<string, unknown> }[] = [];
+    let road: Record<string, unknown> = {};
+
+    // The stand-in's models take no effort, so they are served with the levels a catalogue names.
+    await context.route(/\/api\/provider-models\/claude-code$/, async (route) => {
+      try {
+        const answer = (await (await route.fetch()).json()) as { models: Record<string, unknown>[] };
+
+        await route.fulfill({ json: { ...answer, models: answer.models.map((one) => ({ ...one, efforts: ["low", "medium", "high"] })) } });
+      } catch {
+        await route.abort().catch(() => undefined);
+      }
+    });
+    // The road stands with an advisor, and every later read of the supervisor answers it as it was changed.
+    await context.route(/\/api\/supervisors\/agent-a$/, async (route) => {
+      if (route.request().method() !== "GET") return await route.fallback();
+
+      try {
+        const answer = (await (await route.fetch()).json()) as { roads: Record<string, unknown>[] };
+
+        if (changes.length === 0) road = { ...answer.roads[0], advisor: "opus" };
+        await route.fulfill({ json: { ...answer, roads: [road] } });
+      } catch {
+        await route.abort().catch(() => undefined);
+      }
+    });
+    await context.route(/\/api\/supervisors\/agent-a\/roads\/0$/, async (route) => {
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+
+      changes.push({ url: `${route.request().method()} ${new URL(route.request().url()).pathname}`, body });
+      road = { ...road, ...body };
+      await route.fulfill({ json: { roads: [road], roadInUse: 0 } });
+    });
+
+    try {
+      const page = await context.newPage();
+
+      await page.setViewportSize({ width: 412, height: 915 });
+      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+      await openNewRoad(page, "Agent A");
+
+      const form = page.getByRole("dialog");
+      const row = form.locator("[data-agent-road='0']");
+      const editor = row.locator("[data-agent-road-editor]");
+
+      await row.locator("[data-agent-road-edit]").click();
+      await editor.waitFor({ timeout: 10_000 });
+      expect(await editor.getByRole("button", { name: wording("agents.label.agent_provider"), exact: true }).isDisabled()).toBe(true);
+      expect(await row.locator("[data-agent-road-remove]").isDisabled()).toBe(true);
+      expect(await form.locator("[data-agent-road-add]").isDisabled()).toBe(true);
+
+      const frame = (await form.boundingBox())!;
+      const box = (await editor.boundingBox())!;
+
+      expect(box.x >= frame.x && box.x + box.width <= frame.x + frame.width).toBe(true);
+
+      const model = editor.getByRole("button", { name: wording("common.label.model"), exact: true });
+      const before = (await model.innerText()).trim();
+
+      await model.click();
+
+      const other = page.getByRole("option").filter({ hasNotText: before }).first();
+      const picked = (await other.innerText()).trim().split("\n")[0]!;
+
+      await other.click();
+      await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+      await editor.getByRole("button", { name: wording("agents.label.effort"), exact: true }).click();
+      await page.getByRole("option", { name: "low", exact: true }).click();
+      await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+
+      // Closing over the open change asks first, and staying keeps the row as written.
+      const question = page.getByText(wording("common.title.discard_changes"));
+
+      await page.keyboard.press("Escape");
+      await question.waitFor({ timeout: 10_000 });
+      await page.keyboard.press("Escape");
+      await question.waitFor({ state: "detached", timeout: 10_000 });
+      expect((await model.innerText()).trim().split("\n")[0]).toBe(picked);
+      await editor.locator("[data-agent-road-save]").click();
+      await editor.waitFor({ state: "detached", timeout: 10_000 });
+      expect(changes.length).toBe(1);
+      expect(changes[0]!.url).toMatch(/^PATCH .*\/api\/supervisors\/agent-a\/roads\/0$/);
+      expect(changes[0]!.body.model).toBe(picked);
+      expect(changes[0]!.body.effort).toBe("low");
+      expect("provider" in changes[0]!.body || "account" in changes[0]!.body).toBe(false);
+      expect(changes[0]!.body.advisor).toBeNull();
+      expect(await row.locator("[data-agent-road-words]").innerText()).toContain(picked);
+    } finally {
+      await context.close();
+    }
+  }, 90_000);
+
   test("is marked on a supervisor's screen while it cannot take a send now, and not while it can", async () => {
     const { context, asked } = await signedIn();
 

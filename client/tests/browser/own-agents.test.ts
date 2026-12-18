@@ -416,6 +416,31 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         }
         await expect(page.locator("[data-road-dialog-save]").isDisabled()).resolves.toBe(true);
 
+        // A road opened in its row with a change keeps the box from closing unasked; the row cancelled, it closes at once.
+        const editor = roads.locator("[data-agent-road-editor]");
+        const question = page.getByText(wording("common.title.discard_changes"));
+
+        await press(page, roads.locator("[data-agent-road='0'] [data-agent-road-edit]"), phone);
+
+        const model = editor.getByRole("button", { name: wording("common.label.model") });
+        const before = (await model.innerText()).trim();
+
+        await press(page, model, phone);
+
+        const other = page.getByRole("option").filter({ hasNotText: before }).first();
+
+        await other.waitFor({ timeout: 10_000 });
+        if (phone) await other.tap();
+        else await other.click();
+        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await question.waitFor({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await question.waitFor({ state: "detached", timeout: 10_000 });
+        await press(page, roads.locator("[data-agent-road-cancel]"), phone);
+        await editor.waitFor({ state: "detached", timeout: 10_000 });
+        expect(sent).toHaveLength(4);
+
         await press(page, page.getByRole("button", { name: wording("common.action.cancel"), exact: true }), phone);
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
       } finally {

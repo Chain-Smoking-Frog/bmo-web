@@ -2,15 +2,16 @@
   <!-- A supervisor's or a role agent's roads (docs/web.md, 「Agent management screen」, the supervisors; the agency's
        docs/role-agents.md, 「An agent's roads」, and its docs/provider-order.md, 「A row's roads, in their order」): the
        roads by rank, its own road first, each carried to another place by its drag handle, its credential chosen beside
-       it where the owner may name one of its provider, its advisor chosen beside it on a provider that takes one, and
-       taken away by its remove button; a road added at the end under them. A list that puts a road in use, a
-       supervisor's, marks that road and carries on every other a use-now button, which leaves the rank as it is and
-       which the next run then goes out on. A road names the credential it goes out on — a Claude account, a
-       subscription login or an API key, on Claude Code, or a gateway road's key — from those the agency answers the
-       row's owner may name (the agency's docs/supply.md, 「A road naming a credential」), so a list may run one
-       subscription, one key, another subscription, another key. Each change is the agency's at once, one road at a
-       time, and the list as it answers stands; the dialog's own save does not wait on it. A list that takes no change
-       stands with its controls disabled, with no drag handle and no road to add. -->
+       it where the owner may name one of its provider, its advisor chosen beside it on a provider that takes one, its
+       model and the fields beside it changed in its row by its edit button, the provider fixed and the rest of the list
+       held until that row is saved or cancelled, and taken away by its remove button; a road added at the end under
+       them. A list that puts a road in use, a supervisor's, marks that road and carries on every other a use-now
+       button, which leaves the rank as it is and which the next run then goes out on. A road names the credential it
+       goes out on — a Claude account, a subscription login or an API key, on Claude Code, or a gateway road's key —
+       from those the agency answers the row's owner may name (the agency's docs/supply.md, 「A road naming a
+       credential」), so a list may run one subscription, one key, another subscription, another key. Each change is the
+       agency's at once, one road at a time, and the list as it answers stands; the dialog's own save does not wait on
+       it. A list that takes no change stands with its controls disabled, with no drag handle and no road to add. -->
   <section class="flex min-w-0 flex-col gap-2" data-agent-roads :aria-busy="busy">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.label.roads") }}</h3>
     <p class="whitespace-pre-line break-keep text-sm text-muted">{{ props.inUse === null ? $t("agents.message.agent_roads_hint") : $t("agents.message.roads_hint") }}</p>
@@ -20,7 +21,7 @@
       :items="roads"
       :item-key="keyOf"
       :item-label="(road: unknown) => wordsOf(road as AgentRoadView)"
-      :movable="() => !props.disabled"
+      :movable="() => !props.disabled && editing === null"
       :disabled="busy"
       class="rounded-md border border-default"
       data-agent-road-list
@@ -31,7 +32,14 @@
           <span class="text-sm tabular-nums text-muted">{{ index + 1 }}</span>
           <span class="min-w-0 flex-1 truncate text-sm text-highlighted" data-agent-road-words>{{ wordsOf(item as AgentRoadView) }}</span>
           <!-- The road's choices: under the words from the small breakpoint up, so the words are not cut; on a phone before the buttons. -->
-          <div v-if="takesAdvisor(item as AgentRoadView) || namesCredential(item as AgentRoadView)" class="flex w-full min-w-0 flex-col gap-2 sm:order-last sm:flex-row sm:items-center sm:ps-4">
+          <div v-if="editing !== null && editing.index === index" class="flex w-full min-w-0 flex-col gap-2 py-1 pe-2 sm:order-last sm:ps-4" data-agent-road-editor>
+            <RoadField v-model="editing.road" :line="props.line" whole provider-fixed :disabled="busy" :runs-as-owner="props.runsAsOwner" :supply="props.supply" />
+            <div class="flex justify-end gap-2">
+              <UButton size="sm" color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy" data-agent-road-cancel @click="closed()" />
+              <UButton size="sm" :label="$t('common.action.save')" :loading="busy" data-agent-road-save @click="void saved()" />
+            </div>
+          </div>
+          <div v-else-if="takesAdvisor(item as AgentRoadView) || namesCredential(item as AgentRoadView)" class="flex w-full min-w-0 flex-col gap-2 sm:order-last sm:flex-row sm:items-center sm:ps-4">
             <div v-if="takesAdvisor(item as AgentRoadView)" class="flex min-w-0 items-center gap-2" data-agent-road-advisor>
               <span class="shrink-0 text-sm text-muted">{{ $t("agents.label.advisor") }}</span>
               <ChoiceSelect
@@ -74,6 +82,15 @@
           <!-- The button's tooltip box takes no class of the button's, so the room before it is its holder's. -->
           <span class="inline-flex" :class="{ 'ms-auto': inUse === null }">
             <IconButton
+              v-if="!props.disabled"
+              size="sm"
+              icon="i-material-symbols-edit-outline"
+              :label="$t('agents.aria.road_edit', { road: wordsOf(item as AgentRoadView) })"
+              :disabled="locked"
+              data-agent-road-edit
+              @click="opened(index)"
+            />
+            <IconButton
               size="sm"
               icon="i-material-symbols-close"
               :label="$t('agents.aria.road_remove', { road: wordsOf(item as AgentRoadView) })"
@@ -98,7 +115,7 @@
         <ChoiceSelect v-model="draftAccount" :items="credentialItems(draft.provider, null)" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" data-agent-road-new-account />
       </UFormField>
       <div class="flex justify-end">
-        <UButton size="sm" color="neutral" variant="soft" icon="i-material-symbols-add" :label="$t('agents.action.road_add')" :disabled="busy || draft.provider === '' || draft.model === ''" data-agent-road-add @click="void added()" />
+        <UButton size="sm" color="neutral" variant="soft" icon="i-material-symbols-add" :label="$t('agents.action.road_add')" :disabled="locked || draft.provider === '' || draft.model === ''" data-agent-road-add @click="void added()" />
       </div>
     </div>
 
@@ -139,12 +156,16 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), { inUse: null, runsAsOwner: false, account: null, disabled: false, emptyText: undefined, supply: null });
 
-// The roads, and the place of the one in use, as the agency answers them after each change.
-const emit = defineEmits<{ changed: [roads: AgentRoadView[], roadInUse: number | null] }>();
+// The roads, and the place of the one in use, as the agency answers them after each change; and whether the open row
+// holds a change not saved, which the form around the list asks about before it closes.
+const emit = defineEmits<{ changed: [roads: AgentRoadView[], roadInUse: number | null]; unsaved: [held: boolean] }>();
 
 // The choice that names no credential and leaves it to the supply. No credential's reference starts with a colon: an
 // account's id holds none, and a key's starts with `key:`.
 const NONE = ":none";
+
+// The fields of a standing road its open row changes.
+const EDITABLE = ["model", "effort", "thinking", "answerTokens", "advisor"] as const;
 
 // The owners a credential's group stands under, in the order the groups stand.
 const OWNER_ORDER: readonly CredentialView["owner"][] = ["person", "unit", "none"];
@@ -162,16 +183,42 @@ const { data: credentials } = useFetch<CredentialsView>("/api/credentials", {
 const { data: providers } = useProviders();
 const held = useProviderModels();
 const busy = ref(false);
-const locked = computed(() => busy.value || props.disabled);
+// The road whose row is open for a change, by its place, with the copy its fields hold.
+const editing = ref<{ index: number; road: RoadView } | null>(null);
+const locked = computed(() => busy.value || props.disabled || editing.value !== null);
 const failed = ref("");
 const roads = ref<AgentRoadView[]>([...props.roads]);
 const inUse = ref(props.inUse);
 const draft = ref<RoadView>(emptyRoad());
 const draftAccount = ref(NONE);
 
+// The fields of the open row that differ from the standing road, a field let go as null.
+const moves = computed(() => {
+  const open = editing.value;
+
+  if (open === null) return {};
+
+  const standing = roads.value[open.index]!;
+
+  return Object.fromEntries(EDITABLE.filter((field) => open.road[field] !== standing[field]).map((field) => [field, open.road[field]]));
+});
+
+watch(
+  () => Object.keys(moves.value).length > 0,
+  (held) => emit("unsaved", held)
+);
+
+onBeforeUnmount(() => emit("unsaved", false));
+
+// An open row is held by its place, so it closes where the list arrives with another road there.
 watch(
   () => props.roads,
-  (next) => (roads.value = [...next])
+  (next) => {
+    const place = editing.value?.index;
+
+    if (place !== undefined && (next[place] === undefined || keyOf(next[place]) !== keyOf(roads.value[place]))) editing.value = null;
+    roads.value = [...next];
+  }
 );
 
 watch(
@@ -325,6 +372,29 @@ async function added(): Promise<void> {
 async function roadPatched(index: number, part: { account: string | null } | { advisor: string | null }): Promise<void> {
   await changed(() => $fetch<RoadsAnswer>(at(`/${index}`), { method: "PATCH", body: part }));
   if (failed.value !== "") roads.value = [...props.roads];
+}
+
+function opened(index: number): void {
+  failed.value = "";
+  editing.value = { index, road: { ...roads.value[index]! } };
+}
+
+function closed(): void {
+  failed.value = "";
+  editing.value = null;
+}
+
+// The change names the fields that moved alone; the route refuses one that names none.
+async function saved(): Promise<void> {
+  const { index } = editing.value!;
+  const part = moves.value;
+
+  if (Object.keys(part).length > 0) {
+    await changed(() => $fetch<RoadsAnswer>(at(`/${index}`), { method: "PATCH", body: part }));
+    if (failed.value !== "") return;
+  }
+
+  closed();
 }
 
 async function used(index: number): Promise<void> {

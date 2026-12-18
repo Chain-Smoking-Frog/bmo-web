@@ -4000,7 +4000,7 @@ table.
 - **캐시 유지** is set in the settings dialog by the switch of the provider of the road in use, by the provider's word,
   sent with `warming` whole; **압축 기준** takes a whole percent from 1 to 100.
 - **경로** stands in the settings dialog: the supervisor's roads by rank, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
-  drag handle at the left and its remove button at the right; a road whose provider holds a credential the row's
+  drag handle at the left and its edit and remove buttons at the right; a road whose provider holds a credential the row's
   owner may name carries the select of the one it goes out on (`GET /api/credentials`, `?account=` for
   the supervisor's owner, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a
   credential」): 공급에 맡김, naming none, first, then
@@ -4010,7 +4010,10 @@ table.
   words. A road whose
   provider takes an advisor carries, under its own word 어드바이저, the select of its advisor, with the choices
   the road's editor offers; its words leave the advisor out. A road's selects stand under its words from the small
-  breakpoint up, and between its words and its buttons on a phone. The line under
+  breakpoint up, and between its words and its buttons on a phone. Its edit button opens in that place its model,
+  effort, thinking, answer ceiling and advisor, in a road field whose provider is held fixed, with 취소 and 저장; while
+  a road is open no other control of the list moves, puts in use, removes or adds a road, and 저장 sends the fields
+  that changed, a refusal leaving the road open; closing the dialog over a change not saved asks first. The line under
   the heading says a run goes out on the road in use first, on the others from the top while it is blocked, and
   that 지금 사용 leaves the order; a lower road is taken only where the one before clearly cannot answer, never for
   an error a run met (the agency's `docs/role-agents.md`, 「An agent's roads」), so a list may
@@ -4020,8 +4023,8 @@ table.
   lifts and follows the pointer, the others slide to make room, and a drop sends the one move. The road in use is
   marked 지금 사용 중, and every other road carries **지금 사용**, which puts it in use at once with the order left as it
   is, so the supervisor's next send goes out on it, the agency handing a supervisor's session over as the road in use
-  changes (its `docs/supervisors.md`). A road added, one removed, one moved, one put in use and one's account or advisor chosen
-  each go to the agency at once, one at a time, without the dialog's save, and the list stands as the agency answers;
+  changes (its `docs/supervisors.md`). A road added, one removed, one moved, one put in use, one edited and one's account or
+  advisor chosen each go to the agency at once, one at a time, without the dialog's save, and the list stands as the agency answers;
   a refusal stands under it.
 - **The settings dialog** is one form with one 저장 at its foot: 표시 이름; 부르는 이름, the names that call it in a room, each a chip with its own remove and a field
   adding one, for every supervisor but the reader's own BMO, whose profile above holds them; 캐시 유지 and 압축 기준;
@@ -10024,7 +10027,8 @@ by the agency for them; the console decides none of it.
   - **its settings button**, which opens one form of the agent's roads, its switch and the reader's instruction to it,
     saved by one 저장 that sends what changed, a refusal said in the form. On an agent that stands the form holds
     **경로** alone, the list a supervisor's settings hold (「Agent management screen」), of this agent's roads, with no
-    road field over it: each road's provider, model, effort, account and advisor, each change sent to
+    road field over it: each road's provider, model, effort, account and advisor, its edit button opening its model,
+    effort, thinking, answer ceiling and advisor in place with the provider fixed, each change sent to
     `/api/role-agents/{name}/roads` at once without the dialog's save. An agent's list puts no road in use, so it
     carries no 지금 사용 and no mark: a run goes out on the first road from the top that can answer, and the first is
     the agent's road, which its row shows. A list emptied leaves the agent following its asker, said as 요청한 감독관을

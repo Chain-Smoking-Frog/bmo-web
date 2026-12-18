@@ -3188,6 +3188,7 @@ agents:
     role_settings: Role settings
   aria:
     road_remove: "Remove road {road}"
+    road_edit: "Edit road {road}"
     road_use_now: "Use {road} now"
     road_account: "Account or key of road {road}"
     road_advisor: "Advisor of road {road}"

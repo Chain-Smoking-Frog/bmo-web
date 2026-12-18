@@ -327,6 +327,7 @@
 - putting one road of a supervisor's list in use at once, its place in the list kept, so its next run goes out on it
   → 지금 사용, its button's name `{road} 지금 사용`; the mark on the road in use → 지금 사용 중. Never 즉시 활성화,
   우선 사용, 강제 사용.
+- changing a road already standing in a list, in its row → 편집, its button's name `{road} 경로 편집`.
 - the button at a table row's trailing edge opening that row's settings → `{name} 설정`, a gear with no words; a
   switch shown in a cell → 켬 or 끔.
 - a value equal to the default a service states → `<value> (기본값)`, after the value and never in its place; a
