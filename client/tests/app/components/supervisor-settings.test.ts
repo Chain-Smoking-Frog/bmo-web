@@ -66,7 +66,7 @@ describe("a supervisor's settings", () => {
     expect(roadList).toContain("data-agent-road-edit");
     expect(roadList).toContain("data-agent-road-edit-account");
     expect(roadList).toContain("t('agents.aria.road_edit'");
-    expect(roadList).toContain('const EDITABLE = ["model", "effort", "thinking", "answerTokens", "advisor"] as const;');
+    expect(roadList).toContain('const EDITABLE = ["model", "effort", "thinking", "answerTokens", "advisor", "subagentModel"] as const;');
     expect(roadList).toContain("EDITABLE.filter((field) => open.road[field] !== standing[field])");
     expect(roadList).toContain('$fetch<RoadsAnswer>(at(`/${index}`), { method: "PATCH", body: part })');
     expect(roadList).toContain("busy.value || props.disabled || editing.value !== null");
