@@ -3154,7 +3154,6 @@ agents:
     provider_address_add: "Add address"
     provider_address_remove: "Remove address {number}"
     road_add: "Add road"
-    road_use_now: "Use now"
     rest_end: "End rest"
     sign_in_again: Sign in again
     open_sign_in: Open sign-in page
@@ -3179,8 +3178,6 @@ agents:
     road_remove: "Remove road {road}"
     road_edit: "Edit road {road}"
     road_use_now: "Use {road} now"
-    road_account: "Account or key of road {road}"
-    road_advisor: "Advisor of road {road}"
     bot_account_clear: "Clear the {service} bot account"
     bot_account_number: "{service} account number"
     bot_account_value: "{service} secret value"
@@ -3319,7 +3316,6 @@ agents:
     address_most_runs: "Requests at once"
     provider_models: "Models"
     road_new: "New road"
-    road_in_use: "In use"
     road_account: "Account or key"
     road_account_none: "Left to supply"
     road_advisor: "advisor {advisor}"

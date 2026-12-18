@@ -334,7 +334,7 @@
 - the road a role's next run goes out on → 지금. What chose a job's road → 항목 지정 (the
   item's own model), 강제 지정, 고정 모델 or 공급자 순서. Never 고정 for a force, which is a repository's pin.
 - putting one road of a supervisor's list in use at once, its place in the list kept, so its next run goes out on it
-  → 지금 사용, its button's name `{road} 지금 사용`; the mark on the road in use → 지금 사용 중. Never 즉시 활성화,
+  → 지금 사용, a switch named `{road} 지금 사용`, on for the road in use. Never 즉시 활성화,
   우선 사용, 강제 사용.
 - changing a road already standing in a list, in its row → 편집, its button's name `{road} 경로 편집`.
 - the button at a table row's trailing edge opening that row's settings → `{name} 설정`, a gear with no words; a

@@ -3171,7 +3171,6 @@ agents:
     provider_address_add: "주소 추가"
     provider_address_remove: "{number}번 주소 삭제"
     road_add: "경로 추가"
-    road_use_now: "지금 사용"
     rest_end: "휴식 끝내기"
     sign_in_again: 다시 로그인
     open_sign_in: 로그인 페이지 열기
@@ -3196,8 +3195,6 @@ agents:
     road_remove: "{road} 경로 빼기"
     road_edit: "{road} 경로 편집"
     road_use_now: "{road} 지금 사용"
-    road_account: "{road} 경로의 계정·키"
-    road_advisor: "{road} 경로의 어드바이저"
     bot_account_clear: "{service} 봇 계정 지우기"
     bot_account_number: "{service} 계정 번호"
     bot_account_value: "{service} 비밀 값"
@@ -3336,7 +3333,6 @@ agents:
     address_most_runs: "동시 요청"
     provider_models: "모델"
     road_new: "새 경로"
-    road_in_use: "지금 사용 중"
     road_account: "계정·키"
     road_account_none: "공급에 맡김"
     road_advisor: "어드바이저 {advisor}"

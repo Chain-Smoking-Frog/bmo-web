@@ -3168,7 +3168,6 @@ agents:
     provider_address_add: "添加地址"
     provider_address_remove: "删除地址 {number}"
     road_add: "添加路径"
-    road_use_now: "立即使用"
     rest_end: "结束休息"
     sign_in_again: 重新登录
     open_sign_in: 打开登录页面
@@ -3193,8 +3192,6 @@ agents:
     road_remove: "移除路径 {road}"
     road_edit: "编辑路径 {road}"
     road_use_now: "立即使用 {road}"
-    road_account: "路径 {road} 的账号或密钥"
-    road_advisor: "路径 {road} 的顾问"
     bot_account_clear: "清除 {service} 机器人账号"
     bot_account_number: "{service} 账号编号"
     bot_account_value: "{service} 密钥值"
@@ -3333,7 +3330,6 @@ agents:
     address_most_runs: "并发请求"
     provider_models: "模型"
     road_new: "新路径"
-    road_in_use: "正在使用"
     road_account: "账号或密钥"
     road_account_none: "交给供给决定"
     road_advisor: "顾问 {advisor}"

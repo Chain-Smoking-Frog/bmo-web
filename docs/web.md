@@ -4011,23 +4011,21 @@ table.
   not open or that the reader's supply keeps them off disabled with its reason in its words. A road names a
   Claude account by its id and a key as `key:<id>`; the agency's refusal `road-choice-withheld` stands in the pack's
   words. A road whose
-  provider takes an advisor carries, under its own word 어드바이저, the select of its advisor, with the choices
-  the road's editor offers; its words leave the advisor out. A road's selects stand under its words from the small
-  breakpoint up, and between its words and its buttons on a phone. Its edit button opens in that place its model,
-  effort, thinking, answer ceiling and advisor, in a road field whose provider is held fixed, with 취소 and 저장; while
+  provider takes an advisor shows it in its words. Its edit button opens in that place its model,
+  effort, thinking, answer ceiling and advisor, in a road field whose provider is held fixed, and under it the account
+  select where the provider has credentials to name, with 취소 and 저장; while
   a road is open no other control of the list moves, puts in use, removes or adds a road, and 저장 sends the fields
-  that changed, a refusal leaving the road open; closing the dialog over a change not saved asks first. The line under
+  that changed, the account with them in the one request, a refusal leaving the road open; closing the dialog over a change not saved asks first. The line under
   the heading says a run goes out on the road in use first, on the others from the top while it is blocked, and
   that 지금 사용 leaves the order; a lower road is taken only where the one before clearly cannot answer, never for
   an error a run met (the agency's `docs/role-agents.md`, 「An agent's roads」), so a list may
   run one subscription, one key, another subscription, another key; 경로가 없습니다 stands where it holds none, and
   under the list 새 경로, a road field of its own with its account select on Claude Code and 경로 추가. The order is
   the shared sortable list's (bmo-ui's `docs/components.md`, 「Sortable lists」): carried by its handle, the road
-  lifts and follows the pointer, the others slide to make room, and a drop sends the one move. The road in use is
-  marked 지금 사용 중, and every other road carries **지금 사용**, which puts it in use at once with the order left as it
-  is, so the supervisor's next send goes out on it, the agency handing a supervisor's session over as the road in use
-  changes (its `docs/supervisors.md`). A road added, one removed, one moved, one put in use, one edited and one's account or
-  advisor chosen each go to the agency at once, one at a time, without the dialog's save, and the list stands as the agency answers;
+  lifts and follows the pointer, the others slide to make room, and a drop sends the one move. Each road carries a
+  **지금 사용** switch, on for the road in use and disabled while on, and turning another on puts it in use at once with
+  the order left as it is, so the supervisor's next send goes out on it, the agency handing a supervisor's session over as the road in use
+  changes (its `docs/supervisors.md`). A road added, one removed, one moved, one put in use, one edited, with its account and advisor, each go to the agency at once, one at a time, without the dialog's save, and the list stands as the agency answers;
   a refusal stands under it.
 - **The settings dialog** is one form with one 저장 at its foot: 표시 이름; 부르는 이름, the names that call it in a room, each a chip with its own remove and a field
   adding one, for every supervisor but the reader's own BMO, whose profile above holds them; 캐시 유지 and 압축 기준;
@@ -10061,9 +10059,9 @@ by the agency for them; the console decides none of it.
     saved by one 저장 that sends what changed, a refusal said in the form. On an agent that stands the form holds
     **경로** alone, the list a supervisor's settings hold (「Agent management screen」), of this agent's roads, with no
     road field over it: each road's provider, model, effort, account and advisor, its edit button opening its model,
-    effort, thinking, answer ceiling and advisor in place with the provider fixed, each change sent to
+    effort, thinking, answer ceiling, advisor and account in place with the provider fixed, each change sent to
     `/api/role-agents/{name}/roads` at once without the dialog's save. An agent's list puts no road in use, so it
-    carries no 지금 사용 and no mark: a run goes out on the first road from the top that can answer, and the first is
+    carries no 지금 사용 switch: a run goes out on the first road from the top that can answer, and the first is
     the agent's road, which its row shows. A list emptied leaves the agent following its asker, said as 요청한 감독관을
     따름. In the field that adds a road, a provider the owner switched off or the reader's chain closed stands
     disabled with its 쓸 수 없는 공급자 mark naming who closed it, whose words follow 「A closed provider is read as

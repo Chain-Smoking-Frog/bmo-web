@@ -1,13 +1,12 @@
 <template>
   <!-- A supervisor's or a role agent's roads (docs/web.md, 「Agent management screen」, the supervisors; the agency's
        docs/role-agents.md, 「An agent's roads」, and its docs/provider-order.md, 「A row's roads, in their order」): the
-       roads by rank, its own road first, each carried to another place by its drag handle, its credential chosen beside
-       it where the owner may name one of its provider, its advisor chosen beside it on a provider that takes one, its
-       model and the fields beside it changed in its row by its edit button, the provider fixed and the rest of the list
-       held until that row is saved or cancelled, and taken away by its remove button; a road added at the end under
-       them. A list that puts a road in use, a supervisor's, marks that road and carries on every other a use-now
-       button, which leaves the rank as it is and which the next run then goes out on. A road names the credential it
-       goes out on — a Claude account, a subscription login or an API key, on Claude Code, or a gateway road's key —
+       roads by rank, its own road first, each carried to another place by its drag handle, its model, advisor,
+       credential and the fields beside them changed in its row by its edit button, in one form that holds the provider
+       fixed and the rest of the list until that row is saved or cancelled, and taken away by its remove button; a road
+       added at the end under them. A list that puts a road in use, a supervisor's, carries on every road a use-now
+       switch, on for the road in use and disabled while on, which leaves the rank as it is and which the next run then
+       goes out on. A road names the credential it goes out on — a Claude account, a subscription login or an API key, on Claude Code, or a gateway road's key —
        from those the agency answers the row's owner may name (the agency's docs/supply.md, 「A road naming a
        credential」), so a list may run one subscription, one key, another subscription, another key. Each change is the
        agency's at once, one road at a time, and the list as it answers stands; the dialog's own save does not wait on
@@ -34,50 +33,22 @@
           <!-- The road's choices: under the words from the small breakpoint up, so the words are not cut; on a phone before the buttons. -->
           <div v-if="editing !== null && editing.index === index" class="flex w-full min-w-0 flex-col gap-2 py-1 pe-2 sm:order-last sm:ps-4" data-agent-road-editor>
             <RoadField v-model="editing.road" :line="props.line" whole provider-fixed :disabled="busy" :runs-as-owner="props.runsAsOwner" :supply="props.supply" />
+            <UFormField v-if="namesCredential(item as AgentRoadView)" :label="$t('agents.label.road_account')" name="account">
+              <ChoiceSelect v-model="editing.account" :items="credentialItems(editing.road.provider, (item as AgentRoadView).account)" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" data-agent-road-edit-account />
+            </UFormField>
             <div class="flex justify-end gap-2">
               <UButton size="sm" color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy" data-agent-road-cancel @click="closed()" />
               <UButton size="sm" :label="$t('common.action.save')" :loading="busy" data-agent-road-save @click="void saved()" />
             </div>
           </div>
-          <div v-else-if="takesAdvisor(item as AgentRoadView) || namesCredential(item as AgentRoadView)" class="flex w-full min-w-0 flex-col gap-2 sm:order-last sm:flex-row sm:items-center sm:ps-4">
-            <div v-if="takesAdvisor(item as AgentRoadView)" class="flex min-w-0 items-center gap-2" data-agent-road-advisor>
-              <span class="shrink-0 text-sm text-muted">{{ $t("agents.label.advisor") }}</span>
-              <ChoiceSelect
-                :model-value="advisorShown((item as AgentRoadView).advisor)"
-                :items="advisorItems(item as AgentRoadView)"
-                value-key="value"
-                class="min-w-0 flex-1 sm:w-56 sm:flex-initial"
-                :loading="held.stateOf((item as AgentRoadView).provider).value.reading"
-                :disabled="locked"
-                :aria-label="$t('agents.aria.road_advisor', { road: wordsOf(item as AgentRoadView) })"
-                @update:model-value="(value: string) => void roadPatched(index, { advisor: advisorPicked(value) })"
-              />
-            </div>
-            <ChoiceSelect
-              v-if="namesCredential(item as AgentRoadView)"
-              :model-value="(item as AgentRoadView).account ?? NONE"
-              :items="credentialItems((item as AgentRoadView).provider, (item as AgentRoadView).account)"
-              value-key="value"
-              class="w-full min-w-0 sm:w-56"
-              :disabled="locked"
-              :aria-label="$t('agents.aria.road_account', { road: wordsOf(item as AgentRoadView) })"
-              data-agent-road-account
-              @update:model-value="(value: string) => void roadPatched(index, { account: picked(value) })"
-            />
-          </div>
-          <UBadge v-if="index === inUse" class="ms-auto" color="primary" variant="soft" :label="$t('agents.label.road_in_use')" data-agent-road-in-use />
-          <UButton
-            v-else-if="inUse !== null"
+          <USwitch
+            v-if="inUse !== null"
             class="ms-auto"
-            size="sm"
-            color="neutral"
-            variant="soft"
-            icon="i-material-symbols-bolt-outline"
-            :label="$t('agents.action.road_use_now')"
+            :model-value="index === inUse"
             :aria-label="$t('agents.aria.road_use_now', { road: wordsOf(item as AgentRoadView) })"
-            :disabled="locked"
+            :disabled="locked || index === inUse"
             data-agent-road-use-now
-            @click="void used(index)"
+            @update:model-value="void used(index)"
           />
           <!-- The button's tooltip box takes no class of the button's, so the room before it is its holder's. -->
           <span class="inline-flex" :class="{ 'ms-auto': inUse === null }">
@@ -119,14 +90,13 @@
       </div>
     </div>
 
-    <p v-if="modelsFailure !== null" role="alert" class="break-words text-sm text-error">{{ modelsFailure }}</p>
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error" data-agent-road-failed>{{ failed }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { advisorChoices, advisorPicked, advisorShown, useProviderModels, useProviders } from "~/domain/axes";
+import { useProviders } from "~/domain/axes";
 import { credentialLabel, credentialNumbers, credentialOwner, credentialReason } from "~/domain/credentials";
 
 import type { AgentRoadView, RoadView } from "#shared/axes";
@@ -181,10 +151,9 @@ const { data: credentials } = useFetch<CredentialsView>("/api/credentials", {
 });
 
 const { data: providers } = useProviders();
-const held = useProviderModels();
 const busy = ref(false);
 // The road whose row is open for a change, by its place, with the copy its fields hold.
-const editing = ref<{ index: number; road: RoadView } | null>(null);
+const editing = ref<{ index: number; road: RoadView; account: string } | null>(null);
 const locked = computed(() => busy.value || props.disabled || editing.value !== null);
 const failed = ref("");
 const roads = ref<AgentRoadView[]>([...props.roads]);
@@ -200,7 +169,13 @@ const moves = computed(() => {
 
   const standing = roads.value[open.index]!;
 
-  return Object.fromEntries(EDITABLE.filter((field) => open.road[field] !== standing[field]).map((field) => [field, open.road[field]]));
+  const part: Record<string, string | number | boolean | null> = Object.fromEntries(
+    EDITABLE.filter((field) => open.road[field] !== standing[field]).map((field) => [field, open.road[field]])
+  );
+
+  if (open.account !== (standing.account ?? NONE)) part.account = picked(open.account);
+
+  return part;
 });
 
 watch(
@@ -238,24 +213,7 @@ watch(
   () => (draftAccount.value = NONE)
 );
 
-// The models of each provider the list holds are read once, for its roads' advisor choices.
-watch(
-  () => roads.value.map((road) => road.provider),
-  (names) => names.forEach((name) => void held.read(name, (error) => failureText(error, t("agents.error.provider_models_read_failed")))),
-  { immediate: true }
-);
-
-const modelsFailure = computed(() => roads.value.map((road) => held.stateOf(road.provider).value.failure).find((failure) => failure !== null) ?? null);
-
 const providerOf = (name: string) => providers.value?.find((one) => one.name === name);
-
-function takesAdvisor(road: AgentRoadView): boolean {
-  return providerOf(road.provider)?.takesAdvisor === true;
-}
-
-function advisorItems(road: AgentRoadView) {
-  return advisorChoices(t, providerOf(road.provider), held.stateOf(road.provider).value.view, road.advisor);
-}
 
 const numbers = computed(() => credentialNumbers(credentials.value.items, credentials.value.holder));
 
@@ -312,9 +270,9 @@ function accountWords(account: string | null): string | null {
 }
 
 // A road by its provider, model, effort and account, which tell it from every other the row holds, and its advisor where
-// no select beside them shows it.
+// one is set.
 function wordsOf(road: AgentRoadView): string {
-  const advisor = road.advisor === null || takesAdvisor(road) ? null : t("agents.label.road_advisor", { advisor: road.advisor });
+  const advisor = road.advisor === null ? null : t("agents.label.road_advisor", { advisor: road.advisor });
 
   return [road.provider, road.model, road.effort, advisor, accountWords(road.account)]
     .filter((part) => part !== null && part !== "")
@@ -369,14 +327,9 @@ async function added(): Promise<void> {
   }
 }
 
-async function roadPatched(index: number, part: { account: string | null } | { advisor: string | null }): Promise<void> {
-  await changed(() => $fetch<RoadsAnswer>(at(`/${index}`), { method: "PATCH", body: part }));
-  if (failed.value !== "") roads.value = [...props.roads];
-}
-
 function opened(index: number): void {
   failed.value = "";
-  editing.value = { index, road: { ...roads.value[index]! } };
+  editing.value = { index, road: { ...roads.value[index]! }, account: roads.value[index]!.account ?? NONE };
 }
 
 function closed(): void {

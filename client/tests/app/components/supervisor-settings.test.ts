@@ -64,6 +64,7 @@ describe("a supervisor's settings", () => {
     expect(road).toContain(':disabled="props.disabled || props.providerFixed"');
     expect(roadList).toContain('<RoadField v-model="editing.road" :line="props.line" whole provider-fixed');
     expect(roadList).toContain("data-agent-road-edit");
+    expect(roadList).toContain("data-agent-road-edit-account");
     expect(roadList).toContain("t('agents.aria.road_edit'");
     expect(roadList).toContain('const EDITABLE = ["model", "effort", "thinking", "answerTokens", "advisor"] as const;');
     expect(roadList).toContain("EDITABLE.filter((field) => open.road[field] !== standing[field])");
