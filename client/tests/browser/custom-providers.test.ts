@@ -136,7 +136,7 @@ describe.skipIf(!origin)("a custom provider", () => {
       await dialog.getByRole("button", { name: wording("common.action.save") }).click();
       await dialog.waitFor({ state: "detached", timeout: 10_000 });
       await row.locator("[data-row-settings]").click();
-      await settings.getByText(wording("agents.status.most_runs_none")).waitFor({ timeout: 10_000 });
+      await settings.locator("[data-provider-address]").getByText(wording("agents.status.most_runs_limitless")).waitFor({ timeout: 10_000 });
       await page.keyboard.press("Escape");
       await settings.waitFor({ state: "detached", timeout: 10_000 });
 
