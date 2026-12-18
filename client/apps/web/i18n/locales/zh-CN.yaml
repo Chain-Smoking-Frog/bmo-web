@@ -3103,7 +3103,6 @@ secrets:
     request: 机密请求
     save_as_kind: 保存为类型
     saved: 已保存
-    kept: 已保存的机密
     name: 名称
     name_hint: 字母、数字、点、下划线、连字符
     none: 没有已保存的机密

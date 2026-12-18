@@ -212,8 +212,8 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await visit(page, `/organization?company=${company}&unit=${team}&tab=secrets`);
         await page.locator(`[data-secret-space="${team}"] [data-secrets-none], [data-secret-space="${team}"] [data-secret]`).first().waitFor({ timeout: 20_000 });
 
-        // The credentials page stands the secrets beside the unit's supply keys, so the add is on the secrets' heading.
-        await press(page, page.locator('[data-organization-section="secrets"] [data-section-add]'), phone);
+        // The credentials page holds the secret vault alone, so the add stands on the page's head row.
+        await press(page, page.locator("[data-tab-add]:enabled"), phone);
         await page.locator("[data-secret-form]").waitFor({ timeout: 10_000 });
         await page.locator("[data-secret-kind]").click();
         await page.getByRole("option", { name: apiKey!.name, exact: true }).click();

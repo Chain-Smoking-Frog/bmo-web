@@ -21,7 +21,7 @@
     <FailedRead v-else-if="list === null" class="py-3" :message="failure" :reading="reading" @retry="load" />
 
     <template v-else>
-      <SettingsGroup :title="$t('secrets.label.kept')">
+      <SettingsGroup :title="$t('settings.label.secrets')">
         <EmptyState v-if="list.length === 0" :text="$t('secrets.label.none')" data-secrets-none />
         <SettingsRow
           v-for="secret in sorted"

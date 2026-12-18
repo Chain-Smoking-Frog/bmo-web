@@ -1,7 +1,7 @@
 <template>
   <!-- The reader's own supply (docs/web.md, 「System and organisation」, the supply tab with the reader's own node chosen): their
        own local AIs, each with its switch, then the sources a run of theirs goes out on, in the order it walks them,
-       and this month's spend. Their logins and keys stand on the credentials page (SettingsSupplyLogins). -->
+       and this month's spend. Their logins and keys stand on the supply page (SettingsSupplyLogins). -->
   <div class="flex flex-col gap-6">
     <div v-if="me === null && failure === ''" class="flex flex-col gap-6" aria-busy="true">
       <ContentSkeleton v-for="group in 2" :key="group" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">

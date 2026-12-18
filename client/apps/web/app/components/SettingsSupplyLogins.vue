@@ -1,5 +1,5 @@
 <template>
-  <!-- The reader's own supply logins and keys (docs/web.md, 「System and organisation」, the credentials page with the reader's
+  <!-- The reader's own supply logins and keys (docs/web.md, 「System and organisation」, the supply page with the reader's
        own node chosen): their own Claude logins and keys, each with its switch and what it can do now. No credential
        and no secret value stands on this screen: what a row says of a key is its name. -->
   <div class="flex flex-col gap-6">
@@ -205,7 +205,7 @@ import type { ClaudeAccountView, ClaudeLoginStarted, FallbackView } from "#share
 import type { DropdownMenuItem } from "@nuxt/ui";
 
 // The reader's own logins and keys, read as the section opens and written one at a time (docs/web.md,
-// 「System and organisation」, the credentials page with the reader's own node chosen): the logins and the keys are read
+// 「System and organisation」, the supply page with the reader's own node chosen): the logins and the keys are read
 // together, while the secret names a key is picked from are read apart, a failure there standing only where a name
 // would be picked. Every refusal is the agency's, said by the pack's sentence for its code; nothing is decided here.
 

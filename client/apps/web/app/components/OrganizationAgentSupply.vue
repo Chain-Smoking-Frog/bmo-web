@@ -3,7 +3,7 @@
        the company where none is — whether the platform offers it to the company, whether it and a person's own local
        AI stand open under the unit, closed here or following above with what the links below may do, and which providers
        and models its people may use. The
-       unit's own keys stand on the credentials page (OrganizationUnitSupplyKeys). -->
+       unit's own keys stand on the supply page (OrganizationUnitSupplyKeys). -->
   <div v-if="!withheld" class="flex flex-col gap-4" data-agent-supply>
     <ContentSkeleton v-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
       <div class="flex items-center gap-4 py-3">

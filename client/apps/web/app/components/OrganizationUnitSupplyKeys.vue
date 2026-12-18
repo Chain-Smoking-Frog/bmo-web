@@ -1,5 +1,5 @@
 <template>
-  <!-- A unit's own supply keys (docs/web.md, 「System and organisation」, the credentials page): the unit chosen in the tree, the
+  <!-- A unit's own supply keys (docs/web.md, 「System and organisation」, the supply page): the unit chosen in the tree, the
        company where none is — each key by the name it is kept under, its provider and whether it answers, with its switch
        and its removal, and a key added while the unit's organisation supply stands open. A key's value is typed once
        into the form and goes to the unit's secret store; a row says of a key its name alone. -->

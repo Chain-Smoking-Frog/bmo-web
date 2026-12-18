@@ -3106,7 +3106,6 @@ secrets:
     request: 비밀 요청
     save_as_kind: 종류로 저장
     saved: 저장됨
-    kept: 보관된 비밀
     name: 이름
     name_hint: 영문, 숫자, 점, 밑줄, 하이픈
     none: 보관된 비밀 없음

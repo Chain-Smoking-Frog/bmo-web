@@ -1928,7 +1928,7 @@ settings:
     providers: Providers
     machine: Machine
     desktop: Desktop
-    secrets: Secrets
+    secrets: Secret Vault
     personal_apps: My personal apps
     skills: My skills
     supervisor_none: No supervisor
@@ -3089,11 +3089,10 @@ secrets:
     request: Secret request
     save_as_kind: Save as kind
     saved: Saved
-    kept: Stored secrets
     name: Name
     name_hint: "Letters, digits, dots, underscores, hyphens"
     none: No stored secrets
-    note: "Only you can see your secrets. Agents and services are given only their names in their settings. Values stay only in files in the secret store, never in chats or logs."
+    note: "Only you can see your secrets. Agents and services are given only their names in their settings. Values stay only in files in the secret vault, never in chats or logs."
     unit_note: "These are this unit's secrets, seen by its heads and the platform administrator alone.\nAgents and services are given the name; the value stays in the store's file."
     unit_forbidden: "You may not manage this unit's secrets."
     replace: Replace existing value
@@ -3113,10 +3112,10 @@ secrets:
     kinds_loading: Loading secret kinds…
   message:
     composed: "Custom: {keys}"
-    handed: "Saved to the secret store: {name} ({kind})"
+    handed: "Saved to the secret vault: {name} ({kind})"
     kind_delete_confirm: Delete this secret kind?
     kind_delete_effect: Stored secrets stay as they are.
-    request_saved: "Saved the requested secret to the secret store: {name} ({kind})"
+    request_saved: "Saved the requested secret to the secret vault: {name} ({kind})"
     delete_confirm: Delete this secret?
     delete_effect: "The value is kept in the file {name}.previous, and services that read this name will no longer find a value."
   error:
@@ -3140,13 +3139,13 @@ secrets:
     delete_failed: "Couldn't delete the secret."
     empty_value: Enter a value.
     exists: A secret with this name already exists. Turn on Replace existing value.
-    no_space: This sign-in has no secret store.
-    no_store: "This server is not set up with a secret store."
+    no_space: This sign-in has no secret vault.
+    no_store: "This server is not set up with a secret vault."
     not_a_file: "This name can't be used because it exists in the store folder as something other than a file."
     not_for_you: This secret was requested from someone else.
     not_found: "There's no secret with this name."
-    not_yours: "This is someone else's secret store."
-    not_in_force: "The secret store can't be used until the account model is in use."
+    not_yours: "This is someone else's secret vault."
+    not_in_force: "The secret vault can't be used until the account model is in use."
     read_failed: "Couldn't load secrets."
     save_failed: "Couldn't save the secret."
     unreachable: "Couldn't reach the account service."
@@ -3646,12 +3645,12 @@ agents:
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
   message:
-    provider_key_line: "Choose a key saved in the secret store by its name."
+    provider_key_line: "Choose a key saved in the secret vault by its name."
     provider_addresses_line: "Leave the most requests at once empty for no limit."
     provider_delete_confirm: "Remove this provider?"
     roads_hint: "Runs go out on the road in use first, then on the others from the top while it is blocked.\nUse now does not change the order."
     agent_roads_hint: "Runs go out on the first road from the top that can answer."
-    account_secret_hint: "The name the key is saved under in the secret store. The key itself is never typed here."
+    account_secret_hint: "The name the key is saved under in the secret vault. The key itself is never typed here."
     account_workspace_hint: "Left empty, its requests are spent in the key's default workspace."
     account_owner_hint: The account becomes the chosen unit's.
     roads_none: "No roads."
@@ -5240,8 +5239,8 @@ app_permissions:
     network_note: Reaches only the addresses listed, and nowhere else.
     network_withheld: Your organisation does not allow personal apps the network, so this app does not run.
     secrets: Uses secrets
-    secrets_note: Receives their values from your secret store only while it runs, and the supervisor never sees them.
-    secrets_missing: Not in your secret store
+    secrets_note: Receives their values from your secret vault only while it runs, and the supervisor never sees them.
+    secrets_missing: Not in your secret vault
     secrets_withheld: Your organisation does not allow personal apps secrets, so this app does not run.
 
 supply:
@@ -5287,8 +5286,8 @@ supply:
     road_deepseek: DeepSeek
     road_openrouter: OpenRouter
     secret: Secret
-    secret_note: The value stays in the secret store; only its name is passed here.
-    secrets_none: Your secret store has no secrets yet.
+    secret_note: The value stays in the secret vault; only its name is passed here.
+    secrets_none: Your secret vault has no secrets yet.
     logins_none: No supply logins
     login_numbered: "Claude account {number}"
     login_numbered_short: "Account {number}"
@@ -5360,7 +5359,7 @@ supply:
     login_rename: "Rename"
     login_again: Log in
     key_add: Add supply key
-    open_store: Go to secret store
+    open_store: Go to secret vault
     credit_grant: Grant credits
     grant: Grant
     local_ai_add: "Add local AI"
@@ -5383,7 +5382,7 @@ supply:
     key_delete: "Delete supply key {name}?"
     key_delete_effect: The secret itself stays in the store; only the supply this key provided goes away.
     local_ai_delete: "Delete local AI {name}?"
-    local_ai_delete_effect: "Your agents that used it look for another supply. Its key stays in your secret store."
+    local_ai_delete_effect: "Your agents that used it look for another supply. Its key stays in your secret vault."
   error:
     read_failed: "Couldn't load supply info."
     secrets_read_failed: "Couldn't load your secrets."
@@ -5529,7 +5528,7 @@ security:
     enable_ask: "Enable this account again?"
     enable_detail: "It can sign in again."
     mail_no_service: "bmo-mail cannot be reached, so no sending server can be chosen."
-    secret_missing: "The chosen secret is not in the secret store."
+    secret_missing: "The chosen secret is not in the secret vault."
     test_sent: "Test mail sent."
     require_detail: "People without it are led to set it up at their next sign-in."
     no_devices: "No signed-in devices"
@@ -5757,7 +5756,7 @@ messengers:
     discord_needs: "Discord needs no install and no sign-in on that node: it reaches Discord from there with the sign-in you set here."
     keeping_intro: "Choose whether messages of rooms you have not registered are recorded too.\nTurning it off leaves messages already kept as they are."
     keeping_rooms_empty: "No rooms that are not registered."
-    registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in Settings › Secrets."
+    registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in the Secret Vault under Settings."
     intro: "You can set an account only on a service your organization allows."
     node_needs: "This messenger must be installed and signed in on your PC."
     node_service_needs: "This program must be installed and signed in on your PC."

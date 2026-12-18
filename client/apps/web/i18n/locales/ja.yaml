@@ -3103,7 +3103,6 @@ secrets:
     request: シークレットのリクエスト
     save_as_kind: 種類として保存
     saved: 保存済み
-    kept: 保管中のシークレット
     name: 名前
     name_hint: 英字、数字、ドット、アンダースコア、ハイフン
     none: 保管中のシークレットなし

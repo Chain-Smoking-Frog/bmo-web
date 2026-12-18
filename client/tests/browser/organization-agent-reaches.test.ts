@@ -157,7 +157,7 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
       expect(await until(() => sectionsShown(page), (shown) => shown.includes("roles"))).toEqual(["policies", "roles", "base-prompts"]);
       expect(await tabRow(page)).toContain(REPOS);
       expect(await sectionsAt(page, { company: "platform" }, "repositories", (shown) => shown.includes("repositories"))).toEqual(["repositories"]);
-      expect(await sectionsAt(page, { company: "platform" }, "models", (shown) => shown.includes("models"))).toEqual(["supply", "providers", "models", "model-files"]);
+      expect(await sectionsAt(page, { company: "platform" }, "models", (shown) => shown.includes("models"))).toEqual(["providers", "supply-credentials", "models", "model-files", "supply"]);
 
       await moved(page, address({ company: "platform" }, "repositories"));
       await page.locator(`#setting-repository-${TEAM_REPO}`).waitFor({ timeout: 20_000 });

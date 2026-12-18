@@ -1,5 +1,5 @@
 <template>
-  <!-- The credentials page's supply section at a company or a unit (docs/web.md, 「System and organisation」, the credentials
+  <!-- The supply page's logins-and-keys section at a company or a unit (docs/web.md, 「System and organisation」, the supply
        page): the unit's own supply keys, and every credential its declarations' roads may name, each group read on its
        own and standing only for a reader who holds that part. -->
   <div class="flex flex-col gap-4" data-org-supply-credentials>

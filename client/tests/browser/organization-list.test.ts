@@ -494,7 +494,7 @@ describe.skipIf(!origin || !touchReady())("the providers tab", () => {
         expect(await road("registered").locator("[data-provider-owner]").count()).toBe(0);
         expect(await road("claude-code").locator("[data-provider-owner]").count()).toBe(0);
 
-        // The Claude accounts stand on the platform's credentials page: the person's says so by their name, one no one owns
+        // The Claude accounts stand on the platform's supply page: the person's says so by their name, one no one owns
         // as no one's.
         await open(page, "/organization?company=platform&tab=supply-credentials");
 

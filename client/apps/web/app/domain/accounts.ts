@@ -12,7 +12,7 @@ import type { Translate } from "#shared/wording";
 // reached and how its login stands; nothing here has a credential to show, because nothing the bot
 // answers with carries one.
 
-// A member's own logins: the credentials page with their own node chosen (docs/web.md, 「System and organisation」).
+// A member's own logins: the supply page with their own node chosen (docs/web.md, 「System and organisation」).
 export const OWN_ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PERSON_NODE}&tab=supply-credentials`;
 
 // The way a new account's box offers beside the two kinds: its login made here, through the agency's own run of the

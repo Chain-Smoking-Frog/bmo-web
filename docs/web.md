@@ -9136,8 +9136,9 @@ settings on the research screen (「Research screen」).
   and under these branches: 조직 — 조직도, 사용자, 직책·종류 and 초대; 에이전트 — 에이전트, 저장소 and 조직 기억;
   모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 아티팩트 저장 and 메일; 인증, 자격 증명 and 정책, three pages on their own side
   by side; and 배포·알림, a page on its own the platform alone holds. A page never holds two lists of different kinds: how a
-  person proves who they are stands on 인증, every secret and sign-in a run may use on 자격 증명, every rule of who may use
-  what on 정책, and 모델·공급 keeps what runs go out on alone. A branch leads
+  person proves who they are stands on 인증, the secrets a run may use on 자격 증명 (the 비밀 보관함 alone; 플랫폼 전체 holds
+  none), every rule of who may use what on 정책, and 모델·공급 keeps what runs go out on, with the logins and keys it
+  goes out with. A branch leads
   with its icon and holds its pages, which stand by their names alone; a page standing on its own leads with its icon.
   A page stands where the node holds at least one of its sections and a branch where it holds at least one of its
   pages, so no branch stands empty and no page could only say it has nothing to set. Choosing a branch opens its first
@@ -9148,10 +9149,10 @@ settings on the research screen (「Research screen」).
   heading. The pages and their sections: 조직도 — the units, and the unit's own machines at a company or a unit; 사용자 — the people, a person's console sections being a tab of the person
   (「권한」); 직책·종류; 초대; 에이전트 — 내 에이전트, at 나 alone, the reader's own agents in one table, whose
   supervisor's row menu opens the agent's own detail at `/agents/<name>` for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
-  the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억; 모델·공급 — 공급 (the credits, the usage and the plans), 공급자, 등록 모델 and 모델 파일;
+  the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억; 모델·공급 — 공급자, 공급 로그인·키, 등록 모델, 모델 파일 and 공급 (the credits, the usage and the plans, last, since its ledger loads on as it scrolls);
   앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
-  (「보안」); 자격 증명 — 비밀 보관함 and 공급 로그인·키, a unit's own supply keys at a company or a unit, the reader's own
-  logins and keys at 나, and the platform's Claude accounts and provider secrets at 전체; 정책 — 에이전트 설정, what a node
+  (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 공급 로그인·키 stands on 모델·공급 — a unit's own supply keys at a company or a
+  unit, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at 전체; 정책 — 에이전트 설정, what a node
   sets for its people's agents, 역할, 기본 프롬프트, 공급 정책 (who may use which supply, the accounts' rule and the
   platform's credits grant at 전체), 개인 앱, 조직 기억 쓰기 권한 at a company or a unit, and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」). A page of several sections is one region
   scrolling as a whole: every section stands in the centred reading column, a table as wide as that column, scrolling
@@ -10337,7 +10338,7 @@ written through `GET`/`PUT /api/admin/mail`.
 
 #### 비밀 보관함
 
-A section of the 자격 증명 page, above 공급 로그인·키. The secret store's spaces (`docs/accounts.md`, 「The secret store」): a company's or a unit's own, `units/<unit>/`, at
+The one section of the 자격 증명 page. The secret store's spaces (`docs/accounts.md`, 「The secret store」): a company's or a unit's own, `units/<unit>/`, at
 that node, and the reader's own at 나, the administrator's as anyone's; 플랫폼 전체 holds no space of its own.
 It is the one place a space is listed, a secret replaced or deleted and a new one added. Every view lists names
 alone: no route of the console or of the account service answers a value.
@@ -10520,7 +10521,7 @@ does not hold the people list, the head of a unit below its company.
 The supply of the node chosen: what runs there go out on, and the credits that pay for them.
 Its parts stand on three pages by their kind, each reading the same routes below: the credits and the members' spend on
 모델·공급 as 공급; 조직 공급 and the accounts' rule on 정책 as 공급 정책, the platform's credit settings
-among them at 플랫폼 전체; and every login and key a road may name on 자격 증명 as 공급 로그인·키 — a unit's own supply
+among them at 플랫폼 전체; and every login and key a road may name on 모델·공급 as 공급 로그인·키 — a unit's own supply
 keys, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at 플랫폼 전체. The
 policy sections and the credentials section stand for a reader holding the unit's credits, and the administrator.
 The same settings stand at every link: a company's or a unit's view here, the platform's at 플랫폼 전체 and the reader's

@@ -117,7 +117,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
-      // The sources stand on the policies page; the company's own keys on the credentials page.
+      // The sources stand on the policies page; the company's own keys on the supply page.
       await tab(page, "supply-policy");
 
       const sources = page.locator("[data-agent-supply]");
@@ -172,7 +172,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
         await administration.close();
       }
 
-      // The head reads it open once the page is read again, and the key's add open on the credentials page.
+      // The head reads it open once the page is read again, and the key's add open on the supply page.
       await page.reload({ waitUntil: "load" });
       await standing(page);
       await page.waitForFunction(() => document.querySelector('[data-agent-source="organisation"] [role="switch"]')?.getAttribute("aria-checked") === "true", null, { timeout: 20_000 });

@@ -130,7 +130,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply screen while 
 
         await open(page, "/organization?company=me&tab=supply-credentials");
 
-        // The credentials page: the logins' group stands with its add, and the key the agency lists stands on its row,
+        // The supply page: the logins' group stands with its add, and the key the agency lists stands on its row,
         // whatever the store can say. The section wears no failure of its own.
         const loginAdd = page.getByRole("button", { name: wording("supply.action.login_add"), exact: true });
 

@@ -73,17 +73,17 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
         await page.goto(`${origin}/organization?company=platform&tab=supply`, { waitUntil: "load" });
         await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
 
-        // The pages the platform holds, every branch opened: its authentication, credentials and policies on three pages
-        // side by side, and last the deploys and notices.
+        // The pages the platform holds, every branch opened: its authentication and policies on two pages side by side
+        // with no credentials page of its own, and last the deploys and notices.
         expect(await platformTabs(page)).toEqual(
-          ["agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies", "organization.label.page_operations"].map((key) => wording(key))
+          ["agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_policies", "organization.label.page_operations"].map((key) => wording(key))
         );
 
-        // The supply page stands its four sections one under the other, each under its heading, the providers' add on
-        // its heading's right end.
+        // The supply page stands its five sections one under the other, each under its heading, the providers' add on
+        // its heading's right end, the ledger last.
         await page.locator('[data-organization-section="model-files"]').waitFor({ timeout: 20_000 });
-        expect(await sectionsShown(page)).toEqual(["supply", "providers", "models", "model-files"]);
-        expect(await page.locator("[data-section-head] h3").allInnerTexts()).toEqual(["supply.label.tab", "settings.label.providers", "agents.label.tab_models", "agents.label.tab_model_files"].map((key) => wording(key)));
+        expect(await sectionsShown(page)).toEqual(["providers", "supply-credentials", "models", "model-files", "supply"]);
+        expect(await page.locator("[data-section-head] h3").allInnerTexts()).toEqual(["settings.label.providers", "organization.label.supply_credentials", "agents.label.tab_models", "agents.label.tab_model_files", "supply.label.tab"].map((key) => wording(key)));
 
         const providersAdd = page.locator('[data-organization-section="providers"] [data-section-add]');
 
@@ -121,10 +121,9 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
         await page.locator('[data-organization-section="mail"]').waitFor({ timeout: 20_000 });
         expect(await sectionsShown(page)).toEqual(["mail-servers", "mail"]);
 
-        // Each page holds one kind of list: the credentials page the platform's accounts and provider secrets, the
-        // policies page every rule, the supply policy and the secret kinds among them, and the supply page neither.
+        // Each page holds one kind of list: the policies page every rule, the supply policy and the secret kinds among
+        // them, and the supply page neither.
         for (const { label, tab, sections } of [
-          { label: "organization.label.page_credentials", tab: "credentials", sections: ["supply-credentials"] },
           { label: "organization.label.page_policies", tab: "policies", sections: ["policies", "roles", "base-prompts", "supply-policy", "personal-apps", "secret-kinds"] }
         ]) {
           const tree = await settingsTree(page, phone);
@@ -137,7 +136,7 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
 
         await page.locator("#accounts").waitFor({ state: "detached", timeout: 20_000 });
         await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
-        await page.waitForURL((url) => url.searchParams.get("tab") === "credentials", { timeout: 15_000 });
+        await page.waitForURL((url) => url.searchParams.get("tab") === "supply", { timeout: 15_000 });
         await page.locator("#accounts").waitFor({ timeout: 20_000 });
 
         // A section's key opens its page with that section brought to the region's top.
@@ -151,7 +150,7 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
           const body = document.querySelector("[data-organization-body]")!.getBoundingClientRect();
           const section = document.querySelector('[data-organization-section="model-files"]')!.getBoundingClientRect();
 
-          // The last section stands as high as the region scrolls: its foot on the region's foot.
+          // The section stands as high as the region scrolls: its top on the region's top, or the region at its foot.
           return Math.abs(section.top - body.top) <= 2 || section.bottom <= body.bottom + 1;
         }, null, { timeout: 10_000 });
 

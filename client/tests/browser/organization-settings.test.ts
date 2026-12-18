@@ -58,7 +58,7 @@ const PERSONAL = ["settings.label.account", "settings.label.authentication", "se
 const ADMINISTRATOR_PERSONAL = [...PERSONAL, "settings.label.notifications", "settings.label.briefing"];
 const TABS = ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies"];
 // The pages the platform node holds: exactly those of the sections declaring a view of it.
-const PLATFORM_TABS = ["agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies", "organization.label.page_operations"];
+const PLATFORM_TABS = ["agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_policies", "organization.label.page_operations"];
 
 let browser: Browser | null = null;
 const cookies = new Map<string, string>();
@@ -529,6 +529,8 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           // The secrets stand on the credentials page, at the organisation chosen its own space.
           await page.goto(`${origin}/organization?tab=secrets`, { waitUntil: "load" });
           await page.locator("[data-secret-space]").waitFor({ timeout: 20_000 });
+          // The group is named by the vault's own name.
+          expect(await page.locator("[data-secret-space] h3").allInnerTexts()).toEqual([wording("settings.label.secrets")]);
 
           // The units tab: the unit chosen by its address, its company above its name.
           await page.goto(`${origin}/organization?unit=${team}`, { waitUntil: "load" });

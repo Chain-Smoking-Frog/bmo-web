@@ -499,8 +499,8 @@
   찾은 설정 없음; its branches → 조직, 에이전트, 서비스; the page of the agent list → 에이전트; the page of what runs go
   out on, the credits, the plans, the providers and the registered models among them → 모델·공급; the page of the mail
   servers and the system mail → 메일. Three pages stand side by side, each of one kind of list: how a person proves who
-  they are, the second factor a node's people must hold → 인증, never 보안; every secret and sign-in a run may use, the
-  secret store and the supply logins and keys (공급 로그인·키) → 자격 증명; every rule of who may use what, a unit's
+  they are, the second factor a node's people must hold → 인증, never 보안; the secrets a run may use, the secret
+  vault alone → 자격 증명 (the supply logins and keys, 공급 로그인·키, stand on 모델·공급); every rule of who may use what, a unit's
   agent settings, the roles, the supply policy, 개인 앱 and 조직 기억 쓰기 권한 among them → 정책. The platform's page of the deploy
   queue's pace and the queue's notices → 배포·알림, never a part of 모델·공급. A page never holds two lists of
   different kinds. The settings dialog keeps the same rule: the account's own settings → 계정; the email's
@@ -1212,6 +1212,7 @@
 - 인증 → Authentication / 認証 / 身份验证; 자격 증명 → Credentials / 認証情報 / 凭据; 공급 로그인·키 → Supply logins and
   keys / 供給ログイン・キー / 供给登录与密钥.
 - 빌려주기, 빌려줌 (a platform Claude account) → lend, lent / 貸し出し, 貸出中 / 出借, 已出借.
+- 비밀 보관함 → Secret Vault / シークレット保管庫 / 密钥保管库.
 - 저장소 → repository / リポジトリ / 仓库.
 - 파일 충돌 → File conflict / ファイル競合 / 文件冲突.
 - 워커 → worker / ワーカー / 工作器.
