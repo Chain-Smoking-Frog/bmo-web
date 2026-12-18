@@ -3043,6 +3043,7 @@ desktop:
     maximize: 最大化
     restore: 元のサイズに戻す
     close_window: 閉じる
+    new_window: "新しいウィンドウ"
     update_available: "アップデートあり"
     updating: "アップデート中"
   message:

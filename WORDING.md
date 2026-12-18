@@ -682,6 +682,8 @@
 - the update the desktop app has downloaded and keeps, offered in its 제목 표시줄 → 업데이트 있음, its tooltip
   `{version} 버전을 설치하고 앱을 다시 시작합니다.`, and while it installs → 업데이트하는 중. Never 업데이트 가능, 새 버전
   있음 or 재시작.
+- the console's way to open one more 앱 창, in its 제목 표시줄 and the app's tray → 새 창, its tooltip naming it with
+  the keys that press it. Never 새 윈도우, 팝업 창 or 별도 창.
 - the deployment the desktop app connects to → BMO 서버, its console's address → BMO 서버 주소; changing it →
   서버 변경, in the tray and as the form's title, 변경 on the settings row; the app starting again on the new one →
   앱을 다시 시작합니다. Never 콘솔 주소, 호스트, 서버 바꾸기 or 재시작.

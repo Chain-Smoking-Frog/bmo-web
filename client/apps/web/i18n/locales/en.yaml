@@ -3031,6 +3031,7 @@ desktop:
     maximize: Maximize
     restore: Restore
     close_window: Close
+    new_window: "New window"
     update_available: "Update available"
     updating: "Updating"
   message:

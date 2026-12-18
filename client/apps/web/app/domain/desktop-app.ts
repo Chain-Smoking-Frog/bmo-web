@@ -44,11 +44,15 @@ export interface DesktopSettings {
   // Why the app cannot change its settings file, where it cannot.
   unreadable: string | null;
   windowControls: WindowControls;
+  // Whether the app opens another window on the console's call, where the app hands it over; an app that hands none
+  // over opens none.
+  newWindow?: boolean;
 }
 
 /** What the console knows of the app it runs in, once the bridge answered. */
 export interface DesktopApp {
   windowControls: WindowControls;
+  newWindow: boolean;
 }
 
 type Invoke = (command: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -181,12 +185,43 @@ export async function probeDesktopApp(): Promise<DesktopApp | null> {
   if (bridge() === null) return null;
 
   try {
-    const { windowControls } = await readDesktopSettings();
+    const { windowControls, newWindow } = await readDesktopSettings();
 
-    return { windowControls: windowControls === "inset" ? "inset" : "console" };
+    return {
+      windowControls: windowControls === "inset" ? "inset" : "console",
+      // An app too old to say offers no other window.
+      newWindow: newWindow === true
+    };
   } catch {
     return null;
   }
+}
+
+/** Another window on the console, which the app opens signed in as this one is; an app that offers none refuses. */
+export function openDesktopWindow(): Promise<void> {
+  return call<void>("new_window");
+}
+
+// The one key that opens another window, read by its physical position so a composer typing in Korean answers with
+// it too, and held by the modifier the window's own frame names: Ctrl where the console draws the controls, Cmd where
+// the system's stand inset.
+const NEW_WINDOW_CODE = "KeyN";
+
+/** The fields of a key press the shortcut is read off. */
+export type NewWindowKey = Pick<KeyboardEvent, "code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey" | "repeat">;
+
+/** Whether this key press is the shortcut that opens another window: the key with its one modifier alone, freshly
+ *  pressed and not one repeating while held down. */
+export function isDesktopNewWindowKey(event: NewWindowKey, windowControls: WindowControls): boolean {
+  const held = windowControls === "inset" ? event.metaKey : event.ctrlKey;
+  const other = windowControls === "inset" ? event.ctrlKey : event.metaKey;
+
+  return event.code === NEW_WINDOW_CODE && held && !other && !event.shiftKey && !event.altKey && !event.repeat;
+}
+
+/** The keys to show in the button's tooltip, as the window's own frame names them. */
+export function desktopNewWindowKeys(windowControls: WindowControls): string[] {
+  return windowControls === "inset" ? ["⌘", "N"] : ["Ctrl", "N"];
 }
 
 /** The window's own commands the bridge grants for the frame the console draws. */

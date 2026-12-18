@@ -11123,7 +11123,8 @@ so a reader sees and does what their own account may alone, and the agency's wor
   `value`, the address as entered; `desktop_pairing`, which answers the code of the pairing the app holds open, none
   where it holds none; `desktop_session`, which tells the app which account is signed in, by its user id, or that
   nobody is; `update`, which reads the version of the update the app keeps, null while it keeps none;
-  `install_update`, which has the app install it now; and the window's own minimise, maximise toggle, close, start
+  `install_update`, which has the app install it now; `new_window`, which has the app open another window on the
+  console, signed in as this one is; and the window's own minimise, maximise toggle, close, start
   dragging and maximised state.
 - **The app connects the account signed in on it** (jake's `docs/desktop.md`, 「Signing in on the app」). On every
   page and on every change of who is signed in, the console tells the app through `desktop_session`; where the app
@@ -11153,6 +11154,15 @@ so a reader sees and does what their own account may alone, and the agency's wor
     Left unpressed, the app installs it at its own quiet moment. An app that keeps none, or is too old to answer
     `update`, shows nothing; an install the app drops, its file no longer verifying, leaves nothing kept, and the
     button goes rather than stay on 업데이트하는 중.
+  - **Another window on the console is opened from the title bar** (jake's `docs/desktop.md`, 「The window and what
+    the console may call」): where the app's settings answer `newWindow`, 새 창 stands before the update the app
+    keeps, an icon button of the same set whose tooltip shows the keys that press it — `Ctrl+N`, or `⌘N` where the
+    system's own buttons stand inset. Pressed, or on those keys while the app's window is the one in front, it calls
+    `new_window`: the app opens a window on the console's first screen, sharing this window's sign-in, to be read
+    beside it. The keys are this page's own and never the system's, which would take them from every other program,
+    and a composer building a Korean syllable still answers them, since they are read by where the key sits. An app
+    too old to answer `newWindow` draws no button and takes no keys. Below the phone's breakpoint the bar is full, so
+    the button is hidden there and the keys and the app's tray are the way in.
   - **Where the app says the system's own buttons stand inset at the top left,** the console draws none and
     leaves them their room: the sidebar's head starts after it, a folded sidebar's head under it, and on a
     narrow screen, whose sidebar is a drawer, the title bar starts after it.
@@ -11162,8 +11172,10 @@ so a reader sees and does what their own account may alone, and the agency's wor
     and the room left at its left where the system's stand, the whole bar the drag region.
 - `client/tests/browser/desktop-window.test.ts` stands the bridge in for the app and holds the 데스크탑 section,
   its switches, its server and its update channel, the user menu's entry, the drag region, the controls and the room kept for
-  them to whether it answers, and the update offered in the title bar and installed when pressed, at a desk's width
-  and a phone's.
+  them to whether it answers, the update offered in the title bar and installed when pressed, and the button and the
+  keys that open another window to whether the app offers one, at a desk's width and a phone's.
+  `client/tests/app/domain/desktop-app.test.ts` holds those keys on each platform, the Korean input that does not
+  hide them, and the modifiers and the repeats that keep them off.
 
 ### Messages
 

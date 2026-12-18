@@ -12,8 +12,9 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 // the settings gain the desktop section, whose switches, server and update channel are the app's and change through it, the user menu drops the download page,
 // the title bar is the window's drag region, the window's controls stand at its right end where the app says the
 // console draws them and call the window's commands, the room for the system's own is kept where they stand inset,
-// a page with no shell carries the window's bar, and the update the app keeps is offered in either bar and installed
-// when pressed. Each is read at a desk's width and a phone's, from what is drawn.
+// a page with no shell carries the window's bar, the update the app keeps is offered in either bar and installed
+// when pressed, and another window is opened by the title bar's button and by its shortcut where the app says it
+// opens one. Each is read at a desk's width and a phone's, from what is drawn.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
@@ -44,14 +45,15 @@ afterAll(async () => {
 
 // A page in a browser, or, with `controls`, in the app: the app's bridge stood in before the console's first script,
 // answering the settings, one change at a time and the window's commands as the app does, and keeping every call.
-async function pageFor(width: number, height: number, controls: Controls | null): Promise<{ context: BrowserContext; page: Page }> {
+// `newWindow` is whether the app says it opens another window; an app that says nothing of it is one too old to.
+async function pageFor(width: number, height: number, controls: Controls | null, newWindow = false): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser!.newContext({ viewport: { width, height }, colorScheme: "light", serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
   if (controls !== null) {
     await context.addInitScript(
-      (windowControls) => {
+      ({ windowControls, offersNewWindow }) => {
         const calls: [string, unknown][] = [];
         const switches = [
           { switch: "keepControlWhileLocked", on: true },
@@ -64,7 +66,14 @@ async function pageFor(width: number, height: number, controls: Controls | null)
         let maximized = false;
         let updateChannel = "stable";
         let consoleUrl = "https://bmo.example/console/";
-        const view = () => ({ switches: switches.map((one) => ({ ...one })), updateChannel, consoleUrl, unreadable: null, windowControls });
+        const view = () => ({
+          switches: switches.map((one) => ({ ...one })),
+          updateChannel,
+          consoleUrl,
+          unreadable: null,
+          windowControls,
+          ...(offersNewWindow ? { newWindow: true } : {})
+        });
 
         // The update the app keeps, none until a test keeps one, and whether the app refuses to install it.
         const desktopUpdate: { version: string | null; refuse: boolean } = { version: null, refuse: false };
@@ -116,7 +125,7 @@ async function pageFor(width: number, height: number, controls: Controls | null)
           }
         } });
       },
-      controls
+      { windowControls: controls, offersNewWindow: newWindow }
     );
   }
 
@@ -502,8 +511,69 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
       }
     }, 180_000);
 
-    test(`where the system's own buttons stand inset, their room is kept and none are drawn, at ${width}px`, async () => {
-      const { context, page } = await pageFor(width, height, "inset");
+    test(`in the app another window is opened by its button and its shortcut, at ${width}px`, async () => {
+      const { context, page } = await pageFor(width, height, "console", true);
+
+      try {
+        await page.goto(`${origin}/`, { waitUntil: "load", timeout: 120_000 });
+        await standing(page);
+
+        const bar = page.locator("[data-title-bar]").first();
+        const controls = bar.locator("[data-window-control-set]");
+        const button = bar.locator("[data-desktop-new-window]");
+
+        await controls.waitFor({ timeout: 20_000 });
+
+        // How many times the app has been asked for another window.
+        const opened = async (): Promise<number> => (await bridgeCalls(page)).filter(([command]) => command === "new_window").length;
+
+        if (phone) {
+          // Below the phone's breakpoint the bar is full: the button is hidden, and the shortcut is the way in.
+          expect(await button.isVisible()).toBe(false);
+        } else {
+          // It stands before the window's controls, inside the window, named in its tooltip with the keys that press it.
+          await button.waitFor({ timeout: 20_000 });
+
+          const box = (await button.boundingBox())!;
+          const first = (await controls.getByRole("button").first().boundingBox())!;
+
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(first.x);
+
+          await button.hover();
+
+          const tip = page.locator('[role="tooltip"]').first();
+
+          await tip.waitFor({ timeout: 5_000 });
+          expect(await tip.innerText()).toContain(wording("desktop.action.new_window"));
+          expect(await tip.innerText()).toContain("Ctrl");
+          await page.mouse.move(0, height - 1);
+
+          // Pressed, the app is asked for the window once.
+          await button.click();
+          expect(await opened()).toBe(1);
+        }
+
+        // The shortcut asks for one too, once per press, and a press with another modifier asks for nothing.
+        await page.keyboard.press("Control+n");
+        expect(await opened()).toBe(phone ? 1 : 2);
+        await page.keyboard.down("Shift");
+        await page.keyboard.press("Control+n");
+        await page.keyboard.up("Shift");
+        expect(await opened()).toBe(phone ? 1 : 2);
+
+        // Nothing in the bar is pushed past the window's edge, and the bar holds no overflow of its own.
+        const close = (await controls.getByRole("button").last().boundingBox())!;
+
+        expect(close.x + close.width).toBeLessThanOrEqual(width);
+        expect(await bar.evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
+      } finally {
+        await context.close();
+      }
+    }, 180_000);
+
+    test(`where the system's own buttons stand inset, their room is kept, none are drawn and the button stays, at ${width}px`, async () => {
+      const { context, page } = await pageFor(width, height, "inset", true);
 
       try {
         await page.goto(`${origin}/`, { waitUntil: "load", timeout: 120_000 });
@@ -518,6 +588,14 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
 
         expect(box.x).toBeGreaterThanOrEqual(INSET_PX);
         expect(box.x + box.width).toBeLessThanOrEqual(width);
+
+        // The system's own buttons are no reason for the button to go, and the keys that press it are Cmd's here.
+        const button = page.locator("[data-title-bar]").first().locator("[data-desktop-new-window]");
+
+        if (phone) expect(await button.isVisible()).toBe(false);
+        else await button.waitFor({ timeout: 20_000 });
+        await page.keyboard.press("Meta+n");
+        expect((await bridgeCalls(page)).filter(([command]) => command === "new_window").length).toBe(1);
       } finally {
         await context.close();
       }
@@ -570,4 +648,23 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
       }
     }, 240_000);
   }
+
+  test("an app too old to offer another window draws no button and takes no shortcut", async () => {
+    const { context, page } = await pageFor(1280, 900, "console");
+
+    try {
+      await page.goto(`${origin}/`, { waitUntil: "load", timeout: 120_000 });
+      await standing(page);
+
+      const bar = page.locator("[data-title-bar]").first();
+
+      await bar.locator("[data-window-control-set]").waitFor({ timeout: 20_000 });
+      expect(await bar.locator("[data-desktop-new-window]").count()).toBe(0);
+
+      await page.keyboard.press("Control+n");
+      expect((await bridgeCalls(page)).map(([command]) => command)).not.toContain("new_window");
+    } finally {
+      await context.close();
+    }
+  }, 180_000);
 });

@@ -3048,6 +3048,7 @@ desktop:
     maximize: 최대화
     restore: 이전 크기로
     close_window: 닫기
+    new_window: "새 창"
     update_available: "업데이트 있음"
     updating: "업데이트하는 중"
   message:
