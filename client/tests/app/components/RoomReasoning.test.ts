@@ -17,9 +17,9 @@ describe("the room's reasoning block", () => {
   });
 
   test("swaps its line through a moving list keyed by the line, so the old folds as the new unfolds", () => {
-    // The list fills standing: the line a block first stands reads as the block's own filling and stands at its
-    // full size inside the unfolding block, while a swap of one standing line for another still unfolds.
-    expect(source).toMatch(/<UChatReasoning[\s\S]*>\s*<MovingList tag="div">\s*<p :key="props\.line">\{\{ props\.line \}\}<\/p>\s*<\/MovingList>\s*<\/UChatReasoning>/s);
+    // The list fills by unfolding: every line the round says after the first unfolds as the one before folds,
+    // while the line a block first stands is laid out at its full size from the first frame.
+    expect(source).toMatch(/<UChatReasoning[\s\S]*>\s*<MovingList tag="div" filling="unfolds">\s*<p :key="props\.line">\{\{ props\.line \}\}<\/p>\s*<\/MovingList>\s*<\/UChatReasoning>/s);
   });
 
   test("keeps the reader's fold with the screen and never opens itself", () => {
