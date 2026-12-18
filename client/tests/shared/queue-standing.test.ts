@@ -41,7 +41,7 @@ describe("the reason an item waits under, kept on the item itself", () => {
   test("is the console's short word for a code it has words for, and nothing for one it has not", () => {
     expect(waitReasonWords(said, "raised")).toBe("todo.label.reason_raised");
     expect(waitReasonWords(said, "approved")).toBe("todo.label.reason_approved");
-    expect(waitReasonWords(said, "close-wait")).toBe("todo.label.reason_close_wait");
+    expect(waitReasonWords(said, "close-wait")).toBeNull();
     expect(waitReasonWords(said, "job-stopped")).toBe("todo.label.reason_job_stopped");
     expect(waitReasonWords(said, "hold-released")).toBe("todo.label.reason_hold_released");
     expect(waitReasonWords(said, "lease-released")).toBe("todo.label.reason_lease_released");

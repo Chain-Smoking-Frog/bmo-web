@@ -1533,7 +1533,6 @@ todo:
     standing_start_kept: 실행 준비 중
     reason_raised: 새로 올려짐
     reason_approved: 결재되어 대기 중
-    reason_close_wait: 닫힘을 기다림
     reason_job_stopped: 마지막 Job이 중지됨
     reason_hold_released: 보류 해제됨
     reason_lease_released: 임대가 반납됨
@@ -1701,6 +1700,7 @@ todo:
     state_starting: 시작 중
     state_stopping: 멈추는 중
     state_stopped: 중지됨
+    state_close_wait: 마감 대기
     state_unread: 상태 확인 안 됨
     state_waiting: 대기열
     state_waiting_model: 모델 대기

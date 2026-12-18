@@ -1522,7 +1522,6 @@ todo:
     standing_start_kept: 実行を進めています
     reason_raised: 新たに作成した
     reason_approved: 承認済み
-    reason_close_wait: 完了処理待ち
     reason_job_stopped: 最後の Job が停止済み
     reason_hold_released: 保留解除済み
     reason_lease_released: リース返却済み
@@ -1692,6 +1691,7 @@ todo:
     state_starting: 開始中
     state_stopping: 停止中
     state_stopped: 停止済み
+    state_close_wait: クローズ待ち
     state_unread: 状態未確認
     state_waiting: 待ち行列
     state_waiting_model: モデル待ち

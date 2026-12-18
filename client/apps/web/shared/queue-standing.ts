@@ -32,7 +32,6 @@ const CODED: Readonly<Record<string, string>> = {
 const WAITED: Readonly<Record<string, string>> = {
   raised: "todo.label.reason_raised",
   approved: "todo.label.reason_approved",
-  "close-wait": "todo.label.reason_close_wait",
   "job-stopped": "todo.label.reason_job_stopped",
   "hold-released": "todo.label.reason_hold_released",
   "lease-released": "todo.label.reason_lease_released",

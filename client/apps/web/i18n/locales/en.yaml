@@ -1522,7 +1522,6 @@ todo:
     standing_start_kept: Carrying out the answer
     reason_raised: Newly raised
     reason_approved: Approved and waiting
-    reason_close_wait: Waiting for its close
     reason_job_stopped: Its last Job stopped
     reason_hold_released: Hold taken off
     reason_lease_released: Lease given back
@@ -1692,6 +1691,7 @@ todo:
     state_starting: Starting
     state_stopping: Stopping
     state_stopped: Stopped
+    state_close_wait: Awaiting close
     state_unread: State unread
     state_waiting: Queue
     state_waiting_model: Awaiting model

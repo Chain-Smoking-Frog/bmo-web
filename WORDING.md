@@ -272,7 +272,7 @@
 - why an item in the queue with no job of it under way waits, kept on the item itself at the moment the event that
   put it in the queue happened (the job service's docs, "Its waiting reason"; the agency's docs, 「item states」),
   read off the agency's one answer of where an item stands → one fixed phrase of the console's own per reason, on
-  the row: `raised` → `새로 올려짐`, `approved` → `결재되어 대기 중`, `close-wait` → `닫힘을 기다림`,
+  the row: `raised` → `새로 올려짐`, `approved` → `결재되어 대기 중`,
   `job-stopped` → `마지막 Job이 중지됨`, `hold-released` → `보류 해제됨`, `lease-released` → `임대가 반납됨`,
   `lease-expired` → `임대가 만료됨`, `queued` → `대기열에서 대기 중`. The 적어 둔 사정 the orderer left stands
   on the same row ahead of the codes, its own words as written. A code the console has no phrase for yet is left
@@ -286,7 +286,9 @@
   `awaiting-approval` → 대기,
   `closing` → 병합 중, `awaiting-deploy` → 배포 대기, `deploying` → 배포 중, `waiting-seat` → 에이전트 대기,
   `waiting-model` → 모델 대기, `starting` → 시작 중, `reviewing` → 검토 중, `checking-live` → 배포 확인 중,
-  `working` → 진행 중, `waiting` → 대기열. 대기 names an item awaiting the owner's 결재, 대기열 the items that start by
+  `working` → 진행 중, `waiting` → 대기열, and `waiting` with the reason `close-wait` → 마감 대기, an item whose work is
+  done and which only waits for its close, standing in the 대기열 all the same. 대기 names an item awaiting the owner's
+  결재, 대기열 the items that start by
   themselves once what they wait for is there: a place waiting for an agent or a model, a hold waiting for an earlier
   item (후속 대기), a hold left for a check (확인 대기) and a merged commit waiting to go live (배포 대기), each a chip on
   the row. The TODO tabs follow the order work is taken up: 전체, 대기, 대기열, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료;

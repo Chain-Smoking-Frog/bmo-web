@@ -351,6 +351,11 @@ export function itemModelTip(t: Translate, item: Pick<TodoItem, "id" | "model" |
   return whole === itemModel(item) ? null : whole;
 }
 
+// A waiting row whose only wait is its close; it stays filed under waiting, only its word, mark and colour differ.
+function closeWaiting(item: TodoItem): boolean {
+  return item.place.state === "waiting" && item.place.waitReason === "close-wait";
+}
+
 // The word a row wears: the one word the console has for the place the agency answered, beside the three facts
 // that stand outside a place — a work order stopped, the item a merge carried the work into, and who set a hold.
 // Where the job works a plan of more than one stage and the row holds the seat of the stage the place names, the
@@ -366,6 +371,9 @@ export function stateLabel(t: Translate, item: TodoItem): string {
   if (code === "waiting" && item.stopped !== null) {
     return t("todo.label.state_stopped");
   }
+
+  // An item whose work is done and which only waits for its close is told apart from the other waits.
+  if (closeWaiting(item)) return t("todo.label.state_close_wait");
 
   // A merged row names the item carrying it.
   if (code === "merged") {
@@ -427,6 +435,7 @@ export function stateIcon(item: TodoItem): string {
   const code = item.place.state;
 
   if (code === "waiting" && item.stopped !== null) return "i-material-symbols-stop-circle-outline";
+  if (closeWaiting(item)) return "i-material-symbols-pending-actions";
   // The owner's own stop wears a raised hand, told apart from a hold at a glance.
   if ((code === "held" || code === "stopping") && item.heldKind === "stop") return "i-material-symbols-back-hand-outline";
   if (code === "held" && (item.heldKind === "follow" || item.heldKind === "check")) return QUEUED_HOLD_FACES[item.heldKind].icon;
@@ -441,6 +450,7 @@ export function stateIconClass(item: TodoItem): string {
 export function stateColour(item: TodoItem): PlaceColour {
   // Waiting because a work order stopped is what anybody reading the row would want to see first.
   if (item.place.state === "waiting" && item.stopped !== null) return "warning";
+  if (closeWaiting(item)) return "info";
   if (item.place.state === "held" && (item.heldKind === "follow" || item.heldKind === "check")) {
     return QUEUED_HOLD_FACES[item.heldKind].colour;
   }

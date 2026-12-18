@@ -231,7 +231,11 @@ describe.skipIf(!origin || !touchReady())("why the waiting row waits, on its own
     try {
       const page = await opened(context);
 
-      expect((await line(page, CLOSED).innerText()).trim()).toBe(wording("todo.label.reason_close_wait"));
+      // The row waiting only for its close says so on its chip and says nothing again on the line.
+      expect(await page.locator(`[data-todo-id="${CLOSED}"]:visible [data-item-wait-reason]`).count()).toBe(0);
+      expect((await page.locator(`[data-todo-id="${CLOSED}"]:visible [data-item-state-chip]`).first().innerText()).trim()).toBe(
+        wording("todo.label.state_close_wait")
+      );
       expect((await line(page, STOPPED).innerText()).trim()).toBe(wording("todo.label.reason_job_stopped"));
 
       // The note the orderer left stands as it was written, ahead of the code the agency kept beside it.
@@ -252,7 +256,9 @@ describe.skipIf(!origin || !touchReady())("why the waiting row waits, on its own
     try {
       const page = await opened(context);
 
-      expect((await line(page, CLOSED).innerText()).trim()).toBe(wording("todo.label.reason_close_wait"));
+      expect((await page.locator(`[data-todo-id="${CLOSED}"]:visible [data-item-state-chip]`).first().innerText()).trim()).toBe(
+        wording("todo.label.state_close_wait")
+      );
 
       // The line wraps inside the row and never runs past its edge: the row and the line are measured side by side.
       const boxes = await page.evaluate((id) => {
@@ -262,7 +268,7 @@ describe.skipIf(!origin || !touchReady())("why the waiting row waits, on its own
         if (row === null || line === null) return null;
 
         return { row: row.getBoundingClientRect().width, line: line.getBoundingClientRect().width };
-      }, String(CLOSED));
+      }, String(STOPPED));
 
       expect(boxes).not.toBeNull();
       expect(boxes!.line).toBeLessThanOrEqual(boxes!.row + 0.5);

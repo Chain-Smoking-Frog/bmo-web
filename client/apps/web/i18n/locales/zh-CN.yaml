@@ -1522,7 +1522,6 @@ todo:
     standing_start_kept: 正在执行答复
     reason_raised: 新创建
     reason_approved: 已批准
-    reason_close_wait: 等待关闭
     reason_job_stopped: 最后一个 Job 已停止
     reason_hold_released: 已解除暂缓
     reason_lease_released: 租约已归还
@@ -1692,6 +1691,7 @@ todo:
     state_starting: 正在启动
     state_stopping: 停止中
     state_stopped: 已停止
+    state_close_wait: 等待关闭
     state_unread: 状态未读取
     state_waiting: 队列
     state_waiting_model: 等待模型

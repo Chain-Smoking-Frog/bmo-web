@@ -559,6 +559,22 @@ describe("where an item stands is the code the agency answers", () => {
     expect(stateIcon(row)).toBe("i-material-symbols-stop-circle-outline");
   });
 
+  test("a row waiting only for its close is said, coloured and marked as that and still stands under waiting", () => {
+    const row = item(11, { place: place(11, "waiting", { waitReason: "close-wait" }) });
+
+    expect(stateLabel(wording, row)).toBe(wording("todo.label.state_close_wait"));
+    expect(stateColour(row)).toBe("info");
+    expect(stateIcon(row)).toBe("i-material-symbols-pending-actions");
+    expect(shownUnder("waiting", row)).toBe(true);
+
+    const both = item(12, {
+      place: place(12, "waiting", { waitReason: "close-wait" }),
+      stopped: { reason: "the run gave no proper answer", place: null, failures: 2 }
+    });
+
+    expect(stateLabel(wording, both)).toBe(wording("todo.label.state_stopped"));
+  });
+
   test("every code stands under the chip its family names, and the running chip holds every job not yet ended", () => {
     const chips: [ItemPlaceState, TodoFilter][] = [
       ["awaiting-approval", "pending"],
@@ -1905,9 +1921,17 @@ describe("why an item in the queue waits, on the row's own line", () => {
 
     expect(waitReasonLine(wording, noted)).toBe("the door is fixed first");
 
-    const kept = item(6, { place: place(6, "waiting", { waitReason: "close-wait" }) });
+    const kept = item(6, { place: place(6, "waiting", { waitReason: "lease-released" }) });
 
-    expect(waitReasonLine(wording, kept)).toBe(wording("todo.label.reason_close_wait"));
+    expect(waitReasonLine(wording, kept)).toBe(wording("todo.label.reason_lease_released"));
+
+    const closing = item(13, { place: place(13, "waiting", { waitReason: "close-wait" }) });
+
+    expect(waitReasonLine(wording, closing)).toBeNull();
+
+    const closingNoted = item(14, { place: place(14, "waiting", { wait: { named: null, reason: "its own note" }, waitReason: "close-wait" }) });
+
+    expect(waitReasonLine(wording, closingNoted)).toBe("its own note");
 
     const both = item(7, { place: place(7, "waiting", { wait: { named: null, reason: "its own note" }, waitReason: "job-stopped" }) });
 

@@ -7614,7 +7614,9 @@ Four bounds keep it from growing forever.
     stand last, at the row's foot,
     and an item nobody has taken yet is **대기열**, as is an item whose job waits for its send — for its agent's seat, a
     road or a card, which the agency's job names as its `heldFor` (its `docs/api.md`, 「assignments and jobs」),
-    whether before its first send or before a send its review asks for — since nothing works on it meanwhile; an item whose job is launching its worker is **시작 중**,
+    whether before its first send or before a send its review asks for — since nothing works on it meanwhile; an item whose
+    work is done and which only waits for its close wears **마감 대기** on its chip, and stands under 대기열 all the
+    same, with no line below its title for it; an item whose job is launching its worker is **시작 중**,
     one its job is working, or whose job is `reviewing` — its report awaiting its orderer's move, the job keeping its
     agent's seat (the agency's `docs/job-review.md`) — **진행 중**, a work-order-stopped item **멈춤**. An item leased
     with no job of the agency's starting, running or reviewing for it is **대기열**: a launch leases its item in bmo-job
@@ -7625,8 +7627,7 @@ Four bounds keep it from growing forever.
     with the hourglass, the note whoever ordered the item left under `적어 둔 사정` standing as it was written, and
     where it left none, the reason the job service keeps on the item itself, worded by the console's own pack per the
     code the agency answers as a `waiting` item's `waitReason`: `새로 올려짐` where the raise opened it,
-    `결재되어 대기 중` where an approval opened it, `닫힘을 기다림` where its job ended and the item is not closed,
-    its close ending it, `마지막 Job이 중지됨` where a job ended any other way and the item went back to the queue
+    `결재되어 대기 중` where an approval opened it, `마지막 Job이 중지됨` where a job ended any other way and the item went back to the queue
     for a rerun, `보류 해제됨` where this console took the item off its hold and back to the queue, `임대가 반납됨`
     or `임대가 만료됨` where its lease was given back or ran out, and `대기열에서 대기 중` where the item stood in
     the queue before its reason was kept. The reason is kept on the item at the moment the event that put it in the
