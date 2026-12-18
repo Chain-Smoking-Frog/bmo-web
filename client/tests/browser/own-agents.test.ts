@@ -442,7 +442,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
 
         await press(page, roads.locator("[data-agent-road='0'] [data-agent-road-edit]"), phone);
 
-        const model = editor.getByRole("button", { name: wording("common.label.model") });
+        const model = editor.getByRole("button", { name: wording("common.label.model"), exact: true });
         const before = (await model.innerText()).trim();
 
         await press(page, model, phone);
