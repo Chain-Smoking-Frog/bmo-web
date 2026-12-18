@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { HOLD_MS } from "bmo-ui/app/domain/longpress";
 import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
@@ -16,7 +17,9 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 // held finger on the room-list screen's room opens the same menu without opening the room, and the leave goes the same
 // way. It drives the console tests/support/browser-console.ts stands up; the suite stands up no console, so there it
 // skips. An administrator's menu over the record room, whose supervisor holds a session, offers that session handed
-// over and reset and the room's registration removed, and each opens its own dialog from the list.
+// over and reset and the room's registration removed, and each opens its own dialog from the list. With the reads the
+// menu asks held back, it stands at the press all the same, and what they decide fills in under what already stands,
+// low on the screen too, where the whole menu stands above the press.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 // The administrator the session's acts are driven as, and the record room its supervisor answers
@@ -90,6 +93,62 @@ async function leaveConfirmed(page: Page, press: (target: Locator) => Promise<vo
   await page.getByText(wording("room.message.left"), { exact: true }).first().waitFor({ timeout: 10_000 });
   await page.locator(ROW).first().waitFor({ state: "detached", timeout: 10_000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+}
+
+// The three reads the record room's menu asks, held back until the returned release is called.
+async function heldReads(page: Page): Promise<() => void> {
+  const { promise, resolve } = Promise.withResolvers<void>();
+
+  await page.route(new RegExp(`/api/rooms/${RECORD_CHAT}/(entry|governance|session-agents)$`), async (route) => {
+    await promise;
+    await route.continue();
+  });
+
+  return () => resolve();
+}
+
+// A press on the record room low on the screen with its reads held: the menu stands within `withinMs` of the press
+// with the room information and a loading entry, and the reads fill the rest in without moving what already stood or
+// bringing anything under the press.
+async function standsBeforeReads(page: Page, press: () => Promise<void>, withinMs: number): Promise<void> {
+  const release = await heldReads(page);
+  const listed = page.locator(RECORD_LISTED).first();
+
+  await listed.waitFor({ timeout: 60_000 });
+
+  // The room stands near the top of its list, so the list is pushed down until the room is at the bottom edge.
+  const row = (await listed.boundingBox())!;
+  const push = Math.floor(page.viewportSize()!.height - row.y - row.height) - 16;
+
+  await page.addStyleTag({ content: `[data-room-row-menu] { padding-top: ${push}px; }` });
+
+  const pressY = (await centreOf(page, RECORD_LISTED)).y;
+
+  const info = menuItem(page, "room.action.info");
+  const loading = menuItem(page, "common.status.loading");
+  const reset = menuItem(page, "agent_session.action.reset");
+  const pressed = Date.now();
+
+  await press();
+  await info.waitFor({ timeout: withinMs });
+  expect(Date.now() - pressed).toBeLessThanOrEqual(withinMs);
+  await loading.waitFor({ timeout: 1_000 });
+  expect(await reset.count()).toBe(0);
+  await page.getByRole("menu").evaluate((menu) => Promise.all(menu.getAnimations().map((one) => one.finished)));
+
+  const stood = (await info.boundingBox())!;
+
+  release();
+  await reset.waitFor({ timeout: 10_000 });
+  await menuItem(page, "members.action.leave").waitFor({ timeout: 10_000 });
+  await loading.waitFor({ state: "detached", timeout: 10_000 });
+
+  // The entries' width follows their words, so only where the entry stands is held.
+  const filled = (await info.boundingBox())!;
+  const menu = (await page.getByRole("menu").boundingBox())!;
+
+  expect({ x: filled.x, y: filled.y }).toEqual({ x: stood.x, y: stood.y });
+  expect(menu.y + menu.height).toBeLessThanOrEqual(pressY);
 }
 
 describe.skipIf(!origin || !touchReady())("a room's menu in a room list", () => {
@@ -171,6 +230,35 @@ describe.skipIf(!origin || !touchReady())("a room's menu in a room list", () => 
 
       expect(new URL(page.url()).pathname).toMatch(/\/rooms$/);
       expect(await page.locator(RECORD_LISTED).count()).toBe(1);
+    } finally {
+      await context.close();
+    }
+  }, BROWSER_HOOK_MS * 2);
+
+  test("a right press opens the menu before the room's reads are back, 1280px wide", async () => {
+    const context = await signedIn(ADMINISTRATOR, 1280, 900, false);
+
+    try {
+      const page = await context.newPage();
+
+      await page.goto(`${origin}/rooms`, { waitUntil: "load" });
+      await standsBeforeReads(page, () => page.locator(RECORD_LISTED).first().click({ button: "right" }), 1_000);
+    } finally {
+      await context.close();
+    }
+  }, BROWSER_HOOK_MS * 2);
+
+  test("a held finger opens the menu before the room's reads are back, 360px wide", async () => {
+    const context = await signedIn(ADMINISTRATOR, 360, 780, true);
+
+    try {
+      const page = await context.newPage();
+
+      await page.goto(`${origin}/rooms`, { waitUntil: "load" });
+
+      const finger = await fingerOn(page);
+
+      await standsBeforeReads(page, async () => finger.press(await centreOf(page, RECORD_LISTED)), HOLD_MS + 1_000);
     } finally {
       await context.close();
     }

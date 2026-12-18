@@ -29,5 +29,10 @@ function openAt(acts: ContextMenuItem[][], at: { x: number; y: number }): void {
   holder.value?.querySelector("[data-point-menu-anchor]")?.dispatchEvent(new MouseEvent("contextmenu", { cancelable: true, button: 2, clientX: at.x, clientY: at.y }));
 }
 
-defineExpose({ openAt });
+// Puts other acts into the menu where it already stands.
+function refill(acts: ContextMenuItem[][]): void {
+  items.value = acts;
+}
+
+defineExpose({ openAt, refill });
 </script>

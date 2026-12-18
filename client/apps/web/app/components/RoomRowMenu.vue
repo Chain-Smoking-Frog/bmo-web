@@ -37,7 +37,7 @@ const accessReady = useSectionAccessReady();
 const { data: listedRooms } = useHeldRoomList();
 
 const surface = useTemplateRef<HTMLElement>("surface");
-const menu = useTemplateRef<{ openAt: (acts: ContextMenuItem[][], at: { x: number; y: number }) => void }>("menu");
+const menu = useTemplateRef<{ openAt: (acts: ContextMenuItem[][], at: { x: number; y: number }) => void; refill: (acts: ContextMenuItem[][]) => void }>("menu");
 
 const sessionAsk = ref<AgentSessionAsk | null>(null);
 const sessionOpen = ref(false);
@@ -45,7 +45,7 @@ const removalOpen = ref(false);
 // The room whose registration the removal dialog removes, kept while it stands open.
 const removing = ref<{ chatId: number; title: string } | null>(null);
 
-// What the reader may do to one room, read for the pressed room alone as its menu is asked for: a read that fails offers
+// What the reader may do to one room, read for the pressed room alone while its menu stands: a read that fails offers
 // nothing it would have opened, so no act stands that the routes would refuse.
 interface RoomActs {
   entry: RoomEntry;
@@ -65,8 +65,12 @@ async function readActs(chatId: number): Promise<RoomActs> {
   return { entry, governs: governance.governs, session: agents };
 }
 
-// Only the latest press opens a menu: one asked over another room while the first's reads were out wins.
+// The menu's height with every entry the reads can add, six in three groups.
+const FILLED_MENU_PX = 244;
+
+// Only the latest press fills the menu: one asked over another room while the first's reads were out wins.
 let asked = 0;
+let menuOpen = false;
 
 // A right press over the list, or the held finger's: never the browser's own menu, and the room's menu where the press
 // landed on a room's row. A press already turned away is left alone.
@@ -80,26 +84,40 @@ async function ask(event: MouseEvent): Promise<void> {
 
   event.preventDefault();
 
-  // The menu opens once the room's reads are back, which a finger may outlast: its lift is swallowed from the hold on.
-  if (pressedBy === "touch") menuHeldAt = Date.now();
-
-  const at = { x: event.clientX, y: event.clientY };
   const mine = ++asked;
+  // Too low to grow downwards, the menu stands above the press: grown past the edge it would move up under the pointer.
+  const y = event.clientY + FILLED_MENU_PX > window.innerHeight ? Math.max(0, event.clientY - FILLED_MENU_PX) : event.clientY;
+
+  menu.value?.openAt(roomActs(chatId, null), { x: event.clientX, y });
+
   const acts = await readActs(chatId);
 
-  if (mine !== asked) return;
+  if (mine !== asked || !menuOpen) return;
 
-  menu.value?.openAt(roomActs(chatId, acts), at);
+  menu.value?.refill(roomActs(chatId, acts));
 }
 
 // The room's acts in their groups: what only reads first, the session's two acts apart, and what takes the room away
-// from the reader last, in the error colour.
-function roomActs(chatId: number, acts: RoomActs): ContextMenuItem[][] {
+// from the reader last, in the error colour. While the reads are out, a loading entry stands last in place of the two
+// groups they decide, so nothing above it moves as they arrive.
+function roomActs(chatId: number, acts: RoomActs | null): ContextMenuItem[][] {
   const room = listedRooms.value?.find((one) => one.chatId === chatId);
   const title = room?.title ?? String(chatId);
   // As the room's own screen judges it (docs/web.md, 「Access」): the room changeable at all, and the reader's rooms
   // section writing.
   const roomWritable = room?.writable !== false;
+
+  // The pinned order is one list for every reader, so only the administrator sets it, as on the room's own menu.
+  const pinning: ContextMenuItem[] = administrator.value && roomWritable && room !== undefined
+    ? [room.pinned
+      ? { label: t("room.action.unpin"), icon: "i-material-symbols-keep-off-outline", onSelect: () => void pin(chatId, false) }
+      : { label: t("room.action.pin"), icon: "i-material-symbols-keep-outline", onSelect: () => void pin(chatId, true) }]
+    : [];
+
+  const reading: ContextMenuItem[] = [{ label: t("room.action.info"), icon: "i-material-symbols-info-outline", onSelect: () => void openInfo(chatId) }, ...pinning];
+
+  if (acts === null) return [reading, [{ label: t("common.status.loading"), loading: true, disabled: true }]];
+
   const writable = roomWritable && roomMayWrite(access.value, administrator.value, accessReady.value);
   const removable = administrator.value && roomWritable && acts.governs && writable;
   const leaves = writable && acts.entry.leaves && signedUser.value !== null;
@@ -114,18 +132,7 @@ function roomActs(chatId: number, acts: RoomActs): ContextMenuItem[][] {
     sessionOpen.value = true;
   }, () => void clearRecord(chatId, title));
 
-  // The pinned order is one list for every reader, so only the administrator sets it, as on the room's own menu.
-  const pinning: ContextMenuItem[] = administrator.value && roomWritable && room !== undefined
-    ? [room.pinned
-      ? { label: t("room.action.unpin"), icon: "i-material-symbols-keep-off-outline", onSelect: () => void pin(chatId, false) }
-      : { label: t("room.action.pin"), icon: "i-material-symbols-keep-outline", onSelect: () => void pin(chatId, true) }]
-    : [];
-
-  return [
-    [{ label: t("room.action.info"), icon: "i-material-symbols-info-outline", onSelect: () => void openInfo(chatId) }, ...pinning],
-    session,
-    takesAway
-  ].filter((group) => group.length > 0);
+  return [reading, session, takesAway].filter((group) => group.length > 0);
 }
 
 // The room information opens on the room's own screen, which holds what the sheet reads.
@@ -191,6 +198,8 @@ function notePointer(event: PointerEvent): void {
 }
 
 function onMenu(open: boolean): void {
+  menuOpen = open;
+
   if (open && pressedBy === "touch") menuHeldAt = Date.now();
 }
 

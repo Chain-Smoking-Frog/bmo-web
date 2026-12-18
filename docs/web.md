@@ -6778,9 +6778,13 @@ Four bounds keep it from growing forever.
 - **Every room list carries one menu per room:** the sidebar's rooms, the room-list screen and the home screen's
   rooms. A right press on a room or a held finger on it (the console's one long press) opens it at the point
   pressed, never the browser's own menu; the finger's lift does not also open the room.
-- **It reads what the reader may do in the pressed room alone,** as the menu is asked for: the room's entry, its
-  governance and whether it is a default room with the supervisors whose session the reader may hand over or reset, the same three reads the room's
-  own screen makes. A read that fails offers nothing of what it would have opened.
+- **It opens at the press itself,** with what needs no read, 방 정보 and 고정 or 고정 해제, and a loading entry where
+  the rest will stand. A press too low on the screen for the filled menu to fit under it stands the menu above the
+  press, so filling it moves nothing and brings no entry under the pointer.
+- **It reads what the reader may do in the pressed room alone:** the room's entry, its governance and whether it is a
+  default room with the supervisors whose session the reader may hand over or reset, the same three reads the room's
+  own screen makes. Once they are back they fill the standing menu in place of the loading entry, unless it was closed
+  or asked over another room since. A read that fails offers nothing of what it would have opened.
 - **Its groups, in order:**
   - 방 정보, always: the room's screen opens with its room information on the members tab (`?info`, which the
     screen drops from the address once the sheet stands).
