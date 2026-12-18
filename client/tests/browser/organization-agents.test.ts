@@ -509,10 +509,11 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
             await administration.close();
           }
 
-          // The supply rows beside their switches, and the provider's settings dialog opened on its own choice.
+          // The supply rows beside their switches, and the provider's settings dialog opened on its own choice. The
+          // section's three parts — the sources, the accounts rule and the credit allowance — each read on their own
+          // and may answer at a different time, so the read waits for all four selects to stand before it measures.
           await tab(page, "supply-policy");
-          await page.locator("[data-org-supply-policy] [data-delegation-select]").first().waitFor({ timeout: 20_000 });
-          await wordsStandWhole(page, { selector: "[data-org-supply-policy] [data-delegation-select]", phone: false, language });
+          await wordsStandWhole(page, { selector: "[data-org-supply-policy] [data-delegation-select]", phone: false, language, expect: 4 });
 
           await page.locator("[data-agent-providers-table] [data-row-settings]").first().click();
 

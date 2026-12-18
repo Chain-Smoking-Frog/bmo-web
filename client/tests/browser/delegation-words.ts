@@ -29,6 +29,10 @@ export interface DelegationStanding {
   phone: boolean;
   // The language the screen speaks, whose three words the lists are read in.
   language: ConsoleLanguage;
+  // Where the section is read by parts that each answer at their own time, how many selects all of them together
+  // owe: the read waits for that many to stand before it counts, so a part that never answers fails here instead of
+  // leaving its selects unmeasured. Where none is given, the first select's standing is what the read waits on.
+  expect?: number;
 }
 
 // Every delegation select standing under `selector`: each of its three choices taken in turn, the closed control read
@@ -38,7 +42,8 @@ export interface DelegationStanding {
 export async function wordsStandWhole(page: Page, given: DelegationStanding): Promise<void> {
   const selects = page.locator(given.selector);
 
-  await selects.first().waitFor({ timeout: 20_000 });
+  if (given.expect === undefined) await selects.first().waitFor({ timeout: 20_000 });
+  else await allStand(page, given);
 
   const count = await selects.count();
 
@@ -55,6 +60,17 @@ export async function wordsStandWhole(page: Page, given: DelegationStanding): Pr
       await closedStands(page, given, at);
     }
   }
+}
+
+// Every select the section owes standing: a part that reads on its own may answer later than its neighbours, and
+// counting before all of them stand would measure only the few that came first and pass with the rest never drawn.
+async function allStand(page: Page, given: DelegationStanding): Promise<void> {
+  const want = given.expect ?? 0;
+  const stood = await page
+    .waitForFunction(({ selector, want }) => document.querySelectorAll(selector).length >= want, { selector: given.selector, want }, { timeout: 20_000 })
+    .then(() => true, () => false);
+
+  if (!stood) throw new Error(`${given.selector} never stood as ${want} selects: ${await page.locator(given.selector).count()} stood when it timed out`);
 }
 
 // The closed control: the chosen word whole in it, and both its edges inside the screen.
