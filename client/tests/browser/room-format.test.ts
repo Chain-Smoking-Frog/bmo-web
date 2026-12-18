@@ -416,10 +416,10 @@ describe.skipIf(!origin || !touchReady())("a message's formatting", () => {
         const first = await read("m35", "blockquote");
         const code = await read("m36", "pre.tg-pre");
 
-        expect(code.gap).toBeGreaterThanOrEqual(8 - 0.5);
-        expect(code.gap).toBeLessThanOrEqual(9 + 0.5);
-        expect(first.gap).toBeGreaterThanOrEqual(8 - 0.5);
-        expect(first.gap).toBeLessThanOrEqual(9 + 0.5);
+        expect(code.gap).toBeGreaterThanOrEqual(8);
+        expect(code.gap).toBeLessThanOrEqual(9);
+        expect(first.gap).toBeGreaterThanOrEqual(8);
+        expect(first.gap).toBeLessThanOrEqual(9);
 
         for (let round = 0; round < 2; round += 1) {
           await quote.click();
@@ -428,8 +428,8 @@ describe.skipIf(!origin || !touchReady())("a message's formatting", () => {
           const open = await read("m35", "blockquote");
 
           expect(open.size).not.toBe(first.size);
-          expect(open.gap).toBeGreaterThanOrEqual(8 - 0.5);
-          expect(open.gap).toBeLessThanOrEqual(9 + 0.5);
+          expect(open.gap).toBeGreaterThanOrEqual(8);
+          expect(open.gap).toBeLessThanOrEqual(9);
 
           await quote.click();
           expect(await quote.getAttribute("aria-expanded")).toBe("false");

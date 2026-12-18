@@ -11,7 +11,8 @@
 // instead. Each line still fits at that width, so every line wraps where it did and only the blank
 // goes.
 
-// Two --spacing steps, the gap the last line keeps before the meta line standing beside it.
+// Two --spacing steps, the one gap the meta line keeps from what it stands beside (a last line's end)
+// and from what it stands under (the foot of a box).
 const RESERVE_GAP = 8;
 
 const RESERVED_TARGETS = "[data-words]:not([data-name]), [data-transcript], [data-voice-failed]";
@@ -276,10 +277,18 @@ function measure(reservation: Reservation): void {
 
   const apartFoot = footOf(apartBoxes(reservation.target), reservation.target.getBoundingClientRect());
 
-  // Rounded up: a float starting a fraction of a pixel inside a box narrows it. Where letters end the
-  // content, the float stands under their line box, which reaches past the letters.
-  reservation.top = Math.ceil(Math.max(foot, apartFoot, foot >= apartFoot ? linesHeight(reservation.target) : 0));
-  reservation.height = reservation.top + RESERVE_GAP + reservation.row;
+  // Rounded up: a float starting a fraction of a pixel inside a box narrows it.
+  if (foot <= apartFoot + 0.5) {
+    reservation.top = Math.ceil(apartFoot);
+    reservation.height = reservation.top + RESERVE_GAP + reservation.row;
+
+    return;
+  }
+
+  // Where letters end the content, the float stands under their line box, which reaches past the
+  // letters; the line spacing is the gap there.
+  reservation.top = Math.ceil(Math.max(foot, linesHeight(reservation.target)));
+  reservation.height = reservation.top + reservation.row;
 }
 
 // The height of the target's lines and boxes alone, with the reservation taken out.

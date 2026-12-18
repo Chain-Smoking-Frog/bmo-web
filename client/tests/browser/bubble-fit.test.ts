@@ -535,7 +535,7 @@ describe.skipIf(!ready)("the meta line standing clear of the last line", () => {
       expect({ run, hits: found.letterHits }).toEqual({ run, hits: 0 });
       expect(found.width).toBeLessThanOrEqual(240 + 0.5);
       // The bubble's padding, the two lines of the words, and the meta line's row and its gap under them.
-      expect(found.height).toBeLessThanOrEqual(16 + 2 * 24 + 8 + 20 + 1);
+      expect(found.height).toBeLessThanOrEqual(16 + 2 * 24 + 20 + 1);
     }
   });
 
@@ -583,16 +583,18 @@ describe.skipIf(!ready)("the gap under a box ending the words", () => {
             { html: markup, wide, open }
           );
 
-          expect({ name, wide, open, gap: gap >= 8 - 0.5 && gap <= 9 + 0.5 }).toEqual({ name, wide, open, gap: true });
+          expect({ name, wide, open, gap: gap >= 8 && gap <= 9 }).toEqual({ name, wide, open, gap: true });
         }
       }
     }
   });
 });
 
+const LONG_AFTER = Array.from({ length: 30 }, (_, at) => `word${at}`).join(" ");
+
 describe.skipIf(!ready)("a bubble kept fitted while a fold opens and shuts", () => {
   test("returns to its first width and height every time it is folded again", async () => {
-    for (const after of ["", "end"]) {
+    for (const after of ["", "end", LONG_AFTER]) {
       for (const max of [240, 560]) {
         const sizes = await page.evaluate(
           async ({ html, limit }) => {
@@ -631,6 +633,50 @@ describe.skipIf(!ready)("a bubble kept fitted while a fold opens and shuts", () 
         expect({ after, max, shut: [sizes[0], sizes[2], sizes[4]] }).toEqual({ after, max, shut: [sizes[0], sizes[0], sizes[0]] });
         expect(sizes[1]).not.toBe(sizes[0]);
       }
+    }
+  });
+
+  test("returns to its first width and height every time a paragraph comes and goes", async () => {
+    for (const max of [240, 560]) {
+      const sizes = await page.evaluate(
+        async ({ html, limit, extra }) => {
+          document.querySelector("main")!.innerHTML = html;
+
+          const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
+          const scope: Window & { fit?: { keepFitted: (bubble: HTMLElement, fitted: () => boolean) => { fit: () => void } } } = window;
+          const frames = async (): Promise<void> => {
+            for (let count = 0; count < 4; count += 1) {
+              await new Promise((resolve) => requestAnimationFrame(resolve));
+            }
+          };
+          const size = (): string => `${bubble.getBoundingClientRect().width}x${bubble.getBoundingClientRect().height}`;
+          const message = bubble.querySelector(".tg-message")!;
+          const found: string[] = [];
+
+          bubble.style.maxWidth = `${limit}px`;
+          scope.fit!.keepFitted(bubble, () => true).fit();
+          await frames();
+          found.push(size());
+
+          for (let round = 0; round < 2; round += 1) {
+            const paragraph = document.createElement("p");
+
+            paragraph.textContent = extra;
+            message.append(paragraph);
+            await frames();
+            found.push(size());
+            paragraph.remove();
+            await frames();
+            found.push(size());
+          }
+
+          return found;
+        },
+        { html: quoteBubbleOf("end"), limit: max, extra: LONG_AFTER }
+      );
+
+      expect({ max, gone: [sizes[2], sizes[4]] }).toEqual({ max, gone: [sizes[0], sizes[0]] });
+      expect(sizes[1]).not.toBe(sizes[0]);
     }
   });
 });
