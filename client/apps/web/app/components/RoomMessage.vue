@@ -232,7 +232,7 @@
                            holds what was said. Nothing around the two differs, because there is nothing
                            around them but this one row. -->
                       <div v-if="listening !== null" class="min-w-0 max-w-full grow">
-                        <ListeningLine :name="listeningName" :closes-at="listening.closesAt" />
+                        <ListeningLine :name="listeningName" />
                       </div>
 
                       <!-- A message that shares a place stands as its card in place of the words the archive wrote for it. -->

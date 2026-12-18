@@ -488,7 +488,6 @@ room:
     forward_rooms_none: There are no rooms to forward to.
     held_from: "Conversations received from {services} start here."
     later_loading: Loading later messages…
-    listening_left: "For the next {time}"
     no_messages: No recorded messages
     not_sent: Not sent
     undelivered: "Not sent to {name}"

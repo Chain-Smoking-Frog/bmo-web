@@ -21,21 +21,16 @@ export function speakerName(t: Translate, speaker: RoundSpeaker | undefined): st
 }
 
 // What the chat agent's row says while it only listens in a group room's open window: that the room's chat is
-// on, that it listens, under the name its round's line wears there, and how long the window has left,
-// which turns as it ticks down (docs/web.md, 「The listening row」).
+// on, and that it listens, under the name its round's line wears there (docs/web.md, 「The listening row」).
 export interface ListeningLines {
   enabled: string;
   state: string;
-  left: { keypath: string; figures: Record<string, { value: number; text: string }> };
 }
 
-export function listeningLines(t: Translate, name: string, secondsLeft: number): ListeningLines {
-  const left = Math.max(0, secondsLeft);
-
+export function listeningLines(t: Translate, name: string): ListeningLines {
   return {
     enabled: t("room.status.chat_enabled"),
-    state: t("room.status.agent_listening", { subject: subjectOf(t, name) }),
-    left: { keypath: "room.status.listening_left", figures: { time: { value: left, text: timerClock(left) } } }
+    state: t("room.status.agent_listening", { subject: subjectOf(t, name) })
   };
 }
 

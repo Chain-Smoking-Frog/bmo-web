@@ -495,7 +495,6 @@ room:
     forward_rooms_none: 전달할 방이 없습니다.
     held_from: "{services}에서 받은 대화는 여기부터입니다."
     later_loading: 다음 대화를 불러오는 중…
-    listening_left: "앞으로 {time} 동안"
     no_messages: 기록된 메시지 없음
     not_sent: 보내지 못함
     undelivered: "{name}에 보내지 못함"

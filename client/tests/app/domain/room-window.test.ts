@@ -22,8 +22,8 @@ describe("which rooms are groups", () => {
 
 // The chat agent's row while it only listens stands in its round's place and never beside it (docs/web.md, 「The listening row」).
 describe("the listening row", () => {
-  test("stands while the window is open and no round of the chat agent's runs, keyed to the moment it was seen open and carrying when it closes", () => {
-    expect(listeningRuns([], open)).toEqual([{ messageId: null, startedAt: 1_788_000_000, received: null, progress: null, listening: { closesAt: 1_788_000_180 } }]);
+  test("stands while the window is open and no round of the chat agent's runs, keyed to the moment it was seen open", () => {
+    expect(listeningRuns([], open)).toEqual([{ messageId: null, startedAt: 1_788_000_000, received: null, progress: null, listening: true }]);
     expect(listeningRuns([otherRound], open)).toHaveLength(1);
   });
 

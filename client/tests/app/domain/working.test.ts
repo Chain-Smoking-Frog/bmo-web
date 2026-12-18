@@ -34,15 +34,12 @@ beforeEach(() =>
 
 
 describe("what the room says the answering agent is doing", () => {
-  test("listening reads by its own keys, under the name the round's line wears, with the window's time left turning", () => {
-    expect(listeningLines(wording, "Bob", 161)).toEqual({
+  test("listening reads by its own keys, under the name the round's line wears", () => {
+    expect(listeningLines(wording, "Bob")).toEqual({
       enabled: wording("room.status.chat_enabled"),
-      state: wording("room.status.agent_listening", { subject: subjectOf(wording, "Bob") }),
-      left: { keypath: "room.status.listening_left", figures: { time: { value: 161, text: "2:41" } } }
+      state: wording("room.status.agent_listening", { subject: subjectOf(wording, "Bob") })
     });
-    expect(listeningLines(wording, "Bob", 161).state).toContain("Bob");
-    expect(listeningLines(wording, "Bob", -2).left.figures.time).toEqual({ value: 0, text: "0:00" });
-    expect(wording("room.status.listening_left", { time: "2:41" })).toContain("2:41");
+    expect(listeningLines(wording, "Bob").state).toContain("Bob");
   });
 
   // The top bar says the same window's time left while it is open: that the chat agent listens, and the time

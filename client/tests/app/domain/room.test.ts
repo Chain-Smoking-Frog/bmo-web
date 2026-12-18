@@ -1263,7 +1263,7 @@ describe("the row a listening turn stands in", () => {
     const row = runItem(listening, { id: null, name: "agent-a" }, face);
 
     expect(row.run).toBe(listening);
-    expect(row.run?.listening).toEqual({ closesAt: 1_788_490_180 });
+    expect(row.run?.listening).toBe(true);
     expect(row.key).toBe("run:bmo");
     expect(row.text).toBe("");
     expect(row.parts).toEqual([]);

@@ -488,7 +488,6 @@ room:
     forward_rooms_none: 没有可转发的房间。
     held_from: "从{services}收到的对话从这里开始。"
     later_loading: 正在加载之后的对话…
-    listening_left: "接下来{time}"
     no_messages: 无已记录的消息
     not_sent: 未发送
     undelivered: "未发送到 {name}"

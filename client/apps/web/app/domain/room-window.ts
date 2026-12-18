@@ -33,7 +33,7 @@ export function listeningRuns(runs: readonly RunState[], open: OpenWindow | null
     return [];
   }
 
-  return [{ messageId: null, startedAt: open.since, received: null, progress: null, listening: { closesAt: open.closesAt } }];
+  return [{ messageId: null, startedAt: open.since, received: null, progress: null, listening: true }];
 }
 
 // The room's window as this screen knows it, or null while it is shut or the room is not watched. It

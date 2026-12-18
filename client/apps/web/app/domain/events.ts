@@ -31,10 +31,8 @@ export interface RunState {
   // and again once the pipeline has ended.
   step?: PipelineStep;
   // Set on the state the chat agent's row holds while it only listens in a group room's open window: no round
-  // runs, so nothing was handed and nothing is in progress (docs/web.md, 「The listening row」). It
-  // carries when that window closes, in unix seconds on this screen's clock, which the line counts
-  // down to.
-  listening?: { closesAt: number };
+  // runs, so nothing was handed and nothing is in progress (docs/web.md, 「The listening row」).
+  listening?: true;
   // The message the round's ending said it sent, on a round standing through its ending: the answer its block gives
   // its place to (docs/web.md, 「The answer is the round's own line」). Absent on a round still going and on one that
   // ended any other way.

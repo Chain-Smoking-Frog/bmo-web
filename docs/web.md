@@ -6280,14 +6280,11 @@ Four bounds keep it from growing forever.
     than the plain sentence the service wrote beside it, and a reply quoting the line quotes those words. Where the pack
     holds no sentence for the code, or the server does not answer, the words the message was kept with stand.
 - **The listening row** — in a group room, while the chat agent's window there is open and no round of its is
-  running, a separate row stands at the conversation's foot as four plain lines: its name, at its head wherever
-  the row opens a run of its own as on any row; "채팅 활성화"; "〈이름〉가 듣는 중"; and "앞으로 2:41 동안". So
-  the room reads it as present for the whole conversation rather than coming and going with every round, and reads
-  how long the conversation still has before it stops listening. No badge or mark stands among them.
-  - **The time left counts down by the second,** in minutes and seconds as a timer reads them, its figures tabular
-    and turning as every changing number does (「Motion」). It is counted from what the console last answered,
-    so each read that finds the window moved on — a call or an answer restarting it — sets it again at once.
-    It stands alone on the row's last line, which never wraps onto a second one, so the row keeps its height.
+  running, a separate row stands at the conversation's foot as three plain lines: its name, at its head wherever
+  the row opens a run of its own as on any row; "채팅 활성화"; and "〈이름〉가 듣는 중". So
+  the room reads it as present for the whole conversation rather than coming and going with every round. No badge
+  or mark stands among them, and the time left is read in the top bar alone. Neither line wraps, so the row keeps
+  its height.
   - **It is hidden while the chat agent's round runs.** The running round is shown in the typing picture (「지금
     하는 일」), so the listening row stands nothing of the chat agent's own while its round runs, and returns
     under the answer once that round ends with the window still open. It is a row of its own, not the round's.
@@ -6307,7 +6304,7 @@ Four bounds keep it from growing forever.
   is running or the listening row stands, so how long the conversation still has is read without going to the room's end. It is
   a listening mark and the time left as a timer reads it, counting down by the second in tabular figures that turn
   as every changing number does, and its tooltip and the name a screen reader hears say that the chat agent
-  listens. It counts down from the same answer the listening row counts from and is read on the same occasions
+  listens. It counts down from the window's answer, read on the same occasions as the listening row
   (above); it goes once the time it counts reaches nought, and stands nowhere while the window is shut, so the
   owner's own chat never carries it.
   - On a short bar (「The title bar」) it is the listening mark alone, the title bar's square icon button, and

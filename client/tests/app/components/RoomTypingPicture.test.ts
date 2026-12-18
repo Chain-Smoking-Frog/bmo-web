@@ -43,7 +43,7 @@ describe("the room screen's typing picture", () => {
 
 describe("the listening row in a message row", () => {
   test("draws the listening line in a box of its own, and nothing else in place of the words", () => {
-    expect(message).toContain('<ListeningLine :name="listeningName" :closes-at="listening.closesAt" />');
+    expect(message).toContain('<ListeningLine :name="listeningName" />');
     expect(message).not.toContain("RunProgress");
   });
 });
