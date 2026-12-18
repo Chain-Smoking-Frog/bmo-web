@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { IN_USE_HOST } from "../support/mail-servers";
+import { CONSOLE_LANGUAGE_TAGS, wordsStandWhole } from "./delegation-words";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -74,8 +75,8 @@ async function newUnit(name: string, parent: number | null): Promise<number> {
   return unit;
 }
 
-async function contextAt(width: number, signed = cookie): Promise<BrowserContext> {
-  const context = await browser!.newContext({ viewport: { width, height: width < 600 ? 780 : 900 }, serviceWorkers: "block", reducedMotion: "reduce", locale: "ko-KR" });
+async function contextAt(width: number, signed = cookie, locale = "ko-KR"): Promise<BrowserContext> {
+  const context = await browser!.newContext({ viewport: { width, height: width < 600 ? 780 : 900 }, serviceWorkers: "block", reducedMotion: "reduce", locale });
 
   const at = signed.indexOf("=");
 
@@ -255,5 +256,21 @@ describe.skipIf(!origin || !touchReady())("the mail servers a company offers its
 
       await context.close();
     }, 60_000);
+  }
+
+  for (const width of WIDTHS) {
+    for (const { language, locale } of CONSOLE_LANGUAGE_TAGS) {
+      test(`the delegation row's three words stand whole in ${language} at ${width}px`, async () => {
+        // A company of this pair's own, so the choices taken here are written nowhere that outlives the test.
+        const company = await newUnit(`mail-words-${width}-${language}-${RUN}`, null);
+        const context = await contextAt(width, cookie, locale);
+        const page = await context.newPage();
+
+        await opened(page, `company=${company}`);
+        await wordsStandWhole(page, { selector: "[data-mail-servers] [data-delegation-select]", phone: false, language });
+
+        await context.close();
+      }, 120_000);
+    }
   }
 });

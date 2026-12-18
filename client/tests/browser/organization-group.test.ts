@@ -3,7 +3,8 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { choosePage, platformTabs } from "./platform-tabs";
-import { wording } from "../../apps/web/shared/wording";
+import { CONSOLE_LANGUAGE_TAGS, wordsStandWhole } from "./delegation-words";
+import { wording, wordingIn } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
@@ -85,8 +86,8 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function contextFor(account: string, width: number): Promise<BrowserContext> {
-  const context = await browser!.newContext({ viewport: { width, height: width < 600 ? 780 : 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+async function contextFor(account: string, width: number, locale = "ko-KR"): Promise<BrowserContext> {
+  const context = await browser!.newContext({ viewport: { width, height: width < 600 ? 780 : 900 }, serviceWorkers: "block", reducedMotion: "reduce", locale });
   const cookie = cookies.get(account)!;
   const at = cookie.indexOf("=");
 
@@ -383,5 +384,44 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         await administer(`/api/supply/org/${company}`, "DELETE").catch(() => null);
       }
     }, 120_000);
+  }
+
+  for (const width of WIDTHS) {
+    for (const { language, locale } of CONSOLE_LANGUAGE_TAGS) {
+      test(`the sign-up supervisor's settings dialog reads the delegation row's three words whole in ${language} at ${width}px`, async () => {
+        const context = await contextFor(HEAD.name, width, locale);
+
+        try {
+          const page = await context.newPage();
+
+          await page.goto(`${origin}/organization?company=${company}&tab=policies`, { waitUntil: "load" });
+          await standing(page);
+
+          // The row's settings form, its two fields one above the other below md; the choices are drafts, so the
+          // dialog is closed over them and nothing of the company is written.
+          const signup = page.locator("[data-signup-supervisors-table] [data-row-settings]");
+
+          await signup.waitFor({ timeout: 20_000 });
+          expect(await reachable(signup)).toBe(true);
+          await signup.click();
+          await page.locator("[data-org-delegation-field]").waitFor({ timeout: 10_000 });
+
+          await wordsStandWhole(page, { selector: '[role="dialog"] [data-delegation-select]', phone: false, language });
+
+          // The choices are drafts: the dialog is closed over them by its foot's cancel, the change thrown away where
+          // it asks, so nothing of the company is written from here. The screen speaks the test's language, so its
+          // buttons are named in that language's pack.
+          const words = wordingIn(language);
+
+          await page.getByRole("dialog").getByRole("button", { name: words("common.action.cancel"), exact: true }).click();
+          const discard = page.getByRole("button", { name: words("common.action.discard"), exact: true });
+
+          if (await discard.isVisible().catch(() => false)) await discard.click();
+          await page.locator("[data-org-delegation-field]").waitFor({ state: "detached", timeout: 10_000 });
+        } finally {
+          await context.close();
+        }
+      }, 120_000);
+    }
   }
 });

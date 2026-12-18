@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { CONSOLE_LANGUAGE_TAGS, wordsStandWhole } from "./delegation-words";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -40,11 +41,11 @@ afterAll(async () => {
 }, BROWSER_HOOK_MS);
 
 // A company of the test's own, so each width starts from nothing set.
-async function newCompany(width: number): Promise<number> {
+async function newCompany(name: string): Promise<number> {
   const made = await fetch(`${origin}/api/organization/units`, {
     method: "POST",
     headers: { cookie, "content-type": "application/json" },
-    body: JSON.stringify({ name: `storage-${width}-${RUN}`, parent: null })
+    body: JSON.stringify({ name, parent: null })
   });
 
   expect(made.ok).toBe(true);
@@ -62,8 +63,8 @@ async function newCompany(width: number): Promise<number> {
   return company;
 }
 
-async function contextAt(width: number): Promise<BrowserContext> {
-  const context = await browser!.newContext({ viewport: { width, height: width < 600 ? 780 : 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+async function contextAt(width: number, locale = "ko-KR"): Promise<BrowserContext> {
+  const context = await browser!.newContext({ viewport: { width, height: width < 600 ? 780 : 900 }, serviceWorkers: "block", reducedMotion: "reduce", locale });
   const at = cookie.indexOf("=");
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
@@ -115,7 +116,7 @@ async function choosePlace(page: Page, word: string): Promise<void> {
 describe.skipIf(!origin || !touchReady())("where a company's documents are kept", () => {
   for (const width of WIDTHS) {
     test(`a company keeps its documents in a SharePoint library and locks it below at ${width}px`, async () => {
-      const company = await newCompany(width);
+      const company = await newCompany(`storage-${width}-${RUN}`);
       const context = await contextAt(width);
       const page = await context.newPage();
       let group = await opened(page, company);
@@ -177,5 +178,21 @@ describe.skipIf(!origin || !touchReady())("where a company's documents are kept"
 
       await context.close();
     }, 120_000);
+  }
+
+  for (const width of WIDTHS) {
+    for (const { language, locale } of CONSOLE_LANGUAGE_TAGS) {
+      test(`the delegation row's three words stand whole in ${language} at ${width}px`, async () => {
+        // A company of this pair's own, so the choices taken here are written nowhere that outlives the test.
+        const company = await newCompany(`storage-words-${width}-${language}-${RUN}`);
+        const context = await contextAt(width, locale);
+        const page = await context.newPage();
+
+        await opened(page, company);
+        await wordsStandWhole(page, { selector: "[data-storage] [data-delegation-select]", phone: false, language });
+
+        await context.close();
+      }, 120_000);
+    }
   }
 });

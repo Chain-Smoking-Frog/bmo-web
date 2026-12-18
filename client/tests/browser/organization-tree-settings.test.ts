@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { sectionsShown } from "./platform-tabs";
+import { CONSOLE_LANGUAGE_TAGS, wordsStandWhole } from "./delegation-words";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -89,8 +90,8 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function contextFor(account: string, width: number, height: number, phone: boolean): Promise<BrowserContext> {
-  const context = await browser!.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: "block", reducedMotion: "reduce" });
+async function contextFor(account: string, width: number, height: number, phone: boolean, locale = "ko-KR"): Promise<BrowserContext> {
+  const context = await browser!.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: "block", reducedMotion: "reduce", locale });
   const cookie = cookies.get(account)!;
   const at = cookie.indexOf("=");
 
@@ -458,5 +459,22 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await context.close();
       }
     }, 120_000);
+
+    for (const { language, locale } of CONSOLE_LANGUAGE_TAGS) {
+      test(`the read layers' delegation rows read their three words whole in ${language} at ${width}px`, async () => {
+        // The team's own two layers, read and written by its head; the team is this run's alone.
+        const context = await contextFor(HEAD.name, width, height, phone, locale);
+
+        try {
+          const page = await context.newPage();
+
+          await visit(page, `/organization?company=${company}&unit=${team}&tab=memory`);
+          await page.locator("[data-brain-layers] [data-brain-layer='organisation']").waitFor({ timeout: 20_000 });
+          await wordsStandWhole(page, { selector: "[data-brain-layers] [data-delegation-select]", phone, language });
+        } finally {
+          await context.close();
+        }
+      }, 120_000);
+    }
   }
 });
