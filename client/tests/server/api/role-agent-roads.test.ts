@@ -37,7 +37,7 @@ const agency = standIn(
     if (one.body?.advisor === "below") return answer({ code: "unprocessable-entity", error: "advisor: it ranks below the model." }, 422);
     if (one.body?.advisor === "held") return answer({ code: "declared-fixed", error: "The declaration holds it." }, 403);
 
-    return answer({ name: "worker-u7", roads: [{ ...ROAD, advisor: one.body?.advisor ?? null }] });
+    return answer({ name: "worker-u7", roads: [{ ...ROAD, advisor: one.body?.advisor ?? null, subagentModel: one.body?.subagentModel ?? null }] });
   },
   { headers: true }
 );
@@ -93,6 +93,19 @@ describe("a role agent's roads changed by a member who holds no part of agent ma
       expect(changes()).toEqual([]);
     });
   }
+
+  test("carry the subagent model a road names to the agency and back, and one let go as none", async () => {
+    for (const change of CHANGES.slice(0, 2)) {
+      for (const subagentModel of ["word-a", ""]) {
+        agency.asked.length = 0;
+
+        const named = subagentModel === "" ? null : subagentModel;
+
+        expect(await answered(change, "worker-u7", { ...ROAD, subagentModel })).toMatchObject({ status: 200, answer: { roads: [{ subagentModel: named }] } });
+        expect(changes()[0]!.body).toMatchObject({ subagentModel: named });
+      }
+    }
+  });
 
   test("say a refused advisor under the advisor and a fixed declaration in the pack's words", async () => {
     expect(await answered(CHANGES[1]!, "worker-u7", { advisor: "below" })).toMatchObject({ message: wording("agents.error.advisor_refused"), data: { field: "advisor" } });

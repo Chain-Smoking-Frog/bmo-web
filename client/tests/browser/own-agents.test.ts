@@ -388,13 +388,34 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         expect(sent[1]).toEqual({ method: "PATCH", path: "/roads/0", body: { advisor: null } });
         await expect(row.locator("[data-agent-road-words]").textContent()).resolves.not.toContain(wording("agents.label.road_advisor", { advisor: "opus" }));
 
+        // The subagent model stands beside the advisor in the edit form of a road whose provider takes one, and is saved
+        // with the form's one change, its pick shown in the road's words.
+        const subagent = row.locator("[data-agent-road-editor] [data-road-subagent-model]");
+
+        await expect(roads.locator("[data-agent-road-subagent-model]").count()).resolves.toBe(0);
+        await press(page, row.locator("[data-agent-road-edit]"), phone);
+        await expect(subagent.count()).resolves.toBe(1);
+
+        const boxes = await Promise.all([advisor.getByRole("button"), subagent.getByRole("button")].map(async (one) => (await one.boundingBox())!));
+
+        for (const box of boxes) expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(boxes[0]!.x + boxes[0]!.width <= boxes[1]!.x || boxes[1]!.x + boxes[1]!.width <= boxes[0]!.x || boxes[0]!.y + boxes[0]!.height <= boxes[1]!.y || boxes[1]!.y + boxes[1]!.height <= boxes[0]!.y).toBe(true);
+        await pick(page, subagent.getByRole("button"), "haiku", phone);
+        await press(page, row.locator("[data-agent-road-save]"), phone);
+        await row.locator("[data-agent-road-editor]").waitFor({ state: "detached", timeout: 10_000 });
+        await chosen(wording("agents.label.road_subagent_model", { model: "haiku" }));
+        expect(sent[2]).toEqual({ method: "PATCH", path: "/roads/0", body: { subagentModel: "haiku" } });
+
+        // Every road's words read whole, however narrow the screen: none is cut.
+        expect(await roads.locator("[data-agent-road-words]").evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth).length)).toBe(0);
+
         // The list's order is changed by its handle alone, no road being put in use beside it: the road carried to the
         // top is the agent's road, which its row shows.
         await expect(roads.locator("[data-agent-road-use-now]").count()).resolves.toBe(0);
 
         const finger = phone ? await fingerOn(page) : null;
 
-        for (const [at, word] of [[2, "DeepSeek"], [3, "Claude Code"]] as const) {
+        for (const [at, word] of [[3, "DeepSeek"], [4, "Claude Code"]] as const) {
           await roads.locator("[data-agent-road-list]").scrollIntoViewIfNeeded();
           await standingStill(page);
 
@@ -438,7 +459,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await question.waitFor({ state: "detached", timeout: 10_000 });
         await press(page, roads.locator("[data-agent-road-cancel]"), phone);
         await editor.waitFor({ state: "detached", timeout: 10_000 });
-        expect(sent).toHaveLength(4);
+        expect(sent).toHaveLength(5);
 
         await press(page, page.getByRole("button", { name: wording("common.action.cancel"), exact: true }), phone);
         await dialog.waitFor({ state: "detached", timeout: 10_000 });

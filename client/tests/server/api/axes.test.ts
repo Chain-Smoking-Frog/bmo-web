@@ -17,9 +17,9 @@ testerAdministers();
 // each answer read into the screen's shape, an untyped field read as the document states it, and a change carried
 // only where its body reads as one.
 
-const ENTRY = { provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: null };
+const ENTRY = { provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: null, subagentModel: null };
 // A road ranked under it, which a supervisor may be running on.
-const SECOND = { provider: "deepseek", model: "deepseek-v4-pro", effort: null, thinking: null, answerTokens: null, advisor: null, account: "key:2" };
+const SECOND = { provider: "deepseek", model: "deepseek-v4-pro", effort: null, thinking: null, answerTokens: null, advisor: null, subagentModel: null, account: "key:2" };
 // The reader's own account, which the two supervisors the lists below hold are filed under.
 const READER = 1;
 const SUPERVISOR = {
@@ -162,7 +162,7 @@ const agency = standIn("AGENCY", (call) => {
     return answer({
       items: [
         { ...held, name: "deepseek", code: "deepseek", label: "DeepSeek", registered: false, gateway: true, ownersEngine: false, quota: { left: 0.5, window: "week", balance: null, resetsAt: null }, keyFile: "deepseek.key" },
-        { ...held, name: "claude-code", code: "claude-code", label: "Claude Code", registered: false, gateway: false, ownersEngine: true, takesAdvisor: true, advisorWords: ["word-a", "word-b"] },
+        { ...held, name: "claude-code", code: "claude-code", label: "Claude Code", registered: false, gateway: false, ownersEngine: true, takesAdvisor: true, advisorWords: ["word-a", "word-b"], takesSubagentModel: true, subagentModelWords: ["word-d"] },
         { ...held, name: "outside", code: "outside", label: "Outside", registered: false, gateway: false, ownersEngine: false, advisorWords: ["word-c"] },
         { ...held, name: "registered", code: "registered", label: "Registered models", registered: true, gateway: true, ownersEngine: true }
       ],
@@ -249,7 +249,7 @@ describe("the supervisors", () => {
   test("carry a road whole, so a changed provider keeps nothing of the one before it, and name no order, share or force", async () => {
     calls.length = 0;
 
-    const road = { provider: "deepseek", model: "deepseek-v4-pro", effort: null, thinking: "off", answerTokens: 4096, advisor: null };
+    const road = { provider: "deepseek", model: "deepseek-v4-pro", effort: null, thinking: "off", answerTokens: 4096, advisor: null, subagentModel: null };
     const got = await asked(supervisorChange, { params: { name: "agent-a" }, body: { road } });
 
     expect(got).toMatchObject({ status: 200, answer: { road } });
@@ -653,6 +653,17 @@ describe("the providers and the models they hold", () => {
     expect(got.answer?.map((one) => [one.name, one.takesAdvisor, one.advisorWords])).toEqual([
       ["deepseek", false, []],
       ["claude-code", true, ["word-a", "word-b"]],
+      ["outside", false, []],
+      ["registered", false, []]
+    ]);
+  });
+
+  test("hold whether a road on a provider names a model for its subagents and the family words it names one by", async () => {
+    const got = await asked(providers, {});
+
+    expect(got.answer?.map((one) => [one.name, one.takesSubagentModel, one.subagentModelWords])).toEqual([
+      ["deepseek", false, []],
+      ["claude-code", true, ["word-d"]],
       ["outside", false, []],
       ["registered", false, []]
     ]);

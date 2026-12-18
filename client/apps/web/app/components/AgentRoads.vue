@@ -2,7 +2,7 @@
   <!-- A supervisor's or a role agent's roads (docs/web.md, 「Agent management screen」, the supervisors; the agency's
        docs/role-agents.md, 「An agent's roads」, and its docs/provider-order.md, 「A row's roads, in their order」): the
        roads by rank, its own road first, each carried to another place by its drag handle, its model, advisor,
-       credential and the fields beside them changed in its row by its edit button, in one form that holds the provider
+       on an agent's list its subagent model, credential and the fields beside them changed in its row by its edit button, in one form that holds the provider
        fixed and the rest of the list until that row is saved or cancelled, and taken away by its remove button; a road
        added at the end under them. A list that puts a road in use, a supervisor's, carries on every road a use-now
        switch, on for the road in use and disabled while on, which leaves the rank as it is and which the next run then
@@ -29,10 +29,10 @@
       <template #item="{ item, index }">
         <div class="flex min-h-12 min-w-0 flex-wrap items-center gap-2 py-1 pe-1" :data-agent-road="index">
           <span class="text-sm tabular-nums text-muted">{{ index + 1 }}</span>
-          <span class="min-w-0 flex-1 truncate text-sm text-highlighted" data-agent-road-words>{{ wordsOf(item as AgentRoadView) }}</span>
+          <span class="min-w-0 flex-1 break-words text-sm text-highlighted" data-agent-road-words>{{ wordsOf(item as AgentRoadView) }}</span>
           <!-- The road's choices: under the words from the small breakpoint up, so the words are not cut; on a phone before the buttons. -->
           <div v-if="editing !== null && editing.index === index" class="flex w-full min-w-0 flex-col gap-2 py-1 pe-2 sm:order-last sm:ps-4" data-agent-road-editor>
-            <RoadField v-model="editing.road" :line="props.line" whole provider-fixed :disabled="busy" :runs-as-owner="props.runsAsOwner" :supply="props.supply" />
+            <RoadField v-model="editing.road" :line="props.line" whole provider-fixed :subagent-model="props.inUse === null" :disabled="busy" :runs-as-owner="props.runsAsOwner" :supply="props.supply" />
             <UFormField v-if="namesCredential(item as AgentRoadView)" :label="$t('agents.label.road_account')" name="account">
               <ChoiceSelect v-model="editing.account" :items="credentialItems(editing.road.provider, (item as AgentRoadView).account)" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" data-agent-road-edit-account />
             </UFormField>
@@ -135,7 +135,7 @@ const emit = defineEmits<{ changed: [roads: AgentRoadView[], roadInUse: number |
 const NONE = ":none";
 
 // The fields of a standing road its open row changes.
-const EDITABLE = ["model", "effort", "thinking", "answerTokens", "advisor"] as const;
+const EDITABLE = ["model", "effort", "thinking", "answerTokens", "advisor", "subagentModel"] as const;
 
 // The owners a credential's group stands under, in the order the groups stand.
 const OWNER_ORDER: readonly CredentialView["owner"][] = ["person", "unit", "none"];
@@ -255,7 +255,7 @@ function credentialItems(provider: string, named: string | null) {
 }
 
 function emptyRoad(): RoadView {
-  return { provider: "", model: "", effort: null, thinking: null, answerTokens: null, advisor: null };
+  return { provider: "", model: "", effort: null, thinking: null, answerTokens: null, advisor: null, subagentModel: null };
 }
 
 // A road's credential by its label, its reference where the read does not hold it.
@@ -268,11 +268,12 @@ function accountWords(account: string | null): string | null {
 }
 
 // A road by its provider, model, effort and account, which tell it from every other the row holds, and its advisor where
-// one is set.
+// one is set, and its subagent model likewise.
 function wordsOf(road: AgentRoadView): string {
   const advisor = road.advisor === null ? null : t("agents.label.road_advisor", { advisor: road.advisor });
+  const subagent = road.subagentModel === null ? null : t("agents.label.road_subagent_model", { model: road.subagentModel });
 
-  return [road.provider, road.model, road.effort, advisor, accountWords(road.account)]
+  return [road.provider, road.model, road.effort, advisor, subagent, accountWords(road.account)]
     .filter((part) => part !== null && part !== "")
     .join(" · ");
 }
@@ -316,7 +317,7 @@ async function added(): Promise<void> {
   await changed(() =>
     $fetch<RoadsAnswer>(at(), {
       method: "POST",
-      body: { provider: road.provider, account, model: road.model, effort: road.effort, thinking: road.thinking, answerTokens: road.answerTokens, advisor: road.advisor }
+      body: { provider: road.provider, account, model: road.model, effort: road.effort, thinking: road.thinking, answerTokens: road.answerTokens, advisor: road.advisor, subagentModel: road.subagentModel }
     })
   );
   if (failed.value === "") {

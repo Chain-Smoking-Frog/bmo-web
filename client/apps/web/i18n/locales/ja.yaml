@@ -3330,6 +3330,7 @@ agents:
     road_account: "アカウント・キー"
     road_account_none: "供給に任せる"
     road_advisor: "アドバイザー {advisor}"
+    road_subagent_model: "サブエージェントモデル {model}"
     account_kind_api_key: "API キー"
     account_owner: 所有
     account_secret: "保存したシークレット"
@@ -3579,6 +3580,8 @@ agents:
     answer_ceiling: 回答の上限
     advisor: アドバイザー
     advisor_tokens: アドバイザーの呼び出しにはアドバイザーモデルのトークンを使います。
+    subagent_model: サブエージェントモデル
+    subagent_model_none: 指定なし
     pinned_model: 固定モデル
     role_files: ロールファイルの保管
     role_order: ロールエージェント

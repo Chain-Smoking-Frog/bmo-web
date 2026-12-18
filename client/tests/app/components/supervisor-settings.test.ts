@@ -54,7 +54,7 @@ describe("a supervisor's settings", () => {
     expect(road).toContain("advisorChoices(t, provider.value, models.value.view, road.value.advisor)");
     expect(road).toContain(':error="errorAt(\'advisor\')"');
     expect(road).toContain("change({ model, effort: keptEffort(model), advisor: null });");
-    expect(road).toContain("road.value = { provider: name, model: \"\", effort: null, thinking: null, answerTokens: null, advisor: null };");
+    expect(road).toContain("road.value = { provider: name, model: \"\", effort: null, thinking: null, answerTokens: null, advisor: null, subagentModel: null };");
     expect(road).toContain('t("agents.message.advisor_follows")');
   });
 

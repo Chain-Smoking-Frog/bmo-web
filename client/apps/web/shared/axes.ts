@@ -9,7 +9,8 @@ import type { GenerationSetting } from "./agency";
 
 // One road: a provider and what runs on it there — the model, the effort level or none for the provider's own, `on`,
 // `off` or none for the thinking, on the registry's provider the answer ceiling or none, and on a provider that takes
-// one the advisor the model consults, a family word or a model id, or none.
+// one the advisor the model consults, a family word or a model id, or none; on a role agent's road, likewise, the model
+// its subagents run on.
 export interface RoadView {
   provider: string;
   model: string;
@@ -17,6 +18,7 @@ export interface RoadView {
   thinking: string | null;
   answerTokens: number | null;
   advisor: string | null;
+  subagentModel: string | null;
 }
 
 // One provider the agency carries: its name, the pack's word for its code, the owner's switch, the lines its program
@@ -44,6 +46,9 @@ export interface ProviderView {
   // provider declares them; none where it takes none.
   takesAdvisor: boolean;
   advisorWords: string[];
+  // The same of the model a role agent's road names for its subagents.
+  takesSubagentModel: boolean;
+  subagentModelWords: string[];
 }
 
 // The wire protocol a provider's addresses speak, as the agency's provider form names it (its `docs/providers.md`).

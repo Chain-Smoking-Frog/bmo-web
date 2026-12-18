@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { ADVISOR_NONE, advisorChoices, advisorElsewhere, advisorPicked, advisorShown, ceilingDefault, defaultThreshold, markedDefault, roadText, thinkingDefault, thresholdText } from "../../../apps/web/app/domain/axes";
+import { ADVISOR_NONE, advisorChoices, advisorElsewhere, advisorPicked, advisorShown, ceilingDefault, defaultThreshold, markedDefault, roadText, SUBAGENT_MODEL_NONE, subagentModelChoices, subagentModelPicked, subagentModelShown, thinkingDefault, thresholdText } from "../../../apps/web/app/domain/axes";
 import { headOffset } from "../../../apps/web/app/domain/held-heads";
 import { wording } from "../../../apps/web/shared/wording";
 
@@ -13,9 +13,9 @@ const t = wording;
 
 const provider = (name: string, foldRatioDefault: number | null): ProviderView => ({
   name, label: name, enabled: true, registered: false, lines: [], reason: null, reasonEnglish: null, foldRatioDefault, keyFile: null, takesWorkspace: false, workspace: null, ownersEngine: true,
-  takesAdvisor: false, advisorWords: []
+  takesAdvisor: false, advisorWords: [], takesSubagentModel: false, subagentModelWords: []
 });
-const entry = (name: string): RoadView => ({ provider: name, model: "model-a", effort: null, thinking: null, answerTokens: null, advisor: null });
+const entry = (name: string): RoadView => ({ provider: name, model: "model-a", effort: null, thinking: null, answerTokens: null, advisor: null, subagentModel: null });
 const models: ProviderModelsView = {
   provider: "provider-a",
   models: [{ id: "model-a", efforts: [], inService: true, thinking: false, answerTokens: 8192 }, { id: "model-b", efforts: [], inService: null, thinking: null, answerTokens: null }],
@@ -67,6 +67,28 @@ describe("a road on one line", () => {
     expect(roadText(providers, { ...entry("provider-a"), effort: "high" })).toBe("Provider A · model-a · high");
     expect(roadText(providers, entry("provider-a"))).toBe("Provider A · model-a");
     expect(roadText(providers, { provider: null, model: null, effort: null })).toBeNull();
+  });
+});
+
+// A road's subagent model (docs/web.md, 「Agent management screen」): offered only where its provider declares it takes one.
+describe("a road's subagent model", () => {
+  const taking: ProviderView = { ...provider("provider-a", null), takesSubagentModel: true, subagentModelWords: ["word-a"] };
+
+  test("is chosen among none, the provider's family words and its models, one neither carries kept", () => {
+    expect(subagentModelChoices(t, taking, models, "model-z")).toEqual([
+      [{ label: markedDefault(t, wording("agents.label.subagent_model_none"), true), value: SUBAGENT_MODEL_NONE }],
+      [{ label: "word-a", value: "word-a" }],
+      [{ label: "model-z", value: "model-z" }, { label: "model-a", value: "model-a" }, { label: "model-b", value: "model-b" }]
+    ]);
+  });
+
+  test("is offered nowhere on a provider that takes none", () => {
+    expect(subagentModelChoices(t, provider("provider-b", null), models, null)).toEqual([]);
+  });
+
+  test("stands as none in its select where the road names none, and none picked names none", () => {
+    expect(subagentModelPicked(subagentModelShown(null))).toBeNull();
+    expect(subagentModelPicked(subagentModelShown("word-a"))).toBe("word-a");
   });
 });
 

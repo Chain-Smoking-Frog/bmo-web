@@ -53,6 +53,7 @@ export async function roadAdded(event: H3Event, kind: RoadsHolder["kind"]): Prom
       thinkingBudget: countOf(fields.thinkingBudget),
       answerTokens: countOf(fields.answerTokens),
       advisor: textOf(fields, "advisor"),
+      subagentModel: textOf(fields, "subagentModel"),
       position: countOf(fields.position)
     },
     event
@@ -68,7 +69,7 @@ export async function roadChanged(event: H3Event, kind: RoadsHolder["kind"]): Pr
   const fields = await fieldsOf(event);
   const change: Record<string, unknown> = {};
 
-  for (const field of ["provider", "account", "model", "effort", "thinking", "advisor"]) {
+  for (const field of ["provider", "account", "model", "effort", "thinking", "advisor", "subagentModel"]) {
     if (field in fields) change[field] = textOf(fields, field);
   }
   if ("answerTokens" in fields) change.answerTokens = countOf(fields.answerTokens);

@@ -1,6 +1,6 @@
 <template>
   <!-- A road as one field of a form (docs/web.md, 「Agent management screen」; the agency's docs/supervisors.md and
-       docs/role-agents.md): its provider with, beside it on a provider that takes one, its advisor, and under them its
+       docs/role-agents.md): its provider with, beside it on a provider that takes one, its advisor and, on an agent's road, its subagent model, and under them its
        fields, each under its own label — its model, its effort, its thinking, on the registry's provider its answer
        ceiling. Where the provider takes no advisor, or the road follows the supervisor that asks it, a muted line
        under the provider says why no advisor stands. A field the form does not take stands out of it.
@@ -8,7 +8,7 @@
        standing road holds its provider fixed. -->
   <div class="flex min-w-0 flex-col gap-2">
     <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start">
-      <UFormField :label="$t('agents.label.agent_provider')" name="provider" :error="errorAt('provider')" :help="providerNote" class="min-w-0" :class="advisorStands ? 'sm:flex-1' : 'sm:w-1/2'" data-road-provider>
+      <UFormField :label="$t('agents.label.agent_provider')" name="provider" :error="errorAt('provider')" :help="providerNote" class="min-w-0" :class="advisorStands || subagentStands ? 'sm:flex-1' : 'sm:w-1/2'" data-road-provider>
         <ChoiceSelect
           :model-value="providerShown"
           :items="providerItems"
@@ -40,6 +40,21 @@
           :disabled="props.disabled"
           :aria-label="$t('agents.label.advisor')"
           @update:model-value="(value: string) => change({ advisor: advisorPicked(value) })"
+        />
+      </UFormField>
+
+      <!-- The model the road's subagents run on, on an agent's road whose provider declares it takes one: none, the
+           provider's family words or one of its models. -->
+      <UFormField v-if="subagentStands" :label="$t('agents.label.subagent_model')" name="subagentModel" :error="errorAt('subagentModel')" class="min-w-0 sm:flex-1" data-road-subagent-model>
+        <ChoiceSelect
+          :model-value="subagentModelShown(road.subagentModel)"
+          :items="subagentModelItems"
+          value-key="value"
+          class="w-full min-w-0"
+          :loading="models.reading"
+          :disabled="props.disabled"
+          :aria-label="$t('agents.label.subagent_model')"
+          @update:model-value="(value: string) => change({ subagentModel: subagentModelPicked(value) })"
         />
       </UFormField>
     </div>
@@ -112,7 +127,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { closedMark } from "~/domain/own-agents";
-import { advisorChoices, advisorElsewhere, advisorPicked, advisorShown, ceilingDefault, effortChoices, markedDefault, thinkingDefault, useProviderModels, useProviders } from "~/domain/axes";
+import { advisorChoices, advisorElsewhere, advisorPicked, advisorShown, ceilingDefault, effortChoices, markedDefault, subagentModelChoices, subagentModelPicked, subagentModelShown, thinkingDefault, useProviderModels, useProviders } from "~/domain/axes";
 
 import type { RoadView } from "#shared/axes";
 import type { OwnModel } from "#shared/own-agents";
@@ -132,11 +147,13 @@ interface Props {
   follows?: boolean;
   // What the reader's supply allows, where the road is their own agent's.
   supply?: RoadSupply | null;
+  // Whether the road is a role agent's, which may name the model its subagents run on.
+  subagentModel?: boolean;
   // Whether the provider stays as it stands, where the form changes a standing road.
   providerFixed?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { whole: true, refusal: null, disabled: false, runsAsOwner: false, follows: false, supply: null, providerFixed: false });
+const props = withDefaults(defineProps<Props>(), { whole: true, refusal: null, disabled: false, runsAsOwner: false, follows: false, supply: null, subagentModel: false, providerFixed: false });
 // A road whose provider is empty names none: not yet, or, where it may follow, none at all.
 const road = defineModel<RoadView>({ required: true });
 
@@ -205,7 +222,7 @@ function pickProvider(picked: string): void {
 
   if (name === road.value.provider) return;
 
-  road.value = { provider: name, model: "", effort: null, thinking: null, answerTokens: null, advisor: null };
+  road.value = { provider: name, model: "", effort: null, thinking: null, answerTokens: null, advisor: null, subagentModel: null };
 }
 
 // A model chosen keeps the effort set where it takes it, and names no advisor until one is chosen again for it.
@@ -239,6 +256,8 @@ const modelItems = computed(() => {
 // The advisors the provider offers, none where it takes none; and, where it takes none, the providers that do.
 const advisorItems = computed(() => advisorChoices(t, provider.value, models.value.view, road.value.advisor));
 const advisorStands = computed(() => props.whole && advisorItems.value.length > 0);
+const subagentModelItems = computed(() => subagentModelChoices(t, provider.value, models.value.view, road.value.subagentModel));
+const subagentStands = computed(() => props.whole && props.subagentModel && subagentModelItems.value.length > 0);
 
 // Why no advisor stands, said under the provider: a road that follows uses the asking supervisor's, and a provider
 // that takes none is told which providers do.

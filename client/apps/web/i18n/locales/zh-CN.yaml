@@ -3330,6 +3330,7 @@ agents:
     road_account: "账号或密钥"
     road_account_none: "交给供给决定"
     road_advisor: "顾问 {advisor}"
+    road_subagent_model: "子代理模型 {model}"
     account_kind_api_key: "API 密钥"
     account_owner: 所有
     account_secret: "已保存的密钥"
@@ -3579,6 +3580,8 @@ agents:
     answer_ceiling: 回答上限
     advisor: 顾问
     advisor_tokens: 顾问调用会消耗顾问模型的词元。
+    subagent_model: 子代理模型
+    subagent_model_none: 未指定
     pinned_model: 固定模型
     role_files: 保留角色文件
     role_order: 角色智能体

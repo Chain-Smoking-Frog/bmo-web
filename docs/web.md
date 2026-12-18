@@ -10071,7 +10071,11 @@ by the agency for them; the console decides none of it.
     **경로** alone, the list a supervisor's settings hold (「Agent management screen」), of this agent's roads, with no
     road field over it: each road's provider, model, effort, account and advisor, its edit button opening its model,
     effort, thinking, answer ceiling, advisor and account in place with the provider fixed, each change sent to
-    `/api/role-agents/{name}/roads` at once without the dialog's save. An agent's list puts no road in use, so it
+    `/api/role-agents/{name}/roads` at once without the dialog's save. On a provider that declares
+    `takesSubagentModel` the form carries, beside the advisor and under its own word 서브에이전트 모델, the select of
+    the model the road's subagents run on, sent in the form's one change: `지정 안 함 (기본값)`, then the provider's
+    `subagentModelWords`, then the models of its catalogue. It stands on an agent's list alone, and a road that names
+    one carries it in its words. An agent's list puts no road in use, so it
     carries no 지금 사용 switch: a run goes out on the first road from the top that can answer, and the first is
     the agent's road, which its row shows. A list emptied leaves the agent following its asker, said as 요청한 감독관을
     따름. In the field that adds a road, a provider the owner switched off or the reader's chain closed stands

@@ -3333,6 +3333,7 @@ agents:
     road_account: "계정·키"
     road_account_none: "공급에 맡김"
     road_advisor: "어드바이저 {advisor}"
+    road_subagent_model: "서브에이전트 모델 {model}"
     account_kind_api_key: "API 키"
     account_owner: 소유
     account_secret: "저장한 비밀"
@@ -3582,6 +3583,8 @@ agents:
     answer_ceiling: 답변 상한
     advisor: 어드바이저
     advisor_tokens: 어드바이저 호출은 어드바이저 모델의 토큰을 씁니다.
+    subagent_model: 서브에이전트 모델
+    subagent_model_none: 지정 안 함
     pinned_model: 고정 모델
     role_files: 역할 파일 보관
     role_order: 역할 에이전트

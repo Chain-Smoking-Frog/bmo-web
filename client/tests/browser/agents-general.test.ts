@@ -824,7 +824,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         ? await browser!.newContext({ ...devices["Pixel 5"], serviceWorkers: "block" })
         : await browser!.newContext({ viewport: { width, height }, serviceWorkers: "block" });
       const at = cookie.indexOf("=");
-      const road = (provider: string, model: string, account: string | null = null) => ({ provider, account, model, effort: null, thinking: null, answerTokens: null, advisor: null });
+      const road = (provider: string, model: string, account: string | null = null) => ({ provider, account, model, effort: null, thinking: null, answerTokens: null, advisor: null, subagentModel: null });
       let roads = [{ ...road("claude-code", "claude-opus-5-5", "acct-a"), advisor: "fable" as string | null }, road("deepseek", "deepseek-flash"), road("claude-code", "claude-opus-5-5", "acct-b")];
       let roadInUse = 0;
       // The platform's shared logins, kept by their stored names, since a person's read holds no other owner's every login.
@@ -916,6 +916,8 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         expect(await inUse(1)).toBe(0);
         expect(await useNow(0).isDisabled()).toBe(true);
         expect(await useNow(1).isDisabled()).toBe(false);
+        // A supervisor's road names no subagent model.
+        expect(await section.locator("[data-agent-road-subagent-model]").count()).toBe(0);
         // At a desk's width each road reads whole.
         if (!phone) {
           expect(await section.locator("[data-agent-road-words]").evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth).length)).toBe(0);

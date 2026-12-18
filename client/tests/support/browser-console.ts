@@ -1884,9 +1884,9 @@ async function withheldModelsAnswer(path: string, request: Request): Promise<Res
 // producer role turned off by the company; adding agents and choosing roads allowed, their own instructions withheld
 // by the company, a unit the account service does not hold. Every change is kept in the stand-in for the next read.
 // An agent holds its road first and those after it, each with its advisor (the agency's `docs/api.md`, 「roles」).
-type OwnStandInRoad = { provider: string; model: string; effort: string | null; advisor?: string | null };
+type OwnStandInRoad = { provider: string; model: string; effort: string | null; advisor?: string | null; subagentModel?: string | null };
 const OWN = {
-  agents: new Map<string, { role: string; label?: string; road: OwnStandInRoad | null; advisor?: string | null; then?: OwnStandInRoad[]; enabled: boolean; projectUse: boolean; supplied: boolean }>(),
+  agents: new Map<string, { role: string; label?: string; road: OwnStandInRoad | null; advisor?: string | null; subagentModel?: string | null; then?: OwnStandInRoad[]; enabled: boolean; projectUse: boolean; supplied: boolean }>(),
   all: "Answer in short lines." as string | null,
   made: 0
 };
@@ -1901,11 +1901,11 @@ function ownRoads(name: string): OwnStandInRoad[] {
 
   if (held === undefined || held.road === null) return [];
 
-  return [{ ...held.road, advisor: held.advisor ?? null }, ...(held.then ?? [])].map((road) => ({ ...road, advisor: road.advisor ?? null }));
+  return [{ ...held.road, advisor: held.advisor ?? null, subagentModel: held.subagentModel ?? null }, ...(held.then ?? [])].map((road) => ({ ...road, advisor: road.advisor ?? null, subagentModel: road.subagentModel ?? null }));
 }
 
 async function ownAgentsAnswer(path: string, request: Request): Promise<Response | null> {
-  // One road of a person's agent added, given another advisor, moved or removed, the changes of the settings' road list
+  // One road of a person's agent added, given another advisor or subagent model, moved or removed, the changes of the settings' road list
   // the file makes. A list emptied leaves the agent following its asker.
   const road = /^\/role-agents\/([^/]+)\/roads(?:\/(\d+)(\/move)?)?$/.exec(path);
   const owned = road === null ? undefined : OWN.agents.get(decodeURIComponent(road[1]!));
@@ -1918,12 +1918,12 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
 
     if (road[2] === undefined) roads.push({ provider: body.provider!, model: body.model!, effort: body.effort ?? null, advisor: body.advisor ?? null });
     else if (request.method === "DELETE") roads.splice(at, 1);
-    else if (road[3] === undefined) roads[at] = { ...roads[at]!, advisor: body.advisor };
+    else if (road[3] === undefined) roads[at] = { ...roads[at]!, ...body };
     else roads.splice(body.to!, 0, ...roads.splice(at, 1));
 
     const [first, ...then] = roads;
 
-    Object.assign(owned, { road: first === undefined ? null : { provider: first.provider, model: first.model, effort: first.effort }, advisor: first?.advisor, then });
+    Object.assign(owned, { road: first === undefined ? null : { provider: first.provider, model: first.model, effort: first.effort }, advisor: first?.advisor, subagentModel: first?.subagentModel, then });
 
     return Response.json({ name, roads: ownRoads(name) });
   }
@@ -2673,7 +2673,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       return Response.json({
         items: [
           ...[
-          provider("claude-code", "Claude Code", { takesAdvisor: true, advisorWords: ["fable", "opus", "sonnet"] }),
+          provider("claude-code", "Claude Code", { takesAdvisor: true, advisorWords: ["fable", "opus", "sonnet"], takesSubagentModel: true, subagentModelWords: ["haiku", "opus", "sonnet"] }),
           provider("deepseek", "DeepSeek", {
             gateway: true,
             ownersEngine: false,

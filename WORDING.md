@@ -321,6 +321,8 @@
 - the second model a road's own model consults when it chooses → 어드바이저: 어드바이저, 어드바이저 모델, 어드바이저 호출;
   none chosen → 끔, the road's off word as 생각 has it, never 없음 or 사용 안 함 among its choices. Never 조언자, 자문 모델,
   상담 모델.
+- the model an agent's road names for its subagents → 서브에이전트 모델; none named → 지정 안 함, never 없음 or 끔, since
+  the subagents still run on a model.
 - a repository, where executing work runs → 저장소: 저장소, 저장소 추가, 작업 저장소; the model a repository pins →
   고정 모델; no pin → 역할 에이전트. A deployment's own model → 등록 모델; a file its engine serves → 모델 파일.
 - a repository that is a folder holding other repositories' checkouts, its own tree never written by its jobs → 우산

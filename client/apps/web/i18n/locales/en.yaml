@@ -3316,6 +3316,7 @@ agents:
     road_account: "Account or key"
     road_account_none: "Left to supply"
     road_advisor: "advisor {advisor}"
+    road_subagent_model: "subagent model {model}"
     account_kind_api_key: "API key"
     account_owner: Owner
     account_secret: "Saved secret"
@@ -3565,6 +3566,8 @@ agents:
     answer_ceiling: Answer limit
     advisor: Advisor
     advisor_tokens: "Advisor calls use the advisor model's tokens."
+    subagent_model: Subagent model
+    subagent_model_none: Not set
     pinned_model: Pinned model
     role_files: Keep role files
     role_order: Role agents

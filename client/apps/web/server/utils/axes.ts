@@ -38,7 +38,7 @@ export function roadOf(value: unknown): RoadView | null {
 
   if (provider === null || model === null) return null;
 
-  return { provider, model, effort: text(held.effort), thinking: text(held.thinking), answerTokens: number(held.answerTokens), advisor: text(held.advisor) };
+  return { provider, model, effort: text(held.effort), thinking: text(held.thinking), answerTokens: number(held.answerTokens), advisor: text(held.advisor), subagentModel: text(held.subagentModel) };
 }
 
 /** One provider as the screen reads it: the pack's word for its code, its switch, its lines and its reason. */
@@ -61,7 +61,9 @@ export function providerViewOf(provider: Provider): ProviderView {
     workspace: text(held.workspace),
     ownersEngine: provider.ownersEngine,
     takesAdvisor: provider.takesAdvisor,
-    advisorWords: provider.takesAdvisor ? provider.advisorWords : []
+    advisorWords: provider.takesAdvisor ? provider.advisorWords : [],
+    takesSubagentModel: held.takesSubagentModel === true,
+    subagentModelWords: held.takesSubagentModel === true ? list(held.subagentModelWords).filter((one): one is string => typeof one === "string") : []
   };
 }
 
@@ -372,6 +374,12 @@ interface Sitting {
   rest?: boolean;
 }
 
+// The model a role agent's road names for its subagents (the agency's `docs/provider-order.md`, 「The subagent model」),
+// a field the vendored client does not name yet.
+interface Subagented {
+  subagentModel?: string | null;
+}
+
 /** One agent of a role as the screen reads it (docs/web.md, the roles tab). */
 export function roleAgentViewOf(agent: Schemas["RoleAgent"] & Following & Sitting): RoleAgentView {
   return {
@@ -405,7 +413,7 @@ export function roleAgentViewOf(agent: Schemas["RoleAgent"] & Following & Sittin
 }
 
 /** A row's roads as the screen reads them, each with its account. */
-export function agentRoadsOf(roads: readonly Schemas["AgentRoad"][] | null | undefined): AgentRoadView[] {
+export function agentRoadsOf(roads: readonly (Schemas["AgentRoad"] & Subagented)[] | null | undefined): AgentRoadView[] {
   return (roads ?? []).map((road) => ({
     provider: road.provider,
     account: road.account ?? null,
@@ -413,19 +421,20 @@ export function agentRoadsOf(roads: readonly Schemas["AgentRoad"][] | null | und
     effort: road.effort ?? null,
     thinking: road.thinking ?? null,
     answerTokens: road.answerTokens ?? null,
-    advisor: road.advisor ?? null
+    advisor: road.advisor ?? null,
+    subagentModel: road.subagentModel ?? null
   }));
 }
 
 /** The roads a role's runs go out on: its agents that are switched on and name one, each road once, in their order. */
-export function roadsOf(agents: readonly Schemas["RoleAgent"][]): RoadView[] {
+export function roadsOf(agents: readonly (Schemas["RoleAgent"] & Subagented)[]): RoadView[] {
   const roads: RoadView[] = [];
 
   for (const agent of agents) {
     if (!agent.enabled || agent.provider == null || agent.model == null) continue;
     if (roads.some((road) => road.provider === agent.provider && road.model === agent.model)) continue;
 
-    roads.push({ provider: agent.provider, model: agent.model, effort: agent.effort ?? null, thinking: agent.thinking ?? null, answerTokens: agent.answerTokens ?? null, advisor: agent.advisor ?? null });
+    roads.push({ provider: agent.provider, model: agent.model, effort: agent.effort ?? null, thinking: agent.thinking ?? null, answerTokens: agent.answerTokens ?? null, advisor: agent.advisor ?? null, subagentModel: agent.subagentModel ?? null });
   }
 
   return roads;
@@ -626,7 +635,7 @@ export interface RoadsChanged {
 const roadsChangedOf = (row: Pick<Supervisor, "roads"> & { roadInUse?: number }): RoadsChanged => ({ roads: agentRoadsOf(row.roads), roadInUse: row.roadInUse ?? null });
 
 /** One road added to a holder's list at `position`, last where none is named. */
-export async function addRoad(holder: RoadsHolder, road: Schemas["RoadAdd"], madeFor?: H3Event): Promise<RoadsChanged> {
+export async function addRoad(holder: RoadsHolder, road: Schemas["RoadAdd"] & Subagented, madeFor?: H3Event): Promise<RoadsChanged> {
   const answer = holder.kind === "agent"
     ? await agencyCall(agency(madeFor).POST("/role-agents/{agentName}/roads", { params: { path: { agentName: holder.name } }, body: road }), { codes: AGENT_ROAD_CODES, refusal: agentRoadRefusal })
     : await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads", { params: { path: { supervisorName: holder.name } }, body: road }), { fields: ROAD_REFUSALS });

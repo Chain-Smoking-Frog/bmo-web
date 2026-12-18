@@ -24,31 +24,37 @@ export const JOB_LINE = "worker";
 
 /** A road that names no provider yet, as a form opens on one. */
 export function emptyRoad(): RoadView {
-  return { provider: "", model: "", effort: null, thinking: null, answerTokens: null, advisor: null };
+  return { provider: "", model: "", effort: null, thinking: null, answerTokens: null, advisor: null, subagentModel: null };
 }
 
-// The choice that names no advisor. A select takes no empty value, and no family word or model id begins with a colon.
+// The choice that names no advisor and no subagent model. A select takes no empty value, and no family word or model id
+// begins with a colon.
 export const ADVISOR_NONE = ":none";
+export const SUBAGENT_MODEL_NONE = ":none";
 
-export interface AdvisorChoice {
+export interface ModelChoice {
   label: string;
   value: string;
   description?: string;
 }
 
-/** The advisors a road may name on its provider, in groups: none, the family words the provider declares, and the
- * models its catalogue holds, the superseded generations marked, an advisor the road names that neither carries
- * standing as its own choice. No group where the provider takes no advisor; which advisor may advise which model is
- * the agency's to judge. */
-export function advisorChoices(t: Translate, provider: ProviderView | undefined, models: ProviderModelsView | null, advisor: string | null): AdvisorChoice[][] {
+// A road's second model among its choices, in groups: naming none, which is every road's own until one is set and so
+// marked as the default, the provider's family words, and the models its catalogue holds, the superseded generations
+// marked; one the road names that neither carries stands as its own choice.
+function modelChoices(t: Translate, none: ModelChoice, familyWords: string[], models: ProviderModelsView | null, chosen: string | null): ModelChoice[][] {
+  const words = familyWords.map((word) => ({ label: word, value: word }));
+  const held: ModelChoice[] = (models?.models ?? []).map((one) => ({ label: one.id, value: one.id, ...(one.inService === false ? { description: t("agents.label.model_superseded") } : {}) }));
+  const named = chosen === null || [...words, ...held].some((one) => one.value === chosen);
+
+  return [[{ ...none, label: markedDefault(t, none.label, true) }], words, named ? held : [{ label: chosen, value: chosen }, ...held]].filter((group) => group.length > 0);
+}
+
+/** The advisors a road may name on its provider; no group where the provider takes none. Which advisor may advise which
+ * model is the agency's to judge. */
+export function advisorChoices(t: Translate, provider: ProviderView | undefined, models: ProviderModelsView | null, advisor: string | null): ModelChoice[][] {
   if (provider?.takesAdvisor !== true) return [];
 
-  const words = provider.advisorWords.map((word) => ({ label: word, value: word }));
-  const held: AdvisorChoice[] = (models?.models ?? []).map((one) => ({ label: one.id, value: one.id, ...(one.inService === false ? { description: t("agents.label.model_superseded") } : {}) }));
-  const named = advisor === null || [...words, ...held].some((one) => one.value === advisor);
-
-  // Naming none is every road's own advisor until one is set, so it is the value marked as the default.
-  return [[{ label: markedDefault(t, t("agents.label.switch_off"), true), value: ADVISOR_NONE }], words, named ? held : [{ label: advisor, value: advisor }, ...held]].filter((group) => group.length > 0);
+  return modelChoices(t, { label: t("agents.label.switch_off"), value: ADVISOR_NONE }, provider.advisorWords, models, advisor);
 }
 
 /** An advisor as its select holds it, and the one a choice names. */
@@ -58,6 +64,22 @@ export function advisorShown(advisor: string | null): string {
 
 export function advisorPicked(value: string): string | null {
   return value === ADVISOR_NONE ? null : value;
+}
+
+/** The subagent models a road may name on its provider; no group where the provider takes none. */
+export function subagentModelChoices(t: Translate, provider: ProviderView | undefined, models: ProviderModelsView | null, model: string | null): ModelChoice[][] {
+  if (provider?.takesSubagentModel !== true) return [];
+
+  return modelChoices(t, { label: t("agents.label.subagent_model_none"), value: SUBAGENT_MODEL_NONE }, provider.subagentModelWords, models, model);
+}
+
+/** A subagent model as its select holds it, and the one a choice names. */
+export function subagentModelShown(model: string | null): string {
+  return model ?? SUBAGENT_MODEL_NONE;
+}
+
+export function subagentModelPicked(value: string): string | null {
+  return value === SUBAGENT_MODEL_NONE ? null : value;
 }
 
 /** The line a road whose provider takes no advisor stands with: the providers that declare one, by their words; empty

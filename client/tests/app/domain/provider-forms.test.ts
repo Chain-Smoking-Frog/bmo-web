@@ -25,6 +25,8 @@ function custom(over: Partial<ProviderFormView> = {}): ProviderFormView {
     ownersEngine: true,
     takesAdvisor: false,
     advisorWords: [],
+    takesSubagentModel: false,
+    subagentModelWords: [],
     builtIn: false,
     road: "registered",
     protocol: "openai",
