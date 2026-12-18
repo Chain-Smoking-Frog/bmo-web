@@ -1,6 +1,6 @@
 <template>
-  <!-- One sender's run: its rows, and beside them one photo for the whole run (docs/web.md, 「One
-       photo to a run」). The photo's column spans the run from its head down to the foot of its last
+  <!-- One sender's run: its rows or its reasoning block, and beside them one photo for the
+       whole run (docs/web.md, 「One photo to a run」). The photo's column spans the run from its head down to the foot of its last
        bubble, and the photo holds to the foot of the visible part of the conversation inside that
        column: while the run goes on below, the photo stands a small step above the input bar's top
        edge, following it as the bar grows, and slides with the scroll; it stops at the last bubble,
@@ -55,15 +55,15 @@ const ownPhoto = useOwnPhoto();
 
 const root = useTemplateRef<HTMLElement>("root");
 
-// How far the run reaches below its last bubble — that row's own padding and the chip line under
-// it — so the photo's foot is level with the bubble's. It is read off the run as it lays out, and
+// How far the run reaches below its last bubble or reasoning block — that row's own padding and the chip
+// line under it — so the photo's foot is level with that foot. It is read off the run as it lays out, and
 // again whenever the run changes size.
 const foot = ref(0);
 
 function measure(): void {
   const run = root.value;
-  const bubbles = run?.querySelectorAll("[data-bubble]");
-  const last = bubbles?.[bubbles.length - 1];
+  const boxes = run?.querySelectorAll("[data-bubble], [data-reasoning]");
+  const last = boxes?.[boxes.length - 1];
 
   if (run === null || run === undefined || last === undefined) {
     return;

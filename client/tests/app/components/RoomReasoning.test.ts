@@ -20,10 +20,11 @@ describe("the room's reasoning block", () => {
     expect(source).toContain("max-h-none overflow-visible whitespace-pre-wrap break-keep wrap-anywhere");
   });
 
-  test("stands as a block of its own, keeping only the photo's room for the message column's line", () => {
-    expect(source).toContain("data-reasoning");
+  test("stands as a block of its own, keeping the photo's room and sliding as a row does while choosing", () => {
+    expect(source).toContain(':class="asideSlide(props.selecting)" data-reasoning');
     expect(source).toContain('<span class="size-(--chat-face) shrink-0" aria-hidden="true" />');
     expect(source).toContain("gap-(--chat-face-gap)");
+    expect(source).toContain("max-w-[calc(100%-var(--chat-choose-room))]");
   });
 
   test("wears nothing of a message", () => {
@@ -36,7 +37,7 @@ describe("the room's reasoning block", () => {
 describe("the room screen's reasoning blocks", () => {
   test("reads the rounds at work alone, one block to a round saying something", () => {
     expect(room).toContain("const { runs, running, outcome } = useRoomRun(chatId, {");
-    expect(room).toContain("running.value.map((run) => ({ key: runFeedKey(run), lines: roundSaid(run.progress) })).filter((entry) => entry.lines.length > 0)");
+    expect(room).toContain("running.value.map((run) => ({ key: runFeedKey(run), ...runShown(run), lines: roundSaid(run.progress) })).filter((entry) => entry.lines.length > 0)");
     expect(room).toContain("  runFeedKey,\n");
     expect(room).toContain("import { outcomeLine, roundSaid } from \"~/domain/working\";");
   });
@@ -51,7 +52,12 @@ describe("the room screen's reasoning blocks", () => {
     expect(blocks).toBeGreaterThan(days);
     expect(blocks).toBeLessThan(newer);
     expect(blocks).toBeLessThan(passing);
-    expect(room).toMatch(/<MovingList v-if="reasoningRuns\.length > 0"[^>]*>\s*<RoomReasoning v-for="entry in reasoningRuns" :key="entry\.key" :lines="entry\.lines" \/>/s);
+  });
+
+  test("stands each block in a sender run wearing its speaker's photo", () => {
+    expect(room).toMatch(
+      /<MovingList v-if="reasoningRuns\.length > 0"[^>]*>\s*<RoomSenderRun v-for="entry in reasoningRuns" :key="entry\.key" side="left" :sender-name="entry\.speaker\.name" :avatar="entry\.avatar" :selecting="selecting">\s*<RoomReasoning :lines="entry\.lines" :selecting="selecting" \/>\s*<\/RoomSenderRun>/s
+    );
   });
 
   test("stands no block where no round at work has anything to say", () => {

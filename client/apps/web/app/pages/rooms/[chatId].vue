@@ -340,7 +340,9 @@
                alone, and nothing of the choosing, copying or answering that reaches a row reaches it
                (docs/web.md, 「What it is doing right now」). -->
           <MovingList v-if="reasoningRuns.length > 0" tag="div" filling="unfolds" class="mt-4 flex flex-col">
-            <RoomReasoning v-for="entry in reasoningRuns" :key="entry.key" :lines="entry.lines" />
+            <RoomSenderRun v-for="entry in reasoningRuns" :key="entry.key" side="left" :sender-name="entry.speaker.name" :avatar="entry.avatar" :selecting="selecting">
+              <RoomReasoning :lines="entry.lines" :selecting="selecting" />
+            </RoomSenderRun>
           </MovingList>
 
           <ContentSkeleton v-if="roomFeed.loadingNewer.value" listClass="flex flex-col gap-(--chat-message-gap)" :label="$t('room.status.later_loading')">
@@ -1486,10 +1488,11 @@ const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(()
 );
 
 // What each round at work says of itself while it works, one block to a round, standing at the conversation's
-// foot under the day's rows (docs/web.md, 「What it is doing right now」). A round with nothing written yet stands
-// no block, and the rounds standing their block through their ending are no longer at work and say nothing.
-const reasoningRuns = computed<{ key: string; lines: string[] }[]>(() =>
-  running.value.map((run) => ({ key: runFeedKey(run), lines: roundSaid(run.progress) })).filter((entry) => entry.lines.length > 0)
+// foot under the day's rows beside its speaker's photo (docs/web.md, 「What it is doing right now」). A round with
+// nothing written yet stands no block, and the rounds standing their block through their ending are no longer at
+// work and say nothing.
+const reasoningRuns = computed<{ key: string; speaker: Speaker; avatar: AvatarProps; lines: string[] }[]>(() =>
+  running.value.map((run) => ({ key: runFeedKey(run), ...runShown(run), lines: roundSaid(run.progress) })).filter((entry) => entry.lines.length > 0)
 );
 
 // Which rows arrive, read off the rows standing before and after each change (docs/web.md, 「What

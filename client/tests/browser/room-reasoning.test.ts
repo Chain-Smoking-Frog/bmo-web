@@ -8,9 +8,10 @@ import type { ArchivedMessage } from "../../apps/web/shared/types";
 
 // What a round at work says of itself while it works stands at the conversation's foot in the reasoning block,
 // as no message (docs/web.md, 「What it is doing right now」): the round's own lines under the day's rows, the
-// blank line and the draft of its answer left out, its words on the message column's line with no photo drawn,
-// nothing of a message's own marks about it, standing while the round is at a tool and gone once it ends. Read at
-// a desk's width and a phone's, the fold a finger reaches on the phone.
+// blank line and the draft of its answer left out, its words on the message column's line beside its speaker's
+// photo, drawn as the answer's run draws it, nothing of a message's own marks about it, two supervisors' blocks each
+// with their own photo, standing while the round is at a tool and gone once it ends. Read at a desk's width and a
+// phone's, the fold and the slide while choosing a finger reaches on the phone.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and
 // serves the room's line and the stream through the page's own routes; the suite stands up no console, so there
@@ -27,6 +28,8 @@ const WIDTHS = [
 
 const FIRST = 9_700;
 const LINES = 12;
+// The default answerer's answer, the newest message of the room.
+const ANSWER = `m${FIRST + LINES}`;
 // A line with no space in it at all, which must break inside its box rather than run past the room.
 const LONG = "x".repeat(180);
 const KEPT = "reading the room's last three lines";
@@ -35,7 +38,7 @@ const DRAFT = "<<SEND: the answer is ready>>";
 function lineOf(): ArchivedMessage[] {
   const now = Math.floor(Date.now() / 1000);
 
-  return Array.from({ length: LINES }, (_, at) => ({
+  const said: ArchivedMessage[] = Array.from({ length: LINES }, (_, at) => ({
     chatId: ROOM,
     messageId: String(FIRST + at),
     senderId: at % 2 === 0 ? 7 : 1,
@@ -45,6 +48,11 @@ function lineOf(): ArchivedMessage[] {
     imagePath: null,
     replyToMessageId: null
   }));
+
+  return [
+    ...said,
+    { chatId: ROOM, messageId: String(FIRST + LINES), senderId: 90, senderName: "agent-a", agent: true, sentAt: now - 60, text: "an answer said in the room", imagePath: null, replyToMessageId: null }
+  ];
 }
 
 function progressOf(phase: string, said?: { text: string; before: number }[]): Record<string, unknown> {
@@ -79,6 +87,19 @@ function workingBody(): string {
     `event: run\ndata: ${JSON.stringify({ run: "reasoning-run" })}\n\n` +
     frame(1, now, { type: "run-started", chatId: ROOM, messageId: null }) +
     frame(2, now, { type: "run-progress", chatId: ROOM, messageId: null, speaker: null, progress: progressOf("tool", said) })
+  );
+}
+
+// The same stream with a second supervisor's round at work beside the default answerer's, neither speaking under a
+// number of its own.
+function twoWorkingBody(): string {
+  const now = Math.floor(Date.now() / 1000);
+  const speaker = { id: null, name: "tester" };
+
+  return (
+    workingBody() +
+    frame(3, now, { type: "run-started", chatId: ROOM, messageId: null, speaker }) +
+    frame(4, now, { type: "run-progress", chatId: ROOM, messageId: null, speaker, progress: progressOf("tool", [{ text: KEPT, before: 1 }]) })
   );
 }
 
@@ -126,10 +147,47 @@ async function opened(bodies: string[], viewport: (typeof WIDTHS)[number], next:
 
   pages.push(page);
   await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
-  await page.locator(`[data-message="m${FIRST + LINES - 1}"]`).waitFor({ timeout: 60_000 });
+  await page.locator(`[data-message="${ANSWER}"]`).waitFor({ timeout: 60_000 });
   await page.locator("form textarea").first().waitFor({ timeout: 60_000 });
 
   return page;
+}
+
+type Face = {
+  // The avatar as drawn: its picture or letter, and its classes.
+  drawn: string;
+  left: number;
+  bottom: number;
+  width: number;
+  height: number;
+};
+
+// The one photo a sender run draws, with the foot of what the run stands it beside and how many it draws.
+type Run = { faces: number; face: Face; top: number; foot: number };
+
+// The sender runs round the reasoning blocks, in order, and the answer's run.
+async function runsOf(page: Page): Promise<{ blocks: Run[]; answer: Run }> {
+  return await page.evaluate((answer: string) => {
+    const runOf = (box: Element): Run => {
+      // The avatar itself stands in the box that holds to the run's foot; the profile mark may sit on its letter alone.
+      const faces = box.closest("[data-run]")!.querySelectorAll<HTMLElement>(":scope > div > .sticky > *");
+      const face = faces[0]!;
+      const at = face.getBoundingClientRect();
+      const beside = box.getBoundingClientRect();
+
+      return {
+        faces: faces.length,
+        face: { drawn: face.outerHTML, left: at.left, bottom: at.bottom, width: at.width, height: at.height },
+        top: beside.top,
+        foot: beside.bottom
+      };
+    };
+
+    return {
+      blocks: [...document.querySelectorAll("[data-reasoning]")].map(runOf),
+      answer: runOf(document.querySelector(`[data-message="${answer}"] [data-bubble]`)!)
+    };
+  }, ANSWER);
 }
 
 type Standing = {
@@ -212,7 +270,7 @@ describe.skipIf(!origin || !touchReady())("what a working round says of itself",
       expect(read.words).not.toContain(DRAFT);
       expect(read.words).not.toContain("<<");
 
-      // Under the day's rows, and on the message column's line with no photo drawn.
+      // Under the day's rows, and on the message column's line.
       expect(read.under).toBeGreaterThan(0);
       expect(read.apart).toBeLessThanOrEqual(1);
 
@@ -224,8 +282,67 @@ describe.skipIf(!origin || !touchReady())("what a working round says of itself",
 
       // Its words break inside the room at both widths, the unbroken word among them.
       expect(read.overflow).toBeLessThanOrEqual(1);
+
+      // Beside it one photo, the answer's own, at its size on its leading edge, its foot level with the block's.
+      const { blocks, answer } = await runsOf(page);
+      const [block] = blocks;
+
+      expect(block!.faces).toBe(1);
+      expect(block!.face.drawn).toBe(answer.face.drawn);
+      expect(block!.face.width).toBe(answer.face.width);
+      expect(block!.face.height).toBe(answer.face.height);
+      expect(Math.abs(block!.face.left - answer.face.left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(block!.face.bottom - block!.foot)).toBeLessThanOrEqual(1);
+    }, 240_000);
+
+    test(`stands each supervisor's block beside that supervisor's own photo, ${viewport.width}px`, async () => {
+      const page = await opened([twoWorkingBody()], viewport);
+
+      await page.locator("[data-reasoning]").nth(1).waitFor({ timeout: 30_000 });
+
+      const { blocks, answer } = await runsOf(page);
+      const [first, second] = blocks;
+
+      expect(blocks.length).toBe(2);
+      expect(first!.face.drawn).toBe(answer.face.drawn);
+      expect(second!.face.drawn).not.toBe(first!.face.drawn);
+
+      for (const block of blocks) {
+        expect(block.faces).toBe(1);
+        expect(block.face.width).toBe(answer.face.width);
+        expect(Math.abs(block.face.left - answer.face.left)).toBeLessThanOrEqual(1);
+        expect(Math.abs(block.face.bottom - block.foot)).toBeLessThanOrEqual(1);
+      }
+
+      // Two runs stand a whole step of the conversation apart.
+      expect(Math.round(second!.top - first!.foot)).toBe(8);
     }, 240_000);
   }
+
+  test("slides with its photo as a row does while a finger chooses messages", async () => {
+    const page = await opened([workingBody()], WIDTHS[1]);
+    const bubble = `[data-message="${ANSWER}"] [data-bubble]`;
+
+    await page.locator("[data-reasoning]").waitFor({ timeout: 30_000 });
+    await page.locator(bubble).scrollIntoViewIfNeeded();
+
+    const blockLeft = (): Promise<number> => page.evaluate(() => document.querySelector("[data-reasoning]")!.getBoundingClientRect().left);
+    const before = await blockLeft();
+    const stood = await runsOf(page);
+    const finger = await fingerOn(page);
+
+    await finger.press(await centreOf(page, bubble));
+    await page.waitForFunction((left: number) => document.querySelector("[data-reasoning]")!.getBoundingClientRect().left > left + 1, before, { timeout: 10_000 });
+
+    const slid = (await blockLeft()) - before;
+    const chosen = await runsOf(page);
+    const [block] = chosen.blocks;
+
+    expect(Math.abs(block!.face.left - stood.blocks[0]!.face.left - slid)).toBeLessThanOrEqual(1);
+    expect(Math.abs(chosen.answer.face.left - stood.answer.face.left - slid)).toBeLessThanOrEqual(1);
+    // Slid, the block still ends inside the room: it keeps the choosing column clear on its far side.
+    expect(await page.evaluate(() => document.querySelector("[data-reasoning]")!.getBoundingClientRect().right - window.innerWidth)).toBeLessThanOrEqual(0);
+  }, 240_000);
 
   test("stands while the round is at a tool and goes once it ends", async () => {
     let end = (): void => undefined;
