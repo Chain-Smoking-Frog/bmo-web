@@ -7945,9 +7945,10 @@ Four bounds keep it from growing forever.
 - **The tab, the order and the conditions are put back once the panel has mounted.** The server draws the defaults,
   and putting a kept choice back before hydration would leave the server's attributes — the filter button's name,
   the panel's width — standing on the page.
-- **완료 appends as you go down.** Only this group grows endlessly, so it comes twenty at a time. Reaching the list end brings
+- **완료 appends as you go down.** The finished and the discarded are the only groups that grow endlessly, so they come
+  twenty at a time, paged together by the one limit the board is read with. Reaching the list end brings
   the next twenty, and when all came it says how many there were — so no confusion whether the list merely stopped or ended.
-  The groups before 완료 come whole. Those are the work they hold now so the count is plain, and above all **a queue with a
+  The groups before 폐기 come whole. Those are the work they hold now so the count is plain, and above all **a queue with a
   line missing cannot be dragged to order**.
 - Asking the next group, the panel asks not for the next twenty but **whole for as far as skimmed so far**. A list read
   at once always agrees with itself front and back, but piling pages up would skip a line or stand it twice if some

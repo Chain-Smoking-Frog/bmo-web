@@ -119,8 +119,8 @@ const VIEWS: DeployView[] = [
   view(run("unit-c", COMMITS[1], false), [])
 ];
 
-// The group each row stands in on the whole list, by the tab's name: a row a run brings stands under 배포 중, the others
-// under 대기.
+// The group each row stands in on the whole list, by the tab's name: a row a run brings stands under the deploying
+// group, the others under the waiting one.
 const UNDER = { running: wording("todo.label.state_deploying"), waiting: wording("todo.label.state_waiting") };
 const GROUPS: string[][] = [
   [UNDER.running, UNDER.waiting, UNDER.waiting],
@@ -282,7 +282,8 @@ describe.skipIf(!origin || !touchReady())("one deployment truth on the title bar
 
         expect({ step, bar: now.bar.startsWith(expected.bar) ? expected.bar : now.bar, rows: now.rows }).toEqual({ step, ...expected });
 
-        // The row stands in the group its deployment says: it moves to 배포 중 as its run starts and back as it ends.
+        // The row stands in the group its deployment says: it moves to the deploying group as its run starts and back
+        // as it ends.
         const until = Date.now() + 10_000;
         let groups = await groupsOf(page);
 

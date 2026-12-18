@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { scratchDir } from "../../support/scratch";
@@ -204,6 +204,21 @@ describe("what a deploy carries", () => {
     git("init", "-q");
     git("config", "user.email", "agent-a@example.invalid");
     git("config", "user.name", "agent-a");
+
+    // Another repository, lying beside the build tree and reached from it by a link. The link stands a level above the
+    // checkout the search is looking for, so a search that followed links would reach it first and read its history,
+    // where none of these commits stand.
+    const other = join(scratch, "other-repository");
+    const gitOther = (...args: string[]): string => execFileSync("git", ["-C", other, ...args], { encoding: "utf8" });
+
+    mkdirSync(other, { recursive: true });
+    gitOther("init", "-q");
+    gitOther("config", "user.email", "agent-a@example.invalid");
+    gitOther("config", "user.name", "agent-a");
+    writeFileSync(join(other, "work.txt"), "another repository\n");
+    gitOther("add", ".");
+    gitOther("commit", "-q", "-m", "fix(console): a change of the other repository");
+    symlinkSync(other, join(root, "deploy-expand", "srv", "other"));
 
     const older = commit("fix(console): an older release (#60)");
     commit("fix(console): live before (#61)");
