@@ -189,17 +189,18 @@ describe.skipIf(!origin || !touchReady())("a long paste in a room's box", () => 
 
       const input = await context.newCDPSession(page);
 
-      await input.send("Input.imeSetComposition", { text: "한", selectionStart: 1, selectionEnd: 1 });
+      // U+D55C is a Hangul syllable, written as an escape to keep Korean out of the file
+      await input.send("Input.imeSetComposition", { text: "\uD55C", selectionStart: 1, selectionEnd: 1 });
       await input.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Process", code: "Enter", windowsVirtualKeyCode: 229 });
       await input.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
       await Bun.sleep(500);
       expect(said).toEqual([]);
 
-      await input.send("Input.insertText", { text: "한" });
+      await input.send("Input.insertText", { text: "\uD55C" });
       await box.press("Enter");
       await waitSaid(said);
 
-      expect(said).toEqual(["한"]);
+      expect(said).toEqual(["\uD55C"]);
     } finally {
       await context.close();
     }
