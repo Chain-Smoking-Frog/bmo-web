@@ -3376,6 +3376,7 @@ agents:
     call_done: 完成
     call_failed: 失败
     characters_unit: 字
+    checkout_node: 节点
     clock_asked: 已请求主管确认
     clock_asked_silent: "已请求主管确认 · {time} 无输出"
     clock_ask_failed: 主管确认失败

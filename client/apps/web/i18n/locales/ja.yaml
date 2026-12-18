@@ -3376,6 +3376,7 @@ agents:
     call_done: 完了
     call_failed: 失敗
     characters_unit: 文字
+    checkout_node: ノード
     clock_asked: スーパーバイザーに確認を依頼
     clock_asked_silent: "スーパーバイザーに確認を依頼 · 出力なしで {time}"
     clock_ask_failed: スーパーバイザーの確認に失敗

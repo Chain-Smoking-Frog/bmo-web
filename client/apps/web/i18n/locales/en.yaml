@@ -3362,6 +3362,7 @@ agents:
     call_done: Done
     call_failed: Failed
     characters_unit: characters
+    checkout_node: Node
     clock_asked: Asked supervisor to check
     clock_asked_silent: "Asked supervisor to check · no output for {time}"
     clock_ask_failed: Supervisor check failed

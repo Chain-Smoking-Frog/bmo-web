@@ -730,6 +730,19 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         await page.locator("#setting-repository-repo-u").waitFor({ timeout: 15_000 });
         expect(await rowOf("repo-u").innerText()).toContain(wording("agents.label.checkouts_value_umbrella", { held: "0", all: "1" }));
 
+        // A repository holding no node checkout names no columns: its empty state stands alone, while the row a
+        // checkout is added from still names each of its two fields, filled or empty alike.
+        await page.locator("tr:has(#setting-repository-repo-b) [data-row-settings]").click();
+
+        const empty = page.getByRole("dialog").locator("[data-repository-node-checkouts]");
+
+        expect(await until(async () => await empty.locator("[data-node-checkout-add]").count(), (value) => value === 1, 15_000)).toBe(1);
+        expect(await empty.locator("[data-node-checkout]").count()).toBe(0);
+        expect(await empty.locator("[data-node-checkout-head]").count()).toBe(0);
+        expect(await empty.locator("[data-node-checkout-add]").getByText(wording("agents.label.checkout_node"), { exact: true }).isVisible()).toBe(true);
+        await page.keyboard.press("Escape");
+        await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+
         await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click();
 
         const dialog = page.getByRole("dialog");
@@ -738,6 +751,27 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         const addNode = nodes.getByRole("button", { name: wording("agents.action.node_checkout_add"), exact: true });
 
         expect(await until(async () => await addNode.count(), (value) => value === 1, 15_000)).toBe(1);
+
+        // The list names its columns above them, each word standing above its own column, and the add row names each of
+        // its fields, so a field still says what it is once filled.
+        const head = nodes.locator("[data-node-checkout-head]");
+        const addRow = nodes.locator("[data-node-checkout-add]");
+
+        for (const key of ["agents.label.checkout_node", "common.label.path"] as const) {
+          const named = head.getByText(wording(key), { exact: true });
+
+          expect(await named.count()).toBe(1);
+          expect(await named.isVisible()).toBe(true);
+
+          const shown = addRow.getByText(wording(key), { exact: true });
+
+          expect(await shown.count()).toBe(1);
+          expect(await shown.isVisible()).toBe(true);
+        }
+
+        const lefts = async (one: Locator): Promise<number[]> => await one.locator("> span").evaluateAll((cells) => cells.slice(0, 2).map((cell) => Math.round(cell.getBoundingClientRect().left)));
+
+        expect(await lefts(head)).toEqual(await lefts(nodes.locator("[data-node-checkout]").first()));
 
         // Turned on, no node checkout is added; the one standing stays listed.
         await umbrella.getByRole("switch").click();

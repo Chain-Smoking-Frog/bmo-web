@@ -3379,6 +3379,7 @@ agents:
     call_done: 완료
     call_failed: 실패
     characters_unit: 자
+    checkout_node: 노드
     clock_asked: 감독관 확인 요청
     clock_asked_silent: "감독관 확인 요청 · 출력 없이 {time}"
     clock_ask_failed: 감독관 확인 실패

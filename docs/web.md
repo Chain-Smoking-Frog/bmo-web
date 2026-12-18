@@ -4166,9 +4166,10 @@ table.
     reached — SSH, or Jake for a node reached through a hub. A node the repository already names that takes no jobs
     now still stands as its own choice.
   - **노드 체크아웃** lists the checkouts kept on the work nodes, each with its node and path and a button taking it
-    away; under it a node select of the nodes that take jobs and no checkout of this repository yet, and a path field —
-    from the node's home or absolute, left empty with no placeholder for the agency's own place beside the base — add
-    one; a checkout added with no path shows a dash where its path stands until the agency answers with it. The list
+    away, the two columns named over the list in the rows' own widths; under it a node select of the nodes that take
+    jobs and no checkout of this repository yet, and a path field — from the node's home or absolute, left empty with no
+    placeholder for the agency's own place beside the base — add one, each named over it so a filled field still says
+    what it is; a checkout added with no path shows a dash where its path stands until the agency answers with it. The list
     is sent whole with the save, through `PATCH /repositories/{name}`'s `nodeCheckouts`, a checkout already standing sent
     with no path so it keeps its own (the agency's `docs/worker-slots.md`, 「Checkouts on the nodes」). It stands only
     for a repository already made, and only while its base stands on this machine; a removal the agency refuses

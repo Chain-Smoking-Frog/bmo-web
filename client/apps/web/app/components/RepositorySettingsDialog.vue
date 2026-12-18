@@ -49,37 +49,52 @@
         :help="nodeCheckoutsHelp"
       >
         <div class="flex flex-col gap-2">
-          <ul v-if="form.nodeCheckouts.length > 0" class="flex flex-col gap-1">
-            <li v-for="checkout in form.nodeCheckouts" :key="checkout.nodeName" data-node-checkout class="flex min-w-0 items-center gap-2 text-sm">
-              <span class="w-28 shrink-0 truncate text-toned sm:w-36">{{ nodeLabel(checkout.nodeName) }}</span>
-              <span class="min-w-0 flex-1 truncate font-mono" :class="checkout.path === '' ? 'text-muted' : ''">{{ checkout.path === "" ? "—" : checkout.path }}</span>
-              <UTooltip :text="$t('agents.aria.node_checkout_remove', { node: nodeLabel(checkout.nodeName) })">
-                <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :disabled="busy" :aria-label="$t('agents.aria.node_checkout_remove', { node: nodeLabel(checkout.nodeName) })" @click="dropNodeCheckout(checkout.nodeName)" />
-              </UTooltip>
-            </li>
-          </ul>
-          <EmptyState v-else :text="$t('agents.status.no_node_checkouts')" />
-          <div v-if="form.node === HERE && !form.umbrella" class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-            <ChoiceSelect
-              v-model="addingCheckout.node"
-              :items="checkoutNodeItems"
-              value-key="value"
-              class="w-full sm:w-44"
-              :disabled="busy || checkoutNodeItems.length === 0"
-              :aria-label="$t('agents.aria.node_checkout_node')"
-            />
-            <div class="flex min-w-0 flex-1 items-center gap-2">
-              <UInput
-                v-model="addingCheckout.path"
-                class="min-w-0 flex-1 font-mono"
-                :disabled="busy"
-                :aria-label="$t('agents.aria.node_checkout_path')"
-                @keydown.enter.prevent="addNodeCheckout"
-              />
-              <UTooltip :text="$t('agents.action.node_checkout_add')">
-                <UButton icon="i-material-symbols-add" color="neutral" variant="ghost" :disabled="addingCheckout.node === '' || busy" :aria-label="$t('agents.action.node_checkout_add')" @click="addNodeCheckout" />
-              </UTooltip>
+          <!-- The list's columns are named over them in the rows' own widths, so each word stands above its column. The
+               list never wraps, so they line up at every width; the last cell only holds the room the remove button
+               takes, so the path column ends where the rows' does. -->
+          <template v-if="form.nodeCheckouts.length > 0">
+            <div data-node-checkout-head class="flex min-w-0 items-center gap-2 text-sm font-medium text-default">
+              <span class="w-28 shrink-0 sm:w-36">{{ $t('agents.label.checkout_node') }}</span>
+              <span class="min-w-0 flex-1">{{ $t('common.label.path') }}</span>
+              <span class="w-10 shrink-0" aria-hidden="true" />
             </div>
+            <ul class="flex flex-col gap-1">
+              <li v-for="checkout in form.nodeCheckouts" :key="checkout.nodeName" data-node-checkout class="flex min-w-0 items-center gap-2 text-sm">
+                <span class="w-28 shrink-0 truncate text-toned sm:w-36">{{ nodeLabel(checkout.nodeName) }}</span>
+                <span class="min-w-0 flex-1 truncate font-mono" :class="checkout.path === '' ? 'text-muted' : ''">{{ checkout.path === "" ? "—" : checkout.path }}</span>
+                <UTooltip :text="$t('agents.aria.node_checkout_remove', { node: nodeLabel(checkout.nodeName) })">
+                  <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :disabled="busy" :aria-label="$t('agents.aria.node_checkout_remove', { node: nodeLabel(checkout.nodeName) })" @click="dropNodeCheckout(checkout.nodeName)" />
+                </UTooltip>
+              </li>
+            </ul>
+          </template>
+          <EmptyState v-else :text="$t('agents.status.no_node_checkouts')" />
+          <!-- The row a new checkout is added from names each of its two fields, which stand filled or empty alike. -->
+          <div v-if="form.node === HERE && !form.umbrella" data-node-checkout-add class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end">
+            <UFormField :label="$t('agents.label.checkout_node')" :error="checkoutFault" class="w-full sm:w-44">
+              <ChoiceSelect
+                v-model="addingCheckout.node"
+                :items="checkoutNodeItems"
+                value-key="value"
+                class="w-full"
+                :disabled="busy || checkoutNodeItems.length === 0"
+                :aria-label="$t('agents.aria.node_checkout_node')"
+              />
+            </UFormField>
+            <UFormField :label="$t('common.label.path')" :error="checkoutFault" class="min-w-0 flex-1">
+              <div class="flex min-w-0 items-center gap-2">
+                <UInput
+                  v-model="addingCheckout.path"
+                  class="min-w-0 flex-1 font-mono"
+                  :disabled="busy"
+                  :aria-label="$t('agents.aria.node_checkout_path')"
+                  @keydown.enter.prevent="addNodeCheckout"
+                />
+                <UTooltip :text="$t('agents.action.node_checkout_add')">
+                  <UButton icon="i-material-symbols-add" color="neutral" variant="ghost" :disabled="addingCheckout.node === '' || busy" :aria-label="$t('agents.action.node_checkout_add')" @click="addNodeCheckout" />
+                </UTooltip>
+              </div>
+            </UFormField>
           </div>
         </div>
       </UFormField>
@@ -339,6 +354,10 @@ const nodeCheckoutsHelp = computed(() => {
 
   return form.value.node === HERE ? undefined : t("agents.message.node_checkouts_need_here");
 });
+
+// The add row's fields stand in fields of their own, which cut off the node checkouts field's error: they keep its red
+// edge, and its sentence stays under the group.
+const checkoutFault = computed(() => errorAt("nodeCheckouts") !== undefined);
 
 const nodeItems = computed(() => {
   const items = [{ label: t("agents.label.this_machine"), value: HERE }, ...(nodes.value ?? []).map((node) => ({ label: node.label, value: node.name, description: node.kind }))];
