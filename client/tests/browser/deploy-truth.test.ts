@@ -13,6 +13,8 @@ declare global {
   interface Window {
     // The page's measuring tool, once its script is installed.
     measure?: typeof import("./measure");
+    // Says a word on the held event stream, once the page opened it.
+    say?: (word: string) => void;
   }
 }
 
@@ -209,7 +211,7 @@ async function signedIn(options: Parameters<Browser["newContext"]>[0], current: 
             this.dispatchEvent(new MessageEvent("job-run", { data: JSON.stringify({ run: "job-run-a" }) }));
             this.dispatchEvent(new MessageEvent("live", { data: JSON.stringify({ at: Math.floor(Date.now() / 1000), compacting: [], runs: [], rounds: [] }) }));
           }, 50);
-          (window as unknown as { say: (word: string) => void }).say = (word) => this.dispatchEvent(new MessageEvent(word, { data: "{}" }));
+          window.say = (word) => this.dispatchEvent(new MessageEvent(word, { data: "{}" }));
         }
         close(): void {
           this.readyState = 2;
@@ -217,7 +219,7 @@ async function signedIn(options: Parameters<Browser["newContext"]>[0], current: 
       }
 
       window.EventSource = new Proxy(Real, {
-        construct: (target, [url, init]: [string | URL, EventSourceInit?]) => (String(url).includes("/api/events") ? (new Held(String(url)) as unknown as EventSource) : new target(url, init))
+        construct: (target, [url, init]: [string | URL, EventSourceInit?]) => (String(url).includes("/api/events") ? new Held(String(url)) : new target(url, init))
       });
     });
 
@@ -254,14 +256,14 @@ describe.skipIf(!origin || !touchReady())("one deployment truth on the title bar
         await row.waitFor({ timeout: 10_000 });
       }
 
-      await page.waitForFunction(() => typeof (window as unknown as { say?: unknown }).say === "function", undefined, { timeout: 10_000 });
+      await page.waitForFunction(() => typeof window.say === "function", undefined, { timeout: 10_000 });
 
       for (step = 0; step < VIEWS.length; step++) {
         const expected = EXPECTED[step]!;
 
         // The first reading came with the stream's opening; each later one is the console's word that it moved, and
         // the board is then read only because the running deployments changed.
-        if (step > 0) await page.evaluate(() => (window as unknown as { say: (word: string) => void }).say("deploy"));
+        if (step > 0) await page.evaluate(() => window.say!("deploy"));
 
         // A bounded wait on the screen saying it, then the read the failure message names.
         await page
