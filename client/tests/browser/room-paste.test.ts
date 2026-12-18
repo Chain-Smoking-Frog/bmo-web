@@ -189,18 +189,19 @@ describe.skipIf(!origin || !touchReady())("a long paste in a room's box", () => 
 
       const input = await context.newCDPSession(page);
 
-      // U+D55C is a Hangul syllable, written as an escape to keep Korean out of the file
-      await input.send("Input.imeSetComposition", { text: "\uD55C", selectionStart: 1, selectionEnd: 1 });
+      // A Hangul syllable (U+D55C), built from its code point so no Korean letter stands in the file
+      const syllable = String.fromCodePoint(0xd55c);
+      await input.send("Input.imeSetComposition", { text: syllable, selectionStart: 1, selectionEnd: 1 });
       await input.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Process", code: "Enter", windowsVirtualKeyCode: 229 });
       await input.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
       await Bun.sleep(500);
       expect(said).toEqual([]);
 
-      await input.send("Input.insertText", { text: "\uD55C" });
+      await input.send("Input.insertText", { text: syllable });
       await box.press("Enter");
       await waitSaid(said);
 
-      expect(said).toEqual(["\uD55C"]);
+      expect(said).toEqual([syllable]);
     } finally {
       await context.close();
     }
