@@ -174,7 +174,7 @@ impl World {
     )
     .await;
     db.run(
-      r#"INSERT INTO "web_own_photo_hidden" ("user_name", "user_id", "hidden_at")
+      r#"INSERT INTO "web_own_photo_shown" ("user_name", "user_id", "shown_at")
          SELECT "username", "id", 1 FROM "users" WHERE "id" = $1"#,
       vec![user.into()],
     )
@@ -256,7 +256,7 @@ async fn an_account_is_counted_refused_until_it_left_then_deleted_whole_and_reco
       .await,
     0
   );
-  let own_photo = r#"SELECT count(*) FROM "web_own_photo_hidden" WHERE "user_id" = $1"#;
+  let own_photo = r#"SELECT count(*) FROM "web_own_photo_shown" WHERE "user_id" = $1"#;
   assert_eq!(world.count(own_photo, member).await, 0);
   assert_eq!(world.count(own_photo, bystander).await, 1);
   assert!(!world.secrets.stands(&format!("users/{member}")));
