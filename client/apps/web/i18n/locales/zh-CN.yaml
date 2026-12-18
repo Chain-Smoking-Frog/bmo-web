@@ -484,8 +484,6 @@ room:
     checking: 正在确认是否已发送
     earlier_loading: 正在加载更早的对话…
     find_count: "{at}/{n}"
-    find_loaded_only: 仅在已加载的消息中查找
-    find_none: 未找到消息
     forward_none: 无匹配的房间
     forward_rooms_none: 没有可转发的房间。
     held_from: "从{services}收到的对话从这里开始。"
@@ -594,6 +592,7 @@ room:
     forward_failed: 消息转发失败。
     forward_room: 请选择要转发到的房间。
     forward_same_room: 无法转发到当前房间。
+    find_failed: 无法搜索对话。
     jump_failed: 无法跳转到该日期。
     message_not_found: 找不到消息。
     no_file: 没有要发送的文件。
@@ -674,10 +673,9 @@ room:
     copy_ref: 复制对话编号
     copy_text: 仅复制文本
     edit_message: 编辑
-    find: 在对话中查找
+    find: 搜索
     forward: 转发
     find_next: 下一个结果
-    find_older: 加载更多早期消息
     find_previous: 上一个结果
     pin: 置顶
     remove_paste: 删除粘贴的文本
@@ -759,7 +757,7 @@ room:
     forwarded: "转发自{name}"
     edit_message: 消息
     empty_message: （空消息）
-    find_box: 查找内容
+    find_box: 搜索
     hour: "{n}点"
     hour_count: "{hour}点 · {n}条"
     hour_of_day: 时段

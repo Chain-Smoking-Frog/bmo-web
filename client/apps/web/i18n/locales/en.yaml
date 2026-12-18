@@ -484,8 +484,6 @@ room:
     checking: Checking whether it was sent
     earlier_loading: Loading earlier messages…
     find_count: "{at}/{n}"
-    find_loaded_only: Searching loaded messages only
-    find_none: No messages found
     forward_none: No matching rooms
     forward_rooms_none: There are no rooms to forward to.
     held_from: "Conversations received from {services} start here."
@@ -594,6 +592,7 @@ room:
     forward_failed: "Couldn't forward the message."
     forward_room: Choose a room to forward to.
     forward_same_room: "You can't forward to the current room."
+    find_failed: Couldn't search the conversation.
     jump_failed: "Couldn't jump to the date."
     message_not_found: Message not found.
     no_file: "There's no file to send."
@@ -674,10 +673,9 @@ room:
     copy_ref: Copy message reference
     copy_text: Copy text only
     edit_message: Edit
-    find: Find in conversation
+    find: Search
     forward: Forward
     find_next: Next result
-    find_older: Load more earlier messages
     find_previous: Previous result
     pin: Pin
     remove_paste: Remove pasted text
@@ -759,7 +757,7 @@ room:
     forwarded: "Forwarded from {name}"
     edit_message: Message
     empty_message: (empty message)
-    find_box: Search text
+    find_box: Search
     hour: "{n}:00"
     hour_count: "{hour}:00 · {n}"
     hour_of_day: Time of day

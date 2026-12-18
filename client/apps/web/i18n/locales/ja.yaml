@@ -484,8 +484,6 @@ room:
     checking: 送信済みか確認中
     earlier_loading: 以前の会話を読み込み中…
     find_count: "{at}/{n}"
-    find_loaded_only: 読み込んだメッセージのみ検索
-    find_none: 一致するメッセージなし
     forward_none: 一致するルームなし
     forward_rooms_none: 転送できるルームがありません。
     held_from: "{services}から受け取った会話はここからです。"
@@ -594,6 +592,7 @@ room:
     forward_failed: メッセージを転送できませんでした。
     forward_room: 転送先のルームを選んでください。
     forward_same_room: 現在のルームには転送できません。
+    find_failed: 会話を検索できませんでした。
     jump_failed: 日付に移動できませんでした。
     message_not_found: メッセージが見つかりませんでした。
     no_file: 送信するファイルがありません。
@@ -674,10 +673,9 @@ room:
     copy_ref: 会話番号をコピー
     copy_text: テキストのみコピー
     edit_message: 編集
-    find: 会話内を検索
+    find: 検索
     forward: 転送
     find_next: 次の結果
-    find_older: 以前のメッセージをさらに読み込む
     find_previous: 前の結果
     pin: 固定
     remove_paste: 貼り付けたテキストを削除
@@ -759,7 +757,7 @@ room:
     forwarded: "{name}から転送"
     edit_message: メッセージ
     empty_message: （空のメッセージ）
-    find_box: 検索語
+    find_box: 検索
     hour: "{n}時"
     hour_count: "{hour}時 · {n}件"
     hour_of_day: 時間帯

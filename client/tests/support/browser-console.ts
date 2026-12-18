@@ -3317,6 +3317,12 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
       return Response.json({ items: after === null ? privateLine : privateLine.filter((one) => one.id > Number(after)), more: false });
     }
+    // The record's hits of a phrase over the whole room, the deleted message's cleared words holding none.
+    if (path === `/rooms/${RECORD_CHAT}/message-hits`) {
+      const phrase = (new URL(request.url).searchParams.get("q") ?? "").trim().toLowerCase();
+
+      return Response.json({ items: phrase === "" ? [] : record.filter((one) => one.text.toLowerCase().includes(phrase)).map((one) => one.id) });
+    }
     if (path === `/rooms/${RECORD_CHAT}/messages`) {
       const after = new URL(request.url).searchParams.get("after");
 
@@ -3649,6 +3655,11 @@ function pagedRoom(path: string, query: URLSearchParams): Response | null {
     case "/providers":
       // The second chat service declares the largest file it takes, so both rooms take a file up to its limit.
       return Response.json({ providers: chat === PAST_CHAT ? ["chat-b", "chat-a"] : ["chat-b"], chosen: false, fileLimit: { provider: "chat-b", bytes: CHAT_B_FILE_BYTES } });
+    case "/message-hits": {
+      const phrase = (query.get("q") ?? "").trim().toLowerCase();
+
+      return Response.json({ items: phrase === "" ? [] : line.filter((id) => message(id).text.includes(phrase)).map((id) => rawNumber(id)) });
+    }
     case "/title":
       return Response.json({ title: chat === PAST_CHAT ? "past-room" : "paged-room" });
     default: {

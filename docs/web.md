@@ -2120,8 +2120,8 @@ Four groups.
     under its label, not its registration name. An agent the agency gives no label stands under its own name, the
     default answerer under the chat agent's label. A person's message keeps the person's own label, and a row the
     record names no agent on falls back to the name it does carry rather than being guessed at another agent's. One
-    function names a row wherever one is drawn and for the room's find, so the name a row stands under is the name a
-    search finds.
+    function names a row wherever one is drawn, so the name a row stands under is the same in the feed, its face and a
+    quote of it. The room's search matches the agent's registration name, which the receiver holds, not its label.
   - **A room's name and picture in the list follow what kind of room it is.** A group room stands under the title it
     was set with, in the list as everywhere else, and wears the picture set for it; no agent's label replaces either, so
     a group titled Design Lab lists as Design Lab. A one-to-one room stands under the other party's name and wears the other
@@ -6374,22 +6374,25 @@ Four bounds keep it from growing forever.
   none. The labels name and change nothing: a room's chat service is chosen as the room is added (채팅 서비스 방
   추가) or opened (방 만들기), and stays.
 
-#### 대화에서 찾기
+#### 검색
 
-- **Every room's menu carries 대화에서 찾기, for every reader,** first in its first group. It opens a find row
-  in the top bar, where the choosing row stands: a search box, how many messages hold the phrase and which of them
-  is shown, a button to the one before and the one after, and 닫기. It unfolds in the top bar as the choosing row
-  does, so no message moves.
-- **What it finds is the console's list search** (「List search」): the phrase typed, matched whole and without regard
-  to case, in what a message shows — its words, its sender's name, the words heard in a voice note and its files'
-  names. Every hit standing on the
-  screen is marked where it stands, inside the bubble as it is drawn, markdown included, and the hit being shown
-  more strongly than the rest.
-- **It searches the messages the room has loaded.** The newest hit is shown first; the button up steps to older
-  ones, the button down to newer ones, and Enter and Shift+Enter in the box do the same. Each step brings the
-  message into view and marks it for a moment, as a pressed quote does. Under the count stands that only the
-  loaded messages were searched, while the room goes on before them, with 이전 메시지 더 불러오기, which loads
-  the next page further back and searches it too.
+- **Every room's menu carries 검색, for every reader,** first in its first group. It opens a find row
+  in the top bar, where the choosing row stands: a search box, a button to the one before and the one after, and 닫기.
+  The count stands inside the box at its right, as `{at}/{n}` — which hit is shown among how many — and `0/0` where
+  nothing holds the phrase; no line beside the box says so. It unfolds in the top bar as the choosing row does, so no
+  message moves.
+- **It searches the whole room, on the receiver,** not the messages the room has loaded: the console asks
+  `GET /api/rooms/{chatId}/hits` for the numbers of every message holding the phrase, oldest first. The phrase is
+  matched whole and without regard to case, in a message's words, its sender's name, the words heard in a voice note
+  and its files' names. A one-to-one room's opening, which the room's own line does not carry, and a deleted message
+  are not hits. The answer of an earlier phrase that arrives after a later one was asked is dropped, and a message that
+  comes in at the room's end while the row is open asks again, the hit shown staying the one shown where the new
+  list still holds it.
+- **The newest hit is shown first;** the button up steps to older ones, the button down to newer ones, and Enter and
+  Shift+Enter in the box do the same. Each step brings the message into view and marks it for a moment, as a pressed
+  quote does; a hit the room has not loaded is read with the stretch around it, as a quote's is, so nothing asks for
+  earlier messages to be loaded first. Every hit standing on the screen is marked where it stands, inside the bubble as
+  it is drawn, markdown included, and the hit being shown more strongly than the rest.
 - **Escape or 닫기 closes it,** clearing every mark, and the bar folds back.
 
 #### 고정
@@ -6879,7 +6882,7 @@ Four bounds keep it from growing forever.
   beside the player, then the words under it as its own paragraph, in the room's reading and wrapping as words do. A
   recording that could not be heard stands one muted line, 듣지 못함, where the words would have stood, and the player
   plays it all the same. A sound that is no voice note — an audio file, a briefing sent as a file — keeps its player
-  alone. The words are the bubble's own to find: 대화에서 찾기 matches them as it matches the message's text. The
+  alone. The words are the bubble's own to find: 검색 matches them as it matches the message's text. The
   meta line stands at the bubble's trailing foot on the blank kept beside the last line of the heard words or the
   unheard line, so it never covers them, and their lines shorten around it only where the room caps the bubble
   (「메타 줄」).

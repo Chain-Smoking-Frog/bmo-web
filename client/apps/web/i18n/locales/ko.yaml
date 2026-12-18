@@ -491,8 +491,6 @@ room:
     checking: 보냈는지 확인하는 중
     earlier_loading: 이전 대화를 불러오는 중…
     find_count: "{at}/{n}"
-    find_loaded_only: 불러온 메시지에서만 찾음
-    find_none: 찾은 메시지 없음
     forward_none: 찾는 방 없음
     forward_rooms_none: 전달할 방이 없습니다.
     held_from: "{services}에서 받은 대화는 여기부터입니다."
@@ -601,6 +599,7 @@ room:
     forward_failed: 메시지를 전달하지 못했습니다.
     forward_room: 전달할 방을 골라 주세요.
     forward_same_room: 지금 방으로는 전달할 수 없습니다.
+    find_failed: 대화를 검색하지 못했습니다.
     jump_failed: 날짜로 이동하지 못했습니다.
     message_not_found: 메시지를 찾지 못했습니다.
     no_file: 보낼 파일이 없습니다.
@@ -681,10 +680,9 @@ room:
     copy_ref: 대화번호 복사
     copy_text: 텍스트만 복사
     edit_message: 수정
-    find: 대화에서 찾기
+    find: 검색
     forward: 전달
     find_next: 다음 결과
-    find_older: 이전 메시지 더 불러오기
     find_previous: 이전 결과
     pin: 고정
     remove_paste: 붙여넣은 텍스트 삭제
@@ -766,7 +764,7 @@ room:
     forwarded: "{name}에게서 전달됨"
     edit_message: 메시지
     empty_message: (빈 메시지)
-    find_box: 찾을 말
+    find_box: 검색
     hour: "{n}시"
     hour_count: "{hour}시 · {n}개"
     hour_of_day: 시간대

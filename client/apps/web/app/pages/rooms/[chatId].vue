@@ -179,35 +179,32 @@
             >
               <!-- The find row stands where the choosing row does, the bar growing by it the same way (docs/web.md,
                    the room screen's find). -->
-              <UContainer v-if="finding" class="flex min-w-0 flex-col gap-1 py-2" data-find-row>
-                <div class="flex min-w-0 items-center gap-2">
-                  <UInput
-                    ref="findBox"
-                    v-model="findQuery"
-                    icon="i-material-symbols-search"
-                    size="sm"
-                    class="min-w-0 flex-1"
-                    :placeholder="$t('room.label.find_box')"
-                    :aria-label="$t('room.label.find_box')"
-                    @keydown.enter.exact.prevent="stepFound(-1)"
-                    @keydown.enter.shift.prevent="stepFound(1)"
-                    @keydown.esc.prevent="closeFind"
-                  />
-                  <span class="shrink-0 text-sm text-muted tabular-nums" data-find-count :data-find-shown="foundAt === null ? undefined : ''">{{ findCount }}</span>
-                  <UTooltip :text="$t('room.action.find_previous')">
-                    <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-keyboard-arrow-up" :aria-label="$t('room.action.find_previous')" :disabled="foundAt === null || foundAt === 0" @click="stepFound(-1)" />
-                  </UTooltip>
-                  <UTooltip :text="$t('room.action.find_next')">
-                    <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-keyboard-arrow-down" :aria-label="$t('room.action.find_next')" :disabled="foundAt === null || foundAt === found.length - 1" @click="stepFound(1)" />
-                  </UTooltip>
-                  <UTooltip :text="$t('common.action.close')">
-                    <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('common.action.close')" @click="closeFind" />
-                  </UTooltip>
-                </div>
-                <p v-if="findQuery.trim() !== '' && roomFeed.older.value" class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-muted">
-                  <span>{{ $t("room.status.find_loaded_only") }}</span>
-                  <UButton size="sm" color="neutral" variant="link" class="px-0" :label="$t('room.action.find_older')" :loading="roomFeed.loadingOlder.value" @click="findOlder" />
-                </p>
+              <UContainer v-if="finding" class="flex min-w-0 items-center gap-2 py-2" data-find-row>
+                <UInput
+                  ref="findBox"
+                  v-model="findQuery"
+                  icon="i-material-symbols-search"
+                  size="sm"
+                  class="min-w-0 flex-1"
+                  :placeholder="$t('room.label.find_box')"
+                  :aria-label="$t('room.label.find_box')"
+                  @keydown.enter.exact.prevent="stepFound(-1)"
+                  @keydown.enter.shift.prevent="stepFound(1)"
+                  @keydown.esc.prevent="closeFind"
+                >
+                  <template v-if="findCount !== ''" #trailing>
+                    <span class="text-sm text-muted tabular-nums" data-find-count :data-find-shown="foundAt === null ? undefined : ''">{{ findCount }}</span>
+                  </template>
+                </UInput>
+                <UTooltip :text="$t('room.action.find_previous')">
+                  <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-keyboard-arrow-up" :aria-label="$t('room.action.find_previous')" :disabled="foundAt === null || foundAt === 0" @click="stepFound(-1)" />
+                </UTooltip>
+                <UTooltip :text="$t('room.action.find_next')">
+                  <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-keyboard-arrow-down" :aria-label="$t('room.action.find_next')" :disabled="foundAt === null || foundAt === found.length - 1" @click="stepFound(1)" />
+                </UTooltip>
+                <UTooltip :text="$t('common.action.close')">
+                  <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('common.action.close')" @click="closeFind" />
+                </UTooltip>
               </UContainer>
               <UContainer v-else class="flex min-w-0 items-center gap-2 py-2">
                 <!-- The count follows the choose-all control straight on: the control already keeps
@@ -588,10 +585,10 @@ import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, usePresen
 import { imageUrl } from "~/domain/urls";
 import { outcomeLine, roundSaid } from "~/domain/working";
 import { groupRoom, listeningRuns, useRoomWindow } from "~/domain/room-window";
-import { clearFound, foundMessages, markFound, steppedHit } from "~/domain/room-find";
+import { clearFound, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
 
-import type { ArchivedMessage, ExactMessageId, Judgement, OwnerChat, Quote, RoomDayStart, SendOutcomeRecord, SentAttachments, SentMessage } from "#shared/types";
+import type { ArchivedMessage, ExactMessageId, Judgement, OwnerChat, Quote, RoomDayStart, RoomHits, SendOutcomeRecord, SentAttachments, SentMessage } from "#shared/types";
 import type { AvatarProps, DropdownMenuItem } from "@nuxt/ui";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
@@ -2223,26 +2220,23 @@ useDragSelect({
   }
 });
 
-// Finding a phrase in the room (docs/web.md, the room screen's find): the messages loaded that hold it, oldest first, the one
-// shown among them, and the marks on what stands on the screen. The bar grows by the find row as it does for
-// choosing, and the two never stand at once.
+// Finding a phrase in the room (docs/web.md, the room screen's find): the numbers of the messages of the whole room
+// that hold it, oldest first, as the receiver answers them, the one shown among them, and the marks on what stands on
+// the screen. A hit not loaded is read with the stretch around it when it is stepped to. The bar grows by the find row
+// as it does for choosing, and the two never stand at once.
 const finding = ref(false);
 const findQuery = ref("");
+const found = ref<ExactMessageId[]>([]);
 const findShown = ref<ExactMessageId | null>(null);
 const findBox = useTemplateRef<{ inputRef?: HTMLInputElement }>("findBox");
 const barGrown = computed(() => selecting.value || finding.value);
-const found = computed(() => (finding.value ? foundMessages(roomFeed.messages.value, findQuery.value) : []));
 const foundAt = computed(() => {
   const at = findShown.value === null ? -1 : found.value.indexOf(findShown.value);
 
   return at === -1 ? null : at;
 });
 const findCount = computed(() =>
-  findQuery.value.trim() === ""
-    ? ""
-    : found.value.length === 0
-      ? t("room.status.find_none")
-      : t("room.status.find_count", { at: (foundAt.value ?? found.value.length - 1) + 1, n: found.value.length })
+  findQuery.value.trim() === "" ? "" : t("room.status.find_count", { at: foundAt.value === null ? 0 : foundAt.value + 1, n: found.value.length })
 );
 
 useBackClose(finding, () => closeFind());
@@ -2258,16 +2252,44 @@ function closeFind(): void {
   finding.value = false;
   findQuery.value = "";
   findShown.value = null;
+  found.value = [];
+  findAsked += 1;
   clearFound();
 }
 
+// The room's hits of the phrase now typed. An answer that arrives after a later question was put is dropped.
+let findAsked = 0;
+
+async function askHits(): Promise<void> {
+  const asked = (findAsked += 1);
+  const phrase = findQuery.value.trim();
+
+  if (!finding.value || phrase === "") {
+    found.value = [];
+
+    return;
+  }
+
+  try {
+    const answer = await $fetch<RoomHits>(`/api/rooms/${chatId}/hits`, { query: { q: phrase } });
+
+    if (asked === findAsked) found.value = answer.messageIds;
+  } catch (error) {
+    if (asked !== findAsked) return;
+
+    found.value = [];
+    island.fail(error, t("room.error.find_failed"));
+  }
+}
+
 // A step to the hit before or after the one shown, which is brought into view and marked for a moment. A step pressed
-// while the phrase is still being typed shows the newest hit first, as the typing would have.
+// while the phrase is still being typed asks for the room's hits first and shows the newest, as the typing would have.
 async function stepFound(by: -1 | 1): Promise<void> {
   if (typed !== null) {
     clearTimeout(typed);
     typed = null;
     findShown.value = null;
+    await askHits();
   }
 
   const at = steppedHit(found.value.length, foundAt.value, by);
@@ -2278,23 +2300,28 @@ async function stepFound(by: -1 | 1): Promise<void> {
   await jumpTo(findShown.value);
 }
 
-// The next page further back, searched too; the hit shown stays the one shown.
-async function findOlder(): Promise<void> {
-  await roomFeed.loadOlder();
-}
-
-// A phrase typed shows its newest hit, a moment after the typing stops.
+// A phrase typed asks for its hits and shows the newest, a moment after the typing stops.
 let typed: ReturnType<typeof setTimeout> | null = null;
 
 watch(findQuery, () => {
   if (typed !== null) clearTimeout(typed);
 
-  typed = setTimeout(() => {
+  typed = setTimeout(async () => {
     typed = null;
     findShown.value = null;
+    await askHits();
     if (found.value.length > 0) void stepFound(-1);
   }, 300);
 });
+
+// A message that comes in at the room's end while the find is open is asked for again; the hit shown stays the one shown
+// where the new list still holds it.
+watch(
+  () => (roomFeed.newer.value ? null : (roomFeed.messages.value[roomFeed.messages.value.length - 1]?.messageId ?? null)),
+  (end, before) => {
+    if (finding.value && typed === null && end !== null && before !== undefined && end !== before) void askHits();
+  }
+);
 
 // The marks follow the phrase, the hit shown and every row that comes or goes.
 watch(

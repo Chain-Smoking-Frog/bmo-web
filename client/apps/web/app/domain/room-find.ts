@@ -1,33 +1,12 @@
 import { countLocale } from "bmo-ui/app/domain/numbers";
 import { searchHits, searchPhrase } from "bmo-ui/shared/search";
 
-import { messageSenderName } from "./room";
-
-import type { ArchivedMessage, ExactMessageId } from "#shared/types";
-
-// Finding a phrase in a room (docs/web.md, the room screen's find): the console's list search over what each loaded message
-// shows — its words, its sender's name, its files' names — and the hits marked where they stand on the screen, inside
-// the bubble as it is drawn, by the browser's own highlights so nothing of the drawn message changes.
+// Finding a phrase in a room (docs/web.md, the room screen's find): the hits of the phrase on the screen marked where they
+// stand, inside the bubble as it is drawn, by the browser's own highlights so nothing of the drawn message changes.
 
 // The highlights the room's stylesheet colours: every hit, and the hits of the message being shown.
 export const FOUND = "room-found";
 export const FOUND_CURRENT = "room-found-current";
-
-/** What a message shows that a search reads. */
-function shownTexts(message: ArchivedMessage): string[] {
-  // What the bubble stands, which is what a reader can see to find: the name its row stands under, and a voice note's
-  // words, read out of the record and drawn under its player (docs/web.md, the room screen's sound messages).
-  return [message.text, messageSenderName(message), message.transcript ?? "", ...(message.attachments ?? []).map((file) => file.name)];
-}
-
-/** The messages holding the phrase, oldest first, by their numbers; none for an empty phrase. */
-export function foundMessages(messages: readonly ArchivedMessage[], query: string): ExactMessageId[] {
-  if (searchPhrase(query) === "") return [];
-
-  const locale = countLocale();
-
-  return messages.filter((message) => shownTexts(message).some((text) => searchHits(text, query, locale).length > 0)).map((message) => message.messageId);
-}
 
 /** The step a press takes from the hit shown: up to the one before it, down to the one after, held at the ends. */
 export function steppedHit(count: number, at: number | null, by: -1 | 1): number | null {

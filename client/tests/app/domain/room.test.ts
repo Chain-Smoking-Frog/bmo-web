@@ -44,7 +44,6 @@ import {
   messageSenderName
 } from "../../../apps/web/app/domain/room";
 import { typingWords } from "../../../apps/web/app/domain/presence";
-import { foundMessages } from "../../../apps/web/app/domain/room-find";
 import { outboxOf, withChecking, withFailed, withSent } from "../../../apps/web/app/domain/outbox";
 import { listeningRuns } from "../../../apps/web/app/domain/room-window";
 
@@ -332,7 +331,7 @@ describe("an agent's row read without the agents table", () => {
     ...over
   });
 
-  test("stands under the label the agency holds for the agent, in the feed, its face and the room's find", () => {
+  test("stands under the label the agency holds for the agent, in the feed and its face", () => {
     holdCatalogue([]);
 
     const labelled = answer({ speakerLabel: "Person B's BMO" });
@@ -341,7 +340,6 @@ describe("an agent's row read without the agents table", () => {
     expect(messageSenderName(labelled)).toBe("Person B's BMO");
     expect(row).toMatchObject({ senderName: "Person B's BMO" });
     expect(row?.look.avatar).toMatchObject({ alt: "Person B's BMO" });
-    expect(foundMessages([labelled], "Person B's")).toEqual([labelled.messageId]);
   });
 
   test("stands under the agent's own name where the agency gives it no label", () => {
