@@ -1276,7 +1276,7 @@ async function goWhereMoved(): Promise<boolean> {
   if (writable.value) await keptOutbox.save(chatId, outbox.value);
 
   await keptOutbox.move(chatId, moved.chatId, numberThere);
-  moveRoomDraft(t, chatId, moved.chatId);
+  moveRoomDraft(chatId, moved.chatId);
 
   if (away()) return true;
 

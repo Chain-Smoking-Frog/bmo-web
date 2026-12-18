@@ -1,6 +1,5 @@
 import { composedText, pastedOf, readPasted, standingPastes } from "./pasted";
 
-import type { Translate } from "#shared/wording";
 import type { PastedText } from "./pasted";
 import type { Ref } from "vue";
 
@@ -142,7 +141,7 @@ export interface WholeDraft {
  * whose number or mark the standing one holds takes the next free number, and its mark in the words with it, so each
  * mark still stands for its own words. Words the standing draft already ends in are not put there again.
  */
-export function joinedDrafts(t: Translate, standing: WholeDraft, moved: WholeDraft): WholeDraft {
+export function joinedDrafts(standing: WholeDraft, moved: WholeDraft): WholeDraft {
   if (moved.text.trim() === "") return standing;
   if (standing.text.trim() === "") return moved;
 
@@ -157,7 +156,7 @@ export function joinedDrafts(t: Translate, standing: WholeDraft, moved: WholeDra
 
   coming.forEach((entry, at) => {
     const taken = pasted.some((held) => held.key === entry.key || held.mark === entry.mark);
-    const kept = taken ? pastedOf(t, entry.text, [...pasted, ...coming.slice(at)]) : entry;
+    const kept = taken ? pastedOf(entry.text, [...pasted, ...coming.slice(at)]) : entry;
 
     text = text.split(entry.mark).join(kept.mark);
     pasted = [...pasted, kept];
@@ -168,14 +167,14 @@ export function joinedDrafts(t: Translate, standing: WholeDraft, moved: WholeDra
 
 /** The draft kept for a room made the draft of the room it became. The old one is let go only once the new one is
  * kept, so a browser that refuses the write loses nothing, and done again it moves nothing. */
-export function moveRoomDraft(t: Translate, from: number, to: number, storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = window.localStorage): void {
+export function moveRoomDraft(from: number, to: number, storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = window.localStorage): void {
   try {
     const draftOf = (room: number): WholeDraft => ({ text: draftText(storage.getItem(draftKey("room", room))), pasted: pastesIn(storage.getItem(pastesKey("room", room))) });
     const moved = draftOf(from);
 
     if (moved.text === "") return;
 
-    const { text, pasted } = joinedDrafts(t, draftOf(to), moved);
+    const { text, pasted } = joinedDrafts(draftOf(to), moved);
 
     if (pasted.length > 0) storage.setItem(pastesKey("room", to), JSON.stringify(pasted));
 

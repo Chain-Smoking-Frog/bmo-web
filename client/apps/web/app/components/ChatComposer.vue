@@ -97,7 +97,6 @@
               class="flex min-w-0 items-center gap-2 rounded-sm border border-default px-2 py-1"
             >
               <UIcon name="i-material-symbols-content-paste" class="size-5 shrink-0 text-dimmed" />
-              <span class="shrink-0 text-sm font-medium text-muted">{{ pastedLabel($t, entry).name }}</span>
               <span class="max-w-60 truncate text-sm text-muted">{{ pastedLabel($t, entry).head }}</span>
               <span class="shrink-0 text-sm text-dimmed tabular-nums">{{ pastedLabel($t, entry).size }}</span>
               <UTooltip :text="$t('room.action.remove_paste')">
@@ -667,7 +666,7 @@ function onPaste(event: ClipboardEvent): void {
 
   event.preventDefault();
 
-  const entry = pastedOf(t, text, pasted.value);
+  const entry = pastedOf(text, pasted.value);
 
   pasted.value = [...pasted.value, entry];
   insertAtCaret(event.target, entry.mark);

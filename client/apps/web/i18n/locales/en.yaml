@@ -777,7 +777,6 @@ room:
     outcome_answered: Answered
     outcome_read_with: Read along
     outcome_waiting: Waited
-    paste_name: "Paste {n}"
     paste_size: "{n} characters"
     peak_hour: "{hour}:00 hour"
     peak_hours: Peak hours
