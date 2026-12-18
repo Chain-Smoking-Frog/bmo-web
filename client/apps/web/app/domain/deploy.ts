@@ -433,7 +433,8 @@ export function itemWaysLive(view: DeployView | null | undefined, item: ItemOnIt
 
   // The tab says a deployment is under way but the reading does not say which commit: the one commit waiting is the
   // one being put live; of several, none is named, so the chip names no repository.
-  if (ways.length === 1) return [{ ...ways[0]!, phase: "deploying" }];
+  // A place in the line or a unit that came from the line is not this deployment's: the chip carries neither.
+  if (ways.length === 1) return [{ ...ways[0]!, phase: "deploying", unitName: null, place: null }];
 
   return [{ phase: "deploying", unitName: null, repository: null, commit: null, place: null }, ...ways];
 }

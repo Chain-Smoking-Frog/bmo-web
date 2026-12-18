@@ -255,6 +255,8 @@ describe("the panel's sections", () => {
     expect(todoWaitingSections(wording, { ...DEFAULT_VIEW, filter: "running" }).map((one) => one.key)).toEqual(["running"]);
     expect(todoWaitingSections(wording, { ...DEFAULT_VIEW, filter: "all" }).map((one) => one.key))
       .toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
+    expect(todoWaitingSections(wording, { ...DEFAULT_VIEW, filter: "waiting" }, true).map((one) => one.key))
+      .toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
   });
 
   test("under a condition nothing can be said about which sections will stand, so none is named", () => {
@@ -1588,9 +1590,10 @@ describe("an item set aside", () => {
   });
 
   test("shows while something is being searched for: a search that hid it would be lying", () => {
-    const keys = todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" }).map((s) => s.key);
+    const keys = todoSections(wording, board, { ...DEFAULT_VIEW, filter: "waiting" }, true).map((s) => s.key);
 
     expect(keys).toContain("held");
+    expect(todoSections(wording, board, { ...DEFAULT_VIEW, filter: "waiting" }).map((s) => s.key)).toEqual(["waiting"]);
   });
 
   test("is counted in the header even though its rows are not shown", () => {

@@ -119,6 +119,15 @@ const VIEWS: DeployView[] = [
   view(run("unit-c", COMMITS[1], false), [])
 ];
 
+// The group each row stands in on the whole list, by the tab's name: a row a run brings stands under 배포 중, the others
+// under 대기.
+const UNDER = { running: wording("todo.label.state_deploying"), waiting: wording("todo.label.state_waiting") };
+const GROUPS: string[][] = [
+  [UNDER.running, UNDER.waiting, UNDER.waiting],
+  [UNDER.waiting, UNDER.waiting, UNDER.waiting],
+  [UNDER.waiting, UNDER.running, UNDER.waiting]
+];
+
 // What the bar and each row say in each of those readings.
 const RUNNING = wording("deploy.status.running");
 const LINE = wording("deploy.status.line");
@@ -153,6 +162,15 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
+// The title of the group each row stands in now.
+async function groupsOf(page: Page): Promise<string[]> {
+  return await page.evaluate((ids) => {
+    const visible = (selector: string): Element | undefined => [...document.querySelectorAll(selector)].find((one) => (one as HTMLElement).offsetParent !== null);
+
+    return ids.map((id) => visible(`[data-todo-id="${id}"]`)?.closest("section")?.querySelector(":scope > p")?.textContent?.trim() ?? "");
+  }, [...ITEMS]);
+}
+
 // What the bar's mark and the rows' way-live chips say now, in one read of the page.
 async function said(page: Page): Promise<{ bar: string; rows: string[] }> {
   return await page.evaluate((ids) => {
@@ -168,12 +186,44 @@ async function said(page: Page): Promise<{ bar: string; rows: string[] }> {
 
 // A signed-in context whose deployment reads as the view the step names, said moved on every connection of the
 // stream: each connection says it and closes, and the next opens soon after.
-async function signedIn(options: Parameters<Browser["newContext"]>[0], current: () => DeployView): Promise<BrowserContext> {
+async function signedIn(options: Parameters<Browser["newContext"]>[0], current: () => DeployView, open: boolean = false): Promise<BrowserContext> {
   const context = await browser!.newContext({ serviceWorkers: "block", reducedMotion: "reduce", ...options });
   const at = cookie.indexOf("=");
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
   await context.route(/\/api\/deploy$/, (route) => route.fulfill({ json: current() }));
+
+  if (open) {
+    // A stream that stays open and says nothing until the test says the deployment moved: no reopening reads the board
+    // again, so a row that moves tab has only the panel's own watch of the running deployments to thank.
+    await context.addInitScript(() => {
+      const Real = window.EventSource;
+
+      class Held extends EventTarget {
+        readyState = 1;
+        constructor(readonly url: string) {
+          super();
+          setTimeout(() => {
+            this.dispatchEvent(new Event("open"));
+            this.dispatchEvent(new MessageEvent("run", { data: JSON.stringify({ run: "run-a" }) }));
+            this.dispatchEvent(new MessageEvent("job-run", { data: JSON.stringify({ run: "job-run-a" }) }));
+            this.dispatchEvent(new MessageEvent("live", { data: JSON.stringify({ at: Math.floor(Date.now() / 1000), compacting: [], runs: [], rounds: [] }) }));
+          }, 50);
+          (window as unknown as { say: (word: string) => void }).say = (word) => this.dispatchEvent(new MessageEvent(word, { data: "{}" }));
+        }
+        close(): void {
+          this.readyState = 2;
+        }
+      }
+
+      window.EventSource = new Proxy(Real, {
+        construct: (target, [url, init]: [string | URL, EventSourceInit?]) => (String(url).includes("/api/events") ? (new Held(String(url)) as unknown as EventSource) : new target(url, init))
+      });
+    });
+
+    return context;
+  }
+
   await context.route(/\/api\/events(\?|$)/, (route) => route.fulfill({ contentType: "text/event-stream", body: "retry: 200\n\nevent: deploy\ndata: {}\n\n" }));
 
   return context;
@@ -182,7 +232,7 @@ async function signedIn(options: Parameters<Browser["newContext"]>[0], current: 
 describe.skipIf(!origin || !touchReady())("one deployment truth on the title bar and the TODO panel", () => {
   test("the running one is running, a queued one waits its turn, and a finished one is marked nowhere", async () => {
     let step = 0;
-    const context = await signedIn({ viewport: { width: 1600, height: 900 } }, () => VIEWS[step]!);
+    const context = await signedIn({ viewport: { width: 1600, height: 900 } }, () => VIEWS[step]!, true);
 
     try {
       await context.route(/\/api\/todos(\?|$)/, async (route) => {
@@ -204,8 +254,14 @@ describe.skipIf(!origin || !touchReady())("one deployment truth on the title bar
         await row.waitFor({ timeout: 10_000 });
       }
 
+      await page.waitForFunction(() => typeof (window as unknown as { say?: unknown }).say === "function", undefined, { timeout: 10_000 });
+
       for (step = 0; step < VIEWS.length; step++) {
         const expected = EXPECTED[step]!;
+
+        // The first reading came with the stream's opening; each later one is the console's word that it moved, and
+        // the board is then read only because the running deployments changed.
+        if (step > 0) await page.evaluate(() => (window as unknown as { say: (word: string) => void }).say("deploy"));
 
         // A bounded wait on the screen saying it, then the read the failure message names.
         await page
@@ -225,6 +281,17 @@ describe.skipIf(!origin || !touchReady())("one deployment truth on the title bar
         const now = await said(page);
 
         expect({ step, bar: now.bar.startsWith(expected.bar) ? expected.bar : now.bar, rows: now.rows }).toEqual({ step, ...expected });
+
+        // The row stands in the group its deployment says: it moves to 배포 중 as its run starts and back as it ends.
+        const until = Date.now() + 10_000;
+        let groups = await groupsOf(page);
+
+        while (groups.join("|") !== GROUPS[step]!.join("|") && Date.now() < until) {
+          await page.waitForTimeout(100);
+          groups = await groupsOf(page);
+        }
+
+        expect({ step, groups }).toEqual({ step, groups: GROUPS[step]! });
       }
     } finally {
       await context.close();

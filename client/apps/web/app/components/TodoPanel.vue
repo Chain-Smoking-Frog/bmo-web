@@ -743,7 +743,7 @@ const askedOf = computed(() => {
 
   return asked;
 });
-const sections = computed(() => todoSections(t, board.value, shownView.value).filter((section) => !lent.value || section.items.length > 0));
+const sections = computed(() => todoSections(t, board.value, shownView.value, hasPhrase.value).filter((section) => !lent.value || section.items.length > 0));
 const marked = computed(() => (lent.value ? (props.query?.trim() ?? "") : searched.value));
 
 // Where each row on the screen matched the phrase it was found with, read once as the answer arrives: a wait line is
@@ -785,7 +785,7 @@ const filterIndex = computed(() => todoFilters().indexOf(shownView.value.filter)
 // The titles that stand while the board is still being read, with how many placeholder rows go
 // under each.
 const waitingSections = computed(() =>
-  props.items === undefined ? todoWaitingSections(t, view.value) : [{ key: "waiting", label: null, rows: Math.min(props.items.length, 4) }]
+  props.items === undefined ? todoWaitingSections(t, view.value, hasPhrase.value) : [{ key: "waiting", label: null, rows: Math.min(props.items.length, 4) }]
 );
 const doneTailLine = computed(() =>
   doneTail(t, { shown: board.value.done.length, total: board.value.doneTotal, searching: hasPhrase.value })

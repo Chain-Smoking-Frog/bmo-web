@@ -348,6 +348,14 @@ describe("an item on its way live", () => {
     expect(phases(view({ run: under, runs: [under], line }), item(1203, { close: deploying("c".repeat(40)) }))).toEqual(["deploying"]);
   });
 
+  test("an item in the deploying tab whose commit only waits in the line says being put live, with no place and no line unit", () => {
+    const line: DeployWaiting[] = [{ unitName: "unit-c", unit: "deploy-c.service", commit: "c".repeat(12), since: NOW - 5_000, brings: carried }];
+    const ways = itemWaysLive(view({ line }), item(1203, { close: deploying("c".repeat(40)) }));
+
+    expect(ways).toEqual([{ phase: "deploying", unitName: null, repository: null, commit: "c".repeat(40), place: null }]);
+    expect(itemWayLiveLabel(wording, ways[0]!)).toBe(`${wording("todo.label.deploy_deploying")} · ${"c".repeat(12)}`);
+  });
+
   // An item whose work spans repositories waits on a commit of each, and is live only once every one of them is.
   describe("whose work spans repositories", () => {
     const spanning = (state: "closing" | "awaiting-deploy" | "deploying" = "awaiting-deploy") => ({

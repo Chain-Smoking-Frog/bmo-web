@@ -753,20 +753,21 @@ export interface TodoWaitingSection {
 // Under a condition it is the board that decides which sections stand at all, and that cannot be
 // known before it arrives. Standing every title and taking most of them away again would move the
 // panel under the reader, so one run of placeholders stands unnamed instead.
-export function todoWaitingSections(t: Translate, view: TodoView = DEFAULT_VIEW): TodoWaitingSection[] {
+export function todoWaitingSections(t: Translate, view: TodoView = DEFAULT_VIEW, searching: boolean = false): TodoWaitingSection[] {
   if (conditionCount(view.conditions) > 0) {
     return [{ key: "waiting", label: null, rows: 4 }];
   }
 
   return SECTIONS
-    .filter((section) => holdsFilter(section.key, view.filter))
+    .filter((section) => holdsFilter(section.key, view.filter, searching))
     .map((section) => ({ key: section.key, label: filterLabel(t, section.key), rows: section.waiting }));
 }
 
 export function todoSections(
   t: Translate,
   board: TodoBoard,
-  view: TodoView = DEFAULT_VIEW
+  view: TodoView = DEFAULT_VIEW,
+  searching: boolean = false
 ): TodoSection[] {
   const queue = queueWith(board.queue, reportingOf(board));
   const held: Record<TodoSection["key"], TodoItem[]> = {
@@ -781,7 +782,7 @@ export function todoSections(
   };
 
   const shown = SECTIONS
-    .filter((section) => holdsFilter(section.key, view.filter))
+    .filter((section) => holdsFilter(section.key, view.filter, searching))
     .map((section) => ({ key: section.key, label: filterLabel(t, section.key), empty: t(section.empty), items: held[section.key] }));
 
   // Under a condition an empty section is the ordinary case rather than news — an outstanding note is only ever
@@ -1499,8 +1500,9 @@ function pinned(rows: TodoItem[]): TodoItem[] {
 }
 
 // Which sections a filter leaves standing: every section on the whole-list tab, and the one of its own key on any other.
-function holdsFilter(key: TodoSection["key"], filter: TodoFilter): boolean {
-  return filter === "all" || key === filter;
+// A search is deliberate looking: hiding a row being searched for would make the search lie, so every section stands.
+function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boolean): boolean {
+  return filter === "all" || key === filter || searching;
 }
 
 // The section a row of the queue stands in: the deploying one for a row whose change is being deployed, the running one

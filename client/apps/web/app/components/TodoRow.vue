@@ -236,10 +236,10 @@ const props = defineProps<{
 const SortableHandle = resolveComponent("SortableHandle");
 const RowHandle = () => h(SortableHandle, { index: props.place, "data-drag-handle": props.carried ? "" : undefined });
 
-// Every press is the panel's to act on, which knows the board and the menu.
 // Whether the way live replaces the state chip: the item stands in the awaiting-deploy or the deploying tab.
 const deployStands = computed(() => props.waysLive.length > 0 && (props.item.place.state === "awaiting-deploy" || props.item.place.state === "deploying"));
 
+// Every press is the panel's to act on, which knows the board and the menu.
 const emit = defineEmits<{
   open: [id: number];
   // The item opened at the card its question waiting on the owner is answered on.

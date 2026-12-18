@@ -7167,7 +7167,7 @@ Four bounds keep it from growing forever.
 - **The head is titled TODO**, with the count of open questions beside it in the warning colour while any stand, and the
   buttons at its right end. The count is pressed, and stands every item waiting on his answer in one list: it chooses
   전체 among the tabs and the 질문 condition alone among the conditions (「The state tabs and the filter narrow the groups together」 below), its
-  tooltip saying 답변 대기 항목만 보기. The counts stand on the state tabs rather than in the head: **대기**, **대기열**, **진행 중**,
+  tooltip saying 답변 대기 항목만 보기. The counts stand on the state tabs rather than in the head: **결재**, **대기**, **진행 중**,
   **보류** and **병합됨** each carry a badge of how many lines that state holds, and a tab whose state holds none carries
   no badge. 전체 and 완료 carry none — the first is the sum of the rest and the second only grows.
 - **A line never pushes the panel sideways.** The title gives way and wraps however long it is, and the arrow at the
@@ -7321,7 +7321,7 @@ Four bounds keep it from growing forever.
     (month, day and clock): 요청 the person and room that asked and when the item was filed; 추천 the chat agent's
     latest recommendation, standing only on an item that carries one, in its own colour and with a tooltip saying it
     is not an approval, which a tap opens on a touch screen; 결재 the latest approval, or where none is recorded
-    대기, the item's state in its own words, in the warning colour, for one awaiting it, 결재됨 for an approved
+    결재 대기, in the warning colour, for an item awaiting it (its state alone reads 결재), 결재됨 for an approved
     one, and 결재 없이 열림 for one its labels opened unattended. While the approvals are read the pairs waiting on
     them stand as bars.
   - **The assignment's pairs** are **에이전트**, **저장소**, **모델** and, while the item is unfinished, **우선순위**.
@@ -7848,24 +7848,23 @@ Four bounds keep it from growing forever.
   - **재개 대기** — the word for an item wound down to be resumed later, and **마무리 중** while the run it wound down is
     still ending. bmo-job keeps no wind-down apart from a hold, so no item reads either today: an item held from this
     console, or by its own job, is a plain hold and reads **보류**, and one the owner stopped reads **중지**.
-  - **보류** — items set aside now. **Viewing all, this group stands in its own section under the queue** — held work is
-    read next to the work waiting to start, which is where the reason neither is starting is looked for. Every other tab
-    keeps it out of the way, since not seeing it is what setting one aside is for; the 보류 chip shows it alone, and a
-    search reaches it, which is deliberate looking, so hiding a matched line would have search lie about the table. The chip says why the item was set aside, and
+  - **보류** — items set aside now. **Viewing all, this group stands in its own section after 배포 중**, in the tab order, and under
+    the 보류 tab it stands alone. Every other tab keeps it out of the way, since not seeing it is what setting one aside
+    is for; a search reaches it from any tab, which is deliberate looking, so hiding a matched line would have search lie about the table. The chip says why the item was set aside, and
     the kinds never share a word: **보류** for a plain hold, **중지** for an item the owner stopped mid-run, **실패로 보류**
     for an item the failure count set aside, and none of them is **재개 대기** (above). The opened item stands the kind beside the reason and the time. None of
     them is **멈춤**, which is a work order stopped in the queue and not held. Searching is deliberate looking, so hiding a
     matched line would have search lie about the table. So it is not forgotten: the 보류 tab's badge always says how many
     are held — unseen and gone differ.
-  - **병합됨** — items merged into another unfinished item (bmo-job's `docs/api.md`, 「States and moves」). Like the hold group it is
-    unseen when viewing all, and stands under its own chip and in a search; its tab's badge counts it apart from 보류. A line
+  - **병합됨** — items merged into another unfinished item (bmo-job's `docs/api.md`, 「States and moves」). It stands in its
+    own group on 전체 and under its own tab, and a search reaches it from any tab; its tab's badge counts it apart from 보류. A line
     wears **#N에 병합됨** with a merge mark. The opened item's 진행 tab stands a 병합 card: on a merged item the item it
     went to, on the carrying item the items merged into it with 완료 or 병합됨 each, and every number opens that item —
     one further back than the finished page in hand is read on its own, so the link never lands on nothing. Nothing acts on
     a merged item: the 제어 tab says only which item carries it, and no words are added to it. Once the carrying item is
     finished, the merged ones are finished with it and stand among the 완료 with a **#N에 병합** line.
   - **폐기** — items the owner or a supervisor discarded: finished without being done, so they never stand among the
-    완료. Like the hold group it is unseen when viewing all, and stands under its own chip and in a search, newest first
+    완료. It stands in its own group on 전체 and under its own tab, and a search reaches it from any tab, newest first
     and paged with the finished list. A line wears **폐기** with a blocked mark and, under it, the note the drop was made
     with as **사유: …**, read from the last note written on the item by the time it was dropped; a drop that carried none
     says nothing more.
@@ -7948,7 +7947,7 @@ Four bounds keep it from growing forever.
   the panel's width — standing on the page.
 - **완료 appends as you go down.** Only this group grows endlessly, so it comes twenty at a time. Reaching the list end brings
   the next twenty, and when all came it says how many there were — so no confusion whether the list merely stopped or ended.
-  The front two groups come whole. Those two are the work they hold now so the count is plain, and above all **a queue with a
+  The groups before 완료 come whole. Those are the work they hold now so the count is plain, and above all **a queue with a
   line missing cannot be dragged to order**.
 - Asking the next group, the panel asks not for the next twenty but **whole for as far as skimmed so far**. A list read
   at once always agrees with itself front and back, but piling pages up would skip a line or stand it twice if some
@@ -7960,8 +7959,8 @@ Four bounds keep it from growing forever.
   them, the stopped and checkout lines — and what the item holds without showing it — the instruction, the completion report,
   the unfinished-items and the approval comment. The server reads each line's texts from the same list the panel draws its
   marks from, so the two never disagree about why a line was found, and keeps those texts on the rows a search answers
-  so the panel can mark where it found them; an unsearched list leaves them to the item's own read. And **all three groups are searched** — searching only complete would find nothing when
-  looking for work standing in the queue, and that is a trap. How many were found stands below the box summing the three
+  so the panel can mark where it found them; an unsearched list leaves them to the item's own read. And **every group is searched** — searching only complete would find nothing when
+  looking for work standing in the queue, and that is a trap. How many were found stands below the box summing the
   groups. Found results append the same way, and clearing the search returns to the original list.
 - **A fresh read does not throw away what was skimmed.** When the panel reads again — on bmo-job's notice that an
   item, a queue, a question, a work order or an item's talk moved, and on the catch-up read a reopened stream
@@ -11483,7 +11482,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
 
 - **Every place the console shows a TODO item by its number alone names it in a tooltip:** the
   number and title, then the worker it names and where it stands, in the TODO panel's own words for
-  that (진행 중, 대기열, 보류 and the rest). That covers a run's item in a room's
+  that (진행 중, 대기, 보류 and the rest). That covers a run's item in a room's
   running lines and on an agent's job line, the send waiting on an item's Job for its engine, the machine's memory holders, the
   item a question belongs to, a memory's item, the items a code review filed, a just-raised item's
   link in the TODO panel and an item number linked in a room message's words. A place that already

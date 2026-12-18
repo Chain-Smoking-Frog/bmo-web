@@ -915,7 +915,7 @@
 - why a supervisor's round sent nothing to a room → 사유: `사유: {reason}` on its own line under the line saying it did
   not answer, and 사유를 밝히지 않았습니다 where the round named none. Never 까닭, 이유 없음.
 - the approval pairs in a TODO item's head → 요청, 추천 and 결재, the owner's approval of an item being 결재 (결재됨,
-  and 결재 대기 for one awaiting it, in its state and its pair alike). 추천 stands only where the item carries one, its
+  and 결재 대기 for one awaiting it in its pair; its state alone reads 결재). 추천 stands only where the item carries one, its
   tooltip saying it is not a 결재. Never 승인란, 서명란, 결재 전.
 - set a TODO item aside → 보류, taking the hold back → 보류 해제: 보류, 보류 해제, 보류 사유, 보류 항목. The act and the
   state mark are the same word, and a held item's menu shows 보류 해제 in place of 보류. 보류 is the owner's own
