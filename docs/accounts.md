@@ -1608,7 +1608,7 @@ route's request and answer; this section states what each does.
 - **At each link a kind may hold an entry:** a `value`, none where the link follows what stands above it; a
   `delegation`; and for a kind with rules, its rules. A link holding no value, `inherit` and no rule holds no entry.
 - **The delegation says whether the links below may change the setting:** `allow`, `lock`, or `inherit`, following
-  the link above. The console words them 허용, 잠금 and 위를 따름, the words of the BMO setting permission.
+  the link above. The console words them 허용, 잠금 and 하위 조직은 위를 따름, the words of the BMO setting permission.
   - **A lock binds every link below it, at any depth:** none of them changes the setting, and what they held before
     it was set stays kept and unread, so taking the lock away finds it as it was.
   - **`allow` and `inherit` resolve alike:** neither lifts a lock above it. `allow` says a link means to keep the

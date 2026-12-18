@@ -61,7 +61,7 @@ const changes = useOpenedWith(() => ({ place: draft.place, fields: { ...draft.fi
 const busy = ref(false);
 const failure = ref("");
 
-const placeItems = computed(() => [{ value: FOLLOWS, label: t("org_agents.label.delegation_inherit") }, ...props.places.map((one) => ({ value: one.name, label: placeName(t, one.name) }))]);
+const placeItems = computed(() => [{ value: FOLLOWS, label: t("org_agents.label.choice_inherit") }, ...props.places.map((one) => ({ value: one.name, label: placeName(t, one.name) }))]);
 const fields = computed(() => props.places.find((one) => one.name === draft.place)?.fields ?? []);
 // Whether every setting the place needs is given.
 const complete = computed(() => fields.value.every((field) => !field.required || (draft.fields[field.key] ?? "").trim() !== ""));

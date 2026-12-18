@@ -2717,7 +2717,7 @@ org_agents:
     below: Sub-organizations
     delegation_allow: Allow sub-organizations
     delegation_lock: Lock sub-organizations
-    delegation_inherit: Follow parent
+    delegation_inherit: Sub-organizations follow parent
     company_provided: Provide organization supply to this company
     keys_none: No organization supply keys
     keys_closed: "Organization supply isn't provided, so keys can't be added."

@@ -51,7 +51,7 @@ describe.skipIf(!origin || !touchReady())("the platform's second factor requirem
         await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
 
         const choice = page.locator("[data-require-choice]");
-        const follow = wording("org_agents.label.delegation_inherit");
+        const follow = wording("org_agents.label.choice_inherit");
 
         await choice.waitFor({ timeout: 20_000 });
         expect((await choice.innerText()).trim()).toBe(follow);

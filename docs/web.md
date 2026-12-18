@@ -9865,7 +9865,7 @@ routes, the account service's or the agency's, so who may change the node's link
 it, are the account service's word.
 
 - **The unit is the node chosen in the tree,** the company where none is; the tab chooses none of its own.
-- **Every setting offers what the units below may do with it:** the choice of 위를 따름, 하위 조직 허용 and 하위 조직
+- **Every setting offers what the units below may do with it:** the choice of 하위 조직은 위를 따름, 하위 조직 허용 and 하위 조직
   잠금, on a row 하위 조직 of its own or beside the setting's own control, written on the chain beside the unit's own
   value. Under a lock above, a setting's controls stand disabled with 조직이 정함 · and the locking unit's name under its
   row (「System and organisation」), and a control the reader may not change stands disabled.
@@ -9928,7 +9928,7 @@ it, are the account service's word.
   supplied one off; 공급자 · 모델 선택 (`agency.road-choice`); 내 지침 (`agency.personal-instructions`); and 스킬·MCP
   (`agency.agent-extensions`), which skills and MCP servers their agents use, built-ins among them. Each row holds
   two choices side by side, its own — 위를 따름, 허용 or 막음, a row following above saying under its name 위를 따라 허용 or
-  위를 따라 막음 — and what the units below may do with it, 위를 따름, 하위 조직 허용 or 하위 조직 잠금, both disabled with
+  위를 따라 막음 — and what the units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금, both disabled with
   조직이 정함 · and the locking unit's name under a lock above. Nothing set anywhere allows them all.
 - **조직 저장소** is whether the unit's people add and change the repositories it owns, whose people's agents alone
   work on them (the agency's `docs/repositories.md`, 「An organisation's repository」). The rows themselves are a list
@@ -10253,7 +10253,7 @@ through routes of the same set naming the platform in the unit's place, the admi
     each a choice of 위를 따름 — 기본값을 따름 at the platform —, 허용 and 막음;
   - 공유 대상 (`personal-apps.share-scope`): a choice of 위를 따름 or 기본값을 따름, 팀, 팀과 상위 조직장 and 회사 전체, each
     naming whom an app may be shared with, the widest last;
-  - beside each, what the links below may do with it, 위를 따름, 하위 조직 허용 or 하위 조직 잠금; under it 조직이 정함 · and
+  - beside each, what the links below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금; under it 조직이 정함 · and
     the locking unit's name where a lock above holds it, else what following comes to, 위를 따라 허용 or 막음;
   - 네트워크 사용 요청 and 비밀 사용 요청 stay off until the platform opens them for a company, by a rule naming it at the
     platform's link: on a company's row the administrator finds a switch, `이 회사에 {setting} 제공`, before the choice.
@@ -10282,7 +10282,7 @@ through routes of the same set naming the platform in the unit's place, the admi
   every setting the place needs is given, and writes the value through bmo-artifact, which judges it and writes it
   on the chain in the reader's name; a refusal is said under the form. 변경 stands disabled where the reader may not
   write the unit's link now.
-- **하위 조직** is what the units below may do with it, 위를 따름, 하위 조직 허용 or 하위 조직 잠금, saved as it is chosen on the
+- **하위 조직** is what the units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금, saved as it is chosen on the
   delegation chain; under a lock above both stand disabled with 조직이 정함 · and the locking unit's name.
 - **A saved place reaches the documents filed after it;** a document already filed stays where it was kept.
 
@@ -10315,7 +10315,7 @@ through routes of the same set naming the platform in the unit's place, the admi
 - **Every change goes through bmo-mail,** which writes the node's list of servers on the delegation chain in the
   reader's name, so who may change it and a lock above are the account service's word: 수정, 삭제 and 서버 추가 stand
   disabled where the reader may not write the node's link now.
-- **하위 조직** is what the units below may do with it, 위를 따름, 하위 조직 허용 or 하위 조직 잠금, saved as it is chosen on the
+- **하위 조직** is what the units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금, saved as it is chosen on the
   delegation chain: a unit that locks it holds its servers for everyone under it, and the servers the units below
   hold are offered to nobody while the lock stands. Under a lock above both stand disabled with 조직이 정함 · and the
   locking unit's name, 전역 설정으로 정함 where the platform holds it.
@@ -10455,7 +10455,7 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
   layers a reading takes」). Each row's switch says whether the layer stands read there and turns it off at the node,
   or on again to follow above; both narrow down the chain, so a layer a link above turns off stands off and disabled,
   its line naming who turned it off as a lock is named (「System and organisation」), and nothing set reads both. Its select is
-  what the units below may do with it, 위를 따름, 하위 조직 허용 or 하위 조직 잠금; under a lock above both stand disabled,
+  what the units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금; under a lock above both stand disabled,
   the line naming who holds the lock. Each choice is written on the
   chain as the reader and the group read again, through `GET` and `PUT /api/organization/units/{unit}/brain-layers`,
   `layer` `global` or `organisation` with `value`, false or null, and `delegation`; the group stands only where the
@@ -10566,7 +10566,7 @@ secret value stands on it.
 - **조직 공급** is whether the people under the unit may run on their organisation's own supply (`docs/accounts.md`,
   「Organisation supply」), for the unit's heads and the administrator: one row, 조직 공급, its switch saying whether it
   stands open there and closing it at the unit, or opening it again to follow above, beside its select of what the
-  units below may do with it, 위를 따름, 하위 조직 허용 or 하위 조직 잠금; where the platform has not opened it the row says
+  units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금; where the platform has not opened it the row says
   제공되지 않음 and its switch stands disabled, and under a lock above both stand disabled with 조직이 정함 · and the
   locking unit's name. A unit only closes it: opening it where the links above close it is theirs. For the
   administrator on a company, a first row, 이 회사에 조직 공급 제공, opens organisation supply to the company or closes it

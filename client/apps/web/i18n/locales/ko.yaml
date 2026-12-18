@@ -2734,7 +2734,7 @@ org_agents:
     below: 하위 조직
     delegation_allow: 하위 조직 허용
     delegation_lock: 하위 조직 잠금
-    delegation_inherit: 위를 따름
+    delegation_inherit: 하위 조직은 위를 따름
     company_provided: 이 회사에 조직 공급 제공
     keys_none: 조직 공급 키 없음
     keys_closed: 조직 공급이 제공되지 않아 키를 추가할 수 없습니다.

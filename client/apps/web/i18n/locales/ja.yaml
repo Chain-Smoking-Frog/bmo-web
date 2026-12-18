@@ -2729,7 +2729,7 @@ org_agents:
     below: 下位組織
     delegation_allow: 下位組織に許可
     delegation_lock: 下位組織をロック
-    delegation_inherit: 上位に従う
+    delegation_inherit: 下位組織は上位に従う
     company_provided: この会社に組織供給を提供
     keys_none: 組織の供給キーなし
     keys_closed: 組織供給が提供されていないため、キーを追加できません。

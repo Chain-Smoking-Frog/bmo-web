@@ -2729,7 +2729,7 @@ org_agents:
     below: 下级组织
     delegation_allow: 允许下级组织
     delegation_lock: 锁定下级组织
-    delegation_inherit: 沿用上级
+    delegation_inherit: 下级组织沿用上级
     company_provided: 向此公司提供组织供给
     keys_none: 无组织供给密钥
     keys_closed: 未提供组织供给，无法添加密钥。

@@ -170,7 +170,7 @@ describe.skipIf(!origin || !touchReady())("where a company's documents are kept"
 
       // Following above again stands the local place once more.
       await group.locator("[data-storage-change]").click();
-      await choosePlace(page, wording("org_agents.label.delegation_inherit"));
+      await choosePlace(page, wording("org_agents.label.choice_inherit"));
       await page.getByRole("dialog").locator("[data-storage-save]").click();
       await group.locator("[data-storage-place]").getByText(wording("org_storage.label.follows", { place: wording("org_storage.label.place_local") }), { exact: true }).waitFor({ timeout: 15_000 });
       expect(await group.locator("[data-storage-field]").count()).toBe(0);

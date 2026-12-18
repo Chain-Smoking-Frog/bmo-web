@@ -472,7 +472,7 @@
 - a unit's own supply, which its people's runs may take → 조직 공급 (a unit's own keys, its 조직 공급 키); organisation
   supply the platform has not opened → 제공되지 않음, the administrator's opening of it → 이 회사에 조직 공급 제공; the
   monthly cap on organisation credits → 월 상한; the platform's record of credit movements →
-  장부. What the units below may do with a setting → 하위 조직, its choice 위를 따름, 하위 조직 허용 or 하위 조직 잠금,
+  장부. What the units below may do with a setting → 하위 조직, its choice 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금,
   the delegation chain's own words; the platform's own choice of no word → 기본값을 따름. Never 소스, 차단.
 - which providers and which of their models a unit's people may use → 모델 제공, each provider's row under its own
   label; the models a unit holds back from its people → 제외한 모델, none 없음, one a link above holds back standing
