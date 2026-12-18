@@ -101,6 +101,12 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "POST", path: /^\/api\/organization\/units\/\d+\/supply\/keys$/, scope: "user" },
   { method: "PATCH", path: /^\/api\/organization\/units\/\d+\/supply\/keys\/[^/]+$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/organization\/units\/\d+\/supply\/keys\/[^/]+$/, scope: "user" },
+  // The personal-account rule and the monthly credit allowance at a unit, each read from the chain on its own: every
+  // signed-in login asks, and the account service decides who writes the unit's link, a reader it refuses seeing no
+  // group (docs/web.md, 「System and organisation」, the supply tab; docs/accounts.md, 「The personal-account rule」 and
+  // 「How an order is resolved」).
+  { method: "GET", path: /^\/api\/organization\/units\/\d+\/supply\/(?:accounts|allowance)$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/organization\/units\/\d+\/supply\/(?:accounts|allowance)$/, scope: "user" },
   // Where a unit's documents are kept: every signed-in login asks, and the account service decides who writes the
   // unit's link of the delegation chain, bmo-artifact judging the value (docs/web.md, 「System and organisation」, the storage tab).
   { method: "GET", path: /^\/api\/organization\/storage$/, scope: "user" },
