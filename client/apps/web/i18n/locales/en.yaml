@@ -1751,8 +1751,6 @@ todo:
     release_hold_effect: "This deploy ends without applying anything, and the commits keep waiting.\nIt's waiting because applying now could make running Jobs fail on restart, using a deleted schema with the old code.\nOnce released, new Jobs start, and the deploy proceeds again when no Job is running."
     resolved_by_lines: "Resolved by completing {lines}"
     review_no_body: Nothing was written.
-    search_found: "Found {n}."
-    search_none: No items found.
     section_done_empty: No completed items
     section_held_empty: No items on hold
     section_merged_empty: No merged items
@@ -4724,10 +4722,8 @@ documents:
     writer_deploy: Deploy
     writer_person: Person
   status:
-    documents_found: "{n} documents"
     list_loading: Loading list…
     loading: Loading document…
-    no_documents_found: No documents found
     no_places_found: No matches found
     no_talk: No conversation
     no_toc: No table of contents

@@ -20,10 +20,10 @@
                screen so the count changing never moves it. -->
           <div class="flex shrink-0 flex-col gap-2 border-b border-default p-4" data-roster-head>
             <div class="flex min-w-0 items-center gap-2">
-              <!-- The search shares the head's row with the count and the filters; where the row leaves it
+              <!-- The search shares the head's row with the filters; where the row leaves it
                    less than a box needs it stands as the layer's search button, which drops the field at a
-                   comfortable width. -->
-              <div ref="searchPlace" class="flex min-w-0 flex-1">
+                   comfortable width, with the count beside it. -->
+              <div ref="searchPlace" class="flex min-w-0 flex-1 items-center gap-1">
                 <SearchButton
                   v-if="searchFolded"
                   v-model="words"
@@ -40,9 +40,13 @@
                   :loading="typing"
                   class="w-full"
                   data-roster-search
-                />
+                >
+                  <template v-if="total !== null" #trailing>
+                    <span class="text-sm text-muted tabular-nums" role="status" :aria-label="$t('roster.aria.count', { count: countText(total) })" data-roster-count>{{ countText(total) }}</span>
+                  </template>
+                </UInput>
+                <span v-if="searchFolded && total !== null" class="text-sm text-muted tabular-nums" role="status" :aria-label="$t('roster.aria.count', { count: countText(total) })" data-roster-count>{{ countText(total) }}</span>
               </div>
-              <UBadge v-if="total !== null" v-bind="COUNT_BADGE" color="neutral" class="shrink-0" :label="countText(total)" :aria-label="$t('roster.aria.count', { count: countText(total) })" data-roster-count />
               <UButton v-if="narrow" color="neutral" variant="outline" icon="i-material-symbols-filter-list" :label="$t('roster.action.filter')" class="shrink-0" data-roster-filter-open @click="filtersOpen = true">
                 <template v-if="filtersSet > 0" #trailing>
                   <UBadge v-bind="COUNT_BADGE" color="neutral" :label="countText(filtersSet)" />

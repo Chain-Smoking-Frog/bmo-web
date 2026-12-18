@@ -151,7 +151,6 @@
     </div>
 
     <TodoSearchBox v-if="!props.inTab" :reading="pending" :tally="searchTallyLine" @search="onSearch" />
-    <p v-else-if="searchTallyLine !== null" class="border-b border-default px-4 py-1 text-sm text-muted">{{ searchTallyLine }}</p>
 
     <!-- What is shown and in what order; both are kept in this browser. -->
     <div :class="['flex h-10 shrink-0 items-center gap-1 px-3', TAB_ROW_LINE]">
@@ -793,7 +792,7 @@ const doneTailLine = computed(() =>
 );
 // How many rows the search and the conditions found, once the answer stands.
 const searchTallyLine = computed(() =>
-  (hasPhrase.value || conditionsSet.value > 0) && loaded.value && !pending.value ? searchTally(t, board.value) : null
+  (hasPhrase.value || conditionsSet.value > 0) && loaded.value && !pending.value ? searchTally(board.value) : null
 );
 const queueRows = computed(() => sections.value.find((section) => section.key === "queue")?.items ?? []);
 const summary = computed(() => todoSummary(t, board.value));

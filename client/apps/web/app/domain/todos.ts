@@ -1632,8 +1632,6 @@ export function todoSearchFields(
   ];
 }
 
-export function searchTally(t: Translate, board: TodoBoard): string {
-  const total = board.queue.length + board.pending.length + board.held.length + board.merged.length + board.droppedTotal + board.doneTotal;
-
-  return total === 0 ? t("todo.message.search_none") : t("todo.message.search_found", { n: total });
+export function searchTally(board: TodoBoard): number {
+  return board.queue.length + board.pending.length + board.held.length + board.merged.length + board.droppedTotal + board.doneTotal;
 }

@@ -1755,8 +1755,6 @@ todo:
       解除后新 Job 将启动，部署会在没有运行中的 Job 时重新进行。'
     resolved_by_lines: "因 {lines} 完成而解决"
     review_no_body: 未填写内容。
-    search_found: "找到 {n} 项。"
-    search_none: 未找到条目。
     section_done_empty: 无已完成条目
     section_held_empty: 无暂缓条目
     section_merged_empty: 无已合并条目
@@ -4742,10 +4740,8 @@ documents:
     writer_deploy: 部署
     writer_person: 人员
   status:
-    documents_found: "{n} 个文档"
     list_loading: 正在加载列表…
     loading: 正在加载文档…
-    no_documents_found: 未找到文档
     no_places_found: 未找到位置
     no_talk: 暂无对话
     no_toc: 无目录

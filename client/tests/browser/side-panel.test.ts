@@ -275,6 +275,13 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
           await page.keyboard.type("search-words");
           expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).value)).toBe("search-words");
 
+          // What the words found stands beside the button, none of the harness's empty board.
+          await page.waitForFunction(() => {
+            const row = [...document.querySelectorAll("[data-search-row]")].find((r) => (r as HTMLElement).offsetParent !== null);
+
+            return row?.querySelector("[data-todo-search-count]")?.textContent?.trim() === "0";
+          }, null, { timeout: 20_000 });
+
           // The field is closed again and let go, so the panel's drawer is the only layer left standing.
           await page.keyboard.press("Escape");
           await page.waitForFunction((name: string) => document.querySelector(`input[aria-label="${name}"]`) === null, searchName, { timeout: 20_000 });

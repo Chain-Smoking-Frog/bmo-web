@@ -25,6 +25,7 @@ const WAIT_LINE = '<TodoWaitLine v-if="item.waiting !== null"';
 // A row is a part of its own inside the panel's list, in the kit's item row, so what it draws is read off its own file.
 const rowSource = await Bun.file(new URL("../../../apps/web/app/components/TodoRow.vue", import.meta.url)).text();
 const rowTemplate = rowSource.slice(0, rowSource.indexOf("<script"));
+const searchBox = await Bun.file(new URL("../../../apps/web/app/components/TodoSearchBox.vue", import.meta.url)).text();
 
 // Every expression a template binds, attribute or interpolation.
 function bindingsOf(drawn: string): string[] {
@@ -150,6 +151,15 @@ describe("a row of the list", () => {
     expect(template).toContain('<TodoSearchBox v-if="!props.inTab" :reading="pending" :tally="searchTallyLine" @search="onSearch" />');
     expect(template).toContain('<TodoSearchBox v-if="props.inTab" inline :reading="pending" :tally="searchTallyLine" @search="onSearch" />');
     expect(bindingsOf(template).filter((binding) => /\bsearch\b/.test(binding))).toEqual([]);
+  });
+
+  test("says what a search found inside the search box alone, never as a line of its own", () => {
+    expect(template).not.toContain("{{ searchTallyLine }}");
+  });
+
+  test("keeps what a search found beside the button its search folds to", () => {
+    expect(searchBox.match(/data-todo-search-count/g)).toHaveLength(2);
+    expect(searchBox).toContain('<span v-if="inline && folded && tally !== null"');
   });
 });
 

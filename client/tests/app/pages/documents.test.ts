@@ -71,6 +71,11 @@ describe("the page", () => {
     expect(tree).toContain('v-if="folded"');
   });
 
+  test("says how many documents matched in the box, and beside the button where the search is folded", () => {
+    expect(tree.match(/data-document-found/g)).toHaveLength(2);
+    expect(tree).toContain(`<span v-if="folded && matches !== null && searchFailure === ''"`);
+  });
+
   test("does not offer the split on a narrow screen", () => {
     expect(page).toContain('narrow.value && chosenView.value === "split" ? "rendered"');
     expect(pane).toContain('!props.narrow || one.value !== "split"');

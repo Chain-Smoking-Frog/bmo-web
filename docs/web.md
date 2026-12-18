@@ -3206,8 +3206,10 @@ archive and this week's tokens remain. That is all that can actually be known th
   the agency does not serve yet, and holding nothing (`docs/documents-viewer.md`, 「The roots kept by other
   units」).
   With no checkout named, the list holds those unread roots alone and no document opens. The search box above the list searches document name, title and body
-  text. While searching, the tree unfolds only the matched documents and their ancestors, and if matched in
-  the body the line's context stands in one line. Pressing a matched line opens the document at that line.
+  text. How many documents matched stands inside the search box at its right end, before the clear button, and
+  where none matched it says 0: no line of its own says it. Where the search is folded to a button the figure
+  stands beside the button. While searching, the tree unfolds only the matched
+  documents and their ancestors, and if matched in the body the line's context stands in one line. Pressing a matched line opens the document at that line.
   The search box takes the section's padding; the tree and the found lines below it reach the section's
   edges, scroll on their own, and line their rows up with the search box's text. A name the list's width cuts
   short stands whole in a tooltip, and only one actually cut (「Tooltips」); since a tap opens the document, a
@@ -7918,8 +7920,8 @@ Four bounds keep it from growing forever.
   a time, so narrowing only the page on screen would leave it thin; the page, its total and the unfinished groups all
   answer to the same conditions. A 미결 is not on bmo-job's lines, so under the 미결 condition the board reads
   the reports of every finished item, kept a minute as the page's are, and narrows by them. The room a request came
-  from is not on bmo-job's lines, so the room condition offers none to pick. Under a condition a group left empty does not stand, and the line under the search says how many
-  matched. The lists a condition is picked from are read from the whole table and never narrowed, so a condition that
+  from is not on bmo-job's lines, so the room condition offers none to pick. Under a condition a group left empty does not stand, and the search box says how many
+  matched, a figure at its right end before the clear button, or beside the button the search folds to, 0 where none did. The lists a condition is picked from are read from the whole table and never narrowed, so a condition that
   empties the panel can still be changed.
 - **The tab badges count the whole table.** They are
   counted apart from whatever a search or a condition left on screen — a badge says how that state stands. 대기열 and 진행 중 split the queue between them, a line held while its run
@@ -9426,7 +9428,8 @@ account's rooms or agents (「Access」).
   `user=` the person, and `pane=` the person's tab open (below), so a shared link opens the same view. Choosing a
   person is a step of the history; the words
   and the filters replace the address as they change. The list is not built again when a person opens or closes.
-- **The list's head** holds the search box, the filters and how many people match, a neutral count badge.
+- **The list's head** holds the search box, the filters and how many people match, a figure at the search box's
+  right end, or beside the button the search folds to.
   - **The search** is asked of the account service as typing stops, never worked through in the tab: it matches
     the name, the login, the unit, the title, the rank, the role, the duty and, for the administrator, the contact
     details. What a row shows
@@ -9438,7 +9441,7 @@ account's rooms or agents (「Access」).
   - **The filters:** 종류, 전체 or a kind of the organisation, standing only where it keeps any; 역할, 전체, 조직장 or
     구성원; and 상태, 전체, 활성, 기기 연결 대기 or 탈퇴. A person counted under the unit chosen or the 종류 through a
     post stands in the list as well, marked. On a narrow
-    screen the search box stands alone in the head with how many people match and then, at the head's right end, one
+    screen the search box stands in the head with how many people match inside it and then, at the head's right end, one
     필터 button, so the count changing never moves it, carrying how many filters are set,
     which opens the three in a bottom drawer; what is
     chosen there is set as the drawer closes, however it closes, so the back gesture that closes it keeps the choice.

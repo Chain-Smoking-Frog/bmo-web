@@ -1494,18 +1494,18 @@ describe("the line under the finished list", () => {
 
 describe("what a search found", () => {
   test("counts every list, since a search reaches the whole table and not the finished alone", () => {
-    expect(searchTally(wording, { queue: [item(1)], pending: [item(2)], held: [], merged: [],
-    done: [item(3)], doneTotal: 12, dropped: [], droppedTotal: 0, choices: CHOICES, standing: NO_STANDING, paused: false, deployHold: null })).toBe(wording("todo.message.search_found", { n: "14" }));
+    expect(searchTally({ queue: [item(1)], pending: [item(2)], held: [], merged: [],
+    done: [item(3)], doneTotal: 12, dropped: [], droppedTotal: 0, choices: CHOICES, standing: NO_STANDING, paused: false, deployHold: null })).toBe(14);
   });
 
-  test("says so once where nothing anywhere matched", () => {
-    expect(searchTally(wording, { queue: [], pending: [], held: [], merged: [],
-    done: [], doneTotal: 0, dropped: [], droppedTotal: 0, choices: CHOICES, standing: NO_STANDING, paused: false, deployHold: null })).toBe(wording("todo.message.search_none"));
+  test("is zero where nothing anywhere matched", () => {
+    expect(searchTally({ queue: [], pending: [], held: [], merged: [],
+    done: [], doneTotal: 0, dropped: [], droppedTotal: 0, choices: CHOICES, standing: NO_STANDING, paused: false, deployHold: null })).toBe(0);
   });
 
   test("counts the ones behind the page rather than the ones on the screen", () => {
-    expect(searchTally(wording, { queue: [], pending: [], held: [], merged: [],
-    done: [item(3)], doneTotal: 40, dropped: [], droppedTotal: 0, choices: CHOICES, standing: NO_STANDING, paused: false, deployHold: null })).toBe(wording("todo.message.search_found", { n: "40" }));
+    expect(searchTally({ queue: [], pending: [], held: [], merged: [],
+    done: [item(3)], doneTotal: 40, dropped: [], droppedTotal: 0, choices: CHOICES, standing: NO_STANDING, paused: false, deployHold: null })).toBe(40);
   });
 });
 
@@ -1550,7 +1550,7 @@ describe("an item set aside", () => {
   });
 
   test("is counted in what a search found, since a search reaches it", () => {
-    expect(searchTally(wording, board)).toBe(wording("todo.message.search_found", { n: "3" }));
+    expect(searchTally(board)).toBe(3);
   });
 });
 
@@ -1597,7 +1597,7 @@ describe("an item merged into another", () => {
 
   test("is counted apart from what is set aside, in the header and in a search", () => {
     expect(todoSummary(wording, board)).toBe([wording("todo.label.summary_queue", { n: "1" }), wording("todo.label.summary_merged", { n: "1" })].join(" · "));
-    expect(searchTally(wording, board)).toBe(wording("todo.message.search_found", { n: "2" }));
+    expect(searchTally(board)).toBe(2);
   });
 });
 

@@ -1755,8 +1755,6 @@ todo:
       解除すると新しい Job が開始され、デプロイは実行中の Job がないときに再開します。'
     resolved_by_lines: "{lines} の完了で解消"
     review_no_body: 内容が記述されていません。
-    search_found: "{n} 件見つかりました。"
-    search_none: 該当する項目はありません。
     section_done_empty: 完了した項目なし
     section_held_empty: 保留した項目なし
     section_merged_empty: 統合された項目なし
@@ -4742,10 +4740,8 @@ documents:
     writer_deploy: デプロイ
     writer_person: 人
   status:
-    documents_found: "文書 {n}件"
     list_loading: 一覧を読み込み中…
     loading: 文書を読み込み中…
-    no_documents_found: 該当する文書なし
     no_places_found: 該当箇所なし
     no_talk: 会話なし
     no_toc: 目次なし

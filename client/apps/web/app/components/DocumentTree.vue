@@ -7,8 +7,8 @@
          rows up with the search's text by its own padding. -->
     <div class="flex shrink-0 flex-col gap-2 p-3">
     <!-- The panel can be dragged narrower than a box needs; where it is, the search stands as the
-         layer's search button, which drops the field at a comfortable width. -->
-    <div ref="searchPlace">
+         layer's search button, which drops the field at a comfortable width, the found count beside it. -->
+    <div ref="searchPlace" class="flex min-w-0 items-center gap-1">
       <SearchButton
         v-if="folded"
         v-model="query"
@@ -28,18 +28,16 @@
         :ui="{ trailing: 'pe-1' }"
       >
         <template v-if="query !== ''" #trailing>
+          <span v-if="matches !== null && searchFailure === ''" class="text-sm text-muted tabular-nums" data-document-found>{{ countText(matchedDocuments) }}</span>
           <UTooltip :text="$t('common.action.clear_search')">
             <UButton size="sm" color="neutral" variant="link" icon="i-material-symbols-close" :aria-label="$t('common.action.clear_search')" @click="query = ''" />
           </UTooltip>
         </template>
       </UInput>
+      <span v-if="folded && matches !== null && searchFailure === ''" class="text-sm text-muted tabular-nums" data-document-found>{{ countText(matchedDocuments) }}</span>
     </div>
 
     <p v-if="searchFailure !== ''" class="text-sm text-error" role="alert">{{ searchFailure }}</p>
-    <EmptyState v-else-if="matches !== null && tree.length === 0" role="status" :text="$t('documents.status.no_documents_found')" />
-    <p v-else-if="matches !== null" class="text-sm tabular-nums text-muted" role="status">
-      {{ $t("documents.status.documents_found", { n: countText(matchedDocuments) }) }}
-    </p>
     </div>
 
     <UTree
