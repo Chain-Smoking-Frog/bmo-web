@@ -21,6 +21,7 @@ const TAB = "/organization?company=platform&tab=providers";
 // head (docs/web.md, 「System and organisation」).
 const PROVIDER_ADD = '[data-organization-section="providers"] [data-section-add]';
 const ADDRESS = "https://engine.example/v1/chat/completions";
+const ADDRESS_LABELS = ["agents.label.address_node", "agents.label.address_url", "agents.label.address_most_runs"] as const;
 
 let browser: Browser | null = null;
 let cookie = "";
@@ -93,6 +94,9 @@ describe.skipIf(!origin)("a custom provider", () => {
 
       await dialog.getByRole("textbox", { name: wording("common.label.name"), exact: true }).fill("engine-b");
       await dialog.getByRole("textbox", { name: wording("agents.label.display_name") }).fill("Engine B");
+      // The address row names each of its fields over it, so a filled field still says what it is.
+      for (const key of ADDRESS_LABELS) await expect(dialog.getByText(wording(key), { exact: true }).isVisible()).resolves.toBe(true);
+
       await dialog.getByLabel(wording("agents.label.provider_node", { number: 1 })).fill("lab");
       await dialog.getByLabel(wording("agents.label.provider_url", { number: 1 }), { exact: true }).fill(ADDRESS);
       await dialog.getByLabel(wording("agents.label.most_runs_of", { number: 1 })).fill("3");
@@ -121,7 +125,10 @@ describe.skipIf(!origin)("a custom provider", () => {
 
       await row.locator("[data-row-settings]").click();
       await settings.waitFor({ timeout: 10_000 });
-      expect(text(await settings.locator("[data-provider-address]").innerText())).toBe(`lab ${ADDRESS} ${wording("agents.status.most_runs", { count: 3 })}`);
+      const pair = settings.locator("[data-provider-address]");
+
+      await expect(pair.locator("dt").allInnerTexts()).resolves.toEqual(ADDRESS_LABELS.map((key) => wording(key)));
+      await expect(pair.locator("dd").allInnerTexts()).resolves.toEqual(["lab", ADDRESS, "3"]);
 
       // The most emptied alone is no limit.
       await settings.locator("[data-provider-edit]").click();
@@ -237,7 +244,21 @@ describe.skipIf(!origin)("a custom provider", () => {
     try {
       await open(page, TAB, '[data-provider="deepseek"]');
       await page.locator(PROVIDER_ADD).click();
-      await page.getByRole("dialog").getByLabel(wording("agents.label.most_runs_of", { number: 1 })).waitFor();
+
+      const dialog = page.getByRole("dialog");
+
+      await dialog.getByLabel(wording("agents.label.most_runs_of", { number: 1 })).waitFor();
+      // Where the row wraps, a later row names its fields too.
+      await dialog.getByRole("button", { name: wording("agents.action.provider_address_add") }).click();
+
+      const second = dialog.locator("[data-provider-address]").nth(1);
+
+      for (const key of ADDRESS_LABELS) {
+        const box = await second.getByText(wording(key), { exact: true }).boundingBox();
+
+        expect(box !== null && box.width > 8 && box.height > 8).toBe(true);
+      }
+
       expect(await boxesInside(page)).toBe(true);
     } finally {
       await page.context().close();

@@ -22,11 +22,14 @@
 
       <div v-if="!props.provider.builtIn" class="flex min-w-0 flex-col gap-2" data-provider-custom>
         <span class="text-sm font-medium text-highlighted">{{ $t("agents.label.provider_addresses") }}</span>
-        <span v-for="address in props.provider.addresses ?? []" :key="address.node" class="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm text-muted" data-provider-address>
-          <span class="font-mono text-toned">{{ address.node }}</span>
-          <span class="min-w-0 break-all font-mono">{{ address.url }}</span>
-          <span class="whitespace-nowrap">{{ mostRunsText($t, address.mostRuns) }}</span>
-        </span>
+        <dl v-for="address in props.provider.addresses ?? []" :key="address.node" class="pair-list gap-x-4 gap-y-1 text-sm" data-provider-address>
+          <dt class="text-muted">{{ $t("agents.label.address_node") }}</dt>
+          <dd class="min-w-0 break-words font-mono text-toned">{{ address.node }}</dd>
+          <dt class="text-muted">{{ $t("agents.label.address_url") }}</dt>
+          <dd class="min-w-0 break-all font-mono">{{ address.url }}</dd>
+          <dt class="text-muted">{{ $t("agents.label.address_most_runs") }}</dt>
+          <dd class="min-w-0">{{ mostRunsValue($t, address.mostRuns) }}</dd>
+        </dl>
         <span class="text-sm text-muted" data-provider-models>{{ props.modelsLine }}</span>
         <div class="flex justify-end">
           <UButton color="neutral" variant="outline" icon="i-material-symbols-edit-outline" :label="$t('common.action.edit')" data-provider-edit @click="emit('edit')" />
@@ -38,7 +41,7 @@
 
 <script setup lang="ts">
 import { secretNameIsPlain } from "#shared/secrets";
-import { mostRunsText } from "~/domain/provider-forms";
+import { mostRunsValue } from "~/domain/provider-forms";
 
 import type { ProviderFormView, ProviderView } from "#shared/axes";
 

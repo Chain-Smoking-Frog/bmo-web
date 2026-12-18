@@ -3328,6 +3328,9 @@ agents:
     provider_node: "地址 {number} 的节点名称"
     provider_url: "地址 {number}"
     most_runs_of: "地址 {number} 的并发请求"
+    address_node: "节点名称"
+    address_url: "URL"
+    address_most_runs: "并发请求"
     provider_models: "模型"
     road_new: "新路径"
     road_in_use: "正在使用"
@@ -3718,8 +3721,6 @@ agents:
     workspace_hint: "组织密钥不属于任何工作区，因此每个请求都要指定工作区。在工作区内创建的密钥请选择默认。"
   placeholder:
     provider_name: "my-engine"
-    provider_node: "节点名称"
-    most_runs: "并发请求"
     sign_in_code: 粘贴代码
     account_name: claude-01
     account_name_auto: 留空则自动命名
@@ -3735,6 +3736,7 @@ agents:
     provider_no_models: "未选择模型"
     most_runs: "并发请求 {count}"
     most_runs_none: "并发请求不限"
+    most_runs_limitless: "不限"
     sleep_loading: "正在读取睡眠设置"
     call_running: 运行中
     chat_documents_loading: 正在加载系统提示词…

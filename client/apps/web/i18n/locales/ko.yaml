@@ -3331,6 +3331,9 @@ agents:
     provider_node: "{number}번 주소의 노드 이름"
     provider_url: "{number}번 주소"
     most_runs_of: "{number}번 주소의 동시 요청"
+    address_node: "노드 이름"
+    address_url: "URL"
+    address_most_runs: "동시 요청"
     provider_models: "모델"
     road_new: "새 경로"
     road_in_use: "지금 사용 중"
@@ -3719,8 +3722,6 @@ agents:
     workspace_hint: "조직 키는 어느 워크스페이스에도 묶이지 않아서 요청마다 워크스페이스를 정해야 합니다. 워크스페이스 안에서 만든 키라면 기본 워크스페이스를 고르세요."
   placeholder:
     provider_name: "my-engine"
-    provider_node: "노드 이름"
-    most_runs: "동시 요청"
     sign_in_code: 코드 붙여 넣기
     account_name: claude-01
     account_name_auto: 비워 두면 이름을 자동으로 정합니다
@@ -3736,6 +3737,7 @@ agents:
     provider_no_models: "고른 모델 없음"
     most_runs: "동시 요청 {count}"
     most_runs_none: "동시 요청 제한 없음"
+    most_runs_limitless: "제한 없음"
     sleep_loading: "수면 설정을 읽는 중"
     call_running: 실행 중
     chat_documents_loading: 시스템 프롬프트 불러오는 중…

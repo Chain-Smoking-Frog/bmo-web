@@ -3314,6 +3314,9 @@ agents:
     provider_node: "Node label of address {number}"
     provider_url: "Address {number}"
     most_runs_of: "Most requests at once at address {number}"
+    address_node: "Node label"
+    address_url: "URL"
+    address_most_runs: "Requests at once"
     provider_models: "Models"
     road_new: "New road"
     road_in_use: "In use"
@@ -3702,8 +3705,6 @@ agents:
     workspace_hint: "An organisation's key belongs to no one workspace, so every request names one. For a key made inside a workspace, choose the default."
   placeholder:
     provider_name: "my-engine"
-    provider_node: "Node label"
-    most_runs: "At once"
     sign_in_code: Paste code
     account_name: claude-01
     account_name_auto: Leave empty to have a name given
@@ -3719,6 +3720,7 @@ agents:
     provider_no_models: "No models listed"
     most_runs: "{count} at once"
     most_runs_none: "No limit at once"
+    most_runs_limitless: "No limit"
     sleep_loading: "Reading the sleep setting"
     call_running: Running
     chat_documents_loading: Loading system prompt…

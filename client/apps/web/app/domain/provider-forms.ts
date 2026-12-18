@@ -118,6 +118,11 @@ export function mostRunsText(t: (key: string, values?: Record<string, unknown>) 
   return mostRuns === null ? t("agents.status.most_runs_none") : t("agents.status.most_runs", { count: mostRuns });
 }
 
+/** An address's most as the value of its labelled pair: its number alone, or the word for none. */
+export function mostRunsValue(t: (key: string, values?: Record<string, unknown>) => string, mostRuns: number | null): string {
+  return mostRuns === null ? t("agents.status.most_runs_limitless") : String(mostRuns);
+}
+
 /** The addresses the custom providers listing a registration lay on it, each under the node label the agency lays it
  * at: the provider's name and the address's own label joined by a hyphen (the agency's `docs/providers.md`, 「A custom
  * provider's addresses on its models」). A provider switched off lays none. */

@@ -10833,8 +10833,8 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   order passes it over; its row stands dimmed. Turning off the last one on is refused by the agency, its sentence said
   in a notice. No key the agency holds is read here: the table says only whether each provider's key file stands, and the key is
   typed in the provider's settings (above).
-- **A custom provider is the owner's own, and the tab holds its form.** Its settings carry each of its addresses by its
-  node label, its address and 동시 요청 with its most requests at once, or 동시 요청 제한 없음, and the line naming the
+- **A custom provider is the owner's own, and the tab holds its form.** Its settings carry each of its addresses as a name
+  and value list of 노드 이름, URL and 동시 요청, the last its most requests at once or 제한 없음, and the line naming the
   models it lists by their labels, with 편집, which opens its form; it stands no figures of its own, since its runs go
   out on the registry's road and the figures there are that road's. Beside its settings button its more-menu holds
   삭제, asked first naming it; a removal the agency refuses, where a model something names would be left
@@ -10845,8 +10845,9 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   typed key in the vault as `<provider name>.key` before the provider is saved naming that file (the first write
   refuses a name the vault holds, under the key's box; a save repeated after the provider was refused replaces the key
   this dialog wrote, and the key is never in the provider's request), then 없음, the agency keeping the name alone; 주소, one row
-  each of 노드 이름, the address, which ends with the protocol's path, and 동시 요청, empty for no limit, with a row
-  added and removed, one always standing; and 모델, a choice of several among the registry's registrations that name
+  each of 노드 이름, URL, which ends with the protocol's path, and 동시 요청, empty for no limit, each field under its own
+  label (the first row's over its column, a later row's where the row wraps), with a row added and removed, one always
+  standing; and 모델, a choice of several among the registry's registrations that name
   no card service. An add sends the whole form and a change only the fields that differ from the form as it opened,
   a list whole, through the agency's `POST /providers` and `PATCH /providers/{name}`; a field the agency refuses
   keeps the dialog open with the pack's sentence for that field under it, a refusal naming one address's part taking

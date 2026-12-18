@@ -3328,6 +3328,9 @@ agents:
     provider_node: "アドレス {number} のノード名"
     provider_url: "アドレス {number}"
     most_runs_of: "アドレス {number} の同時リクエスト"
+    address_node: "ノード名"
+    address_url: "URL"
+    address_most_runs: "同時リクエスト"
     provider_models: "モデル"
     road_new: "新しい経路"
     road_in_use: "使用中"
@@ -3718,8 +3721,6 @@ agents:
     workspace_hint: "組織のキーはどのワークスペースにも属さないため、要求ごとにワークスペースを指定します。ワークスペース内で作ったキーなら既定を選んでください。"
   placeholder:
     provider_name: "my-engine"
-    provider_node: "ノード名"
-    most_runs: "同時リクエスト"
     sign_in_code: コードを貼り付け
     account_name: claude-01
     account_name_auto: 空欄のままにすると名前が自動で付きます
@@ -3735,6 +3736,7 @@ agents:
     provider_no_models: "モデルなし"
     most_runs: "同時リクエスト {count}"
     most_runs_none: "同時リクエスト制限なし"
+    most_runs_limitless: "制限なし"
     sleep_loading: "睡眠の設定を読み込み中"
     call_running: 実行中
     chat_documents_loading: システムプロンプトを読み込み中…

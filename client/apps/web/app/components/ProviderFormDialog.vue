@@ -34,10 +34,16 @@
 
       <UFormField :label="$t('agents.label.provider_addresses')" :description="$t('agents.message.provider_addresses_line')" name="addresses" :error="errorAt('addresses')">
         <div class="flex flex-col gap-2">
-          <div v-for="(address, at) in form.addresses" :key="at" class="flex flex-wrap items-center gap-2 sm:flex-nowrap" data-provider-address>
-            <UInput v-model="address.node" class="w-full font-mono sm:w-32" :placeholder="$t('agents.placeholder.provider_node')" :aria-label="$t('agents.label.provider_node', { number: at + 1 })" />
-            <UInput v-model="address.url" class="w-full min-w-0 font-mono sm:flex-1" :placeholder="urlHint" :aria-label="$t('agents.label.provider_url', { number: at + 1 })" />
-            <UInput v-model="address.mostRuns" class="w-28" inputmode="numeric" :placeholder="$t('agents.placeholder.most_runs')" :aria-label="$t('agents.label.most_runs_of', { number: at + 1 })" />
+          <div v-for="(address, at) in form.addresses" :key="at" class="flex flex-wrap items-end gap-2 sm:flex-nowrap" data-provider-address>
+            <UFormField :label="$t('agents.label.address_node')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-full sm:w-32">
+              <UInput v-model="address.node" class="w-full font-mono" :aria-label="$t('agents.label.provider_node', { number: at + 1 })" />
+            </UFormField>
+            <UFormField :label="$t('agents.label.address_url')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-full min-w-0 sm:flex-1">
+              <UInput v-model="address.url" class="w-full font-mono" :placeholder="urlHint" :aria-label="$t('agents.label.provider_url', { number: at + 1 })" />
+            </UFormField>
+            <UFormField :label="$t('agents.label.address_most_runs')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-28">
+              <UInput v-model="address.mostRuns" class="w-full" inputmode="numeric" :aria-label="$t('agents.label.most_runs_of', { number: at + 1 })" />
+            </UFormField>
             <UTooltip :text="$t('agents.action.provider_address_remove', { number: at + 1 })">
               <UButton color="neutral" variant="ghost" icon="i-material-symbols-close" :disabled="form.addresses.length === 1" :aria-label="$t('agents.action.provider_address_remove', { number: at + 1 })" @click="form.addresses.splice(at, 1)" />
             </UTooltip>
@@ -95,6 +101,12 @@ const keptKey = ref<string | null>(null);
 function errorAt(place: string): string | undefined {
   return refusal.value?.place === place ? refusal.value.text : undefined;
 }
+
+// The address fields stand in fields of their own, which cut off the addresses field's error: they keep its red edge,
+// and its sentence stays under the group. Under the first row the labels head the columns; a later row shows its own
+// only where the row wraps.
+const addressFault = computed(() => errorAt("addresses") !== undefined);
+const LATER_LABEL_UI = { label: "sm:sr-only" };
 
 const protocols = computed(() => [
   { label: t("agents.label.protocol_openai"), value: "openai" },
