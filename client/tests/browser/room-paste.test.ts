@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { PASTE_ENTRY_CHARS } from "../../apps/web/shared/config";
+import { wordingIn } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { ArchivedMessage } from "../../apps/web/shared/types";
@@ -19,6 +20,13 @@ const EARLIER: ArchivedMessage = {
   chatId: ROOM, messageId: "9500", senderId: 7, senderName: "person-b", sentAt: Math.floor(Date.now() / 1000) - 600,
   text: "said before", imagePath: null, replyToMessageId: null
 };
+
+const PASTED_LINES = Array.from({ length: 30 }, (_, at) => `pasted line ${at + 1} of the long text`);
+const PASTED: ArchivedMessage = {
+  chatId: ROOM, messageId: "9600", senderId: 7, senderName: "person-b", sentAt: Math.floor(Date.now() / 1000) - 300,
+  text: `before\n\`\`\`paste\n${PASTED_LINES.join("\n")}\n\`\`\``, imagePath: null, replyToMessageId: null
+};
+const say = wordingIn("ko");
 
 let browser: Browser | null = null;
 
@@ -49,12 +57,12 @@ async function roomOf(
 
   const cookie = login.headers.get("set-cookie")!.split(";")[0]!;
   const at = cookie.indexOf("=");
-  const context = await browser!.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce" });
+  const context = await browser!.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
   await context.route(/\/api\/control$/, (route) => route.fulfill({ json: { reachable: true, ownerChatId: 42 } }));
   await context.route(new RegExp(`/api/rooms/${ROOM}/messages(\\?|$)`), (route) =>
-    route.fulfill({ json: { messages: [EARLIER], judgements: [], hasMore: false } })
+    route.fulfill({ json: { messages: [EARLIER, PASTED], judgements: [], hasMore: false } })
   );
   await context.route(new RegExp(`/api/rooms/${ROOM}/say$`), (route) => {
     said.push(String((route.request().postDataJSON() as { text?: unknown }).text ?? ""));
@@ -164,6 +172,114 @@ describe.skipIf(!origin || !touchReady())("a long paste in a room's box", () => 
       await chips.locator("button").click();
       expect(await chips.count()).toBe(0);
       expect(said).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }, 180_000);
+
+  test("is not sent by the Enter that ends a Korean composition, and is by the Enter after it", async () => {
+    const said: string[] = [];
+    const context = await roomOf(WRITER, said);
+
+    try {
+      const { page, box } = await open(context);
+
+      await box.waitFor({ timeout: 60_000 });
+      await box.click();
+
+      const input = await context.newCDPSession(page);
+
+      await input.send("Input.imeSetComposition", { text: "한", selectionStart: 1, selectionEnd: 1 });
+      await input.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Process", code: "Enter", windowsVirtualKeyCode: 229 });
+      await input.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+      await Bun.sleep(500);
+      expect(said).toEqual([]);
+
+      await input.send("Input.insertText", { text: "한" });
+      await box.press("Enter");
+      await waitSaid(said);
+
+      expect(said).toEqual(["한"]);
+    } finally {
+      await context.close();
+    }
+  }, 180_000);
+
+  test("stands in the bubble at three lines, opens whole in a dialog that scrolls, and is copied and quoted from there", async () => {
+    const said: string[] = [];
+    const context = await roomOf(WRITER, said);
+
+    try {
+      const { page } = await open(context);
+      const bubble = page.locator(`[data-message="m${PASTED.messageId}"] .tg-quote--closed`);
+
+      await bubble.waitFor({ timeout: 60_000 });
+
+      const closed = await bubble.evaluate((element) => ({
+        shown: element.clientHeight,
+        held: element.scrollHeight,
+        line: Number.parseFloat(getComputedStyle(element).lineHeight),
+        // The clip leaves 0.3em over the three lines.
+        spare: Number.parseFloat(getComputedStyle(element).fontSize) * 0.3
+      }));
+
+      expect(closed.held).toBeGreaterThan(closed.shown);
+      expect(closed.shown).toBeLessThanOrEqual(closed.line * 3 + closed.spare + 1);
+      expect(closed.shown).toBeGreaterThan(closed.line * 2);
+
+      await bubble.click();
+
+      const sheet = page.locator("[data-paste-sheet]");
+
+      await sheet.waitFor();
+      expect(await sheet.innerText()).toContain(PASTED_LINES.at(-1)!);
+      expect(await sheet.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+      await sheet.evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
+      expect(await sheet.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+      await sheet.evaluate((element) => {
+        element.scrollTop = 0;
+      });
+
+      const select = async (): Promise<void> => {
+        const span = await sheet.evaluate((element, wanted) => {
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+
+          for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+            const at = node.nodeValue!.indexOf(wanted);
+
+            if (at < 0) continue;
+
+            const range = document.createRange();
+
+            range.setStart(node, at);
+            range.setEnd(node, at + wanted.length);
+
+            const rect = range.getBoundingClientRect();
+
+            return { x1: rect.left + 1, x2: rect.right - 1, y: rect.top + rect.height / 2 };
+          }
+
+          throw new Error(`no ${wanted}`);
+        }, PASTED_LINES[1]!);
+
+        await page.mouse.move(span.x1, span.y);
+        await page.mouse.down();
+        await page.mouse.move(span.x2, span.y, { steps: 6 });
+        await page.mouse.up();
+        await page.locator("[data-quote-menu]").waitFor();
+      };
+
+      await select();
+      expect((await page.evaluate(() => getSelection()?.toString() ?? "")).trim()).toBe(PASTED_LINES[1]!);
+      await page.locator("[data-quote-menu]").getByRole("button", { name: say("common.action.copy") }).click();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(PASTED_LINES[1]!);
+
+      await select();
+      await page.locator("[data-quote-menu]").getByRole("button", { name: say("room.action.quote") }).click();
+      await page.locator("[data-quote-panel]").waitFor();
+      expect(await sheet.isVisible()).toBe(true);
     } finally {
       await context.close();
     }
