@@ -402,6 +402,11 @@ function inside(element: HTMLElement | null, node: Node | null): boolean {
   return element !== null && node !== null && element.contains(node);
 }
 
+// Words the feed draws, or the words of a paste's dialog, which stands outside the feed but is stamped as its message's.
+function quotable(words: HTMLElement): boolean {
+  return inside(props.root ?? null, words) || words.closest("[data-paste-sheet]") !== null;
+}
+
 // The reader's selection, read where it has settled: words chosen inside the words of one message fill the waiting
 // passages and raise the selection menu on them. A Ctrl drag adds another passage to those waiting; a plain drag
 // replaces them with the one just chosen.
@@ -415,7 +420,7 @@ function readSelection(add: boolean): void {
   const item = row === null ? undefined : props.items.find((one) => one.key === row.dataset.message);
   const text = selection?.toString().trim() ?? "";
 
-  if (range === null || words === null || closestWords(range.endContainer) !== words || !inside(props.root ?? null, words) || item === undefined || item.messageId === null || item.deleted === true || text === "") {
+  if (range === null || words === null || closestWords(range.endContainer) !== words || !quotable(words) || item === undefined || item.messageId === null || item.deleted === true || text === "") {
     return;
   }
 
@@ -473,7 +478,7 @@ function onPointerDown(event: PointerEvent): void {
   const words = target === null ? null : closestWords(target);
   const modifier = event.ctrlKey || event.metaKey;
 
-  if (modifier && words !== null && inside(props.root ?? null, words)) {
+  if (modifier && words !== null && quotable(words)) {
     multiDrag = true;
     syncSelecting();
   } else if (pending.value.length > 0) {

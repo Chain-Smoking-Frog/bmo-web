@@ -776,7 +776,9 @@ room:
     outcome_answered: 返信済み
     outcome_read_with: 併せて読んだ
     outcome_waiting: 待機
+    paste_open: "貼り付けた文章を全文表示"
     paste_size: "{n}文字"
+    paste_title: "貼り付けた文章"
     peak_hour: "{hour}時台"
     peak_hours: 利用ピーク
     picture_file: ファイル名

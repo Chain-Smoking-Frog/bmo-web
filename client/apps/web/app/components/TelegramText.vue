@@ -5,18 +5,28 @@
        its formatting off the entities instead (docs/web.md, 「Telegram formatting」). A web address in the
        words opens in a new tab, as it does in the markdown. Words chosen with the mouse are copied as the bubble
        shows them (domain/bubble-copy). -->
-  <MarkdownText v-if="asMarkdown" :text="text" kind="message" @copy="copied" />
+  <div v-if="pasted" class="flex flex-col gap-1">
+    <template v-for="(segment, at) in segments" :key="at">
+      <PastedBlock v-if="segment.kind === 'paste'" :text="segment.text" />
+      <TelegramText v-else :text="segment.text" :expressions="segment.expressions" :formats="segment.formats" :markdown="markdown" :chat-id="chatId" :message-id="messageId" />
+    </template>
+  </div>
+  <MarkdownText v-else-if="asMarkdown" :text="text" kind="message" @copy="copied" />
   <p v-else-if="!blocked" class="whitespace-pre-wrap" @copy="copied"><TelegramFragment v-for="(fragment, at) in fragments" :key="at" :fragment="fragment" :chat-id="chatId" :message-id="messageId" :state="open" /></p>
   <div v-else class="tg-message whitespace-pre-wrap" @copy="copied"><TelegramFragment v-for="(fragment, at) in fragments" :key="at" :fragment="fragment" :chat-id="chatId" :message-id="messageId" :state="open" /></div>
 </template>
 <script setup lang="ts">
 import { copyBubbleSelection } from "../domain/bubble-copy";
+import { pasteSegments } from "../domain/pasted";
 import { telegramFragments } from "../domain/telegram-fragments";
 
 import type { ExactMessageId, TelegramExpression, TelegramFormat } from "#shared/types";
 
 const props = defineProps<{ text: string; expressions?: TelegramExpression[]; formats?: TelegramFormat[]; markdown?: boolean; chatId: number; messageId: ExactMessageId }>();
 
+// A text that holds fenced pastes is cut at them: the words between go the way any words do, each paste to its own block.
+const segments = computed(() => pasteSegments(props.text, props.formats ?? [], props.expressions ?? []));
+const pasted = computed(() => segments.value.some((one) => one.kind === "paste"));
 // The words as the formatting sends them: one plain run where no entity stands, fragments nested as they nest.
 const fragments = computed(() => telegramFragments(props.text, props.formats ?? [], props.expressions ?? []));
 // Markdown draws the bubble when no custom emoji needs the words as they were; where an entity carries

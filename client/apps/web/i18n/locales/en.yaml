@@ -776,7 +776,9 @@ room:
     outcome_answered: Answered
     outcome_read_with: Read along
     outcome_waiting: Waited
+    paste_open: "Show the whole pasted text"
     paste_size: "{n} characters"
+    paste_title: "Pasted text"
     peak_hour: "{hour}:00 hour"
     peak_hours: Peak hours
     picture_file: File name
