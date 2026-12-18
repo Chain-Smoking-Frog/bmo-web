@@ -2673,7 +2673,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
   the field it matched in and the words around the hit.
 - **Where it is used.** The TODO panel reads it in full, and so do agent management's settings search and the 아티팩트 list. The
   document viewer's tree and its found lines, the DB screen's cells
-  and agent management's tables mark their hits with it.
+  and agent management's tables mark their hits with it, and so does the secret store's list, over the names.
 
 ### The title bar
 
@@ -10375,7 +10375,10 @@ alone: no route of the console or of the account service answers a value.
   nothing finds the tab at 나 alone.
 - **Every space is drawn the same:** one muted line saying whose space it is and that agents and units are given a
   secret's name, never its value; then 보관된 비밀, one row each, the name as the row's label and under it its size in
-  bytes and when it last changed, with 교체 and 삭제 at its end, and 보관된 비밀 없음 where it holds none. 비밀 추가 stands at
+  bytes and when it last changed, with 교체 and 삭제 at its end, and 보관된 비밀 없음 where it holds none. A search box,
+  이름으로 찾기, stands under that line and narrows the rows to the names holding what is typed, the matched part marked,
+  and 찾은 비밀 없음 where none does; it searches the name alone, not the size or the time, so a number typed finds no
+  row by them (an exception to 「List search」). A save whose name the search does not match clears the search. 비밀 추가 stands at
   the section's add. 교체 opens the secret form on that name with replacing chosen, and 삭제 asks first, naming
   the secret and that its value is kept as `<name>.previous`; a delete that goes through takes the row away. The form
   is the settings' secret form (「Settings」, 비밀 보관함), and saves into the space of the node chosen. The list keeps

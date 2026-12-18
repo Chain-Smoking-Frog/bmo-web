@@ -3075,6 +3075,8 @@ secrets:
     kind_add: 添加类型
     kind_edit: 编辑类型
   label:
+    search: 按名称查找
+    no_match: 未找到机密
     compose: 自定义
     field_input: 输入
     field_key: 键

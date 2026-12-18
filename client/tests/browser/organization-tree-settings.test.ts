@@ -237,6 +237,61 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
       }
     }, 120_000);
 
+    test(`finds a unit's secret by a part of its name, at ${width}px`, async () => {
+      const context = await contextFor(HEAD.name, width, height, phone);
+      const base = `/api/organization/units/${team}/secrets`;
+      const alpha = `FIND_ALPHA_${RUN}_${width}`;
+      const beta = `FIND_BETA_${RUN}_${width}`;
+      const added = `FIND_ADDED_${RUN}_${width}`;
+      const row = (name: string) => `[data-secret-space="${team}"] [data-secret="${name}"]`;
+
+      try {
+        for (const name of [alpha, beta]) await callAs(HEAD.name, base, "POST", { name, value: `find-value-${RUN}` });
+
+        const page = await context.newPage();
+
+        await visit(page, `/organization?company=${company}&unit=${team}&tab=secrets`);
+        await page.locator(row(alpha)).waitFor({ timeout: 20_000 });
+        await page.locator(row(beta)).waitFor({ timeout: 20_000 });
+
+        const search = page.locator("[data-secret-search] input, input[data-secret-search]").first();
+
+        await search.fill(`alpha_${RUN}`.toLowerCase());
+        await page.locator(row(beta)).waitFor({ state: "detached", timeout: 10_000 });
+        expect(await page.locator(row(alpha)).count()).toBe(1);
+        expect(await page.locator(`${row(alpha)} mark`).count()).toBeGreaterThan(0);
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+        await search.fill(`no-such-secret-${RUN}`);
+        await page.locator("[data-secrets-no-match]").waitFor({ timeout: 10_000 });
+        expect(await page.locator("[data-secrets-no-match]").innerText()).toBe(wording("secrets.label.no_match"));
+
+        await search.fill("");
+        await page.locator(row(alpha)).waitFor({ timeout: 10_000 });
+        await page.locator(row(beta)).waitFor({ timeout: 10_000 });
+
+        // A save whose name the search does not match clears the search, so the new row shows.
+        await search.fill(`no-such-secret-${RUN}`);
+        await page.locator("[data-secrets-no-match]").waitFor({ timeout: 10_000 });
+        await press(page, page.locator('[data-organization-section="secrets"] [data-section-add]'), phone);
+        await page.locator("[data-secret-form]").waitFor({ timeout: 10_000 });
+        await page.locator("[data-secret-kind]").click();
+        await page.getByRole("option", { name: apiKey!.name, exact: true }).click();
+        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+        await page.locator("[data-secret-name]").fill(added);
+        await page.locator('[data-secret-field="API_KEY"] input').fill(`find-value-${RUN}`);
+        await press(page, page.locator("[data-secret-save]"), phone);
+        await page.locator("[data-secret-form]").waitFor({ state: "detached", timeout: 10_000 });
+        await page.locator(row(added)).waitFor({ timeout: 10_000 });
+        expect(await search.inputValue()).toBe("");
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+      } finally {
+        await context.close();
+
+        for (const name of [alpha, beta, added]) await call(HEAD.name, `${base}/${encodeURIComponent(name)}`, "DELETE");
+      }
+    }, 120_000);
+
     test(`shows a head their unit's secrets and a member their own at their own node, at ${width}px`, async () => {
       const head = await contextFor(HEAD.name, width, height, phone);
       const member = await contextFor(MEMBER.name, width, height, phone);

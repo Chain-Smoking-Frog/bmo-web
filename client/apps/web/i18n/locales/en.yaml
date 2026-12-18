@@ -3061,6 +3061,8 @@ secrets:
     kind_add: Add kind
     kind_edit: Edit kind
   label:
+    search: Find by name
+    no_match: No secrets found
     compose: Custom
     field_input: Input
     field_key: Key

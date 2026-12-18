@@ -1,10 +1,21 @@
 <template>
   <!-- One space of the secret store (docs/web.md, 「System and organisation」, the secrets tab): the reader's own
-       or an organisation unit's. Its names, each with its size and its time and never its value,
+       or an organisation unit's. Its names, narrowed by a search of the names (the matched part marked), each with its size and its time and never its value,
        each replaced through the secret form or deleted, asked first; the tab row's add opens the form on no name. A
        space the account service does not let the reader hold says so in one line. -->
   <div class="flex flex-col gap-4" :data-secret-space="props.unit ?? 'own'">
     <p class="whitespace-pre-line text-sm text-muted" data-secret-space-note>{{ props.note }}</p>
+
+    <UInput
+      v-if="!forbidden"
+      v-model="words"
+      icon="i-material-symbols-search"
+      class="w-full"
+      :placeholder="$t('secrets.label.search')"
+      :aria-label="$t('secrets.label.search')"
+      autocomplete="off"
+      data-secret-search
+    />
 
     <p v-if="forbidden" class="text-sm text-muted" data-secret-space-forbidden>{{ $t("secrets.label.unit_forbidden") }}</p>
 
@@ -23,16 +34,18 @@
     <template v-else>
       <SettingsGroup :title="$t('settings.label.secrets')">
         <EmptyState v-if="list.length === 0" :text="$t('secrets.label.none')" data-secrets-none />
-        <SettingsRow
-          v-for="secret in sorted"
-          :key="secret.name"
-          :label="secret.name"
-          :description="$t('secrets.label.row', { bytes: countText(secret.bytes), time: formatStamp(Math.floor(secret.changedAt / 1000)) })"
-          :data-secret="secret.name"
-        >
-          <UButton color="neutral" variant="ghost" size="sm" :label="$t('secrets.action.replace')" :disabled="busy" data-secret-replace @click="openForm(secret.name)" />
-          <UButton color="error" variant="ghost" size="sm" :label="$t('common.action.delete')" :disabled="busy" data-secret-delete @click="remove(secret.name)" />
-        </SettingsRow>
+        <EmptyState v-else-if="shown.length === 0" :text="$t('secrets.label.no_match')" data-secrets-no-match />
+        <div v-for="secret in shown" :key="secret.name" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" :data-secret="secret.name">
+          <div class="flex min-w-0 grow basis-40 flex-col">
+            <SearchText class="break-words text-sm text-highlighted" :text="secret.name" :query="words" />
+            <span class="text-sm text-muted">{{ $t("secrets.label.row", { bytes: countText(secret.bytes), time: formatStamp(Math.floor(secret.changedAt / 1000)) }) }}</span>
+          </div>
+
+          <div class="ms-auto flex shrink-0 items-center gap-2">
+            <UButton color="neutral" variant="ghost" size="sm" :label="$t('secrets.action.replace')" :disabled="busy" data-secret-replace @click="openForm(secret.name)" />
+            <UButton color="error" variant="ghost" size="sm" :label="$t('common.action.delete')" :disabled="busy" data-secret-delete @click="remove(secret.name)" />
+          </div>
+        </div>
       </SettingsGroup>
 
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
@@ -44,7 +57,9 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
+import { countLocale } from "bmo-ui/app/domain/numbers";
 import { formatStamp } from "bmo-ui/app/domain/time";
+import { filterRecords } from "bmo-ui/shared/search";
 
 import { useConfirm } from "~/domain/confirm";
 import { countText } from "~/domain/numbers";
@@ -93,6 +108,8 @@ const busy = ref(false);
 const forbidden = ref(false);
 
 const sorted = computed(() => [...(list.value ?? [])].sort((one, other) => (one.name < other.name ? -1 : one.name > other.name ? 1 : 0)));
+const words = ref("");
+const shown = computed(() => filterRecords(sorted.value, (secret) => [{ label: "", text: secret.name, shown: true }], words.value, countLocale()));
 
 async function load(): Promise<void> {
   reading.value = true;
@@ -129,6 +146,7 @@ function openForm(name: string | null): void {
 }
 
 function onSaved(kept: KeptSecret): void {
+  if (filterRecords([kept], (secret) => [{ label: "", text: secret.name, shown: true }], words.value, countLocale()).length === 0) words.value = "";
   list.value = [...(list.value ?? []).filter((secret) => secret.name !== kept.name), kept];
 }
 

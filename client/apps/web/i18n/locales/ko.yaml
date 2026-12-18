@@ -3078,6 +3078,8 @@ secrets:
     kind_add: 종류 추가
     kind_edit: 종류 편집
   label:
+    search: 이름으로 찾기
+    no_match: 찾은 비밀 없음
     compose: 직접 구성
     field_input: 입력
     field_key: 키

@@ -3075,6 +3075,8 @@ secrets:
     kind_add: 種類を追加
     kind_edit: 種類を編集
   label:
+    search: 名前で検索
+    no_match: 一致するシークレットなし
     compose: カスタム
     field_input: 入力
     field_key: キー

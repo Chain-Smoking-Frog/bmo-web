@@ -451,7 +451,7 @@
 - secret, a value a unit reads by its file name → 비밀; the console's store of them, each person's own → 비밀 보관함,
   and one's own → 내 비밀; putting a value in place of the one a name holds → 교체. A unit's and the reader's own
   both stand on 플랫폼's 비밀 보관함 under the same words, the reader's at 나, the administrator's as anyone's; 전체
-  keeps no 비밀 보관함 of its own. Never 시크릿, 키 보관소, 개인 금고.
+  keeps no 비밀 보관함 of its own; the store's search 이름으로 찾기, 찾은 비밀 없음. Never 시크릿, 키 보관소, 개인 금고.
 - which console sections a unit's people use → 권한, each person's sections 읽기 and 쓰기; the list's search 이름으로 찾기,
   찾은 사람 없음, 사람 없음. Never 역할 for a section, 접근 제어.
 - the shape a secret is asked in → 비밀 종류; one of its fields → 항목, its key 키 and its label 이름; fields put
