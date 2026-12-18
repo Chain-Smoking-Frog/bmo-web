@@ -1938,6 +1938,14 @@ describe("why an item in the queue waits, on the row's own line", () => {
     expect(waitReasonLine(wording, both)).toBe("its own note");
   });
 
+  test("says the reason written for a job waiting for its seat, and nothing where none is written", () => {
+    const seated = item(15, { place: place(15, "waiting-seat", { wait: { named: null, reason: "after the deploy" } }) });
+
+    expect(waitReasonLine(wording, seated)).toBe("after the deploy");
+    expect(waitReasonLine(wording, item(16, { place: place(16, "waiting-seat", { waitReason: "job-stopped" }) }))).toBeNull();
+    expect(waitReasonLine(wording, item(17, { place: place(17, "working", { wait: { named: null, reason: "x" } }) }))).toBeNull();
+  });
+
   test("says nothing where the row is not at the queue's waiting, or neither reason stands", () => {
     expect(waitReasonLine(wording, item(8, { place: place(8, "working", { waitReason: "close-wait" }) }))).toBeNull();
     expect(waitReasonLine(wording, item(9, { place: place(9, "waiting") }))).toBeNull();

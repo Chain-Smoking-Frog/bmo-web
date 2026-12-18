@@ -255,13 +255,18 @@ export function deployWaitsLine(t: Translate, item: TodoItem): string | null {
 // Why an item in the queue with no job of it under way waits, on the row's own line (docs/web.md, the TODO panel's
 // section): the note its orderer left, standing as it was written, ahead of the reason the job service keeps on the
 // item at the moment the event that put it in the queue happened, in the console's own words for the code. Null
-// wherever the item is not at the queue's `waiting`, and where neither of the two stands.
+// wherever the item is at neither `waiting` nor `waiting-seat`, and where neither of the two stands. A job waiting for
+// its seat says the note alone.
 export function waitReasonLine(t: Translate, item: TodoItem): string | null {
-  if (item.place.state !== "waiting") return null;
+  const state = item.place.state;
+
+  if (state !== "waiting" && state !== "waiting-seat") return null;
 
   const note = item.place.wait?.reason;
 
   if (note !== null && note !== undefined) return note;
+
+  if (state === "waiting-seat") return null;
 
   return waitReasonWords(t, item.place.waitReason);
 }

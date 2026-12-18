@@ -7652,6 +7652,8 @@ Four bounds keep it from growing forever.
     search reaches the note as it reaches every text the row shows, so a word read on the row is a way to the row,
     and a row found only in its note says so under itself the way one found in its instruction does. The testbed
     command line below is outside the search on purpose, being the machine's live queue.
+    An item whose job waits for its seat carries the same line with the reason written for that wait alone, and says
+    nothing where none is written; the codes above are never worded for it.
     A stopped
     item does not leave the line but stands in its priority place, and standing first in its worker line it carries under its
     title, above its chips, the first line of the stop reason, the reason not yet resumed and the counted failure count — reading the bot's
