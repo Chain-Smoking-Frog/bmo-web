@@ -1,5 +1,7 @@
 import { wording } from "#shared/wording";
 
+import { readableRooms } from "../../../utils/room-reach";
+
 import type { RoomAddContactPage } from "#shared/types";
 
 // A page of the contacts of a chat service's account, as the service answers them through the receiver, each with
@@ -17,6 +19,8 @@ export default defineEventHandler(async (event): Promise<RoomAddContactPage> => 
 
   if (key === "") throw fail(400, wording("room.error.room_add_refused"));
 
+  const readable = await readableRooms(event);
+  const reads = (room: number | null | undefined): boolean => room !== null && room !== undefined && readable.has(room);
   const page = await receiverCall(
     receiver().GET("/providers/{key}/contacts", {
       params: {
@@ -30,5 +34,5 @@ export default defineEventHandler(async (event): Promise<RoomAddContactPage> => 
     })
   );
 
-  return { items: page.items.map((contact) => ({ id: contact.id, name: contact.name, kind: contact.kind, roomId: contact.roomId ?? null, held: contact.held, added: contact.added })), more: page.more };
+  return { items: page.items.map((contact) => ({ id: contact.id, name: contact.name, kind: contact.kind, roomId: contact.roomId ?? null, held: reads(contact.roomId) && contact.held, added: reads(contact.roomId) && contact.added })), more: page.more };
 });

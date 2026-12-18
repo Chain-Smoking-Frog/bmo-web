@@ -1,5 +1,7 @@
 import { wording } from "#shared/wording";
 
+import { readableRooms } from "../../../utils/room-reach";
+
 import type { RoomAddPage } from "#shared/types";
 
 // A page of the rooms a chat service's account is in, as the service answers them through the receiver, each with
@@ -18,6 +20,7 @@ export default defineEventHandler(async (event): Promise<RoomAddPage> => {
 
   if (key === "") throw fail(400, wording("room.error.room_add_refused"));
 
+  const readable = await readableRooms(event);
   const page = await receiverCall(
     receiver().GET("/providers/{key}/rooms", {
       params: {
@@ -31,5 +34,5 @@ export default defineEventHandler(async (event): Promise<RoomAddPage> => {
     })
   );
 
-  return { items: page.items.map((room) => ({ id: room.id, title: room.title, kind: room.privateTo === null ? "group" : "owner", held: room.held || room.added, added: room.added })), more: page.more };
+  return { items: page.items.map((room) => ({ id: room.id, title: room.title, kind: room.privateTo === null ? "group" : "owner", held: readable.has(room.id) && (room.held || room.added), added: readable.has(room.id) && room.added })), more: page.more };
 });

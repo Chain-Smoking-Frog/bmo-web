@@ -6,7 +6,7 @@ import { supervisorsOwnedBy } from "../utils/axes";
 import { acting, openRecordRoom } from "../utils/console-rooms";
 import { letChosenIn } from "../utils/room-opening";
 import { ownerHeaders } from "../utils/owner-key";
-import { roomReachChanged } from "../utils/room-reach";
+import { roomReachChanged, roomReachSettled } from "../utils/room-reach";
 import { unitsPeople } from "../utils/room-units";
 
 import type { RoomAdded } from "#shared/types";
@@ -123,7 +123,10 @@ export default defineEventHandler(async (event): Promise<RoomAdded> => {
     );
   }
 
-  // A room added changes the rooms an account may read, so the rooms are read again before the sidebar asks for them.
+  // The receiver lets the account that adds a room in as a member, so a room it had left is no longer left; the rooms
+  // everyone else reads are read again before the sidebar asks for them.
+  if (signed.id !== null) await roomReachSettled({ account: signed.id, room: room.id, left: false });
+
   roomReachChanged({ account: null, room: room.id, left: false });
 
   return { chatId: room.id, title: room.title };

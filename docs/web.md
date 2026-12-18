@@ -544,7 +544,7 @@ console page. No answer says which framework drew it. Strict transport is the re
 - **A room an account left, or was taken out of, is reached by its membership alone.** The console writes the leave
   down in its own table, `web_room_leaves` (`docs/accounts.md`, 「The tables」), so the messages its linked identities
   left there (2.) bring the room back no more; letting
-  the account in again takes the leave away. A person leaves a room whatever they said in it, and a room they read
+  the account in again takes the leave away, adding the room from a chat service again included. A person leaves a room whatever they said in it, and a room they read
   with no membership to take out, the receiver answering `not-found`, is left all the same. A leave always goes
   through: where the receiver or the messenger behind it fails to take the membership away, the leave is written
   down as pending, which hides that membership too, and the console asks the receiver again every minute until it
@@ -1997,7 +1997,8 @@ Four groups.
       next page read as the reader reaches the list's end inside its own scroll — skeleton rows where it will land
       while it comes, and 방 목록 끝 once a list that took more than one page has no more — each
       with its title or number and kind; a room the receiver already holds is marked, as 이미 추가한 방 where it was
-      added (and not chosen again) and as 이미 있는 방 where the receiver holds it otherwise. A read that failed
+      added (and not chosen again) and as 이미 있는 방 where the receiver holds it otherwise, only where the reader reads
+      the room: a room the reader left is marked in no list and is chosen again. A read that failed
       says so under the list and is never shown as an account holding no rooms. 새 대화, where the
       service lists
       its contacts, holds every contact with a search over their names, each marked 사람 or 봇 and, where the

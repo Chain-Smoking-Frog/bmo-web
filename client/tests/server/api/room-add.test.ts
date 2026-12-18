@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, readingIn, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
+import { accountRooms } from "../../../apps/web/server/utils/console-rooms";
+import { markRoomLeft, roomsLeft } from "../../../apps/web/server/utils/room-leaves";
 
 // A room added from a chat service (the receiver's docs/api.md, 「Rooms」): every chat service with what
 // each lists and starts, a page of one service's rooms with the ones the receiver holds, a page of its contacts,
@@ -18,7 +20,12 @@ standIn("WEB_SERVER", (call) =>
 
 await scratchWebDatabase();
 
+// The rooms the receiver holds the owner's account a member of; a room added is joined by it.
+const members: number[] = [];
+
 const receiver = standIn("RECEIVER", (call) => {
+  if (call.path === "/accounts/1/rooms") return answer({ rooms: members });
+  if (call.method === "GET" && call.path === "/rooms") return answer({ items: [], more: false });
 
   if (call.path === "/providers") {
     return answer({
@@ -77,7 +84,9 @@ const receiver = standIn("RECEIVER", (call) => {
     if (call.body?.contactId === 99) return answer({ code: "contact-unknown", error: "Service A does not know a contact the start names" }, 409);
     if (call.body?.contactIds !== undefined) return answer({ code: "chats-unstarted", error: "Service A does not start a conversation of that kind" }, 409);
 
-    const id = typeof call.body?.contactId === "number" ? call.body.contactId : 7;
+    const id = typeof call.body?.contactId === "number" ? call.body.contactId : typeof call.body?.roomId === "number" ? call.body.roomId : 7;
+
+    members.push(id);
 
     return answer({ id, title: id === 7 ? "room-a" : "Contact", messageCount: 0, lastMessageAt: null, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: null, added: true }, 201);
   }
@@ -86,9 +95,12 @@ const receiver = standIn("RECEIVER", (call) => {
 }, { headers: true });
 
 const services = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/index.get"));
-const page = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/[key]/index.get"));
-const contacts = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/[key]/contacts.get"));
-const people = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/[key]/people.get"));
+const pageRoute = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/[key]/index.get"));
+const contactsRoute = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/[key]/contacts.get"));
+const peopleRoute = await routeOf<unknown>(import("../../../apps/web/server/api/room-add/[key]/people.get"));
+const page = readingIn([8, 9], pageRoute);
+const contacts = readingIn([8, 9], contactsRoute);
+const people = readingIn([8, 9], peopleRoute);
 const add = await routeOf<unknown>(import("../../../apps/web/server/api/rooms.post"));
 
 describe("adding a room", () => {
@@ -248,6 +260,38 @@ describe("adding a room", () => {
 
     expect([added.status, added.message]).toEqual([409, wording("room.error.room_add_added")]);
     expect([unknown.status, unknown.message]).toEqual([409, wording("room.error.room_add_contact_unknown")]);
+  });
+
+  test("marks a room held or added only where the reader reads it, so a room they left is offered again", async () => {
+    const unread = readingIn([], pageRoute);
+    const unreadContacts = readingIn([], contactsRoute);
+
+    expect((await asked(unread, { params: { key: "service-a" }, query: {} })).answer).toEqual({
+      items: [
+        { id: 7, title: "room-a", kind: "group", held: false, added: false },
+        { id: 8, title: null, kind: "owner", held: false, added: false },
+        { id: 9, title: "room-c", kind: "group", held: false, added: false }
+      ],
+      more: true
+    });
+    expect((await asked(unreadContacts, { params: { key: "service-a" }, query: {} })).answer).toEqual({
+      items: [
+        { id: 51, name: "Contact One", kind: "person", roomId: 9, held: false, added: false },
+        { id: 52, name: "Helper", kind: "bot", roomId: null, held: false, added: false }
+      ],
+      more: false
+    });
+  });
+
+  test("takes the record of leaving a room away when it is added again, the account reading it as a member", async () => {
+    await markRoomLeft(1, 70);
+    expect((await roomsLeft(1)).left.has(70)).toBe(true);
+
+    const read = await asked(add, { body: { provider: "service-a", roomId: 70 } });
+
+    expect(read.answer).toEqual({ chatId: 70, title: "Contact" });
+    expect((await roomsLeft(1)).left.has(70)).toBe(false);
+    expect(await accountRooms(1)).toContain(70);
   });
 
   test("refuses a body of no shape it knows, asking the receiver nothing", async () => {
