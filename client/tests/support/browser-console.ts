@@ -687,6 +687,8 @@ let roomInfoAccount: number | null = null;
 let sessionAccount: number | null = null;
 // The account that reads the room of shared places, by its membership.
 let placesAccount: number | null = null;
+// The account of the sidebar rooms test: it reads the unread room, and the numbered room while that room is added.
+let sidebarAccount: number | null = null;
 // A room only the presence fixture's people stand in, whose presence the receiver's stand-in tells as its stream opens:
 // each of the three online, written once their accounts stand. No fixture account shares the room with them.
 const PRESENCE_CHAT = -9_004_000_000_001;
@@ -3272,7 +3274,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
       if (!every.some((one) => one.id === id)) return Response.json({ code: "not-found", error: `no room ${id}` }, { status: 404 });
 
-      const leader = id === RECORD_CHAT ? roomInfoAccount : id === LONE_CHAT ? sessionAccount : null;
+      const leader = id === RECORD_CHAT ? roomInfoAccount : id === LONE_CHAT ? sessionAccount : id === NUMBERED_CHAT ? sidebarAccount : null;
 
       return Response.json({ room: id, leaders: leader === null ? [] : [leader], units: [] });
     }
@@ -3309,6 +3311,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
                   ? [OVERLAY_CHAT]
                   : []),
           ...(account === placesAccount ? [PLACE_CHAT] : []),
+          ...(account === sidebarAccount ? [UNREAD_CHAT, ...(numbered.added ? [NUMBERED_CHAT] : [])] : []),
           ...inviteRoomsOf(account),
           RECORD_CHAT,
           PAST_CHAT,
@@ -4011,6 +4014,7 @@ try {
   overlayAccount = Number(overlayPerson.user);
   sessionAccount = Number(users.find((user) => user.name === "session-acts")?.user ?? Number.NaN);
   placesAccount = Number(users.find((user) => user.name === "pictures")?.user ?? Number.NaN);
+  sidebarAccount = Number(users.find((user) => user.name === "sidebar-rooms")?.user ?? Number.NaN);
   if (!Number.isSafeInteger(sessionAccount)) throw new Error("session-acts stands in no users list");
 
   const roomInfoPerson = users.find((user) => user.name === "room-info");
