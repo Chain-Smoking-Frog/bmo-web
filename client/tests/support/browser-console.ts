@@ -59,6 +59,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["agent-credentials", "fixture-password-4731"],
   ["todo-job-wait", "fixture-password-6127"],
   ["todo-wait-reason", "fixture-password-4791"],
+  ["todo-queue-chips", "fixture-password-5185"],
   ["bubble-wrap", "fixture-password-1477"],
   ["composer-view", "fixture-password-2170"],
   ["console-ids", "fixture-password-789"],

@@ -22,7 +22,7 @@ import type { BarColor } from "bmo-ui/app/domain/bars";
 import type { Translate } from "#shared/wording";
 
 export interface TodoSection {
-  key: "pending" | "queue" | "held" | "merged" | "dropped" | "done";
+  key: Exclude<TodoFilter, "all">;
   label: string;
   items: TodoItem[];
   // What stands in the section's place when it holds nothing.
@@ -718,21 +718,22 @@ export function conditionQuery(conditions: TodoConditions): Record<string, strin
 // is lifted back into the queue. Its run is still going and the row must not move out from
 // under whoever is watching it — it goes on standing where its priority puts it, which is where
 // it stood all the while it ran, and no pin lifts it.
-// The sections of the board, in the order they stand in: what waits on the owner, the queue, what
-// is set aside, what another row carried, and what is finished. What each is called and what it
-// says when it is empty is settled here, because the panel stands the same titles whether the rows
-// have arrived or not.
+// The sections of the board, one for each tab, in the order the tabs stand in: a section is the tab of its own key, and the
+// whole-list tab stands every one of them. What a section is called is what its tab is called, and what it says when it
+// is empty is settled here, because the panel stands the same titles whether the rows have arrived or not.
 //
 // `waiting` is how many placeholders stand under a title while the board is still being read. It is
 // what that section ordinarily holds rather than a guess at the answer: a placeholder run longer
 // than the rows that land leaves the panel to collapse under the reader.
-const SECTIONS: { key: TodoSection["key"]; label: string; empty: string; waiting: number }[] = [
-  { key: "pending", label: "todo.title.section_pending", empty: "todo.message.section_pending_empty", waiting: 1 },
-  { key: "queue", label: "todo.title.section_queue", empty: "todo.message.section_queue_empty", waiting: 3 },
-  { key: "held", label: "todo.title.section_held", empty: "todo.message.section_held_empty", waiting: 2 },
-  { key: "merged", label: "todo.title.section_merged", empty: "todo.message.section_merged_empty", waiting: 2 },
-  { key: "dropped", label: "todo.title.section_dropped", empty: "todo.message.section_dropped_empty", waiting: 2 },
-  { key: "done", label: "todo.title.section_done", empty: "todo.message.section_done_empty", waiting: 3 }
+const SECTIONS: { key: TodoSection["key"]; empty: string; waiting: number }[] = [
+  { key: "pending", empty: "todo.message.section_pending_empty", waiting: 1 },
+  { key: "waiting", empty: "todo.message.section_waiting_empty", waiting: 3 },
+  { key: "running", empty: "todo.message.section_running_empty", waiting: 1 },
+  { key: "deploying", empty: "todo.message.section_deploying_empty", waiting: 1 },
+  { key: "held", empty: "todo.message.section_held_empty", waiting: 2 },
+  { key: "merged", empty: "todo.message.section_merged_empty", waiting: 2 },
+  { key: "dropped", empty: "todo.message.section_dropped_empty", waiting: 2 },
+  { key: "done", empty: "todo.message.section_done_empty", waiting: 3 }
 ];
 
 // One section's title standing before its rows have arrived, and how many placeholder rows stand
@@ -752,29 +753,27 @@ export interface TodoWaitingSection {
 // Under a condition it is the board that decides which sections stand at all, and that cannot be
 // known before it arrives. Standing every title and taking most of them away again would move the
 // panel under the reader, so one run of placeholders stands unnamed instead.
-export function todoWaitingSections(t: Translate, view: TodoView = DEFAULT_VIEW, searching: boolean = false): TodoWaitingSection[] {
+export function todoWaitingSections(t: Translate, view: TodoView = DEFAULT_VIEW): TodoWaitingSection[] {
   if (conditionCount(view.conditions) > 0) {
-    return [{ key: "queue", label: null, rows: 4 }];
+    return [{ key: "waiting", label: null, rows: 4 }];
   }
 
   return SECTIONS
-    .filter((section) => holdsFilter(section.key, view.filter, searching))
-    .map((section) => ({ key: section.key, label: t(section.label), rows: section.waiting }));
+    .filter((section) => holdsFilter(section.key, view.filter))
+    .map((section) => ({ key: section.key, label: filterLabel(t, section.key), rows: section.waiting }));
 }
 
 export function todoSections(
   t: Translate,
   board: TodoBoard,
-  view: TodoView = DEFAULT_VIEW,
-  // Whether something is being looked for. What is set aside is out of the way by default, but a
-  // search is deliberate looking: hiding a row he is searching for would make the search lie
-  // about what the table holds.
-  searching: boolean = false
+  view: TodoView = DEFAULT_VIEW
 ): TodoSection[] {
-  const reporting = reportingOf(board);
+  const queue = queueWith(board.queue, reportingOf(board));
   const held: Record<TodoSection["key"], TodoItem[]> = {
     pending: board.pending,
-    queue: queueWith(board.queue, reporting),
+    waiting: queue.filter((item) => queueSectionOf(item.place.state) === "waiting"),
+    running: queue.filter((item) => queueSectionOf(item.place.state) === "running"),
+    deploying: queue.filter((item) => queueSectionOf(item.place.state) === "deploying"),
     held: board.held,
     merged: board.merged,
     dropped: board.dropped,
@@ -782,12 +781,8 @@ export function todoSections(
   };
 
   const shown = SECTIONS
-    .filter((section) => holdsFilter(section.key, view.filter, searching))
-    .map((section) => ({ key: section.key, label: t(section.label), empty: t(section.empty), items: held[section.key] }))
-    .map((section) => ({
-      ...section,
-      items: section.items.filter((item) => shownBy(item.place.state, view.filter, section.key))
-    }));
+    .filter((section) => holdsFilter(section.key, view.filter))
+    .map((section) => ({ key: section.key, label: filterLabel(t, section.key), empty: t(section.empty), items: held[section.key] }));
 
   // Under a condition an empty section is the ordinary case rather than news — an outstanding note is only ever
   // on a finished row — so only the sections that hold something stand.
@@ -1503,49 +1498,17 @@ function pinned(rows: TodoItem[]): TodoItem[] {
   return [...running.filter(atWork), ...running.filter((row) => !atWork(row)), ...rows.filter((row) => !going(row))];
 }
 
-// Which sections a filter leaves standing: the state a section holds is the state it is named
-// for, and the queue holds both of the unfinished ones.
-function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boolean): boolean {
-  // What is set aside stands under the queue on the overall tab, where the reason an item is not
-  // starting is read beside it, and under its own chip. It stays out of the way of every other
-  // view, which is the whole of what setting one aside is for: he asked not to see them. A search
-  // reaches it too, so nothing is ever lost by holding it.
-  if (key === "held") {
-    return filter === "held" || filter === "all" || searching;
-  }
-
-  // What is merged is out of the way the same way: its work is carried by another row.
-  if (key === "merged") {
-    return filter === "merged" || searching;
-  }
-
-  // What was dropped is out of the way the same way: it was finished without being done.
-  if (key === "dropped") {
-    return filter === "dropped" || searching;
-  }
-
-  if (filter === "all") {
-    return true;
-  }
-
-  if (key === "queue") {
-    return filter === "waiting" || filter === "running" || filter === "deploying";
-  }
-
-  return key === filter;
+// Which sections a filter leaves standing: every section on the whole-list tab, and the one of its own key on any other.
+function holdsFilter(key: TodoSection["key"], filter: TodoFilter): boolean {
+  return filter === "all" || key === filter;
 }
 
-// Whether a filter shows a row standing at `code`. Every code whose job is still going on stands under the running
-// chip, whatever word that row wears, and the queue's own rest holds the rows no job is working — including the wait
-// for a model before a send goes out, the holds and the deployment waits that start by themselves, and the row the
-// console could not read at all. The queue's rest is the queue's own: a hold in the held list is the owner's, which
-// only starts when he says so.
-function shownBy(code: ItemPlaceState, filter: TodoFilter, key: TodoSection["key"]): boolean {
-  if (filter === "all") return true;
-  if (filter === "running") return jobGoingOn(code);
-  if (filter === "waiting") return key === "queue" && inQueueRest(code);
+// The section a row of the queue stands in: the deploying one for a row whose change is being deployed, the running one
+// for every other row a job goes on for, whatever word it wears, and the waiting one for the rest, which no job is working.
+function queueSectionOf(code: ItemPlaceState): "waiting" | "running" | "deploying" {
+  if (code === "deploying") return "deploying";
 
-  return code === FILTER_PLACES[filter];
+  return jobGoingOn(code) ? "running" : "waiting";
 }
 
 // How far back the finished list currently reaches, and how far the next read should. The panel

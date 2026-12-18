@@ -7607,10 +7607,13 @@ Four bounds keep it from growing forever.
   columns, each with its own tab row and its own scroll, so a long instruction is read on the left while the talk stays
   in place on the right.
 - The TODO is bmo-job's, read through its listings and its readings of an item (`docs/boundary.md`, 「Calls the console
-  makes」), and here is where the owner handles those lines. Three groups stand top to bottom in this order.
-  - **대기** — the items in the `draft` state, requests another room's chat agent received from a room's person and filed,
+  makes」), and here is where the owner handles those lines. On the 전체 tab eight groups stand top to bottom, one for each of the tabs
+    after it, in the tabs' order, named as the tabs are and holding the rows the tab holds, so the rows a tab shows and
+    the rows of the same group on 전체 are the same rows: 결재, 대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료. A tab
+    stands only its own group. The queue's rows are cut into the 대기, 진행 중 and 배포 중 groups, each row in the queue's own order.
+  - **결재** — the items in the `draft` state, requests another room's chat agent received from a room's person and filed,
     gather at the top. The only group asking the owner something, so first. Who asked in which room stands, and it does not enter the queue before approval.
-  - **대기열** — approved unfinished items stand, and with them every wait that starts by itself, each marked by a chip: an
+  - **대기** — approved unfinished items not yet started stand, and with them every wait that starts by itself, each marked by a chip: an
     item held while an item it waits for has not ended (**후속 대기**), one held by a supervisor or the agency and left to
     a check (**확인 대기**), and one whose commit waits for its repository's deployment (**배포 대기**); none of them is
     a 보류, which only the owner's own hold is. With several workers this one line splits into per-worker lines to run, but
@@ -7902,9 +7905,9 @@ Four bounds keep it from growing forever.
   waits on its run ending, and the two waits before a send goes out (에이전트 대기, 모델 대기) wait on a seat or an engine the
   queue cannot settle. Each of them wears a mark of its own beside the colour. And **a completed line reads at the same
   brightness as others**, a record of what was done, not to be dimmed.
-- **The state tabs and the filter narrow the groups together.** The tabs under the search pick a state, in the order work is taken up — 전체, 대기,
-  대기열, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료. 보류 holds only what the owner set aside himself, the items that wait
-  to be told again; every wait that starts by itself, an earlier item's end or a deployment's turn, stands in 대기열 under its
+- **The state tabs and the filter narrow the groups together.** The tabs under the search pick a state, in the order work is taken up — 전체, 결재,
+  대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료; each is the group of the same name on 전체. 보류 holds only what the owner set aside himself, the items that wait
+  to be told again; every wait that starts by itself, an earlier item's end or a deployment's turn, stands in 대기 under its
   chip, so the two are told apart at a glance. Beside them a filter button opens a popover at every width, the panel being a
   narrow column wherever it stands, and it sets conditions on the table's own columns:
   - **저장소** — the repository whose worker does the line. A line with no assignment is the Built-in worker's, so
@@ -8262,10 +8265,10 @@ Four bounds keep it from growing forever.
   line beside it. The panel drawing its end is also only when something really stands behind.
   At a width where the panel does not stand, the panel is still a sibling, so otherwise one line dividing nothing would stay along the window edge.
 - **Filter.** Below the search is the state filter, drawn as the component library's tabs in one row, with the
-  conditions button at its right end. Choosing one — all, waiting, in progress, awaiting approval, held, complete — leaves
-  only that state's lines. There is no chip for 결과 보고 중 — words worn briefly on the way out, not a list to stand and view,
-  and that line stands in the queue viewing all. The lines always stand in queue order, the priority the owner assigned; there is
-  no other sort. The chosen filter stays in that browser too. The queue's group is named 대기열.
+  conditions button at its right end. Choosing one — all, approval, pending, in progress, being deployed, held, merged, discarded, complete — leaves
+  only that state's lines, and the group of the same name on the all tab holds the same lines. There is no chip for 결과 보고 중 — words worn briefly on the way out, not a list to stand and view,
+  and that line stands among the running lines viewing all. The lines always stand in queue order, the priority the owner assigned; there is
+  no other sort. The chosen filter stays in that browser too. The group of lines waiting their turn is named 대기.
 - **A line is two columns.** The left column is the handle's own and every line keeps it, whether or not that line can be
   carried, so the number, title, state and everything else of every line start on one left edge. On a phone the item number
   stands on a line of its own above the title, so the title has the width. A line's state tag wears the state's mark beside
@@ -8275,14 +8278,14 @@ Four bounds keep it from growing forever.
   passes slide to make room, and set down it takes the gap's place, the whole order reaching the bot. Mouse, pen or
   finger carries it, so it drags by hand on phone and tablet too, and the keys carry it once its handle holds the
   focus. A queue longer than the panel scrolls along while a line is carried to its edge, and the panel reads the
-  board again only once no line is carried and no order is on its way. Only **대기열** lines carry a handle. A running line is already launched work so its standing place decides nothing, a 결과 보고 중 line
+  board again only once no line is carried and no order is on its way. Only **대기** lines carry a handle. A running line is already launched work so its standing place decides nothing, a 결과 보고 중 line
   is finished work standing in the queue while the report goes out, and a complete line and an awaiting-approval line are not in the queue in the
   first place — an unapproved request has no place in the order until approval. The arrow buttons in the modal stay.
 - **The only place to drag is the one handle.** Pressing elsewhere on a line does not drag but opens that item's modal, and a finger sweeping
   outside the handle scrolls the panel like any list. Only a finger starting on the handle lifts a line without scrolling. Pressing and releasing
   in place is not a drag — a line lifts only once the press travels, or a finger holds, so tapping the handle saves nothing.
-- **When there is no drag at all.** A handle stands only under the 전체 or the 대기열 tab, with no condition and no search.
-  The 대기열 tab hides only the lines that are not waiting — a running line, which the order pins to the front whatever is
+- **When there is no drag at all.** A handle stands only under the 전체 or the 대기 tab, with no condition and no search.
+  The 대기 tab hides only the lines that are not waiting — a running line, which the order pins to the front whatever is
   saved, and a 결과 보고 중 line, which the order leaves out — so every line an order could move is on screen, and what is
   saved is still the whole queue, the hidden lines included. Under any other tab, a condition or a search the lines between
   are hidden, so a line nobody saw would be quietly moved; then no handle stands, and nothing says why.

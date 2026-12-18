@@ -1772,7 +1772,9 @@ todo:
     section_merged_empty: 병합된 항목 없음
     section_dropped_empty: 폐기한 항목 없음
     section_pending_empty: 대기 중인 요청 없음
-    section_queue_empty: 남은 항목 없음
+    section_waiting_empty: 대기 중인 항목 없음
+    section_running_empty: 진행 중인 항목 없음
+    section_deploying_empty: 배포 중인 항목 없음
     time_inside_note: 동시에 실행된 도구는 시간이 겹쳐서 합계가 실제 시간보다 길 수 있습니다
   placeholder:
     approval_note: 결재 의견 (선택)
@@ -1837,12 +1839,6 @@ todo:
     notes: 추가 지시
     questions: Job의 질문
     run_log: 실행 기록
-    section_done: 완료
-    section_held: 보류
-    section_merged: 병합됨
-    section_dropped: 폐기
-    section_pending: 대기
-    section_queue: 대기열
     time_inside: 에이전트 실행 중 도구별 시간
     time_inside_by: "{runner} 실행 중 도구별 시간"
     time_phases: 구간

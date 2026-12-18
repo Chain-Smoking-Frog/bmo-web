@@ -1755,7 +1755,9 @@ todo:
     section_merged_empty: No merged items
     section_dropped_empty: No discarded items
     section_pending_empty: No pending requests
-    section_queue_empty: No items left
+    section_waiting_empty: No waiting items
+    section_running_empty: No items in progress
+    section_deploying_empty: No items being deployed
     time_inside_note: "Tools that ran at the same time overlap, so the total can exceed the actual time"
   placeholder:
     approval_note: Approval note (optional)
@@ -1820,12 +1822,6 @@ todo:
     notes: Added instructions
     questions: "Job's questions"
     run_log: Run history
-    section_done: Done
-    section_held: On hold
-    section_merged: Merged
-    section_dropped: Discarded
-    section_pending: Pending
-    section_queue: Queue
     time_inside: Time per tool during the agent run
     time_inside_by: "Time per tool during the {runner} run"
     time_phases: Phases

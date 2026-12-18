@@ -280,7 +280,7 @@
             :items="section.items"
             :item-key="(one: TodoItem) => one.id"
             :item-label="(one: TodoItem) => `#${one.id}`"
-            :movable="(one: TodoItem) => section.key === 'queue' && carriedLines.has(one.id)"
+            :movable="(one: TodoItem) => section.key === 'waiting' && carriedLines.has(one.id)"
             :disabled="saving"
             list-class="flex flex-col gap-1"
             @carry="(on: boolean) => (carrying = on)"
@@ -293,7 +293,7 @@
                 :query="marked"
                 :narrow="narrow"
                 :place="index"
-                :carried="carriedLines.has(item.id) && section.key === 'queue'"
+                :carried="carriedLines.has(item.id) && section.key === 'waiting'"
                 :ways-live="itemWaysLive(deployView, item)"
                 :testbed-turn="testbedTurns.get(item.id) ?? null"
                 :questions="askedOf.get(item.id) ?? null"
@@ -743,7 +743,7 @@ const askedOf = computed(() => {
 
   return asked;
 });
-const sections = computed(() => todoSections(t, board.value, shownView.value, hasPhrase.value).filter((section) => !lent.value || section.items.length > 0));
+const sections = computed(() => todoSections(t, board.value, shownView.value).filter((section) => !lent.value || section.items.length > 0));
 const marked = computed(() => (lent.value ? (props.query?.trim() ?? "") : searched.value));
 
 // Where each row on the screen matched the phrase it was found with, read once as the answer arrives: a wait line is
@@ -785,7 +785,7 @@ const filterIndex = computed(() => todoFilters().indexOf(shownView.value.filter)
 // The titles that stand while the board is still being read, with how many placeholder rows go
 // under each.
 const waitingSections = computed(() =>
-  props.items === undefined ? todoWaitingSections(t, view.value, hasPhrase.value) : [{ key: "queue", label: null, rows: Math.min(props.items.length, 4) }]
+  props.items === undefined ? todoWaitingSections(t, view.value) : [{ key: "waiting", label: null, rows: Math.min(props.items.length, 4) }]
 );
 const doneTailLine = computed(() =>
   doneTail(t, { shown: board.value.done.length, total: board.value.doneTotal, searching: hasPhrase.value })
@@ -794,7 +794,7 @@ const doneTailLine = computed(() =>
 const searchTallyLine = computed(() =>
   (hasPhrase.value || conditionsSet.value > 0) && loaded.value && !pending.value ? searchTally(board.value) : null
 );
-const queueRows = computed(() => sections.value.find((section) => section.key === "queue")?.items ?? []);
+const queueRows = computed(() => sections.value.find((section) => section.key === "waiting")?.items ?? []);
 const summary = computed(() => todoSummary(t, board.value));
 
 // The queue lines a carry moves: a waiting line, where the view shows every line an order could move. A running
@@ -885,7 +885,42 @@ async function loadMore(): Promise<void> {
     return;
   }
 
+  const held = heldRow();
+
   await read(next, true);
+  await nextTick();
+  holdRow(held);
+}
+
+// The row at the top of the view and how far below the top it stands. The whole list stands the discarded section above the
+// finished one and both grow with a page, so rows arriving above the reader would move what he is reading.
+function heldRow(): { id: string; offset: number } | null {
+  const root = listRoot.value;
+
+  if (root === null) return null;
+
+  const top = root.getBoundingClientRect().top;
+
+  for (const row of root.querySelectorAll<HTMLElement>("[data-todo-id]")) {
+    const box = row.getBoundingClientRect();
+
+    if (box.bottom > top + 1) return { id: row.dataset.todoId ?? "", offset: box.top - top };
+  }
+
+  return null;
+}
+
+// The held row stood where it was taken.
+function holdRow(held: { id: string; offset: number } | null): void {
+  const root = listRoot.value;
+
+  if (root === null || held === null) return;
+
+  const row = [...root.querySelectorAll<HTMLElement>("[data-todo-id]")].find((one) => one.dataset.todoId === held.id);
+
+  if (row === undefined) return;
+
+  root.scrollTop += row.getBoundingClientRect().top - root.getBoundingClientRect().top - held.offset;
 }
 
 // What he is looking for. Every keystroke would be a read of the archive, so it waits for him to

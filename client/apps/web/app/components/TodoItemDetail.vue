@@ -422,7 +422,7 @@
                           <span class="min-w-0 flex-1 break-words text-highlighted">{{ titleRead(one.title) }}</span>
                         </p>
                         <div class="flex">
-                          <UBadge :color="one.done ? 'success' : 'neutral'" variant="subtle" size="sm">{{ one.done ? $t("todo.title.section_done") : $t("todo.title.section_merged") }}</UBadge>
+                          <UBadge :color="one.done ? 'success' : 'neutral'" variant="subtle" size="sm">{{ one.done ? $t("todo.label.state_done") : $t("todo.label.state_merged") }}</UBadge>
                         </div>
                       </li>
                     </ul>

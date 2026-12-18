@@ -8,7 +8,7 @@ import { placeOf, withPlace } from "../support/item-place";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { ItemPlace, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
-// Where the TODO panel stands what waits (docs/web.md, the TODO panel's section): the queue tab holds every wait that
+// Where the TODO panel stands what waits (docs/web.md, the TODO panel's section): the waiting tab holds every wait that
 // starts by itself, each told apart by its chip — an item waiting on an earlier one, a hold somebody else set, a
 // deployment — and the held tab holds only what the owner set aside. The tabs stand in the order work takes them with
 // no tab of its own for the deployment wait, and the counts on the queue and the held tabs say the same. It works the
@@ -24,6 +24,8 @@ const CHECK = 518_502; // held by somebody who is not the owner
 const DEPLOY = 518_503; // waits for its commit's deployment
 const PLAIN = 518_504; // waits in the queue, nothing else
 const OWNER = 518_505; // set aside by the owner
+const RUNNING = 518_506; // a job is at work on it
+const DEPLOYING = 518_507; // its change is being deployed
 
 const WIDTHS = [
   { width: 1_280, height: 900, phone: false },
@@ -85,11 +87,16 @@ function item(id: number, place: ItemPlace, held: TodoItem["heldKind"] | "owner"
   });
 }
 
-const QUEUE = [
+const WAITING = [
   item(FOLLOW, placeOf(FOLLOW, "held"), "follow"),
   item(CHECK, placeOf(CHECK, "held"), "check"),
   item(DEPLOY, placeOf(DEPLOY, "awaiting-deploy", { repository: "repo-a", commit: COMMIT, waitingCommits: [{ repository: "repo-a", commit: COMMIT }] })),
   item(PLAIN, placeOf(PLAIN, "waiting"))
+];
+const QUEUE = [
+  item(RUNNING, placeOf(RUNNING, "working")),
+  ...WAITING,
+  item(DEPLOYING, placeOf(DEPLOYING, "deploying", { repository: "repo-a", commit: COMMIT, waitingCommits: [{ repository: "repo-a", commit: COMMIT }] }))
 ];
 const HELD = [item(OWNER, placeOf(OWNER, "held"), "owner")];
 
@@ -156,7 +163,7 @@ async function open(width: (typeof WIDTHS)[number]): Promise<BrowserContext> {
         merged: [],
         done: [],
         dropped: [],
-        standing: { queue: QUEUE.length, running: 0, deploy: 1, deploying: 0, pending: 0, held: HELD.length, merged: 0 }
+        standing: { queue: QUEUE.length, running: 1, deploy: 2, deploying: 1, pending: 0, held: HELD.length, merged: 0 }
       }
     });
   });
@@ -244,10 +251,10 @@ describe.skipIf(!origin || !touchReady())("what waits stands in the queue under 
         expect(names).toEqual(TAB_ORDER());
         expect(names).not.toContain(words.deploy());
 
-        // The queue's count and the held count stand on their tabs: four waits, one hold the owner set.
+        // The waiting count and the held count stand on their tabs: four waits, one hold the owner set.
         const count = async (label: string): Promise<string> => (await tabOf(page, label).innerText()).replace(/\D/g, "");
 
-        expect(await count(wording("todo.label.state_waiting"))).toBe(String(QUEUE.length));
+        expect(await count(wording("todo.label.state_waiting"))).toBe(String(WAITING.length));
         expect(await count(wording("todo.label.state_held"))).toBe(String(HELD.length));
       } finally {
         await context.close();
@@ -289,6 +296,65 @@ describe.skipIf(!origin || !touchReady())("what waits stands in the queue under 
           expect(box).not.toBeNull();
           expect(box!.x).toBeGreaterThanOrEqual(0);
           expect(box!.x + box!.width).toBeLessThanOrEqual(width.width + 1);
+        }
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`the whole list stands the tabs' own sections, in their order, under their names, ${width.width}px wide`, async () => {
+      const context = await open(width);
+
+      try {
+        const page = await shown(context);
+        const sectionsOf = async (): Promise<[string, number[]][]> =>
+          await page.locator("section:visible").evaluateAll((sections) =>
+            sections
+              .filter((one) => one.querySelector(":scope > p") !== null)
+              .map((one): [string, number[]] => [
+                one.querySelector(":scope > p")!.textContent!.trim(),
+                [...one.querySelectorAll<HTMLElement>("[data-todo-id]")].map((row) => Number(row.dataset.todoId))
+              ])
+          );
+
+        await tabOf(page, wording("common.label.all")).click();
+        await rowOf(page, RUNNING).waitFor({ timeout: 10_000 });
+        await settled(page);
+
+        const whole = await sectionsOf();
+
+        expect(whole.map(([title]) => title)).toEqual(TAB_ORDER().slice(1));
+
+        const tabs: [string, number[]][] = [
+          [wording("todo.label.state_waiting"), WAITING.map((one) => one.id)],
+          [wording("todo.label.state_working"), [RUNNING]],
+          [wording("todo.label.state_deploying"), [DEPLOYING]],
+          [wording("todo.label.state_held"), [OWNER]]
+        ];
+
+        for (const [label, ids] of tabs) {
+          expect(whole.find(([title]) => title === label)?.[1].sort()).toEqual([...ids].sort());
+
+          await tabOf(page, label).click();
+          await rowOf(page, ids[0]!).waitFor({ timeout: 10_000 });
+          await settled(page);
+
+          // The tab slides its list in over the one it replaces, so the sections are read once only the new one stands.
+          await page.waitForFunction(
+            (title) => {
+              const titled = [...document.querySelectorAll("section")].filter((one) => one.getBoundingClientRect().width > 0 && one.querySelector(":scope > p") !== null);
+
+              return titled.length === 1 && titled[0]!.querySelector(":scope > p")!.textContent!.trim() === title;
+            },
+            label,
+            { timeout: 10_000 }
+          );
+
+          const own = await sectionsOf();
+
+          expect(own[0]![1].sort()).toEqual([...ids].sort());
+          await tabOf(page, wording("common.label.all")).click();
+          await rowOf(page, RUNNING).waitFor({ timeout: 10_000 });
         }
       } finally {
         await context.close();

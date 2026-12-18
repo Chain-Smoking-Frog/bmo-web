@@ -1759,7 +1759,9 @@ todo:
     section_merged_empty: 統合された項目なし
     section_dropped_empty: 破棄された項目なし
     section_pending_empty: 待機中の依頼なし
-    section_queue_empty: 残りの項目なし
+    section_waiting_empty: 待機中の項目なし
+    section_running_empty: 進行中の項目なし
+    section_deploying_empty: デプロイ中の項目なし
     time_inside_note: 同時に実行されたツールは時間が重なるため、合計が実際の時間より長くなることがあります
   placeholder:
     approval_note: 承認コメント (任意)
@@ -1824,12 +1826,6 @@ todo:
     notes: 追加指示
     questions: Job の質問
     run_log: 実行履歴
-    section_done: 完了
-    section_held: 保留
-    section_merged: 統合済み
-    section_dropped: 破棄済み
-    section_pending: 待機
-    section_queue: 待ち行列
     time_inside: エージェント実行中のツール別時間
     time_inside_by: "{runner} 実行中のツール別時間"
     time_phases: 区間

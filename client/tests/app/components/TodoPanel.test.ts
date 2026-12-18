@@ -603,6 +603,13 @@ describe("the detail of a row", () => {
     expect(source).toContain("filterCount(board.value, choice)");
   });
 
+  test("lifts a line only inside the waiting section", () => {
+    expect(template).toContain("section.key === 'waiting' && carriedLines.has(one.id)");
+    expect(template).toContain("carriedLines.has(item.id) && section.key === 'waiting'");
+    expect(template).not.toContain("section.key === 'queue'");
+    expect(source).toContain('section.key === "waiting")?.items');
+  });
+
   test("offers no other order than the queue's, and says nothing about a filter taking the handles away", () => {
     expect(source).not.toContain("view.sort");
     for (const key of keysSaying(KO.line_456)) {

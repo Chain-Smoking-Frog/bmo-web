@@ -401,7 +401,7 @@ describe.skipIf(!origin || !touchReady())("a TODO row's hold and its release", (
             [...document.querySelectorAll<HTMLElement>(`[data-todo-id="${number}"]`)]
               .filter((one) => one.getClientRects().length > 0)
               .some((one) => one.closest("section")?.querySelector(":scope > p")?.textContent?.trim() === heldTitle),
-          [ROW, wording("todo.title.section_held")] as const,
+          [ROW, wording("todo.label.state_held")] as const,
           { timeout: 10_000 }
         );
         expect(job.acts).toEqual(["hold"]);

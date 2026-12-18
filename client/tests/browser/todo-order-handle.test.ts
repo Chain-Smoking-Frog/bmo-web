@@ -210,8 +210,8 @@ describe.skipIf(!origin || !touchReady())("the TODO panel's queue lines carried 
         const named = (id: number): string => wording("common.aria.move_named", { name: `#${id}` });
 
         await openPanel(page);
-        // The running line stands at the queue's head, pinned there whatever is written.
-        expect(await stood(page)).toEqual([RUNNING, FIRST, SECOND]);
+        // The running line stands in its own group below the waiting ones, and heads the order whatever is written.
+        expect(await stood(page)).toEqual([FIRST, SECOND, RUNNING]);
 
         // One compact handle at each waiting line, named by its number; the running line stands no handle.
         for (const id of [FIRST, SECOND]) expect(await handleOf(page, id).count()).toBe(1);
@@ -234,14 +234,14 @@ describe.skipIf(!origin || !touchReady())("the TODO panel's queue lines carried 
         expect(await until(async () => await writes.length, (n) => n === 1)).toBe(1);
         expect(writes[0]).toEqual({ id: FIRST, order: [RUNNING, SECOND, FIRST] });
         expect(await until(async () => await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? ""), (label) => label === named(FIRST))).toBe(named(FIRST));
-        expect(await stood(page)).toEqual([RUNNING, SECOND, FIRST]);
+        expect(await stood(page)).toEqual([SECOND, FIRST, RUNNING]);
 
         // Escape puts a carried line back and sends nothing, and the running head takes no line above it.
         await pickUp(page, FIRST);
         await page.keyboard.press("ArrowUp");
         await page.keyboard.press("ArrowUp");
         await page.keyboard.press("Escape");
-        expect(await stood(page)).toEqual([RUNNING, SECOND, FIRST]);
+        expect(await stood(page)).toEqual([SECOND, FIRST, RUNNING]);
         expect(writes.length).toBe(1);
 
         const from = await centreOf(handleOf(page, FIRST));
@@ -268,7 +268,7 @@ describe.skipIf(!origin || !touchReady())("the TODO panel's queue lines carried 
 
         expect(await until(async () => await writes.length, (n) => n === 2)).toBe(2);
         expect(writes[1]).toEqual({ id: FIRST, order: [RUNNING, FIRST, SECOND] });
-        expect(await until(async () => await stood(page), (ids) => ids[1] === FIRST)).toEqual([RUNNING, FIRST, SECOND]);
+        expect(await until(async () => await stood(page), (ids) => ids[0] === FIRST)).toEqual([FIRST, SECOND, RUNNING]);
 
         // Let go outside the list, a carried line goes back and nothing is sent.
         const again = await centreOf(handleOf(page, FIRST));
@@ -284,7 +284,7 @@ describe.skipIf(!origin || !touchReady())("the TODO panel's queue lines carried 
         }
 
         expect(await until(async () => await page.locator("[data-sortable-carried]").count(), (n) => n === 0)).toBe(0);
-        expect(await stood(page)).toEqual([RUNNING, FIRST, SECOND]);
+        expect(await stood(page)).toEqual([FIRST, SECOND, RUNNING]);
         expect(writes.length).toBe(2);
 
         // The wider handle column takes no sideways travel out of the panel.
