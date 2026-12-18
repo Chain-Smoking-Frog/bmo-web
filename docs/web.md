@@ -7052,11 +7052,15 @@ Four bounds keep it from growing forever.
   is a strip of the three tabs as icons, the notices one counting what waits; a press opens the panel on that tab.
   Nothing of the panel stands in the title bar beside the page.
 - **A tab once opened stays built behind the others, and the folded panel stays built behind its strip,** so a
-  switch or an unfolding shows what the tab held at once and its own reads keep it current.
+  switch or an unfolding shows what the tab held at once and its own reads keep it current. The phone's drawer panel
+  is built at its first opening and stays built, hidden, while the drawer is closed, its reads going on, so opening it
+  again shows what it held, at the place it was scrolled to. Off the screen it carries no layer mark, so the back
+  gesture does not wait on it as on a layer still leaving, and the focus goes back to what opened it that time.
 - **The phone's two side drawers slide at the press:** the press builds the drawer's frame and head, and the body —
   the panel's tab, the sidebar's menus and rooms — is built in the task after the first frame (`AfterFirstFrame`), so
-  the slide, which the compositor runs alone, is not held back by it. What the server draws or the page hydrates
-  stands at once. The sidebar's drawer, a lazy component of the library's, is resolved once the page stands, so the
+  the slide, which the compositor runs alone, is not held back by it; the side panel's drawer does so at its first
+  opening alone, its body standing already at every later one. What the server draws or the page hydrates stands at
+  once. The sidebar's drawer, a lazy component of the library's, is resolved once the page stands, so the
   first press mounts it at once like every later one.
 - **The notices tab of a platform administrator begins with the system's notices:** a Claude login near its end or
   ended, and an account's token for the work nodes near its end, gone or never made, each saying the account and how it

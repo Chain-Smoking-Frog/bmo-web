@@ -82,6 +82,7 @@
 
     <UDrawer
       v-model:open="todoOpen"
+      v-bind="keptDrawer"
       portal="#teleports"
       direction="right"
       :title="$t('side.title.panel')"
@@ -110,6 +111,7 @@ import { provideConsolePeople } from "~/domain/people-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
+import { useKeptDrawer } from "~/domain/kept-drawer";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
 import { provideConsoleTodoRows } from "~/domain/todo-lend";
 import { useTodoPanelLayout } from "~/domain/todo-settings";
@@ -143,6 +145,7 @@ import type { RoomAdded } from "#shared/types";
 const titleBarTarget = useTitleBarTarget();
 // The side panel's drawer on a narrow screen, opened by each page's top-bar button.
 const todoOpen = useState<boolean>("todo-open", () => false);
+const keptDrawer = useKeptDrawer(todoOpen);
 // Whether the side panel stands beside the page; below that width it is the drawer.
 const asideShown = useNarrow("(min-width: 1280px)");
 

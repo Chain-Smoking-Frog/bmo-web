@@ -198,6 +198,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["layers", "fixture-password-3377"],
   // The administrator whose phone opens the side drawers (tests/browser/side-drawer-press.test.ts).
   ["side-drawer-press", "fixture-password-4738"],
+  ["side-drawer-kept", "fixture-password-4739"],
   // The administrator who reads a supervisor's settings in their tabs (tests/browser/supervisor-settings-tabs.test.ts).
   ["supervisor-tabs", "fixture-password-3378"],
   // The administrator who reads a person's agents and removes one (tests/browser/person-agents.test.ts).

@@ -11,7 +11,8 @@ import type { Browser, Page } from "playwright-core";
 // is the drawer's CSS animation's own start time, which the compositor sets once it runs the slide, and the body's
 // moment is when it stands in the drawer. A built body standing before the slide starts is the press building it.
 // The order holds on any machine, so no budget in milliseconds is held here; the page's processor is slowed all the
-// same, so a body built in the press would hold the slide back far enough to be read.
+// same, so a body built in the press would hold the slide back far enough to be read. The side panel's drawer keeps
+// its body once built, so that order holds at its first opening, and at every later one the body already stands.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
@@ -29,10 +30,11 @@ const ACCOUNT = { name: "side-drawer-press", password: "fixture-password-4738" }
 const SLOWER = 4;
 const PRESSES = 3;
 
-// Each drawer: the button that opens it, its content, and what of its body stands only once the body is built.
+// Each drawer: the button that opens it, its content, what of its body stands only once the body is built, and whether
+// the body is kept while the drawer is closed.
 const DRAWERS = [
-  { name: "sidebar", opener: "[data-title-bar] button[aria-label]", content: "[data-vaul-drawer-direction=left][data-state=open]", body: "nav" },
-  { name: "side panel", opener: "button[data-notice-count]", content: ".side-drawer[data-state=open]", body: "aside > :nth-child(2)" }
+  { name: "sidebar", opener: "[data-title-bar] button[aria-label]", content: "[data-vaul-drawer-direction=left][data-state=open]", body: "nav", kept: false },
+  { name: "side panel", opener: "button[data-notice-count]", content: ".side-drawer[data-state=open]", body: "aside > :nth-child(2)", kept: true }
 ];
 
 let browser: Browser | null = null;
@@ -93,20 +95,23 @@ function watchOpenings(): void {
   };
 }
 
-async function openOnce(page: Page, drawer: (typeof DRAWERS)[number]): Promise<{ press: number; slide: number; body: number }> {
+async function openOnce(page: Page, drawer: (typeof DRAWERS)[number]): Promise<{ press: number; slide: number; body: number; stood: boolean }> {
   const opener = page.locator(`${drawer.opener}:visible`).first();
 
   await opener.waitFor({ state: "visible", timeout: 20_000 });
-  await page.evaluate(({ content, body }) => window.armDrawer(content, body), drawer);
+  const stood = await page.evaluate(({ content, body }) => {
+    window.armDrawer(content, body);
+    return document.querySelector(`${content.replace("[data-state=open]", "")} ${body}`) !== null;
+  }, drawer);
   await opener.tap();
   await page.waitForFunction(() => window.drawerOpening !== null, null, { timeout: 20_000 });
 
   const opening = (await page.evaluate(() => window.drawerOpening))!;
 
   await page.keyboard.press("Escape");
-  await page.locator(drawer.content).waitFor({ state: "detached", timeout: 20_000 });
+  await page.locator(drawer.content.replace("[data-state=open]", "")).waitFor({ state: drawer.kept ? "hidden" : "detached", timeout: 20_000 });
 
-  return opening;
+  return { ...opening, stood };
 }
 
 describe.skipIf(!origin || !touchReady())("the phone's side drawers", () => {
@@ -134,7 +139,10 @@ describe.skipIf(!origin || !touchReady())("the phone's side drawers", () => {
         for (let press = 0; press < PRESSES; press++) {
           const opening = await openOnce(page, drawer);
 
-          expect({ drawer: drawer.name, press, bodyAfterSlide: opening.body > opening.slide }).toEqual({ drawer: drawer.name, press, bodyAfterSlide: true });
+          const standing = drawer.kept && press > 0;
+
+          expect({ drawer: drawer.name, press, stood: opening.stood }).toEqual({ drawer: drawer.name, press, stood: standing });
+          if (!standing) expect({ drawer: drawer.name, press, bodyAfterSlide: opening.body > opening.slide }).toEqual({ drawer: drawer.name, press, bodyAfterSlide: true });
           expect(opening.slide).toBeGreaterThan(opening.press);
         }
       }

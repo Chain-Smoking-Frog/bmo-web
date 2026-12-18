@@ -177,6 +177,7 @@
          whole, every row of the panel with it (docs/web.md, the TODO panel's section). -->
     <UDrawer
       v-model:open="todoOpen"
+      v-bind="keptDrawer"
       portal="#teleports"
       direction="right"
       :title="$t('side.title.panel')"
@@ -222,6 +223,7 @@ import { peopleGroup, rosterGroup } from "~/domain/people";
 import { ROSTER_TAB } from "~/domain/roster";
 import { useModelNames } from "~/domain/model-names";
 import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
+import { useKeptDrawer } from "~/domain/kept-drawer";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
 import { provideConsoleTodoRows } from "~/domain/todo-lend";
 import { useTodoPanelLayout } from "~/domain/todo-settings";
@@ -277,6 +279,7 @@ useModelNames();
 // The voice briefings, heard for as long as the layout stands, and played in its player.
 useBriefings(t);
 const todoOpen = useState<boolean>("todo-open", () => false);
+const keptDrawer = useKeptDrawer(todoOpen);
 
 // An address naming a TODO item opens that item wherever the panel stands. Below the width the
 // panel stands beside the page at, the panel is the drawer, so the drawer opens to show it.

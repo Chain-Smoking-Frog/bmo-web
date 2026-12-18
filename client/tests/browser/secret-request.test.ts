@@ -312,6 +312,32 @@ describe.skipIf(!origin || !touchReady())("a secret handed to an agent", () => {
     }
   }, TEST_MS);
 
+  test("a request arriving after a phone's side drawer was closed still opens its form", async () => {
+    const room = new Room();
+    const sent: Sent[] = [];
+
+    room.say("hello", false);
+
+    const context = await open(room, sent, { width: 390, height: 844, phone: true });
+
+    try {
+      const page = await context.newPage();
+
+      await visit(page, `/rooms/${CHAT}`);
+      await page.locator("button[data-notice-count]:visible").first().tap();
+      await page.locator(".side-drawer").waitFor({ state: "visible", timeout: 20_000 });
+      await page.keyboard.press("Escape");
+      await page.locator(".side-drawer").waitFor({ state: "hidden", timeout: 20_000 });
+
+      room.say(`Please hand me the key: ${requestLink(`secret=late-${RUN}.token&kind=api-key`)}`, false);
+
+      await page.locator("[data-secret-form]").waitFor({ timeout: 20_000 });
+      expect(await page.locator("[data-secret-name]").inputValue()).toBe(`late-${RUN}.token`);
+    } finally {
+      await context.close();
+    }
+  }, TEST_MS);
+
   test("a request link opens the form in place, and a save answers the room and reads as saved", async () => {
     const room = new Room();
     const sent: Sent[] = [];

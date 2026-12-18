@@ -1553,7 +1553,7 @@ const consoleBases = useConsoleBases();
 const requestSecret = useSecretRequest();
 
 function openArrivedRequest(arrived: readonly FeedItem[]): void {
-  if (!manages.value || document.visibilityState !== "visible" || secretForm.value.open || document.querySelector("[role=dialog]") !== null) {
+  if (!manages.value || document.visibilityState !== "visible" || secretForm.value.open || document.querySelector("[role=dialog]:not([data-state=closed])") !== null) {
     return;
   }
 
