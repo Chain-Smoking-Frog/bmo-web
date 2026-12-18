@@ -213,8 +213,6 @@ watch(
   () => (draftAccount.value = NONE)
 );
 
-const providerOf = (name: string) => providers.value?.find((one) => one.name === name);
-
 const numbers = computed(() => credentialNumbers(credentials.value.items, credentials.value.holder));
 
 // The credentials of one provider the row's owner may name.
