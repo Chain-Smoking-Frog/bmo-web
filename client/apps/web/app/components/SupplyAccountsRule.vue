@@ -18,11 +18,8 @@
     <SettingsRow v-else :label="$t('supply.label.accounts_rule')" :description="line" data-supply-accounts-row>
       <!-- The two choices stand one above the other: side by side they run past the narrow column the group shares. -->
       <div class="flex flex-col items-end gap-2">
-        <ChoiceSelect
+        <DelegationSelect
           :model-value="view.delegation"
-          :items="delegations"
-          value-key="value"
-          class="w-40"
           :disabled="busy || !view.writable || view.lockedBy !== null"
           :aria-label="$t('org_agents.aria.delegation', { name: $t('supply.label.accounts_rule') })"
           data-supply-accounts-delegation
@@ -46,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { decidedLine, delegationChoices } from "~/domain/chain-decided";
+import { decidedLine } from "~/domain/chain-decided";
 import { useChainSetting } from "~/domain/chain-setting";
 
 import type { AccountsRule, AccountsRuleView, ChainDelegation } from "#shared/organisation-supply";
@@ -81,8 +78,6 @@ const RULE_LINES: Readonly<Record<AccountsRule, string>> = {
   personal: "supply.label.accounts_personal_line",
   none: "supply.label.accounts_none_line"
 };
-
-const delegations = computed(() => delegationChoices(t));
 
 const chosen = computed(() => (view.value === null ? FOLLOW : props.top ? view.value.stands : (view.value.own ?? FOLLOW)));
 

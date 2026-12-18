@@ -5482,7 +5482,6 @@ security:
     mail_tab: 系统邮件
     security_tab: "身份验证"
     require_factor: "要求两步验证"
-    below: "下级组织"
     follows_on: "沿用上级 · 要求"
     follows_off: "沿用上级 · 不要求"
     own_value: "在此设置"

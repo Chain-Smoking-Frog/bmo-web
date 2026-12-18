@@ -2851,6 +2851,9 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
   `common.error.choices_find_failed`, the same on every screen. A list a preview stands beside, the theme's and
   the palette's in the settings, is the same select: bmo-ui's list preview hears the item the select highlights,
   so the preview follows the choice a pointer or a key rests on and stands in the chosen one once the list closes.
+  What the links below may do with a setting is chosen in the console's `DelegationSelect`, which holds the three
+  words itself and stands as wide as the longest of them whatever stands chosen, so no word is cut in the control
+  or in the list that opens at its width.
 - **The toolbar** binds the info and buttons for one target — an editor, a document — in one line, attached to
   that target with no gutter. It fills the container end to end, its top and bottom borders continuing the tab
   bar's, view switch's and editor's, and its items have no border each but are split by dividers. Overflow
@@ -10960,7 +10963,7 @@ The section of the 인증 page, its one section.
   company or a unit for the administrator and its heads, and at 플랫폼 전체 for the administrator alone — the tab
   declares that link's view and no view of 나, so it stands nowhere at 나. The row's line says 위를 따름 with what the
   links above come to, or 직접 정함,
-  and a lock above it as every tab says one, its choice disabled. A second row, 아래 조직, sets the link's delegation
+  and a lock above it as every tab says one, its choice disabled. A second row, 하위 조직, sets the link's delegation
   as 아티팩트 저장's does. A change is saved as it is made, through `GET`/`PUT /api/organization/security`, the node in
   `unit=` or `link=platform`.
 - **A person it holds for who holds no second factor** is led to enrol at their next sign-in (「Access」).

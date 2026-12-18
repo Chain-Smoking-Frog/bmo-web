@@ -5482,7 +5482,6 @@ security:
     mail_tab: システムメール
     security_tab: "認証"
     require_factor: "2段階認証を必須にする"
-    below: "下位組織"
     follows_on: "上位に従う · 必須"
     follows_off: "上位に従う · 必須ではない"
     own_value: "直接設定"

@@ -90,12 +90,12 @@
             <CallNamesField v-model="draft.callNames" />
           </UFormField>
         </template>
-        <div v-if="personaSettable" class="grid gap-4 sm:grid-cols-2">
+        <div v-if="personaSettable" class="grid gap-4 md:grid-cols-2">
           <UFormField :label="$t('org_agents.title.persona')" name="persona" :description="props.personaLine === '' ? undefined : props.personaLine">
             <ChoiceSelect v-model="draft.persona" :items="props.personaItems" value-key="value" class="w-full" :aria-label="$t('org_agents.title.persona')" data-org-persona-field />
           </UFormField>
           <UFormField :label="$t('org_agents.label.below')" name="below">
-            <ChoiceSelect v-model="draft.below" :items="props.delegationItems" value-key="value" class="w-full" :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.title.persona') })" data-org-delegation-field />
+            <DelegationSelect v-model="draft.below" class="w-full" :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.title.persona') })" data-org-delegation-field />
           </UFormField>
         </div>
         <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>

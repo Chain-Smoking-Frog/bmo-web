@@ -28,11 +28,8 @@
           </template>
         </SettingsRow>
         <SettingsRow :label="$t('org_agents.label.below')" :description="view.lockedBy !== null ? (decidedLine($t, view.locker) ?? $t('org_agents.label.decided_unit')) : ''">
-          <ChoiceSelect
+          <DelegationSelect
             :model-value="view.delegation"
-            :items="delegations"
-            value-key="value"
-            class="w-40"
             :loading="busy"
             :disabled="busy || !view.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_storage.title.storage') })"
@@ -49,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { decidedLine, delegationChoices } from "~/domain/chain-decided";
+import { decidedLine } from "~/domain/chain-decided";
 import { failureText } from "bmo-ui/app/domain/errors";
 
 import { UNIT_KEY } from "~/domain/organization";
@@ -78,8 +75,6 @@ const failure = ref("");
 const reading = ref(false);
 const busy = ref(false);
 const editing = ref(false);
-
-const delegations = computed(() => delegationChoices(t));
 
 // The value read: the unit's own, else what stands for it from above.
 const shown = computed(() => view.value?.own ?? view.value?.stands ?? null);

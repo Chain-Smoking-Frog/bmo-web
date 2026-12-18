@@ -16,46 +16,47 @@
     <p v-if="view === null" role="alert" class="py-3 text-sm text-error">{{ failure }}</p>
     <template v-else>
       <SettingsRow v-for="one in view.settings" :key="one.setting" :label="$t(LABELS[one.setting])" :description="lineOf(one)" :data-personal-app-setting="one.setting">
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <USwitch
-            v-if="one.offered !== null"
-            :model-value="one.offered"
-            :loading="busy === `${one.setting}:offered`"
-            :disabled="busy !== ''"
-            :aria-label="$t('apps.label.personal_offered', { name: $t(LABELS[one.setting]) })"
-            data-personal-app-offered
-            @update:model-value="(on: boolean) => void write(`${one.setting}:offered`, { setting: one.setting, offered: on })"
-          />
-          <ChoiceSelect
-            v-if="one.setting === 'shareScope'"
-            :model-value="scopeChoice(one)"
-            :items="scopeItems"
-            value-key="value"
-            class="w-44"
-            :loading="busy === one.setting"
-            :disabled="busy !== '' || !one.writable"
-            :aria-label="$t(LABELS[one.setting])"
-            data-personal-app-choice
-            @update:model-value="(value: unknown) => void write(one.setting, { setting: one.setting, value: value === 'inherit' ? null : SCOPE_CHOICES[value as string] })"
-          />
-          <ChoiceSelect
-            v-else
-            :model-value="one.own === null ? 'inherit' : one.own ? 'allow' : 'deny'"
-            :items="flagItems"
-            value-key="value"
-            class="w-36"
-            :loading="busy === one.setting"
-            :disabled="busy !== '' || !one.writable"
-            :aria-label="$t(LABELS[one.setting])"
-            data-personal-app-choice
-            @update:model-value="(value: unknown) => void write(one.setting, { setting: one.setting, value: value === 'inherit' ? null : value === 'allow' })"
-          />
-          <ChoiceSelect
+        <!-- The switch and the node's own choice stand on one line with the delegation below them: side by side the
+             three run past the narrow column the group shares. -->
+        <div class="flex flex-col items-end gap-2">
+          <div class="flex items-center gap-2">
+            <USwitch
+              v-if="one.offered !== null"
+              :model-value="one.offered"
+              :loading="busy === `${one.setting}:offered`"
+              :disabled="busy !== ''"
+              :aria-label="$t('apps.label.personal_offered', { name: $t(LABELS[one.setting]) })"
+              data-personal-app-offered
+              @update:model-value="(on: boolean) => void write(`${one.setting}:offered`, { setting: one.setting, offered: on })"
+            />
+            <ChoiceSelect
+              v-if="one.setting === 'shareScope'"
+              :model-value="scopeChoice(one)"
+              :items="scopeItems"
+              value-key="value"
+              class="w-44"
+              :loading="busy === one.setting"
+              :disabled="busy !== '' || !one.writable"
+              :aria-label="$t(LABELS[one.setting])"
+              data-personal-app-choice
+              @update:model-value="(value: unknown) => void write(one.setting, { setting: one.setting, value: value === 'inherit' ? null : SCOPE_CHOICES[value as string] })"
+            />
+            <ChoiceSelect
+              v-else
+              :model-value="one.own === null ? 'inherit' : one.own ? 'allow' : 'deny'"
+              :items="flagItems"
+              value-key="value"
+              class="w-36"
+              :loading="busy === one.setting"
+              :disabled="busy !== '' || !one.writable"
+              :aria-label="$t(LABELS[one.setting])"
+              data-personal-app-choice
+              @update:model-value="(value: unknown) => void write(one.setting, { setting: one.setting, value: value === 'inherit' ? null : value === 'allow' })"
+            />
+          </div>
+          <DelegationSelect
             v-if="one.delegation !== null"
             :model-value="one.delegation"
-            :items="delegations"
-            value-key="value"
-            class="w-36"
             :disabled="busy !== '' || !one.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t(LABELS[one.setting]) })"
             :data-personal-app-delegation="one.setting"
@@ -71,7 +72,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { decidedLine, delegationChoices } from "~/domain/chain-decided";
+import { decidedLine } from "~/domain/chain-decided";
 import { useChosenUnit } from "~/domain/organization";
 
 import type { Organization } from "~/domain/organization";
@@ -121,7 +122,6 @@ const scopeItems = computed(() => [
   { value: "heads", label: t("apps.label.scope_heads") },
   { value: "company", label: t("apps.label.scope_company") }
 ]);
-const delegations = computed(() => delegationChoices(t));
 
 // The share scope's own word as one of its choices: the widest whom it names.
 function scopeChoice(one: PersonalAppSettingView): string {

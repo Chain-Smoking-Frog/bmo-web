@@ -5460,7 +5460,6 @@ security:
     mail_tab: System mail
     security_tab: "Authentication"
     require_factor: "Require two-step verification"
-    below: "Units below"
     follows_on: "Follows above · required"
     follows_off: "Follows above · not required"
     own_value: "Set here"

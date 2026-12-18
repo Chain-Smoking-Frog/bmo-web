@@ -46,11 +46,8 @@
           <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="busy !== '' || !view.instructions.writable" data-org-instructions-change @click="openInstructions" />
         </SettingsRow>
         <SettingsRow :label="$t('org_agents.label.below')">
-          <ChoiceSelect
+          <DelegationSelect
             :model-value="view.instructions.delegation"
-            :items="delegations"
-            value-key="value"
-            class="w-40"
             :loading="busy === 'instructions'"
             :disabled="busy !== '' || !view.instructions.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.title.instructions') })"
@@ -77,11 +74,8 @@
           />
         </SettingsRow>
         <SettingsRow :label="$t('org_agents.label.below')">
-          <ChoiceSelect
+          <DelegationSelect
             :model-value="view.personalize.delegation"
-            :items="delegations"
-            value-key="value"
-            class="w-40"
             :disabled="busy !== '' || !view.personalize.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.label.personalize') })"
             data-org-delegation="personalize"
@@ -99,7 +93,8 @@
          the units below may do with it beside it. -->
     <SettingsGroup v-if="view !== null && personChanges.length > 0" :title="$t('org_agents.title.person_changes')" data-org-person-changes>
       <SettingsRow v-for="change in personChanges" :key="change.key" :label="$t(change.label)" :description="manageLine(change.setting)" :data-org-person-change="change.key">
-        <div class="flex flex-wrap justify-end gap-2">
+        <!-- The two choices stand one above the other: side by side they run past the narrow column the group shares. -->
+        <div class="flex flex-col items-end gap-2">
           <ChoiceSelect
             :model-value="change.setting.own === null ? 'inherit' : change.setting.own ? 'allow' : 'deny'"
             :items="manageChoices"
@@ -111,11 +106,8 @@
             data-org-person-change-choice
             @update:model-value="(value: unknown) => void choose(change.key, value === 'inherit' ? 'inherit' : value === 'allow')"
           />
-          <ChoiceSelect
+          <DelegationSelect
             :model-value="change.setting.delegation"
-            :items="delegations"
-            value-key="value"
-            class="w-36"
             :disabled="busy !== '' || !change.setting.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t(change.label) })"
             :data-org-delegation="change.key"
@@ -141,11 +133,8 @@
         />
       </SettingsRow>
       <SettingsRow :label="$t('org_agents.label.below')">
-        <ChoiceSelect
+        <DelegationSelect
           :model-value="view.repositories.delegation"
-          :items="delegations"
-          value-key="value"
-          class="w-40"
           :disabled="busy !== '' || !view.repositories.writable"
           :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.label.repositories_manage') })"
           data-org-delegation="repositories"

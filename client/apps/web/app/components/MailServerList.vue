@@ -38,12 +38,9 @@
           <ContentSkeleton v-if="loaded === null" :rows="1" :label="$t('org_mail.status.loading')">
             <SkeletonBar class="h-8 w-40 rounded-md" />
           </ContentSkeleton>
-          <ChoiceSelect
+          <DelegationSelect
             v-else
             :model-value="loaded.delegation"
-            :items="delegations"
-            value-key="value"
-            class="w-40"
             :loading="delegating"
             :disabled="busy || delegating || !loaded.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_mail.label.tab') })"
@@ -63,7 +60,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { decidedLine, delegationChoices } from "~/domain/chain-decided";
+import { decidedLine } from "~/domain/chain-decided";
 import { useConfirm } from "~/domain/confirm";
 import { serverLine } from "~/domain/mail-servers";
 import { countText } from "~/domain/numbers";
@@ -96,8 +93,6 @@ const groups = computed(() => [
   { key: "incoming", title: t("org_mail.label.incoming"), none: t("org_mail.label.incoming_none"), servers: loaded.value?.incoming ?? [] },
   { key: "outgoing", title: t("org_mail.label.outgoing"), none: t("org_mail.label.outgoing_none"), servers: loaded.value?.outgoing ?? [] }
 ]);
-
-const delegations = computed(() => delegationChoices(t));
 
 // Who locks the link above it, where a lock does.
 const lockLine = computed(() => {

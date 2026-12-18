@@ -34,12 +34,9 @@
             @update:model-value="(value: unknown) => void choose(value)"
           />
         </SettingsRow>
-        <SettingsRow :label="$t('security.label.below')" :description="view.lockedBy !== null ? (decidedLine($t, view.locker) ?? $t('org_agents.label.decided_unit')) : ''">
-          <ChoiceSelect
+        <SettingsRow :label="$t('org_agents.label.below')" :description="view.lockedBy !== null ? (decidedLine($t, view.locker) ?? $t('org_agents.label.decided_unit')) : ''">
+          <DelegationSelect
             :model-value="view.delegation"
-            :items="delegations"
-            value-key="value"
-            class="w-40"
             :loading="busy"
             :disabled="busy || !view.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('security.label.require_factor') })"
@@ -56,7 +53,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { decidedLine, delegationChoices } from "~/domain/chain-decided";
+import { decidedLine } from "~/domain/chain-decided";
 import { UNIT_KEY } from "~/domain/organization";
 
 import type { Organization } from "~/domain/organization";
@@ -94,7 +91,6 @@ const choices = computed(() => [
   { value: "on", label: t("security.label.require_on") },
   { value: "off", label: t("security.label.require_off") }
 ]);
-const delegations = computed(() => delegationChoices(t));
 // Where the word comes from: the node's own, or following above with what that comes to.
 const originLine = computed(() => {
   if (view.value === null) return "";

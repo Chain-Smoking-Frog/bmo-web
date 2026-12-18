@@ -5484,7 +5484,6 @@ security:
     mail_tab: 시스템 메일
     security_tab: "인증"
     require_factor: "2단계 인증 요구"
-    below: "아래 조직"
     follows_on: "위를 따름 · 요구함"
     follows_off: "위를 따름 · 요구 안 함"
     own_value: "직접 정함"

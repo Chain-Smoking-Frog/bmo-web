@@ -24,12 +24,9 @@
         </SettingsRow>
         <SettingsRow v-for="row in view.sources" :key="row.source" :label="sourceName(row.source)" :description="flagLine(row)" :data-agent-source="row.source">
           <div class="flex flex-wrap items-center justify-end gap-2">
-            <ChoiceSelect
+            <DelegationSelect
               v-if="row.delegation !== null"
               :model-value="row.delegation"
-              :items="delegations"
-              value-key="value"
-              class="w-40"
               :disabled="busy !== '' || !row.writable"
               :aria-label="$t('org_agents.aria.delegation', { name: sourceName(row.source) })"
               @update:model-value="(value: unknown) => void delegate(row, value)"
@@ -96,11 +93,9 @@
             data-agent-provider-switch
           />
           <UFormField v-if="providerFor.offered !== null && providerFor.offered.delegation !== null" :label="$t('org_agents.label.below')" name="delegation">
-            <ChoiceSelect
+            <DelegationSelect
               v-model="providerDraft.delegation"
-              :items="delegations"
-              value-key="value"
-              class="w-full sm:w-48"
+              class="w-full"
               :disabled="!providerFor.offered.writable"
               :aria-label="$t('org_agents.aria.delegation', { name: providerFor.label })"
               data-agent-provider-delegation

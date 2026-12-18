@@ -18,11 +18,8 @@
       <template v-for="layer in BRAIN_LAYERS" :key="layer">
         <SettingsRow v-if="view[layer] !== null" :label="$t(LABELS[layer])" :description="lineOf(view[layer]!)" :data-brain-layer="layer">
           <div class="flex flex-wrap items-center justify-end gap-2">
-            <ChoiceSelect
+            <DelegationSelect
               :model-value="view[layer]!.delegation"
-              :items="delegations"
-              value-key="value"
-              class="w-40"
               :disabled="busy !== '' || !view[layer]!.writable || view[layer]!.lockedBy !== null"
               :aria-label="$t('org_agents.aria.delegation', { name: $t(LABELS[layer]) })"
               data-brain-layer-delegation
@@ -47,7 +44,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { decidedLine, delegationChoices } from "~/domain/chain-decided";
+import { decidedLine } from "~/domain/chain-decided";
 
 import { BRAIN_LAYERS } from "#shared/org-memory";
 
@@ -77,8 +74,6 @@ const busy = ref("");
 const hidden = ref(false);
 
 const address = computed(() => (props.unit === null ? "/api/organization/platform/brain-layers" : `/api/organization/units/${props.unit}/brain-layers`));
-
-const delegations = computed(() => delegationChoices(t));
 
 // What a layer's row says under its name: who locks it or turned it off above, or nothing while it stands by its own
 // word or follows a layer read.

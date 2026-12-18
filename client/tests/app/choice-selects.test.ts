@@ -76,4 +76,23 @@ describe("choosing a value", async () => {
       expect({ path, finds: choices.some((one) => one.path === path && propNames(one.node).includes("find")) }).toEqual({ path, finds: true });
     }
   });
+
+  // What the links below may do with a setting is chosen in the console's own DelegationSelect, which holds the three
+  // words and stands as wide as the longest of them; a screen listing them to a bare select would take that width
+  // back (docs/web.md, 「Dropdowns」).
+  test("no screen hands a select the delegation choices", () => {
+    const HELD = new Set(["delegations", "delegationItems"]);
+    const listed = choices
+      .filter((one) =>
+        (one.node.props ?? []).some((prop) => {
+          if ((prop.arg?.content ?? prop.name) !== "items") return false;
+          const given = (prop.exp?.content ?? "").split(".").pop() ?? "";
+
+          return HELD.has(given);
+        })
+      )
+      .map((one) => `${one.path}: ${one.node.tag}`);
+
+    expect(listed).toEqual([]);
+  });
 });
