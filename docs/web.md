@@ -6412,16 +6412,14 @@ Four bounds keep it from growing forever.
 
 - **The top bar carries 진행 중 for the administrator and for whoever governs the room (「Access」), where something
   set for this room is under way,** as the room's own list of background work, the way a coding agent lists its
-  background tasks. It holds three sources:
+  background tasks. It holds two sources:
   - the tool host's asynchronous calls that stand running with their wake for this room (the tool host's
     `GET /uses`, read on its console face for the reader who keeps the list, their user in `Owner-Key`): a watch an
     agent set, a reminder, a call still running;
   - the background work a supervisor's program still runs for this room after the send that launched it, a
-    subagent or workflow, or a shell command or other long command (the agency's `GET /background-work`, by the room);
-  - the jobs launched from this room that are still under way, starting, running or under review (the agency's
-    `GET /jobs`, by the room and running).
+    subagent or workflow, or a shell command or other long command (the agency's `GET /background-work`, by the room).
 
-  A call that names no room wakes in the private room of the account it is for, as the receiver queues a wake naming
+  The jobs launched from this room are not among them: a job is seen on the TODO panel alone. A call that names no room wakes in the private room of the account it is for, as the receiver queues a wake naming
   none, so it stands in the reader's own private room; background work launched in no room stands nowhere, since its end wakes no room. It stands as a
   button with how many right after the room's menu, before the pinned button and the window's clock, and nowhere
   while nothing is under way. The administrator holds it in every room he reads; anyone else holds it in a room they
@@ -6433,36 +6431,25 @@ Four bounds keep it from growing forever.
   over it.
 - **Pressing it opens a list, one line a thing under way, oldest first.** Each line says what it is — 감시 for a watch,
   with how often its check runs, 알림 for a reminder, with the moment it waits for, 서브에이전트 for a background
-  subagent, 셸 명령 for a background shell command, Job for a job, and the tool's or the kind's own name for any other
-  call or background work — after a mark of its state, which turns while it runs; the agent it wakes or runs on; at
-  the head's right end its state with how long it has stood, counted from its start and moving on while the list
-  stands open (실행 중 for what runs; 시작 중 or 검토 중 for a job starting or under its orderer's review); and under
-  them the note it was set with. A call with no note stands its tool's name alone.
-  A job that waits on something, as the same `GET /jobs` read answers it beside the job (its `jobWaiting`, the
-  agency's `docs/api.md`, 「assignments and jobs」), stands the still pending mark where the working mark would turn,
-  at the head's right end how long the wait has stood, counted from when the wait began rather than from the job's
-  start, and under the head the wait's own words, the kind's word and the one thing it names, in the words an agent's
-  row says them (`data-background-wait`). It is told from a job at work by its mark and not by colour alone. The list
-  reads itself again as the agency says a job of the room started, changed or ended, so the wait comes and goes on its
-  line with no reload.
+  subagent, 셸 명령 for a background shell command, and the tool's or the kind's own name for any other call or
+  background work — after a turning mark; the agent it wakes or runs on; at the head's right end 실행 중 with how long
+  it has stood, counted from its start and moving on while the list stands open; and under them the note it was set
+  with. A call with no note stands its tool's name alone.
   Background work's note is the description it was launched with, and its start the send's end that launched it, as
-  the agency writes its launch down; a shell command launched with no description stands its command as its note. A
-  job's note is its item, `#{number}` with the item's title, where the reader may open that item on the TODO panel
-  (the administrator, a reader of the live section, or a member whose own supervisor filed it); for anyone else the
-  job stands with no item. The note is the agent's own words, a wake's instruction among them, so it stands in its
-  original with its translation in its place, each note under a line of its own (「The original, and its translation
-  in its place」 under 「TODO 패널」); what the line is, the agent, the state and the times are the console's own words
-  and stay as they are.
+  the agency writes its launch down; a shell command launched with no description stands its command as its note. The
+  note is the agent's own words, a wake's instruction among them, so it stands in its original with its translation
+  in its place, each note under a line of its own (「The original, and its translation in its place」 under
+  「TODO 패널」); what the line is, the agent, the state and the times are the console's own words and stay as they
+  are.
 - **Each line carries what may be done to it, as small icon buttons at its right end:**
   - **중지** (**해제** for a watch) ends it. It asks first in the question dialog, naming the line, its way through the
     act's own word. A call is cancelled on the tool host (`POST /uses/{id}/cancel`), and the agent that set it is
-    woken with the cancel as with any end. A job is stopped on the agency by its state (`PATCH /jobs/{jobId}`,
-    `stopped`). Background work is stopped through the agency's verb for it (`POST /background-work/{task}/stop`),
-    never by ending a process from the console: a shell command on a local place ends alone, while a subagent or any
-    other kind ends only with the supervisor's program, which ends every background task of that supervisor with it,
-    in every room, so its question says so before it is asked through. The agency refuses that end while the
-    supervisor carries a run (`run-working`), said in the pack's sentence for it. Once it ends, a notice says what
-    ended, naming the other tasks the program took with it.
+    woken with the cancel as with any end. Background work is stopped through the agency's verb for it
+    (`POST /background-work/{task}/stop`), never by ending a process from the console: a shell command on a local
+    place ends alone, while a subagent or any other kind ends only with the supervisor's program, which ends every
+    background task of that supervisor with it, in every room, so its question says so before it is asked through.
+    The agency refuses that end while the supervisor carries a run (`run-working`), said in the pack's sentence for
+    it. Once it ends, a notice says what ended, naming the other tasks the program took with it.
   - **출력 보기**, on background work alone, opens what it wrote (the agency's `GET /background-work/{task}/output`): its
     last lines, in a fixed-width face, standing at the newest of them, in a dialog of their own, which on a narrow
     screen opens as a drawer from the screen's foot in the place of the list's, one drawer standing at a time. **전체 로그** reads the whole of it in their place, and
@@ -6471,13 +6458,12 @@ Four bounds keep it from growing forever.
     A subagent's output is instead the agent log view, read through the console's `GET /api/rooms/{chatId}/background/{id}/log`
     from its record (the agency's `GET /background-work/{task}/lines`), new lines following while the subagent runs; what is
     said above of the last lines holds for shell commands and other work.
-  - **Job 보기**, on a job whose item the reader may open, opens the TODO panel at that item (`?todo={number}`).
 - **Whoever stands the list may act on every line of it.** The console's server reads the room's list again for each
   act and refuses a line the room's list does not hold (404), so an act reaches only what is under way in this room;
   each source answers its own act, and the console decides nothing of what a stop means beyond which unit's verb it
   is. After an act the list is read again.
 - **It is read as the screen opens, again every minute while the screen stands, and each time the list opens,** so a
-  watch that held, a reminder whose moment came or a job that ended leaves the list without a reload. For the
+  watch that held or a reminder whose moment came leaves the list without a reload. For the
   administrator, whose stream carries the agency's events, it is read again too as the agency says background work of
   this room began or ended (`background-work.created`, `background-work.ended`), so a subagent stands from the end of
   the send that launched it and leaves the list as it ends, whatever ended it; a member's stream carries none of the

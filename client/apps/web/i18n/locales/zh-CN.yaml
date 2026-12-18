@@ -699,7 +699,6 @@ room:
     background_release: "解除"
     background_output: "查看输出"
     background_output_all: "完整日志"
-    background_item: "查看 Job"
     quote_add: 添加到消息
     quote_send: 发送回复
     quote_remove: 移除引用
@@ -754,7 +753,6 @@ room:
     background_shell: Shell 命令
     background_subagent: 子智能体
     background_watch: 监视
-    background_job: "Job"
     supervisors: 主管
     edited: 已编辑
     edited_at: "编辑于{time}"
@@ -957,9 +955,6 @@ room:
     background_every_seconds: "每{n}秒检查一次"
     background_until: "{time}提醒"
     background_running: "运行中 {time}"
-    background_starting: "启动中 {time}"
-    background_reviewing: "审核中 {time}"
-    background_waiting: "{time}"
     background_stop_program: "将通过结束该主管的程序来停止。\n该主管在所有房间中进行中的子智能体和 Shell 命令也会一并结束。"
     background_stopped: "已停止。"
     background_released: "已解除。"

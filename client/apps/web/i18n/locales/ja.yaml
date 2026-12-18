@@ -699,7 +699,6 @@ room:
     background_release: "解除"
     background_output: "出力を表示"
     background_output_all: "全体ログ"
-    background_item: "Job を表示"
     quote_add: メッセージに追加
     quote_send: 返信を送信
     quote_remove: 引用を削除
@@ -754,7 +753,6 @@ room:
     background_shell: シェルコマンド
     background_subagent: サブエージェント
     background_watch: 監視
-    background_job: "Job"
     supervisors: 監督者
     edited: 編集済み
     edited_at: "{time}に編集"
@@ -957,9 +955,6 @@ room:
     background_every_seconds: "{n}秒ごとに確認"
     background_until: "{time}に通知"
     background_running: "実行中 {time}"
-    background_starting: "開始中 {time}"
-    background_reviewing: "レビュー中 {time}"
-    background_waiting: "{time}"
     background_stop_program: "このスーパーバイザーのプログラムを終了して停止します。\nすべてのルームで、このスーパーバイザーが進行中のサブエージェントとシェルコマンドも一緒に終了します。"
     background_stopped: "停止しました。"
     background_released: "解除しました。"

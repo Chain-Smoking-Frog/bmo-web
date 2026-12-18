@@ -706,7 +706,6 @@ room:
     background_release: "해제"
     background_output: "출력 보기"
     background_output_all: "전체 로그"
-    background_item: "Job 보기"
     quote_add: 메시지에 추가
     quote_send: 답장 보내기
     quote_remove: 인용 제거
@@ -761,7 +760,6 @@ room:
     background_shell: 셸 명령
     background_subagent: 서브에이전트
     background_watch: 감시
-    background_job: "Job"
     supervisors: 감독관
     edited: 수정됨
     edited_at: "{time}에 수정됨"
@@ -964,9 +962,6 @@ room:
     background_every_seconds: "{n}초마다 확인"
     background_until: "{time}에 알림"
     background_running: "실행 중 {time}"
-    background_starting: "시작 중 {time}"
-    background_reviewing: "검토 중 {time}"
-    background_waiting: "{time}"
     background_stop_program: "이 감독관의 프로그램을 끝내서 중지합니다.\n모든 방에서 이 감독관이 진행 중인 서브에이전트와 셸 명령도 함께 끝납니다."
     background_stopped: "중지했습니다."
     background_released: "해제했습니다."

@@ -699,7 +699,6 @@ room:
     background_release: "Release"
     background_output: "View output"
     background_output_all: "Full log"
-    background_item: "View Job"
     quote_add: Add to message
     quote_send: Send reply
     quote_remove: Remove quote
@@ -754,7 +753,6 @@ room:
     background_shell: Shell command
     background_subagent: Subagent
     background_watch: Watch
-    background_job: "Job"
     supervisors: Supervisors
     edited: Edited
     edited_at: "Edited at {time}"
@@ -957,9 +955,6 @@ room:
     background_every_seconds: "Checks every {n}s"
     background_until: "Notifies at {time}"
     background_running: "Running {time}"
-    background_starting: "Starting {time}"
-    background_reviewing: "In review {time}"
-    background_waiting: "{time}"
     background_stop_program: "This stops it by ending the supervisor's program.\nEvery subagent and shell command that supervisor has in progress, in every room, ends with it."
     background_stopped: "Stopped."
     background_released: "Released."
