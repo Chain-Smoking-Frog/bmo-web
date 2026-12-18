@@ -16,6 +16,19 @@ describe("the room's reasoning block", () => {
     expect(source).toContain("line: string;");
   });
 
+  test("swaps its line through a moving list keyed by the line, so the old folds as the new unfolds", () => {
+    // The list fills standing: the line a block first stands reads as the block's own filling and stands at its
+    // full size inside the unfolding block, while a swap of one standing line for another still unfolds.
+    expect(source).toMatch(/<UChatReasoning[\s\S]*>\s*<MovingList tag="div">\s*<p :key="props\.line">\{\{ props\.line \}\}<\/p>\s*<\/MovingList>\s*<\/UChatReasoning>/s);
+  });
+
+  test("keeps the reader's fold with the screen and never opens itself", () => {
+    expect(source).toContain(':open="props.open"');
+    expect(source).toContain(':auto-open="false"');
+    expect(source).toContain(`@update:open="emit('update:open', $event)"`);
+    expect(source).toContain("open: boolean;");
+  });
+
   test("keeps its words at the room's width instead of a scroll of its own", () => {
     expect(source).toContain("max-h-none overflow-visible whitespace-pre-wrap break-keep wrap-anywhere");
   });
@@ -39,9 +52,9 @@ describe("the room's reasoning block", () => {
 });
 
 describe("the room screen's reasoning blocks", () => {
-  test("reads the rounds at work alone, one block to a round saying something", () => {
-    expect(room).toContain("const { runs, running, outcome } = useRoomRun(chatId, {");
-    expect(room).toContain("running.value.flatMap((run) => {\n    const line = roundSaid(run.progress);\n\n    return line === null ? [] : [{ key: runFeedKey(run), ...runShown(run), line }];\n  })");
+  test("reads the rounds at work alone while the record is the bot's current word, one block to a round saying something", () => {
+    expect(room).toContain("const { runs, running, current, outcome } = useRoomRun(chatId, {");
+    expect(room).toContain("current.value\n    ? running.value.flatMap((run) => {\n        const line = roundSaid(run.progress);\n\n        return line === null ? [] : [{ key: runFeedKey(run), ...runShown(run), line }];\n      })\n    : []");
     expect(room).toContain("  runFeedKey,\n");
     expect(room).toContain("import { outcomeLine, roundSaid } from \"~/domain/working\";");
   });
@@ -58,14 +71,24 @@ describe("the room screen's reasoning blocks", () => {
     expect(blocks).toBeLessThan(passing);
   });
 
-  test("stands each block in a sender run wearing its speaker's photo", () => {
+  test("stands each block in a sender run wearing its speaker's photo and the screen's fold for its round", () => {
+    // The block stands in a keyed element the moving list can fold: a component child is not transitioned on
+    // its way out, so the run is wrapped the way every component in a moving list is.
     expect(room).toMatch(
-      /<MovingList v-if="reasoningRuns\.length > 0"[^>]*>\s*<RoomSenderRun v-for="entry in reasoningRuns" :key="entry\.key" side="left" :sender-name="entry\.speaker\.name" :avatar="entry\.avatar" :selecting="selecting">\s*<RoomReasoning :line="entry\.line" :selecting="selecting" \/>\s*<\/RoomSenderRun>/s
+      /<MovingList tag="div" filling="unfolds" class="flex flex-col">\s*<div v-for="entry in reasoningRuns" :key="entry\.key" data-reasoning-run>\s*<RoomSenderRun side="left" :sender-name="entry\.speaker\.name" :avatar="entry\.avatar" :selecting="selecting">\s*<RoomReasoning :line="entry\.line" :open="reasoningOpenOf\(entry\.key\)" :selecting="selecting" @update:open="foldReasoning\(entry\.key, \$event\)" \/>\s*<\/RoomSenderRun>\s*<\/div>/s
     );
   });
 
-  test("stands no block where no round at work has anything to say", () => {
-    expect(room).toMatch(/<MovingList v-if="reasoningRuns\.length > 0"/);
+  test("keeps its list standing so a block folds away rather than vanishing with the list", () => {
+    expect(room).toMatch(/<MovingList tag="div" filling="unfolds" class="flex flex-col">/);
+    expect(room).not.toMatch(/<MovingList[^>]*v-if="reasoningRuns/);
+    expect(room).not.toMatch(/<MovingList[^>]*class="[^"]*mt-4[^"]*"[^>]*>\s*<RoomSenderRun v-for="entry in reasoningRuns/);
+  });
+
+  test("keeps each block's fold by the round's key, standing open until the reader folds it", () => {
+    expect(room).toContain("const reasoningFolds = ref(new Map<string, boolean>());");
+    expect(room).toContain("return reasoningFolds.value.get(key) ?? true;");
+    expect(room).toContain("reasoningFolds.value.set(key, open);");
   });
 
   test("leaves the message row itself untouched", () => {

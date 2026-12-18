@@ -6217,22 +6217,33 @@ Four bounds keep it from growing forever.
   stalls or crashes leaves no mark standing. A room two agents answer at once stands both of them there, each with
   its own name and face, each mark going as its own send ends. The answer arrives and stands as an ordinary
   message in its bubble when it is sent.
-  - **What a round says while it works stands at the conversation's foot.** While a round is at work, at whatever
-    stage, and has written lines of itself, those lines stand in one reasoning block at the conversation's foot, under
-    the day's rows and above the passing word, read off the round's picture as the stream brings it (the `said` lines
-    of the receiver's `docs/api.md`, 「Events and the live board」). The block is Nuxt UI's own reasoning block standing
-    as it streams, its words wrapping inside its width, which leaves the choosing column clear on its far side as a
-    row's does. It wears its speaker's photo exactly as the answer's run
-    does, the same face at the same size on the same leading edge, its foot level with the block's, and the block and
-    photo take the rows' slide while messages are being chosen; its title line and words stand in from its edge by the bubble's inner room (「The conversation's measures」), so they begin on the line an answer's words begin on. A room
-    holds one round to a speaker, so one speaker stands one block and one photo. It is no message: no name, time,
-    bubble, meta line or menu stands with it, and nothing of the choosing, copying or answering that reaches a row
-    reaches it. A line holding
-    nothing but spaces and a line holding an answer mark are left out whole (「Nothing of the answer stands before it is
-    sent」), so no draft of the answer shows. The round ending takes the block away at once — it never stands saying it
-    thought — and a round standing its block through its ending is no longer at work and says nothing of itself. A room two agents
-    answer stands one block to each, each beside its own speaker's photo. A member's stream carries no such lines
-    (`said` is cut with the round's steps, `server/utils/room-stream.ts`), so the block stands on the administrator's screen alone.
+  - **What a round says while it works stands at the conversation's foot.** While a round is at work, the one line it
+    says of itself for the stage it is at now stands in one reasoning block at the conversation's foot, under the
+    day's rows and above the passing word, read off the round's picture as the stream brings it (the `said` line of
+    the receiver's `docs/api.md`, 「Events and the live board」, which carries the current stage's line alone and
+    stands empty once nothing is being said). The console reads the last line alone and never an earlier one in its
+    place: what a round said of itself a stage ago is not what it is doing now. A line holding nothing but spaces and
+    a line holding an answer mark say nothing (「Nothing of the answer stands before it is sent」), so no draft of the
+    answer shows, and a round with nothing to say stands no block. The block is Nuxt UI's own reasoning block
+    standing as it streams, its words wrapping inside its width, which leaves the choosing column clear on its far
+    side as a row's does. It wears its speaker's photo exactly as the answer's run does, the same face at the same
+    size on the same leading edge, its foot level with the block's, and the block and photo take the rows' slide
+    while messages are being chosen; its title line and words stand in from its edge by the bubble's inner room
+    (「The conversation's measures」), so they begin on the line an answer's words begin on. A room holds one round to
+    a speaker, so one speaker stands one block and one photo. It is no message: no name, time, bubble, meta line or
+    menu stands with it, and nothing of the choosing, copying or answering that reaches a row reaches it.
+  - **The line shows only while it is known to be said now, and moves without a jump.** The block stands only while
+    the stream can say its record is the bot's current word: before the bot's picture has come on a stream, and
+    across a break, what the record holds may be what was said before the break and stands nowhere. The list the
+    blocks stand in is mounted whether any block stands or not, so a block comes by unfolding from nothing where it
+    lands, changes its line by folding the old as it unfolds the new, and goes by folding to nothing where it stood;
+    the conversation jumps for none of these, and a reader standing at its end is kept there through them. The fold a
+    reader leaves on a block is kept against the round rather than the line: the round's next line finds the block as
+    the reader left it, and a block a reader folded never opens itself on them again. The round ending takes the
+    block away at once — it never stands saying it thought — and a round standing its block through its ending is no
+    longer at work and says nothing of itself. A room two agents answer stands one block to each, each beside its
+    own speaker's photo. A member's stream carries no such lines (`said` is cut with the round's steps,
+    `server/utils/room-stream.ts`), so the block stands on the administrator's screen alone.
   - **The agent's name and face are the ones its answer wears.** The receiver names the speaker on every round,
     on the round its picture holds, and on the answerer's `typing` mark (the receiver's `docs/api.md`, 「Events and
     the live board」). A speaker whose name is the receiver's default answerer's — which the agent list carries

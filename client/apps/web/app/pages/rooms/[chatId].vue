@@ -333,13 +333,18 @@
           </template>
 
           <!-- What a round at work says of itself while it works stands at the conversation's foot, under the
-               day's rows and above the passing word. It is no message row: it rises and goes with its round
+               day's rows and above the passing word. It is no message row: it rises and folds with its round
                alone, and nothing of the choosing, copying or answering that reaches a row reaches it
-               (docs/web.md, 「What it is doing right now」). -->
-          <MovingList v-if="reasoningRuns.length > 0" tag="div" filling="unfolds" class="mt-4 flex flex-col">
-            <RoomSenderRun v-for="entry in reasoningRuns" :key="entry.key" side="left" :sender-name="entry.speaker.name" :avatar="entry.avatar" :selecting="selecting">
-              <RoomReasoning :line="entry.line" :selecting="selecting" />
-            </RoomSenderRun>
+               (docs/web.md, 「What it is doing right now」). The list stands whether a round has anything to say
+               or not, so a block whose round has nothing more to say folds to nothing where it stood rather than
+               the list vanishing with it and the screen jumping; the conversation's rows stand gapless and the
+               run keeps its own quarter step, so an empty list holds no room of its own. -->
+          <MovingList tag="div" filling="unfolds" class="flex flex-col">
+            <div v-for="entry in reasoningRuns" :key="entry.key" data-reasoning-run>
+              <RoomSenderRun side="left" :sender-name="entry.speaker.name" :avatar="entry.avatar" :selecting="selecting">
+                <RoomReasoning :line="entry.line" :open="reasoningOpenOf(entry.key)" :selecting="selecting" @update:open="foldReasoning(entry.key, $event)" />
+              </RoomSenderRun>
+            </div>
           </MovingList>
 
           <ContentSkeleton v-if="roomFeed.loadingNewer.value" listClass="flex flex-col gap-(--chat-message-gap)" :label="$t('room.status.later_loading')">
@@ -816,7 +821,7 @@ const FLASH_MS = 1600;
 const focusedKey = ref<string | null>(null);
 
 // What the bot is doing in this room right now.
-const { runs, running, outcome } = useRoomRun(chatId, {
+const { runs, running, current, outcome } = useRoomRun(chatId, {
   onJudgement: (judgement: Judgement) => roomFeed.addLiveJudgement(judgement),
   onSettled: () => settle(),
   // A round that sent its answer stands its row until that answer is in the feed, found as its row finds it.
@@ -1487,14 +1492,31 @@ const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(()
 // What each round at work says of itself while it works, one block to a round, standing at the conversation's
 // foot under the day's rows beside its speaker's photo (docs/web.md, 「What it is doing right now」). A round with
 // nothing to say stands no block, and the rounds standing their block through their ending are no longer at
-// work and say nothing.
+// work and say nothing. While the stream cannot say its record is the bot's current word — before the bot's
+// picture has come on it, and across a break — none stands either: what the record holds may be what was said
+// before the break, and a line shows only while it is known to be what the round is saying now.
 const reasoningRuns = computed<{ key: string; speaker: Speaker; avatar: AvatarProps; line: string }[]>(() =>
-  running.value.flatMap((run) => {
-    const line = roundSaid(run.progress);
+  current.value
+    ? running.value.flatMap((run) => {
+        const line = roundSaid(run.progress);
 
-    return line === null ? [] : [{ key: runFeedKey(run), ...runShown(run), line }];
-  })
+        return line === null ? [] : [{ key: runFeedKey(run), ...runShown(run), line }];
+      })
+    : []
 );
+
+// Whether each round's block stands open, kept by the block's key rather than in the block: a reader who folds
+// one finds it folded when the round's next line comes and when the block stands again after its round fell
+// quiet, and a block a reader folded never opens itself on them again.
+const reasoningFolds = ref(new Map<string, boolean>());
+
+function reasoningOpenOf(key: string): boolean {
+  return reasoningFolds.value.get(key) ?? true;
+}
+
+function foldReasoning(key: string, open: boolean): void {
+  reasoningFolds.value.set(key, open);
+}
 
 // Which rows arrive, read off the rows standing before and after each change (docs/web.md, 「What
 // arrives comes in at the end」). Only rows standing after the last row already there are new at the
