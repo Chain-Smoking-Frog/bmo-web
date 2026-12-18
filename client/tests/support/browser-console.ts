@@ -121,6 +121,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["personal-names", "fixture-password-4104"],
   ["monitor-polling", "fixture-password-2372"],
   ["monitor-nodes", "fixture-password-3688"],
+  ["monitor-logs", "fixture-password-3689"],
   ["todo-models", "fixture-password-2298"],
   ["todo-assign", "fixture-password-2765"],
   ["todo-testbed", "fixture-password-2771"],
