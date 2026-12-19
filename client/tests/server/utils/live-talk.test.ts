@@ -146,7 +146,7 @@ describe("a live turn", () => {
 
     for (const [last, ending] of [
       [["ended", { answerId: null, firstWordMs: null }], { type: "ended", answerId: "43", handed: true }],
-      [["failed", { code: "slow" }], { type: "failed", code: "slow", handed: true }]
+      [["failed", { code: "slow" }], { type: "failed", code: "slow", handed: true, answerId: "43" }]
     ] as const) {
       events = [["heard", { messageId: 41, text: "test work", hearMs: 1 }], ...(last[0] === "ended" ? [["handed", { request: "test work" }] as [string, unknown]] : []), [...last]];
       receiver.asked.length = 0;
@@ -154,6 +154,9 @@ describe("a live turn", () => {
       const found = await lines((await asked(turnRoute, recording())).answer);
 
       expect(spoken(found)).toEqual([SENTENCE]);
+      // Said to be handed on before the sentence sounds.
+      expect(found.findIndex((one) => one.type === "handed")).toBeLessThan(found.findIndex((one) => one.type === "sentence"));
+      expect(found.find((one) => one.type === "handed")).toBeDefined();
       expect(found.at(-1)).toEqual(ending);
       expect(receiver.asked.find((one) => one.method === "PUT")!.body).toEqual({ account: OWNER, text: SENTENCE });
     }
@@ -162,7 +165,7 @@ describe("a live turn", () => {
   test("that heard nothing, or kept nothing, says nothing", async () => {
     for (const [first, ending] of [
       [["heard", { messageId: null, text: "", hearMs: 1 }], { type: "ended", answerId: null, handed: false }],
-      [["failed", { code: "unheard" }], { type: "failed", code: "unheard", handed: false }]
+      [["failed", { code: "unheard" }], { type: "failed", code: "unheard", handed: false, answerId: null }]
     ] as const) {
       events = first[0] === "heard" ? [[...first], ["ended", { answerId: null, firstWordMs: null }]] : [[...first]];
       voice.asked.length = 0;

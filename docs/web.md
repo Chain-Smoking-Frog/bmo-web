@@ -4921,8 +4921,8 @@ Four bounds keep it from growing forever.
 - **Speaking over an answer** stops its sound and its request and keeps it as far as the sentences that had begun
   to sound. After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
 - **The input box's head** says whether it listens, thinks or speaks, turns the talk off, and shows what the last
-  turn took to its first sound: silence, hearing, first sentence, voice, playback and their total. A press on those
-  goes to the words they were measured on.
+  turn took to its first sound: silence, hearing, first sentence, voice, playback and their total. A press on the
+  state goes to the newest words, one on the times to the words they were measured on.
 - **A briefing that comes by itself** while a talk is on plays without a sound, and leaving the room ends the talk.
 
 ### Room screen

@@ -100,7 +100,8 @@ const newTurn = (readAloud: boolean): Turn => ({
 
 // The answers turns handed to the agent's own round, still to come.
 interface Awaited {
-  from: number;
+  // The words first handed on: an answer is none that stands before them in time.
+  after: ExactMessageId;
   left: number;
   tried: Set<ExactMessageId>;
 }
@@ -210,7 +211,7 @@ export class LiveTalk {
 
     const heard = this.player?.stop() ?? [];
 
-    if (turn.handed) this.expect();
+    if (turn.handed) this.expect(turn);
 
     if (turn.readAloud) {
       turn.abort.abort();
@@ -222,8 +223,10 @@ export class LiveTalk {
     }
   }
 
-  private expect(): void {
-    this.awaited ??= { from: Math.floor((this.deps.now() - SINCE_MARGIN_MS) / 1000), left: 0, tried: new Set() };
+  private expect(turn: Turn): void {
+    if (turn.messageId === null) return;
+
+    this.awaited ??= { after: turn.messageId, left: 0, tried: new Set() };
     this.awaited.left++;
   }
 
@@ -315,6 +318,8 @@ export class LiveTalk {
           ended = true;
           turn.handed = line.handed;
 
+          if (line.answerId !== null) this.answered.add(line.answerId);
+
           if (!line.handed) this.deps.failed(line.code === "voice" ? "voice" : "answer", line.code);
         }
       }
@@ -328,7 +333,7 @@ export class LiveTalk {
 
     if (turn.superseded || run !== this.run) return;
 
-    if (turn.handed) this.expect();
+    if (turn.handed) this.expect(turn);
 
     await this.finish(turn);
   }
@@ -349,8 +354,12 @@ export class LiveTalk {
 
     if (awaited === null || this.turn !== null || this.voicing || this.state === "off") return;
 
+    const handed = this.said.find((one) => one.messageId === awaited.after);
+
+    if (handed === undefined) return;
+
     const message = this.said.find(
-      (one) => one.agent === true && one.sentAt >= awaited.from && !this.answered.has(one.messageId) && !awaited.tried.has(one.messageId)
+      (one) => one.agent === true && one.sentAt >= handed.sentAt && !this.answered.has(one.messageId) && !awaited.tried.has(one.messageId)
     );
 
     if (message === undefined) return;

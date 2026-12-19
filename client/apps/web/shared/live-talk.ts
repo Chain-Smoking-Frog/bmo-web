@@ -31,4 +31,4 @@ export type LiveTalkLine =
   | ({ type: "timing" } & LiveTiming)
   // The last line of an answer: `handed` where the supervisor's own answer is still to come.
   | { type: "ended"; answerId: ExactMessageId | null; handed: boolean }
-  | { type: "failed"; code: string; handed: boolean };
+  | { type: "failed"; code: string; handed: boolean; answerId: ExactMessageId | null };

@@ -40,6 +40,7 @@ function channel() {
 const sound = (index: number): LiveTalkLine => ({ type: "sound", index, data: btoa("\u0001\u0000") });
 const heard = (messageId: string | null): LiveTalkLine => ({ type: "heard", messageId, text: "hello" });
 const ended = (answerId: string | null, handed = false): LiveTalkLine => ({ type: "ended", answerId, handed });
+const failed = (handed: boolean, answerId: string | null = null): LiveTalkLine => ({ type: "failed", code: "slow", handed, answerId });
 const timing: LiveTalkLine = { type: "timing", hearMs: 100, heardMs: 120, wordsMs: 200, sentenceMs: 300, voiceMs: 400, serverMs: 900, speech: null };
 
 function talk() {
@@ -202,14 +203,15 @@ describe("a live talk's turn", () => {
     await t.one.start();
     t.spoke();
     await settle();
-    await t.send({ type: "failed", code: "answer", handed: false });
+    await t.send(failed(false));
     await t.send(null);
     expect(t.failures).toEqual(["answer"]);
     expect(t.one.state).toBe("listening");
 
     t.spoke();
     await settle();
-    await t.send({ type: "failed", code: "answer", handed: true });
+    await t.send(heard("10"));
+    await t.send(failed(true));
     await t.send(null);
     expect(t.failures).toEqual(["answer"]);
     expect(t.one.state).toBe("thinking");
@@ -283,6 +285,9 @@ describe("speaking over the agent", () => {
 describe("a turn handed to the agent's own round", () => {
   const said = (messageId: string, agent = true, sentAt = 1_000) => ({ messageId, agent, sentAt });
 
+  // The handed turn's own words, which the answer comes after.
+  const asked = said("10", false, 2_000);
+
   async function handed(t: ReturnType<typeof talk>) {
     await sounding(t);
     await t.send({ type: "handed", request: "look it up" });
@@ -298,14 +303,14 @@ describe("a turn handed to the agent's own round", () => {
     expect(t.one.state).toBe("thinking");
 
     // Neither the turn's own answer, a person's words nor an older message is the answer.
-    t.one.heard([said("11"), said("12", false), said("5", true, 0)]);
+    t.one.heard([said("5", true, 1_970), asked, said("11", true, 2_000), said("12", false, 2_001)]);
     await settle();
     expect(t.speeches).toHaveLength(0);
 
     t.others.add("13");
-    t.one.heard([said("13")]);
+    t.one.heard([asked, said("13", true, 2_005)]);
     await settle();
-    t.one.heard([said("13"), said("14")]);
+    t.one.heard([asked, said("13", true, 2_005), said("14", true, 2_006)]);
     await settle();
     expect(t.speeches.map((one) => one.messageId)).toEqual(["14"]);
 
@@ -319,7 +324,7 @@ describe("a turn handed to the agent's own round", () => {
     await t.drained();
     expect(t.one.state).toBe("listening");
 
-    t.one.heard([said("14"), said("15")]);
+    t.one.heard([asked, said("14", true, 2_006), said("15", true, 2_007)]);
     await settle();
     expect(t.speeches).toHaveLength(1);
   });
@@ -329,7 +334,7 @@ describe("a turn handed to the agent's own round", () => {
 
     await handed(t);
     t.started();
-    t.one.heard([said("14")]);
+    t.one.heard([asked, said("14", true, 2_006)]);
     await settle();
     expect(t.speeches).toHaveLength(0);
     expect(t.one.state).toBe("listening");
@@ -339,7 +344,7 @@ describe("a turn handed to the agent's own round", () => {
     const t = talk();
 
     await handed(t);
-    t.one.heard([said("14")]);
+    t.one.heard([asked, said("14", true, 2_006)]);
     await settle();
     await t.send({ type: "sentence", index: 0, text: "Found it." }, t.speeches[0]!.feed);
     await t.send(sound(0), t.speeches[0]!.feed);
@@ -351,6 +356,23 @@ describe("a turn handed to the agent's own round", () => {
     expect(t.one.state).toBe("listening");
   });
 
+  test("by a failed turn is not the sentence that turn said, and is read once", async () => {
+    const t = talk();
+
+    await sounding(t);
+    await t.send(failed(true, "11"));
+    await t.send(null);
+    await t.drained();
+
+    t.one.heard([asked, said("11", true, 2_001)]);
+    await settle();
+    expect(t.speeches).toHaveLength(0);
+
+    t.one.heard([asked, said("11", true, 2_001), said("14", true, 2_009)]);
+    await settle();
+    expect(t.speeches.map((one) => one.messageId)).toEqual(["14"]);
+  });
+
   test("broken into as it said so is still waited for", async () => {
     const t = talk();
 
@@ -358,7 +380,7 @@ describe("a turn handed to the agent's own round", () => {
     await t.send({ type: "handed", request: "look it up" });
     t.started();
     await settle();
-    t.one.heard([said("14")]);
+    t.one.heard([asked, said("14", true, 2_006)]);
     await settle();
 
     expect(t.speeches).toHaveLength(0);

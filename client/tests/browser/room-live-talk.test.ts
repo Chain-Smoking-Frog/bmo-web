@@ -176,6 +176,7 @@ describe.skipIf(!ready)("a live talk in a room", () => {
         expect(await times.locator("[data-live-time]").count()).toBe(6);
         expect(await page.locator("[data-live-status]").evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
         expect(await reaches(page, "[data-live-status] button[aria-label]")).toBe(true);
+        expect(await reaches(page, "[data-live-latest]")).toBe(true);
         expect(await reaches(page, button)).toBe(true);
 
         // The microphone's next round of speech breaks into the answer.

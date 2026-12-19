@@ -1192,6 +1192,7 @@
   something else — 공급자 is a provider, 서비스 워커 the browser's service worker, 항목 a form's field — the
   translation writes that thing by its own word.
 - 감독관 → supervisor / スーパーバイザー / 主管.
+- 실시간 대화 → live talk / リアルタイム会話 / 实时对话.
 - 프리셋 → preset / プリセット / 预设; 마인드맵 → mind map / マインドマップ / 思维导图.
 - 노드 → node / ノード / 节点; 링크 → link / リンク / 链接.
 - 파이프라인 → pipeline / パイプライン / 流水线; 연결선 → wire / 接続線 / 连线; 합류 → join / 合流 / 汇合.

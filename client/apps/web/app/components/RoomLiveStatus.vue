@@ -3,10 +3,11 @@
        「Live talk」). A press on the times goes to the words they were measured on. -->
   <div data-live-status :data-live-state="props.state" class="flex min-w-0 flex-col gap-1">
     <div class="flex min-w-0 items-center gap-2">
-      <span role="status" class="flex min-w-0 items-center gap-2 text-sm text-muted">
+      <!-- A press on the state goes to the newest words, where the talk is written down. -->
+      <button type="button" data-live-latest class="flex min-w-0 items-center gap-2 rounded-sm text-sm text-muted hover:bg-elevated active:bg-accented" @click="emit('latest')">
         <UIcon :name="shown.icon" class="size-4 shrink-0 text-primary" :class="shown.moves" aria-hidden="true" />
-        <span class="truncate">{{ shown.words }}</span>
-      </span>
+        <span role="status" class="truncate">{{ shown.words }}</span>
+      </button>
       <span class="flex-1" />
       <UTooltip :text="$t('room.action.live_stop')">
         <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" size="xs" :aria-label="$t('room.action.live_stop')" @click="emit('stop')" />
@@ -39,7 +40,7 @@ import type { LiveState, LiveTimes } from "~/domain/live-talk";
 import type { ExactMessageId } from "#shared/types";
 
 const props = defineProps<{ state: Exclude<LiveState, "off">; times: LiveTimes | null }>();
-const emit = defineEmits<{ stop: []; jump: [messageId: ExactMessageId] }>();
+const emit = defineEmits<{ stop: []; latest: []; jump: [messageId: ExactMessageId] }>();
 const { t } = useI18n();
 
 const shown = computed(() => {

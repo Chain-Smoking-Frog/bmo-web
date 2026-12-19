@@ -122,7 +122,7 @@ export function talkLines(aborted: AbortController, run: (write: (line: LiveTalk
           if (aborted.signal.aborted) return;
 
           console.warn(`live talk: an answer broke off: ${String(error)}`);
-          write({ type: "failed", code: "cut", handed: false });
+          write({ type: "failed", code: "cut", handed: false, answerId: null });
         })
         .finally(() => {
           if (!aborted.signal.aborted) controller.close();
@@ -231,7 +231,7 @@ export function spokenMessage(voice: string, text: string, aborted: AbortControl
 
     for (const sentence of [...sentences.push(text), ...sentences.rest()]) voiced.say(sentence);
 
-    write((await voiced.done()) ? { type: "ended", answerId: null, handed: false } : { type: "failed", code: "voice", handed: false });
+    write((await voiced.done()) ? { type: "ended", answerId: null, handed: false } : { type: "failed", code: "voice", handed: false, answerId: null });
   });
 }
 
@@ -367,6 +367,9 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
     // A failure after the words were kept hands them to the supervisor's round, as the receiver does.
     handed ||= failed !== null && kept !== null;
 
+    // Told before anything more sounds, so that a talk broken into here still waits for the answer.
+    if (failed !== null && handed) write({ type: "handed", request: "" });
+
     if (kept !== null && !worded && handed) {
       const sentence = wording("room.message.live_handed");
 
@@ -381,8 +384,8 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
 
     const sounded = await voiced.done();
 
-    if (failed !== null) write({ type: "failed", code: failed, handed });
-    else if (!sounded) write({ type: "failed", code: "voice", handed });
+    if (failed !== null) write({ type: "failed", code: failed, handed, answerId });
+    else if (!sounded) write({ type: "failed", code: "voice", handed, answerId });
     else write({ type: "ended", answerId, handed });
   });
 }
