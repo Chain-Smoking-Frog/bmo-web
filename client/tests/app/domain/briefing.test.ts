@@ -16,8 +16,9 @@ const NOW = 1_800_000_000_000;
 
 const voice = (over: Partial<VoiceBriefing> = {}): VoiceBriefing => ({
   id: 7, chatId: 42, messageId: "548", kind: "summary", title: "a title", state: "done", durationMs: 9_000, plays: true,
-  voiceMessageId: null, spoken: true, finishedAt: NOW - 1_000, ...over
+  voiceMessageId: null, spoken: true, soundAt: null, finishedAt: NOW - 1_000, ...over
 });
+const sounding = (over: Partial<VoiceBriefing> = {}): BotEvent => ({ id: 1, at: NOW, type: "voice-briefing", chatId: 42, messageId: "548", phase: "sounding", voice: voice({ state: "waiting", durationMs: null, finishedAt: null, soundAt: NOW - 500, ...over }) });
 const ended = (over: Partial<VoiceBriefing> = {}): BotEvent => ({ id: 1, at: NOW, type: "voice-briefing", chatId: 42, messageId: "548", phase: "ended", voice: voice(over) });
 
 class StandInSound implements BriefingSound {
@@ -115,10 +116,17 @@ function refusingDesk(): { desk: Desk; shown: () => BriefingShown | null } {
 
 describe("what plays by itself", () => {
   test("is a summary that ended done and is to play by itself", () => {
-    expect(briefingOfEvent(ended())).toEqual({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: "a title" });
+    expect(briefingOfEvent(ended())).toEqual({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: "a title" });
     expect(briefingOfEvent(ended({ kind: "full" }))).toBeNull();
     expect(briefingOfEvent(ended({ plays: false }))).toBeNull();
     expect(briefingOfEvent(ended({ state: "failed" }))).toBeNull();
+  });
+
+  test("is one whose first sound stands, before it has ended, from the moment that sound stood", () => {
+    expect(briefingOfEvent(sounding())).toEqual({ id: 7, chatId: 42, messageId: "548", at: NOW - 500, title: "a title" });
+    expect(briefingOfEvent(sounding({ kind: "full" }))).toBeNull();
+    expect(briefingOfEvent(sounding({ plays: false }))).toBeNull();
+    expect(briefingOfEvent(sounding({ state: "failed" }))).toBeNull();
     expect(briefingOfEvent({ id: 1, at: NOW, type: "voice-briefing", chatId: 42, messageId: "548", phase: "created", voice: voice() })).toBeNull();
   });
 });
@@ -163,7 +171,7 @@ describe("the page's own sound", () => {
     const held = pageDesk();
 
     held.page(true);
-    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
 
     // It is in the player, waiting for the page's sound rather than dropped, and nothing was started.
     expect(held.sounds.length).toBe(1);
@@ -183,8 +191,8 @@ describe("the page's own sound", () => {
     const held = pageDesk();
 
     held.page(true);
-    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
-    await held.desk.hear({ id: 8, chatId: 42, messageId: "549", endedAt: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 8, chatId: 42, messageId: "549", at: NOW - 1_000, title: null });
     expect(held.desk.queued()).toEqual(["briefing:8"]);
 
     held.page(false);
@@ -199,7 +207,7 @@ describe("the page's own sound", () => {
     const held = pageDesk();
 
     held.page(true);
-    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
 
     held.shown()?.play();
     await Promise.resolve();
@@ -275,7 +283,7 @@ describe("this device's mute", () => {
     const held = mutedDesk();
 
     held.page(true);
-    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
 
     expect(held.sounds[0]?.played).toBe(1);
     expect(held.sounds[0]?.muted).toBe(true);
@@ -295,7 +303,7 @@ describe("this device's mute", () => {
     const held = mutedDesk();
 
     held.mute(false);
-    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
     expect(held.sounds[0]?.muted).toBe(false);
 
     // The reader starts a video under it, then mutes: the briefing goes on silently and the video plays on.
@@ -316,7 +324,7 @@ describe("this device's mute", () => {
 
     held.mute(false);
     held.page(true);
-    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
     expect(held.sounds[0]?.played).toBe(0);
 
     held.mute(true);
@@ -340,7 +348,7 @@ describe("the player", () => {
   test("plays by itself as it comes, from its sound, leading to its line", async () => {
     const held = desk();
 
-    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
 
     expect(held.sounds[0]?.src).toBe("/api/briefings/7/sound");
     expect(held.sounds[0]?.played).toBe(1);
@@ -351,7 +359,7 @@ describe("the player", () => {
   test("waits for one press where the browser refuses a sound nobody pressed for, and that press starts it", async () => {
     const held = refusingDesk();
 
-    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
     await Promise.resolve();
 
     expect(held.shown()?.phase).toBe("blocked");
@@ -366,7 +374,7 @@ describe("the player", () => {
   test("goes a moment after it played to its end, paused on the way or not, and stays where it was played again", async () => {
     const played = desk();
 
-    await played.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
+    await played.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
     played.sounds[0]!.paused = true;
     played.sounds[0]!.on.ended();
     await Promise.resolve();
@@ -376,7 +384,7 @@ describe("the player", () => {
     // Paused before its end — by the reader, another player or the system — and played on, it goes all the same.
     const paused = desk();
 
-    await paused.desk.hear({ id: 8, chatId: 42, messageId: "549", endedAt: NOW - 1_000, title: null });
+    await paused.desk.hear({ id: 8, chatId: 42, messageId: "549", at: NOW - 1_000, title: null });
     paused.sounds[0]!.paused = true;
     paused.sounds[0]!.on.paused();
     expect(paused.shown()?.phase).toBe("paused");
@@ -390,7 +398,7 @@ describe("the player", () => {
     // Played again in the moment it stays, it stays.
     const again = desk();
 
-    await again.desk.hear({ id: 9, chatId: 42, messageId: "550", endedAt: NOW - 1_000, title: null });
+    await again.desk.hear({ id: 9, chatId: 42, messageId: "550", at: NOW - 1_000, title: null });
     again.sounds[0]!.paused = true;
     again.sounds[0]!.on.ended();
     again.sounds[0]!.paused = false;
@@ -401,27 +409,48 @@ describe("the player", () => {
   test("leaves one heard long after it ended to its line", async () => {
     const held = desk();
 
-    await held.desk.hear({ id: 11, chatId: 42, messageId: "552", endedAt: NOW - 3_600_000, title: null });
+    await held.desk.hear({ id: 11, chatId: 42, messageId: "552", at: NOW - 3_600_000, title: null });
     expect(held.sounds.length).toBe(0);
+    expect(held.shown()).toBeNull();
+  });
+
+  test("plays a briefing from its first sound and not again when it ends", async () => {
+    const held = desk();
+    const first = briefingOfEvent(sounding())!;
+    const last = briefingOfEvent(ended({ soundAt: NOW - 500 }))!;
+
+    await held.desk.hear(first);
+    expect(held.sounds[0]?.played).toBe(1);
+
+    await held.desk.hear(last);
+    expect(held.sounds.length).toBe(1);
+  });
+
+  test("ends a briefing that failed after its first sound, as a failed sound ends", async () => {
+    const held = desk();
+
+    await held.desk.hear(briefingOfEvent(sounding())!);
+    held.sounds[0]!.on.failed();
+    await settled();
     expect(held.shown()).toBeNull();
   });
 
   test("plays one heard late by itself, and plays a briefing once", async () => {
     const held = desk();
 
-    await held.desk.hear({ id: 8, chatId: 42, messageId: "549", endedAt: NOW - 300_000, title: null });
+    await held.desk.hear({ id: 8, chatId: 42, messageId: "549", at: NOW - 300_000, title: null });
     expect(held.sounds[0]?.played).toBe(1);
     expect(held.shown()?.phase).toBe("playing");
 
-    await held.desk.hear({ id: 8, chatId: 42, messageId: "549", endedAt: NOW - 300_000, title: null });
+    await held.desk.hear({ id: 8, chatId: 42, messageId: "549", at: NOW - 300_000, title: null });
     expect(held.sounds.length).toBe(1);
   });
 
   test("ends the one playing and every one waiting on stop-listening", async () => {
     const held = desk();
 
-    await held.desk.hear({ id: 9, chatId: 42, messageId: "550", endedAt: NOW - 1_000, title: null });
-    await held.desk.hear({ id: 10, chatId: 42, messageId: "551", endedAt: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 9, chatId: 42, messageId: "550", at: NOW - 1_000, title: null });
+    await held.desk.hear({ id: 10, chatId: 42, messageId: "551", at: NOW - 1_000, title: null });
     expect(held.desk.queued()).toEqual(["briefing:10"]);
 
     held.shown()?.stop();
@@ -457,7 +486,7 @@ function tabDesk(): { desk: Desk; sounds: StandInSound[]; claimed: string[]; agr
 }
 
 // A briefing of a room, ended a moment before the engine's stop or after it.
-const of = (id: number, chatId: number, endedAt = NOW - 1_000) => ({ id, chatId, messageId: "500" + id, endedAt, title: null });
+const of = (id: number, chatId: number, at = NOW - 1_000) => ({ id, chatId, messageId: "500" + id, at, title: null });
 
 describe("the engine's stop", () => {
   test("is read off the engine's event, for one room or for every room", () => {

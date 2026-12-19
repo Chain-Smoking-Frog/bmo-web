@@ -563,6 +563,8 @@ export interface VoiceBriefing {
   plays: boolean;
   voiceMessageId: ExactMessageId | null;
   spoken: boolean;
+  // When its first sound stood, in epoch milliseconds; null until then.
+  soundAt: number | null;
   finishedAt: number | null;
 }
 
@@ -1600,7 +1602,7 @@ export type BotEvent = BotEventFields & ({
 } | {
   type: "voice-briefing";
   // What the engine said of the briefing, and the briefing as it stands with it.
-  phase: "created" | "ended" | "changed";
+  phase: "created" | "sounding" | "ended" | "changed";
   voice: VoiceBriefing;
   todoId?: never;
   document?: never;

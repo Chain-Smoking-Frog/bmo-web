@@ -11295,9 +11295,11 @@ so a reader sees and does what their own account may alone, and the agency's wor
     shrinking back into it, with no fade; a reader who asked for less movement sees it appear and go at once.
   - **Back stops it,** as Back puts away anything floating over the screen (「Floating things」): the press that
     would have left the page ends the briefing playing and every one waiting, as 그만듣기 does.
-  - **A briefing plays as it comes.** What comes to the player is what the voice engine's stream says has ended (its
-    `docs/boundary-api.md`, 「Events」, 「Briefings」): a `briefing.ended` of a `summary`, `done`, whose `plays`
-    holds. It starts by itself at the moment it comes — on opening, on a page loading, on a tab coming back from the
+  - **A briefing plays as it comes.** What comes to the player is what the voice engine's stream says (its
+    `docs/boundary-api.md`, 「Events」, 「Briefings」): a `briefing.sounding` of a `summary` whose `plays` holds, at its
+    first sound, which plays from that sound while the rest is made and shows no length until the sound has one, or a
+    `briefing.ended` of a `summary`, `done`, whose `plays` holds, for one not told sounding; the same briefing told
+    twice plays once. A sound cut off after it began fails as any failed sound does. It starts by itself at the moment it comes — on opening, on a page loading, on a tab coming back from the
     background, and behind another that has ended, which follows its own end — with no press asked for, unless the
     page is playing a sound of its own, which it waits behind (「A briefing waits behind the page's own sound」); on a
     device that muted the briefings it plays without a sound (「Muted on this device」). One

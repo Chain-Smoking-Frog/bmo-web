@@ -114,7 +114,7 @@ describe("the voice engine's briefings", () => {
       id: 40,
       at: 1_800_000_000_000,
       kind: "briefing.ended",
-      data: { id: 7, chatId: 42, messageId: 548, kind: "summary", title: "t", state: "done", durationMs: 9000, plays: true, voiceMessageId: null, synthesisId: 3, finishedAt: 1_799_999_999_000 }
+      data: { id: 7, chatId: 42, messageId: 548, kind: "summary", title: "t", state: "done", durationMs: 9000, plays: true, voiceMessageId: null, synthesisId: 3, soundAt: 1_799_999_990_000, finishedAt: 1_799_999_999_000 }
     })).toEqual({
       id: 40,
       at: 1_800_000_000_000,
@@ -122,7 +122,15 @@ describe("the voice engine's briefings", () => {
       chatId: 42,
       messageId: "548",
       phase: "ended",
-      voice: { id: 7, chatId: 42, messageId: "548", kind: "summary", title: "t", state: "done", durationMs: 9000, plays: true, voiceMessageId: null, spoken: true, finishedAt: 1_799_999_999_000 }
+      voice: { id: 7, chatId: 42, messageId: "548", kind: "summary", title: "t", state: "done", durationMs: 9000, plays: true, voiceMessageId: null, spoken: true, soundAt: 1_799_999_990_000, finishedAt: 1_799_999_999_000 }
+    });
+  });
+
+  test("a briefing told sounding is the phase sounding, still waiting on its end", () => {
+    expect(voiceEvent({ id: 41, at: 5, kind: "briefing.sounding", data: { id: 7, chatId: 42, messageId: 548, kind: "summary", state: "speaking", plays: true, synthesisId: 3, soundAt: 4 } })).toMatchObject({
+      type: "voice-briefing",
+      phase: "sounding",
+      voice: { id: 7, state: "waiting", durationMs: null, soundAt: 4, finishedAt: null, spoken: true }
     });
   });
 

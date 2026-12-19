@@ -10,7 +10,7 @@ import type { VoiceBriefing } from "../../../apps/web/shared/types";
 // screen's chip): the newest full reading of the line decides it.
 const reading = (over: Partial<VoiceBriefing>): VoiceBriefing => ({
   id: 1, chatId: 42, messageId: "548", kind: "full", title: null, state: "done", durationMs: 9_000, plays: false,
-  voiceMessageId: null, spoken: true, finishedAt: 1, ...over
+  voiceMessageId: null, spoken: true, soundAt: null, finishedAt: 1, ...over
 });
 
 describe("a line's briefing", () => {

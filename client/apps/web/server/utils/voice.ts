@@ -32,6 +32,7 @@ interface EngineBriefing {
   voiceMessageId: ExactMessageId | number | null;
   synthesisId: number | string | null;
   startedAt: number;
+  soundAt?: number | null;
   finishedAt: number | null;
 }
 
@@ -53,6 +54,7 @@ export function voiceBriefingOf(row: EngineBriefing): VoiceBriefing {
     plays: row.plays !== false,
     voiceMessageId: exactMessageIdOf(row.voiceMessageId),
     spoken: row.synthesisId !== null && row.synthesisId !== undefined,
+    soundAt: row.soundAt ?? null,
     finishedAt: row.finishedAt ?? null
   };
 }

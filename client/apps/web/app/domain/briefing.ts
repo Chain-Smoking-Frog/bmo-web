@@ -24,21 +24,26 @@ export interface HeardBriefing {
   chatId: number;
   // The line it speaks, none while it awaits one.
   messageId: ExactMessageId | null;
-  // When it ended, in epoch milliseconds.
-  endedAt: number;
+  // When its sound began to stand or, for one told only at its end, when it ended, in epoch milliseconds.
+  at: number;
   // The title the engine gave it, none where it gave none.
   title: string | null;
 }
 
-/** A briefing that plays by itself, as the engine says it ended: a summary, done, whose `plays` holds. */
+/** A briefing that plays by itself, as the engine says its first sound stands or that it ended done: a summary whose
+ * `plays` holds. The one told sounding plays from its first sound; its end afterwards is the same briefing. */
 export function briefingOfEvent(event: BotEvent): HeardBriefing | null {
-  if (event.type !== "voice-briefing" || event.phase !== "ended") return null;
+  if (event.type !== "voice-briefing" || (event.phase !== "ended" && event.phase !== "sounding")) return null;
 
   const voice = event.voice;
 
-  if (voice.kind !== "summary" || voice.state !== "done" || !voice.plays || !voice.spoken) return null;
+  if (voice.kind !== "summary" || !voice.plays || !voice.spoken) return null;
 
-  return { id: voice.id, chatId: voice.chatId, messageId: voice.messageId, endedAt: voice.finishedAt ?? event.at, title: voice.title };
+  if (event.phase === "sounding") {
+    return voice.state === "waiting" ? { id: voice.id, chatId: voice.chatId, messageId: voice.messageId, at: voice.soundAt ?? event.at, title: voice.title } : null;
+  }
+
+  return voice.state === "done" ? { id: voice.id, chatId: voice.chatId, messageId: voice.messageId, at: voice.soundAt ?? voice.finishedAt ?? event.at, title: voice.title } : null;
 }
 
 // The engine's stop of a room's briefings, or of every room's where `chatId` is null, at the engine's own moment.
@@ -340,7 +345,7 @@ export class BriefingDesk {
     const key = briefingKey(heard.id);
 
     // One that ended long before the tab heard of it — handed back by a stream opening again — is left to its line.
-    if (this.deps.now() - heard.endedAt > BRIEFING_SHOWN_MS) return;
+    if (this.deps.now() - heard.at > BRIEFING_SHOWN_MS) return;
 
     if (this.stopped(heard) || this.deps.log.has(key) || this.current?.playable.key === key || this.pending.has(key) || this.waiting.some((one) => one.playable.key === key)) {
       return;
@@ -397,7 +402,7 @@ export class BriefingDesk {
 
   // Whether a stop of its room or of every room came at or after it ended.
   private stopped(heard: HeardBriefing): boolean {
-    return heard.endedAt <= Math.max(this.everyRoomStoppedAt, this.roomStoppedAt.get(heard.chatId) ?? Number.NEGATIVE_INFINITY);
+    return heard.at <= Math.max(this.everyRoomStoppedAt, this.roomStoppedAt.get(heard.chatId) ?? Number.NEGATIVE_INFINITY);
   }
 
   // A room's stop older than a briefing can be and still play reaches nothing more: one that ended before it is

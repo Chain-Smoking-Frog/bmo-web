@@ -161,7 +161,7 @@ export function voiceEvent(data: Fields): BotEvent | null {
 
   if (kind === "briefings.stopped") return stoppedEvent(data);
 
-  const phase = kind === "briefing.created" ? "created" : kind === "briefing.ended" ? "ended" : kind === "briefing.changed" ? "changed" : null;
+  const phase = kind === "briefing.created" ? "created" : kind === "briefing.sounding" ? "sounding" : kind === "briefing.ended" ? "ended" : kind === "briefing.changed" ? "changed" : null;
   const row = fieldsOf(data.data);
 
   if (phase === null || row === null) return null;
@@ -183,6 +183,7 @@ export function voiceEvent(data: Fields): BotEvent | null {
     plays: row.plays !== false,
     voiceMessageId: exactMessageIdOf(row.voiceMessageId),
     spoken: row.synthesisId !== null && row.synthesisId !== undefined,
+    soundAt: number(row.soundAt),
     finishedAt: number(row.finishedAt)
   };
 
