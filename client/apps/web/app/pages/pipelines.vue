@@ -4,15 +4,36 @@
      chosen, the save and a menu that clones the pipeline, makes it the default, saves it to a file, imports one from a
      file and deletes it. An older version opens to be read, and is edited from the button that unlocks it, a save then
      writing the next version. A save the agency refuses marks the nodes and wires its sentence names, and says the
-     pack's sentence for the refusal. -->
+     pack's sentence for the refusal. A second tab holds the checks run when a coder says the work is done; the tab
+     stands in the address. -->
 <template>
   <UDashboardPanel id="pipelines" :ui="{ body: 'p-0 sm:p-0 gap-0 overflow-hidden [&>*]:max-w-none' }">
     <template #header>
       <ConsoleTitleBar :title="$t('screens.label.pipelines')" icon="i-material-symbols-account-tree-outline" />
+
+      <div :class="['flex h-12 shrink-0 items-center gap-2 ps-2 pe-4 sm:ps-4', TAB_ROW_LINE]">
+        <UTabs
+          :model-value="tab"
+          :items="tabItems"
+          :content="false"
+          color="neutral"
+          variant="link"
+          size="sm"
+          class="min-w-0 flex-1 self-stretch"
+          :ui="TAB_ROW_UI"
+          :aria-label="$t('pipelines.aria.sections')"
+          @update:model-value="(value: string | number) => setTab(String(value))"
+        />
+
+        <IconButton v-if="tab === 'checks'" size="sm" :icon="TAB_ADD_ICON" :label="$t('pipelines.title.check_add')" data-tab-add @click="checksRef?.openAdd()" />
+      </div>
     </template>
 
     <template #body>
+      <WorkChecks v-if="tab === 'checks'" ref="checksRef" />
+
       <ChoiceSidebar
+        v-else
         :label="$t('pipelines.title.list')"
         :entries="entries"
         :chosen="name"
@@ -118,7 +139,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useLeaveGuard, useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useNarrow } from "bmo-ui/app/domain/screen";
-import { TAB_ROW_LINE } from "bmo-ui/app/domain/tabs";
+import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { useProviderModels, useProviders } from "~/domain/axes";
 import { useConfirm } from "~/domain/confirm";
 import { downloadJson } from "~/domain/download";
@@ -139,6 +160,7 @@ import {
 } from "~/domain/pipeline-graph";
 import { parsePipelineFile, pipelineFileName, pipelineFileOf } from "~/domain/pipeline-file";
 import { usePipelineLayouts } from "~/domain/pipeline-layouts-read";
+import { TAB_ADD_ICON } from "~/domain/tab-create";
 
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { PipelineChoices, PipelineList, PipelineNode, PipelineNodeKind, PipelineRecord } from "#shared/agency";
@@ -155,6 +177,24 @@ const narrow = useNarrow();
 const layouts = usePipelineLayouts();
 const providers = useProviders();
 const providerModels = useProviderModels();
+
+// The screen's tabs, the pipelines first; the open one stands in the address, and moving to another is a step of the
+// history.
+const TABS = ["pipelines", "checks"] as const;
+type Tab = (typeof TABS)[number];
+
+const tab = computed<Tab>(() => (route.query.tab === "checks" ? "checks" : "pipelines"));
+const tabItems = [
+  { value: "pipelines", label: t("pipelines.label.tab_pipelines"), icon: "i-material-symbols-account-tree-outline" },
+  { value: "checks", label: t("pipelines.label.tab_checks"), icon: "i-material-symbols-checklist" }
+];
+const checksRef = useTemplateRef<{ openAdd: () => void }>("checksRef");
+
+function setTab(next: string): void {
+  if (!TABS.includes(next as Tab) || next === tab.value) return;
+
+  void router.push({ query: next === "checks" ? { tab: "checks" } : {} });
+}
 
 const NO_FAULT: PipelineFault = { nodes: [], edges: [] };
 

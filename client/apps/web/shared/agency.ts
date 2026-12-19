@@ -232,3 +232,24 @@ export interface PipelineChoices {
   roles: PipelineChoice[];
   agents: PipelineChoice[];
 }
+
+// A check run when a coder says the work is done (the agency's `docs/job-review.md`, 「The worker's word that the work is
+// done」): a command that passes on exit code 0, and the words handed back to the coder where it fails.
+export interface WorkCheck {
+  name: string;
+  label: string;
+  command: string;
+  words: string;
+  repositories: string[];
+  once: boolean;
+  enabled: boolean;
+  timeoutSeconds: number;
+  updatedAt: number;
+}
+
+export interface WorkCheckList {
+  checks: WorkCheck[];
+}
+
+// What a check is written with: the whole of it but its name and the time it was written.
+export type WorkCheckContent = Omit<WorkCheck, "name" | "updatedAt">;

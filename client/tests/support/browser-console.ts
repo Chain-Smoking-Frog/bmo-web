@@ -234,6 +234,8 @@ const ACCOUNTS: readonly [string, string][] = [
   ["research-road", "fixture-password-4532"],
   // The administrator who edits a job pipeline's node graph with a finger (tests/browser/pipeline-editor.test.ts).
   ["pipeline-editor", "fixture-password-5388"],
+  // The administrator who works the pipeline screen's checks tab (tests/browser/work-checks.test.ts).
+  ["work-checks", "fixture-password-5234"],
   // The administrator who reads their own usage items under the accounts (tests/browser/usage-items.test.ts).
   ["usage-items", "fixture-password-4662"],
   // The administrator who reads the platform's second factor requirement (tests/browser/organization-security.test.ts).

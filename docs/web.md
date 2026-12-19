@@ -3780,6 +3780,17 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   whether it commits; and, on a `tool` node, the tool's namespace and name and its input as a JSON object. A wire has its
   condition, its most times where it is `fail`, and the node it leads to, besides what a drag does. Where the pipeline is an
   older version nothing can be changed.
+- **The screen has two tabs**, 파이프라인 and 확인, the open one in the address (`?tab=checks`; none is the pipelines).
+  The checks tab is `WorkChecks`: the checks run when a coder says the work is done (the pipeline's `docs/api.md`,
+  「Work checks」), one row each by name with its command's first line, the repositories it is for, whether it runs once
+  a job or for each changed repository with its time limit, and a switch that turns it on or off at once. The tab row's
+  add and a row's settings button open `WorkCheckDialog`, one form holding the name (only for a new check), the name
+  shown, the command, the words handed back to the coder, the repositories (none is every one), the time limit, and
+  whether it runs once a job and whether it is on; a row's menu deletes it, asked first, and a deleted check is not given
+  back when the platform is updated. Its routes stand at `/api/work-checks` (list, create) and `/api/work-checks/<name>`
+  (change, delete), the administrator's alone and in no section of `server/utils/opened-routes.ts`; they relay the
+  agency's call as the person who signed in, and a refusal is said by the pack's sentence for its code, a refused value
+  under its field (`server/utils/work-checks.ts`).
 - **The list is a `ChoiceSidebar`**: the pipelines beside the canvas behind a splitter, and in a drawer opened from the row
   over the canvas on a phone, the default one marked 기본. The pipeline and its version stand in the address
   (`?pipeline=` and `?version=`), so choosing is a step of the history.

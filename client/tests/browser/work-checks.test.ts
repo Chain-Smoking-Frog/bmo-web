@@ -1,0 +1,134 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { chromium } from "playwright-core";
+
+import { wording } from "../../apps/web/shared/wording";
+import { BROWSER_HOOK_MS } from "./touch";
+
+import type { Browser, Page, Route } from "playwright-core";
+import type { WorkCheck } from "../../apps/web/shared/agency";
+
+// The pipeline screen's checks tab at a phone's width (docs/web.md, 「Pipeline screen」): the checks listed with no
+// sideways scroll, one turned off by its switch, one added from the tab row's add, and one deleted once asked. It
+// drives the console tests/support/browser-console.ts stands up, which stands no job service, so the console's work
+// check routes are answered in the page; the suite stands up no console, so there it skips.
+
+const origin = process.env.BMO_CONSOLE_TEST_URL;
+const ACCOUNT = { name: "work-checks", password: "fixture-password-5234" };
+
+const CHECK: WorkCheck = {
+  name: "lock-files",
+  label: "Lock files",
+  command: "cargo metadata --locked",
+  words: "The lock file of {repository} does not match its manifest.",
+  repositories: [],
+  once: false,
+  enabled: true,
+  timeoutSeconds: 120,
+  updatedAt: 1
+};
+
+let browser: Browser | null = null;
+let cookie = "";
+
+beforeAll(async () => {
+  if (!origin) return;
+
+  const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ACCOUNT) });
+
+  expect(login.ok).toBe(true);
+  cookie = login.headers.get("set-cookie")!.split(";")[0]!;
+  browser = await chromium.launch();
+}, BROWSER_HOOK_MS);
+
+afterAll(async () => {
+  await browser?.close();
+}, BROWSER_HOOK_MS);
+
+interface Sent {
+  method: string;
+  path: string;
+  body: Partial<WorkCheck> | null;
+}
+
+// A page at a phone's width with the checks routes answered in it by a list the writes change.
+async function opened(): Promise<{ page: Page; sent: Sent[]; close: () => Promise<void> }> {
+  const context = await browser!.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  const at = cookie.indexOf("=");
+  const sent: Sent[] = [];
+  let checks: WorkCheck[] = [CHECK];
+
+  await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+  await context.route("**/api/tab-states/pipeline-layouts", async (route: Route) => await route.fulfill({ json: { state: {} } }));
+  await context.route("**/api/pipelines**", async (route: Route) => await route.fulfill({ json: { default: "", pipelines: [] } }));
+  await context.route("**/api/pipeline-choices", async (route: Route) => await route.fulfill({ json: { roles: [], agents: [] } }));
+  await context.route("**/api/work-checks**", async (route: Route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace(/^.*?(?=\/api\/)/, "");
+    const body = request.method() === "GET" || request.method() === "DELETE" ? null : (request.postDataJSON() as Partial<WorkCheck>);
+    const name = decodeURIComponent(path.split("/").at(-1)!);
+
+    sent.push({ method: request.method(), path, body });
+
+    if (request.method() === "POST") checks = [...checks, { ...CHECK, ...body, updatedAt: 2 }];
+    if (request.method() === "PUT") checks = checks.map((one) => (one.name === name ? { ...one, ...body, updatedAt: 2 } : one));
+    if (request.method() === "DELETE") {
+      checks = checks.filter((one) => one.name !== name);
+
+      return await route.fulfill({ status: 204 });
+    }
+
+    return await route.fulfill({ json: request.method() === "GET" ? { checks } : checks.find((one) => one.name === (request.method() === "POST" ? body?.name : name)) });
+  });
+
+  return { page: await context.newPage(), sent, close: async () => await context.close() };
+}
+
+describe.skipIf(!origin)("the checks tab on a phone", () => {
+  test("lists the checks, turns one off, adds one and deletes one once asked", async () => {
+    const { page, sent, close } = await opened();
+
+    try {
+      await page.goto(`${origin}/pipelines?tab=checks`, { waitUntil: "load" });
+      await page.locator("[data-work-check-label]").first().waitFor({ timeout: 60_000 });
+
+      expect(await page.locator("[data-work-check-label]").first().innerText()).toBe("Lock files");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+      // Turned off at once, over the whole of the check.
+      await page.locator("[data-work-check-enabled]").first().tap();
+      await page.waitForFunction(() => document.querySelector("[data-work-check-enabled]")?.getAttribute("aria-checked") === "false", undefined, { timeout: 10_000 });
+      expect(sent.find((one) => one.method === "PUT")).toEqual({
+        method: "PUT",
+        path: "/api/work-checks/lock-files",
+        body: { label: CHECK.label, command: CHECK.command, words: CHECK.words, repositories: [], once: false, enabled: false, timeoutSeconds: 120 }
+      });
+
+      // Added from the tab row's add: the save waits until the name, the command and the words are written.
+      await page.locator("[data-tab-add]").tap();
+
+      const form = page.getByRole("dialog");
+      const save = form.locator("[data-work-check-save]");
+
+      await form.locator("[data-work-check-form]").waitFor({ timeout: 10_000 });
+      expect(await save.isDisabled()).toBe(true);
+      await form.locator("[data-work-check-name]").fill("fresh");
+      await form.locator("[data-work-check-label-field]").fill("Fresh");
+      await form.locator("[data-work-check-command]").fill("true");
+      await form.locator("[data-work-check-words]").fill("Mend it.");
+      expect(await save.isDisabled()).toBe(false);
+      await save.tap();
+      await form.waitFor({ state: "hidden", timeout: 10_000 });
+      expect(sent.find((one) => one.method === "POST")?.body).toMatchObject({ name: "fresh", label: "Fresh", command: "true", words: "Mend it.", repositories: [], once: false, enabled: true });
+      expect(await page.locator("[data-work-check-label]").count()).toBe(2);
+
+      // Deleted once the question is answered.
+      await page.getByRole("button", { name: wording("common.aria.menu_of", { name: "fresh" }) }).tap();
+      await page.getByRole("menuitem", { name: wording("common.action.delete") }).tap();
+      await page.getByRole("dialog").getByRole("button", { name: wording("common.action.delete") }).tap();
+      await page.waitForFunction(() => document.querySelectorAll("[data-work-check-label]").length === 1, undefined, { timeout: 10_000 });
+      expect(sent.at(-2)).toMatchObject({ method: "DELETE", path: "/api/work-checks/fresh" });
+    } finally {
+      await close();
+    }
+  }, 120_000);
+});
