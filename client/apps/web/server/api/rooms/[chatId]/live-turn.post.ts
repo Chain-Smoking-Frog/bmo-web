@@ -25,7 +25,7 @@ export default defineEventHandler(async (event): Promise<Response> => {
   // Refused before the recording goes: the receiver would keep it and hand it on.
   const agent = await liveAgent(chatId, signed, await ownRoomSupervisor(chatId));
 
-  if (agent === null) throw fail(409, wording("room.live.unavailable"));
+  if (agent === null) throw fail(409, wording("room.error.live_unavailable"));
 
   const form = await spoolForm(event, "file", FIELD_CHARS);
   const aborted = untilLetGo(event);
@@ -44,7 +44,7 @@ export default defineEventHandler(async (event): Promise<Response> => {
 
     const recording = file.type.startsWith("audio/") ? file : { ...file, type: "audio/wav" };
     // The receiver reads the whole form before it answers, so the scratch file is dropped once it has.
-    const answer = await askLiveTurn(chatId, streamedForm(fields, [recording], "file"), aborted.signal, { ...RECEIVER_CODES, "not-own-room": "room.live.unavailable" });
+    const answer = await askLiveTurn(chatId, streamedForm(fields, [recording], "file"), aborted.signal, { ...RECEIVER_CODES, "not-own-room": "room.error.live_unavailable" });
 
     forgetRoomList();
 

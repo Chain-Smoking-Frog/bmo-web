@@ -475,10 +475,6 @@ question:
   title:
     window: Job 提问
 room:
-  # A live talk in a room: the sentence its agent says of a turn handed on, and the refusal.
-  live:
-    handed: "我确认一下，马上告诉你。"
-    unavailable: "此房间无法进行实时对话。"
   status:
     agent_listening: "{subject}正在聆听"
     situation_loading: 正在加载情况笔记…
@@ -528,6 +524,7 @@ room:
     quote_no_note: 未添加评论
     quote_choose_words: 请选择要引用的部分。
   error:
+    live_unavailable: "此房间无法进行实时对话。"
     leave_failed: 无法退出房间。
     supervisor_answering_failed: 无法打开或关闭主管。
     bad_typing: 正在输入提示的格式无效。
@@ -934,6 +931,8 @@ room:
     draft_outcome_no_verdict: 无理由跳过
     quote_send_hint: Ctrl+Enter
   message:
+    # The sentence a live talk's agent says of a turn handed on.
+    live_handed: "我确认一下，马上告诉你。"
     leave_ask: 要退出此房间吗？
     leave_note: 它会从房间列表中消失，在再次被添加为成员之前无法查看此房间。聊天记录会保留。
     left: 已退出房间。

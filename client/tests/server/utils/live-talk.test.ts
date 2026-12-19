@@ -14,7 +14,7 @@ import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
 
 const ROOM = -32;
 const OWNER = 7;
-const SENTENCE = wording("room.live.handed");
+const SENTENCE = wording("room.message.live_handed");
 
 let supervisor = { name: "agent-a", ownerAccount: OWNER, voice: "voice-a", liveModel: "model-a" as string | null };
 let events: [string, unknown][] = [];

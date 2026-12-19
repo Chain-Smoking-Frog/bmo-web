@@ -475,10 +475,6 @@ question:
   title:
     window: Job questions
 room:
-  # A live talk in a room: the sentence its agent says of a turn handed on, and the refusal.
-  live:
-    handed: "Let me check and get right back to you."
-    unavailable: "You cannot talk live in this room."
   status:
     agent_listening: "{subject} is listening"
     situation_loading: Loading situation note…
@@ -528,6 +524,7 @@ room:
     quote_no_note: No comment added
     quote_choose_words: Select the part to quote.
   error:
+    live_unavailable: "You cannot talk live in this room."
     leave_failed: Could not leave the room.
     supervisor_answering_failed: Could not turn the supervisor on or off.
     bad_typing: "The typing indicator isn't in a valid format."
@@ -934,6 +931,8 @@ room:
     draft_outcome_no_verdict: Passed without a reason
     quote_send_hint: Ctrl+Enter
   message:
+    # The sentence a live talk's agent says of a turn handed on.
+    live_handed: "Let me check and get right back to you."
     leave_ask: Leave this room?
     leave_note: "It leaves your room list, and you cannot see it again until someone adds you back. The room's record stays."
     left: You left the room.

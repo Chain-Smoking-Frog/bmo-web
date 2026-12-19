@@ -475,10 +475,6 @@ question:
   title:
     window: Job からの質問
 room:
-  # A live talk in a room: the sentence its agent says of a turn handed on, and the refusal.
-  live:
-    handed: "確認してすぐにお知らせします。"
-    unavailable: "この部屋ではリアルタイム会話ができません。"
   status:
     agent_listening: "{subject}が聞いています"
     situation_loading: 状況ノートを読み込み中…
@@ -528,6 +524,7 @@ room:
     quote_no_note: コメントなし
     quote_choose_words: 引用する部分を選んでください。
   error:
+    live_unavailable: "この部屋ではリアルタイム会話ができません。"
     leave_failed: ルームから退出できませんでした。
     supervisor_answering_failed: 監督者をオンまたはオフにできませんでした。
     bad_typing: 入力中表示の形式が正しくありません。
@@ -934,6 +931,8 @@ room:
     draft_outcome_no_verdict: 理由なしで見送り
     quote_send_hint: Ctrl+Enter
   message:
+    # The sentence a live talk's agent says of a turn handed on.
+    live_handed: "確認してすぐにお知らせします。"
     leave_ask: このルームから退出しますか？
     leave_note: ルーム一覧から消え、再びメンバーに追加されるまでこのルームは見られません。会話の記録はそのまま残ります。
     left: ルームから退出しました。

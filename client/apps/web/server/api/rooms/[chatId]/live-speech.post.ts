@@ -16,7 +16,7 @@ export default defineEventHandler(async (event): Promise<Response> => {
   await requireWritableRoom(event, chatId);
   const agent = await liveAgent(chatId, await signedInUser(event), await ownRoomSupervisor(chatId));
 
-  if (agent === null) throw fail(409, wording("room.live.unavailable"));
+  if (agent === null) throw fail(409, wording("room.error.live_unavailable"));
 
   const body = await readBody<{ messageId?: unknown }>(event);
   const messageId = typeof body?.messageId === "string" ? exactMessageIdOf(body.messageId) : null;

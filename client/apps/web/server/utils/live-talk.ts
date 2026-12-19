@@ -136,6 +136,13 @@ export function talkLines(aborted: AbortController, run: (write: (line: LiveTalk
   return new Response(body, { headers: { "content-type": "application/x-ndjson", "cache-control": "no-cache", "x-accel-buffering": "no" } });
 }
 
+// A body's pieces as they come; the console's types give a web stream no iterator of its own.
+async function* chunks(body: ReadableStream<Uint8Array>): AsyncGenerator<Uint8Array> {
+  const reader = body.getReader();
+
+  for (let next = await reader.read(); !next.done; next = await reader.read()) yield next.value;
+}
+
 // Sentences said one after another, each one's samples written as they come; `sounding` is told before the first.
 function speaking(voiceName: string, write: (line: LiveTalkLine) => void, signal: AbortSignal, sounding: (speech: unknown) => void) {
   let queue: Promise<void> = Promise.resolve();
@@ -163,7 +170,7 @@ function speaking(voiceName: string, write: (line: LiveTalkLine) => void, signal
     let odd: Uint8Array = new Uint8Array();
     let opened = false;
 
-    for await (const chunk of answer.body as unknown as AsyncIterable<Uint8Array>) {
+    for await (const chunk of chunks(answer.body)) {
       const bytes = Buffer.concat([odd, chunk]);
       const whole = bytes.length - (bytes.length % 2);
 
@@ -259,7 +266,7 @@ async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<{ event
   });
   const decoder = new TextDecoder();
 
-  for await (const chunk of body as unknown as AsyncIterable<Uint8Array>) {
+  for await (const chunk of chunks(body)) {
     parser.feed(decoder.decode(chunk, { stream: true }));
     yield* held.splice(0);
   }
@@ -352,7 +359,7 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
     handed ||= failed !== null && kept !== null;
 
     if (kept !== null && !worded && handed) {
-      const sentence = wording("room.live.handed");
+      const sentence = wording("room.message.live_handed");
 
       // Kept before it sounds, so that a cut of it, which can only follow its sound, is the later word.
       answerId = await sayHeard(turn.chatId, kept, turn.account, sentence).catch((error: unknown) => {
