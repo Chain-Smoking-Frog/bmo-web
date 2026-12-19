@@ -30,7 +30,7 @@ export default defineNuxtConfig({
   // the console runs, on the libraries `modules/console-shared.ts` lists (docs/web.md, 「Screens a unit
   // brings」); bmo-ui's `docs/console-bundles.md` is the contract.
   extends: ["bmo-ui"],
-  modules: ["./modules/console-shared", "nuxt-auth-utils", "@nuxtjs/i18n"],
+  modules: ["./modules/console-shared", "./modules/live-talk-assets", "nuxt-auth-utils", "@nuxtjs/i18n"],
   // The console's own styles, stated after the layers' (the conversation's measures and colours, its
   // documents and its interface faces); what bmo-ui's stylesheet carries is the layer's.
   css: ["~/assets/css/main.css"],

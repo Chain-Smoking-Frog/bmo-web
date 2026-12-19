@@ -62,6 +62,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["todo-queue-chips", "fixture-password-5185"],
   ["bubble-wrap", "fixture-password-1477"],
   ["composer-view", "fixture-password-2170"],
+  ["live-talk", "fixture-password-5239"],
   ["console-ids", "fixture-password-789"],
   ["item-reports", "fixture-password-2251"],
   ["room-unread", "fixture-password-2252"],

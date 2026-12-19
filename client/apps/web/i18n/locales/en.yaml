@@ -476,6 +476,9 @@ question:
     window: Job questions
 room:
   status:
+    live_listening: "Listening"
+    live_thinking: "Thinking"
+    live_speaking: "Speaking"
     agent_listening: "{subject} is listening"
     situation_loading: Loading situation note…
     situation_none: No situation note
@@ -524,6 +527,10 @@ room:
     quote_no_note: No comment added
     quote_choose_words: Select the part to quote.
   error:
+    live_mic_failed: "Could not open the microphone."
+    live_turn_failed: "Could not send what you said."
+    live_answer_failed: "No answer arrived."
+    live_voice_failed: "Could not read the answer aloud."
     live_unavailable: "You cannot talk live in this room."
     leave_failed: Could not leave the room.
     supervisor_answering_failed: Could not turn the supervisor on or off.
@@ -656,6 +663,8 @@ room:
     room_add_people_failed: "Couldn't search the chat service."
     room_add_supervisor: "A group's supervisor can only be chosen from your own supervisors."
   action:
+    live_talk: "Live talk"
+    live_stop: "Turn off live talk"
     info: Room info
     room_open: Create
     new_chat_add: Add chat service room
@@ -702,6 +711,12 @@ room:
     quote_edit: Edit comment
     quote_delete: Delete quote
   label:
+    live_silence: "Silence {seconds}s"
+    live_hear: "Hearing {seconds}s"
+    live_sentence: "First sentence {seconds}s"
+    live_voice: "Voice {seconds}s"
+    live_play: "Playback {seconds}s"
+    live_total: "Total {seconds}s"
     presence_away: Away
     presence_last_seen: "Last seen {ago} ago"
     presence_online: Online

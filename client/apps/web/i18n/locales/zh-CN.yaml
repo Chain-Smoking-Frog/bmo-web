@@ -476,6 +476,9 @@ question:
     window: Job 提问
 room:
   status:
+    live_listening: "正在听"
+    live_thinking: "正在思考"
+    live_speaking: "正在说"
     agent_listening: "{subject}正在聆听"
     situation_loading: 正在加载情况笔记…
     situation_none: 无情况笔记
@@ -524,6 +527,10 @@ room:
     quote_no_note: 未添加评论
     quote_choose_words: 请选择要引用的部分。
   error:
+    live_mic_failed: "无法打开麦克风。"
+    live_turn_failed: "无法发送所说内容。"
+    live_answer_failed: "未收到回答。"
+    live_voice_failed: "无法朗读回答。"
     live_unavailable: "此房间无法进行实时对话。"
     leave_failed: 无法退出房间。
     supervisor_answering_failed: 无法打开或关闭主管。
@@ -656,6 +663,8 @@ room:
     room_add_people_failed: 无法在聊天服务中搜索。
     room_add_supervisor: 群组的主管只能从你自己的主管中选择。
   action:
+    live_talk: "实时对话"
+    live_stop: "关闭实时对话"
     info: 房间信息
     room_open: 创建
     new_chat_add: 添加聊天服务房间
@@ -702,6 +711,12 @@ room:
     quote_edit: 编辑评论
     quote_delete: 删除引用
   label:
+    live_silence: "静音 {seconds}秒"
+    live_hear: "听写 {seconds}秒"
+    live_sentence: "首句 {seconds}秒"
+    live_voice: "语音 {seconds}秒"
+    live_play: "播放 {seconds}秒"
+    live_total: "合计 {seconds}秒"
     presence_away: 离开
     presence_last_seen: "最近在线 {ago}前"
     presence_online: 在线

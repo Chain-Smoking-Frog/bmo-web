@@ -168,9 +168,9 @@
             @click="picker?.click()"
           />
         </UTooltip>
-        <!-- The clip is the box's one tool (docs/web.md, the room screen's input box): the voice note's own button and
-             every screen's buttons are not shown, while the roads that carry a voice note, a sticker and a room's own
-             tools stay in this code and on their routes. -->
+        <!-- Beside the clip stands what a place puts there, the live talk's button in a room that has one (docs/web.md,
+             the room screen's input box). The voice note's own button and every screen's buttons are not shown, while
+             the roads that carry a voice note, a sticker and a room's own tools stay in this code and on their routes. -->
         <slot name="tools" />
       </template>
     </ChatInput>

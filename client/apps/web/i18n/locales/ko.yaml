@@ -483,6 +483,9 @@ question:
 
 room:
   status:
+    live_listening: "듣는 중"
+    live_thinking: "생각하는 중"
+    live_speaking: "말하는 중"
     agent_listening: "{subject} 듣는 중"
     situation_loading: 상황 노트 불러오는 중…
     situation_none: 상황 노트 없음
@@ -531,7 +534,11 @@ room:
     quote_no_note: 덧붙인 말 없음
     quote_choose_words: 인용할 부분을 골라 주세요.
   error:
-    live_unavailable: "이 방에서는 실시간 대화를 할 수 없어요."
+    live_mic_failed: "마이크를 열지 못했습니다."
+    live_turn_failed: "말을 보내지 못했습니다."
+    live_answer_failed: "답을 받지 못했습니다."
+    live_voice_failed: "답을 소리로 읽지 못했습니다."
+    live_unavailable: "이 방에서는 실시간 대화를 할 수 없습니다."
     leave_failed: 방에서 나가지 못했습니다.
     supervisor_answering_failed: 감독관을 켜거나 끄지 못했습니다.
     bad_typing: 입력 중 표시의 형식이 올바르지 않습니다.
@@ -663,6 +670,8 @@ room:
     room_add_people_failed: 채팅 서비스에서 사람을 검색하지 못했습니다.
     room_add_supervisor: 그룹의 감독관은 내 감독관 가운데에서만 고를 수 있습니다.
   action:
+    live_talk: "실시간 대화"
+    live_stop: "실시간 대화 끄기"
     info: 방 정보
     room_open: 만들기
     new_chat_add: 채팅 서비스 방 추가
@@ -709,6 +718,12 @@ room:
     quote_edit: 덧붙인 말 수정
     quote_delete: 인용 삭제
   label:
+    live_silence: "침묵 {seconds}초"
+    live_hear: "듣기 {seconds}초"
+    live_sentence: "첫 문장 {seconds}초"
+    live_voice: "목소리 {seconds}초"
+    live_play: "재생 {seconds}초"
+    live_total: "합계 {seconds}초"
     presence_away: 자리 비움
     presence_last_seen: "최근 접속 {ago} 전"
     presence_online: 온라인

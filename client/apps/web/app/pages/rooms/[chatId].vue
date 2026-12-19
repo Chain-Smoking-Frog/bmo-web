@@ -446,11 +446,15 @@
             @submit="send"
             @typing="typingTeller.typed"
           >
+            <template #tools>
+              <RoomLiveTalk v-if="sessionActs?.live" :on="liveState !== 'off'" :opening="liveOpening" :disabled="leaving" @toggle="toggleLive" />
+            </template>
 
             <!-- What the next message answers or quotes: the whole message a reply answers and the passages chosen
                  from any, one chip each, until they are sent or dropped. -->
-            <template v-if="replyTarget !== null || passageQuotes.length > 0" #lead>
-              <RoomQuoteChips v-model:quotes="passageQuotes" :reply="replyTarget" @jump="jumpTo" @cancel-reply="cancelReply" />
+            <template v-if="replyTarget !== null || passageQuotes.length > 0 || liveState !== 'off'" #lead>
+              <RoomLiveStatus v-if="liveState !== 'off'" :state="liveState" :times="liveTimes" @stop="stopLive" @jump="jumpTo" />
+              <RoomQuoteChips v-if="replyTarget !== null || passageQuotes.length > 0" v-model:quotes="passageQuotes" :reply="replyTarget" @jump="jumpTo" @cancel-reply="cancelReply" />
             </template>
           </ChatComposer>
         </UContainer>
@@ -494,6 +498,7 @@ import { useRoomClear } from "~/domain/room-clear";
 import { mentionCandidates, mentionedWords } from "~/domain/mentions";
 import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
+import { useLiveTalk } from "~/domain/live-talk-room";
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { controlLine, useControlStatus } from "~/domain/control";
 import { actNotCarried, carryReason } from "#shared/not-carried";
@@ -646,6 +651,9 @@ function handBack(): void {
 
 const roomFeed = useRoomFeed(t, chatId, () => void followMove());
 const quoteOrigins = useQuoteOrigins(chatId, roomFeed.messages);
+const { state: liveState, opening: liveOpening, times: liveTimes, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t);
+
+watch(roomFeed.messages, liveHeard);
 
 const { data: listedRooms, status: roomsStatus } = useHeldRoomList();
 // The counts as the sidebar shows them, so the room opens at the first message unread by the newest count.

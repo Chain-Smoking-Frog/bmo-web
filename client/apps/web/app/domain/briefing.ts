@@ -88,6 +88,11 @@ export interface BriefingShown {
 
 export const BRIEFING_STATE = "bmo-briefing";
 
+/** Whether a live talk is on, over which no briefing sounds by itself. */
+export function liveTalkingState(): Ref<boolean> {
+  return useState("bmo-live-talking", () => false);
+}
+
 export function briefingState(): Ref<BriefingShown | null> {
   return useState<BriefingShown | null>(BRIEFING_STATE, () => null);
 }
@@ -261,6 +266,8 @@ export interface DeskDeps {
   pagePlaying: () => boolean;
   // Whether this device's briefings are muted, which holds one that comes by itself until a press.
   muted: () => boolean;
+  // Whether a live talk is on, during which one that comes by itself plays without a sound.
+  talking?: () => boolean;
   channel: (hear: (word: ClaimWord) => void) => ClaimChannel | null;
   log: HeardLog;
   tab: string;
@@ -291,6 +298,7 @@ interface Current {
   over: boolean;
   // Whether it waits for the page's own sound to stop before it starts.
   held: boolean;
+  byItself: boolean;
 }
 
 interface Waiting {
@@ -454,7 +462,7 @@ export class BriefingDesk {
       return;
     }
 
-    const muted = this.deps.muted();
+    const muted = this.silenced(current.byItself);
 
     current.sound.muted = muted;
 
@@ -463,6 +471,10 @@ export class BriefingDesk {
     } else if (!current.sound.paused) {
       playAlone(current.sound, this.deps.players());
     }
+  }
+
+  private silenced(byItself: boolean): boolean {
+    return this.deps.muted() || (byItself && this.deps.talking?.() === true);
   }
 
   close(): void {
@@ -534,7 +546,7 @@ export class BriefingDesk {
     // A briefing that comes by itself to a device that muted the briefings plays without a sound, and one that comes
     // by itself while the page plays a sound of its own waits behind it (docs/web.md, 「Messages」, the briefing's
     // player); one asked for at a press is neither. A silent one is heard by nobody, so it waits behind nothing.
-    const silent = byItself && this.deps.muted();
+    const silent = byItself && this.silenced(true);
     const held = byItself && !silent && this.deps.pagePlaying();
     // The handlers reach the briefing they belong to, which is made once its sound is.
     let current!: Current;
@@ -551,7 +563,7 @@ export class BriefingDesk {
     });
 
     sound.muted = silent;
-    current = { playable, sound, over: false, held };
+    current = { playable, sound, over: false, held, byItself };
     this.current = current;
 
     this.deps.shown.write({
@@ -803,6 +815,7 @@ export function useBriefings(t: Translate): void {
   }
 
   const state = briefingState();
+  const talking = liveTalkingState();
   const island = useIsland(t);
   const { muted: mute } = useBriefingMute();
   const stopFollowingMute = followBriefingMute(mute);
@@ -817,6 +830,7 @@ export function useBriefings(t: Translate): void {
       players: pagePlayers,
       pagePlaying: pageSoundPlaying,
       muted: () => mute.value,
+      talking: () => talking.value,
       channel: browserChannel,
       log: storedLog(),
       tab: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
@@ -846,7 +860,7 @@ export function useBriefings(t: Translate): void {
   // page and takes it along.
   const stopFollowingPageSound = followPageSound(() => desk?.resume());
 
-  watch(mute, () => desk?.followMute());
+  watch([mute, talking], () => desk?.followMute());
 
   openDesk = made;
   onScopeDispose(() => {

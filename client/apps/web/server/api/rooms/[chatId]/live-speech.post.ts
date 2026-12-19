@@ -27,5 +27,6 @@ export default defineEventHandler(async (event): Promise<Response> => {
 
   if (message.agentName !== agent.name) throw fail(404, wording("room.error.message_unknown"));
 
-  return spokenMessage(agent.voice, message.text, untilLetGo(event));
+  // A voice note keeps what it said in its transcript.
+  return spokenMessage(agent.voice, message.transcript?.trim() || message.text, untilLetGo(event));
 });

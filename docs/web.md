@@ -4914,6 +4914,16 @@ Four bounds keep it from growing forever.
   **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's, the supervisor's own answer to a
   turn handed on.
 - **A browser that lets a request go** ends the receiver's answer and the voice's with it.
+- **The button right of the clip** turns the talk on and off (`app/domain/live-talk.ts`). The end of a turn is told
+  by a voice detector on the microphone, after 600 ms of silence; its worklet, model and runtime are served under
+  the console's own `/live-talk/`. While the answer sounds, a voice has to be surer to break in, so the agent's own
+  sound does not.
+- **Speaking over an answer** stops its sound and its request and keeps it as far as the sentences that had begun
+  to sound. After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
+- **The input box's head** says whether it listens, thinks or speaks, turns the talk off, and shows what the last
+  turn took to its first sound: silence, hearing, first sentence, voice, playback and their total. A press on those
+  goes to the words they were measured on.
+- **A briefing that comes by itself** while a talk is on plays without a sound, and leaving the room ends the talk.
 
 ### Room screen
 
@@ -5855,11 +5865,11 @@ Four bounds keep it from growing forever.
   and splitting no character in two. That room's chat agent takes the consecutive pieces merged into one round and reads
   them as one block. A line stood at the conversation's end becomes that message when the first piece goes up, and
   the rest follow as ordinary messages.
-  - **The box carries one tool: the clip.** It takes files on every screen and in every room — a file goes in the way
+  - **The box carries the clip, and in a room that has a live talk that talk's button right of it** (「Live talk」).
+    The clip takes files on every screen and in every room — a file goes in the way
     words do, as one send with the typed words as its caption, and a picture, a sound or a video picked there stands in
     the room as it would from a phone — and it hands the reader's own secrets too. It opens a menu
-    (「첨부」), and on a phone that menu adds one file a tap. Nothing else stands beside
-    it: the voice note's own button and the sticker button are not shown, while the roads that carry a voice note, a
+    (「첨부」), and on a phone that menu adds one file a tap. The voice note's own button and the sticker button are not shown, while the roads that carry a voice note, a
     sticker and a room's own tools stay in the console and on their routes, so what those roads carry still goes in by
     the ways that already had it.
   - **In a room the console made,** the words never leave this machine: they are kept as the speaker's message under

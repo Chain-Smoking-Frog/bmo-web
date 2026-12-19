@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-// The input box's tools (docs/web.md, the room screen's input box): the clip alone, in every room. The voice note's own
-// button and the sticker button are not shown, while the roads that carry them stay in the code and on their routes.
+// The input box's tools (docs/web.md, the room screen's input box): the clip in every room, and beside it the live
+// talk's button in a room that has one. The voice note's own button and the sticker button are not shown, while the
+// roads that carry them stay in the code and on their routes.
 
 const read = async (path: string) => await Bun.file(new URL(`../../../apps/web/${path}`, import.meta.url)).text();
 
@@ -10,10 +11,15 @@ const screen = await read("app/pages/rooms/[chatId].vue");
 const picker = await read("app/components/RoomStickerPicker.vue");
 
 describe("the input box's tools", () => {
-  test("are the clip, and nothing beside it", () => {
+  test("are the clip in the box, with no voice note's button beside it", () => {
     expect(composer).toContain('icon="i-material-symbols-attach-file"');
     expect(composer).not.toContain("room.action.record_voice");
     expect(composer).not.toContain("i-material-symbols-mic");
+  });
+
+  test("take the live talk's button from the room, right of the clip, where the room has one", () => {
+    expect(composer.indexOf('<slot name="tools"')).toBeGreaterThan(composer.indexOf('icon="i-material-symbols-attach-file"'));
+    expect(screen).toMatch(/<template #tools>\s*<RoomLiveTalk v-if="sessionActs\?\.live"/);
   });
 
   test("keep the voice note's own road in the code", () => {

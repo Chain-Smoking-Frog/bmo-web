@@ -66,6 +66,7 @@ const receiver = standIn("RECEIVER", (one) => {
     return new Response(held ?? events.map(([event, data]) => frame(event, data)).join(""), { headers: { "content-type": "text/event-stream" } });
   }
   if (path === `/rooms/${ROOM}/messages/51`) return answer({ id: 51, agentName: "agent-a", text: "The first one. The second one." });
+  if (path === `/rooms/${ROOM}/messages/53`) return answer({ id: 53, agentName: "agent-a", text: "[voice]", transcript: "The first one." });
   if (path === `/rooms/${ROOM}/messages/52`) return answer({ id: 52, agentName: "agent-b", text: "The first one." });
   if (path === `/rooms/${ROOM}/live-turns/41/said`) return answer({ answerId: 43 });
   if (path === `/rooms/${ROOM}/live-turns/40/said`) return answer({ code: "no-turn", error: "No live turn stands." }, 404);
@@ -241,6 +242,12 @@ describe("a handed turn's answer said", () => {
     expect(spoken(found)).toEqual(["The first one.", "The second one."]);
     expect(voice.asked.map((one) => one.body?.text)).toEqual(["The first one.", "The second one."]);
     expect(found.at(-1)).toEqual({ type: "ended", answerId: null, handed: false });
+  });
+
+  test("sent as a voice note is said from its transcript", async () => {
+    sounds["The first one."] = [1, 0];
+
+    expect(spoken(await lines((await asked(speechRoute, message("53"))).answer))).toEqual(["The first one."]);
   });
 
   test("is another agent's never, and none where the reader may not talk live", async () => {

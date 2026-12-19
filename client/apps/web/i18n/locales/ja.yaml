@@ -476,6 +476,9 @@ question:
     window: Job からの質問
 room:
   status:
+    live_listening: "聞き取り中"
+    live_thinking: "考え中"
+    live_speaking: "発話中"
     agent_listening: "{subject}が聞いています"
     situation_loading: 状況ノートを読み込み中…
     situation_none: 状況ノートなし
@@ -524,6 +527,10 @@ room:
     quote_no_note: コメントなし
     quote_choose_words: 引用する部分を選んでください。
   error:
+    live_mic_failed: "マイクを開けませんでした。"
+    live_turn_failed: "発言を送信できませんでした。"
+    live_answer_failed: "回答を受信できませんでした。"
+    live_voice_failed: "回答を読み上げられませんでした。"
     live_unavailable: "この部屋ではリアルタイム会話ができません。"
     leave_failed: ルームから退出できませんでした。
     supervisor_answering_failed: 監督者をオンまたはオフにできませんでした。
@@ -656,6 +663,8 @@ room:
     room_add_people_failed: チャットサービスで検索できませんでした。
     room_add_supervisor: グループのスーパーバイザーは自分のスーパーバイザーの中からのみ選べます。
   action:
+    live_talk: "リアルタイム会話"
+    live_stop: "リアルタイム会話をオフ"
     info: ルーム情報
     room_open: 作成
     new_chat_add: チャットサービスのルームを追加
@@ -702,6 +711,12 @@ room:
     quote_edit: コメントを編集
     quote_delete: 引用を削除
   label:
+    live_silence: "無音 {seconds}秒"
+    live_hear: "聞き取り {seconds}秒"
+    live_sentence: "最初の文 {seconds}秒"
+    live_voice: "音声 {seconds}秒"
+    live_play: "再生 {seconds}秒"
+    live_total: "合計 {seconds}秒"
     presence_away: 離席中
     presence_last_seen: "最終アクセス {ago}前"
     presence_online: オンライン

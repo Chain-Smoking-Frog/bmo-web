@@ -253,9 +253,11 @@ function mutedDesk(): {
   player: PagePlayer;
   mute: (next: boolean) => void;
   page: (playing: boolean) => void;
+  talk: (on: boolean) => void;
 } {
   let shown: BriefingShown | null = null;
   let muted = true;
+  let talking = false;
   let playing = false;
   const sounds: StandInSound[] = [];
   const player = new PagePlayer();
@@ -272,9 +274,13 @@ function mutedDesk(): {
     () => playing,
     () => muted
   );
-  const desk = new BriefingDesk({ ...deps, players: () => [player] });
+  const desk = new BriefingDesk({ ...deps, players: () => [player], talking: () => talking });
 
   return {
+    talk: (on) => {
+      talking = on;
+      desk.followMute();
+    },
     desk,
     shown: () => shown,
     sounds,
@@ -341,6 +347,25 @@ describe("this device's mute", () => {
     expect(held.sounds[0]?.played).toBe(1);
     expect(held.sounds[0]?.muted).toBe(true);
     expect(held.player.paused).toBe(false);
+  });
+
+  test("is matched while a live talk is on, which silences what plays by itself and leaves the trial voice aloud", async () => {
+    const held = mutedDesk();
+
+    held.mute(false);
+    await held.desk.hear({ id: 7, chatId: 42, messageId: "548", at: NOW - 1_000, title: null });
+    held.talk(true);
+    expect(held.sounds[0]?.muted).toBe(true);
+
+    held.talk(false);
+    expect(held.sounds[0]?.muted).toBe(false);
+
+    const pressed = mutedDesk();
+
+    pressed.mute(false);
+    pressed.talk(true);
+    pressed.desk.trial("/briefing-trial.ogg", "/rooms/1?settings=briefing");
+    expect(pressed.sounds[0]?.muted).toBe(false);
   });
 
   test("leaves the trial voice, asked for at a press, aloud", () => {
