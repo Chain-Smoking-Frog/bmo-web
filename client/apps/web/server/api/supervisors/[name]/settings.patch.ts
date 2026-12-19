@@ -17,16 +17,20 @@ export default defineEventHandler(async (event): Promise<SupervisorSettingsView>
 
   if (typeof body !== "object" || body === null) throw fail(400, wording("common.error.bad_action"));
 
-  const saved = await agencyCall(
-    agency(event).PATCH("/supervisors/{supervisorName}/settings", {
-      params: { path: { supervisorName: name } },
-      body: {
-        by: session.name,
-        ...(typeof body.referenceOn === "boolean" ? { referenceOn: body.referenceOn } : {}),
-        ...(typeof body.persona === "string" || body.persona === null ? { persona: body.persona } : {}),
-        ...(typeof body.generation === "object" && body.generation !== null ? { generation: body.generation as Record<string, number | boolean | null> } : {})
-      }
-    })
+  // Asked by its path: the published client names no live talk field (docs/boundary.md, 「Gaps the console meets」).
+  const saved = await agencyRoute(
+    "PATCH",
+    `/supervisors/${encodeURIComponent(name)}/settings`,
+    {
+      by: session.name,
+      ...(typeof body.referenceOn === "boolean" ? { referenceOn: body.referenceOn } : {}),
+      ...(typeof body.persona === "string" || body.persona === null ? { persona: body.persona } : {}),
+      ...(typeof body.generation === "object" && body.generation !== null ? { generation: body.generation } : {}),
+      ...(typeof body.liveModel === "string" || body.liveModel === null ? { liveModel: body.liveModel } : {}),
+      ...(typeof body.liveRecentOn === "boolean" ? { liveRecentOn: body.liveRecentOn } : {})
+    },
+    {},
+    event
   );
 
   return supervisorSettingsOf(saved);

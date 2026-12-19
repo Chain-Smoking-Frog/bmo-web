@@ -475,6 +475,10 @@ question:
   title:
     window: Job 提问
 room:
+  # A live talk in a room: the sentence its agent says of a turn handed on, and the refusal.
+  live:
+    handed: "我确认一下，马上告诉你。"
+    unavailable: "此房间无法进行实时对话。"
   status:
     agent_listening: "{subject}正在聆听"
     situation_loading: 正在加载情况笔记…
@@ -3224,6 +3228,7 @@ agents:
     provider_key_failed: "无法保存密钥。"
     provider_key_exists: "密钥库中已有名为 {name} 的密钥。请从列表中选择，或在提供商设置中替换它。"
     sleep_read_failed: "无法读取睡眠设置。"
+    live_read_failed: "无法读取实时对话设置。"
     login_which: 请只指定要重新登录的账号或新账号的名称之一。
     login_not_directory: 只有配置目录账号可以在此登录。
     login_directory_taken: 已有同名的配置目录。请换一个名称。
@@ -3344,6 +3349,9 @@ agents:
     provider_key_new: "输入新密钥"
     provider_key_value: "新的 API 密钥"
     sleep_on: "每晚睡眠"
+    live_model: "回答模型"
+    live_model_none: "不使用"
+    live_recent: "同时发送最近对话"
     sleep_hour: "睡眠时间"
     agency: 平台
     account_kind_sign_in: 在此登录
@@ -3683,6 +3691,7 @@ agents:
     rest_end_takes: "平台的 Claude 登录会立即重新应答，仍达上限的登录会在下次用量检查时再次休息。"
     rest_still: "有登录再次达到上限，休息仍在继续。"
     sleep_never: "还没有睡过。"
+    live_model_help: "所说内容和角色设定会发送给所选模型。"
     sleep_last: "上次睡眠：{date}夜"
     sign_in_steps: 请打开登录页面，用此账号批准后，粘贴页面上显示的代码。
     account_delete_confirm: 要删除此账号吗？
@@ -3737,6 +3746,7 @@ agents:
     most_runs_none: "并发请求不限"
     most_runs_limitless: "不限"
     sleep_loading: "正在读取睡眠设置"
+    live_loading: "正在读取实时对话设置"
     call_running: 运行中
     chat_documents_loading: 正在加载系统提示词…
     chat_document_stored: 已保存的文本
@@ -3809,6 +3819,7 @@ agents:
     provider_add: "添加提供方"
     notices: "通知"
     sleep: "睡眠"
+    live_talk: "实时对话"
     sign_in: "登录 {name}"
     account_add: 添加 Claude 账号
     repository_add: 添加仓库

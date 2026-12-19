@@ -61,7 +61,10 @@ describe("a supervisor's own settings as its form holds them", () => {
     referenceOn: true,
     persona: null,
     personaFile: "",
-    system: { text: "", characters: 0, hash: "" }
+    system: { text: "", characters: 0, hash: "" },
+    liveModel: null,
+    liveRecentOn: false,
+    registrations: []
   };
   const saved = piecesDraft(view);
 

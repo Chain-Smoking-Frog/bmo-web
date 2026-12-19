@@ -1,0 +1,156 @@
+import { describe, expect, test } from "bun:test";
+
+import { globalsRestoredAfter } from "../../support/globals";
+import { asked, routeOf } from "../../support/nitro";
+import { answer, standIn } from "../../support/units";
+
+import { wording } from "../../../apps/web/shared/wording";
+
+import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
+
+// A live talk's routes (docs/web.md, 「Live talk」): the receiver's words and the voice's sound joined sentence by
+// sentence, the sentence a handed turn is answered with, the cut to what was heard, and what is refused before
+// anything is sent on.
+
+const ROOM = -32;
+const OWNER = 7;
+const SENTENCE = wording("room.live.handed");
+
+let supervisor = { name: "agent-a", ownerAccount: OWNER, voice: "voice-a", liveModel: "model-a" as string | null };
+let events: [string, unknown][] = [];
+// The sound each sentence is answered with, by its words.
+const sounds: Record<string, number[]> = {};
+
+const receiver = standIn("RECEIVER", (one) => {
+  const path = one.path.split("?")[0] ?? "";
+
+  if (path === `/rooms/${ROOM}`) return answer({ id: ROOM, title: null, privateOf: OWNER, sealed: false });
+  if (path === `/rooms/${ROOM}/own-room`) return answer({ supervisor: null });
+  if (path === `/rooms/${ROOM}/answerers`) return answer({ default: "agent-a", items: [], more: false, voice: "agent-a" });
+  if (path === `/rooms/${ROOM}/live-turns`) {
+    return new Response(events.map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+  }
+  if (path === `/rooms/${ROOM}/live-turns/41/said`) return answer({ answerId: 43 });
+  if (path === `/rooms/${ROOM}/live-turns/40/said`) return answer({ code: "no-turn", error: "No live turn stands." }, 404);
+
+  return answer({ code: "failed", error: "Not served here." }, 500);
+});
+
+standIn("AGENCY", (one) => answer(one.path.split("?")[0] === "/supervisors" ? { items: [supervisor], more: false } : {}));
+
+const voice = standIn("VOICE", (one) => {
+  const sound = sounds[String(one.body?.text)];
+
+  if (sound === undefined) return answer({ code: "bad-request", error: "Nothing to say." }, 400);
+
+  return new Response(new Uint8Array(sound), { headers: { "content-type": "audio/pcm", "speech-timing": '{"device":"card"}' } });
+});
+
+const globals: Record<string, unknown> = globalThis;
+
+globalsRestoredAfter(["requireReadableRoom", "requireUserSession", "signedInUser", "createError"]);
+globals.requireUserSession = async () => ({ user: { name: "tester", id: OWNER }, sid: "bmo.sid=tester" });
+globals.signedInUser = async () => ({ id: OWNER, name: "tester", administrator: false });
+globals.requireReadableRoom = async () => undefined;
+
+const turnRoute = await routeOf<Response>(import("../../../apps/web/server/api/rooms/[chatId]/live-turn.post"));
+const cutRoute = await routeOf<{ answerId: string | null }>(import("../../../apps/web/server/api/rooms/[chatId]/live-cut.post"));
+
+const room = { params: { chatId: String(ROOM) }, context: { readableRooms: new Set([ROOM]) } };
+
+const part = (name: string, value: string) => ({ name, data: new TextEncoder().encode(value) });
+const recording = () => ({ ...room, parts: [part("since", "1000"), { name: "file", filename: "turn.wav", type: "audio/wav", data: new Uint8Array([1, 2, 3, 4]) }] });
+
+async function lines(response: unknown): Promise<LiveTalkLine[]> {
+  const text = await (response as Response).text();
+
+  return text.split("\n").filter((line) => line !== "").map((line) => JSON.parse(line) as LiveTalkLine);
+}
+
+const spoken = (found: LiveTalkLine[]) => found.flatMap((line) => (line.type === "sentence" ? [line.text] : []));
+
+describe("a live turn", () => {
+  test("joins each sentence's sound to the words, in order, and says what it took", async () => {
+    supervisor = { ...supervisor, liveModel: "model-a" };
+    events = [
+      ["heard", { messageId: 41, text: "test question", hearMs: 12 }],
+      ["words", { text: "The first one. The sec" }],
+      ["words", { text: "ond is 3.5 long" }],
+      ["ended", { answerId: 42, firstWordMs: 5 }]
+    ];
+    sounds["The first one."] = [1, 0, 2, 0, 3];
+    sounds["The second is 3.5 long"] = [4, 0];
+
+    const found = await lines((await asked(turnRoute, recording())).answer);
+
+    expect(voice.asked.map((one) => one.body)).toEqual([
+      { voiceName: "voice-a", text: "The first one." },
+      { voiceName: "voice-a", text: "The second is 3.5 long" }
+    ]);
+    expect(spoken(found)).toEqual(["The first one.", "The second is 3.5 long"]);
+    // Whole samples alone travel.
+    expect(found.flatMap((line) => (line.type === "sound" ? [[line.index, [...Buffer.from(line.data, "base64")]]] : []))).toEqual([
+      [0, [1, 0, 2, 0]],
+      [1, [4, 0]]
+    ]);
+    expect(found[0]).toEqual({ type: "heard", messageId: "41", text: "test question" });
+    expect(found.find((line) => line.type === "timing")).toMatchObject({ hearMs: 12, speech: { device: "card" } });
+    expect(found.at(-1)).toEqual({ type: "ended", answerId: "42", handed: false });
+
+    const sent = receiver.asked.find((one) => one.path === `/rooms/${ROOM}/live-turns`)!.raw!;
+
+    for (const part of ['name="account"', 'name="since"', "audio/wav"]) expect(sent).toContain(part);
+  });
+
+  test("handed on or failed with no word, says one sentence and keeps it as the answer first", async () => {
+    sounds[SENTENCE] = [5, 0];
+
+    for (const [last, ending] of [
+      [["ended", { answerId: null, firstWordMs: null }], { type: "ended", answerId: "43", handed: true }],
+      [["failed", { code: "slow" }], { type: "failed", code: "slow", handed: true }]
+    ] as const) {
+      events = [["heard", { messageId: 41, text: "test work", hearMs: 1 }], ...(last[0] === "ended" ? [["handed", { request: "test work" }] as [string, unknown]] : []), [...last]];
+      receiver.asked.length = 0;
+
+      const found = await lines((await asked(turnRoute, recording())).answer);
+
+      expect(spoken(found)).toEqual([SENTENCE]);
+      expect(found.at(-1)).toEqual(ending);
+      expect(receiver.asked.find((one) => one.method === "PUT")!.body).toEqual({ account: OWNER, text: SENTENCE });
+    }
+  });
+
+  test("that heard nothing, or kept nothing, says nothing", async () => {
+    for (const [first, ending] of [
+      [["heard", { messageId: null, text: "", hearMs: 1 }], { type: "ended", answerId: null, handed: false }],
+      [["failed", { code: "unheard" }], { type: "failed", code: "unheard", handed: false }]
+    ] as const) {
+      events = first[0] === "heard" ? [[...first], ["ended", { answerId: null, firstWordMs: null }]] : [[...first]];
+      voice.asked.length = 0;
+
+      const found = await lines((await asked(turnRoute, recording())).answer);
+
+      expect(voice.asked).toEqual([]);
+      expect(found.at(-1)).toEqual(ending);
+    }
+  });
+
+  test("is refused before the recording goes on where the reader may not talk live", async () => {
+    for (const change of [{ liveModel: null }, { ownerAccount: OWNER + 1 }, { voice: "" }]) {
+      const held = supervisor;
+
+      supervisor = { ...supervisor, ...change };
+      receiver.asked.length = 0;
+
+      expect((await asked(turnRoute, recording())).status).toBe(409);
+      expect(receiver.asked.filter((one) => one.path.endsWith("/live-turns"))).toEqual([]);
+      supervisor = held;
+    }
+  });
+
+  test("is cut to what was heard, and a turn held no longer keeps its answer", async () => {
+    expect((await asked(cutRoute, { ...room, body: { messageId: "41", text: " The first one. " } })).answer).toEqual({ answerId: "43" });
+    expect((await asked(cutRoute, { ...room, body: { messageId: "40", text: "" } })).answer).toEqual({ answerId: null });
+    expect(receiver.asked.findLast((one) => one.path.endsWith("/41/said"))!.body).toEqual({ account: OWNER, text: "The first one." });
+  });
+});

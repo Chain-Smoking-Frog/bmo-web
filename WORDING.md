@@ -1246,4 +1246,5 @@
 - 고객의 소리 → Customer voice / お客様の声 / 客户之声; 문의 → Contact / お問い合わせ / 联系我们; 출처 → Source / 提供元 / 来源.
 - 스토어 → Store / ストア / 应用商店; 회수 → recall / 回収 / 收回; 복제 → clone / 複製 / 复制.
 - 스킬 → skill / スキル / 技能; 붙이다 → attach / 付ける / 附加.
+- a talk held aloud with an agent, each side answering as the other stops → 실시간 대화: 실시간 대화, 실시간 대화 설정; the model that answers it → 답하는 모델; turned off → 사용 안 함. Never 음성 채팅, 통화, 라이브 토크.
 - `{n}명 읽음` (a sent message's mark) → Read by {n} / {n}人が既読 / {n} 人已读.

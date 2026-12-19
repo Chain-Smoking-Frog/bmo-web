@@ -475,6 +475,10 @@ question:
   title:
     window: Job からの質問
 room:
+  # A live talk in a room: the sentence its agent says of a turn handed on, and the refusal.
+  live:
+    handed: "確認してすぐにお知らせします。"
+    unavailable: "この部屋ではリアルタイム会話ができません。"
   status:
     agent_listening: "{subject}が聞いています"
     situation_loading: 状況ノートを読み込み中…
@@ -3224,6 +3228,7 @@ agents:
     provider_key_failed: "キーを保存できませんでした。"
     provider_key_exists: "シークレット保管庫に {name} のキーがすでにあります。一覧から選ぶか、プロバイダーの設定で置き換えてください。"
     sleep_read_failed: "睡眠の設定を読み込めませんでした。"
+    live_read_failed: "リアルタイム会話の設定を読み込めませんでした。"
     login_which: 再ログインするアカウントか、新しいアカウントの名前のどちらか一方だけを指定してください。
     login_not_directory: ここでログインできるのは設定ディレクトリのアカウントだけです。
     login_directory_taken: この名前の設定ディレクトリがすでにあります。別の名前を指定してください。
@@ -3344,6 +3349,9 @@ agents:
     provider_key_new: "新しいキーを入力"
     provider_key_value: "新しい API キー"
     sleep_on: "毎晩眠る"
+    live_model: "応答するモデル"
+    live_model_none: "使わない"
+    live_recent: "最近の会話も送る"
     sleep_hour: "睡眠の時刻"
     agency: プラットフォーム
     account_kind_sign_in: ここでログイン
@@ -3683,6 +3691,7 @@ agents:
     rest_end_takes: "プラットフォームの Claude ログインはすぐにまた応答し、まだ上限に達しているログインは次の使用量確認でまた休憩します。"
     rest_still: "上限に再び達したログインがあるため、休憩が続きます。"
     sleep_never: "まだ眠ったことがありません。"
+    live_model_help: "話した内容とペルソナは選んだモデルに送られます。"
     sleep_last: "前回の睡眠: {date}の夜"
     sign_in_steps: ログインページを開いてこのアカウントで承認し、ページに表示されたコードを貼り付けてください。
     account_delete_confirm: このアカウントを削除しますか？
@@ -3737,6 +3746,7 @@ agents:
     most_runs_none: "同時リクエスト制限なし"
     most_runs_limitless: "制限なし"
     sleep_loading: "睡眠の設定を読み込み中"
+    live_loading: "リアルタイム会話の設定を読み込み中"
     call_running: 実行中
     chat_documents_loading: システムプロンプトを読み込み中…
     chat_document_stored: 保存されたテキスト
@@ -3809,6 +3819,7 @@ agents:
     provider_add: "プロバイダーを追加"
     notices: "通知"
     sleep: "睡眠"
+    live_talk: "リアルタイム会話"
     sign_in: "{name} にログイン"
     account_add: Claude アカウントを追加
     repository_add: リポジトリを追加

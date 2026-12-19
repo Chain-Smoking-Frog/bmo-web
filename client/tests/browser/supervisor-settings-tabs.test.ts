@@ -110,5 +110,51 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
         await context.close();
       }
     }, 90_000);
+
+    test(`set the live talk's model and recent messages with the one save, at ${screen.width}px`, async () => {
+      const held = {
+        name: "agent-a", sessions: 0, generation: {}, generationSettings: [], referenceOn: true, persona: null, personaFile: "",
+        system: { text: "", characters: 0, hash: "0".repeat(64) }, liveModel: null as string | null, liveRecentOn: false,
+        registrations: [{ name: "model-a", label: "Model A with a name long enough to outgrow a phone's row of settings" }]
+      };
+      const sent: unknown[] = [];
+      const { context, dialog } = await openSettings(screen, (page) =>
+        page.route("**/api/supervisors/agent-a/settings", async (route) => {
+          if (route.request().method() === "PATCH") {
+            sent.push(route.request().postDataJSON());
+            Object.assign(held, route.request().postDataJSON());
+          }
+
+          await route.fulfill({ json: held });
+        }));
+
+      try {
+        const block = dialog.locator("[data-live-fields]");
+        const recent = block.getByRole("switch", { name: wording("agents.label.live_recent") });
+        const model = block.getByRole("combobox", { name: wording("agents.label.live_model") });
+
+        await model.waitFor({ timeout: 10_000 });
+        // With no model the talk is off, and there is nothing to send messages with.
+        expect(await recent.isDisabled()).toBe(true);
+        await model.click();
+        await dialog.page().getByRole("option", { name: held.registrations[0]!.label }).click();
+        await recent.click();
+
+        // The block stays inside the dialog, however long the chosen model's name.
+        const box = (await block.boundingBox())!;
+        const around = (await dialog.boundingBox())!;
+
+        expect(box.x).toBeGreaterThanOrEqual(around.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(around.x + around.width);
+        expect(await block.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+        if (process.env.BMO_SHOT_DIR) await dialog.page().screenshot({ path: `${process.env.BMO_SHOT_DIR}/live-${screen.width}.png` });
+
+        await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
+        await dialog.waitFor({ state: "hidden", timeout: 10_000 });
+        expect(sent).toEqual([{ liveModel: "model-a", liveRecentOn: true }]);
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
   }
 });

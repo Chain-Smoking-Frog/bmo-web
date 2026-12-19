@@ -23,7 +23,14 @@ export function supervisorSettingsOf(answer: unknown): SupervisorSettingsView {
     referenceOn: settings.referenceOn === true,
     persona: text(settings.persona),
     personaFile: text(item.personaFile) ?? "",
-    system: { text: text(system.text) ?? "", characters: typeof system.characters === "number" ? system.characters : 0, hash: text(system.hash) ?? "" }
+    system: { text: text(system.text) ?? "", characters: typeof system.characters === "number" ? system.characters : 0, hash: text(system.hash) ?? "" },
+    liveModel: text(settings.liveModel),
+    liveRecentOn: settings.liveRecentOn === true,
+    registrations: list<Record<string, unknown>>(item.registrations).flatMap((one) => {
+      const name = text(one.name);
+
+      return name === null ? [] : [{ name, label: text(one.label) ?? name }];
+    })
   };
 }
 

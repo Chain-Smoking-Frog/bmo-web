@@ -59,7 +59,7 @@ async function readActs(chatId: number): Promise<RoomActs> {
   const [entry, governance, agents] = await Promise.all([
     $fetch<RoomEntry>(`/api/rooms/${chatId}/entry`).catch(() => NO_ENTRY),
     $fetch<RoomGovernance>(`/api/rooms/${chatId}/governance`).catch(() => ({ governs: false })),
-    $fetch<RoomSessionActs>(`/api/rooms/${chatId}/session-agents`).catch((): RoomSessionActs => ({ ownRoom: false, agents: [] }))
+    $fetch<RoomSessionActs>(`/api/rooms/${chatId}/session-agents`).catch((): RoomSessionActs => ({ ownRoom: false, agents: [], live: false }))
   ]);
 
   return { entry, governs: governance.governs, session: agents };

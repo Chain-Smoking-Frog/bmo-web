@@ -482,6 +482,10 @@ question:
     window: Job의 질문
 
 room:
+  # A live talk in a room: the sentence its agent says of a turn handed on, and the refusal.
+  live:
+    handed: "확인해서 바로 알려드릴게요."
+    unavailable: "이 방에서는 실시간 대화를 할 수 없어요."
   status:
     agent_listening: "{subject} 듣는 중"
     situation_loading: 상황 노트 불러오는 중…
@@ -3227,6 +3231,7 @@ agents:
     provider_key_failed: "키를 저장하지 못했습니다."
     provider_key_exists: "비밀 보관함에 {name} 키가 이미 있습니다. 목록에서 고르거나 공급자 설정에서 바꿔 주세요."
     sleep_read_failed: "수면 설정을 읽지 못했어요."
+    live_read_failed: "실시간 대화 설정을 읽지 못했어요."
     login_which: 다시 로그인할 계정이나 새 계정의 이름 중 하나만 정해 주세요.
     login_not_directory: 설정 디렉터리 계정만 여기서 로그인할 수 있습니다.
     login_directory_taken: 이 이름의 설정 디렉터리가 이미 있습니다. 다른 이름을 정해 주세요.
@@ -3347,6 +3352,9 @@ agents:
     provider_key_new: "새 키 입력"
     provider_key_value: "새 API 키"
     sleep_on: "매일 밤 수면"
+    live_model: "답하는 모델"
+    live_model_none: "사용 안 함"
+    live_recent: "최근 대화 함께 보내기"
     sleep_hour: "수면 시각"
     agency: 플랫폼
     account_kind_sign_in: 여기서 로그인
@@ -3684,6 +3692,7 @@ agents:
     rest_end_takes: "플랫폼의 Claude 로그인이 바로 다시 답하고, 한도가 아직 찬 로그인은 다음 사용량 확인 때 다시 쉽니다."
     rest_still: "한도가 다시 가득 찬 로그인이 있어 휴식이 이어집니다."
     sleep_never: "아직 잔 적이 없어요."
+    live_model_help: "고른 모델에 말한 내용과 페르소나가 전달돼요."
     sleep_last: "지난 수면: {date} 밤"
     sign_in_steps: 로그인 페이지를 열어 이 계정으로 승인한 뒤, 페이지에 나온 코드를 붙여 넣어 주세요.
     account_delete_confirm: 계정을 삭제할까요?
@@ -3738,6 +3747,7 @@ agents:
     most_runs_none: "동시 요청 제한 없음"
     most_runs_limitless: "제한 없음"
     sleep_loading: "수면 설정을 읽는 중"
+    live_loading: "실시간 대화 설정을 읽는 중"
     call_running: 실행 중
     chat_documents_loading: 시스템 프롬프트 불러오는 중…
     chat_document_stored: 저장된 글
@@ -3810,6 +3820,7 @@ agents:
     provider_add: "공급자 추가"
     notices: "알림"
     sleep: "수면"
+    live_talk: "실시간 대화"
     sign_in: "{name} 로그인"
     account_add: Claude 계정 추가
     repository_add: 저장소 추가

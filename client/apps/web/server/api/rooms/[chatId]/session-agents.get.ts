@@ -1,24 +1,27 @@
 import { maySessionAct, sessionSupervisors } from "../../../utils/agent-sessions";
-import { receiver, receiverCall, receiverRoute } from "../../../utils/receiver";
+import { liveAgent, ownRoomSupervisor } from "../../../utils/live-talk";
+import { receiver, receiverCall } from "../../../utils/receiver";
 
 import type { RoomSessionActs } from "#shared/types";
 
 // Whether the room is a supervisor's default one-to-one room, and the supervisors answering it whose session the
 // reader may hand over or reset (docs/web.md, 「A supervisor's session handed over or reset」): those the room names,
 // else the default answerer, by their registration names. Only a default room offers the session; any other room
-// offers clearing its record instead. A room the receiver cannot say it of offers neither.
-const NONE: RoomSessionActs = { ownRoom: false, agents: [] };
-
+// offers clearing its record instead. A room the receiver cannot say it of offers neither. Beside it, whether the
+// reader may talk live here (docs/web.md, 「Live talk」).
 export default defineEventHandler(async (event): Promise<RoomSessionActs> => {
   const signed = await signedInUser(event);
   const chatId = requireChatId(event);
 
   await requireReadableRoom(event, chatId);
 
-  const own = await receiverRoute<{ supervisor?: string | null }>(`/rooms/${chatId}/own-room`).catch(() => null);
+  const own = await ownRoomSupervisor(chatId).then((supervisor) => ({ supervisor })).catch(() => null);
 
-  if (own === null) return NONE;
-  if (typeof own.supervisor !== "string") return { ownRoom: false, agents: [] };
+  if (own === null) return { ownRoom: false, agents: [], live: false };
+
+  const live = await liveAgent(chatId, signed, own.supervisor).then((agent) => agent !== null).catch(() => false);
+
+  if (own.supervisor === null) return { ownRoom: false, agents: [], live };
 
   const [answerers, supervisors] = await Promise.all([
     receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId: chatId } } })),
@@ -34,5 +37,5 @@ export default defineEventHandler(async (event): Promise<RoomSessionActs> => {
     })
   );
 
-  return { ownRoom: true, agents: allowed.filter((name): name is string => name !== null) };
+  return { ownRoom: true, agents: allowed.filter((name): name is string => name !== null), live };
 });

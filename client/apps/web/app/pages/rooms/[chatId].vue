@@ -1140,14 +1140,14 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
   ...(removable.value ? [[{ label: t("room.action.remove_registration"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => { removalOpen.value = true; } }]] : [])
 ]);
 // The supervisors answering the room whose session the reader may hand over or reset, read as the screen opens.
-const { data: sessionActs } = useFetch<RoomSessionActs>(`/api/rooms/${chatId}/session-agents`, { key: `session-agents:${chatId}`, lazy: true, server: false, default: () => ({ ownRoom: false, agents: [] }) });
+const { data: sessionActs } = useFetch<RoomSessionActs>(`/api/rooms/${chatId}/session-agents`, { key: `session-agents:${chatId}`, lazy: true, server: false, default: () => ({ ownRoom: false, agents: [], live: false }) });
 const sessionAsk = ref<AgentSessionAsk | null>(null);
 const sessionOpen = ref(false);
 const clearRecord = useRoomClear();
 const sessionItems = computed(() =>
   roomSessionItems(
     t,
-    sessionActs.value ?? { ownRoom: false, agents: [] },
+    sessionActs.value ?? { ownRoom: false, agents: [], live: false },
     chatId,
     governs.value,
     (ask) => {

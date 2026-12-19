@@ -17,6 +17,8 @@ const ADMINISTRATOR = 1;
 // The supervisor the receiver names as the room's, as its read answers; a status other than 200 is a read that failed.
 let own: { supervisor: string | null } = { supervisor: null };
 let ownStatus = 200;
+// What the supervisor's row names of its live talk.
+let talk: Record<string, string> = {};
 
 standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
@@ -32,7 +34,7 @@ standIn("RECEIVER", (one) => {
 
 standIn("AGENCY", (one) => {
   if (one.method === "GET" && one.path.split("?")[0] === "/supervisors") {
-    return answer({ items: [{ name: "agent-a", label: "Agent A", ownerAccount: ADMINISTRATOR, sessionScope: "agent" }], more: false });
+    return answer({ items: [{ name: "agent-a", label: "Agent A", ownerAccount: ADMINISTRATOR, sessionScope: "agent", ...talk }], more: false });
   }
 
   return answer({ code: "failed", error: "Not served here." }, 500);
@@ -53,19 +55,28 @@ describe("a room's session acts", () => {
     own = { supervisor: "agent-a" };
     ownStatus = 200;
 
-    expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: true, agents: ["agent-a"] });
+    expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: true, agents: ["agent-a"], live: false });
+  });
+
+  test("offer a live talk once the reader's own supervisor has a model and a voice for it", async () => {
+    own = { supervisor: "agent-a" };
+    ownStatus = 200;
+    talk = { liveModel: "model-a", voice: "voice-a" };
+
+    expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: true, agents: ["agent-a"], live: true });
+    talk = {};
   });
 
   test("stand in no other room", async () => {
     own = { supervisor: null };
 
-    expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: false, agents: [] });
+    expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: false, agents: [], live: false });
   });
 
   test("stand nowhere the receiver cannot say whether the room is a default room", async () => {
     ownStatus = 502;
 
-    expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: false, agents: [] });
+    expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: false, agents: [], live: false });
     ownStatus = 200;
   });
 });

@@ -475,6 +475,10 @@ question:
   title:
     window: Job questions
 room:
+  # A live talk in a room: the sentence its agent says of a turn handed on, and the refusal.
+  live:
+    handed: "Let me check and get right back to you."
+    unavailable: "You cannot talk live in this room."
   status:
     agent_listening: "{subject} is listening"
     situation_loading: Loading situation note…
@@ -3210,6 +3214,7 @@ agents:
     provider_key_failed: "The key could not be saved."
     provider_key_exists: "The secret vault already holds a key named {name}. Choose it from the list, or replace it in the provider's settings."
     sleep_read_failed: "The sleep setting could not be read."
+    live_read_failed: "Could not read the live talk settings."
     login_which: "Choose either an account to sign in again or a name for a new account, not both."
     login_not_directory: Only config directory accounts can sign in here.
     login_directory_taken: A config directory with this name already exists. Choose another name.
@@ -3330,6 +3335,9 @@ agents:
     provider_key_new: "Enter a new key"
     provider_key_value: "New API key"
     sleep_on: "Sleep every night"
+    live_model: "Answering model"
+    live_model_none: "Off"
+    live_recent: "Send recent messages too"
     sleep_hour: "Sleep hour"
     agency: Platform
     account_kind_sign_in: Sign in here
@@ -3669,6 +3677,7 @@ agents:
     rest_end_takes: "The platform's Claude logins answer again at once, and a login still at its limit rests again at the next usage check."
     rest_still: "A login reads full again, so the rest goes on."
     sleep_never: "It has not slept yet."
+    live_model_help: "What you say and the persona are sent to the chosen model."
     sleep_last: "Last slept: the night of {date}"
     sign_in_steps: "Open the sign-in page, approve with this account, then paste the code shown on the page."
     account_delete_confirm: Delete this account?
@@ -3721,6 +3730,7 @@ agents:
     most_runs_none: "No limit at once"
     most_runs_limitless: "No limit"
     sleep_loading: "Reading the sleep setting"
+    live_loading: "Reading the live talk settings"
     call_running: Running
     chat_documents_loading: Loading system prompt…
     chat_document_stored: Saved text
@@ -3793,6 +3803,7 @@ agents:
     provider_add: "Add provider"
     notices: "Notices"
     sleep: "Sleep"
+    live_talk: "Live talk"
     sign_in: "Sign in to {name}"
     account_add: Add Claude account
     repository_add: Add repository

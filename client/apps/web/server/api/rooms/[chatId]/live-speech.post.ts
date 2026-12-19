@@ -1,0 +1,31 @@
+import { exactMessageIdOf } from "#shared/message-ids";
+import { wording } from "#shared/wording";
+
+import { untilLetGo } from "../../../utils/live-request";
+import { liveAgent, ownRoomSupervisor, spokenMessage } from "../../../utils/live-talk";
+import { exactMessage } from "../../../utils/receiver";
+import { requireWritableRoom } from "../../../utils/room-reach";
+
+// The answer the supervisor's own round gave to a handed turn, said in its voice (docs/web.md, 「Live talk」): one
+// message of the room, and only one of the agent the talk is held with.
+export default defineEventHandler(async (event): Promise<Response> => {
+  await requireUserSession(event);
+
+  const chatId = requireChatId(event);
+
+  await requireWritableRoom(event, chatId);
+  const agent = await liveAgent(chatId, await signedInUser(event), await ownRoomSupervisor(chatId));
+
+  if (agent === null) throw fail(409, wording("room.live.unavailable"));
+
+  const body = await readBody<{ messageId?: unknown }>(event);
+  const messageId = typeof body?.messageId === "string" ? exactMessageIdOf(body.messageId) : null;
+
+  if (messageId === null) throw fail(400, wording("common.error.bad_action"));
+
+  const message = await exactMessage(chatId, messageId);
+
+  if (message.agentName !== agent.name) throw fail(404, wording("room.error.message_unknown"));
+
+  return spokenMessage(agent.voice, message.text, untilLetGo(event));
+});

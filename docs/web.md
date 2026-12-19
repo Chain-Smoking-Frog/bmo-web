@@ -4048,7 +4048,9 @@ table.
   작업 저장소, the repository its TODO items go to,
   a list of the repositories; 수면, whether it sleeps each night (매일 밤 수면) and at what hour (수면 시각), each hour of the
   day with the agency's own marked `(기본값)`, and the night it last slept, as the agency holds them (its `docs/sleep.md`,
-  「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); and, for a supervisor whose sends its settings'
+  「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); 실시간 대화, the registered model that answers
+  its live talk (「Live talk」), 사용 안 함 where the talk is off, and whether the room's recent messages go with a turn;
+  and, for a supervisor whose sends its settings'
   pieces make (its `promptShape`), its own
   settings as the agency holds them (its `docs/api.md`, 「supervisors」, a supervisor's settings): 생성 파라미터, each
   setting with what it is for and its bounds and an empty box the engine's own default, saying how many room sessions
@@ -4897,6 +4899,21 @@ Four bounds keep it from growing forever.
 - An agent's newest system prompt line is deleted by none of these bounds, so the version its session runs
   on always stands.
 - Deletion is done by the writing side once every 200 lines, and once when the bot starts.
+
+### Live talk
+
+- **A live talk is held with the reader's own supervisor** in its own room, or in the reader's private room with the
+  agent that speaks there, and only where that supervisor has a model for the talk (`liveModel`) and a voice. The
+  room's `session-agents` answer says whether it is (`live`).
+- **`POST /api/rooms/{chatId}/live-turn`** takes a form of `file`, one recording, `since`, when the talk began, and
+  `language`, sends it to the receiver's `POST /rooms/{roomId}/live-turns` under the reader's account, and answers
+  lines of JSON (`shared/live-talk.ts`): what was heard, the answer's words as they come, each sentence's sound
+  from the voice engine's `POST /speech-streams` as soon as the sentence stands, what each stage took, and how the
+  turn ended. A turn handed on or failed with no word of its own says one fixed sentence, kept as its answer.
+- **`POST /api/rooms/{chatId}/live-cut`** keeps a turn's answer only as far as it was heard, and
+  **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's, the supervisor's own answer to a
+  turn handed on.
+- **A browser that lets a request go** ends the receiver's answer and the voice's with it.
 
 ### Room screen
 

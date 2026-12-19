@@ -2932,10 +2932,12 @@ export interface RoomRemovalCopy {
 
 // What a room's menu offers of a supervisor's session and of clearing its record (docs/web.md, 「A supervisor's
 // session handed over or reset」, 「Clearing a room's record」): whether the room is a supervisor's default one-to-one
-// room, and, only there, the supervisors answering it whose session the reader may hand over or reset.
+// room, and, only there, the supervisors answering it whose session the reader may hand over or reset; and whether the
+// reader may talk live in the room (docs/web.md, 「Live talk」).
 export interface RoomSessionActs {
   ownRoom: boolean;
   agents: string[];
+  live: boolean;
 }
 
 // What clearing a room's record took: how many messages and files went (docs/web.md, 「Clearing a room's record」).
