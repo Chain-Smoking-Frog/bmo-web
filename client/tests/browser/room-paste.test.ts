@@ -177,6 +177,29 @@ describe.skipIf(!origin || !touchReady())("a long paste in a room's box", () => 
     }
   }, 180_000);
 
+  test("keeps backticks, rules and short pasted text as typed words", async () => {
+    const said: string[] = [];
+    const context = await roomOf(WRITER, said);
+
+    try {
+      const { box } = await open(context);
+
+      await box.waitFor({ timeout: 60_000 });
+      await box.click();
+      await box.pressSequentially("--- `a` ");
+      await box.press("Control+e");
+      await box.pressSequentially("b");
+      await box.pressSequentially(" ");
+      await paste(box, "x `c` y");
+      await box.press("Enter");
+      await waitSaid(said);
+
+      expect(said).toEqual(["--- `a` b x `c` y"]);
+    } finally {
+      await context.close();
+    }
+  }, 180_000);
+
   test("is not sent by the Enter that ends a Korean composition, and is by the Enter after it", async () => {
     const said: string[] = [];
     const context = await roomOf(WRITER, said);

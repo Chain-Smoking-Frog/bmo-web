@@ -16,10 +16,10 @@
       :aria-label="props.label"
       :model-value="doc"
       content-type="json"
-      :starter-kit="STARTER_KIT"
+      :starter-kit="false"
       :mention="false"
       :image="false"
-      :extensions="[pasteChip]"
+      :extensions="[dropCursor, pasteChip]"
       :placeholder="{ placeholder: () => props.placeholder, mode: 'firstLine' }"
       :editable="!props.disabled"
       :ui="{ root: 'min-w-0 flex-1', base: props.wordsClass }"
@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 import { mergeAttributes, Node } from "@tiptap/core";
+import { Dropcursor } from "@tiptap/extensions";
 import { VueNodeViewRenderer } from "@tiptap/vue-3";
 
 import ComposerPasteChip from "~/components/ComposerPasteChip.vue";
@@ -66,25 +67,8 @@ const text = defineModel<string>({ required: true });
 
 const emit = defineEmits<{ update: []; paste: [event: ClipboardEvent] }>();
 
-// Every mark and block off, so what is written stays plain text; the drop cursor shows where a dragged chip lands.
-const STARTER_KIT = {
-  blockquote: false,
-  bold: false,
-  bulletList: false,
-  code: false,
-  codeBlock: false,
-  gapcursor: false,
-  heading: false,
-  horizontalRule: false,
-  italic: false,
-  link: false,
-  listItem: false,
-  listKeymap: false,
-  orderedList: false,
-  strike: false,
-  trailingNode: false,
-  underline: false
-} as const;
+// The editor stays plain text (no marks, blocks or rules); the drop cursor shows where a dragged chip lands.
+const dropCursor = Dropcursor.configure({ color: "var(--ui-primary)", width: 2 });
 
 // The chip: one inline piece that is dragged as a whole and goes with one key press.
 const pasteChip = Node.create<{ held: () => readonly PastedText[] }>({

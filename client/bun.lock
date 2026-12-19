@@ -30,6 +30,7 @@
         "@nuxtjs/i18n": "^10.6.0",
         "@remix-run/multipart-parser": "1.1.1",
         "@tiptap/core": "^3.33.0",
+        "@tiptap/extensions": "^3.33.0",
         "@tiptap/vue-3": "^3.33.0",
         "@vue-flow/core": "1.48.2",
         "@web/server-client": "workspace:*",
