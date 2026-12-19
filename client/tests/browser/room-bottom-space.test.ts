@@ -57,6 +57,29 @@ function lineOf(chat: number): ArchivedMessage[] {
   }));
 }
 
+// The shape of the owner's private chat with an agent: short lines of the owner, the agent's replies of several lines
+// standing on the left, the answers it voices in the owner's account standing on the right, and a reply ending in a code
+// block with a short reply after it.
+function agentLineOf(chat: number): ArchivedMessage[] {
+  const now = Math.floor(Date.now() / 1000);
+  const endings = ["\n\n> quoted line of the reply\n> and a second one", "\n\n| key | value |\n|---|---|\n| one | 1 |", "\n\n```ts\nconst shown = 1;\n```", ""];
+  const reply = (at: number): string => `first line of the reply ${at}\n\nsecond line of the reply, long enough to wrap on a phone: ${"word ".repeat(14)}${endings[(at >> 2) % endings.length]}`;
+  const voiced = (at: number): string => `${"word ".repeat(20 + at * 3)}x`;
+  const code = "the change is made:\n\n```ts\nconst agentCodeEnd = 1;\nfunction run() {\n  return agentCodeEnd;\n}\n```";
+  const rows: { text: string; kind: "owner" | "agent" | "voiced" }[] = Array.from({ length: 18 }, (_, at) => ({
+    text: at % 2 === 0 ? `owner line ${at}` : at % 4 === 1 ? reply(at) : voiced(at),
+    kind: at % 2 === 0 ? "owner" : at % 4 === 1 ? "agent" : "voiced"
+  }));
+
+  rows.push({ text: "owner asks for the change", kind: "owner" }, { text: code, kind: "agent" }, { text: "done", kind: "agent" });
+
+  return rows.map(({ text, kind }, at) => ({
+    chatId: chat, messageId: String(9_600 + at), senderId: kind === "agent" ? 7 : 1, senderName: kind === "agent" ? "agent-a" : "owner",
+    ...(kind === "agent" ? { agent: true, speaker: "agent-a" } : {}), ...(kind === "voiced" ? { voicedBy: "agent-a" } : {}),
+    sentAt: now - 2_400 + at * 60, text, imagePath: null, replyToMessageId: null
+  }));
+}
+
 function streamOf(chat: number, writing: boolean): string {
   const run = `event: run\ndata: ${JSON.stringify({ run: "bottom-run" })}\n\n`;
 
@@ -90,7 +113,10 @@ type ReplaySample = {
   scrollTop: number;
 };
 
-async function contextOf(viewport: (typeof WIDTHS)[number], chat: number, writing: boolean, replay = false): Promise<BrowserContext> {
+// A conversation of the shape a private chat with an agent has, and the agent faces' answer held back until `release`.
+type Opening = { messages: ArchivedMessage[]; release: Promise<void> };
+
+async function contextOf(viewport: (typeof WIDTHS)[number], chat: number, writing: boolean, replay = false, opening?: Opening): Promise<BrowserContext> {
   const context = await browser!.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     isMobile: viewport.phone,
@@ -112,13 +138,20 @@ async function contextOf(viewport: (typeof WIDTHS)[number], chat: number, writin
     await route.fulfill({ status: 200, contentType: "text/event-stream", body: replay ? replayedStreamOf(chat) : streamOf(chat, writing) });
   });
   await context.route(new RegExp(`/api/rooms/${chat}/messages(\\?|$)`), (route) =>
-    route.fulfill({ json: { messages: lineOf(chat), judgements: [], hasMore: false } })
+    route.fulfill({ json: { messages: opening?.messages ?? lineOf(chat), judgements: [], hasMore: false } })
   );
+
+  if (opening) {
+    await context.route(/\/api\/agent-faces$/, async (route) => {
+      await opening.release;
+      await route.fulfill({ json: [{ name: "agent-a", picture: "/agent-face-a.png", numbered: false }] });
+    });
+  }
   await context.route(new RegExp(`/api/rooms/${chat}/members$`), (route) =>
     route.fulfill({ json: { members: [{ person: WRITER, name: "agent-b", status: null, account: null, inConsole: false, muted: null, supervisor: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false } } })
   );
 
-  if (replay) {
+  if (replay || opening) {
     // Every frame from the first message drawn: the band's height, the picture, how far the scroller stands from its
     // end, the newest message's foot and the scroll offset.
     await context.addInitScript(() => {
@@ -279,6 +312,54 @@ describe.skipIf(!origin || !touchReady())("the space under a room's newest messa
           expect(sample.bottom).toBe(first.bottom);
         }
       } finally {
+        await context.close();
+      }
+    }
+  }, 240_000);
+
+  test("stays at its end from the first frame when the agent faces arrive after the conversation is shown", async () => {
+    for (const viewport of WIDTHS) {
+      let release = (): void => undefined;
+      const context = await contextOf(viewport, OWNER_CHAT, false, false, { messages: agentLineOf(OWNER_CHAT), release: new Promise<void>((done) => (release = done)) });
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/rooms/${OWNER_CHAT}`, { waitUntil: "load" });
+        await page.locator(`[data-message="m${9_620}"]`).waitFor({ timeout: 60_000 });
+        await page.locator("[data-composer-words]").first().waitFor({ timeout: 60_000 });
+        await page.evaluate(async () => await new Promise<void>((done) => { let frames = 0; const next = (): void => { frames += 1; if (frames >= 30) done(); else requestAnimationFrame(next); }; requestAnimationFrame(next); }));
+
+        const shown = await page.evaluate(() => {
+          const rows = [...document.querySelectorAll<HTMLElement>("[data-message]")];
+          const code = rows.find((row) => row.querySelector("pre") !== null && row.textContent?.includes("agentCodeEnd"));
+          let scroller: HTMLElement | null = rows[0] ?? null;
+
+          while (scroller !== null && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+
+          const view = scroller!.getBoundingClientRect();
+          const box = code?.getBoundingClientRect();
+
+          return { found: code !== undefined, inside: box !== undefined && box.top > view.top && box.bottom <= view.bottom };
+        });
+
+        expect(shown).toEqual({ found: true, inside: true });
+
+        release();
+        await page.evaluate(async () => await new Promise<void>((done) => { let frames = 0; const next = (): void => { frames += 1; if (frames >= 90) done(); else requestAnimationFrame(next); }; requestAnimationFrame(next); }));
+
+        const samples = await page.evaluate(() => Reflect.get(window, "replaySamples") as ReplaySample[]);
+        const first = samples[0]!;
+
+        expect(samples.length).toBeGreaterThan(90);
+
+        for (const sample of samples) {
+          expect(sample.gap).toBeLessThanOrEqual(1);
+          expect(sample.scrollTop).toBe(first.scrollTop);
+          expect(sample.bottom).toBe(first.bottom);
+        }
+      } finally {
+        release();
         await context.close();
       }
     }

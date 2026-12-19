@@ -680,3 +680,44 @@ describe.skipIf(!ready)("a bubble kept fitted while a fold opens and shuts", () 
     }
   });
 });
+
+describe.skipIf(!ready)("fitting again a conversation standing at its foot", () => {
+  test("keeps every row's height and the scroll where it stood, and leaves no height held", async () => {
+    const moved = await page.evaluate(() => {
+      const ended = `<div data-bubble><div class="body"><div data-words><p>one two three</p><pre>code</pre></div><div data-meta></div></div></div>`;
+      const plain = `<div data-bubble><div class="body"><div data-words><p>hi</p></div><div data-meta></div></div></div>`;
+      const rows = Array.from({ length: 12 }, (_, index) => `<div data-row>${index % 2 === 0 ? ended : plain}</div>`).join("");
+
+      document.querySelector("main")!.innerHTML = `<div id="box" style="height:300px;overflow-y:auto;overflow-anchor:none;width:360px">${rows}</div>`;
+
+      const box = document.querySelector<HTMLElement>("#box")!;
+      const bubbles = [...box.querySelectorAll<HTMLElement>("[data-bubble]")];
+      const scope: Window & { fit?: { fitBubbles: (bubbles: HTMLElement[]) => void } } = window;
+      const heights = (): number[] => [...box.querySelectorAll<HTMLElement>("[data-row]")].map((row) => row.getBoundingClientRect().height);
+
+      scope.fit!.fitBubbles(bubbles);
+      box.scrollTop = box.scrollHeight;
+
+      const top = box.scrollTop;
+      const before = heights();
+
+      scope.fit!.fitBubbles(bubbles);
+
+      return {
+        top,
+        after: box.scrollTop,
+        same: heights().every((height, index) => height === before[index]),
+        foot: box.scrollHeight - box.clientHeight - box.scrollTop,
+        held: [...box.querySelectorAll<HTMLElement>("[data-row]")].filter((row) => row.style.minHeight !== "").length,
+        reserved: box.querySelectorAll("[data-meta-reserve]").length
+      };
+    });
+
+    expect(moved.reserved).toBeGreaterThan(0);
+    expect(moved.top).toBeGreaterThan(0);
+    expect(moved.after).toBe(moved.top);
+    expect(moved.same).toBe(true);
+    expect(moved.foot).toBeLessThanOrEqual(1);
+    expect(moved.held).toBe(0);
+  });
+});

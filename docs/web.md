@@ -2641,8 +2641,9 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
     the console; a bare web address in the words is a link, as the chat makes it one;
   - a `Job#<number>` outside code and links is drawn as a link that opens that item through the `?todo=` address,
     and names the item on hover, on focus and to a resting finger (「An item by its number」);
-  - the reading arrives in a chunk of its own the first time a room's bubble needs it, apart from the markdown
-    renderer, and until it has arrived the bubble stands as the text it was written as.
+  - the reading arrives in a chunk of its own, apart from the markdown renderer: a room fetches it with the
+    renderer before its first row, and any other screen the first time a bubble needs it. Until it has arrived the
+    bubble stands as the text it was written as.
 - **Either way it passes sanitising.** The HTML a markdown is turned into passes DOMPurify once before it
   enters the screen. Scripts, event attributes and `javascript:` addresses drop there. A link opens in a new
   tab, and the opened page cannot touch the console window.
@@ -5024,6 +5025,8 @@ Four bounds keep it from growing forever.
     repeated, with no blank left under it: the blank under a box holds the height the box had, so what stands
     in the words is watched along with the row and the bubble is fitted again when it changes size.
   - Each line wraps where it wrapped before; only the empty room past the longest line is taken away.
+  - A bubble fitted again keeps its row's height until the fit is laid, so the conversation never grows shorter
+    for a moment and a scroll standing at its foot is never pulled up by the browser.
   - A bubble holding anything but words under its head — a picture, a link card, a
     secret request's card, a file — keeps the width its contents ask
     for, never more than the most a bubble may take; one holding a
@@ -5229,7 +5232,7 @@ Four bounds keep it from growing forever.
   - **The first frame shown is the whole conversation.** The rows, the day marks heading them and
     the words an answer wrote in markdown are shown in one frame: the day marks are drawn from the
     same rows in the same update, never before them and never after them, and the markdown renderer
-    is in the browser before the rows are first laid out, so no answer is laid out as its plain text
+    and the message reading are in the browser before the rows are first laid out, so no answer is laid out as its plain text
     first and again under the reader once the conversation stands.
 - **The room is one screen for as long as its room stays the same.** Only the room in the address
   makes it another screen. The rest of the address belongs to what stands around the room: an item

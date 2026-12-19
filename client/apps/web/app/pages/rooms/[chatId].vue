@@ -510,6 +510,7 @@ import { flightTiming, riseOutOf } from "~/domain/flight";
 import { measurePicture, messagePicture, releaseStandIn, rememberShape, shapeOf, standIn } from "~/domain/picture-shapes";
 import { readsFromFirstLine } from "~/domain/first-line";
 import { loadMarkdownRenderer } from "~/domain/markdown-load";
+import { loadMessageReader } from "~/domain/markdown";
 import { useFootInView, useOverlaid } from "~/domain/overlay";
 import { keepPlace } from "bmo-ui/app/domain/fullscreen";
 import { useReadMarks } from "~/domain/read-marks";
@@ -3125,11 +3126,14 @@ onMounted(async () => {
   // address opens at a message reads the stretch around it first. Any other room asks for its end at
   // once, beside the room list that carries the reader's read mark, and opens at its first unread
   // message in that page where the page holds it, around it where it does not, and at its end where
-  // nothing is unread. The markdown renderer is fetched beside them, so no row is laid out as plain
+  // nothing is unread. The markdown renderer and the message reading are fetched beside them, so no row is laid out as plain
   // text first. A message that cannot be read around opens the room at its end.
   const asked = messageOfQuery(route.query.at);
   const endRead = asked === null ? roomFeed.readEnd() : null;
-  const renderer = loadMarkdownRenderer();
+  // The message reading comes with it: a reply drawn as plain text first would shorten when it is read.
+  const renderer = loadMarkdownRenderer()
+    .then(() => loadMessageReader())
+    .catch(() => undefined);
   // The opening position is set while the scroll container is unseen, so neither the rows nor the
   // bar's own thumb is seen moving from the top to the place the room opens at.
   const hidden = (on: boolean): void => {

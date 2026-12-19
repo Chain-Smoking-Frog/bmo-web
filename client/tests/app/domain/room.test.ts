@@ -1349,6 +1349,13 @@ describe("how the room screen opens", () => {
     expect(opening.indexOf("renderer")).toBeLessThan(opening.indexOf("roomFeed.load("));
   });
 
+  test("the message reading is in before any read is put in the feed", () => {
+    expect(opening).toContain("loadMarkdownRenderer()");
+    expect(opening).toContain("loadMessageReader()");
+    expect(opening.indexOf("loadMessageReader()")).toBeLessThan(opening.indexOf("openAt("));
+    expect(opening.indexOf("loadMessageReader()")).toBeLessThan(opening.indexOf("roomFeed.load("));
+  });
+
   test("the rows are put in only while the conversation is unseen", () => {
     expect(opening.indexOf("hidden(true)")).toBeLessThan(opening.indexOf("roomFeed.load("));
     expect(opening.lastIndexOf("hidden(false)")).toBeGreaterThan(opening.indexOf("opened.value = true"));

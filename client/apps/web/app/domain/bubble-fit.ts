@@ -63,7 +63,37 @@ function fitWaiting(): void {
   }
 }
 
+// Letting a fitted bubble go takes its blank away and the conversation grows shorter for a moment, and
+// the browser then pulls a scroll standing at the foot up with it. The rows of the bubbles fitted before
+// keep the height they had until the fit is laid again.
+function holdRows(items: readonly { bubble: HTMLElement }[]): HTMLElement[] {
+  const rows = new Set<HTMLElement>();
+
+  for (const { bubble } of items) {
+    if (bubble.style.width === "" && bubble.querySelector("[data-meta-reserve]") === null) {
+      continue;
+    }
+
+    const row = bubble.closest<HTMLElement>("[data-row]");
+
+    if (row !== null) {
+      rows.add(row);
+    }
+  }
+
+  const held = [...rows];
+  const heights = held.map((row) => row.getBoundingClientRect().height);
+
+  held.forEach((row, index) => {
+    row.style.minHeight = `${heights[index]}px`;
+  });
+
+  return held;
+}
+
 function fit(items: readonly { bubble: HTMLElement; fitted: boolean }[]): void {
+  const held = holdRows(items);
+
   for (const { bubble } of items) {
     bubble.style.width = "";
   }
@@ -80,6 +110,10 @@ function fit(items: readonly { bubble: HTMLElement; fitted: boolean }[]): void {
 
   for (const plan of plans) {
     settle(plan);
+  }
+
+  for (const row of held) {
+    row.style.minHeight = "";
   }
 }
 
