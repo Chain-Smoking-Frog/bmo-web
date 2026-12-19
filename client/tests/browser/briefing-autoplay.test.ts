@@ -33,6 +33,16 @@ function endedFrame(id: number, at: number): string {
   })}\n\n`;
 }
 
+// The voice engine's word that a briefing's first sound is out while the rest of its line is still being made.
+function soundingFrame(id: number, at: number): string {
+  return `event: voice\ndata: ${JSON.stringify({
+    kind: "briefing.sounding",
+    id,
+    at,
+    data: { id, chatId: CHAT, messageId: 9, kind: "summary", title: "fixture briefing", state: "speaking", durationMs: null, plays: true, synthesisId: 1, soundAt: at, finishedAt: null }
+  })}\n\n`;
+}
+
 function frame(): string {
   return endedFrame(BRIEFING, Date.now());
 }
@@ -103,14 +113,14 @@ afterAll(async () => {
 }, BROWSER_HOOK_MS);
 
 // A browser of its own, launched with the autoplay policy the case measures, on the console's opening screen.
-async function open(policy: string, width = 1280, height = 900): Promise<{ context: BrowserContext; page: Page; close: () => Promise<void> }> {
+async function open(policy: string, width = 1280, height = 900, arrival: () => string = frame): Promise<{ context: BrowserContext; page: Page; close: () => Promise<void> }> {
   const launched = await chromium.launch({ args: [`--autoplay-policy=${policy}`] });
   const context = await launched.newContext({ viewport: { width, height }, serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
   await context.route(/\/api\/briefings\/\d+\/sound/, (route) => route.fulfill({ status: 200, headers: { "content-type": "audio/wav" }, body: silence(BRIEFING_SECONDS) }));
-  await context.route(/\/api\/events(\?|$)/, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-cache" }, body: `${frame()}` }));
+  await context.route(/\/api\/events(\?|$)/, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-cache" }, body: `${arrival()}` }));
 
   const page = await context.newPage();
 
@@ -184,6 +194,18 @@ describe.skipIf(!origin || !touchReady())("a briefing that arrives", () => {
       }
     }, 120_000);
   }
+
+  test("plays from its first sound while its line is still being made, and closes as the sound ends", async () => {
+    const held = await open("no-user-gesture-required", 1280, 900, () => soundingFrame(BRIEFING, Date.now()));
+
+    try {
+      await held.page.locator("[data-briefing-popup]").waitFor({ timeout: 30_000 });
+      expect(await until(async () => await held.page.locator("[data-briefing-press]").getAttribute("aria-label"), wording("briefing.action.pause"), 15_000)).toBe(true);
+      expect(await until(async () => await held.page.locator("[data-briefing-popup]").count(), 0, 15_000)).toBe(true);
+    } finally {
+      await held.close();
+    }
+  }, 120_000);
 
   test("waits for one press where the browser refuses a sound nobody pressed for", async () => {
     const held = await open("user-gesture-required");

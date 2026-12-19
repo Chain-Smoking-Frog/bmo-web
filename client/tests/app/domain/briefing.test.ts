@@ -66,6 +66,15 @@ class RefusingSound extends StandInSound {
   }
 }
 
+// A sound whose length is not known yet, as one still being made is: its position answers none until it is.
+class GrowingSound extends StandInSound {
+  known = false;
+
+  override position(): { at: number; length: number } | null {
+    return this.known ? { at: 3, length: 9 } : null;
+  }
+}
+
 type Desk = InstanceType<typeof BriefingDesk>;
 
 function depsOf(
@@ -424,6 +433,25 @@ describe("the player", () => {
 
     await held.desk.hear(last);
     expect(held.sounds.length).toBe(1);
+  });
+
+  test("shows no position while the sound's length is not known, and one once it is", async () => {
+    let shown: BriefingShown | null = null;
+    const read = (): BriefingShown | null => shown;
+    const sounds: GrowingSound[] = [];
+    const held = new BriefingDesk(depsOf(read, (next) => (shown = next), (src, on) => {
+      const sound = new GrowingSound(src, on);
+
+      sounds.push(sound);
+      return sound;
+    }));
+
+    await held.hear(briefingOfEvent(sounding())!);
+    expect(sounds[0]?.played).toBe(1);
+    expect(read()?.position()).toBeNull();
+
+    sounds[0]!.known = true;
+    expect(read()?.position()).toEqual({ at: 3, length: 9 });
   });
 
   test("ends a briefing that failed after its first sound, as a failed sound ends", async () => {
