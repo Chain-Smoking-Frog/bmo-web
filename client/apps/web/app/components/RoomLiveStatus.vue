@@ -4,7 +4,7 @@
   <div data-live-status :data-live-state="props.state" class="flex min-w-0 flex-col gap-1">
     <div class="flex min-w-0 items-center gap-2">
       <!-- A press on the state goes to the newest words, where the talk is written down. -->
-      <button type="button" data-live-latest class="flex min-w-0 items-center gap-2 rounded-sm text-sm text-muted hover:bg-elevated active:bg-accented" @click="emit('latest')">
+      <button type="button" data-live-latest class="flex h-6 min-w-0 items-center gap-2 rounded-sm text-sm text-muted hover:bg-elevated active:bg-accented" @click="emit('latest')">
         <UIcon :name="shown.icon" class="size-4 shrink-0 text-primary" :class="shown.moves" aria-hidden="true" />
         <span role="status" class="truncate">{{ shown.words }}</span>
       </button>

@@ -428,40 +428,26 @@ test("lines of a talk are read whole however they are split", async () => {
 });
 
 test("the player plays pieces one after another and answers the sentences that had begun", async () => {
-  const sources: { at: number; stopped: boolean; onended: (() => void) | null }[] = [];
-  const context = {
-    currentTime: 0,
-    destination: {},
-    createBuffer: (_channels: number, length: number, rate: number) => ({ duration: length / rate, copyToChannel: () => {} }),
-    createBufferSource: () => {
-      const source = {
-        at: 0,
-        stopped: false,
-        onended: null as (() => void) | null,
-        buffer: null,
-        connect: () => {},
-        start(at: number) {
-          source.at = at;
-        },
-        stop() {
-          source.stopped = true;
-        }
-      };
+  const stopped: number[] = [];
+  let now = 0;
+  let made = 0;
+  const player = talkPlayer({
+    now: () => now,
+    latency: () => 0,
+    piece: (samples) => {
+      const number = made++;
 
-      sources.push(source);
-
-      return source;
+      return { duration: samples.length / 24_000, start: () => {}, stop: () => stopped.push(number) };
     }
-  };
-  const player = talkPlayer(context as unknown as BaseAudioContext);
+  });
   const second = () => new Uint8Array(48_000);
 
   expect(player.play(0, "One.", second())).toBe(0);
   expect(player.play(1, "Two.", second())).toBe(1_000);
   expect(player.play(2, "Three.", second())).toBe(2_000);
-  context.currentTime = 1.5;
+  now = 1.5;
 
   expect(player.stop()).toEqual(["One.", "Two."]);
-  expect(sources.every((one) => one.stopped)).toBe(true);
+  expect(stopped).toEqual([0, 1, 2]);
   await player.drained();
 });

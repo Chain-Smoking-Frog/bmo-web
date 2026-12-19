@@ -71,7 +71,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string): Pro
           void vad.destroy().finally(release);
         }
       },
-      player: talkPlayer(context)
+      player: talkPlayer(soundOutput(context))
     };
   } catch (error) {
     release();
@@ -80,9 +80,50 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string): Pro
   }
 }
 
+/** One piece of sound as the player handles it. */
+export interface SoundPiece {
+  duration: number;
+  start: (at: number, ended: () => void) => void;
+  stop: () => void;
+}
+
+/** What the player asks of a sound context. */
+export interface SoundOutput {
+  now: () => number;
+  latency: () => number;
+  piece: (samples: Float32Array<ArrayBuffer>) => SoundPiece;
+}
+
+export function soundOutput(context: AudioContext): SoundOutput {
+  return {
+    now: () => context.currentTime,
+    latency: () => context.outputLatency ?? 0,
+    piece(samples) {
+      const buffer = context.createBuffer(1, samples.length, SOUND_RATE);
+      const source = context.createBufferSource();
+
+      buffer.copyToChannel(samples, 0);
+      source.buffer = buffer;
+      source.connect(context.destination);
+
+      return {
+        duration: buffer.duration,
+        start(at, ended) {
+          source.onended = ended;
+          source.start(at);
+        },
+        stop() {
+          source.onended = null;
+          source.stop();
+        }
+      };
+    }
+  };
+}
+
 /** The answer's pieces played one after another; the context is the ears', which closes it. */
-export function talkPlayer(context: BaseAudioContext & { outputLatency?: number }): TalkPlayer {
-  const playing = new Set<AudioBufferSourceNode>();
+export function talkPlayer(output: SoundOutput): TalkPlayer {
+  const playing = new Set<SoundPiece>();
   let sentences: { index: number; text: string; at: number }[] = [];
   let next = 0;
   let waiting: (() => void)[] = [];
@@ -94,12 +135,9 @@ export function talkPlayer(context: BaseAudioContext & { outputLatency?: number 
   };
 
   const stop = (): string[] => {
-    const heard = sentences.filter((one) => one.at <= context.currentTime).map((one) => one.text);
+    const heard = sentences.filter((one) => one.at <= output.now()).map((one) => one.text);
 
-    for (const source of playing) {
-      source.onended = null;
-      source.stop();
-    }
+    for (const piece of playing) piece.stop();
 
     playing.clear();
     sentences = [];
@@ -112,27 +150,20 @@ export function talkPlayer(context: BaseAudioContext & { outputLatency?: number 
   return {
     play(sentence, text, sound) {
       const samples = new Int16Array(sound.buffer, sound.byteOffset, sound.byteLength / 2);
-      const buffer = context.createBuffer(1, samples.length, SOUND_RATE);
+      const piece = output.piece(Float32Array.from(samples, (one) => one / 0x8000));
+      const at = Math.max(output.now(), next);
 
-      buffer.copyToChannel(Float32Array.from(samples, (one) => one / 0x8000), 0);
-
-      const source = context.createBufferSource();
-      const at = Math.max(context.currentTime, next);
-
-      source.buffer = buffer;
-      source.connect(context.destination);
-      source.onended = () => {
-        playing.delete(source);
+      piece.start(at, () => {
+        playing.delete(piece);
 
         if (playing.size === 0) quiet();
-      };
-      source.start(at);
-      playing.add(source);
-      next = at + buffer.duration;
+      });
+      playing.add(piece);
+      next = at + piece.duration;
 
       if (sentences.at(-1)?.index !== sentence) sentences.push({ index: sentence, text, at });
 
-      return (at - context.currentTime + (context.outputLatency ?? 0)) * 1000;
+      return (at - output.now() + output.latency()) * 1000;
     },
     async drained() {
       if (playing.size > 0) await new Promise<void>((done) => waiting.push(done));
