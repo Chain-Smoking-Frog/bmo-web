@@ -18,8 +18,43 @@ const SENTENCE = wording("room.message.live_handed");
 
 let supervisor = { name: "agent-a", ownerAccount: OWNER, voice: "voice-a", liveModel: "model-a" as string | null };
 let events: [string, unknown][] = [];
+// A turn's answer the test writes itself and holds open, in place of `events`.
+let held: ReadableStream<Uint8Array> | null = null;
 // The sound each sentence is answered with, by its words.
 const sounds: Record<string, number[]> = {};
+
+const frame = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+
+function holdOpen() {
+  const encoder = new TextEncoder();
+  let writer!: ReadableStreamDefaultController<Uint8Array>;
+  let letGo!: () => void;
+  const gone = new Promise<void>((resolve) => (letGo = resolve));
+
+  held = new ReadableStream<Uint8Array>({ start: (controller) => void (writer = controller), cancel: () => letGo() });
+
+  return { send: (event: string, data: unknown) => writer.enqueue(encoder.encode(frame(event, data))), gone, close: () => writer.close() };
+}
+
+// The lines of an answer still being written, read up to the first of a type.
+function reading(response: unknown) {
+  const reader = (response as Response).body!.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+
+  return {
+    async until(type: LiveTalkLine["type"]): Promise<void> {
+      while (!text.includes(`"type":"${type}"`)) {
+        const next = await reader.read();
+
+        if (next.done) throw new Error(`the answer ended with no ${type} line`);
+
+        text += decoder.decode(next.value, { stream: true });
+      }
+    },
+    cancel: () => reader.cancel()
+  };
+}
 
 const receiver = standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
@@ -28,8 +63,10 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === `/rooms/${ROOM}/own-room`) return answer({ supervisor: null });
   if (path === `/rooms/${ROOM}/answerers`) return answer({ default: "agent-a", items: [], more: false, voice: "agent-a" });
   if (path === `/rooms/${ROOM}/live-turns`) {
-    return new Response(events.map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+    return new Response(held ?? events.map(([event, data]) => frame(event, data)).join(""), { headers: { "content-type": "text/event-stream" } });
   }
+  if (path === `/rooms/${ROOM}/messages/51`) return answer({ id: 51, agentName: "agent-a", text: "The first one. The second one." });
+  if (path === `/rooms/${ROOM}/messages/52`) return answer({ id: 52, agentName: "agent-b", text: "The first one." });
   if (path === `/rooms/${ROOM}/live-turns/41/said`) return answer({ answerId: 43 });
   if (path === `/rooms/${ROOM}/live-turns/40/said`) return answer({ code: "no-turn", error: "No live turn stands." }, 404);
 
@@ -55,6 +92,7 @@ globals.requireReadableRoom = async () => undefined;
 
 const turnRoute = await routeOf<Response>(import("../../../apps/web/server/api/rooms/[chatId]/live-turn.post"));
 const cutRoute = await routeOf<{ answerId: string | null }>(import("../../../apps/web/server/api/rooms/[chatId]/live-cut.post"));
+const speechRoute = await routeOf<Response>(import("../../../apps/web/server/api/rooms/[chatId]/live-speech.post"));
 
 const room = { params: { chatId: String(ROOM) }, context: { readableRooms: new Set([ROOM]) } };
 
@@ -152,5 +190,66 @@ describe("a live turn", () => {
     expect((await asked(cutRoute, { ...room, body: { messageId: "41", text: " The first one. " } })).answer).toEqual({ answerId: "43" });
     expect((await asked(cutRoute, { ...room, body: { messageId: "40", text: "" } })).answer).toEqual({ answerId: null });
     expect(receiver.asked.findLast((one) => one.path.endsWith("/41/said"))!.body).toEqual({ account: OWNER, text: "The first one." });
+  });
+
+  test("sounds a sentence while the answer is still being written, and lets both go with the browser", async () => {
+    sounds["The first one."] = [1, 0];
+
+    const turn = holdOpen();
+
+    // The stand-in's answer starts with its first event.
+    turn.send("heard", { messageId: 41, text: "test question", hearMs: 1 });
+    voice.asked.length = 0;
+
+    const lines = reading((await asked(turnRoute, recording())).answer);
+
+    turn.send("words", { text: "The first one. And" });
+    await lines.until("sound");
+    await lines.cancel();
+    await turn.gone;
+
+    expect(voice.asked.map((one) => one.body?.text)).toEqual(["The first one."]);
+    held = null;
+  });
+
+  test("ends on the receiver's last event, not on its stream's end", async () => {
+    sounds["And the rest"] = [2, 0];
+
+    const turn = holdOpen();
+
+    turn.send("heard", { messageId: 41, text: "test question", hearMs: 1 });
+
+    const lines = reading((await asked(turnRoute, recording())).answer);
+
+    turn.send("words", { text: "And the rest" });
+    turn.send("ended", { answerId: 42, firstWordMs: 1 });
+    await lines.until("ended");
+    held = null;
+  });
+});
+
+describe("a handed turn's answer said", () => {
+  const message = (messageId: string) => ({ ...room, body: { messageId } });
+
+  test("is said sentence by sentence, in order", async () => {
+    sounds["The first one."] = [1, 0];
+    sounds["The second one."] = [2, 0];
+    voice.asked.length = 0;
+
+    const found = await lines((await asked(speechRoute, message("51"))).answer);
+
+    expect(spoken(found)).toEqual(["The first one.", "The second one."]);
+    expect(voice.asked.map((one) => one.body?.text)).toEqual(["The first one.", "The second one."]);
+    expect(found.at(-1)).toEqual({ type: "ended", answerId: null, handed: false });
+  });
+
+  test("is another agent's never, and none where the reader may not talk live", async () => {
+    voice.asked.length = 0;
+
+    expect((await asked(speechRoute, message("52"))).status).toBe(404);
+    supervisor = { ...supervisor, liveModel: null };
+    expect((await asked(speechRoute, message("51"))).status).toBe(409);
+    supervisor = { ...supervisor, liveModel: "model-a" };
+    expect(voice.asked).toEqual([]);
   });
 });

@@ -140,7 +140,11 @@ export function talkLines(aborted: AbortController, run: (write: (line: LiveTalk
 async function* chunks(body: ReadableStream<Uint8Array>): AsyncGenerator<Uint8Array> {
   const reader = body.getReader();
 
-  for (let next = await reader.read(); !next.done; next = await reader.read()) yield next.value;
+  try {
+    for (let next = await reader.read(); !next.done; next = await reader.read()) yield next.value;
+  } finally {
+    void reader.cancel().catch(() => {});
+  }
 }
 
 // Sentences said one after another, each one's samples written as they come; `sounding` is told before the first.
@@ -218,12 +222,14 @@ function speechTiming(said: string | null): unknown {
   }
 }
 
-/** A message already in the room, said whole in the agent's voice. */
+/** A message already in the room, said in the agent's voice sentence by sentence. */
 export function spokenMessage(voice: string, text: string, aborted: AbortController): Response {
   return talkLines(aborted, async (write) => {
     const voiced = speaking(voice, write, aborted.signal, () => {});
 
-    voiced.say(text);
+    const sentences = new Sentences();
+
+    for (const sentence of [...sentences.push(text), ...sentences.rest()]) voiced.say(sentence);
 
     write((await voiced.done()) ? { type: "ended", answerId: null, handed: false } : { type: "failed", code: "voice", handed: false });
   });
@@ -341,8 +347,11 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
         } else if (event === "ended") {
           answerId = (data.answerId as ExactMessageId | null) ?? null;
           failed = null;
+          // The receiver holds its stream open while it wakes the supervisor, which the last sentence must not wait on.
+          break;
         } else if (event === "failed") {
           failed = String(data.code ?? "");
+          break;
         }
       }
     } catch (error) {
