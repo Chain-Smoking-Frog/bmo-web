@@ -373,6 +373,16 @@ async function load(): Promise<void> {
 onMounted(() => void load());
 watch([name, asked], () => void load());
 
+// The tab is left only once the reader has said to throw the draft's changes away, so the draft goes back to what was
+// read.
+watch(tab, async (now) => {
+  if (now !== "checks" || record.value === null || !opened.dirty.value) return;
+
+  draft.value = toFlow(record.value, layouts.placesOf(record.value.name));
+  selection.value = null;
+  await opened.take();
+});
+
 // Another edit clears what a refused save marked, since the marks are about the definition that was sent.
 watch(() => JSON.stringify(definition.value), () => {
   faults.value = NO_FAULT;

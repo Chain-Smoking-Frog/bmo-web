@@ -2,10 +2,11 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
+import ahasDev from "../fixtures/app/domain/ahas-dev-pipeline.json";
 import { BROWSER_HOOK_MS } from "./touch";
 
 import type { Browser, Page, Route } from "playwright-core";
-import type { WorkCheck } from "../../apps/web/shared/agency";
+import type { PipelineDefinition, WorkCheck } from "../../apps/web/shared/agency";
 
 // The pipeline screen's checks tab at a phone's width (docs/web.md, 「Pipeline screen」): the checks listed with no
 // sideways scroll, one turned off by its switch, one added from the tab row's add, and one deleted once asked. It
@@ -51,7 +52,7 @@ interface Sent {
 }
 
 // A page at a phone's width with the checks routes answered in it by a list the writes change.
-async function opened(): Promise<{ page: Page; sent: Sent[]; close: () => Promise<void> }> {
+async function opened(pipeline = false): Promise<{ page: Page; sent: Sent[]; close: () => Promise<void> }> {
   const context = await browser!.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
   const sent: Sent[] = [];
@@ -59,7 +60,12 @@ async function opened(): Promise<{ page: Page; sent: Sent[]; close: () => Promis
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
   await context.route("**/api/tab-states/pipeline-layouts", async (route: Route) => await route.fulfill({ json: { state: {} } }));
-  await context.route("**/api/pipelines**", async (route: Route) => await route.fulfill({ json: { default: "", pipelines: [] } }));
+  await context.route("**/api/pipelines**", async (route: Route) => {
+    const listed = { default: pipeline ? "A" : "", pipelines: pipeline ? [{ name: "A", version: 1, default: true, writtenBy: "tester", writtenAt: 0 }] : [] };
+    const record = { name: "A", version: 1, default: true, versions: [{ version: 1, writtenBy: "tester", writtenAt: 0 }], ...(ahasDev as PipelineDefinition) };
+
+    await route.fulfill({ json: new URL(route.request().url()).pathname.endsWith("/api/pipelines") ? listed : record });
+  });
   await context.route("**/api/pipeline-choices", async (route: Route) => await route.fulfill({ json: { roles: [], agents: [] } }));
   await context.route("**/api/work-checks**", async (route: Route) => {
     const request = route.request();
@@ -144,6 +150,32 @@ describe.skipIf(!origin)("the checks tab on a phone", () => {
       await page.getByRole("dialog").getByRole("button", { name: wording("common.action.delete") }).tap();
       await page.waitForFunction(() => document.querySelectorAll("[data-work-check-label]").length === 1, undefined, { timeout: 10_000 });
       expect(sent.at(-2)).toMatchObject({ method: "DELETE", path: "/api/work-checks/fresh" });
+    } finally {
+      await close();
+    }
+  }, 120_000);
+
+  test("a pipeline's unsaved draft is asked about on the way to the checks, and gone once discarded", async () => {
+    const { page, close } = await opened(true);
+
+    try {
+      const added = page.locator('[data-pipeline-node="instruction"]');
+
+      await page.goto(`${origin}/pipelines`, { waitUntil: "load" });
+      await page.locator("[data-pipeline-node]").first().waitFor({ timeout: 60_000 });
+      await page.locator("[data-pipeline-palette-open]").tap();
+      await page.locator('[data-palette-kind="instruction"]').tap();
+      await added.waitFor({ timeout: 10_000 });
+      await page.getByRole("dialog").waitFor({ state: "hidden", timeout: 10_000 });
+
+      await page.getByRole("tab", { name: wording("pipelines.label.tab_checks") }).tap();
+      await page.getByRole("button", { name: wording("common.action.discard"), exact: true }).tap();
+      await page.locator("[data-work-check-label]").first().waitFor({ timeout: 10_000 });
+
+      await page.getByRole("tab", { name: wording("pipelines.label.tab_pipelines") }).tap();
+      await page.locator("[data-pipeline-node]").first().waitFor({ timeout: 10_000 });
+      expect(await added.count()).toBe(0);
+      expect(await page.locator("[data-pipeline-save]").isDisabled()).toBe(true);
     } finally {
       await close();
     }
