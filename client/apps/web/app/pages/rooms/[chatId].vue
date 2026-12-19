@@ -510,7 +510,6 @@ import { flightTiming, riseOutOf } from "~/domain/flight";
 import { measurePicture, messagePicture, releaseStandIn, rememberShape, shapeOf, standIn } from "~/domain/picture-shapes";
 import { readsFromFirstLine } from "~/domain/first-line";
 import { loadMarkdownRenderer } from "~/domain/markdown-load";
-import { loadMessageReader } from "~/domain/markdown";
 import { useFootInView, useOverlaid } from "~/domain/overlay";
 import { keepPlace } from "bmo-ui/app/domain/fullscreen";
 import { useReadMarks } from "~/domain/read-marks";
@@ -3132,7 +3131,7 @@ onMounted(async () => {
   const endRead = asked === null ? roomFeed.readEnd() : null;
   // The message reading comes with it: a reply drawn as plain text first would shorten when it is read.
   const renderer = loadMarkdownRenderer()
-    .then(() => loadMessageReader())
+    .then((loaded) => loaded?.loadMessageReader())
     .catch(() => undefined);
   // The opening position is set while the scroll container is unseen, so neither the rows nor the
   // bar's own thumb is seen moving from the top to the place the room opens at.

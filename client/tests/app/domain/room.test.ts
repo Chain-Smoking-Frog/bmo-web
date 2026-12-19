@@ -1356,6 +1356,14 @@ describe("how the room screen opens", () => {
     expect(opening.indexOf("loadMessageReader()")).toBeLessThan(opening.indexOf("roomFeed.load("));
   });
 
+  // The reading is asked for on the renderer the browser fetched: importing the renderer module by value here
+  // would tie it into the room screen's code and into the server's bundle, where it can never run
+  // (docs/web.md, 「The first instant is literal」).
+  test("the room screen never carries the renderer itself, only the loader that fetches it", () => {
+    expect(screen).not.toMatch(/^import (?!type )[^\n]*domain\/markdown"/m);
+    expect(screen).toContain('from "~/domain/markdown-load"');
+  });
+
   test("the rows are put in only while the conversation is unseen", () => {
     expect(opening.indexOf("hidden(true)")).toBeLessThan(opening.indexOf("roomFeed.load("));
     expect(opening.lastIndexOf("hidden(false)")).toBeGreaterThan(opening.indexOf("opened.value = true"));
