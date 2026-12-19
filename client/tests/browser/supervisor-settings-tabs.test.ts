@@ -131,7 +131,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
       try {
         const block = dialog.locator("[data-live-fields]");
         const recent = block.getByRole("switch", { name: wording("agents.label.live_recent") });
-        const model = block.getByRole("combobox", { name: wording("agents.label.live_model") });
+        const model = block.getByRole("button", { name: wording("agents.label.live_model") });
 
         await model.waitFor({ timeout: 10_000 });
         // With no model the talk is off, and there is nothing to send messages with.
@@ -147,7 +147,6 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
         expect(box.x).toBeGreaterThanOrEqual(around.x);
         expect(box.x + box.width).toBeLessThanOrEqual(around.x + around.width);
         expect(await block.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
-        if (process.env.BMO_SHOT_DIR) await dialog.page().screenshot({ path: `${process.env.BMO_SHOT_DIR}/live-${screen.width}.png` });
 
         await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
         await dialog.waitFor({ state: "hidden", timeout: 10_000 });
