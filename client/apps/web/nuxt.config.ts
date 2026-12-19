@@ -120,6 +120,7 @@ export default defineNuxtConfig({
         "marked",
         "motion-v",
         "@tiptap/core",
+        "@tiptap/extensions",
         "@tiptap/vue-3",
         "@nuxt/ui > @tiptap/extension-code",
         "@nuxt/ui > @tiptap/extension-horizontal-rule",
