@@ -4369,7 +4369,7 @@ pipelines:
     check_name: "检查"
     check_label: "显示名称"
     check_command: "命令"
-    check_words: "退回给编码者的文字"
+    check_words: "退回文字"
     check_repositories: "仓库"
     check_every_repository: "所有仓库"
     check_runs: "运行"

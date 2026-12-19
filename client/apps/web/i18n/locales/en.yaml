@@ -4353,7 +4353,7 @@ pipelines:
     check_name: "Check"
     check_label: "Name shown"
     check_command: "Command"
-    check_words: "Words to the coder"
+    check_words: "Return message"
     check_repositories: "Repositories"
     check_every_repository: "Every repository"
     check_runs: "Runs"

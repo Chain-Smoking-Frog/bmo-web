@@ -1,5 +1,3 @@
-import { wording } from "#shared/wording";
-
 import type { WorkCheckContent } from "#shared/agency";
 
 // The work checks' routes as the console relays them (docs/web.md, 「Pipeline screen」, the checks tab). The agency's
@@ -40,13 +38,4 @@ export function workCheckContentOf(body: unknown): WorkCheckContent | null {
   if (typeof timeoutSeconds !== "number" || !Number.isFinite(timeoutSeconds)) return null;
 
   return { label, command, words, repositories, once, enabled, timeoutSeconds };
-}
-
-/** The name a body or a path gives a check. */
-export function workCheckNameOf(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
-
-export function BAD_WORK_CHECK(): never {
-  throw fail(400, wording("common.error.bad_action"));
 }

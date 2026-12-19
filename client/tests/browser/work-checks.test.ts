@@ -94,6 +94,14 @@ describe.skipIf(!origin)("the checks tab on a phone", () => {
       expect(await page.locator("[data-work-check-label]").first().innerText()).toBe("Lock files");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 
+      // The switch and the row's presses stand on the screen with no sideways scroll, measured before a tap scrolls.
+      for (const press of ["[data-work-check-enabled]", "[data-work-check-settings]"]) {
+        const box = (await page.locator(press).first().boundingBox())!;
+
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(360);
+      }
+
       // Turned off at once, over the whole of the check.
       await page.locator("[data-work-check-enabled]").first().tap();
       await page.waitForFunction(() => document.querySelector("[data-work-check-enabled]")?.getAttribute("aria-checked") === "false", undefined, { timeout: 10_000 });
@@ -102,6 +110,15 @@ describe.skipIf(!origin)("the checks tab on a phone", () => {
         path: "/api/work-checks/lock-files",
         body: { label: CHECK.label, command: CHECK.command, words: CHECK.words, repositories: [], once: false, enabled: false, timeoutSeconds: 120 }
       });
+
+      // Opened and closed untouched, the dialog asks nothing.
+      await page.locator("[data-work-check-settings]").tap();
+
+      const edit = page.locator("[data-work-check-form]");
+
+      await edit.waitFor({ timeout: 10_000 });
+      await page.keyboard.press("Escape");
+      await edit.waitFor({ state: "hidden", timeout: 10_000 });
 
       // Added from the tab row's add: the save waits until the name, the command and the words are written.
       await page.locator("[data-tab-add]").tap();

@@ -193,7 +193,7 @@ const checksRef = useTemplateRef<{ openAdd: () => void }>("checksRef");
 function setTab(next: string): void {
   if (!TABS.includes(next as Tab) || next === tab.value) return;
 
-  void router.push({ query: next === "checks" ? { tab: "checks" } : {} });
+  void router.push({ query: { ...route.query, tab: next === "checks" ? "checks" : undefined } });
 }
 
 const NO_FAULT: PipelineFault = { nodes: [], edges: [] };

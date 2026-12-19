@@ -1,14 +1,14 @@
 <template>
   <!-- The checks run when a coder says the work is done (docs/web.md, 「Pipeline screen」, the checks tab; the
        pipeline's docs/api.md, 「Work checks」): one row each by name, with its command, the repositories it is for, how
-       often it runs and a switch that turns it on or off. The row's settings button opens its dialog; its removal
+       often it runs and a switch that turns it on or off; a narrow screen leaves out the middle columns. The row's settings button opens its dialog; its removal
        stands in the row's more-menu and is asked first. -->
-  <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('pipelines.label.tab_checks')" data-work-checks>
-    <DataTableSkeleton v-if="!view && !error" layout="fill" :headers="tableHeaders(columns)" :rows="6" :label="$t('pipelines.status.checks_loading')" />
+  <section class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto" :aria-label="$t('pipelines.label.tab_checks')" data-work-checks>
+    <DataTableSkeleton v-if="!view && !error" layout="own" :headers="tableHeaders(columns)" :rows="6" :label="$t('pipelines.status.checks_loading')" />
     <ReadFailure v-else-if="error && !view" class="mx-4 my-4 w-auto" :failure="readFailure" :message="failureText(error, $t('pipelines.error.checks_failed'))" :reading="status === 'pending'" @retry="refresh()" />
     <EmptyState v-else-if="view && view.checks.length === 0" class="px-4 py-3" :text="$t('pipelines.status.no_checks')" />
 
-    <SettingsTable v-if="view && view.checks.length > 0" layout="fill" :data="view.checks" :columns="columns" :row-key="(row: WorkCheck) => row.name">
+    <SettingsTable v-if="view && view.checks.length > 0" fit :data="view.checks" :columns="columns" :row-key="(row: WorkCheck) => row.name">
       <template #check-cell="{ row }">
         <span :class="CELL_TEXT" class="ps-4">
           <span class="flex flex-col">
@@ -89,9 +89,9 @@ const readFailure = useReadFailure({ failed: () => !!error.value && !view.value,
 
 const columns = computed<SettingsColumn<WorkCheck>[]>(() => [
   { id: "check", header: t("pipelines.label.check_name") },
-  { id: "command", header: t("pipelines.label.check_command"), ceiling: 384 },
-  { id: "repositories", header: t("pipelines.label.check_repositories"), ceiling: 256 },
-  { id: "runs", header: t("pipelines.label.check_runs") },
+  { id: "command", header: t("pipelines.label.check_command"), ceiling: 384, fold: 3 },
+  { id: "repositories", header: t("pipelines.label.check_repositories"), ceiling: 256, fold: 1 },
+  { id: "runs", header: t("pipelines.label.check_runs"), fold: 2 },
   { id: "enabled", header: t("pipelines.label.check_enabled") },
   { id: "actions", header: "" }
 ]);

@@ -4369,7 +4369,7 @@ pipelines:
     check_name: "チェック"
     check_label: "表示名"
     check_command: "コマンド"
-    check_words: "コーダーに返す文言"
+    check_words: "差し戻し文言"
     check_repositories: "リポジトリ"
     check_every_repository: "すべてのリポジトリ"
     check_runs: "実行"
