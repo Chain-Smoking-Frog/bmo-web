@@ -139,7 +139,7 @@ describe("a live turn", () => {
       [0, [1, 0, 2, 0]],
       [1, [4, 0]]
     ]);
-    expect(found[0]).toEqual({ type: "heard", messageId: "41", text: "test question" });
+    expect(found[0]).toEqual({ type: "heard", messageId: "41", text: "test question", speaker: null, unknown: null });
     expect(found.find((line) => line.type === "timing")).toMatchObject({ hearMs: 12, speech: { device: "card" } });
     expect(found.at(-1)).toEqual({ type: "ended", answerId: "42", handed: false });
 

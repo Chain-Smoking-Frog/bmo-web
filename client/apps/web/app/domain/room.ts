@@ -397,6 +397,10 @@ export interface FeedItem {
   transcript?: string;
   voiceSeconds?: number;
   voiceState?: string;
+  // Who a live talk's voice sounded like, where it was not the sender: a shown name, or the number of a voice nobody
+  // registered. The sender's own name stays the row's name.
+  heardSpeaker?: string;
+  heardUnknown?: number;
   // Whether the bot sent this message as the service rather than as the chat agent, as the server says: the row
   // stands as a system line rather than an answer.
   notice: boolean;
@@ -1900,6 +1904,8 @@ function feedItemOf(
     ...(deleted || (message.transcript ?? "").trim() === "" ? {} : { transcript: message.transcript! }),
     ...(deleted || message.voiceSeconds == null ? {} : { voiceSeconds: message.voiceSeconds }),
     ...(deleted || message.voiceState == null ? {} : { voiceState: message.voiceState }),
+    ...(deleted || message.heardSpeaker == null ? {} : { heardSpeaker: message.heardSpeaker }),
+    ...(deleted || message.heardUnknown == null ? {} : { heardUnknown: message.heardUnknown }),
     editedAt: message.editedAt ?? null,
     pinnedAt: deleted ? null : (message.pinnedAt ?? null),
     ...(deleted || message.undelivered === undefined ? {} : { undelivered: message.undelivered }),

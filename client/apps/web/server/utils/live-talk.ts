@@ -360,7 +360,13 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
           heardAt = Date.now();
           hearMs = typeof data.hearMs === "number" ? data.hearMs : null;
           kept = (data.messageId as ExactMessageId | null) ?? null;
-          write({ type: "heard", messageId: kept, text: String(data.text ?? "") });
+          write({
+            type: "heard",
+            messageId: kept,
+            text: String(data.text ?? ""),
+            speaker: typeof data.heardSpeaker === "string" ? data.heardSpeaker : null,
+            unknown: typeof data.heardUnknown === "number" ? data.heardUnknown : null
+          });
         } else if (event === "words") {
           const words = String(data.text ?? "");
 

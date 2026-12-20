@@ -777,6 +777,8 @@ room:
     edited: 수정됨
     edited_at: "{time}에 수정됨"
     forwarded: "{name}에게서 전달됨"
+    heard_speaker: "목소리: {name}"
+    heard_unknown: "모르는 사람 {number}"
     edit_message: 메시지
     empty_message: (빈 메시지)
     find_box: 검색
@@ -1961,6 +1963,7 @@ settings:
     sign_ins: 로그인 기록
     agent: 내 감독관
     briefing: 보이스브리핑
+    voice: "목소리"
     notifications: 알림
     palette: 대화방
     permissions: 권한
@@ -5960,3 +5963,26 @@ side:
     read_all_failed: "알림을 읽음으로 표시하지 못했습니다."
     address_copy_failed: "주소를 복사하지 못했습니다."
     mark_failed: "중요 표시를 저장하지 못했습니다."
+voiceprint:
+  label:
+    status: 목소리 등록
+    agree: 동의합니다
+    heard_seconds: "{seconds}초 녹음됨"
+  action:
+    record: 녹음
+    save: 등록
+    delete: 삭제
+  message:
+    loading: "목소리 등록을 불러오는 중입니다."
+    registered: "등록됨. {when}에 동의했습니다."
+    not_registered: "등록하지 않았습니다."
+    consent: "목소리의 특징을 암호화해서 보관하고, 이 배포의 실시간 대화에서 누가 말하는지 구분하는 데만 씁니다. 목소리로 알아본 것만으로는 어떤 권한도 생기지 않습니다. 언제든 삭제할 수 있습니다."
+    read_aloud: "동의한 뒤 녹음을 누르고, 조용한 곳에서 몇 문장을 20초쯤 소리 내어 읽어 주세요."
+  error:
+    read_failed: "목소리 등록을 불러오지 못했습니다."
+    microphone: "마이크를 열지 못했습니다."
+    save_failed: "목소리를 등록하지 못했습니다."
+    delete_failed: "목소리 등록을 삭제하지 못했습니다."
+    bad_recording: "녹음 길이가 맞지 않습니다. 다시 녹음해 주세요."
+    unavailable: "지금은 목소리를 등록할 수 없습니다."
+    no_consent: "동의한 뒤에 등록해 주세요."

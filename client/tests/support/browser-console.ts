@@ -113,6 +113,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["mention-agents", "fixture-password-2346"],
   ["brain-translation", "fixture-password-2355"],
   ["voice-transcript", "fixture-password-2361"],
+  ["voice-print", "fixture-password-5290"],
   ["high-room", "fixture-password-2963"],
   ["room-moved", "fixture-password-4498"],
   ["room-attach", "fixture-password-2364"],

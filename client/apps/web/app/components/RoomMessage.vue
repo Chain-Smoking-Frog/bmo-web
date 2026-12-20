@@ -173,6 +173,12 @@
                       <!-- A message stands under the name of whoever said it, and nothing beside it (docs/web.md, the
                            naming rule). -->
                       <span data-words v-if="named" data-name class="truncate text-sm leading-(--chat-meta-line) font-medium" :class="nameColour(senderIdentity(props.item))">{{ props.item.senderName }}</span>
+                      <!-- A live talk's voice that was not the sender's, by the account it sounded like or by the number of a
+                           voice nobody registered; the name above stays the sender's (docs/web.md, 「Live talk」). -->
+                      <span v-if="heardAs !== ''" data-heard-speaker class="flex min-w-0 items-center gap-1 text-sm leading-(--chat-meta-line) text-dimmed">
+                        <UIcon name="i-material-symbols-graphic-eq" class="size-3.5 shrink-0" aria-hidden="true" />
+                        <span class="truncate">{{ heardAs }}</span>
+                      </span>
                       <RoomQuote
                         v-if="headQuote !== null"
                         :quotes="[headQuote]"
@@ -712,13 +718,22 @@ const filed = computed<MessageAttachment[]>(() =>
   )
 );
 
+// The chip of a live talk's voice that was not the sender's: the account it sounded like, else the number of a voice
+// nobody registered; empty where the receiver showed neither.
+const heardAs = computed<string>(() => {
+  if (props.item.heardSpeaker !== undefined) return t("room.label.heard_speaker", { name: props.item.heardSpeaker });
+  if (props.item.heardUnknown !== undefined) return t("room.label.heard_unknown", { number: props.item.heardUnknown });
+
+  return "";
+});
+
 // Whether the bubble names its sender: the head of a run of someone else's, since the right side is
 // the reader's own and needs no name.
 const named = computed<boolean>(() => props.place.first && props.item.look.side === "left" && props.item.look.variant === "soft");
 
 // What stands at the bubble's head, over a picture or the words: the name, the quote, and where a forwarded message
 // came from.
-const head = computed<boolean>(() => named.value || headQuote.value !== null || (props.item.run === null && props.item.forwarded !== undefined));
+const head = computed<boolean>(() => named.value || heardAs.value !== "" || headQuote.value !== null || (props.item.run === null && props.item.forwarded !== undefined));
 
 // Where the choosing mark's cell starts and the type its one line is measured in: the row's first
 // line (docs/web.md, the section on choosing and copying). A system line starts the row; a bubble's first line starts

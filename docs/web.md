@@ -4907,6 +4907,10 @@ Four bounds keep it from growing forever.
 
 ### Live talk
 
+- **A voice that was not the sender's stands as a chip under the sender's name** on the message a live talk kept: 목소리 with
+  the shown name of the account it sounded like, or 모르는 사람 with its number among several voices. The receiver sets
+  `heardSpeaker` and `heardUnknown` on the message and on the `heard` event, which the console's server hands on as
+  `speaker` and `unknown` of the `heard` line. The name above stays the sender's, and a recognised voice grants nothing.
 - **A live talk is held with the reader's own supervisor** in its own room, or in the reader's private room with the
   agent that speaks there, and only where that supervisor has a model for the talk (`liveModel`) and a voice. The
   room's `session-agents` answer says whether it is (`live`).
@@ -8676,6 +8680,14 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     briefings for the administrator alone. A login with no user of the account service, which holds no machine and made
     nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱 or 내 스킬, what they set
     standing against that user. A sign-in that asks the reader to enrol a second factor opens the dialog at 인증.
+  - **목소리 registers the reader's voice for the live talk** (keyed `voice`, shown to a reader with a user of the account
+    service, after 내 스킬). It shows whether a voice is registered and when the reader agreed, the consent text with a
+    checkbox of its own that unlocks 녹음, and the recording: the live talk's microphone and voice detector keep only
+    the speech, joined into one 16 kHz mono WAV, saved with 등록 once enough has been heard, with 삭제 at any time. The
+    console's server routes `GET`, `PUT` and `DELETE /api/account/voiceprint` call the voice engine's `/voiceprints/{key}`
+    (its `docs/boundary-api.md`, 「Voice prints」) with the key set to the signed-in account's number and to nothing the
+    request carries; `PUT` is refused 400 unless its `consent` names the console's current consent version
+    (`shared/voiceprint.ts`), and no answer holds the print itself.
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
     messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」), and after them each node service a unit declared (docs/accounts.md, 「Node services」) under the name it declares, read through a node alone and saying 내 PC에 이 프로그램이 설치돼 있고 로그인돼 있어야 해요. for what must stand there, each row saying the account set there, 정하지
     않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`, the node by its label, and

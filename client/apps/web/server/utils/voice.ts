@@ -4,7 +4,7 @@ import { wording } from "#shared/wording";
 
 import { unitAt, unitBytes, unitFetch } from "./units";
 
-import type { ExactMessageId, VoiceBriefing } from "#shared/types";
+import type { ExactMessageId, VoiceBriefing, VoicePrint } from "#shared/types";
 
 // The voice engine's briefings as the console reads them (the voice engine's `docs/boundary-api.md`, 「Briefings」;
 // docs/web.md, the voice briefing chip and the player): a line's summary and its full reading, one briefing waited on,
@@ -87,4 +87,60 @@ export async function briefingSound(id: number, range: string | undefined): Prom
     headers: range === undefined ? {} : { range },
     codes: { "not-found": "briefing.error.not_found" }
   });
+}
+
+// The engine's keeping of a voice print (its `docs/boundary-api.md`, 「Voice prints」): the engine knows a person by an
+// opaque key alone, which the console sets to the signed-in account's number and to nothing a request carries, so one
+// account can neither register nor read nor delete another's.
+const PRINT_CODES = { "bad-request": "voiceprint.error.bad_recording", failed: "voiceprint.error.unavailable" } as const;
+
+interface EnginePrint {
+  seconds: number;
+  consentedAt: number;
+}
+
+function printOf(row: EnginePrint | null): VoicePrint {
+  return row === null ? { registered: false, seconds: null, consentedAt: null } : { registered: true, seconds: row.seconds, consentedAt: row.consentedAt };
+}
+
+/** The key an account's print is kept under: its number, refused where the session names no account. */
+export function printKeyOf(signed: { id: number | null }): string {
+  if (signed.id === null) throw fail(403, wording("room.error.no_account"));
+
+  return String(signed.id);
+}
+
+/** Whether the account has a print, and when it consented; nothing registered where the engine holds none. */
+export async function readVoicePrint(key: string): Promise<VoicePrint> {
+  if (!voiceNamed()) throw fail(503, wording("briefing.error.no_engine"));
+
+  try {
+    return printOf(await unitFetch<EnginePrint>(UNIT, `/voiceprints/${encodeURIComponent(key)}`, undefined, { passStatus: [404], codes: PRINT_CODES }));
+  } catch (error) {
+    if ((error as { statusCode?: number }).statusCode === 404) return printOf(null);
+
+    throw error;
+  }
+}
+
+/** The recording kept as the account's print, under the consent text's version it was shown. */
+export async function saveVoicePrint(key: string, wav: Uint8Array<ArrayBuffer>, consent: string): Promise<VoicePrint> {
+  if (!voiceNamed()) throw fail(503, wording("briefing.error.no_engine"));
+
+  return printOf(
+    await unitFetch<EnginePrint>(UNIT, `/voiceprints/${encodeURIComponent(key)}?consent=${encodeURIComponent(consent)}`, { method: "PUT", headers: { "content-type": "audio/wav" }, body: new Blob([wav], { type: "audio/wav" }) }, { codes: PRINT_CODES })
+  );
+}
+
+/** The account's print deleted; deleting where there is none is no failure. */
+export async function dropVoicePrint(key: string): Promise<VoicePrint> {
+  if (!voiceNamed()) throw fail(503, wording("briefing.error.no_engine"));
+
+  try {
+    await unitFetch<null>(UNIT, `/voiceprints/${encodeURIComponent(key)}`, { method: "DELETE" }, { passStatus: [404], codes: PRINT_CODES });
+  } catch (error) {
+    if ((error as { statusCode?: number }).statusCode !== 404) throw error;
+  }
+
+  return printOf(null);
 }

@@ -25,8 +25,10 @@ export interface LiveTiming {
 }
 
 export type LiveTalkLine =
-  // What was said, and the number its message stands under; null where nothing was heard.
-  | { type: "heard"; messageId: ExactMessageId | null; text: string }
+  // What was said, and the number its message stands under; null where nothing was heard. `speaker` is the shown name
+  // of the account whose voice it sounded like and `unknown` the number of a voice nobody registered, each null where
+  // the receiver showed none.
+  | { type: "heard"; messageId: ExactMessageId | null; text: string; speaker: string | null; unknown: number | null }
   | { type: "words"; text: string }
   // The turn went on to the supervisor's own round.
   | { type: "handed"; request: string }

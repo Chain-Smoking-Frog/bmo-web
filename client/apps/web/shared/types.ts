@@ -442,6 +442,11 @@ export interface ArchivedMessage {
   transcript?: string | null;
   voiceSeconds?: number | null;
   voiceState?: string | null;
+  // Who a live talk's voice sounded like when it was not the sender, by the shown name of the account whose voice it
+  // matched, or, among several voices, the number of a voice nobody registered; null on any other message. Neither is
+  // the sender: the message stands under the account that sent the recording.
+  heardSpeaker?: string | null;
+  heardUnknown?: number | null;
   attachments?: MessageAttachment[];
   expressions?: TelegramExpression[];
   // The formatting entities its words were sent with, on the same base as the expressions; absent where none
@@ -3701,4 +3706,12 @@ export type SessionActOutcome = "asked" | "none";
 /** The answer of a session's handover or reset. */
 export interface SessionActAnswer {
   outcome: SessionActOutcome;
+}
+
+// The voice engine's keeping of the signed-in account's voice print (docs/web.md, 「Settings」, the voice section):
+// whether one is kept, how many seconds of speech it was made from and when its owner consented, in milliseconds.
+export interface VoicePrint {
+  registered: boolean;
+  seconds: number | null;
+  consentedAt: number | null;
 }

@@ -770,6 +770,8 @@ room:
     edited: Edited
     edited_at: "Edited at {time}"
     forwarded: "Forwarded from {name}"
+    heard_speaker: "Sounds like {name}"
+    heard_unknown: "Unknown voice {number}"
     edit_message: Message
     empty_message: (empty message)
     find_box: Search
@@ -1937,6 +1939,7 @@ settings:
     sign_ins: Sign-in history
     agent: My supervisor
     briefing: Voice briefing
+    voice: "Voice"
     notifications: Notifications
     palette: Rooms
     permissions: Permissions
@@ -5935,3 +5938,26 @@ side:
     read_all_failed: "Couldn't mark the notices as read."
     address_copy_failed: "Couldn't copy the address."
     mark_failed: "Couldn't save the important mark."
+voiceprint:
+  label:
+    status: Voice registration
+    agree: "I agree to this"
+    heard_seconds: "{seconds} s recorded"
+  action:
+    record: Record
+    save: Register
+    delete: Delete
+  message:
+    loading: "Loading the voice registration."
+    registered: "Registered. You agreed on {when}."
+    not_registered: "Not registered."
+    consent: "Your voice is turned into a voice feature and kept encrypted, so that live talks in this deployment can tell who is speaking. It is used for nothing else and gives no permissions: a recognised voice never changes what an account may do. You can delete it at any time."
+    read_aloud: "After you agree, press Record and read a few sentences aloud in a quiet place, for about 20 seconds."
+  error:
+    read_failed: "Couldn't read the voice registration."
+    microphone: "Couldn't open the microphone."
+    save_failed: "Couldn't register the voice."
+    delete_failed: "Couldn't delete the voice registration."
+    bad_recording: "The recording isn't the right length. Record again."
+    unavailable: "Voice registration isn't available now."
+    no_consent: "Agree to the text before registering."

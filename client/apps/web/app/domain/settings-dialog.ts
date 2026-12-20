@@ -35,6 +35,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { key: "desktop", label: "settings.label.desktop", icon: "i-material-symbols-desktop-windows-outline", administrator: false, user: false, app: true, load: () => import("~/components/SettingsDesktop.vue") },
   { key: "personal-apps", label: "settings.label.personal_apps", icon: "i-material-symbols-widgets-outline", administrator: false, user: true, load: () => import("~/components/SettingsPersonalApps.vue") },
   { key: "messengers", label: "settings.label.messengers", icon: "i-material-symbols-forum-outline", administrator: false, user: true, load: () => import("~/components/SettingsMessengers.vue") },
+  { key: "voice", label: "settings.label.voice", icon: "i-material-symbols-mic-outline", administrator: false, user: true, load: () => import("~/components/SettingsVoice.vue") },
   { key: "skills", label: "settings.label.skills", icon: "i-material-symbols-menu-book-outline", administrator: false, user: true, load: () => import("~/components/SettingsSkills.vue") },
   { key: "theme", label: "settings.label.theme", icon: "i-material-symbols-contrast", administrator: false, user: false, load: () => import("~/components/SettingsTheme.vue") },
   { key: "palette", label: "settings.label.palette", icon: "i-material-symbols-chat-bubble-outline", administrator: false, user: false, load: () => import("~/components/SettingsPalette.vue") },

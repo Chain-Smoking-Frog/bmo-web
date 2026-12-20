@@ -770,6 +770,8 @@ room:
     edited: 編集済み
     edited_at: "{time}に編集"
     forwarded: "{name}から転送"
+    heard_speaker: "声: {name}"
+    heard_unknown: "不明な話者 {number}"
     edit_message: メッセージ
     empty_message: （空のメッセージ）
     find_box: 検索
@@ -1941,6 +1943,7 @@ settings:
     sign_ins: ログイン履歴
     agent: マイスーパーバイザー
     briefing: ボイスブリーフィング
+    voice: "音声"
     notifications: 通知
     palette: ルーム
     permissions: 権限
@@ -5957,3 +5960,26 @@ side:
     read_all_failed: "通知を既読にできませんでした。"
     address_copy_failed: "アドレスをコピーできませんでした。"
     mark_failed: "重要マークを保存できませんでした。"
+voiceprint:
+  label:
+    status: 音声の登録
+    agree: 同意します
+    heard_seconds: "{seconds}秒録音済み"
+  action:
+    record: 録音
+    save: 登録
+    delete: 削除
+  message:
+    loading: "音声の登録を読み込み中です。"
+    registered: "登録済み。{when}に同意しました。"
+    not_registered: "登録していません。"
+    consent: "声の特徴を暗号化して保管し、このデプロイのリアルタイム会話で誰が話しているかを区別するためだけに使います。声で認識されても権限は一切付与されません。いつでも削除できます。"
+    read_aloud: "同意したら録音を押し、静かな場所で数文を20秒ほど読み上げてください。"
+  error:
+    read_failed: "音声の登録を読み込めませんでした。"
+    microphone: "マイクを開けませんでした。"
+    save_failed: "音声を登録できませんでした。"
+    delete_failed: "音声の登録を削除できませんでした。"
+    bad_recording: "録音の長さが合いません。もう一度録音してください。"
+    unavailable: "現在、音声を登録できません。"
+    no_consent: "同意してから登録してください。"

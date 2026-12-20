@@ -770,6 +770,8 @@ room:
     edited: 已编辑
     edited_at: "编辑于{time}"
     forwarded: "转发自{name}"
+    heard_speaker: "声音: {name}"
+    heard_unknown: "未知说话人 {number}"
     edit_message: 消息
     empty_message: （空消息）
     find_box: 搜索
@@ -1941,6 +1943,7 @@ settings:
     sign_ins: 登录记录
     agent: 我的主管
     briefing: 语音简报
+    voice: "声音"
     notifications: 通知
     palette: 房间
     permissions: 权限
@@ -5957,3 +5960,26 @@ side:
     read_all_failed: "未能将通知标为已读。"
     address_copy_failed: "复制地址失败。"
     mark_failed: "未能保存重要标记。"
+voiceprint:
+  label:
+    status: 声音登记
+    agree: 我同意
+    heard_seconds: "已录制 {seconds} 秒"
+  action:
+    record: 录音
+    save: 登记
+    delete: 删除
+  message:
+    loading: "正在加载声音登记。"
+    registered: "已登记。你于 {when} 同意。"
+    not_registered: "尚未登记。"
+    consent: "你的声音特征会加密保存，仅用于在本部署的实时对话中区分谁在说话。通过声音识别不会授予任何权限。你可以随时删除。"
+    read_aloud: "同意后点击录音，在安静的地方朗读几句话，约 20 秒。"
+  error:
+    read_failed: "无法读取声音登记。"
+    microphone: "无法打开麦克风。"
+    save_failed: "无法登记声音。"
+    delete_failed: "无法删除声音登记。"
+    bad_recording: "录音时长不合适，请重新录音。"
+    unavailable: "目前无法登记声音。"
+    no_consent: "请先同意再登记。"

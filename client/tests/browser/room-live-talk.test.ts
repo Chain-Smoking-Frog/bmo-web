@@ -63,7 +63,7 @@ function answer(): string {
   for (let at = 0; at < samples.length; at++) samples[at] = Math.round(Math.sin(at / 9) * 300);
 
   const lines: LiveTalkLine[] = [
-    { type: "heard", messageId: "500", text: "a made-up question" },
+    { type: "heard", messageId: "500", text: "a made-up question", speaker: null, unknown: null },
     { type: "words", text: "A made-up answer." },
     { type: "timing", hearMs: 200, heardMs: 300, wordsMs: 400, sentenceMs: 500, voiceMs: 300, serverMs: 1100, speech: null },
     { type: "sentence", index: 0, text: "A made-up answer." },

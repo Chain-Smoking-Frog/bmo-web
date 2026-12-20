@@ -38,7 +38,7 @@ function channel() {
 }
 
 const sound = (index: number): LiveTalkLine => ({ type: "sound", index, data: btoa("\u0001\u0000") });
-const heard = (messageId: string | null): LiveTalkLine => ({ type: "heard", messageId, text: "hello" });
+const heard = (messageId: string | null): LiveTalkLine => ({ type: "heard", messageId, text: "hello", speaker: null, unknown: null });
 const ended = (answerId: string | null, handed = false): LiveTalkLine => ({ type: "ended", answerId, handed });
 const failed = (handed: boolean, answerId: string | null = null): LiveTalkLine => ({ type: "failed", code: "slow", handed, answerId });
 const timing: LiveTalkLine = { type: "timing", hearMs: 100, heardMs: 120, wordsMs: 200, sentenceMs: 300, voiceMs: 400, serverMs: 900, speech: null };
