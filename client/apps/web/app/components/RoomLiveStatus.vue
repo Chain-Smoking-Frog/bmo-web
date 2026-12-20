@@ -57,8 +57,13 @@ const parts = computed(() => {
 
   if (times === null) return [];
 
+  // The judging stands within the silence, so each is shown apart and the total counts it once.
+  const silenceMs = times.silenceMs - (times.judgeMs ?? 0);
+  const judged = times.judgeMs === null ? [] : [{ name: "judge", ms: times.judgeMs, words: t("room.label.live_judge", { seconds: seconds(times.judgeMs) }) }];
+
   return [
-    { name: "silence", ms: times.silenceMs, words: t("room.label.live_silence", { seconds: seconds(times.silenceMs) }) },
+    { name: "silence", ms: silenceMs, words: t("room.label.live_silence", { seconds: seconds(silenceMs) }) },
+    ...judged,
     { name: "hear", ms: times.hearMs, words: t("room.label.live_hear", { seconds: seconds(times.hearMs) }) },
     { name: "sentence", ms: times.sentenceMs, words: t("room.label.live_sentence", { seconds: seconds(times.sentenceMs) }) },
     { name: "voice", ms: times.voiceMs, words: t("room.label.live_voice", { seconds: seconds(times.voiceMs) }) },

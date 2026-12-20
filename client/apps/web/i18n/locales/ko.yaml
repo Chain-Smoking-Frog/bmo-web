@@ -719,6 +719,7 @@ room:
     quote_delete: 인용 삭제
   label:
     live_silence: "침묵 {seconds}초"
+    live_judge: "판단 {seconds}초"
     live_hear: "듣기 {seconds}초"
     live_sentence: "첫 문장 {seconds}초"
     live_voice: "목소리 {seconds}초"

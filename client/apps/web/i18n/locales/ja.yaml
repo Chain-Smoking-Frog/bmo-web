@@ -712,6 +712,7 @@ room:
     quote_delete: 引用を削除
   label:
     live_silence: "無音 {seconds}秒"
+    live_judge: "判定 {seconds}秒"
     live_hear: "聞き取り {seconds}秒"
     live_sentence: "最初の文 {seconds}秒"
     live_voice: "音声 {seconds}秒"

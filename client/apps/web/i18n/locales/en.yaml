@@ -712,6 +712,7 @@ room:
     quote_delete: Delete quote
   label:
     live_silence: "Silence {seconds}s"
+    live_judge: "Judge {seconds}s"
     live_hear: "Hearing {seconds}s"
     live_sentence: "First sentence {seconds}s"
     live_voice: "Voice {seconds}s"

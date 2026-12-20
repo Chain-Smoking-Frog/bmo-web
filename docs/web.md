@@ -4905,23 +4905,31 @@ Four bounds keep it from growing forever.
 - **A live talk is held with the reader's own supervisor** in its own room, or in the reader's private room with the
   agent that speaks there, and only where that supervisor has a model for the talk (`liveModel`) and a voice. The
   room's `session-agents` answer says whether it is (`live`).
-- **`POST /api/rooms/{chatId}/live-turn`** takes a form of `file`, one recording, `since`, when the talk began, and
-  `language`, sends it to the receiver's `POST /rooms/{roomId}/live-turns` under the reader's account, and answers
+- **`POST /api/live-turn-ends`** takes a form of `file`, the recording so far, and answers `{ended, ms}`: whether
+  the speaker is done, as the voice engine's `POST /turn-ends` judges it. It asks for a session alone.
+- **`POST /api/rooms/{chatId}/live-turn`** takes a form of `file`, one recording, `since`, when the talk began,
+  `language`, and `over` where it was said while the answer sounded, sends it to the receiver's `POST /rooms/{roomId}/live-turns` under the reader's account, and answers
   lines of JSON (`shared/live-talk.ts`): what was heard, the answer's words as they come, each sentence's sound
   from the voice engine's `POST /speech-streams` as soon as the sentence stands, what each stage took, and how the
   turn ended. A turn handed on or failed with no word of its own says one fixed sentence, kept as its answer.
+  With `over`, the pack's short words of agreement go along, and a recording of nothing else is kept as no turn.
 - **`POST /api/rooms/{chatId}/live-cut`** keeps a turn's answer only as far as it was heard, and
   **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's, the supervisor's own answer to a
   turn handed on.
 - **A browser that lets a request go** ends the receiver's answer and the voice's with it.
 - **The button right of the clip** turns the talk on and off (`app/domain/live-talk.ts`). The end of a turn is told
-  by a voice detector on the microphone, after 600 ms of silence; its worklet, model and runtime are served under
-  the console's own `/live-talk/`. While the answer sounds, a voice has to be surer to break in, so the agent's own
-  sound does not.
-- **Speaking over an answer** stops its sound and its request and keeps it as far as the sentences that had begun
-  to sound. After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
+  by a voice detector on the microphone and a judge of the sound: after 300 ms of silence the last eight seconds
+  are judged, a finished turn goes at once and an unfinished one after 2 s of silence, and with no judgement by
+  600 ms of silence it goes then. The detector's worklet, model and runtime are served under the console's own
+  `/live-talk/`.
+- **The agent's own sound** is taken out of the microphone by asking for echo cancellation of all the device plays,
+  and while the answer sounds a voice has to be surer to break in.
+- **Speaking over an answer** holds its sound where it stands. A voice under half a second, or words the receiver
+  keeps as no turn, let it go on; other words stop it and its request and keep it as far as the sentences that had
+  begun to sound. The sound plays in a context apart from the microphone's. After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
 - **The input box's head** says whether it listens, thinks or speaks, turns the talk off, and shows what the last
-  turn took to its first sound: silence, hearing, first sentence, voice, playback and their total. A press on the
+  turn took to its first sound: silence, judging where the end was judged, hearing, first sentence, voice,
+  playback and their total. A press on the
   state goes to the newest words, one on the times to the words they were measured on.
 - **A briefing that comes by itself** while a talk is on plays without a sound, and leaving the room ends the talk.
 

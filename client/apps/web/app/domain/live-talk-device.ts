@@ -1,7 +1,8 @@
-import { LIVE_SILENCE_MS } from "./live-talk";
+import { LIVE_ASK_MS } from "./live-talk";
+import { TurnEnds } from "./live-turn-end";
 
 import type { EarHandlers, TalkPlayer, TalkRoad, TurnEars } from "./live-talk";
-import type { LiveTalkLine } from "#shared/live-talk";
+import type { LiveTalkLine, LiveTurnEnd } from "#shared/live-talk";
 import type { ExactMessageId } from "#shared/types";
 
 // The browser's side of a live talk (docs/web.md, 「Live talk」): the microphone with its voice detector, the player
@@ -14,16 +15,29 @@ const BEGIN_THRESHOLD = 0.5;
 const SPEAKING_THRESHOLD = 0.85;
 const END_THRESHOLD = 0.35;
 
-export async function openTalkDevice(handlers: EarHandlers, assets: string): Promise<{ ears: TurnEars; player: TalkPlayer }> {
-  // Both are asked for before anything is awaited: a phone allows sound and microphone from a press alone.
+/** What the microphone is asked for. */
+export function microphoneAsked(): MediaStreamConstraints {
+  // "all" takes every sound the device plays out of the microphone; a browser that knows no such value reads true.
+  return { audio: { channelCount: 1, echoCancellation: "all" as unknown as boolean, noiseSuppression: true, autoGainControl: true } };
+}
+
+/** Whether the speaker of a recording is done. */
+export type TurnEndJudge = (sound: Blob, signal: AbortSignal) => Promise<boolean>;
+
+export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge): Promise<{ ears: TurnEars; player: TalkPlayer }> {
+  // All are asked for before anything is awaited: a phone allows sound and microphone from a press alone.
   const context = new AudioContext();
-  const asked = navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  // The answer sounds in a context of its own, so that holding it leaves the microphone's running.
+  const sounding = new AudioContext();
+  const asked = navigator.mediaDevices.getUserMedia(microphoneAsked());
   void context.resume();
+  void sounding.resume();
   let stream: MediaStream | null = null;
   const release = (): void => {
     for (const track of stream?.getTracks() ?? []) track.stop();
 
     void context.close();
+    void sounding.close();
   };
 
   try {
@@ -31,8 +45,20 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string): Pro
 
     const { MicVAD, utils } = await import("@ricky0123/vad-web");
     const given = stream;
+    const wav = (sound: Float32Array): Blob => new Blob([utils.encodeWAV(sound, 1, 16_000, 1, 16)], { type: "audio/wav" });
+    const ends = new TurnEnds({
+      judge: (sound, signal) => judge(wav(sound), signal),
+      send: (sound, spoken) => handlers.ended(wav(sound), spoken),
+      now: () => performance.now(),
+      after: (ms, run) => {
+        const timer = setTimeout(run, ms);
+
+        return () => clearTimeout(timer);
+      }
+    });
     let threshold = BEGIN_THRESHOLD;
-    let spokeAt = performance.now();
+    let beganAt = performance.now();
+    let spokeAt = beganAt;
     const vad = await MicVAD.new({
       model: "v5",
       baseAssetPath: assets,
@@ -48,15 +74,21 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string): Pro
       resumeStream: async () => given,
       positiveSpeechThreshold: threshold,
       negativeSpeechThreshold: END_THRESHOLD,
-      redemptionMs: LIVE_SILENCE_MS,
+      redemptionMs: LIVE_ASK_MS,
       preSpeechPadMs: 300,
       minSpeechMs: 250,
       onFrameProcessed: (probabilities) => {
-        if (probabilities.isSpeech >= threshold) spokeAt = performance.now();
+        if (probabilities.isSpeech >= BEGIN_THRESHOLD) spokeAt = performance.now();
+      },
+      onSpeechStart: () => {
+        beganAt = performance.now();
+        ends.spoke();
       },
       onSpeechRealStart: () => handlers.started(),
-      onSpeechEnd: (audio) =>
-        handlers.ended(new Blob([utils.encodeWAV(audio, 1, 16_000, 1, 16)], { type: "audio/wav" }), Math.round(performance.now() - spokeAt))
+      onVADMisfire: () => {
+        if (!ends.misfire()) handlers.dropped();
+      },
+      onSpeechEnd: (audio) => ends.ended(audio, spokeAt, Math.max(0, spokeAt - beganAt))
     });
 
     for (const track of given.getAudioTracks()) track.addEventListener("ended", () => handlers.failed(new Error("the microphone ended")));
@@ -68,10 +100,11 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string): Pro
           vad.setOptions({ positiveSpeechThreshold: threshold });
         },
         close: () => {
+          ends.close();
           void vad.destroy().finally(release);
         }
       },
-      player: talkPlayer(soundOutput(context))
+      player: talkPlayer(soundOutput(sounding))
     };
   } catch (error) {
     release();
@@ -91,6 +124,9 @@ export interface SoundPiece {
 export interface SoundOutput {
   now: () => number;
   latency: () => number;
+  // Stops the clock and every piece on it, and starts them again from there.
+  suspend: () => void;
+  resume: () => void;
   piece: (samples: Float32Array<ArrayBuffer>) => SoundPiece;
 }
 
@@ -98,6 +134,8 @@ export function soundOutput(context: AudioContext): SoundOutput {
   return {
     now: () => context.currentTime,
     latency: () => context.outputLatency ?? 0,
+    suspend: () => void context.suspend(),
+    resume: () => void context.resume(),
     piece(samples) {
       const buffer = context.createBuffer(1, samples.length, SOUND_RATE);
       const source = context.createBufferSource();
@@ -121,7 +159,7 @@ export function soundOutput(context: AudioContext): SoundOutput {
   };
 }
 
-/** The answer's pieces played one after another; the context is the ears', which closes it. */
+/** The answer's pieces played one after another; whoever made the context closes it. */
 export function talkPlayer(output: SoundOutput): TalkPlayer {
   const playing = new Set<SoundPiece>();
   let sentences: { index: number; text: string; at: number }[] = [];
@@ -143,6 +181,7 @@ export function talkPlayer(output: SoundOutput): TalkPlayer {
     sentences = [];
     next = 0;
     quiet();
+    output.resume();
 
     return heard;
   };
@@ -170,6 +209,8 @@ export function talkPlayer(output: SoundOutput): TalkPlayer {
 
       if (playing.size === 0) sentences = [];
     },
+    hush: () => output.suspend(),
+    resume: () => output.resume(),
     stop,
     close: () => void stop()
   };
@@ -194,16 +235,24 @@ export async function* linesOf(body: ReadableStream<Uint8Array>): AsyncGenerator
   }
 }
 
-export function talkRoad(chatId: number): TalkRoad {
+export function talkRoad(chatId: number): TalkRoad & { turnEnd: TurnEndJudge } {
   const ask = (path: string, body: FormData | Record<string, string>, signal: AbortSignal) =>
     $fetch<ReadableStream<Uint8Array>>(`/api/rooms/${chatId}/${path}`, { method: "POST", body, signal, responseType: "stream" });
 
   return {
-    async turn(recording, since, signal) {
+    async turnEnd(sound, signal) {
+      const form = new FormData();
+
+      form.set("file", sound, "turn.wav");
+
+      return (await $fetch<LiveTurnEnd>("/api/live-turn-ends", { method: "POST", body: form, signal })).ended;
+    },
+    async turn(recording, since, over, signal) {
       const form = new FormData();
 
       form.set("file", recording, "turn.wav");
       form.set("since", String(Math.trunc(since)));
+      if (over) form.set("over", "1");
 
       return linesOf(await ask("live-turn", form, signal));
     },

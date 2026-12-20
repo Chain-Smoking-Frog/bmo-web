@@ -6,8 +6,16 @@ import type { ExactMessageId } from "#shared/types";
 
 export type LiveState = "off" | "listening" | "thinking" | "speaking";
 
-/** How long a pause stands before what was said is taken as whole. */
+/** How long a pause stands before the judge is asked whether what was said is whole. */
+export const LIVE_ASK_MS = 300;
+/** How long a pause stands before what was said is taken as whole where no judgement came. */
 export const LIVE_SILENCE_MS = 600;
+/** The longest a pause stands where the judge finds what was said unfinished. */
+export const LIVE_PATIENCE_MS = 2_000;
+// The judge hears the last eight seconds, at the detector's 16 kHz.
+export const LIVE_JUDGE_SAMPLES = 8 * 16_000;
+// A voice over the answer shorter than this is let pass.
+const LIVE_PASSING_MS = 500;
 
 // The receiver reads the lines of a talk from the moment it began by its own clock, which the browser's may run ahead of.
 export const SINCE_MARGIN_MS = 60_000;
@@ -19,16 +27,26 @@ export interface TurnEars {
   close: () => void;
 }
 
+/** What a finished turn held: the pause behind it, the speech in it, and what judging its end took. */
+export interface SpokenTurn {
+  silentMs: number;
+  speechMs: number;
+  judgeMs: number | null;
+}
+
 export interface EarHandlers {
   // A voice that is surely speech has begun.
   started: () => void;
-  // The turn is over: what was said, and how long ago its last sound of speech was.
-  ended: (recording: Blob, silentMs: number) => void;
+  // The turn is over.
+  ended: (recording: Blob, spoken: SpokenTurn) => void;
+  // What sounded like a voice was none, and nothing said before it is held.
+  dropped: () => void;
   failed: (error: unknown) => void;
 }
 
 export interface TalkRoad {
-  turn: (recording: Blob, since: number, signal: AbortSignal) => Promise<AsyncIterable<LiveTalkLine>>;
+  // `over` where it was said while the agent's answer sounded.
+  turn: (recording: Blob, since: number, over: boolean, signal: AbortSignal) => Promise<AsyncIterable<LiveTalkLine>>;
   // A message of the room said aloud; null where it is another agent's.
   speech: (messageId: ExactMessageId, signal: AbortSignal) => Promise<AsyncIterable<LiveTalkLine> | null>;
   cut: (messageId: ExactMessageId, text: string) => Promise<ExactMessageId | null>;
@@ -38,6 +56,9 @@ export interface TalkPlayer {
   // A piece of a sentence's sound, played after what stands before it; answers how long until it is heard.
   play: (sentence: number, text: string, sound: Uint8Array) => number;
   drained: () => Promise<void>;
+  // Holds all sound where it stands, and lets it go on from there.
+  hush: () => void;
+  resume: () => void;
   // Stops all sound; answers the sentences that had begun to be heard, a half-heard one among them.
   stop: () => string[];
   close: () => void;
@@ -65,6 +86,8 @@ export interface TalkDeps {
 /** What one turn took, from the end of speech to the first sound, part by part. */
 export interface LiveTimes {
   silenceMs: number;
+  // The part of the silence taken to judge the turn over; none where nothing judged it.
+  judgeMs: number | null;
   hearMs: number;
   sentenceMs: number;
   voiceMs: number;
@@ -116,6 +139,10 @@ export class LiveTalk {
   private awaited: Awaited | null = null;
   // The person is speaking, over which nothing is read aloud.
   private voicing = false;
+  // The voice now heard began while the answer sounded.
+  private over = false;
+  // Turns said over an answer and not yet heard, which leave it standing until they are.
+  private readonly aside = new Set<Turn>();
   private said: SaidMessage[] = [];
   private readonly answered = new Set<ExactMessageId>();
   private cutting: Promise<unknown> = Promise.resolve();
@@ -138,14 +165,35 @@ export class LiveTalk {
           if (run !== this.run) return;
 
           this.voicing = true;
-          this.breakIn();
-          this.move("listening");
+
+          if (this.state === "speaking") {
+            this.over = true;
+            this.player?.hush();
+            // Nothing sounds, so a voice need be no surer than any other.
+            this.ears?.speaking(false);
+          } else {
+            this.overtake();
+            this.breakIn();
+            this.move("listening");
+          }
         },
-        ended: (recording, silentMs) => {
+        ended: (recording, spoken) => {
+          if (run !== this.run) return;
+
+          const over = this.over;
+
+          this.voicing = false;
+          this.over = false;
+
+          if (over && spoken.speechMs < LIVE_PASSING_MS) this.letOn();
+          else void this.take(recording, spoken, over);
+        },
+        dropped: () => {
           if (run !== this.run) return;
 
           this.voicing = false;
-          void this.take(recording, silentMs);
+          this.over = false;
+          this.letOn();
         },
         failed: (error) => {
           if (run !== this.run) return;
@@ -173,11 +221,13 @@ export class LiveTalk {
   }
 
   stop(): void {
+    this.overtake();
     this.breakIn();
     this.run++;
     this.opening = false;
     this.awaited = null;
     this.voicing = false;
+    this.over = false;
     this.answered.clear();
     this.ears?.close();
     this.player?.close();
@@ -200,6 +250,22 @@ export class LiveTalk {
     this.deps.changed(state);
   }
 
+  // The answer held for a voice goes on, unless a voice or words not yet heard still stand over it.
+  private letOn(): void {
+    if (this.voicing || this.aside.size > 0) return;
+
+    this.player?.resume();
+    this.ears?.speaking(this.state === "speaking");
+    void this.readAwaited();
+  }
+
+  // Newer words make those not yet heard an earlier turn's, let go once they are kept.
+  private overtake(): void {
+    for (const turn of this.aside) turn.superseded = true;
+
+    this.aside.clear();
+  }
+
   // The person speaks over the agent: the sound stops, and the answer under way keeps what was heard of it.
   private breakIn(): void {
     const turn = this.turn;
@@ -207,6 +273,7 @@ export class LiveTalk {
     if (turn === null) return;
 
     this.turn = null;
+    this.over = false;
     turn.superseded = true;
 
     const heard = this.player?.stop() ?? [];
@@ -249,8 +316,11 @@ export class LiveTalk {
       .catch((error: unknown) => this.deps.failed("answer", error));
   }
 
-  private async take(recording: Blob, silentMs: number): Promise<void> {
-    this.breakIn();
+  private async take(recording: Blob, { silentMs, judgeMs }: SpokenTurn, over: boolean): Promise<void> {
+    if (!over) {
+      this.overtake();
+      this.breakIn();
+    }
 
     const turn = newTurn(false);
     const run = this.run;
@@ -260,13 +330,22 @@ export class LiveTalk {
     let sounded = false;
     let ended = false;
 
-    this.turn = turn;
-    this.move("thinking");
+    // What goes before this turn: the cuts and the words still to be kept.
+    const before = this.cutting;
+
+    if (over) {
+      // It breaks into nothing until it is heard as words of its own, and whatever comes after it waits for that.
+      this.aside.add(turn);
+      this.cutting = Promise.all([before, turn.kept.promise]);
+    } else {
+      this.turn = turn;
+      this.move("thinking");
+    }
 
     try {
-      await this.cutting;
+      await before;
 
-      const lines = await this.deps.road.turn(recording, this.since, turn.abort.signal);
+      const lines = await this.deps.road.turn(recording, this.since, over, turn.abort.signal);
 
       for await (const line of lines) {
         if (line.type === "heard") {
@@ -278,6 +357,19 @@ export class LiveTalk {
             turn.kept.resolve();
 
             return;
+          }
+
+          if (this.aside.delete(turn)) {
+            if (line.messageId === null) {
+              turn.kept.resolve();
+              this.letOn();
+
+              return;
+            }
+
+            this.breakIn();
+            this.turn = turn;
+            this.move("thinking");
           }
         }
 
@@ -302,6 +394,7 @@ export class LiveTalk {
             this.move("speaking");
             this.deps.timed({
               silenceMs: silentMs,
+              judgeMs,
               hearMs,
               ...server,
               playMs: Math.max(0, totalMs - silentMs - hearMs - server.sentenceMs - server.voiceMs),
@@ -331,6 +424,13 @@ export class LiveTalk {
 
     turn.kept.resolve();
 
+    // Never heard: the answer it was said over goes on.
+    if (this.aside.delete(turn)) {
+      this.letOn();
+
+      return;
+    }
+
     if (turn.superseded || run !== this.run) return;
 
     if (turn.handed) this.expect(turn);
@@ -352,7 +452,7 @@ export class LiveTalk {
   private async readAwaited(): Promise<void> {
     const awaited = this.awaited;
 
-    if (awaited === null || this.turn !== null || this.voicing || this.state === "off") return;
+    if (awaited === null || this.turn !== null || this.voicing || this.aside.size > 0 || this.state === "off") return;
 
     const handed = this.said.find((one) => one.messageId === awaited.after);
 

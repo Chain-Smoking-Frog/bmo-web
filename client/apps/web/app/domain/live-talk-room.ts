@@ -24,9 +24,10 @@ export function useLiveTalk(chatId: number, t: Translate) {
     voice: () => t("room.error.live_voice_failed")
   };
 
+  const road = talkRoad(chatId);
   const talk = new LiveTalk({
-    open: (handlers) => openTalkDevice(handlers, appUrl("/live-talk/")),
-    road: talkRoad(chatId),
+    open: (handlers) => openTalkDevice(handlers, appUrl("/live-talk/"), road.turnEnd),
+    road,
     now: Date.now,
     changed: (next) => {
       state.value = next;

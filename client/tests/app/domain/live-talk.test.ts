@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { LiveTalk, SINCE_MARGIN_MS } from "../../../apps/web/app/domain/live-talk";
-import { linesOf, talkPlayer } from "../../../apps/web/app/domain/live-talk-device";
+import { linesOf, microphoneAsked, talkPlayer } from "../../../apps/web/app/domain/live-talk-device";
 
 import type { EarHandlers, LiveState, LiveTimes, TalkFailure, TalkRoad } from "../../../apps/web/app/domain/live-talk";
 import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
@@ -51,7 +51,9 @@ function talk() {
   const failures: TalkFailure[] = [];
   const thresholds: boolean[] = [];
   const cuts: [string, string][] = [];
-  const turns: { since: number; signal: AbortSignal; feed: ReturnType<typeof channel> }[] = [];
+  const turns: { since: number; over: boolean; signal: AbortSignal; feed: ReturnType<typeof channel> }[] = [];
+  // Whether the player's sound is held.
+  let held = false;
   const speeches: { messageId: string; signal: AbortSignal; feed: ReturnType<typeof channel> }[] = [];
   const others = new Set<string>();
   const played: string[] = [];
@@ -60,10 +62,10 @@ function talk() {
   let playing = false;
 
   const road: TalkRoad = {
-    async turn(_recording, since, signal) {
+    async turn(_recording, since, over, signal) {
       const feed = channel();
 
-      turns.push({ since, signal, feed });
+      turns.push({ since, over, signal, feed });
 
       return feed.lines();
     },
@@ -98,7 +100,10 @@ function talk() {
           drained: async () => {
             if (playing) await new Promise<void>((done) => (drain = done));
           },
+          hush: () => void (held = true),
+          resume: () => void (held = false),
           stop: () => {
+            held = false;
             playing = false;
             drain?.();
 
@@ -126,8 +131,10 @@ function talk() {
     speeches,
     others,
     closed,
+    held: () => held,
     started: () => ears.started(),
-    spoke: (silentMs = 600) => ears.ended(new Blob(), silentMs),
+    spoke: (silentMs = 600, speechMs = 900, judgeMs: number | null = null) => ears.ended(new Blob(), { silentMs, speechMs, judgeMs }),
+    dropped: () => ears.dropped(),
     pass: (ms: number) => (clock += ms),
     async drained() {
       playing = false;
@@ -182,7 +189,7 @@ describe("a live talk's turn", () => {
     const t = talk();
 
     await t.one.start();
-    t.spoke(610);
+    t.spoke(610, 900, 80);
     await settle();
     t.pass(150);
     await t.send(heard("10"));
@@ -193,7 +200,7 @@ describe("a live talk's turn", () => {
 
     const [times] = t.times;
 
-    expect(times).toEqual({ silenceMs: 610, hearMs: 150, sentenceMs: 300, voiceMs: 400, playMs: 150, totalMs: 1610, messageId: "10" });
+    expect(times).toEqual({ silenceMs: 610, judgeMs: 80, hearMs: 150, sentenceMs: 300, voiceMs: 400, playMs: 150, totalMs: 1610, messageId: "10" });
     expect(times!.silenceMs + times!.hearMs + times!.sentenceMs + times!.voiceMs + times!.playMs).toBe(times!.totalMs);
   });
 
@@ -218,22 +225,106 @@ describe("a live talk's turn", () => {
   });
 });
 
+// A voice over the sounding answer, said to its end.
+async function over(t: ReturnType<typeof talk>, speechMs = 900) {
+  t.started();
+  t.spoke(600, speechMs);
+  await settle();
+}
+
 describe("speaking over the agent", () => {
-  test("stops the sound and the request, keeps what was heard, and sends the next turn after it", async () => {
+  test("holds the sound, and words of their own stop it, keep what was heard and take its place", async () => {
     const t = talk();
 
     await sounding(t);
     t.started();
     await settle();
-
-    expect(t.turns[0]!.signal.aborted).toBe(true);
-    expect(t.cuts).toEqual([["10", "First one."]]);
-    expect(t.one.state).toBe("listening");
+    expect(t.held()).toBe(true);
+    expect(t.thresholds.at(-1)).toBe(false);
+    expect(t.one.state).toBe("speaking");
+    expect(t.turns[0]!.signal.aborted).toBe(false);
 
     t.spoke();
     await settle();
-    expect(t.turns).toHaveLength(2);
+    expect(t.turns[1]!.over).toBe(true);
+    expect(t.cuts).toEqual([]);
+
+    await t.send(heard("20"));
+    expect(t.turns[0]!.signal.aborted).toBe(true);
+    expect(t.cuts).toEqual([["10", "First one."]]);
+    expect(t.held()).toBe(false);
     expect(t.one.state).toBe("thinking");
+
+    await t.send({ type: "sentence", index: 0, text: "Second one." });
+    await t.send(sound(0));
+    expect(t.one.state).toBe("speaking");
+  });
+
+  test("a sound too short to be words, or none at all, lets the answer go on with nothing sent", async () => {
+    const t = talk();
+
+    await sounding(t);
+    await over(t, 300);
+    expect(t.held()).toBe(false);
+    expect(t.thresholds.at(-1)).toBe(true);
+
+    t.started();
+    t.dropped();
+    expect(t.held()).toBe(false);
+    expect(t.turns).toHaveLength(1);
+    expect(t.one.state).toBe("speaking");
+  });
+
+  test("words that take no turn let the answer go on uncut", async () => {
+    const t = talk();
+
+    await sounding(t);
+    await over(t);
+    await t.send(heard(null));
+    await t.send(ended(null));
+    await t.send(null);
+
+    expect(t.held()).toBe(false);
+    expect(t.cuts).toEqual([]);
+    expect(t.turns[0]!.signal.aborted).toBe(false);
+    expect(t.one.state).toBe("speaking");
+
+    await t.send(ended("11"), t.turns[0]!.feed);
+    await t.send(null, t.turns[0]!.feed);
+    await t.drained();
+    expect(t.one.state).toBe("listening");
+  });
+
+  test("a second voice before the first is heard waits for it, and the answer stays held until then", async () => {
+    const t = talk();
+
+    await sounding(t);
+    await over(t);
+    await over(t);
+    expect(t.turns).toHaveLength(2);
+
+    await t.send(heard(null));
+    expect(t.turns).toHaveLength(3);
+    expect(t.held()).toBe(true);
+
+    await t.send(heard(null));
+    expect(t.held()).toBe(false);
+    expect(t.cuts).toEqual([]);
+  });
+
+  test("words not heard before the next turn begins are let go once they are kept", async () => {
+    const t = talk();
+
+    await sounding(t);
+    await over(t);
+    await t.send(ended("11"), t.turns[0]!.feed);
+    await t.send(null, t.turns[0]!.feed);
+    await t.drained();
+    t.started();
+    await t.send(heard("20"), t.turns[1]!.feed);
+
+    expect(t.turns[1]!.signal.aborted).toBe(true);
+    expect(t.cuts).toEqual([["20", ""]]);
   });
 
   test("before the words are kept lets them be kept, then removes their answer before the next turn goes", async () => {
@@ -348,12 +439,12 @@ describe("a turn handed to the agent's own round", () => {
     await settle();
     await t.send({ type: "sentence", index: 0, text: "Found it." }, t.speeches[0]!.feed);
     await t.send(sound(0), t.speeches[0]!.feed);
-    t.started();
-    await settle();
+    await over(t);
+    await t.send(heard("20"));
 
     expect(t.speeches[0]!.signal.aborted).toBe(true);
     expect(t.cuts).toEqual([]);
-    expect(t.one.state).toBe("listening");
+    expect(t.one.state).toBe("thinking");
   });
 
   test("by a failed turn is not the sentence that turn said, and is read once", async () => {
@@ -431,9 +522,12 @@ test("the player plays pieces one after another and answers the sentences that h
   const stopped: number[] = [];
   let now = 0;
   let made = 0;
+  const clock: string[] = [];
   const player = talkPlayer({
     now: () => now,
     latency: () => 0,
+    suspend: () => clock.push("suspend"),
+    resume: () => clock.push("resume"),
     piece: (samples) => {
       const number = made++;
 
@@ -446,8 +540,15 @@ test("the player plays pieces one after another and answers the sentences that h
   expect(player.play(1, "Two.", second())).toBe(1_000);
   expect(player.play(2, "Three.", second())).toBe(2_000);
   now = 1.5;
+  player.hush();
 
   expect(player.stop()).toEqual(["One.", "Two."]);
+  // Stopping leaves no held clock behind for the next answer.
+  expect(clock).toEqual(["suspend", "resume"]);
   expect(stopped).toEqual([0, 1, 2]);
   await player.drained();
+});
+
+test("the microphone is asked to take every sound the device plays out of it", () => {
+  expect(microphoneAsked().audio).toMatchObject({ echoCancellation: "all" });
 });
