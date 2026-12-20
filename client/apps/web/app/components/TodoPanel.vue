@@ -384,7 +384,7 @@
 
   <!-- One row's detail, over the list rather than inside it. Every panel holds one, so what is
        typed into it lives as long as the panel does; only the panel a person is reading draws it. -->
-  <TodoItemDetail ref="detail" :shows="showsDetail" :item="readingItem" :panel="shared" @close="dismiss" @log="(item) => void openJobLog(item)" @job-log="openItemJobLog" />
+  <TodoItemDetail ref="detail" :shows="showsDetail" :item="readingItem" :panel="shared" @close="dismiss" @chat="leaveForChat" @log="(item) => void openJobLog(item)" @job-log="openItemJobLog" />
 
 </template>
 
@@ -991,6 +991,12 @@ function dismiss(): void {
   if (opened.value !== null) {
     toggle(opened.value);
   }
+}
+
+// A question taken to the owner's room leaves the dialog and, on a phone, the drawer the panel stands in.
+function leaveForChat(): void {
+  dismiss();
+  emit("close");
 }
 
 function itemOf(id: number): TodoItem | undefined {

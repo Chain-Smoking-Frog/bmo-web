@@ -83,10 +83,6 @@
         {{ card.recommendation }}
       </p>
 
-      <!-- The talk over this question with the job that asked it, between what the question says and what answers
-           it, so the choices stand right under the talk once it has made the question clear. -->
-      <QuestionTalk v-if="talksOpen.includes(card.id)" :question="card.id" :todo-id="card.todoId" class="mt-2" />
-
       <!-- Pressing an option chooses it; it does not send it. A job is standing still behind
            this question and what goes out cannot be taken back — the bot writes the row once and
            refuses a second answer — so a press that lands wrong would be unrecoverable. Choosing
@@ -110,20 +106,19 @@
           <span>{{ option.number }}. <span v-if="option.recommended" class="whitespace-nowrap">{{ $t("question.label.recommended") }}</span> {{ option.text }}</span>
         </UButton>
 
-        <!-- The talk over the question, opened and closed, right under the choices it is about and drawn as one
-             of them, since asking what they mean is the other thing he does with them. It is an action and no
-             answer: it carries an icon in place of a number, never takes the recommended mark, and chooses
-             nothing. -->
+        <!-- Talking the question over is done with the supervisor in the owner's room, so this press leaves the window.
+             It is an action and no answer: it carries an icon in place of a number, never takes the recommended
+             mark, and chooses nothing. -->
         <UButton
           size="xs"
           color="neutral"
-          :variant="talksOpen.includes(card.id) ? 'soft' : 'subtle'"
-          :icon="talksOpen.includes(card.id) ? 'i-material-symbols-forum' : 'i-material-symbols-forum-outline'"
+          variant="subtle"
+          icon="i-material-symbols-forum-outline"
           :label="$t('question.action.discuss')"
           class="justify-start text-start"
-          :aria-pressed="talksOpen.includes(card.id)"
-          :aria-expanded="talksOpen.includes(card.id)"
-          @click="toggleTalk(card)"
+          :loading="chatting === card.id"
+          :disabled="answering === card.id"
+          @click="chat(card)"
         />
       </div>
 
@@ -177,7 +172,7 @@
 import { ANSWER_LIMIT } from "#shared/config";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useIsland } from "bmo-ui/app/domain/island";
-import { questionReply, questionSendLabel, questionSentText, useOpenQuestions, useOpenTalks } from "~/domain/questions";
+import { questionReply, questionSendLabel, questionSentText, useOpenQuestions, useQuestionChat } from "~/domain/questions";
 
 import type { QuestionCard } from "~/domain/questions";
 
@@ -196,7 +191,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), { only: null, listed: false });
 
 // Whether an answer that came too late stands to be read, so what holds this place keeps it standing for it.
-const emit = defineEmits<{ failure: [held: boolean] }>();
+const emit = defineEmits<{ failure: [held: boolean]; chat: [] }>();
 
 const { open, reload, answered } = useOpenQuestions(t);
 const island = useIsland(t);
@@ -210,15 +205,28 @@ const picked = ref<Record<number, number>>({});
 const words = ref<Record<number, string>>({});
 const answering = ref<number | null>(null);
 const pausing = ref<number | null>(null);
+const chatting = ref<number | null>(null);
 const questionFailure = ref<string | null>(null);
 
 watch(questionFailure, (failure) => emit("failure", failure !== null));
 
-// Which questions have their talk open, for the whole tab, so a talk stays open wherever its question stands.
-const talksOpen = useOpenTalks();
+const openChat = useQuestionChat(t);
 
-function toggleTalk(card: QuestionCard): void {
-  talksOpen.value = talksOpen.value.includes(card.id) ? talksOpen.value.filter((id) => id !== card.id) : [...talksOpen.value, card.id];
+// Talking the question over moves to the owner's room; a stop that fails keeps the owner here with the failure said.
+async function chat(card: QuestionCard): Promise<void> {
+  chatting.value = card.id;
+
+  try {
+    if (await openChat(card)) {
+      questionFailure.value = null;
+      emit("chat");
+    }
+  } catch (error) {
+    questionFailure.value = failureText(error, t("question.error.pause_failed"));
+  } finally {
+    chatting.value = null;
+    await reload();
+  }
 }
 
 // Pressing an option sets it and sends nothing. Pressing the one already set takes it back, so

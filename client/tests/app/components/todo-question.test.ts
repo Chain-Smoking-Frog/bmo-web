@@ -9,6 +9,7 @@ const row = await read("app/components/TodoRow.vue");
 const badge = await read("app/components/TodoQuestionBadge.vue");
 const item = await read("app/components/TodoItemDetail.vue");
 const ask = await read("app/components/QuestionAsk.vue");
+const panel = await read("app/components/TodoPanel.vue");
 const room = await read("app/pages/rooms/[chatId].vue");
 const window = await read("app/components/QuestionWindow.vue");
 
@@ -24,7 +25,7 @@ describe("a job standing on a question", () => {
   });
 
   test("stands the one answering card inside the item, not a quiet line", () => {
-    expect(item).toContain('<QuestionAsk :only="openedItem.id" />');
+    expect(item).toContain('<QuestionAsk :only="openedItem.id"');
     expect(item).toContain("settledQuestionsOf");
     // The settled ones are read from bmo-job for the item, apart from the open ones the card stands.
     expect(item).toContain("`/api/todos/${id}/questions`");
@@ -40,11 +41,20 @@ describe("a job standing on a question", () => {
     expect(window).toContain("<QuestionAsk listed");
   });
 
-  // Each question is talked over with the job that asked it, inside its own card (docs/web.md, 「Talking a question
-  // over」).
-  test("open the talk over a question inside its card", () => {
-    expect(ask).toContain("<QuestionTalk");
-    expect(ask).toContain('$t(\'question.action.discuss\')');
+  // Talking a question over moves to the owner's room instead of opening inside its card (docs/web.md, 「Talking a
+  // question over」).
+  test("take the talk over a question to the owner's room, with no talk inside its card", () => {
+    expect(ask).not.toContain("<QuestionTalk");
+    expect(ask).toContain("$t('question.action.discuss')");
+    expect(ask).toContain('@click="chat(card)"');
+    expect(ask).toContain("useQuestionChat(t)");
+    expect(ask).toContain('emit("chat")');
+  });
+
+  test("close the item's dialog and the drawer once a question is taken to the room", () => {
+    expect(item).toContain(`<QuestionAsk :only="openedItem.id" @chat="emit('chat')" />`);
+    expect(panel).toContain('@chat="leaveForChat"');
+    expect(panel).toMatch(/function leaveForChat\(\): void \{\s+dismiss\(\);\s+emit\("close"\);/);
   });
 
   test("answers through the card the questions window answers through, by the one route", () => {

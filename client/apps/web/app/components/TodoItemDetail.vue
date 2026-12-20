@@ -394,7 +394,7 @@
                        questions window stands, so there is one card to answer with. The chip that asks for it brings it
                        into view. -->
                   <div v-if="waitingQuestions.length > 0" ref="questionPlace" :class="twoColumns ? 'scroll-mt-3' : 'scroll-mt-13'" data-item-question>
-                    <QuestionAsk :only="openedItem.id" />
+                    <QuestionAsk :only="openedItem.id" @chat="emit('chat')" />
                   </div>
 
                   <!-- The merge on both sides: the item this one's work went to, and the items whose
@@ -1147,6 +1147,8 @@ const { agentLook } = useChoiceLooks();
 const island = useIsland(t);
 const emit = defineEmits<{
   close: [];
+  // A question of the item was taken to the owner's room to be talked over, which the panel closes the dialog for.
+  chat: [];
   // The job log of the running item, which the panel opens.
   log: [item: TodoItem];
   // The log of one job that carried the item, or of one of its stages, whatever state the item stands in, which

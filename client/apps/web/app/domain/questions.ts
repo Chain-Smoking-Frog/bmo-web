@@ -1,5 +1,6 @@
 import { POLL_INTERVAL_MS, questionAnswerText } from "#shared/config";
 import { roomRoute } from "#shared/paths";
+import { useComposerCall, useDraftSeed } from "./drafts";
 import { useLiveRefresh } from "./events";
 import { sameKept } from "./same-kept";
 import { elapsedText, toUnixSeconds } from "bmo-ui/app/domain/time";
@@ -274,6 +275,44 @@ export function useOpenQuestions(t: Translate): OpenQuestions {
 // bar's open button unfolds it from wherever the reader stands.
 export function useQuestionsUnfolded(): Ref<boolean> {
   return useState<boolean>("questions-window-unfolded", () => true);
+}
+
+// Whether the questions window stays folded the next time it is set up, for the whole tab: a press that sends the owner
+// to the room to talk a question over folds it, and the room that opens would otherwise unfold it again.
+export function useQuestionsStayFolded(): Ref<boolean> {
+  return useState<boolean>("questions-window-stay-folded", () => false);
+}
+
+// Talking a question over is done in the owner's own room: the question's number goes at the head of the box, the
+// clock stops since a plain line there does not stop it, and the window folds. False where there is no room yet.
+export function useQuestionChat(t: Translate): (card: QuestionCard) => Promise<boolean> {
+  const { ownerRoom } = useOpenQuestions(t);
+  const seed = useDraftSeed("room");
+  const composerCall = useComposerCall();
+  const unfolded = useQuestionsUnfolded();
+  const stayFolded = useQuestionsStayFolded();
+  const route = useRoute();
+
+  return async (card) => {
+    const chatId = ownerRoom.value;
+
+    if (chatId === null) return false;
+
+    if (card.timed && !card.paused) {
+      await $fetch("/api/question-pause", { method: "POST", body: { id: card.id, paused: true } });
+    }
+
+    seed(chatId, `${t("side.message.reply_question", { id: card.id })} `);
+    composerCall.value = chatId;
+    unfolded.value = false;
+    stayFolded.value = true;
+
+    const room = roomRoute(chatId);
+
+    if (route.path !== room) await navigateTo(room);
+
+    return true;
+  };
 }
 
 // One reading, however many are asking for it. A read already on its way is joined rather than

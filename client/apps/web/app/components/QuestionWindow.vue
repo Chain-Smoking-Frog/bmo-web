@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { useOpenQuestions, useQuestionsUnfolded } from "~/domain/questions";
+import { useOpenQuestions, useQuestionsStayFolded, useQuestionsUnfolded } from "~/domain/questions";
 
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
 
@@ -56,7 +56,12 @@ const held = ref(false);
 // with questions waiting stands it unfolded.
 const unfolded = useQuestionsUnfolded();
 
-unfolded.value = true;
+// Set by the press that sent the owner to the room to talk a question over: this once, the window stands folded.
+const stayFolded = useQuestionsStayFolded();
+let keepFolded = stayFolded.value;
+
+stayFolded.value = false;
+if (!keepFolded) unfolded.value = true;
 
 // A question that was not there before unfolds the window again: a job has just stopped on the other side, and a
 // folded pill is easy to pass by. The questions it already held change nothing of how the reader left it.
@@ -65,7 +70,9 @@ const known = new Set<number>();
 watch(
   () => open.value.map((card) => card.id),
   (ids) => {
-    if (ids.some((id) => !known.has(id))) unfolded.value = true;
+    if (!keepFolded && ids.some((id) => !known.has(id))) unfolded.value = true;
+
+    keepFolded = false;
 
     known.clear();
     ids.forEach((id) => known.add(id));

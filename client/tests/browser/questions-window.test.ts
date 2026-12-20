@@ -34,8 +34,6 @@ const TEST_MS = 120_000;
 const SCHEMES = ["light", "dark"] as const;
 const DISCUSS = wording("question.action.discuss");
 const ANSWER = wording("question.action.answer");
-const TALK = wording("question.label.talk");
-const WRITING = wording("question.status.talk_writing");
 const SETTLED_ELSEWHERE = wording("question.error.settled_elsewhere", { answer: "Keep the index in the service's own table" });
 
 let browser: Browser | null = null;
@@ -269,7 +267,7 @@ function stood(talk: Partial<QuestionTalk> = {}): Stand {
 
 describe.skipIf(!origin || !touchReady())("the questions window on a desk", () => {
   for (const scheme of SCHEMES) {
-    test(`stands one question out of the foot, moves, folds and talks, ${scheme}`, async () => {
+    test(`stands one question out of the foot, moves, folds and takes the talk to the room, ${scheme}`, async () => {
       const stand = stood();
 
       stand.questions = [asked(1, 41)];
@@ -333,27 +331,23 @@ describe.skipIf(!origin || !touchReady())("the questions window on a desk", () =
         await page.locator(WINDOW).waitFor({ timeout: 10_000 });
         expect(await rectOf(page, WINDOW)).toEqual(placed);
 
-        // The talk: its messages, the job writing its answer, and an answer chosen from within it.
-        stand.talks.set(1, {
-          open: true,
-          heardThrough: 103,
-          messages: [
-            { id: 101, byAsker: false, name: "questions-window", text: "What does the shared cache change for the readers?", at: Date.now() - 90_000 },
-            { id: 102, byAsker: true, name: "agent-a", text: "Every reader would wait on the cache's own refresh instead of the table, which can lag by a minute.", at: Date.now() - 60_000 },
-            { id: 103, byAsker: false, name: "questions-window", text: "And if the table stays, what does it cost?", at: Date.now() - 10_000 }
-          ]
-        });
+        // Talking it over: the button stops the clock, folds the window into its pill and leaves the room's box
+        // focused with the question's line at its head.
         await page.getByRole("button", { name: DISCUSS }).click();
-        await page.getByText(WRITING).waitFor({ timeout: 10_000 });
-        await page.getByText(WRITING).scrollIntoViewIfNeeded();
-        await shoot(page, name("talk-writing"));
+        await page.locator(WINDOW).waitFor({ state: "detached", timeout: 10_000 });
+        expect(stand.sent.some((sent) => sent.path === "question-pause" && sent.body.id === 1 && sent.body.paused === true)).toBe(true);
 
-        const talkBox = page.locator(`${WINDOW} [role=group][aria-label="${TALK}"] textarea`);
+        const box = page.locator("[data-screen-foot] textarea").first();
 
-        await talkBox.fill("Thanks, that is clear.");
-        await talkBox.press("Enter");
-        await page.waitForTimeout(500);
-        expect(stand.sent.some((sent) => sent.path === "question-talk" && sent.body.say === "Thanks, that is clear.")).toBe(true);
+        const line = wording("side.message.reply_question", { id: 1 });
+
+        await page.waitForFunction((head) => (document.querySelector("[data-screen-foot] textarea") as HTMLTextAreaElement | null)?.value.startsWith(head), line, { timeout: 10_000 });
+        expect((await box.inputValue()).startsWith(line)).toBe(true);
+        expect(await box.evaluate((element) => element === document.activeElement)).toBe(true);
+        await shoot(page, name("talk-folded"));
+
+        await page.locator("button.shadow-lg").last().click();
+        await page.locator(WINDOW).waitFor({ timeout: 10_000 });
 
         await page.getByRole("button", { name: /^1\. / }).click();
         // The choice made, the unpick button stands beside the send button, which keeps its place at the card's right edge.
@@ -437,8 +431,7 @@ describe.skipIf(!origin || !touchReady())("the questions sheet on a phone", () =
         await expectCardOrder(page, 41);
         await shoot(page, name("tall"));
 
-        // The talk open, and a keyboard over the page's foot while a word is written to the job.
-        await page.getByRole("button", { name: DISCUSS }).first().click();
+        // A keyboard over the page's foot while a word is written to the job.
         await page.locator(`${sheet} textarea`).first().waitFor({ timeout: 10_000 });
         await page.locator(`${sheet} textarea`).nth(0).focus();
         await page.setViewportSize({ width: PHONE.width, height: PHONE.height - KEYBOARD_PX });
