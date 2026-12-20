@@ -3240,7 +3240,7 @@ agents:
     switch_on: "{name} 켜기"
     vitals: 에이전트 지표
   error:
-    peak_days_refused: "요일을 확인하세요. 공급사의 피크시간 수가 한도에 이르면 더 추가할 수 없습니다."
+    peak_days_refused: "요일을 확인하세요. 공급자의 피크시간 수가 한도에 이르면 더 추가할 수 없습니다."
     peak_time_refused: "시각을 확인하세요."
     peak_timezone_refused: "기준 시간대를 다시 고르세요."
     provider_name_taken: "같은 이름의 공급자가 이미 있습니다."

@@ -126,7 +126,13 @@ describe.skipIf(!origin)("a provider's peak hours", () => {
         await row.getByText(time("usage.label.weekday_mon", "16:00", "19:00"), { exact: true }).waitFor({ timeout: 10_000 });
 
         await press(row.locator("[data-peak-delete]"));
-        await press(page.getByRole("button", { name: wording("common.action.delete"), exact: true }));
+        // Asked in the window's own row; Back takes the question away and keeps the window.
+        await row.locator("[data-peak-asking]").waitFor({ timeout: 10_000 });
+        await page.goBack();
+        await row.locator("[data-peak-asking]").waitFor({ state: "detached", timeout: 10_000 });
+        await press(row.locator("[data-peak-delete]"));
+        expect(await inWidth(page, "[data-peak-asking] *")).toBe(true);
+        await press(row.locator("[data-peak-delete-confirm]"));
         await hours.locator("[data-peak-none]").waitFor({ timeout: 10_000 });
       } finally {
         await page.context().close();
