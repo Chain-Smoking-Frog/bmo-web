@@ -180,7 +180,7 @@ function reachedWithoutSignIn(event: H3Event, path: string): boolean {
 }
 
 // The routes of a job's questions: the waiting list, an answer, a talk and a pause.
-const QUESTION_ROUTES = /^\/api\/(questions|question-talk|question-pause)$/;
+const QUESTION_ROUTES = /^\/api\/(questions|question-pause)$/;
 
 // Whether a member's TODO read stands on their own items: the board and its lines, narrowed by their routes, and an item
 // whose `account` label names the reader, with what it holds.

@@ -247,7 +247,7 @@ describe("a member", () => {
       expect({ path, status: await guarded(method, path) }).toEqual({ path, status: 404 });
     }
     // A job's questions open to them narrowed to the ones put to their own account, which the routes judge.
-    for (const [method, path] of [["GET", "/api/questions"], ["POST", "/api/questions"], ["GET", "/api/question-talk"], ["POST", "/api/question-talk"], ["POST", "/api/question-pause"]] as const) {
+    for (const [method, path] of [["GET", "/api/questions"], ["POST", "/api/questions"], ["POST", "/api/question-pause"]] as const) {
       const context: Record<string, unknown> = {};
 
       await guard({ path: `/bmo${path}`, method, context });

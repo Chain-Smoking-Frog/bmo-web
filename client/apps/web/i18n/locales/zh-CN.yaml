@@ -416,10 +416,6 @@ question:
     resume_failed: 无法继续计时器。
     settled_by_recommendation: "期间已超时，已采用推荐答案：{answer}"
     settled_elsewhere: "期间已在别处先行决定：{answer}"
-    bad_talk: 讨论消息为空或过长。
-    talk_failed: 讨论消息发送失败。
-    talk_read_failed: 无法加载讨论。
-    talk_settled: 此问题已有答案，无法讨论。
     not_put_to_owner: 此问题由主管负责，无法回答或讨论。
   action:
     answer: 回答
@@ -432,7 +428,6 @@ question:
     unpick: 取消选择
   aria:
     own_answer: 自行输入的回答
-    talk: 讨论消息
     window_open: "Job 提问{n}个 · 打开"
   label:
     asked: "Job 提问 · 条目 #{id}"
@@ -442,7 +437,6 @@ question:
     asked_prefix: Job 提问 · 条目
     job: "Job #{id}"
     question: "问题 #{id}"
-    talk: 讨论
     recommended: （推荐）
     recommended_words: 推荐答案：
     summary: "{n}个问题"
@@ -453,7 +447,6 @@ question:
     none_waiting: 没有等待中的问题
   placeholder:
     own_answer: 选项中没有的回答（输入的内容 Job 会原样读取）
-    talk: 发给 Job 的消息
   status:
     open: 等待回答
     overdue: "已超时 · 采用推荐的{number}号"
@@ -468,10 +461,6 @@ question:
     running_alone: "剩余{time} · 等待人工回答"
     running_words: "剩余{time} · 推荐答案"
     untimed: 等待人工回答
-    no_talk: 可以与 Job 讨论问题的含义、各选项的结果以及推荐的理由。
-    talk_loading: 正在加载讨论…
-    talk_unheard: Job 尚未读取。
-    talk_writing: Job 正在撰写回复…
   title:
     window: Job 提问
 room:

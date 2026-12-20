@@ -416,10 +416,6 @@ question:
     resume_failed: タイマーを再開できませんでした。
     settled_by_recommendation: "その間に時間切れとなり、推奨回答に決まりました: {answer}"
     settled_elsewhere: "その間に別の場所で先に決まりました: {answer}"
-    bad_talk: 相談メッセージが空か、長すぎます。
-    talk_failed: 相談メッセージを送信できませんでした。
-    talk_read_failed: 相談を読み込めませんでした。
-    talk_settled: すでに回答が決まった質問のため、相談できません。
     not_put_to_owner: スーパーバイザーが担当している質問のため、回答・相談できません。
   action:
     answer: 回答する
@@ -432,7 +428,6 @@ question:
     unpick: 選択を取り消す
   aria:
     own_answer: 入力した回答
-    talk: 相談メッセージ
     window_open: "Job からの質問{n}件 · 開く"
   label:
     asked: "Job からの質問 · 項目 #{id}"
@@ -442,7 +437,6 @@ question:
     asked_prefix: Job からの質問 · 項目
     job: "Job #{id}"
     question: "質問 #{id}"
-    talk: 相談
     recommended: （推奨）
     recommended_words: "推奨回答:"
     summary: "質問{n}件"
@@ -453,7 +447,6 @@ question:
     none_waiting: 待っている質問はありません
   placeholder:
     own_answer: 選択肢にない回答（入力した内容を Job がそのまま読みます）
-    talk: Job へのメッセージ
   status:
     open: 回答待ち
     overdue: "時間切れ · 推奨の{number}番に決定"
@@ -468,10 +461,6 @@ question:
     running_alone: "残り{time} · 人の回答を待っています"
     running_words: "残り{time} · 推奨回答"
     untimed: 人の回答を待っています
-    no_talk: 質問の意味、選択肢ごとの結果、推奨の理由について Job と相談できます。
-    talk_loading: 相談を読み込み中…
-    talk_unheard: Job はまだ読んでいません。
-    talk_writing: Job が返信を書いています…
   title:
     window: Job からの質問
 room:

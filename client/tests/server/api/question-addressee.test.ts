@@ -9,7 +9,7 @@ import type { JobQuestion } from "../../../apps/web/shared/types";
 import type { RouteEvent } from "../../support/nitro";
 
 // A job's question naming the account whose person answers it (docs/web.md, 「Access」, 「The questions window」): it is
-// that account's login's alone to read, answer, talk over and pause, a member holding no section included, and no other
+// that account's login's alone to read, answer and pause, a member holding no section included, and no other
 // login's, the administrator's included; the card names that person. A question naming no account stays the live
 // section's and the administrator's, and no member of their own reaches it.
 
@@ -71,7 +71,6 @@ globals.requireUserSession = async () => session;
 const list = await routeOf<JobQuestion[]>(import("../../../apps/web/server/api/questions.get"));
 const ACTS: { name: string; handler: (event: RouteEvent) => Promise<unknown>; body: (id: number) => unknown }[] = [
   { name: "answer", handler: await routeOf(import("../../../apps/web/server/api/questions.post")), body: (id) => ({ id, chosen: 0 }) },
-  { name: "talk over", handler: await routeOf(import("../../../apps/web/server/api/question-talk.post")), body: (id) => ({ id, say: "What does it change?" }) },
   { name: "pause", handler: await routeOf(import("../../../apps/web/server/api/question-pause.post")), body: (id) => ({ id, paused: true }) }
 ];
 

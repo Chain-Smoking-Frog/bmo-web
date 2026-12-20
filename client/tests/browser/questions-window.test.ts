@@ -10,11 +10,11 @@ import { withPlace } from "../support/item-place";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { JobQuestion, QuestionTalk } from "../../apps/web/shared/types";
+import type { JobQuestion } from "../../apps/web/shared/types";
 
 // The questions window over the owner's own room (docs/web.md, 「The questions window」 and 「Talking a question
 // over」): the questions out of the room's foot and into one window the owner moves, sizes, folds to its pill and
-// talks a question over in, and on a phone a sheet of two heights that leaves the room behind it in use. The questions, their talk and the items they
+// and on a phone a sheet of two heights that leaves the room behind it in use. The questions and the items they
 // belong to are fixtures served through the page's own routes; the console around them is the one given in
 // BMO_CONSOLE_TEST_URL, which tests/support/browser-console.ts stands up (docs/checks.md, 「How the suite runs the
 // tests」). The window stands for the owner's login alone, so the file signs in as the harness's first account, the one
@@ -87,7 +87,6 @@ function asked(id: number, todoId: number, over: Partial<JobQuestion> = {}): Job
 // What the routes stand: the questions waiting, the talk over each, and what the page sent.
 interface Stand {
   questions: JobQuestion[];
-  talks: Map<number, QuestionTalk>;
   sent: { path: string; body: Record<string, unknown> }[];
   // The questions somebody else answered first: an answer to one is refused as the job service refuses it.
   settledElsewhere: Set<number>;
@@ -178,22 +177,6 @@ async function open(viewport: { width: number; height: number }, scheme: (typeof
 
     return await route.fulfill({ json: { ok: true, pausedLeft: null, dueAt: null } });
   });
-  await context.route(api("question-talk"), async (route) => {
-    if (route.request().method() === "POST") {
-      const body = route.request().postDataJSON() as { id: number; say: string };
-      const talk = stand.talks.get(body.id) ?? { messages: [], heardThrough: null, open: true };
-      const id = Math.max(100, ...talk.messages.map((message) => message.id)) + 1;
-
-      stand.sent.push({ path: "question-talk", body });
-      stand.talks.set(body.id, { ...talk, messages: [...talk.messages, { id, byAsker: false, name: "questions-window", text: body.say, at: Date.now() }], heardThrough: id });
-
-      return await route.fulfill({ json: { ok: true } });
-    }
-
-    const id = Number(new URL(route.request().url()).searchParams.get("id"));
-
-    return await route.fulfill({ json: stand.talks.get(id) ?? { messages: [], heardThrough: null, open: true } });
-  });
   await context.route(api("todos/items"), async (route) => {
     const ids = (new URL(route.request().url()).searchParams.get("ids") ?? "").split(",").map(Number);
 
@@ -261,8 +244,8 @@ async function expectCardOrder(page: Page, todoId: number, sendLabel: string = A
   expect(send!.width).toBeLessThan(box!.width / 2);
 }
 
-function stood(talk: Partial<QuestionTalk> = {}): Stand {
-  return { questions: [], talks: new Map(), sent: [], settledElsewhere: new Set(), left: new Map(), ...talk } as Stand;
+function stood(over: Partial<Stand> = {}): Stand {
+  return { questions: [], sent: [], settledElsewhere: new Set(), left: new Map(), ...over } as Stand;
 }
 
 describe.skipIf(!origin || !touchReady())("the questions window on a desk", () => {
@@ -399,14 +382,6 @@ describe.skipIf(!origin || !touchReady())("the questions sheet on a phone", () =
       const stand = stood();
 
       stand.questions = [asked(1, 41), asked(2, 42), asked(3, 43)];
-      stand.talks.set(1, {
-        open: true,
-        heardThrough: 102,
-        messages: [
-          { id: 101, byAsker: false, name: "questions-window", text: "What would the cache change?", at: Date.now() - 60_000 },
-          { id: 102, byAsker: true, name: "agent-a", text: "Readers would wait on its refresh.", at: Date.now() - 30_000 }
-        ]
-      });
 
       const context = await open(PHONE, scheme, stand);
       const page = await context.newPage();

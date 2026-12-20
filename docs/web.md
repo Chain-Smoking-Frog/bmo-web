@@ -8081,18 +8081,18 @@ Four bounds keep it from growing forever.
   either way — a chosen one is that choice's words, a written one those words as is.
 - **A job's question is answered under the live section.** It is put to the owner in his private chat (bmo-job's
   `docs/cli.md`, 「`bmo-job job ask`」), and the window stands for whoever writes the live section (`docs/accounts.md`,
-  「The owner's account」): reading the questions and their talk takes the section's read, and answering a question,
-  talking it over and stopping its clock its write, the route scope refusing anyone else.
+  「The owner's account」): reading the questions takes the section's read, and answering a question
+  and stopping its clock its write, the route scope refusing anyone else.
 - **A question naming the account that answers it is that account's alone.** bmo-job carries the account whose person
   answers a question, a machine's approval naming the account the machine belongs to (bmo-job's `docs/api.md`, 「The
-  addressee」). Such a question is read, answered, talked over and paused by that account's login and by no other, the
+  addressee」). Such a question is read, answered and paused by that account's login and by no other, the
   administrator and the live section's writers included, so one person's machine is never approved by another; a member
   holding no section reaches the question routes for those alone, the route scope narrowing them to their account. Its
   window stands over that account's own private room. A question naming no account stays the live section's as above.
 - **A question the supervisor holds is not his yet.** The console reads only the questions bmo-job holds as put to a
   person, and the window, the question bar, the TODO badge and the item's card all stand on that one reading, as a
   question's notification does, so a question the supervisor holds is never shown to him, counted or rung. Answering
-  it, talking it over, reading its talk and stopping its clock are refused 409, with nothing reaching bmo-job past
+  it and stopping its clock are refused 409, with nothing reaching bmo-job past
   reading the question. It appears once the supervisor puts it to him, and its countdown starts then: bmo-job counts a
   question's due time from the moment it is put to a person, with the wait the supervisor's move names or a minute where
   it names none, and gives none while the supervisor holds it (bmo-job's `docs/api.md`, 「The due time」).
@@ -8138,21 +8138,16 @@ Four bounds keep it from growing forever.
 - **Talking a question over.** Each question carries 의논 right under its choices, drawn as one more of them — the
   same button, size, shape and width — and told apart by its icon, which stands where a choice's number does. It is
   an action and no answer: it carries no number, chooses nothing and never wears the recommended mark. Pressing it
-  opens the talk over that question inside its card, between the question's reason and its choices, and pressing it
-  again closes it; while the talk stands open the button loses its outline and its icon is filled. The owner asks there in his own words what the question means,
-  what each choice would lead to and what the job recommends and why, and the job that asked answers — the run that stands waiting
-  on the question is handed his words, answers, and waits on the same question again (bmo-job's `docs/cli.md`, 「`bmo-job job ask`」,
-  its `--talk`). Each message stands with who said it: the job by its number, and the owner by his name.
-  - The talk is the question's own replies that settle nothing, kept by bmo-job with the question, so reopening the question, the
-    window or the screen shows every earlier message, and a talk the owner had in his chat stands there too.
-  - A word sent here stops the question's timer as a word in the chat does, and leaves the question open: answering stays the choices
-    and the send button under the talk, a separate and deliberate press, possible once the talk has made the question clear. A job
-    that puts the question again in other words or with other choices in its answer changes the card at once.
-  - While the job is writing its answer the talk says so under its last message; until the job has been handed the owner's words it
-    says the job has not read them yet — a job busy elsewhere, or no run waiting on the question at all, never reads them, and the
-    line says no more than that. A word that could not be sent says so in the error colour and stays in the box.
-  - The talk is read when it opens and again on bmo-job's notice that a reply or a question moved; its first read stands as a
-    skeleton of two messages.
+  takes the talk to the supervisor in the owner's own room, as a reply to a notice's question does: the room's box is
+  seeded with the question's line (`side.message.reply_question`, 「[알림 질문 #번호]」) and takes the keyboard, so the
+  room shows which question is meant, and the supervisor answers there.
+  - The press stops the question's timer first, since a plain line in the room is ordinary words that do not stop it; a
+    press that cannot stop it says so in the card and moves nowhere, and a question with no timer is not touched.
+  - The questions window folds into its pill and stays folded on the room's arrival, so on a phone the sheet does not
+    cover the input bar; a question that arrives later unfolds it as before. Pressed in an item's modal, it closes the
+    modal, and on a phone the drawer holding it, and lands in the room.
+  - The question's own words are left out of the line, so a single line naming an option's text cannot settle the
+    question by accident (bmo-receiver's `docs/bmo-window.md`, 「The owner's answer to a job's question」).
 - **A job standing on a question says so where the owner looks, and is answered there.** An item one of whose
   questions is put to a person and not yet settled, open or stopped, is waiting on his answer, and says so with one
   chip in the warning colour, 답변 대기: on its row in the TODO panel, in the row's chips beside its state and never on
@@ -8162,7 +8157,7 @@ Four bounds keep it from growing forever.
   the questions (「A question the supervisor holds is not his yet」), so it comes the moment the supervisor puts a
   question to him and leaves the moment the question is settled, taken back or let go, on bmo-job's notice that a
   question or a reply moved; a question that arrived while he was away stands the same, read as the panel opens. The
-  item's modal stands the same card the questions window stands, 의논 with it, in its 진행 tab — the
+  item's modal stands the same card the questions window stands, 의논 included, in its 진행 tab — the
   question, the choices and the recommended one, one line why, the time left and the box for an answer the choices do
   not hold. The answering is one card and one press, through the same route a reply from the room takes; a settled
   question stands under it in the words it was settled on, read from bmo-job as the item opens and again when bmo-job
@@ -8227,7 +8222,7 @@ Four bounds keep it from growing forever.
   its countdown running; one stopped after its time had run out has none left, so bmo-job counts a whole wait again from the
   opening (bmo-job's `docs/api.md`, 「The due time」). Stopping and
   resuming, like an answer, are bmo-job's to write on that question, and neither changes an already-decided one.
-  - A word is a stop too. A word sent in the talk (「Talking a question over」) stops the question's timer, and so does one the
+  - A word is a stop too. Pressing 의논 (「Talking a question over」) stops the question's timer, and so does a word the
     owner writes in his own chat while a question stands open there: bmo-receiver takes it as talk on the question asked last
     (bmo-receiver's `docs/bmo-window.md`). So a question he never stopped by hand stands stopped once he has written in his
     chat after it was asked, and 「타이머 재개」 starts it again.

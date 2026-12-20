@@ -40,11 +40,8 @@ globals.requireUserSession = async () => session;
 
 const ACTS: { name: string; handler: (event: RouteEvent) => Promise<unknown>; body: (id: number) => unknown }[] = [
   { name: "answer", handler: await routeOf(import("../../../apps/web/server/api/questions.post")), body: (id) => ({ id, chosen: 0 }) },
-  { name: "talk", handler: await routeOf(import("../../../apps/web/server/api/question-talk.post")), body: (id) => ({ id, say: "What would b change?" }) },
   { name: "stop the clock", handler: await routeOf(import("../../../apps/web/server/api/question-pause.post")), body: (id) => ({ id, paused: true }) }
 ];
-
-const readTalk = await routeOf(import("../../../apps/web/server/api/question-talk.get"));
 
 const OWNER_SESSION = { user: { name: "owner", id: OWNER }, sid: "bmo.sid=owner", administrator: true };
 
@@ -70,20 +67,4 @@ describe("a job's question", () => {
       expect(writes()).toEqual([]);
     });
   }
-});
-
-describe("the talk over a job's question", () => {
-  test("is read back where the question is put to a person", async () => {
-    session = OWNER_SESSION;
-
-    expect(await asked(readTalk, { query: { id: String(QUESTION.id) } })).toMatchObject({ status: 200, answer: { messages: [], open: true } });
-  });
-
-  test("is not read back while the job's supervisor holds the question", async () => {
-    session = OWNER_SESSION;
-    job.asked.length = 0;
-
-    expect(await asked(readTalk, { query: { id: String(HELD.id) } })).toMatchObject({ status: 409, message: wording("question.error.not_put_to_owner") });
-    expect(job.asked.map((one) => one.path)).toEqual([`/questions/${HELD.id}`]);
-  });
 });

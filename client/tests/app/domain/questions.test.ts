@@ -12,8 +12,7 @@ import {
   questionSendLabel,
   questionsOfTodo,
   questionState,
-  questionSummary,
-  talkWait
+  questionSummary
 } from "../../../apps/web/app/domain/questions";
 
 import type { JobQuestion } from "../../../apps/web/shared/types";
@@ -363,25 +362,30 @@ describe("what an option button does", () => {
   });
 });
 
-// Where the talk over a question stands for the person talking (docs/web.md, 「Talking a question over」): the job
-// writing its answer once it was handed the last word said to it, not yet handed it before that, and nothing to wait
-// for once the job spoke last or the question no longer waits.
-describe("the talk over a question", () => {
-  const said = (id: number, byAsker: boolean) => ({ id, byAsker, name: byAsker ? "agent-a" : "agent-b", text: "words", at: 0 });
+// Talking a question over happens in the owner's room (docs/web.md, 「Talking a question over」): the press seeds the
+// room's draft with the question's line, stops a running clock, folds the window for good and navigates.
+const questionsSource = await Bun.file(new URL("../../../apps/web/app/domain/questions.ts", import.meta.url)).text();
 
-  test("waits on nothing while nothing was said or the job spoke last", () => {
-    expect(talkWait({ messages: [], heardThrough: null, open: true })).toBeNull();
-    expect(talkWait({ messages: [said(1, false), said(2, true)], heardThrough: 1, open: true })).toBeNull();
+describe("talking a question over in the owner's room", () => {
+  const chat = questionsSource.slice(questionsSource.indexOf("export function useQuestionChat"));
+
+  test("does nothing without an owner's room", () => {
+    expect(chat).toContain("if (chatId === null) return false;");
   });
 
-  test("is the job writing once it was handed the last word, and unheard before", () => {
-    expect(talkWait({ messages: [said(1, false)], heardThrough: null, open: true })).toBe("unheard");
-    expect(talkWait({ messages: [said(1, false), said(2, true), said(3, false)], heardThrough: 1, open: true })).toBe("unheard");
-    expect(talkWait({ messages: [said(1, false), said(2, true), said(3, false)], heardThrough: 3, open: true })).toBe("writing");
+  test("stops a running clock, then seeds the room's line and asks for its box", () => {
+    expect(chat).toContain("if (card.timed && !card.paused)");
+    expect(chat).toContain('"/api/question-pause", { method: "POST", body: { id: card.id, paused: true } }');
+    expect(chat.indexOf("/api/question-pause")).toBeLessThan(chat.indexOf("seed(chatId"));
+    expect(chat).toContain('seed(chatId, `${t("side.message.reply_question", { id: card.id })} `)');
+    expect(chat).toContain("composerCall.value = chatId;");
   });
 
-  test("waits on nothing once the question no longer waits", () => {
-    expect(talkWait({ messages: [said(1, false)], heardThrough: 1, open: false })).toBeNull();
+  test("folds the window and keeps it folded on the room's arrival, then moves", () => {
+    expect(chat).toContain("unfolded.value = false;");
+    expect(chat).toContain("stayFolded.value = true;");
+    expect(chat).toContain("if (route.path !== room) await navigateTo(room);");
+    expect(chat).toContain("return true;");
   });
 });
 

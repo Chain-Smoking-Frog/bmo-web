@@ -44,12 +44,9 @@ describe("a translated text", () => {
   // nothing of it is translated in the console.
   test("does not stand for a question card, which the supervisor writes in the owner's language", async () => {
     const ask = await Bun.file(new URL("../../../apps/web/app/components/QuestionAsk.vue", import.meta.url)).text();
-    const talk = await Bun.file(new URL("../../../apps/web/app/components/QuestionTalk.vue", import.meta.url)).text();
 
-    for (const card of [ask, talk]) {
-      expect(card).not.toContain("<TranslatedText");
-      expect(card).not.toContain("<TranslatedInline");
-    }
+    expect(ask).not.toContain("<TranslatedText");
+    expect(ask).not.toContain("<TranslatedInline");
     expect(ask).toContain("@click=\"choose(card, option.number - 1)\"");
   });
 });

@@ -416,10 +416,6 @@ question:
     resume_failed: "Couldn't resume the timer."
     settled_by_recommendation: "Time ran out in the meantime, so the recommended answer was chosen: {answer}"
     settled_elsewhere: "It was already decided elsewhere in the meantime: {answer}"
-    bad_talk: The discussion message is empty or too long.
-    talk_failed: "Couldn't send the discussion message."
-    talk_read_failed: "Couldn't load the discussion."
-    talk_settled: "This question already has an answer, so it can't be discussed."
     not_put_to_owner: "A supervisor is handling this question, so you can't answer or discuss it."
   action:
     answer: Answer
@@ -432,7 +428,6 @@ question:
     unpick: Clear selection
   aria:
     own_answer: Your own answer
-    talk: Discussion message
     window_open: "{n} Job questions · open"
   label:
     asked: "Job question · item #{id}"
@@ -442,7 +437,6 @@ question:
     asked_prefix: Job question · item
     job: "Job #{id}"
     question: "Question #{id}"
-    talk: Discussion
     recommended: (recommended)
     recommended_words: "Recommended answer:"
     summary: "{n} questions"
@@ -453,7 +447,6 @@ question:
     none_waiting: No questions waiting
   placeholder:
     own_answer: An answer not among the options (the Job reads what you type as is)
-    talk: Message to the Job
   status:
     open: Waiting for an answer
     overdue: "Time's up · recommended {number} chosen"
@@ -468,10 +461,6 @@ question:
     running_alone: "{time} left · waiting for a person's answer"
     running_words: "{time} left · recommended answer"
     untimed: "Waiting for a person's answer"
-    no_talk: "You can discuss with the Job what the question means, what each option leads to, and why it recommends one."
-    talk_loading: Loading discussion…
-    talk_unheard: "The Job hasn't read this yet."
-    talk_writing: The Job is writing a reply…
   title:
     window: Job questions
 room:
