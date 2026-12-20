@@ -3341,10 +3341,12 @@ export interface RoomWindow {
 // taken out there. `muted` is the room's do-not-wake setting of the member, which stills the waking of a supervisor
 // on their words there; it is told only where this reader may change it, and is none where the member has no number
 // of their own for the receiver to mute or the receiver answers no mute read. Nothing else is told of a member the
-// platform does not know. `supervisor` is the supervisor whose bot account the member is, matched by the number that
+// platform does not know. `face` is the number the member's profile photo is looked up under: their person number, or
+// for an account let in without one the account's first sender. `supervisor` is the supervisor whose bot account the member is, matched by the number that
 // account stands under, none for anyone else.
 export interface RoomMember {
   person: number | null;
+  face: number | null;
   name: string;
   status: string | null;
   account: string | null;

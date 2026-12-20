@@ -26,7 +26,7 @@ const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "room-info", password: "fixture-password-3755" };
 const RECORD_CHAT = -9_000_000_000_099;
 
-const MEMBERS = { members: [{ person: 9_000_000_000_101, name: "member-a", status: null, account: null, inConsole: false, muted: null, supervisor: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
+const MEMBERS = { members: [{ person: 9_000_000_000_101, face: 9_000_000_000_101, name: "member-a", status: null, account: null, inConsole: false, muted: null, supervisor: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
 
 // A one-pixel picture, for the media tab's square.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -157,7 +157,7 @@ async function roomOpen(width: number, height: number, phone: boolean, setUp: Ro
 
     const bots = setUp.services.bots ?? {};
     const standing = standingNow();
-    const botRows = standing.flatMap((one) => (bots[one.name] === undefined ? [] : [{ person: bots[one.name]!, name: one.label, status: null, account: null, inConsole: false, muted: false, supervisor: one }]));
+    const botRows = standing.flatMap((one) => (bots[one.name] === undefined ? [] : [{ person: bots[one.name]!, face: bots[one.name]!, name: one.label, status: null, account: null, inConsole: false, muted: false, supervisor: one }]));
     const people = Object.keys(bots).length === 0 ? MEMBERS.members : MEMBERS.members.map((member) => ({ ...member, muted: false }));
 
     return {

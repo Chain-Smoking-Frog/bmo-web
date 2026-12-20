@@ -84,7 +84,7 @@ const receiver = standIn("RECEIVER", (one) => {
     return answer({
       members: [
         { person: KNOWN, name: "member-a", statusMessage: null },
-        { person: BOT, name: "bot-c", statusMessage: null }
+        { person: BOT, face: BOT, name: "bot-c", statusMessage: null }
       ]
     });
   }
@@ -137,6 +137,9 @@ const receiver = standIn("RECEIVER", (one) => {
 // who cannot; user 12 has a person's name and every other user its login alone; a room asked for after that refuses
 // the lookup.
 let accountsAnswer = true;
+// The first number of account 12, which its face is looked up under where the chat service lists none.
+const FACE_12 = 9_000_000_000_112;
+
 const server = standIn("WEB_SERVER", (one) => {
   if (!accountsAnswer) return answer({ code: "database", error: "The database did not answer." }, 500);
 
@@ -146,7 +149,7 @@ const server = standIn("WEB_SERVER", (one) => {
 
   // The signed-in login (user 1) is the platform administrator, and may let people in and take them out of every room
   // it asks about, as a room's leader may.
-  if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: user === "12" ? "person-12" : "", administrator: user === "1", senders: [] });
+  if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: user === "12" ? "person-12" : "", administrator: user === "1", senders: user === "12" ? [FACE_12] : [] });
   if (one.path === "/checks/entry") return answer({ allowed: true, grant: "bmo_room:0#entry", user: "1" });
 
   return answer({
@@ -173,11 +176,11 @@ describe("a room's members", () => {
 
     expect((await asked(read, { params: { chatId: String(ROOM) } })).answer).toEqual({
       members: [
-        { person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: null, supervisor: null },
-        { person: UNKNOWN, name: "member-b", status: null, account: null, inConsole: false, muted: null, supervisor: null },
-        { person: GRANTED, name: "member-c", status: null, account: null, inConsole: false, muted: null, supervisor: null },
-        { person: null, name: "member-d", status: "status-d", account: null, inConsole: false, muted: null, supervisor: null },
-        { person: null, name: "person-12", status: null, account: "12", inConsole: true, muted: null, supervisor: null }
+        { person: KNOWN, face: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: null, supervisor: null },
+        { person: UNKNOWN, face: UNKNOWN, name: "member-b", status: null, account: null, inConsole: false, muted: null, supervisor: null },
+        { person: GRANTED, face: GRANTED, name: "member-c", status: null, account: null, inConsole: false, muted: null, supervisor: null },
+        { person: null, face: null, name: "member-d", status: "status-d", account: null, inConsole: false, muted: null, supervisor: null },
+        { person: null, face: FACE_12, name: "person-12", status: null, account: "12", inConsole: true, muted: null, supervisor: null }
       ],
       chatMembers: "listed",
       // A messenger carries the room: its people are let in there, never here.
@@ -204,8 +207,8 @@ describe("a room's members", () => {
   test("of a room no chat service carries are its accounts alone, each by its person's name, its login where none stands, with the supervisors standing in it beside them", async () => {
     expect((await asked(read, { params: { chatId: "-12" } })).answer).toEqual({
       members: [
-        { person: null, name: "person-12", status: null, account: "12", inConsole: true, muted: null, supervisor: null },
-        { person: null, name: "account-13", status: null, account: "13", inConsole: true, muted: null, supervisor: null }
+        { person: null, face: FACE_12, name: "person-12", status: null, account: "12", inConsole: true, muted: null, supervisor: null },
+        { person: null, face: null, name: "account-13", status: null, account: "13", inConsole: true, muted: null, supervisor: null }
       ],
       chatMembers: "no-service",
       entry: { letIn: true, takeOut: true, messenger: false, leaves: true },
@@ -271,7 +274,7 @@ describe("one account in a room's member list", () => {
 
     const { answer } = await asked(read, { params: { chatId: "-16" } });
 
-    expect(answer?.members).toEqual([{ person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: true, supervisor: null }]);
+    expect(answer?.members).toEqual([{ person: KNOWN, face: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: true, supervisor: null }]);
     expect(answer?.mayMute).toBe(true);
 
     // The person is asked under each number the row holds: one of them held back is enough to stand muted.
@@ -289,8 +292,8 @@ describe("a supervisor whose bot is one of a room's people", () => {
     const agentC = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const, voiceless: null };
 
     expect(answer?.members).toEqual([
-      { person: KNOWN, name: "member-a", status: null, account: "7", inConsole: false, muted: null, supervisor: null },
-      { person: BOT, name: "bot-c", status: null, account: null, inConsole: false, muted: null, supervisor: agentC }
+      { person: KNOWN, face: KNOWN, name: "member-a", status: null, account: "7", inConsole: false, muted: null, supervisor: null },
+      { person: BOT, face: BOT, name: "bot-c", status: null, account: null, inConsole: false, muted: null, supervisor: agentC }
     ]);
     // agent-c stands no second time after the people; agent-d, whose bot is none of the people listed, and agent-a,
     // which answers in the owner's account, stand there.

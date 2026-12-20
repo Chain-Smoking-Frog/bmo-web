@@ -30,9 +30,9 @@ const props = defineProps<{ member: RoomMember; avatars: AvatarIndex; presence?:
 // A supervisor's bot wears its supervisor's face. Anyone else wears the picture the archive keeps for their person
 // number, else their letter on their own hue (docs/web.md, 「Profile photos」). The corner carries their presence.
 const face = computed(() => {
-  const { supervisor, person, name } = props.member;
+  const { supervisor, face: number, name } = props.member;
   const picture = supervisor === null
-    ? avatarFor(props.avatars, "person", person, name)
+    ? avatarFor(props.avatars, "person", number, name)
     : agentAvatar(props.avatars, supervisor.name, supervisor.label);
 
   return props.presence === undefined ? picture : { ...picture, chip: props.presence.chip };

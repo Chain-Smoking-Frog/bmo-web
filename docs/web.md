@@ -6636,7 +6636,7 @@ Four bounds keep it from growing forever.
   account that reads it, so the list that lands is never shorter.
 - **Each member is a row:** their face, their name, and under it their presence where it is shown (「Presence and
   typing」) and the status line their chat service read where it read one. The face is the picture the archive keeps for the member's person number, by the rule every face
-  follows (「Profile photos」); a member with no person number, or no picture kept, stands as their letter. A
+  follows (「Profile photos」); an account let in in the console, which carries no person number, is looked up under the first number of its account, and a member with no number to look up or no picture kept stands as their letter. A
   name or a status line too long for the row is cut and shown whole in the tooltip every cut line gets.
 - **A member the platform knows as an account carries 콘솔 사용자.** The console's server asks the account
   service which of the members' person numbers is linked to a user (`docs/accounts.md`, 「Users and senders」),

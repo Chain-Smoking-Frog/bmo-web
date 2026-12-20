@@ -30,7 +30,7 @@ const FACES: AgentFace[] = [
   { name: "agent-room-bmo", picture: "/api/images/own-bmo-face.png", numbered: true }
 ];
 const AVATARS: AvatarRef[] = [{ kind: "room", id: OWN_BMO_CHAT, url: "/api/images/own-room-face.png" }];
-const MEMBERS = { members: [{ person: null, name: PERSON.name, status: null, account: null, inConsole: true, muted: null, supervisor: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
+const MEMBERS = { members: [{ person: null, face: null, name: PERSON.name, status: null, account: null, inConsole: true, muted: null, supervisor: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 const WIDTHS = [

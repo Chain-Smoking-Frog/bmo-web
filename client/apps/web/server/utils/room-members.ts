@@ -72,7 +72,9 @@ function statusOf(value: unknown): string | null {
 function memberOf(row: WireMember): ReadMember | null {
   if (typeof row.name !== "string" || row.name.trim() === "") return null;
 
-  return { person: personOf(row.person), name: row.name, status: statusOf(row.statusMessage) };
+  const person = personOf(row.person);
+
+  return { person, face: person, name: row.name, status: statusOf(row.statusMessage) };
 }
 
 /** The room's members as the receiver answers them, its refusal said in the pack's words; none, and why, for a room
@@ -125,16 +127,17 @@ async function consoleAccounts(people: readonly number[]): Promise<Map<number, s
   }
 }
 
-// The names of the accounts let into the room that its chat service does not list, each by the name it is shown by.
-async function accountNames(accounts: readonly string[]): Promise<Map<string, string>> {
+// The accounts let into the room that its chat service does not list, each by the name it is shown by and the first
+// number of the account's own, which its face is looked up under.
+async function accountNames(accounts: readonly string[]): Promise<Map<string, { name: string; face: number | null }>> {
   try {
     const users = await Promise.all(accounts.map(async (account) => {
       const user = await userOf(account);
 
-      return [account, user === null ? null : shownName(user)] as const;
+      return [account, user === null ? null : { name: shownName(user), face: user.senders[0] ?? null }] as const;
     }));
 
-    return new Map(users.flatMap(([account, name]) => (name === null ? [] : [[account, name] as const])));
+    return new Map(users.flatMap(([account, shown]) => (shown === null ? [] : [[account, shown] as const])));
   } catch (error) {
     if (error instanceof AccountServiceDown) throw fail(503, wording("members.error.accounts_failed"));
     if (error instanceof AccountRefusal) throw fail(502, wording("members.error.accounts_failed"));
@@ -182,9 +185,9 @@ export async function roomMembers(roomId: number): Promise<{ members: MemberRow[
     members: [
       ...rows,
       ...unlisted.flatMap((account) => {
-        const name = names.get(account);
+        const shown = names.get(account);
 
-        return name === undefined ? [] : [{ person: null, name, status: null, account, inConsole: true, muteKeys: muteKeysOf({ person: null, account }) }];
+        return shown === undefined ? [] : [{ person: null, face: shown.face, name: shown.name, status: null, account, inConsole: true, muteKeys: muteKeysOf({ person: null, account }) }];
       })
     ],
     chatMembers
@@ -277,6 +280,7 @@ export async function roomMembersView(signed: SignedIn, roomId: number): Promise
   const supervisorOf = (member: MemberRow) => (member.person === null ? null : (bots.get(String(member.person)) ?? null));
   const rows = members.map((member) => ({
     person: member.person,
+    face: member.face,
     name: member.name,
     status: member.status,
     account: member.account,
