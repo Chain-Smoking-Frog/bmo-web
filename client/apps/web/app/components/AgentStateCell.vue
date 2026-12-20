@@ -56,7 +56,7 @@
        until the rest ends or is ended; its own mark in the warning tone, apart from the idle one. -->
   <span v-else-if="props.rest !== null" :class="CELL_TEXT_LINE" data-agent-state="resting">
     <UIcon name="i-material-symbols-battery-charging-20-outline" class="size-4 shrink-0 text-warning" />
-    <span class="min-w-0 truncate text-sm text-toned">{{ props.rest }}</span>
+    <span class="min-w-0 whitespace-normal break-keep text-sm text-toned" data-rest-words>{{ props.rest }}</span>
     <IconButton v-if="props.workable" class="ms-auto shrink-0" size="sm" icon="i-material-symbols-play-arrow-outline" :label="$t('own_agents.action.work_now')" :loading="props.working" :disabled="props.working" data-work-now @click="emit('work')" />
   </span>
 

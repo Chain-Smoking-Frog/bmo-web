@@ -79,7 +79,7 @@ describe.skipIf(!origin || !touchReady())("an agent's peak rest", () => {
 
         await resting.waitFor({ timeout: 30_000 });
 
-        const mark = resting.locator("span.truncate");
+        const mark = resting.locator("[data-rest-words]");
 
         expect(await mark.innerText()).toMatch(new RegExp(`^${wording("live.label.agent_peak_resting", { until: "(\\d{2}-\\d{2} )?\\d{2}:\\d{2}" })}$`));
         expect(await reached(mark)).toBe(true);
