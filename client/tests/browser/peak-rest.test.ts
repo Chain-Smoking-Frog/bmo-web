@@ -92,6 +92,23 @@ describe.skipIf(!origin || !touchReady())("an agent's peak rest", () => {
 
         await toggle.waitFor({ timeout: 10_000 });
         await expect(toggle.getAttribute("aria-checked")).resolves.toBe("false");
+        // Changed, leaving asks and Back on the question keeps the change; changed back, it closes without asking.
+        const ask = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+        const cancel = dialog.getByRole("button", { name: wording("common.action.cancel"), exact: true });
+
+        await press(toggle);
+        await press(cancel);
+        await ask.waitFor({ timeout: 10_000 });
+        await page.goBack();
+        await ask.waitFor({ state: "detached", timeout: 10_000 });
+        await expect(toggle.getAttribute("aria-checked")).resolves.toBe("true");
+        await press(toggle);
+        await press(cancel);
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await ask.count()).toBe(0);
+
+        await press(row.locator("[data-row-settings]"));
+        await toggle.waitFor({ timeout: 10_000 });
         await press(toggle);
         await press(dialog.getByRole("button", { name: wording("common.action.save"), exact: true }));
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
