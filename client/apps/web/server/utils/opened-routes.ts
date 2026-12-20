@@ -385,6 +385,9 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // What the agents are doing now, read by every signed-in login for the state cells of their own agents, narrowed by
   // the route to the agents their list holds.
   { method: "GET", path: /^\/api\/agent-runs$/, scope: "user" },
+  // The reader's own agents resting at peak hours, narrowed by the route to those (docs/web.md, 「What each agent is
+  // doing now」).
+  { method: "GET", path: /^\/api\/peak-rest$/, scope: "user" },
   section(SUPERVISORS, "GET", /^\/api\/supervisors(?:\/.*)?$/),
   section(SUPERVISORS, "POST", /^\/api\/supervisors(?:\/.*)?$/),
   section(SUPERVISORS, "PATCH", /^\/api\/supervisors(?:\/.*)?$/),

@@ -1508,6 +1508,7 @@ todo:
     strands: 새 항목이 맡을 미결 건
     search: TODO 검색
   label:
+    standing_agents_peak_resting: "에이전트 모두 피크시간 휴식"
     workspace_counts: "{main}보다 커밋 {ahead}개 앞 · {behind}개 뒤"
     workspace_dev_server: "개발 서버"
     workspace_overlap_badge: "파일 충돌"
@@ -2811,6 +2812,7 @@ own_agents:
     fixed: "조직이 고정함"
     fixed_some: "조직이 일부 고정함"
     column_origin: 출처
+    peak_rest: "피크시간에 쉬기"
     project_use: 프로젝트 사용
     no_agents: "에이전트 없음"
     own: "직접 추가"
@@ -2834,6 +2836,7 @@ own_agents:
   action:
     add: "에이전트 추가"
     back: "되돌리기"
+    work_now: "지금 일하기"
   aria:
     remove: "{name} 삭제"
   message:
@@ -2845,6 +2848,7 @@ own_agents:
     label_taken: "같은 이름의 에이전트가 이미 있습니다."
     bad_label: "이름은 64자 이하로 쓰고 줄바꿈을 넣을 수 없습니다."
     fixed: "조직이 고정한 에이전트라 바꿀 수 없습니다."
+    not_peak_resting: "지금은 피크시간 휴식 중이 아닙니다."
     read_failed: "내 에이전트를 불러오지 못했습니다."
     failed: "바꾸지 못했습니다."
     no_user: "이 로그인에는 에이전트가 없습니다."
@@ -3901,6 +3905,7 @@ live:
     stop_target_wrong: 멈출 대상이 올바르지 않습니다.
   label:
     agent_idle: 유휴
+    agent_peak_resting: "피크시간 휴식 · {until}까지"
     agent_resting: "휴식 중"
     agent_resting_until: "휴식 중 · {until}까지"
     answering: "답변 중 · {rooms}"

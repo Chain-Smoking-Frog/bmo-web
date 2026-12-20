@@ -1496,6 +1496,7 @@ todo:
     strands: 新条目承接的待决事项
     search: 搜索 TODO
   label:
+    standing_agents_peak_resting: "所有代理高峰时段休息中"
     workspace_counts: "比 {main} 领先 {ahead} 个提交 · 落后 {behind} 个"
     workspace_dev_server: "开发服务器"
     workspace_overlap_badge: "文件冲突"
@@ -2805,6 +2806,7 @@ own_agents:
     fixed: "由组织固定"
     fixed_some: "由组织部分固定"
     column_origin: 来源
+    peak_rest: "高峰时段休息"
     project_use: 在项目中使用
     no_agents: "没有智能体"
     own: "自己添加"
@@ -2828,6 +2830,7 @@ own_agents:
   action:
     add: "添加智能体"
     back: "还原"
+    work_now: "立即工作"
   aria:
     remove: "删除 {name}"
   message:
@@ -2839,6 +2842,7 @@ own_agents:
     label_taken: "已有同名的智能体。"
     bad_label: "名称最多 64 个字符，且不能换行。"
     fixed: "该智能体由组织固定,无法更改。"
+    not_peak_resting: "现在不在高峰时段休息中。"
     read_failed: "无法加载我的智能体。"
     failed: "无法更改。"
     no_user: "此登录没有智能体。"
@@ -3899,6 +3903,7 @@ live:
     stop_target_wrong: 要停止的对象无效。
   label:
     agent_idle: 空闲
+    agent_peak_resting: "高峰时段休息 · 至 {until}"
     agent_resting: "休息中"
     agent_resting_until: "休息中 · 至 {until}"
     answering: "回复中 · {rooms}"

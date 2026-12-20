@@ -8,7 +8,9 @@
        runs stands the earliest on its line with how many it carries beside it; its tooltip lists them all, and a press
        offers each run's log. Where what it is doing could not be read, or has not been told yet, the cell holds a
        dash. An agent with nothing going whose road the deployment's rest closes reads the rest's mark, until when,
-       in place of the idle word or the dash, since the rest is known whether or not what it does has been told. -->
+       in place of the idle word or the dash, since the rest is known whether or not what it does has been told. An
+       agent resting for its provider's peak hours reads that mark the same way, with the press that works it now where
+       the table offers one. -->
   <component
     :is="single.item === null ? HintTip : ItemTip"
     v-if="single !== null"
@@ -50,11 +52,12 @@
     </HintTip>
   </UDropdownMenu>
 
-  <!-- Resting: the deployment rests and the rest closes this agent's road, so it takes nothing until the rest ends or is
-       ended; its own mark in the warning tone, apart from the idle one. -->
+  <!-- Resting: the deployment's rest closes this agent's road, or its provider is at peak hours, so it takes nothing
+       until the rest ends or is ended; its own mark in the warning tone, apart from the idle one. -->
   <span v-else-if="props.rest !== null" :class="CELL_TEXT_LINE" data-agent-state="resting">
     <UIcon name="i-material-symbols-battery-charging-20-outline" class="size-4 shrink-0 text-warning" />
     <span class="min-w-0 truncate text-sm text-toned">{{ props.rest }}</span>
+    <IconButton v-if="props.workable" class="ms-auto shrink-0" size="sm" icon="i-material-symbols-play-arrow-outline" :label="$t('own_agents.action.work_now')" :loading="props.working" :disabled="props.working" data-work-now @click="emit('work')" />
   </span>
 
   <span v-else-if="!props.known" :class="CELL_TEXT" class="text-sm text-muted" data-agent-state="unknown">—</span>
@@ -74,14 +77,17 @@ import { CELL_BUTTON_LINE, CELL_TEXT, CELL_TEXT_LINE } from "~/domain/settings-c
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AgentDoing } from "~/domain/agent-state";
 
-// `rest` is the rest's mark where the deployment's rest closes this agent's road, none otherwise.
-const props = withDefaults(defineProps<{ doings: readonly AgentDoing[]; now: number; stopping?: boolean; known?: boolean; rest?: string | null }>(), {
+// `rest` is the mark of the rest the agent stands, none where it rests for none; `workable` offers to work it now, and
+// `working` says that is on its way.
+const props = withDefaults(defineProps<{ doings: readonly AgentDoing[]; now: number; stopping?: boolean; known?: boolean; rest?: string | null; workable?: boolean; working?: boolean }>(), {
   stopping: false,
   known: true,
-  rest: null
+  rest: null,
+  workable: false,
+  working: false
 });
 
-const emit = defineEmits<{ open: [at: number] }>();
+const emit = defineEmits<{ open: [at: number]; work: [] }>();
 
 const { t } = useI18n();
 const single = computed(() => (props.doings.length === 1 ? props.doings[0]! : null));

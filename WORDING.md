@@ -235,6 +235,9 @@
   (above) is told apart by its own sentence, `전체 휴식` with its kind beside it, never by naming the agent's switch
   differently. A seat at rest still takes a run named for it, so its row never says it is off; switched off is
   `enabled`, another thing. Never 자동 수령, 대기, 유휴.
+- one agent resting for its provider's peak hours → the switch is 피크시간에 쉬기, the state `피크시간 휴식 ·
+  {time}까지`, and working it through this peak 지금 일하기; a queued item every seat of which rests so says
+  `에이전트 모두 피크시간 휴식` (`agents_peak_resting`). Never 휴식 alone for it, which is the switch above.
 - a job or a seat waiting because the model's own server refused it for the runs it serves at once → exactly
   `서버 동접 한계 도달`, on the agent's row whose road it is and on a room's working
   line while a run's request waits on that server, with nothing added
@@ -248,7 +251,7 @@
   `실행 준비 중`, `지정한 조건 대기`, `서버 동접 한계 도달`, `맡을 에이전트 없음`, `대기열이 멈춤`,
   `시작할 수 없는 저장소`, `일을 받을 저장소 없음`, `알 수 없는 역할`,
   `지정한 에이전트가 거부함`, `빈 체크아웃 없음`, `에이전트 모두 사용 중`, `에이전트 모두 휴식`,
-  `에이전트를 쓸 수 없음`, `대기열이 처리하지 못함`, `지금 시작 가능`.
+  `에이전트 모두 피크시간 휴식`, `에이전트를 쓸 수 없음`, `대기열이 처리하지 못함`, `지금 시작 가능`.
   Where the queue's own ordered take could not work an item the line says `대기열이 처리하지 못함`
   (`take-failed`), which is the platform's fault to mend and not the item's wait; what the job service said of why
   is never shown, only its code. Where every seat that could take the item is resting the line says

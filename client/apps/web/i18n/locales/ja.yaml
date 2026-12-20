@@ -1496,6 +1496,7 @@ todo:
     strands: 新しい項目が引き受ける未決事項
     search: TODO を検索
   label:
+    standing_agents_peak_resting: "全エージェントがピーク時間の休憩中"
     workspace_counts: "{main} より {ahead} コミット先 · {behind} 後"
     workspace_dev_server: "開発サーバー"
     workspace_overlap_badge: "ファイル競合"
@@ -2805,6 +2806,7 @@ own_agents:
     fixed: "組織が固定"
     fixed_some: "組織が一部固定"
     column_origin: 出所
+    peak_rest: "ピーク時間は休む"
     project_use: プロジェクトで使用
     no_agents: "エージェントなし"
     own: "自分で追加"
@@ -2828,6 +2830,7 @@ own_agents:
   action:
     add: "エージェントを追加"
     back: "元に戻す"
+    work_now: "今すぐ働く"
   aria:
     remove: "{name} を削除"
   message:
@@ -2839,6 +2842,7 @@ own_agents:
     label_taken: "同じ名前のエージェントがすでにあります。"
     bad_label: "名前は64文字以内で、改行は使えません。"
     fixed: "組織が固定したエージェントのため変更できません。"
+    not_peak_resting: "今はピーク時間の休憩中ではありません。"
     read_failed: "マイエージェントを読み込めませんでした。"
     failed: "変更できませんでした。"
     no_user: "このログインにはエージェントがありません。"
@@ -3899,6 +3903,7 @@ live:
     stop_target_wrong: 停止する対象が正しくありません。
   label:
     agent_idle: 待機中
+    agent_peak_resting: "ピーク時間の休憩 · {until}まで"
     agent_resting: "休憩中"
     agent_resting_until: "休憩中 · {until}まで"
     answering: "回答中 · {rooms}"

@@ -61,7 +61,7 @@
           </template>
           <!-- What the agent is doing now; a press opens its log. -->
           <template #state-cell="{ row }">
-            <AgentStateCell :doings="doings.doingsOf(rowAgentName(row.original))" :known="doings.known.value" :now="doings.now.value * 1000" :rest="doings.restOf(rowAgentName(row.original))" @open="(at: number) => doings.openLog(rowAgentName(row.original), at)" />
+            <AgentStateCell :doings="doings.doingsOf(rowAgentName(row.original))" :known="doings.known.value" :now="doings.now.value * 1000" :rest="doings.restOf(rowAgentName(row.original))" :workable="row.original.kind === 'agent' && doings.peakResting(row.original.agent.name)" :working="busy === rowAgentName(row.original)" @work="row.original.kind === 'agent' && void workNow(row.original.agent)" @open="(at: number) => doings.openLog(rowAgentName(row.original), at)" />
           </template>
           <template #origin-cell="{ row }">
             <span :class="CELL_TEXT"><span class="truncate text-sm text-muted" data-own-agent-origin>{{ row.original.kind === "supervisor" ? callNamesOf(row.original.supervisor) : originLine(row.original.agent) }}</span></span>
@@ -533,8 +533,14 @@ async function act(key: string, call: () => Promise<unknown>): Promise<void> {
   actionFailure.value = refused;
 }
 
-async function change(agent: OwnAgentView, body: { enabled?: boolean; projectUse?: boolean; road?: OwnRoad | null }): Promise<void> {
+async function change(agent: OwnAgentView, body: { enabled?: boolean; projectUse?: boolean; peakRest?: boolean; peakWork?: boolean; road?: OwnRoad | null }): Promise<void> {
   await act(agent.name, () => $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(agent.name)}`, { method: "PATCH", body }));
+}
+
+// An agent resting for peak hours told to work through this peak.
+async function workNow(agent: OwnAgentView): Promise<void> {
+  await change(agent, { peakWork: true });
+  await doings.rereadPeakRest();
 }
 
 async function back(agent: OwnAgentView): Promise<void> {
@@ -621,7 +627,8 @@ function rowSwitches(agent: OwnAgentView): RowSwitch[] {
       label: t("own_agents.label.project_use"),
       value: agent.projectUse,
       disabled: holds(agent, "switch")
-    }
+    },
+    { key: "peakRest", label: t("own_agents.label.peak_rest"), value: agent.peakRest }
   ];
 }
 
@@ -632,17 +639,18 @@ async function saveRow(changes: RowChanges): Promise<void> {
 
   if (target === null) return;
 
-  const body: { road?: OwnRoad | null; enabled?: boolean; projectUse?: boolean } = {};
+  const body: { road?: OwnRoad | null; enabled?: boolean; projectUse?: boolean; peakRest?: boolean } = {};
 
   if (changes.road !== undefined) body.road = changes.road;
   if (changes.switches.enabled !== undefined) body.enabled = changes.switches.enabled;
   if (changes.switches.projectUse !== undefined) body.projectUse = changes.switches.projectUse;
+  if (changes.switches.peakRest !== undefined) body.peakRest = changes.switches.peakRest;
 
   try {
     if (Object.keys(body).length > 0) await $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(target.agent.name)}`, { method: "PATCH", body });
     if (changes.instruction !== undefined) await writeInstruction(target.agent.name, changes.instruction);
   } finally {
-    await read();
+    await Promise.all([read(), doings.rereadPeakRest()]);
   }
 }
 

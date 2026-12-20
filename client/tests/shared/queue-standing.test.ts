@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { waitReasonWords, waitedItems, waitingWords } from "../../apps/web/shared/queue-standing";
+import { reasonWords, waitReasonWords, waitedItems, waitingWords } from "../../apps/web/shared/queue-standing";
 
 import type { ItemPlaceState, ItemWait, WaitedItem, WaitPart } from "../../apps/web/shared/types";
 import type { Translate } from "../../apps/web/shared/wording";
@@ -33,6 +33,13 @@ function wait(parts: WaitPart[] | undefined, reason: string | null = null, named
 }
 
 const texts = (words: { lines: { text: string }[] } | null): string[] => (words?.lines ?? []).map((one) => one.text);
+
+describe("what holds a queued item back", () => {
+  test("says every seat resting for peak hours apart from the seats a person rests", () => {
+    expect(reasonWords(said, "agents_peak_resting")).toBe("todo.label.standing_agents_peak_resting");
+    expect(reasonWords(said, "agents_resting")).toBe("todo.label.standing_agents_resting");
+  });
+});
 
 describe("the reason an item waits under, kept on the item itself", () => {
   // The code the job service answers beside a `waiting` item's `waitReason`, kept on the item at the moment the

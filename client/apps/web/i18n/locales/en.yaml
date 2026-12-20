@@ -1496,6 +1496,7 @@ todo:
     strands: Open issues the new item takes on
     search: Search TODO
   label:
+    standing_agents_peak_resting: "All agents resting at peak hours"
     workspace_counts: "{ahead} commits ahead · {behind} behind {main}"
     workspace_dev_server: "Dev server"
     workspace_overlap_badge: "File conflict"
@@ -2793,6 +2794,7 @@ own_agents:
     fixed: "Fixed by the organization"
     fixed_some: "Partly fixed by the organization"
     column_origin: Source
+    peak_rest: "Rest at peak hours"
     project_use: Use in projects
     no_agents: "No agents"
     own: "Added by you"
@@ -2816,6 +2818,7 @@ own_agents:
   action:
     add: "Add agent"
     back: "Revert"
+    work_now: "Work now"
   aria:
     remove: "Delete {name}"
   message:
@@ -2827,6 +2830,7 @@ own_agents:
     label_taken: "An agent with this name already exists."
     bad_label: "A name holds at most 64 characters and no line breaks."
     fixed: "This agent is fixed by your organization and can't be changed."
+    not_peak_resting: "It is not resting for peak hours now."
     read_failed: "Couldn't load my agents."
     failed: "Couldn't make the change."
     no_user: "This login has no agents."
@@ -3883,6 +3887,7 @@ live:
     stop_target_wrong: "That isn't a valid run to stop."
   label:
     agent_idle: Idle
+    agent_peak_resting: "Peak-hours rest · until {until}"
     agent_resting: "Resting"
     agent_resting_until: "Resting · until {until}"
     answering: "Answering · {rooms}"

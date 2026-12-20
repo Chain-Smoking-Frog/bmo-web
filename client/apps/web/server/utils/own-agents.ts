@@ -38,6 +38,7 @@ const CALL: AgencyCall = {
     "bad-instructions": "own_agents.error.bad_instructions",
     "not-supplied": "own_agents.error.not_found",
     "declared-fixed": "own_agents.error.fixed",
+    "not-peak-resting": "own_agents.error.not_peak_resting",
     "not-found": "own_agents.error.not_found",
     "label-taken": "own_agents.error.label_taken",
     "bad-label": "own_agents.error.bad_label",
@@ -62,7 +63,7 @@ interface AgencyRoad {
 
 interface AgencyAgent {
   name?: unknown;
-  agent?: { label?: unknown; provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; projectUse?: unknown; carries?: unknown; roads?: Parameters<typeof agentRoadsOf>[0] } | null;
+  agent?: { label?: unknown; provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; projectUse?: unknown; peakRest?: unknown; carries?: unknown; roads?: Parameters<typeof agentRoadsOf>[0] } | null;
   supplied?: { road?: AgencyRoad | null; from?: unknown; editable?: unknown; fixed?: unknown } | null;
   changed?: unknown;
 }
@@ -132,6 +133,7 @@ async function agentOf(value: AgencyAgent, name: (link: unknown) => Promise<Deci
     roads: agentRoadsOf(agent?.roads),
     enabled: agent === null ? false : agent.enabled !== false,
     projectUse: agent === null ? true : agent.projectUse !== false,
+    peakRest: agent?.peakRest === true,
     carries: agent?.carries === true,
     // A seat no link named is the platform's own rule.
     supplied: supplied === null ? null : { road: roadOf(supplied.road), by: (await name(supplied.from)) ?? { by: "platform" }, fixed: fixedGroups(supplied) },
@@ -209,12 +211,15 @@ export async function addOwnAgent(signed: SignedIn, role: string, label: string 
   return String(added.name ?? "");
 }
 
-/** One of the reader's agents laid on another road, switched on or off, or set to use projects or not. */
-export async function changeOwnAgent(signed: SignedIn, agent: string, change: { road?: OwnRoad | null; enabled?: boolean; projectUse?: boolean }): Promise<void> {
+/** One of the reader's agents laid on another road, switched on or off, set to use projects or not, set to rest at
+ * peak hours or not, or told to work through the peak it rests for. */
+export async function changeOwnAgent(signed: SignedIn, agent: string, change: { road?: OwnRoad | null; enabled?: boolean; projectUse?: boolean; peakRest?: boolean; peakWork?: boolean }): Promise<void> {
   const body = {
     ...(change.road === undefined ? {} : roadBody(change.road)),
     ...(change.enabled === undefined ? {} : { enabled: change.enabled }),
-    ...(change.projectUse === undefined ? {} : { projectUse: change.projectUse })
+    ...(change.projectUse === undefined ? {} : { projectUse: change.projectUse }),
+    ...(change.peakRest === undefined ? {} : { peakRest: change.peakRest }),
+    ...(change.peakWork === undefined ? {} : { peakWork: change.peakWork })
   };
 
   await agencyRoute("PATCH", `/own-agents/${accountOf(signed)}/${encodeURIComponent(agent)}`, body, CALL);

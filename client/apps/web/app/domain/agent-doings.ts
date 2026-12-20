@@ -4,6 +4,7 @@ import { runDoing, roundsDoing, runsOfAgent } from "./agent-state";
 import { useAgentRuns } from "./agent-runs";
 import { roomTitle } from "./agents";
 import { useSupervisorRounds } from "./events";
+import { peakMarkOf, usePeakRest } from "./peak-rest";
 import { restMarkOf, useRest } from "./rest";
 import { useRoomList } from "./room-list";
 
@@ -32,8 +33,13 @@ export interface AgentDoings {
   known: Readonly<Ref<boolean>>;
   /** Now in epoch seconds, ticking each second, for how long each run has been at it. */
   now: Readonly<Ref<number>>;
-  /** The rest's mark where the deployment's rest closes the agent's road, none otherwise. */
+  /** The rest's mark where the deployment's rest closes the agent's road, else the peak rest's where it rests for its
+   * provider's peak hours, none otherwise. */
   restOf: (name: string) => string | null;
+  /** Whether the mark it stands is the peak rest's, which the reader may work it through. */
+  peakResting: (name: string) => boolean;
+  /** Reads the peak rests again, after a change of an agent. */
+  rereadPeakRest: () => Promise<void>;
   /** The rooms, so a log names a chat agent by its room. */
   rooms: Readonly<Ref<RoomSummary[] | null | undefined>>;
   log: Ref<OpenedLog | null>;
@@ -48,6 +54,7 @@ export function useAgentDoings(): AgentDoings {
   const { data: runs } = useAgentRuns();
   const { data: rooms } = useRoomList();
   const { data: rest } = useRest();
+  const { data: peak, refresh: rereadPeakRest } = usePeakRest();
   const { now } = useNowSeconds(1_000);
 
   function doingsOf(name: string): AgentDoing[] {
@@ -69,5 +76,19 @@ export function useAgentDoings(): AgentDoings {
     logOpen.value = true;
   }
 
-  return { doingsOf, known, now, restOf: (name) => restMarkOf(t, rest.value, name, now.value), rooms, log, logOpen, openLog };
+  const deploymentMark = (name: string): string | null => restMarkOf(t, rest.value, name, now.value);
+  const peakMark = (name: string): string | null => peakMarkOf(t, peak.value, name, now.value);
+
+  return {
+    doingsOf,
+    known,
+    now,
+    restOf: (name) => deploymentMark(name) ?? peakMark(name),
+    peakResting: (name) => deploymentMark(name) === null && peakMark(name) !== null,
+    rereadPeakRest,
+    rooms,
+    log,
+    logOpen,
+    openLog
+  };
 }

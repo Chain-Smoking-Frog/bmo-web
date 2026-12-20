@@ -22,6 +22,7 @@ const CODED: Readonly<Record<string, string>> = {
   agents_busy: "todo.label.standing_agents_busy",
   agents_unusable: "todo.label.standing_agents_unusable",
   agents_resting: "todo.label.standing_agents_resting",
+  agents_peak_resting: "todo.label.standing_agents_peak_resting",
   "take-failed": "todo.label.standing_take_failed",
   could_start: "todo.label.standing_could_start"
 };
