@@ -7681,10 +7681,10 @@ Four bounds keep it from growing forever.
   columns, each with its own tab row and its own scroll, so a long instruction is read on the left while the talk stays
   in place on the right.
 - The TODO is bmo-job's, read through its listings and its readings of an item (`docs/boundary.md`, 「Calls the console
-  makes」), and here is where the owner handles those lines. On the 전체 tab eight groups stand top to bottom, one for each of the tabs
-    after it, in the tabs' order, named as the tabs are and holding the rows the tab holds, so the rows a tab shows and
-    the rows of the same group on 전체 are the same rows: 결재, 대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료. A tab
-    stands only its own group. The queue's rows are cut into the 대기, 진행 중 and 배포 중 groups, each row in the queue's own order.
+  makes」), and here is where the owner handles those lines. On the 전체 tab seven groups stand top to bottom, one for each of the tabs
+    after it but 폐기, in the tabs' order, named as the tabs are and holding the rows the tab holds, so the rows a tab shows and
+    the rows of the same group on 전체 are the same rows: 결재, 대기, 진행 중, 배포 중, 보류, 병합됨, 완료. The 폐기 group stands only on
+    its own tab and under a search. A tab stands only its own group. The queue's rows are cut into the 대기, 진행 중 and 배포 중 groups, each row in the queue's own order.
   - **결재** — the items in the `draft` state, requests another room's chat agent received from a room's person and filed,
     gather at the top. The only group asking the owner something, so first. Who asked in which room stands, and it does not enter the queue before approval.
   - **대기** — approved unfinished items not yet started stand, and with them every wait that starts by itself, each marked by a chip: an
@@ -7984,7 +7984,7 @@ Four bounds keep it from growing forever.
   queue cannot settle. Each of them wears a mark of its own beside the colour. And **a completed line reads at the same
   brightness as others**, a record of what was done, not to be dimmed.
 - **The state tabs and the filter narrow the groups together.** The tabs under the search pick a state, in the order work is taken up — 전체, 결재,
-  대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료; each is the group of the same name on 전체. 보류 holds only what the owner set aside himself, the items that wait
+  대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료; each but 폐기 is the group of the same name on 전체. 보류 holds only what the owner set aside himself, the items that wait
   to be told again; every wait that starts by itself, an earlier item's end or a deployment's turn, stands in 대기 under its
   chip, so the two are told apart at a glance. Beside them a filter button opens a popover at every width, the panel being a
   narrow column wherever it stands, and it sets conditions on the table's own columns:

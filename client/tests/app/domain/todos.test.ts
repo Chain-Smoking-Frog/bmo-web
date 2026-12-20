@@ -183,7 +183,7 @@ const REPORTED = NOW - 60;
 
 // The titles of the sections the board above stands in, and the header's count of a queue with the
 // requests waiting on him beside it where there are any.
-const SECTION_TITLES = todoFilters().filter((filter) => filter !== "all").map((filter) => filterLabel(wording, filter));
+const SECTION_TITLES = todoFilters().filter((filter) => filter !== "all" && filter !== "dropped").map((filter) => filterLabel(wording, filter));
 
 // The queue as the whole list stands it up: the rows a job goes on for, then the rows that wait, then the rows being deployed.
 function queueRows(sections: TodoSection[]): TodoItem[] {
@@ -202,7 +202,7 @@ const rooms: RoomSummary[] = [
 
 describe("the panel's sections", () => {
   test("the whole list stands one section for every tab, in the tabs' order, under the tabs' names", () => {
-    expect(todoSections(wording, board).map((section) => section.key)).toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
+    expect(todoSections(wording, board).map((section) => section.key)).toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "done"]);
     expect(todoSections(wording, board).map((section) => section.label)).toEqual(SECTION_TITLES);
     expect(todoSections(wording, board)[1]?.items.map((entry) => entry.id)).toEqual([1, 3]);
     expect(todoSections(wording, board)[2]?.items.map((entry) => entry.id)).toEqual([2]);
@@ -224,11 +224,11 @@ describe("the panel's sections", () => {
     const whole = todoSections(wording, full, { ...DEFAULT_VIEW, filter: "all" });
     const tabs = todoFilters().filter((filter) => filter !== "all") as TodoSection["key"][];
 
-    expect(whole.map((section) => section.key)).toEqual(tabs);
+    expect(whole.map((section) => section.key)).toEqual(tabs.filter((tab) => tab !== "dropped"));
 
     for (const tab of tabs) {
       const own = todoSections(wording, full, { ...DEFAULT_VIEW, filter: tab });
-      const group = whole.find((section) => section.key === tab)!;
+      const group = tab === "dropped" ? own[0]! : whole.find((section) => section.key === tab)!;
 
       expect(own.map((section) => section.key)).toEqual([tab]);
       expect(own[0]?.items.map((one) => one.id)).toEqual(group.items.map((one) => one.id));
@@ -247,16 +247,16 @@ describe("the panel's sections", () => {
 
   test("the titles stand before the rows do, and only the rows are waited for", () => {
     expect(todoWaitingSections(wording).map((section) => section.label)).toEqual(SECTION_TITLES);
-    expect(todoWaitingSections(wording).map((section) => section.rows)).toEqual([1, 3, 1, 1, 2, 2, 2, 3]);
+    expect(todoWaitingSections(wording).map((section) => section.rows)).toEqual([1, 3, 1, 1, 2, 2, 3]);
   });
 
   test("a filter stands the titles it names, and a search reaches what is set aside", () => {
     expect(todoWaitingSections(wording, { ...DEFAULT_VIEW, filter: "pending" }).map((one) => one.key)).toEqual(["pending"]);
     expect(todoWaitingSections(wording, { ...DEFAULT_VIEW, filter: "running" }).map((one) => one.key)).toEqual(["running"]);
     expect(todoWaitingSections(wording, { ...DEFAULT_VIEW, filter: "all" }).map((one) => one.key))
-      .toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
+      .toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "done"]);
     expect(todoWaitingSections(wording, { ...DEFAULT_VIEW, filter: "waiting" }, true).map((one) => one.key))
-      .toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
+      .toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "done"]);
   });
 
   test("under a condition nothing can be said about which sections will stand, so none is named", () => {
@@ -271,13 +271,14 @@ describe("the panel's sections", () => {
     const withDiscarded: TodoBoard = { ...board, dropped: [discarded], droppedTotal: 1 };
 
     expect(discarded.place.state).toBe("dropped");
-    expect(todoSections(wording, withDiscarded).map((section) => section.key)).toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
+    expect(todoSections(wording, withDiscarded).map((section) => section.key)).toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "done"]);
     expect(todoSections(wording, withDiscarded).find((section) => section.key === "done")?.items.map((one) => one.id)).toEqual([4]);
 
     const shown = todoSections(wording, withDiscarded, { ...DEFAULT_VIEW, filter: "dropped" });
 
     expect(shown.map((section) => section.key)).toEqual(["dropped"]);
     expect(shown[0]?.items.map((one) => one.id)).toEqual([7]);
+    expect(todoSections(wording, withDiscarded).flatMap((section) => section.items.map((one) => one.id))).not.toContain(7);
     expect(droppedLine(wording, discarded)).toBe(wording("todo.label.dropped_reason", { reason: "carried into another list" }));
     expect(droppedLine(wording, board.done[0]!)).toBeNull();
   });
@@ -293,7 +294,6 @@ describe("the panel's sections", () => {
       wording("todo.message.section_deploying_empty"),
       wording("todo.message.section_held_empty"),
       wording("todo.message.section_merged_empty"),
-      wording("todo.message.section_dropped_empty"),
       wording("todo.message.section_done_empty")
     ]);
   });
@@ -676,7 +676,7 @@ describe("where an item stands is the code the agency answers", () => {
   });
 
   test("the tabs stand in the order work takes them, and a stored deploy tab no longer names one", () => {
-    expect(todoFilters()).toEqual(["all", "pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
+    expect(todoFilters()).toEqual(["all", "pending", "waiting", "running", "deploying", "held", "merged", "done"]);
     expect(isTodoFilter("deploy")).toBe(false);
   });
 
@@ -1036,7 +1036,7 @@ describe("the conditions beyond the state", () => {
     const sections = todoSections(wording, { ...board, queue: [] }, { ...DEFAULT_VIEW, conditions: worker });
 
     expect(sections.map((section) => section.key)).toEqual(["pending", "done"]);
-    expect(todoSections(wording, { ...board, queue: [] }, DEFAULT_VIEW).map((section) => section.key)).toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
+    expect(todoSections(wording, { ...board, queue: [] }, DEFAULT_VIEW).map((section) => section.key)).toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "done"]);
   });
 
   test("take the handles away, since the rows between are hidden", () => {
@@ -1576,7 +1576,7 @@ describe("an item set aside", () => {
     const sections = todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" });
     const keys = sections.map((section) => section.key);
 
-    expect(keys).toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
+    expect(keys).toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "done"]);
     expect(keys.indexOf("held")).toBeGreaterThan(keys.indexOf("waiting"));
     expect(sections.find((section) => section.key === "waiting")?.items.map((one) => one.id)).toEqual([1]);
     expect(sections.find((section) => section.key === "held")?.items.map((one) => one.id)).toEqual([7]);

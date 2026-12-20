@@ -1499,10 +1499,11 @@ function pinned(rows: TodoItem[]): TodoItem[] {
   return [...running.filter(atWork), ...running.filter((row) => !atWork(row)), ...rows.filter((row) => !going(row))];
 }
 
-// Which sections a filter leaves standing: every section on the whole-list tab, and the one of its own key on any other.
+// Which sections a filter leaves standing: every section but the discarded one on the whole-list tab, and the one of its own
+// key on any other, so discarded items show only on their own tab.
 // A search is deliberate looking: hiding a row being searched for would make the search lie, so every section stands.
 function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boolean): boolean {
-  return filter === "all" || key === filter || searching;
+  return (filter === "all" && key !== "dropped") || key === filter || searching;
 }
 
 // The section a row of the queue stands in: the deploying one for a row whose change is being deployed, the running one

@@ -892,8 +892,8 @@ async function loadMore(): Promise<void> {
   holdRow(held);
 }
 
-// The row at the top of the view and how far below the top it stands. The whole list stands the discarded section above the
-// finished one and both grow with a page, so rows arriving above the reader would move what he is reading.
+// The row at the top of the view and how far below the top it stands. The discarded tab and the finished section both grow
+// with a page, so rows arriving above the reader would move what he is reading.
 function heldRow(): { id: string; offset: number } | null {
   const root = listRoot.value;
 
