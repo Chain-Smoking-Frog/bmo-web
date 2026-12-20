@@ -6,7 +6,7 @@ import { placeOf } from "../support/item-place";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser } from "playwright-core";
-import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
+import type { ListedRoom, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // The side drawer on a phone (docs/web.md, 「The side panel」): closed, it stays built and hidden, so opening it again
 // shows the same list at the place it was scrolled to, reading nothing again. Off the screen it is no layer the back
@@ -19,6 +19,7 @@ const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "side-drawer-kept", password: "fixture-password-4739" };
 const ITEMS = 30;
 const SCROLLED = 240;
+const ROOMS = 40;
 const NOW = Math.floor(Date.now() / 1000);
 
 function item(id: number): TodoItem {
@@ -67,6 +68,21 @@ function item(id: number): TodoItem {
     createdAt: NOW - 120,
     doneAt: null,
     place: placeOf(id, "working", { job: id })
+  };
+}
+
+function room(chatId: number): ListedRoom {
+  return {
+    chatId,
+    title: `room-title-${chatId}`,
+    agent: null,
+    messageCount: 1,
+    lastMessageAt: NOW - chatId,
+    pinned: false,
+    unread: 0,
+    firstUnread: null,
+    readTo: null,
+    writable: true
   };
 }
 
@@ -172,10 +188,15 @@ describe.skipIf(!origin || !touchReady())("the phone's side drawer, closed", () 
   }, 120_000);
 
   test("keeps the sidebar's scroll place as it reopens, and the back gesture and a tap beside close it, 390px wide", async () => {
-    const context = await browser!.newContext({ viewport: { width: 390, height: 360 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+    const context = await browser!.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
     const at = cookie.indexOf("=");
 
     await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+    await context.route(/\/api\/rooms(\?|$)/, async (route) => {
+      if (route.request().method() !== "GET") return await route.continue();
+
+      await route.fulfill({ json: Array.from({ length: ROOMS }, (_, index) => room(index + 1)) });
+    });
 
     try {
       const page = await context.newPage();
@@ -187,8 +208,11 @@ describe.skipIf(!origin || !touchReady())("the phone's side drawer, closed", () 
       const scrolling = "[data-kept-scroll]";
 
       await opener.waitFor({ state: "visible", timeout: 20_000 });
+      // A tap before the console has hydrated opens nothing.
+      await page.waitForLoadState("networkidle");
       await opener.tap();
       await drawer.waitFor({ state: "visible", timeout: 20_000 });
+      await drawer.getByText(`room-title-${ROOMS}`).waitFor({ state: "attached", timeout: 20_000 });
       await page.waitForTimeout(600);
 
       const top = await drawer.evaluate((root) => {
