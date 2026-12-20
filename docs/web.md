@@ -8671,17 +8671,17 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   the dialog's left under the title 설정, each section one line of an icon and its name; the open one
   is marked. The section's own name heads the right, with the dialog's close mark at its right end,
   and its content scrolls under it.
-  - The sections are 계정, 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 데스크탑, 내 개인 앱, 메신저 계정, 내 스킬, 테마,
+  - The sections are 계정, 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 데스크탑, 내 개인 앱, 메신저 계정, 목소리, 내 스킬, 테마,
     대화방, 알림 and 보이스브리핑, keyed `account`, `authentication`, `sign-ins`, `shared-info` and so on. A section holds
     one kind of list: the devices signed in, the record of sign-ins tried and the shared memories each stand apart from
     the account's own settings. A member is shown 계정, 인증, 로그인 기록, 조직에 공유한 내 정보,
-    기기, 내 개인 앱, 메신저 계정, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
+    기기, 내 개인 앱, 메신저 계정, 목소리, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
     app's window (「데스크탑」); 알림 and 보이스브리핑 are the administrator's, since the console rings and plays
     briefings for the administrator alone. A login with no user of the account service, which holds no machine and made
-    nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱 or 내 스킬, what they set
+    nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱, 목소리 or 내 스킬, what they set
     standing against that user. A sign-in that asks the reader to enrol a second factor opens the dialog at 인증.
   - **목소리 registers the reader's voice for the live talk** (keyed `voice`, shown to a reader with a user of the account
-    service, after 내 스킬). It shows whether a voice is registered and when the reader agreed, the consent text with a
+    service, between 메신저 계정 and 내 스킬). It shows whether a voice is registered and when the reader agreed, the consent text with a
     checkbox of its own that unlocks 녹음, and the recording: the live talk's microphone and voice detector keep only
     the speech, joined into one 16 kHz mono WAV, saved with 등록 once enough has been heard, with 삭제 at any time. The
     console's server routes `GET`, `PUT` and `DELETE /api/account/voiceprint` call the voice engine's `/voiceprints/{key}`
