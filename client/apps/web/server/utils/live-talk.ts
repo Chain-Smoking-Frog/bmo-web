@@ -240,7 +240,7 @@ export function spokenMessage(voice: string, text: string, aborted: AbortControl
 export async function askTurnEnd(sound: SpooledFile, signal: AbortSignal): Promise<LiveTurnEnd> {
   const unit = unitAt("VOICE");
 
-  if (unit === null) throw fail(503, wording("briefing.error.no_engine"));
+  if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
 
   let answer: Response;
 
