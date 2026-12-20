@@ -948,6 +948,7 @@ room:
   message:
     # The sentence a live talk's agent says of a turn handed on.
     live_handed: "我确认一下，马上告诉你。"
+    live_agreements: "嗯, 嗯嗯, 啊, 哦, 噢, 呃, 好, 好的, 对, 对对, 是, 是的"
     leave_ask: 要退出此房间吗？
     leave_note: 它会从房间列表中消失，在再次被添加为成员之前无法查看此房间。聊天记录会保留。
     left: 已退出房间。

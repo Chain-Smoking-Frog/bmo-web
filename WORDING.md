@@ -1249,4 +1249,5 @@
 - 스킬 → skill / スキル / 技能; 붙이다 → attach / 付ける / 附加.
 - a talk held aloud with an agent, each side answering as the other stops → 실시간 대화: 실시간 대화, 실시간 대화 설정; the model that answers it → 답하는 모델; turned off → 사용 안 함. Never 음성 채팅, 통화, 라이브 토크.
 - what a live talk is doing → 듣는 중, 생각하는 중, 말하는 중; the parts of what a turn took → 침묵, 듣기, 첫 문장, 목소리, 재생, 합계, each with its seconds.
+- a short word said while the other speaks, which takes no turn → 맞장구.
 - `{n}명 읽음` (a sent message's mark) → Read by {n} / {n}人が既読 / {n} 人已读.

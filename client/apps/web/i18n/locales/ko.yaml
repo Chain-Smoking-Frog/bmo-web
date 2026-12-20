@@ -955,6 +955,8 @@ room:
   message:
     # The sentence a live talk's agent says of a turn handed on.
     live_handed: "확인해서 바로 알려드릴게요."
+    # What a listener says without taking the turn, comma-separated; heard over an answer, it is let pass.
+    live_agreements: "응, 응응, 어, 어어, 음, 흠, 아, 엉, 오, 네, 넵, 예, 그래, 그렇지, 맞아"
     leave_ask: 이 방에서 나갈까요?
     leave_note: 방 목록에서 사라지고, 다시 대화상대로 추가되기 전에는 이 방을 볼 수 없습니다. 대화 기록은 그대로 남습니다.
     left: 방에서 나갔습니다.

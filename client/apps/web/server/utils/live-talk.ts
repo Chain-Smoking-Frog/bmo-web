@@ -12,9 +12,10 @@ import { roadFetch } from "./road";
 import { privacyOf } from "./room-privacy";
 import { unitAt, unitHeaders } from "./units";
 
-import type { LiveTalkLine } from "#shared/live-talk";
+import type { LiveTalkLine, LiveTurnEnd } from "#shared/live-talk";
 import type { ExactMessageId } from "#shared/types";
 import type { SignedIn } from "./accounts";
+import type { SpooledFile } from "./streamed-forms";
 
 // A live talk as the console's server carries it (docs/web.md, 「Live talk」): who answers it in a room, and one
 // answer's words from the receiver joined with their sound from the voice engine, sentence by sentence.
@@ -233,6 +234,32 @@ export function spokenMessage(voice: string, text: string, aborted: AbortControl
 
     write((await voiced.done()) ? { type: "ended", answerId: null, handed: false } : { type: "failed", code: "voice", handed: false, answerId: null });
   });
+}
+
+/** The voice engine's judgement of whether the speaker of a recording is done (its `POST /turn-ends`). */
+export async function askTurnEnd(sound: SpooledFile, signal: AbortSignal): Promise<LiveTurnEnd> {
+  const unit = unitAt("VOICE");
+
+  if (unit === null) throw fail(503, wording("briefing.error.no_engine"));
+
+  let answer: Response;
+
+  try {
+    answer = await roadFetch(`${unit.address}/turn-ends`, {
+      method: "POST",
+      headers: { ...unitHeaders(unit), "content-type": "audio/wav" },
+      body: Bun.file(sound.path),
+      signal
+    });
+  } catch {
+    throw fail(503, wording(CONTROL_UNREACHABLE));
+  }
+
+  if (!answer.ok) throw fail(answer.status === 400 ? 400 : 502, wording("room.error.live_turn_failed"));
+
+  const judged = (await answer.json()) as LiveTurnEnd;
+
+  return { ended: judged.ended, ms: judged.ms };
 }
 
 /** The receiver's answer to a turn: the recording's form sent on, refused in the pack's words where it is. */

@@ -9,8 +9,8 @@ import { wording } from "../../../apps/web/shared/wording";
 import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
 
 // A live talk's routes (docs/web.md, 「Live talk」): the receiver's words and the voice's sound joined sentence by
-// sentence, the sentence a handed turn is answered with, the cut to what was heard, and what is refused before
-// anything is sent on.
+// sentence, the sentence a handed turn is answered with, the cut to what was heard, what is refused before
+// anything is sent on, and the judgement of whether the speaker is done.
 
 const ROOM = -32;
 const OWNER = 7;
@@ -76,7 +76,12 @@ const receiver = standIn("RECEIVER", (one) => {
 
 standIn("AGENCY", (one) => answer(one.path.split("?")[0] === "/supervisors" ? { items: [supervisor], more: false } : {}));
 
+// What the voice engine answers a judgement with, and its status.
+let judged: [unknown, number] = [{}, 200];
+
 const voice = standIn("VOICE", (one) => {
+  if (one.path === "/turn-ends") return answer(...judged);
+
   const sound = sounds[String(one.body?.text)];
 
   if (sound === undefined) return answer({ code: "bad-request", error: "Nothing to say." }, 400);
@@ -94,6 +99,8 @@ globals.requireReadableRoom = async () => undefined;
 const turnRoute = await routeOf<Response>(import("../../../apps/web/server/api/rooms/[chatId]/live-turn.post"));
 const cutRoute = await routeOf<{ answerId: string | null }>(import("../../../apps/web/server/api/rooms/[chatId]/live-cut.post"));
 const speechRoute = await routeOf<Response>(import("../../../apps/web/server/api/rooms/[chatId]/live-speech.post"));
+
+const endRoute = await routeOf<{ ended: boolean; ms: number }>(import("../../../apps/web/server/api/live-turn-ends.post"));
 
 const room = { params: { chatId: String(ROOM) }, context: { readableRooms: new Set([ROOM]) } };
 
@@ -139,6 +146,24 @@ describe("a live turn", () => {
     const sent = receiver.asked.find((one) => one.path === `/rooms/${ROOM}/live-turns`)!.raw!;
 
     for (const part of ['name="account"', 'name="since"', "audio/wav"]) expect(sent).toContain(part);
+  });
+
+  test("said over an answer goes on with the words that take no turn, and no other turn does", async () => {
+    events = [["heard", { messageId: null, text: "", hearMs: 1 }], ["ended", { answerId: null, firstWordMs: null }]];
+
+    for (const over of [true, false]) {
+      receiver.asked.length = 0;
+
+      const sent = recording();
+
+      if (over) sent.parts.push(part("over", "1"));
+      await lines((await asked(turnRoute, sent)).answer);
+
+      const raw = receiver.asked.find((one) => one.path === `/rooms/${ROOM}/live-turns`)!.raw!;
+
+      expect(raw.includes('name="passing"')).toBe(over);
+      expect(raw.includes(wording("room.message.live_agreements"))).toBe(over);
+    }
   });
 
   test("handed on or failed with no word, says one sentence and keeps it as the answer first", async () => {
@@ -229,6 +254,33 @@ describe("a live turn", () => {
     turn.send("ended", { answerId: 42, firstWordMs: 1 });
     await lines.until("ended");
     held = null;
+  });
+});
+
+describe("whether the speaker is done", () => {
+  const sound = () => ({ parts: [{ name: "file", filename: "turn.wav", type: "audio/wav", data: new TextEncoder().encode("test sound") }] });
+
+  test("is the voice engine's judgement of the recording itself, with no room looked up", async () => {
+    judged = [{ ended: false, probability: 0.2, ms: 34 }, 200];
+    voice.asked.length = 0;
+    receiver.asked.length = 0;
+
+    expect((await asked(endRoute, sound())).answer).toEqual({ ended: false, ms: 34 });
+    expect(voice.asked.map((one) => [one.method, one.path, one.raw])).toEqual([["POST", "/turn-ends", "test sound"]]);
+    expect(receiver.asked).toEqual([]);
+  });
+
+  test("fails where the engine judges nothing, and is not asked of it without a recording", async () => {
+    for (const [status, told] of [[400, 400], [500, 502]] as const) {
+      judged = [{ code: "failed", error: "No model." }, status];
+
+      expect((await asked(endRoute, sound())).status).toBe(told);
+    }
+
+    voice.asked.length = 0;
+
+    expect((await asked(endRoute, { parts: [] })).status).toBe(400);
+    expect(voice.asked).toEqual([]);
   });
 });
 

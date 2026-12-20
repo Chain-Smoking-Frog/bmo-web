@@ -3,6 +3,12 @@ import type { ExactMessageId } from "./types";
 // What a live talk's routes answer (docs/web.md, 「Live talk」): one JSON object to a line, the answer's words and
 // their sound in the order they come.
 
+/** Whether the speaker of a recording is done, and what judging it took in milliseconds. */
+export interface LiveTurnEnd {
+  ended: boolean;
+  ms: number;
+}
+
 /** What a turn took on its way to the first sound, in milliseconds. */
 export interface LiveTiming {
   // The speech server's hearing, as the receiver measured it.

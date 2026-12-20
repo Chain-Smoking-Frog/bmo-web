@@ -7,7 +7,7 @@ import { forgetRoomList, RECEIVER_CODES } from "../../../utils/receiver";
 import { requireWritableRoom } from "../../../utils/room-reach";
 import { spoolForm, streamedForm } from "../../../utils/streamed-forms";
 
-// The most characters a turn's text field holds: the moment the talk began and a language code.
+// The most characters a turn's text field holds: the moment the talk began, a language code or a flag.
 const FIELD_CHARS = 32;
 
 // One turn of a live talk: the recording of what was said goes to the receiver under the signed-in account, and the
@@ -41,6 +41,8 @@ export default defineEventHandler(async (event): Promise<Response> => {
     const fields: [string, string][] = [["account", speaker.account], ["name", speaker.name], ["since", since]];
 
     if (language !== "") fields.push(["language", language]);
+    // Words said over the agent's answer: a recording of nothing but these is no turn.
+    if (form.fields.get("over") === "1") fields.push(["passing", wording("room.message.live_agreements")]);
 
     const recording = file.type.startsWith("audio/") ? file : { ...file, type: "audio/wav" };
     // The receiver reads the whole form before it answers, so the scratch file is dropped once it has.
