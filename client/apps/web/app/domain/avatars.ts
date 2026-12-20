@@ -130,6 +130,13 @@ export function pictureMark(picture: string, name: string): AvatarProps {
   return { src: picture, alt: name, as: { img: DrawnImage } };
 }
 
+// What the account menu's button wears: the account's own picture, and the person icon where it has none.
+export function accountMenuAvatar(index: AvatarIndex, ownSender: number | null, name: string): AvatarProps {
+  const picture = ownSender === null ? undefined : index.get(avatarKey("person", ownSender));
+
+  return picture === undefined ? { icon: PERSON_ICON } : pictureMark(picture, name);
+}
+
 // What one room or one person wears. The picture when there is one; otherwise the first letter
 // of the name, which is a name standing in for a face rather than a broken image. A chat agent is one of them like
 // any other, and a name with no letter at all falls back to the mark of its kind.

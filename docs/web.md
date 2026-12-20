@@ -2240,7 +2240,8 @@ Four groups.
 - The drawer closes on an outside press. Swiping horizontally does not drag the drawer along — a panel dragged whenever a
   hand skimming the list flows sideways cannot be read. At the bottom is the user menu, its button and its head
   naming the reader by their person's name, their login where none stands, in the administrator's console and the
-  member's shell alike. Above its own items stand the screens units bring whose section for the reader is the
+  member's shell alike. The button's avatar is the picture the account registered (「Profile photos」), the person icon
+  where it has none. Above its own items stand the screens units bring whose section for the reader is the
   reader's own menu (「Which section a screen stands in」 above), by name as a section's are, each under its
   manifest's title in the bundle's words and its icon, leading to its screen path; a reader's own screen standing
   there would be named by its reading with the sidebar's tooltip, as everywhere (「A 내 앱 name is read in the

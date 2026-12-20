@@ -4,7 +4,7 @@
        is the panel's and says nothing about what is in the menu. Folded to its avatar, the button
        names the account in a tooltip, the name it no longer shows. The screens units bring into the reader's own
        menu stand above its own items, and a positive count one of them carries puts a dot on the avatar's rim,
-       spread and folded alike (docs/web.md, 「Sidebar」). Each of those screens is drawn through the slot its item
+       spread and folded alike (docs/web.md, 「Sidebar」). The avatar is the account's own picture, the person icon where it has none. Each of those screens is drawn through the slot its item
        names, `ACCOUNT_ITEM_SLOT`, whose end carries its count badge. -->
   <UDropdownMenu :items="items" :content="{ side: 'top', align: 'start', collisionPadding: 12 }">
     <UTooltip :text="name" :disabled="!props.collapsed" :content="{ side: 'right' }">
@@ -32,13 +32,16 @@
 </template>
 
 <script setup lang="ts">
+import { accountMenuAvatar, useAvatars } from "~/domain/avatars";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { namedBy } from "~/domain/own-screen-names";
 import { accountItems, accountUnread } from "~/domain/screens";
+import { ownSenderOf } from "~/domain/picture-setting";
 import { openSettings, useSettings } from "~/domain/settings-dialog";
 
 import type { AvatarProps, DropdownMenuItem } from "@nuxt/ui";
 import type { ReadName } from "~/domain/own-screen-names";
+import type { OwnerChat } from "#shared/types";
 import type { AccountItem, Screen, ScreenCounts } from "~/domain/screens";
 
 interface Props {
@@ -56,8 +59,10 @@ const props = withDefaults(defineProps<Props>(), { collapsed: false, screens: ()
 
 const screenEntries = computed<AccountItem[]>(() => accountItems(namedBy(t, props.readNames), props.screens, props.counts, props.readNames));
 const unread = computed<string | null>(() => accountUnread(namedBy(t, props.readNames), props.screens, props.counts));
+const { data: owner } = useFetch<OwnerChat>("/api/owner", { key: "owner", default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, questions: false, questionRoom: null, name: null }) });
+const avatars = useAvatars();
 const avatar = computed<AvatarProps>(() => ({
-  icon: "i-material-symbols-person-outline",
+  ...accountMenuAvatar(avatars.value, ownSenderOf(owner.value), name.value),
   ...(unread.value === null ? {} : { chip: { color: "primary" as const, position: "top-right" as const } })
 }));
 

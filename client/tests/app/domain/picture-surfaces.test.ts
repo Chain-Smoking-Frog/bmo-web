@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { avatarFor, avatarIndex } from "../../../apps/web/app/domain/avatars";
+import { accountMenuAvatar, avatarFor, avatarIndex } from "../../../apps/web/app/domain/avatars";
 import { ownSenderOf } from "../../../apps/web/app/domain/picture-setting";
 import { archivedRows } from "../../../apps/web/app/domain/room";
 import { roomItems } from "../../../apps/web/app/domain/screens";
@@ -60,5 +60,11 @@ describe("a picture the receiver's road alone brings", () => {
     const own = ownSenderOf({ chatId: null, senderId: null, senders: [SENDER], administrator: false, questions: false, questionRoom: null, name: null });
 
     expect(avatarFor(index, "person", own, "member")).toMatchObject({ src: `/console/api/avatars/person/${SENDER}?v=3000` });
+  });
+
+  test("stands on the account menu's button as one's own picture, the person icon where there is none", () => {
+    expect(accountMenuAvatar(index, OWNER_ID, "owner")).toMatchObject({ src: `/console/api/avatars/person/${OWNER_ID}?v=5000`, alt: "owner" });
+    expect(accountMenuAvatar(index, 77, "member")).toEqual({ icon: "i-material-symbols-person-outline" });
+    expect(accountMenuAvatar(index, null, "member")).toEqual({ icon: "i-material-symbols-person-outline" });
   });
 });
