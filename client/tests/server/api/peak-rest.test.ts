@@ -21,7 +21,7 @@ const agency = standIn("AGENCY", (call) => {
 const read = await routeOf<PeakRestView>(import("../../../apps/web/server/api/peak-rest.get"));
 const change = await routeOf<unknown>(import("../../../apps/web/server/api/account/own-agents/[name].patch"));
 
-const globals = globalThis as unknown as { signedInUser: () => Promise<unknown> };
+const globals: Record<string, unknown> = globalThis;
 
 async function as<T>(user: { id: number | null; administrator: boolean }, run: () => Promise<T>): Promise<T> {
   const before = globals.signedInUser;
