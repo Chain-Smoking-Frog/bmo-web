@@ -170,4 +170,63 @@ describe.skipIf(!origin || !touchReady())("the phone's side drawer, closed", () 
       await context.close();
     }
   }, 120_000);
+
+  test("keeps the sidebar's scroll place as it reopens, and the back gesture and a tap beside close it, 390px wide", async () => {
+    const context = await browser!.newContext({ viewport: { width: 390, height: 360 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+    const at = cookie.indexOf("=");
+
+    await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+    try {
+      const page = await context.newPage();
+
+      await page.goto(`${origin}/`, { waitUntil: "load" });
+
+      const opener = page.locator("[data-title-bar] button[aria-label]").first();
+      const drawer = page.locator("[data-vaul-drawer-direction=left]");
+      const scrolling = "[data-kept-scroll]";
+
+      await opener.waitFor({ state: "visible", timeout: 20_000 });
+      await opener.tap();
+      await drawer.waitFor({ state: "visible", timeout: 20_000 });
+      await page.waitForTimeout(600);
+
+      const top = await drawer.evaluate((root) => {
+        const target = [root, ...root.querySelectorAll("*")].find((element) => element.scrollHeight > element.clientHeight + 40 && ["auto", "scroll"].includes(getComputedStyle(element).overflowY));
+
+        if (!target) return -1;
+
+        target.scrollTop = 60;
+        target.setAttribute("data-kept-scroll", "");
+
+        return target.scrollTop;
+      });
+
+      expect(top).toBeGreaterThan(0);
+
+      await page.keyboard.press("Escape");
+      await drawer.waitFor({ state: "hidden", timeout: 20_000 });
+      await page.waitForFunction(() => !document.querySelector("[data-vaul-drawer-direction=left][data-dismissable-layer]"), null, { timeout: 5_000 });
+
+      const address = page.url();
+
+      await opener.tap();
+      await drawer.waitFor({ state: "visible", timeout: 20_000 });
+      await page.waitForTimeout(600);
+      expect(await drawer.locator(scrolling).evaluate((element) => element.scrollTop)).toBe(top);
+
+      await page.goBack();
+      await drawer.waitFor({ state: "hidden", timeout: 20_000 });
+      expect(page.url()).toBe(address);
+
+      await opener.tap();
+      await drawer.waitFor({ state: "visible", timeout: 20_000 });
+      await page.waitForTimeout(600);
+      await page.touchscreen.tap(385, 180);
+      await drawer.waitFor({ state: "hidden", timeout: 20_000 });
+      expect(page.url()).toBe(address);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
 });

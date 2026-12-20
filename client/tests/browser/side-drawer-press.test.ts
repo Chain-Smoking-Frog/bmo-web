@@ -33,7 +33,7 @@ const PRESSES = 3;
 // Each drawer: the button that opens it, its content, what of its body stands only once the body is built, and whether
 // the body is kept while the drawer is closed.
 const DRAWERS = [
-  { name: "sidebar", opener: "[data-title-bar] button[aria-label]", content: "[data-vaul-drawer-direction=left][data-state=open]", body: "nav", kept: false },
+  { name: "sidebar", opener: "[data-title-bar] button[aria-label]", content: "[data-vaul-drawer-direction=left][data-state=open]", body: "nav", kept: true },
   { name: "side panel", opener: "button[data-notice-count]", content: ".side-drawer[data-state=open]", body: "aside > :nth-child(2)", kept: true }
 ];
 

@@ -8,7 +8,7 @@
       resizable
       v-bind="SIDEBAR_WIDTH"
       mode="drawer"
-      :menu="{ direction: 'left', handle: false, handleOnly: true }"
+      :menu="{ direction: 'left', handle: false, handleOnly: true, portal: '#teleports', ...sidebarDrawer }"
       :ui="{ root: 'border-e-0', content: 'flex-col w-4/5 max-w-xs', header: sidebarFolded ? 'bmo-window-inset-folded' : 'bmo-window-inset' }"
     >
       <template #resize-handle="{ onMouseDown, onTouchStart, onDoubleClick }">
@@ -200,6 +200,7 @@ provideConsolePeople();
 provideConsoleTodoRows();
 const { t } = useI18n();
 const open = ref(false);
+const sidebarDrawer = useKeptDrawer(open);
 // The desktop app the console runs in, where it does (docs/web.md, 「The desktop app's window」).
 const desktopApp = useDesktopApp();
 const sidebarFolded = ref(false);

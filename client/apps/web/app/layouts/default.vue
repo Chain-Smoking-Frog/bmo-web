@@ -8,7 +8,7 @@
       resizable
       v-bind="SIDEBAR_WIDTH"
       mode="drawer"
-      :menu="{ direction: 'left', handle: false, handleOnly: true }"
+      :menu="{ direction: 'left', handle: false, handleOnly: true, portal: '#teleports', ...sidebarDrawer }"
       :ui="{ root: 'border-e-0', content: 'flex-col w-4/5 max-w-xs', header: sidebarFolded ? 'bmo-window-inset-folded' : 'bmo-window-inset' }"
     >
       <template #resize-handle="{ onMouseDown, onTouchStart, onDoubleClick }">
@@ -273,6 +273,7 @@ const shell = SCREEN_FRAME;
 useVisibleShell();
 
 const open = ref(false);
+const sidebarDrawer = useKeptDrawer(open);
 const { t } = useI18n();
 // The registrations behind a model alias, for every row in this shell that names a model.
 useModelNames();
