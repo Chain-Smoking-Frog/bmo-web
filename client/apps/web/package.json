@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun --bun nuxi dev",
-    "build": "NODE_OPTIONS=--max-old-space-size=6144 nuxi build",
+    "build": "NODE_OPTIONS=--max-old-space-size=6144 nuxi build && bun scripts/built-assets.ts",
     "start": "bun .output/server/index.mjs",
     "typecheck": "touch -c .nuxt/tsconfig.*.json && NODE_OPTIONS=--max-old-space-size=4096 nuxi typecheck"
   },

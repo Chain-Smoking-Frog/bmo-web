@@ -19,9 +19,12 @@ export default defineNuxtModule({
     ];
     const dir = join(nuxt.options.buildDir, "live-talk");
 
-    mkdirSync(dir, { recursive: true });
+    // `nuxi build` clears the build folder after the modules are set up, so the copies are made once it has.
+    nuxt.hook("build:before", () => {
+      mkdirSync(dir, { recursive: true });
 
-    for (const file of files) copyFileSync(file, join(dir, basename(file)));
+      for (const file of files) copyFileSync(file, join(dir, basename(file)));
+    });
 
     nuxt.options.nitro.publicAssets ??= [];
     nuxt.options.nitro.publicAssets.push({ dir, baseURL: "/live-talk", maxAge: 0 });

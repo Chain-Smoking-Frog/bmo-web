@@ -16,8 +16,9 @@ setup = ["cd client && bun install --frozen-lockfile"]
 
 [runner]
 # The console-driven browser files read the address of a console standing on this machine's loopback, so a run
-# naming one stays on this machine (docs/checks.md, 「Running the console-driven browser files」).
-local_variables = ["BMO_CONSOLE_TEST_URL", "BMO_SKELETON_TEST_URL", "BMO_CONSOLE_TEST_MAIL"]
+# naming one stays on this machine (docs/checks.md, 「Running the console-driven browser files」). So does the build
+# the browser console makes for itself, which it then serves from the folder the build wrote.
+local_variables = ["BMO_CONSOLE_TEST_URL", "BMO_SKELETON_TEST_URL", "BMO_CONSOLE_TEST_MAIL", "BMO_CONSOLE_TEST_BUILT"]
 
 [tools]
 # The hosted tool of the agent verbs, checked by the command its tool.toml names (docs/verbs.md).
@@ -68,7 +69,7 @@ fi
 id = "console-build"
 dir = "client/apps/web"
 lane = "wide"
-when = ["client/package.json", "client/bun.lock", "client/patches/**", "client/vendor/**", "client/apps/web/package.json", "client/apps/web/nuxt.config.ts", "client/apps/web/modules/**"]
+when = ["client/package.json", "client/bun.lock", "client/patches/**", "client/vendor/**", "client/apps/web/package.json", "client/apps/web/nuxt.config.ts", "client/apps/web/modules/**", "client/apps/web/scripts/built-assets.ts"]
 command = "{ [ -f .nuxt/tsconfig.app.json ] || bun x nuxi prepare; } && BMO_WEB_BUILD_DIR=.check-build/nuxt BMO_WEB_OUTPUT_DIR=.check-build/output bun run build"
 
 # No static step is declared for the server. The testbed's own Cargo workspace check formats and lints every

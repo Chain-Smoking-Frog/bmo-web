@@ -1,7 +1,8 @@
 // A console of its own for the browser tests that drive one (docs/checks.md, 「How the suite runs the tests」):
 // the account service on a scratch database of the test server, a stand-in for every unit the console reads, the
 // fixture account each of those tests signs in with, and the console's development server on top of them, the
-// one console that serves the screen-measuring module. It prints the console's address once the console answers,
+// one console that serves the screen-measuring module; with `BMO_CONSOLE_TEST_BUILT=1`, the console's production
+// build and its server in the development server's place. It prints the console's address once the console answers,
 // and stands until it is told to stop, then stops everything it started and drops the database.
 //
 // Usage, from `client/`: `bun tests/support/browser-console.ts`, on the checkout's own server build, or on the
@@ -3991,9 +3992,24 @@ try {
     await run("bun", ["--bun", "nuxi", "prepare"], { ...consoleEnv, BMO_WEB_BUILD_DIR: ".nuxt" }, CONSOLE_DIR);
   }
 
-  const scoped = inMemoryScope("bun", ["--bun", "nuxi", "dev", "--port", String(consolePort), "--host", "127.0.0.1"]);
+  if (process.env.BMO_CONSOLE_TEST_BUILT === "1") {
+    // Build folders of their own, so the change check's build and a development console keep theirs.
+    const output = ".check-build/browser/output";
 
-  start(scoped.command, scoped.args, consoleEnv, CONSOLE_DIR, "console");
+    await children.complete({
+      command: "bmo-testbed",
+      args: ["run", "--", "bun", "run", "build"],
+      env: { ...consoleEnv, BMO_WEB_BUILD_DIR: ".check-build/browser/nuxt", BMO_WEB_OUTPUT_DIR: output },
+      cwd: CONSOLE_DIR,
+      name: "build",
+      log: join(scratch, "build.log")
+    });
+    start("bun", [`${output}/server/index.mjs`], { ...consoleEnv, PORT: String(consolePort), HOST: "127.0.0.1", BMO_SOCKET_DIR: join(scratch, "sockets") }, CONSOLE_DIR, "console");
+  } else {
+    const scoped = inMemoryScope("bun", ["--bun", "nuxi", "dev", "--port", String(consolePort), "--host", "127.0.0.1"]);
+
+    start(scoped.command, scoped.args, consoleEnv, CONSOLE_DIR, "console");
+  }
 
   const origin = `http://127.0.0.1:${consolePort}${BASE.replace(/\/$/, "")}`;
 

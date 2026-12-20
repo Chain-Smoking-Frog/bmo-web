@@ -35,17 +35,35 @@ export class WatchedChildren {
   constructor(private readonly ended: (what: Ended) => void) {}
 
   start(one: Started): ChildProcess {
+    const child = this.spawned(one);
+
+    child.once("exit", (code, signal) => {
+      if (!this.stopping) this.ended({ name: one.name, code, signal });
+    });
+
+    return child;
+  }
+
+  /** Starts a process meant to end and waits for it, failing unless it exits with nought; `stop` ends it as any other. */
+  complete(one: Started): Promise<void> {
+    const child = this.spawned(one);
+
+    return new Promise((resolve, reject) => {
+      child.once("exit", (code, signal) => {
+        if (code === 0) resolve();
+        else reject(new Error(`the ${one.name} process ended (${signal ?? `exit ${code}`}); its log is in ${one.log}`));
+      });
+    });
+  }
+
+  private spawned(one: Started): ChildProcess {
     const child = spawn(one.command, one.args, { cwd: one.cwd, env: { ...process.env, ...one.env }, detached: true, stdio: ["ignore", "pipe", "pipe"] });
 
     child.stdout?.on("data", (chunk) => appendFileSync(one.log, chunk));
     child.stderr?.on("data", (chunk) => appendFileSync(one.log, chunk));
     this.started.push(child);
     this.running.add(child);
-    child.once("exit", (code, signal) => {
-      this.running.delete(child);
-
-      if (!this.stopping) this.ended({ name: one.name, code, signal });
-    });
+    child.once("exit", () => this.running.delete(child));
 
     return child;
   }

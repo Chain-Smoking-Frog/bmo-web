@@ -147,6 +147,24 @@ const state = (page: Page, name: string) => page.locator(`[data-live-state="${na
 describe.skipIf(!ready)("a live talk in a room", () => {
   const fresh = (): Asked => ({ turns: 0, cuts: [], hold: Promise.withResolvers<void>() });
 
+  test("the voice detector's files answer a signed-in reader", async () => {
+    const files: [string, string | null][] = [
+      ["vad.worklet.bundle.min.js", "javascript"],
+      ["silero_vad_v5.onnx", null],
+      ["ort-wasm-simd-threaded.mjs", "javascript"],
+      ["ort-wasm-simd-threaded.wasm", "application/wasm"]
+    ];
+
+    for (const [file, type] of files) {
+      const answered = await fetch(`${origin}/live-talk/${file}`, { headers: { cookie } });
+
+      expect({ file, status: answered.status }).toEqual({ file, status: 200 });
+      expect((await answered.arrayBuffer()).byteLength).toBeGreaterThan(0);
+
+      if (type !== null) expect(answered.headers.get("content-type")).toContain(type);
+    }
+  }, TEST_MS);
+
   for (const size of SIZES) {
     test(`at ${size.width} wide listens, speaks, is spoken over, thinks, shows its times and turns off`, async () => {
       const asked = fresh();

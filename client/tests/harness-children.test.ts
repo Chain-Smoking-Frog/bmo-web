@@ -73,6 +73,15 @@ describe("the harness's watched processes", () => {
     expect(alive(left)).toBe(false);
   });
 
+  test("one meant to end is waited for, a failing one refused, and neither told as ended", async () => {
+    const told: Ended[] = [];
+
+    watched = new WatchedChildren((what) => told.push(what));
+    await watched.complete({ ...standing("built"), command: "true", args: [] });
+    await expect(watched.complete({ ...standing("broken"), command: "false", args: [] })).rejects.toThrow("the broken process ended (exit 1)");
+    expect(told).toEqual([]);
+  });
+
   test("a process the harness stops is told to nobody", async () => {
     const told: Ended[] = [];
 

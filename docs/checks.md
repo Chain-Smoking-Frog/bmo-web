@@ -180,6 +180,8 @@ its interrupt, which alone takes its own folder and scratch database away, leave
     first, by `bun run typecheck` in `client/` or `nuxi prepare` in `client/apps/web`. The development server
     bundles every library the console's own files import before any page opens, as the console's Nuxt settings
     name them, since one it met only once a page stood would reload every open page and lose what a test built.
+    With `BMO_CONSOLE_TEST_BUILT=1` the console is instead its production build, made as the script starts into
+    `client/apps/web/.check-build/browser` through the testbed, and served by the build's own server.
 - **What it prints:** the console's address, once it answers, and `BMO_CONSOLE_TEST_MAIL=` with the stand-in
   bmo-mail's address, which `account-security` reads the mails from and skips without.
 - **When it stops:** on an interrupt, stopping everything it started, dropping the database and removing its scratch
