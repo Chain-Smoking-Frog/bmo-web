@@ -256,7 +256,7 @@ describe("the panel's sections", () => {
     expect(todoWaitingSections(wording, { ...DEFAULT_VIEW, filter: "all" }).map((one) => one.key))
       .toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "done"]);
     expect(todoWaitingSections(wording, { ...DEFAULT_VIEW, filter: "waiting" }, true).map((one) => one.key))
-      .toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "done"]);
+      .toEqual(["pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
   });
 
   test("under a condition nothing can be said about which sections will stand, so none is named", () => {
@@ -676,7 +676,7 @@ describe("where an item stands is the code the agency answers", () => {
   });
 
   test("the tabs stand in the order work takes them, and a stored deploy tab no longer names one", () => {
-    expect(todoFilters()).toEqual(["all", "pending", "waiting", "running", "deploying", "held", "merged", "done"]);
+    expect(todoFilters()).toEqual(["all", "pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
     expect(isTodoFilter("deploy")).toBe(false);
   });
 
@@ -1049,7 +1049,7 @@ describe("the conditions beyond the state", () => {
 
 describe("filtering the panel by state", () => {
   test("everything stands when nothing is filtered out", () => {
-    expect(todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" }).map((section) => section.key)).toEqual(todoFilters().filter((filter) => filter !== "all"));
+    expect(todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" }).map((section) => section.key)).toEqual(todoFilters().filter((filter) => filter !== "all" && filter !== "dropped"));
   });
 
   test("one state leaves only the sections that can hold it", () => {
