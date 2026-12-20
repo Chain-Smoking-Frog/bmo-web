@@ -468,6 +468,10 @@
   an address's node → 노드 이름 and its URL → URL; the most requests an address is sent at once → 동시 요청, said
   `동시 요청 2`, and none → 동시 요청 제한 없음 (제한 없음 as a value under the 동시 요청 label). Never 커스텀,
   사용자 정의 or 엔드포인트.
+- the hours a provider is busiest, during which an agent may rest → 피크시간, one window of them added by 피크시간 추가
+  and shown as `{days} · {starts}~{ends}`, an end on the next day said `다음 날 {ends}`, with 요일, 시작, 끝 and 기준
+  시간대 (the IANA zone it is written on), and Korea's clock under it as `한국 시간 …`; none → 등록한 피크시간 없음.
+  Never 피크 타임, 혼잡 시간 or 성수기; 시간대 alone never names a window.
 - what a run goes out on and what pays for it → 공급: the section, tab and pane are 공급; a person's runs go out on
   their 공급원, 개인 공급 and 조직 공급, the list of them read as 공급원 and an empty one as 공급원 없음. Never 조달,
   급전, 리소스 for the thing, and never 소스 for a member of the list.

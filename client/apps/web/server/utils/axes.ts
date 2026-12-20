@@ -12,7 +12,7 @@ import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { GenerationSetting } from "#shared/agency";
 import type { RefusalBody } from "./unit-answer";
-import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryRemovalView, RepositoryView, ResearchRoadView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "#shared/axes";
+import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, PeakHoursView, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryRemovalView, RepositoryView, ResearchRoadView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "#shared/axes";
 
 type Schemas = components["schemas"];
 
@@ -41,6 +41,21 @@ export function roadOf(value: unknown): RoadView | null {
   return { provider, model, effort: text(held.effort), thinking: text(held.thinking), answerTokens: number(held.answerTokens), advisor: text(held.advisor), subagentModel: text(held.subagentModel) };
 }
 
+/** One window of peak hours as the screen reads it; none where it carries no id, start, end or zone. */
+function peakHoursOf(value: unknown): PeakHoursView | null {
+  const held = record(value);
+  const id = number(held.id);
+  const starts = text(held.starts);
+  const ends = text(held.ends);
+  const timezone = text(held.timezone);
+
+  if (id === null || starts === null || ends === null || timezone === null) return null;
+
+  const days = list(held.days).filter((day): day is number => typeof day === "number");
+
+  return { id, days, starts, ends, timezone, startsAt: number(held.startsAt), endsAt: number(held.endsAt) };
+}
+
 /** One provider as the screen reads it: the pack's word for its code, its switch, its lines and its reason. */
 export function providerViewOf(provider: Provider): ProviderView {
   const held = record(provider);
@@ -63,7 +78,8 @@ export function providerViewOf(provider: Provider): ProviderView {
     takesAdvisor: provider.takesAdvisor,
     advisorWords: provider.takesAdvisor ? provider.advisorWords : [],
     takesSubagentModel: held.takesSubagentModel === true,
-    subagentModelWords: held.takesSubagentModel === true ? list(held.subagentModelWords).filter((one): one is string => typeof one === "string") : []
+    subagentModelWords: held.takesSubagentModel === true ? list(held.subagentModelWords).filter((one): one is string => typeof one === "string") : [],
+    peakHours: list(held.peakHours).map(peakHoursOf).filter((one): one is PeakHoursView => one !== null)
   };
 }
 
@@ -130,6 +146,41 @@ export async function changeProvider(name: string, change: ProviderFormAsk): Pro
  * model something names with no address. */
 export async function removeProvider(name: string): Promise<void> {
   await agencyCall(agency().DELETE("/providers/{providerName}", { params: { path: { providerName: name } } }), { codes: { ...PROVIDER_CALL.codes, "bad-request": "agents.error.provider_remove_refused" } });
+}
+
+// A refused window is said under the field the agency names; `days` also carries the refusal of one window too many.
+const PEAK_CALL = {
+  fields: {
+    days: "agents.error.peak_days_refused",
+    starts: "agents.error.peak_time_refused",
+    ends: "agents.error.peak_time_refused",
+    timezone: "agents.error.peak_timezone_refused"
+  }
+};
+
+const peakPath = (provider: string, id?: string): string => `/providers/${encodeURIComponent(provider)}/peak-hours${id === undefined ? "" : `/${encodeURIComponent(id)}`}`;
+
+function peakAnswered(value: unknown): PeakHoursView {
+  const held = peakHoursOf(value);
+
+  if (held === null) throw fail(502, wording("common.error.save_failed"));
+
+  return held;
+}
+
+/** A window of peak hours added to a provider (the agency's `docs/peak-hours.md`). */
+export async function addPeakHours(provider: string, body: Record<string, unknown>): Promise<PeakHoursView> {
+  return peakAnswered(await agencyRoute<unknown>("POST", peakPath(provider), body, PEAK_CALL));
+}
+
+/** The fields the change names written over one window. */
+export async function changePeakHours(provider: string, id: string, body: Record<string, unknown>): Promise<PeakHoursView> {
+  return peakAnswered(await agencyRoute<unknown>("PATCH", peakPath(provider, id), body, PEAK_CALL));
+}
+
+/** One window of peak hours removed. */
+export async function removePeakHours(provider: string, id: string): Promise<void> {
+  await agencyRoute<unknown>("DELETE", peakPath(provider, id));
 }
 
 /** The owner's switch thrown on one provider; the last one on is refused by the agency. */

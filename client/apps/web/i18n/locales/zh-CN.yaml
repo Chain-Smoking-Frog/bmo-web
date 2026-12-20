@@ -3184,6 +3184,7 @@ secrets:
     unreachable: 无法连接到账号服务。
 agents:
   action:
+    peak_add: "添加高峰时段"
     provider_address_add: "添加地址"
     provider_address_remove: "删除地址 {number}"
     road_add: "添加路径"
@@ -3208,6 +3209,8 @@ agents:
     use_model: 切换到此模型
     role_settings: 角色设置
   aria:
+    peak_delete: "删除 {time}"
+    peak_edit: "编辑 {time}"
     road_remove: "移除路径 {road}"
     road_edit: "编辑路径 {road}"
     road_use_now: "立即使用 {road}"
@@ -3233,6 +3236,9 @@ agents:
     switch_on: "开启 {name}"
     vitals: 智能体指标
   error:
+    peak_days_refused: "请检查星期。高峰时段数量达到上限后无法再添加。"
+    peak_time_refused: "请检查时间。"
+    peak_timezone_refused: "请重新选择时区。"
     provider_name_taken: "已有同名的提供方。"
     provider_built_in: "内置提供方只能开启或关闭。"
     provider_name_refused: "名称须以小写字母开头，只能包含小写字母、数字和连字符。"
@@ -3338,6 +3344,11 @@ agents:
     notice_setting_refused: 请输入不小于最小值的整数。
     workspace_failed: "无法保存工作区。"
   label:
+    peak_days: "星期"
+    peak_ends: "结束"
+    peak_hours: "高峰时段"
+    peak_starts: "开始"
+    peak_timezone: "时区"
     provider_protocol: "协议"
     protocol_openai: "OpenAI 兼容"
     protocol_anthropic: "Anthropic"
@@ -3687,6 +3698,8 @@ agents:
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
   message:
+    peak_delete_confirm: "要删除这个高峰时段吗？"
+    peak_ends_hint: "不晚于开始时间则为次日"
     provider_key_line: "按名称选择保存在密钥库中的密钥。"
     provider_addresses_line: "并发请求留空表示不限制。"
     provider_delete_confirm: "要删除此提供方吗？"
@@ -3753,6 +3766,10 @@ agents:
     registry_name: 小写字母、数字、连字符
     token_path: 令牌文件的绝对路径
   status:
+    peak_korean: "韩国时间 {time}"
+    peak_none: "没有高峰时段"
+    peak_time: "{days} · {starts}~{ends}"
+    peak_time_next_day: "{days} · {starts}~次日{ends}"
     statistics_loading: "正在加载各阶段时间统计"
     no_statistics: "没有记录时间的阶段。"
     provider_custom: "手动添加"
@@ -3832,6 +3849,8 @@ agents:
     deploy_flush_loading: 正在加载批量部署间隔…
     notice_settings_loading: 正在加载 Job 通知设置…
   title:
+    peak_add: "添加高峰时段"
+    peak_edit: "编辑高峰时段"
     provider_add: "添加提供方"
     notices: "通知"
     sleep: "睡眠"

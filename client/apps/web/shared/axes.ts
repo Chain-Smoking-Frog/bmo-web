@@ -49,6 +49,24 @@ export interface ProviderView {
   // The same of the model a role agent's road names for its subagents.
   takesSubagentModel: boolean;
   subagentModelWords: string[];
+  // Its windows of peak hours, in the order they were added (the agency's `docs/peak-hours.md`).
+  peakHours: PeakHoursView[];
+}
+
+// What a window of peak hours is written as: the ISO weekdays it starts on (1 Monday to 7 Sunday), its start and end as
+// `HH:MM` on the clock of an IANA time zone, an end earlier than the start on the next day and one equal to it 24 hours.
+export interface PeakHoursAsk {
+  days: number[];
+  starts: string;
+  ends: string;
+  timezone: string;
+}
+
+// One window as the agency answers it, with the occurrence running or to come in epoch seconds.
+export interface PeakHoursView extends PeakHoursAsk {
+  id: number;
+  startsAt: number | null;
+  endsAt: number | null;
 }
 
 // The wire protocol a provider's addresses speak, as the agency's provider form names it (its `docs/providers.md`).

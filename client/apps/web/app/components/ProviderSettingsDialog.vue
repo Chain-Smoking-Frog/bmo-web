@@ -2,7 +2,7 @@
   <!-- One provider's settings, opened from its row's settings button on the providers tab (docs/web.md, 「System and
        organisation」, the providers tab): the owner's switch, taking effect as it is thrown, with why the provider cannot
        answer now under it; for a provider naming a plain key file its key, set in place; for a provider that takes a
-       workspace its workspace; and for a custom provider its addresses and the models it lists, with the way to its own form. -->
+       workspace its workspace; its peak hours; and for a custom provider its addresses and the models it lists, with the way to its own form. -->
   <SettingsDialog v-model:open="open" :title="props.provider?.label ?? ''" :description="props.provider === null || props.provider.label === props.provider.name ? undefined : props.provider.name">
     <div v-if="props.provider !== null" class="flex min-w-0 flex-col gap-4" :data-provider-settings="props.provider.name">
       <USwitch
@@ -19,6 +19,8 @@
       <ProviderKey v-if="props.provider.keyFile !== null && secretNameIsPlain(props.provider.keyFile)" :provider="props.provider" @saved="emit('keySaved')" />
 
       <ProviderWorkspace v-if="props.provider.takesWorkspace" :provider="props.provider" @changed="(answered: ProviderView) => emit('changed', answered)" />
+
+      <ProviderPeakHours :key="props.provider.name" :provider="props.provider" @changed="(peakHours: PeakHoursView[]) => props.provider !== null && emit('changed', { ...props.provider, peakHours })" />
 
       <div v-if="!props.provider.builtIn" class="flex min-w-0 flex-col gap-2" data-provider-custom>
         <span class="text-sm font-medium text-highlighted">{{ $t("agents.label.provider_addresses") }}</span>
@@ -43,7 +45,7 @@
 import { secretNameIsPlain } from "#shared/secrets";
 import { mostRunsValue } from "~/domain/provider-forms";
 
-import type { ProviderFormView, ProviderView } from "#shared/axes";
+import type { PeakHoursView, ProviderFormView, ProviderView } from "#shared/axes";
 
 interface Props {
   provider: ProviderFormView | null;
@@ -56,7 +58,7 @@ interface Props {
 const props = defineProps<Props>();
 const open = defineModel<boolean>("open", { default: false });
 
-// The switch thrown, the provider the agency answered after its workspace changed, its key saved, and its own form
+// The switch thrown, the provider as it stands after its workspace or its peak hours changed, its key saved, and its own form
 // asked for.
 const emit = defineEmits<{ switch: [on: boolean]; changed: [provider: ProviderView]; keySaved: []; edit: [] }>();
 </script>

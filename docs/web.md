@@ -10897,6 +10897,10 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   the key into the platform's secret vault under the file the provider reads, replacing what stood, and says
   키를 저장했습니다; nothing is read back. The key is set here alone, and the providers table and the settings are read
   again as it is saved. A provider that names no key file, the agency's Codex, has no key form.
+- **A provider's peak hours** (the agency's `docs/peak-hours.md`) stand in every provider's settings, 피크시간: each
+  window's weekdays, start and end, the time zone it is written on, and under them the same on Korea's clock, read off
+  the occurrence running or to come. 피크시간 추가 and a window's edit open one form, saved by its own button through
+  `POST` and `PATCH /providers/{name}/peak-hours`; a delete asks first. The routes are the administrator's.
 - **A provider that takes a workspace** (the agency's `docs/provider-presence.md`, 「A provider's workspace」), the
   Anthropic API, holds 워크스페이스 in its settings, saved on its own, with
   the line saying an organisation's key belongs to no one workspace and a key made inside one takes the default:

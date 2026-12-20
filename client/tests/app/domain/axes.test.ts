@@ -13,7 +13,7 @@ const t = wording;
 
 const provider = (name: string, foldRatioDefault: number | null): ProviderView => ({
   name, label: name, enabled: true, registered: false, lines: [], reason: null, reasonEnglish: null, foldRatioDefault, keyFile: null, takesWorkspace: false, workspace: null, ownersEngine: true,
-  takesAdvisor: false, advisorWords: [], takesSubagentModel: false, subagentModelWords: []
+  takesAdvisor: false, advisorWords: [], takesSubagentModel: false, subagentModelWords: [], peakHours: []
 });
 const entry = (name: string): RoadView => ({ provider: name, model: "model-a", effort: null, thinking: null, answerTokens: null, advisor: null, subagentModel: null });
 const models: ProviderModelsView = {

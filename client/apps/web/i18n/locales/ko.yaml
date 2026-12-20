@@ -3188,6 +3188,7 @@ secrets:
     unreachable: 계정 서비스에 연결되지 않았습니다.
 agents:
   action:
+    peak_add: "피크시간 추가"
     provider_address_add: "주소 추가"
     provider_address_remove: "{number}번 주소 삭제"
     road_add: "경로 추가"
@@ -3212,6 +3213,8 @@ agents:
     use_model: 이 모델로 변경
     role_settings: 역할 설정
   aria:
+    peak_delete: "{time} 삭제"
+    peak_edit: "{time} 수정"
     road_remove: "{road} 경로 빼기"
     road_edit: "{road} 경로 편집"
     road_use_now: "{road} 지금 사용"
@@ -3237,6 +3240,9 @@ agents:
     switch_on: "{name} 켜기"
     vitals: 에이전트 지표
   error:
+    peak_days_refused: "요일을 확인하세요. 공급사의 피크시간 수가 한도에 이르면 더 추가할 수 없습니다."
+    peak_time_refused: "시각을 확인하세요."
+    peak_timezone_refused: "기준 시간대를 다시 고르세요."
     provider_name_taken: "같은 이름의 공급자가 이미 있습니다."
     provider_built_in: "기본 공급자는 켜고 끄기만 할 수 있습니다."
     provider_name_refused: "이름은 영문 소문자로 시작하고 영문 소문자, 숫자, 하이픈만 쓸 수 있습니다."
@@ -3342,6 +3348,11 @@ agents:
     notice_setting_refused: 최솟값 이상의 정수로 입력해 주세요.
     workspace_failed: "워크스페이스를 저장하지 못했습니다."
   label:
+    peak_days: "요일"
+    peak_ends: "끝"
+    peak_hours: "피크시간"
+    peak_starts: "시작"
+    peak_timezone: "기준 시간대"
     provider_protocol: "프로토콜"
     protocol_openai: "OpenAI 호환"
     protocol_anthropic: "Anthropic"
@@ -3689,6 +3700,8 @@ agents:
     workspace_default: "기본 워크스페이스"
     workspace_id: "워크스페이스 ID"
   message:
+    peak_delete_confirm: "피크시간을 삭제할까요?"
+    peak_ends_hint: "시작보다 이르거나 같으면 다음 날"
     provider_key_line: "비밀 보관함에 저장한 키를 이름으로 고릅니다."
     provider_addresses_line: "동시 요청을 비워 두면 제한이 없습니다."
     provider_delete_confirm: "이 공급자를 삭제할까요?"
@@ -3755,6 +3768,10 @@ agents:
     registry_name: 영문 소문자·숫자·하이픈
     token_path: 토큰 파일의 절대 경로
   status:
+    peak_korean: "한국 시간 {time}"
+    peak_none: "등록한 피크시간 없음"
+    peak_time: "{days} · {starts}~{ends}"
+    peak_time_next_day: "{days} · {starts}~다음 날 {ends}"
     statistics_loading: "단계별 시간 통계를 불러오는 중"
     no_statistics: "시간을 기록한 단계가 없습니다."
     provider_custom: "직접 추가"
@@ -3834,6 +3851,8 @@ agents:
     deploy_flush_loading: 일괄 배포 주기 불러오는 중…
     notice_settings_loading: Job 알림 설정 불러오는 중…
   title:
+    peak_add: "피크시간 추가"
+    peak_edit: "피크시간 수정"
     provider_add: "공급자 추가"
     notices: "알림"
     sleep: "수면"

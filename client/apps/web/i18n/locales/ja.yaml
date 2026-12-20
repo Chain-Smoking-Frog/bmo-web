@@ -3184,6 +3184,7 @@ secrets:
     unreachable: アカウントサービスに接続できませんでした。
 agents:
   action:
+    peak_add: "ピーク時間を追加"
     provider_address_add: "アドレスを追加"
     provider_address_remove: "アドレス {number} を削除"
     road_add: "経路を追加"
@@ -3208,6 +3209,8 @@ agents:
     use_model: このモデルに変更
     role_settings: ロール設定
   aria:
+    peak_delete: "{time}を削除"
+    peak_edit: "{time}を編集"
     road_remove: "{road} の経路を外す"
     road_edit: "{road} の経路を編集"
     road_use_now: "{road}を今すぐ使う"
@@ -3233,6 +3236,9 @@ agents:
     switch_on: "{name} をオン"
     vitals: エージェントの指標
   error:
+    peak_days_refused: "曜日を確認してください。ピーク時間の数が上限に達すると追加できません。"
+    peak_time_refused: "時刻を確認してください。"
+    peak_timezone_refused: "タイムゾーンを選び直してください。"
     provider_name_taken: "同じ名前のプロバイダーがすでにあります。"
     provider_built_in: "組み込みのプロバイダーはオン・オフの切り替えのみできます。"
     provider_name_refused: "名前は英小文字で始め、英小文字・数字・ハイフンのみ使えます。"
@@ -3338,6 +3344,11 @@ agents:
     notice_setting_refused: 最小値以上の整数で入力してください。
     workspace_failed: "ワークスペースを保存できませんでした。"
   label:
+    peak_days: "曜日"
+    peak_ends: "終了"
+    peak_hours: "ピーク時間"
+    peak_starts: "開始"
+    peak_timezone: "タイムゾーン"
     provider_protocol: "プロトコル"
     protocol_openai: "OpenAI 互換"
     protocol_anthropic: "Anthropic"
@@ -3687,6 +3698,8 @@ agents:
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
   message:
+    peak_delete_confirm: "ピーク時間を削除しますか？"
+    peak_ends_hint: "開始以前の時刻は翌日"
     provider_key_line: "シークレット保管庫に保存したキーを名前で選びます。"
     provider_addresses_line: "同時リクエストを空にすると制限はありません。"
     provider_delete_confirm: "このプロバイダーを削除しますか?"
@@ -3753,6 +3766,10 @@ agents:
     registry_name: 英小文字・数字・ハイフン
     token_path: トークンファイルの絶対パス
   status:
+    peak_korean: "韓国時間 {time}"
+    peak_none: "ピーク時間なし"
+    peak_time: "{days} · {starts}~{ends}"
+    peak_time_next_day: "{days} · {starts}~翌日{ends}"
     statistics_loading: "ステージ別の時間統計を読み込み中"
     no_statistics: "時間を記録したステージがありません。"
     provider_custom: "手動で追加"
@@ -3832,6 +3849,8 @@ agents:
     deploy_flush_loading: 一括デプロイの間隔を読み込み中…
     notice_settings_loading: Job 通知の設定を読み込み中…
   title:
+    peak_add: "ピーク時間を追加"
+    peak_edit: "ピーク時間を編集"
     provider_add: "プロバイダーを追加"
     notices: "通知"
     sleep: "睡眠"

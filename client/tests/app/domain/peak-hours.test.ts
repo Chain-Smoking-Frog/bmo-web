@@ -1,0 +1,51 @@
+import { describe, expect, test } from "bun:test";
+
+import { endsNextDay, koreanTimes, peakHoursFilled, peakHoursForm, timeZones } from "../../../apps/web/app/domain/peak-hours";
+
+import type { PeakHoursView } from "../../../apps/web/shared/axes";
+
+// A provider's windows of peak hours as its settings write them and read them on Korea's clock.
+
+const at = (moment: string): number => Date.parse(moment) / 1000;
+
+function window(over: Partial<PeakHoursView>): PeakHoursView {
+  return { id: 1, days: [1, 2, 7], starts: "09:00", ends: "11:00", timezone: "America/Los_Angeles", startsAt: null, endsAt: null, ...over };
+}
+
+describe("a window on Korea's clock", () => {
+  test("follows the zone's summer time and moves its days with its start", () => {
+    // Monday 09:00 in Los Angeles is Tuesday in Korea, an hour earlier in summer than in winter.
+    expect(koreanTimes(window({ startsAt: at("2026-07-06T16:00:00Z"), endsAt: at("2026-07-06T18:00:00Z") }))).toEqual({ days: [1, 2, 3], starts: "01:00", ends: "03:00", nextDay: false });
+    expect(koreanTimes(window({ startsAt: at("2026-12-07T17:00:00Z"), endsAt: at("2026-12-07T19:00:00Z") }))).toEqual({ days: [1, 2, 3], starts: "02:00", ends: "04:00", nextDay: false });
+  });
+
+  test("moves its days back where the zone is ahead, and says an end past midnight", () => {
+    // Monday 01:00 to 03:00 in Auckland is Sunday 21:00 to 23:00 in Korea; 23:00 to 01:00 UTC ends on the same Korean day.
+    expect(koreanTimes(window({ days: [1], timezone: "Pacific/Auckland", startsAt: at("2026-12-06T12:00:00Z"), endsAt: at("2026-12-06T14:00:00Z") }))).toEqual({ days: [7], starts: "21:00", ends: "23:00", nextDay: false });
+    expect(koreanTimes(window({ days: [1], timezone: "UTC", startsAt: at("2026-12-07T13:00:00Z"), endsAt: at("2026-12-07T16:00:00Z") }))).toEqual({ days: [1], starts: "22:00", ends: "01:00", nextDay: true });
+  });
+
+  test("is not said for a window on that clock already, or one with no occurrence answered", () => {
+    expect(koreanTimes(window({ timezone: "Asia/Seoul", startsAt: at("2026-12-07T00:00:00Z"), endsAt: at("2026-12-07T01:00:00Z") }))).toBeNull();
+    expect(koreanTimes(window({}))).toBeNull();
+  });
+});
+
+describe("a window's form", () => {
+  test("opens blank or as the window stands, and is filled once every field is", () => {
+    expect(peakHoursFilled(peakHoursForm(null))).toBe(false);
+    expect(peakHoursForm(window({}))).toEqual({ days: [1, 2, 7], starts: "09:00", ends: "11:00", timezone: "America/Los_Angeles" });
+    expect(peakHoursFilled(peakHoursForm(window({})))).toBe(true);
+  });
+
+  test("ends on the next day where the end is not later than the start", () => {
+    expect(endsNextDay(window({ starts: "22:00", ends: "02:00" }))).toBe(true);
+    expect(endsNextDay(window({ starts: "09:00", ends: "09:00" }))).toBe(true);
+    expect(endsNextDay(window({}))).toBe(false);
+  });
+
+  test("offers UTC and the zone it holds beside the zones the runtime knows", () => {
+    expect(timeZones("")).toContain("UTC");
+    expect(timeZones("Etc/GMT+9")).toContain("Etc/GMT+9");
+  });
+});

@@ -3170,6 +3170,7 @@ secrets:
     unreachable: "Couldn't reach the account service."
 agents:
   action:
+    peak_add: "Add peak hours"
     provider_address_add: "Add address"
     provider_address_remove: "Remove address {number}"
     road_add: "Add road"
@@ -3194,6 +3195,8 @@ agents:
     use_model: Switch to this model
     role_settings: Role settings
   aria:
+    peak_delete: "Delete {time}"
+    peak_edit: "Edit {time}"
     road_remove: "Remove road {road}"
     road_edit: "Edit road {road}"
     road_use_now: "Use {road} now"
@@ -3219,6 +3222,9 @@ agents:
     switch_on: "Turn on {name}"
     vitals: Agent metrics
   error:
+    peak_days_refused: "Check the days. A provider that holds as many peak hours as it may takes no more."
+    peak_time_refused: "Check the time."
+    peak_timezone_refused: "Choose the time zone again."
     provider_name_taken: "A provider with this name already exists."
     provider_built_in: "A built-in provider can only be switched on and off."
     provider_name_refused: "A name starts with a lowercase letter and holds only lowercase letters, digits and hyphens."
@@ -3324,6 +3330,11 @@ agents:
     notice_setting_refused: Enter a whole number at or above the minimum.
     workspace_failed: "The workspace could not be saved."
   label:
+    peak_days: "Days"
+    peak_ends: "End"
+    peak_hours: "Peak hours"
+    peak_starts: "Start"
+    peak_timezone: "Time zone"
     provider_protocol: "Protocol"
     protocol_openai: "OpenAI compatible"
     protocol_anthropic: "Anthropic"
@@ -3673,6 +3684,8 @@ agents:
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
   message:
+    peak_delete_confirm: "Delete these peak hours?"
+    peak_ends_hint: "Next day if not later than the start"
     provider_key_line: "Choose a key saved in the secret vault by its name."
     provider_addresses_line: "Leave the most requests at once empty for no limit."
     provider_delete_confirm: "Remove this provider?"
@@ -3737,6 +3750,10 @@ agents:
     registry_name: "Lowercase letters, digits, hyphens"
     token_path: Absolute path of the token file
   status:
+    peak_korean: "Korea time {time}"
+    peak_none: "No peak hours"
+    peak_time: "{days} · {starts}~{ends}"
+    peak_time_next_day: "{days} · {starts}~{ends} next day"
     statistics_loading: "Loading stage time statistics"
     no_statistics: "No stage has a recorded time."
     provider_custom: "Added"
@@ -3816,6 +3833,8 @@ agents:
     deploy_flush_loading: Loading batch deploy interval…
     notice_settings_loading: Loading job notice settings…
   title:
+    peak_add: "Add peak hours"
+    peak_edit: "Edit peak hours"
     provider_add: "Add provider"
     notices: "Notices"
     sleep: "Sleep"

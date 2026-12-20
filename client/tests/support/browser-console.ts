@@ -1438,6 +1438,19 @@ function customRefusal(body: Record<string, unknown>): Response | null {
   return at === -1 ? null : Response.json({ code: "bad-request", error: "an address ends with its protocol's path", field: `addresses[${at}].url` }, { status: 400 });
 }
 
+// The windows of peak hours the agency's stand-in keeps, by provider (the agency's docs/peak-hours.md). Each one's
+// occurrence is read on UTC's clock from a fixed Monday, so a test writes its windows in UTC.
+const peakHours = new Map<string, Record<string, unknown>[]>();
+let peakIds = 0;
+
+function peakWindow(body: Record<string, unknown>, id: unknown): Record<string, unknown> {
+  const monday = (clock: unknown) => Date.parse(`2030-01-07T${String(clock)}:00Z`) / 1000;
+  const startsAt = monday(body.starts);
+  const endsAt = monday(body.ends);
+
+  return { ...body, id, startsAt, endsAt: endsAt > startsAt ? endsAt : endsAt + 86_400 };
+}
+
 // The credentials a road may name, as the agency answers them (its `docs/api.md`, 「The credentials a road may name」):
 // for a person, a Claude login and two DeepSeek keys of their own, the second switched off, and a unit's DeepSeek key
 // their supply order keeps them off, read for the caller or the person `account` names; with `unit`, that unit's one
@@ -2639,6 +2652,26 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
       return Response.json(made, { status: 201 });
     }
+    const peakNamed = /^\/providers\/([^/]+)\/peak-hours(?:\/(\d+))?$/.exec(path);
+
+    if (peakNamed !== null) {
+      const name = decodeURIComponent(peakNamed[1]!);
+      const held = peakHours.get(name) ?? [];
+      const id = Number(peakNamed[2] ?? 0);
+
+      if (request.method === "DELETE") {
+        peakHours.set(name, held.filter((one) => one.id !== id));
+
+        return new Response(null, { status: 204 });
+      }
+
+      const body = (await request.json()) as Record<string, unknown>;
+      const window = peakWindow(body, request.method === "POST" ? ++peakIds : id);
+
+      peakHours.set(name, request.method === "POST" ? [...held, window] : held.map((one) => (one.id === id ? window : one)));
+
+      return Response.json(window, { status: request.method === "POST" ? 201 : 200 });
+    }
     const customNamed = /^\/providers\/([^/]+)$/.exec(path);
 
     if (customNamed !== null && (request.method === "PATCH" || request.method === "DELETE")) {
@@ -2686,7 +2719,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
           provider("registered", "Registered models", { registered: true, gateway: true, lines: ["chat", "worker"], quota: null })
           ],
           ...customProviders.values()
-        ],
+        ].map((one) => ({ ...one, peakHours: peakHours.get(String(one.name)) ?? [] })),
         more: false
       });
     }
