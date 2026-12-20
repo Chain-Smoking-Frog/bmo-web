@@ -17,10 +17,13 @@ const END_THRESHOLD = 0.35;
 
 /** What the microphone is asked for. */
 export function microphoneAsked(): MediaStreamConstraints {
-  // "all" takes every sound the device plays out of the microphone; a browser that knows no such value reads true.
-  const echoCancellation: boolean | "all" = "all";
+  const audio: MediaTrackConstraints = { channelCount: 1, noiseSuppression: true, autoGainControl: true };
 
-  return { audio: { channelCount: 1, echoCancellation, noiseSuppression: true, autoGainControl: true } } as MediaStreamConstraints;
+  // "all" takes every sound the device plays out of the microphone; a browser that knows no such value reads true.
+  // The DOM types know the boolean alone.
+  Reflect.set(audio, "echoCancellation", "all");
+
+  return { audio };
 }
 
 /** Whether the speaker of a recording is done. */
