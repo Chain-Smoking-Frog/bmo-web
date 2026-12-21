@@ -4062,8 +4062,9 @@ table.
   작업 저장소, the repository its TODO items go to,
   a list of the repositories; 수면, whether it sleeps each night (매일 밤 수면) and at what hour (수면 시각), each hour of the
   day with the agency's own marked `(기본값)`, and the night it last slept, as the agency holds them (its `docs/sleep.md`,
-  「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); 실시간 대화, the registered model that answers
-  its live talk (「Live talk」), 사용 안 함 where the talk is off, and whether the room's recent messages go with a turn;
+  「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); 실시간 대화, whether its live talk is
+  on (「Live talk」), the model that answers it first, a provider's or a registered one, 따로 두지 않음 where the
+  supervisor answers alone, and whether the room's recent messages go with a turn;
   and, for a supervisor whose sends its settings'
   pieces make (its `promptShape`), its own
   settings as the agency holds them (its `docs/api.md`, 「supervisors」, a supervisor's settings): 생성 파라미터, each
@@ -4922,15 +4923,18 @@ Four bounds keep it from growing forever.
   `speaker` and `unknown` of the `heard` line. The name above stays the sender's, and a recognised voice grants nothing.
 - **A live talk is held with the reader's own supervisor** in its own room, or with the agent that speaks in the
   reader's private room or in a shared room of the reader and one supervisor alone (`personAndSupervisor`, the reader
-  its one member), and only where that supervisor has a model for the talk (`liveModel`) and a voice. The room's
+  its one member), and only where that supervisor has the talk on (`liveOn`) and a voice. The room's
   `session-agents` answer says whether it is (`live`).
+- **What answers a turn first** is the supervisor's `liveModel`, a model of its provider or a registered one. With
+  none the supervisor answers alone: every turn is handed on, and no sentence is said before its answer.
 - **`POST /api/live-turn-ends`** takes a form of `file`, the recording so far, and answers `{ended, ms}`: whether
   the speaker is done, as the voice engine's `POST /turn-ends` judges it. It asks for a session alone.
 - **`POST /api/rooms/{chatId}/live-turn`** takes a form of `file`, one recording, `since`, when the talk began,
   `language`, and `over` where it was said while the answer sounded, sends it to the receiver's `POST /rooms/{roomId}/live-turns` under the reader's account, and answers
   lines of JSON (`shared/live-talk.ts`): what was heard, the answer's words as they come, each sentence's sound
   from the voice engine's `POST /speech-streams` as soon as the sentence stands, what each stage took, and how the
-  turn ended. A turn handed on or failed with no word of its own says one fixed sentence, kept as its answer.
+  turn ended. A turn handed on or failed with no word of its own says one fixed sentence, kept as its answer,
+  except where the supervisor answers alone.
   With `over`, the pack's short words of agreement go along, and a recording of nothing else is kept as no turn.
 - **`POST /api/rooms/{chatId}/live-cut`** keeps a turn's answer only as far as it was heard, and
   **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's, the supervisor's own answer to a
@@ -4949,7 +4953,8 @@ Four bounds keep it from growing forever.
   begun to sound. The sound plays in a context apart from the microphone's, on the chosen output device where the browser can send it there (Chromium's kind alone). After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
 - **The input box's head** says whether it listens, thinks or speaks, turns the talk off, and shows what the last
   turn took to its first sound: silence, judging where the end was judged, hearing, first sentence, voice,
-  playback and their total. A press on the
+  playback and their total. A turn that sounded nothing and was handed on is timed to the first sound of its
+  answer, the wait for that answer standing as the first sentence. A press on the
   state goes to the newest words, one on the times to the words they were measured on.
 - **The stage under the top bar** stands while a talk is on: the sound's spectrum, large, following the microphone
   while it listens and the answer while it speaks, breathing while it thinks and still where less movement is asked

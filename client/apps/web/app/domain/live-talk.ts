@@ -134,6 +134,16 @@ interface Awaited {
   after: ExactMessageId;
   left: number;
   tried: Set<ExactMessageId>;
+  // The times so far of the newest turn that sounded nothing, which its answer's first sound completes.
+  unsounded: Unsounded | null;
+}
+
+interface Unsounded {
+  messageId: ExactMessageId;
+  silenceMs: number;
+  judgeMs: number | null;
+  sentAt: number;
+  heardAt: number;
 }
 
 export class LiveTalk {
@@ -313,7 +323,7 @@ export class LiveTalk {
   private expect(turn: Turn): void {
     if (turn.messageId === null) return;
 
-    this.awaited ??= { after: turn.messageId, left: 0, tried: new Set() };
+    this.awaited ??= { after: turn.messageId, left: 0, tried: new Set(), unsounded: null };
     this.awaited.left++;
   }
 
@@ -341,6 +351,9 @@ export class LiveTalk {
       this.overtake();
       this.breakIn();
     }
+
+    // An answer read after newer words no longer times the older ones.
+    if (this.awaited !== null) this.awaited.unsounded = null;
 
     const turn = newTurn(false);
     const run = this.run;
@@ -455,7 +468,13 @@ export class LiveTalk {
 
     if (turn.superseded || run !== this.run) return;
 
-    if (turn.handed) this.expect(turn);
+    if (turn.handed) {
+      this.expect(turn);
+
+      if (!sounded && turn.messageId !== null && this.awaited !== null) {
+        this.awaited.unsounded = { messageId: turn.messageId, silenceMs: silentMs, judgeMs, sentAt, heardAt: heardAt ?? sentAt };
+      }
+    }
 
     await this.finish(turn);
   }
@@ -500,6 +519,8 @@ export class LiveTalk {
       settled = true;
     };
 
+    const askedAt = this.deps.now();
+
     try {
       const lines = await this.deps.road.speech(message.messageId, turn.abort.signal);
 
@@ -511,8 +532,10 @@ export class LiveTalk {
             this.voiced(turn, line.text);
           } else if (line.type === "sound") {
             settle();
-            this.player!.play(line.index, turn.sentence, bytesOf(line.data));
+            const untilMs = this.player!.play(line.index, turn.sentence, bytesOf(line.data));
+
             this.move("speaking");
+            this.timeAnswer(awaited, message, askedAt, untilMs);
           } else if (line.type === "ended") {
             settle();
           } else if (line.type === "failed") {
@@ -533,6 +556,30 @@ export class LiveTalk {
     }
 
     if (run === this.run) await this.finish(turn);
+  }
+
+  // The first sound of the answer to a turn that sounded nothing is that turn's first sound.
+  private timeAnswer(awaited: Awaited, answer: SaidMessage, askedAt: number, untilMs: number): void {
+    const turn = awaited.unsounded;
+
+    if (turn === null) return;
+
+    const words = this.said.find((one) => one.messageId === turn.messageId);
+
+    // An answer standing before the turn's words answers an earlier turn.
+    if (words === undefined || answer.sentAt < words.sentAt) return;
+
+    awaited.unsounded = null;
+    this.deps.timed({
+      silenceMs: turn.silenceMs,
+      judgeMs: turn.judgeMs,
+      hearMs: turn.heardAt - turn.sentAt,
+      sentenceMs: askedAt - turn.heardAt,
+      voiceMs: this.deps.now() - askedAt,
+      playMs: untilMs,
+      totalMs: turn.silenceMs + (this.deps.now() - turn.sentAt) + untilMs,
+      messageId: turn.messageId
+    });
   }
 }
 

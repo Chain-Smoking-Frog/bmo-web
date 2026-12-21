@@ -438,6 +438,48 @@ describe("a turn handed to the agent's own round", () => {
     expect(t.speeches).toHaveLength(1);
   });
 
+  test("that sounded nothing is timed to the first sound of its answer, its parts adding up", async () => {
+    const t = talk();
+
+    await t.one.start();
+    t.spoke(610, 900, 80);
+    await settle();
+    t.pass(150);
+    await t.send(heard("10"));
+    await t.send({ type: "handed", request: "hello" });
+    await t.send(ended(null, true));
+    await t.send(null);
+    expect(t.times).toEqual([]);
+
+    t.pass(2_000);
+    t.one.heard([asked, said("14", true, 2_006)]);
+    await settle();
+    t.pass(300);
+    await t.send(sound(0), t.speeches[0]!.feed);
+    await t.send(sound(0), t.speeches[0]!.feed);
+
+    expect(t.times).toEqual([{ silenceMs: 610, judgeMs: 80, hearMs: 150, sentenceMs: 2_000, voiceMs: 300, playMs: 50, totalMs: 3_110, messageId: "10" }]);
+  });
+
+  test("that sounded nothing is not timed by an answer to words before its own", async () => {
+    const t = talk();
+
+    await t.one.start();
+
+    for (const id of ["9", "10"]) {
+      t.spoke();
+      await settle();
+      await t.send(heard(id));
+      await t.send(ended(null, true));
+      await t.send(null);
+    }
+
+    t.one.heard([said("9", false, 1_000), said("14", true, 1_500), asked]);
+    await settle();
+    await t.send(sound(0), t.speeches[0]!.feed);
+    expect(t.times).toEqual([]);
+  });
+
   test("waits for the person to finish speaking before reading", async () => {
     const t = talk();
 
