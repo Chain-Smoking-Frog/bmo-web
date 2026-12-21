@@ -523,6 +523,67 @@ describe("speaking while the agent thinks", () => {
   });
 });
 
+describe("an agent message no turn handed on", () => {
+  const said = (messageId: string, extra: { thinking?: boolean; notice?: boolean } = {}) => ({ messageId, agent: true, sentAt: 5_000, ...extra });
+
+  test("is read aloud once the sound has ended, and once only", async () => {
+    const t = talk();
+
+    t.one.heard([said("1")]);
+    await sounding(t);
+    await t.send(ended("11"));
+    await t.send(null);
+    t.one.heard([said("1"), said("2")]);
+    await settle();
+    expect(t.speeches).toHaveLength(0);
+
+    await t.drained();
+    expect(t.speeches.map((one) => one.messageId)).toEqual(["2"]);
+
+    await t.send(ended(null), t.speeches[0]!.feed);
+    await t.send(null, t.speeches[0]!.feed);
+    await t.drained();
+    t.one.heard([said("1"), said("2")]);
+    await settle();
+    expect(t.speeches).toHaveLength(1);
+  });
+
+  test("is not read where it is the turn's own answer, a cut turn's answer, one from before the talk or a progress line", async () => {
+    const t = talk();
+
+    t.one.heard([said("1")]);
+    await sounding(t);
+    await t.send(ended("11"));
+    await t.send(null);
+    await t.drained();
+    t.one.heard([said("1"), said("11"), said("3", { thinking: true }), said("4", { notice: true })]);
+    await settle();
+    expect(t.speeches).toHaveLength(0);
+
+    await over(t);
+    t.one.heard([said("1"), said("11"), said("900")]);
+    await settle();
+    expect(t.speeches).toHaveLength(0);
+  });
+
+  test("is not read where it is the answer of a turn cut off", async () => {
+    const t = talk();
+
+    t.one.heard([said("1")]);
+    await sounding(t);
+    await over(t);
+    await t.send(heard("20"));
+    await t.send({ type: "words", text: "Second one." });
+    expect(t.cuts).toHaveLength(1);
+    await t.send(ended("21"));
+    await t.send(null);
+    t.one.heard([said("1"), said("900"), said("21")]);
+    await settle();
+    await t.drained();
+    expect(t.speeches).toHaveLength(0);
+  });
+});
+
 describe("a turn handed to the agent's own round", () => {
   const said = (messageId: string, agent = true, sentAt = 1_000) => ({ messageId, agent, sentAt });
 
@@ -540,6 +601,7 @@ describe("a turn handed to the agent's own round", () => {
   test("is listened through until the answer comes, which is then read aloud once", async () => {
     const t = talk();
 
+    t.one.heard([said("5", true, 1_970)]);
     await handed(t);
     expect(t.one.state).toBe("listening");
 
@@ -569,7 +631,8 @@ describe("a turn handed to the agent's own round", () => {
 
     t.one.heard([asked, said("14", true, 2_006), said("15", true, 2_007)]);
     await settle();
-    expect(t.speeches).toHaveLength(1);
+    // Message 14 is not read again; 15 is a new one no turn handed on.
+    expect(t.speeches.map((one) => one.messageId)).toEqual(["14", "15"]);
   });
 
   test("that sounded nothing is timed to the first sound of its answer, its parts adding up", async () => {
@@ -683,7 +746,8 @@ describe("a turn handed to the agent's own round", () => {
     t.one.heard([...room, said("31", true, 2_030)]);
     await settle();
 
-    expect(t.speeches.map((one) => one.messageId)).toEqual(["30"]);
+    // Nothing is awaited any more, so the next message is read as one no turn handed on.
+    expect(t.speeches.map((one) => one.messageId)).toEqual(["30", "31"]);
   });
 
   test("still waits for a turn handed on after the answer read was written", async () => {

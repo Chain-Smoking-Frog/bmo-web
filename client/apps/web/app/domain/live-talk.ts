@@ -69,6 +69,9 @@ export interface SaidMessage {
   messageId: ExactMessageId;
   sentAt: number;
   agent?: boolean;
+  // An agent's progress or notice line, which is not read aloud unprompted.
+  thinking?: boolean;
+  notice?: boolean;
 }
 
 /** The last words of each side of a talk, as a screen shows them. */
@@ -168,6 +171,9 @@ export class LiveTalk {
   private readonly aside = new Set<Turn>();
   private said: SaidMessage[] = [];
   private readonly answered = new Set<ExactMessageId>();
+  // The messages standing as the talk started, and those read aloud with no turn handed on.
+  private readonly known = new Set<ExactMessageId>();
+  private readonly unprompted = new Set<ExactMessageId>();
   private cutting: Promise<unknown> = Promise.resolve();
   private captions: Captions = { person: "", agent: "" };
   // Moves as the talk is turned off, so that what was under way for it is dropped.
@@ -182,6 +188,9 @@ export class LiveTalk {
 
     this.opening = true;
     this.since = this.deps.now() - SINCE_MARGIN_MS;
+    this.known.clear();
+    this.unprompted.clear();
+    for (const one of this.said) this.known.add(one.messageId);
 
     try {
       const opened = await this.deps.open({
@@ -259,6 +268,8 @@ export class LiveTalk {
     this.overSound = false;
     this.held = false;
     this.answered.clear();
+    this.known.clear();
+    this.unprompted.clear();
     this.ears?.close();
     this.player?.close();
     this.ears = null;
@@ -553,21 +564,45 @@ export class LiveTalk {
   }
 
   private async readAwaited(): Promise<void> {
+    if (this.turn !== null || this.voicing || this.aside.size > 0 || this.state === "off") return;
+
     const awaited = this.awaited;
+    let message: SaidMessage | undefined;
 
-    if (awaited === null || this.turn !== null || this.voicing || this.aside.size > 0 || this.state === "off") return;
+    if (awaited !== null) {
+      const handed = this.said.find((one) => one.messageId === awaited.turns[0]);
 
-    const handed = this.said.find((one) => one.messageId === awaited.turns[0]);
+      if (handed === undefined) return;
 
-    if (handed === undefined) return;
+      message = this.said.find(
+        (one) => one.agent === true && one.sentAt >= handed.sentAt && !this.answered.has(one.messageId) && !awaited.tried.has(one.messageId)
+      );
+    }
 
-    const message = this.said.find(
-      (one) => one.agent === true && one.sentAt >= handed.sentAt && !this.answered.has(one.messageId) && !awaited.tried.has(one.messageId)
-    );
+    if (message === undefined) {
+      const run = this.run;
 
-    if (message === undefined) return;
+      // A cut turn's answer lands among the answered before anything is chosen.
+      await this.cutting;
 
-    awaited.tried.add(message.messageId);
+      if (run !== this.run || this.turn !== null || this.voicing || this.aside.size > 0 || this.state === "off") return;
+
+      message = this.said.find(
+        (one) =>
+          one.agent === true &&
+          one.thinking !== true &&
+          one.notice !== true &&
+          !this.known.has(one.messageId) &&
+          !this.answered.has(one.messageId) &&
+          !this.unprompted.has(one.messageId) &&
+          !(awaited?.tried.has(one.messageId) ?? false)
+      );
+
+      if (message === undefined) return;
+    }
+
+    awaited?.tried.add(message.messageId);
+    this.unprompted.add(message.messageId);
 
     const turn = newTurn(true);
     const run = this.run;
@@ -597,7 +632,7 @@ export class LiveTalk {
             const untilMs = this.player!.play(line.index, turn.sentence, bytesOf(line.data));
 
             this.aloud();
-            this.timeAnswer(awaited, message, askedAt, untilMs);
+            if (awaited !== null) this.timeAnswer(awaited, message, askedAt, untilMs);
           } else if (line.type === "ended") {
             settle();
           } else if (line.type === "failed") {
