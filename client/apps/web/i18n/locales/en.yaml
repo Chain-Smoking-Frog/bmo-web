@@ -1927,7 +1927,7 @@ settings:
     sign_ins: Sign-in history
     agent: My supervisor
     briefing: Voice briefing
-    voice: "Voice"
+    voice: Audio
     notifications: Notifications
     palette: Rooms
     permissions: Permissions
@@ -5954,3 +5954,19 @@ voiceprint:
     bad_recording: "The recording isn't the right length. Record again."
     unavailable: "Voice registration isn't available now."
     no_consent: "Agree to the text before registering."
+audio:
+  label:
+    input: Input device
+    output: Output device
+    sensitivity: Input sensitivity
+    level: Speech probability
+    default_device: Default
+    microphone: "Microphone {number}"
+    speaker: "Speaker {number}"
+  action:
+    test: Test
+    stop: Stop
+  message:
+    output_unsupported: "This browser can't choose it."
+  error:
+    microphone: "Couldn't open the microphone."

@@ -1,8 +1,10 @@
 <template>
-  <!-- The voice section (docs/web.md, 「Settings」, the voice section): whether the reader's voice is registered for
+  <!-- The voice section (docs/web.md, 「Settings」, the voice section): this browser's audio devices, whether the reader's voice is registered for
        the live talk to tell who speaks, the consent text and its own checkbox, the recording of a few sentences, and
        the deletion at any time. -->
   <div class="flex flex-col gap-6" data-voice-print>
+    <SettingsAudioDevices :recording="recording" />
+
     <SkeletonStatus v-if="print === null && failure === ''" class="py-3" :label="$t('voiceprint.message.loading')">
       <SkeletonBar class="block h-4 w-40" />
     </SkeletonStatus>

@@ -1931,7 +1931,7 @@ settings:
     sign_ins: ログイン履歴
     agent: マイスーパーバイザー
     briefing: ボイスブリーフィング
-    voice: "音声"
+    voice: 音声
     notifications: 通知
     palette: ルーム
     permissions: 権限
@@ -5976,3 +5976,19 @@ voiceprint:
     bad_recording: "録音の長さが合いません。もう一度録音してください。"
     unavailable: "現在、音声を登録できません。"
     no_consent: "同意してから登録してください。"
+audio:
+  label:
+    input: 入力デバイス
+    output: 出力デバイス
+    sensitivity: 入力感度
+    level: 発話の確率
+    default_device: 既定
+    microphone: "マイク {number}"
+    speaker: "スピーカー {number}"
+  action:
+    test: テスト
+    stop: 停止
+  message:
+    output_unsupported: "このブラウザーでは選べません。"
+  error:
+    microphone: "マイクを開けませんでした。"

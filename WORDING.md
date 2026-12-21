@@ -1257,6 +1257,11 @@
 - 스토어 → Store / ストア / 应用商店; 회수 → recall / 回収 / 收回; 복제 → clone / 複製 / 复制.
 - 스킬 → skill / スキル / 技能; 붙이다 → attach / 付ける / 附加.
 - a talk held aloud with an agent, each side answering as the other stops → 실시간 대화: 실시간 대화, 실시간 대화 설정; the model that answers it → 답하는 모델; turned off → 사용 안 함. Never 음성 채팅, 통화, 라이브 토크.
+- the settings section holding a browser's audio and the voice print → 음성 (Audio / 音声 / 音频), the word the voice app
+  and the room's voice-note tab also go by; 목소리 stays for a person's own voice, its registration and a talk's voice.
+- the microphone chosen → 입력 장치, the speaker → 출력 장치 (Input device, Output device / 入力デバイス, 出力デバイス / 输入设备, 输出设备),
+  one with no name 마이크 {n} or 스피커 {n}, the browser's own choice 기본값; how quiet a voice may be and still begin a turn →
+  입력 감도 (Input sensitivity / 入力感度 / 输入灵敏度). Never 마이크 감도, 음량.
 - what a live talk is doing → 듣는 중, 생각하는 중, 말하는 중; the parts of what a turn took → 침묵, 판단 (of the turn's end), 듣기, 첫 문장, 목소리, 재생, 합계, each with its seconds.
 - a short word said while the other speaks, which takes no turn → 맞장구.
 - `{n}명 읽음` (a sent message's mark) → Read by {n} / {n}人が既読 / {n} 人已读.

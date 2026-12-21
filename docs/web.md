@@ -4940,12 +4940,13 @@ Four bounds keep it from growing forever.
   by a voice detector on the microphone and a judge of the sound: after 300 ms of silence the last eight seconds
   are judged, a finished turn goes at once and an unfinished one after 2 s of silence, and with no judgement by
   600 ms of silence it goes then. The detector's worklet, model and runtime are served under the console's own
-  `/live-talk/`.
+  `/live-talk/`. It listens on the chosen microphone, the default one where that is gone, and how sure a voice must be
+  follows the chosen input sensitivity (「Settings」, the voice section).
 - **The agent's own sound** is taken out of the microphone by asking for echo cancellation of all the device plays,
   and while the answer sounds a voice has to be surer to break in.
 - **Speaking over an answer** holds its sound where it stands. A voice under half a second, or words the receiver
   keeps as no turn, let it go on; other words stop it and its request and keep it as far as the sentences that had
-  begun to sound. The sound plays in a context apart from the microphone's. After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
+  begun to sound. The sound plays in a context apart from the microphone's, on the chosen output device where the browser can send it there (Chromium's kind alone). After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
 - **The input box's head** says whether it listens, thinks or speaks, turns the talk off, and shows what the last
   turn took to its first sound: silence, judging where the end was judged, hearing, first sentence, voice,
   playback and their total. A press on the
@@ -8665,18 +8666,21 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   the dialog's left under the title 설정, each section one line of an icon and its name; the open one
   is marked. The section's own name heads the right, with the dialog's close mark at its right end,
   and its content scrolls under it.
-  - The sections are 계정, 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 데스크탑, 내 개인 앱, 메신저 계정, 목소리, 내 스킬, 테마,
+  - The sections are 계정, 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 데스크탑, 내 개인 앱, 메신저 계정, 음성, 내 스킬, 테마,
     대화방, 알림 and 보이스브리핑, keyed `account`, `authentication`, `sign-ins`, `shared-info` and so on. A section holds
     one kind of list: the devices signed in, the record of sign-ins tried and the shared memories each stand apart from
     the account's own settings. A member is shown 계정, 인증, 로그인 기록, 조직에 공유한 내 정보,
-    기기, 내 개인 앱, 메신저 계정, 목소리, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
+    기기, 내 개인 앱, 메신저 계정, 음성, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
     app's window (「데스크탑」); 알림 and 보이스브리핑 are the administrator's, since the console rings and plays
     briefings for the administrator alone. A login with no user of the account service, which holds no machine and made
-    nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱, 목소리 or 내 스킬, what they set
+    nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱, 음성 or 내 스킬, what they set
     standing against that user. A sign-in that asks the reader to enrol a second factor opens the dialog at 인증.
-  - **목소리 registers the reader's voice for the live talk** (keyed `voice`, shown to a reader with a user of the account
-    service, between 메신저 계정 and 내 스킬). It shows whether a voice is registered and when the reader agreed, the consent text with a
-    checkbox of its own that unlocks 녹음, and the recording: the live talk's microphone and voice detector keep only
+  - **음성 sets this browser's audio and registers the reader's voice for the live talk** (keyed `voice`, shown to a
+    reader with a user of the account service, between 메신저 계정 and 내 스킬). 입력 장치, 출력 장치 and 입력 감도 are
+    kept in this browser alone, never on the account, and take effect as the next talk or recording opens; 출력 장치 is
+    disabled where the browser cannot send sound to a chosen speaker, and 테스트 shows the chosen microphone's speech
+    probability against where a voice begins. Below them it shows whether a voice is registered and when the reader agreed, the consent text with a
+    checkbox of its own that unlocks 녹음, and the recording: the chosen microphone and voice detector keep only
     the speech, joined into one 16 kHz mono WAV, saved with 등록 once enough has been heard, with 삭제 at any time. The
     console's server routes `GET`, `PUT` and `DELETE /api/account/voiceprint` call the voice engine's `/voiceprints/{key}`
     (its `docs/boundary-api.md`, 「Voice prints」) with the key set to the signed-in account's number and to nothing the

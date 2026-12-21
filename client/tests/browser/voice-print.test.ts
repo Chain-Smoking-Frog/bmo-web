@@ -6,7 +6,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, BrowserContext } from "playwright-core";
 
-// The voice section of the settings and a live talk's speaker chip (docs/web.md, 「Settings」, the voice section, and
+// The voice section of the settings, its audio devices among it, and a live talk's speaker chip (docs/web.md, 「Settings」, the voice section, and
 // 「Live talk」): the registration read and deleted through the page's own routes, the recording held back until the
 // consent is ticked, and the chip drawn under the name of a message heard in another voice, at a desktop's width and a
 // phone's. It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
@@ -68,6 +68,11 @@ describe.skipIf(!origin || !touchReady())("the voice registration and the speake
         await page.locator("[data-voice-delete]").waitFor({ timeout: 30_000 });
         await page.locator("[data-voice-record]").waitFor();
 
+        await page.getByRole("heading", { name: wording("settings.label.voice"), exact: true }).waitFor();
+        await page.locator("[data-audio-input]").getByRole("combobox").waitFor();
+        await page.locator("[data-audio-output]").getByRole("combobox").waitFor();
+        await page.locator("[data-audio-sensitivity]").getByRole("slider", { name: wording("audio.label.sensitivity") }).waitFor();
+
         expect(await page.locator("[data-voice-record]").isDisabled()).toBe(true);
         await page.locator("[data-voice-agree]").click();
         expect(await page.locator("[data-voice-record]").isDisabled()).toBe(false);
@@ -75,6 +80,12 @@ describe.skipIf(!origin || !touchReady())("the voice registration and the speake
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 
         expect(overflow).toBe(false);
+
+        const fits = await page
+          .locator("[data-audio-devices]")
+          .evaluate((group) => group.scrollWidth <= group.clientWidth && group.getBoundingClientRect().right <= window.innerWidth);
+
+        expect(fits).toBe(true);
         await page.locator("[data-voice-delete]").click();
         await page.locator("[data-voice-status]").getByText(wording("voiceprint.message.not_registered")).waitFor({ timeout: 10_000 });
         expect(await page.locator("[data-voice-delete]").count()).toBe(0);

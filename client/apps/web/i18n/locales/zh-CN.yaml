@@ -1931,7 +1931,7 @@ settings:
     sign_ins: 登录记录
     agent: 我的主管
     briefing: 语音简报
-    voice: "声音"
+    voice: 音频
     notifications: 通知
     palette: 房间
     permissions: 权限
@@ -5976,3 +5976,19 @@ voiceprint:
     bad_recording: "录音时长不合适，请重新录音。"
     unavailable: "目前无法登记声音。"
     no_consent: "请先同意再登记。"
+audio:
+  label:
+    input: 输入设备
+    output: 输出设备
+    sensitivity: 输入灵敏度
+    level: 语音概率
+    default_device: 默认
+    microphone: "麦克风 {number}"
+    speaker: "扬声器 {number}"
+  action:
+    test: 测试
+    stop: 停止
+  message:
+    output_unsupported: "此浏览器无法选择。"
+  error:
+    microphone: "无法打开麦克风。"

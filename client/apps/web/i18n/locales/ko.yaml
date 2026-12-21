@@ -1951,7 +1951,7 @@ settings:
     sign_ins: 로그인 기록
     agent: 내 감독관
     briefing: 보이스브리핑
-    voice: "목소리"
+    voice: 음성
     notifications: 알림
     palette: 대화방
     permissions: 권한
@@ -5979,3 +5979,19 @@ voiceprint:
     bad_recording: "녹음 길이가 맞지 않습니다. 다시 녹음해 주세요."
     unavailable: "지금은 목소리를 등록할 수 없습니다."
     no_consent: "동의한 뒤에 등록해 주세요."
+audio:
+  label:
+    input: 입력 장치
+    output: 출력 장치
+    sensitivity: 입력 감도
+    level: 말소리 확률
+    default_device: 기본값
+    microphone: "마이크 {number}"
+    speaker: "스피커 {number}"
+  action:
+    test: 테스트
+    stop: 중지
+  message:
+    output_unsupported: "이 브라우저에서는 고를 수 없습니다."
+  error:
+    microphone: "마이크를 열지 못했습니다."
