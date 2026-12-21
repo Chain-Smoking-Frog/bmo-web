@@ -6839,6 +6839,13 @@ Four bounds keep it from growing forever.
   감독관을 삭제해야 합니다. with 닫기 alone. Once the supervisor is deleted the room is no default room, and it
   is removed like any.
 
+#### A held room cannot be deleted
+
+- **A room a unit holds, such as a project's room, is removed by that unit alone** (the receiver's
+  `docs/receiver.md`, 「Removing a room's registration」). The receiver refuses the preview and the removal 409
+  `held-room`, 방 등록 삭제 stays in the menu, and the dialog says 프로젝트 방은 따로 삭제할 수 없습니다. 프로젝트를
+  삭제하면 함께 삭제됩니다. with 닫기 alone.
+
 #### 대화 기록 초기화
 
 - **Every room that is no default room carries 대화 기록 초기화** in the place of the two session acts, in the room's

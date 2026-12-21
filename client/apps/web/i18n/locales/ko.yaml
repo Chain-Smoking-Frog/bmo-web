@@ -618,6 +618,7 @@ room:
     removal_infrastructure: 설정에 적힌 운영 방이라 지울 수 없습니다.
     removal_not_administrator: 플랫폼 관리자만 방 등록을 지울 수 있습니다.
     removal_own_room: 기본 방은 삭제할 수 없습니다. 삭제하려면 감독관을 삭제해야 합니다.
+    removal_held_room: 프로젝트 방은 따로 삭제할 수 없습니다. 프로젝트를 삭제하면 함께 삭제됩니다.
     removal_owners_chat: 플랫폼 관리자 자신의 개인 채팅이라 지울 수 없습니다.
     supervisors_read_failed: 방의 감독관 목록을 불러오지 못했습니다.
     supervisors_save_failed: 방의 감독관 목록을 바꾸지 못했습니다.

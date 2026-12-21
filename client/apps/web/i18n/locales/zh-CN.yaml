@@ -611,6 +611,7 @@ room:
     removal_infrastructure: 这是配置中写明的运维房间，无法删除。
     removal_not_administrator: 仅管理员可以删除房间登记。
     removal_own_room: 默认房间无法删除。要删除它，请先删除主管。
+    removal_held_room: 项目房间无法单独删除。删除项目时会一并删除。
     removal_owners_chat: 这是管理员自己的私人聊天，无法删除。
     supervisors_read_failed: 无法加载房间主管。
     supervisors_save_failed: 无法更改房间主管。

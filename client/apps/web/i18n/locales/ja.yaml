@@ -611,6 +611,7 @@ room:
     removal_infrastructure: 設定に記載された運用ルームのため削除できません。
     removal_not_administrator: ルームの登録を削除できるのは管理者だけです。
     removal_own_room: 既定のルームは削除できません。削除するには、スーパーバイザーを削除してください。
+    removal_held_room: プロジェクトのルームは単独では削除できません。プロジェクトを削除すると一緒に削除されます。
     removal_owners_chat: 管理者自身の個人チャットのため削除できません。
     supervisors_read_failed: ルームのスーパーバイザーを読み込めませんでした。
     supervisors_save_failed: ルームのスーパーバイザーを変更できませんでした。

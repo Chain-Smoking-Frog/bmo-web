@@ -133,3 +133,23 @@ describe("a supervisor's default room", () => {
     expect((await asked(shown, roomOnly)).answer?.refused).toBeNull();
   });
 });
+
+describe("a room a unit holds", () => {
+  test("is refused in the preview and the removal, each in the pack's sentence and never the receiver's English", async () => {
+    preview = { refused: "held-room", goes: [], stays: [], pictures: [], folders: [], warned: [], warns: [] };
+
+    const read = await asked(shown, roomOnly);
+
+    expect(read.answer?.refused).toBe(wording("room.error.removal_held_room"));
+    expect(read.answer?.refused).not.toBe(wording("room.error.receiver_conflict"));
+
+    removal = { code: "held-room", error: ENGLISH };
+    removalStatus = 409;
+
+    const refused = await asked(taken, roomOnly);
+
+    expect({ status: refused.status, message: refused.message }).toEqual({ status: 409, message: wording("room.error.removal_held_room") });
+    expect(refused.message).not.toContain(ENGLISH);
+    removalStatus = 200;
+  });
+});

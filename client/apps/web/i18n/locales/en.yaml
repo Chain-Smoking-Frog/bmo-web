@@ -611,6 +611,7 @@ room:
     removal_infrastructure: "This is an operations room named in the configuration, so it can't be deleted."
     removal_not_administrator: Only an administrator can delete a room registration.
     removal_own_room: The default room can't be deleted. To delete it, delete the supervisor.
+    removal_held_room: A project's room can't be deleted on its own. It is deleted when the project is deleted.
     removal_owners_chat: "This is the administrator's own private chat, so it can't be deleted."
     supervisors_read_failed: "Couldn't load the room's supervisors."
     supervisors_save_failed: "Couldn't change the room's supervisors."
