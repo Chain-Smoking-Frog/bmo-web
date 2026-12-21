@@ -5637,7 +5637,7 @@ Four bounds keep it from growing forever.
     narrows past, which the bubble's own width caps, filling the bubble where the bubble's words make it wider,
     and one height — the site's line and three lines the title and the description share, the description taking
     what the title leaves — whatever the page declared. A bubble holding cards stacks its words and its cards under
-    the meta line at its trailing foot, inside the bubble and without a line of its own, so it is as wide as the widest of them, its longest line of words or a card's least width: a short
+    the meta line at its trailing foot, inside the bubble (in a row under the cards where they close it), so it is as wide as the widest of them, its longest line of words or a card's least width: a short
     message stands its card at that least width. The picture stands as a square at the card's trailing edge,
     inside that height. While the page is being read those three lines stand as skeleton lines; a picture that does
     not load leaves the card without it.

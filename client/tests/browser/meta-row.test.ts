@@ -45,7 +45,7 @@ const KINDS: Record<string, Partial<ArchivedMessage>> = {
   awaited: { text: "", attachments: [{ ...file, available: false, awaiting: true }] },
   unreceivable: { text: "", attachments: [{ ...file, available: false }] },
   button: { text: "ok", buttons: [{ text: "Open the report in the browser now", url: "https://example.com/report" }] },
-  place: { text: "Location", place: { latitude: 37.5665, longitude: 126.978, live: false, title: "A place", address: "1 Example Street" } },
+  sound: { text: "", attachments: [{ ...file, kind: "audio", name: "a-recording.mp3", type: "audio/mpeg" }] },
   reactions: { text: "ok", reactions: ["👍", "❤", "🔥", "🎉"].map(reaction) },
   "many-reactions": { text: "ok", reactions: ["👍", "❤", "🔥", "🎉", "👏", "😁", "🤔", "😢", "🙏", "👌", "💯", "⚡"].map(reaction) }
 };
@@ -117,7 +117,7 @@ describe.skipIf(!origin || !touchReady())("the time of a message", () => {
           const found = await message.evaluate((element) => {
             const bubble = element.querySelector("[data-bubble]")!.getBoundingClientRect();
             const trail = element.querySelector("[data-meta-trail]")!.getBoundingClientRect();
-            const parts = [...element.querySelectorAll("[data-link-preview], [data-attachment] > *, [data-attachment] button, [data-attachment] a, [data-button], [data-place], [data-reaction]")];
+            const parts = [...element.querySelectorAll("[data-link-preview], [data-attachment]:not([role=group]) > *, [data-attachment] button, [data-attachment] a, [data-button], [data-sound] button, [data-sound] a, [data-reaction]")];
 
             return {
               parts: parts.length,
