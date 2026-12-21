@@ -952,6 +952,7 @@ room:
   message:
     # The sentence a live talk's agent says of a turn handed on.
     live_handed: "확인해서 바로 알려드릴게요."
+    live_silent: "잘 답하지 못했어요. 다시 말씀해 주세요."
     # What a listener says without taking the turn, comma-separated; heard over an answer, it is let pass.
     live_agreements: "응, 응응, 어, 어어, 음, 흠, 아, 엉, 오, 네, 넵, 예, 그래, 그렇지, 맞아"
     leave_ask: 이 방에서 나갈까요?

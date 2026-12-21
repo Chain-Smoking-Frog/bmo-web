@@ -15,6 +15,7 @@ import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
 const ROOM = -32;
 const OWNER = 7;
 const SENTENCE = wording("room.message.live_handed");
+const AGAIN = wording("room.message.live_silent");
 
 let supervisor = { name: "agent-a", ownerAccount: OWNER, voice: "voice-a", liveOn: true, liveModel: "model-a" as string | null };
 let events: [string, unknown][] = [];
@@ -206,6 +207,19 @@ describe("a live turn", () => {
       expect(found.at(-1)).toEqual(ending);
       expect(receiver.asked.find((one) => one.method === "PUT")!.body).toEqual({ account: OWNER, text: SENTENCE });
     }
+  });
+
+  test("answered with silence asks for the words again, keeps that as its answer and hands nothing on", async () => {
+    sounds[AGAIN] = [6, 0];
+    events = [["heard", { messageId: 41, text: "test question", hearMs: 1 }], ["failed", { code: "silent" }]];
+    receiver.asked.length = 0;
+
+    const found = await lines((await asked(turnRoute, recording())).answer);
+
+    expect(spoken(found)).toEqual([AGAIN]);
+    expect(found.find((one) => one.type === "handed")).toBeUndefined();
+    expect(found.at(-1)).toEqual({ type: "ended", answerId: "43", handed: false });
+    expect(receiver.asked.find((one) => one.method === "PUT")!.body).toEqual({ account: OWNER, text: AGAIN });
   });
 
   test("that heard nothing, or kept nothing, says nothing", async () => {

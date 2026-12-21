@@ -133,9 +133,8 @@ const ANSWERING: ReadonlySet<LiveTalkLine["type"]> = new Set(["words", "sentence
 
 // The answers turns handed to the agent's own round, still to come.
 interface Awaited {
-  // The words first handed on: an answer is none that stands before them in time.
-  after: ExactMessageId;
-  left: number;
+  // The words handed on and not yet answered, oldest first: no answer stands before the first of them in time.
+  turns: ExactMessageId[];
   tried: Set<ExactMessageId>;
   // The times so far of the newest turn that sounded nothing, which its answer's first sound completes.
   unsounded: Unsounded | null;
@@ -189,7 +188,8 @@ export class LiveTalk {
 
           this.voicing = true;
 
-          if (this.state === "listening") return;
+          // An answer being fetched to be read stands while the talk still listens.
+          if (this.state === "listening" && this.turn === null) return;
 
           this.over = true;
 
@@ -307,7 +307,7 @@ export class LiveTalk {
     this.held = false;
     this.player?.resume();
 
-    if (this.state === "thinking" && this.turn === null && this.awaited === null) this.move("listening");
+    if (this.state === "thinking" && this.turn === null) this.move("listening");
 
     this.tune();
     void this.readAwaited();
@@ -361,12 +361,23 @@ export class LiveTalk {
   private expect(turn: Turn): void {
     if (turn.messageId === null) return;
 
-    this.awaited ??= { after: turn.messageId, left: 0, tried: new Set(), unsounded: null };
-    this.awaited.left++;
+    this.awaited ??= { turns: [], tried: new Set(), unsounded: null };
+    this.awaited.turns.push(turn.messageId);
   }
 
-  private settled(): void {
-    if (this.awaited !== null && --this.awaited.left <= 0) this.awaited = null;
+  // One answer answers every turn handed on before it was written.
+  private settled(answer: SaidMessage): void {
+    const awaited = this.awaited;
+
+    if (awaited === null) return;
+
+    awaited.turns = awaited.turns.filter((id) => {
+      const words = this.said.find((one) => one.messageId === id);
+
+      return words === undefined || words.sentAt > answer.sentAt;
+    });
+
+    if (awaited.turns.length === 0) this.awaited = null;
   }
 
   private letGo(turn: Turn, heard: string[]): void {
@@ -521,14 +532,14 @@ export class LiveTalk {
     await this.finish(turn);
   }
 
-  // The turn's sound has all been played, or was broken into: listen again, or go on waiting for the handed answer.
+  // The turn's sound has all been played, or was broken into: listen again, a handed answer still to come or not.
   private async finish(turn: Turn): Promise<void> {
     await this.player?.drained();
 
     if (this.turn !== turn) return;
 
     this.turn = null;
-    this.move(this.awaited === null && this.aside.size === 0 ? "listening" : "thinking");
+    this.move(this.aside.size === 0 ? "listening" : "thinking");
     await this.readAwaited();
   }
 
@@ -537,7 +548,7 @@ export class LiveTalk {
 
     if (awaited === null || this.turn !== null || this.voicing || this.aside.size > 0 || this.state === "off") return;
 
-    const handed = this.said.find((one) => one.messageId === awaited.after);
+    const handed = this.said.find((one) => one.messageId === awaited.turns[0]);
 
     if (handed === undefined) return;
 
@@ -556,7 +567,7 @@ export class LiveTalk {
 
     let settled = false;
     const settle = (): void => {
-      if (!settled) this.settled();
+      if (!settled) this.settled(message);
 
       settled = true;
     };

@@ -4934,7 +4934,8 @@ Four bounds keep it from growing forever.
   lines of JSON (`shared/live-talk.ts`): what was heard, the answer's words as they come, each sentence's sound
   from the voice engine's `POST /speech-streams` as soon as the sentence stands, what each stage took, and how the
   turn ended. A turn handed on or failed with no word of its own says one fixed sentence, kept as its answer,
-  except where the supervisor answers alone.
+  except where the supervisor answers alone. A `silent` failure hands nothing on: its sentence asks for the words
+  again, and the turn ends as answered.
   With `over`, the pack's short words of agreement go along, and a recording of nothing else is kept as no turn.
 - **`POST /api/rooms/{chatId}/live-cut`** keeps a turn's answer only as far as it was heard, and
   **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's, the supervisor's own answer to a
@@ -4952,7 +4953,9 @@ Four bounds keep it from growing forever.
 - **Speaking over the agent**, while it thinks or its answer sounds, breaks into nothing by itself: an answer
   that sounds, or starts to under the voice, is held where it stands, and a pending one is left to come. A voice under half a second, words the receiver
   keeps as no turn and words the agent passes over let it go on; words the agent answers, as that answer starts,
-  stop it and its request and keep it as far as the sentences that had begun to sound. The sound plays in a context apart from the microphone's, on the chosen output device where the browser can send it there (Chromium's kind alone). After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
+  stop it and its request and keep it as far as the sentences that had begun to sound. The sound plays in a context apart from the microphone's, on the chosen output device where the browser can send it there (Chromium's kind alone). After a turn handed on, the talk listens and takes turns as ever, and reads the
+  agent's answer once it stands in the room and nothing is under way. One answer read settles every turn handed on
+  before it was written.
 - **The input box's head** says whether it listens, thinks or speaks, turns the talk off, and shows what the last
   turn took to its first sound: silence, judging where the end was judged, hearing, first sentence, voice,
   playback and their total. A turn that sounded nothing and was handed on is timed to the first sound of its

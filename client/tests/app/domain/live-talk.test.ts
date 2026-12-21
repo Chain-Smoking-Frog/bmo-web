@@ -228,7 +228,7 @@ describe("a live talk's turn", () => {
     await t.send(failed(true));
     await t.send(null);
     expect(t.failures).toEqual(["answer"]);
-    expect(t.one.state).toBe("thinking");
+    expect(t.one.state).toBe("listening");
   });
 });
 
@@ -502,11 +502,11 @@ describe("a turn handed to the agent's own round", () => {
     await t.drained();
   }
 
-  test("is thought about until the answer comes, which is then read aloud once", async () => {
+  test("is listened through until the answer comes, which is then read aloud once", async () => {
     const t = talk();
 
     await handed(t);
-    expect(t.one.state).toBe("thinking");
+    expect(t.one.state).toBe("listening");
 
     // Neither the turn's own answer, a person's words nor an older message is the answer.
     t.one.heard([said("5", true, 1_970), asked, said("11", true, 2_000), said("12", false, 2_001)]);
@@ -587,7 +587,82 @@ describe("a turn handed to the agent's own round", () => {
     t.one.heard([asked, said("14", true, 2_006)]);
     await settle();
     expect(t.speeches).toHaveLength(0);
+    expect(t.one.state).toBe("listening");
+  });
+
+  test("leaves what is said meanwhile a turn of its own, however short", async () => {
+    const t = talk();
+
+    await handed(t);
+    await over(t, 300);
+
+    expect(t.turns.map((one) => one.over)).toEqual([false, false]);
     expect(t.one.state).toBe("thinking");
+  });
+
+  test("is broken into by words said while its answer is being fetched", async () => {
+    const t = talk();
+
+    await handed(t);
+    t.one.heard([asked, said("14", true, 2_006)]);
+    await settle();
+    await over(t);
+    expect(t.turns[1]!.over).toBe(true);
+
+    await t.send(heard("20"));
+    await t.send({ type: "words", text: "Second one." });
+    expect(t.speeches[0]!.signal.aborted).toBe(true);
+  });
+
+  // Turns "10" and "20" handed on, each sounding nothing.
+  async function handedTwice(t: ReturnType<typeof talk>) {
+    await t.one.start();
+
+    for (const id of ["10", "20"]) {
+      t.spoke();
+      await settle();
+      await t.send(heard(id));
+      await t.send(ended(null, true));
+      await t.send(null);
+    }
+  }
+
+  // The answer of the newest fetch read to its end.
+  async function read(t: ReturnType<typeof talk>) {
+    const { feed } = t.speeches.at(-1)!;
+
+    await t.send(sound(0), feed);
+    await t.send(ended(null), feed);
+    await t.send(null, feed);
+    await t.drained();
+  }
+
+  test("settles every turn handed on before the one answer read", async () => {
+    const t = talk();
+    const room = [asked, said("20", false, 2_010), said("30", true, 2_020)];
+
+    await handedTwice(t);
+    t.one.heard(room);
+    await settle();
+    await read(t);
+    t.one.heard([...room, said("31", true, 2_030)]);
+    await settle();
+
+    expect(t.speeches.map((one) => one.messageId)).toEqual(["30"]);
+  });
+
+  test("still waits for a turn handed on after the answer read was written", async () => {
+    const t = talk();
+    const room = [asked, said("14", true, 2_005), said("20", false, 2_010)];
+
+    await handedTwice(t);
+    t.one.heard(room);
+    await settle();
+    await read(t);
+    t.one.heard([...room, said("30", true, 2_020)]);
+    await settle();
+
+    expect(t.speeches.map((one) => one.messageId)).toEqual(["14", "30"]);
   });
 
   test("is stopped by speaking over it, with nothing to cut", async () => {
