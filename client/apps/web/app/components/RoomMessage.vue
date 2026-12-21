@@ -636,7 +636,6 @@ const playerLast = computed<boolean>(() => {
 // bubble then keeps a row under it for the meta line. Reactions keep their own room, and a player keeps its own.
 const boxLast = computed<boolean>(
   () =>
-    props.item.run === null &&
     !bare.value &&
     reactions.value.length === 0 &&
     (buttonLinks.value.length > 0 ||
