@@ -514,6 +514,7 @@ room:
     room_add_no_people: "{service}でも見つかった人はいません。"
     quote_no_note: コメントなし
     quote_choose_words: 引用する部分を選んでください。
+    invite_code: "招待コードを作成中"
   error:
     live_mic_failed: "マイクを開けませんでした。"
     live_turn_failed: "発言を送信できませんでした。"
@@ -651,6 +652,14 @@ room:
     room_add_people_unsearched: このチャットサービスは名前で人を検索しません。
     room_add_people_failed: チャットサービスで検索できませんでした。
     room_add_supervisor: グループのスーパーバイザーは自分のスーパーバイザーの中からのみ選べます。
+    federation_off: "このサーバーは共有ルームに対応していません。"
+    federation_unreached: "招待コードのサーバーに接続できませんでした。"
+    federation_unknown: "このサーバーにないルームです。"
+    federation_denied: "このルームでは許可されていません。"
+    invite_code: "招待コードではありません。"
+    room_join: "ルームに参加できませんでした。"
+    invite_code_issue: "招待コードを作成できませんでした。"
+    invite_code_copy: "招待コードをコピーできませんでした。"
   action:
     live_talk: "リアルタイム会話"
     live_stop: "リアルタイム会話をオフ"
@@ -701,6 +710,9 @@ room:
     quote_remove: 引用を削除
     quote_edit: コメントを編集
     quote_delete: 引用を削除
+    new_chat_share: "共有ルームを作成"
+    new_chat_join: "招待コードで参加"
+    room_join: "参加"
   label:
     live_silence: "無音 {seconds}秒"
     live_judge: "判定 {seconds}秒"
@@ -942,6 +954,9 @@ room:
     draft_question_audit: 呼び方の確認
     draft_outcome_no_verdict: 理由なしで見送り
     quote_send_hint: Ctrl+Enter
+    invite_code: "招待コード"
+    shared_room: "共有ルーム"
+    road_federation: "共有ルーム"
   message:
     # The sentence a live talk's agent says of a turn handed on.
     live_handed: "確認してすぐにお知らせします。"
@@ -992,6 +1007,7 @@ room:
     quote_source_numbered: "{name}のメッセージ #{id} から引用"
     quote_delete_ask: この引用を削除しますか?
     quote_delete_note: 送信したメッセージからこの引用とコメントを外すよう、メッセージを編集します。
+    invite_code_until: "{time}まで、1人が使えます。"
   title:
     background_stop: "この作業を停止しますか?"
     background_release: "監視を解除しますか?"
@@ -1002,6 +1018,9 @@ room:
     room_add: ルームを追加
     room_open: ルームを作成
     new_chat: 新しいチャット
+    room_share: "共有ルームを作成"
+    room_join: "招待コードで参加"
+    invite_code: "招待コード"
   aria:
     avatar_enlarge: "{name}のプロフィール写真を拡大表示"
     background_open: "進行中の{n}件を表示"
@@ -2515,6 +2534,7 @@ room_info:
     sent_by: "{name} · {time}"
   action:
     picture: ルームの写真
+    invite_code: "招待コード"
   status:
     media_loading: メディアを読み込み中…
     files_loading: ファイルを読み込み中…

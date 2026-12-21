@@ -514,6 +514,7 @@ room:
     room_add_no_people: "在 {service} 中也未找到此人。"
     quote_no_note: 未添加评论
     quote_choose_words: 请选择要引用的部分。
+    invite_code: "正在生成邀请码"
   error:
     live_mic_failed: "无法打开麦克风。"
     live_turn_failed: "无法发送所说内容。"
@@ -651,6 +652,14 @@ room:
     room_add_people_unsearched: 此聊天服务不支持按名称查找人员。
     room_add_people_failed: 无法在聊天服务中搜索。
     room_add_supervisor: 群组的主管只能从你自己的主管中选择。
+    federation_off: "此服务器未启用共享房间。"
+    federation_unreached: "无法连接到邀请码中的服务器。"
+    federation_unknown: "此服务器上没有该房间。"
+    federation_denied: "此房间不允许该操作。"
+    invite_code: "这不是邀请码。"
+    room_join: "无法加入房间。"
+    invite_code_issue: "无法生成邀请码。"
+    invite_code_copy: "无法复制邀请码。"
   action:
     live_talk: "实时对话"
     live_stop: "关闭实时对话"
@@ -701,6 +710,9 @@ room:
     quote_remove: 移除引用
     quote_edit: 编辑评论
     quote_delete: 删除引用
+    new_chat_share: "创建共享房间"
+    new_chat_join: "使用邀请码加入"
+    room_join: "加入"
   label:
     live_silence: "静音 {seconds}秒"
     live_judge: "判断 {seconds}秒"
@@ -942,6 +954,9 @@ room:
     draft_question_audit: 称呼检查
     draft_outcome_no_verdict: 无理由跳过
     quote_send_hint: Ctrl+Enter
+    invite_code: "邀请码"
+    shared_room: "共享房间"
+    road_federation: "共享房间"
   message:
     # The sentence a live talk's agent says of a turn handed on.
     live_handed: "我确认一下，马上告诉你。"
@@ -992,6 +1007,7 @@ room:
     quote_source_numbered: "引用自 {name} 的消息 #{id}"
     quote_delete_ask: 删除此引用？
     quote_delete_note: 将编辑已发送的消息，去掉此引用及其评论。
+    invite_code_until: "可供一人在 {time} 前使用。"
   title:
     background_stop: "要停止此工作吗?"
     background_release: "要解除此监视吗?"
@@ -1002,6 +1018,9 @@ room:
     room_add: 添加房间
     room_open: 创建房间
     new_chat: 新聊天
+    room_share: "创建共享房间"
+    room_join: "使用邀请码加入"
+    invite_code: "邀请码"
   aria:
     avatar_enlarge: "放大查看{name}的头像"
     background_open: "查看进行中的{n}项"
@@ -2515,6 +2534,7 @@ room_info:
     sent_by: "{name} · {time}"
   action:
     picture: 房间图片
+    invite_code: "邀请码"
   status:
     media_loading: 正在加载媒体…
     files_loading: 正在加载文件…

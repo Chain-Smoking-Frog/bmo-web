@@ -8,10 +8,14 @@ import type { Translate } from "./wording";
 // stands on and no chat service is.
 export const RECORD_ROAD = "record";
 
+// The key of the road a room shared with other servers stands on, which no chat service is either.
+export const FEDERATION_ROAD = "federation";
+
 // The pack's words for each road the receiver declares, by the road's key: the receiver's own record and every chat
 // service its configuration may name a road for.
 export const ROAD_NAMES: Readonly<Record<string, string>> = {
   [RECORD_ROAD]: "room.label.road_record",
+  [FEDERATION_ROAD]: "room.label.road_federation",
   telegram: "room.label.road_telegram",
   kakao: "room.label.road_kakao",
   teams: "room.label.road_teams",

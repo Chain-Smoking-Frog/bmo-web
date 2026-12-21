@@ -61,7 +61,7 @@
             </div>
           </ContentSkeleton>
           <p v-if="roomsError && roomsRead" class="text-sm text-error">{{ $t("screens.error.rooms_failed") }}</p>
-          <SidebarRooms v-if="roomsRead" :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" :openable="roomsWritten" @open="roomOpening = true" />
+          <SidebarRooms v-if="roomsRead" :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" :openable="roomsWritten" @open="roomOpening = true" @share="sharing = 'share'" @join="sharing = 'join'" />
         </AfterFirstFrame>
       </template>
 
@@ -97,6 +97,7 @@
     </UDrawer>
 
     <RoomOpenDialog v-model:open="roomOpening" @added="roomOpened" />
+    <SharedRoomDialog v-model:way="sharing" @added="roomOpened" />
 
     <!-- The title bar's one set of buttons, held here and laid into the standing screen's bar, so a page change moves
          them rather than standing them up again (docs/web.md, 「The title bar」). -->
@@ -234,6 +235,7 @@ const roomsRead = computed(() => !accessReady.value || accessOf(access.value, "r
 const roomsWritten = computed(() => accessReady.value && accessOf(access.value, "rooms").write);
 const roomOpening = ref(false);
 
+const sharing = ref<"share" | "join" | null>(null);
 async function roomOpened(room: RoomAdded): Promise<void> {
   await refreshNuxtData("rooms");
   await navigateTo(`/rooms/${room.chatId}`);

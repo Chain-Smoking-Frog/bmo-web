@@ -386,6 +386,9 @@ the deployment's own.
   agency's. A repository's removal is no section's: the console takes it under the administrator's name alone, so no
   other login reaches its routes and no screen offers it (「Agent management screen」, 저장소).
 
+- **A shared room's other servers ask with no sign-in.** `api/federation/v1/…`, for `GET`, `PUT` and `POST`, and
+  `.well-known/bmo-federation` under the console's base path are handed to the receiver, which judges each request
+  by its server's signature (the receiver's `docs/federation.md`).
 - **GitHub's deliveries are taken with no sign-in.** GitHub posts an organisation's webhook
   deliveries to `api/github/deliveries` under the console's base path, and nobody signs in to post them. The
   console takes that one path for `POST` alone, and a body of at most 1 MB, and hands it on unchanged to the

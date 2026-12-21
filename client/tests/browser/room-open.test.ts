@@ -74,6 +74,7 @@ async function openedDialog(page: Page, phone: boolean) {
   await button.waitFor({ timeout: 20_000 });
   for (let tries = 0; tries < 10 && !(await dialog.isVisible()); tries += 1) {
     await press(button, phone);
+    await press(page.getByRole("menuitem", { name: wording("room.action.new_chat_open") }), phone).catch(() => undefined);
     await dialog.waitFor({ timeout: 2_000 }).catch(() => undefined);
   }
   await dialog.waitFor({ timeout: 5_000 });

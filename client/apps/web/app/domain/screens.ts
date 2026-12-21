@@ -378,7 +378,8 @@ export function roomItems(
       "data-room-row": room.chatId,
       avatar: present === null ? picture : { ...picture, chip: presenceChip(roomPresence(present.presence.get(room.chatId), present.me)) },
       active,
-      ...(writing ? { typing: true } : {})
+      ...(writing ? { typing: true } : {}),
+      ...(room.federated === true ? { shared: t("room.label.shared_room") } : {})
     };
     const count = unreadShown(room, reading);
     const label = unreadLabel(count);

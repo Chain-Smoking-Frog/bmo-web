@@ -514,6 +514,7 @@ room:
     room_add_no_people: "Nobody by that name on {service} either."
     quote_no_note: No comment added
     quote_choose_words: Select the part to quote.
+    invite_code: "Creating an invite code"
   error:
     live_mic_failed: "Could not open the microphone."
     live_turn_failed: "Could not send what you said."
@@ -651,6 +652,14 @@ room:
     room_add_people_unsearched: "This chat service doesn't find people by name."
     room_add_people_failed: "Couldn't search the chat service."
     room_add_supervisor: "A group's supervisor can only be chosen from your own supervisors."
+    federation_off: "This server doesn't take part in shared rooms."
+    federation_unreached: "Couldn't reach a server of this code."
+    federation_unknown: "This server doesn't have that room."
+    federation_denied: "The room doesn't allow this."
+    invite_code: "This isn't an invite code."
+    room_join: "Couldn't join the room."
+    invite_code_issue: "Couldn't create an invite code."
+    invite_code_copy: "Couldn't copy the invite code."
   action:
     live_talk: "Live talk"
     live_stop: "Turn off live talk"
@@ -701,6 +710,9 @@ room:
     quote_remove: Remove quote
     quote_edit: Edit comment
     quote_delete: Delete quote
+    new_chat_share: "Create a shared room"
+    new_chat_join: "Join with an invite code"
+    room_join: "Join"
   label:
     live_silence: "Silence {seconds}s"
     live_judge: "Judge {seconds}s"
@@ -942,6 +954,9 @@ room:
     draft_question_audit: Form of address check
     draft_outcome_no_verdict: Passed without a reason
     quote_send_hint: Ctrl+Enter
+    invite_code: "Invite code"
+    shared_room: "Shared room"
+    road_federation: "Shared room"
   message:
     # The sentence a live talk's agent says of a turn handed on.
     live_handed: "Let me check and get right back to you."
@@ -992,6 +1007,7 @@ room:
     quote_source_numbered: "Quoted from {name}'s message #{id}"
     quote_delete_ask: Delete this quote?
     quote_delete_note: The sent message is edited so this quote and its comment are taken out.
+    invite_code_until: "One person can join with it, until {time}."
   title:
     background_stop: "Stop this work?"
     background_release: "Release this watch?"
@@ -1002,6 +1018,9 @@ room:
     room_add: Add room
     room_open: Create room
     new_chat: New chat
+    room_share: "Create a shared room"
+    room_join: "Join with an invite code"
+    invite_code: "Invite code"
   aria:
     avatar_enlarge: "Enlarge {name}'s profile photo"
     background_open: "View {n} in progress"
@@ -2503,6 +2522,7 @@ room_info:
     sent_by: "{name} · {time}"
   action:
     picture: Room picture
+    invite_code: "Invite code"
   status:
     media_loading: Loading media…
     files_loading: Loading files…

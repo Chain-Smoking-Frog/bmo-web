@@ -521,6 +521,7 @@ room:
     room_add_no_people: "{service}에서도 찾은 사람이 없습니다."
     quote_no_note: 덧붙인 말 없음
     quote_choose_words: 인용할 부분을 골라 주세요.
+    invite_code: "초대 코드 만드는 중"
   error:
     live_mic_failed: "마이크를 열지 못했습니다."
     live_turn_failed: "말을 보내지 못했습니다."
@@ -658,6 +659,14 @@ room:
     room_add_people_unsearched: 이 채팅 서비스는 이름으로 사람을 찾지 않습니다.
     room_add_people_failed: 채팅 서비스에서 사람을 검색하지 못했습니다.
     room_add_supervisor: 그룹의 감독관은 내 감독관 가운데에서만 고를 수 있습니다.
+    federation_off: "이 서버는 공유 방을 쓰지 않습니다."
+    federation_unreached: "초대 코드의 서버에 연결하지 못했습니다."
+    federation_unknown: "이 서버에 없는 방입니다."
+    federation_denied: "이 방에서 허용되지 않습니다."
+    invite_code: "초대 코드가 아닙니다."
+    room_join: "방에 참여하지 못했습니다."
+    invite_code_issue: "초대 코드를 만들지 못했습니다."
+    invite_code_copy: "초대 코드를 복사하지 못했습니다."
   action:
     live_talk: "실시간 대화"
     live_stop: "실시간 대화 끄기"
@@ -708,6 +717,9 @@ room:
     quote_remove: 인용 제거
     quote_edit: 덧붙인 말 수정
     quote_delete: 인용 삭제
+    new_chat_share: "공유 방 만들기"
+    new_chat_join: "초대 코드로 참여"
+    room_join: "참여"
   label:
     live_silence: "침묵 {seconds}초"
     live_judge: "판단 {seconds}초"
@@ -949,6 +961,9 @@ room:
     draft_question_audit: 호칭 확인
     draft_outcome_no_verdict: 사유 없이 넘김
     quote_send_hint: Ctrl+Enter
+    invite_code: "초대 코드"
+    shared_room: "공유 방"
+    road_federation: "공유 방"
   message:
     # The sentence a live talk's agent says of a turn handed on.
     live_handed: "확인해서 바로 알려드릴게요."
@@ -1000,6 +1015,7 @@ room:
     quote_source_numbered: "{name}의 #{id} 메시지에서 인용"
     quote_delete_ask: 이 인용을 삭제할까요?
     quote_delete_note: 보낸 메시지에서 이 인용과 덧붙인 말이 빠지도록 메시지를 수정합니다.
+    invite_code_until: "한 명이 {time}까지 쓸 수 있습니다."
   title:
     background_stop: "진행 중인 작업을 중지할까요?"
     background_release: "감시를 해제할까요?"
@@ -1010,6 +1026,9 @@ room:
     room_add: 방 추가
     room_open: 방 만들기
     new_chat: 새 채팅
+    room_share: "공유 방 만들기"
+    room_join: "초대 코드로 참여"
+    invite_code: "초대 코드"
   aria:
     avatar_enlarge: "{name} 프로필 사진 크게 보기"
     background_open: "진행 중 {n}개 보기"
@@ -2525,6 +2544,7 @@ room_info:
     sent_by: "{name} · {time}"
   action:
     picture: 방 사진
+    invite_code: "초대 코드"
   status:
     media_loading: 미디어 불러오는 중…
     files_loading: 파일 불러오는 중…

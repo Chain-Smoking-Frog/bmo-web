@@ -71,7 +71,7 @@
             </div>
           </ContentSkeleton>
           <p v-if="roomsError" class="text-sm text-error">{{ $t("screens.error.rooms_failed") }}</p>
-          <SidebarRooms :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" addable openable @add="addRoom()" @open="openRoom()" />
+          <SidebarRooms :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" addable openable @add="addRoom()" @open="openRoom()" @share="sharing = 'share'" @join="sharing = 'join'" />
           <ContentSkeleton v-if="agentsWaiting" :rows="3" listClass="flex flex-col" :label="$t('screens.status.agents_loading')">
             <div class="flex h-8 items-center gap-1.5 px-2.5">
               <SkeletonBar class="size-5 shrink-0 rounded-sm" />
@@ -193,6 +193,7 @@
 
     <RoomAddDialog v-model:open="roomAdding" @added="roomAdded" />
     <RoomOpenDialog v-model:open="roomOpening" @added="roomAdded" />
+    <SharedRoomDialog v-model:way="sharing" @added="roomAdded" />
 
     <!-- The title bar's one set of buttons, held here and laid into the standing screen's bar, so a page change moves
          them rather than standing them up again (docs/web.md, 「The title bar」). -->
@@ -389,6 +390,7 @@ function openRoom(): void {
   roomOpening.value = true;
 }
 
+const sharing = ref<"share" | "join" | null>(null);
 async function roomAdded(added: RoomAdded): Promise<void> {
   await refreshNuxtData("rooms");
   await navigateTo(`/rooms/${added.chatId}`);

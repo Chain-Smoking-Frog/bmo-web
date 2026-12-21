@@ -269,7 +269,7 @@ describe.skipIf(!origin || !touchReady())("the sidebar's rooms", () => {
     }
   }, 120_000);
 
-  test("the administrator's new chat menu holds both ways, and its console room opens the room open dialog that goes to the room made", async () => {
+  test("the administrator's new chat menu holds every way, and its console room opens the room open dialog that goes to the room made", async () => {
     const context = await contextFor(WIDE);
     const asked: unknown[] = [];
 
@@ -287,7 +287,12 @@ describe.skipIf(!origin || !touchReady())("the sidebar's rooms", () => {
       const page = await context.newPage();
 
       await shownRooms(page, false);
-      expect(await newChatMenu(page)).toEqual([wording("room.action.new_chat_add"), wording("room.action.new_chat_open")]);
+      expect(await newChatMenu(page)).toEqual([
+        wording("room.action.new_chat_add"),
+        wording("room.action.new_chat_open"),
+        wording("room.action.new_chat_share"),
+        wording("room.action.new_chat_join")
+      ]);
       await page.getByRole("menuitem", { name: wording("room.action.new_chat_open") }).click();
 
       const dialog = page.getByRole("dialog", { name: wording("room.title.room_open") });
@@ -305,7 +310,7 @@ describe.skipIf(!origin || !touchReady())("the sidebar's rooms", () => {
     }
   }, 120_000);
 
-  test("a member whose rooms section writes has no menu: the new chat button opens the room open dialog at once", async () => {
+  test("a member whose rooms section writes is offered the console's ways, a room added from a chat service not among them", async () => {
     const context = await contextFor(WIDE, writerCookie);
 
     try {
@@ -315,18 +320,22 @@ describe.skipIf(!origin || !touchReady())("the sidebar's rooms", () => {
 
       const button = page.locator("[data-new-chat]:visible");
 
-      const dialog = page.getByRole("dialog", { name: wording("room.title.room_open") });
-
       await button.waitFor({ timeout: 20_000 });
       expect(await button.getAttribute("aria-label")).toBe(wording("room.title.new_chat"));
-      // The button answers only once the page has hydrated, so a press that opened nothing is made again.
-      for (let press = 0; press < 10 && !(await dialog.isVisible()); press += 1) {
-        await button.click();
-        await dialog.waitFor({ timeout: 2_000 }).catch(() => undefined);
-      }
-      await dialog.waitFor({ timeout: 5_000 });
 
-      expect(await page.getByRole("menuitem").count()).toBe(0);
+      const items = page.getByRole("menuitem");
+
+      // The button answers only once the page has hydrated, so a press that opened nothing is made again.
+      for (let press = 0; press < 10 && !(await items.first().isVisible()); press += 1) {
+        await button.click();
+        await items.first().waitFor({ timeout: 2_000 }).catch(() => undefined);
+      }
+
+      expect((await items.allInnerTexts()).map((text) => text.trim())).toEqual([
+        wording("room.action.new_chat_open"),
+        wording("room.action.new_chat_share"),
+        wording("room.action.new_chat_join")
+      ]);
     } finally {
       await context.close();
     }

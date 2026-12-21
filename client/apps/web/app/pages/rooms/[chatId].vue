@@ -134,6 +134,7 @@
                 :removable="removable"
                 :picture-settable="governs && roomAgent === null"
                 :governs="governs"
+                :federated="shownRoom?.federated === true"
                 @left="void roomLeft()"
                 @remove="removalOpen = true"
                 @show="showInMessage"

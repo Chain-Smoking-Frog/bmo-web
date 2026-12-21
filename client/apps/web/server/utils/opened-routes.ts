@@ -357,6 +357,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "GET", path: /^\/api\/rooms\/-?\d+\/brain-piece$/, scope: "user", administrator: true },
   // A group room opened in the console; adding one from a chat service stays the administrator's, refused in the route.
   section(ROOM, "POST", /^\/api\/rooms$/),
+  // A shared room made, or come into by an invite code.
+  section(ROOM, "POST", /^\/api\/rooms\/(shared|join)$/),
   { ...section(ROOM, "GET", /^\/api\/rooms\/-?\d+\/messages$/), scope: "room" },
   { ...section(ROOM, "POST", /^\/api\/rooms\/-?\d+\/read$/), scope: "room" },
   { ...section(ROOM, "POST", /^\/api\/rooms\/-?\d+\/messages\/-?\d+\/reading$/), scope: "room" },
@@ -535,6 +537,10 @@ export const noSignInRoutes: readonly NoSignInRoute[] = [
   { method: "GET", path: /^\/api\/node-installs\/[^/]+\/[^/]+$/, subject: "public:anyone", object: PUBLIC_AUTH },
   // GitHub's webhook deliveries, judged by their signature (docs/web.md, 「Access」).
   { method: "POST", path: /^\/api\/github\/deliveries$/, subject: "public:anyone", object: PUBLIC_AUTH },
+  // What another server of a shared room asks, judged by its server's signature (docs/web.md, 「Access」).
+  { method: "GET", path: /^\/api\/federation\/v1\/.+$/, subject: "public:anyone", object: PUBLIC_AUTH },
+  { method: "PUT", path: /^\/api\/federation\/v1\/.+$/, subject: "public:anyone", object: PUBLIC_AUTH },
+  { method: "POST", path: /^\/api\/federation\/v1\/.+$/, subject: "public:anyone", object: PUBLIC_AUTH },
   // What stands before any login: the bundle a share page asked for stands under, and the icon collections the
   // cards on no shell draw.
   { method: "GET", path: /^\/api\/console-bundles$/, subject: "public:anyone", object: PUBLIC_PAGE },

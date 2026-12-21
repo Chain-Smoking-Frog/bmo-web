@@ -1,7 +1,7 @@
 import createClient, { type Client } from "openapi-fetch";
 
 import { CONTROL_UNREACHABLE } from "#shared/config";
-import { RECORD_ROAD, roadName } from "#shared/roads";
+import { FEDERATION_ROAD, RECORD_ROAD, roadName } from "#shared/roads";
 import { wording } from "#shared/wording";
 
 import { exactJson, exactJsonText } from "./exact-json";
@@ -351,7 +351,7 @@ export async function roomAvatarMode(roomId: number): Promise<RoomAvatarMode> {
     roomRoads(roomId)
   ]);
 
-  return { on: room.avatarMode === true, chatService: roads.some((road) => road !== RECORD_ROAD) };
+  return { on: room.avatarMode === true, chatService: roads.some((road) => road !== RECORD_ROAD && road !== FEDERATION_ROAD) };
 }
 
 /** The keys of the chat roads a room stands on, in the receiver's order (its `docs/api.md`, 「Rooms」): the record the

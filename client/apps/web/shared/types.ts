@@ -197,6 +197,8 @@ export interface RoomSummary {
   lastMessageAt: number | null;
   // Whether the room stands in the pinned order the receiver keeps.
   pinned: boolean;
+  // Present on a room shared with other servers.
+  federated?: boolean;
 }
 
 // The agent a private room stands as: its registration name and the name it answers to in the room.
@@ -233,7 +235,7 @@ export interface ListedRoom extends RoomSummary, RoomRead {
 
 // One room as its own read says it, which its screen draws before the room list answers and where the list holds no
 // such room (docs/web.md, 「Room screen」).
-export interface RoomHead extends Pick<ListedRoom, "title" | "agent" | "writable"> {
+export interface RoomHead extends Pick<ListedRoom, "title" | "agent" | "writable" | "federated"> {
   // False for a room the receiver keeps off the room list, which carries no read mark there.
   listed: boolean;
   // False for a room of more than one person and one supervisor, which the room screen treats as a group.
@@ -3028,6 +3030,12 @@ export interface RoomAdded {
   // The people a room opened in the console could not let in, each by name with the pack's sentence for why; the room
   // stands with everyone else (docs/web.md, the room screen's section on opening a room and letting people in).
   missed?: RoomOpenMiss[];
+}
+
+/** An invite code to a shared room and when it runs out, in milliseconds. */
+export interface RoomInviteCode {
+  code: string;
+  expiresAt: number;
 }
 
 // One person a room opened in the console could not let in: their name and the reason in the pack's words.

@@ -18,12 +18,20 @@
         <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
         <ProfilePhoto :face="props.avatar" :name="props.title" size="md" data-room-info-picture />
         <span class="min-w-0 truncate">{{ props.title }}</span>
+        <UBadge v-if="props.federated" :label="$t('room.label.shared_room')" color="neutral" variant="subtle" class="shrink-0" data-room-shared />
         <!-- The chat services carrying the room, for the owner, each one small label by the road's word. -->
-        <UBadge v-for="road in roads" :key="road.key" :label="road.label" color="neutral" variant="subtle" class="shrink-0" data-room-road-label />
+        <UBadge v-for="road in roads.filter((road) => road.key !== FEDERATION_ROAD)" :key="road.key" :label="road.label" color="neutral" variant="subtle" class="shrink-0" data-room-road-label />
       </span>
     </template>
 
     <template #actions>
+      <IconButton
+        v-if="props.federated"
+        icon="i-material-symbols-key-outline"
+        :label="$t('room_info.action.invite_code')"
+        data-room-info-invite-code
+        @click="inviteOpen = true"
+      />
       <IconButton
         v-if="props.pictureSettable"
         icon="i-material-symbols-add-photo-alternate-outline"
@@ -87,6 +95,8 @@
     </template>
   </component>
 
+  <InviteCodeDialog v-if="props.federated" v-model:open="inviteOpen" :chat-id="props.chatId" />
+
   <PictureDialog
     v-if="props.pictureSettable"
     :key="pictureOpenings"
@@ -105,6 +115,7 @@ import { useNarrow } from "bmo-ui/app/domain/screen";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
 import { UDrawer, USlideover } from "#components";
+import { FEDERATION_ROAD } from "#shared/roads";
 import { ROOM_HOLDINGS } from "#shared/types";
 
 import type { AvatarIndex } from "~/domain/avatars";
@@ -130,6 +141,8 @@ interface Props {
   pictureSettable: boolean;
   // Whether the reader governs the room, who sets its avatar mode.
   governs: boolean;
+  // Whether the room is shared with other servers, which its members may invite others into.
+  federated?: boolean;
 }
 
 // The sheet as wide as its whole row of tabs, and the drawer at one height whichever tab stands; the tabs stand
@@ -213,6 +226,7 @@ watch(tabs, (items) => {
 });
 
 const pictureOpen = ref(false);
+const inviteOpen = ref(false);
 // Mounted afresh at each opening, so it stands over the view, which is set up again as a sheet or a drawer when
 // the screen crosses the narrow width (docs/web.md, 「Floating things」).
 const pictureOpenings = useOpenings(() => pictureOpen.value);
