@@ -14,9 +14,12 @@ export function stageBars(state: LiveState, spectrum: Uint8Array | null, now: nu
     const shape = 1 - at / STAGE_BINS;
 
     if (still) return 0.4 * shape;
-    if (state === "thinking") return (0.25 + 0.15 * Math.sin((now / BREATH_MS) * 2 * Math.PI)) * shape;
 
-    return (spectrum?.[at] ?? 0) / 255;
+    const heard = (spectrum?.[at] ?? 0) / 255;
+
+    if (state === "thinking") return Math.max(heard, (0.08 + 0.07 * Math.sin((now / BREATH_MS) * 2 * Math.PI)) * shape);
+
+    return heard;
   });
 
   return [...side.toReversed(), ...side];

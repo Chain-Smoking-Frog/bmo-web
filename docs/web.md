@@ -4980,7 +4980,7 @@ Four bounds keep it from growing forever.
   answer, the wait for that answer standing as the first sentence. A press on the
   state goes to the newest words, one on the times to the words they were measured on.
 - **The stage under the top bar** stands while a talk is on: the sound's spectrum, large, following the microphone
-  while it listens and the answer while it speaks, breathing while it thinks and still where less movement is asked
+  while it listens and the answer while it speaks, following the microphone while it thinks, breathing low when it is quiet, and still where less movement is asked
   for, and under it the person's last words and the agent's, each under their name. The conversation keeps its room
   under the stage.
 - **A talk's lines in the room** stand folded as one 실시간 대화 기록, which opens at a press or on the way to one of
