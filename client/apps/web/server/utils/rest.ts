@@ -1,5 +1,7 @@
+import { ownerHeaders } from "./owner-key";
 import { filedAccount, listedRole, listedSupervisors } from "./agent-ownership";
 
+import type { SignedIn } from "./accounts";
 import type { H3Event } from "h3";
 import type { NoticeSwitchesView, RestEndView, RestView } from "#shared/rest";
 
@@ -71,12 +73,12 @@ function switchesOf(read: { restart?: unknown; rest?: unknown } | null): NoticeS
   return { restart: read?.restart !== false, rest: read?.rest !== false };
 }
 
-/** The owner's private chat's notice switches (the receiver's `docs/api.md`, 「Notices」). */
-export async function readNoticeSwitches(): Promise<NoticeSwitchesView> {
-  return switchesOf(await receiverRoute<{ restart?: unknown; rest?: unknown } | null>("/notice-switches"));
+/** The signed-in administrator's account's notice switches (the receiver's `docs/api.md`, 「Notices」). */
+export async function readNoticeSwitches(signed: SignedIn): Promise<NoticeSwitchesView> {
+  return switchesOf(await receiverRoute<{ restart?: unknown; rest?: unknown } | null>("/notice-switches", { headers: ownerHeaders(signed) }));
 }
 
-/** One notice switch set; the switches as the receiver then holds them. */
-export async function setNoticeSwitch(kind: keyof NoticeSwitchesView, on: boolean): Promise<NoticeSwitchesView> {
-  return switchesOf(await receiverRoute<{ restart?: unknown; rest?: unknown } | null>(`/notice-switches/${kind}`, { method: "PUT", body: { on } }));
+/** One notice switch of the signed-in administrator's account set; the switches as the receiver then holds them. */
+export async function setNoticeSwitch(signed: SignedIn, kind: keyof NoticeSwitchesView, on: boolean): Promise<NoticeSwitchesView> {
+  return switchesOf(await receiverRoute<{ restart?: unknown; rest?: unknown } | null>(`/notice-switches/${kind}`, { method: "PUT", body: { on }, headers: ownerHeaders(signed) }));
 }

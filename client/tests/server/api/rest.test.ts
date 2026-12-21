@@ -74,6 +74,7 @@ const switches: NoticeSwitchesView = { restart: true, rest: true };
 
 const receiver = standIn("RECEIVER", (call) => {
   if (call.path === "/default-answerer") return answer({ supervisor: "" });
+  if (call.path.startsWith("/notice-switches") && call.headers?.["owner-key"] === undefined) return answer({ code: "bad-request", error: "Owner-Key is missing" }, 400);
   if (call.path === "/notice-switches") return answer(switches);
   if (call.path.startsWith("/notice-switches/") && call.method === "PUT") {
     const kind = call.path.split("/")[2] as keyof NoticeSwitchesView;
@@ -84,7 +85,7 @@ const receiver = standIn("RECEIVER", (call) => {
   }
 
   return answer({ code: "not-found", error: "no such route" }, 404);
-});
+}, { headers: true });
 standIn("WEB_SERVER", () => answer({ links: [] }));
 
 const read = await routeOf<RestView>(import("../../../apps/web/server/api/rest/index.get"));
@@ -136,6 +137,7 @@ describe("the rest", () => {
 describe("the notice switches", () => {
   test("are read from the receiver", async () => {
     expect((await asked(readSwitches, {})).answer).toEqual({ restart: true, rest: true });
+    expect(receiver.asked.at(-1)?.headers?.["owner-key"]).toBe(String(READER));
   });
 
   test("are set one at a time, answering both", async () => {
@@ -143,6 +145,7 @@ describe("the notice switches", () => {
 
     expect(got.answer).toEqual({ restart: true, rest: false });
     expect(receiver.asked.at(-1)).toMatchObject({ method: "PUT", path: "/notice-switches/rest", body: { on: false } });
+    expect(receiver.asked.at(-1)?.headers?.["owner-key"]).toBe(String(READER));
   });
 
   test("refuse a kind that is no switch, and a body with no boolean, before asking the receiver", async () => {
