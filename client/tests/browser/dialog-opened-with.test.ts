@@ -403,7 +403,8 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         // The foot keeps the removal at its start and the save at its end, inside the screen.
         await open("Service C");
         const remove = page.locator("[data-supervisor-account-delete]");
-        const [removeBox, cancelBox, saveBox] = await Promise.all([remove, page.locator("[data-supervisor-account-cancel]"), save].map(async (button) => (await button.boundingBox())!));
+        const boxOf = async (button: Locator) => (await button.boundingBox())!;
+        const [removeBox, cancelBox, saveBox] = [await boxOf(remove), await boxOf(page.locator("[data-supervisor-account-cancel]")), await boxOf(save)];
 
         const middle = (box: { y: number; height: number }): number => box.y + box.height / 2;
 
