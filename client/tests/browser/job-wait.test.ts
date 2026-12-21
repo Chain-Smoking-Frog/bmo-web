@@ -480,6 +480,7 @@ describe.skipIf(!origin || !touchReady())("every kind of waiting, on the rows of
 
         // The line is a line of its row at this width too: within its edges, under its title, and the page does not
         // run sideways under the longest of them.
+        await settled(page);
         for (const one of KINDS) {
           const row = page.locator(`[data-todo-id="${one.id}"]:visible`).first();
           const line = waitLine(row);
@@ -548,8 +549,8 @@ describe.skipIf(!origin || !touchReady())("a command as long as a script", () =>
         await row.getByText(TITLE).first().click();
 
         const parts = page.locator("[data-item-job-wait-parts]:visible").first();
-        const what = parts.locator("[data-item-job-wait-what]");
-        const press = parts.locator("[data-item-job-wait-expand]");
+        const what = parts.locator("[data-clamped-words]");
+        const press = parts.locator("[data-clamped-toggle]");
 
         await press.waitFor({ timeout: 10_000 });
         expect(await press.innerText()).toBe(wording("common.action.expand"));
@@ -574,6 +575,41 @@ describe.skipIf(!origin || !touchReady())("a command as long as a script", () =>
         await press.click();
         expect((await cutOf(what)).lines).toBeLessThanOrEqual(3.1);
         expect(await press.innerText()).toBe(wording("common.action.expand"));
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+  }
+});
+
+describe.skipIf(!origin || !touchReady())("a failing check's command as long as a script", () => {
+  for (const size of [[1280, 900], [360, 780]] as const) {
+    test(`is cut on the row and unfolds on the opened item, ${size[0]}px wide`, async () => {
+      const looping = { command: SCRIPT, runs: 6, failed: 2, since: now() - 29 * 60 * 1_000, changedAt: now() - 40 * 60 * 1_000 };
+      const { page, context } = await openRows(() => [item(ITEM, placeOf(ITEM, "working", { job: 91, jobLooping: looping }))], size);
+
+      try {
+        const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
+        const lead = row.locator("[data-item-job-stuck-lead]").first();
+
+        await lead.waitFor({ timeout: 10_000 });
+        expect((await cutOf(lead)).cut).toBe(true);
+        expect((await cutOf(lead)).lines).toBeLessThanOrEqual(3.1);
+        expect(await row.locator("[data-clamped-toggle]").count()).toBe(0);
+
+        await row.getByText(TITLE).first().click();
+
+        const opened = page.locator("[data-item-job-stuck]:visible").filter({ has: page.locator("[data-clamped-words]") });
+        const words = opened.locator("[data-clamped-words]");
+        const press = opened.locator("[data-clamped-toggle]");
+
+        await press.waitFor({ timeout: 10_000 });
+        expect((await cutOf(words)).lines).toBeLessThanOrEqual(3.1);
+        await press.click();
+        expect((await cutOf(words)).cut).toBe(false);
+        expect((await cutOf(words)).lines).toBeGreaterThan(10);
+        await press.click();
+        expect((await cutOf(words)).lines).toBeLessThanOrEqual(3.1);
       } finally {
         await context.close();
       }
@@ -612,6 +648,7 @@ describe.skipIf(!origin || !touchReady())("a job that makes no progress, on the 
           const drawn = await drawnMark(line.locator("span").first());
 
           expect(drawn.glyph).not.toBe("none");
+          await settled(page);
 
           const box = await line.boundingBox();
           const rowBox = await row.boundingBox();

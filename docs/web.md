@@ -7905,7 +7905,8 @@ Four bounds keep it from growing forever.
     `JobStuckLine`, the opened item holding the same line under its wait). Where the agency answers `jobLooping`, the
     sharper telling stands: 「같은 검사가 고친 것 없이 <n>번 실패 · <명령> · 마지막 실행 <m>개 실패 · <시각>부터 · 체크아웃 마지막 변경
     <시각>」, the failed count left out where the runner counts none. Else, where it answers `jobStalled`, 「진척 없음 · <시각>부터 ·
-    <경과>」. The command is cut at three lines, and what comes after it stands whole. Neither mark stands on a job that moves, and an agency older than the telling answers neither. The words are
+    <경과>」. The command is cut at three lines, and what comes after it stands whole; in the opened
+    item 확장 / 축소 unfolds and folds it. Neither mark stands on a job that moves, and an agency older than the telling answers neither. The words are
     `todo.label.job_stalled`, `job_looping*` and `job_wait_since`; the line is searched like every other word on the row.
   - **A running line says what its job is waiting on,** where the job marked a long wait (the agency's `docs/agent-control.md`, 「A
     job's own mark on a long wait」): one line under the title, above the chips, behind an hourglass, 「기다리는 중: <무엇> · <대상> ·

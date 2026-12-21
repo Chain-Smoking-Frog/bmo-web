@@ -21,11 +21,8 @@
 
   <ul v-if="props.detail && parts.length > 0" class="flex min-w-0 flex-col gap-0.5 ps-5 text-sm text-muted" data-item-job-wait-parts>
     <li v-for="one in parts" :key="one.key" class="flex min-w-0 flex-wrap gap-x-1 tabular-nums">
-      <span :ref="(el) => watchPart(one.key, el as HTMLElement | null)" class="min-w-0 [overflow-wrap:anywhere]" :class="open.has(one.key) ? '' : ['line-clamp-3', cut.has(one.key) ? '[mask-image:linear-gradient(to_bottom,black_60%,transparent)]' : '']" :data-part-key="one.key" data-item-job-wait-what>{{ one.what }}</span>
+      <ClampedText :text="one.what" />
       <span v-if="one.detail !== ''" class="text-toned">· {{ one.detail }}</span>
-      <span v-if="cut.has(one.key) || open.has(one.key)" class="flex w-full">
-        <UButton size="sm" color="neutral" variant="link" class="p-0" :label="$t(open.has(one.key) ? 'common.action.collapse' : 'common.action.expand')" :aria-expanded="open.has(one.key)" data-item-job-wait-expand @click="toggle(one.key)" />
-      </span>
     </li>
   </ul>
 </template>
@@ -50,36 +47,4 @@ const clock = useTodoClock();
 
 const pieces = computed(() => jobWaitPieces(t, props.item, clock.value) ?? { lead: "", tail: "" });
 const parts = computed(() => (props.detail ? jobWaitDetail(t, props.item, clock.value) : []));
-
-// The parts unfolded by hand, and those whose words the three lines cut. A part is measured only while clamped.
-const open = ref(new Set<string>());
-const cut = ref(new Set<string>());
-const watched = new Map<string, HTMLElement>();
-let resized: ResizeObserver | null = null;
-
-function measure(element: HTMLElement): void {
-  const key = element.dataset.partKey!;
-
-  if (open.value.has(key)) return;
-
-  if (element.scrollHeight > element.clientHeight) cut.value.add(key);
-  else cut.value.delete(key);
-}
-
-function watchPart(key: string, element: HTMLElement | null): void {
-  const before = watched.get(key);
-
-  if (element === null || element === before) return;
-
-  resized ??= new ResizeObserver((entries) => entries.forEach((entry) => measure(entry.target as HTMLElement)));
-  if (before !== undefined) resized.unobserve(before);
-  watched.set(key, element);
-  resized.observe(element);
-}
-
-function toggle(key: string): void {
-  if (!open.value.delete(key)) open.value.add(key);
-}
-
-onBeforeUnmount(() => resized?.disconnect());
 </script>

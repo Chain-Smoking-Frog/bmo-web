@@ -90,7 +90,7 @@
 
           <!-- A send standing without progress, or one failing the same check again over a checkout that did not
                change, on a line of its own under the wait in the warning tone. -->
-          <JobStuckLine v-if="openedItem !== null && jobStuck(openedItem.place)" :item="openedItem" query="" />
+          <JobStuckLine v-if="openedItem !== null && jobStuck(openedItem.place)" :item="openedItem" query="" detail />
 
           <!-- What this item was set to wait for, on a line of its own under the head's state row (docs/web.md, the TODO
                modal): one line per part of the condition, in the order whoever set it waiting wrote them, the item a part
