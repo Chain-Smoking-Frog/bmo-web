@@ -5496,7 +5496,8 @@ Four bounds keep it from growing forever.
 - **The attachment mark is never shown.** A mark the archive wrote at the head of a message for what it carried — a
   file, a picture, a sticker, a video, a round video note, a GIF, a voice or a sound, in any language's word, read
   from the data file beside the language pack — is left out of the words whatever is kept behind it, a space, a line
-  break or the text's end after its bracket telling it from words of a message. Where no file is listed and no
+  break or the text's end after its bracket telling it from words of a message. A forward's own mark ahead of it stays, and the pinned button,
+  the live talk's panel and a quote's tooltip leave the mark out as the bubble does. Where no file is listed and no
   picture or sticker emoji stands for it, one unavailable file line stands instead, named by the metadata's file
   name, else the mark's, else the pack's word for the kind, and awaited while the file is being gathered. The mark
   stays in the archive, in what an agent reads and in what copying takes.

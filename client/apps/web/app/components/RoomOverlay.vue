@@ -16,7 +16,7 @@
             <EmptyState v-if="messages.length === 0" :text="$t('overlay.label.empty')" />
             <div v-for="message in messages" :key="message.messageId" class="flex min-w-0 flex-col" :class="message.agent === true ? 'items-start' : 'items-end'">
               <span class="text-xs text-muted">{{ message.senderName }}</span>
-              <p class="max-w-[85%] rounded-md px-3 py-2 text-sm break-words whitespace-pre-wrap" :class="message.agent === true ? 'bg-elevated text-highlighted' : 'bg-primary/10 text-highlighted'">{{ message.text }}</p>
+              <p class="max-w-[85%] rounded-md px-3 py-2 text-sm break-words whitespace-pre-wrap" :class="message.agent === true ? 'bg-elevated text-highlighted' : 'bg-primary/10 text-highlighted'">{{ lineOf(message) }}</p>
             </div>
           </div>
 
@@ -34,6 +34,8 @@
 
 <script setup lang="ts">
 import { useBotEvents } from "~/domain/events";
+
+import { withoutMark } from "#shared/text-marks";
 
 import type { ArchivedMessage, MessagePage, RoomOverlay } from "#shared/types";
 
@@ -62,6 +64,13 @@ async function toFoot(): Promise<void> {
   feed.value?.scrollTo({ top: feed.value.scrollHeight });
 }
 
+// A line's words, or what it carried where it said nothing else.
+function lineOf(message: ArchivedMessage): string {
+  const carried = (message.attachments ?? []).map((attachment) => attachment.name).join(", ");
+
+  return withoutMark(message.text).words.trim() || carried || (message.imagePath === null ? "" : t("room.label.quote_picture"));
+}
+
 async function readMessages(): Promise<void> {
   const room = overlay.value?.room ?? null;
 
@@ -69,7 +78,7 @@ async function readMessages(): Promise<void> {
 
   const page = await $fetch<MessagePage>(`/api/rooms/${room}/messages`, { query: { limit: 50 } });
 
-  messages.value = page.messages.filter((message) => message.text.trim() !== "");
+  messages.value = page.messages.filter((message) => lineOf(message) !== "");
   await toFoot();
 }
 

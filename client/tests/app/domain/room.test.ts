@@ -1073,6 +1073,10 @@ describe("a message that is only what it carried", () => {
     expect(shownOf("[Video note 1:02:03]")).toBe("");
     expect(shownOf("[Audio notes.m4a 0:05]\nafter")).toBe("after");
     expect(shownOf("[File x.wav]", [other])).toBe("");
+    // A forward's own mark stays ahead of the words.
+    expect(shownOf("[Forwarded: person-a] [File a.pdf] see")).toBe("[Forwarded: person-a] see");
+    expect(shownOf("[Forwarded] [Photo]")).toBe("[Forwarded]");
+    expect(shownOf("[Forwarded] hello")).toBe("[Forwarded] hello");
     // Every language's word is read from the data file.
     for (const word of marks.marks.file) expect(shownOf(`[${word} a.pdf]`)).toBe("");
     expect(shownOf("[Photo]graphy is a word")).toBe("[Photo]graphy is a word");

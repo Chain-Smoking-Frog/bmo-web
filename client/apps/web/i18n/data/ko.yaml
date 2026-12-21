@@ -12,6 +12,8 @@ marks:
   # such a line was kept as a fixed line, in every language it was written in: read only so such a row is drawn as a
   # system line, its words standing without the mark. The service writes it no more.
   notice: ["[봇 알림]", "[Bot notice]", "[ボット通知]", "[机器人通知]"]
+  # What a message forwarded on its chat service opens with, naming from whom, ahead of the mark of what it carried.
+  forwarded: ["전달", "Forwarded", "転送", "转发"]
   # What a message carried, as it is marked at the head of its text: a kept file with its name, a kept picture, a
   # sticker kept as its picture, alone or with what it shows after a colon or a space, a kept video or round video
   # note, and a kept sound with its name.

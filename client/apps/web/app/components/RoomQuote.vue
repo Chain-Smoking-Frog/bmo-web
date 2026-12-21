@@ -76,6 +76,7 @@ import { useStickerFrames } from "~/domain/sticker-play";
 import { imageUrl } from "~/domain/urls";
 
 import { framedAddress } from "#shared/sticker-frames";
+import { withoutMark } from "#shared/text-marks";
 
 import type { ExactMessageId, Quote } from "#shared/types";
 import type { QuoteMedia } from "~/domain/room";
@@ -102,9 +103,9 @@ const frames = useStickerFrames();
 // The whole text of the message a quote was taken from: the archive's copy for a passage first, then a loaded room
 // message or one already read, and a read asked for once where neither holds it.
 function originOf(quote: Quote): string | null {
-  if (quote.sourceText !== undefined && quote.sourceText !== "") return quote.sourceText;
+  const source = quote.sourceText !== undefined && quote.sourceText !== "" ? quote.sourceText : (origins?.textOf(quote.messageId) ?? null);
 
-  return origins?.textOf(quote.messageId) ?? null;
+  return source === null ? null : withoutMark(source).words;
 }
 
 const snippets = computed(() =>

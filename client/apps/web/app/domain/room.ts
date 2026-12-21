@@ -1,4 +1,4 @@
-import { MEDIA_LABELS, mediaMark } from "#shared/text-marks";
+import { MEDIA_LABELS, mediaMark, withoutMark } from "#shared/text-marks";
 import { PAGING, POLL_INTERVAL_MS, ROUND_FIGURES_AGAIN_MS, ROUND_FIGURES_AT_ONCE, ROUND_FIGURES_UNTIL_MS } from "#shared/config";
 import { chatAgent } from "#shared/agent-names";
 import { onScopeDispose } from "vue";
@@ -512,21 +512,18 @@ export function withoutMediaMark(
     return { text: "", expressions: [], formats: [] };
   }
 
-  const mark = mediaMark(text);
+  const { words: kept, start, end } = withoutMark(text);
 
-  if (mark === null) {
+  if (end === 0) {
     return { text, expressions: [...words.expressions], formats: [...words.formats] };
   }
-
-  const kept = text.slice(mark.length).replace(/^\s+/, "");
 
   if (onlyLabel(kept, media)) {
     return { text: "", expressions: [], formats: [] };
   }
 
-  const cut = text.length - kept.length;
   const keptAfter = <T extends { offset: number }>(placements: readonly T[]): T[] =>
-    placements.filter((one) => one.offset >= cut).map((one) => ({ ...one, offset: one.offset - cut }));
+    placements.filter((one) => one.offset >= end).map((one) => ({ ...one, offset: one.offset - end + start }));
 
   return {
     text: kept,

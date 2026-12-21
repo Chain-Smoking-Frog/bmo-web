@@ -14,6 +14,7 @@ interface TextMarks {
     video_note: string[];
     gif: string[];
     audio: string[];
+    forwarded: string[];
     labels: { picture: string[]; pictures: string[]; video: string[]; sticker: string[] };
   };
   filed: { branch: string };
@@ -54,7 +55,8 @@ export interface MediaMark {
   kind: MediaKind;
   // The file's name, where a file's or a sound's mark carries one.
   name: string | null;
-  // How much of the text the mark takes.
+  // Where the mark stands, behind the forward mark where the text opens with one, and how much of the text it takes.
+  start: number;
   length: number;
 }
 
@@ -92,15 +94,31 @@ const MEDIA_WORDS = (
   .flatMap(([kind, words]) => words.map((word) => ({ kind, opening: `[${word}` })))
   .sort((one, other) => other.opening.length - one.opening.length);
 
+const FORWARDED = new RegExp(`^\\[(?:${MARKS.forwarded.map(escaped).join("|")})(?:[:：] ?.*?)?\\] `);
+
 /** The mark a text opens with for what its message carried, or null where it opens with none. */
 export function mediaMark(text: string): MediaMark | null {
-  for (const { kind, opening } of MEDIA_WORDS) {
-    const tail = text.startsWith(opening) ? TAILS[kind].exec(text.slice(opening.length)) : null;
+  const start = FORWARDED.exec(text)?.[0].length ?? 0;
 
-    if (tail !== null) return { kind, name: tail.groups?.name ?? null, length: opening.length + tail[0].length };
+  for (const { kind, opening } of MEDIA_WORDS) {
+    const tail = text.startsWith(opening, start) ? TAILS[kind].exec(text.slice(start + opening.length)) : null;
+
+    if (tail !== null) return { kind, name: tail.groups?.name ?? null, start, length: opening.length + tail[0].length };
   }
 
   return null;
+}
+
+/** A text without the mark of what its message carried, and where the stretch taken out ends in the text. */
+export function withoutMark(text: string): { words: string; start: number; end: number } {
+  const mark = mediaMark(text);
+
+  if (mark === null) return { words: text, start: 0, end: 0 };
+
+  const rest = text.slice(mark.start + mark.length).replace(/^\s+/, "");
+  const head = text.slice(0, mark.start);
+
+  return { words: rest === "" ? head.trimEnd() : head + rest, start: mark.start, end: text.length - rest.length };
 }
 
 /** The words of a row the archive kept, before the service's own lines were kept as fixed lines, as the service's

@@ -1,3 +1,5 @@
+import { withoutMark } from "#shared/text-marks";
+
 import { requireReadableRoom } from "../../../utils/room-reach";
 import { exactAnswer, receiver } from "../../../utils/receiver";
 import { memberNames } from "../../../utils/room-members";
@@ -30,7 +32,7 @@ export default defineEventHandler(async (event): Promise<RoomPins> => {
     items: page.items.map((message) => ({
       messageId: message.id,
       senderName: nameOf(message),
-      text: message.text,
+      text: withoutMark(message.text).words,
       pinnedAt: message.pinnedAt === null ? null : Math.floor(message.pinnedAt / 1000)
     }))
   };
