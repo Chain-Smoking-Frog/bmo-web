@@ -204,6 +204,7 @@
 
 <script setup lang="ts">
 import { provideConsolePeople } from "~/domain/people-offer";
+import { provideConsoleRoomUnread } from "~/domain/room-unread-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useBriefings } from "~/domain/briefing";
@@ -262,6 +263,7 @@ const bundles = useConsoleScreens();
 // The console's bar, offered to every screen a unit brings.
 provideConsoleTitleBar();
 provideConsolePeople();
+provideConsoleRoomUnread();
 
 // The shell of the console fills what is on the screen rather than what the window says it is.
 // The two are the same until something is laid over the page — a virtual keyboard is, on a phone
@@ -346,8 +348,12 @@ const features = useConsoleFeatures();
 // This shell stands for the platform administrator, whose member layouts never serve: a deployment's feature leaves
 // no screen out of it that the administrator keeps (docs/web.md, 「The console's features」).
 const screens = computed(() => screensWithBundles(bundles.value, featuredScreens(features.value, SCREENS, true)));
+// The rooms, each with how many of its messages the reader has not read, read again whenever a message lands in one
+// of them (docs/web.md, 「Sidebar」). A room's session is titled and ranked by the same list.
+const { data: rooms, status: roomsStatus, error: roomsError } = useRoomList();
+
 // The counts the bundles declare, read for this reader while the sidebar stands (docs/web.md, 「Sidebar」).
-const unread = useSidebarUnread();
+const unread = useSidebarUnread(rooms);
 // The reader's own screens whose words carry no name in their language, named by its reading (「Sidebar」).
 const readNames = useReadScreenNames(() => bundles.value);
 const screenSections = computed<ReadNameSection[]>((before) =>
@@ -366,10 +372,6 @@ const appConfig = useAppConfig();
 // A supervisor, a role or a repository moving, a role's slot being let in or given back, and a job or a run of a role
 // starting or ending are what the branches read again on (docs/web.md, 「Sidebar」).
 useLiveRefresh(() => void refreshAgents(), { on: ["agency-catalogue", "agency-run", "worker-run"], everyMs: POLL_INTERVAL_MS });
-
-// The rooms, each with how many of its messages the reader has not read, read again whenever a message lands in one
-// of them (docs/web.md, 「Sidebar」). A room's session is titled and ranked by the same list.
-const { data: rooms, status: roomsStatus, error: roomsError } = useRoomList();
 
 // A room added from a chat service's account stands in the list at once, and the console goes to it.
 const roomAdding = ref(false);

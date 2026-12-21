@@ -1953,6 +1953,11 @@ Four groups.
     moves a count is the unit's own; the word carries nothing, and each tab reads its own reader's counts
     again, a word heard while a read is in the air reading once more after it. So a count follows mail
     arriving and mail read within moments, however briefly it stands.
+  - **A count may take in rooms the room list leaves out.** Where the answer also names `rooms`, the console adds
+    the reader's unread messages in those of them the reader reads, and the sidebar reads its counts again when a
+    message lands or a room is read outside the room list.
+  - **A screen a unit brings draws those rooms' counts** through the console's offer under
+    `bmo-console-room-unread`, which reads `GET /api/rooms/unread` and keeps the counts current from the stream.
 - **Rooms** — the reader's own rooms (「Access」), the administrator's as anyone's, never another
   account's. The rooms stand in the order the receiver's room list gives them, the pinned first. No room is the owner's
   by a mark of its own: a person's own private room is the one the receiver's `GET /accounts/{account}/private-room`

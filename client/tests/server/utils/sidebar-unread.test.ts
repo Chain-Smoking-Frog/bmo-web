@@ -20,6 +20,7 @@ const served = Bun.serve({
 
     if (path === "/summary") return Response.json({ unreadCount: 12 });
     if (path === "/count") return Response.json({ unread: 4 });
+    if (path === "/rooms") return Response.json({ unread: 1, rooms: [-41, "-42", "x", 2.5, null] });
     if (path === "/broken") return Response.json({ unreadCount: "many" });
 
     return Response.json({ code: "forbidden" }, { status: 403 });
@@ -79,4 +80,16 @@ test("an answer's field stands as a count only as a whole number nought or more"
   for (const answer of [{ unreadCount: -1 }, { unreadCount: 2.5 }, { unreadCount: "7" }, { unreadCount: null }, { other: 7 }, null, [], "7"]) {
     expect(countOf(answer, "unreadCount")).toBeNull();
   }
+});
+
+test("the reader's unread messages in the rooms an answer names are added to its count", async () => {
+  const counted: (readonly number[])[] = [];
+  const counts = await readSidebarCounts(member, [bundle("project", { sidebarUnread: { path: "/rooms", field: "unread" } })], fetch, async (_signed, chatIds) => {
+    counted.push(chatIds);
+
+    return new Map([[-41, 3], [-42, 2]]);
+  });
+
+  expect(counts).toEqual({ "/project": 6 });
+  expect(counted).toEqual([[-41, -42]]);
 });

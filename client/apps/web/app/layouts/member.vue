@@ -108,6 +108,7 @@
 
 <script setup lang="ts">
 import { provideConsolePeople } from "~/domain/people-offer";
+import { provideConsoleRoomUnread } from "~/domain/room-unread-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
@@ -197,6 +198,7 @@ onMounted(() => nextTick(openAskedTodo));
 // The console's bar, offered to every screen a unit brings.
 provideConsoleTitleBar();
 provideConsolePeople();
+provideConsoleRoomUnread();
 provideConsoleTodoRows();
 const { t } = useI18n();
 const open = ref(false);
@@ -241,7 +243,7 @@ const screens = computed(() =>
   screensWithBundles(bundles.value, featuredScreens(features.value)).filter((screen) => memberListsScreen(screen, access.value, accessReady.value, signedUser.value !== null))
 );
 // The counts the bundles declare, read for this reader while the sidebar stands (docs/web.md, 「Sidebar」).
-const unread = useSidebarUnread();
+const unread = useSidebarUnread(rooms);
 // The reader's own screens whose words carry no name in their language, named by its reading (docs/web.md, 「Sidebar」).
 const readNames = useReadScreenNames(() => bundles.value);
 const screenSections = computed<ReadNameSection[]>(() =>

@@ -63,7 +63,7 @@ describe("the console search in the sidebar", () => {
   });
 
   test("reads the sidebar counts the bundles declare, and hands them to the screen entries", () => {
-    expect(layout).toContain("const unread = useSidebarUnread();");
+    expect(layout).toContain("const unread = useSidebarUnread(rooms);");
     expect(layout).toContain(
       "sectionItems(namedBy(t, readNames.value), route.path, undefined, sidebarFolded.value, screens.value, unread.value)",
     );

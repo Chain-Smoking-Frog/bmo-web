@@ -1,5 +1,7 @@
 import { readerMay, readerOf } from "./console-manifests";
 import { ownerHeaders } from "./owner-key";
+import { roomsReadBy } from "./room-reach";
+import { roomIdsOf, unreadOfRooms } from "./room-reads";
 import { unitHeaders } from "./units";
 
 import type { SignedIn } from "./accounts";
@@ -23,6 +25,20 @@ export function countOf(answer: unknown, field: string): number | null {
   return typeof held === "number" && Number.isSafeInteger(held) && held >= 0 ? held : null;
 }
 
+/** How the reader's unread messages in some rooms are counted, by room. */
+export type RoomCounter = (signed: SignedIn, chatIds: readonly number[]) => Promise<ReadonlyMap<number, number>>;
+
+const countReadRooms: RoomCounter = async (signed, chatIds) => unreadOfRooms(signed, chatIds, await roomsReadBy(signed));
+
+// What the reader has not read in the rooms an answer names beside its count, none where it names no room.
+async function unreadInRooms(signed: SignedIn, answer: unknown, countRooms: RoomCounter): Promise<number> {
+  const rooms = (answer as { rooms?: unknown }).rooms;
+
+  if (!Array.isArray(rooms)) return 0;
+
+  return [...(await countRooms(signed, roomIdsOf(rooms))).values()].reduce((sum, count) => sum + count, 0);
+}
+
 /** The bundles whose count is read for a reader: those the reader may open whose manifest names one. */
 export function countedFor(signed: SignedIn, bundles: readonly AttachedBundle[]): AttachedBundle[] {
   const reader = readerOf(signed);
@@ -32,9 +48,10 @@ export function countedFor(signed: SignedIn, bundles: readonly AttachedBundle[])
 
 /**
  * Reads every count a reader's screens declare, side by side, and answers each that answered. A unit that does not
- * answer, refuses, or answers no count at its field is left out, so the sidebar keeps the count it last drew.
+ * answer, refuses, or answers no count at its field is left out, so the sidebar keeps the count it last drew. An
+ * answer naming `rooms` has the reader's unread messages in them added to its count.
  */
-export async function readSidebarCounts(signed: SignedIn, bundles: readonly AttachedBundle[], fetcher: (input: string | URL | Request, init?: RequestInit) => Promise<Response> = roadFetch): Promise<SidebarCounts> {
+export async function readSidebarCounts(signed: SignedIn, bundles: readonly AttachedBundle[], fetcher: (input: string | URL | Request, init?: RequestInit) => Promise<Response> = roadFetch, countRooms: RoomCounter = countReadRooms): Promise<SidebarCounts> {
   const counts: SidebarCounts = {};
 
   await Promise.all(
@@ -48,9 +65,10 @@ export async function readSidebarCounts(signed: SignedIn, bundles: readonly Atta
 
         if (!response.ok) return;
 
-        const count = countOf(await response.json(), declared.field);
+        const answer: unknown = await response.json();
+        const count = countOf(answer, declared.field);
 
-        if (count !== null) counts[manifest.screenPath] = count;
+        if (count !== null) counts[manifest.screenPath] = count + (await unreadInRooms(signed, answer, countRooms));
       } catch {
         // A unit that could not be reached, or answered what does not read, gives no count this time.
       }

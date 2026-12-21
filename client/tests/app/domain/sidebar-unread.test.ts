@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { coalesced, mergedCounts } from "../../../apps/web/app/domain/sidebar-unread";
+import { coalesced, mergedCounts, movesSidebarCounts } from "../../../apps/web/app/domain/sidebar-unread";
 
 // The sidebar counts as the sidebar holds them (docs/web.md, 「Sidebar」): the console's answer replaces each count
 // that answered, and every other count stands as the sidebar last held it; a word that a count may have moved, heard
@@ -44,4 +44,9 @@ test("words heard while a read is in the air read once more after it, never besi
   void read();
   expect(reads).toBe(3);
   answers.shift()!();
+});
+
+test("a room's news moves the counts only where the room list does not hold the room", () => {
+  expect(movesSidebarCounts({ chatId: -41 }, [{ chatId: -7 }])).toBe(true);
+  expect(movesSidebarCounts({ chatId: -7 }, [{ chatId: -7 }])).toBe(false);
 });

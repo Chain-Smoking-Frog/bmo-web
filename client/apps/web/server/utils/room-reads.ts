@@ -1,9 +1,11 @@
 import { userOf } from "./account-service";
 
 import { useWebSql } from "./db";
-import { exactMessage, exactMessages } from "./receiver";
+import { exactMessage, exactMessages, receiverRooms } from "./receiver";
+import { nowSeconds } from "./request";
 
 import type { SignedIn } from "./accounts";
+import type { ReadableRooms } from "./room-reach";
 import type { ExactMessageId, ReadPlace } from "#shared/types";
 
 // How far each account has read each room on the console, and how many messages stand past it (docs/web.md,
@@ -152,6 +154,26 @@ export async function unreadCounts(signed: SignedIn, own: readonly number[], roo
   }));
 
   return new Map(read);
+}
+
+/** The room ids among values a caller wrote: each a whole number, or a string of one. */
+export function roomIdsOf(values: readonly unknown[]): number[] {
+  return values
+    .map((value) => (typeof value === "string" && /^-?\d+$/.test(value) ? Number(value) : value))
+    .filter((value): value is number => typeof value === "number" && Number.isSafeInteger(value));
+}
+
+/** How many messages of each asked room the account has not read, unlisted rooms among them; a room it does not
+ * read is left out. */
+export async function unreadOfRooms(signed: SignedIn, chatIds: readonly number[], readable: ReadableRooms): Promise<Map<number, number>> {
+  const asked = new Set(chatIds.filter((chatId) => readable.has(chatId)));
+
+  if (asked.size === 0) return new Map();
+
+  const rooms = (await receiverRooms()).items.filter((room) => asked.has(room.id)).map((room) => ({ chatId: room.id, lastMessageMs: room.lastMessageAt }));
+  const unread = await unreadCounts(signed, await ownSenders(signed), rooms, nowSeconds());
+
+  return new Map([...unread].map(([chatId, one]) => [chatId, one.count]));
 }
 
 /**

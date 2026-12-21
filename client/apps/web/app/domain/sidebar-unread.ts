@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 
-import { useSidebarCountEvents } from "./events";
+import { useLiveRefresh, useSidebarCountEvents } from "./events";
 
 import type { ScreenCounts } from "./screens";
 import type { Ref } from "vue";
@@ -10,7 +10,8 @@ import type { Ref } from "vue";
 // route for them, so no call is made from whatever bundle's page is open, and the last count stands where one did not
 // answer. The sidebar asks when it stands, at once whenever the tab's stream says a count may have moved, again every
 // minute while the tab is open — a clock that paces, for a unit whose stream the console does not follow — and the
-// moment a tab brought back into view looks at them.
+// moment a tab brought back into view looks at them. A count may hold the unread messages of rooms the room list
+// leaves out, so it asks again as well where a message lands or a room is read outside that list.
 
 const READ_EVERY_MS = 60_000;
 
@@ -60,11 +61,16 @@ export function coalesced(readOnce: () => Promise<void>): () => Promise<void> {
   };
 }
 
+/** Whether a room's news may move a count: a room the list holds counts on its own row, so only one outside it does. */
+export function movesSidebarCounts(event: { chatId: number }, listed: readonly { chatId: number }[]): boolean {
+  return !listed.some((room) => room.chatId === event.chatId);
+}
+
 /**
  * The sidebar counts, read for the reader whose sidebar stands. Nothing is drawn before a read has answered, and a
  * count that did not answer stays as the sidebar last held it.
  */
-export function useSidebarUnread(): Ref<ScreenCounts> {
+export function useSidebarUnread(listed: Readonly<Ref<readonly { chatId: number }[]>>): Ref<ScreenCounts> {
   const counts = ref<ScreenCounts>({});
   let clock: ReturnType<typeof setInterval> | null = null;
   const read = coalesced(async () => {
@@ -81,6 +87,7 @@ export function useSidebarUnread(): Ref<ScreenCounts> {
   }
 
   useSidebarCountEvents(() => void read());
+  useLiveRefresh(() => void read(), { on: ["message", "room-read"], where: (event) => movesSidebarCounts(event, listed.value) });
 
   onMounted(() => {
     void read();
