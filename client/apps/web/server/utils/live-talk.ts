@@ -6,15 +6,17 @@ import { wording } from "#shared/wording";
 import { exactJson } from "./exact-json";
 import { supervisorOwner } from "./agent-ownership";
 import { agencyRoute } from "./agency";
+import { accountRooms } from "./console-rooms";
 import { fail } from "./fail";
 import { receiverCall, receiver, receiverRoute } from "./receiver";
 import { roadFetch } from "./road";
-import { privacyOf } from "./room-privacy";
+import { privacyIn } from "./room-privacy";
 import { unitAt, unitHeaders } from "./units";
 
 import type { LiveTalkLine, LiveTurnEnd } from "#shared/live-talk";
 import type { ExactMessageId } from "#shared/types";
 import type { SignedIn } from "./accounts";
+import type { ReceiverRoom } from "./receiver";
 import type { SpooledFile } from "./streamed-forms";
 
 // A live talk as the console's server carries it (docs/web.md, 「Live talk」): who answers it in a room, and one
@@ -39,8 +41,8 @@ const named = (value: unknown): string => (typeof value === "string" ? value.tri
 
 /**
  * Who the signed-in person talks with live in a room, by the receiver's own rule: the supervisor whose own room it
- * is, `ownSupervisor`, else, in the person's private room, the agent that speaks there. None unless that agent is the
- * person's, has a model for the live talk and a voice to speak it in.
+ * is, `ownSupervisor`, else, in the person's private room or their one-to-one, the agent that speaks there. None unless
+ * that agent is the person's, has a model for the live talk and a voice to speak it in.
  */
 export async function liveAgent(chatId: number, signed: SignedIn, ownSupervisor: string | null): Promise<LiveAgent | null> {
   if (signed.id === null) return null;
@@ -48,7 +50,7 @@ export async function liveAgent(chatId: number, signed: SignedIn, ownSupervisor:
   let name = ownSupervisor ?? "";
 
   if (name === "") {
-    if ((await privacyOf(chatId)).privateOf !== signed.id) return null;
+    if (!(await talksAlone(chatId, signed.id))) return null;
 
     name = (await receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId: chatId } } }))).voice;
   }
@@ -61,6 +63,17 @@ export async function liveAgent(chatId: number, signed: SignedIn, ownSupervisor:
   if (row === undefined || supervisorOwner(row)?.id !== signed.id || named(row.liveModel) === "" || named(row.voice) === "") return null;
 
   return { name, voice: named(row.voice) };
+}
+
+// Whether the room is private to the account, or a shared room of one person and one supervisor that the account is
+// the person of. A receiver that does not say a room is one-to-one gives it no talk.
+async function talksAlone(chatId: number, account: number): Promise<boolean> {
+  const room = await receiverRoute<ReceiverRoom>(`/rooms/${chatId}`);
+  const { privateOf, sealed } = privacyIn(room);
+
+  if (privateOf !== null || sealed) return privateOf === account;
+
+  return room.personAndSupervisor === true && (await accountRooms(account)).includes(chatId);
 }
 
 /** The supervisor whose own room this is, as the receiver says it; none in any other room. */

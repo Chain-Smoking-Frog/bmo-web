@@ -19,11 +19,15 @@ let own: { supervisor: string | null } = { supervisor: null };
 let ownStatus = 200;
 // What the supervisor's row names of its live talk.
 let talk: Record<string, string> = {};
+// What the receiver says of the room, and the rooms the reader is a member of.
+let view: Record<string, unknown> = {};
+let joined: number[] = [];
 
 standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
 
-  if (one.method === "GET" && path === `/rooms/${ROOM}`) return answer({ id: ROOM, title: null, privateOf: null, sealed: false });
+  if (one.method === "GET" && path === `/rooms/${ROOM}`) return answer({ id: ROOM, title: null, privateOf: null, sealed: false, ...view });
+  if (one.method === "GET" && path === `/accounts/${ADMINISTRATOR}/rooms`) return answer({ rooms: joined });
   if (one.method === "GET" && path === `/rooms/${ROOM}/own-room`) return answer(ownStatus === 200 ? own : { code: "upstream-failed", error: "no" }, ownStatus);
   if (one.method === "GET" && path === `/rooms/${ROOM}/answerers`) {
     return answer({ default: "agent-a", items: [{ agentName: "agent-a", defaultAnswerer: true }], more: false, voice: "agent-a" });
@@ -71,6 +75,26 @@ describe("a room's session acts", () => {
     own = { supervisor: null };
 
     expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: false, agents: [], live: false });
+  });
+
+  test("offer a live talk in a shared room of the reader and one supervisor, to its one person alone", async () => {
+    own = { supervisor: null };
+    talk = { liveModel: "model-a", voice: "voice-a" };
+    view = { personAndSupervisor: true };
+    joined = [ROOM];
+
+    expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: false, agents: [], live: true });
+
+    joined = [];
+    expect((await asked(route, roomOnly)).answer).toMatchObject({ live: false });
+
+    joined = [ROOM];
+    view = { personAndSupervisor: false };
+    expect((await asked(route, roomOnly)).answer).toMatchObject({ live: false });
+
+    view = {};
+    expect((await asked(route, roomOnly)).answer).toMatchObject({ live: false });
+    talk = {};
   });
 
   test("stand nowhere the receiver cannot say whether the room is a default room", async () => {

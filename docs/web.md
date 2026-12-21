@@ -4915,9 +4915,10 @@ Four bounds keep it from growing forever.
   the shown name of the account it sounded like, or 모르는 사람 with its number among several voices. The receiver sets
   `heardSpeaker` and `heardUnknown` on the message and on the `heard` event, which the console's server hands on as
   `speaker` and `unknown` of the `heard` line. The name above stays the sender's, and a recognised voice grants nothing.
-- **A live talk is held with the reader's own supervisor** in its own room, or in the reader's private room with the
-  agent that speaks there, and only where that supervisor has a model for the talk (`liveModel`) and a voice. The
-  room's `session-agents` answer says whether it is (`live`).
+- **A live talk is held with the reader's own supervisor** in its own room, or with the agent that speaks in the
+  reader's private room or in a shared room of the reader and one supervisor alone (`personAndSupervisor`, the reader
+  its one member), and only where that supervisor has a model for the talk (`liveModel`) and a voice. The room's
+  `session-agents` answer says whether it is (`live`).
 - **`POST /api/live-turn-ends`** takes a form of `file`, the recording so far, and answers `{ended, ms}`: whether
   the speaker is done, as the voice engine's `POST /turn-ends` judges it. It asks for a session alone.
 - **`POST /api/rooms/{chatId}/live-turn`** takes a form of `file`, one recording, `since`, when the talk began,
