@@ -1043,6 +1043,52 @@ room:
     drop_here: ここにドロップすると添付されます
     forward_search: ルーム名で検索
     quote_note: 質問やコメント
+room_federation:
+  title:
+    transfer: "オーナーを引き継ぎますか?"
+    section: "共有ルーム管理"
+    settings: "共有ルーム設定"
+    kick: "参加者を外しますか?"
+    leave: "共有ルームから退出しますか?"
+  action:
+    settings: "設定"
+    accept: "引き受ける"
+    vote: "投票"
+    manage: "{name}を管理"
+    appoint: "管理者にする"
+    dismiss: "管理者を解除"
+    transfer: "オーナーを引き継ぐ"
+  label:
+    owner: "ルームオーナー"
+    admin: "ルーム管理者"
+    offered: "{name}にオーナーを引き継ぎ中"
+    succession_open: "オーナー継承の進行中"
+    succession_claims: "オーナー継承の要請 {n}/{total}"
+    ballot: "{voter} → {candidate}"
+    candidate: "新しいオーナー"
+    supervisors_allowed: "監督官の参加を許可"
+    supervisors_answer: "監督官同士で応答"
+    supervisor_limit: "監督官のメッセージ数 (10分あたり)"
+    wait_days: "継承までの待機 (日)"
+    period_days: "継承期間 (日)"
+    mode: "継承方式"
+    mode_vote: "投票"
+    mode_join_order: "参加順"
+    early_close: "過半数で投票を早期終了"
+    history: "新しい参加者に過去の記録を公開"
+    permission_read: "閲覧"
+    permission_write: "書き込み"
+    permission_invite: "招待"
+    permission_kick: "外す"
+    permission_redact: "メッセージ削除"
+    permission_settings: "ルーム設定"
+    permission_bring_supervisor: "監督官を連れてくる"
+    permission_supervisor_tools: "監督官ツール"
+  message:
+    irreversible: "他のサーバーに渡った記録は元に戻せません。"
+  error:
+    act: "処理できませんでした。"
+    settings: "設定を保存できませんでした。"
 cards:
   label:
     block: "ブロック {n}"

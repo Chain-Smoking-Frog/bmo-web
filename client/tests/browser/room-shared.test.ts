@@ -8,7 +8,7 @@ import { wording } from "../../apps/web/shared/wording";
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 // Rooms shared with other servers on the console (docs/web.md, 「Shared rooms」), on a desk's width and a phone's: a
-// shared room made and come into from the new chat button, and a shared room's mark and invite code. It drives the
+// shared room made and come into from the new chat button, a shared room's mark and invite code, and its members' rights. It drives the
 // console tests/support/browser-console.ts stands up, the shared rooms' own roads answered by the page, and skips
 // where no console stands.
 
@@ -21,6 +21,32 @@ const CODE = "invite-code-".repeat(40);
 
 const WIDE = { width: 1280, height: 800 };
 const PHONE = { width: 360, height: 740 };
+
+const ME = "@1:server-a";
+const OTHER = "@2:server-b";
+const EVERY = ["read", "write", "invite", "kick", "redact", "settings", "bring_supervisor", "supervisor_tools"];
+const SHARED = {
+  me: ME,
+  owner: ME,
+  admins: [],
+  members: [
+    { user: ME, name: "member-a", server: "server-a", sponsor: null, grants: EVERY, permissions: EVERY },
+    { user: OTHER, name: "member-b", server: "server-b", sponsor: null, grants: ["read"], permissions: ["read"] }
+  ],
+  settings: {
+    title: "shared-room",
+    supervisors_allowed: true,
+    supervisor_messages_per_10min: 5,
+    supervisors_answer_each_other: false,
+    succession_wait_secs: 604_800,
+    succession_mode: "vote",
+    vote_early_close: true,
+    succession_period_secs: 259_200,
+    history_visible: true
+  },
+  transfer: null,
+  succession: { claims: [], open: false, votes: {}, voters: [] }
+};
 
 let browser: Browser | null = null;
 let cookie = "";
@@ -74,6 +100,44 @@ async function chosenWay(page: Page, phone: boolean, way: string, title: string)
   await dialog.waitFor({ timeout: 5_000 });
 
   return dialog;
+}
+
+// The room marked shared in what the console answers of its rooms, then its information opened from its name.
+async function sharedRoomInfo(context: BrowserContext): Promise<{ page: Page; info: Locator }> {
+  for (const path of [/\/api\/rooms$/, /\/api\/rooms\/-?\d+\/head$/]) {
+    await context.route(path, async (route) => {
+      const answer = await route.fetch();
+      const said = (await answer.json()) as { chatId?: number; federated?: boolean } | { chatId: number; federated?: boolean }[];
+
+      for (const room of Array.isArray(said) ? said : [said]) if (!("chatId" in room) || room.chatId === ROOM) room.federated = true;
+      await route.fulfill({ response: answer, json: said });
+    });
+  }
+
+  const page = await context.newPage();
+
+  await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
+  // The list comes with the page from the server, so the browser reads it again for the mark.
+  await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
+  await page.evaluate(() => window.useNuxtApp!().hooks.callHook("app:data:refresh", ["rooms"]));
+
+  const info = roomInfo(page);
+  const name = page.locator("[data-room-name]:visible");
+
+  for (let tries = 0; tries < 10 && !(await info.isVisible()); tries += 1) {
+    await name.click({ timeout: 2_000 }).catch(() => undefined);
+    await info.waitFor({ timeout: 2_000 }).catch(() => undefined);
+  }
+  await info.locator("[data-room-shared]").waitFor({ timeout: 10_000 });
+
+  return { page, info };
+}
+
+// The call a press made, waited for up to five seconds.
+async function told(asked: unknown[], count: number): Promise<unknown> {
+  for (let tries = 0; tries < 50 && asked.length < count; tries += 1) await Bun.sleep(100);
+
+  return asked[count - 1];
 }
 
 // Whether an element stands whole inside the screen's width.
@@ -143,33 +207,11 @@ describe.skipIf(!origin || !touchReady())("a shared room", () => {
     test(`carries its mark, and its information issues an invite code to copy, on ${width}`, async () => {
       const context = await contextFor(size);
 
-      for (const path of [/\/api\/rooms$/, /\/api\/rooms\/-?\d+\/head$/]) {
-        await context.route(path, async (route) => {
-          const answer = await route.fetch();
-          const said = (await answer.json()) as { chatId?: number; federated?: boolean } | { chatId: number; federated?: boolean }[];
-
-          for (const room of Array.isArray(said) ? said : [said]) if (!("chatId" in room) || room.chatId === ROOM) room.federated = true;
-          await route.fulfill({ response: answer, json: said });
-        });
-      }
       await context.route(/\/api\/rooms\/-?\d+\/invite-code$/, (route) => route.fulfill({ json: { code: CODE, expiresAt: 1_900_000_000 } }));
 
       try {
-        const page = await context.newPage();
+        const { page, info } = await sharedRoomInfo(context);
 
-        await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
-        // The list comes with the page from the server, so the browser reads it again for the mark.
-        await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
-        await page.evaluate(() => window.useNuxtApp!().hooks.callHook("app:data:refresh", ["rooms"]));
-
-        const info = roomInfo(page);
-        const name = page.locator("[data-room-name]:visible");
-
-        for (let tries = 0; tries < 10 && !(await info.isVisible()); tries += 1) {
-          await name.click({ timeout: 2_000 }).catch(() => undefined);
-          await info.waitFor({ timeout: 2_000 }).catch(() => undefined);
-        }
-        await info.locator("[data-room-shared]").waitFor({ timeout: 10_000 });
         await press(info.locator("[data-room-info-invite-code]"), phone);
 
         const code = page.locator("[data-invite-code]");
@@ -180,6 +222,66 @@ describe.skipIf(!origin || !touchReady())("a shared room", () => {
         expect(await inside(code, size.width)).toBe(true);
         expect(await inside(page.locator("[data-invite-code-copy]"), size.width)).toBe(true);
       } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`lets its owner change a member's rights, the settings and who is in it, on ${width}`, async () => {
+      const context = await contextFor(size);
+      const asked: [string, string, unknown][] = [];
+
+      await context.route(/\/api\/rooms\/-?\d+\/federation(\/.*)?$/, (route) => {
+        const request = route.request();
+
+        if (request.method() === "GET") return route.fulfill({ json: SHARED });
+        asked.push([request.method(), decodeURIComponent(new URL(request.url()).pathname.split("/federation/")[1]!), request.postDataJSON()]);
+
+        return route.fulfill({ status: 204 });
+      });
+
+      try {
+        const { page, info } = await sharedRoomInfo(context);
+        const section = info.locator("[data-room-federation]");
+        const other = section.locator(`[data-room-federation-member="${OTHER}"]`);
+        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+        const settings = page.getByRole("dialog", { name: wording("room_federation.title.settings") });
+
+        await press(other.locator("[data-room-federation-manage]"), phone);
+        const write = other.locator('[data-room-federation-permission="write"]');
+
+        await write.waitFor({ timeout: 10_000 });
+        expect(await inside(write, size.width)).toBe(true);
+        expect(await inside(other.locator("[data-room-federation-kick]"), size.width)).toBe(true);
+        await press(write, phone);
+        expect(await told(asked, 1)).toEqual(["PUT", `grants/${OTHER}`, { permissions: ["read", "write"] }]);
+
+        await press(section.locator("[data-room-federation-settings-open]"), phone);
+        await settings.waitFor({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await settings.waitFor({ state: "hidden", timeout: 10_000 });
+        expect(await discard.count()).toBe(0);
+
+        await press(section.locator("[data-room-federation-settings-open]"), phone);
+        const history = settings.getByRole("switch", { name: wording("room_federation.label.history") });
+
+        await press(history, phone);
+        await page.keyboard.press("Escape");
+        await discard.waitFor({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await discard.waitFor({ state: "hidden", timeout: 10_000 });
+        await press(settings.getByRole("button", { name: wording("common.action.save"), exact: true }), phone);
+        await settings.waitFor({ state: "hidden", timeout: 10_000 });
+        expect(await told(asked, 2)).toEqual(["PUT", "settings", { history_visible: false }]);
+
+        await press(other.locator("[data-room-federation-kick]"), phone);
+        const question = page.getByRole("dialog", { name: wording("room_federation.title.kick") });
+
+        await question.getByText(wording("room_federation.message.irreversible")).waitFor({ timeout: 10_000 });
+        await press(question.getByRole("button", { name: wording("members.action.take_out"), exact: true }), phone);
+        expect(await told(asked, 3)).toEqual(["POST", "kicks", { user: OTHER }]);
+      } finally {
+        // A change has the room list read again, which may still be under way.
+        await context.unrouteAll({ behavior: "ignoreErrors" });
         await context.close();
       }
     }, 120_000);

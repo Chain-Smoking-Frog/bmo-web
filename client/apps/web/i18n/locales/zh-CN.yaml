@@ -1043,6 +1043,52 @@ room:
     drop_here: 拖放到此处即可添加附件
     forward_search: 按房间名称查找
     quote_note: 问题或评论
+room_federation:
+  title:
+    transfer: "要移交房主吗?"
+    section: "共享房间管理"
+    settings: "共享房间设置"
+    kick: "要移出该成员吗?"
+    leave: "要退出共享房间吗?"
+  action:
+    settings: "设置"
+    accept: "接手"
+    vote: "投票"
+    manage: "管理{name}"
+    appoint: "设为管理员"
+    dismiss: "撤销管理员"
+    transfer: "移交房主"
+  label:
+    owner: "房主"
+    admin: "房间管理员"
+    offered: "正在将房主移交给{name}"
+    succession_open: "房主继任进行中"
+    succession_claims: "房主继任请求 {n}/{total}"
+    ballot: "{voter} → {candidate}"
+    candidate: "新房主"
+    supervisors_allowed: "允许监督官参与"
+    supervisors_answer: "监督官之间互相回应"
+    supervisor_limit: "监督官消息数 (每10分钟)"
+    wait_days: "继任等待 (天)"
+    period_days: "继任期限 (天)"
+    mode: "继任方式"
+    mode_vote: "投票"
+    mode_join_order: "加入顺序"
+    early_close: "过半数时提前结束投票"
+    history: "向新成员公开以前的记录"
+    permission_read: "读取"
+    permission_write: "发送"
+    permission_invite: "邀请"
+    permission_kick: "移出"
+    permission_redact: "删除消息"
+    permission_settings: "房间设置"
+    permission_bring_supervisor: "带入监督官"
+    permission_supervisor_tools: "监督官工具"
+  message:
+    irreversible: "已经传到其他服务器的记录无法撤回。"
+  error:
+    act: "未能处理。"
+    settings: "未能保存设置。"
 cards:
   label:
     block: "块 {n}"

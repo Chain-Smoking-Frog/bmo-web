@@ -16,6 +16,7 @@ export default defineEventHandler(async (event): Promise<RoomInviteCode> => {
   if (signed.id === null) throw fail(403, wording("room.error.no_account"));
 
   const issued = (await receiverCall(receiver().POST("/rooms/{roomId}/federation/invites", { params: { path: { roomId: chatId } }, body: { by: signed.id }, headers: ownerHeaders(signed) }), {
+    passStatus: [403],
     codes: FEDERATION_CODES
   })) as { code: string; expiresAt: number };
 

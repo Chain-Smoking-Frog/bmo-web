@@ -142,6 +142,7 @@
       </li>
     </ul>
     <p v-if="actFailure !== ''" role="alert" class="mt-2 text-sm text-error">{{ actFailure }}</p>
+    <RoomFederationSection v-if="props.federated" ref="shared" :chat-id="props.chatId" @changed="void readMembers()" @left="emit('left')" />
     <!-- The dialog floats over the screen wherever it is written; it stands inside the tab so the tab is one element,
          which the room information shows and hides whole. -->
     <RoomLetInDialog
@@ -181,6 +182,8 @@ interface Props {
   // Whether the reader is the owner in a room he may change, who turns the room's supervisors off and on and takes
   // out the ones it names.
   manages?: boolean;
+  // A room shared with other servers, whose members and rights stand under the list.
+  federated?: boolean;
 }
 
 // The list and each row share one shape, so the skeleton's rows stand where the members land. A row holds its picture
@@ -240,6 +243,7 @@ const muting = ref("");
 // The supervisor whose answering switch is being written, so no second one is written beside it.
 const answering = ref("");
 const actFailure = ref("");
+const shared = useTemplateRef<{ read(): Promise<void> }>("shared");
 const signedUser = useSignedUser();
 const mine = computed<string | null>(() => (signedUser.value === null ? null : String(signedUser.value)));
 // Each member's presence in the room, as the stream tells it, and for an account the room tells nothing of, as the
@@ -260,6 +264,11 @@ onScopeDispose(() => { generation++; });
 
 // Each opening of the room information reads the members afresh, since the chat service may have read them again since the last look.
 async function read(): Promise<void> {
+  void shared.value?.read();
+  await readMembers();
+}
+
+async function readMembers(): Promise<void> {
   const mine = ++generation;
 
   pending.value = true;

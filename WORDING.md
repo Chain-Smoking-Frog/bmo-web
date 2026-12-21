@@ -1280,3 +1280,5 @@
 - what a live talk is doing → 듣는 중, 생각하는 중, 말하는 중; the parts of what a turn took → 침묵, 판단 (of the turn's end), 듣기, 첫 문장, 목소리, 재생, 합계, each with its seconds.
 - a short word said while the other speaks, which takes no turn → 맞장구.
 - `{n}명 읽음` (a sent message's mark) → Read by {n} / {n}人が既読 / {n} 人已读.
+- a room shared with other BMO servers → 공유 방: 공유 방 만들기, its 초대 코드: 초대 코드로 참여, 참여. Never 연합 방, 페더레이션; this 초대 is a shared room's alone.
+- the people of a shared room → 참여자, the one who holds it → 방 주인 (handed on as 주인 넘기기, taken up as 넘겨받기), those the owner names → 방 관리자 (관리자 지정, 관리자 해제; never 관리자 alone, which is the platform's administrator), the owner's replacement → 주인 승계, by 투표 or 입장 순서.

@@ -22,7 +22,7 @@ export default defineEventHandler(async (event): Promise<RoomAdded> => {
   // The room's other servers know the account by the name it goes by on the record.
   await standRecordIdentity(signed.id, await accountShownName(signed.id, signed.name));
 
-  const made = (await receiverCall(receiver().POST("/federation/rooms", { body: { account: signed.id, title }, headers: ownerHeaders(signed) }), { codes: FEDERATION_CODES })) as { room: number };
+  const made = (await receiverCall(receiver().POST("/federation/rooms", { body: { account: signed.id, title }, headers: ownerHeaders(signed) }), { passStatus: [403], codes: FEDERATION_CODES })) as { room: number };
 
   await roomReachSettled({ account: signed.id, room: made.room, left: false });
 

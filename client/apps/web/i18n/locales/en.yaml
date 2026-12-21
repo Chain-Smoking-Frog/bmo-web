@@ -1043,6 +1043,52 @@ room:
     drop_here: Drop here to attach
     forward_search: Find by room name
     quote_note: A question or a comment
+room_federation:
+  title:
+    transfer: "Hand over ownership?"
+    section: "Shared room"
+    settings: "Shared room settings"
+    kick: "Remove this member?"
+    leave: "Leave the shared room?"
+  action:
+    settings: "Settings"
+    accept: "Accept ownership"
+    vote: "Vote"
+    manage: "Manage {name}"
+    appoint: "Make admin"
+    dismiss: "Dismiss admin"
+    transfer: "Hand over ownership"
+  label:
+    owner: "Room owner"
+    admin: "Room admin"
+    offered: "Offering ownership to {name}"
+    succession_open: "Succession under way"
+    succession_claims: "Succession requested {n}/{total}"
+    ballot: "{voter} → {candidate}"
+    candidate: "New owner"
+    supervisors_allowed: "Allow supervisors"
+    supervisors_answer: "Supervisors answer each other"
+    supervisor_limit: "Supervisor messages per 10 minutes"
+    wait_days: "Wait before succession (days)"
+    period_days: "Succession period (days)"
+    mode: "Succession"
+    mode_vote: "Vote"
+    mode_join_order: "Join order"
+    early_close: "Close the vote on a majority"
+    history: "Show earlier history to new members"
+    permission_read: "Read"
+    permission_write: "Write"
+    permission_invite: "Invite"
+    permission_kick: "Remove"
+    permission_redact: "Delete messages"
+    permission_settings: "Room settings"
+    permission_bring_supervisor: "Bring a supervisor"
+    permission_supervisor_tools: "Supervisor tools"
+  message:
+    irreversible: "Records already sent to other servers cannot be taken back."
+  error:
+    act: "That did not go through."
+    settings: "The settings were not saved."
 cards:
   label:
     block: "Block {n}"

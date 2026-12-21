@@ -20,6 +20,7 @@ export default defineEventHandler(async (event): Promise<RoomAdded> => {
   await standRecordIdentity(signed.id, await accountShownName(signed.id, signed.name));
 
   const joined = (await receiverCall(receiver().POST("/federation/joins", { body: { account: signed.id, code }, headers: ownerHeaders(signed) }), {
+    passStatus: [403],
     codes: { ...FEDERATION_CODES, "bad-request": "room.error.invite_code" }
   })) as { room: number };
 

@@ -6650,6 +6650,12 @@ Four bounds keep it from growing forever.
   - One more supervisor is called in on 대화상대 추가 (「방 만들기와 대화상대 추가」).
   - A refusal is said under the list by the pack's sentence for the receiver's code, and every row stands as the
     receiver last answered.
+- **Shared rooms.** A room shared with other BMO servers is made by its title, or come into by another person's
+  invite code, from the new chat button; it carries a mark in the list and in its information, which issues its
+  invite code. Under its members tab stand its owner, admins and members, each with what the reader may do to them by
+  the room's rules (permissions, admin, handing the ownership over, taking out), leaving, the settings, an offered
+  ownership and a succession under way with its votes. Leaving and taking a member out ask first, saying that records
+  already sent to other servers cannot be taken back (the receiver's `docs/federation.md`).
 - **A room's members are accounts, by either road** (`STRUCTURE.md`, 「Accounts, companies and units」): the
   accounts let into the room in the console, as the receiver answers them (`GET /rooms/{roomId}/accounts`), and the
   people the chat service carrying the room read as its members (`GET /rooms/{roomId}/members`), each read every time

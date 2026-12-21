@@ -1052,6 +1052,52 @@ room:
     forward_search: 방 이름으로 찾기
     quote_note: 질문이나 덧붙일 말
 
+room_federation:
+  title:
+    transfer: "방 주인을 넘길까요?"
+    section: "공유 방 관리"
+    settings: "공유 방 설정"
+    kick: "참여자를 내보낼까요?"
+    leave: "공유 방에서 나갈까요?"
+  action:
+    settings: "설정"
+    accept: "넘겨받기"
+    vote: "투표"
+    manage: "{name} 관리"
+    appoint: "관리자 지정"
+    dismiss: "관리자 해제"
+    transfer: "주인 넘기기"
+  label:
+    owner: "방 주인"
+    admin: "방 관리자"
+    offered: "{name}에게 방 주인을 넘기는 중"
+    succession_open: "주인 승계 진행 중"
+    succession_claims: "주인 승계 요청 {n}/{total}"
+    ballot: "{voter} → {candidate}"
+    candidate: "새 주인"
+    supervisors_allowed: "감독관 참여 허용"
+    supervisors_answer: "감독관끼리 응답"
+    supervisor_limit: "감독관 메시지 수 (10분당)"
+    wait_days: "승계 대기 (일)"
+    period_days: "승계 기간 (일)"
+    mode: "승계 방식"
+    mode_vote: "투표"
+    mode_join_order: "입장 순서"
+    early_close: "과반이면 투표 조기 종료"
+    history: "새 참여자에게 이전 기록 공개"
+    permission_read: "읽기"
+    permission_write: "쓰기"
+    permission_invite: "초대"
+    permission_kick: "내보내기"
+    permission_redact: "메시지 삭제"
+    permission_settings: "방 설정"
+    permission_bring_supervisor: "감독관 데려오기"
+    permission_supervisor_tools: "감독관 도구"
+  message:
+    irreversible: "이미 다른 서버로 건너간 기록은 되돌릴 수 없습니다."
+  error:
+    act: "처리하지 못했습니다."
+    settings: "설정을 저장하지 못했습니다."
 cards:
   label:
     block: "블록 {n}"

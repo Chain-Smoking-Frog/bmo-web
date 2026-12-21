@@ -3038,6 +3038,42 @@ export interface RoomInviteCode {
   expiresAt: number;
 }
 
+export type RoomPermission = "read" | "write" | "invite" | "kick" | "redact" | "settings" | "bring_supervisor" | "supervisor_tools";
+
+/** A shared room's settings, as the receiver names them; all but the first four are the owner's alone to change. */
+export interface RoomFederationSettings {
+  title: string;
+  supervisors_allowed: boolean;
+  supervisor_messages_per_10min: number;
+  supervisors_answer_each_other: boolean;
+  succession_wait_secs: number;
+  succession_mode: "vote" | "join_order";
+  vote_early_close: boolean;
+  succession_period_secs: number;
+  history_visible: boolean;
+}
+
+/** A member of a shared room by their user id; `sponsor` names the person a supervisor came in with. */
+export interface RoomFederationMember {
+  user: string;
+  name: string | null;
+  server: string;
+  sponsor: string | null;
+  grants: RoomPermission[];
+  permissions: RoomPermission[];
+}
+
+/** A shared room as its members panel reads it; `me` is the signed-in account's user id there. */
+export interface RoomFederation {
+  me: string | null;
+  owner: string;
+  admins: string[];
+  members: RoomFederationMember[];
+  settings: RoomFederationSettings;
+  transfer: { to: string } | null;
+  succession: { claims: string[]; open: boolean; votes: Record<string, string>; voters: string[] };
+}
+
 // One person a room opened in the console could not let in: their name and the reason in the pack's words.
 export interface RoomOpenMiss {
   name: string;

@@ -84,6 +84,7 @@
           v-model:let-in="letIn"
           :administrator="props.administrator"
           :manages="props.manages"
+          :federated="props.federated"
           @left="emit('left')"
         />
         <template v-for="holding in ROOM_HOLDINGS" :key="holding">
