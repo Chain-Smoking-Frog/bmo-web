@@ -5999,7 +5999,7 @@ voiceprint:
     delete: "削除"
   message:
     loading: "保存した声を読み込み中です。"
-    none: "保存した声はありません。リアルタイム会話で「これは私の声だよ」と言うと保存します。"
+    none: "保存した声はなく、リアルタイム会話で「これは私の声だよ」と言うと保存します。"
     saved: "{seconds}秒 · {when}"
     delete_ask: "この声を削除しますか？"
   error:

@@ -19,10 +19,10 @@
         <EmptyState v-if="voices.length === 0" :text="$t('voiceprint.message.none')" />
         <SettingsRow v-for="voice in voices" :key="voice.key" :label="voice.name" :description="descriptionOf(voice)" data-voice-row>
           <template v-if="asked === voice.key">
-            <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="dropping" data-voice-keep @click="asked = ''" />
+            <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="dropping" data-voice-keep @click="turn('', $event, '[data-voice-delete]')" />
             <UButton color="error" :label="$t('common.action.delete')" :loading="dropping" data-voice-confirm @click="drop(voice.key)" />
           </template>
-          <IconButton v-else icon="i-material-symbols-delete-outline" color="error" :label="$t('voiceprint.action.delete')" :disabled="dropping" data-voice-delete @click="asked = voice.key" />
+          <IconButton v-else icon="i-material-symbols-delete-outline" color="error" :label="$t('voiceprint.action.delete')" :disabled="dropping" data-voice-delete @click="turn(voice.key, $event, '[data-voice-keep]')" />
         </SettingsRow>
         <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error" data-voice-failure>{{ failure }}</p>
       </template>
@@ -65,6 +65,15 @@ async function read(): Promise<void> {
   } finally {
     reading.value = false;
   }
+}
+
+// The pressed button leaves the row as its step turns, so the focus goes to what took its place.
+async function turn(key: string, event: MouseEvent, next: string): Promise<void> {
+  const row = (event.currentTarget as HTMLElement).closest("[data-voice-row]");
+
+  asked.value = key;
+  await nextTick();
+  row?.querySelector<HTMLElement>(next)?.focus();
 }
 
 async function drop(key: string): Promise<void> {

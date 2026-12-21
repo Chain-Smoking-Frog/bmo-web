@@ -6002,7 +6002,7 @@ voiceprint:
     delete: "삭제"
   message:
     loading: "저장한 목소리를 불러오는 중입니다."
-    none: "저장한 목소리가 없습니다. 실시간 대화에서 「이게 내 목소리야」라고 말하면 저장합니다."
+    none: "저장한 목소리가 없으며, 실시간 대화에서 「이게 내 목소리야」라고 말하면 저장합니다."
     saved: "{seconds}초 · {when}"
     delete_ask: "이 목소리를 삭제할까요?"
   error:

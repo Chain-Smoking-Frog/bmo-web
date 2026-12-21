@@ -77,8 +77,12 @@ describe.skipIf(!origin || !touchReady())("the saved voices and the speaker chip
 
         await rows.first().waitFor({ timeout: 30_000 });
         expect(await rows.count()).toBe(2);
+        const focused = (mark: string): Promise<boolean> => rows.last().locator(mark).evaluate((button) => button === document.activeElement);
+
         await rows.last().locator("[data-voice-delete]").click();
+        expect(await focused("[data-voice-keep]")).toBe(true);
         await rows.last().locator("[data-voice-keep]").click();
+        expect(await focused("[data-voice-delete]")).toBe(true);
         expect(kept.voices.length).toBe(2);
         await rows.last().locator("[data-voice-delete]").click();
 

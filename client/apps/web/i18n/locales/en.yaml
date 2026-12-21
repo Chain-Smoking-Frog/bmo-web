@@ -5977,7 +5977,7 @@ voiceprint:
     delete: "Delete"
   message:
     loading: "Loading the saved voices."
-    none: "No saved voices. Say “This is my voice” in a live talk to save yours."
+    none: "No saved voices yet; say “This is my voice” in a live talk to save yours."
     saved: "{seconds} s · {when}"
     delete_ask: "Delete this voice?"
   error:

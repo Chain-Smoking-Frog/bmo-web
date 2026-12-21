@@ -5999,7 +5999,7 @@ voiceprint:
     delete: "删除"
   message:
     loading: "正在加载已保存的声音。"
-    none: "没有已保存的声音。在实时对话中说“这是我的声音”即可保存。"
+    none: "没有已保存的声音，在实时对话中说“这是我的声音”即可保存。"
     saved: "{seconds} 秒 · {when}"
     delete_ask: "要删除这个声音吗？"
   error:
