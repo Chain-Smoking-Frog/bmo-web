@@ -714,7 +714,7 @@ room:
     live_voice: "목소리 {seconds}초"
     live_play: "재생 {seconds}초"
     live_record: "실시간 대화 기록"
-    live_record_count: "{n}개"
+    live_record_count: "말 {n}개"
     live_total: "합계 {seconds}초"
     presence_away: 자리 비움
     presence_last_seen: "최근 접속 {ago} 전"

@@ -254,7 +254,7 @@ function line(id: number, over: Partial<ArchivedMessage> = {}): ArchivedMessage 
 const spoken = (id: number): ArchivedMessage =>
   line(id, id % 2 === 0 ? { live: true } : { live: true, senderId: 777_003, senderName: "agent-a", agent: true });
 
-async function openRecord(size: (typeof SIZES)[number], messages: ArchivedMessage[], marked: string[]): Promise<{ context: BrowserContext; page: Page }> {
+async function openRecord(size: (typeof SIZES)[number], messages: ArchivedMessage[], marked: string[], query = ""): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser!.newContext({ viewport: { width: size.width, height: size.height }, isMobile: size.phone, hasTouch: size.phone, serviceWorkers: "block" });
   const at = cookie.indexOf("=");
 
@@ -274,7 +274,7 @@ async function openRecord(size: (typeof SIZES)[number], messages: ArchivedMessag
 
   const page = await context.newPage();
 
-  await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
+  await page.goto(`${origin}/rooms/${CHAT}${query}`, { waitUntil: "load" });
   await page.locator("[data-live-record-head]").first().waitFor({ state: "visible", timeout: WAIT_MS });
 
   return { context, page };
@@ -368,6 +368,18 @@ describe.skipIf(!ready)("a live talk's record in a room", () => {
       try {
         await page.locator("[data-quote] button").first().or(page.locator("[data-quote]").first()).first().click();
         await page.locator('[data-message="m3"]').waitFor({ state: "visible" });
+        await until(async () => inView(page, 3));
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+
+    test(`at ${size.width} wide a room opened at a folded line stands with its record open and the line in view`, async () => {
+      const after = Array.from({ length: 30 }, (_, at) => line(10 + at));
+      const { context, page } = await openRecord(size, [line(1), spoken(2), spoken(3), spoken(4), ...after], [], "?at=3");
+
+      try {
+        await page.locator('[data-message="m3"]').waitFor({ state: "visible", timeout: WAIT_MS });
         await until(async () => inView(page, 3));
       } finally {
         await context.close();
