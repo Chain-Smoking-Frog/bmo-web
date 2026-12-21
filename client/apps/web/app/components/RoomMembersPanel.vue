@@ -56,7 +56,7 @@
             <RoomMemberLine :member="member" :avatars="props.avatars" :presence="presenceOf(member)" />
           </div>
           <IconButton
-            v-if="member.inConsole && member.account !== null && member.account === mine && entry.leaves"
+            v-if="member.inConsole && member.account !== null && member.account === mine && entry.leaves && !props.federated"
             icon="i-material-symbols-logout"
             class="mt-2"
             :label="$t('members.action.leave')"

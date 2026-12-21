@@ -239,6 +239,22 @@ describe.skipIf(!origin || !touchReady())("a shared room", () => {
         return route.fulfill({ status: 204 });
       });
 
+      // The reader as a console member who may leave, whose way out in a shared room is its own section's.
+      const session = await fetch(`${origin}/api/_auth/session`, { headers: { cookie } });
+      const reader = ((await session.json()) as { user: { id: number } }).user.id;
+
+      await context.route(/\/api\/rooms\/-?\d+\/members$/, (route) =>
+        route.fulfill({
+          json: {
+            members: [{ person: null, face: null, name: "member-a", status: null, account: String(reader), inConsole: true, muted: null, supervisor: null }],
+            chatMembers: "listed",
+            entry: { letIn: false, takeOut: false, messenger: false, leaves: true },
+            mayMute: false,
+            supervisors: []
+          }
+        })
+      );
+
       try {
         const { page, info } = await sharedRoomInfo(context);
         const section = info.locator("[data-room-federation]");
@@ -246,6 +262,9 @@ describe.skipIf(!origin || !touchReady())("a shared room", () => {
         const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
         const settings = page.getByRole("dialog", { name: wording("room_federation.title.settings") });
 
+        await info.locator("[data-room-members] > li").first().waitFor({ timeout: 10_000 });
+        await section.locator("[data-room-federation-member]").first().waitFor({ timeout: 10_000 });
+        expect(await info.locator("[data-room-leave]").count()).toBe(0);
         await press(other.locator("[data-room-federation-manage]"), phone);
         const write = other.locator('[data-room-federation-permission="write"]');
 
