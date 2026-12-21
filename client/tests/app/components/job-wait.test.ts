@@ -36,9 +36,14 @@ describe("the wait line of a running row", () => {
     expect(line).toContain('i-material-symbols-pending-outline');
     // Only a run under way turns a mark, so a wait never borrows the working mark's turn.
     expect(line).not.toContain("animate-spin");
-    // The row opens by its title; the line is a line of it, with no press, hover or link of its own.
-    expect(line).not.toContain("@click");
-    expect(line).not.toContain("<button");
+    // The row opens by its title; the line is a line of it, with no press, hover or link of its own. The one press the
+    // file holds unfolds a part in the opened item's list.
+    const rowLine = line.slice(line.indexOf("<p "), line.indexOf("</p>"));
+
+    expect(rowLine).toContain("data-item-job-wait");
+    expect(rowLine).not.toContain("@click");
+    expect(rowLine).not.toMatch(/<U?[Bb]utton/);
+    expect(line.indexOf("@click")).toBeGreaterThan(line.indexOf("data-item-job-wait-parts"));
   });
 });
 
