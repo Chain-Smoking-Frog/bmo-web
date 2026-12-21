@@ -329,12 +329,14 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
         await page.locator("[data-quote-panel] textarea").fill("How to widen it?");
         await add.click();
         await page.locator("[data-quote-chip]").first().waitFor();
+        await page.waitForFunction(() => document.querySelector("[data-composer-words]")?.contains(document.activeElement));
         await waitMarks(page, 1);
 
         // A second and a third; the third taken out again by its x.
         await drag(page, ANSWER_ID, "engine life gets short");
         await page.locator("[data-quote-panel] textarea").fill("How to make it last?");
         await page.locator("[data-quote-panel] textarea").press("Enter");
+        await page.waitForFunction(() => document.querySelector("[data-composer-words]")?.contains(document.activeElement));
         await drag(page, ANSWER_ID, "cooling", "grows heavy");
         await page.locator("[data-quote-panel]").getByRole("button", { name: say("room.action.quote_add") }).click();
         await waitMarks(page, 3);

@@ -5984,7 +5984,7 @@ Four bounds keep it from growing forever.
   the selection inside the visible screen; its presses keep the selection. 복사 copies the chosen text (several passages joined with a blank line) through
   `copyText`, announces `room.message.text_copied` or `common.error.copy_failed` through the island, and clears the
   selection and menu. 인용 opens the quote box on the chosen passages: a field for words to put on them, 「메시지에
-  추가」 and 「답장 보내기」 (Ctrl+Enter). Enter adds, Shift+Enter breaks the line, Esc closes. While the box is open
+  추가」 and 「답장 보내기」 (Ctrl+Enter). Enter adds, Shift+Enter breaks the line, Esc closes. Adding sends the keyboard to the message composer. While the box is open
   the chosen passages stay marked; the box stands inside the visible screen at every size, its height capped to the
   screen a phone's keyboard leaves so its own words scroll within it rather than run under the keyboard.
   - **Ctrl (Meta on a Mac) multi-select** adds a dragged passage to the ones waiting instead of replacing them, and

@@ -1933,11 +1933,15 @@ onScopeDispose(() => {
   }
 });
 
-// A passage added to the box ends the asking: the part was chosen, and the row goes back to what it was.
+// A passage added to the box ends the asking: the part was chosen, the row goes back to what it was,
+// and the keyboard goes to the composer.
 watch(
   () => passageQuotes.value.length,
   (now, before) => {
-    if (now > before) stopQuote();
+    if (now <= before) return;
+
+    stopQuote();
+    void nextTick(() => composer.value?.focus());
   }
 );
 
