@@ -422,6 +422,17 @@ describe("speaking while the agent thinks", () => {
     expect(t.turns[1]!.over).toBe(true);
   });
 
+  test("takes the person's line as soon as the words are kept, the answer still to come", async () => {
+    const t = talk();
+
+    await thinking(t);
+    await over(t);
+    await t.send(heard("20", "wait"));
+
+    expect(t.one.state).toBe("thinking");
+    expect(t.captions.at(-1)).toEqual({ person: "wait", agent: "" });
+  });
+
   test("a newer turn that is answered breaks into the older one", async () => {
     const t = talk();
 
