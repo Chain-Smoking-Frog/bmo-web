@@ -179,7 +179,7 @@ function reachedWithoutSignIn(event: H3Event, path: string): boolean {
   return shareRead(attached.manifest, event.method, asked) || (reading && bundleFile(attached.manifest, asked));
 }
 
-// The routes of a job's questions: the waiting list, an answer, a talk and a pause.
+// The routes of a job's questions: the waiting list, an answer and a pause.
 const QUESTION_ROUTES = /^\/api\/(questions|question-pause)$/;
 
 // Whether a member's TODO read stands on their own items: the board and its lines, narrowed by their routes, and an item

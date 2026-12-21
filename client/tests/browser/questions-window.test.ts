@@ -10,11 +10,10 @@ import { withPlace } from "../support/item-place";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { JobQuestion } from "../../apps/web/shared/types";
+import type { JobQuestion, TodoItem } from "../../apps/web/shared/types";
 
 // The questions window over the owner's own room (docs/web.md, 「The questions window」 and 「Talking a question
-// over」): the questions out of the room's foot and into one window the owner moves, sizes, folds to its pill and
-// and on a phone a sheet of two heights that leaves the room behind it in use. The questions and the items they
+// over」): the questions out of the room's foot and into one window the owner moves, sizes, folds to its pill, and on a phone a sheet of two heights that leaves the room behind it in use. The questions and the items they
 // belong to are fixtures served through the page's own routes; the console around them is the one given in
 // BMO_CONSOLE_TEST_URL, which tests/support/browser-console.ts stands up (docs/checks.md, 「How the suite runs the
 // tests」). The window stands for the owner's login alone, so the file signs in as the harness's first account, the one
@@ -196,6 +195,10 @@ async function shoot(page: Page, name: string): Promise<void> {
 }
 
 const WINDOW = "section[role=dialog][aria-modal=false]";
+// The room's own foot, not the typing band that wears the same mark.
+const FOOT = "[data-screen-foot]:not([data-typing-band])";
+// The room's message box, a rich-text field.
+const ROOM_BOX = `${FOOT} [contenteditable=true]`;
 
 async function rectOf(page: Page, selector: string): Promise<{ x: number; y: number; width: number; height: number }> {
   return await page.locator(selector).first().evaluate((element) => {
@@ -207,7 +210,7 @@ async function rectOf(page: Page, selector: string): Promise<{ x: number; y: num
 
 async function openRoom(page: Page): Promise<void> {
   await page.goto(`${origin}/rooms/${owner}`, { waitUntil: "load" });
-  await page.locator("[data-screen-foot]").waitFor({ timeout: 60_000 });
+  await page.locator(FOOT).waitFor({ timeout: 60_000 });
 }
 
 // The window's title bar dragged by the mouse to a point well past an edge.
@@ -268,7 +271,7 @@ describe.skipIf(!origin || !touchReady())("the questions window on a desk", () =
         expect(await page.locator("[data-screen-foot] section").count()).toBe(0);
 
         const first = await rectOf(page, WINDOW);
-        const foot = await rectOf(page, "[data-screen-foot]");
+        const foot = await rectOf(page, FOOT);
 
         expect(first.y + first.height).toBeLessThanOrEqual(foot.y);
         await expectCardOrder(page, 41);
@@ -320,12 +323,12 @@ describe.skipIf(!origin || !touchReady())("the questions window on a desk", () =
         await page.locator(WINDOW).waitFor({ state: "detached", timeout: 10_000 });
         expect(stand.sent.some((sent) => sent.path === "question-pause" && sent.body.id === 1 && sent.body.paused === true)).toBe(true);
 
-        const box = page.locator("[data-screen-foot] textarea").first();
+        const box = page.locator(ROOM_BOX);
 
         const line = wording("side.message.reply_question", { id: 1 });
 
-        await page.waitForFunction((head) => (document.querySelector("[data-screen-foot] textarea") as HTMLTextAreaElement | null)?.value.startsWith(head), line, { timeout: 10_000 });
-        expect((await box.inputValue()).startsWith(line)).toBe(true);
+        await page.locator(ROOM_BOX).filter({ hasText: line.trimEnd() }).waitFor({ timeout: 10_000 });
+        expect((await box.innerText()).startsWith(line.trimEnd())).toBe(true);
         expect(await box.evaluate((element) => element === document.activeElement)).toBe(true);
         await shoot(page, name("talk-folded"));
 
@@ -374,6 +377,89 @@ describe.skipIf(!origin || !touchReady())("the questions window on a desk", () =
       }
     }, TEST_MS);
   }
+});
+
+// An item whose job waits on a question, as the item modal reads it.
+function waitingItem(id: number): TodoItem {
+  return withPlace({
+    id,
+    title: `Keep the search index fresh for item ${id}`,
+    instruction: "",
+    goal: null,
+    background: null,
+    conversation: [],
+    requester: "Owner",
+    requesterId: 42,
+    chatId: 42,
+    approved: true,
+    awaitingApproval: false,
+    recommended: false,
+    done: false,
+    worker: "agent-a",
+    priority: 1,
+    position: 0,
+    status: "leased",
+    model: null,
+    agent: null,
+    ranOn: null,
+    note: null,
+    reports: [],
+    unfinished: null,
+    rejections: 0,
+    unfinishedResolvedAt: null,
+    unfinishedResolution: null,
+    heldAt: null,
+    heldReason: null,
+    dropReason: null,
+    heldKind: null,
+    noticesOff: null,
+    mergedInto: null,
+    mergedAt: null,
+    mergedIntoTitle: null,
+    mergedFrom: [],
+    attempts: 1,
+    stopped: null,
+    holding: null,
+    waiting: null,
+    deployWaits: false,
+    orderActive: false,
+    seconds: null,
+    spans: [],
+    createdAt: now - 120,
+    doneAt: null
+  });
+}
+
+describe.skipIf(!origin || !touchReady())("the talk pressed in an item's modal", () => {
+  test("closes the modal and takes the talk to the owner's room", async () => {
+    const stand = stood();
+
+    stand.questions = [asked(31, 51)];
+
+    const context = await open(DESK, "light", stand);
+
+    await context.route(/\/api\/todos\/51$/, (route) => route.fulfill({ json: waitingItem(51) }));
+
+    const page = await context.newPage();
+
+    try {
+      await page.goto(`${origin}/?todo=51`, { waitUntil: "load" });
+
+      const card = page.locator("[data-item-question]:visible");
+
+      await card.waitFor({ timeout: 60_000 });
+      await card.getByRole("button", { name: DISCUSS }).click();
+      await page.waitForURL(new RegExp(`/rooms/${owner}$`), { timeout: 30_000 });
+      await card.waitFor({ state: "detached", timeout: 10_000 });
+      expect(stand.sent.some((sent) => sent.path === "question-pause" && sent.body.id === 31 && sent.body.paused === true)).toBe(true);
+
+      const line = wording("side.message.reply_question", { id: 31 });
+
+      await page.locator(ROOM_BOX).filter({ hasText: line.trimEnd() }).waitFor({ timeout: 10_000 });
+    } finally {
+      await context.close();
+    }
+  }, TEST_MS);
 });
 
 describe.skipIf(!origin || !touchReady())("the questions sheet on a phone", () => {
@@ -425,7 +511,7 @@ describe.skipIf(!origin || !touchReady())("the questions sheet on a phone", () =
         await page.locator(sheet).waitFor({ state: "detached", timeout: 10_000 });
 
         const pill = await rectOf(page, "button.shadow-lg");
-        const foot = await rectOf(page, "[data-screen-foot]");
+        const foot = await rectOf(page, FOOT);
 
         expect(pill.y + pill.height).toBeLessThanOrEqual(foot.y);
         await shoot(page, name("pill"));
@@ -749,7 +835,7 @@ describe.skipIf(!origin || !touchReady())("the questions window's pill dragged l
 
       // At first it stands at the leading foot, above the input bar.
       const first = await within(page, PHONE);
-      const foot = await rectOf(page, "[data-screen-foot]");
+      const foot = await rectOf(page, FOOT);
 
       expect(Math.round(first.x)).toBe(GUTTER);
       expect(first.y + first.height).toBeLessThanOrEqual(foot.y);
@@ -772,7 +858,7 @@ describe.skipIf(!origin || !touchReady())("the questions window's pill dragged l
       const low = await within(page, PHONE);
 
       expect(Math.round(low.x)).toBe(GUTTER);
-      expect(low.y + low.height).toBeLessThanOrEqual((await rectOf(page, "[data-screen-foot]")).y);
+      expect(low.y + low.height).toBeLessThanOrEqual((await rectOf(page, FOOT)).y);
       expect(await page.locator(SHEET).count()).toBe(0);
 
       // A finger resting on it names it, and lifting presses nothing.
