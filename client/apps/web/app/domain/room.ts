@@ -273,8 +273,8 @@ export interface PendingMark {
 // person read, as its chat services told, is read.
 export type SendMark = OutboxState | "sent" | "read" | "undelivered";
 
-export function sendMark(item: Pick<FeedItem, "look" | "pending" | "run" | "undelivered" | "readCount">): SendMark | null {
-  if (item.look.side !== "right" || item.run !== null) {
+export function sendMark(item: Pick<FeedItem, "look" | "pending" | "undelivered" | "readCount">): SendMark | null {
+  if (item.look.side !== "right") {
     return null;
   }
 
@@ -364,9 +364,6 @@ export interface FeedItem {
   // Null for everything the archive holds; set while a message of the owner's own is still on
   // its way, or once it has failed to go.
   pending: PendingMark | null;
-  // The listening state this row holds, on the one row a room draws while the chat agent only listens
-  // in a group room's open window, and null on every row that is a message.
-  run: RunState | null;
   // What the room's record keeps done to the message (docs/web.md, 「What was done to a message」): whether it was
   // deleted, when it was edited and pinned, in unix seconds, and its reactions as the row stands them.
   deleted?: boolean;
@@ -1527,7 +1524,6 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
     actions: null,
     drafts: null,
     pending: { state: held.state, reason: held.reason, sent: held.messageId !== null },
-    run: null,
     notice: false,
     thinking: false
   };
@@ -1590,38 +1586,9 @@ export function answererTypists(marks: readonly TypingEntry[], messages: readonl
 }
 
 // The key a room's row stands under for its whole life, one to a speaker: two supervisors' turns can
-// stand in the same room at once, and the default answerer's row is one key whether it holds a turn
-// or only listens, so a turn beginning or ending leaves the key where it was.
+// stand in the same room at once, and the default answerer's key is one whatever its turn.
 export function runFeedKey(run: RunState): string {
   return `run:${otherAnswererOf(run.speaker) === undefined ? "bmo" : runKey(run.speaker)}`;
-}
-
-// The row a room stands while the chat agent only listens in a group room's open window. It is a
-// feed row like any other and is drawn by the one component the messages are drawn by: what it holds
-// is the listening state rather than words, and everything around what it holds — the side, the
-// picture, the header, the meta line — is the row's own.
-export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): FeedItem {
-  return {
-    key: runFeedKey(run),
-    messageId: null,
-    senderId: speaker.id,
-    senderName: speaker.name,
-    sentAt: run.startedAt,
-    text: "",
-    shownText: "",
-    quote: null,
-    imageUrl: null,
-    look: { role: "assistant", side: "left", variant: "soft", avatar, markdown: true },
-    parts: [],
-    judgements: [],
-    spend: null,
-    actions: null,
-    drafts: null,
-    pending: null,
-    run,
-    notice: false,
-    thinking: false
-  };
 }
 
 // The answer a round sent, or undefined while none is in the feed: the message the round's ending
@@ -1802,8 +1769,8 @@ export function groupDays(t: Translate, items: readonly FeedItem[]): DayGroup[] 
   return days;
 }
 
-// The days with rows standing at their foot whatever day they began on: the chat agent's listening
-// row and the lines on their way (docs/web.md, 「The listening row」 and 「The line's day」). Such a row
+// The days with rows standing at their foot whatever day they began on: the lines on their way
+// (docs/web.md, 「The line's day」). Such a row
 // stands in its own day, or the last day where that is later, so a line put up on an earlier day opens
 // no date mark under the later ones.
 export function atFoot(t: Translate, days: readonly DayGroup[], footed: readonly FeedItem[]): DayGroup[] {
@@ -1911,7 +1878,6 @@ function feedItemOf(
     ...(deleted || message.undelivered === undefined ? {} : { undelivered: message.undelivered }),
     ...(deleted || message.readCount === undefined ? {} : { readCount: message.readCount }),
     pending: null,
-    run: null,
     notice: message.notice === true,
     thinking: !deleted && message.thinking === true,
     ...(message.voicedBy === undefined ? {} : { voice: message.senderName })

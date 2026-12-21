@@ -33,17 +33,9 @@ describe("the room screen's typing picture", () => {
     expect(room).not.toMatch(/<RoomTypingPicture[^>]*v-if=/s);
   });
 
-  test("feeds the conversation the listening runs alone and draws no RunProgress anywhere", () => {
-    expect(room).toContain("listeningRuns(runs.value, listeningWindow.value).map((run) => {");
+  test("draws no RunProgress in the conversation", () => {
     expect(room).not.toContain("useHandOver");
     expect(room).not.toContain("RunProgress");
-    expect(message).not.toContain("RunProgress");
-  });
-});
-
-describe("the listening row in a message row", () => {
-  test("draws the listening line in a box of its own, and nothing else in place of the words", () => {
-    expect(message).toContain('<ListeningLine :name="listeningName" />');
     expect(message).not.toContain("RunProgress");
   });
 });

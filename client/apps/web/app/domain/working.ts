@@ -20,20 +20,6 @@ export function speakerName(t: Translate, speaker: RoundSpeaker | undefined): st
   return speaker === undefined ? bmoLabel() : agentNameLabel(t, { name: speaker.name });
 }
 
-// What the chat agent's row says while it only listens in a group room's open window: that the room's chat is
-// on, and that it listens, under the name its round's line wears there (docs/web.md, 「The listening row」).
-export interface ListeningLines {
-  enabled: string;
-  state: string;
-}
-
-export function listeningLines(t: Translate, name: string): ListeningLines {
-  return {
-    enabled: t("room.status.chat_enabled"),
-    state: t("room.status.agent_listening", { subject: subjectOf(t, name) })
-  };
-}
-
 // What the room's top bar says of the window while it is open: that the chat agent listens, as its
 // tooltip and its name to a screen reader, and the time left as a timer reads it, which turns as it ticks down
 // (docs/web.md, 「The window's time left stands in the top bar」).

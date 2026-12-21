@@ -13,8 +13,7 @@ const line = /<div[^>]*data-meta[^>]*>/.exec(template)?.[0] ?? "";
 const trail = template.slice(template.indexOf("data-meta-trail"));
 
 describe("the line and its clock", () => {
-  test("stands only where the row has a clock, and carries nothing but the clock slot", () => {
-    expect(template).toContain('<div v-if="props.clock"');
+  test("carries nothing but the clock slot", () => {
     expect(template).toContain('<slot name="clock" />');
     expect(template).not.toContain('<slot name="lead"');
     expect(template).not.toContain('<slot name="took"');

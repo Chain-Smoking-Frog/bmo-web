@@ -1,6 +1,6 @@
 import type { RoomWindow } from "#shared/types";
 
-// How long the chat agent's window in the room has left, which its listening row stands by: the receiver's
+// How long the chat agent's window in the room has left, which its top bar counts down by: the receiver's
 // `GET /rooms/{roomId}/window`, in whole seconds, none where the window stands closed.
 export default defineEventHandler(async (event): Promise<RoomWindow> => {
   await requireUserSession(event);

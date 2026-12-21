@@ -5308,8 +5308,8 @@ Four bounds keep it from growing forever.
 - **What stands is what a person actually sent.** Of the lines in the archive, one is not written by a
   person. The Telegram app, on opening a 1:1 chat with a bot, sends the start command `/start` on that
   person's behalf — an act that opened the chat, not words anyone made. It does not stand on screen, and the
-  date mark that stood for it alone disappears with it. A date mark comes from the words standing that day, or
-  from a listening row standing in it (「지금 하는 일」), so with neither there is no mark.
+  date mark that stood for it alone disappears with it. A date mark comes from the words standing that day, so with
+  none there is no mark.
 - The filtering criterion is only what is true on **both** counts: a 1:1 chat with a positive room number,
   and a body that is `/start` alone or the `/start <payload>` form a deep link appended a value to. Starting
   with a slash filters nothing on its own — a person types `/clear`, writes a path like `/etc/hosts`, and
@@ -6369,34 +6369,23 @@ Four bounds keep it from growing forever.
     (`docs/boundary.md`, 「Fixed lines」), so a line a chat service handed over reads in the console's words rather
     than the plain sentence the service wrote beside it, and a reply quoting the line quotes those words. Where the pack
     holds no sentence for the code, or the server does not answer, the words the message was kept with stand.
-- **The listening row** — in a group room, while the chat agent's window there is open and no round of its is
-  running, a separate row stands at the conversation's foot as three plain lines: its name, at its head wherever
-  the row opens a run of its own as on any row; "채팅 활성화"; and "〈이름〉가 듣는 중". So
-  the room reads it as present for the whole conversation rather than coming and going with every round. No badge
-  or mark stands among them, and the time left is read in the top bar alone. Neither line wraps, so the row keeps
-  its height.
-  - **It is hidden while the chat agent's round runs.** The running round is shown in the typing picture (「지금
-    하는 일」), so the listening row stands nothing of the chat agent's own while its round runs, and returns
-    under the answer once that round ends with the window still open. It is a row of its own, not the round's.
+- **The window's time left stands in the top bar.** While the chat agent's window in a group room is open, the
+  room's top bar carries how long it has left, last after the room's name, its menu, 진행 중 and the pinned button,
+  so how long the conversation still has is read without going to the room's end. It is
+  a listening mark and the time left as a timer reads it, counting down by the second in tabular figures that turn
+  as every changing number does, and its tooltip and the name a screen reader hears say that the chat agent
+  listens. It goes once the time it counts reaches nought, and stands nowhere while the window is shut.
   - **The window is the receiver's,** as the receiver and the conversation write it for the chat agent's own agent
     (the receiver's `docs/wake.md`, 「The names and the window」), read through its
     `GET /console/rooms/{chat}/window`. The room asks the console how long it has left when it
     opens, again on each thing in the room that may move it — a message filed or queued, a round beginning or
     ending, the window itself written or closed (`window-closed`), early or by its time — and once more as that
-    time runs out, so the row goes when the window closes and never on a guess of the screen's. The countdown only reads that answer down between reads and
-    never closes anything itself.
-  - The owner's own chat stands no listening row: every message there reaches the chat agent with no window at all.
+    time runs out, so the clock goes when the window closes and never on a guess of the screen's. The countdown
+    only reads that answer down between reads and never closes anything itself.
+  - The owner's own chat never carries it: every message there reaches the chat agent with no window at all.
     A group room is every other room, as the bot splits them (the receiver's `docs/wake.md`). The console knows the
     owner's chat from its own answer, or from the bot's health answer where its own has none; a room it cannot tell
     stands as the owner's chat does.
-- **The window's time left stands in the top bar.** While the chat agent's window in a group room is open, the
-  room's top bar carries how long it has left, last after the room's name, its menu, 진행 중 and the pinned button, whether a round
-  is running or the listening row stands, so how long the conversation still has is read without going to the room's end. It is
-  a listening mark and the time left as a timer reads it, counting down by the second in tabular figures that turn
-  as every changing number does, and its tooltip and the name a screen reader hears say that the chat agent
-  listens. It counts down from the window's answer, read on the same occasions as the listening row
-  (above); it goes once the time it counts reaches nought, and stands nowhere while the window is shut, so the
-  owner's own chat never carries it.
   - On a short bar (「The title bar」) it is the listening mark alone, the title bar's square icon button, and
     pressing it opens a popover holding the time left as it counts down, with the same words its tooltip says. The
     pinned button folds into the room's menu there, and on a narrow screen 진행 중 too (「진행 중」, 「What was done to

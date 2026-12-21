@@ -30,9 +30,6 @@ export interface RunState {
   // The step of the round's instruction pipeline the round is on, as its start told it: absent until the first starts,
   // and again once the pipeline has ended.
   step?: PipelineStep;
-  // Set on the state the chat agent's row holds while it only listens in a group room's open window: no round
-  // runs, so nothing was handed and nothing is in progress (docs/web.md, 「The listening row」).
-  listening?: true;
   // The message the round's ending said it sent, on a round standing through its ending: the answer its block gives
   // its place to (docs/web.md, 「The answer is the round's own line」). Absent on a round still going and on one that
   // ended any other way.
@@ -1375,8 +1372,8 @@ export function useRoomRun(chatId: number, handlers: RoomRunHandlers): RoomRun {
   }
 
   // A block waiting on its answer gives its place up once the answer is in the feed, in the update after the one
-  // the answer arrived in: the answer has then already taken the block's place, so what stands after the block —
-  // the listening row — comes once the answer stands, never in the same update as it.
+  // the answer arrived in: the answer has then already taken the block's place, so what follows the block's
+  // going comes once the answer stands, never in the same update as it.
   if (handlers.answered !== undefined) {
     const answered = handlers.answered;
 
@@ -1584,7 +1581,7 @@ export function useSupervisorRounds(): Readonly<Ref<ReadonlyMap<string, { chatId
     const rounds = new Map<string, { chatId: number; startedAt: number }[]>();
 
     for (const [chatId, runs] of record.value) {
-      for (const run of runs.filter((held) => held.listening === undefined && held.answer === undefined)) {
+      for (const run of runs.filter((held) => held.answer === undefined)) {
         const name = otherAnswererOf(run.speaker)?.name ?? defaultAnswererName();
 
         rounds.set(name, [...(rounds.get(name) ?? []), { chatId, startedAt: run.startedAt }]);

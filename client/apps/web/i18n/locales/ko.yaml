@@ -479,7 +479,6 @@ room:
     situation_loading: 상황 노트 불러오는 중…
     situation_none: 상황 노트 없음
     background_output_loading: "출력 불러오는 중…"
-    chat_enabled: 채팅 활성화
     checking: 보냈는지 확인하는 중
     earlier_loading: 이전 대화를 불러오는 중…
     find_count: "{at}/{n}"

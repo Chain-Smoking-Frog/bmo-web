@@ -472,7 +472,6 @@ room:
     situation_loading: 状況ノートを読み込み中…
     situation_none: 状況ノートなし
     background_output_loading: "出力を読み込み中…"
-    chat_enabled: チャット有効
     checking: 送信済みか確認中
     earlier_loading: 以前の会話を読み込み中…
     find_count: "{at}/{n}"

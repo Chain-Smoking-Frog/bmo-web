@@ -63,9 +63,8 @@ describe("the meta line a row wears", () => {
     const sendMark = tagOf("data-send-mark");
     const handed = tagOf("<RoomMetaLine");
 
-    expect(clock).toContain('v-if="message"');
+    expect(clock).not.toContain("v-if");
     expect(`${clock}${sendMark}`).not.toContain("place");
-    expect(handed).toContain(':clock="message"');
     expect(source).toContain("const markShown = computed<boolean>(() => mark.value !== null);");
   });
 });
@@ -170,7 +169,6 @@ describe("a voice bubble", () => {
 
     expect(handed).toContain(':over-picture="overPicture"');
     expect(handed).toContain(':beside-picture="bare && stuck"');
-    expect(handed).toContain(':clock="message"');
     expect(handed).toContain('@room="metaWidth = $event"');
     expect(handed).not.toContain("after-words");
     expect(handed).not.toContain("data-meta-room");
@@ -224,7 +222,7 @@ describe("the account an answer went out in", () => {
 
 describe("a shared place", () => {
   test("stands as its card in place of the words, with no preview card for the address in them", () => {
-    expect(template).toContain('<MessagePlace v-else-if="props.item.place !== undefined" :place="props.item.place" />');
+    expect(template).toContain('<MessagePlace v-if="props.item.place !== undefined" :place="props.item.place" />');
     expect(template.indexOf("<MessagePlace")).toBeLessThan(template.indexOf('v-else-if="worded"'));
     expect(source).toContain("const worded = computed<boolean>(() => !placed.value && ");
     expect(source).toContain("props.item.place === undefined ? previewLinks(");

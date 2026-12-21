@@ -472,7 +472,6 @@ room:
     situation_loading: Loading situation note…
     situation_none: No situation note
     background_output_loading: "Loading output…"
-    chat_enabled: Chat on
     checking: Checking whether it was sent
     earlier_loading: Loading earlier messages…
     find_count: "{at}/{n}"

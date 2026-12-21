@@ -3,7 +3,6 @@ import { computed, createRenderer, defineComponent, nextTick, onMounted, onScope
 
 import { ANSWER_WAIT_MS, otherAnswererOf, retryDelay, runKey, shouldRefresh, ROUND_ENDED, useBotEvents, useRoomRun } from "../../../apps/web/app/domain/events";
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
-import { listeningRuns } from "../../../apps/web/app/domain/room-window";
 import { TAB_OPENED } from "../../../apps/web/app/domain/room-removal";
 
 import type { BotEvent, BotEventType, ChatRound, LiveSnapshot, RunProgress, RoundSpeaker } from "../../../apps/web/shared/types";
@@ -814,13 +813,12 @@ describe("events the stream replays from before the tab opened", () => {
 // The receiver names the speaker on every event of a round by the answering agent's registration name: the default
 // answerer's is the chat agent's round and any other name another supervisor's, and a round's sending and draft rows reach the
 // row of the speaker they name (docs/web.md, 「The name is the one answering on that row」). The row standing for the
-// chat agent's round is its own, so its listening row never stands beside it, and it stands until the answer it sent
+// chat agent's round is its own, and it stands until the answer it sent
 // is in the feed rather than until the picture lets the round go (docs/web.md, the room screen's section on what is
 // being done now).
 describe("the chat agent's round as the receiver names it", () => {
   const tagged: RoundSpeaker = { id: 8_000_000_001, name: "agent-a" };
   const other: RoundSpeaker = { id: 11, name: "agent-b" };
-  const open = { since: BASE_AT - 1_000, closesAt: BASE_AT + 1_000 };
 
   afterAll(() => holdCatalogue([]));
 
@@ -905,22 +903,18 @@ describe("the chat agent's round as the receiver names it", () => {
     }, () => true);
   });
 
-  test("its round stands as the chat agent's own row, and the listening row gives way to it", () => {
+  test("its round stands as the chat agent's own row", () => {
     watching(-1003, (screen) => {
       screen.write("live", picture([]));
-
-      expect(listeningRuns(screen.runs(), open)).toHaveLength(1);
 
       screen.write("bot", botEvent({ type: "run-started", messageId: "41", speaker: tagged }));
 
       expect(screen.runs().map((run) => otherAnswererOf(run.speaker))).toEqual([undefined]);
-      expect(listeningRuns(screen.runs(), open)).toEqual([]);
 
       // A screen arriving mid-round reads the same round off the picture, named the same way.
       screen.write("live", picture([chatRound({ speaker: tagged })]));
 
       expect(screen.runs().map((run) => otherAnswererOf(run.speaker))).toEqual([undefined]);
-      expect(listeningRuns(screen.runs(), open)).toEqual([]);
 
       screen.write("live", picture([]));
     });
@@ -933,7 +927,6 @@ describe("the chat agent's round as the receiver names it", () => {
       screen.write("bot", botEvent({ type: "draft", number: 1, count: 1, kind: "start", question: "message", input: "message", speaker: tagged }));
 
       expect(screen.run()?.step).toEqual({ number: 1, count: 1, question: "message", input: "message" });
-      expect(listeningRuns(screen.runs(), open)).toEqual([]);
 
       screen.write("bot", botEvent({ type: "draft", number: 1, kind: "round", question: "message", outcome: "answered", speaker: tagged }));
 
@@ -947,7 +940,7 @@ describe("the chat agent's round as the receiver names it", () => {
     });
   });
 
-  test("a round that sent stands past the ending's read until its answer is in the feed, and the listening row after", async () => {
+  test("a round that sent stands past the ending's read until its answer is in the feed", async () => {
     const answer = ref(false);
 
     await watching(-1003, async (screen) => {
@@ -962,18 +955,16 @@ describe("the chat agent's round as the receiver names it", () => {
       await screen.finishRead();
 
       expect(screen.runs()).toHaveLength(1);
-      expect(listeningRuns(screen.runs(), open)).toEqual([]);
 
       answer.value = true;
 
-      // The update the answer arrives in still holds the block, which the answer takes the place of there; the
-      // listening row comes in the next.
+      // The update the answer arrives in still holds the block, which the answer takes the place of there; it goes
+      // in the next.
       expect(screen.runs()).toHaveLength(1);
 
       await nextTick();
 
       expect(screen.runs()).toEqual([]);
-      expect(listeningRuns(screen.runs(), open)).toHaveLength(1);
     }, () => answer.value);
   });
 

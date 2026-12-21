@@ -49,13 +49,13 @@
         props.flashed && !props.selected ? 'bg-primary/10 ring-1 ring-primary/40' : ''
       ]"
       :data-quoting="props.quoting ? '' : undefined"
-      :data-message="message ? props.item.key : undefined"
+      :data-message="props.item.key"
       :data-message-id="props.item.messageId ?? undefined"
       :data-row="props.item.key"
       :data-mine="props.item.look.side === 'right' ? '' : undefined"
       :data-pending="props.item.pending === null ? undefined : ''"
-      :data-choosable="message && props.item.pending === null ? '' : undefined"
-      :tabindex="message ? (props.roving ? 0 : -1) : undefined"
+      :data-choosable="props.item.pending === null ? '' : undefined"
+      :tabindex="props.roving ? 0 : -1"
       :aria-haspopup="menuOff ? undefined : 'menu'"
       @pointerdown="onPointerDown"
       @contextmenu="onContextMenu"
@@ -80,7 +80,7 @@
              hidden past the cell's edge while nothing is being chosen, so opening and closing
              choosing makes and removes nothing in any row and only moves what is there. -->
         <div class="relative">
-          <div v-if="message" class="absolute -start-(--chat-choose-hang) flex h-lh w-(--chat-choose-mark) items-center overflow-hidden" :class="markLine" aria-hidden="true">
+          <div class="absolute -start-(--chat-choose-hang) flex h-lh w-(--chat-choose-mark) items-center overflow-hidden" :class="markLine" aria-hidden="true">
             <span
               class="flex size-(--chat-choose-mark) items-center justify-center rounded-sm border transition-[translate,visibility]"
               :class="[
@@ -234,15 +234,8 @@
                       <!-- A sticker sent alone stands as the picture alone in its fixed box, its time beside its foot. -->
                       <MessageSticker v-if="bare && stuck" :src="stickerPicture" :attachment="stickerFile" :emoji="stickerEmoji" :chat-id="props.chatId" :message-id="archivedId" :alt="$t('room.label.sticker_preview')" />
 
-                      <!-- The chat agent's listening row holds its listening lines; every other row
-                           holds what was said. Nothing around the two differs, because there is nothing
-                           around them but this one row. -->
-                      <div v-if="listening !== null" class="min-w-0 max-w-full grow">
-                        <ListeningLine :name="listeningName" />
-                      </div>
-
                       <!-- A message that shares a place stands as its card in place of the words the archive wrote for it. -->
-                      <MessagePlace v-else-if="props.item.place !== undefined" :place="props.item.place" />
+                      <MessagePlace v-if="props.item.place !== undefined" :place="props.item.place" />
 
                       <!-- What the room actually said is marked as words. With a mouse, dragging across
                            them selects them; with a finger, they are selected by holding them once their
@@ -415,16 +408,16 @@
                       <RoomReactions v-if="reactions.length > 0" class="basis-full pt-(--chat-meta-gap)" :reactions="reactions" @react="emit('react', props.item.key, $event)" />
 
                       <!-- The meta line carries the time and its marks alone, at the bubble's trailing foot. -->
-                      <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" :clock="message" @room="metaWidth = $event">
+                      <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" @room="metaWidth = $event">
                         <template #clock>
                           <!-- A pinned message wears the pin; an edited one says so, and when, in its tooltip. -->
-                          <HintTip v-if="message && props.item.pinnedAt" :text="$t('room.label.pinned_at', { time: formatStamp(props.item.pinnedAt) })" class="pointer-events-auto inline-flex" data-pinned>
+                          <HintTip v-if="props.item.pinnedAt" :text="$t('room.label.pinned_at', { time: formatStamp(props.item.pinnedAt) })" class="pointer-events-auto inline-flex" data-pinned>
                             <UIcon name="i-material-symbols-keep" class="size-4" :aria-label="$t('room.label.pinned')" role="img" />
                           </HintTip>
-                          <HintTip v-if="message && props.item.editedAt && !props.item.deleted" :text="$t('room.label.edited_at', { time: formatStamp(props.item.editedAt) })" class="pointer-events-auto" data-edited>
+                          <HintTip v-if="props.item.editedAt && !props.item.deleted" :text="$t('room.label.edited_at', { time: formatStamp(props.item.editedAt) })" class="pointer-events-auto" data-edited>
                             {{ $t("room.label.edited") }}
                           </HintTip>
-                          <span v-if="message" data-clock>{{ clock }}</span>
+                          <span data-clock>{{ clock }}</span>
                           <!-- Where a message of the reader's own stands on its way, one mark in a column
                                of its own width beside the time, so a change of state changes the mark and
                                nothing beside or under it. A failed one says why it did not go on hover and is
@@ -502,9 +495,7 @@ import { secretRequestOfLink } from "#shared/secret-kinds";
 import { fileSizeText } from "#shared/file-sizes";
 import { carryFiles, carryReason, undeliveredTitle } from "#shared/not-carried";
 import { keepFitted } from "~/domain/bubble-fit";
-import { otherAnswererOf } from "~/domain/agents";
 import { quoteGroups, senderIdentity } from "~/domain/room";
-import { speakerName } from "~/domain/working";
 import { messageMenu, reactionStrip } from "~/domain/messagemenu";
 import { mineReaction } from "~/domain/message-acts";
 import { mediaUrl } from "~/domain/player";
@@ -550,13 +541,6 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), { arriving: false, quoting: false, administrator: false, governs: false, writable: false });
 const ownPhoto = useOwnPhoto();
 
-// Whether this row holds one of the room's own messages. The other kind holds the chat agent's
-// listening row: it is a row like any other and wears everything a row wears — the side, the picture,
-// the header, the column the words read in — but nothing is said to it, because there is no
-// message there yet to choose, copy, answer or walk to with the arrows, and no time to stand at
-// its foot.
-const message = computed<boolean>(() => props.item.run === null);
-
 // The archived message the row stands for, which a picture, a file, a sound, a link and the words' expressions are
 // read by; each of them stands only on an archived message's row, and that row always names its message.
 const archivedId = computed<ExactMessageId>(() => props.item.messageId ?? "");
@@ -571,9 +555,7 @@ const buttonLinks = computed<TelegramButton[]>(() => props.item.buttons ?? []);
 
 // The requests for a secret the words carry, each pressed in place rather than followed (docs/web.md, the secret
 // store section).
-const secretRequests = computed(() =>
-  props.item.run === null && props.item.pending === null ? secretRequestsOf(props.item.text, props.item.formats, consoleBases.value) : []
-);
+const secretRequests = computed(() => (props.item.pending === null ? secretRequestsOf(props.item.text, props.item.formats, consoleBases.value) : []));
 const requestSecret = useSecretRequest();
 const route = useRoute();
 const router = useRouter();
@@ -626,7 +608,6 @@ const worded = computed<boolean>(() => !placed.value && (props.item.shownText !=
 // reaction that would set its width rather than the words.
 const wordsOnly = computed<boolean>(
   () =>
-    props.item.run === null &&
     worded.value &&
     !(props.item.pending === null && links.value.length > 0) &&
     secretRequests.value.length === 0 &&
@@ -642,11 +623,11 @@ const metaWidth = ref<number | null>(null);
 // that player is the last thing before the meta line, which the player keeps clear at its trailing end.
 const voiced = computed<boolean>(() => filed.value.some(heard));
 // Whether the message stands its link cards under its words.
-const carded = computed<boolean>(() => props.item.run === null && props.item.pending === null && links.value.length > 0);
+const carded = computed<boolean>(() => props.item.pending === null && links.value.length > 0);
 const playerLast = computed<boolean>(() => {
   const last = filed.value.at(-1);
 
-  return props.item.run === null && last !== undefined && heard(last) && reactions.value.length === 0;
+  return last !== undefined && heard(last) && reactions.value.length === 0;
 });
 
 // The times a row shows, read once per message rather than on every redraw: choosing redraws every
@@ -686,14 +667,8 @@ const letters = computed<string>(() => {
 
 const { t } = useI18n();
 
-// What the listening row says, and the name the line wears.
-const listening = computed(() => props.item.run?.listening ?? null);
-const listeningName = computed(() => speakerName(t, otherAnswererOf(props.item.run?.speaker)));
-
-// The bubble's ground and corners, and whether it carries the tail. The listening row stands its
-// lines on no ground and with no tail.
-const bubbleClass = computed<string>(() => (message.value ? bubbleLook(props.item.look, props.place) : ""));
-const tailed = computed<boolean>(() => message.value && props.item.look.variant === "soft" && props.place.last);
+const bubbleClass = computed<string>(() => bubbleLook(props.item.look, props.place));
+const tailed = computed<boolean>(() => props.item.look.variant === "soft" && props.place.last);
 
 const attachments = computed<MessageAttachment[]>(() => props.item.attachments ?? []);
 
@@ -733,7 +708,7 @@ const named = computed<boolean>(() => props.place.first && props.item.look.side 
 
 // What stands at the bubble's head, over a picture or the words: the name, the quote, and where a forwarded message
 // came from.
-const head = computed<boolean>(() => named.value || heardAs.value !== "" || headQuote.value !== null || (props.item.run === null && props.item.forwarded !== undefined));
+const head = computed<boolean>(() => named.value || heardAs.value !== "" || headQuote.value !== null || props.item.forwarded !== undefined);
 
 // Where the choosing mark's cell starts and the type its one line is measured in: the row's first
 // line (docs/web.md, the section on choosing and copying). A system line starts the row; a bubble's first line starts
@@ -775,7 +750,6 @@ const pictured = computed<boolean>(
 const overPicture = computed<boolean>(
   () =>
     pictured.value &&
-    props.item.run === null &&
     !worded.value &&
     filed.value.length === 0 &&
     links.value.length === 0 &&
@@ -812,7 +786,7 @@ const bodyLook = computed<string>(() => {
 // sent bubble's flight copies it at its fitted width and again whenever the room round it or what it
 // holds changes size.
 const bubble = useTemplateRef<HTMLElement>("bubble");
-const fitted = computed<boolean>(() => message.value && !pictured.value && wordsOnly.value);
+const fitted = computed<boolean>(() => !pictured.value && wordsOnly.value);
 let fitting: ReturnType<typeof keepFitted> | null = null;
 
 onMounted(() => {
@@ -934,9 +908,8 @@ const MENU_INSET_PX = 16;
 // A message on its way is not one of the room's own yet — there is nothing to copy and
 // nothing to choose — and while choosing, the tap on a row is the choosing itself. A row the reader
 // asked to quote is mid-flow the same way: its words take the browser's own hold to be chosen, and a
-// menu that hold raised would only cover the box the chosen words open. The listening row holds no
-// message at all, so it offers nothing either.
-const menuOff = computed<boolean>(() => !message.value || props.selecting || props.quoting || props.item.pending !== null);
+// menu that hold raised would only cover the box the chosen words open.
+const menuOff = computed<boolean>(() => props.selecting || props.quoting || props.item.pending !== null);
 
 // A menu holds the keyboard while it is open and gives it back to the row it was opened on as it
 // closes, which is right for everything it offers but reply: that one hands the keyboard to the box
@@ -978,7 +951,7 @@ const readQuotes = computed(() => quoteGroups(quoted.value?.quotes ?? []));
 // The quote a message answers: the whole message where it is answered. Its own passages already name a source that
 // reply stands, so that reply is not repeated over them.
 const headQuote = computed<Quote | null>(() => {
-  const quote = props.item.run === null ? props.item.quote : null;
+  const quote = props.item.quote;
 
   return quote === null || readQuotes.value.some((group) => group.messageId === quote.messageId) ? null : quote;
 });
@@ -1124,7 +1097,7 @@ function onEnter(event: KeyboardEvent): void {
   event.preventDefault();
 
   if (props.selecting) {
-    if (message.value && props.item.pending === null) {
+    if (props.item.pending === null) {
       emit("pick", props.item.key, event.shiftKey);
     }
 
@@ -1162,7 +1135,7 @@ function onClick(event: MouseEvent): void {
   }
 
   if (props.selecting) {
-    if (message.value && props.item.pending === null) {
+    if (props.item.pending === null) {
       emit("pick", props.item.key, event.shiftKey);
     }
 

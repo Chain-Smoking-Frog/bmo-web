@@ -472,7 +472,6 @@ room:
     situation_loading: 正在加载情况笔记…
     situation_none: 无情况笔记
     background_output_loading: "正在加载输出…"
-    chat_enabled: 已启用聊天
     checking: 正在确认是否已发送
     earlier_loading: 正在加载更早的对话…
     find_count: "{at}/{n}"

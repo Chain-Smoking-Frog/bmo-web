@@ -5,7 +5,7 @@ import { DEPLOYED_CHAT_AGENT } from "../../support/chat-agent";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
-import { brainActions, listeningLines, outcomeLine, subjectOf, runActions, speakerName, roundSaid, windowClockLines } from "../../../apps/web/app/domain/working";
+import { brainActions, outcomeLine, subjectOf, runActions, speakerName, roundSaid, windowClockLines } from "../../../apps/web/app/domain/working";
 
 import type { AgentLogLine, AgentSummary, RunAction, RunProgress, SaidLine } from "../../../apps/web/shared/types";
 
@@ -34,15 +34,7 @@ beforeEach(() =>
 
 
 describe("what the room says the answering agent is doing", () => {
-  test("listening reads by its own keys, under the name the round's line wears", () => {
-    expect(listeningLines(wording, "Bob")).toEqual({
-      enabled: wording("room.status.chat_enabled"),
-      state: wording("room.status.agent_listening", { subject: subjectOf(wording, "Bob") })
-    });
-    expect(listeningLines(wording, "Bob").state).toContain("Bob");
-  });
-
-  // The top bar says the same window's time left while it is open: that the chat agent listens, and the time
+  // The top bar says the window's time left while it is open: that the chat agent listens, and the time
   // left as a timer reads it, never below nought.
   test("the top bar's clock says who listens and how long is left", () => {
     expect(windowClockLines(wording, "Bob", 161)).toEqual({

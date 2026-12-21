@@ -118,9 +118,8 @@
                   <span class="max-w-48 truncate text-sm">{{ pinnedLine }}</span>
                 </UButton>
               </UTooltip>
-              <!-- How long the chat agent's window here has left, for as long as it is open, whether a
-                   round runs or the listening row stands (docs/web.md, 「The window's time left stands in
-                   the top bar」). -->
+              <!-- How long the chat agent's window here has left, for as long as it is open
+                   (docs/web.md, 「The window's time left stands in the top bar」). -->
               <RoomWindowClock v-if="listeningWindow !== null" :closes-at="listeningWindow.closesAt" />
               <RoomInfoSheet
                 v-model:open="infoOpen"
@@ -271,9 +270,7 @@
           :class="{ invisible: !opened }"
           :ui="{ root: 'px-0 gap-0' }"
         >
-          <!-- Each day, as its senders' runs. The chat agent's listening row stands at the foot of
-               its run, drawn by the very component the messages are drawn by. It rises in as any row
-               arriving at the end does. -->
+          <!-- Each day, as its senders' runs. -->
           <template v-for="entry in dayRuns" :key="entry.key">
             <!-- The date mark holds to the top under the top bar: the conversation's own top padding
                  is the bar's room, which what holds to the top already keeps clear of, and it steps
@@ -581,7 +578,6 @@ import {
   ownSpeaker,
   pendingItems,
   runFeedKey,
-  runItem,
   runPlace,
   senderRuns,
   roundAnswer,
@@ -594,7 +590,7 @@ import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/tim
 import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, usePresence, useTyping, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
 import { outcomeLine, roundSaid } from "~/domain/working";
-import { groupRoom, listeningRuns, useRoomWindow } from "~/domain/room-window";
+import { groupRoom, useRoomWindow } from "~/domain/room-window";
 import { clearFound, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
 
@@ -1064,7 +1060,7 @@ async function showInMessage(messageId: ExactMessageId): Promise<void> {
 
 
 // Whether this room is a group, where the chat agent listens through its window and passes rounds over without
-// a word (docs/web.md, 「The listening row」). The owner's chat is this app's own answer, or the bot's
+// a word (docs/web.md, 「The window's time left stands in the top bar」). The owner's chat is this app's own answer, or the bot's
 // for a reader this app does not answer it for.
 const group = computed<boolean>(() => groupRoom(chatId, owner.value.chatId ?? control.value?.ownerChatId ?? null));
 const listeningWindow = useRoomWindow(chatId, () => group.value);
@@ -1390,7 +1386,7 @@ const botFace = computed(() => botAvatar(roomFeed.messages.value, avatars.value)
 const typingHeld = useTyping();
 const agentTypists = computed(() => answererTypists(typingAnswerers(typingHeld.value.get(chatId)), roomFeed.messages.value, avatars.value, t));
 
-// The name and face the listening row wears: the default answerer's are the ones its answer will wear
+// The name and face a round's block wears: the default answerer's are the ones its answer will wear
 // in this room; any other supervisor's are its own, the label the agents table gives it and the face its
 // answers wear, whatever number its words stand under here.
 function runShown(run: RunState): { speaker: Speaker; avatar: AvatarProps } {
@@ -1400,17 +1396,6 @@ function runShown(run: RunState): { speaker: Speaker; avatar: AvatarProps } {
     ? { speaker: botSpeaker(roomFeed.messages.value), avatar: botFace.value }
     : { speaker: { id: other.id, name: agentLabel(t, other.name) }, avatar: agentAvatar(avatars.value, other.name) };
 }
-
-// The chat agent's listening row, while its window in a group room is open and it runs no round. A
-// row is built the way every other row is and handed to the same component; the default answerer's
-// wears the name and picture its answer will wear in this room.
-const turnRows = computed<FeedItem[]>(() =>
-  listeningRuns(runs.value, listeningWindow.value).map((run) => {
-    const shown = runShown(run);
-
-    return runItem(run, shown.speaker, shown.avatar);
-  })
-);
 
 // The key each message the owner sent stands under for its whole life: the key of the line that stood for it while
 // it went, taken the moment the message takes that line's place and kept after the line is let go, so the message is
@@ -1491,10 +1476,9 @@ watch(
 );
 
 // The days as the feed stands them, each as its senders' runs (docs/web.md, 「One sender's run is one
-// block」). The chat agent's listening row stands at the foot, in the last day's run. A feed standing
-// back in the room stands none of them.
+// block」).
 const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(() =>
-  atFoot(t, days.value, roomFeed.newer.value ? [] : turnRows.value).map((day) => ({ key: day.key, day, runs: senderRuns(day.items, `day:${day.key}`) }))
+  days.value.map((day) => ({ key: day.key, day, runs: senderRuns(day.items, `day:${day.key}`) }))
 );
 
 // What each round at work says of itself while it works, one block to a round, standing at the conversation's
@@ -1565,7 +1549,7 @@ watch(
 
     // A message arriving while the reader stands away is counted on the way down.
     if (awayFromEnd.value) {
-      unseen.value += rising.filter((key) => rows.get(key)?.run === null).length;
+      unseen.value += rising.filter((key) => rows.has(key)).length;
     }
 
     // A row rises once, as it first stands.
@@ -1589,7 +1573,7 @@ function openArrivedRequest(arrived: readonly FeedItem[]): void {
   }
 
   for (const row of arrived) {
-    const request = row.run === null && row.pending === null ? secretRequestsOf(row.text, row.formats, consoleBases.value)[0] : undefined;
+    const request = row.pending === null ? secretRequestsOf(row.text, row.formats, consoleBases.value)[0] : undefined;
 
     if (request !== undefined && firstOpening(`${chatId}:${row.messageId}`)) {
       requestSecret(request, chatId, row.sentAt);

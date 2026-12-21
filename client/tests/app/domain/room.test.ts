@@ -28,7 +28,6 @@ import {
   roundEnds,
   rowWidth,
   RUN_JOIN_SECONDS,
-  runItem,
   runPlace,
   answererTypists,
   sendMark,
@@ -45,7 +44,6 @@ import {
 } from "../../../apps/web/app/domain/room";
 import { typingWords } from "../../../apps/web/app/domain/presence";
 import { outboxOf, withChecking, withFailed, withSent } from "../../../apps/web/app/domain/outbox";
-import { listeningRuns } from "../../../apps/web/app/domain/room-window";
 
 import type { ArchivedMessage, Judgement } from "../../../apps/web/shared/types";
 import type { TypingEntry } from "../../../apps/web/app/domain/presence";
@@ -1252,61 +1250,19 @@ describe("what one piece of news is worth reading", () => {
   });
 });
 
-// The row the chat agent stands in while it only listens in a group room's open window.
-describe("the row a listening turn stands in", () => {
-  const listening = listeningRuns([], { since: 1_788_490_000, closesAt: 1_788_490_180 })[0]!;
-  const face = { alt: "agent-a" };
-
-  test("wears what the chat agent's own answer in this room wears, on the side it will stand on", () => {
-    const row = runItem(listening, { id: 10000001, name: "agent-a" }, face);
-
-    expect(row.look).toEqual({ role: "assistant", side: "left", variant: "soft", avatar: face, markdown: true });
-    expect(row.senderName).toBe("agent-a");
-    expect(row.senderId).toBe(10000001);
-    expect(row.sentAt).toBe(listening.startedAt);
-  });
-
-  test("and the chat agent's answer stands in the same look", () => {
-    const other = { ...archived(42, KO.line_769, KO.line_769_2), senderId: 9_000_000_000_000, agent: true };
-    const [answered] = buildDays(wording, [other], new Map(), imageUrl, new Map()).flatMap((day) => day.items);
-    const waiting = runItem(listening, { id: other.senderId, name: other.senderName }, answered!.look.avatar!);
-
-    expect(answered?.look).toEqual(waiting.look);
-  });
-
-  test("carries the listening turn and nothing a message carries", () => {
-    const row = runItem(listening, { id: null, name: "agent-a" }, face);
-
-    expect(row.run).toBe(listening);
-    expect(row.run?.listening).toBe(true);
-    expect(row.key).toBe("run:bmo");
-    expect(row.text).toBe("");
-    expect(row.parts).toEqual([]);
-    expect(row.judgements).toEqual([]);
-    expect(row.spend).toBeNull();
-    expect(row.actions).toBeNull();
-    expect(row.pending).toBeNull();
-  });
-
-  test("stands at the foot in the day it is dated", () => {
+// A line on its way stands at the feed's foot (docs/web.md, 「The line's day」).
+describe("the rows standing at the feed's foot", () => {
+  test("stand in their own day, or the last day where that is later", () => {
     const days = buildDays(wording, [archived(1, "hello")], new Map(), imageUrl, avatars, [], [owner]);
     const said = days[0]!.items[0]!.sentAt;
-    const today = runItem(listening, { id: 87, name: "agent-a" }, face);
-    const earlier = runItem({ ...listening, startedAt: said - 86_400 }, { id: 87, name: "agent-a" }, face);
+    const today = pendingItems(outboxOf("today", [], said), speaker, avatars)[0]!;
+    const earlier = pendingItems(outboxOf("earlier", [], said - 86_400), speaker, avatars)[0]!;
+    const later = pendingItems(outboxOf("later", [], said + 86_400), speaker, avatars)[0]!;
 
-    const opened = atFoot(wording, days, [today]);
-    expect(opened.map((day) => day.items.map((row) => row.key))).toEqual([["m1"], [today.key]]);
-
-    expect(atFoot(wording, days, [earlier, today]).map((day) => day.items.map((row) => row.key))).toEqual([["m1", earlier.key], [today.key]]);
+    expect(atFoot(wording, days, [later]).map((day) => day.items.map((row) => row.key))).toEqual([["m1"], [later.key]]);
+    expect(atFoot(wording, days, [earlier, today]).map((day) => day.items.map((row) => row.key))).toEqual([["m1", earlier.key, today.key]]);
     expect(atFoot(wording, [], [today]).map((day) => day.items)).toEqual([[today]]);
     expect(days[0]?.items).toHaveLength(1);
-  });
-
-  test("every row the archive holds says it is not one", () => {
-    const [first] = buildDays(wording, [archived(1, KO.line_805)], new Map(), imageUrl, avatars, [], [owner]);
-
-    expect(first?.items[0]?.run).toBeNull();
-    expect(pendingItems(outboxOf(KO.line_808, [], 1_788_000_100), speaker, avatars)[0]?.run).toBeNull();
   });
 });
 
