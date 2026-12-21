@@ -1,6 +1,6 @@
 import { sharedWith } from "#shared/app-catalogue";
 
-import type { Catalogue, CatalogueApp, CatalogueExtension, CatalogueKind, CatalogueLesson, ShareScope } from "#shared/app-catalogue";
+import type { Catalogue, CatalogueApp, CatalogueExtension, CatalogueKind, CatalogueLesson, CataloguePreview, RegistryVerdictState, ShareScope } from "#shared/app-catalogue";
 import type { Translate } from "#shared/wording";
 
 // The app catalogue screen's reading of what it shows (docs/web.md, 「App catalogue」): the line under an app's name,
@@ -201,6 +201,34 @@ export function injectionLines(t: Translate, list: readonly Injection[], lessons
   ]);
 }
 
+/** What a preview shows of an item not yet kept, wherever it was read from. */
+export type PreviewedItem = Pick<CataloguePreview, "kind" | "name" | "title" | "description" | "readme" | "permissions" | "memories" | "extension">;
+
+/** A previewed item's text for a reader of a locale: the one string, that locale's, else the first. */
+export function previewText(said: string | Record<string, string>, locale: string): string {
+  return typeof said === "string" ? said : (said[locale] ?? Object.values(said)[0] ?? "");
+}
+
+/** What a previewed item injects, its description read in the reader's locale. */
+export function previewInjections(preview: PreviewedItem, locale: string): Injection[] {
+  return injections({ ...preview, description: previewText(preview.description, locale) });
+}
+
+/** The pack's word and the colour of each verdict a registry's scan gives. */
+export const VERDICT_WORDS: Readonly<Record<RegistryVerdictState, string>> = {
+  clean: "app_catalogue.label.verdict_clean",
+  suspicious: "app_catalogue.label.verdict_suspicious",
+  malicious: "app_catalogue.label.verdict_malicious",
+  unscanned: "app_catalogue.label.verdict_unscanned"
+};
+
+export const VERDICT_COLOURS: Readonly<Record<RegistryVerdictState, "success" | "warning" | "error" | "neutral">> = {
+  clean: "success",
+  suspicious: "warning",
+  malicious: "error",
+  unscanned: "neutral"
+};
+
 /** The icon each kind is marked by, wherever an item of it stands. */
 export const KIND_ICONS: Readonly<Record<CatalogueKind, string>> = {
   app: "i-material-symbols-widgets-outline",
@@ -318,9 +346,9 @@ export function stateMarks(t: Translate, app: CatalogueApp, locale: string): Sta
   if (app.approval.required && !app.approval.approved) {
     marks.push({ key: "approval", label: t("app_catalogue.label.awaiting_approval"), icon: "i-material-symbols-hourglass-outline", tone: "text-warning" });
   }
-  // A newer version in the catalogue and a repository that has moved past the pinned commit are the one state a
-  // reader acts on, so they stand as one mark.
-  if (app.updateWaiting || app.origin?.waiting === true) {
+  // A newer version in the catalogue, a repository that has moved past the pinned commit and a registry that has a
+  // newer version are the one state a reader acts on, so they stand as one mark.
+  if (app.updateWaiting || app.origin?.waiting === true || app.registryOrigin?.waiting === true) {
     marks.push({ key: "update", label: t("app_catalogue.label.update_waiting"), icon: "i-material-symbols-upgrade", tone: "text-primary" });
   }
   if (app.builtIn) {

@@ -11228,6 +11228,17 @@ so a reader sees and does what their own account may alone, and the agency's wor
   moved past the commit it was pinned to; its 업데이트 reads the repository again and shares what stands there now as a
   new version aimed at the installer alone, so nothing of a person's copy ever moves by itself (the agency's
   `docs/person-nodes.md`, 「Installing from a repository」).
+- **레지스트리에서 설치 stands beside 저장소에서 설치,** in the store and in the attachment dialog, and opens a dialog of
+  the outside skill registries attached for the reader, saying so where none is. A registry's skills are listed most
+  downloaded first, or by the words searched, each with its publisher, version, summary and its page at the registry;
+  더 보기 reads the next page of the unsearched list. A skill chosen is read with nothing kept and shown as a
+  repository's is, with the registry, the version, the first twelve digits of the source hash and the registry's
+  verdict as a chip; one marked 악성 offers no install. 설치 asks first, saying our review runs before the install,
+  then sends back the publisher, version and source hash that were shown; the dialog holds its cancel and says 검토 중
+  until the answer comes, which the console's server waits for past its usual five minutes. The installed item's
+  details name the registry, the pinned version and hash and the verdict, and say the newer version where the registry
+  has one (`GET /api/account/app-catalogue/registries`, then `.../<registry>/search`, `preview` and `install`; the
+  agency's `docs/person-nodes.md`, 「Installing from a registry」).
 - **The platform's own services stand in the list as 빌트인,** read from the records the tool host keeps beside the
   company's shelf (the agency's `docs/person-nodes.md`, 「Built-in extensions」): each with its own mark and kind, its
   게시자 (the platform's own word where its manifest names none), the service behind it in the line under its title, no

@@ -5175,11 +5175,22 @@ app_catalogue:
     pinned: 固定的版本
     versions: 版本历史
     version_now: 使用中
+    registry: "注册表"
+    source_hash: "哈希"
+    verdict: "注册表检查"
+    verdict_clean: "无异常"
+    verdict_suspicious: "可疑"
+    verdict_malicious: "恶意"
+    verdict_unscanned: "未检查"
+    registries_none: "没有已连接的注册表"
+    hits_none: "未找到技能"
+    registry_update: "注册表有新版本 {version}"
   aria:
     tabs: "扩展标签页"
   placeholder:
     search: 查找应用
     github_url: "github.com/用户/仓库 或 用户/仓库{'@'}版本"
+    registry_search: "查找技能"
   action:
     install: 安装
     update: 更新
@@ -5197,6 +5208,11 @@ app_catalogue:
     install_github: 安装
     turn_on: 启用
     turn_off: 禁用
+    from_registry: "从注册表安装"
+    search: "搜索"
+    more: "显示更多"
+    back_to_list: "列表"
+    registry_page: "在注册表中查看"
   title:
     details: "扩展"
     install: 要安装此应用吗？
@@ -5222,6 +5238,7 @@ app_catalogue:
     update_pack: 要更新此记忆包吗？
     turn_off: 要禁用此扩展吗？
     turn_on: 要启用此扩展吗？
+    install_from_registry: "从注册表安装"
   message:
     inject_personas_what: "决定智能体性格和语气的文字。"
     inject_personas: "作为人设的一行进入此账号智能体的大脑。\n删除或关闭后移除。"
@@ -5256,8 +5273,10 @@ app_catalogue:
     turn_off_effect: 此服务提供的工具将从此账户的智能体处隐藏，界面也会关闭。您可以重新启用。
     turn_on_effect: 此扩展将在此账户重新启用。
     missing_targets: 请至少选择一个共享对象。
+    install_registry_effect: "通过审查后，仅安装到此账户并固定在此版本。审查可能需要几分钟。"
   status:
     loading: 正在加载应用商店…
+    registry_loading: "正在加载注册表…"
   error:
     read_failed: 无法加载应用商店。
     github_failed: 无法读取仓库。
@@ -5281,6 +5300,12 @@ app_catalogue:
     forbidden: 你无权执行此操作。
     no_user: 没有用户账户，无法使用应用商店。
     translator_unavailable: 没有翻译器,未能补全其他语言。
+    registry_failed: "无法读取注册表。"
+    registry_refused: "未通过文件校验或审查。请重新读取。"
+    registry_detached: "组织设置不允许使用此注册表。"
+    registry_gate: "安装被拒绝：未通过检查，或您没有安装权限。"
+    registry_missing: "注册表中找不到。"
+    registry_busy: "对注册表的请求过多。请稍后重试。"
 
 personal_apps:
   label:

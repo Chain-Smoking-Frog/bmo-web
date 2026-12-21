@@ -199,6 +199,10 @@
   kept → 저장소 읽기, what it files under → 종류, how many hold it → {count}명 설치, its own mark beside its name → its
   icon, shown without a name of its own; a repository that has moved past the pinned commit → 업데이트 있음, the same word
   a newer shared version earns.
+- an outside skill registry the 스토어 installs from → 레지스트리 (설치 door and dialog → 레지스트리에서 설치), its list's
+  next page → 더 보기, back to it → 목록; what its own scan says of a version → 레지스트리 검사: 이상 없음, 주의, 악성,
+  검사 안 됨; the source hash shown → 해시; our reviewer's pass before an install stays 검토. Never 저장소 for it, which is
+  a repository.
 - the language the console speaks to an account → 언어: 언어, 화면과 알림에 쓰는 언어, 언어를 저장하지 못했습니다, 없는 언어입니다.
   Never 말 for it.
 - a person's skills kept at home → 내 스킬 (its settings section), 스킬 없음, 새 스킬, 스킬 편집; its parts → 이름, 설명 (what

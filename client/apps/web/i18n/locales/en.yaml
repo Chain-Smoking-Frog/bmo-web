@@ -5155,11 +5155,22 @@ app_catalogue:
     pinned: Pinned version
     versions: Version history
     version_now: In use
+    registry: "Registry"
+    source_hash: "Hash"
+    verdict: "Registry scan"
+    verdict_clean: "Clean"
+    verdict_suspicious: "Suspicious"
+    verdict_malicious: "Malicious"
+    verdict_unscanned: "Not scanned"
+    registries_none: "No registry attached"
+    hits_none: "No skills found"
+    registry_update: "The registry has version {version}"
   aria:
     tabs: "Extension tabs"
   placeholder:
     search: Find an app
     github_url: "github.com/owner/repo or owner/repo{'@'}ref"
+    registry_search: "Find skills"
   action:
     install: Install
     update: Update
@@ -5177,6 +5188,11 @@ app_catalogue:
     install_github: Install
     turn_on: Turn on
     turn_off: Turn off
+    from_registry: "Install from a registry"
+    search: "Search"
+    more: "Show more"
+    back_to_list: "List"
+    registry_page: "View on the registry"
   title:
     details: "Extension"
     install: Install the app?
@@ -5202,6 +5218,7 @@ app_catalogue:
     update_pack: Update this memory pack?
     turn_off: Turn this extension off?
     turn_on: Turn this extension on?
+    install_from_registry: "Install from a registry"
   message:
     inject_personas_what: "A text that sets an agent's character and tone."
     inject_personas: "It stands as one line of the persona in your agents' brains.\nIt goes when deleted or turned off."
@@ -5236,8 +5253,10 @@ app_catalogue:
     turn_off_effect: The service's tools are withheld from this account's agents and its screen is closed. It can be turned on again.
     turn_on_effect: The extension stands for this account again.
     missing_targets: Choose whom to share it with.
+    install_registry_effect: "The skill is installed for this account alone and pinned to this version once it passes our review. The review can take a few minutes."
   status:
     loading: Loading the store…
+    registry_loading: "Loading the registry…"
   error:
     read_failed: The store could not be loaded.
     github_failed: The repository could not be read.
@@ -5261,6 +5280,12 @@ app_catalogue:
     forbidden: You may not do this.
     no_user: There is no user account, so the store can't be used.
     translator_unavailable: There is no translator, so the other languages could not be filled.
+    registry_failed: "The registry could not be read."
+    registry_refused: "The skill did not pass the file check or the review. Read it again."
+    registry_detached: "Your organisation's settings do not allow this registry."
+    registry_gate: "The install was refused: the skill did not pass the check, or you may not install it."
+    registry_missing: "It was not found in the registry."
+    registry_busy: "The registry has had too many requests. Try again shortly."
 
 personal_apps:
   label:

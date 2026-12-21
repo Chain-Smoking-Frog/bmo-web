@@ -1,4 +1,4 @@
-import { CATALOGUE_KINDS, catalogueCompany, catalogueId, linkUnit } from "#shared/app-catalogue";
+import { CATALOGUE_KINDS, REGISTRY_VERDICTS, catalogueCompany, catalogueId, linkUnit } from "#shared/app-catalogue";
 import { wording } from "#shared/wording";
 
 import { companyMembers, homeUnit, listUnits, listUsers, unitView } from "./account-service";
@@ -20,6 +20,12 @@ import type {
   CatalogueOrigin,
   CataloguePreview,
   CataloguePromotion,
+  CatalogueRegistry,
+  CatalogueRegistryHit,
+  CatalogueRegistryHits,
+  CatalogueRegistryOrigin,
+  CatalogueRegistryPreview,
+  RegistryVerdictState,
   CatalogueServer,
   CatalogueSource,
   CatalogueTarget,
@@ -53,6 +59,24 @@ const CALL: AgencyCall = {
     forbidden: "app_catalogue.error.forbidden"
   },
   passStatus: [403, 404, 409, 422, 502]
+};
+
+// A registry's refusals say what a repository's do not: a page read too often, a skill its gates turn away.
+const REGISTRY_CALL: AgencyCall = {
+  ...CALL,
+  codes: {
+    ...CALL.codes,
+    "bad-request": "app_catalogue.error.registry_refused",
+    forbidden: "app_catalogue.error.registry_detached",
+    "not-found": "app_catalogue.error.registry_missing",
+    "rate-limited": "app_catalogue.error.registry_busy"
+  }
+};
+
+// An install waits out the review, and its refusal as forbidden is the gate's own.
+const REGISTRY_INSTALL_CALL: AgencyCall = {
+  ...REGISTRY_CALL,
+  codes: { ...REGISTRY_CALL.codes, forbidden: "app_catalogue.error.registry_gate" }
 };
 
 // The account a login's catalogue is read for: its user's id; a login with no user holds none.
@@ -199,6 +223,37 @@ function originOf(value: unknown): CatalogueOrigin | null {
   };
 }
 
+// A verdict the console does not know reads as unscanned, never as clean.
+function verdictState(value: unknown): RegistryVerdictState {
+  return (REGISTRY_VERDICTS as readonly unknown[]).includes(value) ? (value as RegistryVerdictState) : "unscanned";
+}
+
+// Where an item was installed from a registry, as the agency answers it; null for any other item.
+function registryOriginOf(value: unknown): CatalogueRegistryOrigin | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+
+  const raw = value as Record<string, unknown>;
+  const registry = word(raw.registry);
+
+  if (registry === null) return null;
+
+  const version = word(raw.version);
+  const sourceHash = word(raw.sourceHash);
+
+  if (version === null || sourceHash === null) throw new Error(`the agency answered no pin for an origin of ${registry}`);
+
+  return {
+    registry,
+    publisher: word(raw.publisher) ?? "",
+    slug: word(raw.slug) ?? "",
+    version,
+    sourceHash,
+    verdict: verdictState(raw.verdict),
+    upstream: word(raw.upstream),
+    waiting: raw.waiting === true
+  };
+}
+
 /** A shared item as the agency answers it, read with what a record written before the catalogue held kinds,
  * languages and memory packs lacks: an app, its maker's text alone, nothing the reader may translate, no server and
  * no lessons. */
@@ -220,6 +275,7 @@ export function catalogueAppOf(value: CatalogueApp): CatalogueApp {
     builtIn: raw.builtIn === true,
     on: typeof raw.on === "boolean" ? raw.on : null,
     origin: originOf(raw.origin),
+    registryOrigin: registryOriginOf(raw.registryOrigin),
     memories: lessonsOf(raw.memories),
     versions: (Array.isArray(raw.versions) ? raw.versions : []).map((one) => ({ ...one, memories: lessonsOf((one as Partial<CatalogueVersion>).memories) })),
     may: { ...value.may, translate: may.translate === true, text: may.text === true, turnOnOwn: may.turnOnOwn === true }
@@ -357,6 +413,69 @@ export async function installGithub(signed: SignedIn, url: string, language: str
   );
 
   return catalogueAppOf(read);
+}
+
+// A registry's path under the reader's catalogue, with the company an administrator acts in.
+async function registryPath(signed: SignedIn, rest: string, asked: unknown, ...query: string[]): Promise<string> {
+  return withQuery(`/catalogue/${accountOf(signed)}/registries${rest}`, ...query, await companyQuery(signed, asked));
+}
+
+/** The registry a route's path names, refused where it is no registry's id. */
+export function registryParam(id: string | undefined): string {
+  if (id === undefined || !/^[a-z0-9_-]+$/.test(id)) throw fail(404, wording("app_catalogue.error.registry_missing"));
+
+  return id;
+}
+
+/** The outside registries attached to the store for the reader (agency's `docs/api.md`, 「catalogue」). */
+export async function listRegistries(signed: SignedIn, asked?: unknown): Promise<CatalogueRegistry[]> {
+  const read = await agencyRoute<{ items?: CatalogueRegistry[] }>("GET", await registryPath(signed, "", asked), undefined, REGISTRY_CALL);
+
+  return read.items ?? [];
+}
+
+/** A registry's skills for a search, or its most downloaded ones for none. */
+export async function searchRegistry(signed: SignedIn, registry: string, q: string, cursor: string | null, asked?: unknown): Promise<CatalogueRegistryHits> {
+  const query = new URLSearchParams({ q, ...(cursor === null ? {} : { cursor }) }).toString();
+  const path = await registryPath(signed, `/${registry}/search`, asked, query);
+  const read = await agencyRoute<{ items?: CatalogueRegistryHit[]; nextCursor?: string | null }>("GET", path, undefined, REGISTRY_CALL);
+
+  return { items: (read.items ?? []).map((hit) => ({ ...hit, version: word(hit.version) })), nextCursor: word(read.nextCursor) };
+}
+
+/** A registry's skill read and shown with nothing kept, the newest version where none is named. */
+export async function previewRegistry(
+  signed: SignedIn,
+  registry: string,
+  pick: { publisher: string; slug: string },
+  asked?: unknown
+): Promise<CatalogueRegistryPreview> {
+  const path = await registryPath(signed, `/${registry}/preview`, asked);
+  const read = await agencyRoute<CatalogueRegistryPreview>("POST", path, pick, REGISTRY_CALL);
+
+  return {
+    ...read,
+    readme: typeof read.readme === "string" ? read.readme : null,
+    verdict: { ...read.verdict, state: verdictState(read.verdict.state) },
+    memories: lessonsOf(read.memories),
+    extension: extensionOf(read.extension),
+    permissions: {
+      network: Array.isArray(read.permissions?.network) ? read.permissions.network : [],
+      secrets: Array.isArray(read.permissions?.secrets) ? read.permissions.secrets : []
+    }
+  };
+}
+
+/** A registry's skill installed at the version and source hash its reader was shown, once it passes the gates. */
+export async function installRegistry(
+  signed: SignedIn,
+  registry: string,
+  pick: { publisher: string; slug: string; version: string; sourceHash: string; language?: string },
+  asked?: unknown
+): Promise<CatalogueApp> {
+  const path = await registryPath(signed, `/${registry}/install`, asked);
+
+  return catalogueAppOf(await agencyRoute<CatalogueApp>("POST", path, pick, { ...REGISTRY_INSTALL_CALL, long: true }));
 }
 
 /** A built-in extension switched off or on for the reader, or for a unit they head. */

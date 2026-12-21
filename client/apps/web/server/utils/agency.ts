@@ -149,22 +149,29 @@ export async function agencyRoute<T>(method: "GET" | "POST" | "PUT" | "PATCH" | 
   if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
 
   const owner = madeFor === undefined ? {} : await ownerOf(madeFor);
+  const { long = false, ...answering } = call;
   const asked = roadFetch(`${unit.address}${path}`, {
     method,
     headers: { ...unitHeaders(unit), ...owner, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
-    body: body === undefined ? undefined : JSON.stringify(body)
+    body: body === undefined ? undefined : JSON.stringify(body),
+    // Bun's fetch gives up after five minutes unless told not to.
+    ...(long ? { timeout: false } : {})
   }).then(async (response) => {
     const parsed: unknown = await response.json().catch(() => undefined);
 
     return response.ok ? { data: parsed as T, response } : { error: (parsed ?? {}) as { code?: string; error?: string; field?: string }, response };
   });
 
-  return await agencyCall<T, { code?: string; error?: string; field?: string }>(asked, call);
+  return await agencyCall<T, { code?: string; error?: string; field?: string }>(asked, answering);
 }
 
 /** How one agency call is answered: a unit call's options, and the pack's key for the sentence a refused field takes
  * where the call has one of its own. */
-export type AgencyCall = UnitAnswerCall & { fields?: Readonly<Record<string, string>> };
+export type AgencyCall = UnitAnswerCall & {
+  fields?: Readonly<Record<string, string>>;
+  // A call whose answer may take longer than five minutes.
+  long?: boolean;
+};
 
 /** One call on the agency, its refusals said in the pack's words — a call's own codes before the agency's common
  * ones — and a refused field said under that field. */

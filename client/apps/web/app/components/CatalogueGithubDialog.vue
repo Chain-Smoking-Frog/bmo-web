@@ -31,38 +31,16 @@
 
       <FailedRead v-if="failure !== '' && preview === null" :message="failure" :reading="false" @retry="void read()" />
 
-      <div v-if="preview !== null" class="flex flex-col gap-3" data-catalogue-github-preview>
-        <div class="flex min-w-0 items-center gap-3">
-          <CatalogueItemMark :app="marked" :label="$t(KIND_WORDS[preview.kind])" />
-          <span class="flex min-w-0 flex-col">
-            <span class="truncate text-sm font-medium text-highlighted">{{ previewTitle }}</span>
-            <span class="truncate text-sm text-muted">{{ previewLine }}</span>
-          </span>
-        </div>
-
-        <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-          <dt class="text-muted">{{ $t("app_catalogue.label.repository") }}</dt>
-          <dd class="min-w-0 truncate font-mono text-sm">{{ preview.repository }}@{{ preview.commit.slice(0, 12) }}</dd>
-          <dt class="text-muted">{{ $t("app_catalogue.label.files") }}</dt>
-          <dd class="tabular-nums">{{ preview.fileCount.toLocaleString() }}</dd>
-          <template v-if="preview.gitRef !== null">
-            <dt class="text-muted">{{ $t("app_catalogue.label.git_ref") }}</dt>
-            <dd class="font-mono text-sm">{{ preview.gitRef }}</dd>
-          </template>
-        </dl>
-
-        <SettingsGroup :title="$t('app_catalogue.label.permissions')">
-          <p class="py-3 text-sm text-muted" data-catalogue-github-permissions>{{ permissionsLine }}</p>
-        </SettingsGroup>
-
-        <!-- What it injects, shown before anything is kept: each point with what it is and what an install puts
-             there, the list the reader confirms against. -->
-        <SettingsGroup :title="$t('app_catalogue.label.injections')">
-          <CatalogueInjections :injections="injected" :kind="preview.kind" :memories="preview.memories" class="py-3" />
-        </SettingsGroup>
-
-        <MarkdownText v-if="preview.readme !== null" :text="preview.readme" kind="document" data-catalogue-github-readme />
-      </div>
+      <CataloguePreviewItem v-if="preview !== null" :preview="preview" data-catalogue-github-preview>
+        <dt class="text-muted">{{ $t("app_catalogue.label.repository") }}</dt>
+        <dd class="min-w-0 truncate font-mono text-sm">{{ preview.repository }}@{{ preview.commit.slice(0, 12) }}</dd>
+        <dt class="text-muted">{{ $t("app_catalogue.label.files") }}</dt>
+        <dd class="tabular-nums">{{ preview.fileCount.toLocaleString() }}</dd>
+        <template v-if="preview.gitRef !== null">
+          <dt class="text-muted">{{ $t("app_catalogue.label.git_ref") }}</dt>
+          <dd class="font-mono text-sm">{{ preview.gitRef }}</dd>
+        </template>
+      </CataloguePreviewItem>
 
       <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-catalogue-github-refusal>{{ refusal }}</p>
     </div>
@@ -83,7 +61,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { KIND_WORDS, injectionLines, injections } from "~/domain/app-catalogue";
+import { injectionLines, previewInjections, previewText } from "~/domain/app-catalogue";
 import { useConfirm } from "~/domain/confirm";
 
 import type { CatalogueApp, CataloguePreview } from "#shared/app-catalogue";
@@ -109,37 +87,6 @@ const busy = ref<"read" | "install" | null>(null);
 
 const trimmed = computed(() => url.value.trim());
 const dirty = computed(() => trimmed.value !== "" || preview.value !== null);
-
-// The item the mark reads: of a preview, only its kind and its manifest matter.
-const marked = computed(() => ({ kind: preview.value?.kind ?? "app", extension: preview.value?.extension ?? null }));
-
-const oneText = (said: string | Record<string, string> | undefined): string => {
-  if (typeof said === "string") return said;
-  if (said === undefined || said === null) return "";
-
-  return said[locale.value] ?? Object.values(said)[0] ?? "";
-};
-
-const previewTitle = computed(() => oneText(preview.value?.title) || preview.value?.name || "");
-const previewLine = computed(() => {
-  const one = preview.value;
-
-  if (one === null) return "";
-
-  return [t(KIND_WORDS[one.kind]), one.extension?.publisher ?? ""].filter((line) => line !== "").join(" · ");
-});
-
-const injected = computed(() => (preview.value === null ? [] : injections({ ...preview.value, description: oneText(preview.value.description) })));
-
-const permissionsLine = computed(() => {
-  const asked = preview.value?.permissions;
-
-  if (asked === undefined || asked === null) return t("app_catalogue.label.none");
-
-  const said = [...asked.network, ...asked.secrets];
-
-  return said.length === 0 ? t("app_catalogue.label.none") : said.join(", ");
-});
 
 async function read(): Promise<void> {
   if (trimmed.value === "") return;
@@ -169,11 +116,11 @@ async function install(): Promise<void> {
 
   if (one === null) return;
 
-  const lines = injectionLines(t, injected.value).join("\n");
+  const lines = injectionLines(t, previewInjections(one, locale.value)).join("\n");
 
   const agreed = await confirm({
     title: t("app_catalogue.title.install_github"),
-    item: previewTitle.value,
+    item: previewText(one.title, locale.value) || one.name,
     effect: `${t("app_catalogue.message.install_github_effect")}\n${lines}`,
     confirm: t("app_catalogue.action.install_github")
   });

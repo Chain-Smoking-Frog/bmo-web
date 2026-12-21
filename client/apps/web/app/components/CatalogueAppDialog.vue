@@ -88,7 +88,12 @@
           </SettingsGroup>
         </div>
 
-        <PropertyList :rows="properties" class="min-w-0" data-catalogue-properties />
+        <div class="flex min-w-0 flex-col gap-3">
+          <p v-if="props.app.registryOrigin?.waiting" class="break-words text-sm text-primary" data-catalogue-registry-update>
+            {{ $t("app_catalogue.label.registry_update", { version: props.app.registryOrigin.upstream ?? "" }) }}
+          </p>
+          <PropertyList :rows="properties" class="min-w-0" data-catalogue-properties />
+        </div>
       </div>
 
       <!-- What it injects into the platform, each point with what it is and what an install puts there. -->
@@ -154,7 +159,7 @@ import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { useConfirm } from "~/domain/confirm";
-import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, appLine, injectionLines, injections, personName, reviewShown, shownText, sourceBlock, sourceShown } from "~/domain/app-catalogue";
+import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, VERDICT_WORDS, appLine, injectionLines, injections, personName, reviewShown, shownText, sourceBlock, sourceShown } from "~/domain/app-catalogue";
 import { permissionText } from "~/domain/app-permissions";
 import { useAutoTranslate, useFollowedReading } from "~/domain/text-reading";
 
@@ -232,6 +237,7 @@ function targetWord(target: CatalogueTarget): string {
 const properties = computed(() => {
   const latest = props.app.versions.at(-1);
   const one = props.app.extension;
+  const from = props.app.registryOrigin;
 
   return [
     { label: t("app_catalogue.label.kind"), value: t(KIND_WORDS[props.app.kind]) },
@@ -243,7 +249,14 @@ const properties = computed(() => {
     ...(latest ? [{ label: t("app_catalogue.label.shared"), value: formatStamp(Math.floor(latest.sharedAt / 1000)) }] : []),
     ...(props.app.targets.length === 0 ? [] : [{ label: t("app_catalogue.label.targets"), value: props.app.targets.map(targetWord).join(", ") }]),
     ...(one?.repository ? [{ label: t("app_catalogue.label.repository"), value: one.repository, mono: true }] : []),
-    ...(props.app.origin === null ? [] : [{ label: t("app_catalogue.label.pinned"), value: props.app.origin.commit.slice(0, 12), mono: true }])
+    ...(props.app.origin === null ? [] : [{ label: t("app_catalogue.label.pinned"), value: props.app.origin.commit.slice(0, 12), mono: true }]),
+    ...(from === null
+      ? []
+      : [
+          { label: t("app_catalogue.label.registry"), value: `${from.registry} · ${from.publisher}/${from.slug}`, mono: true },
+          { label: t("app_catalogue.label.pinned"), value: `${from.version} · ${from.sourceHash.slice(0, 12)}`, mono: true },
+          { label: t("app_catalogue.label.verdict"), value: t(VERDICT_WORDS[from.verdict]) }
+        ])
   ];
 });
 

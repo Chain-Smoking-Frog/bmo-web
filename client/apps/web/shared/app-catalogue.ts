@@ -60,6 +60,53 @@ export interface CatalogueOrigin {
   waiting: boolean;
 }
 
+/** What a registry's own scan says of a version. */
+export const REGISTRY_VERDICTS = ["clean", "suspicious", "malicious", "unscanned"] as const;
+
+export type RegistryVerdictState = (typeof REGISTRY_VERDICTS)[number];
+
+/** An outside skill registry the store is attached to. */
+export interface CatalogueRegistry {
+  id: string;
+  title: string;
+  site: string;
+}
+
+/** One skill a registry lists, under its publisher, with its canonical page there. */
+export interface CatalogueRegistryHit {
+  publisher: string;
+  slug: string;
+  title: string;
+  summary: string;
+  version: string | null;
+  page: string;
+}
+
+/** A page of a registry's skills, with the cursor of the next where one stands. */
+export interface CatalogueRegistryHits {
+  items: CatalogueRegistryHit[];
+  nextCursor: string | null;
+}
+
+export interface CatalogueRegistryVerdict {
+  state: RegistryVerdictState;
+  summary: string;
+  page: string;
+}
+
+/** Where the store installed an item from a registry: the version and source hash it is pinned to, the registry's
+ * verdict, the newest version seen there and whether that makes an update wait. */
+export interface CatalogueRegistryOrigin {
+  registry: string;
+  publisher: string;
+  slug: string;
+  version: string;
+  sourceHash: string;
+  verdict: RegistryVerdictState;
+  upstream: string | null;
+  waiting: boolean;
+}
+
 /** A version's review report: pending, written with its text, or failed with why. */
 export interface CatalogueReview {
   state: "pending" | "written" | "failed";
@@ -135,6 +182,8 @@ export interface CatalogueApp {
   on: boolean | null;
   // Where a repository install came from, null for an item a person shared.
   origin: CatalogueOrigin | null;
+  // Where a registry install came from, null for any other item.
+  registryOrigin: CatalogueRegistryOrigin | null;
   maker: string;
   owner: string;
   targets: CatalogueTarget[];
@@ -193,6 +242,18 @@ export interface CataloguePreview {
   permissions: CataloguePermissions;
   memories: CatalogueLesson[];
   extension: CatalogueExtension | null;
+}
+
+/** What the store shows of a registry's skill before it installs anything: the item as its own manifest gives it,
+ * the version and source hash it would be pinned to, and the registry's verdict. */
+export interface CatalogueRegistryPreview extends Omit<CataloguePreview, "repository" | "gitRef" | "commit"> {
+  registry: string;
+  publisher: string;
+  slug: string;
+  version: string;
+  sourceHash: string;
+  page: string;
+  verdict: CatalogueRegistryVerdict;
 }
 
 /** A version's source, every file by its path. */

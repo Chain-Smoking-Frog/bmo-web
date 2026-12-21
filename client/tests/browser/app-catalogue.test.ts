@@ -60,6 +60,7 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     builtIn: false,
     on: null,
     origin: null,
+    registryOrigin: null,
     maker: "17",
     owner: "17",
     targets: [{ team: true }, { heads: true }],

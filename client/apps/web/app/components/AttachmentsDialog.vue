@@ -3,8 +3,8 @@
        group, skills and MCP servers, the built-ins the system hands it marked as built-ins, then the reader's own and installed
        items, each checked where the agent uses or holds it. A group the agent's line takes none of stands disabled with a
        line saying so; where the delegation chain withholds the change or a declaration holds the built-ins, a line says
-       who decided and those checkboxes stand disabled. An item is installed from a GitHub repository in place and
-       attached to this agent. The save writes every group whole. -->
+       who decided and those checkboxes stand disabled. An item is installed from a GitHub repository or a registry in
+       place and attached to this agent. The save writes every group whole. -->
   <SettingsDialog v-model:open="open" :title="$t('attachments.title.dialog')" :description="props.label" :dirty="changes">
     <form id="attachments-form" class="flex flex-col gap-6" data-attachments-form @submit.prevent="void save()">
       <p v-if="lockLine !== null" class="text-sm text-muted" data-attachments-locked>{{ lockLine }}</p>
@@ -43,7 +43,7 @@
         </div>
       </section>
 
-      <div class="flex justify-end">
+      <div class="flex flex-wrap justify-end gap-2">
         <UButton
           color="neutral"
           variant="outline"
@@ -52,6 +52,15 @@
           :disabled="!props.may.allowed || busy"
           data-attachments-github
           @click="githubOpen = true"
+        />
+        <UButton
+          color="neutral"
+          variant="outline"
+          icon="i-material-symbols-travel-explore"
+          :label="$t('app_catalogue.action.from_registry')"
+          :disabled="!props.may.allowed || busy"
+          data-attachments-registry
+          @click="registryOpen = true"
         />
       </div>
 
@@ -65,6 +74,7 @@
   </SettingsDialog>
 
   <CatalogueGithubDialog v-model:open="githubOpen" @installed="installed" />
+  <CatalogueRegistryDialog v-model:open="registryOpen" @installed="installed" />
 </template>
 
 <script setup lang="ts">
@@ -104,6 +114,7 @@ const used = reactive<Record<AttachedKind, string[]>>({ skills: [], mcp: [] });
 const busy = ref(false);
 const refusal = ref("");
 const githubOpen = ref(false);
+const registryOpen = ref(false);
 
 const changes = useOpenedWith(
   () => ({ skills: [...chosen.skills].sort(), mcp: [...chosen.mcp].sort(), builtSkills: [...used.skills].sort(), builtMcp: [...used.mcp].sort() }),

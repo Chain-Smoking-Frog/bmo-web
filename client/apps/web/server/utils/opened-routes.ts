@@ -196,6 +196,9 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "GET", path: /^\/api\/account\/app-catalogue\/[^/]+\/source$/, scope: "user" },
   { method: "POST", path: /^\/api\/account\/app-catalogue\/[^/]+\/(?:install|update|clone|withdraw|approve|promote|translate)$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/account\/app-catalogue\/[^/]+\/install$/, scope: "user" },
+  { method: "POST", path: /^\/api\/account\/app-catalogue\/github\/preview$/, scope: "user" },
+  { method: "GET", path: /^\/api\/account\/app-catalogue\/registries(?:\/[^/]+\/search)?$/, scope: "user" },
+  { method: "POST", path: /^\/api\/account\/app-catalogue\/registries\/[^/]+\/(?:preview|install)$/, scope: "user" },
   // The reader's skills: every signed-in login asks for their own, the agency holding each account's apart and judging
   // by the delegation chain who may make one (docs/web.md, 「Settings」, the skills section).
   { method: "GET", path: /^\/api\/account\/personal-skills(?:\/[^/]+)?$/, scope: "user" },

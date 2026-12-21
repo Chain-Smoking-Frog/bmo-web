@@ -5175,11 +5175,22 @@ app_catalogue:
     pinned: 固定した版
     versions: バージョン履歴
     version_now: 使用中
+    registry: "レジストリ"
+    source_hash: "ハッシュ"
+    verdict: "レジストリの検査"
+    verdict_clean: "問題なし"
+    verdict_suspicious: "注意"
+    verdict_malicious: "悪意あり"
+    verdict_unscanned: "未検査"
+    registries_none: "接続されたレジストリはありません"
+    hits_none: "スキルが見つかりません"
+    registry_update: "レジストリに新しいバージョン {version}"
   aria:
     tabs: "拡張機能のタブ"
   placeholder:
     search: アプリを探す
     github_url: "github.com/ユーザー/リポジトリ または ユーザー/リポジトリ{'@'}タグ"
+    registry_search: "スキルを検索"
   action:
     install: インストール
     update: アップデート
@@ -5197,6 +5208,11 @@ app_catalogue:
     install_github: インストール
     turn_on: 有効にする
     turn_off: 無効にする
+    from_registry: "レジストリからインストール"
+    search: "検索"
+    more: "さらに表示"
+    back_to_list: "一覧"
+    registry_page: "レジストリで見る"
   title:
     details: "拡張機能"
     install: アプリをインストールしますか?
@@ -5222,6 +5238,7 @@ app_catalogue:
     update_pack: 記憶パックを更新しますか？
     turn_off: この拡張機能を無効にしますか？
     turn_on: この拡張機能を有効にしますか？
+    install_from_registry: "レジストリからインストール"
   message:
     inject_personas_what: "エージェントの性格と口調を決める文章です。"
     inject_personas: "このアカウントのエージェントのブレインにペルソナの一行として入ります。\n削除するかオフにすると外れます。"
@@ -5256,8 +5273,10 @@ app_catalogue:
     turn_off_effect: このサービスのツールはこのアカウントのエージェントから離れ、画面も閉じます。再度有効にできます。
     turn_on_effect: この拡張機能がこのアカウントで再び有効になります。
     missing_targets: 共有先を一つ以上選択してください。
+    install_registry_effect: "レビューを通過すると、このアカウントにのみインストールされ、このバージョンに固定されます。レビューには数分かかることがあります。"
   status:
     loading: ストアを読み込み中…
+    registry_loading: "レジストリを読み込み中…"
   error:
     read_failed: ストアを読み込めませんでした。
     github_failed: リポジトリを読み込めませんでした。
@@ -5281,6 +5300,12 @@ app_catalogue:
     forbidden: この操作を行う権限がありません。
     no_user: ユーザーアカウントがないため、ストアを使えません。
     translator_unavailable: 翻訳機がないため、他の言語を補えませんでした。
+    registry_failed: "レジストリを読み込めませんでした。"
+    registry_refused: "ファイルの確認またはレビューを通過できませんでした。もう一度読み込んでください。"
+    registry_detached: "組織の設定により、このレジストリは使えません。"
+    registry_gate: "インストールが拒否されました。検査を通過していないか、インストールの権限がありません。"
+    registry_missing: "レジストリに見つかりません。"
+    registry_busy: "レジストリへのリクエストが多すぎます。しばらくしてからもう一度お試しください。"
 
 personal_apps:
   label:

@@ -9,14 +9,15 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 const BROWSER_TEST_MS = 45_000;
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
-import type { Catalogue, CatalogueApp, CataloguePreview } from "../../apps/web/shared/app-catalogue";
+import type { Catalogue, CatalogueApp, CataloguePreview, CatalogueRegistryPreview } from "../../apps/web/shared/app-catalogue";
 import type { PermissionReach } from "../../apps/web/shared/app-permissions";
 
 // The store's extensions (docs/web.md, 「App catalogue」): an item whose manifest gives it a mark, a publisher, a
 // category and contributions, shown in its row and in its details — a head with its mark and acts, and tabs for what
 // it injects, what it needs and the guide its bundle carries; a built-in extension of the platform's own, listed with
 // its built-in mark, switched off for the reader rather than deleted; and an item installed from a GitHub repository,
-// read first, its injections shown, then installed under a confirmation. The console's own routes are served through
+// read first, its injections shown, then installed under a confirmation; and a registry's skill, searched for, shown
+// with its pin and verdict, then installed. The console's own routes are served through
 // the page, standing for the agency. It drives the console
 // tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
 
@@ -60,6 +61,7 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     builtIn: false,
     on: null,
     origin: null,
+    registryOrigin: null,
     maker: "17",
     owner: "17",
     targets: [{ team: true }],
@@ -390,6 +392,112 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
 
         expect(asked).toContain("POST /github/preview");
         expect(asked).toContain("POST /github/install");
+      } finally {
+        await context.close();
+      }
+    }, BROWSER_TEST_MS);
+
+    test(`searches a registry, shows a skill's pin and verdict and installs it, ${width}px wide`, async () => {
+      const context = await contextAt(width, height, phone);
+      const asked: string[] = [];
+      const hit = (slug: string) => ({ publisher: "team", slug, title: slug, summary: `${slug} does its one thing.`, version: "1.2.0", page: `https://clawhub.ai/team/skills/${slug}` });
+      const preview = (slug: string): CatalogueRegistryPreview => ({
+        registry: "clawhub",
+        publisher: "team",
+        slug,
+        version: "1.2.0",
+        sourceHash: `0123456789abcdef${"0".repeat(48)}`,
+        page: hit(slug).page,
+        verdict: { state: slug === "bad" ? "malicious" : "suspicious", summary: "It was scanned.", page: hit(slug).page },
+        fileCount: 2,
+        readme: null,
+        kind: "skill",
+        name: slug,
+        title: slug,
+        description: "Takes minutes.",
+        language: "en",
+        permissions: { network: [], secrets: [] },
+        memories: [],
+        extension: null
+      });
+      const origin_ = { registry: "clawhub", publisher: "team", slug: "minutes", version: "1.2.0", sourceHash: preview("minutes").sourceHash, verdict: "suspicious" as const, upstream: "1.3.0", waiting: true };
+      const installed = app("17-minutes", "Minutes", { kind: "skill", registryOrigin: origin_, installed: { version: "1.2.0", how: "self" } });
+      let held: CatalogueApp[] = [];
+
+      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        const path = url.pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
+
+        if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue(held) });
+        if (path === "/registries") return await route.fulfill({ json: [{ id: "clawhub", title: "ClawHub", site: "https://clawhub.ai" }] });
+
+        if (path === "/registries/clawhub/search") {
+          const q = url.searchParams.get("q");
+          const next = url.searchParams.get("cursor");
+          const items = next !== null ? [hit("later")] : q === "" ? [hit("minutes"), hit("bad")] : [hit("minutes")];
+
+          return await route.fulfill({ json: { items, nextCursor: q === "" && next === null ? "2" : null } });
+        }
+
+        if (path === "/registries/clawhub/preview") return await route.fulfill({ json: preview((JSON.parse(request.postData()!) as { slug: string }).slug) });
+
+        asked.push(`${request.method()} ${path} ${request.postData() ?? ""}`);
+        held = [installed];
+
+        return await route.fulfill({ json: installed });
+      });
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/store`, { waitUntil: "load" });
+        await page.locator("[data-catalogue-none]").waitFor({ timeout: 30_000 });
+        await press(page, page.locator("[data-catalogue-registry]"), phone);
+
+        const dialog = page.locator("[data-catalogue-registry-form]");
+        const install = page.locator("[data-catalogue-registry-install]");
+
+        await dialog.locator("[data-catalogue-registry-hit='team/minutes']").waitFor({ timeout: 30_000 });
+        expect(await install.isDisabled()).toBe(true);
+        expect(await dialog.locator("[data-catalogue-registry-hit-page]").first().getAttribute("href")).toBe(hit("minutes").page);
+        await press(page, dialog.locator("[data-catalogue-registry-more]"), phone);
+        await dialog.locator("[data-catalogue-registry-hit='team/later']").waitFor({ timeout: 10_000 });
+        expect(await dialog.locator("[data-catalogue-registry-more]").count()).toBe(0);
+        // Nothing in the dialog runs past its width.
+        expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+
+        await press(page, dialog.locator("[data-catalogue-registry-hit='team/bad']"), phone);
+        await dialog.locator("[data-catalogue-registry-preview]").waitFor({ timeout: 10_000 });
+        expect(await dialog.locator("[data-catalogue-registry-verdict]").innerText()).toBe(wording("app_catalogue.label.verdict_malicious"));
+        expect(await install.isDisabled()).toBe(true);
+        await press(page, dialog.locator("[data-catalogue-registry-back]"), phone);
+
+        await dialog.locator("[data-catalogue-registry-query]").fill("minutes");
+        await dialog.locator("[data-catalogue-registry-query]").press("Enter");
+        await dialog.locator("[data-catalogue-registry-hit='team/bad']").waitFor({ state: "detached", timeout: 10_000 });
+        await press(page, dialog.locator("[data-catalogue-registry-hit='team/minutes']"), phone);
+        await dialog.locator("[data-catalogue-registry-preview]").waitFor({ timeout: 10_000 });
+        expect(await dialog.locator("[data-catalogue-registry-hash]").innerText()).toBe("0123456789ab");
+        expect(await dialog.locator("[data-catalogue-registry-verdict]").innerText()).toBe(wording("app_catalogue.label.verdict_suspicious"));
+        expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+
+        await press(page, install, phone);
+
+        const ask = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.message.install_registry_effect") });
+
+        await ask.waitFor({ timeout: 10_000 });
+        await press(page, ask.getByRole("button", { name: wording("app_catalogue.action.install") }), phone);
+        await page.waitForFunction(() => document.querySelector("[data-catalogue-registry-form]") === null, undefined, { timeout: 10_000 });
+
+        expect(asked).toEqual([
+          `POST /registries/clawhub/install ${JSON.stringify({ publisher: "team", slug: "minutes", version: "1.2.0", sourceHash: preview("minutes").sourceHash, language: "ko" })}`
+        ]);
+
+        await press(page, page.locator("[data-catalogue-app='17-minutes']"), phone);
+        await page.locator("[data-catalogue-registry-update]").waitFor({ timeout: 10_000 });
+        expect(await page.locator("[data-catalogue-registry-update]").innerText()).toContain("1.3.0");
+        expect(await page.locator("[data-catalogue-properties]").innerText()).toContain("team/minutes");
       } finally {
         await context.close();
       }

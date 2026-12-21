@@ -5177,11 +5177,22 @@ app_catalogue:
     pinned: 고정된 판
     versions: 판 이력
     version_now: 사용 중
+    registry: "레지스트리"
+    source_hash: "해시"
+    verdict: "레지스트리 검사"
+    verdict_clean: "이상 없음"
+    verdict_suspicious: "주의"
+    verdict_malicious: "악성"
+    verdict_unscanned: "검사 안 됨"
+    registries_none: "연결된 레지스트리 없음"
+    hits_none: "찾은 스킬 없음"
+    registry_update: "레지스트리에 새 버전 {version}"
   aria:
     tabs: "확장 기능 탭"
   placeholder:
     search: 앱 찾기
     github_url: "github.com/주인/저장소 또는 주인/저장소{'@'}판"
+    registry_search: "스킬 찾기"
   action:
     install: 설치
     update: 업데이트
@@ -5199,6 +5210,11 @@ app_catalogue:
     install_github: 설치
     turn_on: 켜기
     turn_off: 끄기
+    from_registry: "레지스트리에서 설치"
+    search: "검색"
+    more: "더 보기"
+    back_to_list: "목록"
+    registry_page: "레지스트리에서 보기"
   title:
     details: "확장 기능"
     install: 앱을 설치할까요?
@@ -5224,6 +5240,7 @@ app_catalogue:
     update_pack: 기억 묶음을 업데이트할까요?
     turn_off: 이 확장 기능을 끌까요?
     turn_on: 이 확장 기능을 켤까요?
+    install_from_registry: "레지스트리에서 설치"
   message:
     inject_personas_what: "에이전트의 성격과 말투를 정하는 글입니다."
     inject_personas: "이 계정 에이전트의 브레인에 페르소나 한 줄로 들어갑니다.\n삭제하거나 끄면 빠집니다."
@@ -5258,8 +5275,10 @@ app_catalogue:
     turn_off_effect: 이 서비스가 내는 툴이 이 계정의 에이전트에게서 멀어지고 화면도 닫힙니다. 다시 켤 수 있습니다.
     turn_on_effect: 이 확장 기능이 이 계정에 다시 섭니다.
     missing_targets: 공유 대상을 하나 이상 선택하세요.
+    install_registry_effect: "검토를 통과해야 이 계정에만 설치되고 이 버전으로 고정됩니다. 검토는 몇 분 걸릴 수 있습니다."
   status:
     loading: 스토어 불러오는 중…
+    registry_loading: "레지스트리 불러오는 중…"
   error:
     read_failed: 스토어를 불러오지 못했습니다.
     github_failed: 저장소를 읽지 못했습니다.
@@ -5283,6 +5302,12 @@ app_catalogue:
     forbidden: 이 작업을 할 권한이 없습니다.
     no_user: 사용자 계정이 없어 스토어를 쓸 수 없습니다.
     translator_unavailable: 번역기가 없어 다른 언어를 채우지 못했습니다.
+    registry_failed: "레지스트리를 읽지 못했습니다."
+    registry_refused: "파일 확인이나 검토를 통과하지 못했습니다. 다시 읽어 주세요."
+    registry_detached: "조직 설정으로 이 레지스트리를 쓸 수 없습니다."
+    registry_gate: "설치가 거부되었습니다. 검사를 통과하지 못했거나 설치 권한이 없습니다."
+    registry_missing: "레지스트리에서 찾을 수 없습니다."
+    registry_busy: "레지스트리 요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요."
 
 # The personal apps section (docs/web.md, 「Settings」, the personal apps section): a reader's own tools, made and run on
 # their PC, each with its version, when it was put and what it may reach.

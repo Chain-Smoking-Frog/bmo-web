@@ -12,7 +12,7 @@
     <template #body>
       <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" data-catalogue-body>
         <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6" data-catalogue-column>
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <UInput
               v-model="query"
               icon="i-material-symbols-search"
@@ -21,15 +21,27 @@
               class="min-w-0 sm:flex-1"
               data-catalogue-search
             />
-            <UButton
-              color="neutral"
-              variant="outline"
-              icon="i-material-symbols-add-circle-outline"
-              :label="$t('app_catalogue.action.from_github')"
-              class="justify-center sm:shrink-0"
-              data-catalogue-github
-              @click="githubOpen = true"
-            />
+            <!-- The doors to an install from outside: under the search on a phone, a row of their own at a desk. -->
+            <div class="flex flex-col gap-2 sm:order-last sm:w-full sm:flex-row">
+              <UButton
+                color="neutral"
+                variant="outline"
+                icon="i-material-symbols-add-circle-outline"
+                :label="$t('app_catalogue.action.from_github')"
+                class="justify-center"
+                data-catalogue-github
+                @click="githubOpen = true"
+              />
+              <UButton
+                color="neutral"
+                variant="outline"
+                icon="i-material-symbols-travel-explore"
+                :label="$t('app_catalogue.action.from_registry')"
+                class="justify-center"
+                data-catalogue-registry
+                @click="registryOpen = true"
+              />
+            </div>
 
             <div class="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
               <ChoiceSelect
@@ -122,6 +134,7 @@
 
       <CatalogueAppDialog v-if="chosen !== null && catalogue !== null" v-model:open="dialogOpen" :app="chosen" :catalogue="catalogue" @changed="changed" />
       <CatalogueGithubDialog v-model:open="githubOpen" :company="catalogue?.company ?? null" @installed="changed" />
+      <CatalogueRegistryDialog v-model:open="registryOpen" :company="catalogue?.company ?? null" @installed="changed" />
     </template>
   </UDashboardPanel>
 </template>
@@ -152,6 +165,7 @@ const kind = ref<KindFilter>("all");
 const chosenId = ref<string | null>(null);
 const dialogOpen = ref(false);
 const githubOpen = ref(false);
+const registryOpen = ref(false);
 
 const filterItems = computed(() => CATALOGUE_FILTERS.map((value) => ({ value, label: t(FILTER_WORDS[value]) })));
 const kindItems = computed(() => KIND_FILTERS.map((value) => ({ value, label: t(KIND_WORDS[value]) })));
