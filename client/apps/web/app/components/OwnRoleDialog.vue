@@ -19,13 +19,13 @@
         </UFormField>
       </template>
 
-      <UFormField v-for="field in LAID_FIELDS" :key="field" :label="$t(FIELD_WORDS[field])" :name="field" :error="errorAt(field)" :data-own-role-field="field">
+      <UFormField v-for="field in LAID_FIELDS" :key="field" :label="$t(LAID_FIELD_WORDS[field])" :name="field" :error="errorAt(field)" :data-own-role-field="field">
         <div class="flex flex-col gap-2">
           <USwitch v-if="supplied !== null" v-model="form.over[field]" :label="$t('own_roles.label.written')" :disabled="closed || held(field)" data-own-role-written />
           <p v-if="held(field)" class="text-sm text-muted">{{ $t("own_roles.label.fixed") }}</p>
 
-          <UInput v-if="field === 'description'" :model-value="shown.description" class="w-full" :disabled="locks(field)" :aria-label="$t(FIELD_WORDS[field])" @update:model-value="(text: string | number) => (form.description = String(text))" />
-          <GrowingTextarea v-else-if="field === 'prompt'" :model-value="shown.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="locks(field)" :aria-label="$t(FIELD_WORDS[field])" @update:model-value="(text: string | undefined) => (form.prompt = text ?? '')" />
+          <UInput v-if="field === 'description'" :model-value="shown.description" class="w-full" :disabled="locks(field)" :aria-label="$t(LAID_FIELD_WORDS[field])" @update:model-value="(text: string | number) => (form.description = String(text))" />
+          <GrowingTextarea v-else-if="field === 'prompt'" :model-value="shown.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="locks(field)" :aria-label="$t(LAID_FIELD_WORDS[field])" @update:model-value="(text: string | undefined) => (form.prompt = text ?? '')" />
           <div v-else-if="field === 'bundles'" class="grid gap-2 sm:grid-cols-2">
             <UCheckbox
               v-for="bundle in view.bundles"
@@ -75,7 +75,7 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { refusalOf } from "~/domain/axes";
 import { sameValue } from "~/domain/form-values";
-import { LAID_FIELDS } from "#shared/own-roles";
+import { LAID_FIELDS, LAID_FIELD_WORDS } from "#shared/own-roles";
 
 import type { DeclarationGroup } from "#shared/organisation-supply";
 import type { LaidField, MadeRoleView, OwnRoleChange, OwnRolesView, SuppliedRoleView } from "#shared/own-roles";
@@ -87,13 +87,6 @@ const emit = defineEmits<{ saved: [] }>();
 
 const { t } = useI18n();
 const formId = useId();
-
-const FIELD_WORDS: Readonly<Record<LaidField, string>> = {
-  description: "agents.label.description",
-  prompt: "agents.label.role_prompt",
-  bundles: "agents.label.column_bundles",
-  skills: "agents.label.agent_skills"
-};
 
 const supplied = computed<SuppliedRoleView | null>(() => (props.role !== null && "layer" in props.role ? props.role : null));
 const made = computed<MadeRoleView | null>(() => (props.role !== null && !("layer" in props.role) ? props.role : null));

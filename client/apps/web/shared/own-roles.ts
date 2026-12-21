@@ -11,6 +11,14 @@ export const LAID_FIELDS = ["description", "prompt", "bundles", "skills"] as con
 
 export type LaidField = (typeof LAID_FIELDS)[number];
 
+/** Each field's name in the language pack. */
+export const LAID_FIELD_WORDS: Readonly<Record<LaidField, string>> = {
+  description: "agents.label.description",
+  prompt: "agents.label.role_prompt",
+  bundles: "agents.label.column_bundles",
+  skills: "agents.label.agent_skills"
+};
+
 /** A role's fields a person may read and write; `skills` null leaves the role its default set. */
 export interface OwnRoleValues {
   name: string;

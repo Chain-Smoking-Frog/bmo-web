@@ -57,9 +57,9 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { decidedLine } from "~/domain/chain-decided";
 import { useConfirm } from "~/domain/confirm";
-import { laidFields } from "#shared/own-roles";
+import { laidFields, LAID_FIELD_WORDS } from "#shared/own-roles";
 
-import type { LaidField, MadeRoleView, OwnRoleChange, OwnRolesView, SuppliedRoleView } from "#shared/own-roles";
+import type { MadeRoleView, OwnRoleChange, OwnRolesView, SuppliedRoleView } from "#shared/own-roles";
 
 const { t } = useI18n();
 const askFirst = useConfirm();
@@ -70,13 +70,6 @@ const actionFailure = ref("");
 const busy = ref("");
 const editing = ref(false);
 const chosen = ref<SuppliedRoleView | MadeRoleView | null>(null);
-
-const FIELD_WORDS: Readonly<Record<LaidField, string>> = {
-  description: "agents.label.description",
-  prompt: "agents.label.role_prompt",
-  bundles: "agents.label.column_bundles",
-  skills: "agents.label.agent_skills"
-};
 
 async function read(): Promise<void> {
   failure.value = "";
@@ -109,7 +102,7 @@ function standing(role: SuppliedRoleView): string {
   const written = laidFields(role.layer);
 
   return [
-    ...(written.length === 0 ? [] : [t("own_roles.label.overwritten", { fields: written.map((field) => t(FIELD_WORDS[field])).join(", ") })]),
+    ...(written.length === 0 ? [] : [t("own_roles.label.overwritten", { fields: written.map((field) => t(LAID_FIELD_WORDS[field])).join(", ") })]),
     ...(role.offBy === null ? [] : [`${t("own_roles.label.off")} · ${decidedLine(t, role.offBy)}`]),
     ...(role.locked === null ? [] : [lockedLine(role)!]),
     ...(role.needed ? [t("own_roles.label.needed")] : [])
