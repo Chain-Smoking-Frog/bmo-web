@@ -19,9 +19,10 @@ interface FallbackBody {
 }
 
 // What the agency's fallback change takes: the Claude account list's own actions, and no road and no route action
-// (the agency's `docs/api.md`, 「providers, models and model files」). Accounts are registered alone: no order and no
-// choice, since each road names the account it goes out on.
-const ACCOUNT_ACTIONS = ["set-account-enabled", "add-account", "update-account", "remove-account"];
+// (the agency's `docs/api.md`, 「providers, models and model files」). No add: an account added for the person signed in
+// would be theirs, and a person's own logins are added on their own supply. No order and no choice, since each road
+// names the account it goes out on.
+const ACCOUNT_ACTIONS = ["set-account-enabled", "update-account", "remove-account"];
 
 const KINDS = ["directory", "token", "api-key"];
 
@@ -39,10 +40,6 @@ export default defineEventHandler(async (event): Promise<FallbackChanged> => {
 
   if (action === "set-account-enabled" && (typeof body.account !== "string" || typeof body.enabled !== "boolean")) {
     throw fail(400, wording("agents.error.account_switch_needed"));
-  }
-
-  if (action === "add-account" && (typeof body.name !== "string" || body.name.trim() === "" || typeof body.path !== "string" || body.path.trim() === "")) {
-    throw fail(400, wording("agents.error.account_fields_needed"));
   }
 
   if ((action === "update-account" || action === "remove-account") && typeof body.account !== "string") {

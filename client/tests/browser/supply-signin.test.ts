@@ -10,8 +10,8 @@ import type { Browser, Locator, Page, Route } from "playwright-core";
 // section): adding a login starts the sign-in naming no name, the box's title carries the number the name the agency
 // answered gives the login within the reader's own account, and a refusal of the code is said in the box in its own
 // sentence; a login of theirs is signed in again by its id,
-// and a refusal of that start said in its own sentence. The platform's Claude accounts box on the supply tab opens
-// a new login's name empty and starts naming none, its box titled by its number among the platform's own logins.
+// and a refusal of that start said in its own sentence. The platform's Claude accounts group on the supply tab lists the
+// accounts no person owns alone and offers no add.
 // Read at a desk's width and a phone's, each press
 // landing on the control it names and nothing running off the side. The relay's own sentences are its server test's;
 // here the page's calls are answered as the relay answers them.
@@ -158,7 +158,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude sign-in", () =>
       }
     }, 120_000);
 
-    test(`opens the platform's new login with its name empty and starts it naming none, at ${width}px`, async () => {
+    test(`lists the platform's own accounts alone and offers no add, at ${width}px`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
       const at = cookie.indexOf("=");
 
@@ -166,42 +166,22 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude sign-in", () =>
 
       try {
         const page = await context.newPage();
-        const started: unknown[] = [];
+        const row = { enabled: true, credentialKind: "directory", login: "standing", loginEndsAt: null, chosen: false, restUntil: null };
 
         await page.route(/\/api\/fallback$/, (route) =>
           json(route, {
             active: { provider: "claude-code", account: null, accountName: "", accounts: 2, session: null, week: null },
             accounts: [
-              { id: "acct-a", name: "claude-01", place: 1, enabled: true, credentialKind: "directory", credentialPath: "/srv/node/data/env/claude-01", login: "standing", loginEndsAt: null, chosen: false, restUntil: null, userId: null },
-              { id: "acct-d", name: "claude-04", place: 2, enabled: true, credentialKind: "directory", credentialPath: "/srv/node/data/env/claude-04", login: "standing", loginEndsAt: null, chosen: false, restUntil: null, userId: null }
+              { ...row, id: "acct-a", name: "claude-01", place: 1, credentialPath: "/srv/node/data/env/claude-01", userId: null },
+              { ...row, id: "acct-u", name: "u7-claude-01", place: 2, credentialPath: "/srv/node/data/env/u7-claude-01", userId: 7 }
             ]
           })
         );
-        await page.route(/\/api\/claude-logins$/, (route) => {
-          started.push(route.request().postDataJSON());
-
-          return json(route, { login: LOGIN, url: "https://example.invalid/authorize", name: "claude-09" }, 201);
-        });
-        await page.route(new RegExp(`/api/claude-logins/${LOGIN}$`), (route) => route.fulfill({ status: 204 }));
         await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
+        await page.locator('[data-account="acct-a"]').waitFor({ timeout: 30_000 });
 
-        const add = page.locator("[data-account-add]");
-
-        await add.waitFor({ timeout: 30_000 });
-        await press(page, add, phone);
-
-        const name = page.getByRole("textbox", { name: wording("common.label.name"), exact: true });
-
-        await name.waitFor({ timeout: 10_000 });
-        expect(await name.inputValue()).toBe("");
-        expect(await name.getAttribute("placeholder")).toBe(wording("agents.placeholder.account_name_auto"));
-        await press(page, page.getByRole("button", { name: wording("common.action.add"), exact: true }), phone);
-
-        // The platform's own third, counted against the platform's own logins alone.
-        const dialog = page.getByRole("dialog").filter({ hasText: wording("agents.title.sign_in", { name: numbered("03") }) });
-
-        await dialog.waitFor({ timeout: 10_000 });
-        expect(started).toEqual([{}]);
+        expect(await page.locator('[data-account="acct-u"]').count()).toBe(0);
+        expect(await page.locator("[data-account-add]").count()).toBe(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       } finally {
         await context.close();

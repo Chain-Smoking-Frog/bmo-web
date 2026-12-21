@@ -3187,7 +3187,6 @@ agents:
     to_page: Open as page
     full_log: Full log
     stage_statistics: "Time statistics"
-    account_add: Add account
     use_model: Switch to this model
     role_settings: Role settings
   aria:
@@ -3244,7 +3243,6 @@ agents:
     login_no_link: "The sign-in page's address didn't arrive. Start it again."
     login_unknown: "This login isn't yours, or it no longer exists."
     login_elsewhere: This login was signed in on another device. Add a new login instead.
-    account_fields_needed: Enter the account name and the credential file path.
     account_switch_needed: An account and an on/off value are required.
     agency_access_unchecked: "The platform couldn't check permissions, so it didn't process the request. Try again in a moment."
     agency_bad_request: "The platform didn't accept the request."
@@ -3363,7 +3361,6 @@ agents:
     live_recent: "Send recent messages too"
     sleep_hour: "Sleep hour"
     agency: Platform
-    account_kind_sign_in: Sign in here
     notice_rest: "Rest notices"
     notice_rest_note: "Tells when a rest begins and when it lifts."
     notice_restart: "Restart notices"
@@ -3743,7 +3740,6 @@ agents:
     provider_name: "my-engine"
     sign_in_code: Paste code
     account_name: claude-01
-    account_name_auto: Leave empty to have a name given
     directory_path: Absolute path of the config directory
     find_settings: Find settings
     registry_name: "Lowercase letters, digits, hyphens"
@@ -3839,7 +3835,6 @@ agents:
     sleep: "Sleep"
     live_talk: "Live talk"
     sign_in: "Sign in to {name}"
-    account_add: Add Claude account
     repository_add: Add repository
     session_history: Session history
     accounts: Claude accounts

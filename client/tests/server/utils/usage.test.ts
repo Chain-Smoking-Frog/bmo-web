@@ -271,4 +271,10 @@ describe("the platform's supply", () => {
   test("with nothing answered is empty, and says nothing of any figure", () => {
     expect(platformUsage({ answering: false }, [], labels)).toEqual({ active: null, roads: [], accounts: [] });
   });
+
+  test("holds the accounts no person owns alone", () => {
+    const fallback = { answering: false, accounts: [{ id: "shared", name: "claude-01" }, { id: "personal", name: "u7-claude-01", userId: 7 }] };
+
+    expect(platformUsage(fallback, [{ ...account("shared"), userId: null }, { ...account("personal"), userId: 7 }], labels).accounts.map((one) => one.id)).toEqual(["shared"]);
+  });
 });

@@ -47,7 +47,7 @@ const agency = standIn("AGENCY", (call) => {
         : {
             answering: true,
             active: { provider: "provider-x", account: null, accountName: "Provider X", accounts: 0, session: null, week: null },
-            accounts: [{ id: "a", name: "Account A" }]
+            accounts: [{ id: "a", name: "Account A" }, { id: "personal", name: "u7-claude-01", userId: 7 }]
           }
     );
   }
@@ -60,7 +60,10 @@ const agency = standIn("AGENCY", (call) => {
     return answer({
       items: empty
         ? []
-        : [{ id: "a", provider: "claude-code", userName: null, held: true, home: "/logins/a", window: null, restUntil: null, credentialKind: "directory", endpointUrl: null, keyFile: null, models: null, basePrompt: null }],
+        : [
+            { id: "a", provider: "claude-code", userName: null, held: true, home: "/logins/a", window: null, restUntil: null, credentialKind: "directory", endpointUrl: null, keyFile: null, models: null, basePrompt: null },
+            { id: "personal", provider: "claude-code", userName: 1, userId: 7, held: true, home: "/logins/personal", window: null, restUntil: null, credentialKind: "directory", endpointUrl: null, keyFile: null, models: null, basePrompt: null }
+          ],
       more: false
     });
   }

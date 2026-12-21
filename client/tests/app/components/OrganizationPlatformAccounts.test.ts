@@ -33,8 +33,9 @@ describe("a provider that reads its own key from a file", () => {
 });
 
 describe("a new Claude login", () => {
-  test("is added from the accounts heading, and the tab row holds no add", () => {
-    expect(accounts).toContain("data-account-add @click=\"openAdd()\"");
+  test("is added neither from the accounts heading nor from the tab row", () => {
+    expect(accounts).not.toContain("data-account-add");
+    expect(accounts).not.toContain("openAdd");
     expect(credentials).not.toContain("defineExpose");
   });
 });

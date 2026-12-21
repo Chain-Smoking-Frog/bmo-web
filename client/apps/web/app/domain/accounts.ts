@@ -15,15 +15,16 @@ import type { Translate } from "#shared/wording";
 // A member's own logins: the supply page with their own node chosen (docs/web.md, 「System and organisation」).
 export const OWN_ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PERSON_NODE}&tab=supply-credentials`;
 
-// The way a new account's box offers beside the two kinds: its login made here, through the agency's own run of the
-// CLI's sign-in, into a configuration directory the agency makes for it (docs/web.md, 「System and organisation」).
-export const SIGN_IN_KIND = { value: "sign-in", label: "agents.label.account_kind_sign_in" } as const;
-
 export const ACCOUNT_KINDS = [
   { value: "directory", label: "agents.label.account_kind_directory" },
   { value: "token", label: "agents.label.account_kind_token" },
   { value: "api-key", label: "agents.label.account_kind_api_key" }
 ] as const;
+
+// The accounts no person owns, which alone stand on the platform's supply.
+export function platformAccounts(accounts: readonly ClaudeAccountView[]): ClaudeAccountView[] {
+  return accounts.filter((one) => (one.userId ?? null) === null);
+}
 
 export function accountKindLabel(t: Translate, kind: ClaudeAccountView["credentialKind"]): string {
   const key = ACCOUNT_KINDS.find((one) => one.value === kind)?.label;

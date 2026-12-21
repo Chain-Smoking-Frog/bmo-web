@@ -3201,7 +3201,6 @@ agents:
     to_page: ページで開く
     full_log: 全体のログ
     stage_statistics: "時間統計"
-    account_add: アカウントを追加
     use_model: このモデルに変更
     role_settings: ロール設定
   aria:
@@ -3258,7 +3257,6 @@ agents:
     login_no_link: ログインページのアドレスを受け取れませんでした。もう一度始めてください。
     login_unknown: ご自身のログインではないか、すでに存在しないログインです。
     login_elsewhere: 別のデバイスでサインインしたログインです。新しいログインを追加してください。
-    account_fields_needed: アカウント名と認証情報ファイルのパスを入力してください。
     account_switch_needed: アカウントとオン・オフの値が必要です。
     agency_access_unchecked: 権限を確認できなかったため、プラットフォームはリクエストを処理しませんでした。しばらくしてからもう一度お試しください。
     agency_bad_request: プラットフォームがリクエストを受け付けませんでした。
@@ -3377,7 +3375,6 @@ agents:
     live_recent: "最近の会話も送る"
     sleep_hour: "睡眠の時刻"
     agency: プラットフォーム
-    account_kind_sign_in: ここでログイン
     notice_rest: "休憩通知"
     notice_rest_note: "休憩が始まるときと解除されたときに知らせます。"
     notice_restart: "再起動通知"
@@ -3759,7 +3756,6 @@ agents:
     provider_name: "my-engine"
     sign_in_code: コードを貼り付け
     account_name: claude-01
-    account_name_auto: 空欄のままにすると名前が自動で付きます
     directory_path: 設定ディレクトリの絶対パス
     find_settings: 設定を検索
     registry_name: 英小文字・数字・ハイフン
@@ -3855,7 +3851,6 @@ agents:
     sleep: "睡眠"
     live_talk: "リアルタイム会話"
     sign_in: "{name} にログイン"
-    account_add: Claude アカウントを追加
     repository_add: リポジトリを追加
     session_history: セッション履歴
     accounts: Claude アカウント

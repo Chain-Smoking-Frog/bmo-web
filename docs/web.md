@@ -10750,8 +10750,9 @@ The providers themselves, switched on and off with what they have left, stand on
   name.
 - **A grant is made at the wallet it fills:** an organisation's on its own node's 크레딧 (above).
 - No balance is shown for anyone here, and no top-up control stands: payments are off.
-- **Claude 계정** — the Claude accounts the agency holds, its subscription logins and its API keys, a group under its heading
-  with 계정 추가 at the heading's right end, which opens the add form below. The address
+- **Claude 계정** — the platform's own Claude accounts at the agency, those no person owns (`userId` of `null`), its
+  subscription logins and its API keys, a group under its heading with no add: a person adds their own logins on 나, and
+  what each person has left stands on 구성원. The address
   `/organization?company=platform&tab=supply#accounts` names the group: the tab opens with it brought to the top of the
   body once it stands, which is where the title bar's usage panel leads (「Usage in the title bar」). Its rows are
   parted by hairlines with no box round them, one row each, in no order of their own — each road of an agent or a
@@ -10763,9 +10764,7 @@ The providers themselves, switched on and off with what they have left, stand on
   account's numbering (「공급」 above), where its credential is reached, a configuration directory or a token file
   shown as that path, and an API key, marked API 키 and carrying no login, shown as the name of the secret it is saved
   under with its 워크스페이스 under it where it names one; under them, how many roads name it; then the row's more-menu
-  and the enable switch. Under the name stands its 소유, 개인 with the owning person's name after a middle dot, or 주인
-  없음, read off the account's `userId` (the agency's `docs/supply.md`, 「Owned supply」) — which is what tells two rows
-  whose own accounts each number from 01 apart. An account filed under a unit (its `unitId`) reads 조직 · and the
+  and the enable switch. Under the name stands its 소유, 주인 없음 where no unit holds it. An account filed under a unit (its `unitId`) reads 조직 · and the
   unit's path. No row is marked lent: another person's run goes out on an
   account only through their organisation's. Under the
   row, as wide as the row, stands what that account has left: its own group of the title bar panel,
@@ -10773,11 +10772,8 @@ The providers themselves, switched on and off with what they have left, stand on
   skeleton line while the figures are first read, and 「읽은 사용량 없음」 where the agency states none. An account that is
   off stands no figures, since it answers nothing. No row is marked as the one in use and no line names the account
   runs go out on, since the chat agent and each of a role's agents run on roads of their own and one mark cannot say
-  whose run it means; an account at its limit reads as 0% with the time its window resets. Claude 계정
-  추가 opens a box for a new account's name and how it is reached: 여기서 로그인, offered first, or
-  one of the three ways its credential is reached with the path it is reached by — for an API key its configuration
-  directory, the name of the secret its key is saved under, never the key, and its 워크스페이스, empty for the key's
-  default; a row's more-menu edits the name the login is stored under, the way, the path and a key's secret and
+  whose run it means; an account at its limit reads as 0% with the time its window resets. A
+  row's more-menu edits the name the login is stored under, the way, the path and a key's secret and
   workspace, or removes the account, which the agency refuses while a road names it. An edit box is titled by its login's numbered
   name and carries under the title the id the account is addressed by; its name field holds the stored name, which is
   what the agency keeps and what a new name is refused against. For a platform account the edit box also holds 소유,
@@ -10787,17 +10783,10 @@ The providers themselves, switched on and off with what they have left, stand on
   agency's `docs/cache-fallback.md`, 「Signing an account in from the console」), and a box titled with the login's
   numbered name says what to do: 로그인 페이지 열기 opens the sign-in's address in the administrator's own browser, where they
   approve it signed in to that account, and the code the page then shows is pasted into 인증 코드 and handed back
-  with 로그인 완료. A new account so signed in is added once its login is written, its configuration directory one
-  the agency makes for it; an account whose directory is its credential carries 다시 로그인 in its more-menu, for a
+  with 로그인 완료. An account whose directory is its credential carries 다시 로그인 in its more-menu, for a
   login that has ended or is about to. Closing the box gives the sign-in up, and a code the sign-in does not take ends
   it, said in the box. The address and the code pass through the console's server to the agency and are kept by
-  neither, and only the administrator reaches the routes. Accounts are numbered by name,
-  `claude-01`, `claude-02` and on, as many as the owner adds: a new one signed in here leaves its name empty, the
-  field saying the agency names it, and the agency names it one number past every account's `claude-NN`, the
-  people's own among them, which this list does not show, and the box's title carries the number that name gives the
-  new login among the logins of the account that will own it, or the name it answered where that name numbers
-  nothing; the
-  owner may write a name instead, and one another account holds is refused in a sentence of its own. Every refusal
+  neither, and only the administrator reaches the routes. Every refusal
   of a sign-in is said so, as 「나」's 공급 로그인 says it. Turning off the last one on is refused by the agency. **No row, box or answer carries a token, a cookie or anything out of a credential file** —
   the path is the whole of what is shown.
 - **장부** lists every credit movement the service answers, newest first, the console's shared list read a page at

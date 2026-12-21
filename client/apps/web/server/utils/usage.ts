@@ -339,7 +339,8 @@ export function platformUsage(
   return {
     active,
     roads: roadUsages(providers, active),
-    accounts: accountUsages(fallback, accounts, labels, providersOff)
+    // An account no person owns is the platform's own; each person's logins are theirs.
+    accounts: accountUsages(fallback, accounts.filter((account) => (account.userId ?? null) === null), labels, providersOff)
   };
 }
 

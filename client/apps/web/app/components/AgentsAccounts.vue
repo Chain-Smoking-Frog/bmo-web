@@ -3,14 +3,12 @@
        organisation」, the providers tab). They are registered here and walked nowhere: each road of an agent or a
        supervisor names the account it goes out on, so the list holds no order. What a row says of a credential is the
        path it is reached by, or the name an API key is saved under — no cell and no box here has a token or a key to
-       show, because none is ever sent to this screen. A new
-       login is added from the add at the heading's right end, which opens the box this list keeps. The list stands as a group under its
+       show, because none is ever sent to this screen. The list stands as a group under its
        heading, its rows parted by hairlines with no box round them, as the providers above it do. An address naming
        the group opens with it brought to the top of the body, the body's own padding kept above it. -->
   <section :id="ACCOUNTS_GROUP" class="flex scroll-mt-4 flex-col" aria-labelledby="accounts-title">
-    <div class="flex min-h-8 items-center justify-between gap-4">
+    <div class="flex min-h-8 items-center">
       <h3 id="accounts-title" class="text-sm font-semibold text-highlighted">{{ $t("agents.title.accounts") }}</h3>
-      <UButton size="xs" color="neutral" variant="ghost" icon="i-material-symbols-add" :label="$t('agents.action.account_add')" data-account-add @click="openAdd()" />
     </div>
 
     <ol class="flex flex-col divide-y divide-default" :aria-label="$t('agents.title.accounts')">
@@ -70,17 +68,17 @@
 
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
 
-    <SettingsDialog v-model:open="editing" :title="adding ? $t('agents.title.account_add') : editLabel" :description="adding ? undefined : editId" :dirty="changes">
+    <SettingsDialog v-model:open="editing" :title="editLabel" :description="editId" :dirty="changes">
       <form id="account-form" class="flex flex-col gap-4" @submit.prevent="save">
         <UFormField :label="$t('common.label.name')" name="name">
-          <UInput v-model="editName" class="w-full" :placeholder="adding && editKind === 'sign-in' ? $t('agents.placeholder.account_name_auto') : $t('agents.placeholder.account_name')" :aria-label="$t('common.label.name')" />
+          <UInput v-model="editName" class="w-full" :placeholder="$t('agents.placeholder.account_name')" :aria-label="$t('common.label.name')" />
         </UFormField>
 
         <UFormField :label="$t('agents.label.credential')" name="kind">
-          <ChoiceSelect v-model="editKind" :items="adding ? ADD_KIND_ITEMS : KIND_ITEMS" value-key="value" class="w-full" :aria-label="$t('agents.label.credential')" />
+          <ChoiceSelect v-model="editKind" :items="KIND_ITEMS" value-key="value" class="w-full" :aria-label="$t('agents.label.credential')" />
         </UFormField>
 
-        <UFormField v-if="editKind !== 'sign-in'" :label="$t('common.label.path')" name="path" :help="editKind === 'token' ? $t('agents.placeholder.token_path') : $t('agents.placeholder.directory_path')">
+        <UFormField :label="$t('common.label.path')" name="path" :help="editKind === 'token' ? $t('agents.placeholder.token_path') : $t('agents.placeholder.directory_path')">
           <UInput v-model="editPath" class="w-full font-mono" :placeholder="editKind === 'token' ? '~/.config/claude-sub.token' : '/home/user/.claude-sub'" :aria-label="$t('common.label.path')" />
         </UFormField>
 
@@ -98,18 +96,16 @@
         <!-- An account standing is the administrator's to lend to other people's runs on a platform source, and a
              platform account's to give to an organisation unit, which the agency then counts as that unit's own; the
              platform's choice gives it back. Each goes to the agency only where it was changed. -->
-        <template v-if="!adding">
-          <UFormField v-if="editPlatform" :label="$t('agents.label.account_owner')" name="unit" :help="$t('agents.message.account_owner_hint')">
-            <ChoiceSelect v-model="editUnit" :items="unitItems" v-bind="chosenLead(unitItems, editUnit)" value-key="value" class="w-full" :aria-label="$t('agents.label.account_owner')" data-account-unit />
-          </UFormField>
-        </template>
+        <UFormField v-if="editPlatform" :label="$t('agents.label.account_owner')" name="unit" :help="$t('agents.message.account_owner_hint')">
+          <ChoiceSelect v-model="editUnit" :items="unitItems" v-bind="chosenLead(unitItems, editUnit)" value-key="value" class="w-full" :aria-label="$t('agents.label.account_owner')" data-account-unit />
+        </UFormField>
 
         <p v-if="formFailed !== ''" role="alert" class="break-words text-sm text-error">{{ formFailed }}</p>
       </form>
 
       <template #footer="{ close }">
         <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy !== ''" @click="close()" />
-        <UButton type="submit" form="account-form" :label="adding ? $t('common.action.add') : $t('common.action.save')" :loading="busy === 'save'" :disabled="busy !== '' || (!changes.dirty.value && editKind !== 'sign-in')" />
+        <UButton type="submit" form="account-form" :label="$t('common.action.save')" :loading="busy === 'save'" :disabled="busy !== '' || !changes.dirty.value" />
       </template>
     </SettingsDialog>
 
@@ -145,8 +141,8 @@
 
 <script setup lang="ts">
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
-import { loginNumbers, loginText, nextLoginNumber } from "#shared/claude-logins";
-import { ACCOUNT_KINDS, SIGN_IN_KIND, accountLoginText, accountMark } from "~/domain/accounts";
+import { loginNumbers, loginText } from "#shared/claude-logins";
+import { ACCOUNT_KINDS, accountLoginText, accountMark } from "~/domain/accounts";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { usePolling } from "~/domain/polling";
 import { chosenLead, unitLead, unitPath } from "~/domain/organization";
@@ -194,21 +190,18 @@ onMounted(() => {
 const NO_UNIT = "none";
 
 const KIND_ITEMS = ACCOUNT_KINDS.map((one) => ({ ...one, label: t(one.label) }));
-// A new account may also be signed in here, which is what its box offers first.
-const ADD_KIND_ITEMS = [SIGN_IN_KIND, ...ACCOUNT_KINDS].map((one) => ({ ...one, label: t(one.label) }));
 
 const busy = ref("");
 const failed = ref("");
 const formFailed = ref("");
 const editing = ref(false);
-const adding = ref(false);
 const removing = ref(false);
 const editId = ref("");
 const editName = ref("");
 // What the edit box is titled by: the login's own numbered name, while its name field holds the name stored at the
 // agency, which is what a new name is refused against.
 const editLabel = ref("");
-const editKind = ref<ClaudeAccountView["credentialKind"] | "sign-in">("directory");
+const editKind = ref<ClaudeAccountView["credentialKind"]>("directory");
 const editPath = ref("");
 const editSecret = ref("");
 const editWorkspace = ref("");
@@ -263,18 +256,10 @@ function labelOf(account: ClaudeAccountView): string {
   return loginText(t, account.name, ownNumbers.value.get(account.id) ?? null);
 }
 
-// The number a sign-in's answered name gives the login: a re-sign-in keeps its own, and a login added here is the
-// platform's own, counted into the list it joins.
-function signInNumber(body: { account: string } | { name: string } | Record<string, never>, answered: string): number | null {
-  const pinned = "account" in body ? props.accounts.find((one) => one.id === body.account) ?? null : null;
-
-  return (pinned === null ? nextLoginNumber(shown.value, answered, null) : ownNumbers.value.get(pinned.id)) ?? null;
-}
-
 function menuOf(account: ClaudeAccountView): DropdownMenuItem[] {
   return [
     ...(account.credentialKind === "directory"
-      ? [{ label: t("agents.action.sign_in_again"), icon: "i-material-symbols-login", disabled: busy.value !== "", onSelect: () => void startSignIn({ account: account.id }, labelOf(account), failed) }]
+      ? [{ label: t("agents.action.sign_in_again"), icon: "i-material-symbols-login", disabled: busy.value !== "", onSelect: () => void startSignIn(account) }]
       : []),
     { label: t("common.action.edit"), icon: "i-material-symbols-edit-outline", onSelect: () => openEdit(account) },
     {
@@ -297,25 +282,7 @@ const changes = useOpenedWith(
   { open: editing }
 );
 
-function openAdd(): void {
-  adding.value = true;
-  editId.value = "";
-  // Left empty, the agency names the login past every account's names, the people's among them, which this list
-  // does not show; the owner may write a name instead.
-  editName.value = "";
-  editKind.value = "sign-in";
-  editPath.value = "";
-  editSecret.value = "";
-  editWorkspace.value = "";
-  editPlatform.value = false;
-  editUnit.value = NO_UNIT;
-  openedUnit.value = NO_UNIT;
-  formFailed.value = "";
-  editing.value = true;
-}
-
 function openEdit(account: ClaudeAccountView): void {
-  adding.value = false;
   editId.value = account.id;
   editName.value = account.name;
   editLabel.value = labelOf(account);
@@ -360,27 +327,23 @@ async function setEnabled(account: ClaudeAccountView, enabled: boolean): Promise
   }
 }
 
-// A sign-in started at the agency for an account there or a new one, its box opened on the address it answered and
-// titled by the account's name it answered, the one the agency gave a new login named by none.
-async function startSignIn(body: { account: string } | { name: string } | Record<string, never>, name: string, into: Ref<string>): Promise<boolean> {
+// A sign-in started at the agency for an account there, its box opened on the address it answered and titled by the
+// account's name.
+async function startSignIn(account: ClaudeAccountView): Promise<void> {
   busy.value = "sign-in";
-  into.value = "";
+  failed.value = "";
 
   try {
-    const started = await $fetch<ClaudeLoginStarted>("/api/claude-logins", { method: "POST", body });
+    const started = await $fetch<ClaudeLoginStarted>("/api/claude-logins", { method: "POST", body: { account: account.id } });
 
     signInId.value = started.login;
     signInUrl.value = started.url;
-    signInName.value = started.name === "" ? name : loginText(t, started.name, signInNumber(body, started.name));
+    signInName.value = started.name === "" ? labelOf(account) : loginText(t, started.name, ownNumbers.value.get(account.id) ?? null);
     signInCode.value = "";
     signInFailed.value = "";
     signingIn.value = true;
-
-    return true;
   } catch (error) {
-    into.value = failureText(error, t("common.error.save_failed"));
-
-    return false;
+    failed.value = failureText(error, t("common.error.save_failed"));
   } finally {
     busy.value = "";
   }
@@ -420,17 +383,7 @@ async function giveUpSignIn(): Promise<void> {
 }
 
 async function save(): Promise<void> {
-  if (adding.value && editKind.value === "sign-in") {
-    const name = editName.value.trim();
-
-    if (await startSignIn(name === "" ? {} : { name }, name, formFailed)) editing.value = false;
-
-    return;
-  }
-
-  const body = adding.value
-    ? { action: "add-account", name: editName.value.trim(), kind: editKind.value, path: editPath.value.trim(), ...keyFields() }
-    : { action: "update-account", account: editId.value, name: editName.value.trim(), kind: editKind.value, path: editPath.value.trim(), ...keyFields(), ...standingFields() };
+  const body = { action: "update-account", account: editId.value, name: editName.value.trim(), kind: editKind.value, path: editPath.value.trim(), ...keyFields(), ...standingFields() };
 
   if (await ask(body, "save", formFailed)) {
     editing.value = false;
@@ -455,7 +408,4 @@ async function remove(): Promise<void> {
     removing.value = false;
   }
 }
-
-// The box for a new login, which the tab row's add opens.
-defineExpose({ openAdd });
 </script>

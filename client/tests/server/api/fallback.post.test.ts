@@ -25,17 +25,14 @@ async function post(body: unknown): Promise<{ status: number; message: string }>
 test("carries the account list's own changes, and a path is all it takes of a credential", async () => {
   sent.length = 0;
 
-  expect((await post({ action: "add-account", name: "Spare", kind: "directory", path: "/home/user/.claude-sub" })).status).toBe(200);
-  expect(sent.at(-1)?.body).toMatchObject({ action: "add-account", name: "Spare", kind: "directory", path: "/home/user/.claude-sub" });
-
   expect((await post({ action: "update-account", account: ACCOUNT_ID, name: "Main", kind: "token", path: "/home/user/sub.token" })).status).toBe(200);
   expect(sent.at(-1)?.body).toMatchObject({ action: "update-account", account: ACCOUNT_ID, kind: "token" });
 
   expect((await post({ action: "set-account-enabled", account: ACCOUNT_ID, enabled: false })).status).toBe(200);
   expect(sent.at(-1)?.body).toMatchObject({ action: "set-account-enabled", account: ACCOUNT_ID, enabled: false });
 
-  expect((await post({ action: "add-account", name: "Key", kind: "api-key", path: "/home/user/.claude-key", keyFile: "anthropic-api-key", workspace: "" })).status).toBe(200);
-  expect(sent.at(-1)?.body).toMatchObject({ action: "add-account", kind: "api-key", keyFile: "anthropic-api-key", workspace: null });
+  expect((await post({ action: "update-account", account: ACCOUNT_ID, name: "Key", kind: "api-key", path: "/home/user/.claude-key", keyFile: "anthropic-api-key", workspace: "" })).status).toBe(200);
+  expect(sent.at(-1)?.body).toMatchObject({ action: "update-account", kind: "api-key", keyFile: "anthropic-api-key", workspace: null });
 
   expect((await post({ action: "remove-account", account: ACCOUNT_ID })).status).toBe(200);
   expect(sent.at(-1)?.body).toMatchObject({ action: "remove-account", account: ACCOUNT_ID });
@@ -44,10 +41,7 @@ test("carries the account list's own changes, and a path is all it takes of a cr
   sent.length = 0;
 
   for (const body of [
-    { action: "add-account", name: "", path: "/home/user/.claude-sub" },
-    { action: "add-account", name: "Spare" },
-    { action: "add-account", name: "Spare", path: "" },
-    { action: "add-account", name: "Spare", kind: "keychain", path: "/home/user/.claude-sub" },
+    { action: "update-account", account: ACCOUNT_ID, kind: "keychain" },
     { action: "update-account", name: "Spare" },
     { action: "remove-account" },
     { action: "set-account-enabled", account: ACCOUNT_ID },
@@ -107,6 +101,7 @@ test("refuses every action that is not the account list's own, asking the agency
   sent.length = 0;
 
   for (const body of [
+    { action: "add-account", name: "Spare", kind: "directory", path: "/home/user/.claude-sub" },
     { action: "set-route-mode", key: "agent-a", mode: "auto" },
     { action: "set-route-account", key: "agent-a", account: ACCOUNT_ID },
     { action: "set-claude", key: "agent-a", model: "model-a" },

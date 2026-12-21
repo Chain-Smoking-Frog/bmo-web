@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { accountCellText, accountChoices, accountKindLabel, accountLoginText, accountMark } from "../../../apps/web/app/domain/accounts";
+import { accountCellText, accountChoices, accountKindLabel, accountLoginText, accountMark, platformAccounts } from "../../../apps/web/app/domain/accounts";
 
 import type { ClaudeAccountView } from "../../../apps/web/shared/types";
 import { ACCOUNT_ID } from "../../support/ids";
@@ -33,6 +33,14 @@ function account(over: Partial<ClaudeAccountView> = {}): ClaudeAccountView {
     ...over
   };
 }
+
+describe("the platform's accounts", () => {
+  test("are those no person owns, whether the owner reads null or is left out", () => {
+    const rows = [account({ id: "a", userId: null }), account({ id: "b", userId: 7 }), account({ id: "c" })];
+
+    expect(platformAccounts(rows).map((one) => one.id)).toEqual(["a", "c"]);
+  });
+});
 
 describe("the mark a row carries", () => {
   test("says a standing login, one near its end and one that waits for a person", () => {

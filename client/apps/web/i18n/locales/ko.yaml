@@ -3205,7 +3205,6 @@ agents:
     to_page: 페이지로
     full_log: 전체 로그
     stage_statistics: "시간 통계"
-    account_add: 계정 추가
     use_model: 이 모델로 변경
     role_settings: 역할 설정
   aria:
@@ -3262,7 +3261,6 @@ agents:
     login_no_link: 로그인 페이지 주소를 받지 못했습니다. 다시 시작해 주세요.
     login_unknown: 본인의 로그인이 아니거나 더 이상 없는 로그인입니다.
     login_elsewhere: 다른 기기에서 로그인한 계정입니다. 새 로그인을 추가해 주세요.
-    account_fields_needed: 계정 이름과 자격 증명 파일 경로를 입력해 주세요.
     account_switch_needed: 계정과 켬·끔 값이 필요합니다.
     agency_access_unchecked: "권한을 확인하지 못해 플랫폼이 요청을 처리하지 않았습니다.\n잠시 후 다시 시도해 주세요."
     agency_bad_request: 플랫폼이 요청을 받아들이지 않았습니다.
@@ -3381,7 +3379,6 @@ agents:
     live_recent: "최근 대화 함께 보내기"
     sleep_hour: "수면 시각"
     agency: 플랫폼
-    account_kind_sign_in: 여기서 로그인
     notice_rest: "휴식 알림"
     notice_rest_note: "휴식이 시작될 때와 풀렸을 때 알립니다."
     notice_restart: "재시작 알림"
@@ -3761,7 +3758,6 @@ agents:
     provider_name: "my-engine"
     sign_in_code: 코드 붙여 넣기
     account_name: claude-01
-    account_name_auto: 비워 두면 이름을 자동으로 정합니다
     directory_path: 설정 디렉터리의 절대 경로
     find_settings: 설정 찾기
     registry_name: 영문 소문자·숫자·하이픈
@@ -3857,7 +3853,6 @@ agents:
     sleep: "수면"
     live_talk: "실시간 대화"
     sign_in: "{name} 로그인"
-    account_add: Claude 계정 추가
     repository_add: 저장소 추가
     session_history: 세션 기록
     accounts: Claude 계정

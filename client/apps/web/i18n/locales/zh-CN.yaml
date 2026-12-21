@@ -3201,7 +3201,6 @@ agents:
     to_page: 在页面中打开
     full_log: 全部日志
     stage_statistics: "时间统计"
-    account_add: 添加账号
     use_model: 切换到此模型
     role_settings: 角色设置
   aria:
@@ -3258,7 +3257,6 @@ agents:
     login_no_link: 未收到登录页面的地址。请重新开始。
     login_unknown: 这不是你的登录，或该登录已不存在。
     login_elsewhere: 此登录是在另一台设备上登录的。请改为添加新的登录。
-    account_fields_needed: 请输入账号名称和凭据文件路径。
     account_switch_needed: 需要账号和开/关值。
     agency_access_unchecked: 无法确认权限，平台未处理该请求。请稍后重试。
     agency_bad_request: 平台未接受该请求。
@@ -3377,7 +3375,6 @@ agents:
     live_recent: "同时发送最近对话"
     sleep_hour: "睡眠时间"
     agency: 平台
-    account_kind_sign_in: 在此登录
     notice_rest: "休息通知"
     notice_rest_note: "在休息开始时和解除时发送通知。"
     notice_restart: "重启通知"
@@ -3759,7 +3756,6 @@ agents:
     provider_name: "my-engine"
     sign_in_code: 粘贴代码
     account_name: claude-01
-    account_name_auto: 留空则自动命名
     directory_path: 配置目录的绝对路径
     find_settings: 查找设置
     registry_name: 小写字母、数字、连字符
@@ -3855,7 +3851,6 @@ agents:
     sleep: "睡眠"
     live_talk: "实时对话"
     sign_in: "登录 {name}"
-    account_add: 添加 Claude 账号
     repository_add: 添加仓库
     session_history: 会话记录
     accounts: Claude 账号
