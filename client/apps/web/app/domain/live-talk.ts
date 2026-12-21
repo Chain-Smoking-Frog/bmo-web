@@ -563,8 +563,13 @@ export class LiveTalk {
     await this.readAwaited();
   }
 
+  // Whether something stands that nothing is read over.
+  private busy(): boolean {
+    return this.turn !== null || this.voicing || this.aside.size > 0 || this.state === "off";
+  }
+
   private async readAwaited(): Promise<void> {
-    if (this.turn !== null || this.voicing || this.aside.size > 0 || this.state === "off") return;
+    if (this.busy()) return;
 
     const awaited = this.awaited;
     let message: SaidMessage | undefined;
@@ -585,7 +590,7 @@ export class LiveTalk {
       // A cut turn's answer lands among the answered before anything is chosen.
       await this.cutting;
 
-      if (run !== this.run || this.turn !== null || this.voicing || this.aside.size > 0 || this.state === "off") return;
+      if (run !== this.run || this.busy()) return;
 
       message = this.said.find(
         (one) =>
