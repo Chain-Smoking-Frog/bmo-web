@@ -27,6 +27,8 @@ const stage = (over: Partial<JobStage>): JobStage => ({
   seat: seat({}),
   state: "done",
   seconds: 120,
+  waited: null,
+  waiting: false,
   rejections: 0,
   report: null,
   ...over

@@ -185,6 +185,30 @@ describe("the stage figures of an item", () => {
     reviews = new Map();
   });
 
+  test("the wait for seats stands apart from the time worked, per job and over the item", async () => {
+    jobs = new Map([[710, [jobRow(991, 710, { startedAt: T0 }), jobRow(992, 710, { startedAt: T0 + 1_000_000 })]]]);
+    lines = new Map([[992, []]]);
+    runsAnswer = () => ({
+      items: [
+        runRow(93, "job-992", 2, T0 + 1_030_000, T0 + 1_050_000, {}, null),
+        runRow(92, "job-991", 2, T0 + 400_000, T0 + 450_000, {}, null),
+        runRow(91, "job-991", 1, T0 + 10_000, T0 + 100_000, {}, null)
+      ],
+      more: false
+    });
+    reviews = new Map([[710, [reviewRow(1, 710, "pass", 1, "job:991", T0 + 340_000)]]]);
+
+    const read = await itemRunsOf(710);
+
+    expect(read.jobs.map((one) => [one.job, one.worked, one.waited])).toEqual([
+      [992, 20, 30],
+      [991, 140, 70]
+    ]);
+    expect(read.figures?.waited).toBe(100);
+    expect(read.figures?.total.seconds).toBe(160);
+    reviews = new Map();
+  });
+
   test("a send going now counts its seconds to the reading and the lines written since its run started", async () => {
     const now = Date.now();
 
@@ -295,7 +319,7 @@ describe("the stage figures of an item", () => {
     const refused = await itemRunsOf(706);
 
     expect(refused.figures).toBeNull();
-    expect(refused.jobs.map((one) => one.job)).toEqual([951]);
+    expect(refused.jobs.map((one) => [one.job, one.worked, one.waited])).toEqual([[951, null, null]]);
     runsFail = false;
   });
 

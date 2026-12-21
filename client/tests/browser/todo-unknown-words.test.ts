@@ -40,7 +40,7 @@ const REPORTS: TodoReport[] = [
 
 const RUNS: ItemRuns = {
   attempts: 1, seconds: 600, ranOn: null, plan: [], latest: null, figures: null,
-  jobs: [{ job: JOB, run: `job-${JOB}`, agent: "agent-a", state: "unheard-of" as ItemJob["state"], startedAt: NOW - 1_200, finishedAt: NOW - 600 }]
+  jobs: [{ job: JOB, run: `job-${JOB}`, agent: "agent-a", state: "unheard-of" as ItemJob["state"], startedAt: NOW - 1_200, finishedAt: NOW - 600, worked: null, waited: null }]
 };
 
 function item(): TodoItem {

@@ -135,7 +135,7 @@ const STATISTICS: StageStatistics = {
 };
 
 function stageOf(n: number, state: JobStage["state"]): JobStage {
-  return { n, label: `stage-${n}`, seat: null, state, seconds: null, rejections: 0, report: null };
+  return { n, label: `stage-${n}`, seat: null, state, seconds: null, waited: null, waiting: false, rejections: 0, report: null };
 }
 
 // What a read of the job's log answers: one line saying which stage was asked, and how full that session stands.

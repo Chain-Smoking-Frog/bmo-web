@@ -45,7 +45,7 @@ function runs(jobs: ItemRuns["jobs"]): ItemRuns {
   return { attempts: jobs.length, seconds: null, ranOn: null, plan: [], latest: null, figures: null, jobs };
 }
 
-const CARRIED = [{ job: JOB, run: `job-${JOB}`, agent: AGENT, state: "ended" as const, startedAt: NOW - 1_800, finishedAt: NOW - 1_200 }];
+const CARRIED = [{ job: JOB, run: `job-${JOB}`, agent: AGENT, state: "ended" as const, startedAt: NOW - 1_800, finishedAt: NOW - 1_200, worked: null, waited: null }];
 
 const STAGES: JobStages = {
   job: JOB,
@@ -56,6 +56,8 @@ const STAGES: JobStages = {
       seat: null,
       state: "done",
       seconds: 120,
+      waited: null,
+      waiting: false,
       rejections: 0,
       report: null
     },
@@ -66,6 +68,8 @@ const STAGES: JobStages = {
       seat: null,
       state: "waiting",
       seconds: null,
+      waited: null,
+      waiting: false,
       rejections: 0,
       report: null
     }

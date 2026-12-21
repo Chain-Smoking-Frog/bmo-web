@@ -5,7 +5,7 @@ import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";
 import { requireReadableAgent } from "./agent-reach";
 import { job as jobService, jobCall } from "./job";
 import { jobFigures } from "./run-tally";
-import { placeUnstaged, stageFigures } from "./stage-figures";
+import { placeUnstaged, runSeconds, seatWaits, stageFigures, waitedOf } from "./stage-figures";
 import { readTodoReviews } from "./todos";
 import { planOf } from "../../app/domain/tool-view";
 
@@ -301,14 +301,17 @@ export async function ledgerRuns(names: readonly string[]): Promise<LedgerRun[]>
 }
 
 // The reports of the item's review, which tell the stage a send run before the agency stamped stages worked
-// (`placeUnstaged`). A review that cannot be read places no such send, and the figures stand without it.
-async function stageReports(todoId: number): Promise<StageReport[]> {
+// (`placeUnstaged`), and its passes, which close an examination ahead of a seat wait (`seatWaits`). A review that
+// cannot be read places no such send and takes no examination out, and the figures stand without it.
+async function stageReports(todoId: number): Promise<{ reports: StageReport[]; passes: StageReport[] }> {
   try {
     const entries = await readTodoReviews(todoId);
+    const of = (kind: "report" | "pass"): StageReport[] =>
+      entries.filter((one) => one.kind === kind).map((one) => ({ stage: one.stage, job: one.job, at: one.at * 1000 }));
 
-    return entries.filter((one) => one.kind === "report").map((one) => ({ stage: one.stage, job: one.job, at: one.at * 1000 }));
+    return { reports: of("report"), passes: of("pass") };
   } catch {
-    return [];
+    return { reports: [], passes: [] };
   }
 }
 
@@ -332,7 +335,9 @@ function itemJobOf(job: AgencyJob): ItemJob {
     agent: job.agentName ?? job.workerName ?? job.roleName ?? "",
     state: isJobUnderWay(job.state) ? "running" : job.state === "stopped" ? "stopped" : "ended",
     startedAt: seconds(job.startedAt),
-    finishedAt: job.endedAt === null ? null : seconds(job.endedAt)
+    finishedAt: job.endedAt === null ? null : seconds(job.endedAt),
+    worked: null,
+    waited: null
   };
 }
 
@@ -342,7 +347,8 @@ function itemJobOf(job: AgencyJob): ItemJob {
  * (docs/web.md, the TODO modal's state tab and its job record). They are asked by the item's number alone: a job whose
  * checkout no repository holds any longer names no repository, so narrowing by one would lose it (docs/boundary.md,
  * 「An item's jobs, and the job a stage ran in」). The runs those jobs left give the item its stage figures
- * (`stage-figures.ts`): what each stage of the plan worked, called and spent, and the whole over them.
+ * (`stage-figures.ts`): what each stage of the plan worked, called and spent, and the whole over them, and each job
+ * what it worked and waited for seats.
  */
 export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
   const query = { itemId: todoId, limit: 50 };
@@ -380,7 +386,7 @@ export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
   // answer, or does not answer stages yet, leaves the item without figures (docs/boundary.md, 「Gaps the console
   // meets」): the stage lines and the whole stand as they did before them.
   try {
-    const [read, reports] = await Promise.all([ledgerRuns(newestFirst.map((job) => jobRunName(job))), stageReports(todoId)]);
+    const [read, { reports, passes }] = await Promise.all([ledgerRuns(newestFirst.map((job) => jobRunName(job))), stageReports(todoId)]);
     const ledger = placeUnstaged(read, reports, new Map(jobs.map((job) => [jobRunName(job), { job: job.id, endedAt: job.endedAt }])));
     // The running job's send is read from its own lines since its newest open run started (docs/boundary.md,
     // 「What a job has called and spent so far」).
@@ -390,7 +396,15 @@ export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
     const figures = latest.endedAt === null && openRun !== null ? await jobFigures(latest.id, openRun.startedAt) : null;
     const live = figures === null ? null : { unit: jobRunName(latest), tools: figures.calls, spent: figures.spent };
 
-    runs.figures = stageFigures(ledger, Date.now(), live);
+    const readAt = Date.now();
+    const waits = seatWaits(ledger, new Map(jobs.map((job) => [jobRunName(job), { job: job.id, startedAt: job.startedAt }])), passes);
+
+    runs.figures = stageFigures(ledger, readAt, live, waits);
+    runs.jobs = runs.jobs.map((one) => ({
+      ...one,
+      worked: ledger.filter((run) => run.unit === one.run).reduce((sum, run) => sum + runSeconds(run, readAt), 0),
+      waited: waitedOf(waits.get(one.run))
+    }));
   } catch {
     runs.figures = null;
   }

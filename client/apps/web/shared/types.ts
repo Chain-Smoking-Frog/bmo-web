@@ -110,6 +110,8 @@ export interface ItemFigures {
   // Over every run of every job of the item, numbered or not, so the stages' sum meets it where every run named
   // its stage.
   total: StageFigures;
+  // Seconds every job waited for a seat before the stages it took up, which the total counts none of.
+  waited: number;
   // What of the whole the runs naming no stage hold; null where every run named one, so the stages add up to it.
   unstaged: UnstagedFigures | null;
   // When the reading was made, in epoch seconds: the run going now holds no figures until it ends, so a screen
@@ -128,6 +130,9 @@ export interface ItemJob {
   state: "running" | "ended" | "stopped";
   startedAt: number;
   finishedAt: number | null;
+  // Seconds its runs worked and seconds it waited for seats; null where the ledger was not read.
+  worked: number | null;
+  waited: number | null;
 }
 
 export interface RanOn {
@@ -2315,6 +2320,10 @@ export interface JobStage {
   // What its runs took, in seconds, summed over the ledger's spans and counted to the reading while one runs;
   // null where neither the ledger nor the review says how long it stood.
   seconds: number | null;
+  // Seconds its job waited for a seat before taking it up; null where nothing says, a stage not reached among them.
+  waited: number | null;
+  // Whether that wait goes now, `waited` counted to the reading.
+  waiting: boolean;
   // How many times its work was sent back, counted from the item's review.
   rejections: number;
   report: JobStageReport | null;

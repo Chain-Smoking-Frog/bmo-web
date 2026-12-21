@@ -39,8 +39,8 @@ function item(): TodoItem {
 const RUNS: ItemRuns = {
   attempts: 2, seconds: 900, ranOn: null, plan: [], latest: null, figures: null,
   jobs: [
-    { job: NEWER, run: `job-${NEWER}`, agent: AGENT, state: "ended", startedAt: NOW - 1_800, finishedAt: NOW - 1_200 },
-    { job: OLDER, run: `job-${OLDER}`, agent: AGENT, state: "stopped", startedAt: NOW - 3_600, finishedAt: NOW - 3_300 }
+    { job: NEWER, run: `job-${NEWER}`, agent: AGENT, state: "ended", startedAt: NOW - 1_800, finishedAt: NOW - 1_200, worked: null, waited: null },
+    { job: OLDER, run: `job-${OLDER}`, agent: AGENT, state: "stopped", startedAt: NOW - 3_600, finishedAt: NOW - 3_300, worked: null, waited: null }
   ]
 };
 
@@ -55,6 +55,8 @@ const STAGES: JobStages = {
       seat: { key: "investigation", role: "scout", agent: AGENT, provider: "prov-a", model: "model-x", taken: true, part: null, partIndex: null, parts: null },
       state: "done",
       seconds: 120,
+      waited: null,
+      waiting: false,
       rejections: 0,
       report: { body: "fixture-report-one", actor: "tester", at: NOW - 1_600 }
     },
@@ -64,6 +66,8 @@ const STAGES: JobStages = {
       seat: { key: "implementation", role: "coder", agent: AGENT, provider: "prov-a", model: "model-y", taken: true, part: "mend the parser", partIndex: 1, parts: 2 },
       state: "done",
       seconds: 300,
+      waited: null,
+      waiting: false,
       rejections: 1,
       report: { body: "fixture-report-two", actor: "tester", at: NOW - 1_300 }
     }

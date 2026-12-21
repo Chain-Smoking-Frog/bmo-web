@@ -4802,9 +4802,12 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   plan's sentence for each stage and, where the agency answers them, the seat each stage's send took
   (docs/boundary.md, 「The seat each stage took」) — the spans the job's sends hold on the run ledger, each stamped
   with the stage it worked, and the item's review — each stage's newest report and its rejections — into one list.
-  Where the ledger stamps no stage, the review's moments bound a stage's time — the send before reported at one end,
-  its own report at the other, running on while its send does; where neither speaks, or the work has not come to the
-  stage, it is answered with no time rather than one the console made up. A job of one stage runs no plan of stages
+  A stage's wait for a seat stands apart from its time: it ends where a run of the stage starts after a run of
+  another, or as the job's first, and opens where the run before it ended or the stage before it was passed, whichever
+  is later, or at the job's start; a stage under way with no run of its own and none of the job open is waiting.
+  Where the ledger stamps no run of the job with a stage, the review's moments bound a stage's time — the send
+  before reported at one end, its own report at the other, running on while its send does; where neither speaks, or
+  the work has not come to the stage, it is answered with no time rather than one the console made up. A job of one stage runs no plan of stages
   and is answered with none. A run ledger or an item's review that cannot be read fails the whole read with the
   unit's own refusal; the stages are never answered without the times and reports only it holds.
 - **A send picked up across the agency's restart is logged as it goes.** The agency files what its program's

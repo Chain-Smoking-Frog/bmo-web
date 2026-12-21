@@ -38,7 +38,7 @@ function item(): TodoItem {
 
 const RUNS: ItemRuns = {
   attempts: 1, seconds: 600, ranOn: null, plan: [], latest: null, figures: null,
-  jobs: [{ job: JOB, run: `job-${JOB}`, agent: "agent-a", state: "running", startedAt: NOW - 1_200, finishedAt: null }]
+  jobs: [{ job: JOB, run: `job-${JOB}`, agent: "agent-a", state: "running", startedAt: NOW - 1_200, finishedAt: null, worked: null, waited: null }]
 };
 
 const PATCH = ["diff --git a/src/main.rs b/src/main.rs", "--- a/src/main.rs", "+++ b/src/main.rs", "@@ -1 +1,2 @@", " fn main() {}", "+fn helper() {}"].join("\n");

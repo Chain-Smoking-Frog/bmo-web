@@ -80,9 +80,9 @@ test("an ended item keeps its last job's line: its start and end, its tool calls
       spent: SPENT
     },
     jobs: [
-      { job: 2, run: "run-2", agent: "worker-a", state: "ended", startedAt: (AT + 100_000) / 1000, finishedAt: (AT + 160_000) / 1000 },
-      { job: 1, run: "run-1", agent: "worker-a", state: "ended", startedAt: AT / 1000, finishedAt: (AT + 10_000) / 1000 },
-      { job: 0, run: "run-0", agent: "worker-a", state: "stopped", startedAt: (AT - 50_000) / 1000, finishedAt: (AT - 40_000) / 1000 }
+      { job: 2, run: "run-2", agent: "worker-a", state: "ended", startedAt: (AT + 100_000) / 1000, finishedAt: (AT + 160_000) / 1000, worked: null, waited: null },
+      { job: 1, run: "run-1", agent: "worker-a", state: "ended", startedAt: AT / 1000, finishedAt: (AT + 10_000) / 1000, worked: null, waited: null },
+      { job: 0, run: "run-0", agent: "worker-a", state: "stopped", startedAt: (AT - 50_000) / 1000, finishedAt: (AT - 40_000) / 1000, worked: null, waited: null }
     ],
     figures: null
   });

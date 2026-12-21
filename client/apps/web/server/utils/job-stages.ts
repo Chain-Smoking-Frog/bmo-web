@@ -2,6 +2,7 @@ import { jobRunName } from "#shared/run-name";
 
 import { isJobUnderWay } from "./agency";
 import { ledgerRuns } from "./job-runs";
+import { runSeconds, seatWaits } from "./stage-figures";
 import { readTodoReviews } from "./todos";
 
 import type { Job as AgencyJob } from "@agency/client";
@@ -96,6 +97,11 @@ export function jobStagesOf(job: AgencyJob, runs: readonly LedgerRun[], reviews:
   const entries = entriesOfJob(reviews, job.id);
   const reports = entries.filter((one) => one.kind === "report" && one.stage !== null);
   const started = secondsOf(job.startedAt);
+  const unit = jobRunName(job);
+  const passes = entries.filter((one) => one.kind === "pass").map((one) => ({ stage: one.stage, job: one.job, at: one.at * 1000 }));
+  const seated = new Map([[unit, { job: job.id, startedAt: job.startedAt }]]);
+  const stamped = runs.some((one) => one.stage !== null);
+  const idle = underWay && !runs.some((one) => one.endedAt === null);
 
   const stages: JobStage[] = labels.map((label, index) => {
     const n = index + 1;
@@ -110,14 +116,20 @@ export function jobStagesOf(job: AgencyJob, runs: readonly LedgerRun[], reviews:
     // job still holds its seat.
     const running = open || (underWay && current === n);
 
+    // Its send waits for a seat: the review names it under way with no run of it and none of the job open. With no
+    // stamped run only the first stage of a job with no run at all has a known start to its wait.
+    const waiting = idle && current === n && own.length === 0 && (stamped || (runs.length === 0 && n === 1));
+    // A wait going now is the wait of a run that would open at the reading.
+    const seatRuns = waiting ? [...runs, { unit, stage: n, startedAt: readAt, endedAt: null, tools: null, spent: null }] : runs;
+
     // What the stage took: its sends' spans added, the one going counted to the reading; where the ledger stamped
-    // none, the span its reports tie it to, running on to the reading while its send goes with no report to close
-    // it. A stage passed with no report has no time rather than one that says its send still goes.
+    // no run of the job, the span its reports tie it to, running on to the reading while its send goes with no
+    // report to close it. A stage passed with no report has no time rather than one that says its send still goes.
     let ran: number | null = null;
 
     if (own.length > 0) {
-      ran = Math.max(0, Math.floor(own.reduce((sum, one) => sum + (one.endedAt ?? readAt) - one.startedAt, 0) / 1000));
-    } else if (running || latest !== null) {
+      ran = own.reduce((sum, one) => sum + runSeconds(one, readAt), 0);
+    } else if (!stamped && !waiting && (running || latest !== null)) {
       // The send before this stage's own reported, which is where this stage's send opened; the job's own start for
       // the first stage, which no report opens.
       const opener = newest(reports.filter((one) => (one.stage ?? 0) < n));
@@ -132,6 +144,8 @@ export function jobStagesOf(job: AgencyJob, runs: readonly LedgerRun[], reviews:
       seat: seats[index] ?? null,
       state: running ? "running" : reached ? "done" : "waiting",
       seconds: ran,
+      waited: seatWaits(seatRuns, seated, passes).get(unit)?.get(n) ?? null,
+      waiting,
       rejections: entries.filter((one) => one.kind === "rejection" && one.stage === n).length,
       report: latest === null ? null : reportOf(latest)
     };

@@ -119,6 +119,8 @@ describe("the stages of a job", () => {
       seat: SEATS[0],
       state: "done",
       seconds: 30,
+      waited: 1,
+      waiting: false,
       rejections: 1,
       report: { body: "the field is read", actor: "supervisor-a", at: 1_790_000_032 }
     });
@@ -128,6 +130,8 @@ describe("the stages of a job", () => {
       n: 2,
       seat: SEATS[1],
       state: "running",
+      waited: 9,
+      waiting: false,
       rejections: 0,
       report: null
     });
@@ -137,9 +141,36 @@ describe("the stages of a job", () => {
       seat: SEATS[2],
       state: "waiting",
       seconds: null,
+      waited: null,
+      waiting: false,
       rejections: 0,
       report: null
     });
+  });
+
+  test("counts the wait for a seat to the reading, apart from any time worked", async () => {
+    const started = Date.now() - 600_000;
+
+    job = jobRow({ startedAt: started });
+    runs = [runRow(11, 1, started + 20_000, started + 100_000)];
+    reviews = [reviewRow(1, "report", 1, "job:77", started + 101_000), reviewRow(2, "pass", 1, "job:77", started + 300_000)];
+
+    const read = await asked(stages, { params: { id: "77" } });
+
+    expect(read.answer?.stages[0]).toMatchObject({ seconds: 80, waited: 20, waiting: false });
+    expect(read.answer?.stages[1]).toMatchObject({ state: "running", seconds: null, waiting: true });
+    expect(read.answer!.stages[1]!.waited).toBeGreaterThanOrEqual(300);
+    expect(read.answer!.stages[1]!.waited).toBeLessThan(360);
+
+    // The first stage of a job with no run yet waits from the job's start.
+    job = jobRow({ startedAt: started, review: { stages: ["investigate", "implement"], stage: 1, stageSeats: SEATS } });
+    runs = [];
+    reviews = [];
+
+    const first = await asked(stages, { params: { id: "77" } });
+
+    expect(first.answer?.stages[0]).toMatchObject({ seconds: null, waiting: true });
+    expect(first.answer!.stages[0]!.waited).toBeGreaterThanOrEqual(600);
   });
 
   test("times a stage by its reports' moments where the ledger stamps no stage", async () => {
@@ -167,7 +198,7 @@ describe("the stages of a job", () => {
     const read = await asked(stages, { params: { id: "77" } });
 
     expect(read.answer?.stages[0]).toMatchObject({ state: "done", seconds: null });
-    expect(read.answer?.stages[1]).toMatchObject({ state: "running", seconds: null });
+    expect(read.answer?.stages[1]).toMatchObject({ state: "running", seconds: null, waited: null, waiting: false });
     expect(read.answer?.stages[2]).toMatchObject({ state: "waiting", seconds: null });
   });
 
