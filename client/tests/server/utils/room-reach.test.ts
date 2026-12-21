@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 
@@ -131,10 +131,14 @@ globals.fail = (statusCode: number, message: string) => Object.assign(new Error(
 
 const { forgetRoomList, receiverRooms, receiverRoute } = await import("../../../apps/web/server/utils/receiver");
 const { roomPrivacies } = await import("../../../apps/web/server/utils/room-privacy");
-const { LiveRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged, roomReachSettled } = await import("../../../apps/web/server/utils/room-reach");
+const { forgetLinkedRooms, LiveRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged, roomReachSettled } = await import("../../../apps/web/server/utils/room-reach");
+
+// The linked rooms are kept by account number for the whole process, and other files use the same numbers.
+beforeAll(() => forgetLinkedRooms());
 
 // The addresses are the whole suite's environment, so they go with the stand-ins that answered them.
 afterAll(async () => {
+  forgetLinkedRooms();
   service.stop();
   await receiver.stop(true);
   delete process.env.WEB_SERVER_ADDRESS;
