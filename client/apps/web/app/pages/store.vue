@@ -21,8 +21,8 @@
               class="min-w-0 sm:flex-1"
               data-catalogue-search
             />
-            <!-- The doors to an install from outside: under the search on a phone, a row of their own at a desk. -->
-            <div class="flex flex-col gap-2 sm:order-last sm:w-full sm:flex-row">
+            <!-- The doors to an install from outside: one row under the search on a phone, a row of their own at a desk. -->
+            <div class="grid grid-cols-2 gap-2 sm:order-last sm:flex sm:w-full">
               <UButton
                 color="neutral"
                 variant="outline"

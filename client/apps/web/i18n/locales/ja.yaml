@@ -5184,7 +5184,7 @@ app_catalogue:
     verdict_unscanned: "未検査"
     registries_none: "接続されたレジストリはありません"
     hits_none: "スキルが見つかりません"
-    registry_update: "レジストリに新しいバージョン {version}"
+    registry_update: "アップデートあり · バージョン {version}"
   aria:
     tabs: "拡張機能のタブ"
   placeholder:
@@ -5273,7 +5273,7 @@ app_catalogue:
     turn_off_effect: このサービスのツールはこのアカウントのエージェントから離れ、画面も閉じます。再度有効にできます。
     turn_on_effect: この拡張機能がこのアカウントで再び有効になります。
     missing_targets: 共有先を一つ以上選択してください。
-    install_registry_effect: "レビューを通過すると、このアカウントにのみインストールされ、このバージョンに固定されます。レビューには数分かかることがあります。"
+    install_registry_effect: "レビューを通過すると、このアカウントにのみインストールされ、この版に固定されます。\nレビューには数分かかることがあります。"
   status:
     loading: ストアを読み込み中…
     registry_loading: "レジストリを読み込み中…"
@@ -5301,6 +5301,7 @@ app_catalogue:
     no_user: ユーザーアカウントがないため、ストアを使えません。
     translator_unavailable: 翻訳機がないため、他の言語を補えませんでした。
     registry_failed: "レジストリを読み込めませんでした。"
+    registry_unread: "スキルを読み込めなかったか、ファイルの確認を通過できませんでした。"
     registry_refused: "ファイルの確認またはレビューを通過できませんでした。もう一度読み込んでください。"
     registry_detached: "組織の設定により、このレジストリは使えません。"
     registry_gate: "インストールが拒否されました。検査を通過していないか、インストールの権限がありません。"

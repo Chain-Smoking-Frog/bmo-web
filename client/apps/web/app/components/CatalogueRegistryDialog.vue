@@ -30,7 +30,7 @@
             :aria-label="$t('app_catalogue.placeholder.registry_search')"
             data-catalogue-registry-query
           />
-          <UButton type="submit" color="neutral" variant="outline" class="justify-center" :label="$t('app_catalogue.action.search')" data-catalogue-registry-search />
+          <UButton type="submit" color="neutral" variant="outline" class="justify-center" :label="$t('app_catalogue.action.search')" :loading="reading && hits === null" data-catalogue-registry-search />
         </form>
 
         <ContentSkeleton v-if="hits === null && failure === ''" :rows="3" listClass="flex flex-col divide-y divide-default" :label="$t('app_catalogue.status.registry_loading')">

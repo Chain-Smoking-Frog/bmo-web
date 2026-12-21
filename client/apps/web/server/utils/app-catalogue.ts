@@ -66,17 +66,23 @@ const REGISTRY_CALL: AgencyCall = {
   ...CALL,
   codes: {
     ...CALL.codes,
-    "bad-request": "app_catalogue.error.registry_refused",
+    "bad-request": "app_catalogue.error.registry_failed",
     forbidden: "app_catalogue.error.registry_detached",
     "not-found": "app_catalogue.error.registry_missing",
     "rate-limited": "app_catalogue.error.registry_busy"
   }
 };
 
-// An install waits out the review, and its refusal as forbidden is the gate's own.
+// A preview refuses a skill it cannot read as one whose files fail their check.
+const REGISTRY_PREVIEW_CALL: AgencyCall = {
+  ...REGISTRY_CALL,
+  codes: { ...REGISTRY_CALL.codes, "bad-request": "app_catalogue.error.registry_unread" }
+};
+
+// An install waits out the review, and its refusals are the gates' own.
 const REGISTRY_INSTALL_CALL: AgencyCall = {
   ...REGISTRY_CALL,
-  codes: { ...REGISTRY_CALL.codes, forbidden: "app_catalogue.error.registry_gate" }
+  codes: { ...REGISTRY_CALL.codes, "bad-request": "app_catalogue.error.registry_refused", forbidden: "app_catalogue.error.registry_gate" }
 };
 
 // The account a login's catalogue is read for: its user's id; a login with no user holds none.
@@ -451,7 +457,7 @@ export async function previewRegistry(
   asked?: unknown
 ): Promise<CatalogueRegistryPreview> {
   const path = await registryPath(signed, `/${registry}/preview`, asked);
-  const read = await agencyRoute<CatalogueRegistryPreview>("POST", path, pick, REGISTRY_CALL);
+  const read = await agencyRoute<CatalogueRegistryPreview>("POST", path, pick, REGISTRY_PREVIEW_CALL);
 
   return {
     ...read,

@@ -5164,7 +5164,7 @@ app_catalogue:
     verdict_unscanned: "Not scanned"
     registries_none: "No registry attached"
     hits_none: "No skills found"
-    registry_update: "The registry has version {version}"
+    registry_update: "Update available · version {version}"
   aria:
     tabs: "Extension tabs"
   placeholder:
@@ -5253,7 +5253,7 @@ app_catalogue:
     turn_off_effect: The service's tools are withheld from this account's agents and its screen is closed. It can be turned on again.
     turn_on_effect: The extension stands for this account again.
     missing_targets: Choose whom to share it with.
-    install_registry_effect: "The skill is installed for this account alone and pinned to this version once it passes our review. The review can take a few minutes."
+    install_registry_effect: "The skill is installed for this account alone and pinned to this version once it passes our review.\nThe review can take a few minutes."
   status:
     loading: Loading the store…
     registry_loading: "Loading the registry…"
@@ -5281,6 +5281,7 @@ app_catalogue:
     no_user: There is no user account, so the store can't be used.
     translator_unavailable: There is no translator, so the other languages could not be filled.
     registry_failed: "The registry could not be read."
+    registry_unread: "The skill could not be read, or its files did not pass the check."
     registry_refused: "The skill did not pass the file check or the review. Read it again."
     registry_detached: "Your organisation's settings do not allow this registry."
     registry_gate: "The install was refused: the skill did not pass the check, or you may not install it."

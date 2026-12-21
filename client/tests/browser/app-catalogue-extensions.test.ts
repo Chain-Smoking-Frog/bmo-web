@@ -453,6 +453,11 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
 
         await page.goto(`${origin}/store`, { waitUntil: "load" });
         await page.locator("[data-catalogue-none]").waitFor({ timeout: 30_000 });
+        // Both doors say their whole words at this width.
+        for (const door of ["[data-catalogue-github]", "[data-catalogue-registry]"]) {
+          expect(await page.locator(`${door} [data-slot='label']`).evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+        }
+
         await press(page, page.locator("[data-catalogue-registry]"), phone);
 
         const dialog = page.locator("[data-catalogue-registry-form]");
@@ -482,9 +487,18 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         expect(await dialog.locator("[data-catalogue-registry-verdict]").innerText()).toBe(wording("app_catalogue.label.verdict_suspicious"));
         expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 
+        // A skill read and not installed is asked about before the dialog closes; Esc on the question keeps it.
+        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+
+        await page.keyboard.press("Escape");
+        await discard.waitFor({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await discard.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await dialog.locator("[data-catalogue-registry-preview]").count()).toBe(1);
+
         await press(page, install, phone);
 
-        const ask = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.message.install_registry_effect") });
+        const ask = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.message.install_registry_effect").split("\n")[0] });
 
         await ask.waitFor({ timeout: 10_000 });
         await press(page, ask.getByRole("button", { name: wording("app_catalogue.action.install") }), phone);

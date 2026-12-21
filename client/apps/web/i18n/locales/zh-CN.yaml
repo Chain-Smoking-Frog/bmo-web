@@ -5184,7 +5184,7 @@ app_catalogue:
     verdict_unscanned: "未检查"
     registries_none: "没有已连接的注册表"
     hits_none: "未找到技能"
-    registry_update: "注册表有新版本 {version}"
+    registry_update: "有更新 · 版本 {version}"
   aria:
     tabs: "扩展标签页"
   placeholder:
@@ -5273,7 +5273,7 @@ app_catalogue:
     turn_off_effect: 此服务提供的工具将从此账户的智能体处隐藏，界面也会关闭。您可以重新启用。
     turn_on_effect: 此扩展将在此账户重新启用。
     missing_targets: 请至少选择一个共享对象。
-    install_registry_effect: "通过审查后，仅安装到此账户并固定在此版本。审查可能需要几分钟。"
+    install_registry_effect: "通过审查后，仅安装到此账户并固定在此版本。\n审查可能需要几分钟。"
   status:
     loading: 正在加载应用商店…
     registry_loading: "正在加载注册表…"
@@ -5301,6 +5301,7 @@ app_catalogue:
     no_user: 没有用户账户，无法使用应用商店。
     translator_unavailable: 没有翻译器,未能补全其他语言。
     registry_failed: "无法读取注册表。"
+    registry_unread: "无法读取该技能，或其文件未通过校验。"
     registry_refused: "未通过文件校验或审查。请重新读取。"
     registry_detached: "组织设置不允许使用此注册表。"
     registry_gate: "安装被拒绝：未通过检查，或您没有安装权限。"
