@@ -1,9 +1,9 @@
 <template>
-  <!-- One window of a provider's peak hours, added or changed (docs/web.md, 「System and organisation」, the providers
-       tab): its weekdays, its start and end, and the time zone they are read on, saved together. A field the agency
+  <!-- One window of automatic rest hours, added or changed (docs/web.md, 「System and organisation」, the providers
+       tab, and 「Settings」): its weekdays, its start and end, and the time zone they are read on, saved together. A field the agency
        refuses keeps the box open with the reason under that field. -->
   <SettingsDialog v-model:open="open" :title="editing === null ? $t('agents.title.peak_add') : $t('agents.title.peak_edit')" :description="props.providerLabel" :dirty="changes">
-    <form id="peak-hours-form" class="flex flex-col gap-4" data-peak-form @submit.prevent="save">
+    <form id="peak-hours-form" class="flex flex-col gap-4" data-peak-form @submit.prevent="submit">
       <UFormField :label="$t('agents.label.peak_days')" name="days" :error="errorAt('days')">
         <ChoiceSelect :model-value="form.days" :items="dayItems" value-key="value" multiple class="w-full" :aria-label="$t('agents.label.peak_days')" @update:model-value="chooseDays" />
       </UFormField>
@@ -37,11 +37,11 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { ISO_WEEKDAYS, peakHoursFilled, peakHoursForm, timeZones } from "~/domain/peak-hours";
 
-import type { PeakHoursView } from "#shared/axes";
+import type { PeakHoursAsk } from "#shared/axes";
 
-const props = defineProps<{ provider: string; providerLabel: string }>();
-// The window as the agency answered it.
-const emit = defineEmits<{ saved: [window: PeakHoursView] }>();
+// `save` writes the filled form, `at` naming the window it changes and null for one added; a refusal it throws is
+// said here.
+const props = defineProps<{ providerLabel: string; save: (form: PeakHoursAsk, at: number | null) => Promise<void> }>();
 const { t } = useI18n();
 
 const open = ref(false);
@@ -63,26 +63,20 @@ function errorAt(place: string): string | undefined {
   return refusal.value?.place === place ? refusal.value.text : undefined;
 }
 
-function show(window: PeakHoursView | null): void {
-  editing.value = window?.id ?? null;
+function show(at: number | null, window: PeakHoursAsk | null): void {
+  editing.value = at;
   form.value = peakHoursForm(window);
   refusal.value = null;
   open.value = true;
 }
 
-async function save(): Promise<void> {
+async function submit(): Promise<void> {
   busy.value = true;
   refusal.value = null;
 
-  const path = `/api/providers/${encodeURIComponent(props.provider)}/peak-hours`;
-
   try {
-    const saved = editing.value === null
-      ? await $fetch<PeakHoursView>(path, { method: "POST", body: form.value })
-      : await $fetch<PeakHoursView>(`${path}/${editing.value}`, { method: "PATCH", body: form.value });
-
+    await props.save({ ...form.value, days: [...form.value.days] }, editing.value);
     await changes.take();
-    emit("saved", saved);
     open.value = false;
   } catch (error) {
     const field = (error as { data?: { data?: { field?: unknown } } } | null)?.data?.data?.field;
@@ -94,5 +88,5 @@ async function save(): Promise<void> {
   }
 }
 
-defineExpose({ openAdd: () => show(null), openEdit: (window: PeakHoursView) => show(window) });
+defineExpose({ openAdd: () => show(null, null), openEdit: (at: number, window: PeakHoursAsk) => show(at, window) });
 </script>

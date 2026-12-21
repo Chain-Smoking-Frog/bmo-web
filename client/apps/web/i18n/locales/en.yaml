@@ -1486,7 +1486,7 @@ todo:
     strands: Open issues the new item takes on
     search: Search TODO
   label:
-    standing_agents_peak_resting: "All agents resting at peak hours"
+    standing_agents_peak_resting: "All agents on automatic rest"
     workspace_counts: "{ahead} commits ahead · {behind} behind {main}"
     workspace_dev_server: "Dev server"
     workspace_overlap_badge: "File conflict"
@@ -2773,20 +2773,23 @@ org_agents:
     bad_withheld: "Couldn't save the excluded models."
 own_agents:
   title:
+    rest_hours: "Automatic rest hours"
     add: "Add agent"
     agents: "Agents"
     organisation_instructions: "Organisation instructions"
     instructions: "My instructions"
   status:
+    rest_loading: "Loading automatic rest hours…"
     loading: "Loading my agents…"
   label:
+    rest_default: "(default)"
     kind_own_bmo: "Supervisor · My BMO"
     name_empty_role: "Left empty, it is shown by its role's name."
     name_empty_bmo: "Left empty, it takes the name your organization set."
     fixed: "Fixed by the organization"
     fixed_some: "Partly fixed by the organization"
     column_origin: Source
-    peak_rest: "Rest at peak hours"
+    peak_rest: "Rest during automatic rest hours"
     project_use: Use in projects
     no_agents: "No agents"
     own: "Added by you"
@@ -2808,10 +2811,12 @@ own_agents:
     instructions_note: "Followed after the role and before the persona, with organisation instructions applying first."
     characters: "{count} / {most} characters"
   action:
+    rest_back: "Back to default"
     add: "Add agent"
     back: "Revert"
     work_now: "Work now"
   aria:
+    rest_add: "Add automatic rest hours for {provider}"
     remove: "Delete {name}"
   message:
     added: "Added the agent {name}."
@@ -2819,10 +2824,11 @@ own_agents:
     remove: "Delete this agent?"
     remove_effect: "Only agents you added are deleted, and agents received from your organisation stay."
   error:
+    rest_read_failed: "Couldn't load the automatic rest hours."
     label_taken: "An agent with this name already exists."
     bad_label: "A name holds at most 64 characters and no line breaks."
     fixed: "This agent is fixed by your organization and can't be changed."
-    not_peak_resting: "It is not resting for peak hours now."
+    not_peak_resting: "It is not on an automatic rest now."
     read_failed: "Couldn't load my agents."
     failed: "Couldn't make the change."
     no_user: "This login has no agents."
@@ -3166,7 +3172,7 @@ secrets:
     unreachable: "Couldn't reach the account service."
 agents:
   action:
-    peak_add: "Add peak hours"
+    peak_add: "Add automatic rest hours"
     provider_address_add: "Add address"
     provider_address_remove: "Remove address {number}"
     road_add: "Add road"
@@ -3191,7 +3197,7 @@ agents:
     role_settings: Role settings
   aria:
     peak_delete: "Delete {time}"
-    peak_edit: "Edit {time}"
+    peak_edit: "Edit automatic rest hours"
     road_remove: "Remove road {road}"
     road_edit: "Edit road {road}"
     road_use_now: "Use {road} now"
@@ -3217,7 +3223,7 @@ agents:
     switch_on: "Turn on {name}"
     vitals: Agent metrics
   error:
-    peak_days_refused: "Check the days. A provider that holds as many peak hours as it may takes no more."
+    peak_days_refused: "Check the days. A provider that holds as many automatic rest hours as it may takes no more."
     peak_time_refused: "Check the time."
     peak_timezone_refused: "Choose the time zone again."
     provider_name_taken: "A provider with this name already exists."
@@ -3326,7 +3332,7 @@ agents:
   label:
     peak_days: "Days"
     peak_ends: "End"
-    peak_hours: "Peak hours"
+    peak_hours: "Automatic rest hours (default)"
     peak_starts: "Start"
     peak_timezone: "Time zone"
     provider_protocol: "Protocol"
@@ -3680,7 +3686,7 @@ agents:
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
   message:
-    peak_delete_confirm: "Delete these peak hours?"
+    peak_delete_confirm: "Delete these automatic rest hours?"
     peak_ends_hint: "Next day if not later than the start"
     provider_key_line: "Choose a key saved in the secret vault by its name."
     provider_addresses_line: "Leave the most requests at once empty for no limit."
@@ -3746,7 +3752,7 @@ agents:
     token_path: Absolute path of the token file
   status:
     peak_korean: "Korea time {time}"
-    peak_none: "No peak hours"
+    peak_none: "No automatic rest hours"
     peak_time: "{days} · {starts}~{ends}"
     peak_time_next_day: "{days} · {starts}~{ends} next day"
     statistics_loading: "Loading stage time statistics"
@@ -3828,8 +3834,8 @@ agents:
     deploy_flush_loading: Loading batch deploy interval…
     notice_settings_loading: Loading job notice settings…
   title:
-    peak_add: "Add peak hours"
-    peak_edit: "Edit peak hours"
+    peak_add: "Add automatic rest hours"
+    peak_edit: "Edit automatic rest hours"
     provider_add: "Add provider"
     notices: "Notices"
     sleep: "Sleep"
@@ -3877,7 +3883,7 @@ live:
     stop_target_wrong: "That isn't a valid run to stop."
   label:
     agent_idle: Idle
-    agent_peak_resting: "Peak-hours rest · until {until}"
+    agent_peak_resting: "Automatic rest · until {until}"
     agent_resting: "Resting"
     agent_resting_until: "Resting · until {until}"
     answering: "Answering · {rooms}"

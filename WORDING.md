@@ -235,9 +235,9 @@
   (above) is told apart by its own sentence, `전체 휴식` with its kind beside it, never by naming the agent's switch
   differently. A seat at rest still takes a run named for it, so its row never says it is off; switched off is
   `enabled`, another thing. Never 자동 수령, 대기, 유휴.
-- one agent resting for its provider's peak hours → the switch is 피크시간에 쉬기, the state `피크시간 휴식 ·
+- one agent resting for its provider's automatic rest hours → the switch is 자동 휴식 시간에 쉬기, the state `자동 휴식 ·
   {time}까지`, and working it through this peak 지금 일하기; a queued item every seat of which rests so says
-  `에이전트 모두 피크시간 휴식` (`agents_peak_resting`). Never 휴식 alone for it, which is the switch above.
+  `에이전트 모두 자동 휴식 중` (`agents_peak_resting`). Never 휴식 alone for it, which is the switch above.
 - a job or a seat waiting because the model's own server refused it for the runs it serves at once → exactly
   `서버 동접 한계 도달`, on the agent's row whose road it is and on a room's working
   line while a run's request waits on that server, with nothing added
@@ -251,7 +251,7 @@
   `실행 준비 중`, `지정한 조건 대기`, `서버 동접 한계 도달`, `맡을 에이전트 없음`, `대기열이 멈춤`,
   `시작할 수 없는 저장소`, `일을 받을 저장소 없음`, `알 수 없는 역할`,
   `지정한 에이전트가 거부함`, `빈 체크아웃 없음`, `에이전트 모두 사용 중`, `에이전트 모두 휴식`,
-  `에이전트 모두 피크시간 휴식`, `에이전트를 쓸 수 없음`, `대기열이 처리하지 못함`, `지금 시작 가능`.
+  `에이전트 모두 자동 휴식 중`, `에이전트를 쓸 수 없음`, `대기열이 처리하지 못함`, `지금 시작 가능`.
   Where the queue's own ordered take could not work an item the line says `대기열이 처리하지 못함`
   (`take-failed`), which is the platform's fault to mend and not the item's wait; what the job service said of why
   is never shown, only its code. Where every seat that could take the item is resting the line says
@@ -471,10 +471,12 @@
   an address's node → 노드 이름 and its URL → URL; the most requests an address is sent at once → 동시 요청, said
   `동시 요청 2`, and none → 동시 요청 제한 없음 (제한 없음 as a value under the 동시 요청 label). Never 커스텀,
   사용자 정의 or 엔드포인트.
-- the hours a provider is busiest, during which an agent may rest → 피크시간, one window of them added by 피크시간 추가
+- the hours during which an agent may rest for its provider → 자동 휴식 시간, one window of them added by 자동 휴식 시간 추가
   and shown as `{days} · {starts}~{ends}`, an end on the next day said `다음 날 {ends}`, with 요일, 시작, 끝 and 기준
-  시간대 (the IANA zone it is written on), and Korea's clock under it as `한국 시간 …`; none → 등록한 피크시간 없음.
-  Never 피크 타임, 혼잡 시간 or 성수기; 시간대 alone never names a window.
+  시간대 (the IANA zone it is written on), and Korea's clock under it as `한국 시간 …`; none → 등록한 자동 휴식 시간 없음.
+  The provider's own list, which the administrator writes → 자동 휴식 시간 (기본값); a person holding it unchanged reads
+  `(기본값)` beside the provider, and putting their own list back to it → 기본값으로 되돌리기.
+  Never 피크시간, 피크 타임, 혼잡 시간 or 성수기; 시간대 alone never names a window.
 - what a run goes out on and what pays for it → 공급: the section, tab and pane are 공급; a person's runs go out on
   their 공급원, 개인 공급 and 조직 공급, the list of them read as 공급원 and an empty one as 공급원 없음. Never 조달,
   급전, 리소스 for the thing, and never 소스 for a member of the list.

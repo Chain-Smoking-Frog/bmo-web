@@ -49,7 +49,7 @@ const CALL: AgencyCall = {
 };
 
 // The account a login's agents stand under: its user's id; a login with no user holds none.
-function accountOf(signed: SignedIn): string {
+export function accountOf(signed: SignedIn): string {
   if (signed.id === null) throw fail(404, wording("own_agents.error.no_user"));
 
   return String(signed.id);

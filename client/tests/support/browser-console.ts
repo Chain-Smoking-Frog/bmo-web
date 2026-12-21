@@ -1898,6 +1898,30 @@ async function withheldModelsAnswer(path: string, request: Request): Promise<Res
   return Response.json({ value: { withheld: listed.filter((id) => (asked as string[]).includes(id)) } });
 }
 
+// A person's own rest hours (the agency's `docs/peak-hours.md`): one provider with two default windows, and the list
+// each account wrote over them.
+const restHours = new Map<string, Record<string, unknown>[]>();
+const REST_DEFAULTS = [["01:00", "04:00"], ["06:00", "10:00"]].map(([starts, ends], at) => peakWindow({ days: [1, 2, 3, 4, 5, 6, 7], starts, ends, timezone: "UTC" }, at + 1));
+
+async function restHoursAnswer(path: string, request: Request): Promise<Response | null> {
+  const asked = /^\/own-agents\/(\d+)\/rest-hours(?:\/([^/]+))?$/.exec(path);
+
+  if (asked === null) return null;
+
+  const [, account, provider] = asked;
+  const entry = () => {
+    const own = restHours.get(account!);
+
+    return { name: "deepseek", label: "DeepSeek", own: own !== undefined, windows: own ?? REST_DEFAULTS, defaults: REST_DEFAULTS };
+  };
+
+  if (provider === undefined) return Response.json({ providers: [entry()] });
+  if (request.method === "DELETE") restHours.delete(account!);
+  else restHours.set(account!, ((await request.json()) as { windows: Record<string, unknown>[] }).windows.map((one) => peakWindow(one, null)));
+
+  return Response.json(entry());
+}
+
 // A person's own agents as the agency's stand-in answers them (the agency's `docs/api.md`, 「own-agents」): a worker
 // seat their company declares, on a road its declaration names, a scout seat their company declares fixed, which the
 // agency refuses their changes of, and a seeker seat the platform declares; the
@@ -2294,7 +2318,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
     if (withheld !== null) return withheld;
 
-    const own = await ownAgentsAnswer(path, request);
+    const own = (await restHoursAnswer(path, request)) ?? (await ownAgentsAnswer(path, request));
 
     if (own !== null) return own;
 

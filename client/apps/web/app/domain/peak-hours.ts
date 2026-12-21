@@ -1,4 +1,5 @@
-import type { PeakHoursAsk, PeakHoursView } from "#shared/axes";
+import type { PeakHoursAsk } from "#shared/axes";
+import type { RestWindowView } from "#shared/rest-hours";
 
 // A provider's windows of peak hours as its settings write and show them (docs/web.md, 「System and organisation」, the
 // providers tab).
@@ -34,7 +35,7 @@ function readIn(seconds: number, timeZone: string): { day: number; time: string 
 
 /** A window on Korea's clock, read off its running or coming occurrence, so a zone's summer time is in it; its days
  * move with its start. None for a window already on that clock or one with no occurrence answered. */
-export function koreanTimes(window: PeakHoursView): KoreanTimes | null {
+export function koreanTimes(window: RestWindowView): KoreanTimes | null {
   if (window.timezone === KOREA || window.startsAt === null || window.endsAt === null) return null;
 
   const starts = readIn(window.startsAt, KOREA);
@@ -61,7 +62,7 @@ export function timeZones(held: string): string[] {
   return held === "" || known.includes(held) ? known : [held, ...known];
 }
 
-export function peakHoursForm(window: PeakHoursView | null): PeakHoursAsk {
+export function peakHoursForm(window: PeakHoursAsk | null): PeakHoursAsk {
   return window === null
     ? { days: [], starts: "", ends: "", timezone: "" }
     : { days: [...window.days], starts: window.starts, ends: window.ends, timezone: window.timezone };

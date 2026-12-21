@@ -1486,7 +1486,7 @@ todo:
     strands: 新条目承接的待决事项
     search: 搜索 TODO
   label:
-    standing_agents_peak_resting: "所有代理高峰时段休息中"
+    standing_agents_peak_resting: "所有代理自动休息中"
     workspace_counts: "比 {main} 领先 {ahead} 个提交 · 落后 {behind} 个"
     workspace_dev_server: "开发服务器"
     workspace_overlap_badge: "文件冲突"
@@ -2785,20 +2785,23 @@ org_agents:
     bad_withheld: 无法保存已排除的模型。
 own_agents:
   title:
+    rest_hours: "自动休息时间"
     add: "添加智能体"
     agents: "智能体"
     organisation_instructions: "组织指示"
     instructions: "我的指示"
   status:
+    rest_loading: "正在加载自动休息时间…"
     loading: "正在加载我的智能体…"
   label:
+    rest_default: "（默认）"
     kind_own_bmo: "主管 · 我的 BMO"
     name_empty_role: "留空时以角色名称显示。"
     name_empty_bmo: "留空时使用组织设定的名称。"
     fixed: "由组织固定"
     fixed_some: "由组织部分固定"
     column_origin: 来源
-    peak_rest: "高峰时段休息"
+    peak_rest: "自动休息时间内休息"
     project_use: 在项目中使用
     no_agents: "没有智能体"
     own: "自己添加"
@@ -2820,10 +2823,12 @@ own_agents:
     instructions_note: "在角色之后、人设之前遵循，组织指示先适用。"
     characters: "{count} / {most} 字"
   action:
+    rest_back: "恢复默认值"
     add: "添加智能体"
     back: "还原"
     work_now: "立即工作"
   aria:
+    rest_add: "添加{provider}的自动休息时间"
     remove: "删除 {name}"
   message:
     added: "已添加智能体 {name}。"
@@ -2831,10 +2836,11 @@ own_agents:
     remove: "删除这个智能体?"
     remove_effect: "只删除自己添加的智能体，从组织收到的智能体会保留。"
   error:
+    rest_read_failed: "无法加载自动休息时间。"
     label_taken: "已有同名的智能体。"
     bad_label: "名称最多 64 个字符，且不能换行。"
     fixed: "该智能体由组织固定,无法更改。"
-    not_peak_resting: "现在不在高峰时段休息中。"
+    not_peak_resting: "现在不在自动休息中。"
     read_failed: "无法加载我的智能体。"
     failed: "无法更改。"
     no_user: "此登录没有智能体。"
@@ -3180,7 +3186,7 @@ secrets:
     unreachable: 无法连接到账号服务。
 agents:
   action:
-    peak_add: "添加高峰时段"
+    peak_add: "添加自动休息时间"
     provider_address_add: "添加地址"
     provider_address_remove: "删除地址 {number}"
     road_add: "添加路径"
@@ -3205,7 +3211,7 @@ agents:
     role_settings: 角色设置
   aria:
     peak_delete: "删除 {time}"
-    peak_edit: "编辑 {time}"
+    peak_edit: "编辑自动休息时间"
     road_remove: "移除路径 {road}"
     road_edit: "编辑路径 {road}"
     road_use_now: "立即使用 {road}"
@@ -3231,7 +3237,7 @@ agents:
     switch_on: "开启 {name}"
     vitals: 智能体指标
   error:
-    peak_days_refused: "请检查星期。高峰时段数量达到上限后无法再添加。"
+    peak_days_refused: "请检查星期。自动休息时间数量达到上限后无法再添加。"
     peak_time_refused: "请检查时间。"
     peak_timezone_refused: "请重新选择时区。"
     provider_name_taken: "已有同名的提供方。"
@@ -3340,7 +3346,7 @@ agents:
   label:
     peak_days: "星期"
     peak_ends: "结束"
-    peak_hours: "高峰时段"
+    peak_hours: "自动休息时间（默认）"
     peak_starts: "开始"
     peak_timezone: "时区"
     provider_protocol: "协议"
@@ -3694,7 +3700,7 @@ agents:
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
   message:
-    peak_delete_confirm: "要删除这个高峰时段吗？"
+    peak_delete_confirm: "要删除这个自动休息时间吗？"
     peak_ends_hint: "不晚于开始时间则为次日"
     provider_key_line: "按名称选择保存在密钥库中的密钥。"
     provider_addresses_line: "并发请求留空表示不限制。"
@@ -3762,7 +3768,7 @@ agents:
     token_path: 令牌文件的绝对路径
   status:
     peak_korean: "韩国时间 {time}"
-    peak_none: "没有高峰时段"
+    peak_none: "没有自动休息时间"
     peak_time: "{days} · {starts}~{ends}"
     peak_time_next_day: "{days} · {starts}~次日{ends}"
     statistics_loading: "正在加载各阶段时间统计"
@@ -3844,8 +3850,8 @@ agents:
     deploy_flush_loading: 正在加载批量部署间隔…
     notice_settings_loading: 正在加载 Job 通知设置…
   title:
-    peak_add: "添加高峰时段"
-    peak_edit: "编辑高峰时段"
+    peak_add: "添加自动休息时间"
+    peak_edit: "编辑自动休息时间"
     provider_add: "添加提供方"
     notices: "通知"
     sleep: "睡眠"
@@ -3893,7 +3899,7 @@ live:
     stop_target_wrong: 要停止的对象无效。
   label:
     agent_idle: 空闲
-    agent_peak_resting: "高峰时段休息 · 至 {until}"
+    agent_peak_resting: "自动休息 · 至 {until}"
     agent_resting: "休息中"
     agent_resting_until: "休息中 · 至 {until}"
     answering: "回复中 · {rooms}"

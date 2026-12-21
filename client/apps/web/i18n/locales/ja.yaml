@@ -1486,7 +1486,7 @@ todo:
     strands: 新しい項目が引き受ける未決事項
     search: TODO を検索
   label:
-    standing_agents_peak_resting: "全エージェントがピーク時間の休憩中"
+    standing_agents_peak_resting: "全エージェントが自動休憩中"
     workspace_counts: "{main} より {ahead} コミット先 · {behind} 後"
     workspace_dev_server: "開発サーバー"
     workspace_overlap_badge: "ファイル競合"
@@ -2785,20 +2785,23 @@ org_agents:
     bad_withheld: 除外したモデルを保存できません。
 own_agents:
   title:
+    rest_hours: "自動休憩時間"
     add: "エージェントを追加"
     agents: "エージェント"
     organisation_instructions: "組織の指示"
     instructions: "自分の指示"
   status:
+    rest_loading: "自動休憩時間を読み込み中…"
     loading: "マイエージェントを読み込み中…"
   label:
+    rest_default: "(デフォルト)"
     kind_own_bmo: "スーパーバイザー · 自分のBMO"
     name_empty_role: "空欄のままならロール名で表示されます。"
     name_empty_bmo: "空欄のままなら組織で決めた名前を使います。"
     fixed: "組織が固定"
     fixed_some: "組織が一部固定"
     column_origin: 出所
-    peak_rest: "ピーク時間は休む"
+    peak_rest: "自動休憩時間は休む"
     project_use: プロジェクトで使用
     no_agents: "エージェントなし"
     own: "自分で追加"
@@ -2820,10 +2823,12 @@ own_agents:
     instructions_note: "ロールの後、ペルソナの前で従い、組織の指示が先に適用されます。"
     characters: "{count} / {most} 文字"
   action:
+    rest_back: "デフォルトに戻す"
     add: "エージェントを追加"
     back: "元に戻す"
     work_now: "今すぐ働く"
   aria:
+    rest_add: "{provider}の自動休憩時間を追加"
     remove: "{name} を削除"
   message:
     added: "エージェント {name} を追加しました。"
@@ -2831,10 +2836,11 @@ own_agents:
     remove: "このエージェントを削除しますか?"
     remove_effect: "自分で追加したエージェントだけが削除され、組織から受け取ったエージェントは残ります。"
   error:
+    rest_read_failed: "自動休憩時間を読み込めませんでした。"
     label_taken: "同じ名前のエージェントがすでにあります。"
     bad_label: "名前は64文字以内で、改行は使えません。"
     fixed: "組織が固定したエージェントのため変更できません。"
-    not_peak_resting: "今はピーク時間の休憩中ではありません。"
+    not_peak_resting: "今は自動休憩中ではありません。"
     read_failed: "マイエージェントを読み込めませんでした。"
     failed: "変更できませんでした。"
     no_user: "このログインにはエージェントがありません。"
@@ -3180,7 +3186,7 @@ secrets:
     unreachable: アカウントサービスに接続できませんでした。
 agents:
   action:
-    peak_add: "ピーク時間を追加"
+    peak_add: "自動休憩時間を追加"
     provider_address_add: "アドレスを追加"
     provider_address_remove: "アドレス {number} を削除"
     road_add: "経路を追加"
@@ -3205,7 +3211,7 @@ agents:
     role_settings: ロール設定
   aria:
     peak_delete: "{time}を削除"
-    peak_edit: "{time}を編集"
+    peak_edit: "自動休憩時間を編集"
     road_remove: "{road} の経路を外す"
     road_edit: "{road} の経路を編集"
     road_use_now: "{road}を今すぐ使う"
@@ -3231,7 +3237,7 @@ agents:
     switch_on: "{name} をオン"
     vitals: エージェントの指標
   error:
-    peak_days_refused: "曜日を確認してください。ピーク時間の数が上限に達すると追加できません。"
+    peak_days_refused: "曜日を確認してください。自動休憩時間の数が上限に達すると追加できません。"
     peak_time_refused: "時刻を確認してください。"
     peak_timezone_refused: "タイムゾーンを選び直してください。"
     provider_name_taken: "同じ名前のプロバイダーがすでにあります。"
@@ -3340,7 +3346,7 @@ agents:
   label:
     peak_days: "曜日"
     peak_ends: "終了"
-    peak_hours: "ピーク時間"
+    peak_hours: "自動休憩時間 (デフォルト)"
     peak_starts: "開始"
     peak_timezone: "タイムゾーン"
     provider_protocol: "プロトコル"
@@ -3694,7 +3700,7 @@ agents:
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
   message:
-    peak_delete_confirm: "ピーク時間を削除しますか？"
+    peak_delete_confirm: "自動休憩時間を削除しますか？"
     peak_ends_hint: "開始以前の時刻は翌日"
     provider_key_line: "シークレット保管庫に保存したキーを名前で選びます。"
     provider_addresses_line: "同時リクエストを空にすると制限はありません。"
@@ -3762,7 +3768,7 @@ agents:
     token_path: トークンファイルの絶対パス
   status:
     peak_korean: "韓国時間 {time}"
-    peak_none: "ピーク時間なし"
+    peak_none: "自動休憩時間なし"
     peak_time: "{days} · {starts}~{ends}"
     peak_time_next_day: "{days} · {starts}~翌日{ends}"
     statistics_loading: "ステージ別の時間統計を読み込み中"
@@ -3844,8 +3850,8 @@ agents:
     deploy_flush_loading: 一括デプロイの間隔を読み込み中…
     notice_settings_loading: Job 通知の設定を読み込み中…
   title:
-    peak_add: "ピーク時間を追加"
-    peak_edit: "ピーク時間を編集"
+    peak_add: "自動休憩時間を追加"
+    peak_edit: "自動休憩時間を編集"
     provider_add: "プロバイダーを追加"
     notices: "通知"
     sleep: "睡眠"
@@ -3893,7 +3899,7 @@ live:
     stop_target_wrong: 停止する対象が正しくありません。
   label:
     agent_idle: 待機中
-    agent_peak_resting: "ピーク時間の休憩 · {until}まで"
+    agent_peak_resting: "自動休憩 · {until}まで"
     agent_resting: "休憩中"
     agent_resting_until: "休憩中 · {until}まで"
     answering: "回答中 · {rooms}"

@@ -4008,7 +4008,7 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   - **A press of a working cell opens the agent's log** at the run or round pressed; with several runs a menu offers each.
   - **While the deployment rests, an agent its rest closes reads 휴식 중** in place of 유휴 or the dash, as the band
     below says it; an agent at work keeps its working line.
-  - **An agent resting for its provider's peak hours** (the agency's `docs/peak-hours.md`) reads 피크시간 휴식 with
+  - **An agent resting for its provider's peak hours** (the agency's `docs/peak-hours.md`) reads 자동 휴식 with
     when it is free, after the deployment's rest, from `GET /api/peak-rest`, read again every thirty seconds and after
     a change of an agent. It answers the administrator every resting agent and anyone else those filed under their
     account. On 내 에이전트 that cell also holds 지금 일하기, which sends `peakWork`.
@@ -10121,7 +10121,11 @@ and `POST /api/account/own-agents`, `PATCH` and `DELETE /api/account/own-agents/
 a reader reaches their own agents alone. Whether the reader may make each change is the delegation chain's word, read
 by the agency for them; the console decides none of it.
 
-- **피크시간에 쉬기** is a switch of an agent's settings, off until the reader turns it on, sent as `peakRest`.
+- **자동 휴식 시간** stands under the agents: at each provider the hours the reader's agents rest, the provider's own,
+  marked (기본값), until the reader writes a list of their own. An add, a change and a delete each save the whole list
+  (`PUT /api/account/rest-hours/{provider}`), an empty one resting at no hour; 기본값으로 되돌리기 drops it (`DELETE`).
+  `GET /api/account/rest-hours` reads them.
+- **자동 휴식 시간에 쉬기** is a switch of an agent's settings, off until the reader turns it on, sent as `peakRest`.
 
 - **One setting, rendered by the reader's reach.** The agent settings are the same items at every link of the
   delegation chain, each link's view showing that link's values with where they came from and the locks above it: the
@@ -10900,9 +10904,9 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   the key into the platform's secret vault under the file the provider reads, replacing what stood, and says
   키를 저장했습니다; nothing is read back. The key is set here alone, and the providers table and the settings are read
   again as it is saved. A provider that names no key file, the agency's Codex, has no key form.
-- **A provider's peak hours** (the agency's `docs/peak-hours.md`) stand in every provider's settings, 피크시간: each
+- **A provider's peak hours** (the agency's `docs/peak-hours.md`) stand in every provider's settings, 자동 휴식 시간 (기본값): each
   window's weekdays, start and end, the time zone it is written on, and under them the same on Korea's clock, read off
-  the occurrence running or to come. 피크시간 추가 and a window's edit open one form, saved by its own button through
+  the occurrence running or to come. 자동 휴식 시간 추가 and a window's edit open one form, saved by its own button through
   `POST` and `PATCH /providers/{name}/peak-hours`; a delete asks again in the window's own row. The routes are the administrator's.
 - **A provider that takes a workspace** (the agency's `docs/provider-presence.md`, 「A provider's workspace」), the
   Anthropic API, holds 워크스페이스 in its settings, saved on its own, with

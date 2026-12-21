@@ -1,4 +1,5 @@
 import { standsOnItsOwnRoad } from "#shared/axes";
+import type { RestWindowView } from "#shared/rest-hours";
 import { wording } from "#shared/wording";
 
 import { agency, agencyAnswer, agencyCall, agencyRoute } from "./agency";
@@ -41,19 +42,26 @@ export function roadOf(value: unknown): RoadView | null {
   return { provider, model, effort: text(held.effort), thinking: text(held.thinking), answerTokens: number(held.answerTokens), advisor: text(held.advisor), subagentModel: text(held.subagentModel) };
 }
 
-/** One window of peak hours as the screen reads it; none where it carries no id, start, end or zone. */
-function peakHoursOf(value: unknown): PeakHoursView | null {
+/** One window of peak hours as the screen reads it; none where it carries no start, end or zone. */
+export function restWindowOf(value: unknown): RestWindowView | null {
   const held = record(value);
-  const id = number(held.id);
   const starts = text(held.starts);
   const ends = text(held.ends);
   const timezone = text(held.timezone);
 
-  if (id === null || starts === null || ends === null || timezone === null) return null;
+  if (starts === null || ends === null || timezone === null) return null;
 
   const days = list(held.days).filter((day): day is number => typeof day === "number");
 
-  return { id, days, starts, ends, timezone, startsAt: number(held.startsAt), endsAt: number(held.endsAt) };
+  return { days, starts, ends, timezone, startsAt: number(held.startsAt), endsAt: number(held.endsAt) };
+}
+
+// A provider's own window, which holds an id besides.
+function peakHoursOf(value: unknown): PeakHoursView | null {
+  const id = number(record(value).id);
+  const window = restWindowOf(value);
+
+  return id === null || window === null ? null : { id, ...window };
 }
 
 /** One provider as the screen reads it: the pack's word for its code, its switch, its lines and its reason. */
@@ -149,7 +157,7 @@ export async function removeProvider(name: string): Promise<void> {
 }
 
 // A refused window is said under the field the agency names; `days` also carries the refusal of one window too many.
-const PEAK_CALL = {
+export const PEAK_CALL = {
   fields: {
     days: "agents.error.peak_days_refused",
     starts: "agents.error.peak_time_refused",

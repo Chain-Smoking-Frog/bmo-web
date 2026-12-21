@@ -1,4 +1,5 @@
 import type { GenerationSetting } from "./agency";
+import type { RestWindowView } from "./rest-hours";
 
 // The agency's two axes and its places as the agent management screen reads them (the agency's `docs/agents.md`,
 // 「Two axes」; its `docs/api.md`, 「supervisors」, 「roles」, 「repositories, prefix-checks and room-holdings」 and
@@ -62,11 +63,9 @@ export interface PeakHoursAsk {
   timezone: string;
 }
 
-// One window as the agency answers it, with the occurrence running or to come in epoch seconds.
-export interface PeakHoursView extends PeakHoursAsk {
+// A window of a provider's own, kept under its id.
+export interface PeakHoursView extends RestWindowView {
   id: number;
-  startsAt: number | null;
-  endsAt: number | null;
 }
 
 // The wire protocol a provider's addresses speak, as the agency's provider form names it (its `docs/providers.md`).
