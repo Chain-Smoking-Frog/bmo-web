@@ -3839,7 +3839,9 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   agency's `docs/api.md`, 「Who a caller acts for」): the lists are the rows that node reaches — the platform's own
   rows (filed under no account and no unit) at the platform's own link, the reader's own rows at their own link, the
   unit and the units under it at a company or a unit — and a row added at a node is filed under it: the repositories
-  by the unit's `ownerUnit` or the reader's `ownerAccount`, a registered model by its `unit`. A tab stands only where the reader may read its part, and its 추가 and its row
+  by the unit's `ownerUnit` or the reader's `ownerAccount`, a registered model by its `unit`. A repository added at the
+  platform's own link names no owner, which the agency files under the adding person, so it stands at their own link;
+  the roles and their agents are read under no node. A tab stands only where the reader may read its part, and its 추가 and its row
   changes stand only where they may write it (「Access」). 역할 and 모델 파일 are the platform's own presets and files:
   they stand at the platform's link alone, for no reader at a company or a unit however their sections read.
   The tabs are 역할, 저장소, 등록 모델 and 모델 파일, keyed as `tab=roles`, `repositories`, `models` and `model-files`

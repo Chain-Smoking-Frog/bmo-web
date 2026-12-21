@@ -112,7 +112,7 @@ const askFirst = useConfirm();
 // How often what goes and waits is read again while the tab stands and the browser tab is seen.
 const COUNTS_MS = 5_000;
 
-// The page's search reads the same answer under the same key. The roles are the platform's own presets, read
+// The role's dialog reads the same answer under the same key. The roles are the platform's own presets, read
 // unscoped: the platform node's scope would leave out every agent filed under an account or a unit.
 const { data: view, error, refresh, status } = useFetch<RolesView>("/api/roles", {
   key: "roles:all",
