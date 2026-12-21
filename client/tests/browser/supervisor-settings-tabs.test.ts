@@ -111,10 +111,11 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
       }
     }, 90_000);
 
-    test(`set the live talk's model and recent messages with the one save, at ${screen.width}px`, async () => {
+    test(`set the live talk's switch, model and recent messages with the one save, at ${screen.width}px`, async () => {
       const held = {
         name: "agent-a", sessions: 0, generation: {}, generationSettings: [], referenceOn: true, persona: null, personaFile: "",
-        system: { text: "", characters: 0, hash: "0".repeat(64) }, liveModel: null as string | null, liveRecentOn: false,
+        system: { text: "", characters: 0, hash: "0".repeat(64) }, liveOn: false, liveModel: null as string | null, liveRecentOn: false,
+        members: [{ name: "model-b", label: "Model B" }],
         registrations: [{ name: "model-a", label: "Model A with a name long enough to outgrow a phone's row of settings" }]
       };
       const sent: unknown[] = [];
@@ -134,9 +135,16 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
         const model = block.getByRole("button", { name: wording("agents.label.live_model") });
 
         await model.waitFor({ timeout: 10_000 });
-        // With no model the talk is off, and there is nothing to send messages with.
+        // With the talk off there is no model to choose and nothing to send messages with.
+        expect(await model.isDisabled()).toBe(true);
+        expect(await recent.isDisabled()).toBe(true);
+        await block.getByRole("switch", { name: wording("agents.label.live_on") }).click();
+        // A supervisor answering alone sends no messages beside what was said.
+        expect(await model.innerText()).toContain(wording("agents.label.live_model_alone"));
         expect(await recent.isDisabled()).toBe(true);
         await model.click();
+        await dialog.page().getByText(wording("agents.label.live_members"), { exact: true }).waitFor();
+        await dialog.page().getByText(wording("agents.label.live_local"), { exact: true }).waitFor();
         await dialog.page().getByRole("option", { name: held.registrations[0]!.label }).click();
         await recent.click();
 
@@ -150,7 +158,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
 
         await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
         await dialog.waitFor({ state: "hidden", timeout: 10_000 });
-        expect(sent).toEqual([{ liveModel: "model-a", liveRecentOn: true }]);
+        expect(sent).toEqual([{ liveOn: true, liveModel: "model-a", liveRecentOn: true }]);
       } finally {
         await context.close();
       }

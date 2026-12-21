@@ -1271,7 +1271,7 @@
 - what was said in a 실시간 대화, folded together in the room → 실시간 대화 기록.
 - hearing a 실시간 대화 기록 from its first line on → 자동 재생, stopped where it stands → 일시정지, where it
   stands → 재생 위치.
-- a talk held aloud with an agent, each side answering as the other stops → 실시간 대화: 실시간 대화, 실시간 대화 설정; the model that answers it → 답하는 모델; turned off → 사용 안 함. Never 음성 채팅, 통화, 라이브 토크.
+- a talk held aloud with an agent, each side answering as the other stops → 실시간 대화: 실시간 대화, 실시간 대화 설정; its switch → 실시간 대화 사용; the model that answers it first → 답하는 모델, none of its own → 따로 두지 않음 (never 사용 안 함, which reads as the talk turned off), listed as 공급자 모델 and 로컬 모델. Never 음성 채팅, 통화, 라이브 토크.
 - the settings section holding a browser's audio and the saved voices → 음성 (Audio / 音声 / 音频), the word the voice app
   and the room's voice-note tab also go by; 목소리 stays for a person's own voice, a saved one (저장한 목소리) and a talk's voice.
 - the microphone chosen → 입력 장치, the speaker → 출력 장치 (Input device, Output device / 入力デバイス, 出力デバイス / 输入设备, 输出设备),

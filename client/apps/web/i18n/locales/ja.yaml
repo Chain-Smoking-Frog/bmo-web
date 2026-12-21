@@ -3422,7 +3422,10 @@ agents:
     provider_key_value: "新しい API キー"
     sleep_on: "毎晩眠る"
     live_model: "応答するモデル"
-    live_model_none: "使わない"
+    live_on: "リアルタイム会話を使う"
+    live_model_alone: "別に設けない"
+    live_members: "プロバイダーのモデル"
+    live_local: "ローカルモデル"
     live_recent: "最近の会話も送る"
     sleep_hour: "睡眠の時刻"
     agency: プラットフォーム
@@ -3767,7 +3770,7 @@ agents:
     rest_end_takes: "プラットフォームの Claude ログインはすぐにまた応答し、まだ上限に達しているログインは次の使用量確認でまた休憩します。"
     rest_still: "上限に再び達したログインがあるため、休憩が続きます。"
     sleep_never: "まだ眠ったことがありません。"
-    live_model_help: "話した内容とペルソナは選んだモデルに送られます。"
+    live_model_help: "別に設けない場合は監督者がそのまま応答します。モデルを選ぶと、話した内容とペルソナが先にそのモデルに送られます。"
     sleep_last: "前回の睡眠: {date}の夜"
     sign_in_steps: ログインページを開いてこのアカウントで承認し、ページに表示されたコードを貼り付けてください。
     account_delete_confirm: このアカウントを削除しますか？

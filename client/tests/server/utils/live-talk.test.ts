@@ -16,7 +16,7 @@ const ROOM = -32;
 const OWNER = 7;
 const SENTENCE = wording("room.message.live_handed");
 
-let supervisor = { name: "agent-a", ownerAccount: OWNER, voice: "voice-a", liveModel: "model-a" as string | null };
+let supervisor = { name: "agent-a", ownerAccount: OWNER, voice: "voice-a", liveOn: true, liveModel: "model-a" as string | null };
 let events: [string, unknown][] = [];
 // A turn's answer the test writes itself and holds open, in place of `events`.
 let held: ReadableStream<Uint8Array> | null = null;
@@ -202,8 +202,22 @@ describe("a live turn", () => {
     }
   });
 
+  test("handed on by a supervisor answering alone is said no sentence of its own", async () => {
+    supervisor = { ...supervisor, liveModel: null };
+    events = [["heard", { messageId: 41, text: "test question", hearMs: 1 }], ["handed", { request: "test question" }], ["ended", { answerId: null, firstWordMs: null }]];
+    voice.asked.length = 0;
+    receiver.asked.length = 0;
+
+    const found = await lines((await asked(turnRoute, recording())).answer);
+
+    expect(voice.asked).toEqual([]);
+    expect(receiver.asked.filter((one) => one.path.endsWith("/said"))).toEqual([]);
+    expect(found.at(-1)).toEqual({ type: "ended", answerId: null, handed: true });
+    supervisor = { ...supervisor, liveModel: "model-a" };
+  });
+
   test("is refused before the recording goes on where the reader may not talk live", async () => {
-    for (const change of [{ liveModel: null }, { ownerAccount: OWNER + 1 }, { voice: "" }]) {
+    for (const change of [{ liveOn: false }, { ownerAccount: OWNER + 1 }, { voice: "" }]) {
       const held = supervisor;
 
       supervisor = { ...supervisor, ...change };
@@ -309,9 +323,9 @@ describe("a handed turn's answer said", () => {
     voice.asked.length = 0;
 
     expect((await asked(speechRoute, message("52"))).status).toBe(404);
-    supervisor = { ...supervisor, liveModel: null };
+    supervisor = { ...supervisor, liveOn: false };
     expect((await asked(speechRoute, message("51"))).status).toBe(409);
-    supervisor = { ...supervisor, liveModel: "model-a" };
+    supervisor = { ...supervisor, liveOn: true };
     expect(voice.asked).toEqual([]);
   });
 });

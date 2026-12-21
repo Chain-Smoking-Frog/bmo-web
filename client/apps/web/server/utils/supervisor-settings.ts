@@ -4,6 +4,12 @@ import type { H3Event } from "h3";
 const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 const record = (value: unknown): Record<string, unknown> => (typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {});
+const models = (value: unknown): { name: string; label: string }[] =>
+  list<Record<string, unknown>>(value).flatMap((one) => {
+    const name = text(one.name);
+
+    return name === null ? [] : [{ name, label: text(one.label) ?? name }];
+  });
 
 /**
  * The settings a supervisor whose sends its settings' pieces make holds of its own (the agency's `docs/api.md`,
@@ -24,13 +30,11 @@ export function supervisorSettingsOf(answer: unknown): SupervisorSettingsView {
     persona: text(settings.persona),
     personaFile: text(item.personaFile) ?? "",
     system: { text: text(system.text) ?? "", characters: typeof system.characters === "number" ? system.characters : 0, hash: text(system.hash) ?? "" },
+    liveOn: settings.liveOn === true,
     liveModel: text(settings.liveModel),
     liveRecentOn: settings.liveRecentOn === true,
-    registrations: list<Record<string, unknown>>(item.registrations).flatMap((one) => {
-      const name = text(one.name);
-
-      return name === null ? [] : [{ name, label: text(one.label) ?? name }];
-    })
+    members: models(item.members),
+    registrations: models(item.registrations)
   };
 }
 

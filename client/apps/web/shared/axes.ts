@@ -405,8 +405,8 @@ export interface WorkNodeView {
 // The settings a supervisor whose sends its settings' pieces make holds of its own: its generation settings with their
 // bounds and the values it holds, its reference switch, its persona — null where it keeps none and its file's text
 // stands — the system prompt its next send carries, and how many room sessions a change of its generation starts afresh;
-// and its live talk: the registration that answers it, null where it is off, whether the room's recent messages go with a
-// turn, and the registrations offered.
+// and its live talk: whether it is on, the model that answers first, null where the supervisor answers alone, whether the
+// room's recent messages go with a turn, and the models offered: its provider's members and the registrations.
 export interface SupervisorSettingsView {
   name: string;
   sessions: number;
@@ -416,8 +416,10 @@ export interface SupervisorSettingsView {
   persona: string | null;
   personaFile: string;
   system: { text: string; characters: number; hash: string };
+  liveOn: boolean;
   liveModel: string | null;
   liveRecentOn: boolean;
+  members: { name: string; label: string }[];
   registrations: { name: string; label: string }[];
 }
 

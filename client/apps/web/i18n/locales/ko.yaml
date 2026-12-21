@@ -3426,7 +3426,10 @@ agents:
     provider_key_value: "새 API 키"
     sleep_on: "매일 밤 수면"
     live_model: "답하는 모델"
-    live_model_none: "사용 안 함"
+    live_on: "실시간 대화 사용"
+    live_model_alone: "따로 두지 않음"
+    live_members: "공급자 모델"
+    live_local: "로컬 모델"
     live_recent: "최근 대화 함께 보내기"
     sleep_hour: "수면 시각"
     agency: 플랫폼
@@ -3769,7 +3772,7 @@ agents:
     rest_end_takes: "플랫폼의 Claude 로그인이 바로 다시 답하고, 한도가 아직 찬 로그인은 다음 사용량 확인 때 다시 쉽니다."
     rest_still: "한도가 다시 가득 찬 로그인이 있어 휴식이 이어집니다."
     sleep_never: "아직 잔 적이 없어요."
-    live_model_help: "고른 모델에 말한 내용과 페르소나가 전달돼요."
+    live_model_help: "따로 두지 않으면 감독관이 바로 답해요. 모델을 고르면 말한 내용과 페르소나가 그 모델에 먼저 전달돼요."
     sleep_last: "지난 수면: {date} 밤"
     sign_in_steps: 로그인 페이지를 열어 이 계정으로 승인한 뒤, 페이지에 나온 코드를 붙여 넣어 주세요.
     account_delete_confirm: 계정을 삭제할까요?

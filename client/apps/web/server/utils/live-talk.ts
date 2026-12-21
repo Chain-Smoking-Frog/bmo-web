@@ -28,12 +28,15 @@ const ANSWER_IDS: ReadonlySet<string> = new Set(["messageId", "answerId"]);
 export interface LiveAgent {
   name: string;
   voice: string;
+  // Whether it answers alone, with no model answering first.
+  alone: boolean;
 }
 
 interface LiveRow {
   name: string;
   ownerAccount?: unknown;
   voice?: unknown;
+  liveOn?: unknown;
   liveModel?: unknown;
 }
 
@@ -42,7 +45,7 @@ const named = (value: unknown): string => (typeof value === "string" ? value.tri
 /**
  * Who the signed-in person talks with live in a room, by the receiver's own rule: the supervisor whose own room it
  * is, `ownSupervisor`, else, in the person's private room or their one-to-one, the agent that speaks there. None unless
- * that agent is the person's, has a model for the live talk and a voice to speak it in.
+ * that agent is the person's, has the live talk on and a voice to speak it in.
  */
 export async function liveAgent(chatId: number, signed: SignedIn, ownSupervisor: string | null): Promise<LiveAgent | null> {
   if (signed.id === null) return null;
@@ -60,9 +63,9 @@ export async function liveAgent(chatId: number, signed: SignedIn, ownSupervisor:
   const page = await agencyRoute<{ items: LiveRow[] }>("GET", "/supervisors");
   const row = page.items.find((one) => one.name === name);
 
-  if (row === undefined || supervisorOwner(row)?.id !== signed.id || named(row.liveModel) === "" || named(row.voice) === "") return null;
+  if (row === undefined || supervisorOwner(row)?.id !== signed.id || row.liveOn !== true || named(row.voice) === "") return null;
 
-  return { name, voice: named(row.voice) };
+  return { name, voice: named(row.voice), alone: named(row.liveModel) === "" };
 }
 
 // Whether the room is private to the account, or a shared room of one person and one supervisor that the account is
@@ -322,13 +325,15 @@ export interface LiveTurn {
   chatId: number;
   account: number;
   voice: string;
+  alone: boolean;
   // The moment the console took the turn's request.
   startedAt: number;
 }
 
 /**
  * One turn's lines: the receiver's words as they come, each sentence said as soon as it stands. A turn handed on or
- * failed with no word of its own is answered with one short sentence, which is kept as its answer.
+ * failed with no word of its own is answered with one short sentence, which is kept as its answer, unless the
+ * supervisor answers alone and every turn is handed on.
  */
 export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>, aborted: AbortController): Response {
   return talkLines(aborted, async (write) => {
@@ -416,7 +421,7 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
     // Told before anything more sounds, so that a talk broken into here still waits for the answer.
     if (failed !== null && handed) write({ type: "handed", request: "" });
 
-    if (kept !== null && !worded && handed) {
+    if (!turn.alone && kept !== null && !worded && handed) {
       const sentence = wording("room.message.live_handed");
 
       // Kept before it sounds, so that a cut of it, which can only follow its sound, is the later word.

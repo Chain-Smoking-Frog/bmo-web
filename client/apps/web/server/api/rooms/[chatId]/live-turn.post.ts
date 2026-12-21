@@ -50,7 +50,7 @@ export default defineEventHandler(async (event): Promise<Response> => {
 
     forgetRoomList();
 
-    return answeredTurn({ chatId, account: Number(speaker.account), voice: agent.voice, startedAt }, answer, aborted);
+    return answeredTurn({ chatId, account: Number(speaker.account), voice: agent.voice, alone: agent.alone, startedAt }, answer, aborted);
   } finally {
     await form.drop();
   }
