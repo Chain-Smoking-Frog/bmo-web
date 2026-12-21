@@ -49,7 +49,7 @@ import { ORGANIZATION_PATH, PLATFORM_NODE } from "../../../apps/web/shared/paths
 
 describe("the settings dialog", () => {
   test("holds the reader's own sections alone, the voice briefing under its own name", () => {
-    expect(SETTINGS_SECTIONS.map((section) => section.key)).toEqual(["account", "authentication", "sign-ins", "shared-info", "machine", "desktop", "personal-apps", "messengers", "voice", "skills", "theme", "palette", "notifications", "briefing"]);
+    expect(SETTINGS_SECTIONS.map((section) => section.key)).toEqual(["account", "authentication", "sign-ins", "shared-info", "machine", "desktop", "personal-apps", "messengers", "voice", "skills", "theme", "palette", "notifications", "briefing", "hearing"]);
     expect(SETTINGS_SECTIONS.find((section) => section.key === "briefing")?.label).toBe("settings.label.briefing");
   });
 
@@ -64,7 +64,7 @@ describe("the settings dialog", () => {
 
   test("shows a member their account, authentication, sign-in record, shared information, machine, own apps, messengers, voice, skills, theme and palette, and the administrator the notifications and the player too", () => {
     expect(sectionsFor(false, true).map((section) => section.key)).toEqual(["account", "authentication", "sign-ins", "shared-info", "machine", "personal-apps", "messengers", "voice", "skills", "theme", "palette"]);
-    expect(sectionsFor(true, true).map((section) => section.key)).toEqual(["account", "authentication", "sign-ins", "shared-info", "machine", "personal-apps", "messengers", "voice", "skills", "theme", "palette", "notifications", "briefing"]);
+    expect(sectionsFor(true, true).map((section) => section.key)).toEqual(["account", "authentication", "sign-ins", "shared-info", "machine", "personal-apps", "messengers", "voice", "skills", "theme", "palette", "notifications", "briefing", "hearing"]);
   });
 
   test("shows the desktop app's section only in the app's window, to every reader", () => {

@@ -4,9 +4,9 @@ import type { Component, Ref } from "vue";
 import type { LocationQuery, RouteLocationRaw } from "vue-router";
 
 // The settings dialog (docs/web.md, 「Settings」): one dialog over whatever screen is open, a list of sections beside
-// the open one, each what a person sets for themselves alone, the voice briefing spoken to the administrator among
-// them. Each section is a component of its own; this is only the order they are listed in and what the list shows of
-// each. What is set for the whole deployment, for other people, or for the reader's own link of the delegation chain,
+// the open one, each what a person sets for themselves alone, the voice briefing spoken to the administrator and the
+// hearing corrections the administrator keeps among them. Each section is a component of its own; this is only the
+// order they are listed in and what the list shows of each. What is set for the whole deployment, for other people, or for the reader's own link of the delegation chain,
 // their agents, secrets, supply and apps among them, is the organisation screen's (domain/organization).
 
 export interface SettingsSection {
@@ -40,7 +40,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { key: "theme", label: "settings.label.theme", icon: "i-material-symbols-contrast", administrator: false, user: false, load: () => import("~/components/SettingsTheme.vue") },
   { key: "palette", label: "settings.label.palette", icon: "i-material-symbols-chat-bubble-outline", administrator: false, user: false, load: () => import("~/components/SettingsPalette.vue") },
   { key: "notifications", label: "settings.label.notifications", icon: "i-material-symbols-notifications-outline", administrator: true, user: false, load: () => import("~/components/SettingsNotifications.vue") },
-  { key: "briefing", label: "settings.label.briefing", icon: "i-material-symbols-record-voice-over-outline", administrator: true, user: false, load: () => import("~/components/SettingsBriefing.vue") }
+  { key: "briefing", label: "settings.label.briefing", icon: "i-material-symbols-record-voice-over-outline", administrator: true, user: false, load: () => import("~/components/SettingsBriefing.vue") },
+  { key: "hearing", label: "settings.label.hearing", icon: "i-material-symbols-spellcheck", administrator: true, user: false, load: () => import("~/components/SettingsHearing.vue") }
 ];
 
 // The key an address opens the dialog by.

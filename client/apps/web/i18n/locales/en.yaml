@@ -2001,6 +2001,7 @@ settings:
     sign_ins: Sign-in history
     agent: My supervisor
     briefing: Voice briefing
+    hearing: "Hearing corrections"
     voice: Audio
     notifications: Notifications
     palette: Rooms
@@ -6104,3 +6105,22 @@ audio:
     output_unsupported: "This browser can't choose it."
   error:
     microphone: "Couldn't open the microphone."
+hearing:
+  label:
+    heard: "Heard as"
+    meant: "Meant"
+    hits: "Applied {count} times"
+  action:
+    add: "Add correction"
+  status:
+    loading: "Loading the corrections."
+  message:
+    none: "No corrections."
+    delete_confirm: "Delete this correction?"
+    delete_effect: "These words are left as heard from the next transcription on."
+  error:
+    bad_request: "The correction cannot be saved. The two must differ and hold 64 characters or fewer."
+    same: "The two are the same."
+    read_failed: "The corrections could not be read."
+    save_failed: "The correction could not be saved."
+    delete_failed: "The correction could not be deleted."

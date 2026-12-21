@@ -132,6 +132,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["todo-row-unfold", "fixture-password-2784"],
   ["todo-stage-chip", "fixture-password-4578"],
   ["org-settings", "fixture-password-2666"],
+  ["settings-hearing", "fixture-password-6128"],
   // The head of a company whose units keep pictures, who reads its BMO permission rows
   // (tests/browser/organization-unit-picture-lists.test.ts).
   ["picture-head", "fixture-password-4505"],

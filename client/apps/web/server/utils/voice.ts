@@ -4,9 +4,9 @@ import { wording } from "#shared/wording";
 
 import { unitAt, unitBytes, unitFetch } from "./units";
 
-import type { ExactMessageId, VoiceBriefing } from "#shared/types";
+import type { ExactMessageId, HearingCorrection, VoiceBriefing } from "#shared/types";
 
-// The voice engine's briefings as the console reads them (the voice engine's `docs/boundary-api.md`, 「Briefings」;
+// The voice engine as the console reads it: its briefings (the voice engine's `docs/boundary-api.md`, 「Briefings」;
 // docs/web.md, the voice briefing chip and the player): a line's summary and its full reading, one briefing waited on,
 // and its sound. The engine's address stands in the console's environment as `VOICE_ADDRESS`, and it is called
 // under the console's key or, where that is refused, the token `VOICE_TOKEN` names; a console that names none reads no briefing and plays nothing.
@@ -87,4 +87,52 @@ export async function briefingSound(id: number, range: string | undefined): Prom
     headers: range === undefined ? {} : { range },
     codes: { "not-found": "briefing.error.not_found" }
   });
+}
+
+// The engine's refusals of a hearing correction, said in the pack's sentences.
+const CORRECTION_CODES: Readonly<Record<string, string>> = { "bad-request": "hearing.error.bad_request" };
+
+// The most corrections the engine answers in one page.
+const CORRECTION_PAGE = 1000;
+
+/** Every hearing correction the engine keeps, in the order of the misheard words. */
+export async function hearingCorrections(): Promise<HearingCorrection[]> {
+  const rows: HearingCorrection[] = [];
+
+  for (let after: string | null = null; ; ) {
+    const query = new URLSearchParams({ limit: String(CORRECTION_PAGE), ...(after === null ? {} : { after }) });
+    const page: { items: HearingCorrection[]; more: boolean } = await unitFetch(UNIT, `/hearing-corrections?${query}`);
+
+    rows.push(...page.items.map(({ heard, meant, hitCount }) => ({ heard, meant, hitCount })));
+
+    if (!page.more || page.items.length === 0) return rows;
+
+    after = page.items.at(-1)!.heard;
+  }
+}
+
+/** A misheard word's correction written, its row made where it has none. */
+export async function setHearingCorrection(heard: string, meant: string): Promise<void> {
+  await unitFetch(
+    UNIT,
+    `/hearing-corrections/${encodeURIComponent(heard)}`,
+    { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ meant }) },
+    { codes: CORRECTION_CODES }
+  );
+}
+
+/** A misheard word's correction taken away; one already gone is no failure. */
+export async function dropHearingCorrection(heard: string): Promise<void> {
+  try {
+    await unitFetch(UNIT, `/hearing-corrections/${encodeURIComponent(heard)}`, { method: "DELETE" }, { codes: CORRECTION_CODES });
+  } catch (error) {
+    if ((error as { statusCode?: number }).statusCode !== 404) throw error;
+  }
+}
+
+/** The misheard words a request names; a dot segment would resolve the engine's path to another route. */
+export function heardOf(heard: unknown): string {
+  if (typeof heard !== "string" || heard.trim() === "" || heard.trim() === "." || heard.trim() === "..") throw fail(400, wording("hearing.error.bad_request"));
+
+  return heard.trim();
 }

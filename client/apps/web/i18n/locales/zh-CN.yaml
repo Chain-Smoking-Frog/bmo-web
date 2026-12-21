@@ -2005,6 +2005,7 @@ settings:
     sign_ins: 登录记录
     agent: 我的主管
     briefing: 语音简报
+    hearing: "转写纠正"
     voice: 音频
     notifications: 通知
     palette: 房间
@@ -6126,3 +6127,22 @@ audio:
     output_unsupported: "此浏览器无法选择。"
   error:
     microphone: "无法打开麦克风。"
+hearing:
+  label:
+    heard: "听错的词"
+    meant: "实际的词"
+    hits: "已应用 {count} 次"
+  action:
+    add: "添加纠正"
+  status:
+    loading: "正在加载纠正。"
+  message:
+    none: "暂无纠正。"
+    delete_confirm: "要删除这条纠正吗?"
+    delete_effect: "从下一次转写起，不再纠正这个词。"
+  error:
+    bad_request: "无法保存纠正。两个词必须不同，且各不超过 64 个字符。"
+    same: "两个词相同。"
+    read_failed: "无法读取纠正。"
+    save_failed: "无法保存纠正。"
+    delete_failed: "无法删除纠正。"

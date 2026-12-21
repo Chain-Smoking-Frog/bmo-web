@@ -2005,6 +2005,7 @@ settings:
     sign_ins: ログイン履歴
     agent: マイスーパーバイザー
     briefing: ボイスブリーフィング
+    hearing: "文字起こしの補正"
     voice: 音声
     notifications: 通知
     palette: ルーム
@@ -6126,3 +6127,22 @@ audio:
     output_unsupported: "このブラウザーでは選べません。"
   error:
     microphone: "マイクを開けませんでした。"
+hearing:
+  label:
+    heard: "聞き間違えた言葉"
+    meant: "実際の言葉"
+    hits: "{count}回適用"
+  action:
+    add: "補正を追加"
+  status:
+    loading: "補正を読み込んでいます。"
+  message:
+    none: "補正がありません。"
+    delete_confirm: "この補正を削除しますか?"
+    delete_effect: "次の文字起こしからこの言葉は直されません。"
+  error:
+    bad_request: "補正を保存できません。2つの言葉は異なり、それぞれ64文字以内にしてください。"
+    same: "2つの言葉が同じです。"
+    read_failed: "補正を読み込めませんでした。"
+    save_failed: "補正を保存できませんでした。"
+    delete_failed: "補正を削除できませんでした。"

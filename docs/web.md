@@ -8723,12 +8723,13 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   is marked. The section's own name heads the right, with the dialog's close mark at its right end,
   and its content scrolls under it.
   - The sections are 계정, 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 데스크탑, 내 개인 앱, 메신저 계정, 음성, 내 스킬, 테마,
-    대화방, 알림 and 보이스브리핑, keyed `account`, `authentication`, `sign-ins`, `shared-info` and so on. A section holds
+    대화방, 알림, 보이스브리핑 and 받아쓰기 교정, keyed `account`, `authentication`, `sign-ins`, `shared-info` and so on. A section holds
     one kind of list: the devices signed in, the record of sign-ins tried and the shared memories each stand apart from
     the account's own settings. A member is shown 계정, 인증, 로그인 기록, 조직에 공유한 내 정보,
     기기, 내 개인 앱, 메신저 계정, 음성, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
     app's window (「데스크탑」); 알림 and 보이스브리핑 are the administrator's, since the console rings and plays
-    briefings for the administrator alone. A login with no user of the account service, which holds no machine and made
+    briefings for the administrator alone, and so is 받아쓰기 교정, which holds for every transcription. A login with no
+    user of the account service, which holds no machine and made
     nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱, 음성 or 내 스킬, what they set
     standing against that user. A sign-in that asks the reader to enrol a second factor opens the dialog at 인증.
   - **음성 sets this browser's audio and lists the reader's saved voices** (keyed `voice`, shown to a
@@ -9222,6 +9223,12 @@ their own skills alone; whether they may make one is the delegation chain's `per
   - The trial is this tab's alone: no other tab hears of it and nothing keeps it. Pressed while a briefing plays,
     it waits behind it as another briefing would, and the player's press during it leads back to the screen it
     was tried on, with the settings open at 보이스브리핑.
+
+#### 받아쓰기 교정
+
+- The voice engine's hearing corrections (its `docs/boundary-api.md`, `/hearing-corrections`), keyed `hearing`: each
+  row a misheard word, what was said instead and how many hearings it has corrected, deleted once asked; the add
+  at the group's head writes one, a misheard word already held taking the new words.
 
 ### System and organisation
 

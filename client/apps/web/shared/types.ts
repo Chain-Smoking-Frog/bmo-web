@@ -605,6 +605,14 @@ export interface BriefingSwitches {
   on: boolean;
 }
 
+// A word the transcriber mishears, what was said instead, and how many hearings the row has corrected, as the voice
+// engine keeps it (docs/web.md, 「Settings」, the hearing section).
+export interface HearingCorrection {
+  heard: string;
+  meant: string;
+  hitCount: number;
+}
+
 // What asking for a line's full reading answered: being made, or there already, and the briefing it is — none yet
 // while the room's agent writes the script it is spoken from, the engine's stream then naming it as it is taken in.
 export interface BriefingReading {
