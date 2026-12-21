@@ -403,9 +403,12 @@
                         <a v-for="(button, at) in buttonLinks" :key="at" data-button :href="button.url" target="_blank" rel="noopener noreferrer" class="break-all text-primary underline underline-offset-2 hover:text-primary/80">{{ button.text }}</a>
                       </div>
 
+                      <!-- The meta line's row under a box, 8px clear of it with the gap above. -->
+                      <div v-if="boxLast" class="h-6 w-full shrink-0" data-meta-row />
+
                       <!-- Who reacted to the message stands on a line of its own inside the bubble, above the meta
                            line, as the messenger lays them (docs/web.md, 「What was done to a message」). -->
-                      <RoomReactions v-if="reactions.length > 0" class="basis-full pt-(--chat-meta-gap)" :reactions="reactions" @react="emit('react', props.item.key, $event)" />
+                      <RoomReactions v-if="reactions.length > 0" class="basis-full pt-(--chat-meta-gap)" :reactions="reactions" :trail-room="bare ? null : metaWidth" @react="emit('react', props.item.key, $event)" />
 
                       <!-- The meta line carries the time and its marks alone, at the bubble's trailing foot. -->
                       <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" @room="metaWidth = $event">
@@ -629,6 +632,16 @@ const playerLast = computed<boolean>(() => {
 
   return last !== undefined && heard(last) && reactions.value.length === 0;
 });
+// Whether a box the meta line may not stand on closes the bubble: a card, a file's line or inline buttons. The
+// bubble then keeps a row under it for the meta line. Reactions keep their own room, and a player keeps its own.
+const boxLast = computed<boolean>(
+  () =>
+    props.item.run === null &&
+    !bare.value &&
+    reactions.value.length === 0 &&
+    (buttonLinks.value.length > 0 ||
+      (filed.value.length > 0 ? !playerLast.value : placed.value || carded.value || secretRequests.value.length > 0))
+);
 
 // The times a row shows, read once per message rather than on every redraw: choosing redraws every
 // row as it opens and closes, and reading a time in the owner's zone is among the costliest parts of a row's drawing.

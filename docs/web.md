@@ -5085,7 +5085,7 @@ Four bounds keep it from growing forever.
   - A box of its own in the words — a scrolling code block, a table, a passage's card — keeps the words' whole
     width beside the meta line's blank, and a line cut from sight counts for the width alone, never for the
     height or the blank.
-  - Where the meta line takes a row under a box — a code block, a table, a picture, a card or a fold — the row stands
+  - Where the meta line takes a row under a box — a code block, a table, a picture, a card, a file's line, inline buttons or a fold — the row stands
     8px clear of the box, the same gap the last line keeps beside the blank, folded or open and at every width.
   - A fold opening and shutting again returns the bubble to its first width and height, however often it is
     repeated, with no blank left under it: the blank under a box holds the height the box had, so what stands
@@ -5678,7 +5678,7 @@ Four bounds keep it from growing forever.
     from its edge. The bubble's width takes that blank beside the last line so the meta line never covers the
     letters, and only where the room caps the bubble at its widest does the last line shorten to leave the
     blank clear. The meta line makes no separate row and no line break of its own, but where the words end in a
-    box no line runs through — a scrolling code block, a table, a passage's card — reaching down beside it: it
+    box no line runs through — a scrolling code block, a table, a passage's card — reaching down beside it, or where a box closes the bubble (a secret request's, a link's or a place's card, a file's line, inline buttons): it
     then stands in a row under the box, the box keeping its whole width. The bubble is never
     narrower than the meta line, so the line stands inside the bubble's box even where the words are short
     (「A bubble is as wide as its widest line」). It takes a row of its own too where an expandable quote ends
@@ -6062,7 +6062,7 @@ Four bounds keep it from growing forever.
     reactor with no words in the loaded line is named all the same), else their number. Reactions made on the
     messenger stand the same way, the record keeping what the chat service says each person has on the message.
     Pressing a reaction is the reader's own: it takes the reader's off where it is theirs, and puts the same
-    emoji on the message otherwise. A message that is one picture and nothing else keeps its meta line under the
+    emoji on the message otherwise. The last row of reactions keeps room at its end for the meta line. A message that is one picture and nothing else keeps its meta line under the
     picture, on the row the reactions stand, rather than over the picture's foot (「사진이 있는 말풍선」).
   - **Reacting** is the menu's head: the message's menu opens on a strip of the console's reaction emojis, the
     reader's own marked, and pressing one puts it on the message, or takes it off where it is the reader's own, and

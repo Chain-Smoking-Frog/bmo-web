@@ -60,6 +60,8 @@ describe.skipIf(!origin || !touchReady())("a picture's bubble", () => {
         await page.goto(`${origin}/rooms/${MEDIA_CHAT}`, { waitUntil: "load" });
         for (const id of [THEIRS, MINE]) {
           await page.locator(`[data-message="${id}"] img`).waitFor({ timeout: 30_000 });
+          // A lazy picture out of sight never loads, so it is brought into view before it is decoded.
+          await page.locator(`[data-message="${id}"] img`).scrollIntoViewIfNeeded();
           await page.locator(`[data-message="${id}"] img`).evaluate((image: HTMLImageElement) => image.decode());
         }
 

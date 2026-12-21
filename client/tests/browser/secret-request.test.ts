@@ -488,8 +488,21 @@ describe.skipIf(!origin || !touchReady())("a secret handed to an agent", () => {
               shifted.push(part.scrollLeft);
             }
 
-            return { bubble: box(bubble), card: box(element), rows: [...element.children].map(box), shifted };
+            return {
+              bubble: box(bubble),
+              card: box(element),
+              open: box(element.querySelector("[data-secret-request-open]")!),
+              meta: box(bubble.querySelector("[data-meta-trail]")!),
+              rows: [...element.children].map(box),
+              shifted
+            };
           });
+
+          // The card closes the message, so the time stands in a row of its own under it, clear of its button.
+          expect(laid.meta.top).toBeGreaterThanOrEqual(laid.card.bottom);
+          expect(laid.meta.top).toBeGreaterThanOrEqual(laid.open.bottom);
+          expect(laid.meta.bottom).toBeLessThanOrEqual(laid.bubble.bottom);
+          expect(laid.meta.right).toBeLessThanOrEqual(laid.bubble.right);
 
           expect(laid.card.left).toBeGreaterThanOrEqual(laid.bubble.left);
           expect(laid.card.right).toBeLessThanOrEqual(laid.bubble.right);

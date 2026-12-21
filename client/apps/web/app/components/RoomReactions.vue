@@ -21,6 +21,8 @@
         <span v-else class="pe-0.5" aria-hidden="true">{{ countText(reaction.count) }}</span>
       </button>
     </HintTip>
+    <!-- The room the meta line takes at the foot, after the last chip: a row of its own where the chips leave none. -->
+    <span v-if="props.trailRoom !== null" class="h-6 shrink-0" :style="{ width: `calc(${props.trailRoom}px + var(--spacing))` }" aria-hidden="true" />
   </span>
 </template>
 
@@ -30,6 +32,7 @@ import { REACTION_FACES_MOST } from "~/domain/room";
 
 import type { ReactionView } from "~/domain/room";
 
-const props = defineProps<{ reactions: ReactionView[] }>();
+// How wide the meta line stands at the bubble's trailing foot, null where it does not stand over the reactions.
+const props = defineProps<{ reactions: ReactionView[]; trailRoom: number | null }>();
 const emit = defineEmits<{ (e: "react", emoji: string): void }>();
 </script>
