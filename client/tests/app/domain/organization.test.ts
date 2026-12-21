@@ -210,11 +210,11 @@ describe("the organisation screen", () => {
   test("stands at a link node every tab declaring a view of it, and the same row whatever the reader rights are", () => {
     // The node's views are the whole of its row, save the agent tabs, whose view of one's own link stands or falls
     // by the section alone, and the platform's link, which only the administrator's tree holds.
-    expect(organizationTabsFor(MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply-credentials", "supply", "apps", "secrets"]);
+    expect(organizationTabsFor(MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply-credentials", "supply", "apps", "secrets", "roles"]);
     // Where the repositories table stands at one's own link it lists one's own repositories, so the own list gives way.
-    expect(organizationTabsFor(SECTION_MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply-credentials", "supply", "apps", "secrets"]);
-    expect(organizationTabsFor(UNIT_HEAD, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply-credentials", "supply", "apps", "secrets"]);
-    expect(organizationTabsFor(ADMINISTRATOR, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply-credentials", "models", "supply", "apps", "secrets"]);
+    expect(organizationTabsFor(SECTION_MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply-credentials", "supply", "apps", "secrets", "roles"]);
+    expect(organizationTabsFor(UNIT_HEAD, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply-credentials", "supply", "apps", "secrets", "roles"]);
+    expect(organizationTabsFor(ADMINISTRATOR, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply-credentials", "models", "supply", "apps", "secrets", "roles"]);
     expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["repositories", "memory", "providers", "supply-credentials", "models", "model-files", "supply", "apps", "mail-servers", "mail", "security", "policies", "roles", "base-prompts", "supply-policy", "personal-apps", "secret-kinds", "operations"]);
     expect(organizationTabsFor(MEMBER, null).map((tab) => tab.value)).toEqual(["invites", "apps"]);
   });
@@ -234,6 +234,13 @@ describe("the organisation screen", () => {
     expect(organizationTabsFor(UNIT_HEAD, PERSON_NODE).map((tab) => tab.value)).not.toContain("permissions");
     expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).not.toContain("organization");
     expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).not.toContain("people");
+  });
+
+  test("opens the roles tab at one's own node for every reader, on a screen of its own", () => {
+    for (const reader of [MEMBER, UNIT_HEAD, ADMINISTRATOR]) {
+      expect(organizationPageOf("roles", reader, PERSON_NODE)?.sections.map((tab) => tab.value)).toEqual(["roles"]);
+    }
+    expect(ORGANIZATION_TABS.find((tab) => tab.value === "roles")?.ownViews).toEqual([PERSON_NODE]);
   });
 
   test("stands the invitations tab at a company or a unit alone, where its links and machine-share asks are set", () => {
@@ -316,7 +323,7 @@ describe("the organisation screen", () => {
   });
 
   test("widens no link node's tree for a page the address names, and answers such an address on the spot", () => {
-    expect(organizationRowPages(UNKNOWN_MEMBER, "invites", PERSON_NODE).map((view) => view.page.value)).toEqual(["agents", "repositories", "supply", "apps", "credentials"]);
+    expect(organizationRowPages(UNKNOWN_MEMBER, "invites", PERSON_NODE).map((view) => view.page.value)).toEqual(["agents", "repositories", "supply", "apps", "credentials", "policies"]);
     expect(organizationPageOf("invites", UNKNOWN_MEMBER, PERSON_NODE)?.page.value).toBe("agents");
     expect(organizationPageOf("storage", UNKNOWN_MEMBER, PLATFORM_NODE)?.page.value).toBe("memory");
   });
@@ -595,7 +602,7 @@ describe("the link nodes", () => {
       ["security", ["platform"]],
       ["secrets", ["me"]],
       ["policies", ["platform"]],
-      ["roles", ["platform"]],
+      ["roles", ["me", "platform"]],
       ["base-prompts", ["platform"]],
       ["supply-policy", ["platform"]],
       ["personal-apps", ["platform"]],

@@ -142,7 +142,7 @@
                   <!-- A page of one section stands as that section always has: a table across the whole region in its
                        own box, and every other section in the centred reading column. -->
                   <template v-else-if="single !== null">
-                    <div v-if="single.wide" ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" data-organization-body :data-organization-section="single.value">
+                    <div v-if="single.wide && !ownViewed(single)" ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" data-organization-body :data-organization-section="single.value">
                       <component :is="sectionComponent(single)" :key="`${chosenNode}:${single.value}`" :ref="refFor(single.value)" v-bind="agentPropsOf(single.value)" :company="chosen" />
                     </div>
                     <!-- The column carries the top padding, so a table head stuck at the scroller's top stands flush with it. -->
@@ -753,13 +753,17 @@ const narrow = useNarrow();
 
 const agentSections = AGENT_SECTIONS as readonly string[];
 const pageSections = computed(() => (page.value?.sections ?? []).map((one) => one.value));
-const agentRowSections = computed(() => pageSections.value.filter((one): one is AgentSection => agentSections.includes(one)));
+function ownViewed(one: OrganizationTab): boolean {
+  return link.value !== null && (one.ownViews?.includes(link.value) ?? false);
+}
+
+const agentRowSections = computed(() => (page.value?.sections ?? []).filter((one) => !ownViewed(one)).map((one) => one.value).filter((one): one is AgentSection => agentSections.includes(one)));
 const agentInRow = computed(() => agentRowSections.value.length > 0);
 
 // What an agent section is handed: writability its own section says, and the search's phrase for its rows to mark
 // themselves with; any other section is handed nothing of it.
 function agentPropsOf(key: string): Record<string, unknown> {
-  if (!agentSections.includes(key)) return {};
+  if (!(agentRowSections.value as string[]).includes(key)) return {};
 
   return { readonly: !administrator.value && !mayWrite(access.value, key as AgentSection), query: query.value };
 }

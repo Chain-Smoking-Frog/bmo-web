@@ -536,6 +536,10 @@
   no longer stands; one the person changed → 직접 정함, put back by 되돌리기; one of their own → 직접 추가; a role an
   organisation turned off → 쓸 수 없는 역할; a model their supply cannot run → 공급 없음. Their own instructions → 내 지침,
   for every agent 모든 에이전트. Never 커스텀 에이전트, 개인화, 기본 에이전트 for a supplied one.
+- a person's own roles on the roles tab at 나 → 받은 역할 for the ones supplied, 내 역할 for those they made; a field
+  written over a supplied role → 직접 정함, the line naming them `직접 정함: {fields}`, put back by 되돌리기; a supplied
+  role switched off → 사용 안 함; one their jobs run on → 일이 실행되는 역할이라 끌 수 없음; the chain withholding the
+  change → 역할 변경 막힘 · `{decided}`. Never 커스텀 역할, 개인화, 오버라이드.
 - a seat given of a declaration its organisation fixed → 조직이 고정함, after where it came from, or 조직이 일부 고정함 where
   only some groups of its settings are fixed; its refusal
   조직이 고정한 에이전트라 바꿀 수 없습니다. Never 잠김, 읽기 전용.

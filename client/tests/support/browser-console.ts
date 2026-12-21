@@ -1922,6 +1922,60 @@ async function restHoursAnswer(path: string, request: Request): Promise<Response
   return Response.json(entry());
 }
 
+// A person's own roles as the agency's stand-in answers them (the agency's `docs/api.md`, 「own-roles」): a worker role
+// their jobs run on and a seeker role, both supplied, and the roles they make. Every change is kept for the next read.
+type OwnStandInRole = Record<string, unknown> & { name: string };
+const OWN_ROLES = new Map<string, { layers: Map<string, Record<string, unknown>>; own: OwnStandInRole[] }>();
+const SUPPLIED_ROLES = [
+  { name: "worker", label: "worker", line: "worker", description: "Carries out jobs", prompt: "Carry out the job.", bundles: ["web.read"], skills: null },
+  { name: "seeker", label: "seeker", line: "search", description: "Finds things", prompt: "Search well.", bundles: ["web.read", "web.sites"], skills: null }
+];
+
+async function ownRolesAnswer(path: string, request: Request): Promise<Response | null> {
+  const asked = /^\/own-roles\/(\d+)(?:\/([^/]+))?$/.exec(path);
+
+  if (asked === null) return null;
+
+  const [, account, named] = asked;
+  const held = OWN_ROLES.get(account!) ?? { layers: new Map<string, Record<string, unknown>>(), own: [] };
+  const name = named === undefined ? null : decodeURIComponent(named);
+  const own = held.own.find((one) => one.name === name);
+
+  OWN_ROLES.set(account!, held);
+
+  if (request.method === "GET") {
+    const roles = SUPPLIED_ROLES.map((role) => {
+      const { off = false, ...layer } = held.layers.get(role.name) ?? {};
+
+      return { ...role, layer: held.layers.has(role.name) ? { description: null, prompt: null, bundles: null, skills: null, ...layer } : null, off, offFrom: off === true ? `person:${account}` : null, needed: role.name === "worker", locked: null, fixed: [] };
+    });
+
+    return Response.json({ account: Number(account), change: { allowed: true, from: null }, roles, own: held.own, most: 20, nameMost: 24, bundles: [{ name: "web.read", code: "web-read", label: "Web reading" }, { name: "web.sites", code: "web-sites", label: "Site tools" }], skills: ["notes"], lines: ["worker", "search"] });
+  }
+
+  if (request.method === "DELETE") {
+    if (own === undefined) held.layers.delete(name!);
+    else held.own.splice(held.own.indexOf(own), 1);
+
+    return new Response(null, { status: 204 });
+  }
+
+  const body = (await request.json()) as Record<string, unknown>;
+
+  if (request.method === "POST") {
+    const made: OwnStandInRole = { prompt: null, description: null, skills: null, followsAsker: true, ...body, name: `${body.name as string}-u${account}` };
+
+    held.own.push(made);
+
+    return Response.json(made, { status: 201 });
+  }
+
+  if (own !== undefined) Object.assign(own, body);
+  else held.layers.set(name!, { ...held.layers.get(name!), ...body });
+
+  return Response.json({ name });
+}
+
 // A person's own agents as the agency's stand-in answers them (the agency's `docs/api.md`, 「own-agents」): a worker
 // seat their company declares, on a road its declaration names, a scout seat their company declares fixed, which the
 // agency refuses their changes of, and a seeker seat the platform declares; the
@@ -2318,7 +2372,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
     if (withheld !== null) return withheld;
 
-    const own = (await restHoursAnswer(path, request)) ?? (await ownAgentsAnswer(path, request));
+    const own = (await restHoursAnswer(path, request)) ?? (await ownAgentsAnswer(path, request)) ?? (await ownRolesAnswer(path, request));
 
     if (own !== null) return own;
 

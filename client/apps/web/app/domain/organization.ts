@@ -138,6 +138,9 @@ export interface OrganizationTab {
   // reader the link itself reaches opens the view.
   links?: Partial<Record<LinkNode, () => Promise<{ default: Component }>>>;
   opensLink?: (reader: OrganizationReader, link: LinkNode) => boolean;
+  // The links whose view is a screen of its own rather than the tab's table: it stands in the reading column and is
+  // handed nothing of the agent tabs, their search among it.
+  ownViews?: readonly LinkNode[];
 }
 
 // Every reader the screen stands for, wherever they stand in its tree.
@@ -283,7 +286,7 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   { value: "secrets", label: "settings.label.secrets", page: "credentials", icon: "i-material-symbols-key-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecrets.vue"), links: { me: () => import("~/components/OrganizationPersonSecrets.vue") } },
   // What a node sets for the agents of its people and what the links below may change of it.
   { value: "policies", label: "org_agents.label.tab", page: "policies", icon: "i-material-symbols-policy-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAgents.vue"), links: { platform: () => import("~/components/OrganizationPlatformAgents.vue") } },
-  { value: "roles", page: "policies", label: agentWord("roles"), icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsRoles.vue"), links: { platform: () => import("~/components/AgentsRoles.vue") } },
+  { value: "roles", page: "policies", label: agentWord("roles"), icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsRoles.vue"), links: { platform: () => import("~/components/AgentsRoles.vue"), me: () => import("~/components/SettingsOwnRoles.vue") }, ownViews: ["me"] },
   // The base prompts a run's system prompt may open with, at the platform's own link and the administrator's alone, as
   // the agency lets the owner alone change them (the agency's `docs/base-prompts.md`).
   {

@@ -173,6 +173,11 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "PATCH", path: /^\/api\/account\/own-agents\/[^/]+$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/account\/own-agents\/[^/]+$/, scope: "user" },
   { method: "PUT", path: /^\/api\/account\/own-instructions$/, scope: "user" },
+  // The reader's own roles and their changes over the supplied ones (docs/web.md, 「Settings」, the own-roles section).
+  { method: "GET", path: /^\/api\/account\/own-roles$/, scope: "user" },
+  { method: "POST", path: /^\/api\/account\/own-roles$/, scope: "user" },
+  { method: "PATCH", path: /^\/api\/account\/own-roles\/[^/]+$/, scope: "user" },
+  { method: "DELETE", path: /^\/api\/account\/own-roles\/[^/]+$/, scope: "user" },
   // The reader's own automatic rest hours, the agency holding each account's apart (docs/web.md, 「Settings」).
   { method: "GET", path: /^\/api\/account\/rest-hours$/, scope: "user" },
   { method: "PUT", path: /^\/api\/account\/rest-hours\/[^/]+$/, scope: "user" },

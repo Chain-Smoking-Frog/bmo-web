@@ -10248,6 +10248,21 @@ by the agency for them; the console decides none of it.
 - **A change reaches the agents at once:** a road and a switch at the agent's next run, instructions at each agent's next
   send, an attached skill or MCP server at the agent's next send. A read that failed says its reason with 새로고침, and a refused act is said under the list, which is read again.
 
+##### 역할
+
+The roles tab at 나 shows the reader's roles (the agency's `docs/agent-roles.md`, 「A person's own roles」) in the
+reading column, without the platform table's search. The console reads and changes them through `GET` and `POST
+/api/account/own-roles` and `PATCH` and `DELETE /api/account/own-roles/{name}`, which ask the agency for the account the
+reader's user is.
+
+- **받은 역할** is each supplied role with what stands over it. Its dialog shows the description, prompt, function bundles
+  and skills, each the value above until **직접 정함** takes it as the reader's own; its switch 사용 안 함 turns the role
+  off for the reader, and 되돌리기 drops everything they laid over it. A role a unit locks or turns off, a field a
+  declaration holds fixed and a role the reader's jobs run on stand disabled with the reason.
+- **내 역할** is the roles the reader made, added by the tab row's 역할 추가, changed in the same dialog and deleted
+  after a question.
+- Where the delegation chain withholds the change, everything stands disabled but 되돌리기 and a deletion.
+
 #### 앱·도구·스킬
 
 Which apps stand on for the people under the node chosen (「Screens a unit brings」; `docs/accounts.md`, 「An app's two

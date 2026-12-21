@@ -2943,6 +2943,45 @@ org_mail:
     read_failed: "Couldn't load the mail servers."
     test_failed: "Couldn't test the connection."
     failed: "Couldn't set the mail servers."
+own_roles:
+  title:
+    add: "Add role"
+    supplied: "Supplied roles"
+    own: "My roles"
+  label:
+    written: "Write my own"
+    fixed: "Fixed by the organisation"
+    name_shape: "Lower-case letters, digits and hyphens, at most {most} characters"
+    off: "Off"
+    no_supplied: "No supplied roles"
+    no_own: "No roles of my own"
+    overwritten: "Overwritten: {fields}"
+    needed: "Jobs run on it, so it stays on"
+    withheld: "Role changes blocked · {decided}"
+    locked: "Locked · {decided}"
+  status:
+    loading: "Loading my roles"
+  action:
+    back: "Put back"
+  aria:
+    back: "Put back {name}"
+    remove: "Delete {name}"
+  message:
+    back_confirm: "Put this role back?"
+    back_effect: "What you wrote over it and your switch-off are removed."
+    remove_confirm: "Delete this role?"
+    remove_effect: "Its agents are removed with it."
+  error:
+    withheld: "Your organisation blocks changing roles."
+    too_many: "You cannot add more roles."
+    added_meanwhile: "Another add took the name. Try again."
+    locked: "Your organisation locks this role."
+    fixed: "Your organisation fixes this setting."
+    needed: "Jobs run on this role, so it cannot be switched off."
+    busy: "A role with a run going or waiting cannot be deleted."
+    not_found: "That role does not exist."
+    bad_name: "Check the name's form, or whether you already have it."
+    read_failed: "Could not load my roles."
 pairing:
   error:
     closed: "This connection request was already handled or has expired."

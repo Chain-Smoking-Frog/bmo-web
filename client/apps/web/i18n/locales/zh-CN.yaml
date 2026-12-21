@@ -2955,6 +2955,45 @@ org_mail:
     read_failed: 无法加载邮件服务器。
     test_failed: 无法测试连接。
     failed: 无法设置邮件服务器。
+own_roles:
+  title:
+    add: "添加角色"
+    supplied: "获得的角色"
+    own: "我的角色"
+  label:
+    written: "自行设定"
+    fixed: "组织已固定"
+    name_shape: "小写字母、数字和连字符，最多{most}个字符"
+    off: "不使用"
+    no_supplied: "没有获得的角色"
+    no_own: "没有我的角色"
+    overwritten: "自行设定：{fields}"
+    needed: "任务在此角色上运行，无法关闭"
+    withheld: "角色更改被阻止 · {decided}"
+    locked: "已锁定 · {decided}"
+  status:
+    loading: "正在加载我的角色"
+  action:
+    back: "还原"
+  aria:
+    back: "还原{name}"
+    remove: "删除{name}"
+  message:
+    back_confirm: "要还原此角色吗？"
+    back_effect: "您自行设定的内容和“不使用”将被清除。"
+    remove_confirm: "要删除此角色吗？"
+    remove_effect: "该角色的智能体也会一并删除。"
+  error:
+    withheld: "组织不允许更改角色。"
+    too_many: "无法添加更多角色。"
+    added_meanwhile: "同名角色已先添加，请重试。"
+    locked: "该角色已被组织锁定。"
+    fixed: "该设置由组织固定。"
+    needed: "任务在此角色上运行，无法关闭。"
+    busy: "正在运行或等待的角色无法删除。"
+    not_found: "该角色不存在。"
+    bad_name: "名称格式不对，或该名称已存在。"
+    read_failed: "无法加载我的角色。"
 pairing:
   error:
     closed: "此连接请求已处理或已过期。"

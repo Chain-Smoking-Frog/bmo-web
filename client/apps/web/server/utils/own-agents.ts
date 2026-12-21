@@ -78,7 +78,7 @@ interface AgencyRole {
   agents?: AgencyAgent[];
 }
 
-interface AgencyPermission {
+export interface AgencyPermission {
   allowed?: unknown;
   from?: unknown;
 }
@@ -102,7 +102,7 @@ function roadOf(value: AgencyRoad | null | undefined): OwnRoad | null {
 }
 
 // Who a link is, each link named once however often it stands.
-function namer(): (link: unknown) => Promise<DecidedBy> {
+export function namer(): (link: unknown) => Promise<DecidedBy> {
   const named = new Map<string, Promise<DecidedBy>>();
 
   return async (link) => {
@@ -115,7 +115,7 @@ function namer(): (link: unknown) => Promise<DecidedBy> {
   };
 }
 
-async function permissionOf(value: AgencyPermission | undefined, name: (link: unknown) => Promise<DecidedBy>): Promise<OwnPermission> {
+export async function permissionOf(value: AgencyPermission | undefined, name: (link: unknown) => Promise<DecidedBy>): Promise<OwnPermission> {
   const allowed = value?.allowed !== false;
 
   return { allowed, decided: allowed ? null : ((await name(value?.from)) ?? { by: "platform" }) };

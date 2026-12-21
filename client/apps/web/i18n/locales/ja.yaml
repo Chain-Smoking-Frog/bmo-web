@@ -2955,6 +2955,45 @@ org_mail:
     read_failed: メールサーバーを読み込めませんでした。
     test_failed: 接続をテストできませんでした。
     failed: メールサーバーを設定できませんでした。
+own_roles:
+  title:
+    add: "役割を追加"
+    supplied: "受け取った役割"
+    own: "自分の役割"
+  label:
+    written: "自分で指定"
+    fixed: "組織が固定"
+    name_shape: "英小文字・数字・ハイフンで{most}文字以内"
+    off: "使用しない"
+    no_supplied: "受け取った役割はありません"
+    no_own: "自分の役割はありません"
+    overwritten: "自分で指定: {fields}"
+    needed: "ジョブが実行される役割のためオフにできません"
+    withheld: "役割の変更は不可 · {decided}"
+    locked: "ロック · {decided}"
+  status:
+    loading: "自分の役割を読み込み中"
+  action:
+    back: "元に戻す"
+  aria:
+    back: "{name}を元に戻す"
+    remove: "{name}を削除"
+  message:
+    back_confirm: "この役割を元に戻しますか？"
+    back_effect: "自分で指定した内容と使用しない設定が消えます。"
+    remove_confirm: "この役割を削除しますか？"
+    remove_effect: "この役割のエージェントも削除されます。"
+  error:
+    withheld: "組織が役割の変更を禁止しています。"
+    too_many: "役割をこれ以上作成できません。"
+    added_meanwhile: "同じ名前が先に追加されました。もう一度お試しください。"
+    locked: "組織がロックした役割です。"
+    fixed: "組織が固定した設定です。"
+    needed: "ジョブが実行される役割のためオフにできません。"
+    busy: "実行中または待機中の役割は削除できません。"
+    not_found: "その役割はありません。"
+    bad_name: "名前の形式が違うか、すでにある名前です。"
+    read_failed: "自分の役割を読み込めませんでした。"
 pairing:
   error:
     closed: "すでに処理されたか、期限切れの接続リクエストです。"
