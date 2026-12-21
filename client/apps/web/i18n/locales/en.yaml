@@ -3756,7 +3756,7 @@ agents:
     rest_end_takes: "The platform's Claude logins answer again at once, and a login still at its limit rests again at the next usage check."
     rest_still: "A login reads full again, so the rest goes on."
     sleep_never: "It has not slept yet."
-    live_model_help: "With no separate model the supervisor answers itself. A chosen model gets what you say and the persona first."
+    live_model_help: "What you say and the persona go to the chosen model first."
     sleep_last: "Last slept: the night of {date}"
     sign_in_steps: "Open the sign-in page, approve with this account, then paste the code shown on the page."
     account_delete_confirm: Delete this account?

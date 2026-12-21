@@ -3,16 +3,15 @@
        model that answers first, none where the supervisor answers alone, and whether the room's recent messages go
        with a turn. Every change waits for the form's one save. -->
   <section class="flex min-w-0 flex-col gap-3" data-live-fields>
-    <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.live_talk") }}</h3>
+    <div class="flex min-h-10 items-center justify-between gap-3">
+      <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.live_talk") }}</h3>
+      <USwitch v-if="draft !== null" v-model="draft.liveOn" :disabled="busy" :aria-label="$t('agents.label.live_on')" />
+    </div>
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.live_read_failed") }}</p>
     <ContentSkeleton v-else-if="draft === null" :rows="1" :label="$t('agents.status.live_loading')">
       <SkeletonBar class="h-8 w-full rounded-md" />
     </ContentSkeleton>
     <template v-else>
-      <div class="flex min-h-10 items-center justify-between gap-3">
-        <span class="text-sm text-toned">{{ $t("agents.label.live_on") }}</span>
-        <USwitch v-model="draft.liveOn" :disabled="busy" :aria-label="$t('agents.label.live_on')" />
-      </div>
       <p v-if="refusalAt('liveOn') !== undefined" role="alert" class="break-words text-sm text-error">{{ refusalAt("liveOn") }}</p>
       <UFormField :label="$t('agents.label.live_model')" name="liveModel" :description="$t('agents.message.live_model_help')" :error="refusalAt('liveModel')">
         <ChoiceSelect v-model="modelChoice" :items="modelItems" value-key="value" class="w-full" :disabled="busy || !draft.liveOn" :aria-label="$t('agents.label.live_model')" />
