@@ -45,9 +45,6 @@ function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** A voice message's mark: a voice word in brackets, with the recording's length where one is known. */
-export const VOICE_MARK = new RegExp(`^\\[(?:${MARKS.voice.map(escaped).join("|")})(?: \\d+:\\d{2})?\\]`);
-
 /** What a mark at the head of a message says the message carried. */
 export type MediaKind = "file" | "picture" | "sticker" | "video" | "videoNote" | "gif" | "voice" | "audio";
 
@@ -131,7 +128,7 @@ export function noticeWords(text: string): string | null {
 
 /** The words a voice message says, as its line holds them after the mark; null for a line that is not one. */
 export function spokenWords(text: string): string | null {
-  const found = VOICE_MARK.exec(text);
+  const mark = mediaMark(text);
 
-  return found === null ? null : text.slice(found[0].length).trim();
+  return mark?.kind === "voice" && mark.start === 0 ? text.slice(mark.length).trim() : null;
 }
