@@ -408,3 +408,91 @@ describe.skipIf(!ready)("a live talk's record in a room", () => {
     }, TEST_MS);
   }
 });
+
+// A record heard again from its head (docs/web.md, 「Live talk」): the person's lines play their recordings, the
+// agent's are said again, and the line heard is marked and followed.
+const recorded = (id: number): ArchivedMessage =>
+  line(id, { live: true, attachments: [{ id: 1, kind: "audio", name: "said.wav", bytes: null, type: "audio/wav", available: true }] });
+
+// Silence as a sound file, of the length asked for.
+function wav(seconds: number): Buffer {
+  const data = Math.round(8_000 * seconds) * 2;
+  const head = Buffer.alloc(44);
+
+  head.write("RIFF", 0);
+  head.writeUInt32LE(36 + data, 4);
+  head.write("WAVEfmt ", 8);
+  head.writeUInt32LE(16, 16);
+  head.writeUInt16LE(1, 20);
+  head.writeUInt16LE(1, 22);
+  head.writeUInt32LE(8_000, 24);
+  head.writeUInt32LE(16_000, 28);
+  head.writeUInt16LE(2, 32);
+  head.writeUInt16LE(16, 34);
+  head.write("data", 36);
+  head.writeUInt32LE(data, 40);
+
+  return Buffer.concat([head, Buffer.alloc(data)]);
+}
+
+describe.skipIf(!ready)("a live talk's record heard again", () => {
+  for (const size of SIZES) {
+    test(`at ${size.width} wide plays on from its first line, follows the line heard, and moves and pauses at the head`, async () => {
+      // The first recording is short, so the replay goes on by itself to the agent's line after it.
+      const messages = [line(1), recorded(2), ...Array.from({ length: 28 }, (_, at) => (at % 2 === 0 ? spoken(3 + 2 * at) : recorded(100 + at)))];
+      const { context, page } = await openRecord(size, messages.sort((one, other) => one.sentAt - other.sentAt), []);
+      const said: unknown[] = [];
+
+      try {
+        await context.route(new RegExp(`/api/media/audio/${CHAT}/`), (route: Route) =>
+          route.fulfill({ contentType: "audio/wav", body: wav(route.request().url().includes(`/${CHAT}/2?`) ? 0.3 : 30) })
+        );
+        await context.route(new RegExp(`/api/rooms/${CHAT}/session-agents`), (route: Route) =>
+          route.fulfill({ json: { ownRoom: false, agents: [], live: true } satisfies RoomSessionActs })
+        );
+        await context.route(new RegExp(`/api/rooms/${CHAT}/live-speech$`), async (route: Route) => {
+          said.push(route.request().postDataJSON());
+          await route.fulfill({ contentType: "application/x-ndjson", body: answer() });
+        });
+
+        await page.reload({ waitUntil: "load" });
+        await page.locator("[data-live-record-head]").first().waitFor({ state: "visible", timeout: WAIT_MS });
+
+        const ids = messages.filter((one) => one.live).map((one) => one.messageId);
+        const toggle = page.locator("[data-live-replay-toggle]");
+        const place = page.locator("[data-live-replay-place]");
+        const playing = () => page.locator("[data-playing]").getAttribute("data-message-id");
+
+        expect(await reaches(page, "[data-live-replay-toggle]")).toBe(true);
+        expect(await page.locator("[data-live-replay]").evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+        await toggle.click();
+        await page.locator(`[data-message="m${ids[1]}"][data-playing]`).waitFor({ timeout: WAIT_MS });
+        await until(() => said.length > 0);
+        expect(said).toEqual([{ messageId: ids[1] }]);
+        expect(await place.textContent()).toBe(`2 / ${ids.length}`);
+        expect(await page.locator("[data-playing]").count()).toBe(1);
+
+        await page.locator("[data-live-replay] [role=slider]").focus();
+        await page.keyboard.press("End");
+        await until(async () => (await playing()) === ids.at(-1));
+        await until(() => inView(page, Number(ids.at(-1))));
+        expect(await place.textContent()).toBe(`${ids.length} / ${ids.length}`);
+        // Far down its record, the head's controls still stand within reach.
+        expect(await reaches(page, "[data-live-replay-toggle]")).toBe(true);
+
+        await toggle.click();
+        await toggle.locator("[class*='play-arrow']").waitFor();
+        expect(await playing()).toBe(ids.at(-1)!);
+        await toggle.click();
+        await toggle.locator("[class*='pause']").waitFor();
+
+        // A live talk turning on ends the replay, which its microphone would hear.
+        await page.locator("[data-live-talk]").click();
+        await page.locator("[data-playing]").waitFor({ state: "detached" });
+        await until(() => toggle.isDisabled());
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+  }
+});

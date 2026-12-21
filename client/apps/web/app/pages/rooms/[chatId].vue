@@ -294,7 +294,12 @@
                 :open="liveRecordOpen(run)"
                 :instant="instantRecord === run.key"
                 :selecting="selecting"
+                :at="run.live ? run.rows.findIndex((row) => row.key === replayAt) : -1"
+                :playing="replaying"
+                :talking="liveOpening || liveState !== 'off'"
                 @update:open="foldLiveRecord(run, $event)"
+                @toggle="toggleReplay(run)"
+                @seek="replayFrom(run, $event)"
               >
                 <RoomSenderRun
                   v-for="inner in run.inner ?? [run]"
@@ -316,6 +321,7 @@
                     :selected="selected.has(item.key)"
                     :quoting="quotingKey === item.key"
                     :flashed="flashKey === item.key"
+                    :playing="replayAt === item.key"
                     :roving="item.key === rovingKey"
                     :administrator="manages"
                     :governs="governs"
@@ -510,6 +516,7 @@ import { useRoomClear } from "~/domain/room-clear";
 import { mentionCandidates, mentionedWords } from "~/domain/mentions";
 import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
+import { useLiveRecordPlayer } from "~/domain/live-record-player";
 import { useLiveTalk } from "~/domain/live-talk-room";
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { controlLine, useControlStatus } from "~/domain/control";
@@ -665,6 +672,15 @@ const quoteOrigins = useQuoteOrigins(chatId, roomFeed.messages);
 const { state: liveState, opening: liveOpening, times: liveTimes, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t);
 
 watch(roomFeed.messages, liveHeard);
+
+const { current: replayAt, playing: replaying, play: playReplay, pause: pauseReplay, resume: resumeReplay, stop: stopReplay } = useLiveRecordPlayer(chatId);
+
+watch(
+  () => liveOpening.value || liveState.value !== "off",
+  (talking) => {
+    if (talking) stopReplay();
+  }
+);
 
 const { data: listedRooms, status: roomsStatus } = useHeldRoomList();
 // The counts as the sidebar shows them, so the room opens at the first message unread by the newest count.
@@ -1574,6 +1590,37 @@ async function revealRow(key: string): Promise<void> {
   await nextTick();
   await nextTick();
 }
+
+// The head's press: pauses or goes on with the record the replay stands in, and starts any other from its first line.
+function toggleReplay(run: SenderRun): void {
+  if (!run.rows.some((row) => row.key === replayAt.value)) {
+    replayFrom(run, 0);
+  } else if (replaying.value) {
+    pauseReplay();
+  } else {
+    resumeReplay();
+  }
+}
+
+function replayFrom(run: SenderRun, at: number): void {
+  void revealRow(run.rows[at]!.key);
+  playReplay(run.rows, at);
+}
+
+// The line the replay stands at is followed where its record is open.
+watch(replayAt, async (key) => {
+  if (key === null || foldedAway(key)) return;
+
+  await nextTick();
+  await nextTick();
+
+  const row = scroller()?.querySelector(`[data-row="${CSS.escape(key)}"]`);
+
+  if (row) {
+    scrollWithin(row, "center");
+    bottom?.release();
+  }
+});
 
 // Which rows arrive, read off the rows standing before and after each change (docs/web.md, 「What
 // arrives comes in at the end」). Only rows standing after the last row already there are new at the

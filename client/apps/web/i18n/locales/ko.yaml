@@ -661,6 +661,8 @@ room:
   action:
     live_talk: "실시간 대화"
     live_stop: "실시간 대화 끄기"
+    live_replay: "자동 재생"
+    live_replay_pause: "일시정지"
     info: 방 정보
     room_open: 만들기
     new_chat_add: 채팅 서비스 방 추가
@@ -715,6 +717,7 @@ room:
     live_play: "재생 {seconds}초"
     live_record: "실시간 대화 기록"
     live_record_count: "말 {n}개"
+    live_replay_place: "재생 위치"
     live_total: "합계 {seconds}초"
     presence_away: 자리 비움
     presence_last_seen: "최근 접속 {ago} 전"

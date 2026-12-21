@@ -654,6 +654,8 @@ room:
   action:
     live_talk: "リアルタイム会話"
     live_stop: "リアルタイム会話をオフ"
+    live_replay: "自動再生"
+    live_replay_pause: "一時停止"
     info: ルーム情報
     room_open: 作成
     new_chat_add: チャットサービスのルームを追加
@@ -708,6 +710,7 @@ room:
     live_play: "再生 {seconds}秒"
     live_record: "リアルタイム会話の記録"
     live_record_count: "{n}件"
+    live_replay_place: "再生位置"
     live_total: "合計 {seconds}秒"
     presence_away: 離席中
     presence_last_seen: "最終アクセス {ago}前"
