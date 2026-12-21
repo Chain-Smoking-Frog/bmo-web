@@ -8675,17 +8675,16 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     briefings for the administrator alone. A login with no user of the account service, which holds no machine and made
     nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱, 음성 or 내 스킬, what they set
     standing against that user. A sign-in that asks the reader to enrol a second factor opens the dialog at 인증.
-  - **음성 sets this browser's audio and registers the reader's voice for the live talk** (keyed `voice`, shown to a
+  - **음성 sets this browser's audio and lists the reader's saved voices** (keyed `voice`, shown to a
     reader with a user of the account service, between 메신저 계정 and 내 스킬). 입력 장치, 출력 장치 and 입력 감도 are
-    kept in this browser alone, never on the account, and take effect as the next talk or recording opens; 출력 장치 is
+    kept in this browser alone, never on the account, and take effect as the next talk opens; 출력 장치 is
     disabled where the browser cannot send sound to a chosen speaker, and 테스트 shows the chosen microphone's speech
-    probability against where a voice begins. Below them it shows whether a voice is registered and when the reader agreed, the consent text with a
-    checkbox of its own that unlocks 녹음, and the recording: the chosen microphone and voice detector keep only
-    the speech, joined into one 16 kHz mono WAV, saved with 등록 once enough has been heard, with 삭제 at any time. The
-    console's server routes `GET`, `PUT` and `DELETE /api/account/voiceprint` call the voice engine's `/voiceprints/{key}`
-    (its `docs/boundary-api.md`, 「Voice prints」) with the key set to the signed-in account's number and to nothing the
-    request carries; `PUT` is refused 400 unless its `consent` names the console's current consent version
-    (`shared/voiceprint.ts`), and no answer holds the print itself.
+    probability against where a voice begins. Below them 저장한 목소리 shows each voice claimed in the reader's live talks
+    and the print under their own number: its name, the seconds of speech it was learnt from and when consent was
+    given, with a delete that the row itself confirms. Nothing is recorded here. The console's server routes `GET` and
+    `DELETE /api/account/voiceprint` call the receiver's `/accounts/{account}/voices` and
+    `/accounts/{account}/voices/{key}` (its `docs/api.md`) with the account set to the signed-in account's number and
+    to nothing the request carries; `DELETE` takes the voice's `key` in its query, and no answer holds a print.
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
     messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」), and after them each node service a unit declared (docs/accounts.md, 「Node services」) under the name it declares, read through a node alone and saying 내 PC에 이 프로그램이 설치돼 있고 로그인돼 있어야 해요. for what must stand there, each row saying the account set there, 정하지
     않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`, the node by its label, and

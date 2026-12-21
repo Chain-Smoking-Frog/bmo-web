@@ -16,7 +16,7 @@
           :icon="testing === 'on' ? 'i-material-symbols-stop-outline' : 'i-material-symbols-mic-outline'"
           :label="testing === 'on' ? $t('audio.action.stop') : $t('audio.action.test')"
           :loading="testing === 'opening'"
-          :disabled="recording || testing === 'opening'"
+          :disabled="testing === 'opening'"
           data-audio-test
           @click="testing === 'on' ? stopTest() : startTest()"
         />
@@ -46,11 +46,6 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { audioDevices, outputChoosable, testMicrophone, thresholdsOf, useAudioChoice } from "~/domain/audio-devices";
 import { appUrl } from "~/domain/urls";
-
-const props = defineProps<{
-  // Whether a recording holds the microphone, which ends a test.
-  recording: boolean;
-}>();
 
 const { t } = useI18n();
 const { choice, keep } = useAudioChoice();
@@ -117,17 +112,6 @@ async function startTest(): Promise<void> {
     failure.value = failureText(error, t("audio.error.microphone"));
   }
 }
-
-watch(
-  () => props.recording,
-  (recording) => {
-    if (!recording) return;
-
-    stopTest();
-    // The recording's permission names the devices.
-    void list();
-  }
-);
 
 onMounted(() => {
   choosable.value = outputChoosable();

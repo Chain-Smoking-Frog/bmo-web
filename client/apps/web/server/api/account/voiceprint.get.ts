@@ -1,11 +1,10 @@
-import { printKeyOf, readVoicePrint } from "../../utils/voice";
+import { accountVoices, voiceAccountOf } from "../../utils/receiver";
 
 import type { VoicePrint } from "#shared/types";
 
-// Whether the logged-in account has registered its voice, and when it consented (docs/web.md, 「Settings」, the voice
-// section). The print itself is never answered.
-export default defineEventHandler(async (event): Promise<VoicePrint> => {
+// The voices saved for the logged-in account (docs/web.md, 「Settings」, the voice section). No print is answered.
+export default defineEventHandler(async (event): Promise<VoicePrint[]> => {
   const signed = await signedInUser(event);
 
-  return await readVoicePrint(printKeyOf(signed));
+  return await accountVoices(voiceAccountOf(signed));
 });

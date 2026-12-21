@@ -24,7 +24,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@agency/client": "file:../../vendor/agency-client-0.0.0-26be4dff.tgz",
-        "@bmo/receiver-client": "file:../../vendor/bmo-receiver-client-0.0.0-52f36b7.tgz",
+        "@bmo/receiver-client": "file:../../vendor/bmo-receiver-client-0.0.0-707783c.tgz",
         "@internationalized/date": "3.12.4",
         "@nuxt/ui": "4.13.3",
         "@nuxtjs/i18n": "^10.6.0",
@@ -146,7 +146,7 @@
 
     "@babel/types": ["@babel/types@7.29.8", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.7", "@babel/helper-validator-identifier": "^7.29.7" } }, "sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg=="],
 
-    "@bmo/receiver-client": ["@bmo/receiver-client@../../vendor/bmo-receiver-client-0.0.0-52f36b7.tgz", { "dependencies": { "openapi-fetch": "0.17.0" } }, "sha512-5Cwtbd4PxQ6QhjsML8FQsd6uXWDS5XJ3UWwnqa5pIpVICs+3X2JIZVnhV4sN5gEAeZawGt8wZlcSk+XnxUN72Q=="],
+    "@bmo/receiver-client": ["@bmo/receiver-client@../../vendor/bmo-receiver-client-0.0.0-707783c.tgz", { "dependencies": { "openapi-fetch": "0.17.0" } }, "sha512-uERWxq47yv/aWZ2Pmd8jCwOIVz5Ais/Dt2uvzH6BqlAgqnfwXSRrimmpGRex6utcX2wWy7LAOaS4/YL6Whc5QA=="],
 
     "@bomb.sh/tab": ["@bomb.sh/tab@0.0.19", "", { "peerDependencies": { "cac": "^6.7.14", "citty": "^0.1.6 || ^0.2.0", "commander": "^13.1.0 || ^14.0.0 || ^15.0.0" }, "optionalPeers": ["cac", "citty", "commander"], "bin": { "tab": "dist/bin/cli.mjs" } }, "sha512-dTRfo9Q9B+lbLG3JCu8a/AGQSfD2XXcFcnakQzVjSOX+VvR/s9zpsH8TlqV3iHqazniRn1Ypwd1hcRlXcu/4BA=="],
 

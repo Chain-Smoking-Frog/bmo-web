@@ -9,7 +9,7 @@ import { roadFetch } from "./road";
 import { unitAt, unitFetch } from "./units";
 import { answered } from "./unit-answer";
 
-import type { ExactMessageId, FileLimit, MovedRoom, RoomAvatarMode, RoomHolding, RoomProvidersView } from "#shared/types";
+import type { ExactMessageId, FileLimit, MovedRoom, RoomAvatarMode, RoomHolding, RoomProvidersView, VoicePrint } from "#shared/types";
 import type { components, paths } from "@bmo/receiver-client/schema";
 import type { WithExactIds } from "./exact-json";
 import type { UnitAnswerCall } from "./unit-answer";
@@ -380,4 +380,26 @@ export async function roomProviders(roomId: number): Promise<RoomProvidersView> 
   const room = await receiverCall(receiver().GET("/rooms/{roomId}/providers", { params: { path: { roomId } } }));
 
   return { on: room.providers.map((key) => ({ key, label: chatRoadName(key) })) };
+}
+
+// The voices saved for an account (the receiver's `docs/api.md`): the account is the signed-in one and never one a
+// request names, so one account can neither read nor delete another's.
+/** The signed-in account's number, refused where the session names no account. */
+export function voiceAccountOf(signed: { id: number | null }): number {
+  if (signed.id === null) throw fail(403, wording("room.error.no_account"));
+
+  return signed.id;
+}
+
+export async function accountVoices(account: number): Promise<VoicePrint[]> {
+  return (await receiverCall(receiver().GET("/accounts/{account}/voices", { params: { path: { account } } }))).voices;
+}
+
+/** One saved voice deleted; one already gone is no failure. */
+export async function dropAccountVoice(account: number, key: string): Promise<void> {
+  try {
+    await receiverCall(receiver().DELETE("/accounts/{account}/voices/{key}", { params: { path: { account, key } } }), { passStatus: [404] });
+  } catch (error) {
+    if ((error as { statusCode?: number }).statusCode !== 404) throw error;
+  }
 }

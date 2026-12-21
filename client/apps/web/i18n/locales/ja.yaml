@@ -5994,27 +5994,17 @@ side:
     mark_failed: "重要マークを保存できませんでした。"
 voiceprint:
   label:
-    status: 音声の登録
-    agree: 同意します
-    heard_seconds: "{seconds}秒録音済み"
+    saved: "保存した声"
   action:
-    record: 録音
-    save: 登録
-    delete: 削除
+    delete: "削除"
   message:
-    loading: "音声の登録を読み込み中です。"
-    registered: "登録済み。{when}に同意しました。"
-    not_registered: "登録していません。"
-    consent: "声の特徴を暗号化して保管し、このデプロイのリアルタイム会話で誰が話しているかを区別するためだけに使います。声で認識されても権限は一切付与されません。いつでも削除できます。"
-    read_aloud: "同意したら録音を押し、静かな場所で数文を20秒ほど読み上げてください。"
+    loading: "保存した声を読み込み中です。"
+    none: "保存した声はありません。リアルタイム会話で「これは私の声だよ」と言うと保存します。"
+    saved: "{seconds}秒 · {when}"
+    delete_ask: "この声を削除しますか？"
   error:
-    read_failed: "音声の登録を読み込めませんでした。"
-    microphone: "マイクを開けませんでした。"
-    save_failed: "音声を登録できませんでした。"
-    delete_failed: "音声の登録を削除できませんでした。"
-    bad_recording: "録音の長さが合いません。もう一度録音してください。"
-    unavailable: "現在、音声を登録できません。"
-    no_consent: "同意してから登録してください。"
+    read_failed: "保存した声を読み込めませんでした。"
+    delete_failed: "声を削除できませんでした。"
 audio:
   label:
     input: 入力デバイス

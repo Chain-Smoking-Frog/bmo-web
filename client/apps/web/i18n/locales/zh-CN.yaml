@@ -5994,27 +5994,17 @@ side:
     mark_failed: "未能保存重要标记。"
 voiceprint:
   label:
-    status: 声音登记
-    agree: 我同意
-    heard_seconds: "已录制 {seconds} 秒"
+    saved: "已保存的声音"
   action:
-    record: 录音
-    save: 登记
-    delete: 删除
+    delete: "删除"
   message:
-    loading: "正在加载声音登记。"
-    registered: "已登记。你于 {when} 同意。"
-    not_registered: "尚未登记。"
-    consent: "你的声音特征会加密保存，仅用于在本部署的实时对话中区分谁在说话。通过声音识别不会授予任何权限。你可以随时删除。"
-    read_aloud: "同意后点击录音，在安静的地方朗读几句话，约 20 秒。"
+    loading: "正在加载已保存的声音。"
+    none: "没有已保存的声音。在实时对话中说“这是我的声音”即可保存。"
+    saved: "{seconds} 秒 · {when}"
+    delete_ask: "要删除这个声音吗？"
   error:
-    read_failed: "无法读取声音登记。"
-    microphone: "无法打开麦克风。"
-    save_failed: "无法登记声音。"
-    delete_failed: "无法删除声音登记。"
-    bad_recording: "录音时长不合适，请重新录音。"
-    unavailable: "目前无法登记声音。"
-    no_consent: "请先同意再登记。"
+    read_failed: "无法读取已保存的声音。"
+    delete_failed: "无法删除声音。"
 audio:
   label:
     input: 输入设备

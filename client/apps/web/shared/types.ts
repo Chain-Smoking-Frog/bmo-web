@@ -3692,10 +3692,11 @@ export interface SessionActAnswer {
   outcome: SessionActOutcome;
 }
 
-// The voice engine's keeping of the signed-in account's voice print (docs/web.md, 「Settings」, the voice section):
-// whether one is kept, how many seconds of speech it was made from and when its owner consented, in milliseconds.
+// A voice saved for the signed-in account (docs/web.md, 「Settings」, the voice section): claimed in a live talk, with
+// the seconds of speech it was learnt from and when its owner consented, in milliseconds.
 export interface VoicePrint {
-  registered: boolean;
-  seconds: number | null;
-  consentedAt: number | null;
+  key: string;
+  name: string;
+  seconds: number;
+  consentedAt: number;
 }

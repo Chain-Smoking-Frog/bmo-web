@@ -4,33 +4,26 @@ import { globalsRestoredAfter } from "../support/globals";
 import { asked, routeOf } from "../support/nitro";
 import { answer, standIn } from "../support/units";
 
-import { VOICE_CONSENT_VERSION } from "../../apps/web/shared/voiceprint";
-
 import type { VoicePrint } from "../../apps/web/shared/types";
 
-// The signed-in account's voice print (docs/web.md, 「Settings」, the voice section): kept under the account's own
-// number and no other, only under the consent text's current version, read back without the print, and deletable.
+// The signed-in account's saved voices (docs/web.md, 「Settings」, the voice section): listed and deleted on the
+// receiver under the account's own number and no other.
 
 let user: { id: number | null; name: string } = { id: 7, name: "tester" };
-let kept = false;
+const own: VoicePrint = { key: "7", name: "tester", seconds: 20, consentedAt: 1_790_000_000_000 };
+const guest: VoicePrint = { key: "sender:-92", name: "guest-a", seconds: 3, consentedAt: 1_790_000_000_001 };
+let kept = [own, guest];
 
-const voice = standIn("VOICE", (one) => {
-  const [path] = one.path.split("?");
+const receiver = standIn("RECEIVER", (one) => {
+  if (one.method === "GET" && one.path === "/accounts/7/voices") return answer({ voices: kept });
 
-  if (path !== "/voiceprints/7") return answer({ code: "not-found", error: "No such print." }, 404);
-  if (one.method === "PUT") {
-    kept = true;
+  const key = decodeURIComponent(one.path.slice("/accounts/7/voices/".length));
 
-    return answer({ key: "7", model: "m", seconds: 20, consentedAt: 1_790_000_000_000 });
-  }
-  if (one.method === "DELETE") {
-    if (!kept) return answer({ code: "not-found", error: "No print." }, 404);
-    kept = false;
+  if (one.method !== "DELETE" || !kept.some((voice) => voice.key === key)) return answer({ code: "not-found", error: "No such voice." }, 404);
 
-    return new Response(null, { status: 204 });
-  }
+  kept = kept.filter((voice) => voice.key !== key);
 
-  return kept ? answer({ key: "7", model: "m", seconds: 20, consentedAt: 1_790_000_000_000 }) : answer({ code: "not-found", error: "No print." }, 404);
+  return new Response(null, { status: 204 });
 });
 
 const globals: Record<string, unknown> = globalThis;
@@ -39,45 +32,37 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => ({ user, sid: "bmo.sid=tester" });
 globals.signedInUser = async () => ({ ...user, administrator: false });
 
-const read = await routeOf<VoicePrint>(import("../../apps/web/server/api/account/voiceprint.get"));
-const write = await routeOf<VoicePrint>(import("../../apps/web/server/api/account/voiceprint.put"));
-const drop = await routeOf<VoicePrint>(import("../../apps/web/server/api/account/voiceprint.delete"));
+const read = await routeOf<VoicePrint[]>(import("../../apps/web/server/api/account/voiceprint.get"));
+const drop = await routeOf<VoicePrint[]>(import("../../apps/web/server/api/account/voiceprint.delete"));
 
-const sound = new Uint8Array([1, 2, 3, 4]);
-
-describe("the voice print routes", () => {
-  test("register under the signed-in account's own number, read back, and delete", async () => {
-    expect((await asked(read, {})).answer).toEqual({ registered: false, seconds: null, consentedAt: null });
-
-    const saved = await asked(write, { query: { consent: VOICE_CONSENT_VERSION }, rawBody: sound });
-
-    expect(saved.answer).toEqual({ registered: true, seconds: 20, consentedAt: 1_790_000_000_000 });
-    expect(voice.asked.at(-1)?.path).toBe(`/voiceprints/7?consent=${VOICE_CONSENT_VERSION}`);
-    expect((await asked(read, {})).answer?.registered).toBe(true);
-    expect((await asked(drop, {})).answer).toEqual({ registered: false, seconds: null, consentedAt: null });
-    expect((await asked(read, {})).answer?.registered).toBe(false);
+describe("the saved voice routes", () => {
+  test("list the account's voices and delete one, a voice already gone being no failure", async () => {
+    expect((await asked(read, {})).answer).toEqual([own, guest]);
+    expect((await asked(drop, { query: { key: guest.key } })).answer).toEqual([own]);
+    expect((await asked(drop, { query: { key: guest.key } })).answer).toEqual([own]);
   });
 
-  test("take no key from the request", async () => {
-    await asked(read, { query: { key: "8" }, params: { key: "8" } });
+  test("take no account from the request", async () => {
+    await asked(read, { query: { account: "8" }, params: { account: "8" } });
 
-    expect(voice.asked.at(-1)?.path).toBe("/voiceprints/7");
+    expect(receiver.asked.at(-1)?.path).toBe("/accounts/7/voices");
   });
 
-  test("refuse a registration without the current consent version, and keep nothing", async () => {
-    const before = voice.asked.length;
+  test("refuse a delete naming no key or a dot segment, asking the receiver nothing", async () => {
+    const before = receiver.asked.length;
 
-    expect((await asked(write, { rawBody: sound })).status).toBe(400);
-    expect((await asked(write, { query: { consent: "0" }, rawBody: sound })).status).toBe(400);
-    expect((await asked(write, { query: { consent: VOICE_CONSENT_VERSION }, rawBody: new Uint8Array() })).status).toBe(400);
-    expect(voice.asked.length).toBe(before);
+    for (const key of [undefined, "", ".", ".."]) {
+      expect((await asked(drop, { query: key === undefined ? {} : { key } })).status).toBe(400);
+    }
+
+    expect(receiver.asked.length).toBe(before);
   });
 
   test("refuse a session that names no account", async () => {
     user = { id: null, name: "console" };
 
     expect((await asked(read, {})).status).toBe(403);
-    expect((await asked(drop, {})).status).toBe(403);
+    expect((await asked(drop, { query: { key: own.key } })).status).toBe(403);
     user = { id: 7, name: "tester" };
   });
 });
