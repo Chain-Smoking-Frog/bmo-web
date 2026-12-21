@@ -160,7 +160,7 @@ describe.skipIf(!origin || !touchReady())("a shared room", () => {
         await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
         // The list comes with the page from the server, so the browser reads it again for the mark.
         await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
-        await page.evaluate(() => window.useNuxtApp().hooks.callHook("app:data:refresh", ["rooms"]));
+        await page.evaluate(() => window.useNuxtApp!().hooks.callHook("app:data:refresh", ["rooms"]));
 
         const info = roomInfo(page);
         const name = page.locator("[data-room-name]:visible");
