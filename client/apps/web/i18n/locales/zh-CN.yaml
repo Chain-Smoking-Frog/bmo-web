@@ -706,6 +706,8 @@ room:
     live_sentence: "首句 {seconds}秒"
     live_voice: "语音 {seconds}秒"
     live_play: "播放 {seconds}秒"
+    live_record: "实时对话记录"
+    live_record_count: "{n}条"
     live_total: "合计 {seconds}秒"
     presence_away: 离开
     presence_last_seen: "最近在线 {ago}前"

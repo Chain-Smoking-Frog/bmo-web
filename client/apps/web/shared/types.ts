@@ -424,6 +424,8 @@ export interface ArchivedMessage {
   personKey?: string;
   sentAt: number;
   text: string;
+  // Whether the message was said aloud in a live talk.
+  live?: boolean;
   imagePath: string | null;
   // The place the message shares, which its row stands as a card in place of its words; absent where it shares none.
   place?: MessagePlace;

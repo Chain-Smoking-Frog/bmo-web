@@ -289,43 +289,58 @@
             </div>
 
             <template v-for="run in entry.runs" :key="run.key">
-              <RoomSenderRun :side="run.side" :sender-name="run.senderName" :avatar="run.notice ? undefined : run.avatar" :selecting="selecting">
-                <RoomMessage
-                  v-for="(item, at) in run.rows"
-                  :key="item.life ?? item.key"
-                  :item="item"
-                  :day="entry.day.key"
-                  :place="runPlace(at === 0, at === run.rows.length - 1)"
-                  :arriving="arrivals.has(item.key)"
-                  :chat-id="chatId"
+              <RoomLiveRecord
+                :run="run"
+                :open="liveRecordOpen(run)"
+                :instant="instantRecord === run.key"
+                :selecting="selecting"
+                @update:open="foldLiveRecord(run, $event)"
+              >
+                <RoomSenderRun
+                  v-for="inner in run.inner ?? [run]"
+                  :key="inner.key"
+                  :side="inner.side"
+                  :sender-name="inner.senderName"
+                  :avatar="inner.notice ? undefined : inner.avatar"
                   :selecting="selecting"
-                  :selected="selected.has(item.key)"
-                  :quoting="quotingKey === item.key"
-                  :flashed="flashKey === item.key"
-                  :roving="item.key === rovingKey"
-                  :administrator="manages"
-                  :governs="governs"
-                  :writable="writable"
-                  @select="startAt"
-                  @pick="pick"
-                  @reply="startReply"
-                  @quote="startQuote"
-                  @unquote="stopQuote"
-                  @copy="copyOne"
-                  @copy-body="copyBody"
-                  @copy-ref="copyRef"
-                  @jump="jumpTo"
-                  @focused="focusedKey = $event"
-                  @move="moveFocus"
-                  @retry="retry"
-                  @discard="discard"
-                  @forward="forwardMessageOf"
-                  @react="reactToMessage"
-                  @pin="pinMessageAsReader"
-                  @edit="editMessageOf"
-                  @remove="removeMessage"
-                />
-              </RoomSenderRun>
+                >
+                  <RoomMessage
+                    v-for="(item, at) in inner.rows"
+                    :key="item.life ?? item.key"
+                    :item="item"
+                    :day="entry.day.key"
+                    :place="runPlace(at === 0, at === inner.rows.length - 1)"
+                    :arriving="arrivals.has(item.key)"
+                    :chat-id="chatId"
+                    :selecting="selecting"
+                    :selected="selected.has(item.key)"
+                    :quoting="quotingKey === item.key"
+                    :flashed="flashKey === item.key"
+                    :roving="item.key === rovingKey"
+                    :administrator="manages"
+                    :governs="governs"
+                    :writable="writable"
+                    @select="startAt"
+                    @pick="pick"
+                    @reply="startReply"
+                    @quote="startQuote"
+                    @unquote="stopQuote"
+                    @copy="copyOne"
+                    @copy-body="copyBody"
+                    @copy-ref="copyRef"
+                    @jump="jumpTo"
+                    @focused="focusedKey = $event"
+                    @move="moveFocus"
+                    @retry="retry"
+                    @discard="discard"
+                    @forward="forwardMessageOf"
+                    @react="reactToMessage"
+                    @pin="pinMessageAsReader"
+                    @edit="editMessageOf"
+                    @remove="removeMessage"
+                  />
+                </RoomSenderRun>
+              </RoomLiveRecord>
             </template>
           </template>
 
@@ -1509,6 +1524,57 @@ function foldReasoning(key: string, open: boolean): void {
   reasoningFolds.value.set(key, open);
 }
 
+// Which of the live talks' records stand open, kept by the keys of their lines, so a record stays as the reader left
+// it while older lines join it above and newer ones below. Every record starts folded.
+const openLiveRows = ref(new Set<string>());
+// The record a way to one of its lines opened, which stands open at once so the line has its place to be scrolled to.
+const instantRecord = ref<string | null>(null);
+
+const liveRecords = computed<Map<string, SenderRun>>(
+  () => new Map(dayRuns.value.flatMap((entry) => entry.runs).flatMap((run) => (run.live ? run.rows.map((row) => [row.key, run] as const) : [])))
+);
+
+function liveRecordOpen(run: SenderRun): boolean {
+  return run.rows.some((row) => openLiveRows.value.has(row.key));
+}
+
+function setLiveRecord(run: SenderRun, open: boolean): void {
+  for (const row of run.rows) {
+    if (open) {
+      openLiveRows.value.add(row.key);
+    } else {
+      openLiveRows.value.delete(row.key);
+    }
+  }
+}
+
+function foldLiveRecord(run: SenderRun, open: boolean): void {
+  instantRecord.value = null;
+  setLiveRecord(run, open);
+}
+
+function foldedAway(key: string): boolean {
+  const run = liveRecords.value.get(key);
+
+  return run !== undefined && !liveRecordOpen(run);
+}
+
+function recordHead(run: SenderRun): HTMLElement | null {
+  return scroller()?.querySelector<HTMLElement>(`[data-row="${CSS.escape(`live:${run.key}`)}"]`) ?? null;
+}
+
+// Every way to a line by its key opens the record that holds it first, and waits for the line to stand.
+async function revealRow(key: string): Promise<void> {
+  const run = liveRecords.value.get(key);
+
+  if (run === undefined || liveRecordOpen(run)) return;
+
+  instantRecord.value = run.key;
+  setLiveRecord(run, true);
+  await nextTick();
+  await nextTick();
+}
+
 // Which rows arrive, read off the rows standing before and after each change (docs/web.md, 「What
 // arrives comes in at the end」). Only rows standing after the last row already there are new at the
 // end; rows read in by paging, by opening the room or by going to a message, and the rows of a
@@ -1595,7 +1661,9 @@ const rowKeys = computed<string[]>(() => days.value.flatMap((day) => day.items).
 const rovingKey = computed<string | null>(() => {
   const held = focusedKey.value;
 
-  return held !== null && rowKeys.value.includes(held) ? held : (rowKeys.value[rowKeys.value.length - 1] ?? null);
+  if (held !== null && rowKeys.value.includes(held) && !foldedAway(held)) return held;
+
+  return rowKeys.value.findLast((key) => !foldedAway(key)) ?? null;
 });
 
 async function moveFocus(key: string, delta: number): Promise<void> {
@@ -1605,6 +1673,7 @@ async function moveFocus(key: string, delta: number): Promise<void> {
     return;
   }
 
+  await revealRow(next);
   focusedKey.value = next;
   await nextTick();
   document.querySelector<HTMLElement>(`[data-message="${next}"]`)?.focus();
@@ -1666,7 +1735,9 @@ async function roomsSettled(): Promise<void> {
 function firstUnreadOutOfView(): ExactMessageId | null {
   const first = firstUnread();
   const element = scroller();
-  const row = first === null ? null : rowOf(rowLine(first));
+  // A line in a folded record is as far in view as the record's head.
+  const record = first === null ? undefined : liveRecords.value.get(`m${rowLine(first)}`);
+  const row = first === null ? null : (rowOf(rowLine(first)) ?? (record === undefined ? null : recordHead(record)));
 
   if (first === null || element === null) {
     return null;
@@ -1678,8 +1749,11 @@ function firstUnreadOutOfView(): ExactMessageId | null {
 
 // The room opened at its end with its first unread message in the same page: that message is brought
 // to the middle of the view where it stands out of view at the end, and the end is left.
-function standAtFirstUnread(): void {
+async function standAtFirstUnread(): Promise<void> {
   const first = firstUnreadOutOfView();
+
+  if (first !== null) await revealRow(`m${rowLine(first)}`);
+
   const row = first === null ? null : rowOf(rowLine(first));
 
   if (row !== null) {
@@ -1755,6 +1829,7 @@ function scroller(): HTMLElement | null {
 // between it and today.
 async function scrollToMessage(messageId: ExactMessageId): Promise<boolean> {
   await nextTick();
+  await revealRow(`m${rowLine(messageId)}`);
 
   if (rowOf(rowLine(messageId)) === null) {
     if (!(await roomFeed.loadAround(messageId))) {
@@ -1763,6 +1838,7 @@ async function scrollToMessage(messageId: ExactMessageId): Promise<boolean> {
 
     bottom?.release();
     await nextTick();
+    await revealRow(`m${rowLine(messageId)}`);
   }
 
   const row = rowOf(rowLine(messageId));
@@ -1795,6 +1871,8 @@ async function openAt(messageId: ExactMessageId, asked: boolean): Promise<boolea
       return true;
     }
   }
+
+  await revealRow(`m${rowLine(messageId)}`);
 
   const row = rowOf(rowLine(messageId));
 
@@ -2187,6 +2265,17 @@ function firstMessageInView(element: HTMLElement): string | null {
   return null;
 }
 
+// A line chosen inside a folded record, by a range or by choosing all, opens it.
+watch(selected, (now, before) => {
+  const hidden = [...now].filter((key) => !before.has(key) && foldedAway(key));
+
+  if (hidden.length > 0) {
+    void keepFeedStill(() => {
+      for (const key of hidden) setLiveRecord(liveRecords.value.get(key)!, true);
+    });
+  }
+});
+
 function pick(key: string, range: boolean): void {
   const keys = items.value.map((item) => item.key);
   const from = anchor.value === null ? -1 : keys.indexOf(anchor.value);
@@ -2346,8 +2435,9 @@ watch(
 
 // The marks follow the phrase, the hit shown and every row that comes or goes.
 watch(
-  () => [finding.value, findQuery.value, findShown.value, items.value.length] as const,
+  () => [finding.value, findQuery.value, findShown.value, items.value.length, openLiveRows.value.size] as const,
   async () => {
+    await nextTick();
     await nextTick();
 
     if (!finding.value) {
@@ -2412,7 +2502,12 @@ function measureChoice(): void {
   const panel = scroller();
   const left = panel === null ? 0 : panel.getBoundingClientRect().left - origin.left;
   const width = panel?.clientWidth ?? origin.width;
-  const rowOf = (key: string) => content.querySelector(`[data-row="${CSS.escape(key)}"]`)?.getBoundingClientRect() ?? null;
+  // A chosen line in a record folded since stands on the record's head.
+  const rowOf = (key: string) => {
+    const held = foldedAway(key) ? `live:${liveRecords.value.get(key)!.key}` : key;
+
+    return content.querySelector(`[data-row="${CSS.escape(held)}"]`)?.getBoundingClientRect() ?? null;
+  };
 
   choiceBoxes.value = chosenRuns(itemKeys.value, selected.value).flatMap((run) => {
     const first = rowOf(run[0]!);
@@ -3158,7 +3253,7 @@ onMounted(async () => {
     await scrollToBottom();
 
     if (asked === null) {
-      standAtFirstUnread();
+      await standAtFirstUnread();
     }
   }
 

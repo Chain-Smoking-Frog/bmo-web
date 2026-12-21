@@ -195,6 +195,12 @@ const unreceived = [
 // The names the receiver says people last went by, by their numbers.
 const lastNames: Record<string, string> = { "5": "Person A", "11": "person-a", "56": "person-c", "64": "person-d" };
 const sharedVenue = { latitude: 37.5665, longitude: 126.978, live: false, title: "A venue", address: "1 Example Street" };
+// A live talk's lines as the record keeps them, the handed one among them, beside a line typed into the room.
+const liveLines = [
+  message(98, { room: -34, kind: "live" }),
+  message(99, { room: -34, kind: "live-handed" }),
+  message(100, { room: -34 })
+];
 const sharedPlaces = [
   message(95, { room: -33, text: "[Venue] A venue", place: sharedVenue }),
   message(96, { room: -33, text: "words alone", place: null }),
@@ -306,6 +312,7 @@ const receiver = standIn("RECEIVER", (one) => {
   if (awaited !== null) return answer({ metadata: { attachment: unreceived[Number(awaited[1]) - 1]!.attachment } });
   if (path === "/rooms/-29/messages") return answer({ items: severalPictures, more: false });
   if (path === "/rooms/-33/messages") return answer({ items: sharedPlaces, more: false });
+  if (path === "/rooms/-34/messages") return answer({ items: liveLines, more: false });
   if (path === "/rooms/-28/messages/90/sender-is-owner") return answer({ owner: false });
   if (path === "/rooms/-28/messages/90") return answer(consoleOnly[0]);
   if (path === "/rooms/-28/messages/91") return answer(consoleOnly[1]);
@@ -843,6 +850,12 @@ describe("a page of a room", () => {
 
     expect(read.map((one) => [one.place, one.notice])).toEqual([[sharedVenue, false], [undefined, false], [undefined, false]]);
     expect(read[0]!.text).toBe("[Venue] A venue");
+  });
+
+  test("marks the lines of a live talk, a handed one among them, and no other", async () => {
+    const read = (await readMessagePage(-34, null, 50)).messages;
+
+    expect(read.map((one) => [one.messageId, one.live === true])).toEqual([["98", true], ["99", true], ["100", false]]);
   });
 
   test("a message numbered past 2^53 carries its exact id", async () => {

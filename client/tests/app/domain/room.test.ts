@@ -1383,6 +1383,33 @@ describe("a sender's run", () => {
     expect(bubbleLook({ side: "left", variant: "soft" }, place).split(" ")).toContain("chat-theirs");
   });
 
+  test("gathers a live talk's lines as one run whoever said them, parted by sender within it", () => {
+    const live = (message: ArchivedMessage): ArchivedMessage => ({ ...message, live: true });
+    const said = rows([
+      archived(1, "typed before"),
+      live(archived(2, "said")),
+      live({ ...archived(3, "answered", "agent-a"), agent: true }),
+      live({ ...archived(4, "said much later"), sentAt: 1_788_000_000 + RUN_JOIN_SECONDS * 2 }),
+      { ...archived(5, "typed after"), sentAt: 1_788_000_000 + RUN_JOIN_SECONDS * 2 + 1 }
+    ]);
+    const runs = senderRuns(said, "day:1");
+
+    expect(runs.map((run) => [run.live === true, run.rows.map((row) => row.messageId)])).toEqual([
+      [false, ["1"]],
+      [true, ["2", "3", "4"]],
+      [false, ["5"]]
+    ]);
+    expect(runs[1]!.inner!.map((run) => run.rows.map((row) => row.messageId))).toEqual([["2"], ["3"], ["4"]]);
+    expect(runs.map((run) => run.key)).toEqual(["day:1", `after:${said[0]!.key}`, `after:${said[3]!.key}`]);
+    expect(runs[1]!.inner![0]!.key).toBe(runs[1]!.key);
+  });
+
+  test("parts a live talk's run at a line that is not of it", () => {
+    const said = rows([{ ...archived(1, "said"), live: true }, archived(2, "a handed line's answer", "agent-a"), { ...archived(3, "said again"), live: true }]);
+
+    expect(senderRuns(said, "day:1").map((run) => run.live === true)).toEqual([true, false, true]);
+  });
+
   test("takes whatever each message carries, and ends where ten minutes pass between two", () => {
     const [words, picture, later] = rows([
       archived(1, KO.line_886),

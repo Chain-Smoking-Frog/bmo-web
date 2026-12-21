@@ -52,6 +52,8 @@ type SentVoice = "bot-account" | "human-avatar" | "human-reader";
 const THINKING = "thinking";
 const STICKER = "sticker";
 const FIXED_LINE = "fixed-line";
+// A line said aloud in a live talk, one handed on to the supervisor among them.
+const LIVE_KINDS: readonly string[] = ["live", "live-handed"];
 
 interface ReceivedMessage {
   chatId: number;
@@ -484,6 +486,7 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         notice: message.kind === FIXED_LINE || noticeWords(message.text) !== null,
         ...(agent && message.kind === THINKING ? { thinking: true } : {}),
         ...(message.kind === STICKER ? { sticker: true } : {}),
+        ...(LIVE_KINDS.includes(message.kind ?? "") ? { live: true } : {}),
         ...(files.stickerEmoji === null ? {} : { stickerEmoji: files.stickerEmoji }),
         attachments: files.attachments,
         expressions: files.expressions,

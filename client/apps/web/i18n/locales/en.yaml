@@ -706,6 +706,8 @@ room:
     live_sentence: "First sentence {seconds}s"
     live_voice: "Voice {seconds}s"
     live_play: "Playback {seconds}s"
+    live_record: "Live talk record"
+    live_record_count: "Lines: {n}"
     live_total: "Total {seconds}s"
     presence_away: Away
     presence_last_seen: "Last seen {ago} ago"

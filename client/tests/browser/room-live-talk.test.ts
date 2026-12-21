@@ -8,7 +8,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Page, Route } from "playwright-core";
 import type { LiveTalkLine } from "../../apps/web/shared/live-talk";
-import type { MessagePage, RoomSessionActs } from "../../apps/web/shared/types";
+import type { ArchivedMessage, MessagePage, RoomSessionActs } from "../../apps/web/shared/types";
 
 // A live talk in a room, in a real browser (docs/web.md, 「Live talk」): the button right of the clip, the three states,
 // speaking over an answer, turning it off and the times of a turn. The microphone is the browser's fake one, playing a
@@ -147,10 +147,10 @@ const reaches = (page: Page, selector: string) =>
   });
 
 // Waits for what only the page's routes are told.
-async function until(holds: () => boolean): Promise<void> {
+async function until(holds: () => boolean | Promise<boolean>): Promise<void> {
   const end = performance.now() + WAIT_MS;
 
-  while (!holds()) {
+  while (!(await holds())) {
     if (performance.now() > end) throw new Error("the console did not ask in time");
 
     await Bun.sleep(50);
@@ -237,6 +237,159 @@ describe.skipIf(!ready)("a live talk in a room", () => {
       try {
         await page.waitForLoadState("networkidle");
         expect(await page.locator("[data-live-talk]").count()).toBe(0);
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+  }
+});
+
+// The record a live talk leaves in its room (docs/web.md, 「Live talk」): its lines folded under one head.
+const SAID_AT = 1_791_400_000;
+
+function line(id: number, over: Partial<ArchivedMessage> = {}): ArchivedMessage {
+  return { chatId: CHAT, messageId: String(id), senderId: 777_002, senderName: "tester", sentAt: SAID_AT + id, text: `line ${id}`, imagePath: null, replyToMessageId: null, ...over };
+}
+
+const spoken = (id: number): ArchivedMessage =>
+  line(id, id % 2 === 0 ? { live: true } : { live: true, senderId: 777_003, senderName: "agent-a", agent: true });
+
+async function openRecord(size: (typeof SIZES)[number], messages: ArchivedMessage[], marked: string[]): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser!.newContext({ viewport: { width: size.width, height: size.height }, isMobile: size.phone, hasTouch: size.phone, serviceWorkers: "block" });
+  const at = cookie.indexOf("=");
+
+  await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+  await context.route(new RegExp(`/api/rooms/${CHAT}/`), async (route: Route) => {
+    const path = new URL(route.request().url()).pathname;
+
+    if (path.endsWith("/messages")) {
+      await route.fulfill({ json: { messages, judgements: [], hasMore: false } satisfies MessagePage });
+    } else if (path.endsWith("/read")) {
+      marked.push((route.request().postDataJSON() as { messageId: string }).messageId);
+      await route.fulfill({ json: { unread: 0, firstUnread: null, readTo: null } });
+    } else {
+      await route.fulfill({ status: 404, json: { message: "no such fixture" } });
+    }
+  });
+
+  const page = await context.newPage();
+
+  await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
+  await page.locator("[data-live-record-head]").first().waitFor({ state: "visible", timeout: WAIT_MS });
+
+  return { context, page };
+}
+
+// Whether the row stands wholly inside the part of the conversation that is in view.
+const inView = (page: Page, id: number) =>
+  page.locator(`[data-message="m${id}"]`).evaluate((element) => {
+    const at = element.getBoundingClientRect();
+
+    return element.contains(document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2));
+  });
+
+describe.skipIf(!ready)("a live talk's record in a room", () => {
+  for (const size of SIZES) {
+    test(`at ${size.width} wide stands folded, opens and folds back to the same room, and is read while folded`, async () => {
+      const marked: string[] = [];
+      const { context, page } = await openRecord(size, [line(1), spoken(2), spoken(3), spoken(4)], marked);
+
+      try {
+        const head = page.locator("[data-live-record-head]");
+        const record = page.locator("[data-live-record]");
+
+        expect(await page.locator("[data-message]").count()).toBe(1);
+        expect(await head.textContent()).toContain("3");
+        expect(await head.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+        await until(() => marked.includes("4"));
+
+        const folded = (await record.boundingBox())!;
+
+        await head.click();
+        await page.locator('[data-message="m4"]').waitFor({ state: "visible" });
+        expect(await page.locator("[data-message]").count()).toBe(4);
+        await head.click();
+        await page.locator('[data-message="m2"]').waitFor({ state: "detached" });
+
+        const again = (await record.boundingBox())!;
+
+        expect([again.width, again.height]).toEqual([folded.width, folded.height]);
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+
+    test(`at ${size.width} wide a record opened at the end of a long room is read from its head, which stands clear of the choosing column`, async () => {
+      const before = Array.from({ length: 30 }, (_, at) => line(10 + at));
+      const after = Array.from({ length: 30 }, (_, at) => spoken(50 + at));
+      const { context, page } = await openRecord(size, [...before, ...after], []);
+
+      try {
+        const head = page.locator("[data-live-record-head]");
+        // The vertical middles of the head's icon, words, figures and arrow.
+        const middles = await head.evaluate((element) =>
+          [...element.children].map((part) => {
+            const at = part.getBoundingClientRect();
+
+            return at.y + at.height / 2;
+          })
+        );
+
+        expect(middles.length).toBe(4);
+        expect(Math.max(...middles) - Math.min(...middles)).toBeLessThanOrEqual(1);
+
+        await head.click();
+        await page.locator('[data-message="m79"]').waitFor({ state: "attached" });
+        // The record outgrows the view, which is read from its head and first line rather than carried to its foot.
+        await until(async () => (await head.boundingBox())!.y < size.height / 3 && (await inView(page, 50)));
+
+        const stood = (await head.boundingBox())!;
+
+        await page.locator("[data-room-menu]").click();
+        await page.getByRole("menuitem").filter({ has: page.locator("[class*='checklist']") }).click();
+        await page.locator("[data-choose-row] [role=checkbox]").waitFor();
+        await until(async () => (await head.boundingBox())!.x > stood.x);
+
+        await head.evaluate((element) => Promise.all(element.parentElement!.getAnimations().map((animation) => animation.finished)));
+
+        const slid = (await head.boundingBox())!;
+
+        expect(slid.x + slid.width).toBeLessThanOrEqual(size.width);
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+
+    test(`at ${size.width} wide a press on a quote of a folded line opens the record and brings the line into view`, async () => {
+      const after = Array.from({ length: 30 }, (_, at) => line(10 + at));
+      const reply = line(50, { replyToMessageId: "3", replyQuote: { messageId: "3", scope: "message", senderName: "agent-a", text: "line 3" } });
+      const { context, page } = await openRecord(size, [line(1), spoken(2), spoken(3), spoken(4), ...after, reply], []);
+
+      try {
+        await page.locator("[data-quote] button").first().or(page.locator("[data-quote]").first()).first().click();
+        await page.locator('[data-message="m3"]').waitFor({ state: "visible" });
+        await until(async () => inView(page, 3));
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+
+    test(`at ${size.width} wide the keyboard and choosing all reach into a folded record`, async () => {
+      const { context, page } = await openRecord(size, [line(1), spoken(2), spoken(3), line(4)], []);
+
+      try {
+        // The last row shown, not one folded away, is the one the keyboard enters the feed at.
+        await page.locator('[data-message="m4"][tabindex="0"]').focus();
+        await page.keyboard.press("ArrowUp");
+        await page.locator('[data-message="m3"]:focus').waitFor();
+        await page.locator("[data-live-record-head]").click();
+        await page.locator('[data-message="m3"]').waitFor({ state: "detached" });
+        expect(await page.locator('[data-message="m4"]').getAttribute("tabindex")).toBe("0");
+
+        await page.locator("[data-room-menu]").click();
+        await page.getByRole("menuitem").filter({ has: page.locator("[class*='checklist']") }).click();
+        await page.locator("[data-choose-row] [role=checkbox]").click();
+        await page.locator('[data-message="m2"]').waitFor({ state: "visible" });
       } finally {
         await context.close();
       }
