@@ -670,6 +670,7 @@ room:
   action:
     live_talk: "실시간 대화"
     live_stop: "실시간 대화 끄기"
+    live_speaker: "스피커 모드"
     live_replay: "자동 재생"
     live_replay_pause: "일시정지"
     info: 방 정보

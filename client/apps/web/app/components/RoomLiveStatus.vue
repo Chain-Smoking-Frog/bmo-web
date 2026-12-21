@@ -9,6 +9,17 @@
         <span role="status" class="truncate">{{ shown.words }}</span>
       </button>
       <span class="flex-1" />
+      <UButton
+        v-if="props.speaker !== null"
+        data-live-speaker
+        icon="i-material-symbols-volume-up"
+        :color="props.speaker ? 'primary' : 'neutral'"
+        :variant="props.speaker ? 'soft' : 'ghost'"
+        size="xs"
+        :aria-pressed="props.speaker"
+        :aria-label="$t('room.action.live_speaker')"
+        @click="emit('speaker')"
+      />
       <UTooltip :text="$t('room.action.live_stop')">
         <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" size="xs" :aria-label="$t('room.action.live_stop')" @click="emit('stop')" />
       </UTooltip>
@@ -39,8 +50,8 @@
 import type { LiveState, LiveTimes } from "~/domain/live-talk";
 import type { ExactMessageId } from "#shared/types";
 
-const props = defineProps<{ state: Exclude<LiveState, "off">; times: LiveTimes | null }>();
-const emit = defineEmits<{ stop: []; latest: []; jump: [messageId: ExactMessageId] }>();
+const props = defineProps<{ state: Exclude<LiveState, "off">; times: LiveTimes | null; speaker: boolean | null }>();
+const emit = defineEmits<{ stop: []; speaker: []; latest: []; jump: [messageId: ExactMessageId] }>();
 const { t } = useI18n();
 
 const shown = computed(() => {

@@ -663,6 +663,7 @@ room:
   action:
     live_talk: "Live talk"
     live_stop: "Turn off live talk"
+    live_speaker: "Speaker mode"
     live_replay: "Play all"
     live_replay_pause: "Pause"
     info: Room info

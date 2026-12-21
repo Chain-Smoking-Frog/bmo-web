@@ -663,6 +663,7 @@ room:
   action:
     live_talk: "实时对话"
     live_stop: "关闭实时对话"
+    live_speaker: "扬声器模式"
     live_replay: "自动播放"
     live_replay_pause: "暂停"
     info: 房间信息

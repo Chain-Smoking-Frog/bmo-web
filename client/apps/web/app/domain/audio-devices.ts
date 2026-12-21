@@ -12,12 +12,14 @@ export interface AudioChoice {
   output: string | null;
   // 0 to 100; the higher, the quieter a voice that begins a turn may be.
   sensitivity: number;
+  // Whether the talk sounds as loud as a speakerphone: the microphone opens without echo cancellation.
+  speaker: boolean;
 }
 
 const AUDIO_KEY = "bmo-web.audio-devices";
 const AUDIO_STATE = "bmo-audio-devices";
 const MIDDLE_SENSITIVITY = 50;
-const UNCHOSEN: AudioChoice = { input: null, output: null, sensitivity: MIDDLE_SENSITIVITY };
+const UNCHOSEN: AudioChoice = { input: null, output: null, sensitivity: MIDDLE_SENSITIVITY, speaker: false };
 
 const deviceOf = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 
@@ -36,9 +38,9 @@ export function audioChoiceOf(raw: string | null): AudioChoice {
 
   if (typeof kept !== "object" || kept === null) return { ...UNCHOSEN };
 
-  const { input, output, sensitivity } = kept as Record<string, unknown>;
+  const { input, output, sensitivity, speaker } = kept as Record<string, unknown>;
 
-  return { input: deviceOf(input), output: deviceOf(output), sensitivity: sensitivityOf(sensitivity) };
+  return { input: deviceOf(input), output: deviceOf(output), sensitivity: sensitivityOf(sensitivity), speaker: speaker === true };
 }
 
 export function keptAudioChoice(): AudioChoice {
@@ -71,10 +73,16 @@ export function useAudioChoice(): { choice: Ref<AudioChoice>; keep: (next: Parti
 }
 
 /** The voice detector's thresholds: to begin a voice, to begin one over the agent's own sound, and to end one. */
-export function thresholdsOf(sensitivity: number): { begin: number; speaking: number; end: number } {
+export function thresholdsOf(sensitivity: number, speaker = false): { begin: number; speaking: number; end: number } {
   const below = MIDDLE_SENSITIVITY - sensitivity;
 
-  return { begin: 0.5 + below * 0.006, speaking: 0.85 + below * 0.002, end: 0.35 + below * 0.004 };
+  // Without echo cancellation the agent's own voice is heard, so no voice may break in while it sounds.
+  return { begin: 0.5 + below * 0.006, speaking: speaker ? 2 : 0.85 + below * 0.002, end: 0.35 + below * 0.004 };
+}
+
+/** Whether the speaker mode is offered: a touch device is the one held to an ear. */
+export function speakerChoosable(): boolean {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 }
 
 /** Whether this browser can send a sound context to a chosen speaker. */

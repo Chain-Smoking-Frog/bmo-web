@@ -18,8 +18,8 @@ const SOUND_RATE = 24_000;
 const LABEL_CHARS = 120;
 
 /** What the microphone is asked for. */
-export function microphoneAsked(input: string | null): MediaStreamConstraints {
-  const audio: MediaTrackConstraints = { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: false };
+export function microphoneAsked(input: string | null, echo = true): MediaStreamConstraints {
+  const audio: MediaTrackConstraints = { channelCount: 1, echoCancellation: echo, noiseSuppression: false, autoGainControl: false };
 
   // "ideal": a chosen microphone that is gone leaves the default one rather than failing.
   if (input !== null) audio.deviceId = { ideal: input };
@@ -54,11 +54,11 @@ function analyserOf(context: AudioContext): AnalyserNode {
 export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge): Promise<{ ears: TurnEars; player: TalkPlayer; taps: TalkTaps; microphone: string }> {
   // All are asked for before anything is awaited: a phone allows sound and microphone from a press alone.
   const chosen = keptAudioChoice();
-  const thresholds = thresholdsOf(chosen.sensitivity);
+  const thresholds = thresholdsOf(chosen.sensitivity, chosen.speaker);
   const context = new AudioContext();
   // The answer sounds in a context of its own, so that holding it leaves the microphone's running.
   const sounding = new AudioContext();
-  const asked = navigator.mediaDevices.getUserMedia(microphoneAsked(chosen.input));
+  const asked = navigator.mediaDevices.getUserMedia(microphoneAsked(chosen.input, !chosen.speaker));
   void context.resume();
   void sounding.resume();
   let stream: MediaStream | null = null;

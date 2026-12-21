@@ -1,6 +1,7 @@
 import { useIsland } from "bmo-ui/app/domain/island";
 
 import { liveTalkingState } from "./briefing";
+import { speakerChoosable, useAudioChoice } from "./audio-devices";
 import { LiveTalk } from "./live-talk";
 import { openTalkDevice, talkRoad } from "./live-talk-device";
 import { appUrl } from "./urls";
@@ -18,6 +19,8 @@ export function useLiveTalk(chatId: number, t: Translate) {
   const taps = shallowRef<TalkTaps | null>(null);
   const island = useIsland(t);
   const talking = liveTalkingState();
+  const { choice, keep } = useAudioChoice();
+  const choosable = ref(false);
 
   const said: Record<TalkFailure, () => string> = {
     open: () => t("room.error.live_mic_failed"),
@@ -76,7 +79,21 @@ export function useLiveTalk(chatId: number, t: Translate) {
     }
   }
 
+  // Opening the microphone fixes its echo cancellation, so a change while talking opens the talk again in the same press.
+  function toggleSpeaker(): void {
+    keep({ speaker: !choice.value.speaker });
+
+    if (state.value === "off" && !opening.value) return;
+
+    talk.stop();
+    opening.value = false;
+    void start();
+  }
+
+  onMounted(() => (choosable.value = speakerChoosable()));
   onScopeDispose(() => talk.stop());
 
-  return { state, opening, times, captions, taps, toggle, stop: () => talk.stop(), heard: (messages: SaidMessage[]) => talk.heard(messages) };
+  const speaker = computed(() => (choosable.value ? choice.value.speaker : null));
+
+  return { state, opening, speaker, toggleSpeaker, times, captions, taps, toggle, stop: () => talk.stop(), heard: (messages: SaidMessage[]) => talk.heard(messages) };
 }
