@@ -961,8 +961,6 @@ room:
     road_federation: "共有ルーム"
   message:
     # The sentence a live talk's agent says of a turn handed on.
-    live_handed: "確認してすぐにお知らせします。"
-    live_silent: "うまく答えられませんでした。もう一度言ってください。"
     live_agreements: "うん, うんうん, ええ, はい, はいはい, ああ, あ, おお, へえ, ふん, ふむ, そう, そうそう, そうですね"
     leave_ask: このルームから退出しますか？
     leave_note: ルーム一覧から消え、再びメンバーに追加されるまでこのルームは見られません。会話の記録はそのまま残ります。

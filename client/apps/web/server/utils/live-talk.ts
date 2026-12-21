@@ -332,9 +332,7 @@ export interface LiveTurn {
 
 /**
  * One turn's lines: the receiver's words as they come, each sentence said as soon as it stands. A turn handed on or
- * failed with no word of its own is answered with one short sentence, which is kept as its answer, unless the
- * supervisor answers alone and every turn is handed on. A silent answer is not handed on: its sentence asks for the
- * words again.
+ * failed with no word of its own says nothing: the supervisor's answer is what sounds.
  */
 export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>, aborted: AbortController): Response {
   return talkLines(aborted, async (write) => {
@@ -416,29 +414,15 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
 
     say(sentences.rest());
 
-    // A failure after the words were kept hands them to the supervisor's round, as the receiver does, a silent one aside.
-    handed ||= failed !== null && failed !== "silent" && kept !== null;
-    const again = failed === "silent" && !handed && kept !== null && !turn.alone;
+    // A failure after the words were kept hands them to the supervisor's round, as the receiver does.
+    handed ||= failed !== null && kept !== null;
 
     // Told before anything more sounds, so that a talk broken into here still waits for the answer.
     if (failed !== null && handed) write({ type: "handed", request: "" });
 
-    if (!turn.alone && kept !== null && !worded && (handed || again)) {
-      const sentence = wording(again ? "room.message.live_silent" : "room.message.live_handed");
-
-      // Kept before it sounds, so that a cut of it, which can only follow its sound, is the later word.
-      answerId = await sayHeard(turn.chatId, kept, turn.account, sentence).catch((error: unknown) => {
-        console.warn(`room ${turn.chatId}: the sentence of an unanswered turn was not kept: ${String(error)}`);
-
-        return null;
-      });
-      say([sentence]);
-    }
-
     const sounded = await voiced.done();
 
-    // A turn answered by asking again ends as answered, so that no failure is told over the sentence.
-    if (failed !== null && !again) write({ type: "failed", code: failed, handed, answerId });
+    if (failed !== null) write({ type: "failed", code: failed, handed, answerId });
     else if (!sounded) write({ type: "failed", code: "voice", handed, answerId });
     else write({ type: "ended", answerId, handed });
   });

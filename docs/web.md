@@ -4942,9 +4942,8 @@ Four bounds keep it from growing forever.
   `language`, and `over` where it was said while the agent was thinking or its answer sounded, sends it to the receiver's `POST /rooms/{roomId}/live-turns` under the reader's account, and answers
   lines of JSON (`shared/live-talk.ts`): what was heard, the answer's words as they come, each sentence's sound
   from the voice engine's `POST /speech-streams` as soon as the sentence stands, what each stage took, and how the
-  turn ended. A turn handed on or failed with no word of its own says one fixed sentence, kept as its answer,
-  except where the supervisor answers alone. A `silent` failure hands nothing on: its sentence asks for the words
-  again, and the turn ends as answered.
+  turn ended. A turn handed on or failed with no word of its own says nothing: the supervisor's answer
+  is what sounds.
   With `over`, the pack's short words of agreement go along, and a recording of nothing else is kept as no turn.
 - **`POST /api/rooms/{chatId}/live-cut`** keeps a turn's answer only as far as it was heard, and
   **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's, the supervisor's own answer to a
