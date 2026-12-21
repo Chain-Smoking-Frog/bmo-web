@@ -25,7 +25,10 @@
         </span>
       </UTooltip>
     </span>
-    <span v-for="part in split" :key="part" data-job-split>{{ part }}</span>
+    <!-- A row of its own where the place is narrow, whatever it says, so the row kept for it before the read holds. -->
+    <span class="flex w-full flex-wrap gap-x-3 sm:w-auto">
+      <span v-for="part in split" :key="part" data-job-split>{{ part }}</span>
+    </span>
     <span data-job-started>{{ shown.started }}</span>
     <span v-if="shown.ended !== null" data-job-ended>{{ shown.ended }}</span>
   </div>
@@ -70,7 +73,12 @@ usePolling(() => {
   if (props.job?.finishedAt === null) clock.value = Math.floor(Date.now() / 1000);
 }, 1000);
 
-const split = computed(() => timeSplit(t, props.times?.worked ?? null, props.times?.waited ?? null));
+// Where the runs say neither, the worked time reads as unread.
+const split = computed(() => {
+  const said = timeSplit(t, props.times?.worked ?? null, props.times?.waited ?? null);
+
+  return said.length > 0 ? said : [t("todo.label.step_time", { time: NOTHING })];
+});
 
 const shown = computed(() => {
   const job = props.job;

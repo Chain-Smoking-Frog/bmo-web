@@ -60,9 +60,10 @@ function job(finishedAt: number | null, tools: number, outputTokens: number): Jo
   };
 }
 
-function runs(latest: JobLine): ItemRuns {
-  return { attempts: 1, seconds: latest.finishedAt === null ? null : latest.finishedAt - latest.startedAt, ranOn: null, plan: [], latest, figures: null,
-    jobs: [{ job: latest.job, run: latest.run, agent: latest.agent, state: latest.finishedAt === null ? "running" : "ended", startedAt: latest.startedAt, finishedAt: latest.finishedAt, worked: 600, waited: 154 }] };
+function runs(latest: JobLine, read = true): ItemRuns {
+  const figures = latest.finishedAt === null || !read ? null : { stages: [], total: { seconds: 754, tools: null, spent: null }, waited: 154, unstaged: null, running: null, readAt: ENDED };
+  return { attempts: 1, seconds: latest.finishedAt === null ? null : latest.finishedAt - latest.startedAt, ranOn: null, plan: [], latest, figures,
+    jobs: [{ job: latest.job, run: latest.run, agent: latest.agent, state: latest.finishedAt === null ? "running" : "ended", startedAt: latest.startedAt, finishedAt: latest.finishedAt, worked: read ? 600 : null, waited: read ? 154 : null }] };
 }
 
 let browser: Browser | null = null;
@@ -83,7 +84,7 @@ afterAll(async () => {
 }, BROWSER_HOOK_MS);
 
 // A context whose item is `running` or done, its runs answered by `latest` on each read once `held` lets them go.
-async function open(viewport: (typeof WIDTHS)[number], running: boolean, latest: () => JobLine, held: Promise<void> = Promise.resolve()): Promise<BrowserContext> {
+async function open(viewport: (typeof WIDTHS)[number], running: boolean, latest: () => JobLine, held: Promise<void> = Promise.resolve(), read = true): Promise<BrowserContext> {
   const context = await browser!.newContext({ viewport: { width: viewport.width, height: viewport.height }, isMobile: viewport.phone, hasTouch: viewport.phone, serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
 
@@ -98,7 +99,7 @@ async function open(viewport: (typeof WIDTHS)[number], running: boolean, latest:
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item(running) }));
   await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), async (route) => {
     await held;
-    await route.fulfill({ json: runs(latest()) });
+    await route.fulfill({ json: runs(latest(), read) });
   });
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
   await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { messages: [], answering: false, unanswered: null } }));
@@ -185,13 +186,14 @@ async function recordOf(figures: Locator): Promise<{ groups: { text: string; row
 }
 
 describe.skipIf(!origin || !touchReady())("the head's run record on one line", () => {
-  for (const viewport of WIDTHS) {
-    test(`an ended item still stands its last job's figures and both stamps, ${viewport.width}px wide`, async () => {
+  // The last case's runs say neither what the job worked nor what it waited.
+  for (const { viewport, read } of [...WIDTHS.map((viewport) => ({ viewport, read: true })), { viewport: WIDTHS[1], read: false }]) {
+    test(`an ended item still stands its last job's figures and both stamps, ${viewport.width}px wide${read ? "" : ", its time worked unread"}`, async () => {
       let letGo = () => {};
       const held = new Promise<void>((resolve) => {
         letGo = resolve;
       });
-      const context = await open(viewport, false, () => job(ENDED, 1_234, 52_000), held);
+      const context = await open(viewport, false, () => job(ENDED, 1_234, 52_000), held, read);
 
       try {
         const page = await context.newPage();
@@ -207,6 +209,7 @@ describe.skipIf(!origin || !touchReady())("the head's run record on one line", (
         letGo();
 
         const figures = await figuresOf(page);
+        const split = read ? SPLIT : [wording("todo.label.step_time", { time: "—" })];
 
         // The same height to within half a pixel: the layout measures on fractional device pixels, so a
         // sub-pixel difference is the same block, not one re-laid out.
@@ -222,9 +225,12 @@ describe.skipIf(!origin || !touchReady())("the head's run record on one line", (
         // it — the total of the item's time over its phase bar — and nothing parted from what it joins.
         const record = await recordOf(figures);
 
-        expect(record.groups.map((one) => one.text)).toEqual([wording("todo.title.run_log"), "figures", ...SPLIT, await textOf(figures.locator("[data-job-started]")), await textOf(figures.locator("[data-job-ended]"))]);
-        expect(record.groups.map((one) => one.row)).toEqual(viewport.phone ? [0, 1, 2, 2, 3, 4] : [0, 0, 0, 0, 0, 0]);
-        expect(record.under).toEqual([wording("todo.label.time_total", { time: spanClock(wording, 754) })]);
+        expect(record.groups.map((one) => one.text)).toEqual([wording("todo.title.run_log"), "figures", ...split, await textOf(figures.locator("[data-job-started]")), await textOf(figures.locator("[data-job-ended]"))]);
+        expect(record.groups.map((one) => one.row)).toEqual(viewport.phone ? [0, 1, ...split.map(() => 2), 3, 4] : [0, 0, 0, 0, 0, 0]);
+        const total = wording("todo.label.time_total", { time: spanClock(wording, 754) });
+        const overAll = [wording("todo.label.step_time", { time: spanClock(wording, 754) }), wording("todo.label.step_waited", { time: spanClock(wording, 154) })];
+
+        expect(record.under).toEqual([read ? [total, ...overAll].join(" · ") : total]);
         expect(await figures.locator("xpath=ancestor::div[@data-item-run-line]/following-sibling::div").first().innerText()).toContain(wording("todo.title.time_phases"));
         expect([record.overflows, record.loneDots]).toEqual([false, 0]);
       } finally {
@@ -232,6 +238,9 @@ describe.skipIf(!origin || !touchReady())("the head's run record on one line", (
       }
     }, 60_000);
 
+  }
+
+  for (const viewport of WIDTHS) {
     test(`a running item's figures move as its runs are read again, with no end yet, ${viewport.width}px wide`, async () => {
       let tools = 3;
       const context = await open(viewport, true, () => job(null, tools, 1_200));
