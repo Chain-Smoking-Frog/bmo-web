@@ -103,7 +103,7 @@ function standing(role: SuppliedRoleView): string {
 
   return [
     ...(written.length === 0 ? [] : [t("own_roles.label.overwritten", { fields: written.map((field) => t(LAID_FIELD_WORDS[field])).join(", ") })]),
-    ...(role.offBy === null ? [] : [`${t("own_roles.label.off")} · ${decidedLine(t, role.offBy)}`]),
+    ...(role.offBy === null ? [] : [`${t("own_agents.label.role_off")} · ${decidedLine(t, role.offBy)}`]),
     ...(role.locked === null ? [] : [lockedLine(role)!]),
     ...(role.needed ? [t("own_roles.label.needed")] : [])
   ].join(" · ");

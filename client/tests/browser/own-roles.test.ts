@@ -12,19 +12,25 @@ import type { Browser, Locator, Page } from "playwright-core";
 // tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
-const ACCOUNT = { name: "own-agents", password: "fixture-password-4114" };
+// An administrator, and a member who administers nothing.
+const ACCOUNTS = [
+  { name: "own-agents", password: "fixture-password-4114" },
+  { name: "own-repositories", password: "fixture-password-4139" }
+];
 const TEST_MS = 120_000;
 
 let browser: Browser | null = null;
-let cookie = "";
+const cookies = new Map<string, string>();
 
 beforeAll(async () => {
   if (!origin || !touchReady()) return;
 
-  const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ACCOUNT) });
+  for (const account of ACCOUNTS) {
+    const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(account) });
 
-  expect(login.ok).toBe(true);
-  cookie = login.headers.get("set-cookie")!.split(";")[0]!;
+    expect(login.ok).toBe(true);
+    cookies.set(account.name, login.headers.get("set-cookie")!.split(";")[0]!);
+  }
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
 
@@ -58,11 +64,12 @@ async function press(page: Page, control: Locator, phone: boolean): Promise<void
 const sideways = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 describe.skipIf(!origin || !touchReady())("the reader's own roles", () => {
-  for (const viewport of [{ width: 1280, height: 900 }, { width: 360, height: 780 }]) {
+  for (const [account, viewport] of ACCOUNTS.flatMap((one) => [{ width: 1280, height: 900 }, { width: 360, height: 780 }].map((size) => [one.name, size] as const))) {
     const phone = viewport.width < 600;
 
-    test(`a supplied role is written over, switched off and put back, and an own role added and deleted, ${viewport.width}px wide`, async () => {
+    test(`a supplied role is written over, switched off and put back, and an own role added and deleted, by ${account} ${viewport.width}px wide`, async () => {
       const context = await browser!.newContext({ viewport, hasTouch: phone, isMobile: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
+      const cookie = cookies.get(account)!;
       const at = cookie.indexOf("=");
 
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
