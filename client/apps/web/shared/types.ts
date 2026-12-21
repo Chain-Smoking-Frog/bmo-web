@@ -236,6 +236,8 @@ export interface ListedRoom extends RoomSummary, RoomRead {
 export interface RoomHead extends Pick<ListedRoom, "title" | "agent" | "writable"> {
   // False for a room the receiver keeps off the room list, which carries no read mark there.
   listed: boolean;
+  // False for a room of more than one person and one supervisor, which the room screen treats as a group.
+  oneToOne: boolean;
 }
 
 // Whose picture a stored file is. A room and a person can carry the same number, so the kind

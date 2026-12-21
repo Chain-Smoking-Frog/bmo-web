@@ -6382,10 +6382,10 @@ Four bounds keep it from growing forever.
     ending, the window itself written or closed (`window-closed`), early or by its time — and once more as that
     time runs out, so the clock goes when the window closes and never on a guess of the screen's. The countdown
     only reads that answer down between reads and never closes anything itself.
-  - The owner's own chat never carries it: every message there reaches the chat agent with no window at all.
-    A group room is every other room, as the bot splits them (the receiver's `docs/wake.md`). The console knows the
-    owner's chat from its own answer, or from the bot's health answer where its own has none; a room it cannot tell
-    stands as the owner's chat does.
+  - A group room is any room that is not one person and one supervisor, as the receiver says of the room
+    (`personAndSupervisor`, the receiver's `docs/api.md`), which the room's head carries as `oneToOne`. A room of one
+    person and one supervisor never carries it, and neither does a room whose head has not been read or whose receiver
+    does not say.
   - On a short bar (「The title bar」) it is the listening mark alone, the title bar's square icon button, and
     pressing it opens a popover holding the time left as it counts down, with the same words its tooltip says. The
     pinned button folds into the room's menu there, and on a narrow screen 진행 중 too (「진행 중」, 「What was done to

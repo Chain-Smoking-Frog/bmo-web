@@ -11,8 +11,8 @@ import type { RoomHead } from "../../../apps/web/shared/types";
 await scratchWebDatabase();
 
 // One room's head, which its screen draws before the room list answers (docs/web.md, 「Room screen」): the name the room
-// is called by, the agent it stands as, whether the reader may change it and whether the list holds it, read of that
-// room alone.
+// is called by, the agent it stands as, whether the reader may change it, whether the list holds it and whether it is one
+// person's and one supervisor's, read of that room alone.
 
 const READER = 9;
 // A project's room, kept off the room list; the reader's own private room; a room with no title; another account's
@@ -24,8 +24,8 @@ const OTHERS = -44;
 
 const view = (id: number, extra: Record<string, unknown> = {}) => ({ id, title: null, senders: [], supervisors: [], privateOf: null, sealed: false, listed: true, ...extra });
 const ROOMS = [
-  view(PROJECT, { title: "Project A", listed: false }),
-  view(OWN, { title: "Person A", privateOf: READER, supervisors: ["agent-a"] }),
+  view(PROJECT, { title: "Project A", listed: false, personAndSupervisor: false }),
+  view(OWN, { title: "Person A", privateOf: READER, supervisors: ["agent-a"], personAndSupervisor: true }),
   view(UNTITLED),
   view(OTHERS, { title: "Person B", privateOf: 8 })
 ];
@@ -62,13 +62,18 @@ const read = (room: number) => asked(head, { params: { chatId: String(room) } })
 
 describe("a room's head", () => {
   test("names a room the list never holds by its title, to be written in, with no read of the list", async () => {
-    expect((await read(PROJECT)).answer).toEqual({ title: "Project A", agent: null, writable: true, listed: false });
+    expect((await read(PROJECT)).answer).toEqual({ title: "Project A", agent: null, writable: true, listed: false, oneToOne: false });
     expect(listReads).toBe(0);
   });
 
   test("names a private room by its agent and a room with no title by the person it is with", async () => {
-    expect((await read(OWN)).answer).toEqual({ title: "Agent A", agent: "agent-a", writable: true, listed: true });
+    expect((await read(OWN)).answer).toEqual({ title: "Agent A", agent: "agent-a", writable: true, listed: true, oneToOne: true });
     expect((await read(UNTITLED)).answer).toMatchObject({ title: "Person C", agent: null });
+  });
+
+  // A receiver that does not say counts the room as one person's and one supervisor's.
+  test("takes a room the receiver says nothing of as one-to-one", async () => {
+    expect((await read(UNTITLED)).answer).toMatchObject({ oneToOne: true });
   });
 
   test("answers another account's private room as a room that does not stand", async () => {

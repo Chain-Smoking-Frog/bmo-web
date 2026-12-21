@@ -185,6 +185,7 @@ describe.skipIf(!origin || !touchReady())("a group room's bar holding every butt
       const context = await open(viewport, "dark");
       const page = await context.newPage();
 
+      await context.route(new RegExp(`/api/rooms/${GROUP_CHAT}/head$`), (route) => route.fulfill({ json: { title: "Room A", agent: null, writable: true, listed: true, oneToOne: false } }));
       await context.route(new RegExp(`/api/rooms/${GROUP_CHAT}/window$`), (route) => route.fulfill({ json: { openFor: 1_800 } }));
       // A deployment running, so the set at the right end stands at its widest: its mark beside the usage figures, and
       // TODO on a phone, where the panel does not stand docked.

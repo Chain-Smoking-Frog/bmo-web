@@ -1,18 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { groupRoom, WINDOW_NEWS } from "../../../apps/web/app/domain/room-window";
+import { WINDOW_NEWS } from "../../../apps/web/app/domain/room-window";
 
-import { OWNER_ID as owner, ROOM_ID } from "../../support/ids";
-
-// A group room is every room but the owner's own chat, and a room the screen cannot tell yet is not one
-// (docs/web.md, 「The window's time left stands in the top bar」).
-describe("which rooms are groups", () => {
-  test("every room but the owner's own chat, and none while the owner's chat is unknown", () => {
-    expect(groupRoom(ROOM_ID, owner)).toBe(true);
-    expect(groupRoom(owner, owner)).toBe(false);
-    expect(groupRoom(ROOM_ID, null)).toBe(false);
-  });
-});
 
 // The window is read again on each thing that may move it, its close among them: a window a conversation closes
 // early is told closed once, and a screen that read only its writes would count on to the end it last read

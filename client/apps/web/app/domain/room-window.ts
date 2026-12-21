@@ -10,12 +10,6 @@ import type { Ref } from "vue";
 // by its time or early (docs/wake.md, 「The names and the window」).
 export const WINDOW_NEWS: readonly BotEventType[] = ["message", "queued", "run-started", ...ROUND_ENDED, "window", "window-closed"];
 
-// Whether a room is a group in the bot's own split of rooms: every room but the owner's own chat. A
-// room the screen cannot yet tell stands as the owner's chat does, so no window clock flashes there.
-export function groupRoom(chatId: number, ownerChatId: number | null): boolean {
-  return ownerChatId !== null && chatId !== ownerChatId;
-}
-
 // A room's window while it stands open, as this screen knows it: when it closes by what the console last
 // answered, in unix seconds on this screen's clock.
 export interface OpenWindow {

@@ -30,10 +30,11 @@ const HISTORY = "history";
 /** What the receiver answers: its health, and every row it keeps. */
 export type ReceiverHealth = Schemas["Health"];
 export type ReceiverOwner = Schemas["Owner"];
-// `listed` is the receiver's mark of a room kept off the room list, and `avatarMode` its avatar switch; the vendored
-// client predates both, so they stand optional here: a receiver that does not answer `listed` lists the room, and one
-// that does not answer `avatarMode` has the switch off.
-export type ReceiverRoom = Schemas["Room"] & { listed?: boolean; avatarMode?: boolean };
+// `listed` is the receiver's mark of a room kept off the room list, `avatarMode` its avatar switch and
+// `personAndSupervisor` its mark of a room of one person and one supervisor; the vendored client predates them, so they
+// stand optional here: a receiver that does not answer `listed` lists the room, one that does not answer `avatarMode`
+// has the switch off, and one that does not answer `personAndSupervisor` has the room one-to-one.
+export type ReceiverRoom = Schemas["Room"] & { listed?: boolean; avatarMode?: boolean; personAndSupervisor?: boolean };
 export type ReceiverPage<T> = { items: T[]; more: boolean };
 export type ReceiverMessage = Schemas["Message"];
 export type ReceiverKeptFile = Schemas["KeptFile"];

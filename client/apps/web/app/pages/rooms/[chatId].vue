@@ -590,7 +590,7 @@ import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/tim
 import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, usePresence, useTyping, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
 import { outcomeLine, roundSaid } from "~/domain/working";
-import { groupRoom, useRoomWindow } from "~/domain/room-window";
+import { useRoomWindow } from "~/domain/room-window";
 import { clearFound, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
 
@@ -1060,9 +1060,8 @@ async function showInMessage(messageId: ExactMessageId): Promise<void> {
 
 
 // Whether this room is a group, where the chat agent listens through its window and passes rounds over without
-// a word (docs/web.md, 「The window's time left stands in the top bar」). The owner's chat is this app's own answer, or the bot's
-// for a reader this app does not answer it for.
-const group = computed<boolean>(() => groupRoom(chatId, owner.value.chatId ?? control.value?.ownerChatId ?? null));
+// a word (docs/web.md, 「The window's time left stands in the top bar」); none until the room's head says so.
+const group = computed<boolean>(() => headRead.value?.oneToOne === false);
 const listeningWindow = useRoomWindow(chatId, () => group.value);
 
 // Asking a worker a question remains available in the owner room.
