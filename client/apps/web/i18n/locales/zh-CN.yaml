@@ -818,6 +818,7 @@ room:
     pinned_count: "{n}条置顶消息"
     pinned_of: "置顶消息 {at}/{n} · {words}"
     quiet_instruction: 静默指令
+    quote_file: 文件
     quote_picture: 照片
     quote_sticker: 贴纸
     quote_video: 视频

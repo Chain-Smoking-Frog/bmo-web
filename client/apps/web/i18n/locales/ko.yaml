@@ -825,6 +825,7 @@ room:
     pinned_count: "고정된 메시지 {n}개"
     pinned_of: "고정된 메시지 {at}/{n} · {words}"
     quiet_instruction: 조용한 지시
+    quote_file: 파일
     quote_picture: 사진
     quote_sticker: 스티커
     quote_video: 동영상

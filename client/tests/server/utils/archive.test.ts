@@ -190,7 +190,9 @@ const unreceived = [
   { text: "[File b.wav]", fileState: null, attachment: { file_name: "b.wav", file_size: 26_900_000, mime_type: "audio/vnd.wave" } },
   { text: "[File c [1].pdf] see this", fileState: "failed", attachment: { mime_type: "application/pdf" } },
   { text: "[Photo]", fileState: "gathering", attachment: { file_name: "p.png", mime_type: "image/png" } },
-  { text: "[Voice 0:05] hello", fileState: "gathering", attachment: { mime_type: "audio/ogg" } }
+  { text: "[Voice 0:05] hello", fileState: "gathering", attachment: { mime_type: "audio/ogg" } },
+  { text: "[File attachment]", fileState: null, attachment: undefined },
+  { text: "[Sticker]", fileState: null, attachment: undefined }
 ];
 // The names the receiver says people last went by, by their numbers.
 const lastNames: Record<string, string> = { "5": "Person A", "11": "person-a", "56": "person-c", "64": "person-d" };
@@ -711,13 +713,16 @@ describe("a page of a room", () => {
 
   test("stands a file the metadata names while the receiver lists none, awaited only while it is being gathered", async () => {
     const sound = { id: 0, kind: "audio" as const, bytes: 26_900_000, type: null, available: false };
+    const marked = { id: 0, kind: "document" as const, bytes: null, type: null, available: false };
 
     expect((await readMessagePage(-32, null, 100)).messages.map((one) => one.attachments)).toEqual([
       [{ ...sound, name: "a.wav", awaiting: true }],
       [{ ...sound, name: "b.wav", awaiting: false }],
       [{ id: 0, kind: "document", name: "c [1].pdf", bytes: null, type: null, available: false, awaiting: false }],
-      [],
-      []
+      [{ ...marked, name: "p.png", awaiting: true }],
+      [{ ...marked, kind: "audio", name: wording("room.label.voice_message"), awaiting: true }],
+      [{ ...marked, name: "attachment", awaiting: false }],
+      [{ ...marked, name: wording("room.label.quote_sticker"), awaiting: false }]
     ]);
   });
 

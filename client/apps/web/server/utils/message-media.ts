@@ -1,10 +1,11 @@
-import { markWords, MEDIA_MARKS } from "#shared/text-marks";
+import { mediaMark } from "#shared/text-marks";
 import { wording } from "#shared/wording";
 
 import { fileOut, messageFiles, playedKind } from "./media";
 import { receiver, receiverCall } from "./receiver";
 
 import type { ReceivedFile } from "./media";
+import type { MediaKind } from "#shared/text-marks";
 import type { ExactMessageId, MediaShape, MessageAttachment, TelegramButton, TelegramExpression, TelegramFormat, TelegramFormatKind } from "#shared/types";
 
 // What a message carried, as the room screen draws it: its files, each with its size and type and whether it can be
@@ -27,8 +28,17 @@ const OWN_NAME = "bmo:";
 // never the message's sticker.
 const EXPRESSION_NAME = "emoji-";
 
-// The file's name as the text's file or audio mark carries it; a sound's mark with a length alone names none.
-const NAMED_MARK = new RegExp(`^\\[${markWords([...MEDIA_MARKS.file, ...MEDIA_MARKS.audio])} (?!\\d+:\\d{2}\\])(.+?)(?: \\d+:\\d{2})?\\](?=\\s|$)`);
+// What a file's line is called and plays as where only the mark says what the message carried.
+const MARKED: Record<MediaKind, { label: string; kind: MessageAttachment["kind"] }> = {
+  file: { label: "room.label.quote_file", kind: "document" },
+  picture: { label: "room.label.quote_picture", kind: "document" },
+  sticker: { label: "room.label.quote_sticker", kind: "document" },
+  video: { label: "room.label.quote_video", kind: "video" },
+  videoNote: { label: "room.label.quote_video", kind: "video" },
+  gif: { label: "room.label.quote_video", kind: "video" },
+  voice: { label: "room.label.voice_message", kind: "audio" },
+  audio: { label: "room.label.voice_message", kind: "audio" }
+};
 
 /** Whether a message's page names any file the line would stand, so its files are worth asking for. */
 export function carriesFiles(files: readonly { kind: string }[]): boolean {
@@ -82,7 +92,8 @@ export async function messageMedia(
   messageId: ExactMessageId,
   text: string,
   listedFiles: boolean,
-  fileState: string | null
+  fileState: string | null,
+  pictured: boolean
 ): Promise<MessageMedia> {
   const [files, metadata] = await Promise.all([
     listedFiles ? messageFiles(chatId, messageId) : Promise.resolve([] as ReceivedFile[]),
@@ -105,7 +116,7 @@ export async function messageMedia(
     .map((asset) => (SHAPED.includes(asset.attachment.kind) && shape !== null ? { ...asset.attachment, shape } : asset.attachment));
 
   return {
-    attachments: assets.length > 0 ? attachments : unreceivedOf(text, described, fileState),
+    attachments: assets.length > 0 ? attachments : unreceivedOf(text, described, fileState, pictured),
     expressions: expressionsOf(text, described, assets),
     formats: formatsOf(text, described),
     buttons: buttonsOf(described),
@@ -113,24 +124,31 @@ export async function messageMedia(
   };
 }
 
-// The file a message's metadata names while the receiver lists none, as its line stands it: awaited while it is being
-// gathered, and one that cannot be received otherwise. A sticker and a picture are drawn in places of their own.
-function unreceivedOf(text: string, metadata: Record<string, unknown> | null, fileState: string | null): MessageAttachment[] {
-  const described = metadata?.attachment;
+// The file a message's mark or metadata names while the receiver lists none, as its line stands it: awaited while
+// it is being gathered, and one that cannot be received otherwise. A kept picture and a sticker's emoji are drawn in
+// places of their own.
+function unreceivedOf(text: string, metadata: Record<string, unknown> | null, fileState: string | null, pictured: boolean): MessageAttachment[] {
+  const mark = mediaMark(text);
+  const described = typeof metadata?.attachment === "object" && metadata.attachment !== null ? metadata.attachment : null;
 
-  if (metadata?.sticker || typeof described !== "object" || described === null) return [];
+  if (stickerEmojiOf(metadata) !== null || (mark === null && (described === null || metadata?.sticker))) return [];
 
-  const { file_name, file_size, mime_type } = described as { file_name?: unknown; file_size?: unknown; mime_type?: unknown };
+  const { file_name, file_size, mime_type } = (described ?? {}) as { file_name?: unknown; file_size?: unknown; mime_type?: unknown };
   const type = typeof mime_type === "string" ? mime_type : "";
-  const name = typeof file_name === "string" && file_name !== "" ? file_name : NAMED_MARK.exec(text)?.[1];
 
-  if (name === undefined || type.startsWith("image/")) return [];
+  if (pictured && (mark === null || mark.kind === "picture" || mark.kind === "sticker" || type.startsWith("image/"))) return [];
+
+  const named = typeof file_name === "string" && file_name !== "" ? file_name : (mark?.name ?? null);
+
+  if (mark === null && (named === null || type.startsWith("image/"))) return [];
 
   return [
     {
       id: 0,
-      kind: playedKind(name) ?? (["audio", "video"] as const).find((kind) => type.startsWith(`${kind}/`)) ?? "document",
-      name,
+      kind: (named === null ? null : playedKind(named))
+        ?? (["audio", "video"] as const).find((kind) => type.startsWith(`${kind}/`))
+        ?? (mark === null ? "document" : MARKED[mark.kind].kind),
+      name: named ?? wording(MARKED[mark!.kind].label),
       bytes: typeof file_size === "number" ? file_size : null,
       type: null,
       available: false,

@@ -7,7 +7,7 @@
 # mark in the words of its own policy, which are not this pack's language, and the archive keeps rows written in more
 # than one, so each mark that stands for what a message carried lists every word it is written with.
 marks:
-  voice: ["음성", "Voice"]
+  voice: ["음성", "Voice", "音声", "语音"]
   # The mark, followed by a space, that a line the service said as itself opens with in rows the archive kept before
   # such a line was kept as a fixed line, in every language it was written in: read only so such a row is drawn as a
   # system line, its words standing without the mark. The service writes it no more.
@@ -15,12 +15,13 @@ marks:
   # What a message carried, as it is marked at the head of its text: a kept file with its name, a kept picture, a
   # sticker kept as its picture, alone or with what it shows after a colon or a space, a kept video or round video
   # note, and a kept sound with its name.
-  file: ["파일", "File"]
-  picture: ["사진", "Photo"]
-  sticker: ["스티커", "Sticker", "Emoticon"]
-  video: ["동영상", "Video"]
-  video_note: ["동영상 메모", "Video note"]
-  audio: ["오디오", "Audio"]
+  file: ["파일", "File", "ファイル", "文件"]
+  picture: ["사진", "Photo", "Photos", "写真", "图片"]
+  sticker: ["스티커", "Sticker", "Emoticon", "スタンプ", "贴纸"]
+  video: ["동영상", "Video", "動画", "视频"]
+  video_note: ["동영상 메모", "Video note", "ビデオメッセージ", "视频消息"]
+  gif: ["GIF"]
+  audio: ["오디오", "Audio", "オーディオ", "音频"]
   # What a chat client keeps as the whole text of a line that carried a thing and no words, in no brackets: its
   # label for a picture, for a count of pictures ({n} standing for the number), for a video and for an emoticon,
   # matched whatever the letters' case.

@@ -818,6 +818,7 @@ room:
     pinned_count: "{n} pinned messages"
     pinned_of: "Pinned message {at}/{n} · {words}"
     quiet_instruction: Quiet instruction
+    quote_file: File
     quote_picture: Photo
     quote_sticker: Sticker
     quote_video: Video

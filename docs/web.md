@@ -5490,9 +5490,16 @@ Four bounds keep it from growing forever.
     end does. No stretch of the room is ever missing between two rows shown.
 - **사진** — a message with a photo shows the photo in place. Pressing opens it in the picture viewer. The
   archive's mark for it — `[사진]` at the head of the message — is not shown above the picture, since the picture
-  says the same; a caption after the mark stays, and a message whose picture is not kept keeps its mark. A photo goes
+  says the same; a caption after the mark stays. A photo goes
   out only through the message it is attached to, read from the receiver's picture of that message, which serves
   nothing outside the room's folder of its picture store.
+- **The attachment mark is never shown.** A mark the archive wrote at the head of a message for what it carried — a
+  file, a picture, a sticker, a video, a round video note, a GIF, a voice or a sound, in any language's word, read
+  from the data file beside the language pack — is left out of the words whatever is kept behind it, a space, a line
+  break or the text's end after its bracket telling it from words of a message. Where no file is listed and no
+  picture or sticker emoji stands for it, one unavailable file line stands instead, named by the metadata's file
+  name, else the mark's, else the pack's word for the kind, and awaited while the file is being gathered. The mark
+  stays in the archive, in what an agent reads and in what copying takes.
 - **사진이 있는 말풍선** — a picture runs to the bubble's edges, with no inner room or corners of its own: the
   bubble's own corners cut it. The run's name and a quote stand over it inside the bubble's inner room, and the
   caption under it, with the bubble's inner room on its top, sides and foot. A video's still and an animation stand
@@ -5525,7 +5532,7 @@ Four bounds keep it from growing forever.
   - A message whose picture comes with anything else keeps its bubble: words or a caption, a quote of the message
     it answers or the mark of where it was forwarded from (both stand in the bubble's head), several pictures sent
     as one album, a file beside it, a video with sound, which keeps its player, and a picture or an animation not
-    kept, which keeps its mark.
+    kept, which stands as its file line.
   - The sticker stands in a fixed 160px square box, drawn contained in it, so its row is its full height before
     the file has loaded and nothing under it moves when it lands.
   - Its meta line stands outside the box, beside its trailing edge at its foot, as the image overlay chip.
@@ -5536,7 +5543,7 @@ Four bounds keep it from growing forever.
     named that emoji in the metadata it handed over (`sticker.emoji`, the shape bmo-telegram's `docs/reader.md`
     gives both its accounts). The receiver tells the room when a file it gathered later is kept (its
     `docs/room-files.md`, 「Message files」), and the row, read again, draws the file in the emoji's place. A sticker
-    whose chat service named no emoji and kept no file keeps its mark in a bubble.
+    whose chat service named no emoji and kept no file stands as its file line in a bubble.
   - A sticker kept as a file stands as one whatever it is named; only a custom emoji's picture, which its words
     draw in place, stands among the words instead. Where the message kept several, the last stands.
   - An inline emoticon a chat service named in `metadata.emoticons` (`offset`, `length` and `file` over the metadata's
@@ -7081,10 +7088,8 @@ Four bounds keep it from growing forever.
   Storing an ordinary attachment makes no summary job and does not tell the owner. The existing briefing-alert
   conditions are kept. A voice or a file stays as its own line in the archive (`[음성 1:25]`, `[파일 계약서.pdf]`), so
   the room screen reads it in place.
-- **The mark is not said twice.** `[음성]` with or without its length, `[오디오]` naming nothing or naming the
-  file line's own name, and `[파일 <name>]` are not shown above a player that stands; the words after the mark stay,
-  so a voice briefing reads as what it says. An `[오디오 …]` mark naming a performer and a title stays, since the
-  file line does not say them.
+- **The mark is not said twice.** A voice's or a sound's mark, a performer and a title among them, is not shown
+  above its player or its file line; the words after the mark stay, so a voice briefing reads as what it says.
 - **Only one plays at a time.** Starting a sound or a video pauses whatever other sound or video on the screen was
   playing, where it stands, so pressing it again resumes from there.
 - **It plays in its room.** A room's conversation is read again each time the bot says a message came, and a row

@@ -1,4 +1,4 @@
-import { markWords, MEDIA_LABELS, MEDIA_MARKS, VOICE_MARK } from "#shared/text-marks";
+import { MEDIA_LABELS, mediaMark } from "#shared/text-marks";
 import { PAGING, POLL_INTERVAL_MS, ROUND_FIGURES_AGAIN_MS, ROUND_FIGURES_AT_ONCE, ROUND_FIGURES_UNTIL_MS } from "#shared/config";
 import { chatAgent } from "#shared/agent-names";
 import { onScopeDispose } from "vue";
@@ -478,36 +478,6 @@ export interface CarriedMedia {
   stickerEmoji?: boolean;
 }
 
-// The marks the receiver writes at the head of a message for what it carried, where the row stands the thing
-// itself, each its word from the data file in brackets: the file word and its name for a kept file, which stands
-// as a line of its own; the picture word for a kept picture, which stands in place; the video word, the round
-// note's or `GIF`, each with its length, for a kept video; and the voice word with its length, or the audio word
-// with its name and length, for a kept sound, whose player shows it and its length and whose file line shows its
-// name. A sound's mark naming what the file line does not — a performer and a title — stays. A sticker kept as its
-// picture is marked by the sticker word, alone or with what it shows after a colon or a space, and its box shows it.
-const LENGTH = String.raw`(?: \d+:\d{2})?`;
-const PICTURE_MARK = new RegExp(`^\\[${markWords(MEDIA_MARKS.picture)}\\]`);
-const STICKER_MARK = new RegExp(`^\\[${markWords(MEDIA_MARKS.sticker)}(?:[: ][^\\]]*)?\\]`);
-const VIDEO_MARK = new RegExp(`^\\[(?:${markWords(MEDIA_MARKS.videoNote)}|${markWords(MEDIA_MARKS.video)}|GIF)${LENGTH}\\]`);
-
-function mediaMarks(media: CarriedMedia): RegExp[] {
-  const files = media.attachments
-    .filter((attachment) => attachment.kind !== "sticker")
-    .map((attachment) => new RegExp(`^\\[${markWords(MEDIA_MARKS.file)} ${escaped(attachment.name)}\\]`));
-  const sounds = media.attachments.filter((attachment) => attachment.kind === "audio");
-  const played = [
-    ...(media.attachments.some((attachment) => attachment.kind === "video" || attachment.kind === "animation") ? [VIDEO_MARK] : []),
-    ...(sounds.length > 0 ? [VOICE_MARK, new RegExp(`^\\[${markWords(MEDIA_MARKS.audio)}${LENGTH}\\]`)] : []),
-    ...sounds.map((sound) => new RegExp(`^\\[${markWords(MEDIA_MARKS.audio)} ${escaped(sound.name)}${LENGTH}\\]`))
-  ];
-
-  return [...(media.pictured ? [media.sticker === true ? STICKER_MARK : PICTURE_MARK] : []), ...files, ...played];
-}
-
-function escaped(text: string): string {
-  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-}
-
 // Whether a message's whole words are only the label its chat client keeps for a line that carried a thing and no
 // words — the label for the picture, the pictures, the video or the emoticon it carries, or the name of a file it
 // carries, which the file's own line already names.
@@ -523,8 +493,8 @@ function onlyLabel(text: string, media: CarriedMedia): boolean {
   return words !== "" && (named || labels.some((label) => label.test(words)));
 }
 
-// A mark at the head of a message says nothing the file's line or the picture under it does not,
-// so the bubble leaves it out and keeps the caption after it. The expressions and the formats are
+// A mark at the head of a message is the archive's own wording for what it carried, which the row stands as
+// the thing itself, so the bubble always leaves it out and keeps the caption after it. The expressions and the formats are
 // placed by their offset into the text, so they move back by what was taken off. A sticker carries
 // no caption, so the words of a message whose sticker is drawn, as its file or as its emoji, are its
 // mark alone, and none of them is shown. Words that are only the label a chat client keeps for what
@@ -542,32 +512,27 @@ export function withoutMediaMark(
     return { text: "", expressions: [], formats: [] };
   }
 
-  for (const mark of mediaMarks(media)) {
-    const found = mark.exec(text);
+  const mark = mediaMark(text);
 
-    if (found === null) {
-      continue;
-    }
-
-    const rest = text.slice(found[0].length);
-    const kept = rest.replace(/^\s+/, "");
-
-    if (onlyLabel(kept, media)) {
-      return { text: "", expressions: [], formats: [] };
-    }
-
-    const cut = text.length - kept.length;
-    const keptAfter = <T extends { offset: number }>(placements: readonly T[]): T[] =>
-      placements.filter((one) => one.offset >= cut).map((one) => ({ ...one, offset: one.offset - cut }));
-
-    return {
-      text: kept,
-      expressions: keptAfter(words.expressions),
-      formats: keptAfter(words.formats)
-    };
+  if (mark === null) {
+    return { text, expressions: [...words.expressions], formats: [...words.formats] };
   }
 
-  return { text, expressions: [...words.expressions], formats: [...words.formats] };
+  const kept = text.slice(mark.length).replace(/^\s+/, "");
+
+  if (onlyLabel(kept, media)) {
+    return { text: "", expressions: [], formats: [] };
+  }
+
+  const cut = text.length - kept.length;
+  const keptAfter = <T extends { offset: number }>(placements: readonly T[]): T[] =>
+    placements.filter((one) => one.offset >= cut).map((one) => ({ ...one, offset: one.offset - cut }));
+
+  return {
+    text: kept,
+    expressions: keptAfter(words.expressions),
+    formats: keptAfter(words.formats)
+  };
 }
 
 // What a quote shows a small preview of: the picture the answered message kept, which may be the sticker it
@@ -634,7 +599,10 @@ export function quoteText(t: Translate, quote: Quote): QuoteLook {
   // A run of spaces or tabs within a line is one space; the line breaks the answered message carried stay.
   const caption = withoutMediaMark(quote.text, carried, { expressions: [], formats: [] }).text.replaceAll(/[^\S\n]+/gu, " ").trim();
 
-  return { name: quote.senderName, words: caption === "" && media !== null ? carriedWords(t, media, quote.text) : caption, media };
+  // A sticker drawn as its emoji keeps no file and no picture for a quote to preview.
+  const bare = mediaMark(quote.text)?.kind === "sticker" ? t("room.label.quote_sticker") : "";
+
+  return { name: quote.senderName, words: caption !== "" ? caption : media === null ? bare : carriedWords(t, media, quote.text), media };
 }
 
 // The quotes a message stands, gathered under the message each came from: a message quoted several times, or the

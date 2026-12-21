@@ -55,6 +55,7 @@ import type { RunState } from "../../../apps/web/app/domain/events";
 import type { PickedFile } from "../../../apps/web/app/domain/attachments";
 import { OWNER_ID as owner, MESSAGE_ID, ROOM_ID } from "../../support/ids";
 import KO from "../../fixtures/app/domain/room.test.ko.json";
+import marks from "../../../apps/web/i18n/data/ko.yaml";
 import { registerChatAgent } from "../../../apps/web/shared/agent-names";
 import { registerDeployedChatAgent } from "../../support/chat-agent";
 import { globalsRestoredAfter } from "../../support/globals";
@@ -822,9 +823,9 @@ describe("the mark a kept file or picture leaves in the words", () => {
     expect(withoutMediaMark(KO.line_550, pictured, { expressions: [], formats: [] }).text).toBe(KO.line_550_2);
   });
 
-  test("stays where no such file or picture stands", () => {
-    expect(withoutMediaMark(KO.line_554, filed, { expressions: [], formats: [] }).text).toBe(KO.line_554);
-    expect(withoutMediaMark(KO.line_555, { attachments: [], pictured: false }, { expressions: [], formats: [] }).text).toBe(KO.line_555);
+  test("is left out where no such file or picture stands", () => {
+    expect(withoutMediaMark(KO.line_554, filed, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark(KO.line_555, { attachments: [], pictured: false }, { expressions: [], formats: [] }).text).toBe("");
   });
 
   test("is not said again above a kept sound, whose player shows its length and whose line its name", () => {
@@ -835,13 +836,13 @@ describe("the mark a kept file or picture leaves in the words", () => {
     expect(withoutMediaMark(KO.line_563, sound, { expressions: [], formats: [] }).text).toBe("");
     expect(withoutMediaMark(KO.line_564, sound, { expressions: [], formats: [] }).text).toBe("");
     expect(withoutMediaMark(KO.line_565, sound, { expressions: [], formats: [] }).text).toBe(KO.line_565_2);
-    expect(withoutMediaMark(KO.line_566, filed, { expressions: [], formats: [] }).text).toBe(KO.line_566);
+    expect(withoutMediaMark(KO.line_566, filed, { expressions: [], formats: [] }).text).toBe("");
   });
 
-  test("of a sound stays where it names what the line does not", () => {
+  test("of a sound is left out where it names a performer and a title", () => {
     const sound = { attachments: [{ ...document, kind: "audio" as const, name: "a.mp3" }], pictured: false };
 
-    expect(withoutMediaMark(KO.line_572, sound, { expressions: [], formats: [] }).text).toBe(KO.line_572);
+    expect(withoutMediaMark(KO.line_572, sound, { expressions: [], formats: [] }).text).toBe("");
   });
 
   test("is not said again above a kept video, whose player shows it and its length", () => {
@@ -851,7 +852,7 @@ describe("the mark a kept file or picture leaves in the words", () => {
     expect(withoutMediaMark(KO.line_579, video, { expressions: [], formats: [] }).text).toBe("");
     expect(withoutMediaMark(KO.line_580, video, { expressions: [], formats: [] }).text).toBe(KO.line_580_2);
     expect(withoutMediaMark(KO.line_581, video, { expressions: [], formats: [] }).text).toBe(KO.line_581_2);
-    expect(withoutMediaMark(KO.line_582, filed, { expressions: [], formats: [] }).text).toBe(KO.line_582);
+    expect(withoutMediaMark(KO.line_582, filed, { expressions: [], formats: [] }).text).toBe("");
   });
 
   test("is not shown where the words are only the label a chat client keeps for what the message carried", () => {
@@ -1031,7 +1032,7 @@ describe("a message that is only what it carried", () => {
     expect(worded?.stickerPicture).toBe(true);
     expect(worded?.shownText).toBe("see you");
     expect(lost?.look.variant).toBe("soft");
-    expect(lost?.shownText).toBe("[Emoticon]");
+    expect(lost?.shownText).toBe("");
   });
 
   test("quotes a sticker kept as its picture as a sticker", () => {
@@ -1056,8 +1057,31 @@ describe("a message that is only what it carried", () => {
     expect(captioned?.shownText).toBe("look at this");
     expect(file?.shownText).toBe("");
     expect(sound?.shownText).toBe("");
-    // A mark with nothing kept behind it stays, as the pack's own mark does.
-    expect(rowOf(archived(10, "[Photo]"))?.shownText).toBe("[Photo]");
+  });
+
+  test("never shows the mark at the head of a message, whatever is kept behind it", () => {
+    const other = { ...document, kind: "audio" as const, name: "a.mp3" };
+    const shownOf = (text: string, attachments: (typeof other)[] = []) => rowOf({ ...archived(10, text), attachments })?.shownText;
+
+    expect(shownOf("[Photo]")).toBe("");
+    expect(shownOf("[File attachment]")).toBe("");
+    expect(shownOf("[File attachment] hi")).toBe("hi");
+    expect(shownOf("[File]")).toBe("");
+    expect(shownOf("[File: x]")).toBe("");
+    expect(shownOf("[File c [1].pdf] see")).toBe("see");
+    expect(shownOf("[Voice 0:05] hello")).toBe("hello");
+    expect(shownOf("[Video note 1:02:03]")).toBe("");
+    expect(shownOf("[Audio notes.m4a 0:05]\nafter")).toBe("after");
+    expect(shownOf("[File x.wav]", [other])).toBe("");
+    // Every language's word is read from the data file.
+    for (const word of marks.marks.file) expect(shownOf(`[${word} a.pdf]`)).toBe("");
+    expect(shownOf("[Photo]graphy is a word")).toBe("[Photo]graphy is a word");
+    expect(shownOf("[Filed under notes]")).toBe("[Filed under notes]");
+    expect(shownOf("[Video of the sea]")).toBe("[Video of the sea]");
+  });
+
+  test("quotes a sticker nothing of which is kept by the word for one", () => {
+    expect(quoteText(wording, { messageId: "1", scope: "message", senderName: "agent-a", text: "[Sticker 💭]" }).words).toBe(wording("room.label.quote_sticker"));
   });
 
   test("stands a file not yet received as its file line alone, without its mark", () => {

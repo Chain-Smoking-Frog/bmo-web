@@ -12,6 +12,7 @@ interface TextMarks {
     sticker: string[];
     video: string[];
     video_note: string[];
+    gif: string[];
     audio: string[];
     labels: { picture: string[]; pictures: string[]; video: string[]; sticker: string[] };
   };
@@ -19,17 +20,6 @@ interface TextMarks {
 }
 
 const MARKS = (data as TextMarks).marks;
-
-/** The words a message's text opens with for what it carried — a file, a picture, a sticker kept as its picture, a video,
- * a round video note, a sound — each kind's every word. */
-export const MEDIA_MARKS = {
-  file: MARKS.file,
-  picture: MARKS.picture,
-  sticker: MARKS.sticker,
-  video: MARKS.video,
-  videoNote: MARKS.video_note,
-  audio: MARKS.audio
-};
 
 /** The labels a chat client keeps as the whole text of a line that carried a thing and no words, each kind's every
  * label, matched whatever the letters' case: a picture, a count of pictures, a video and an emoticon. */
@@ -54,13 +44,64 @@ function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** A pattern matching any of one mark's words. */
-export function markWords(words: readonly string[]): string {
-  return `(?:${words.map(escaped).join("|")})`;
+/** A voice message's mark: a voice word in brackets, with the recording's length where one is known. */
+export const VOICE_MARK = new RegExp(`^\\[(?:${MARKS.voice.map(escaped).join("|")})(?: \\d+:\\d{2})?\\]`);
+
+/** What a mark at the head of a message says the message carried. */
+export type MediaKind = "file" | "picture" | "sticker" | "video" | "videoNote" | "gif" | "voice" | "audio";
+
+export interface MediaMark {
+  kind: MediaKind;
+  // The file's name, where a file's or a sound's mark carries one.
+  name: string | null;
+  // How much of the text the mark takes.
+  length: number;
 }
 
-/** A voice message's mark: a voice word in brackets, with the recording's length where one is known. */
-export const VOICE_MARK = new RegExp(`^\\[${markWords(MARKS.voice)}(?: \\d+:\\d{2})?\\]`);
+const LENGTH = String.raw`\d+(?::\d{2})+`;
+// A mark is the whole text, or a space or a line break follows it, as the receiver reads one.
+const CLOSE = String.raw`\](?=\s|$)`;
+const GAP = String.raw`(?:[:：] ?| )`;
+const TIMED = new RegExp(`^(?: ${LENGTH})?${CLOSE}`);
+
+// What may stand between each kind's word and the closing bracket.
+const TAILS: Record<MediaKind, RegExp> = {
+  file: new RegExp(`^(?:${GAP}(?<name>.+?))?${CLOSE}`),
+  audio: new RegExp(`^(?:${GAP}(?!${LENGTH}\\])(?<name>.+?))?(?: ${LENGTH})?${CLOSE}`),
+  picture: new RegExp(`^${CLOSE}`),
+  sticker: new RegExp(`^(?:[:： ].*?)?${CLOSE}`),
+  video: TIMED,
+  videoNote: TIMED,
+  gif: TIMED,
+  voice: TIMED
+};
+
+// Every mark word with its kind, the longer first so that a word another one begins with does not take its place.
+const MEDIA_WORDS = (
+  [
+    ["file", MARKS.file],
+    ["picture", MARKS.picture],
+    ["sticker", MARKS.sticker],
+    ["video", MARKS.video],
+    ["videoNote", MARKS.video_note],
+    ["gif", MARKS.gif],
+    ["voice", MARKS.voice],
+    ["audio", MARKS.audio]
+  ] as const
+)
+  .flatMap(([kind, words]) => words.map((word) => ({ kind, opening: `[${word}` })))
+  .sort((one, other) => other.opening.length - one.opening.length);
+
+/** The mark a text opens with for what its message carried, or null where it opens with none. */
+export function mediaMark(text: string): MediaMark | null {
+  for (const { kind, opening } of MEDIA_WORDS) {
+    const tail = text.startsWith(opening) ? TAILS[kind].exec(text.slice(opening.length)) : null;
+
+    if (tail !== null) return { kind, name: tail.groups?.name ?? null, length: opening.length + tail[0].length };
+  }
+
+  return null;
+}
 
 /** The words of a row the archive kept, before the service's own lines were kept as fixed lines, as the service's
  * line opening with the notice mark: its words after the mark, or null for a row that is no such line. */

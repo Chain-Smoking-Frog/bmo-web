@@ -1,5 +1,5 @@
 import { PAGING, roomLabel } from "#shared/config";
-import { noticeWords } from "#shared/text-marks";
+import { mediaMark, noticeWords } from "#shared/text-marks";
 import { readingStateOf } from "#shared/voice-briefings";
 import { spokenLanguage, wording } from "#shared/wording";
 
@@ -303,10 +303,10 @@ function attachmentsOf(message: ReceivedMessage): MessageAttachment[] {
 async function mediaOf(chatId: number, message: ReceivedMessage, wordsFromMetadata: boolean): Promise<MessageMedia> {
   const listed = carriesFiles(message.files);
 
-  if (!listed && !wordsFromMetadata && !message.fileState) return { attachments: [], expressions: [], formats: [], buttons: [], stickerEmoji: null };
+  if (!listed && !wordsFromMetadata && !message.fileState && mediaMark(message.text) === null) return { attachments: [], expressions: [], formats: [], buttons: [], stickerEmoji: null };
 
   try {
-    return await messageMedia(chatId, message.messageId, message.text, listed, message.fileState);
+    return await messageMedia(chatId, message.messageId, message.text, listed, message.fileState, message.imagePath !== null);
   } catch {
     return { attachments: attachmentsOf(message), expressions: [], formats: [], buttons: [], stickerEmoji: null };
   }

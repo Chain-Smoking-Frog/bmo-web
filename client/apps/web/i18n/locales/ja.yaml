@@ -818,6 +818,7 @@ room:
     pinned_count: "固定されたメッセージ {n}件"
     pinned_of: "固定されたメッセージ {at}/{n} · {words}"
     quiet_instruction: サイレント指示
+    quote_file: ファイル
     quote_picture: 写真
     quote_sticker: スタンプ
     quote_video: 動画
