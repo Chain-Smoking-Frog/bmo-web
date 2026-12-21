@@ -68,9 +68,9 @@ describe.skipIf(!origin || !touchReady())("the voice registration and the speake
         await page.locator("[data-voice-delete]").waitFor({ timeout: 30_000 });
         await page.locator("[data-voice-record]").waitFor();
 
-        await page.getByRole("heading", { name: wording("settings.label.voice"), exact: true }).waitFor();
-        await page.locator("[data-audio-input]").getByRole("combobox").waitFor();
-        await page.locator("[data-audio-output]").getByRole("combobox").waitFor();
+        await page.getByRole("heading", { name: wording("settings.label.voice"), exact: true }).last().waitFor();
+        await page.locator('[data-audio-input] button[aria-haspopup="listbox"]').waitFor();
+        await page.locator('[data-audio-output] button[aria-haspopup="listbox"]').waitFor();
         await page.locator("[data-audio-sensitivity]").getByRole("slider", { name: wording("audio.label.sensitivity") }).waitFor();
 
         expect(await page.locator("[data-voice-record]").isDisabled()).toBe(true);

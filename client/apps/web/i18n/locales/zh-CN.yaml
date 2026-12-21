@@ -5983,6 +5983,7 @@ audio:
     sensitivity: 输入灵敏度
     level: 语音概率
     default_device: 默认
+    saved_device: 已保存的设备
     microphone: "麦克风 {number}"
     speaker: "扬声器 {number}"
   action:

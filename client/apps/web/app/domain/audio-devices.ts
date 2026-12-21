@@ -95,7 +95,8 @@ export async function playOn(context: AudioContext, output: string | null): Prom
 
 /** The microphones and speakers there are; a browser names them only once the microphone was allowed. */
 export async function audioDevices(): Promise<{ inputs: MediaDeviceInfo[]; outputs: MediaDeviceInfo[] }> {
-  const devices = (await navigator.mediaDevices.enumerateDevices()).filter((one) => one.deviceId !== "");
+  // Chrome's "default" entry is the unchosen device over again.
+  const devices = (await navigator.mediaDevices.enumerateDevices()).filter((one) => one.deviceId !== "" && one.deviceId !== "default");
 
   return {
     inputs: devices.filter((one) => one.kind === "audioinput"),

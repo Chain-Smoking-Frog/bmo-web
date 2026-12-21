@@ -5961,6 +5961,7 @@ audio:
     sensitivity: Input sensitivity
     level: Speech probability
     default_device: Default
+    saved_device: Saved device
     microphone: "Microphone {number}"
     speaker: "Speaker {number}"
   action:

@@ -1260,7 +1260,7 @@
 - the settings section holding a browser's audio and the voice print → 음성 (Audio / 音声 / 音频), the word the voice app
   and the room's voice-note tab also go by; 목소리 stays for a person's own voice, its registration and a talk's voice.
 - the microphone chosen → 입력 장치, the speaker → 출력 장치 (Input device, Output device / 入力デバイス, 出力デバイス / 输入设备, 输出设备),
-  one with no name 마이크 {n} or 스피커 {n}, the browser's own choice 기본값; how quiet a voice may be and still begin a turn →
+  one with no name 마이크 {n} or 스피커 {n}, the browser's own choice 기본값, a kept one the browser does not list 저장한 장치; how quiet a voice may be and still begin a turn →
   입력 감도 (Input sensitivity / 入力感度 / 输入灵敏度). Never 마이크 감도, 음량.
 - what a live talk is doing → 듣는 중, 생각하는 중, 말하는 중; the parts of what a turn took → 침묵, 판단 (of the turn's end), 듣기, 첫 문장, 목소리, 재생, 합계, each with its seconds.
 - a short word said while the other speaks, which takes no turn → 맞장구.

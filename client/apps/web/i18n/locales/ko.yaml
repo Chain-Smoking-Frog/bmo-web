@@ -5986,6 +5986,7 @@ audio:
     sensitivity: 입력 감도
     level: 말소리 확률
     default_device: 기본값
+    saved_device: 저장한 장치
     microphone: "마이크 {number}"
     speaker: "스피커 {number}"
   action:

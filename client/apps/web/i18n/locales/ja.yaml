@@ -5983,6 +5983,7 @@ audio:
     sensitivity: 入力感度
     level: 発話の確率
     default_device: 既定
+    saved_device: 保存したデバイス
     microphone: "マイク {number}"
     speaker: "スピーカー {number}"
   action:

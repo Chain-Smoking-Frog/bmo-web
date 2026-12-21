@@ -63,11 +63,11 @@ let closeTest: (() => void) | null = null;
 // Counts the tests ended, so one whose microphone opens after its end is closed at once.
 let ended = 0;
 
-// The default first, then each device; a chosen one the browser does not list keeps a place under a number.
+// The default first, then each device; a chosen one the browser does not list, gone or not yet named, keeps a place.
 function choices(listed: MediaDeviceInfo[], chosen: string | null, unnamed: string): { label: string; value: string }[] {
   const named = listed.map((one, at) => ({ label: one.label || t(unnamed, { number: at + 1 }), value: one.deviceId }));
 
-  if (chosen !== null && !named.some((one) => one.value === chosen)) named.push({ label: t(unnamed, { number: named.length + 1 }), value: chosen });
+  if (chosen !== null && !named.some((one) => one.value === chosen)) named.push({ label: t("audio.label.saved_device"), value: chosen });
 
   return [{ label: t("audio.label.default_device"), value: "" }, ...named];
 }
