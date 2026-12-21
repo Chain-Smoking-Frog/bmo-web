@@ -42,7 +42,7 @@ function channel() {
 }
 
 const sound = (index: number): LiveTalkLine => ({ type: "sound", index, data: btoa("\u0001\u0000") });
-const heard = (messageId: string | null): LiveTalkLine => ({ type: "heard", messageId, text: "hello", speaker: null, unknown: null });
+const heard = (messageId: string | null, text = "hello"): LiveTalkLine => ({ type: "heard", messageId, text, speaker: null, unknown: null });
 const ended = (answerId: string | null, handed = false): LiveTalkLine => ({ type: "ended", answerId, handed });
 const failed = (handed: boolean, answerId: string | null = null): LiveTalkLine => ({ type: "failed", code: "slow", handed, answerId });
 const timing: LiveTalkLine = { type: "timing", hearMs: 100, heardMs: 120, wordsMs: 200, sentenceMs: 300, voiceMs: 400, serverMs: 900, speech: null };
@@ -250,6 +250,19 @@ describe("the words a talk shows", () => {
     t.one.stop();
     expect(t.captions.at(-1)).toEqual({ person: "", agent: "" });
   });
+
+  test("take the person's line as soon as words over the agent are kept, the agent's left standing", async () => {
+    const t = talk();
+
+    await sounding(t);
+    await over(t);
+    await t.send(heard(null, "unkept"));
+    expect(t.captions.at(-1)).toEqual({ person: "hello", agent: "First one." });
+
+    await over(t);
+    await t.send(heard("20", "wait"));
+    expect(t.captions.at(-1)).toEqual({ person: "wait", agent: "First one." });
+  });
 });
 
 describe("speaking over the agent", () => {
@@ -393,9 +406,20 @@ describe("speaking while the agent thinks", () => {
 
     t.spoke(600, 300);
     await settle();
+    await t.send(heard(null));
     expect(t.held()).toBe(false);
     expect(t.thresholds.at(-1)).toBe(true);
     expect(t.cuts).toEqual([]);
+  });
+
+  test("a short voice is taken as words, no sound of the agent's being there to leak", async () => {
+    const t = talk();
+
+    await thinking(t);
+    await over(t, 300);
+
+    expect(t.turns).toHaveLength(2);
+    expect(t.turns[1]!.over).toBe(true);
   });
 
   test("a newer turn that is answered breaks into the older one", async () => {
@@ -786,8 +810,8 @@ test("the player plays pieces one after another and answers the sentences that h
   await player.drained();
 });
 
-test("the microphone is asked for the browser's own echo cancellation", () => {
-  expect(microphoneAsked(null).audio).toMatchObject({ echoCancellation: true });
+test("the microphone is asked for echo cancellation, without noise suppression or gain control", () => {
+  expect(microphoneAsked(null).audio).toMatchObject({ echoCancellation: true, noiseSuppression: false, autoGainControl: false });
   expect(microphoneAsked(null).audio).not.toHaveProperty("deviceId");
 });
 

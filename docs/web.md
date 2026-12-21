@@ -4958,13 +4958,17 @@ Four bounds keep it from growing forever.
   follows the chosen input sensitivity (「Settings」, the voice section).
 - **The agent's own sound** is taken out of the microphone by the browser's own echo cancellation, and while the
   answer sounds a voice has to be surer to break in. Each turn carries the settings the browser applied to the
-  microphone and the device's name, which the console's server writes to its log.
-- **Speaking over the agent**, while it thinks or its answer sounds, breaks into nothing by itself: an answer
-  that sounds, or starts to under the voice, is held where it stands, and a pending one is left to come. A voice under half a second, words the receiver
-  keeps as no turn and words the agent passes over let it go on; words the agent answers, as that answer starts,
-  stop it and its request and keep it as far as the sentences that had begun to sound. The sound plays in a context apart from the microphone's, on the chosen output device where the browser can send it there (Chromium's kind alone). After a turn handed on, the talk listens and takes turns as ever, and reads the
-  agent's answer once it stands in the room and nothing is under way. One answer read settles every turn handed on
-  before it was written.
+  microphone and the device's name, which the console's server writes to its log. The microphone is asked without
+  the browser's noise suppression and gain control, which can wipe a word's quiet first sound.
+- **Speaking over the agent**, while it thinks or its answer sounds, breaks into nothing by itself: an answer that
+  sounds, or starts to under the voice, is held where it stands, and a pending one is left to come. A voice under
+  half a second that began while the answer sounded, words the receiver keeps as no turn and words the agent passes
+  over let it go on. Words the receiver keeps show as the person's last words as soon as heard; words the agent
+  answers, as that answer starts, stop it and its request and keep it as far as the sentences that had begun to
+  sound. The sound plays in a context apart from the microphone's, on the chosen output device where the browser can
+  send it there (Chromium's kind alone). After a turn handed on, the talk listens and takes turns as ever, and reads
+  the agent's answer once it stands in the room and nothing is under way. One answer read settles every turn handed
+  on before it was written.
 - **The input box's head** says whether it listens, thinks or speaks, turns the talk off, and shows what the last
   turn took to its first sound: silence, judging where the end was judged, hearing, first sentence, voice,
   playback and their total. A turn that sounded nothing and was handed on is timed to the first sound of its

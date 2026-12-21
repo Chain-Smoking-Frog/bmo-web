@@ -19,7 +19,7 @@ const LABEL_CHARS = 120;
 
 /** What the microphone is asked for. */
 export function microphoneAsked(input: string | null): MediaStreamConstraints {
-  const audio: MediaTrackConstraints = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  const audio: MediaTrackConstraints = { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: false };
 
   // "ideal": a chosen microphone that is gone leaves the default one rather than failing.
   if (input !== null) audio.deviceId = { ideal: input };

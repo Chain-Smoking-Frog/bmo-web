@@ -14,7 +14,7 @@ export const LIVE_SILENCE_MS = 600;
 export const LIVE_PATIENCE_MS = 2_000;
 // The judge hears the last eight seconds, at the detector's 16 kHz.
 export const LIVE_JUDGE_SAMPLES = 8 * 16_000;
-// A voice over the agent shorter than this is let pass.
+// A voice over the agent's sound shorter than this is let pass.
 const LIVE_PASSING_MS = 500;
 
 // The receiver reads the lines of a talk from the moment it began by its own clock, which the browser's may run ahead of.
@@ -160,6 +160,8 @@ export class LiveTalk {
   private voicing = false;
   // The voice now heard began while the agent was thinking or its answer sounded.
   private over = false;
+  // The voice now heard began while the agent's answer sounded.
+  private overSound = false;
   // The player's sound is held for a voice.
   private held = false;
   // Turns said over the agent and not yet answered, oldest first, which leave what stands until they are.
@@ -194,6 +196,7 @@ export class LiveTalk {
           this.over = true;
 
           if (this.state === "speaking") {
+            this.overSound = true;
             this.held = true;
             this.player?.hush();
             this.tune();
@@ -203,11 +206,13 @@ export class LiveTalk {
           if (run !== this.run) return;
 
           const over = this.over;
+          const passing = this.overSound && spoken.speechMs < LIVE_PASSING_MS;
 
           this.voicing = false;
           this.over = false;
+          this.overSound = false;
 
-          if (over && spoken.speechMs < LIVE_PASSING_MS) this.letOn();
+          if (passing) this.letOn();
           else void this.take(recording, spoken, over);
         },
         dropped: () => {
@@ -215,6 +220,7 @@ export class LiveTalk {
 
           this.voicing = false;
           this.over = false;
+          this.overSound = false;
           this.letOn();
         },
         failed: (error) => {
@@ -250,6 +256,7 @@ export class LiveTalk {
     this.awaited = null;
     this.voicing = false;
     this.over = false;
+    this.overSound = false;
     this.held = false;
     this.answered.clear();
     this.ears?.close();
@@ -464,7 +471,9 @@ export class LiveTalk {
         if (line.type === "heard") {
           said = line.messageId === null ? "" : line.text;
 
+          // Words still waiting on their answer take the person's line alone.
           if (!this.aside.has(turn)) show();
+          else this.caption({ ...this.captions, person: said });
         } else if (line.type === "handed") {
           turn.handed = true;
         } else if (line.type === "timing") {
