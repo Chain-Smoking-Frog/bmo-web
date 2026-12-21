@@ -135,7 +135,7 @@
   offered as choices. Never 호출할 수 있는 감독관; 호출 stays the mention's never-word.
 - a supervisor's own account on a chat service, one to a service → 봇 계정: 봇 계정, its 계정 번호 (the number a room's
   대화상대 show it under) and its 비밀 값 (the value it signs in with, typed in its own window and never shown again: 바꿀
-  때만 입력 once kept), each service's row saying 연결됨 or 연결 안 됨 and changed by 바꾸기. Never 비밀 이름 for it, 봇 아이디, 봇 ID.
+  때만 입력 once kept), each service's row saying 연결됨 or 연결 안 됨 and changed by 변경. Never 비밀 이름 for it, 봇 아이디, 봇 ID.
 - a person's own supervisor, as it is titled → `{name}의 감독관`, the person's name with 감독관, or with the name its
   profile stands with where a company or the person set one (`{name}의 Dear`); its private room → the person's name
   alone, `{name}`. The person's name stands there, the login only where none stands; never the login with 감독관 beside

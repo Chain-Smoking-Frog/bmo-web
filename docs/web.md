@@ -3914,7 +3914,7 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   services」), laid out as a person's 메신저 계정 are (「Settings」): one supervisor to many accounts, one to a chat
   service. Each chat service the receiver lists (`GET /providers`) stands as a row under its name in the pack, and
   one the supervisor holds an account on that the receiver no longer lists stands after them, so it can still be
-  removed. A row says only whether an account stands there, 연결됨 or 연결 안 됨, and its 바꾸기 button opens a dialog
+  removed. A row says only whether an account stands there, 연결됨 or 연결 안 됨, and its 변경 button opens a dialog
   of the service's own, as a messenger account is changed. The dialog holds the account's 계정 번호, the number a room's
   대화상대 show it under, and its 비밀 값, the value it signs in with, typed in a masked field that opens empty.
   The console keeps the value as a saved secret of the signed-in

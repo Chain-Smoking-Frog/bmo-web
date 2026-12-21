@@ -358,10 +358,17 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         expect(await value.inputValue()).toBe("");
         expect(await value.getAttribute("type")).toBe("password");
         expect(await value.getAttribute("placeholder")).toBe(wording("agents.label.bot_account_value_unchanged"));
+        await save.and(page.locator(":disabled")).waitFor({ timeout: 10_000 });
         await page.keyboard.press("Escape");
         await closed();
         await open("Service B");
         await page.goBack();
+        await closed();
+        // Changed and changed back, it holds no change.
+        await open("Service B");
+        await number.fill("200x");
+        await number.fill("200");
+        await page.keyboard.press("Escape");
         await closed();
 
         // Changed, it asks, and Back on the question keeps it open as written.
@@ -398,6 +405,10 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         const remove = page.locator("[data-supervisor-account-delete]");
         const [removeBox, cancelBox, saveBox] = await Promise.all([remove, page.locator("[data-supervisor-account-cancel]"), save].map(async (button) => (await button.boundingBox())!));
 
+        const middle = (box: { y: number; height: number }): number => box.y + box.height / 2;
+
+        expect(Math.abs(middle(removeBox) - middle(cancelBox))).toBeLessThanOrEqual(1);
+        expect(Math.abs(middle(cancelBox) - middle(saveBox))).toBeLessThanOrEqual(1);
         expect(removeBox.x).toBeGreaterThanOrEqual(0);
         expect(removeBox.x + removeBox.width).toBeLessThan(cancelBox.x);
         expect(cancelBox.x + cancelBox.width).toBeLessThanOrEqual(saveBox.x);

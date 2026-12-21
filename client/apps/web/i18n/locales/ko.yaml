@@ -3214,7 +3214,7 @@ agents:
     road_remove: "{road} 경로 빼기"
     road_edit: "{road} 경로 편집"
     road_use_now: "{road} 지금 사용"
-    bot_account_change: "{service} 봇 계정 바꾸기"
+    bot_account_change: "{service} 봇 계정 변경"
     bot_account_number: "{service} 계정 번호"
     bot_account_value: "{service} 비밀 값"
     node_checkout_node: 노드 체크아웃을 둘 노드
