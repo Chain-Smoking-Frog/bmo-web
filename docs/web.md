@@ -4930,7 +4930,7 @@ Four bounds keep it from growing forever.
 - **`POST /api/live-turn-ends`** takes a form of `file`, the recording so far, and answers `{ended, ms}`: whether
   the speaker is done, as the voice engine's `POST /turn-ends` judges it. It asks for a session alone.
 - **`POST /api/rooms/{chatId}/live-turn`** takes a form of `file`, one recording, `since`, when the talk began,
-  `language`, and `over` where it was said while the answer sounded, sends it to the receiver's `POST /rooms/{roomId}/live-turns` under the reader's account, and answers
+  `language`, and `over` where it was said while the agent was thinking or its answer sounded, sends it to the receiver's `POST /rooms/{roomId}/live-turns` under the reader's account, and answers
   lines of JSON (`shared/live-talk.ts`): what was heard, the answer's words as they come, each sentence's sound
   from the voice engine's `POST /speech-streams` as soon as the sentence stands, what each stage took, and how the
   turn ended. A turn handed on or failed with no word of its own says one fixed sentence, kept as its answer,
@@ -4948,9 +4948,10 @@ Four bounds keep it from growing forever.
   follows the chosen input sensitivity (「Settings」, the voice section).
 - **The agent's own sound** is taken out of the microphone by asking for echo cancellation of all the device plays,
   and while the answer sounds a voice has to be surer to break in.
-- **Speaking over an answer** holds its sound where it stands. A voice under half a second, or words the receiver
-  keeps as no turn, let it go on; other words stop it and its request and keep it as far as the sentences that had
-  begun to sound. The sound plays in a context apart from the microphone's, on the chosen output device where the browser can send it there (Chromium's kind alone). After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
+- **Speaking over the agent**, while it thinks or its answer sounds, breaks into nothing by itself: an answer
+  that sounds, or starts to under the voice, is held where it stands, and a pending one is left to come. A voice under half a second, words the receiver
+  keeps as no turn and words the agent passes over let it go on; words the agent answers, as that answer starts,
+  stop it and its request and keep it as far as the sentences that had begun to sound. The sound plays in a context apart from the microphone's, on the chosen output device where the browser can send it there (Chromium's kind alone). After a turn handed on, the talk thinks until the agent's answer stands in the room, then reads it.
 - **The input box's head** says whether it listens, thinks or speaks, turns the talk off, and shows what the last
   turn took to its first sound: silence, judging where the end was judged, hearing, first sentence, voice,
   playback and their total. A turn that sounded nothing and was handed on is timed to the first sound of its

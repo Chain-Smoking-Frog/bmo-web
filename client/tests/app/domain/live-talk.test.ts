@@ -228,7 +228,7 @@ describe("a live talk's turn", () => {
   });
 });
 
-// A voice over the sounding answer, said to its end.
+// A voice over the thinking or sounding agent, said to its end.
 async function over(t: ReturnType<typeof talk>, speechMs = 900) {
   t.started();
   t.spoke(600, speechMs);
@@ -266,6 +266,10 @@ describe("speaking over the agent", () => {
     expect(t.cuts).toEqual([]);
 
     await t.send(heard("20"));
+    expect(t.turns[0]!.signal.aborted).toBe(false);
+    expect(t.held()).toBe(true);
+
+    await t.send({ type: "words", text: "Second one." });
     expect(t.turns[0]!.signal.aborted).toBe(true);
     expect(t.cuts).toEqual([["10", "First one."]]);
     expect(t.held()).toBe(false);
@@ -328,51 +332,20 @@ describe("speaking over the agent", () => {
     expect(t.cuts).toEqual([]);
   });
 
-  test("words not heard before the next turn begins are let go once they are kept", async () => {
+  test("turning off lets go what was heard and not yet answered", async () => {
     const t = talk();
 
     await sounding(t);
     await over(t);
-    await t.send(ended("11"), t.turns[0]!.feed);
-    await t.send(null, t.turns[0]!.feed);
-    await t.drained();
-    t.started();
-    await t.send(heard("20"), t.turns[1]!.feed);
+    await t.send(heard("20"));
+    t.one.stop();
+    await settle();
 
     expect(t.turns[1]!.signal.aborted).toBe(true);
-    expect(t.cuts).toEqual([["20", ""]]);
-  });
-
-  test("before the words are kept lets them be kept, then removes their answer before the next turn goes", async () => {
-    const t = talk();
-
-    await t.one.start();
-    t.spoke();
-    await settle();
-    t.started();
-    t.spoke();
-    await settle();
-
-    expect(t.turns).toHaveLength(1);
-    expect(t.turns[0]!.signal.aborted).toBe(false);
-
-    await t.send(heard("10"), t.turns[0]!.feed);
-
-    expect(t.turns[0]!.signal.aborted).toBe(true);
-    expect(t.cuts).toEqual([["10", ""]]);
-    expect(t.turns).toHaveLength(2);
-  });
-
-  test("while thinking cuts nothing where no words were kept", async () => {
-    const t = talk();
-
-    await t.one.start();
-    t.spoke();
-    await settle();
-    t.started();
-    await t.send(heard(null));
-
-    expect(t.cuts).toEqual([]);
+    expect(t.cuts).toEqual([
+      ["20", ""],
+      ["10", "First one."]
+    ]);
   });
 
   test("turning off mid-answer cuts it and closes the microphone and the sound", async () => {
@@ -386,6 +359,128 @@ describe("speaking over the agent", () => {
     expect(t.turns[0]!.signal.aborted).toBe(true);
     expect(t.closed).toEqual(["ears", "player"]);
     expect(t.one.state).toBe("off");
+  });
+});
+
+// The first turn heard and its answer still to come.
+async function thinking(t: ReturnType<typeof talk>) {
+  await t.one.start();
+  t.spoke();
+  await settle();
+  await t.send(heard("10"));
+}
+
+describe("speaking while the agent thinks", () => {
+  test("leaves the pending answer to be played, held while the voice goes on", async () => {
+    const t = talk();
+
+    await thinking(t);
+    t.started();
+    expect(t.one.state).toBe("thinking");
+    expect(t.held()).toBe(false);
+
+    await t.send({ type: "sentence", index: 0, text: "First one." });
+    await t.send(sound(0));
+    expect(t.one.state).toBe("speaking");
+    expect(t.held()).toBe(true);
+    expect(t.turns[0]!.signal.aborted).toBe(false);
+    // The voice under way is asked no more than when it began.
+    expect(t.thresholds.at(-1)).toBe(false);
+
+    t.spoke(600, 300);
+    await settle();
+    expect(t.held()).toBe(false);
+    expect(t.thresholds.at(-1)).toBe(true);
+    expect(t.cuts).toEqual([]);
+  });
+
+  test("a newer turn that is answered breaks into the older one", async () => {
+    const t = talk();
+
+    await thinking(t);
+    await over(t);
+    expect(t.turns[1]!.over).toBe(true);
+
+    await t.send(heard("20"));
+    expect(t.turns[0]!.signal.aborted).toBe(false);
+
+    await t.send({ type: "words", text: "Second one." });
+    expect(t.turns[0]!.signal.aborted).toBe(true);
+    expect(t.cuts).toEqual([["10", ""]]);
+
+    await t.send({ type: "sentence", index: 0, text: "Second one." });
+    await t.send(sound(0));
+    expect(t.one.state).toBe("speaking");
+    expect(t.captions.at(-1)).toEqual({ person: "hello", agent: "Second one." });
+  });
+
+  test("a passed newer turn leaves the older answer standing", async () => {
+    const t = talk();
+
+    await thinking(t);
+    await over(t);
+    await t.send(heard("20"));
+    await t.send(ended(null));
+    await t.send(null);
+    expect(t.one.state).toBe("thinking");
+    expect(t.turns[0]!.signal.aborted).toBe(false);
+    expect(t.cuts).toEqual([]);
+
+    await t.send({ type: "sentence", index: 0, text: "First one." }, t.turns[0]!.feed);
+    await t.send(sound(0), t.turns[0]!.feed);
+    expect(t.one.state).toBe("speaking");
+  });
+
+  test("a newer turn still unanswered outlives the older one and a further voice", async () => {
+    const t = talk();
+
+    await thinking(t);
+    await over(t);
+    await t.send(heard("20"));
+    await t.send(ended(null), t.turns[0]!.feed);
+    await t.send(null, t.turns[0]!.feed);
+    expect(t.one.state).toBe("thinking");
+
+    t.started();
+    t.dropped();
+    expect(t.turns[1]!.signal.aborted).toBe(false);
+    expect(t.one.state).toBe("thinking");
+
+    await t.send(ended(null));
+    await t.send(null);
+    expect(t.one.state).toBe("listening");
+    expect(t.cuts).toEqual([]);
+  });
+
+  test("an answered turn lets go an earlier one heard and not yet answered", async () => {
+    const t = talk();
+
+    await thinking(t);
+    await over(t);
+    await t.send(heard("20"));
+    await over(t);
+    await t.send(heard("30"));
+    await t.send({ type: "words", text: "Third one." });
+
+    expect(t.turns.map((one) => one.signal.aborted)).toEqual([true, true, false]);
+    expect(t.cuts).toEqual([
+      ["20", ""],
+      ["10", ""]
+    ]);
+  });
+
+  test("the words of a newer turn wait for the older one's to be kept", async () => {
+    const t = talk();
+
+    await t.one.start();
+    t.spoke();
+    await settle();
+    await over(t);
+    expect(t.turns).toHaveLength(1);
+
+    await t.send(heard("10"), t.turns[0]!.feed);
+    expect(t.turns).toHaveLength(2);
+    expect(t.turns[0]!.signal.aborted).toBe(false);
   });
 });
 
@@ -488,7 +583,7 @@ describe("a turn handed to the agent's own round", () => {
     t.one.heard([asked, said("14", true, 2_006)]);
     await settle();
     expect(t.speeches).toHaveLength(0);
-    expect(t.one.state).toBe("listening");
+    expect(t.one.state).toBe("thinking");
   });
 
   test("is stopped by speaking over it, with nothing to cut", async () => {
@@ -501,6 +596,7 @@ describe("a turn handed to the agent's own round", () => {
     await t.send(sound(0), t.speeches[0]!.feed);
     await over(t);
     await t.send(heard("20"));
+    await t.send({ type: "words", text: "Second one." });
 
     expect(t.speeches[0]!.signal.aborted).toBe(true);
     expect(t.cuts).toEqual([]);
@@ -538,6 +634,7 @@ describe("a turn handed to the agent's own round", () => {
     t.spoke();
     await settle();
     await t.send(heard("20"));
+    await t.send({ type: "words", text: "Sure." });
     await t.send(ended("21"));
     await t.send(null);
     expect(t.speeches.map((one) => one.messageId)).toEqual(["14"]);
