@@ -16,7 +16,7 @@
           <UInputNumber v-model="waitDays" class="w-full" :min="1" />
         </UFormField>
         <UFormField :label="$t('room_federation.label.mode')" name="mode">
-          <USelect v-model="form.succession_mode" class="w-full" :items="modes" data-room-federation-mode />
+          <ChoiceSelect v-model="form.succession_mode" :items="modes" value-key="value" class="w-full" data-room-federation-mode />
         </UFormField>
         <template v-if="form.succession_mode === 'vote'">
           <USwitch v-model="form.vote_early_close" :label="$t('room_federation.label.early_close')" />

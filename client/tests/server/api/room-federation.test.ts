@@ -49,13 +49,12 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => ({ user: { name: "account-3", id: ACCOUNT }, sid: "bmo.sid=shared", administrator: false });
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const base = "../../../apps/web/server/api/rooms/[chatId]";
-const view = await routeOf<RoomFederation>(import(`${base}/federation.get`));
-const appoint = await routeOf<null>(import(`${base}/federation/admins/[user].put`));
-const dismiss = await routeOf<null>(import(`${base}/federation/admins/[user].delete`));
-const grant = await routeOf<null>(import(`${base}/federation/grants/[user].put`));
-const kick = await routeOf<null>(import(`${base}/federation/kicks.post`));
-const settings = await routeOf<null>(import(`${base}/federation/settings.put`));
+const view = await routeOf<RoomFederation>(import("../../../apps/web/server/api/rooms/[chatId]/federation.get"));
+const appoint = await routeOf<null>(import("../../../apps/web/server/api/rooms/[chatId]/federation/admins/[user].put"));
+const dismiss = await routeOf<null>(import("../../../apps/web/server/api/rooms/[chatId]/federation/admins/[user].delete"));
+const grant = await routeOf<null>(import("../../../apps/web/server/api/rooms/[chatId]/federation/grants/[user].put"));
+const kick = await routeOf<null>(import("../../../apps/web/server/api/rooms/[chatId]/federation/kicks.post"));
+const settings = await routeOf<null>(import("../../../apps/web/server/api/rooms/[chatId]/federation/settings.put"));
 
 const params = { chatId: String(ROOM), user: USER };
 const last = () => {

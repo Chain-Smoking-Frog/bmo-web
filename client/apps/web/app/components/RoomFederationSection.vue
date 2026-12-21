@@ -61,7 +61,7 @@
           {{ $t("room_federation.label.ballot", { voter: nameOf(String(voter)), candidate: nameOf(candidate) }) }}
         </span>
         <div v-if="standing.votes" class="flex min-w-0 items-center gap-2">
-          <USelect v-model="choice" class="min-w-0 flex-1" :items="candidates" :aria-label="$t('room_federation.label.candidate')" :placeholder="$t('room_federation.label.candidate')" data-room-federation-candidate />
+          <ChoiceSelect v-model="choice" class="min-w-0 flex-1" :items="candidates" value-key="value" :aria-label="$t('room_federation.label.candidate')" :placeholder="$t('room_federation.label.candidate')" data-room-federation-candidate />
           <UButton
             :label="$t('room_federation.action.vote')"
             :loading="busy === 'vote'"
