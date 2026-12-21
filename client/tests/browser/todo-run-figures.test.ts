@@ -33,6 +33,9 @@ const STARTED = Math.floor((NOW - 3_600) / 3_600) * 3_600 + 2 * 60 + 5;
 const ENDED = STARTED + 12 * 60 + 34;
 
 // The ended job's four phases, adding up to its time, so the time record under the figures draws its total and its bar.
+// What the last job worked and waited for agents, as its own groups of the line.
+const SPLIT = [wording("todo.label.step_time", { time: spanClock(wording, 600) }), wording("todo.label.step_waited", { time: spanClock(wording, 154) })];
+
 const SPANS: TodoSpan[] = [["wait", 30], ["ready", 60], ["agent run", 600], ["finish", 64]].map(([name, seconds]) => ({
   kind: "phase", name: String(name), seconds: Number(seconds), times: 1, tokens: null
 }));
@@ -59,7 +62,7 @@ function job(finishedAt: number | null, tools: number, outputTokens: number): Jo
 
 function runs(latest: JobLine): ItemRuns {
   return { attempts: 1, seconds: latest.finishedAt === null ? null : latest.finishedAt - latest.startedAt, ranOn: null, plan: [], latest, figures: null,
-    jobs: [{ job: latest.job, run: latest.run, agent: latest.agent, state: latest.finishedAt === null ? "running" : "ended", startedAt: latest.startedAt, finishedAt: latest.finishedAt, worked: null, waited: null }] };
+    jobs: [{ job: latest.job, run: latest.run, agent: latest.agent, state: latest.finishedAt === null ? "running" : "ended", startedAt: latest.startedAt, finishedAt: latest.finishedAt, worked: 600, waited: 154 }] };
 }
 
 let browser: Browser | null = null;
@@ -135,7 +138,7 @@ async function recordOf(figures: Locator): Promise<{ groups: { text: string; row
     const box = node.closest("[data-item-run-log]") as HTMLElement;
     const line = box.querySelector("[data-item-run-line]") as HTMLElement;
     const joined = node.querySelector(":scope > span") as HTMLElement;
-    const parts = [line.querySelector("dt"), line.querySelector("dd"), joined, node.querySelector("[data-job-started]"), node.querySelector("[data-job-ended]")].filter(
+    const parts = [line.querySelector("dt"), line.querySelector("dd"), joined, ...node.querySelectorAll<HTMLElement>("[data-job-split]"), node.querySelector("[data-job-started]"), node.querySelector("[data-job-ended]")].filter(
       (one): one is HTMLElement => one !== null
     );
     const middle = (one: HTMLElement): number => {
@@ -219,8 +222,8 @@ describe.skipIf(!origin || !touchReady())("the head's run record on one line", (
         // it — the total of the item's time over its phase bar — and nothing parted from what it joins.
         const record = await recordOf(figures);
 
-        expect(record.groups.map((one) => one.text)).toEqual([wording("todo.title.run_log"), "figures", await textOf(figures.locator("[data-job-started]")), await textOf(figures.locator("[data-job-ended]"))]);
-        expect(record.groups.map((one) => one.row)).toEqual(viewport.phone ? [0, 1, 2, 3] : [0, 0, 0, 0]);
+        expect(record.groups.map((one) => one.text)).toEqual([wording("todo.title.run_log"), "figures", ...SPLIT, await textOf(figures.locator("[data-job-started]")), await textOf(figures.locator("[data-job-ended]"))]);
+        expect(record.groups.map((one) => one.row)).toEqual(viewport.phone ? [0, 1, 2, 2, 3, 4] : [0, 0, 0, 0, 0, 0]);
         expect(record.under).toEqual([wording("todo.label.time_total", { time: spanClock(wording, 754) })]);
         expect(await figures.locator("xpath=ancestor::div[@data-item-run-line]/following-sibling::div").first().innerText()).toContain(wording("todo.title.time_phases"));
         expect([record.overflows, record.loneDots]).toEqual([false, 0]);
@@ -249,8 +252,8 @@ describe.skipIf(!origin || !touchReady())("the head's run record on one line", (
         // its start following at a desk width; no time is summed until a job ends.
         const record = await recordOf(figures);
 
-        expect(record.groups.map((one) => one.text)).toEqual([wording("todo.title.run_log"), wording("todo.status.running_attempt", { n: 1 }), "figures", await textOf(figures.locator("[data-job-started]"))]);
-        expect(record.groups.map((one) => one.row)).toEqual(viewport.phone ? [0, 0, 1, 2] : [0, 0, 0, 0]);
+        expect(record.groups.map((one) => one.text)).toEqual([wording("todo.title.run_log"), wording("todo.status.running_attempt", { n: 1 }), "figures", ...SPLIT, await textOf(figures.locator("[data-job-started]"))]);
+        expect(record.groups.map((one) => one.row)).toEqual(viewport.phone ? [0, 0, 1, 2, 2, 3] : [0, 0, 0, 0, 0, 0]);
         expect(record.under).toEqual([]);
         expect([record.overflows, record.loneDots]).toEqual([false, 0]);
 

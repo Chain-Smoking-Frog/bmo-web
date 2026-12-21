@@ -1779,6 +1779,7 @@ todo:
     state_working: 进行中
     step_rejections: "退回 {n} 次"
     step_time: "运行 {time}"
+    step_waited: "等待智能体 {time}"
     step_tokens: "新令牌 {tokens}"
     figures_total: 总计
     stop_failures: "失败 {n} 次"

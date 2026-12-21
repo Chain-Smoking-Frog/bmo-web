@@ -46,6 +46,8 @@ export interface Stage {
   model: string;
   // How long it ran, in seconds, counting a running stage to now; null for one not begun or one with no time.
   seconds: number | null;
+  // How long its job waited for an agent before taking it up, counting a wait going now; null where nothing says.
+  waited: number | null;
   // How many times its review sent it back; none for a stage no review examines.
   rejections: number;
   // What the stage's runs worked: its time, its tool calls and its tokens, summed over every job that carried the
@@ -74,6 +76,7 @@ export function planStages(t: Translate, steps: readonly PlanStep[], owner: stri
     owner,
     model: "",
     seconds: null,
+    waited: null,
     rejections: 0,
     figures: null,
     unrecorded: false,

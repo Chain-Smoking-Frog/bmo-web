@@ -42,11 +42,11 @@ const UIcon = defineComponent({
   }
 });
 
-const sub = (key: string, state: Stage["state"]): Stage => ({ key, state, stateLabel: `state-${state}`, title: `sub-${key}`, owner: "scout", model: "model-a", seconds: 5, rejections: 0, figures: null, unrecorded: false, runningFrom: null, subs: [] });
+const sub = (key: string, state: Stage["state"]): Stage => ({ key, state, stateLabel: `state-${state}`, title: `sub-${key}`, owner: "scout", model: "model-a", seconds: 5, waited: null, rejections: 0, figures: null, unrecorded: false, runningFrom: null, subs: [] });
 const STAGES: Stage[] = [
-  { key: "a", state: "done", stateLabel: "state-done", title: "stage-a", owner: "scout", model: "model-a", seconds: 75, rejections: 0, figures: null, unrecorded: false, runningFrom: null, subs: [sub("a1", "done"), sub("a2", "done")] },
-  { key: "b", state: "running", stateLabel: "state-running", title: "stage-b", owner: "builder", model: "model-b", seconds: 3, rejections: 2, figures: null, unrecorded: false, runningFrom: null, subs: [] },
-  { key: "c", state: "pending", stateLabel: "state-pending", title: "stage-c", owner: "builder", model: "", seconds: null, rejections: 0, figures: null, unrecorded: false, runningFrom: null, subs: [] }
+  { key: "a", state: "done", stateLabel: "state-done", title: "stage-a", owner: "scout", model: "model-a", seconds: 75, waited: null, rejections: 0, figures: null, unrecorded: false, runningFrom: null, subs: [sub("a1", "done"), sub("a2", "done")] },
+  { key: "b", state: "running", stateLabel: "state-running", title: "stage-b", owner: "builder", model: "model-b", seconds: 3, waited: null, rejections: 2, figures: null, unrecorded: false, runningFrom: null, subs: [] },
+  { key: "c", state: "pending", stateLabel: "state-pending", title: "stage-c", owner: "builder", model: "", seconds: null, waited: null, rejections: 0, figures: null, unrecorded: false, runningFrom: null, subs: [] }
 ];
 
 // The shared kinds' labels, as the key-reading translator writes each named figure.
@@ -154,9 +154,21 @@ describe("the stage stepper", () => {
     expect(shown.querySelector('[data-item="bare"] [data-stage-figures]')).toBeNull();
     // A reader who cannot see the line hears the figures beside the state and the title.
     expect(shown.querySelector('[data-item="full"] [data-stage]')?.getAttribute("aria-label")).toBe(
-      ["state-done", "stage-a", "todo.label.step_tokens · agents.label.job_tools", ...KINDS].join(" · ")
+      ["state-done", "stage-a", "todo.label.step_time", "todo.label.step_tokens · agents.label.job_tools", ...KINDS].join(" · ")
     );
     expect(shown.querySelector('[data-item="bare"] [data-stage]')?.getAttribute("aria-label")).toBe("state-pending · stage-c");
+  });
+
+  test("a stage its job waited for says the time worked and the wait apart, to the eye, the tooltip and the ear", async () => {
+    const shown = await render([{ ...STAGES[0]!, waited: 40, subs: [] }, { ...STAGES[1]!, seconds: null, waited: 40 }, { ...STAGES[2]!, waited: 0 }]);
+    const said = (key: string) => shown.querySelector(`[data-item="${key}"] [data-stage-waited]`);
+    const both = "todo.label.step_time · todo.label.step_waited";
+
+    expect(said("a")?.textContent).toBe(both);
+    expect(said("a")?.parentElement?.getAttribute("data-tooltip")).toBe(both);
+    expect(shown.querySelector('[data-item="a"] [data-stage]')?.getAttribute("aria-label")).toBe(`state-done · stage-a · ${both}`);
+    expect(said("b")?.textContent).toBe("todo.label.step_waited");
+    expect(said("c")).toBeNull();
   });
 
   test("no stage folds and none has a body", async () => {

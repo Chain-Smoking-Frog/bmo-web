@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
+import { spanClock } from "bmo-ui/app/domain/time";
 import { standsOnTop } from "./top-layer";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { withPlace } from "../support/item-place";
@@ -39,7 +40,7 @@ function item(): TodoItem {
 const RUNS: ItemRuns = {
   attempts: 2, seconds: 900, ranOn: null, plan: [], latest: null, figures: null,
   jobs: [
-    { job: NEWER, run: `job-${NEWER}`, agent: AGENT, state: "ended", startedAt: NOW - 1_800, finishedAt: NOW - 1_200, worked: null, waited: null },
+    { job: NEWER, run: `job-${NEWER}`, agent: AGENT, state: "ended", startedAt: NOW - 1_800, finishedAt: NOW - 1_200, worked: 420, waited: 180 },
     { job: OLDER, run: `job-${OLDER}`, agent: AGENT, state: "stopped", startedAt: NOW - 3_600, finishedAt: NOW - 3_300, worked: null, waited: null }
   ]
 };
@@ -55,7 +56,7 @@ const STAGES: JobStages = {
       seat: { key: "investigation", role: "scout", agent: AGENT, provider: "prov-a", model: "model-x", taken: true, part: null, partIndex: null, parts: null },
       state: "done",
       seconds: 120,
-      waited: null,
+      waited: 240,
       waiting: false,
       rejections: 0,
       report: { body: "fixture-report-one", actor: "tester", at: NOW - 1_600 }
@@ -226,6 +227,13 @@ describe.skipIf(!origin || !touchReady())("a finished item's jobs and steps", ()
         expect(said).toContain(`${AGENT} · model-x`);
         expect(said).toContain(`${AGENT} · model-y`);
         expect(said).toContain(wording("todo.label.step_rejections", { n: 1 }));
+
+        // The time worked and the wait for an agent stand apart on the stage and on its job's row, inside the box.
+        const split = [wording("todo.label.step_time", { time: spanClock(wording, 120) }), wording("todo.label.step_waited", { time: spanClock(wording, 240) })];
+
+        expect(await rows.nth(0).locator("[data-stage-waited]").innerText()).toBe(split.join(" · "));
+        expect(await record.locator("[data-item-job-split]").innerText()).toContain(wording("todo.label.step_waited", { time: spanClock(wording, 180) }));
+        expect(await record.evaluate((box) => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(0);
 
         const log = page.getByRole("dialog").filter({ hasText: "fixture-line-of" });
         const asked = () => [...new Set(logRequests.map((url) => new URL(url).searchParams.get("stage")))];

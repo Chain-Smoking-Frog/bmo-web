@@ -67,12 +67,15 @@
           >
             <UIcon :name="stateMark(one.state).icon" :class="['size-5 shrink-0', stateMark(one.state).tone]" :aria-label="stateWord(one.state)" />
             <!-- Where the row is too narrow for both, the time stands under the name rather than cutting it. -->
-            <span class="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-2">
-              <span class="min-w-0 truncate sm:flex-1">
-                <span class="text-highlighted tabular-nums">{{ one.run }}</span>
-                <span v-if="agentWords(one.agent) !== null" class="text-muted"> · {{ agentWords(one.agent) }}</span>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
+                <span class="min-w-0 truncate sm:flex-1">
+                  <span class="text-highlighted tabular-nums">{{ one.run }}</span>
+                  <span v-if="agentWords(one.agent) !== null" class="text-muted"> · {{ agentWords(one.agent) }}</span>
+                </span>
+                <span class="shrink-0 text-muted tabular-nums">{{ formatStamp(one.startedAt) }} · {{ tookText(one) }}</span>
               </span>
-              <span class="shrink-0 text-muted tabular-nums">{{ formatStamp(one.startedAt) }} · {{ tookText(one) }}</span>
+              <span v-if="splitText(one) !== ''" class="text-muted tabular-nums sm:text-end" data-item-job-split>{{ splitText(one) }}</span>
             </span>
           </UButton>
         </UTooltip>
@@ -87,6 +90,7 @@ import { useAdministrator } from "~/domain/access";
 import { readerAgentLabel } from "~/domain/agents";
 import { jobStageSteps, useJobStages } from "~/domain/job-stages";
 import { receivedWord } from "~/domain/received-word";
+import { timeSplit } from "~/domain/stage-figures";
 
 import type { ItemJob } from "#shared/types";
 
@@ -156,5 +160,9 @@ function tookText(one: ItemJob): string {
   if (one.finishedAt !== null) return spanClock(t, Math.max(0, one.finishedAt - one.startedAt));
 
   return one.state === "running" ? spanClock(t, Math.max(0, props.now - one.startedAt)) : stateWord(one.state);
+}
+
+function splitText(one: ItemJob): string {
+  return timeSplit(t, one.worked, one.waited).join(" · ");
 }
 </script>

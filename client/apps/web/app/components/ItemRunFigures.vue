@@ -25,6 +25,7 @@
         </span>
       </UTooltip>
     </span>
+    <span v-for="part in split" :key="part" data-job-split>{{ part }}</span>
     <span data-job-started>{{ shown.started }}</span>
     <span v-if="shown.ended !== null" data-job-ended>{{ shown.ended }}</span>
   </div>
@@ -32,6 +33,7 @@
        a line of the same height, so nothing moves when they land. -->
   <SkeletonStatus v-else-if="props.job === undefined" as="div" class="flex flex-wrap items-center gap-x-3 gap-y-1" :label="$t('common.status.loading')" data-item-job-waiting>
     <SkeletonLine width="w-56" />
+    <SkeletonLine width="w-56 sm:w-32" />
     <SkeletonLine width="w-40" />
     <SkeletonLine v-if="!props.running" width="w-40" />
   </SkeletonStatus>
@@ -43,16 +45,19 @@ import { formatStamp } from "bmo-ui/app/domain/time";
 import { CHIP_ICONS, CHIP_LABELS } from "~/domain/chips";
 import { jobLineView, writtenTokens } from "~/domain/job-line";
 import { usePolling } from "~/domain/polling";
+import { timeSplit } from "~/domain/stage-figures";
 import { uptimeClock } from "~/domain/status";
 import { tokenText } from "~/domain/usage";
 
-import type { JobLine } from "#shared/types";
+import type { ItemJob, JobLine } from "#shared/types";
 
 interface Props {
   // The item's last job as its runs read it; none where no job of it ran, and undefined before its runs are read.
   job: JobLine | null | undefined;
   // Whether the item runs now, which says which stamps the place is kept for before the job is read.
   running: boolean;
+  // What that job worked and waited for agents; none where its runs do not say.
+  times?: Pick<ItemJob, "worked" | "waited"> | null;
 }
 
 const props = defineProps<Props>();
@@ -64,6 +69,8 @@ const clock = ref(Math.floor(Date.now() / 1000));
 usePolling(() => {
   if (props.job?.finishedAt === null) clock.value = Math.floor(Date.now() / 1000);
 }, 1000);
+
+const split = computed(() => timeSplit(t, props.times?.worked ?? null, props.times?.waited ?? null));
 
 const shown = computed(() => {
   const job = props.job;

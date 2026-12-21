@@ -32,8 +32,8 @@ function titleOf(t: Translate, stage: JobStage): string {
 /**
  * The stages of one job as the stepper draws them, each owned by the agent its own send took and run on the model
  * it settled on. `sinceRead` is how many seconds the screen's clock has moved since the read answered: a stage
- * going now counts its seconds on from the reading to here, so its counter moves between reads as every running
- * figure does.
+ * going now, or a wait for an agent going now, counts its seconds on from the reading to here, so its counter
+ * moves between reads as every running figure does.
  */
 export function jobStageSteps(t: Translate, stages: readonly JobStage[], sinceRead: number): Stage[] {
   return stages.map((stage) => {
@@ -47,6 +47,7 @@ export function jobStageSteps(t: Translate, stages: readonly JobStage[], sinceRe
       owner: stage.seat?.agent ?? "",
       model: stage.seat?.model ?? "",
       seconds: stage.seconds === null ? null : stage.seconds + (stage.state === "running" ? Math.max(0, sinceRead) : 0),
+      waited: stage.waited === null ? null : stage.waited + (stage.waiting ? Math.max(0, sinceRead) : 0),
       rejections: stage.rejections,
       figures: null,
       unrecorded: false,

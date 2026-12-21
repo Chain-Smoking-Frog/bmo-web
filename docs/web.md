@@ -2454,7 +2454,10 @@ Four groups.
   the error colour; skipped, a struck circle in the dimmed colour. The title takes the width left and ends in an
   ellipsis. The owner is the co-worker role, or the worker for a plan's step; the model is the one the stage ran
   on. The time is how long the stage ran, in tabular figures: the running stage's counter grows every second, and
-  a stage not begun carries none. A plan's step carries no model, no time and no figures of its own where the plan
+  a stage not begun carries none. A stage its job waited for an agent before stands the two apart, **실행** and
+  **에이전트 대기**, in the same words its tooltip and a reader who cannot see it get, and a wait going now grows with
+  the screen's clock; the item's whole line, each job record row, the run record and the item's time total carry the
+  same split. A plan's step carries no model, no time and no figures of its own where the plan
   says none.
 - **A stage's line carries what its runs worked.** Under the owner and the model stand the tokens whole and the
   tool calls, `새 토큰 {tokens} · 툴 {n}회`, the new tokens as every figure of a run is read (「Usage in the title bar」), in tabular figures, and under them the tokens apart as the console's kinds

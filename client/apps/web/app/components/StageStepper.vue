@@ -36,9 +36,13 @@
           :aria-label="ariaLabel(stageOf(item))"
           @click="emit('open', stageOf(item).key)"
         >
-          <span class="flex w-full min-w-0 items-center gap-2">
-            <span class="min-w-0 flex-1 truncate font-medium text-highlighted" :class="{ 'text-muted': stageOf(item).state === 'skipped' }">{{ stageOf(item).title }}</span>
-            <span v-if="stageOf(item).seconds !== null" class="shrink-0 tabular-nums text-muted">{{ spanClock($t, stageOf(item).seconds!) }}</span>
+          <span class="flex w-full min-w-0 flex-wrap items-center gap-x-2">
+            <span class="min-w-0 flex-1 basis-32 truncate font-medium text-highlighted" :class="{ 'text-muted': stageOf(item).state === 'skipped' }">{{ stageOf(item).title }}</span>
+            <!-- A stage its job waited for says the time worked and the wait apart. -->
+            <UTooltip v-if="(stageOf(item).waited ?? 0) > 0" :text="timeText(stageOf(item))">
+              <span class="ms-auto min-w-0 text-end tabular-nums text-muted" data-stage-waited>{{ timeText(stageOf(item)) }}</span>
+            </UTooltip>
+            <span v-else-if="stageOf(item).seconds !== null" class="ms-auto shrink-0 tabular-nums text-muted">{{ spanClock($t, stageOf(item).seconds!) }}</span>
           </span>
           <!-- How many times its review sent it back (docs/web.md, the TODO modal's work order steps). -->
           <span v-if="stageOf(item).rejections > 0" class="flex flex-wrap items-center gap-1">
@@ -95,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { stageFiguresText, stageFiguresTip, stageTokenTally } from "~/domain/stage-figures";
+import { stageFiguresText, stageFiguresTip, stageTokenTally, timeSplit } from "~/domain/stage-figures";
 import { figureText, usageBar } from "~/domain/usage";
 import { stepLook } from "~/domain/stepper";
 import { spanClock } from "bmo-ui/app/domain/time";
@@ -146,6 +150,10 @@ function figuresText(stage: Stage): string {
   return stageFiguresText(t, stage);
 }
 
+function timeText(stage: Stage): string {
+  return timeSplit(t, stage.seconds, stage.waited).join(" · ");
+}
+
 function figuresTip(stage: Stage): string {
   return stageFiguresTip(t, stage);
 }
@@ -161,10 +169,10 @@ function tokenKinds(stage: Stage): string[] {
   return tally === null ? [] : (usageBar(t, tally)?.segments ?? []).map((one) => figureText(t, one.figure));
 }
 
-// The whole line said to a reader who cannot see it: the state, the title, and what the stage worked, the token
-// kinds with it.
+// The whole line said to a reader who cannot see it: the state, the title, the time worked and waited, and what
+// the stage worked, the token kinds with it.
 function ariaLabel(stage: Stage): string {
-  const said = [stage.stateLabel, stage.title, figuresText(stage), ...tokenKinds(stage)].filter((part) => part !== "");
+  const said = [stage.stateLabel, stage.title, timeText(stage), figuresText(stage), ...tokenKinds(stage)].filter((part) => part !== "");
 
   return said.join(" · ");
 }

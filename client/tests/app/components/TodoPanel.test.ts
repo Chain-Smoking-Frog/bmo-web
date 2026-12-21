@@ -725,7 +725,7 @@ describe("the result of an item", () => {
 
   test("the head's run log stands the item's last job as its runs read it, whether that job runs or has ended", () => {
     // Whether a job of the item goes on is the place's answer, the same one the row's word and tab are read off.
-    expect(detailTemplate).toContain('<ItemRunFigures :job="lastJob" :running="jobGoingOn(openedItem.place.state)" />');
+    expect(detailTemplate).toContain('<ItemRunFigures :job="lastJob" :running="jobGoingOn(openedItem.place.state)" :times="lastJobTimes" />');
   });
 
   test("opens on the row's first tab — its result where it carries one, its progress otherwise — its question's chip alone asking for another", () => {

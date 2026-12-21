@@ -65,6 +65,13 @@ describe("a job's own stages on the work view's stepper", () => {
     expect(one.seconds).toBe(127);
   });
 
+  test("a wait for an agent going now counts on from the reading, and one over stands still", () => {
+    const [going, over] = jobStageSteps(wording, [stage({ state: "running", seconds: null, waited: 30, waiting: true }), stage({ n: 2, waited: 30 })], 7);
+
+    expect([going!.seconds, going!.waited]).toEqual([null, 37]);
+    expect([over!.seconds, over!.waited]).toEqual([120, 30]);
+  });
+
   test("a stage that is the only part stands by its kind alone", () => {
     const one = jobStageSteps(wording, [stage({ seat: seat({ key: "implementation", part: "mend the parser", partIndex: 1, parts: 1 }) })], 0)[0]!;
 

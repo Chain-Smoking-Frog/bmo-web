@@ -1015,6 +1015,9 @@
   deployment and the waits between runs are none of it. A figure no run reported reads as —, and a stage not begun
   says nothing at all. Never 공수, 사용 시간 or 소모량 for the worked time, and never 호출 for the tool calls, which
   stays the mention's never-word.
+- the wait for an agent before a job takes a stage up, read apart from the worked time → 에이전트 대기 {time}, beside
+  실행 {time} on the stage, the job record's row and the item's time lines, and after the calls on the whole line;
+  a wait of nothing says nothing. Never 자리 대기, 좌석 대기 or 줄 서는 시간.
 - a job's review → 보고; its entries → 검수 시작, 보고, 질의, 답변, 반려, 바로잡기, 통과, 소유자 보고, 소유자 결정,
   수락; its checks → 약속 이행, 결정 근거. The note a review's move leaves in the job's log → badge 검토, its movers
   → 감독관, 소유자 and 검증자. Never 리젝, 거절, 컨펌, and never 수정 or 정정 for what the examiner wrote

@@ -1779,6 +1779,7 @@ todo:
     state_working: 進行中
     step_rejections: "差し戻し {n} 回"
     step_time: "実行 {time}"
+    step_waited: "エージェント待ち {time}"
     step_tokens: "新規トークン {tokens}"
     figures_total: 合計
     stop_failures: "失敗 {n} 回"

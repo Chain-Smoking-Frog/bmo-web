@@ -151,9 +151,9 @@
                   <dt class="shrink-0 text-muted">{{ $t("todo.title.run_log") }}</dt>
                   <dd v-if="jobRecordLine($t, ranItem ?? openedItem) !== null" class="min-w-0 text-muted">{{ jobRecordLine($t, ranItem ?? openedItem) }}</dd>
                 </dl>
-                <ItemRunFigures :job="lastJob" :running="jobGoingOn(openedItem.place.state)" />
+                <ItemRunFigures :job="lastJob" :running="jobGoingOn(openedItem.place.state)" :times="lastJobTimes" />
               </div>
-              <TodoTime :item="ranItem ?? openedItem" />
+              <TodoTime :item="ranItem ?? openedItem" :figures="itemRuns?.figures ?? null" />
             </div>
 
             <div class="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1">
@@ -1324,6 +1324,8 @@ const lastJob = computed<JobLine | null | undefined>(() => {
 
   return itemJobGoingOn.value || openedItem.value?.done === true ? undefined : null;
 });
+
+const lastJobTimes = computed(() => itemRuns.value?.jobs.find((one) => one.job === lastJob.value?.job) ?? null);
 
 // The item as its record reads it once its runs are read.
 const ranItem = computed<TodoItem | null>(() => {

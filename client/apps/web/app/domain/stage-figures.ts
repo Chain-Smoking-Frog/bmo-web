@@ -13,6 +13,18 @@ function spentTotal(spent: TokenSplit | null): number | null {
 
 const NOTHING = "—";
 
+function waitedText(t: Translate, waited: number | null): string | null {
+  return waited === null || waited <= 0 ? null : t("todo.label.step_waited", { time: spanClock(t, waited) });
+}
+
+// The time worked and the wait for an agent, each in words and a nought of either left out (docs/web.md, 「The
+// progress stepper」).
+export function timeSplit(t: Translate, worked: number | null, waited: number | null): string[] {
+  const ran = worked === null || worked <= 0 ? null : t("todo.label.step_time", { time: spanClock(t, worked) });
+
+  return [ran, waitedText(t, waited)].filter((part): part is string => part !== null);
+}
+
 // The tokens whole, or none where no run reported any.
 export function figuresTokensText(t: Translate, spent: TokenSplit | null): string {
   const tokens = spentTotal(spent);
@@ -64,12 +76,14 @@ export function stageFiguresTip(t: Translate, stage: Stage): string {
     .join(" · ");
 }
 
-// The item's figures whole over every run, as the line over its stages reads it: the worked time, the tokens whole
-// and the calls, a send going now counted to the panel's clock. Empty where the runs could not be read.
+// The item's figures whole over every run, as the line over its stages reads it: the worked time, the tokens whole,
+// the calls and the wait for an agent, a send going now counted to the panel's clock. Empty where the runs could not be read.
 export function itemFiguresLine(t: Translate, figures: ItemFigures | null | undefined, now: number): string {
   if (figures === null || figures === undefined) return "";
 
   const going = figures.running === null ? 0 : Math.max(0, now - figures.readAt);
 
-  return [t("todo.label.figures_total"), spanClock(t, figures.total.seconds + going), figuresTokensText(t, figures.total.spent), figuresToolsText(t, figures.total.tools)].join(" · ");
+  return [t("todo.label.figures_total"), spanClock(t, figures.total.seconds + going), figuresTokensText(t, figures.total.spent), figuresToolsText(t, figures.total.tools), waitedText(t, figures.waited)]
+    .filter((part): part is string => part !== null)
+    .join(" · ");
 }
