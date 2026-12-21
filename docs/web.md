@@ -3999,7 +3999,7 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
     stands and the browser tab is seen. Every signed-in reader may read it, and is answered the runs of the agents
     they may read alone: the administrator every run, anyone else the runs of agents filed under their own account. A
     job's run reads its source and its item's number, an ask its line, each with how long it has been at it, and an
-    agent carrying several runs stands the earliest with how many beside it. A run whose job waits reads as waiting.
+    agent carrying several runs stands the earliest with how many beside it. A run whose job waits reads as waiting, the wait's words wrapped within the cell and cut at three lines.
     A seat whose place is not `todo` or none serves a queue apart: no list of agents or roles here holds it, its
     run or its wait, and a role's cap and counts leave them out.
   - **A supervisor** takes no slot, so what it is doing is read from the receiver's live picture the console's stream

@@ -6,6 +6,7 @@ import { ASKED_RUN } from "../support/asked-run";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, Locator, Page } from "playwright-core";
+import type { JobWait } from "../../apps/web/shared/types";
 
 // The reader's own agents table on their own node's agents tab (docs/web.md, 「What each agent is doing now」 and
 // 「Settings」, the own-agents section), at a desk's width and a phone's: each agent's row says what it is doing now — a
@@ -61,6 +62,8 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents table", () =>
       const now = Math.floor(Date.now() / 1000);
       // The seeker seat the reader is given, named once its row stands; until then no run is let in on it.
       let seat: string | null = null;
+      // What the run's job waits for, none until the cell has been read at work.
+      let waiting: JobWait | null = null;
 
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
       // The reader's seeker seat at work on a run its asker named, opening the role's log where the run began.
@@ -71,7 +74,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents table", () =>
             runs:
               seat === null
                 ? []
-                : [{ role: ASKED_RUN.role, agent: seat, place: "scratch", path: "/srv/scratch", source: wording("live.label.slot_source_ask"), provider: null, model: null, since: ASKED_RUN.since, title: RUN_TITLE, itemId: null, job: null, waiting: null, log: ASKED_RUN.run, session: null, stop: null }],
+                : [{ role: ASKED_RUN.role, agent: seat, place: "scratch", path: "/srv/scratch", source: wording("live.label.slot_source_ask"), provider: null, model: null, since: ASKED_RUN.since, title: RUN_TITLE, itemId: null, job: null, waiting, log: ASKED_RUN.run, session: null, stop: null }],
             reservations: []
           }
         })
@@ -134,6 +137,24 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents table", () =>
         await dialog.getByText(ASKED_RUN.header).first().waitFor({ timeout: 15_000 });
         await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "detached", timeout: 15_000 });
+
+        // Waiting on a command as long as a script, the cell says it in three lines of its own width.
+        const command = "echo building the release archive ".repeat(60);
+        const since = Date.now() - 60_000;
+
+        waiting = { for: "command", since, resting: true, seat: null, checkout: null, service: null, question: null, parked: null, check: null, orderer: null, owes: null, waits: [{ id: "run-a", kind: "shell", description: null, command, since, lastWroteAt: null, passed: null, failed: null }] };
+        await page.reload({ waitUntil: "load" });
+
+        const wait = seeker.locator("[data-agent-wait]");
+
+        await wait.waitFor({ timeout: 30_000 });
+
+        const drawn = await wait.evaluate((one) => ({ lines: one.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(one).lineHeight), cut: one.scrollHeight > one.clientHeight, across: one.scrollWidth - one.clientWidth }));
+
+        expect(drawn.lines).toBeGreaterThan(2.5);
+        expect(drawn.lines).toBeLessThanOrEqual(3.1);
+        expect(drawn.cut).toBe(true);
+        expect(drawn.across).toBeLessThanOrEqual(1);
       } finally {
         await context.close();
       }
