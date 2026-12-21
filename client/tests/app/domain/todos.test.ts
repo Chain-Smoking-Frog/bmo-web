@@ -75,7 +75,9 @@ import {
   instructionParts,
   jobWaitDetail,
   jobStuckLine,
+  jobStuckPieces,
   jobWaitLine,
+  jobWaitPieces,
   waitingMoment,
   PLACE_CODES,
   placeFace,
@@ -808,6 +810,21 @@ describe("a job that makes no progress", () => {
     expect(
       jobStuckLine(wording, stuck({ jobLooping: { command: "bmo check", runs: 3, failed: null, since: BEGIN, changedAt: BEGIN } }), NOW)
     ).not.toContain(wording("todo.label.job_looping_failed", { failed: 0 }).replace("0", ""));
+  });
+
+  test("parts the command from the counts and times after it", () => {
+    const command = "for n in 1 2 3\ndo echo $n\ndone";
+    const row = stuck({ jobLooping: { command, runs: 6, failed: 2, since: BEGIN, changedAt: BEGIN } });
+
+    expect(jobStuckPieces(wording, row, NOW)).toEqual({
+      lead: `${wording("todo.label.job_looping", { runs: 6 })} · ${command}`,
+      tail: [
+        wording("todo.label.job_looping_failed", { failed: 2 }),
+        moment(BEGIN),
+        wording("todo.label.job_looping_changed", { time: waitingMoment(BEGIN) })
+      ].join(" · ")
+    });
+    expect(jobStuckPieces(wording, stuck({ jobStalled: { since: BEGIN } }), NOW)?.lead).toBe(wording("todo.label.job_stalled"));
   });
 
   test("is found by a search, in the very words the row shows", () => {
@@ -2282,6 +2299,17 @@ describe("what the job under way waits for", () => {
         wording("common.label.minutes", { m: 1 })
       ].join(" · ")
     );
+  });
+
+  test("keeps a long command whole in the piece that is cut, with the times in the piece that is not", () => {
+    const command = Array.from({ length: 50 }, (_, at) => `echo step-${at}`).join("\n");
+    const row = waitsFor({ for: "command", waits: [thing({ description: null, command })] });
+
+    expect(jobWaitPieces(wording, row, NOW + 120)).toEqual({
+      lead: `${wording("todo.label.job_wait_command")} · ${command}`,
+      tail: `${began} · ${wording("common.label.minutes", { m: 1 })}`
+    });
+    expect(jobWaitPieces(wording, item(5, { place: place(5, "working", { job: 91 }) }), NOW)).toBeNull();
   });
 
   test("a report before its supervisor says the review it waits for, who it stands before, and since when", () => {

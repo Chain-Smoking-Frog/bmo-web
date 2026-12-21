@@ -13,7 +13,7 @@
     <UBadge v-if="props.stopping" class="shrink-0" color="warning" variant="subtle" :label="$t('live.status.stopping')" />
   </span>
 
-  <span v-if="props.doing.waiting !== null" class="w-full [word-break:keep-all] break-words text-sm text-warning" data-agent-wait>{{ props.doing.waiting }}</span>
+  <span v-if="props.doing.waiting !== null" class="line-clamp-3 w-full [word-break:keep-all] break-words text-sm text-warning" data-agent-wait>{{ props.doing.waiting }}</span>
 </template>
 
 <script setup lang="ts">

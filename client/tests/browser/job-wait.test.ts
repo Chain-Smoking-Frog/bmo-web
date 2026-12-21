@@ -495,6 +495,79 @@ describe.skipIf(!origin || !touchReady())("every kind of waiting, on the rows of
   }
 });
 
+// A command as long as a whole script, which no line may cover the screen with.
+const SCRIPT = Array.from({ length: 50 }, (_, at) => `echo "building step ${at} of the release archive"`).join("\n");
+
+/** How tall an element is drawn against its line height, and whether it holds more than it shows. */
+function cutOf(one: Locator): Promise<{ lines: number; cut: boolean }> {
+  return one.evaluate((element) => ({
+    lines: element.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(element).lineHeight),
+    cut: element.scrollHeight > element.clientHeight
+  }));
+}
+
+describe.skipIf(!origin || !touchReady())("a command as long as a script", () => {
+  for (const size of [[1280, 900], [360, 780]] as const) {
+    test(`is cut at three lines, with the times shown and the whole of it on the opened item, ${size[0]}px wide`, async () => {
+      const waiting = stood({ for: "command", waits: [thing({ description: null, command: SCRIPT })] });
+      const { page, context } = await openPanel(() => waiting, size);
+
+      try {
+        const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
+        const line = waitLine(row);
+
+        await line.waitFor({ timeout: 10_000 });
+
+        const lead = await cutOf(line.locator("[data-item-job-wait-lead]"));
+
+        expect(lead.cut).toBe(true);
+        expect(lead.lines).toBeLessThanOrEqual(3.1);
+        const tail = line.locator("[data-item-job-wait-tail]");
+
+        expect(await tail.isVisible()).toBe(true);
+        expect(await tail.innerText()).toContain(wording("todo.label.job_wait_since", { time: "" }).trim());
+
+        if (shots !== "") {
+          await settled(page);
+          await shot(page, join(shots, `long-row-${size[0]}.png`), { width: size[0] });
+        }
+
+        await row.getByText(TITLE).first().click();
+
+        const parts = page.locator("[data-item-job-wait-parts]:visible").first();
+        const what = parts.locator("[data-item-job-wait-what]");
+        const press = parts.locator("[data-item-job-wait-expand]");
+
+        await press.waitFor({ timeout: 10_000 });
+        expect(await press.innerText()).toBe(wording("common.action.expand"));
+        expect(await press.getAttribute("aria-expanded")).toBe("false");
+        expect((await cutOf(what)).cut).toBe(true);
+        expect((await cutOf(what)).lines).toBeLessThanOrEqual(3.1);
+
+        if (shots !== "") {
+          await settled(page);
+          await shot(page, join(shots, `long-item-${size[0]}.png`), { width: size[0] });
+        }
+
+        await press.click();
+
+        const whole = await cutOf(what);
+
+        expect(whole.cut).toBe(false);
+        expect(whole.lines).toBeGreaterThan(10);
+        expect(await press.innerText()).toBe(wording("common.action.collapse"));
+        expect(await press.getAttribute("aria-expanded")).toBe("true");
+
+        await press.click();
+        expect((await cutOf(what)).lines).toBeLessThanOrEqual(3.1);
+        expect(await press.innerText()).toBe(wording("common.action.expand"));
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+  }
+});
+
 // A job that stands without progress, and one that keeps failing the same check over a checkout that did not change,
 // each on a line of its row in the warning tone with a mark of its own (docs/web.md, the TODO panel's section).
 describe.skipIf(!origin || !touchReady())("a job that makes no progress, on the rows of the queue", () => {

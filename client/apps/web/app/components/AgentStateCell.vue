@@ -44,7 +44,7 @@
       <template #content>
         <span class="flex min-w-0 flex-col gap-2 py-1 text-sm">
           <span v-for="(doing, at) in props.doings" :key="at" class="flex min-w-0 flex-col gap-1">
-            <span class="break-words font-medium text-highlighted">{{ runLabel(doing) }}</span>
+            <span class="line-clamp-3 break-words font-medium text-highlighted">{{ runLabel(doing) }}</span>
             <span v-for="(line, index) in [...(doing.note === null ? [] : [doing.note]), ...doing.detail]" :key="index" class="break-words text-toned">{{ line }}</span>
           </span>
         </span>

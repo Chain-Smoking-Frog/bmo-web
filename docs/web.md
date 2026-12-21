@@ -7888,7 +7888,8 @@ Four bounds keep it from growing forever.
     or the words the program launched its work with, and where the wait stands on more than one thing the line says how
     many. The moment is the one the agency says the wait began, in the reader's own date and clock, and the time
     is counted from it, in the shortest true figure: seconds under a minute, whole minutes after. The line wraps inside the row at its spaces alone, so a figure is never parted from its unit
-    and a word never cut in two; a token too long for the row still breaks where it must. A command is no wait until the agency says it is one: a short command is a step of the work
+    and a word never cut in two; a token too long for the row still breaks where it must. What stands before the start
+    time, a long command among it, is cut at three lines, and the start time and the time waited stand after it. A command is no wait until the agency says it is one: a short command is a step of the work
     going on, and the agency tells one only once the oldest of them has stood as long as its
     `policy/resting.toml` `command_wait_seconds` asks, so a job running a quick check keeps saying 진행 중 with no
     line under it. The words are `todo.label.job_wait_*`, made by the one shared reading `#shared/job-wait` that the
@@ -7896,14 +7897,15 @@ Four bounds keep it from growing forever.
     marked wait below, moves on the panel's clock with no reload, and is searched like every other word on the row. In
     the opened item the same wait stands under its state word and lists each thing it stands on (`data-item-job-wait-parts`)
     with how far that run says it has come (`<n>개 통과 · <m>개 실패`), when its log last grew (`마지막 기록 <시각> 전`), when it
-    began and how long it has stood. That the wait began and that it ended are each said by the agency's `job.changed`, which the
+    began and how long it has stood. Each thing's words are cut at three lines there too, and 확장 / 축소 under one that
+    is cut unfolds and folds it. That the wait began and that it ended are each said by the agency's `job.changed`, which the
     panel already reads the row again on, so no reload is asked of the reader.
   - **A running line says a job that makes no progress,** under the wait line, in the warning tone behind a warning
     glyph, so it is told from a plain wait by both and never by colour alone (`data-item-job-stuck`, the component
     `JobStuckLine`, the opened item holding the same line under its wait). Where the agency answers `jobLooping`, the
     sharper telling stands: 「같은 검사가 고친 것 없이 <n>번 실패 · <명령> · 마지막 실행 <m>개 실패 · <시각>부터 · 체크아웃 마지막 변경
     <시각>」, the failed count left out where the runner counts none. Else, where it answers `jobStalled`, 「진척 없음 · <시각>부터 ·
-    <경과>」. Neither mark stands on a job that moves, and an agency older than the telling answers neither. The words are
+    <경과>」. The command is cut at three lines, and what comes after it stands whole. Neither mark stands on a job that moves, and an agency older than the telling answers neither. The words are
     `todo.label.job_stalled`, `job_looping*` and `job_wait_since`; the line is searched like every other word on the row.
   - **A running line says what its job is waiting on,** where the job marked a long wait (the agency's `docs/agent-control.md`, 「A
     job's own mark on a long wait」): one line under the title, above the chips, behind an hourglass, 「기다리는 중: <무엇> · <대상> ·

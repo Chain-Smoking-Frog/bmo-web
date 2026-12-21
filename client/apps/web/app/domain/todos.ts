@@ -171,25 +171,41 @@ function stoodFor(t: Translate, since: number, now: number): string {
   return seconds < 60 ? t("common.label.seconds", { n: seconds }) : t("common.label.minutes", { m: Math.floor(seconds / 60) });
 }
 
+// A job's line in the two pieces a screen draws apart: what it says, which may be cut short, and the times after it,
+// which are never cut.
+export interface JobLinePieces {
+  lead: string;
+  tail: string;
+}
+
+function joinParts(parts: readonly (string | null)[]): string {
+  return parts.filter((part): part is string => part !== null && part !== "").join(" · ");
+}
+
+function joinPieces(pieces: JobLinePieces | null): string | null {
+  return pieces === null ? null : joinParts([pieces.lead, pieces.tail]);
+}
+
 // What the job under way waits for, as the agency answered the kind of it: the kind's own word, the one thing that
 // kind names beside it (the agent whose seat, the repository whose checkout, the card service, the words the program
 // launched its background work with), how many things it stands on where it stands on more than one, and how long it
 // has stood. Null where the job waits on nothing, which is the usual case: the row keeps saying its at-work word
 // with no line under it (docs/web.md, the TODO panel's section).
-export function jobWaitLine(t: Translate, item: TodoItem, now: number): string | null {
+export function jobWaitPieces(t: Translate, item: TodoItem, now: number): JobLinePieces | null {
   const wait = jobWaitWords(t, item.place.jobWaiting);
 
   if (wait === null) return null;
 
-  return [
-    wait.head,
-    wait.subject,
-    wait.parts > 1 ? t("todo.label.job_wait_parts", { n: wait.parts }) : null,
-    wait.since === null ? null : t("todo.label.job_wait_since", { time: waitingMoment(wait.since) }),
-    wait.since === null ? null : stoodFor(t, wait.since, now)
-  ]
-    .filter((part): part is string => part !== null && part !== "")
-    .join(" · ");
+  return {
+    lead: joinParts([wait.head, wait.subject, wait.parts > 1 ? t("todo.label.job_wait_parts", { n: wait.parts }) : null]),
+    tail: joinParts(
+      wait.since === null ? [] : [t("todo.label.job_wait_since", { time: waitingMoment(wait.since) }), stoodFor(t, wait.since, now)]
+    )
+  };
+}
+
+export function jobWaitLine(t: Translate, item: TodoItem, now: number): string | null {
+  return joinPieces(jobWaitPieces(t, item, now));
 }
 
 // The whole of that wait, thing by thing, for the item's own page, which has room for it: what each thing is beside
@@ -208,26 +224,32 @@ export function jobWaitDetail(t: Translate, item: TodoItem, now: number): JobWai
 // many runs failed that way, how many cases the last one failed, since when, and when a checkout last changed; else the
 // plain mark, since when it has stood and for how long. Null where neither mark stands, which is the usual case: a
 // working job says nothing beside its at-work word (docs/web.md, the TODO panel's section).
-export function jobStuckLine(t: Translate, item: TodoItem, now: number): string | null {
+export function jobStuckPieces(t: Translate, item: TodoItem, now: number): JobLinePieces | null {
   const looping = item.place.jobLooping;
 
   if (looping !== null && looping !== undefined) {
-    return [
-      t("todo.label.job_looping", { runs: looping.runs }),
-      looping.command,
-      looping.failed === null ? null : t("todo.label.job_looping_failed", { failed: looping.failed }),
-      t("todo.label.job_wait_since", { time: waitingMoment(looping.since) }),
-      t("todo.label.job_looping_changed", { time: waitingMoment(looping.changedAt) })
-    ]
-      .filter((part): part is string => part !== null && part !== "")
-      .join(" · ");
+    return {
+      lead: joinParts([t("todo.label.job_looping", { runs: looping.runs }), looping.command]),
+      tail: joinParts([
+        looping.failed === null ? null : t("todo.label.job_looping_failed", { failed: looping.failed }),
+        t("todo.label.job_wait_since", { time: waitingMoment(looping.since) }),
+        t("todo.label.job_looping_changed", { time: waitingMoment(looping.changedAt) })
+      ])
+    };
   }
 
   const stalled = item.place.jobStalled;
 
   if (stalled === null || stalled === undefined) return null;
 
-  return [t("todo.label.job_stalled"), t("todo.label.job_wait_since", { time: waitingMoment(stalled.since) }), stoodFor(t, stalled.since, now)].join(" · ");
+  return {
+    lead: t("todo.label.job_stalled"),
+    tail: joinParts([t("todo.label.job_wait_since", { time: waitingMoment(stalled.since) }), stoodFor(t, stalled.since, now)])
+  };
+}
+
+export function jobStuckLine(t: Translate, item: TodoItem, now: number): string | null {
+  return joinPieces(jobStuckPieces(t, item, now));
 }
 
 // A moment an item was set to wait for, in the reader's own date and clock to the minute: the seconds of it say
