@@ -139,6 +139,7 @@ describe("the usage view", () => {
         accounts: [{ id: "a", name: "Account A", provider: "claude-code", label: "Claude Code", session: null, week: null, balance: null }]
       }
     });
+    expect(view?.platform?.accounts.map((one) => one.id)).toEqual(["a"]);
   });
 
   // The panel's first slot is the administrator's own login, so a balance provider is no slot of the panel's and

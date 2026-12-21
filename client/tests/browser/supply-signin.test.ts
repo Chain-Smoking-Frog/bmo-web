@@ -11,7 +11,7 @@ import type { Browser, Locator, Page, Route } from "playwright-core";
 // answered gives the login within the reader's own account, and a refusal of the code is said in the box in its own
 // sentence; a login of theirs is signed in again by its id,
 // and a refusal of that start said in its own sentence. The platform's Claude accounts group on the supply tab lists the
-// accounts no person owns alone and offers no add.
+// accounts no person owns alone, offers no add and signs one of them in again by its id.
 // Read at a desk's width and a phone's, each press
 // landing on the control it names and nothing running off the side. The relay's own sentences are its server test's;
 // here the page's calls are answered as the relay answers them.
@@ -166,6 +166,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude sign-in", () =>
 
       try {
         const page = await context.newPage();
+        const started: unknown[] = [];
         const row = { enabled: true, credentialKind: "directory", login: "standing", loginEndsAt: null, chosen: false, restUntil: null };
 
         await page.route(/\/api\/fallback$/, (route) =>
@@ -177,12 +178,54 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude sign-in", () =>
             ]
           })
         );
+        await page.route(/\/api\/claude-logins$/, (route) => {
+          started.push(route.request().postDataJSON());
+
+          return json(route, { login: LOGIN, url: "https://example.invalid/authorize", name: "claude-01" }, 201);
+        });
+        await page.route(new RegExp(`/api/claude-logins/${LOGIN}$`), (route) => route.fulfill({ status: 204 }));
         await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
         await page.locator('[data-account="acct-a"]').waitFor({ timeout: 30_000 });
 
         expect(await page.locator('[data-account="acct-u"]').count()).toBe(0);
         expect(await page.locator("[data-account-add]").count()).toBe(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+        const menu = page.getByRole("button", { name: wording("common.aria.menu_of", { name: numbered("01") }), exact: true });
+        const openMenu = async (item: string) => {
+          await press(page, menu, phone);
+
+          const entry = page.getByRole("menuitem", { name: item, exact: true });
+
+          await entry.waitFor({ timeout: 10_000 });
+          await press(page, entry, phone);
+        };
+
+        // An edit box closed untouched does not ask; closed changed it asks, and Back on the question keeps it open.
+        await openMenu(wording("common.action.edit"));
+
+        const edit = page.locator("#account-form");
+
+        await edit.waitFor({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await edit.waitFor({ state: "detached", timeout: 10_000 });
+
+        await openMenu(wording("common.action.edit"));
+        await edit.getByRole("textbox", { name: wording("common.label.name"), exact: true }).fill("renamed");
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => document.querySelectorAll('[role="dialog"], [role="alertdialog"]').length === 2, undefined, { timeout: 10_000 });
+        await page.goBack();
+        await page.waitForFunction(() => document.querySelectorAll('[role="dialog"], [role="alertdialog"]').length === 1, undefined, { timeout: 10_000 });
+        expect(await edit.getByRole("textbox", { name: wording("common.label.name"), exact: true }).inputValue()).toBe("renamed");
+        await page.reload({ waitUntil: "load" });
+        await menu.waitFor({ timeout: 30_000 });
+
+        await openMenu(wording("agents.action.sign_in_again"));
+
+        const dialog = page.getByRole("dialog").filter({ hasText: wording("agents.title.sign_in", { name: numbered("01") }) });
+
+        await dialog.waitFor({ timeout: 10_000 });
+        expect(started).toEqual([{ account: "acct-a" }]);
       } finally {
         await context.close();
       }

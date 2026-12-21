@@ -263,14 +263,14 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
       }
     }, 120_000);
 
-    test(`numbers the platform's own logins and another account's on one list with no number twice, at ${width}px`, async () => {
+    test(`numbers the platform's own logins alone on its list, with no number twice, at ${width}px`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
 
       try {
         const page = await context.newPage();
 
         // The platform's own three and one person's one, with the platform's second switched off: it is counted all
-        // the same, the platform's stand together, and the person's one takes the number after them.
+        // the same, and the person's one stands on no row and takes no number.
         await page.route(/\/api\/fallback$/, (route) =>
           json(route, {
             active: { provider: "claude-code", account: null, accountName: "", accounts: 4, session: null, week: null },
@@ -284,13 +284,14 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
         );
         await open(page, "/organization?company=platform&tab=supply-credentials#accounts");
 
-        for (const [id, number] of [["acct-a", "01"], ["acct-c", "02"], ["acct-d", "03"], ["acct-b", "04"]] as const) {
+        for (const [id, number] of [["acct-a", "01"], ["acct-c", "02"], ["acct-d", "03"]] as const) {
           const row = page.locator(`[data-account="${id}"]`);
 
           await row.waitFor({ timeout: 30_000 });
           expect(await row.innerText()).toContain(numbered(number));
         }
 
+        expect(await page.locator('[data-account="acct-b"]').count()).toBe(0);
         await fitsTheScreen(page);
       } finally {
         await context.close();

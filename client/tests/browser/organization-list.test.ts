@@ -13,7 +13,7 @@ import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-c
 // button at the start of the tab row carrying the node's name; moving between tabs keeps the node; and a member is
 // listed the companies where they head a unit or hold a part of the supply, with the units they head under them. The
 // personal-supply rule is chosen and read back; the providers tab says
-// whose a gateway road and a Claude account are; the platform's ledger and audit stand last, one at a time by their
+// whose a gateway road is, and the platform's supply lists no person's Claude account; the platform's ledger and audit stand last, one at a time by their
 // switch, and read their next page as its end comes into view, a failed page read again from its retry; and the
 // reader's own supply tab stands the sources their runs go out on, in order, and the ones a layer closed with the
 // reason. Each is read at a desk's width and a phone's.
@@ -473,12 +473,12 @@ describe.skipIf(!origin || !touchReady())("the policy tab's monthly credit allow
 
 describe.skipIf(!origin || !touchReady())("the providers tab", () => {
   for (const [width, height] of WIDTHS) {
-    test(`says whose a gateway road one person owns and whose each Claude account is, and nothing for a road of the platform's, at ${width}px`, async () => {
+    test(`says whose a gateway road one person owns, nothing for a road of the platform's, and lists no Claude account of a person's, at ${width}px`, async () => {
       const context = await contextFor(ADMINISTRATOR.name, width, height);
 
       try {
         const page = await context.newPage();
-        // The person the stand-in's DeepSeek road and second Claude account belong to, by the name their account goes by.
+        // The person the stand-in's DeepSeek road and fifth Claude account belong to, by the name their account goes by.
         const users = await administer<{ name: string; fullName: string }[]>("/api/users", "GET");
         const owner = users.find((one) => one.name === "person-tabs-subject")!;
         const personal = wording("supply.label.owner_personal", { name: owner.fullName.trim() === "" ? owner.name : owner.fullName });
@@ -494,16 +494,13 @@ describe.skipIf(!origin || !touchReady())("the providers tab", () => {
         expect(await road("registered").locator("[data-provider-owner]").count()).toBe(0);
         expect(await road("claude-code").locator("[data-provider-owner]").count()).toBe(0);
 
-        // The Claude accounts stand on the platform's supply page: the person's says so by their name, one no one owns
-        // as no one's.
+        // The platform's supply page lists the accounts no one owns, saying so, and none of a person's.
         await open(page, "/organization?company=platform&tab=supply-credentials");
 
         const account = (id: string) => page.locator(`[data-account="${id}"] [data-account-owner]`);
 
-        // The people's names are read beside the accounts, so the line says the person once both are in.
-        await page.waitForFunction((words) => document.querySelector('[data-account="acct-b"] [data-account-owner]')?.textContent?.trim() === words, personal, { timeout: 20_000 });
-        expect(await account("acct-a").innerText()).toBe(wording("supply.label.owner_none"));
-        expect(await account("acct-c").innerText()).toBe(wording("supply.label.owner_none"));
+        for (const id of ["acct-a", "acct-b", "acct-c"]) expect(await account(id).innerText()).toBe(wording("supply.label.owner_none"));
+        expect(await page.locator('[data-account="acct-e"]').count()).toBe(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       } finally {
         await context.close();

@@ -1,6 +1,6 @@
 <template>
   <!-- The Claude accounts the agency holds, its subscription logins and its API keys (docs/web.md, 「System and
-       organisation」, the providers tab). They are registered here and walked nowhere: each road of an agent or a
+       organisation」, the providers tab). They are walked nowhere: each road of an agent or a
        supervisor names the account it goes out on, so the list holds no order. What a row says of a credential is the
        path it is reached by, or the name an API key is saved under — no cell and no box here has a token or a key to
        show, because none is ever sent to this screen. The list stands as a group under its

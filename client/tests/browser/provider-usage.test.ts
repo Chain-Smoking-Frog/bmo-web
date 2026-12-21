@@ -217,7 +217,7 @@ describe.skipIf(!origin || !touchReady())("a provider's key and workspace on the
       const view = (name: string, keyFile: string, takesWorkspace: boolean) => ({
         name, label: name === "anthropic" ? "Anthropic API" : "Engine X", enabled: true, registered: false, lines: ["worker"],
         reason: kept.has(keyFile) ? null : "no key", reasonEnglish: null,
-        foldRatioDefault: 0.5, keyFile, takesWorkspace, workspace: takesWorkspace ? workspace : null, ownersEngine: false, takesAdvisor: true, advisorWords: []
+        foldRatioDefault: 0.5, keyFile, takesWorkspace, workspace: takesWorkspace ? workspace : null, peakHours: [], ownersEngine: false, takesAdvisor: true, advisorWords: []
       });
       const anthropic = () => view("anthropic", "anthropic-api-key", true);
 

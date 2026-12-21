@@ -874,7 +874,7 @@ const activity = { account: 0 };
 // The Claude accounts the agency holds, with what each has left (docs/web.md, 「System and organisation」, the providers tab):
 // two accounts on, one with a weekly window nearly spent and one with both windows, a third off, and a fourth whose CLI
 // was never signed in on the agency's machine; the provider list
-// beside them keeps a road with a balance and a request allowance. The second account belongs to the activity person,
+// beside them keeps a road with a balance and a request allowance. A fifth belongs to the activity person,
 // the rest to the platform.
 function usageFallback(): Record<string, unknown> {
   const now = Math.floor(LINE_AT / 1000);
@@ -888,9 +888,10 @@ function usageFallback(): Record<string, unknown> {
     routes: [{ name: "claude-code", label: "Claude Code" }],
     accounts: [
       account("acct-a", "claude-01", 1, { restUntil: now + 2 * 86_400 }),
-      account("acct-b", "claude-02", 2, { userId: activity.account }),
+      account("acct-b", "claude-02", 2),
       account("acct-c", "claude-03", 3, { enabled: false }),
-      account("acct-d", "claude-04", 4, { login: "none" })
+      account("acct-d", "claude-04", 4, { login: "none" }),
+      account("acct-e", "claude-05", 5, { userId: activity.account })
     ]
   };
 }
