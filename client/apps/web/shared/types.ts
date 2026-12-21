@@ -2099,6 +2099,12 @@ export interface PlatformUsage {
   accounts: AccountUsage[];
 }
 
+// One person's own logins, each with what it has left, by the person's user id.
+export interface PersonUsage {
+  user: string;
+  accounts: AccountUsage[];
+}
+
 // What the reader's own usage is: the logins the relations answer them owner of and nothing of anyone else's, an
 // administrator's adding the platform's roads that keep a balance, with the platform's supply apart for the
 // administrator's platform screens.
@@ -2114,6 +2120,8 @@ export interface UsageView {
   contexts: AgentContext[];
   // The platform's supply, for an administrator alone; null for anyone else.
   platform: PlatformUsage | null;
+  // Each person's own logins, for an administrator's list of people; none for anyone else.
+  people: PersonUsage[];
 }
 
 export interface RoleView {

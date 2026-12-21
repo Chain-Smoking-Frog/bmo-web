@@ -946,7 +946,8 @@ function usageAccounts(person: string | null = null): Record<string, unknown> {
     items: [
       { id: "acct-a", provider: "claude-code", session: null, week: window("seven_day", 0.97, 2 * 86_400 + 3_600) },
       { id: "acct-b", provider: "claude-code", session: window("five_hour", 0.25, 2 * 3_600), week: window("seven_day", 0.16, 6 * 86_400) },
-      { id: "acct-c", provider: "claude-code", session: null, week: window("seven_day", 0.5, 86_400) }
+      { id: "acct-c", provider: "claude-code", session: null, week: window("seven_day", 0.5, 86_400) },
+      { id: "acct-e", provider: "claude-code", userId: activity.account, session: window("five_hour", 0.7, 3_600), week: window("seven_day", 0.45, 4 * 86_400) }
     ],
     more: false
   };

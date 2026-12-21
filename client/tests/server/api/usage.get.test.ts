@@ -140,6 +140,7 @@ describe("the usage view", () => {
       }
     });
     expect(view?.platform?.accounts.map((one) => one.id)).toEqual(["a"]);
+    expect(view?.people.map((person) => [person.user, person.accounts.map((one) => one.id)])).toEqual([["7", ["personal"]]]);
   });
 
   // The panel's first slot is the administrator's own login, so a balance provider is no slot of the panel's and
@@ -200,7 +201,8 @@ describe("the usage view", () => {
       accounts: [],
       agents: [],
       contexts: [],
-      platform: { active: null, roads: [], accounts: [] }
+      platform: { active: null, roads: [], accounts: [] },
+      people: []
     });
   });
 
@@ -225,7 +227,7 @@ describe("the usage view", () => {
       usage: []
     });
     // No worker's spend, no road of the platform's, and the slot is the first of the logins the agency answered them.
-    expect([view?.agents, view?.roads, view?.platform]).toEqual([[], [], null]);
+    expect([view?.agents, view?.roads, view?.platform, view?.people]).toEqual([[], [], null, []]);
     // Beside its own reads, the provider list is read for the labels the providers stand under, which are nobody's own.
     expect(agency.asked.filter((call) => !call.path.startsWith("/providers")).every((call) => owned(call.path))).toBe(true);
     expect(view?.active?.account ?? null).toBe(view?.accounts[0]?.id ?? null);

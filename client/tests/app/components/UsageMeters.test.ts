@@ -207,7 +207,8 @@ let panelView: UsageView = {
   accounts: [],
   agents: [],
   contexts: [],
-  platform: null
+  platform: null,
+  people: []
 };
 
 const translate = (key: string, named?: Record<string, unknown>): string => (named === undefined ? key : `${key}${JSON.stringify(named)}`);
@@ -268,7 +269,8 @@ describe("a provider that keeps a balance on its own road", () => {
       accounts: [],
       agents: [],
       contexts: [],
-      platform: null
+      platform: null,
+      people: []
     });
     const text = shown.textContent ?? "";
 

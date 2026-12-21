@@ -1970,6 +1970,7 @@ roster:
     state: Status
     machine: Machine
     last_sign_in: Last sign-in
+    remaining_usage: Remaining usage
     made_at: Created
     administrator: Administrator
     head_of: Heads

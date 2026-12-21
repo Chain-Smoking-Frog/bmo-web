@@ -524,3 +524,60 @@ describe.skipIf(!origin || !touchReady())("one person's machines tab", () => {
     }, 120_000);
   }
 });
+
+// The administrator's list says what each person's own logins have left (docs/web.md, 「System and organisation」, the
+// people tab): the subject's one login is the agency stand-in's fifth Claude account. A unit's head has no such column.
+describe.skipIf(!origin || !touchReady())("the people list's remaining usage", () => {
+  const share = (label: "usage.label.window_session" | "usage.label.window_weekly", percent: number) => `${wording(label)} ${percent}%`;
+
+  async function listed(account: string): Promise<{ page: Page; context: BrowserContext }> {
+    const context = await contextFor(account, 1280, 900);
+    const page = await context.newPage();
+
+    await page.goto(`${origin}/organization?tab=people&company=${company}&q=person-tabs-`, { waitUntil: "load" });
+    await page.locator(`[data-roster-row="${subject}"]`).waitFor({ timeout: 30_000 });
+
+    return { page, context };
+  }
+
+  test("stands on the administrator's rows, each login's figures in the tooltip", async () => {
+    const { page, context } = await listed(ADMINISTRATOR.name);
+
+    try {
+      const row = page.locator(`[data-roster-table] tr:has([data-roster-row="${subject}"])`);
+      const cell = row.locator("[data-roster-usage]");
+      const words = `${share("usage.label.window_session", 30)} · ${share("usage.label.window_weekly", 55)}`;
+
+      await cell.getByText(share("usage.label.window_session", 30)).waitFor({ timeout: 20_000 });
+      expect((await cell.innerText()).replace(/\s+/g, " ").trim()).toBe(words);
+      expect(await page.getByRole("columnheader", { name: wording("roster.label.remaining_usage") }).count()).toBe(1);
+
+      // The figures keep the row at the height of one that states none.
+      const other = page.locator(`[data-roster-table] tr:has([data-roster-row="${head}"])`);
+
+      expect(await other.locator("[data-roster-usage]").innerText()).toBe("—");
+      // Less than a second line's height apart: the hairlines round a row by half a pixel.
+      expect(Math.abs((await row.boundingBox())!.height - (await other.boundingBox())!.height)).toBeLessThan(2);
+
+      await cell.getByText(share("usage.label.window_session", 30)).hover();
+
+      const tip = page.locator("[data-roster-usage-login]").first();
+
+      await tip.waitFor({ timeout: 10_000 });
+      expect((await tip.innerText()).replace(/\s+/g, " ").trim()).toBe(`${wording("supply.label.login_numbered", { number: "01" })} ${words}`);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
+  test("is no column of a company head's list", async () => {
+    const { page, context } = await listed(HEAD.name);
+
+    try {
+      expect(await page.getByRole("columnheader", { name: wording("roster.label.remaining_usage") }).count()).toBe(0);
+      expect(await page.locator("[data-roster-usage]").count()).toBe(0);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+});

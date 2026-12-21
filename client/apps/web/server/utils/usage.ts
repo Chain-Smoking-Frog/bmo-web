@@ -2,7 +2,7 @@ import { loginNumbers } from "#shared/claude-logins";
 
 import type { components } from "@agency/client/schema";
 import type { LoginRow } from "#shared/claude-logins";
-import type { AccountUsage, ActiveUsage, AgentContext, AgentTokenUsage, HeadlineWindow, PlatformUsage, RoadUsage, UsageBalance, UsageSource, UsageSourceMeter, UsageView } from "#shared/types";
+import type { AccountUsage, ActiveUsage, AgentContext, AgentTokenUsage, HeadlineWindow, PersonUsage, PlatformUsage, RoadUsage, UsageBalance, UsageSource, UsageSourceMeter, UsageView } from "#shared/types";
 
 type Schemas = components["schemas"];
 
@@ -320,8 +320,34 @@ export function personUsageView(fallback: unknown, accounts: readonly Schemas["A
     accounts: own,
     agents: [],
     contexts: [],
-    platform: null
+    platform: null,
+    people: []
   };
+}
+
+// The person an account belongs to, by their user id; null for the platform's own, which no person owns.
+function ownerOf(account: { userId?: unknown }): string | null {
+  return account.userId === null || account.userId === undefined ? null : String(account.userId);
+}
+
+/**
+ * Each person's own accounts, one entry a person. Their names and numbers are read off their own rows of the fallback
+ * answer alone, so a login is numbered as its owner reads it.
+ */
+export function peopleUsages(
+  fallback: unknown,
+  accounts: readonly Schemas["Account"][],
+  labels: ReadonlyMap<string, string>,
+  providersOff: ReadonlySet<string> = new Set()
+): PersonUsage[] {
+  const answer = held(fallback);
+  const rows = (Array.isArray(answer?.accounts) ? answer.accounts : []) as readonly { userId?: unknown }[];
+  const owned = Map.groupBy(accounts.filter((account) => ownerOf(account) !== null), (account) => ownerOf(account)!);
+
+  return [...owned].map(([user, theirs]) => ({
+    user,
+    accounts: accountUsages({ ...answer, accounts: rows.filter((row) => ownerOf(row) === user) }, theirs, labels, providersOff)
+  }));
 }
 
 /** The platform's supply out of the platform's answers, the provider the chat agent runs on and the providers switched
@@ -340,7 +366,7 @@ export function platformUsage(
     active,
     roads: roadUsages(providers, active),
     // An account no person owns is the platform's own; each person's logins are theirs.
-    accounts: accountUsages(fallback, accounts.filter((account) => (account.userId ?? null) === null), labels, providersOff)
+    accounts: accountUsages(fallback, accounts.filter((account) => ownerOf(account) === null), labels, providersOff)
   };
 }
 

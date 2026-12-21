@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { accountUsages, activeUsage, headlineOf, personUsageView, platformUsage, providerLabels, roadUsages, workerContexts, workerUsages } from "../../../apps/web/server/utils/usage";
+import { accountUsages, activeUsage, headlineOf, personUsageView, peopleUsages, platformUsage, providerLabels, roadUsages, workerContexts, workerUsages } from "../../../apps/web/server/utils/usage";
 
 // An entry of the agency's account list, as the mapping takes it.
 type Account = Parameters<typeof accountUsages>[1][number];
@@ -118,7 +118,7 @@ describe("a person's own usage", () => {
   });
 
   test("names no slot where the person holds no login", () => {
-    expect(personUsageView({ active: null, accounts: [] }, [], labels)).toEqual({ active: null, roads: [], accounts: [], agents: [], contexts: [], platform: null });
+    expect(personUsageView({ active: null, accounts: [] }, [], labels)).toEqual({ active: null, roads: [], accounts: [], agents: [], contexts: [], platform: null, people: [] });
   });
 });
 
@@ -264,6 +264,19 @@ describe("a provider's own road", () => {
 
   test("that keeps a balance but answers no label is refused, naming the provider", () => {
     expect(() => roadUsages([road({ label: "" })], null)).toThrow("answered no `label` for provider provider-y");
+  });
+});
+
+describe("each person's own logins", () => {
+  test("stand a person at a time, numbered within their own, and none of the platform's", () => {
+    const rows = [["shared", "claude-01", null], ["a1", "claude-02", 7], ["b1", "claude-03", 9], ["a2", "claude-04", 7]] as const;
+    const fallback = { answering: false, accounts: rows.map(([id, name, userId]) => ({ id, name, userId })) };
+    const people = peopleUsages(fallback, rows.map(([id, , userId]) => ({ ...account(id), userId })), labels);
+
+    expect(people.map((person) => [person.user, person.accounts.map((one) => [one.id, one.loginNumber])])).toEqual([
+      ["7", [["a1", 1], ["a2", 2]]],
+      ["9", [["b1", 1]]]
+    ]);
   });
 });
 

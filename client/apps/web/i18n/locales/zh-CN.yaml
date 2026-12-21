@@ -1974,6 +1974,7 @@ roster:
     state: 状态
     machine: 设备
     last_sign_in: 最近登录
+    remaining_usage: 剩余用量
     made_at: 创建日期
     administrator: 管理员
     head_of: 担任负责人的组织

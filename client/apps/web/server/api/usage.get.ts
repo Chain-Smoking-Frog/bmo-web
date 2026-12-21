@@ -1,5 +1,5 @@
 import { signedInUser } from "../utils/accounts";
-import { personUsageView, platformUsage, providerLabels, roadUsages, workerContexts, workerUsages } from "../utils/usage";
+import { peopleUsages, personUsageView, platformUsage, providerLabels, roadUsages, workerContexts, workerUsages } from "../utils/usage";
 import { standsOnItsOwnRoad } from "#shared/axes";
 
 import type { UsageView } from "#shared/types";
@@ -8,7 +8,7 @@ import type { UsageView } from "#shared/types";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 // What the reader's own logins have left, and for an administrator the workers spent, the providers' roads that keep a
-// balance and the platform's supply (docs/web.md, 「Usage in the title bar」). Everyone's own part is the same read:
+// balance, the platform's supply and each person's own logins (docs/web.md, 「Usage in the title bar」). Everyone's own part is the same read:
 // the logins the agency answers them `owner` of in the relations, and nothing of another person's, an administrator
 // included; an administrator's panel adds the platform's providers that keep a balance on their own road, filtered
 // against the first of their own logins, which is the slot their panel reads first. The administrator's platform
@@ -53,6 +53,7 @@ export default defineEventHandler(async (event): Promise<UsageView> => {
     roads: roadUsages(providers, own.active),
     agents: workerUsages(usage),
     contexts: workerContexts(usage),
-    platform: platformUsage(fallback, accounts.items, labels, chatProvider, providersOff, providers)
+    platform: platformUsage(fallback, accounts.items, labels, chatProvider, providersOff, providers),
+    people: peopleUsages(fallback, accounts.items, labels, providersOff)
   };
 });

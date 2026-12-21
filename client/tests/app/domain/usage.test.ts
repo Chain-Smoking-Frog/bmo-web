@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { agentUsage, figureText, kindFigures, kindsKnown, usageOver, knownMode, limitless, liveWindow, loudestTone, resetClock, resetDay, resetText, shareText, shareTone, slotLoginText, titleAccountLabel, titleWindows, tokenText, totalText, unsplitText, untilText, usageBar, usageGroups, platformGroups, windowLabel, moneyText, requestsLabel, requestsText, accountGroup, providerGroups, requestsPercent } from "../../../apps/web/app/domain/usage";
+import { agentUsage, figureText, kindFigures, kindsKnown, usageOver, knownMode, limitless, liveWindow, lowestWindows, loudestTone, resetClock, resetDay, resetText, shareText, shareTone, slotLoginText, titleAccountLabel, titleWindows, tokenText, totalText, unsplitText, untilText, usageBar, usageGroups, platformGroups, windowLabel, moneyText, requestsLabel, requestsText, accountGroup, providerGroups, requestsPercent } from "../../../apps/web/app/domain/usage";
 
 import type { AccountUsage, ActiveUsage, AgentTokenUsage, HeadlineWindow, UsageView } from "../../../apps/web/shared/types";
 import type { UsageBar, UsageSegment } from "../../../apps/web/app/domain/usage";
@@ -352,7 +352,7 @@ describe("the panel's groups", () => {
   }
 
   function view(over: Partial<UsageView> = {}): UsageView {
-    return { active: null, roads: [], accounts: [], agents: [], contexts: [], platform: null, ...over };
+    return { active: null, roads: [], accounts: [], agents: [], contexts: [], platform: null, people: [], ...over };
   }
 
   test("each account holds its own windows alone, session first, in the agency's order", () => {
@@ -572,5 +572,23 @@ describe("a repository's week over its checkouts", () => {
     expect(kindsKnown(whole as AgentTokenUsage)).toBe(false);
     expect(kindsKnown(row("repo-a"))).toBe(true);
     expect(usageOver([row("repo-b")], ["repo-a"])).toBeNull();
+  });
+});
+
+describe("the least a person's logins have left", () => {
+  const window = (name: string, utilization: number, resetsAt: number | null = null) => ({ name, utilization, resetsAt, durationMinutes: null, limitName: null });
+  const login = (id: string, session: ReturnType<typeof window> | null, week: ReturnType<typeof window> | null) => ({ id, name: id, loginNumber: null, provider: "claude-code", label: "Claude Code", session, week, balance: null });
+
+  test("is taken for each window apart, past resets and missing windows left out", () => {
+    const logins = [
+      login("a", window("five_hour", 0.9), window("seven_day", 0.2)),
+      login("b", window("five_hour", 0.1), window("seven_day", 0.6)),
+      login("c", window("five_hour", 1, 100), null),
+      login("key", null, null)
+    ];
+    const found = lowestWindows(logins, 200);
+
+    expect([found.session?.utilization, found.week?.utilization]).toEqual([0.9, 0.6]);
+    expect(lowestWindows([logins[3]!], 200)).toEqual({ session: null, week: null });
   });
 });

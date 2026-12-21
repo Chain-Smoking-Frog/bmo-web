@@ -129,6 +129,27 @@
             <template #machine-cell="{ row }">
               <span :class="[CELL_TEXT, row.original.machine === null ? 'text-muted' : 'font-mono text-toned']" class="truncate text-sm">{{ row.original.machine ?? "—" }}</span>
             </template>
+            <template #usage-cell="{ row }">
+              <span :class="CELL_TEXT_LINE" data-roster-usage>
+                <SkeletonStatus v-if="usageRead?.initial.value" :label="$t('usage.status.loading')" class="w-full"><SkeletonLine width="w-24" /></SkeletonStatus>
+                <HintTip v-else-if="usageOf(row.original) !== null" press :label="usageLabel(usageOf(row.original)!)" class="inline-flex gap-2 whitespace-nowrap text-sm tabular-nums">
+                  <template v-for="(figure, at) in figuresOf(usageOf(row.original)!.lowest)" :key="figure.name">
+                    <span v-if="at > 0" class="text-muted">·</span>
+                    <span :class="figure.tone">{{ figure.name }} {{ figure.share }}</span>
+                  </template>
+
+                  <template #content>
+                    <span class="flex min-w-0 flex-col gap-1 py-1 text-sm tabular-nums">
+                      <span v-for="login in usageOf(row.original)!.logins" :key="login.id" class="flex min-w-0 flex-col" data-roster-usage-login>
+                        <span class="break-words font-medium text-highlighted">{{ login.name }}</span>
+                        <span class="text-toned">{{ figuresText(login.windows) }}</span>
+                      </span>
+                    </span>
+                  </template>
+                </HintTip>
+                <span v-else class="text-sm text-muted">—</span>
+              </span>
+            </template>
             <template #signIn-cell="{ row }">
               <span :class="CELL_TEXT" class="pe-4 text-sm text-toned tabular-nums">{{ signInText(row.original) }}</span>
             </template>
@@ -249,6 +270,10 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useFootInView } from "bmo-ui/app/domain/foot";
 import { SCREEN_FRAME, useNarrow, useWidth } from "bmo-ui/app/domain/screen";
 import { useSearchFolds } from "bmo-ui/app/domain/search-fold";
+import { loginText } from "#shared/claude-logins";
+import { useAdministrator } from "~/domain/access";
+import { lowestWindows, shareText, shareTone, toneClass } from "~/domain/usage";
+import { useUsageRead } from "~/domain/usage-read";
 import { SPLIT_HANDLE } from "bmo-ui/app/domain/side-parts";
 import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 
@@ -309,6 +334,58 @@ const LIST_REGION: SplitterItem = { slot: "list", minSize: 30, defaultSize: 55, 
 const PERSON_REGION: SplitterItem = { slot: "person", minSize: 25 };
 const regions = computed<SplitterItem[]>(() => (single.value ? [{ ...LIST_REGION, minSize: 100, defaultSize: 100, maxSize: 100 }] : [LIST_REGION, PERSON_REGION]));
 
+// What each person's own logins have left is the administrator's read alone, so a unit's head reads none.
+const administrator = useAdministrator();
+const usageRead = administrator.value ? useUsageRead() : null;
+
+type Windows = ReturnType<typeof lowestWindows>;
+
+interface PersonFigures {
+  lowest: Windows;
+  logins: { id: string; name: string; windows: Windows }[];
+}
+
+// Each person who holds a login with a window, by their user id: the least left of each kind, and login by login.
+const personFigures = computed(() => {
+  const read = new Map<string, PersonFigures>();
+
+  if (usageRead === null) return read;
+
+  const now = usageRead.now.value;
+
+  for (const person of usageRead.usage.value.people) {
+    const windowed = person.accounts.filter((one) => one.session !== null || one.week !== null);
+
+    if (windowed.length === 0) continue;
+
+    read.set(person.user, {
+      lowest: lowestWindows(windowed, now),
+      logins: windowed.map((one) => ({ id: one.id, name: loginText(t, one.name, one.loginNumber), windows: lowestWindows([one], now) }))
+    });
+  }
+
+  return read;
+});
+
+function usageOf(person: RosterPerson): PersonFigures | null {
+  return personFigures.value.get(person.user) ?? null;
+}
+
+function figuresOf(windows: Windows): { name: string; share: string; tone: string }[] {
+  return [
+    { name: t("usage.label.window_session"), share: shareText(windows.session), tone: toneClass(shareTone(windows.session)) },
+    { name: t("usage.label.window_weekly"), share: shareText(windows.week), tone: toneClass(shareTone(windows.week)) }
+  ];
+}
+
+function figuresText(windows: Windows): string {
+  return figuresOf(windows).map((one) => `${one.name} ${one.share}`).join(" · ");
+}
+
+function usageLabel(person: PersonFigures): string {
+  return person.logins.map((one) => `${one.name} ${figuresText(one.windows)}`).join(", ");
+}
+
 const columns = computed<SettingsColumn<RosterPerson>[]>(() => [
   { id: "name", header: t("account.label.full_name"), ceiling: 280 },
   { id: "login", header: t("account.label.user_id"), ceiling: 200 },
@@ -317,6 +394,7 @@ const columns = computed<SettingsColumn<RosterPerson>[]>(() => [
   { id: "role", header: t("organization.label.role") },
   { id: "state", header: t("roster.label.state") },
   { id: "machine", header: t("roster.label.machine"), ceiling: 200 },
+  ...(administrator.value ? [{ id: "usage", header: t("roster.label.remaining_usage") }] : []),
   { id: "signIn", header: t("roster.label.last_sign_in") }
 ]);
 

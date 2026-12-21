@@ -1468,8 +1468,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   no worker's spend and, for a member, no road's balance stand in it. An administrator's panel adds the platform's
   providers that keep a balance on their own road after their own logins, as the bullet above reads them. A reader
   who holds no login reads no figure but their own usage items. For the administrator the view carries the platform's
-  supply apart — the slot the chat runs on, the roads and the platform's own
-  accounts, as the bullets above read them — and only
+  supply apart — the slot the chat runs on, the roads and the platform's own accounts, as the bullets above read them, and each
+  person's own logins for 사용자 — and only
   the platform's screens (플랫폼 계정, 공급자) read its slot and accounts there.
 - **A person's own usage items stand under the accounts, for every reader.** A usage item is an address the person
   added that answers usage in the agency's fixed form (the agency's `docs/usage-sources.md`); the platform knows no
@@ -9548,7 +9548,9 @@ account's rooms or agents (「Access」).
   person who left; 아이디; 조직, the unit they stand in, or for a person counted through a post that unit with
   a small 겸직 badge; 직책, the role they carry there, or a dash; 역할, 조직장 or 구성원, 조직장 wearing 대행 where the
   grant is an acting appointment's; 상태, an icon in its colour with
-  its name as the tooltip; 기기, the machine their account is bound to, or a dash; and 최근 로그인. On a narrow screen
+  its name as the tooltip; 기기, the machine their account is bound to, or a dash; for the platform's administrator alone, 남은 사용량, the
+  least the person's own logins have left of the session and of the week, each login's figures in its tooltip, or a
+  dash where none states a window; and 최근 로그인. On a narrow screen
   a row is two lines with no head of names: the mark, the name and the state, then the unit and the role. A row's
   hit only in a field it does not show stands as one more line under it, as the list head says.
   - **It is read a page at a time,** fifty people, the next page asked as the reader nears the list's end, with
@@ -10753,7 +10755,7 @@ The providers themselves, switched on and off with what they have left, stand on
 - No balance is shown for anyone here, and no top-up control stands: payments are off.
 - **Claude 계정** — the platform's own Claude accounts at the agency, those no person owns (`userId` of `null`), its
   subscription logins and its API keys, a group under its heading with no add: a person adds their own logins on 나, and
-  what each person has left stands on 구성원. The address
+  what each person has left stands on 사용자. The address
   `/organization?company=platform&tab=supply#accounts` names the group: the tab opens with it brought to the top of the
   body once it stands, which is where the title bar's usage panel leads (「Usage in the title bar」). Its rows are
   parted by hairlines with no box round them, one row each, in no order of their own — each road of an agent or a

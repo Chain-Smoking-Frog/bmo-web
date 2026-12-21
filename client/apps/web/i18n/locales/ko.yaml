@@ -1994,6 +1994,7 @@ roster:
     state: 상태
     machine: 기기
     last_sign_in: 최근 로그인
+    remaining_usage: 남은 사용량
     made_at: 만든 날짜
     administrator: 플랫폼 관리자
     head_of: 조직장인 조직

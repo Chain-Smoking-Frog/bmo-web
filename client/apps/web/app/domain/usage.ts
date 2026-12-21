@@ -2,7 +2,7 @@ import { COUNT_LOCALE, countText } from "./numbers";
 import { loginText } from "#shared/claude-logins";
 import { agentProviderNames } from "#shared/types";
 
-import type { ActiveUsage, AgentMode, AgentTokenUsage, HeadlineWindow, TokenSplit, UsageBalance, UsageTally, UsageView } from "#shared/types";
+import type { AccountUsage, ActiveUsage, AgentMode, AgentTokenUsage, HeadlineWindow, TokenSplit, UsageBalance, UsageTally, UsageView } from "#shared/types";
 import type { BarColor } from "bmo-ui/app/domain/bars";
 import type { Translate } from "#shared/wording";
 
@@ -218,6 +218,19 @@ export function requestsText(t: Translate, requests: NonNullable<UsageBalance["r
 // been read yet, and the old figure says nothing about it. A window not found is none.
 export function liveWindow<T extends HeadlineWindow>(window: T | null | undefined, now: number): T | null {
   return window === null || window === undefined ? null : window.resetsAt === null || window.resetsAt > now ? window : null;
+}
+
+/** The window with the least left of each kind among one person's accounts, as they stand now; none where no account
+ * has one. */
+export function lowestWindows(accounts: readonly AccountUsage[], now: number): { session: HeadlineWindow | null; week: HeadlineWindow | null } {
+  const lowest = (windows: readonly (HeadlineWindow | null)[]): HeadlineWindow | null =>
+    windows.reduce<HeadlineWindow | null>((found, one) => {
+      const window = liveWindow(one, now);
+
+      return window !== null && (found === null || window.utilization > found.utilization) ? window : found;
+    }, null);
+
+  return { session: lowest(accounts.map((one) => one.session)), week: lowest(accounts.map((one) => one.week)) };
 }
 
 // What names the slot's login on the title bar, where the provider holds more than one to tell apart. With a single
@@ -543,5 +556,5 @@ export function unsplitText(t: Translate, tallies: readonly UsageTally[]): strin
 }
 
 export function emptyUsage(): UsageView {
-  return { active: null, roads: [], accounts: [], agents: [], contexts: [], platform: null };
+  return { active: null, roads: [], accounts: [], agents: [], contexts: [], platform: null, people: [] };
 }

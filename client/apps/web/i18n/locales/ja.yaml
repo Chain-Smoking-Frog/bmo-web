@@ -1974,6 +1974,7 @@ roster:
     state: 状態
     machine: デバイス
     last_sign_in: 最終ログイン
+    remaining_usage: 残り使用量
     made_at: 作成日
     administrator: 管理者
     head_of: 組織長を務める組織
