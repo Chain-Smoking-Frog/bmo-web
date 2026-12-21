@@ -3211,7 +3211,7 @@ agents:
     role_settings: 角色设置
   aria:
     peak_delete: "删除 {time}"
-    peak_edit: "编辑自动休息时间"
+    peak_edit: "编辑 {time}"
     road_remove: "移除路径 {road}"
     road_edit: "编辑路径 {road}"
     road_use_now: "立即使用 {road}"

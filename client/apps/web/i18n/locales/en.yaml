@@ -3197,7 +3197,7 @@ agents:
     role_settings: Role settings
   aria:
     peak_delete: "Delete {time}"
-    peak_edit: "Edit automatic rest hours"
+    peak_edit: "Edit {time}"
     road_remove: "Remove road {road}"
     road_edit: "Edit road {road}"
     road_use_now: "Use {road} now"

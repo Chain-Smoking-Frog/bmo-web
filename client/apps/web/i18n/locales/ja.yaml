@@ -3211,7 +3211,7 @@ agents:
     role_settings: ロール設定
   aria:
     peak_delete: "{time}を削除"
-    peak_edit: "自動休憩時間を編集"
+    peak_edit: "{time}を編集"
     road_remove: "{road} の経路を外す"
     road_edit: "{road} の経路を編集"
     road_use_now: "{road}を今すぐ使う"
