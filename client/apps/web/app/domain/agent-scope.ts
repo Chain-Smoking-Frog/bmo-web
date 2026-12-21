@@ -1,6 +1,6 @@
 // The node of the system and organisation screen an agent list stands under (docs/web.md,
 // 「System and organisation」, the agent tabs): the agency's lists narrow by the node chosen — the platform's own
-// link whole for the administrator, the reader's own account at their link, and a unit and the units under it at a
+// rows alone (filed under no account and no unit) at its link, the reader's own account at their link, and a unit and the units under it at a
 // company or a unit of one — and a row added at a node is filed under it. The address is the whole of what decides
 // the scope, so the list components read it here rather than being handed it.
 
@@ -14,11 +14,12 @@ import type { LocationQuery } from "vue-router";
 /** What one read of the agency's lists is narrowed to, and where a row it adds is filed. `params` are the agency's
  * owner parameters, carried onto the BFF's address as query; `key` names the node for the fetch cache, so one
  * node's answer never stands in another's; `ownerUnit` files an add under the unit chosen, absent where the node
- * files no unit (the platform's own rows, and a person's, which the agency files under the caller). */
+ * files no unit; `ownerAccount` files a repository added at the reader's own link under their account. */
 export interface AgentScope {
   key: string;
   params: Record<string, string | boolean>;
   ownerUnit?: number;
+  ownerAccount?: number;
 }
 
 // One address value as text, whichever way the router left it.
@@ -28,15 +29,15 @@ function text(value: LocationQuery[string] | undefined): string {
   return typeof one === "string" ? one : "";
 }
 
-/** The scope the address chooses: the platform's link, the reader's own with their account named, a unit and the
+/** The scope the address chooses: the platform's own rows, the reader's own with their account named, a unit and the
  * units under it, or the company itself with its units below. `null` while the address names no node, which leaves
  * a list on the reader's whole reach exactly as before the tabs joined the tree. */
 export function agentScopeOf(query: LocationQuery, signedUser: number | null): AgentScope | null {
   const node = text(query[ORGANIZATION_KEY]);
 
-  if (node === PLATFORM_NODE) return { key: "platform", params: {} };
+  if (node === PLATFORM_NODE) return { key: "platform", params: { platform: "true" } };
   if (node === PERSON_NODE) {
-    return signedUser === null ? { key: "me", params: {} } : { key: "me", params: { ownerAccount: String(signedUser) } };
+    return signedUser === null ? { key: "me", params: {} } : { key: "me", params: { ownerAccount: String(signedUser) }, ownerAccount: signedUser };
   }
 
   if (!/^[1-9][0-9]*$/.test(node)) return null;

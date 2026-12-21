@@ -92,7 +92,6 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { settingsAnchor } from "~/domain/agent-settings";
 import { useAgentRuns } from "~/domain/agent-runs";
 import { reservedOf } from "~/domain/agent-state";
-import { useAgentScope } from "~/domain/agent-scope";
 import { useConfirm } from "~/domain/confirm";
 import { useReadFailure } from "~/domain/events";
 import { countText } from "~/domain/numbers";
@@ -113,14 +112,10 @@ const askFirst = useConfirm();
 // How often what goes and waits is read again while the tab stands and the browser tab is seen.
 const COUNTS_MS = 5_000;
 
-// The page's search reads the same answer under the same key.
-// The node chosen on the organisation screen scopes these rows by the agency's owner parameters, and the answer is
-// held per node, so a node's list never shows what another node read (the agency's `docs/api.md`,
-// 「Who a caller acts for」; docs/web.md, 「Agent management screen」, the agent tabs).
-const scope = useAgentScope();
+// The page's search reads the same answer under the same key. The roles are the platform's own presets, read
+// unscoped: the platform node's scope would leave out every agent filed under an account or a unit.
 const { data: view, error, refresh, status } = useFetch<RolesView>("/api/roles", {
-  key: computed(() => `roles:${scope.value?.key ?? "all"}`),
-  query: computed(() => scope.value?.params ?? {}),
+  key: "roles:all",
   lazy: true,
   server: false
 });

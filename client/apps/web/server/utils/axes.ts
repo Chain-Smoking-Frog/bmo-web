@@ -278,8 +278,9 @@ function researchRoadChangeOf(held: unknown): Schemas["ResearchRoad"] | null {
 }
 
 /** The owner parameters an address may give a list of the agency's reached rows (the agency's `docs/api.md`,
- * 「Who a caller acts for」): one account, or one unit and — where asked — the units under it. */
-export type OwnerParams = { ownerAccount?: number; unit?: number; unitSubtree?: boolean };
+ * 「Who a caller acts for」): one account, or one unit and — where asked — the units under it, or the platform's own
+ * rows alone. */
+export type OwnerParams = { ownerAccount?: number; unit?: number; unitSubtree?: boolean; platform?: true };
 
 /** The owner parameters of a route's query, read for shape alone: one not whole answers as none named, since an
  * unscoped list stands on the reader's own reach as it always did. */
@@ -288,7 +289,8 @@ export function ownerParamsOf(query: Record<string, unknown>): OwnerParams | und
   const ownerAccount = named(query.ownerAccount);
   const unit = named(query.unit);
 
-  if (ownerAccount === undefined && unit === undefined) return undefined;
+  // The agency refuses the platform's rows asked beside an owner, so the owner named stands.
+  if (ownerAccount === undefined && unit === undefined) return query.platform === "true" ? { platform: true } : undefined;
 
   return {
     ...(ownerAccount === undefined ? {} : { ownerAccount }),

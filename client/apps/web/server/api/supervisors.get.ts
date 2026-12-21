@@ -13,5 +13,6 @@ export default defineEventHandler(async (event): Promise<SupervisorView[]> => {
   // `docs/api.md`, 「Who a caller acts for」; docs/web.md, 「Access」).
   const scope = ownerParamsOf(getQuery(event));
 
-  return scope === undefined ? listedSupervisors(await readSupervisors(event), signed.id) : await readSupervisors(event, scope);
+  // The agency's supervisor list takes no `platform`.
+  return scope === undefined || scope.platform ? listedSupervisors(await readSupervisors(event), signed.id) : await readSupervisors(event, scope);
 });

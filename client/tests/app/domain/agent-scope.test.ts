@@ -6,7 +6,7 @@ import type { LocationQuery } from "vue-router";
 
 // The node an agent list stands under on the organisation screen (docs/web.md, 「System and organisation」, the agent
 // tabs): the address chooses the node, the scope narrows the agency's lists to it and says where a row added there is
-// filed. The platform's own link names no owner, the reader's own link names their account, and a company or one of
+// filed. The platform's own link asks for the platform's own rows, the reader's own link names their account, and a company or one of
 // its units asks for that unit with the units under it.
 
 const query = (held: Record<string, string>): LocationQuery => held;
@@ -19,12 +19,12 @@ describe("the agent scope an address names", () => {
     expect(agentScopeOf(query({ company: "0" }), 7)).toBeNull();
   });
 
-  test("stands whole at the platform's link, naming no owner at all", () => {
-    expect(agentScopeOf(query({ company: "platform", tab: "supervisors" }), 7)).toEqual({ key: "platform", params: {} });
+  test("asks for the platform's own rows at the platform's link, filing an add under no owner", () => {
+    expect(agentScopeOf(query({ company: "platform", tab: "repositories" }), 7)).toEqual({ key: "platform", params: { platform: "true" } });
   });
 
   test("names the reader's own account at their link, and nothing while no account is signed in", () => {
-    expect(agentScopeOf(query({ company: "me" }), 7)).toEqual({ key: "me", params: { ownerAccount: "7" } });
+    expect(agentScopeOf(query({ company: "me" }), 7)).toEqual({ key: "me", params: { ownerAccount: "7" }, ownerAccount: 7 });
     expect(agentScopeOf(query({ company: "me" }), null)).toEqual({ key: "me", params: {} });
   });
 

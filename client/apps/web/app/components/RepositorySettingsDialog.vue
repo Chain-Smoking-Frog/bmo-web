@@ -488,8 +488,9 @@ function body(): Record<string, unknown> {
   const sent: Record<string, unknown> = {};
 
   if (adding.value) sent.name = now.name.trim();
-  // Added at a node of the organisation screen, the row is filed under its unit; the agency judges the heading.
+  // Added at a node of the organisation screen, the row is filed under its unit or the reader's account; the agency judges the heading.
   if (adding.value && agentScope.value?.ownerUnit !== undefined) sent.ownerUnit = agentScope.value.ownerUnit;
+  if (adding.value && agentScope.value?.ownerAccount !== undefined) sent.ownerAccount = agentScope.value.ownerAccount;
   if (changed("label") && (!adding.value || now.label.trim() !== "")) sent.label = textOrNone(now.label.trim());
   if (changed("path") && now.path.trim() !== "") sent.path = now.path.trim();
   if (changed("node")) sent.nodeName = now.node === HERE ? null : now.node;

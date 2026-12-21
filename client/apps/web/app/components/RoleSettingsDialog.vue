@@ -134,7 +134,6 @@
 <script setup lang="ts">
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
-import { useAgentScope } from "~/domain/agent-scope";
 import { providerWord, refusalOf, useProviders } from "~/domain/axes";
 import { useConfirm } from "~/domain/confirm";
 import { sameValue } from "~/domain/form-values";
@@ -155,11 +154,9 @@ const { t } = useI18n();
 const formId = useId();
 const askFirst = useConfirm();
 
-// The roles tab reads the same answer under the same key, of the node the address chooses.
-const roleScope = useAgentScope();
+// The roles tab reads the same answer under the same key.
 const { data: view, refresh } = useFetch<RolesView>("/api/roles", {
-  key: computed(() => `roles:${roleScope.value?.key ?? "all"}`),
-  query: computed(() => roleScope.value?.params ?? {}),
+  key: "roles:all",
   lazy: true,
   server: false
 });

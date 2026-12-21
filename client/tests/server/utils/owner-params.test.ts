@@ -29,6 +29,13 @@ describe("the owner parameters of a route query", () => {
     expect(ownerParamsOf({ unit: "3", unitSubtree: "true", ownerAccount: "7" })).toEqual({ ownerAccount: 7, unit: 3, unitSubtree: true });
   });
 
+  test("ask for the platform's own rows on the literal word, and only where no owner is named", () => {
+    expect(ownerParamsOf({ platform: "true" })).toEqual({ platform: true });
+    expect(ownerParamsOf({ platform: "yes" })).toBeUndefined();
+    expect(ownerParamsOf({ platform: "true", ownerAccount: "7" })).toEqual({ ownerAccount: 7 });
+    expect(ownerParamsOf({ platform: "true", unit: "3" })).toEqual({ unit: 3 });
+  });
+
   test("keep a subtree asked beside no unit as the account's own read, the unit having read as none", () => {
     expect(ownerParamsOf({ ownerAccount: "7", unitSubtree: "true" })).toEqual({ ownerAccount: 7 });
   });

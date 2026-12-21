@@ -80,13 +80,14 @@ describe("the screen's sections", () => {
     expect(scope).toContain("unitSubtree");
     expect(scope).toContain("ownerAccount");
 
-    for (const source of [roles, repositories, registry]) expect(scriptOf(source)).toContain("useAgentScope");
+    for (const source of [repositories, registry]) expect(scriptOf(source)).toContain("useAgentScope");
     for (const source of [repositories, registry]) expect(scriptOf(source)).toMatch(/key: computed\(\(\) => `[a-z-]+:\$\{scope\.value\?\.key/);
     expect(scriptOf(repositories)).toContain("scope.value?.params");
 
     // The repository dialog files its add under the node's unit, and the registry under its `unit` field, as the
     // agency reads it.
     expect(scriptOf(repositoryDialog)).toContain("sent.ownerUnit");
+    expect(scriptOf(repositoryDialog)).toContain("sent.ownerAccount");
     expect(scriptOf(registry)).toContain("{ unit: scope.value.ownerUnit }");
   });
 
