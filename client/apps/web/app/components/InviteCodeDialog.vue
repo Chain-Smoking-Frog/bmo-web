@@ -9,7 +9,7 @@
       </ContentSkeleton>
       <template v-else>
         <p class="rounded-md bg-elevated p-3 font-mono text-sm break-all select-all" data-invite-code>{{ issued.code }}</p>
-        <p class="text-sm text-muted">{{ $t("room.message.invite_code_until", { time: formatStamp(issued.expiresAt) }) }}</p>
+        <p class="text-sm text-muted" data-invite-code-until>{{ $t("room.message.invite_code_until", { time: formatStamp(issued.expiresAt) }) }}</p>
       </template>
     </div>
 

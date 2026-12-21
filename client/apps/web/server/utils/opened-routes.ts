@@ -561,8 +561,12 @@ export const relayNoSignIn: Readonly<Record<"share" | "bundle-file", { subject: 
   "bundle-file": { subject: "public:anyone", object: "web/bundle:*" }
 };
 
-/** Whatever else the console serves with no sign-in outside the door's `/api/`: the web app's manifest. */
-const OUTSIDE_THE_DOOR: readonly { subject: "public:anyone"; object: string }[] = [{ subject: "public:anyone", object: "web/console-route:manifest" }];
+/** Whatever else the console serves with no sign-in outside the door's `/api/`: the web app's manifest, and this
+ * server's key document at `.well-known/bmo-federation`. */
+const OUTSIDE_THE_DOOR: readonly { subject: "public:anyone"; object: string }[] = [
+  { subject: "public:anyone", object: "web/console-route:manifest" },
+  { subject: "public:anyone", object: PUBLIC_AUTH }
+];
 
 /**
  * The distinct lines the console declares for what it serves with no sign-in, as `relations.toml` states them

@@ -152,7 +152,7 @@ describe.skipIf(!origin || !touchReady())("a shared room", () => {
           await route.fulfill({ response: answer, json: said });
         });
       }
-      await context.route(/\/api\/rooms\/-?\d+\/invite-code$/, (route) => route.fulfill({ json: { code: CODE, expiresAt: 1_900_000_000_000 } }));
+      await context.route(/\/api\/rooms\/-?\d+\/invite-code$/, (route) => route.fulfill({ json: { code: CODE, expiresAt: 1_900_000_000 } }));
 
       try {
         const page = await context.newPage();
@@ -176,6 +176,7 @@ describe.skipIf(!origin || !touchReady())("a shared room", () => {
 
         await code.waitFor({ timeout: 10_000 });
         expect(await code.innerText()).toBe(CODE);
+        expect(await page.locator("[data-invite-code-until]").innerText()).toContain("2030-03-");
         expect(await inside(code, size.width)).toBe(true);
         expect(await inside(page.locator("[data-invite-code-copy]"), size.width)).toBe(true);
       } finally {

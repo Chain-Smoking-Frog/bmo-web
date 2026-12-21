@@ -3032,7 +3032,7 @@ export interface RoomAdded {
   missed?: RoomOpenMiss[];
 }
 
-/** An invite code to a shared room and when it runs out, in milliseconds. */
+/** An invite code to a shared room and when it runs out, in Unix seconds. */
 export interface RoomInviteCode {
   code: string;
   expiresAt: number;

@@ -371,7 +371,7 @@ why = "the receiver writes the read marks of a room"
 subject = "public:anyone"
 relation = "viewer"
 object = "web/console-route:public-auth"
-why = "the sign-in, logout, reset, verification, join, pairing and install routes open with no session"
+why = "the sign-in, logout, reset, verification, join, pairing, install and shared room server routes open with no session"
 
 [[relation]]
 subject = "public:anyone"

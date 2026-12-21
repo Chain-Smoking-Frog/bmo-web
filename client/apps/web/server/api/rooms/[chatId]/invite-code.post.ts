@@ -19,5 +19,5 @@ export default defineEventHandler(async (event): Promise<RoomInviteCode> => {
     codes: FEDERATION_CODES
   })) as { code: string; expiresAt: number };
 
-  return { code: issued.code, expiresAt: issued.expiresAt };
+  return { code: issued.code, expiresAt: Math.floor(issued.expiresAt / 1000) };
 });
