@@ -203,6 +203,40 @@ describe.skipIf(!ready)("a live talk in a room", () => {
         expect(await page.locator(button).getAttribute("aria-pressed")).toBe("true");
         await state(page, "speaking");
 
+        // The stage stands under the bar with both sides' words, and the conversation keeps room under it.
+        const stage = page.locator("[data-live-stage]");
+
+        expect(await stage.locator('[data-live-caption="person"] [data-live-words]').textContent()).toBe("a made-up question");
+        expect(await stage.locator('[data-live-caption="agent"] [data-live-words]').textContent()).toBe("A made-up answer.");
+        expect(await stage.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+        // The answer's tone raises the middle bars well off the row silence draws, so the tap on the sound is read.
+        await until(() =>
+          stage.locator("canvas").evaluate((element: HTMLCanvasElement) => {
+            const width = Math.floor(element.width / 4);
+            const { data } = element.getContext("2d")!.getImageData((element.width - width) / 2, 0, width, element.height);
+            const rows = Array.from({ length: element.height }, (_, row) => data.subarray(row * width * 4, (row + 1) * width * 4).some((value) => value > 0));
+
+            return rows.filter(Boolean).length > element.height * 0.4;
+          })
+        );
+
+        // The bar's ground reaches from the navbar's head to the stage's foot.
+        await until(async () => {
+          const ground = await box(page, "[data-choose-row] > div > div");
+          const bar = await box(page, "[data-live-stage]");
+
+          return ground.y <= 0 && Math.abs(ground.y + ground.height - (bar.y + bar.height)) <= 1;
+        });
+
+        const room = () =>
+          stage.evaluate((element) => {
+            const feed = [...document.querySelectorAll<HTMLElement>("*")].find((one) => one.style.getPropertyValue("--room-head") !== "")!;
+
+            return Number.parseFloat(feed.style.getPropertyValue("--room-head")) - element.getBoundingClientRect().bottom + feed.getBoundingClientRect().top;
+          });
+
+        await until(async () => Math.abs(await room()) <= 1);
+
         const times = page.locator("[data-live-times]");
 
         await times.waitFor({ state: "visible" });
@@ -224,6 +258,7 @@ describe.skipIf(!ready)("a live talk in a room", () => {
 
         await page.locator("[data-live-status] button[aria-label]").first().click();
         await page.locator("[data-live-status]").waitFor({ state: "detached" });
+        await stage.waitFor({ state: "detached" });
         expect(await page.locator(button).getAttribute("aria-pressed")).toBe("false");
       } finally {
         asked.hold.resolve();

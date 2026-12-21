@@ -1,3 +1,5 @@
+import { TAP_FFT } from "bmo-ui/app/domain/sound-tap";
+
 import { keptAudioChoice, playOn, thresholdsOf } from "./audio-devices";
 import { LIVE_ASK_MS } from "./live-talk";
 import { TurnEnds } from "./live-turn-end";
@@ -29,7 +31,21 @@ export function microphoneAsked(input: string | null): MediaStreamConstraints {
 /** Whether the speaker of a recording is done. */
 export type TurnEndJudge = (sound: Blob, signal: AbortSignal) => Promise<boolean>;
 
-export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge): Promise<{ ears: TurnEars; player: TalkPlayer }> {
+/** What a screen reads the talk's sound off: the microphone's, and the answer's on its way out. */
+export interface TalkTaps {
+  mic: AnalyserNode;
+  heard: AnalyserNode;
+}
+
+function analyserOf(context: AudioContext): AnalyserNode {
+  const analyser = context.createAnalyser();
+
+  analyser.fftSize = TAP_FFT;
+
+  return analyser;
+}
+
+export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge): Promise<{ ears: TurnEars; player: TalkPlayer; taps: TalkTaps }> {
   // All are asked for before anything is awaited: a phone allows sound and microphone from a press alone.
   const chosen = keptAudioChoice();
   const thresholds = thresholdsOf(chosen.sensitivity);
@@ -99,6 +115,11 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
       onSpeechEnd: (audio) => ends.ended(audio, spokeAt, Math.max(0, spokeAt - beganAt))
     });
 
+    const taps: TalkTaps = { mic: analyserOf(context), heard: analyserOf(sounding) };
+
+    context.createMediaStreamSource(given).connect(taps.mic);
+    taps.heard.connect(sounding.destination);
+
     for (const track of given.getAudioTracks()) track.addEventListener("ended", () => handlers.failed(new Error("the microphone ended")));
 
     return {
@@ -112,7 +133,8 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
           void vad.destroy().finally(release);
         }
       },
-      player: talkPlayer(soundOutput(sounding))
+      player: talkPlayer(soundOutput(sounding, taps.heard)),
+      taps
     };
   } catch (error) {
     release();
@@ -138,7 +160,7 @@ export interface SoundOutput {
   piece: (samples: Float32Array<ArrayBuffer>) => SoundPiece;
 }
 
-export function soundOutput(context: AudioContext): SoundOutput {
+export function soundOutput(context: AudioContext, into: AudioNode = context.destination): SoundOutput {
   return {
     now: () => context.currentTime,
     latency: () => context.outputLatency ?? 0,
@@ -150,7 +172,7 @@ export function soundOutput(context: AudioContext): SoundOutput {
 
       buffer.copyToChannel(samples, 0);
       source.buffer = buffer;
-      source.connect(context.destination);
+      source.connect(into);
 
       return {
         duration: buffer.duration,

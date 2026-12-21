@@ -71,6 +71,12 @@ export interface SaidMessage {
   agent?: boolean;
 }
 
+/** The last words of each side of a talk, as a screen shows them. */
+export interface Captions {
+  person: string;
+  agent: string;
+}
+
 export type TalkFailure = "open" | "turn" | "answer" | "voice" | "mic";
 
 export interface TalkDeps {
@@ -80,6 +86,7 @@ export interface TalkDeps {
   now: () => number;
   changed: (state: LiveState) => void;
   timed: (times: LiveTimes) => void;
+  caption: (captions: Captions) => void;
   failed: (what: TalkFailure, error: unknown) => void;
 }
 
@@ -146,6 +153,7 @@ export class LiveTalk {
   private said: SaidMessage[] = [];
   private readonly answered = new Set<ExactMessageId>();
   private cutting: Promise<unknown> = Promise.resolve();
+  private captions: Captions = { person: "", agent: "" };
   // Moves as the talk is turned off, so that what was under way for it is dropped.
   private run = 0;
 
@@ -233,6 +241,7 @@ export class LiveTalk {
     this.player?.close();
     this.ears = null;
     this.player = null;
+    this.caption({ person: "", agent: "" });
     this.move("off");
   }
 
@@ -240,6 +249,17 @@ export class LiveTalk {
   heard(messages: SaidMessage[]): void {
     this.said = messages;
     void this.readAwaited();
+  }
+
+  private caption(captions: Captions): void {
+    this.captions = captions;
+    this.deps.caption(captions);
+  }
+
+  // A sentence about to sound: the first of a turn's takes the agent's line, the rest follow it.
+  private voiced(turn: Turn, text: string): void {
+    this.caption({ ...this.captions, agent: turn.sentence === "" ? text : `${this.captions.agent} ${text}` });
+    turn.sentence = text;
   }
 
   private move(state: LiveState): void {
@@ -377,12 +397,14 @@ export class LiveTalk {
 
         if (turn.superseded || run !== this.run) continue;
 
-        if (line.type === "handed") {
+        if (line.type === "heard") {
+          if (line.messageId !== null && line.text !== "") this.caption({ person: line.text, agent: "" });
+        } else if (line.type === "handed") {
           turn.handed = true;
         } else if (line.type === "timing") {
           server = { sentenceMs: line.sentenceMs ?? 0, voiceMs: line.voiceMs };
         } else if (line.type === "sentence") {
-          turn.sentence = line.text;
+          this.voiced(turn, line.text);
         } else if (line.type === "sound") {
           const untilMs = this.player!.play(line.index, turn.sentence, bytesOf(line.data));
 
@@ -486,7 +508,7 @@ export class LiveTalk {
           if (turn.superseded || run !== this.run) break;
 
           if (line.type === "sentence") {
-            turn.sentence = line.text;
+            this.voiced(turn, line.text);
           } else if (line.type === "sound") {
             settle();
             this.player!.play(line.index, turn.sentence, bytesOf(line.data));

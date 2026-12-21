@@ -5,7 +5,8 @@ import { LiveTalk } from "./live-talk";
 import { openTalkDevice, talkRoad } from "./live-talk-device";
 import { appUrl } from "./urls";
 
-import type { LiveState, LiveTimes, SaidMessage, TalkFailure } from "./live-talk";
+import type { Captions, LiveState, LiveTimes, SaidMessage, TalkFailure } from "./live-talk";
+import type { TalkTaps } from "./live-talk-device";
 import type { Translate } from "#shared/wording";
 
 // The live talk of one room's screen, closed as the screen goes (docs/web.md, 「Live talk」).
@@ -13,6 +14,8 @@ export function useLiveTalk(chatId: number, t: Translate) {
   const state = ref<LiveState>("off");
   const opening = ref(false);
   const times = ref<LiveTimes | null>(null);
+  const captions = ref<Captions>({ person: "", agent: "" });
+  const taps = shallowRef<TalkTaps | null>(null);
   const island = useIsland(t);
   const talking = liveTalkingState();
 
@@ -26,16 +29,26 @@ export function useLiveTalk(chatId: number, t: Translate) {
 
   const road = talkRoad(chatId);
   const talk = new LiveTalk({
-    open: (handlers) => openTalkDevice(handlers, appUrl("/live-talk/"), road.turnEnd),
+    async open(handlers) {
+      const opened = await openTalkDevice(handlers, appUrl("/live-talk/"), road.turnEnd);
+
+      taps.value = opened.taps;
+
+      return opened;
+    },
     road,
     now: Date.now,
     changed: (next) => {
       state.value = next;
       talking.value = next !== "off";
 
-      if (next === "off") times.value = null;
+      if (next === "off") {
+        times.value = null;
+        taps.value = null;
+      }
     },
     timed: (next) => (times.value = next),
+    caption: (next) => (captions.value = next),
     failed: (what, error) => {
       console.warn("live talk:", error);
       void island.fail(new Error(said[what]()), said[what]());
@@ -63,5 +76,5 @@ export function useLiveTalk(chatId: number, t: Translate) {
 
   onScopeDispose(() => talk.stop());
 
-  return { state, opening, times, toggle, stop: () => talk.stop(), heard: (messages: SaidMessage[]) => talk.heard(messages) };
+  return { state, opening, times, captions, taps, toggle, stop: () => talk.stop(), heard: (messages: SaidMessage[]) => talk.heard(messages) };
 }

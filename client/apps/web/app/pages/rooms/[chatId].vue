@@ -145,6 +145,10 @@
           </ConsoleTitleBar>
         </div>
 
+        <div v-if="liveState !== 'off'" ref="roomStage" class="pointer-events-auto relative z-10">
+          <RoomLiveStage :state="liveState" :taps="liveTaps" :captions="liveCaptions" :person="speaker.name" :agent="liveAgentName" />
+        </div>
+
         <!-- While messages are being picked the bar grows downward and the choosing row unfolds in
              it (docs/web.md, 「The top bar and the input bar lie over the conversation」): the bar lies
              over the conversation, which keeps only the resting
@@ -155,7 +159,7 @@
              opens and folds as it closes, one movement on the one choosing motion, so neither is
              seen waiting for the other (docs/web.md, 「Motion」). -->
         <div ref="chooseRow" class="relative" data-choose-row>
-          <!-- The bar's ground, edge and fade, reaching up behind the navbar to the bar's top. The
+          <!-- The bar's ground, edge and fade, reaching up behind the navbar and a live talk's stage to the bar's top. The
                box moving it is the row's own height, so it rests folded at the navbar's foot by that
                height from the first frame drawn, measured by nothing. -->
           <div
@@ -165,7 +169,7 @@
               barGrown ? '' : '-translate-y-full'
             ]"
           >
-            <div class="absolute inset-x-0 bottom-0 top-[calc(var(--ui-header-height)*-1)] border-b border-default bg-default/75 backdrop-blur-md after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--ui-bg)_75%,transparent),transparent)]" />
+            <div class="absolute inset-x-0 bottom-0 top-[calc(max(var(--room-head),var(--ui-header-height))*-1)] border-b border-default bg-default/75 backdrop-blur-md after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--ui-bg)_75%,transparent),transparent)]" />
           </div>
 
           <div class="relative overflow-clip">
@@ -669,7 +673,7 @@ function handBack(): void {
 
 const roomFeed = useRoomFeed(t, chatId, () => void followMove());
 const quoteOrigins = useQuoteOrigins(chatId, roomFeed.messages);
-const { state: liveState, opening: liveOpening, times: liveTimes, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t);
+const { state: liveState, opening: liveOpening, times: liveTimes, captions: liveCaptions, taps: liveTaps, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t);
 
 watch(roomFeed.messages, liveHeard);
 
@@ -784,6 +788,8 @@ const composerPlaceholder = computed<string>(() => {
 useFootInView(composerFoot);
 const roomHead = useTemplateRef<HTMLElement>("roomHead");
 const roomNavbar = useTemplateRef<HTMLElement>("roomNavbar");
+// A live talk's stage, which the conversation keeps room for under the bar.
+const roomStage = useTemplateRef<HTMLElement>("roomStage");
 
 // Whether a keyboard overlays the foot of the window, where the input bar keeps no room for the gesture
 // bar the keyboard stands over.
@@ -1410,6 +1416,7 @@ const speaker = computed<Speaker>(() => ownSpeaker(roomFeed.messages.value, owne
 useBackClose(selecting, () => stopSelecting());
 
 // What the row waiting on the chat agent wears: the picture the chat agent's own answer will wear in this room.
+const liveAgentName = computed(() => botSpeaker(roomFeed.messages.value).name);
 const botFace = computed(() => botAvatar(roomFeed.messages.value, avatars.value));
 
 // The agents the room's answerer typing marks say are writing, as the typing picture draws them among the people writing.
@@ -3355,7 +3362,7 @@ function letGoOfAsked(): void {
 let barSizes: ResizeObserver | null = null;
 
 function readBars(): void {
-  headHeight.value = Math.ceil(roomNavbar.value?.getBoundingClientRect().height ?? 0);
+  headHeight.value = Math.ceil((roomNavbar.value?.getBoundingClientRect().height ?? 0) + (roomStage.value?.getBoundingClientRect().height ?? 0));
   chooseHeight.value = chooseRow.value?.getBoundingClientRect().height ?? 0;
   footHeight.value = Math.ceil(composerFoot.value?.offsetHeight ?? 0);
 

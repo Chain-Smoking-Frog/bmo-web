@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { LiveTalk, SINCE_MARGIN_MS } from "../../../apps/web/app/domain/live-talk";
 import { linesOf, microphoneAsked, talkPlayer } from "../../../apps/web/app/domain/live-talk-device";
 
-import type { EarHandlers, LiveState, LiveTimes, TalkFailure, TalkRoad } from "../../../apps/web/app/domain/live-talk";
+import type { Captions, EarHandlers, LiveState, LiveTimes, TalkFailure, TalkRoad } from "../../../apps/web/app/domain/live-talk";
 import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
 
 // A live talk's states, its barge-in and its times (docs/web.md, 「Live talk」), with the ears, the road and the player
@@ -48,6 +48,7 @@ function talk() {
   let clock = 1_000_000;
   const states: LiveState[] = [];
   const times: LiveTimes[] = [];
+  const captions: Captions[] = [];
   const failures: TalkFailure[] = [];
   const thresholds: boolean[] = [];
   const cuts: [string, string][] = [];
@@ -117,6 +118,7 @@ function talk() {
     now: () => clock,
     changed: (state) => states.push(state),
     timed: (next) => times.push(next),
+    caption: (next) => captions.push(next),
     failed: (what) => failures.push(what)
   });
 
@@ -124,6 +126,7 @@ function talk() {
     one,
     states,
     times,
+    captions,
     failures,
     thresholds,
     cuts,
@@ -231,6 +234,19 @@ async function over(t: ReturnType<typeof talk>, speechMs = 900) {
   t.spoke(600, speechMs);
   await settle();
 }
+
+describe("the words a talk shows", () => {
+  test("are the person's as heard and the agent's sentence by sentence, gone with the talk", async () => {
+    const t = talk();
+
+    await sounding(t);
+    await t.send({ type: "sentence", index: 1, text: "Second one." });
+    expect(t.captions.at(-1)).toEqual({ person: "hello", agent: "First one. Second one." });
+
+    t.one.stop();
+    expect(t.captions.at(-1)).toEqual({ person: "", agent: "" });
+  });
+});
 
 describe("speaking over the agent", () => {
   test("holds the sound, and words of their own stop it, keep what was heard and take its place", async () => {
@@ -410,6 +426,8 @@ describe("a turn handed to the agent's own round", () => {
     await t.send({ type: "sentence", index: 0, text: "Found it." }, feed);
     await t.send(sound(0), feed);
     expect(t.one.state).toBe("speaking");
+    // An answer read off the room takes the agent's line from what was said when it was handed on.
+    expect(t.captions.at(-1)).toEqual({ person: "hello", agent: "Found it." });
     await t.send(ended(null), feed);
     await t.send(null, feed);
     await t.drained();
@@ -492,6 +510,7 @@ test("a talk that cannot open the microphone says so and stays off", async () =>
     now: () => 0,
     changed: () => {},
     timed: () => {},
+    caption: () => {},
     failed: (what) => failures.push(what)
   });
 

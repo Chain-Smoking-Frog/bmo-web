@@ -1209,6 +1209,7 @@
 - 감독관 → supervisor / スーパーバイザー / 主管.
 - 실시간 대화 → live talk / リアルタイム会話 / 实时对话.
 - 실시간 대화 기록 → live talk record / リアルタイム会話の記録 / 实时对话记录.
+- 자동 재생 (of a 실시간 대화 기록) → Play all / 自動再生 / 自动播放.
 - 프리셋 → preset / プリセット / 预设; 마인드맵 → mind map / マインドマップ / 思维导图.
 - 노드 → node / ノード / 节点; 링크 → link / リンク / 链接.
 - 파이프라인 → pipeline / パイプライン / 流水线; 연결선 → wire / 接続線 / 连线; 합류 → join / 合流 / 汇合.
@@ -1264,6 +1265,8 @@
 - 스토어 → Store / ストア / 应用商店; 회수 → recall / 回収 / 收回; 복제 → clone / 複製 / 复制.
 - 스킬 → skill / スキル / 技能; 붙이다 → attach / 付ける / 附加.
 - what was said in a 실시간 대화, folded together in the room → 실시간 대화 기록.
+- hearing a 실시간 대화 기록 from its first line on → 자동 재생, stopped where it stands → 일시정지, where it
+  stands → 재생 위치.
 - a talk held aloud with an agent, each side answering as the other stops → 실시간 대화: 실시간 대화, 실시간 대화 설정; the model that answers it → 답하는 모델; turned off → 사용 안 함. Never 음성 채팅, 통화, 라이브 토크.
 - the settings section holding a browser's audio and the saved voices → 음성 (Audio / 音声 / 音频), the word the voice app
   and the room's voice-note tab also go by; 목소리 stays for a person's own voice, a saved one (저장한 목소리) and a talk's voice.
