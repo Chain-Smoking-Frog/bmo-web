@@ -1,3 +1,4 @@
+import { keptAudioChoice, playOn, thresholdsOf } from "./audio-devices";
 import { LIVE_ASK_MS } from "./live-talk";
 import { TurnEnds } from "./live-turn-end";
 
@@ -10,14 +11,13 @@ import type { ExactMessageId } from "#shared/types";
 
 // The voice engine's samples: mono, sixteen bits.
 const SOUND_RATE = 24_000;
-// What a frame must score to begin a voice, and what it must score while the agent's own sound plays.
-const BEGIN_THRESHOLD = 0.5;
-const SPEAKING_THRESHOLD = 0.85;
-const END_THRESHOLD = 0.35;
 
 /** What the microphone is asked for. */
-export function microphoneAsked(): MediaStreamConstraints {
+export function microphoneAsked(input: string | null): MediaStreamConstraints {
   const audio: MediaTrackConstraints = { channelCount: 1, noiseSuppression: true, autoGainControl: true };
+
+  // "ideal": a chosen microphone that is gone leaves the default one rather than failing.
+  if (input !== null) audio.deviceId = { ideal: input };
 
   // "all" takes every sound the device plays out of the microphone; a browser that knows no such value reads true.
   // The DOM types know the boolean alone.
@@ -31,10 +31,12 @@ export type TurnEndJudge = (sound: Blob, signal: AbortSignal) => Promise<boolean
 
 export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge): Promise<{ ears: TurnEars; player: TalkPlayer }> {
   // All are asked for before anything is awaited: a phone allows sound and microphone from a press alone.
+  const chosen = keptAudioChoice();
+  const thresholds = thresholdsOf(chosen.sensitivity);
   const context = new AudioContext();
   // The answer sounds in a context of its own, so that holding it leaves the microphone's running.
   const sounding = new AudioContext();
-  const asked = navigator.mediaDevices.getUserMedia(microphoneAsked());
+  const asked = navigator.mediaDevices.getUserMedia(microphoneAsked(chosen.input));
   void context.resume();
   void sounding.resume();
   let stream: MediaStream | null = null;
@@ -47,6 +49,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
 
   try {
     stream = await asked;
+    await playOn(sounding, chosen.output);
 
     const { MicVAD, utils } = await import("@ricky0123/vad-web");
     const given = stream;
@@ -61,7 +64,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
         return () => clearTimeout(timer);
       }
     });
-    let threshold = BEGIN_THRESHOLD;
+    let threshold = thresholds.begin;
     let beganAt = performance.now();
     let spokeAt = beganAt;
     const vad = await MicVAD.new({
@@ -78,12 +81,12 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
       pauseStream: async () => {},
       resumeStream: async () => given,
       positiveSpeechThreshold: threshold,
-      negativeSpeechThreshold: END_THRESHOLD,
+      negativeSpeechThreshold: thresholds.end,
       redemptionMs: LIVE_ASK_MS,
       preSpeechPadMs: 300,
       minSpeechMs: 250,
       onFrameProcessed: (probabilities) => {
-        if (probabilities.isSpeech >= BEGIN_THRESHOLD) spokeAt = performance.now();
+        if (probabilities.isSpeech >= thresholds.begin) spokeAt = performance.now();
       },
       onSpeechStart: () => {
         beganAt = performance.now();
@@ -101,7 +104,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
     return {
       ears: {
         speaking: (on) => {
-          threshold = on ? SPEAKING_THRESHOLD : BEGIN_THRESHOLD;
+          threshold = on ? thresholds.speaking : thresholds.begin;
           vad.setOptions({ positiveSpeechThreshold: threshold });
         },
         close: () => {

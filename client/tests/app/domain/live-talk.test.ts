@@ -550,5 +550,10 @@ test("the player plays pieces one after another and answers the sentences that h
 });
 
 test("the microphone is asked to take every sound the device plays out of it", () => {
-  expect(microphoneAsked().audio).toMatchObject({ echoCancellation: "all" });
+  expect(microphoneAsked(null).audio).toMatchObject({ echoCancellation: "all" });
+  expect(microphoneAsked(null).audio).not.toHaveProperty("deviceId");
+});
+
+test("a chosen microphone is asked for without requiring it", () => {
+  expect(microphoneAsked("mic-a").audio).toMatchObject({ echoCancellation: "all", deviceId: { ideal: "mic-a" } });
 });

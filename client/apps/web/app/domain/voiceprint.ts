@@ -1,7 +1,7 @@
-import { microphoneAsked } from "./live-talk-device";
+import { keptAudioChoice, openDetector, thresholdsOf } from "./audio-devices";
 
-// Recording the sentences a voice print is made from (docs/web.md, 「Settings」, the voice section): the live talk's
-// own microphone and voice detector, and only the stretches of speech kept, joined into one 16 kHz mono 16-bit WAV.
+// Recording the sentences a voice print is made from (docs/web.md, 「Settings」, the voice section): the chosen
+// microphone and voice detector, and only the stretches of speech kept, joined into one 16 kHz mono 16-bit WAV.
 
 const SAMPLE_RATE = 16_000;
 // Recording stops by itself at this many seconds of speech, under the voice engine's own longest sound.
@@ -36,61 +36,28 @@ export interface VoiceRecording {
 
 /** Opens the microphone and keeps what is spoken, telling the seconds of speech so far at each piece. */
 export async function recordVoice(assets: string, progress: (seconds: number) => void, full: () => void): Promise<VoiceRecording> {
-  const asked = navigator.mediaDevices.getUserMedia(microphoneAsked());
-  const context = new AudioContext();
-  let stream: MediaStream | null = null;
-  const release = (): void => {
-    for (const track of stream?.getTracks() ?? []) track.stop();
+  const chosen = keptAudioChoice();
+  const { begin, end } = thresholdsOf(chosen.sensitivity);
+  const parts: Float32Array[] = [];
+  let total = 0;
+  const { utils, close } = await openDetector(chosen.input, assets, {
+    positiveSpeechThreshold: begin,
+    negativeSpeechThreshold: end,
+    onSpeechEnd: (audio) => {
+      parts.push(audio);
+      total += audio.length;
+      progress(secondsOf(total));
 
-    void context.close();
+      if (secondsOf(total) >= ENROL_STOP_SECONDS) full();
+    }
+  });
+
+  return {
+    finish: async () => {
+      await close();
+
+      return new Blob([utils.encodeWAV(joinSamples(parts), 1, SAMPLE_RATE, 1, 16)], { type: "audio/wav" });
+    },
+    cancel: () => void close()
   };
-
-  try {
-    stream = await asked;
-
-    const { MicVAD, utils } = await import("@ricky0123/vad-web");
-    const given = stream;
-    const parts: Float32Array[] = [];
-    let total = 0;
-    const vad = await MicVAD.new({
-      model: "v5",
-      baseAssetPath: assets,
-      onnxWASMBasePath: assets,
-      ortConfig: (ort) => {
-        ort.env.wasm.numThreads = 1;
-        ort.env.logLevel = "error";
-      },
-      audioContext: context,
-      getStream: async () => given,
-      pauseStream: async () => {},
-      resumeStream: async () => given,
-      onSpeechEnd: (audio) => {
-        parts.push(audio);
-        total += audio.length;
-        progress(secondsOf(total));
-
-        if (secondsOf(total) >= ENROL_STOP_SECONDS) full();
-      }
-    });
-
-    await vad.start();
-
-    const stop = async (): Promise<void> => {
-      await vad.destroy();
-      release();
-    };
-
-    return {
-      finish: async () => {
-        await stop();
-
-        return new Blob([utils.encodeWAV(joinSamples(parts), 1, SAMPLE_RATE, 1, 16)], { type: "audio/wav" });
-      },
-      cancel: () => void stop()
-    };
-  } catch (error) {
-    release();
-
-    throw error;
-  }
 }
