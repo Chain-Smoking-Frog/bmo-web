@@ -209,8 +209,19 @@ async function refresh(page: Page): Promise<void> {
 
 const waitLine = (row: Locator): Locator => row.locator("[data-item-job-wait]").first();
 
-/** What a mark is drawn as: the glyph it carries, read off the style that draws it, and whether it turns. */
-function drawnMark(mark: Locator): Promise<{ glyph: string; spins: boolean }> {
+/** What a mark is drawn as: the glyph it carries, read off the style that draws it, and whether it turns. The glyph's
+ * style arrives after the mark, so it is waited for. */
+async function drawnMark(mark: Locator): Promise<{ glyph: string; spins: boolean }> {
+  await mark.page().waitForFunction(
+    (one) => {
+      const style = getComputedStyle(one!);
+
+      return (style.maskImage || style.webkitMaskImage) !== "none";
+    },
+    await mark.elementHandle(),
+    { timeout: 5_000, polling: 100 }
+  );
+
   return mark.evaluate((one) => {
     const style = getComputedStyle(one);
 
@@ -346,6 +357,8 @@ describe.skipIf(!origin || !touchReady())("what a job under way waits for, on a 
         const line = waitLine(row);
 
         await line.waitFor({ timeout: 10_000 });
+        // A phone's panel slides in, and the boxes are read once it stands.
+        await settled(page);
 
         const box = await line.boundingBox();
         const rowBox = await row.boundingBox();
