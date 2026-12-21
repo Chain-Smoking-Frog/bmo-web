@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
+import { roomInfo } from "./room-info";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
 
@@ -61,7 +62,7 @@ async function chosenWay(page: Page, phone: boolean, way: string, title: string)
   const dialog = page.getByRole("dialog", { name: title });
 
   for (let tap = 0; phone && tap < 10 && !(await button.isVisible()); tap += 1) {
-    await page.locator("[data-title-bar] [data-slot='toggle']").tap();
+    await page.locator("[data-title-bar] [data-slot='toggle']").tap({ timeout: 2_000 }).catch(() => undefined);
     await button.waitFor({ timeout: 2_000 }).catch(() => undefined);
   }
   await button.waitFor({ timeout: 20_000 });
@@ -157,8 +158,11 @@ describe.skipIf(!origin || !touchReady())("a shared room", () => {
         const page = await context.newPage();
 
         await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
+        // The list comes with the page from the server, so the browser reads it again for the mark.
+        await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
+        await page.evaluate(() => window.useNuxtApp().hooks.callHook("app:data:refresh", ["rooms"]));
 
-        const info = page.locator("[data-room-info]");
+        const info = roomInfo(page);
         const name = page.locator("[data-room-name]:visible");
 
         for (let tries = 0; tries < 10 && !(await info.isVisible()); tries += 1) {
