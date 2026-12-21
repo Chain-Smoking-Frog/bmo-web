@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
@@ -146,6 +146,27 @@ describe("a live turn", () => {
     const sent = receiver.asked.find((one) => one.path === `/rooms/${ROOM}/live-turns`)!.raw!;
 
     for (const part of ['name="account"', 'name="since"', "audio/wav"]) expect(sent).toContain(part);
+  });
+
+  test("logs what its microphone was opened with in one line, and passes none of it on", async () => {
+    const label = "마이크 배열(인텔® 스마트 사운드 기술) ".repeat(3);
+    const microphone = JSON.stringify({ label: `${label}\nforged`, echoCancellation: true, sampleRate: 48_000, other: "x" });
+    const logged: string[] = [];
+    const info = spyOn(console, "info").mockImplementation((line: string) => void logged.push(line));
+
+    events = [["ended", { answerId: null }]];
+
+    try {
+      const sent = recording();
+
+      sent.parts.push(part("microphone", microphone));
+      await lines((await asked(turnRoute, sent)).answer);
+    } finally {
+      info.mockRestore();
+    }
+
+    expect(logged).toEqual([`room ${ROOM}: a live turn's microphone: ${JSON.stringify({ label: `${label}\nforged`, echoCancellation: true, sampleRate: 48_000 })}`]);
+    expect(receiver.asked.findLast((one) => one.path === `/rooms/${ROOM}/live-turns`)!.raw!).not.toContain('name="microphone"');
   });
 
   test("said over an answer goes on with the words that take no turn, and no other turn does", async () => {

@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
+import { globalsRestoredAfter } from "../../support/globals";
+
 import { LiveTalk, SINCE_MARGIN_MS } from "../../../apps/web/app/domain/live-talk";
-import { linesOf, microphoneAsked, talkPlayer } from "../../../apps/web/app/domain/live-talk-device";
+import { linesOf, microphoneAsked, microphoneSettings, talkPlayer, talkRoad } from "../../../apps/web/app/domain/live-talk-device";
 
 import type { Captions, EarHandlers, LiveState, LiveTimes, TalkFailure, TalkRoad } from "../../../apps/web/app/domain/live-talk";
 import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
@@ -707,11 +709,30 @@ test("the player plays pieces one after another and answers the sentences that h
   await player.drained();
 });
 
-test("the microphone is asked to take every sound the device plays out of it", () => {
-  expect(microphoneAsked(null).audio).toMatchObject({ echoCancellation: "all" });
+test("the microphone is asked for the browser's own echo cancellation", () => {
+  expect(microphoneAsked(null).audio).toMatchObject({ echoCancellation: true });
   expect(microphoneAsked(null).audio).not.toHaveProperty("deviceId");
 });
 
 test("a chosen microphone is asked for without requiring it", () => {
-  expect(microphoneAsked("mic-a").audio).toMatchObject({ echoCancellation: "all", deviceId: { ideal: "mic-a" } });
+  expect(microphoneAsked("mic-a").audio).toMatchObject({ echoCancellation: true, deviceId: { ideal: "mic-a" } });
+});
+
+test("a turn carries the settings its microphone was opened with", async () => {
+  const sent: FormData[] = [];
+  const globals: Record<string, unknown> = globalThis;
+
+  globalsRestoredAfter(["$fetch"]);
+  globals.$fetch = async (_path: string, options: { body: FormData }) => {
+    sent.push(options.body);
+
+    return new ReadableStream<Uint8Array>();
+  };
+
+  const track = { label: "m".repeat(200), getSettings: () => ({ echoCancellation: true, sampleRate: 48_000, deviceId: "mic-a" }) };
+  const microphone = microphoneSettings(track as unknown as MediaStreamTrack);
+
+  await talkRoad(1, () => microphone).turn(new Blob(), 1000, false, new AbortController().signal);
+
+  expect(JSON.parse(String(sent[0]!.get("microphone")))).toEqual({ label: "m".repeat(120), echoCancellation: true, sampleRate: 48_000 });
 });

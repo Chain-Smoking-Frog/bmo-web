@@ -3,6 +3,7 @@ import { TAP_FFT } from "bmo-ui/app/domain/sound-tap";
 import { keptAudioChoice, playOn, thresholdsOf } from "./audio-devices";
 import { LIVE_ASK_MS } from "./live-talk";
 import { TurnEnds } from "./live-turn-end";
+import { MICROPHONE_SETTINGS } from "#shared/live-talk";
 
 import type { EarHandlers, TalkPlayer, TalkRoad, TurnEars } from "./live-talk";
 import type { LiveTalkLine, LiveTurnEnd } from "#shared/live-talk";
@@ -13,19 +14,24 @@ import type { ExactMessageId } from "#shared/types";
 
 // The voice engine's samples: mono, sixteen bits.
 const SOUND_RATE = 24_000;
+// A device's name is cut here, so that a turn's microphone field stays within what the console's server reads.
+const LABEL_CHARS = 120;
 
 /** What the microphone is asked for. */
 export function microphoneAsked(input: string | null): MediaStreamConstraints {
-  const audio: MediaTrackConstraints = { channelCount: 1, noiseSuppression: true, autoGainControl: true };
+  const audio: MediaTrackConstraints = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 
   // "ideal": a chosen microphone that is gone leaves the default one rather than failing.
   if (input !== null) audio.deviceId = { ideal: input };
 
-  // "all" takes every sound the device plays out of the microphone; a browser that knows no such value reads true.
-  // The DOM types know the boolean alone.
-  Reflect.set(audio, "echoCancellation", "all");
-
   return { audio };
+}
+
+/** The microphone as the browser opened it, as one line of JSON. */
+export function microphoneSettings(track: MediaStreamTrack): string {
+  const applied = track.getSettings();
+
+  return JSON.stringify({ label: track.label.slice(0, LABEL_CHARS), ...Object.fromEntries(MICROPHONE_SETTINGS.map((name) => [name, applied[name]])) });
 }
 
 /** Whether the speaker of a recording is done. */
@@ -45,7 +51,7 @@ function analyserOf(context: AudioContext): AnalyserNode {
   return analyser;
 }
 
-export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge): Promise<{ ears: TurnEars; player: TalkPlayer; taps: TalkTaps }> {
+export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge): Promise<{ ears: TurnEars; player: TalkPlayer; taps: TalkTaps; microphone: string }> {
   // All are asked for before anything is awaited: a phone allows sound and microphone from a press alone.
   const chosen = keptAudioChoice();
   const thresholds = thresholdsOf(chosen.sensitivity);
@@ -134,7 +140,8 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
         }
       },
       player: talkPlayer(soundOutput(sounding, taps.heard)),
-      taps
+      taps,
+      microphone: given.getAudioTracks().map(microphoneSettings)[0] ?? ""
     };
   } catch (error) {
     release();
@@ -265,7 +272,7 @@ export async function* linesOf(body: ReadableStream<Uint8Array>): AsyncGenerator
   }
 }
 
-export function talkRoad(chatId: number): TalkRoad & { turnEnd: TurnEndJudge } {
+export function talkRoad(chatId: number, microphone: () => string = () => ""): TalkRoad & { turnEnd: TurnEndJudge } {
   const ask = (path: string, body: FormData | Record<string, string>, signal: AbortSignal) =>
     $fetch<ReadableStream<Uint8Array>>(`/api/rooms/${chatId}/${path}`, { method: "POST", body, signal, responseType: "stream" });
 
@@ -283,6 +290,10 @@ export function talkRoad(chatId: number): TalkRoad & { turnEnd: TurnEndJudge } {
       form.set("file", recording, "turn.wav");
       form.set("since", String(Math.trunc(since)));
       if (over) form.set("over", "1");
+
+      const opened = microphone();
+
+      if (opened !== "") form.set("microphone", opened);
 
       return linesOf(await ask("live-turn", form, signal));
     },

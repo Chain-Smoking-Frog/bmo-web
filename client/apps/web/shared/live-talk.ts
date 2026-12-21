@@ -3,6 +3,9 @@ import type { ExactMessageId } from "./types";
 // What a live talk's routes answer (docs/web.md, 「Live talk」): one JSON object to a line, the answer's words and
 // their sound in the order they come.
 
+/** What a turn says of its microphone beside the device's name, read off the settings the browser applied. */
+export const MICROPHONE_SETTINGS = ["echoCancellation", "noiseSuppression", "autoGainControl", "sampleRate", "channelCount"] as const;
+
 /** Whether the speaker of a recording is done, and what judging it took in milliseconds. */
 export interface LiveTurnEnd {
   ended: boolean;

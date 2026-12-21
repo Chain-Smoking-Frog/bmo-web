@@ -4946,8 +4946,9 @@ Four bounds keep it from growing forever.
   600 ms of silence it goes then. The detector's worklet, model and runtime are served under the console's own
   `/live-talk/`. It listens on the chosen microphone, the default one where that is gone, and how sure a voice must be
   follows the chosen input sensitivity (「Settings」, the voice section).
-- **The agent's own sound** is taken out of the microphone by asking for echo cancellation of all the device plays,
-  and while the answer sounds a voice has to be surer to break in.
+- **The agent's own sound** is taken out of the microphone by the browser's own echo cancellation, and while the
+  answer sounds a voice has to be surer to break in. Each turn carries the settings the browser applied to the
+  microphone and the device's name, which the console's server writes to its log.
 - **Speaking over the agent**, while it thinks or its answer sounds, breaks into nothing by itself: an answer
   that sounds, or starts to under the voice, is held where it stands, and a pending one is left to come. A voice under half a second, words the receiver
   keeps as no turn and words the agent passes over let it go on; words the agent answers, as that answer starts,
