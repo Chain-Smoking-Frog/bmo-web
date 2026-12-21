@@ -1391,9 +1391,13 @@ const { data: roomMentionable } = useFetch<RoomMentionable>(() => `/api/rooms/${
 const mentionPeople = computed<MentionPerson[]>(() => {
   const listed = roomMentionable.value.people.filter((one) => one.person === null || !owner.value.senders.includes(one.person));
   const named = new Set(listed.map((one) => one.name));
-  const spoke = new Map(roomFeed.messages.value
-    .filter((message) => message.agent !== true && message.notice !== true && (message.senderId === null || !owner.value.senders.includes(message.senderId)))
-    .map((message) => [message.senderName, message] as const));
+  const said = roomFeed.messages.value
+    .filter((message) => message.agent !== true && message.notice !== true && (message.senderId === null || !owner.value.senders.includes(message.senderId)));
+  const spoke = new Map<string, (typeof said)[number]>();
+
+  for (const message of said) {
+    if (!spoke.has(message.senderName)) spoke.set(message.senderName, message);
+  }
 
   return [
     ...listed.map((one) => ({

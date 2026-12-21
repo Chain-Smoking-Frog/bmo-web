@@ -61,6 +61,7 @@ describe("the room that feeds it", () => {
     // A person wears the picture the members tab gives them, and one who only spoke the picture their words wear.
     expect(screen).toContain('avatar: avatarFor(avatars.value, "person", one.face, one.name, one.account === null ? one.face : Number(one.account))');
     expect(screen).toContain('avatar: avatarFor(avatars.value, "person", message.senderId, message.senderName, identitySeed(senderIdentity(message)))');
+    expect(screen).toContain("if (!spoke.has(message.senderName)) spoke.set(message.senderName, message);");
     // The agents come from the room's answerers, by their own labels and pictures, never by a room's title.
     expect(screen).toContain("`/api/rooms/${chatId}/answerers`");
     expect(screen).toContain("const names = [...new Set([named.default, ...named.agents.map((answerer) => answerer.name)])]");
