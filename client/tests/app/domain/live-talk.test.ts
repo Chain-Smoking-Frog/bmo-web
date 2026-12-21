@@ -11,6 +11,8 @@ import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
 // A live talk's states, its barge-in and its times (docs/web.md, 「Live talk」), with the ears, the road and the player
 // standing in.
 
+globalsRestoredAfter(["$fetch"]);
+
 const settle = async (): Promise<void> => {
   for (let turn = 0; turn < 50; turn++) await Promise.resolve();
 };
@@ -722,7 +724,6 @@ test("a turn carries the settings its microphone was opened with", async () => {
   const sent: FormData[] = [];
   const globals: Record<string, unknown> = globalThis;
 
-  globalsRestoredAfter(["$fetch"]);
   globals.$fetch = async (_path: string, options: { body: FormData }) => {
     sent.push(options.body);
 
@@ -730,7 +731,7 @@ test("a turn carries the settings its microphone was opened with", async () => {
   };
 
   const track = { label: "m".repeat(200), getSettings: () => ({ echoCancellation: true, sampleRate: 48_000, deviceId: "mic-a" }) };
-  const microphone = microphoneSettings(track as unknown as MediaStreamTrack);
+  const microphone = microphoneSettings(track);
 
   await talkRoad(1, () => microphone).turn(new Blob(), 1000, false, new AbortController().signal);
 

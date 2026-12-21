@@ -149,7 +149,7 @@ describe("a live turn", () => {
   });
 
   test("logs what its microphone was opened with in one line, and passes none of it on", async () => {
-    const label = "마이크 배열(인텔® 스마트 사운드 기술) ".repeat(3);
+    const label = "Microphone Array (Sound® — High Definition™) ".repeat(2);
     const microphone = JSON.stringify({ label: `${label}\nforged`, echoCancellation: true, sampleRate: 48_000, other: "x" });
     const logged: string[] = [];
     const info = spyOn(console, "info").mockImplementation((line: string) => void logged.push(line));

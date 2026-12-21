@@ -28,7 +28,7 @@ export function microphoneAsked(input: string | null): MediaStreamConstraints {
 }
 
 /** The microphone as the browser opened it, as one line of JSON. */
-export function microphoneSettings(track: MediaStreamTrack): string {
+export function microphoneSettings(track: Pick<MediaStreamTrack, "label" | "getSettings">): string {
   const applied = track.getSettings();
 
   return JSON.stringify({ label: track.label.slice(0, LABEL_CHARS), ...Object.fromEntries(MICROPHONE_SETTINGS.map((name) => [name, applied[name]])) });
