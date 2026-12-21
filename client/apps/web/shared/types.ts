@@ -3450,10 +3450,12 @@ export interface TextMention {
 }
 
 // One person the input box offers an @: the name the room shows them by, their number in the room's messenger where
-// the chat service gave one, and the console account they are where the account service knows one.
+// the chat service gave one, the console account they are where the account service knows one, and the number their
+// picture is looked up under.
 export interface RoomMentionPerson {
   name: string;
   person: number | null;
+  face: number | null;
   account: string | null;
 }
 

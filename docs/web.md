@@ -5953,7 +5953,8 @@ Four bounds keep it from growing forever.
   written, and a file's caption carries no mention. The people offered are everyone the room's chat service lists and
   every account let into it, read from `/api/rooms/{chatId}/mentionable`, with anyone who spoke in the room that the
   list leaves out; the reader's own senders and own account are left out, and so are the supervisors' own bot accounts, which are
-  offered as the supervisors. The agents are the room's answerers as the receiver lists
+  offered as the supervisors. A person's row wears the same picture the members tab gives them, or their first letter
+  where they have none. The agents are the room's answerers as the receiver lists
   them, each by the agent's own label and wearing the picture the agents catalogue gives it, never by a room's title:
   a chat session registered for one room is labeled by that room, and the agent answering there is not. What is typed
   after the @ is taken as the name's start, so a name the room does not hold leaves no list and the words alone.

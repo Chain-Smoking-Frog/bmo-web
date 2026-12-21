@@ -127,6 +127,14 @@ describe("what a row wears", () => {
     expect(agent?.avatar).toEqual({ alt: "agent-b" });
     expect(mentions.items.value.find((one) => one.kind === "agent")?.text).toBe("agent-a");
   });
+
+  test("a person keeps their own picture and their number", () => {
+    const { mentions } = setup({ people: [{ name: "person-c", person: 7, avatar: { alt: "person-c" } }], agents: [] }, "@");
+
+    mentions.track();
+
+    expect(mentions.items.value.map((one) => [one.person, one.avatar])).toEqual([[7, { alt: "person-c" }]]);
+  });
 });
 
 describe("the keyboard over the list", () => {

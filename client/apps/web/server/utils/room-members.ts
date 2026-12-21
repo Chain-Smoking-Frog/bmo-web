@@ -311,6 +311,6 @@ export async function roomMentionable(roomId: number, reader: SignedIn): Promise
     people: members
       .filter((member) => member.person === null || !bots.has(String(member.person)))
       .filter((member) => member.account === null || reader.id === null || member.account !== String(reader.id))
-      .map((member) => ({ name: member.name, person: member.person, account: member.account }))
+      .map((member) => ({ name: member.name, person: member.person, face: member.face, account: member.account }))
   };
 }

@@ -533,7 +533,7 @@ import { chatAgent } from "#shared/agent-names";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { attachmentBody } from "~/domain/attachments";
 import { roomFace, useAgentAvatars } from "~/domain/agent-face";
-import { hueNamed } from "~/domain/avatars";
+import { avatarFor, hueNamed } from "~/domain/avatars";
 import { followBottom } from "~/domain/bottom";
 import { flightTiming, riseOutOf } from "~/domain/flight";
 import { measurePicture, messagePicture, releaseStandIn, rememberShape, shapeOf, standIn } from "~/domain/picture-shapes";
@@ -601,11 +601,13 @@ import {
   copyItemOf,
   deletedBody,
   groupDays,
+  identitySeed,
   keptRows,
   ownSpeaker,
   pendingItems,
   runFeedKey,
   runPlace,
+  senderIdentity,
   senderRuns,
   roundAnswer,
   useRoomFeed,
@@ -1389,11 +1391,22 @@ const { data: roomMentionable } = useFetch<RoomMentionable>(() => `/api/rooms/${
 const mentionPeople = computed<MentionPerson[]>(() => {
   const listed = roomMentionable.value.people.filter((one) => one.person === null || !owner.value.senders.includes(one.person));
   const named = new Set(listed.map((one) => one.name));
-  const spoke = roomFeed.messages.value
+  const spoke = new Map(roomFeed.messages.value
     .filter((message) => message.agent !== true && message.notice !== true && (message.senderId === null || !owner.value.senders.includes(message.senderId)))
-    .map((message) => message.senderName);
+    .map((message) => [message.senderName, message] as const));
 
-  return [...listed.map((one) => ({ name: one.name, person: one.person })), ...[...new Set(spoke)].filter((name) => !named.has(name)).map((name) => ({ name, person: null }))];
+  return [
+    ...listed.map((one) => ({
+      name: one.name,
+      person: one.person,
+      avatar: avatarFor(avatars.value, "person", one.face, one.name, one.account === null ? one.face : Number(one.account))
+    })),
+    ...[...spoke.values()].filter((message) => !named.has(message.senderName)).map((message) => ({
+      name: message.senderName,
+      person: null,
+      avatar: avatarFor(avatars.value, "person", message.senderId, message.senderName, identitySeed(senderIdentity(message)))
+    }))
+  ];
 });
 const mentionAgents = computed<MentionAgent[]>(() => {
   const named = roomAnswerers.value;

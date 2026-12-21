@@ -322,20 +322,20 @@ describe("a supervisor whose bot is one of a room's people", () => {
 const mentionable = readingIn([ROOM, -17], await routeOf<RoomMentionable>(import("../../../apps/web/server/api/rooms/[chatId]/mentionable.get")));
 
 describe("whom a room offers an @", () => {
-  test("is every member of the room and every account let in, each by name, number and account", async () => {
+  test("is every member of the room and every account let in, each by name, number, picture number and account", async () => {
     expect((await asked(mentionable, { params: { chatId: String(ROOM) } })).answer).toEqual({
       people: [
-        { name: "member-a", person: KNOWN, account: "7" },
-        { name: "member-b", person: UNKNOWN, account: null },
-        { name: "member-c", person: GRANTED, account: null },
-        { name: "member-d", person: null, account: null },
-        { name: "person-12", person: null, account: "12" }
+        { name: "member-a", person: KNOWN, face: KNOWN, account: "7" },
+        { name: "member-b", person: UNKNOWN, face: UNKNOWN, account: null },
+        { name: "member-c", person: GRANTED, face: GRANTED, account: null },
+        { name: "member-d", person: null, face: null, account: null },
+        { name: "person-12", person: null, face: FACE_12, account: "12" }
       ]
     });
   });
 
   test("leaves out a supervisor's own bot account, since a supervisor is offered as itself", async () => {
-    expect((await asked(mentionable, { params: { chatId: "-17" } })).answer?.people).toEqual([{ name: "member-a", person: KNOWN, account: "7" }]);
+    expect((await asked(mentionable, { params: { chatId: "-17" } })).answer?.people).toEqual([{ name: "member-a", person: KNOWN, face: KNOWN, account: "7" }]);
   });
 
   test("leaves out the reader's own account, listed by a number or let in with none", async () => {

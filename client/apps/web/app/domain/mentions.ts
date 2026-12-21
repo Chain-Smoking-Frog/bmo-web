@@ -19,7 +19,7 @@ export interface MentionCandidate {
   kind: MentionKind;
   // The person's number in the room's messenger, where the room's members told it; an agent has none.
   person: number | null;
-  // The picture the row wears, on an agent that has one (docs/web.md, the room screen's mention section).
+  // The picture the row wears, on a person or an agent given one (docs/web.md, the room screen's mention section).
   avatar?: AvatarProps;
 }
 
@@ -35,6 +35,7 @@ export interface MentionAgent {
 export interface MentionPerson {
   name: string;
   person: number | null;
+  avatar?: AvatarProps;
 }
 
 // Who a room offers: its people, the reader's own left out, and the agents answering it.
@@ -80,10 +81,10 @@ export function mentionCandidates({ people, agents }: MentionSources): MentionCa
 
   const called = new Set([...held.values()].map((one) => one.text));
 
-  for (const { name, person } of people) {
+  for (const { name, person, avatar } of people) {
     if (name.trim() === "" || called.has(name)) continue;
 
-    held.set(person === null ? `name:${name}` : `person:${person}`, { text: name, kind: "person", person });
+    held.set(person === null ? `name:${name}` : `person:${person}`, { text: name, kind: "person", person, ...(avatar === undefined ? {} : { avatar }) });
   }
 
   return [...held.values()];
