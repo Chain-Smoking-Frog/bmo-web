@@ -141,7 +141,7 @@ describe("the members tab", () => {
     expect(sheet).toContain('<RoomLetInDialog\n      v-model:open="letInOpen"');
     expect(sheet).toContain(':messenger="entry.messenger"');
     expect(sheet).toContain(':can-call-in="props.manages === true"');
-    expect(sheet).toContain('v-if="member.inConsole && member.account !== null && member.account === mine && entry.leaves"');
+    expect(sheet).toContain('v-if="member.inConsole && member.account !== null && member.account === mine && entry.leaves && !props.federated"');
     expect(sheet).toContain('v-else-if="member.inConsole && member.account !== null && member.account !== mine && entry.takeOut"');
     expect(sheet).toContain("await $fetch(`/api/rooms/${props.chatId}/accounts/${account}`, { method: \"DELETE\" });");
   });

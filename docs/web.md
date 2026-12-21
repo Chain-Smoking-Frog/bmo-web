@@ -6654,7 +6654,8 @@ Four bounds keep it from growing forever.
   invite code, from the new chat button; it carries a mark in the list and in its information, which issues its
   invite code. Under its members tab stand its owner, admins and members, each with what the reader may do to them by
   the room's rules (permissions, admin, handing the ownership over, taking out), leaving, the settings, an offered
-  ownership and a succession under way with its votes. Leaving and taking a member out ask first, saying that records
+  ownership and a succession under way with its votes; the reader leaves from there, their own row in the member list
+  carrying no leave button. Leaving and taking a member out ask first, saying that records
   already sent to other servers cannot be taken back (the receiver's `docs/federation.md`).
 - **A room's members are accounts, by either road** (`STRUCTURE.md`, 「Accounts, companies and units」): the
   accounts let into the room in the console, as the receiver answers them (`GET /rooms/{roomId}/accounts`), and the
