@@ -50,7 +50,7 @@ interface GateJudgement {
 }
 
 /** The lines a judgement's model read of its candidates, each with its answer; a line that does not read is left out. */
-export function linesOf(lines: readonly { line?: unknown; answer?: unknown }[] | undefined): JudgementLine[] {
+export function judgementLinesOf(lines: readonly { line?: unknown; answer?: unknown }[] | undefined): JudgementLine[] {
   return (lines ?? []).flatMap((one) =>
     typeof one?.line === "string" ? [{ line: one.line, answer: typeof one.answer === "string" ? one.answer : null }] : []
   );
@@ -73,7 +73,7 @@ function asJudgement(row: GateJudgement): Judgement {
   }));
 
   const offers = (row.offers ?? []).map(offerOf);
-  const lines = linesOf(row.lines);
+  const lines = judgementLinesOf(row.lines);
 
   return {
     id: row.id,
