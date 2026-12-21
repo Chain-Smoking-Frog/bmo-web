@@ -296,11 +296,10 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       }
     }, 90_000);
 
-    // A supervisor's bot accounts wait for the dialog's one save (docs/web.md, the supervisor's bot accounts): one row to each
-    // chat service, a held row's secret value never shown and typed only to change it, a half-written new row refused
-    // under its empty field before anything is sent, and on the save a new row stood, a changed one changed by what
-    // changed and an emptied one removed.
-    test(`a supervisor's bot accounts are saved with the dialog, each row as the agency takes it, at ${width}px`, async () => {
+    // A supervisor's bot accounts are rows saying whether each chat service holds one (docs/web.md, the supervisor's bot
+    // accounts), each changed in a dialog of its own over the settings dialog: its value never shown, a half-written new
+    // account refused before anything is sent, and each save or removal sent by itself, closing that dialog alone.
+    test(`a supervisor's bot accounts are saved from their own dialog, each service as the agency takes it, at ${width}px`, async () => {
       const context = await contextAt(width, height);
       const page = await context.newPage();
       const address = `/api/supervisors/${SUPERVISOR.name}/accounts`;
@@ -332,51 +331,100 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await visit(page, `/organization?company=me&tab=agents`);
         await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
 
-        const section = page.getByRole("dialog").locator("[data-supervisor-accounts]");
-        const number = (service: string) => section.getByRole("textbox", { name: wording("agents.aria.bot_account_number", { service }), exact: true });
-        const value = (service: string) => section.getByLabel(wording("agents.aria.bot_account_value", { service }), { exact: true });
+        const section = page.locator("[data-supervisor-accounts]");
+        const form = page.locator("[data-supervisor-account-form]");
+        const number = page.locator("[data-supervisor-account-number]");
+        const value = page.locator("[data-supervisor-account-value]");
+        const save = page.locator("[data-supervisor-account-save]");
+        const row = (service: string) => section.locator(`[data-supervisor-account=${service}]`);
+        const open = async (service: string): Promise<void> => {
+          await section.getByRole("button", { name: wording("agents.aria.bot_account_change", { service }), exact: true }).click();
+          await number.waitFor({ timeout: 10_000 });
+        };
+        const closed = async (): Promise<void> => {
+          await form.waitFor({ state: "detached", timeout: 10_000 });
+          expect(await section.count()).toBe(1);
+          expect(await discard(page).count()).toBe(0);
+        };
 
-        await number("Service C").waitFor({ timeout: 15_000 });
+        await row("service-c").waitFor({ timeout: 15_000 });
         expect(await section.locator("[data-supervisor-account]").count()).toBe(3);
-        // A held row's value stands empty and masked, said to be kept; a new row's says nothing of one.
-        expect(await value("Service B").inputValue()).toBe("");
-        expect(await value("Service B").getAttribute("type")).toBe("password");
-        expect(await section.locator("[data-supervisor-account=service-b]").getByText(wording("agents.message.bot_account_value_kept"), { exact: true }).count()).toBe(1);
-        expect(await section.locator("[data-supervisor-account=service-a]").getByText(wording("agents.message.bot_account_value_kept"), { exact: true }).count()).toBe(0);
+        expect(await section.locator("input").count()).toBe(0);
+        expect(await row("service-a").getByText(wording("agents.label.bot_account_unconnected"), { exact: true }).count()).toBe(1);
+        expect(await row("service-b").getByText(wording("agents.label.bot_account_connected"), { exact: true }).count()).toBe(1);
 
-        // A row written makes the dialog ask before it closes, and Back on the question keeps it open as written.
-        await number("Service A").fill("100");
-        await saveIs(page, "enabled");
+        // Left untouched it closes at once, on Esc and on Back, the settings dialog staying.
+        await open("Service B");
+        expect(await value.inputValue()).toBe("");
+        expect(await value.getAttribute("type")).toBe("password");
+        expect(await value.getAttribute("placeholder")).toBe(wording("agents.label.bot_account_value_unchanged"));
         await page.keyboard.press("Escape");
+        await closed();
+        await open("Service B");
+        await page.goBack();
+        await closed();
 
-        const question = page.getByRole("alertdialog").or(page.getByRole("dialog", { name: wording("common.title.discard_changes") }));
+        // Changed, it asks, and Back on the question keeps it open as written.
+        await open("Service A");
+        await number.fill("100");
+        await page.keyboard.press("Escape");
+        await discard(page).waitFor({ timeout: 10_000 });
+        await page.goBack();
+        await discard(page).waitFor({ state: "detached", timeout: 10_000 });
+        expect(await number.inputValue()).toBe("100");
 
+        // A new account with its number alone is refused under its secret value, and nothing is sent.
+        await save.click();
+        await form.getByText(wording("agents.error.bot_account_incomplete"), { exact: true }).waitFor({ timeout: 10_000 });
+        expect(sent).toEqual([]);
+
+        await value.fill("100:value-a");
+        await save.click();
+        await closed();
+        await row("service-a").getByText(wording("agents.label.bot_account_connected"), { exact: true }).waitFor({ timeout: 10_000 });
+
+        await open("Service B");
+        await value.fill("200:value-z");
+        await save.click();
+        await closed();
+
+        await open("Service B");
+        expect(await value.inputValue()).toBe("");
+        await page.keyboard.press("Escape");
+        await closed();
+
+        // The foot keeps the removal at its start and the save at its end, inside the screen.
+        await open("Service C");
+        const remove = page.locator("[data-supervisor-account-delete]");
+        const [removeBox, cancelBox, saveBox] = await Promise.all([remove, page.locator("[data-supervisor-account-cancel]"), save].map(async (button) => (await button.boundingBox())!));
+
+        expect(removeBox.x).toBeGreaterThanOrEqual(0);
+        expect(removeBox.x + removeBox.width).toBeLessThan(cancelBox.x);
+        expect(cancelBox.x + cancelBox.width).toBeLessThanOrEqual(saveBox.x);
+        expect(saveBox.x + saveBox.width).toBeLessThanOrEqual(width);
+
+        // A removal asks first, and Back on the question keeps the account's dialog with nothing sent.
+        const question = page.getByRole("dialog", { name: wording("agents.message.bot_account_delete", { service: "Service C" }), exact: true });
+
+        await remove.click();
         await question.waitFor({ timeout: 10_000 });
         await page.goBack();
         await question.waitFor({ state: "detached", timeout: 10_000 });
-        expect(await number("Service A").inputValue()).toBe("100");
+        expect(await number.inputValue()).toBe("300");
+        expect(sent.length).toBe(2);
 
-        // A new row with its number alone is refused under its secret value, and nothing is sent.
-        await saveButton(page).click();
-        await section.getByText(wording("agents.error.bot_account_incomplete"), { exact: true }).waitFor({ timeout: 10_000 });
-        expect(sent).toEqual([]);
+        await remove.click();
+        await question.getByRole("button", { name: wording("common.action.delete"), exact: true }).click();
+        await closed();
+        await row("service-c").getByText(wording("agents.label.bot_account_unconnected"), { exact: true }).waitFor({ timeout: 10_000 });
 
-        // Filled whole, one changed and one taken away by its clear button, the save sends each row's own call.
-        await value("Service A").fill("100:value-a");
-        await value("Service B").fill("200:value-z");
-        await section.getByRole("button", { name: wording("agents.aria.bot_account_clear", { service: "Service C" }), exact: true }).click();
-        const removed = page.waitForResponse((response) => response.request().method() === "DELETE" && response.url().endsWith(`${address}/service-c`), { timeout: 10_000 });
-
-        await saveButton(page).click();
-        await removed;
         expect(sent).toEqual([
           { method: "PUT", path: "/service-a", body: { number: "100", value: "100:value-a" } },
           { method: "PATCH", path: "/service-b", body: { value: "200:value-z" } },
           { method: "DELETE", path: "/service-c", body: null }
         ]);
-        // Saved, the values typed stand empty again and are said to be kept.
-        await page.waitForFunction((label) => (document.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement | null)?.value === "", wording("agents.aria.bot_account_value", { service: "Service A" }), { timeout: 10_000 });
-        expect(await value("Service B").inputValue()).toBe("");
+        // Nothing of it is left for the settings dialog to save.
+        await saveIs(page, "disabled");
       } finally {
         await context.close();
       }

@@ -3210,7 +3210,7 @@ agents:
     road_remove: "{road} の経路を外す"
     road_edit: "{road} の経路を編集"
     road_use_now: "{road}を今すぐ使う"
-    bot_account_clear: "{service} のボットアカウントを消去"
+    bot_account_change: "{service} のボットアカウントを変更"
     bot_account_number: "{service} のアカウント番号"
     bot_account_value: "{service} のシークレット値"
     node_checkout_node: ノードチェックアウトを置くノード
@@ -3606,6 +3606,9 @@ agents:
     bot_accounts: "ボットアカウント"
     bot_account_number: "アカウント番号"
     bot_account_value: "シークレット値"
+    bot_account_value_unchanged: "変更するときだけ入力"
+    bot_account_connected: "接続済み"
+    bot_account_unconnected: "未接続"
     name_tag_default: "🤖 {name}"
     model_superseded: 旧世代
     models_stale: "{time} に読み込んだ一覧"
@@ -3707,7 +3710,7 @@ agents:
     roads_none: "経路がありません。"
     bot_accounts_none: "ボットアカウントを置けるチャットサービスがありません。"
     bot_account_number_help: "ルームのメンバー一覧に表示される番号"
-    bot_account_value_kept: "保存済み · 変更するときだけ入力"
+    bot_account_delete: "{service} のボットアカウントを削除しますか?"
     name_tag_hint: "あなたのアカウントで代わりに答えるとき、答えの前に付きます。空にすると既定値を使います。"
     provider_key_hint: "保存したキーは再び表示しません。新しく保存すると置き換わります。"
     provider_key_saved: "キーを保存しました。"

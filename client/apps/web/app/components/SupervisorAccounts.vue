@@ -1,10 +1,7 @@
 <template>
-  <!-- A supervisor's bot accounts (docs/web.md, 「Agent management screen」, the supervisor's bot accounts; the agency's
-       docs/supervisors.md, 「Its accounts on chat services」): one row to each chat service, laid out as a person's
-       messenger accounts are, each holding the account's number and the secret value it signs in with, typed in place,
-       kept as a saved secret and never shown again: a held row's value field stands empty and is typed only to change
-       it. The rows wait for the dialog's one save; a refused field is said under that field of its row. -->
-  <section class="flex min-w-0 flex-col gap-2" data-supervisor-accounts :aria-busy="busy">
+  <!-- A supervisor's bot accounts (docs/web.md, 「Agent management screen」, the supervisor's bot accounts): a row to each
+       chat service saying whether an account stands there, changed in a dialog of its own that saves by itself. -->
+  <section class="flex min-w-0 flex-col gap-2" data-supervisor-accounts>
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.label.bot_accounts") }}</h3>
 
     <ContentSkeleton v-if="rows === null && failed === ''" :rows="2" :label="$t('agents.status.bot_accounts_loading')">
@@ -12,204 +9,187 @@
     </ContentSkeleton>
 
     <template v-else-if="rows !== null">
-      <ul v-if="rows.length > 0" class="flex min-w-0 flex-col divide-y divide-default rounded-md border border-default" data-supervisor-account-rows>
-        <li v-for="row in rows" :key="row.service" class="flex min-w-0 flex-col gap-2 p-3" :data-supervisor-account="row.service">
-          <div class="flex min-h-8 min-w-0 items-center gap-2">
-            <span class="min-w-0 flex-1 truncate text-sm text-highlighted">{{ row.label }}</span>
-            <IconButton
-              v-if="filled(row.service)"
-              size="sm"
-              icon="i-material-symbols-close"
-              :label="$t('agents.aria.bot_account_clear', { service: row.label })"
-              :disabled="busy"
-              data-supervisor-account-clear
-              @click="clear(row.service)"
+      <SettingsGroup v-if="rows.length > 0" data-supervisor-account-rows>
+        <SettingsRow
+          v-for="row in rows"
+          :key="row.service"
+          :label="row.label"
+          :description="row.account === null ? $t('agents.label.bot_account_unconnected') : $t('agents.label.bot_account_connected')"
+          :data-supervisor-account="row.service"
+        >
+          <UTooltip :text="$t('agents.aria.bot_account_change', { service: row.label })">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              icon="i-material-symbols-edit-outline"
+              :aria-label="$t('agents.aria.bot_account_change', { service: row.label })"
+              data-supervisor-account-edit
+              @click="open(row)"
             />
-          </div>
-          <div class="grid min-w-0 gap-2 sm:grid-cols-2">
-            <UFormField :label="$t('agents.label.bot_account_number')" :name="`${row.service}-number`" :help="$t('agents.message.bot_account_number_help')" :error="errorAt(row.service, 'number')">
-              <UInput
-                v-model="draftOf(row.service).number"
-                class="w-full font-mono"
-                :disabled="busy"
-                :aria-label="$t('agents.aria.bot_account_number', { service: row.label })"
-                data-supervisor-account-number
-              />
-            </UFormField>
-            <UFormField :label="$t('agents.label.bot_account_value')" :name="`${row.service}-value`" :help="row.account === null ? undefined : $t('agents.message.bot_account_value_kept')" :error="errorAt(row.service, 'value')">
-              <UInput
-                v-model="draftOf(row.service).value"
-                type="password"
-                autocomplete="new-password"
-                class="w-full font-mono"
-                :disabled="busy"
-                :aria-label="$t('agents.aria.bot_account_value', { service: row.label })"
-                data-supervisor-account-value
-              />
-            </UFormField>
-          </div>
-          <p v-if="errorAt(row.service, null) !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt(row.service, null) }}</p>
-        </li>
-      </ul>
+          </UTooltip>
+        </SettingsRow>
+      </SettingsGroup>
       <EmptyState v-else data-supervisor-accounts-none :text="$t('agents.message.bot_accounts_none')" />
     </template>
 
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
+
+    <SettingsDialog v-model:open="editing" :title="edited?.label ?? ''" :dirty="changes">
+      <UForm id="supervisor-account-form" :state="draft" class="flex flex-col gap-4" data-supervisor-account-form @submit="save">
+        <UFormField :label="$t('agents.label.bot_account_number')" name="number" :help="$t('agents.message.bot_account_number_help')" :error="errorAt('number')">
+          <UInput
+            v-model="draft.number"
+            class="w-full font-mono"
+            :disabled="busy"
+            :aria-label="$t('agents.aria.bot_account_number', { service: edited?.label ?? '' })"
+            data-supervisor-account-number
+          />
+        </UFormField>
+        <UFormField :label="$t('agents.label.bot_account_value')" name="value" :error="errorAt('value')">
+          <UInput
+            v-model="draft.value"
+            type="password"
+            autocomplete="new-password"
+            class="w-full font-mono"
+            :placeholder="edited?.account ? $t('agents.label.bot_account_value_unchanged') : ''"
+            :disabled="busy"
+            :aria-label="$t('agents.aria.bot_account_value', { service: edited?.label ?? '' })"
+            data-supervisor-account-value
+          />
+        </UFormField>
+
+        <UAlert v-if="errorAt(null) !== undefined" color="error" variant="subtle" :description="errorAt(null)" />
+      </UForm>
+
+      <template #footer="{ close }">
+        <UButton
+          v-if="edited?.account"
+          class="me-auto"
+          color="error"
+          variant="ghost"
+          :label="$t('common.action.delete')"
+          :disabled="busy"
+          data-supervisor-account-delete
+          @click="void remove()"
+        />
+        <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" data-supervisor-account-cancel @click="close()" />
+        <UButton type="submit" form="supervisor-account-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value" data-supervisor-account-save />
+      </template>
+    </SettingsDialog>
   </section>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { useFormPart } from "bmo-ui/app/domain/form-save";
+import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { refusalOf } from "~/domain/axes";
+import { useConfirm } from "~/domain/confirm";
 
 import type { SupervisorAccountsView, SupervisorAccountWrite, SupervisorAccountRow } from "#shared/axes";
 
 const props = defineProps<{ name: string }>();
 
 const { t } = useI18n();
+const askFirst = useConfirm();
 
 type Field = keyof SupervisorAccountWrite;
 
-// The rows as the agency last answered them, null until read; the drafts as written, one to each row's service, a
-// draft's value empty where the one kept stays.
+// The rows as the agency last answered them, null until read.
 const rows = ref<SupervisorAccountRow[] | null>(null);
-const drafts = reactive<Record<string, SupervisorAccountWrite>>({});
-const busy = ref(false);
 const failed = ref("");
-// The one refusal standing: the row's service and the field it names, none where it names no field of the row.
-const refusal = ref<{ service: string; field: Field | null; text: string } | null>(null);
+const editing = ref(false);
+const edited = ref<SupervisorAccountRow | null>(null);
+// The value stays empty where the one kept stays.
+const draft = reactive<SupervisorAccountWrite>({ number: "", value: "" });
+const busy = ref(false);
+// The one refusal standing, under the field it names, else under the form.
+const refusal = ref<{ field: Field | null; text: string } | null>(null);
+
+const changes = useOpenedWith(() => ({ number: draft.number, value: draft.value }), { open: editing });
 
 const address = computed(() => `/api/supervisors/${encodeURIComponent(props.name)}/accounts`);
 
-function draftOf(service: string): SupervisorAccountWrite {
-  drafts[service] ??= { number: "", value: "" };
-
-  return drafts[service];
+function errorAt(field: Field | null): string | undefined {
+  return refusal.value !== null && refusal.value.field === field ? refusal.value.text : undefined;
 }
 
-function written(service: string): SupervisorAccountWrite {
-  const draft = draftOf(service);
-
-  return { number: draft.number.trim(), value: draft.value.trim() };
-}
-
-function filled(service: string): boolean {
-  const draft = written(service);
-
-  return draft.number !== "" || draft.value !== "";
-}
-
-function clear(service: string): void {
-  drafts[service] = { number: "", value: "" };
-}
-
-function errorAt(service: string, field: Field | null): string | undefined {
-  const standing = refusal.value;
-
-  return standing !== null && standing.service === service && standing.field === field ? standing.text : undefined;
-}
-
-// The drafts set again from the rows as they are saved, every value field empty.
-function settle(view: SupervisorAccountsView): void {
-  rows.value = view.items;
-  for (const row of view.items) drafts[row.service] = { number: row.account?.number ?? "", value: "" };
+function open(row: SupervisorAccountRow): void {
+  edited.value = row;
+  draft.number = row.account?.number ?? "";
+  draft.value = "";
+  refusal.value = null;
+  editing.value = true;
 }
 
 async function read(): Promise<void> {
   try {
-    settle(await $fetch<SupervisorAccountsView>(address.value));
+    rows.value = (await $fetch<SupervisorAccountsView>(address.value)).items;
     failed.value = "";
   } catch (error) {
     failed.value = failureText(error, t("agents.error.bot_accounts_read_failed"));
   }
 }
 
-// What one row asks of the agency: nothing, its account removed, stood whole or changed by the number that differs
-// and the value typed anew.
-type Ask = { service: string; method: "PUT" | "PATCH" | "DELETE"; body?: Partial<SupervisorAccountWrite> };
-
-function askOf(row: SupervisorAccountRow): Ask | null {
-  const draft = written(row.service);
-  const saved = row.account;
-
-  if (draft.number === "" && draft.value === "") return saved === null ? null : { service: row.service, method: "DELETE" };
-  if (saved === null) return { service: row.service, method: "PUT", body: draft };
-
-  const change: Partial<SupervisorAccountWrite> = {};
-
-  if (draft.number !== saved.number) change.number = draft.number;
-  if (draft.value !== "") change.value = draft.value;
-
-  return Object.keys(change).length === 0 ? null : { service: row.service, method: "PATCH", body: change };
-}
-
-// A row with one of its two fields left empty, refused under that field before anything is sent: a held row's value
-// left empty keeps the one kept.
-function halfWritten(): { service: string; field: Field } | null {
-  for (const row of rows.value ?? []) {
-    const draft = written(row.service);
-
-    if (draft.number === "" && draft.value !== "") return { service: row.service, field: "number" };
-    if (row.account === null && draft.value === "" && draft.number !== "") return { service: row.service, field: "value" };
-  }
-
-  return null;
-}
-
-async function save(): Promise<boolean> {
+// One call on the edited service's account; the dialog closes once it went through, and stays with the refusal else.
+async function send(service: string, method: "PUT" | "PATCH" | "DELETE", body?: Partial<SupervisorAccountWrite>): Promise<void> {
+  busy.value = true;
   refusal.value = null;
 
-  const half = halfWritten();
-
-  if (half !== null) {
-    refusal.value = { ...half, text: t("agents.error.bot_account_incomplete") };
-
-    return false;
-  }
-
-  const asks = (rows.value ?? []).map(askOf).filter((ask): ask is Ask => ask !== null);
-
-  busy.value = true;
-
   try {
-    for (const ask of asks) {
-      try {
-        const answered = await $fetch<SupervisorAccountsView>(`${address.value}/${encodeURIComponent(ask.service)}`, { method: ask.method, ...(ask.body === undefined ? {} : { body: ask.body }) });
+    const answered = await $fetch<SupervisorAccountsView>(`${address.value}/${encodeURIComponent(service)}`, { method, ...(body === undefined ? {} : { body }) });
 
-        // The rows that went through stand saved; a draft still to be sent is kept as written.
-        const pending = new Map(Object.entries(drafts).map(([service, draft]) => [service, { ...draft }]));
+    rows.value = answered.items;
+    editing.value = false;
+  } catch (failure) {
+    const said = refusalOf(t, failure);
 
-        settle(answered);
-        for (const later of asks.slice(asks.indexOf(ask) + 1)) {
-          const kept = pending.get(later.service);
-
-          if (kept !== undefined) drafts[later.service] = kept;
-        }
-      } catch (failure) {
-        const said = refusalOf(t, failure);
-
-        refusal.value = { service: ask.service, field: said.field === "number" || said.field === "value" ? said.field : null, text: said.text };
-
-        return false;
-      }
-    }
-
-    return true;
+    refusal.value = { field: said.field === "number" || said.field === "value" ? said.field : null, text: said.text };
   } finally {
     busy.value = false;
   }
 }
 
-useFormPart({
-  dirty: () => (rows.value ?? []).some((row) => askOf(row) !== null),
-  save,
-  discard: () => {
-    if (rows.value !== null) settle({ items: rows.value });
-    refusal.value = null;
+// A new account is stood whole, a held one changed by the number that differs and the value typed anew; a field left
+// empty that the account needs is refused before anything is sent.
+async function save(): Promise<void> {
+  const row = edited.value;
+
+  if (row === null || busy.value || !changes.dirty.value) return;
+
+  const number = draft.number.trim();
+  const value = draft.value.trim();
+  const missing: Field | null = number === "" ? "number" : row.account === null && value === "" ? "value" : null;
+
+  if (missing !== null) {
+    refusal.value = { field: missing, text: t("agents.error.bot_account_incomplete") };
+
+    return;
   }
-});
+
+  if (row.account === null) return await send(row.service, "PUT", { number, value });
+
+  const change: Partial<SupervisorAccountWrite> = {};
+
+  if (number !== row.account.number) change.number = number;
+  if (value !== "") change.value = value;
+  if (Object.keys(change).length === 0) {
+    editing.value = false;
+
+    return;
+  }
+
+  await send(row.service, "PATCH", change);
+}
+
+async function remove(): Promise<void> {
+  const row = edited.value;
+
+  if (row === null) return;
+  if (!(await askFirst({ title: t("agents.message.bot_account_delete", { service: row.label }), confirm: t("common.action.delete") }))) return;
+
+  await send(row.service, "DELETE");
+}
 
 onMounted(() => {
   void read();

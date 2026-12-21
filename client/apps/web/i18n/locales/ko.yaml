@@ -3214,7 +3214,7 @@ agents:
     road_remove: "{road} 경로 빼기"
     road_edit: "{road} 경로 편집"
     road_use_now: "{road} 지금 사용"
-    bot_account_clear: "{service} 봇 계정 지우기"
+    bot_account_change: "{service} 봇 계정 바꾸기"
     bot_account_number: "{service} 계정 번호"
     bot_account_value: "{service} 비밀 값"
     node_checkout_node: 노드 체크아웃을 둘 노드
@@ -3610,6 +3610,9 @@ agents:
     bot_accounts: "봇 계정"
     bot_account_number: "계정 번호"
     bot_account_value: "비밀 값"
+    bot_account_value_unchanged: "바꿀 때만 입력"
+    bot_account_connected: "연결됨"
+    bot_account_unconnected: "연결 안 됨"
     name_tag_default: "🤖 {name}"
     model_superseded: 이전 세대
     models_stale: "{time}에 읽은 목록"
@@ -3709,7 +3712,7 @@ agents:
     roads_none: "경로가 없습니다."
     bot_accounts_none: "봇 계정을 둘 채팅 서비스가 없습니다."
     bot_account_number_help: "방 대화상대 목록에 보이는 번호"
-    bot_account_value_kept: "저장됨 · 바꿀 때만 입력"
+    bot_account_delete: "{service} 봇 계정을 삭제할까요?"
     name_tag_hint: "내 계정으로 대신 답할 때 답 앞에 붙어요. 비워 두면 기본값을 써요."
     provider_key_hint: "저장한 키는 다시 보여 주지 않습니다. 새로 저장하면 바뀝니다."
     provider_key_saved: "키를 저장했습니다."

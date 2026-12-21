@@ -3196,7 +3196,7 @@ agents:
     road_remove: "Remove road {road}"
     road_edit: "Edit road {road}"
     road_use_now: "Use {road} now"
-    bot_account_clear: "Clear the {service} bot account"
+    bot_account_change: "Change the {service} bot account"
     bot_account_number: "{service} account number"
     bot_account_value: "{service} secret value"
     node_checkout_node: Node to hold the node checkout
@@ -3592,6 +3592,9 @@ agents:
     bot_accounts: "Bot accounts"
     bot_account_number: "Account number"
     bot_account_value: "Secret value"
+    bot_account_value_unchanged: "Enter only to change"
+    bot_account_connected: "Connected"
+    bot_account_unconnected: "Not connected"
     name_tag_default: "🤖 {name}"
     model_superseded: Previous generation
     models_stale: "List read at {time}"
@@ -3693,7 +3696,7 @@ agents:
     roads_none: "No roads."
     bot_accounts_none: "No chat service to hold a bot account on."
     bot_account_number_help: "The number a room's member list shows"
-    bot_account_value_kept: "Saved · enter only to change"
+    bot_account_delete: "Delete the {service} bot account?"
     name_tag_hint: "Goes before its answers when it replies from your own account. Leave it empty to use the default."
     provider_key_hint: "A saved key is never shown again; saving a new one replaces it."
     provider_key_saved: "The key is saved."

@@ -3210,7 +3210,7 @@ agents:
     road_remove: "移除路径 {road}"
     road_edit: "编辑路径 {road}"
     road_use_now: "立即使用 {road}"
-    bot_account_clear: "清除 {service} 机器人账号"
+    bot_account_change: "更改 {service} 机器人账号"
     bot_account_number: "{service} 账号编号"
     bot_account_value: "{service} 密钥值"
     node_checkout_node: 放置节点检出的节点
@@ -3606,6 +3606,9 @@ agents:
     bot_accounts: "机器人账号"
     bot_account_number: "账号编号"
     bot_account_value: "密钥值"
+    bot_account_value_unchanged: "仅在更改时输入"
+    bot_account_connected: "已连接"
+    bot_account_unconnected: "未连接"
     name_tag_default: "🤖 {name}"
     model_superseded: 上一代
     models_stale: "{time} 读取的列表"
@@ -3707,7 +3710,7 @@ agents:
     roads_none: "没有路径。"
     bot_accounts_none: "没有可设置机器人账号的聊天服务。"
     bot_account_number_help: "房间成员列表中显示的编号"
-    bot_account_value_kept: "已保存 · 仅在更改时输入"
+    bot_account_delete: "要删除 {service} 机器人账号吗?"
     name_tag_hint: "用你的账号代为回答时加在回答前面。留空则使用默认值。"
     provider_key_hint: "已保存的密钥不再显示；保存新的会替换它。"
     provider_key_saved: "密钥已保存。"
