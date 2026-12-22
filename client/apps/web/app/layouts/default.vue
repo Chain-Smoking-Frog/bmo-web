@@ -228,6 +228,7 @@ import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
 import { useKeptDrawer } from "~/domain/kept-drawer";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
 import { provideConsoleEditors } from "~/domain/editor-lend";
+import { provideConsolePanels } from "~/domain/panel-lend";
 import { provideConsoleTodoRows } from "~/domain/todo-lend";
 import { useTodoPanelLayout } from "~/domain/todo-settings";
 import { useOpenQuestions, useQuestionsUnfolded } from "~/domain/questions";
@@ -310,6 +311,7 @@ useShareLinksInSide(() => {
 // and the questions it lists are answered where the panel's own are, in the owner's room.
 provideConsoleTodoRows();
 provideConsoleEditors();
+provideConsolePanels(bundles);
 const sideLayout = useTodoPanelLayout();
 const { where: questionsWhere } = useOpenQuestions(t);
 const questionsUnfolded = useQuestionsUnfolded();

@@ -32,6 +32,8 @@ export default defineEventHandler(async (event): Promise<ConsoleScreen[]> => {
   const units = (await appGateOf(event, signed).openBundles(allowed)).map((bundle) => screenOf(bundle, baseURL, reader.role));
   const own = (await readerScreens(signed, true)).map((bundle): ConsoleScreen => ({
     ...screenOf({ manifest: bundle.manifest, words: bundle.words, unit: { address: "", token: null } }, baseURL, reader.role),
+    // A reader's own screen reaches no service but its own, so none of it is drawn on another's.
+    panels: undefined,
     sidebarSection: "mine",
     personal: { reached: bundle.reached }
   }));

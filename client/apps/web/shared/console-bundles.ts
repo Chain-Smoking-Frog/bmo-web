@@ -25,4 +25,19 @@ export interface ConsoleScreen {
   // Where it is a screen of the reader's own (docs/web.md, 「A reader's own screens」): whether their PC answered as
   // the list was read.
   personal?: { reached: boolean };
+  // The pieces of the bundle's screens another screen draws (bmo-ui's `docs/console-bundles.md`, panels), where its
+  // manifest names any.
+  panels?: ConsolePanel[];
+  // False for a bundle whose manifest keeps its screen out of the menu.
+  entry?: false;
+}
+
+// One panel as a browser is handed it: the service offering it, the place it is drawn at, its component's name among
+// the module's panels, the key of its heading and its icon.
+export interface ConsolePanel {
+  service: string;
+  place: string;
+  name: string;
+  title: string;
+  icon: string;
 }

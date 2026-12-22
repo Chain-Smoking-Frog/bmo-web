@@ -12465,6 +12465,13 @@ title bar」), its people directory and the members of the reader's company.
   a `shareHead`, the server asks it in the reader's language (「Wording and the language pack」), reads the answer through bmo-ui's
   `shareHead` and writes it into the shell it serves; the bundle's page still sets its own head once its module
   runs.
+- **Panels.** The console offers the panels the reader's bundles name (the contract's 「How a bundle mounts」) under
+  `bmo-console-panels` in both shells, loading a panel's bundle once a screen asks for its place and listing it once
+  loaded; one that does not load stays out, the reason in the browser's console. A bundle's page may call a service
+  that offers panels, its panel being drawn there, on every other term of the relay. A reader's own screen and a
+  share page are handed no panel.
+- **A bundle that says `entry` false** is in no menu and no search; its address and its panels stand as any
+  other's.
 
 ### A reader's own screens
 

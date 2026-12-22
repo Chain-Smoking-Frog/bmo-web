@@ -169,9 +169,10 @@ export function memberListsScreen(screen: Screen, access: SectionAccessMap, read
  * the icon beside it, its pages below it and the section it stands in, so the console carries no bundle's words,
  * marks or place of its own (bmo-ui's `docs/console-bundles.md`). A manifest at the address of a screen of the list
  * stands in that screen's place and section; a screen of the list a unit brings that no manifest names now does not
- * stand.
+ * stand. A bundle that keeps its screen out of the menu is none of them.
  */
-export function screensWithBundles(bundles: readonly ConsoleScreen[], screens: readonly Screen[] = SCREENS): Screen[] {
+export function screensWithBundles(brought: readonly ConsoleScreen[], screens: readonly Screen[] = SCREENS): Screen[] {
+  const bundles = brought.filter((bundle) => bundle.entry !== false);
   const declared = new Map(bundles.map((bundle) => [bundle.screenPath, bundle]));
   const standing = screens.flatMap((screen): Screen[] => {
     const bundle = declared.get(screen.to);

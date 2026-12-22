@@ -294,7 +294,10 @@ export function screenOf(bundle: AttachedBundle, baseURL: string, role: ConsoleR
     stylesheet: manifest.stylesheet === undefined ? null : relayPath(baseURL, manifest, manifest.stylesheet),
     words: bundle.words,
     counted: manifest.sidebarUnread !== undefined,
-    sidebarSection: role === null ? manifest.sidebarSection : sectionFor(manifest, role)
+    sidebarSection: role === null ? manifest.sidebarSection : sectionFor(manifest, role),
+    ...(manifest.entry ? {} : { entry: false as const }),
+    // A share page is handed nothing else of any manifest.
+    ...(role === null || manifest.panels.length === 0 ? {} : { panels: manifest.panels.map((panel) => ({ service: manifest.serviceName, ...panel })) })
   };
 }
 
@@ -423,10 +426,11 @@ export function pageNames(page: AttachedBundle | null, serviceName: string): boo
 /**
  * Whether a call from a page reaches a service a manifest names (docs/web.md, 「Screens a unit brings」): a page that
  * is no bundle's screen, the service's own bundle's page, and a page whose manifest names the service under `calls`
- * reach it; any other bundle's page reaches only a read of the service's own files.
+ * reach it; so does any bundle's page where the service offers panels, since its panel is drawn there; any other
+ * bundle's page reaches only a read of the service's own files.
  */
 export function pageReaches(page: AttachedBundle | null, called: AttachedBundle, method: string, path: string): boolean {
-  if (pageNames(page, called.manifest.serviceName)) return true;
+  if (pageNames(page, called.manifest.serviceName) || called.manifest.panels.length > 0) return true;
 
   return reads(method) && bundleFiles(called.manifest, path);
 }
