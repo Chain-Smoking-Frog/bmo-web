@@ -246,7 +246,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
             await standing(page);
             const row = await tabNames(page);
 
-            expect(row).toEqual([wording("organization.label.page_agents"), wording("agents.label.tab_repositories"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("organization.label.page_credentials")]);
+            expect(row).toEqual([wording("organization.label.page_agents"), wording("agents.label.tab_repositories"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("organization.label.page_credentials"), wording("organization.label.page_agent_policies")]);
             expect(await pageOpen(page)).toBe(wording("organization.label.page_agents"));
             expect(await page.locator("[data-own-agents]").count()).toBe(1);
             expect(await page.locator("[data-organization-body]").count()).toBe(1);
@@ -391,7 +391,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
         await page.goto(`${origin}/organization?tab=unit-members&unit=${from}`, { waitUntil: "load" });
         await standing(page);
 
-        const rowOf = (name: string) => page.locator("[data-unit-member]").filter({ hasText: name });
+        const rowOf = (name: string) => page.locator(":is(tr, li):has([data-unit-member])").filter({ hasText: name });
 
         await rowOf(MOVERS[2]!).waitFor({ timeout: 20_000 });
 

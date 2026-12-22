@@ -121,49 +121,58 @@
             <span v-if="selected.size > 0" class="text-sm whitespace-nowrap text-muted tabular-nums" data-unit-chosen-count>{{ $t("organization.label.chosen", { count: countText(selected.size) }) }}</span>
             <UButton class="ms-auto shrink-0" color="neutral" variant="subtle" icon="i-material-symbols-move-item-outline" :label="$t('organization.action.move')" :disabled="selected.size === 0 || busy" data-unit-move @click="openMove" />
           </div>
-          <EmptyState v-if="chosen.members.length === 0" :text="$t('organization.label.no_members')" />
-          <div
-            v-for="member in chosen.members"
-            :key="member"
-            :class="memberRowClass(member)"
-            data-unit-member
-            :data-member-row="member"
-            :data-member-choosable="gone(member) ? undefined : ''"
-            :draggable="!narrow && !gone(member) && !busy"
-            @dragstart="carryPeople($event, member)"
+          <SettingsList
+            ref="members"
+            :rows="chosen.members"
+            :columns="memberColumns"
+            :row-key="memberKey"
+            :fields="memberFields"
+            :row-class="memberRowClass"
+            :empty="$t('organization.label.no_members')"
+            :loading-label="$t('organization.status.loading')"
           >
-            <div v-if="!gone(member)" :class="[CHOOSE_CELL, 'cursor-pointer hover:bg-elevated active:bg-elevated']" data-member-check @click="pick(member, $event.shiftKey)">
-              <UCheckbox :model-value="selected.has(member)" :aria-label="$t('organization.action.choose_person', { name: nameOf(member) })" />
-            </div>
-            <div v-else :class="CHOOSE_CELL" />
-            <div class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
-              <span class="min-w-0 flex-1 text-sm break-words text-highlighted">{{ gone(member) ? $t("organization.label.left_member", { name: nameOf(member) }) : nameOf(member) }}</span>
+            <template #leading="{ row }">
+              <div v-if="!gone(row)" :class="[CHOOSE_CELL, 'cursor-pointer hover:bg-elevated active:bg-elevated']" data-member-check @click.stop="pick(row, $event.shiftKey)">
+                <UCheckbox :model-value="selected.has(row)" :aria-label="$t('organization.action.choose_person', { name: nameOf(row) })" />
+              </div>
+              <div v-else :class="CHOOSE_CELL" />
+            </template>
+            <template #title="{ row }">
+              <span class="block break-words" data-unit-member :data-member-row="row" :data-member-choosable="gone(row) ? undefined : ''">{{ memberName(row) }}</span>
+            </template>
+            <template #sub="{ row }">
+              <div v-if="!gone(row) && chosenRoles.length > 0 && view !== null" class="w-36" @click.stop @keydown.stop>
+                <ChoiceSelect :model-value="roleOfMember(row)" :items="roleItems" value-key="value" size="sm" class="w-full" :disabled="busy" :loading="working === `role:${row}`" :aria-label="$t('organization.label.position_of', { name: nameOf(row) })" data-member-position @update:model-value="(value: string) => setRole(row, value)" />
+              </div>
+            </template>
+            <template #name-cell="{ row, query }">
+              <div data-unit-member :data-member-row="row.original" :data-member-choosable="gone(row.original) ? undefined : ''" :draggable="!gone(row.original) && !busy" @dragstart="carryPeople($event, row.original)">
+                <SearchText :text="memberName(row.original)" :query="query" />
+              </div>
+            </template>
+            <template #position-cell="{ row }">
               <ChoiceSelect
-                v-if="!gone(member) && chosenRoles.length > 0 && view !== null"
-                :model-value="roleOfMember(member)"
+                v-if="!gone(row.original) && view !== null"
+                :model-value="roleOfMember(row.original)"
                 :items="roleItems"
                 value-key="value"
                 size="sm"
-                class="w-36 shrink-0"
+                class="w-36"
                 :disabled="busy"
-                :loading="working === `role:${member}`"
-                :aria-label="$t('organization.label.position_of', { name: nameOf(member) })"
+                :loading="working === `role:${row.original}`"
+                :aria-label="$t('organization.label.position_of', { name: nameOf(row.original) })"
                 data-member-position
-                @update:model-value="(value: string) => setRole(member, value)"
+                @update:model-value="(value: string) => setRole(row.original, value)"
               />
-            </div>
-            <div v-if="!gone(member) || administrator" class="flex shrink-0 items-center gap-1" data-member-marks>
-              <UTooltip v-if="!gone(member)" :text="$t('organization.label.machine', { name: nameOf(member) })">
-                <UButton color="neutral" variant="ghost" icon="i-material-symbols-computer-outline" :aria-label="$t('organization.label.machine', { name: nameOf(member) })" @click="openMachine(member)" />
-              </UTooltip>
-              <UTooltip v-if="!gone(member)" :text="$t('organization.action.mark_left', { name: nameOf(member) })">
-                <UButton color="neutral" variant="ghost" icon="i-material-symbols-person-off-outline" :aria-label="$t('organization.action.mark_left', { name: nameOf(member) })" :loading="working === `left:${member}`" :disabled="busy" @click="markLeft(member)" />
-              </UTooltip>
-              <UTooltip v-if="administrator" :text="$t('removal.action.delete_of', { name: nameOf(member) })">
-                <UButton color="error" variant="ghost" icon="i-material-symbols-delete-forever-outline" :aria-label="$t('removal.action.delete_of', { name: nameOf(member) })" :disabled="busy" data-member-delete @click="openRemoval('account', member, nameOf(member))" />
-              </UTooltip>
-            </div>
-          </div>
+            </template>
+            <template #actions="{ row }">
+              <span class="flex items-center gap-1" data-member-marks>
+                <IconButton v-if="!gone(row)" icon="i-material-symbols-computer-outline" :label="$t('organization.label.machine', { name: nameOf(row) })" @click="openMachine(row)" />
+                <IconButton v-if="!gone(row)" icon="i-material-symbols-person-off-outline" :label="$t('organization.action.mark_left', { name: nameOf(row) })" :loading="working === `left:${row}`" :disabled="busy" @click="markLeft(row)" />
+                <IconButton v-if="administrator" color="error" icon="i-material-symbols-delete-forever-outline" :label="$t('removal.action.delete_of', { name: nameOf(row) })" :disabled="busy" data-member-delete @click="openRemoval('account', row, nameOf(row))" />
+              </span>
+            </template>
+          </SettingsList>
         </SettingsGroup>
       </div>
 
@@ -173,24 +182,23 @@
         <template #aside>
           <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-group-add-outline" :label="$t('organization.action.add_post')" :disabled="busy || view === null" data-unit-add-post @click="openPost(null)" />
         </template>
-        <div v-if="view === null" class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
-        <EmptyState v-else-if="view.concurrent.length === 0" :text="$t('organization.label.no_posts')" />
-        <SettingsRow v-for="post in view?.concurrent ?? []" v-else :key="post.user" :label="nameOf(post.user)" data-unit-post>
-          <template #description>
-            <span v-if="post.role || post.head" class="flex flex-wrap items-center gap-1">
-              <span v-if="post.role">{{ post.role.name }}</span>
-              <UBadge v-if="post.head" :label="$t('organization.label.role_head')" color="neutral" variant="subtle" size="sm" />
-            </span>
+        <SettingsList
+          :rows="view === null ? null : view.concurrent"
+          :columns="postColumns"
+          :row-key="(post: Post) => post.user"
+          :fields="(post: Post) => [{ label: '', text: nameOf(post.user), shown: true }, { label: '', text: post.role?.name ?? '', shown: true }]"
+          :empty="$t('organization.label.no_posts')"
+          :loading-label="$t('organization.status.loading')"
+        >
+          <template #title="{ row }"><span data-unit-post>{{ nameOf(row.user) }}</span></template>
+          <template #sub="{ row }">{{ postLine(row) }}</template>
+          <template #name-cell="{ row, query }"><SearchText data-unit-post :text="nameOf(row.original.user)" :query="query" /></template>
+          <template #position-cell="{ row }">{{ postLine(row.original) }}</template>
+          <template #actions="{ row }">
+            <IconButton icon="i-material-symbols-edit-outline" :label="$t('organization.action.edit_post', { name: nameOf(row.user) })" :disabled="busy" data-unit-edit-post @click="openPost(row.user)" />
+            <IconButton icon="i-material-symbols-person-remove-outline" :label="$t('organization.action.remove_post', { name: nameOf(row.user) })" :loading="working === `post:${row.user}`" :disabled="busy" data-unit-remove-post @click="removePost(row.user)" />
           </template>
-          <div class="flex shrink-0 items-center gap-1">
-            <UTooltip :text="$t('organization.action.edit_post', { name: nameOf(post.user) })">
-              <UButton color="neutral" variant="ghost" icon="i-material-symbols-edit-outline" :aria-label="$t('organization.action.edit_post', { name: nameOf(post.user) })" :disabled="busy" data-unit-edit-post @click="openPost(post.user)" />
-            </UTooltip>
-            <UTooltip :text="$t('organization.action.remove_post', { name: nameOf(post.user) })">
-              <UButton color="neutral" variant="ghost" icon="i-material-symbols-person-remove-outline" :aria-label="$t('organization.action.remove_post', { name: nameOf(post.user) })" :loading="working === `post:${post.user}`" :disabled="busy" data-unit-remove-post @click="removePost(post.user)" />
-            </UTooltip>
-          </div>
-        </SettingsRow>
+        </SettingsList>
       </SettingsGroup>
 
       <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
@@ -244,7 +252,6 @@ import { CHOOSE_CELL } from "bmo-ui/app/domain/chooseall";
 import { draggedSelection, useDragSelect } from "bmo-ui/app/domain/dragselect";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
-import { useNarrow } from "bmo-ui/app/domain/screen";
 import { dayKey, toUnixSeconds } from "bmo-ui/app/domain/time";
 
 import { useAdministrator } from "~/domain/access";
@@ -257,6 +264,9 @@ import { useChoiceLooks } from "~/domain/room-choices";
 import type { Organization, TreeDrop, UnitChoiceItem } from "~/domain/organization";
 import type { LookedChoice } from "~/domain/room-choices";
 import type { Ref } from "vue";
+import type { SettingsColumn } from "~/domain/settings-columns";
+import type { SearchField } from "bmo-ui/shared/search";
+
 import type { RoleView } from "#shared/roster";
 import type { Unit, UnitRow, UserSummary } from "@web/server-client";
 
@@ -272,7 +282,6 @@ const { t } = useI18n();
 const { personLook } = useChoiceLooks();
 const route = useRoute();
 const router = useRouter();
-const narrow = useNarrow();
 const confirm = useConfirm();
 const administrator = useAdministrator();
 
@@ -562,8 +571,29 @@ const selected = ref(new Set<string>());
 const anchor = ref<string | null>(null);
 const memberList = ref<HTMLElement | null>(null);
 
-// The people who may be chosen, in the order they stand: everyone in the unit who has not left.
-const choosable = computed(() => (chosen.value === null ? [] : chosen.value.members.filter((member) => !gone(member))));
+// Each keeps one identity: the list's shown rows are read back here, so a function made anew at every render would
+// render the two without end.
+const memberKey = (member: string): string => member;
+const memberFields = (member: string): SearchField[] => [{ label: "", text: nameOf(member), shown: true }];
+const memberRowClass = (member: string): string => (selected.value.has(member) ? "bg-primary/10" : "");
+
+// The people who may be chosen, in the order they stand: everyone the list shows who has not left.
+const members = useTemplateRef<{ shown: string[] }>("members");
+const choosable = computed(() => (members.value?.shown ?? []).filter((member) => !gone(member)));
+
+const memberName = (user: string): string => (gone(user) ? t("organization.label.left_member", { name: nameOf(user) }) : nameOf(user));
+const memberColumns = computed<SettingsColumn<string>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 320 },
+  ...(chosenRoles.value.length > 0 ? [{ id: "position", header: t("organization.label.position") }] : [])
+]);
+
+type Post = Unit["concurrent"][number];
+
+const postColumns = computed<SettingsColumn<Post>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 320 },
+  { id: "position", header: t("organization.label.position"), ceiling: 240 }
+]);
+const postLine = (post: Post): string => [post.role?.name, post.head ? t("organization.label.role_head") : undefined].filter(Boolean).join(" · ");
 
 watch(
   () => chosen.value?.id,
@@ -614,31 +644,16 @@ useDragSelect({
   }
 });
 
-// A person's row, as tall as a head's row above it, and the tint behind the people chosen one after another, which
-// reads as one box: rounded at the run's two ends, with no line between its rows, lying behind them so a run joining or
-// parting moves nothing.
-function memberRowClass(member: string): string[] {
-  const members = chosen.value?.members ?? [];
-  const at = members.indexOf(member);
-  const on = (index: number) => index >= 0 && index < members.length && selected.value.has(members[index]!);
-  const classes = ["relative isolate flex items-center gap-2 py-2.5"];
-
-  if (!on(at)) return classes;
-
-  classes.push("before:absolute before:-inset-x-2 before:top-0 before:-z-10 before:bg-primary/10 before:content-['']");
-  classes.push(on(at + 1) ? "border-transparent before:-bottom-px" : "before:bottom-0 before:rounded-b-lg");
-  if (!on(at - 1)) classes.push("before:rounded-t-lg");
-
-  return classes;
-}
-
 // A move of the people chosen, in its own dialog: the unit they go to and the role each takes there, then the preview
 // of who goes where and the one act that writes it.
 const moving = ref(false);
 const moveDialog = useTemplateRef<{ start: (people: readonly string[], to?: number | null) => void }>("moveDialog");
 
+// Everyone chosen moves, one a search has since put out of sight among them.
+const chosenPeople = (): string[] => (chosen.value?.members ?? []).filter((member) => selected.value.has(member));
+
 function openMove(): void {
-  moveDialog.value?.start(choosable.value.filter((member) => selected.value.has(member)));
+  moveDialog.value?.start(chosenPeople());
 }
 
 // --- People carried by the pointer onto a unit of the tree ---
@@ -661,7 +676,7 @@ function carryPeople(event: DragEvent, member: string): void {
 const treeDrop: TreeDrop = {
   types: [PEOPLE_DRAG],
   takes: (unit) => unit !== chosen.value?.id && unitOf(unit) !== null,
-  onto: (unit) => moveDialog.value?.start(choosable.value.filter((member) => selected.value.has(member)), unit)
+  onto: (unit) => moveDialog.value?.start(chosenPeople(), unit)
 };
 
 // A person picker's words name its action rather than hint at a value, so they read at the words' own colour.

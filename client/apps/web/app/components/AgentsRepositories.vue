@@ -16,7 +16,7 @@
     />
     <EmptyState v-else-if="repositories !== undefined && repositories.length === 0" class="px-4 py-3" :text="$t('agents.status.no_repositories')" />
 
-    <SettingsTable v-if="repositories !== undefined && repositories.length > 0" layout="fill" :data="repositories" :columns="columns" :row-key="(row: RepositoryView) => row.name">
+    <SettingsTable v-if="repositories !== undefined && repositories.length > 0" layout="fill" :data="repositories" fit :columns="columns" :row-key="(row: RepositoryView) => row.name">
       <template #repository-cell="{ row }">
         <span :id="settingsAnchor(`repository-${row.original.name}`)" :class="CELL_TEXT" class="flex-row items-start justify-start gap-2 ps-4">
           <UIcon :name="row.original.icon ?? (row.original.umbrella ? UMBRELLA_ICON : REPOSITORY_ICON)" class="mt-0.5 size-5 shrink-0 text-muted" />
@@ -122,12 +122,12 @@ const { data: providers } = useProviders();
 const readFailure = useReadFailure({ failed: () => !!error.value && repositories.value === undefined, reading: () => status.value === "pending", reread: () => void refresh() });
 
 const columns = computed<SettingsColumn<RepositoryView>[]>(() => [
-  { id: "repository", header: t("agents.label.column_repository") },
-  { id: "path", header: t("common.label.path"), ceiling: 320 },
-  { id: "checkouts", header: t("agents.label.column_checkouts") },
-  { id: "prefix", header: t("agents.label.prefix_documents") },
-  { id: "pin", header: t("agents.label.pinned_model") },
-  { id: "heal", header: t("agents.label.column_heal") },
+  { id: "repository", header: t("agents.label.column_repository"), ceiling: 240 },
+  { id: "path", header: t("common.label.path"), ceiling: 320, fold: 1 },
+  { id: "checkouts", header: t("agents.label.column_checkouts"), fold: 4 },
+  { id: "prefix", header: t("agents.label.prefix_documents"), fold: 2 },
+  { id: "pin", header: t("agents.label.pinned_model"), fold: 5 },
+  { id: "heal", header: t("agents.label.column_heal"), fold: 3 },
   { id: "actions", header: "" }
 ]);
 

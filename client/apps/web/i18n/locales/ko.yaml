@@ -53,6 +53,12 @@ common:
     discard_changes: 저장하지 않은 변경을 버릴까요?
     share: 공유
   label:
+    time: "일시"
+    target: "대상"
+    not_applicable: "해당 없음"
+    kind: "종류"
+    description: "설명"
+    changed: "최근 수정"
     picked_of: "선택 {chosen} / 전체 {total}"
     gone_choice: 목록에 없음
     members: 사람
@@ -2362,6 +2368,7 @@ organization:
     move_unit: 이동
     move_unit_of: "{name} 이동"
   status:
+    unit_nodes_loading: "조직 노드 불러오는 중…"
     own_node: "본인 기기"
     unit_machines_loading: "구성원 기기 불러오는 중…"
     loading: 조직 불러오는 중…
@@ -2414,6 +2421,11 @@ organization:
     tree_edit_refused: "상위 조직장이 허용한 조직장만 여기를 편집할 수 있습니다."
 org_memory:
   label:
+    unit: "조직"
+    source: "출처"
+    proposer: "제안"
+    details: "속성"
+    content: "내용"
     layers_forbidden: "읽기 범위를 볼 권한이 없습니다."
     tab_review: "검토"
     tab_proposals: "제안"
@@ -2462,6 +2474,7 @@ org_memory:
     type_knowledge: "지식"
     type_other: "기타"
   action:
+    open_source: "출처 열기"
     add: 기억 추가
     edit: 기억 편집
     delete: 기억 삭제
@@ -2478,6 +2491,8 @@ org_memory:
     add_info: 정보 추가
     delete_info: 정보 삭제
   message:
+    drop_confirm: "이 후보를 버릴까요?"
+    keep_confirm: "원래 브레인에 남길까요?"
     delete_info: 이 정보를 삭제할까요?
     delete_info_effect: 조직의 감독관이 더 이상 이 정보를 받지 않습니다.
     delete: 이 기억을 삭제할까요?
@@ -2520,6 +2535,8 @@ catalogue:
     read_failed: 목록을 불러오지 못했습니다.
 invites:
   label:
+    target: "초대 대상"
+    state: "상태"
     shares_none: "기기 공동 소유 요청 없음"
     tab_links: "초대 링크"
     waiting: PC 연결 대기
@@ -3048,11 +3065,12 @@ org_mail:
   title:
     edit: 서버 수정
   label:
+    none: "메일 서버 없음"
+    address: "주소"
+    account_count: "계정 수"
     tab: 메일 서버
     incoming: 받는 서버
     outgoing: 보내는 서버
-    incoming_none: 받는 서버 없음
-    outgoing_none: 보내는 서버 없음
     accounts: "계정 {count}개"
     protocol: 프로토콜
     protocol_imap: IMAP
@@ -3098,6 +3116,7 @@ own_roles:
     supplied: "받은 역할"
     own: "내 역할"
   label:
+    standing: "상태"
     written: "직접 정함"
     fixed: "조직이 고정함"
     name_shape: "영문 소문자, 숫자, 하이픈 {most}자 이하"
@@ -3271,8 +3290,8 @@ secrets:
     kind_add: 종류 추가
     kind_edit: 종류 편집
   label:
-    search: 이름으로 찾기
-    no_match: 찾은 비밀 없음
+    size: "{bytes}바이트"
+    kind_keys: "항목"
     compose: 직접 구성
     field_input: 입력
     field_key: 키
@@ -3306,7 +3325,6 @@ secrets:
     unit_forbidden: "이 조직의 비밀을 관리할 권한이 없습니다."
     replace: 기존 값 교체
     replace_note: "이전 값은 {name}.previous 파일로 남습니다."
-    row: "{bytes}바이트 · {time} 변경"
   action:
     add: 비밀 추가
     replace: 교체
@@ -3519,6 +3537,8 @@ agents:
     notice_setting_refused: 최솟값 이상의 정수로 입력해 주세요.
     workspace_failed: "워크스페이스를 저장하지 못했습니다."
   label:
+    key_unread: "확인 전"
+    key_present: "키 있음"
     peak_days: "요일"
     peak_ends: "끝"
     peak_hours: "자동 휴식 시간 (기본값)"
@@ -5577,6 +5597,9 @@ supply:
     credit_allowance: 월 크레딧 상한
     credentials: "AI 계정·키"
   label:
+    source: "공급원"
+    cost: "비용"
+    by: "처리한 사람"
     sources_none: 공급원 없음
     source_none: 주인 없음
     note: 로그인과 키의 값은 이 화면에 나타나지 않습니다. 이름과 상태만 보입니다.

@@ -506,10 +506,10 @@
 - where a company's artifact documents are kept → 아티팩트 저장: its tab and form; the place → 저장 위치, the local place 이 서버
   and a SharePoint library SharePoint, a following unit's 위를 따라 `{place}`; SharePoint's settings 사이트 ID, 드라이브 ID, 폴더
   and 토큰 계정, an unnamed account 문서 주인. Never 스토리지, 보관소.
-- the mail servers a node offers its people → 메일 서버: its groups 받는 서버 and 보내는 서버, none 받는 서버 없음 or 보내는 서버
+- the mail servers a node offers its people → 메일 서버: one list, each server's 종류 받는 서버 or 보내는 서버, none 메일 서버
   없음, the add 서버 추가, a row's 수정 and 삭제, the form's title 서버 수정; the form's fields 프로토콜, 호스트, 포트, 보안 (TLS,
   STARTTLS or 암호화 없음), 인증서 이름 and 로그인 방식 (계정 로그인 or 로그인 없음); its check 연결 테스트, saying 연결됨 or 연결
-  안 됨; the accounts standing on a server 계정 `{n}`개. Never 수신 서버, 발신 서버, 메일 호스트, 접속 테스트.
+  안 됨; the accounts standing on a server, in its column 계정 수, `{n}`개. Never 수신 서버, 발신 서버, 메일 호스트, 접속 테스트.
 - the agents a unit or the platform declares for its people, each person given one of each → 구성원에게 주는 에이전트,
   its columns 사용 and 구성원 수정 허용, its add 에이전트 추가, none declared 정한 에이전트 없음. Never 가입 구성, 선언,
   초기 설정, 온보딩, 템플릿. The groups of its settings its people may change, each a switch under 구성원 수정 허용 →
@@ -738,10 +738,10 @@
   name, naming the row it carries; the keys that carry it stand marked in its tooltip, as every key-marked control
   has them. Never 정렬, which is putting a whole list in order by one of its columns.
 - default → 기본값, standing only as the mark after the default value (above). Never 처음 값.
-- a value that is not set, standing alone in a table's cell or in a name and value list → `—`, the dash alone, as every
-  table of the console writes it; a moment that was never recorded → 기록 없음. The dash never stands between words, at
-  the end of a line of words or in a sentence: a line of words leaves out a part it does not have. Never 미설정, N/A or
-  a hyphen for an empty cell.
+- a value standing alone in a table's cell or in a name and value list → 없음 where none is set, 해당 없음 where the row
+  cannot have one, 확인 전 where it has not been read; a moment that was never recorded → 기록 없음. A line of words leaves
+  out a part it does not have, and no dash stands between words or in a sentence. Never `—` alone, 미설정, N/A or a
+  hyphen for an empty cell.
 - section → 섹션. Never 구역.
 - reading a list, a region or a screen again, the button and the act → 새로고침, written as one word. Never 다시 읽기,
   새로 고침, 다시 불러오기.

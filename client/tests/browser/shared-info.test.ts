@@ -162,7 +162,7 @@ describe.skipIf(!origin || !touchReady())("what the organisation may know of a p
         expect(await reachable(save)).toBe(true);
         await save.click();
 
-        const row = page.locator("[data-org-memory-row]", { hasText: text });
+        const row = page.locator(":is(tr, li):has([data-org-memory-row])", { hasText: text });
 
         await row.waitFor({ timeout: 20_000 });
         expect(await row.locator("[data-org-memory-person-line]").innerText()).toBe(wording("org_memory.label.person_line", { name: ACCOUNT.name }));
@@ -188,7 +188,7 @@ describe.skipIf(!origin || !touchReady())("what the organisation may know of a p
         await call("/api/organization/platform/memory", "POST", { ...draft, text: base, about: null });
 
         const fixAndAllow = async (text: string, keptFixed: boolean): Promise<void> => {
-          const row = page.locator("[data-org-memory-row]", { hasText: text });
+          const row = page.locator(":is(tr, li):has([data-org-memory-row])", { hasText: text });
           const mark = row.locator("[data-org-memory-fixed-mark]");
           const fix = row.locator("[data-org-memory-fix]");
           const unfix = row.locator("[data-org-memory-unfix]");

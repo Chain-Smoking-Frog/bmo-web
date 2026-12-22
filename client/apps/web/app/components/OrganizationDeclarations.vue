@@ -24,7 +24,7 @@
         </UDropdownMenu>
       </div>
       <EmptyState v-if="view.items.length === 0" class="py-3" data-declarations-empty :text="$t('org_agents.label.declarations_none')" />
-      <SettingsTable v-else :data="view.items" :columns="columns" :row-key="(row: DeclarationView) => row.name" data-declarations-table>
+      <SettingsTable v-else :data="view.items" fit :columns="columns" :row-key="(row: DeclarationView) => row.name" data-declarations-table>
         <template #agent-cell="{ row }">
           <span :class="CELL_TEXT" class="ps-4" :data-declaration="row.original.name">
             <span class="truncate text-sm font-medium" :class="row.original.enabled ? 'text-highlighted' : 'text-dimmed'">{{ row.original.name }}</span>
@@ -128,12 +128,12 @@ const failure = ref("");
 const busy = ref("");
 
 const columns = computed<SettingsColumn<DeclarationView>[]>(() => [
-  { id: "agent", header: t("agents.label.column_agent") },
-  { id: "role", header: t("agents.label.column_role") },
-  { id: "road", header: t("agents.label.column_road"), ceiling: 360 },
+  { id: "agent", header: t("agents.label.column_agent"), ceiling: 200 },
+  { id: "role", header: t("agents.label.column_role"), fold: 4 },
+  { id: "road", header: t("agents.label.column_road"), ceiling: 360, fold: 3 },
   { id: "enabled", header: t("org_agents.label.column_enabled") },
-  { id: "editable", header: t("org_agents.label.column_editable") },
-  { id: "locked", header: t("org_agents.label.delegation_lock") },
+  { id: "editable", header: t("org_agents.label.column_editable"), fold: 2 },
+  { id: "locked", header: t("org_agents.label.delegation_lock"), fold: 1 },
   { id: "actions", header: "" }
 ]);
 

@@ -34,23 +34,24 @@
           @update:model-value="(user: unknown) => user && grant(String(user))"
         />
       </template>
-      <ContentSkeleton v-if="writers === null && failure === ''" :rows="1" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
-        <div class="flex items-center gap-4 py-3">
-          <SkeletonLine width="w-1/4" />
-          <SkeletonBar class="h-8 w-8 shrink-0 rounded-md" />
-        </div>
-      </ContentSkeleton>
-      <div v-else-if="writers === null" class="flex flex-col items-end gap-3 py-3">
-        <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
-        <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
-      </div>
-      <template v-else>
-        <EmptyState v-if="writers.writers.length === 0" :text="$t('org_memory.label.no_writers')" />
-        <SettingsRow v-for="writer in writers.writers" :key="writer.user" :label="writer.name" data-org-memory-writer>
-          <IconButton icon="i-material-symbols-person-remove-outline" :label="$t('org_memory.action.revoke', { name: writer.name })" :loading="working === `revoke:${writer.user}`" :disabled="working !== ''" data-org-memory-revoke @click="revoke(writer.user)" />
-        </SettingsRow>
-        <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
-      </template>
+      <SettingsList
+        :rows="writers === null ? null : writers.writers"
+        :columns="columns"
+        :row-key="(writer: Writer) => writer.user"
+        :fields="(writer: Writer) => [{ label: '', text: writer.name, shown: true }]"
+        :empty="$t('org_memory.label.no_writers')"
+        :loading-label="$t('org_memory.status.loading')"
+        :failure="writers === null ? failure : ''"
+        :reading="reading"
+        @retry="read"
+      >
+        <template #title="{ row }"><span data-org-memory-writer>{{ row.name }}</span></template>
+        <template #name-cell="{ row, query }"><SearchText data-org-memory-writer :text="row.original.name" :query="query" /></template>
+        <template #actions="{ row }">
+          <IconButton icon="i-material-symbols-person-remove-outline" :label="$t('org_memory.action.revoke', { name: row.name })" :loading="working === `revoke:${row.user}`" :disabled="working !== ''" data-org-memory-revoke @click="revoke(row.user)" />
+        </template>
+      </SettingsList>
+      <p v-if="writers !== null && failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
     </SettingsGroup>
   </div>
 </template>
@@ -62,6 +63,7 @@ import { UNIT_KEY, useOrgMemoryUnits } from "~/domain/organization";
 import { useChoiceLooks } from "~/domain/room-choices";
 
 import type { Organization } from "~/domain/organization";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { OrgMemoryUnitView, OrgMemoryWritersView } from "#shared/org-memory";
 
 const { t } = useI18n();
@@ -76,6 +78,10 @@ const answered = computed(() => memory.status.value === "success" || memory.stat
 const unitsFailed = memory.failed;
 
 const PICKER_UI = { placeholder: "text-default" };
+
+type Writer = OrgMemoryWritersView["writers"][number];
+
+const columns = computed<SettingsColumn<Writer>[]>(() => [{ id: "name", header: t("common.label.name"), ceiling: 320 }]);
 
 const writers = ref<OrgMemoryWritersView | null>(null);
 const failure = ref("");

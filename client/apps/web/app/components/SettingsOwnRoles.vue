@@ -22,28 +22,49 @@
       <p v-if="actionFailure !== ''" role="alert" class="break-words text-sm text-error" data-own-roles-failure>{{ actionFailure }}</p>
 
       <SettingsGroup v-if="part === 'supplied'" :title="$t('own_roles.title.supplied')" data-own-supplied-roles>
-        <EmptyState v-if="view.roles.length === 0" :text="$t('own_roles.label.no_supplied')" />
-        <SettingsRow v-for="role in view.roles" :key="role.name" :label="role.label" :data-own-supplied-role="role.name">
-          <template #description>
-            <span class="line-clamp-2 text-sm text-muted wrap-anywhere">{{ role.layer?.description ?? role.description }}</span>
-            <span v-if="standing(role) !== ''" class="text-sm text-toned" data-own-role-standing>{{ standing(role) }}</span>
+        <SettingsList
+          :rows="view.roles"
+          :columns="suppliedColumns"
+          :row-key="(role: SuppliedRoleView) => role.name"
+          :fields="suppliedFields"
+          :empty="$t('own_roles.label.no_supplied')"
+          :loading-label="$t('own_roles.status.loading')"
+        >
+          <template #title="{ row }"><span :data-own-supplied-role="row.name">{{ row.label }}</span></template>
+          <template #sub="{ row }">
+            <span class="block">{{ describe(row) }}</span>
+            <span v-if="standing(row) !== ''" class="block text-toned" data-own-role-standing>{{ standing(row) }}</span>
           </template>
-          <USwitch :model-value="role.off" :label="$t('own_roles.label.off')" :disabled="busy !== '' || offClosed(role)" :loading="busy === role.name" data-own-role-off @update:model-value="(off: boolean) => void change(role.name, { off })" />
-          <IconButton v-if="role.offOwn || laidFields(role.layer).length > 0" size="sm" icon="i-material-symbols-restart-alt" :label="$t('own_roles.aria.back', { name: role.label })" :disabled="busy !== ''" data-own-role-back @click="void back(role)" />
-          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: role.label })" :disabled="busy !== ''" data-row-settings @click="edit(role)" />
-        </SettingsRow>
+          <template #name-cell="{ row, query }"><SearchText :data-own-supplied-role="row.original.name" :text="row.original.label" :query="query" /></template>
+          <template #description-cell="{ row, query }"><SearchText class="wrap-anywhere" :text="describe(row.original)" :query="query" /></template>
+          <template #standing-cell="{ row }"><span v-if="standing(row.original) !== ''" data-own-role-standing>{{ standing(row.original) }}</span></template>
+          <template #actions="{ row }">
+            <USwitch :model-value="row.off" :label="$t('own_roles.label.off')" :disabled="busy !== '' || offClosed(row)" :loading="busy === row.name" data-own-role-off @update:model-value="(off: boolean) => void change(row.name, { off })" />
+            <IconButton v-if="row.offOwn || laidFields(row.layer).length > 0" size="sm" icon="i-material-symbols-restart-alt" :label="$t('own_roles.aria.back', { name: row.label })" :disabled="busy !== ''" data-own-role-back @click="void back(row)" />
+            <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.label })" :disabled="busy !== ''" data-row-settings @click="edit(row)" />
+          </template>
+        </SettingsList>
       </SettingsGroup>
 
       <SettingsGroup v-else :title="$t('own_roles.title.own')" data-own-made-roles>
         <p v-if="full" class="py-2 text-sm text-muted">{{ $t("own_roles.error.too_many") }}</p>
-        <EmptyState v-if="view.own.length === 0" :text="$t('own_roles.label.no_own')" />
-        <SettingsRow v-for="role in view.own" :key="role.name" :label="role.label" :data-own-made-role="role.name">
-          <template #description>
-            <span v-if="role.description !== null" class="line-clamp-2 text-sm text-muted wrap-anywhere">{{ role.description }}</span>
+        <SettingsList
+          :rows="view.own"
+          :columns="ownColumns"
+          :row-key="(role: MadeRoleView) => role.name"
+          :fields="madeFields"
+          :empty="$t('own_roles.label.no_own')"
+          :loading-label="$t('own_roles.status.loading')"
+        >
+          <template #title="{ row }"><span :data-own-made-role="row.name">{{ row.label }}</span></template>
+          <template #sub="{ row }">{{ row.description }}</template>
+          <template #name-cell="{ row, query }"><SearchText :data-own-made-role="row.original.name" :text="row.original.label" :query="query" /></template>
+          <template #description-cell="{ row, query }"><SearchText class="wrap-anywhere" :text="row.original.description ?? ''" :query="query" /></template>
+          <template #actions="{ row }">
+            <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.label })" :disabled="busy !== ''" data-row-settings @click="edit(row)" />
+            <IconButton size="sm" color="error" icon="i-material-symbols-delete-outline" :label="$t('own_roles.aria.remove', { name: row.label })" :disabled="busy !== ''" data-own-role-remove @click="void remove(row)" />
           </template>
-          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: role.label })" :disabled="busy !== ''" data-row-settings @click="edit(role)" />
-          <IconButton size="sm" color="error" icon="i-material-symbols-delete-outline" :label="$t('own_roles.aria.remove', { name: role.label })" :disabled="busy !== ''" data-own-role-remove @click="void remove(role)" />
-        </SettingsRow>
+        </SettingsList>
       </SettingsGroup>
 
       <OwnRoleDialog v-model:open="editing" :view="view" :role="chosen" :closed-line="closedLine" @saved="void read()" />
@@ -59,6 +80,8 @@ import { decidedLine } from "~/domain/chain-decided";
 import { useConfirm } from "~/domain/confirm";
 import { laidFields, LAID_FIELD_WORDS } from "#shared/own-roles";
 
+import type { SearchField } from "bmo-ui/shared/search";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { MadeRoleView, OwnRoleChange, OwnRolesView, SuppliedRoleView } from "#shared/own-roles";
 
 interface Props {
@@ -115,6 +138,26 @@ function standing(role: SuppliedRoleView): string {
     ...(role.needed ? [t("own_roles.label.needed")] : [])
   ].join(" · ");
 }
+
+const describe = (role: SuppliedRoleView): string => role.layer?.description ?? role.description ?? "";
+
+const suppliedColumns = computed<SettingsColumn<SuppliedRoleView>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 200 },
+  { id: "description", header: t("common.label.description"), ceiling: 320 },
+  { id: "standing", header: t("own_roles.label.standing"), ceiling: 240 }
+]);
+const ownColumns = computed<SettingsColumn<MadeRoleView>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 240 },
+  { id: "description", header: t("common.label.description"), ceiling: 360 }
+]);
+const suppliedFields = (role: SuppliedRoleView): SearchField[] => [
+  { label: "", text: role.label, shown: true },
+  { label: "", text: describe(role), shown: true }
+];
+const madeFields = (role: MadeRoleView): SearchField[] => [
+  { label: "", text: role.label, shown: true },
+  { label: "", text: role.description ?? "", shown: true }
+];
 
 // Its switch is the reader's to press only where nothing above decided it and their jobs can do without the role.
 const offClosed = (role: SuppliedRoleView): boolean => withheldLine.value !== null || role.locked !== null || role.offBy !== null || (role.needed && !role.off);

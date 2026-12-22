@@ -3,19 +3,25 @@
        kinds」): the organisation chosen's roles, the highest first, and its unit kinds in its order, each a tab of its
        own and written whole in its form. -->
   <div class="flex flex-col gap-4">
-    <SettingsGroup v-for="list in LISTS.filter((one) => one.kind === part)" :key="list.kind" :data-catalogue-list="list.kind">
-      <template #aside>
-        <UButton color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('catalogue.action.edit')" :disabled="read[list.kind] === null" data-catalogue-edit @click="editing = list.kind" />
-      </template>
-      <FailedRead v-if="read[list.kind] === null && failures[list.kind] !== ''" class="py-3" :message="failures[list.kind]" :reading="reading" @retry="readLists" />
-      <ContentSkeleton v-else-if="read[list.kind] === null" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('catalogue.status.loading')">
-        <div class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
-      </ContentSkeleton>
-      <EmptyState v-else-if="shown(list.kind).length === 0" :text="$t(list.none)" />
-      <SettingsRow v-for="entry in shown(list.kind)" v-else :key="entry.key" :label="entry.name" data-catalogue-entry>
-        <span class="font-mono text-sm text-muted">{{ entry.key }}</span>
-      </SettingsRow>
-    </SettingsGroup>
+    <div v-for="list in LISTS.filter((one) => one.kind === part)" :key="list.kind" class="flex min-w-0 flex-col gap-2" :data-catalogue-list="list.kind">
+      <UButton class="self-end" color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('catalogue.action.edit')" :disabled="read[list.kind] === null" data-catalogue-edit @click="editing = list.kind" />
+      <SettingsList
+        :rows="read[list.kind] === null ? null : shown(list.kind)"
+        :columns="columns"
+        :row-key="(entry: CatalogueEntry) => entry.key"
+        :fields="fields"
+        :empty="$t(list.none)"
+        :loading-label="$t('catalogue.status.loading')"
+        :failure="read[list.kind] === null ? failures[list.kind] : ''"
+        :reading="reading"
+        @retry="readLists"
+      >
+        <template #title="{ row }"><span data-catalogue-entry>{{ row.name }}</span></template>
+        <template #sub="{ row }"><span class="font-mono">{{ row.key }}</span></template>
+        <template #name-cell="{ row, query }"><SearchText data-catalogue-entry :text="row.original.name" :query="query" /></template>
+        <template #key-cell="{ row, query }"><SearchText class="font-mono" :text="row.original.key" :query="query" /></template>
+      </SettingsList>
+    </div>
 
     <OrganizationCatalogueDialog
       :open="editing !== null"
@@ -31,7 +37,9 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
+import type { SearchField } from "bmo-ui/shared/search";
 import type { CatalogueEntry } from "~/components/OrganizationCatalogueDialog.vue";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { Organization } from "~/domain/organization";
 
 interface Props {
@@ -58,6 +66,16 @@ const LIST_OF = Object.fromEntries(LISTS.map((list) => [list.kind, list])) as Re
 
 const { t } = useI18n();
 const company = computed(() => String(props.company.id));
+
+const columns = computed<SettingsColumn<CatalogueEntry>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 320 },
+  { id: "key", header: t("catalogue.label.key"), ceiling: 240 }
+]);
+
+const fields = (entry: CatalogueEntry): SearchField[] => [
+  { label: "", text: entry.name, shown: true },
+  { label: "", text: entry.key, shown: true }
+];
 
 // Each list as the company keeps it, lowest first for the roles; none while it is read.
 const read = reactive<Record<ListKind, CatalogueEntry[] | null>>({ roles: null, "unit-kinds": null });

@@ -663,6 +663,11 @@
   overflow-y: visible;
 }
 
+/* A table filling its region is that region's scroller, so it still scrolls up and down. */
+[data-settings-layout="fill"][data-settings-fit] {
+  overflow-y: auto;
+}
+
 [data-settings-layout] > table > * > tr > .settings-folded {
   display: none;
 }

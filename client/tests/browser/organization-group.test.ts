@@ -310,7 +310,7 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         await dialog.locator("[data-org-repository-path]").fill(`/srv/checkouts/${name}`);
         await dialog.getByRole("button", { name: wording("common.action.add"), exact: true }).click();
 
-        const row = page.locator(`[data-org-repository="${name}"]`);
+        const row = page.locator(`:is(tr, li):has([data-org-repository="${name}"])`);
 
         await row.waitFor({ timeout: 15_000 });
         expect(await row.innerText()).toContain(`/srv/checkouts/${name}`);

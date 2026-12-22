@@ -19,25 +19,33 @@
         @update:model-value="(node: unknown) => node && give(String(node))"
       />
     </template>
-    <div v-if="held === null && readFailure === ''" class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
-    <div v-else-if="held === null" class="flex min-h-14 items-center gap-2" data-unit-nodes-failed>
-      <span class="min-w-0 flex-1 text-sm text-error">{{ readFailure }}</span>
-      <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
-    </div>
-    <EmptyState v-else-if="held.length === 0" :text="$t('organization.label.unit_nodes_none')" />
-    <SettingsRow v-for="one in held ?? []" v-else :key="one.node" :label="labelOf(one.node)" data-unit-node>
-      <template v-if="labelOf(one.node) !== one.node" #description>
-        <code class="text-sm">{{ one.node }}</code>
+    <SettingsList
+      :rows="held"
+      :columns="columns"
+      :row-key="(one: UnitNode) => one.node"
+      :fields="fields"
+      :empty="$t('organization.label.unit_nodes_none')"
+      :loading-label="$t('organization.status.unit_nodes_loading')"
+      :failure="held === null ? readFailure : ''"
+      :reading="reading"
+      data-unit-nodes-list
+      @retry="read"
+    >
+      <template #title="{ row }"><span data-unit-node>{{ labelOf(row.node) }}</span></template>
+      <template #sub="{ row }"><code v-if="labelOf(row.node) !== row.node">{{ row.node }}</code></template>
+      <template #name-cell="{ row, query }"><SearchText data-unit-node :text="labelOf(row.original.node)" :query="query" /></template>
+      <template #node-cell="{ row, query }"><SearchText class="font-mono" :text="row.original.node" :query="query" /></template>
+      <template #actions="{ row }">
+        <IconButton
+          icon="i-material-symbols-link-off"
+          :label="$t('organization.action.remove_unit_node', { name: labelOf(row.node) })"
+          :loading="working === `take:${row.node}`"
+          :disabled="working !== null"
+          data-unit-node-remove
+          @click="void take(row.node)"
+        />
       </template>
-      <IconButton
-        icon="i-material-symbols-link-off"
-        :label="$t('organization.action.remove_unit_node', { name: labelOf(one.node) })"
-        :loading="working === `take:${one.node}`"
-        :disabled="working !== null"
-        data-unit-node-remove
-        @click="void take(one.node)"
-      />
-    </SettingsRow>
+    </SettingsList>
     <p v-if="failure !== ''" role="alert" class="text-sm text-error" data-unit-node-refusal>{{ failure }}</p>
   </SettingsGroup>
 </template>
@@ -46,6 +54,9 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 
 import { useNodes } from "~/domain/nodes";
+
+import type { SearchField } from "bmo-ui/shared/search";
+import type { SettingsColumn } from "~/domain/settings-columns";
 
 interface Props {
   // The unit whose nodes stand here.
@@ -78,6 +89,16 @@ function path(): string {
 function labelOf(name: string): string {
   return nodes.value.find((one) => one.name === name)?.label || name;
 }
+
+const columns = computed<SettingsColumn<UnitNode>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 240 },
+  { id: "node", header: t("organization.label.node_name"), ceiling: 240 }
+]);
+
+const fields = (one: UnitNode): SearchField[] => [
+  { label: "", text: labelOf(one.node), shown: true },
+  { label: "", text: one.node, shown: true }
+];
 
 // The node list's hub nodes the unit does not hold, each by its label.
 const choices = computed(() => {

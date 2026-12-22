@@ -79,11 +79,11 @@ describe.skipIf(!origin || !touchReady())("the reader's own roles", () => {
 
         await page.goto(`${origin}/organization?company=me&tab=supplied-roles`, { waitUntil: "load" });
 
-        const seeker = page.locator('[data-own-supplied-role="seeker"]');
+        const seeker = page.locator(':is(tr, li):has([data-own-supplied-role="seeker"])');
         const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-own-role-save]") });
 
         await seeker.waitFor({ timeout: 30_000 });
-        expect(await page.locator('[data-own-supplied-role="worker"] [data-own-role-off]').isDisabled()).toBe(true);
+        expect(await page.locator(':is(tr, li):has([data-own-supplied-role="worker"]) [data-own-role-off]').isDisabled()).toBe(true);
         expect(await sideways(page)).toBe(0);
 
         // Written over: only the prompt is taken as the reader's own, and the row says so.
@@ -114,7 +114,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own roles", () => {
         const off = seeker.locator("[data-own-role-off]");
 
         await press(page, off, phone);
-        await page.waitForFunction(() => document.querySelector('[data-own-supplied-role="seeker"] [data-own-role-off]')?.getAttribute("aria-checked") === "true");
+        await page.waitForFunction(() => document.querySelector(':is(tr, li):has([data-own-supplied-role="seeker"]) [data-own-role-off]')?.getAttribute("aria-checked") === "true");
         await press(page, seeker.locator("[data-own-role-back]"), phone);
         await press(page, page.getByRole("dialog").getByRole("button", { name: wording("own_roles.action.back"), exact: true }), phone);
         await seeker.locator("[data-own-role-back]").waitFor({ state: "detached" });
@@ -123,7 +123,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own roles", () => {
         // A role of their own, added from the tab row and deleted after the question.
         await page.goto(`${origin}/organization?company=me&tab=own-roles`, { waitUntil: "load" });
         const name = `notes-${viewport.width}`;
-        const made = page.locator(`[data-own-made-role^="${name}-u"]`);
+        const made = page.locator(`:is(tr, li):has([data-own-made-role^="${name}-u"])`);
 
         await press(page, page.locator("[data-tab-add]"), phone);
         await dialog.locator("[data-own-role-name]").fill(name);

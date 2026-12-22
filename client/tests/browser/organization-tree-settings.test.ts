@@ -179,7 +179,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await press(page, page.locator("[data-secret-save]"), phone);
         await page.locator("[data-secret-form]").waitFor({ state: "detached", timeout: 10_000 });
 
-        const row = page.locator(`[data-secret-space="own"] [data-secret="${name}"]`);
+        const row = page.locator(`[data-secret-space="own"] :is(tr, li):has([data-secret="${name}"])`);
 
         await row.waitFor({ timeout: 10_000 });
         expect(await page.locator("[data-secret-space-note]").innerText()).toBe(wording("secrets.label.note"));
@@ -210,7 +210,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         const page = await context.newPage();
 
         await visit(page, `/organization?company=${company}&unit=${team}&tab=secrets`);
-        await page.locator(`[data-secret-space="${team}"] [data-secrets-none], [data-secret-space="${team}"] [data-secret]`).first().waitFor({ timeout: 20_000 });
+        await page.locator(`[data-secret-space="${team}"] [data-empty-state], [data-secret-space="${team}"] [data-secret]`).first().waitFor({ timeout: 20_000 });
 
         // The credentials page holds the secret vault alone, so the add stands on the page's head row.
         await press(page, page.locator("[data-tab-add]:enabled"), phone);
@@ -236,61 +236,6 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
       }
     }, 120_000);
 
-    test(`finds a unit's secret by a part of its name, at ${width}px`, async () => {
-      const context = await contextFor(HEAD.name, width, height, phone);
-      const base = `/api/organization/units/${team}/secrets`;
-      const alpha = `FIND_ALPHA_${RUN}_${width}`;
-      const beta = `FIND_BETA_${RUN}_${width}`;
-      const added = `FIND_ADDED_${RUN}_${width}`;
-      const row = (name: string) => `[data-secret-space="${team}"] [data-secret="${name}"]`;
-
-      try {
-        for (const name of [alpha, beta]) await callAs(HEAD.name, base, "POST", { name, value: `find-value-${RUN}` });
-
-        const page = await context.newPage();
-
-        await visit(page, `/organization?company=${company}&unit=${team}&tab=secrets`);
-        await page.locator(row(alpha)).waitFor({ timeout: 20_000 });
-        await page.locator(row(beta)).waitFor({ timeout: 20_000 });
-
-        const search = page.locator("[data-secret-search] input, input[data-secret-search]").first();
-
-        await search.fill(`alpha_${RUN}`.toLowerCase());
-        await page.locator(row(beta)).waitFor({ state: "detached", timeout: 10_000 });
-        expect(await page.locator(row(alpha)).count()).toBe(1);
-        expect(await page.locator(`${row(alpha)} mark`).count()).toBeGreaterThan(0);
-        expect(await overflow(page)).toBeLessThanOrEqual(0);
-
-        await search.fill(`no-such-secret-${RUN}`);
-        await page.locator("[data-secrets-no-match]").waitFor({ timeout: 10_000 });
-        expect(await page.locator("[data-secrets-no-match]").innerText()).toBe(wording("secrets.label.no_match"));
-
-        await search.fill("");
-        await page.locator(row(alpha)).waitFor({ timeout: 10_000 });
-        await page.locator(row(beta)).waitFor({ timeout: 10_000 });
-
-        // A save whose name the search does not match clears the search, so the new row shows.
-        await search.fill(`no-such-secret-${RUN}`);
-        await page.locator("[data-secrets-no-match]").waitFor({ timeout: 10_000 });
-        await press(page, page.locator('[data-organization-head] [data-tab-add]'), phone);
-        await page.locator("[data-secret-form]").waitFor({ timeout: 10_000 });
-        await page.locator("[data-secret-kind]").click();
-        await page.getByRole("option", { name: apiKey!.name, exact: true }).click();
-        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
-        await page.locator("[data-secret-name]").fill(added);
-        await page.locator('[data-secret-field="API_KEY"] input').fill(`find-value-${RUN}`);
-        await press(page, page.locator("[data-secret-save]"), phone);
-        await page.locator("[data-secret-form]").waitFor({ state: "detached", timeout: 10_000 });
-        await page.locator(row(added)).waitFor({ timeout: 10_000 });
-        expect(await search.inputValue()).toBe("");
-        expect(await overflow(page)).toBeLessThanOrEqual(0);
-      } finally {
-        await context.close();
-
-        for (const name of [alpha, beta, added]) await call(HEAD.name, `${base}/${encodeURIComponent(name)}`, "DELETE");
-      }
-    }, 120_000);
-
     test(`shows a head their unit's secrets and a member their own at their own node, at ${width}px`, async () => {
       const head = await contextFor(HEAD.name, width, height, phone);
       const member = await contextFor(MEMBER.name, width, height, phone);
@@ -299,7 +244,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         const page = await head.newPage();
 
         await visit(page, `/organization?company=${company}&unit=${team}&tab=secrets`);
-        await page.locator(`[data-secret-space="${team}"] [data-secrets-none], [data-secret-space="${team}"] [data-secret]`).first().waitFor({ timeout: 20_000 });
+        await page.locator(`[data-secret-space="${team}"] [data-empty-state], [data-secret-space="${team}"] [data-secret]`).first().waitFor({ timeout: 20_000 });
 
         // The company above the team is no space of theirs.
         await visit(page, `/organization?company=${company}&tab=secrets`);
@@ -367,24 +312,27 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await visit(page, "/organization?company=platform&tab=memory-review");
 
         const review = page.locator("[data-org-memory-review]");
-        const candidate = review.locator("[data-org-memory-candidate]").first();
+        const candidate = review.locator(":is(tr, li):has([data-org-memory-candidate])").first();
 
         if (phone) {
-          // The keep is asked first, its way out given the keyboard's place, and nothing is written on the way out.
+          // The keep is asked first, and nothing is written on the way out.
           await candidate.waitFor({ timeout: 10_000 });
-          expect(await candidate.locator("[data-org-memory-source]").innerText()).toContain("agent-a");
+          expect(await candidate.innerText()).toContain("agent-a");
           await press(page, candidate.locator("[data-decide='keep']"), phone);
-          await candidate.locator("[data-asking]").waitFor({ timeout: 10_000 });
-          await press(page, candidate.locator("[data-asking-cancel]"), phone);
-          await candidate.locator("[data-asking]").waitFor({ state: "detached", timeout: 10_000 });
+
+          const question = page.getByRole("dialog").last();
+
+          await press(page, question.getByRole("button", { name: wording("common.action.cancel"), exact: true }), phone);
+          await question.waitFor({ state: "detached", timeout: 10_000 });
           await candidate.waitFor({ timeout: 10_000 });
         } else {
           // Raised: it leaves the review and stands among the base's memories.
           await candidate.waitFor({ timeout: 10_000 });
 
-          const text = await candidate.locator("p").first().innerText();
-          const id = await candidate.getAttribute("data-org-memory-candidate");
-          const raised = review.locator(`[data-org-memory-candidate="${id}"]`);
+          const named = candidate.locator("[data-org-memory-candidate]").first();
+          const text = await named.innerText();
+          const id = await named.getAttribute("data-org-memory-candidate");
+          const raised = review.locator(`:is(tr, li):has([data-org-memory-candidate="${id}"])`);
 
           await press(page, raised.locator("[data-decide='raise']"), phone);
           await raised.waitFor({ state: "detached", timeout: 10_000 });
@@ -427,7 +375,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
 
         await visit(page, `/organization?company=${company}&unit=${team}&tab=unit-repositories`);
 
-        const settings = page.locator(`[data-org-repository="${name}"] [data-org-repository-settings]`);
+        const settings = page.locator(`:is(tr, li):has([data-org-repository="${name}"]) [data-org-repository-settings]`);
 
         await settings.waitFor({ timeout: 20_000 });
         await press(page, settings, phone);

@@ -143,4 +143,26 @@ describe("a settings list", () => {
     expect(taken).toEqual(["action", "row"]);
     narrow.value = false;
   });
+
+  test("neither counts nor searches the pages read so far", () => {
+    const list = opened({ paged: true });
+
+    expect(list.root.querySelector("[data-list-search], [data-list-count]")).toBeNull();
+    expect(list.rows()).toHaveLength(9);
+  });
+
+  test("clears the words that would hide a record just saved", async () => {
+    const list = ref<{ reveal: (row: Row) => void } | null>(null);
+    const rows = rowsOf(9);
+    const root = mounted(() => h(SettingsList, { ref: list, rows, columns: [{ accessorKey: "name", header: "name" }], rowKey: (row: Row) => row.id, fields: (row: Row) => [{ label: "", text: row.name, shown: true }], empty: "nothing kept", loadingLabel: "loading" }), { SettingsTable: Table });
+    const search = () => root.querySelector<HTMLInputElement>("[data-list-search]")!;
+
+    await type(search(), "record 2");
+    list.value!.reveal(rows[2]!);
+    await settled();
+    expect(search().value).toBe("record 2");
+    list.value!.reveal(rows[5]!);
+    await settled();
+    expect(search().value).toBe("");
+  });
 });

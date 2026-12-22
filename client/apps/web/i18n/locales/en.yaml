@@ -52,6 +52,12 @@ common:
     discard_changes: Discard unsaved changes?
     share: Share
   label:
+    time: "Time"
+    target: "Target"
+    not_applicable: "Not applicable"
+    kind: "Kind"
+    description: "Description"
+    changed: "Last modified"
     picked_of: "{chosen} of {total} selected"
     gone_choice: Not in the list
     members: People
@@ -2338,6 +2344,7 @@ organization:
     move_unit: Move
     move_unit_of: "Move {name}"
   status:
+    unit_nodes_loading: "Loading organisation nodes…"
     own_node: "Own machine"
     unit_machines_loading: "Loading members' machines…"
     loading: Loading organizations…
@@ -2390,6 +2397,11 @@ organization:
     tree_edit_refused: "Only a head the unit above allowed may edit here."
 org_memory:
   label:
+    unit: "Unit"
+    source: "Source"
+    proposer: "Proposed by"
+    details: "Properties"
+    content: "Content"
     layers_forbidden: "You may not view the read layers."
     tab_review: "Review"
     tab_proposals: "Proposals"
@@ -2438,6 +2450,7 @@ org_memory:
     type_knowledge: "Knowledge"
     type_other: "Other"
   action:
+    open_source: "Open the source"
     add: Add memory
     edit: Edit memory
     delete: Delete memory
@@ -2454,6 +2467,8 @@ org_memory:
     add_info: "Add information"
     delete_info: "Delete information"
   message:
+    drop_confirm: "Drop this candidate?"
+    keep_confirm: "Keep it in its brain?"
     delete_info: "Delete this information?"
     delete_info_effect: "The organization's supervisors will no longer receive this information."
     delete: Delete this memory?
@@ -2498,6 +2513,8 @@ catalogue:
     read_failed: "Couldn't load the list."
 invites:
   label:
+    target: "Invitation"
+    state: "Status"
     shares_none: "No machine sharing requests"
     tab_links: "Invite links"
     waiting: Waiting for the PC to connect
@@ -3030,11 +3047,12 @@ org_mail:
   title:
     edit: Edit server
   label:
+    none: "No mail servers"
+    address: "Address"
+    account_count: "Accounts"
     tab: Mail servers
     incoming: Incoming servers
     outgoing: Outgoing servers
-    incoming_none: No incoming servers
-    outgoing_none: No outgoing servers
     accounts: "{count} accounts"
     protocol: Protocol
     protocol_imap: IMAP
@@ -3080,6 +3098,7 @@ own_roles:
     supplied: "Supplied roles"
     own: "My roles"
   label:
+    standing: "Status"
     written: "Write my own"
     fixed: "Fixed by the organisation"
     name_shape: "Lower-case letters, digits and hyphens, at most {most} characters"
@@ -3253,8 +3272,8 @@ secrets:
     kind_add: Add kind
     kind_edit: Edit kind
   label:
-    search: Find by name
-    no_match: No secrets found
+    size: "{bytes} bytes"
+    kind_keys: "Fields"
     compose: Custom
     field_input: Input
     field_key: Key
@@ -3288,7 +3307,6 @@ secrets:
     unit_forbidden: "You may not manage this unit's secrets."
     replace: Replace existing value
     replace_note: "The previous value is kept in the file {name}.previous."
-    row: "{bytes} bytes · changed {time}"
   action:
     add: Add secret
     replace: Replace
@@ -3501,6 +3519,8 @@ agents:
     notice_setting_refused: Enter a whole number at or above the minimum.
     workspace_failed: "The workspace could not be saved."
   label:
+    key_unread: "Not checked yet"
+    key_present: "Key set"
     peak_days: "Days"
     peak_ends: "End"
     peak_hours: "Automatic rest hours (default)"
@@ -5552,6 +5572,9 @@ supply:
     credit_allowance: Monthly credit allowance
     credentials: "AI accounts and keys"
   label:
+    source: "Source"
+    cost: "Cost"
+    by: "By"
     sources_none: No source
     source_none: No owner
     note: Login and key values never appear on this screen. Only names and statuses are shown.

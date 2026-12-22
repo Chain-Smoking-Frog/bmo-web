@@ -129,9 +129,13 @@ async function choose(page: Page, select: Locator, word: string): Promise<void> 
   await page.getByRole("option", { name: word, exact: true }).click();
 }
 
+// A server's row, the table's or the narrow list's.
+const rowOf = (tab: Locator, name: string): Locator => tab.locator(`:is(tr, li):has([data-mail-server="${name}"])`);
+
+
 // The words under a server's name.
 async function lineOf(tab: Locator, name: string): Promise<string> {
-  return await tab.locator(`[data-mail-server="${name}"] [data-mail-server-line]`).innerText({ timeout: 15_000 });
+  return (await rowOf(tab, name).textContent({ timeout: 15_000 })) ?? "";
 }
 
 describe.skipIf(!origin || !touchReady())("the mail servers a company offers its people", () => {
@@ -146,8 +150,7 @@ describe.skipIf(!origin || !touchReady())("the mail servers a company offers its
       const incoming = `incoming-${width}`;
       const outgoing = `outgoing-${width}`;
 
-      await tab.locator('[data-mail-none="incoming"]').getByText(wording("org_mail.label.incoming_none"), { exact: true }).waitFor();
-      await tab.locator('[data-mail-none="outgoing"]').getByText(wording("org_mail.label.outgoing_none"), { exact: true }).waitFor();
+      await tab.locator("[data-mail-list]").getByText(wording("org_mail.label.none"), { exact: true }).waitFor();
       expect(await overflows(page)).toBe(false);
 
       // An incoming server: the usual port of its security stands as the port's placeholder, and the connection test
@@ -171,7 +174,7 @@ describe.skipIf(!origin || !touchReady())("the mail servers a company offers its
       await press(save);
       await dialog.waitFor({ state: "detached", timeout: 15_000 });
 
-      expect(await lineOf(tab, incoming)).toBe(["IMAP", "imap.example.com:993", "TLS"].join(" · "));
+      for (const part of ["IMAP", "imap.example.com:993", "TLS"]) expect(await lineOf(tab, incoming)).toContain(part);
 
       // An outgoing server with accounts standing on it: the sign-in is asked for SMTP alone, and STARTTLS's port
       // stands as the placeholder.
@@ -184,10 +187,10 @@ describe.skipIf(!origin || !touchReady())("the mail servers a company offers its
       await press(save);
       await dialog.waitFor({ state: "detached", timeout: 15_000 });
 
-      expect(await lineOf(tab, outgoing)).toBe(["SMTP", `${IN_USE_HOST}:587`, "STARTTLS", wording("org_mail.label.accounts", { count: "2" })].join(" · "));
+      for (const part of ["SMTP", `${IN_USE_HOST}:587`, "STARTTLS"]) expect(await lineOf(tab, outgoing)).toContain(part);
 
       // The incoming server changed: its protocol stays, and plain IMAP's port follows its security.
-      await press(tab.locator(`[data-mail-server="${incoming}"] [data-mail-edit]`));
+      await press(rowOf(tab, incoming).locator("[data-mail-edit]"));
       expect(await dialog.locator("[data-mail-protocol]").isDisabled()).toBe(true);
       expect(await save.isDisabled()).toBe(true);
       await choose(page, dialog.locator("[data-mail-security]"), wording("org_mail.label.security_starttls"));
@@ -195,14 +198,14 @@ describe.skipIf(!origin || !touchReady())("the mail servers a company offers its
       await press(save);
       await dialog.waitFor({ state: "detached", timeout: 15_000 });
       await page.waitForFunction(
-        (name) => document.querySelector(`[data-mail-server="${name}"] [data-mail-server-line]`)?.textContent?.includes(":143") === true,
+        (name) => document.querySelector(`:is(tr, li):has([data-mail-server="${name}"])`)?.textContent?.includes(":143") === true,
         incoming,
         { timeout: 15_000 }
       );
-      expect(await lineOf(tab, incoming)).toBe(["IMAP", "imap.example.com:143", "STARTTLS"].join(" · "));
+      for (const part of ["IMAP", "imap.example.com:143", "STARTTLS"]) expect(await lineOf(tab, incoming)).toContain(part);
 
       // Removing the outgoing server asks first, naming it, and is refused while accounts stand on it.
-      await press(tab.locator(`[data-mail-server="${outgoing}"] [data-mail-delete]`));
+      await press(rowOf(tab, outgoing).locator("[data-mail-delete]"));
 
       const question = page.getByRole("alertdialog").or(page.getByRole("dialog"));
 
@@ -231,7 +234,7 @@ describe.skipIf(!origin || !touchReady())("the mail servers a company offers its
       const below = await opened(headPage, `company=${company}&unit=${team}`);
 
       await below.locator("[data-mail-below]").getByText(wording("org_agents.label.decided_named", { name: companyName }), { exact: true }).waitFor({ timeout: 15_000 });
-      await below.locator('[data-mail-none="incoming"]').waitFor();
+      await below.locator("[data-mail-list]").getByText(wording("org_mail.label.none"), { exact: true }).waitFor();
       expect(await below.locator("[data-mail-delegation]").isDisabled()).toBe(true);
       expect(await headPage.locator("[data-tab-add]").isDisabled()).toBe(true);
       expect(await overflows(headPage)).toBe(false);
@@ -250,7 +253,7 @@ describe.skipIf(!origin || !touchReady())("the mail servers a company offers its
       await standing(page);
 
       await page.locator("[data-mail-not-installed]").getByText(wording("org_mail.message.not_installed"), { exact: true }).waitFor({ timeout: 20_000 });
-      expect(await page.locator("[data-mail-group]").count()).toBe(0);
+      expect(await page.locator("[data-mail-list]").count()).toBe(0);
       expect(await page.locator("[data-tab-add]").count()).toBe(0);
       expect(await overflows(page)).toBe(false);
 

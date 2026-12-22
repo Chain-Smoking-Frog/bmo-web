@@ -18,7 +18,7 @@
     <EmptyState v-else-if="props.rows.length === 0" class="py-3" :text="props.empty" />
 
     <template v-else>
-      <div class="flex min-w-0 items-center gap-2">
+      <div v-if="!props.paged" class="flex min-w-0 items-center gap-2">
         <UInput
           v-if="searches"
           v-model="words"
@@ -35,7 +35,8 @@
       <EmptyState v-if="shown.length === 0" class="py-3" :text="$t('common.status.no_match')" />
 
       <ul v-else-if="narrow" class="flex flex-col divide-y divide-default">
-        <li v-for="row in shown" :key="props.rowKey(row)" class="flex min-w-0 items-center gap-2" :data-list-row="props.rowKey(row)">
+        <li v-for="row in shown" :key="props.rowKey(row)" class="flex min-w-0 items-center gap-2" :class="props.rowClass?.(row)" :data-list-row="props.rowKey(row)">
+          <slot name="leading" :row="row" />
           <!-- The press area and the row's own presses stand side by side, one button never inside another. -->
           <div
             role="button"
@@ -54,7 +55,8 @@
         </li>
       </ul>
 
-      <SettingsTable v-else fit selectable :data="shown" :columns="tableColumns" :row-key="props.rowKey" @select="press">
+      <SettingsTable v-else fit selectable :data="shown" :columns="tableColumns" :row-key="props.rowKey" :row-class="props.rowClass" @select="press">
+        <template v-if="slots.leading" #leading-cell="{ row }"><slot name="leading" :row="row.original as T" /></template>
         <template v-for="(column, at) in wrapped" :key="column" #[`${column}-cell`]="scope">
           <div class="min-w-0 whitespace-normal break-words" :class="cut(scope.row.original as T)">
             <slot :name="`${column}-cell`" v-bind="scope" :query="query">
@@ -97,8 +99,12 @@ const props = withDefaults(
     reading?: boolean;
     // Whether the screen takes a row's press, which otherwise unfolds its texts.
     selectable?: boolean;
+    // Whether the rows are only the pages read so far, which are neither counted nor searched.
+    paged?: boolean;
+    // A row's own classes, for a screen that marks the rows chosen.
+    rowClass?: (row: T) => string;
   }>(),
-  { failure: "", reading: false, selectable: false }
+  { failure: "", reading: false, selectable: false, paged: false, rowClass: undefined }
 );
 const emit = defineEmits<{ retry: []; select: [row: T] }>();
 
@@ -106,7 +112,7 @@ const slots = useSlots();
 const narrow = useNarrow();
 
 const words = ref("");
-const searches = computed(() => (props.rows?.length ?? 0) > SEARCH_ABOVE);
+const searches = computed(() => !props.paged && (props.rows?.length ?? 0) > SEARCH_ABOVE);
 // Words typed count only while the search stands to clear them.
 const query = computed(() => (searches.value ? words.value : ""));
 const shown = computed(() => filterRecords(props.rows ?? [], props.fields, query.value, countLocale()));
@@ -117,12 +123,25 @@ const idOf = (column: SettingsColumn<T>): string => {
 
   return held.id ?? String(held.accessorKey);
 };
-const tableColumns = computed<SettingsColumn<T>[]>(() => (slots.actions ? [...props.columns, { id: "actions", header: "" }] : props.columns));
+// A `leading` slot draws each row's mark ahead of it, a column of its own in the table.
+const tableColumns = computed<SettingsColumn<T>[]>(() => [
+  ...(slots.leading ? [{ id: "leading", header: "" }] : []),
+  ...props.columns,
+  ...(slots.actions ? [{ id: "actions", header: "" }] : [])
+]);
 // The columns whose text the list cuts: every one but those drawing their own cell by their definition.
 const wrapped = computed(() => props.columns.filter((column) => (column as { cell?: unknown }).cell === undefined).map(idOf));
 
 const opened = reactive(new Set<string>());
 const cut = (row: T): string => (opened.has(props.rowKey(row)) ? "" : "line-clamp-3");
+
+// Words that would hide a record just saved are cleared, so it is seen.
+defineExpose({
+  shown,
+  reveal(row: T): void {
+    if (filterRecords([row], props.fields, query.value, countLocale()).length === 0) words.value = "";
+  }
+});
 
 function press(row: T): void {
   if (props.selectable) {

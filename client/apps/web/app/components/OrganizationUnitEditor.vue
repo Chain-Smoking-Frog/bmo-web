@@ -17,46 +17,53 @@
 
     <EmptyState v-else-if="shown.length === 0" :text="$t('organization.label.tree_none')" />
 
-    <ul v-else class="@container flex flex-col divide-y divide-default" :aria-label="$t('organization.label.unit_tree')">
-      <li
-        v-for="row in shown"
-        :key="row.unit.id"
-        class="flex min-h-12 min-w-0 items-center gap-2 py-1 select-none"
-        :style="{ paddingInlineStart: `${row.depth * INDENT_REM}rem` }"
-        :data-unit-tree-row="row.unit.id"
-      >
-        <UAvatar v-bind="unitAvatar(row.unit)" size="sm" class="shrink-0" />
-        <span class="min-w-0 flex-1 text-sm break-keep text-highlighted [overflow-wrap:anywhere]">{{ row.unit.name }}</span>
-        <UTooltip v-if="row.unit.open && !row.unit.mayOpen" :text="$t('organization.label.tree_open_mark')">
-          <UIcon name="i-material-symbols-lock-open-outline" class="size-5 shrink-0 text-muted" role="img" :aria-label="$t('organization.label.tree_open_mark')" data-unit-tree-open-mark />
-        </UTooltip>
-        <!-- Its label stands beside it where the list is wide; narrower, the tooltip names it. -->
-        <UTooltip v-if="row.unit.mayOpen" :text="$t('organization.label.tree_edit_open')">
-          <USwitch
-            class="shrink-0"
-            :model-value="row.unit.open"
-            :label="$t('organization.label.tree_edit_open')"
-            :ui="{ wrapper: 'hidden @lg:block' }"
-            :aria-label="$t('organization.label.tree_edit_open_of', { name: row.unit.name })"
-            :loading="working === `open:${row.unit.id}`"
-            :disabled="busy"
-            data-unit-tree-open
-            @update:model-value="(open: boolean) => setOpen(row.unit, open)"
-          />
-        </UTooltip>
-        <UDropdownMenu v-if="actionsOf(row.unit).length > 0" :items="actionsOf(row.unit)" :content="{ align: 'end' }">
-          <UButton
-            class="shrink-0"
-            color="neutral"
-            variant="ghost"
-            icon="i-material-symbols-more-vert"
-            :aria-label="$t('organization.label.unit_actions', { name: row.unit.name })"
-            :disabled="busy"
-            data-unit-tree-actions
-          />
-        </UDropdownMenu>
-      </li>
-    </ul>
+    <div v-else class="flex min-w-0 flex-col">
+      <!-- The switches' one heading, standing over their column at every width. -->
+      <div v-if="shown.some((row) => row.unit.mayOpen || row.unit.open)" class="flex justify-end gap-2 border-b border-default pb-1" data-unit-tree-head>
+        <span class="text-sm text-muted">{{ $t("organization.label.tree_edit_open") }}</span>
+        <span class="w-8 shrink-0" />
+      </div>
+      <ul class="flex flex-col divide-y divide-default" :aria-label="$t('organization.label.unit_tree')">
+        <li
+          v-for="row in shown"
+          :key="row.unit.id"
+          class="flex min-h-12 min-w-0 items-center gap-2 py-1 select-none"
+          :style="{ paddingInlineStart: `${row.depth * INDENT_REM}rem` }"
+          :data-unit-tree-row="row.unit.id"
+        >
+          <UAvatar v-bind="unitAvatar(row.unit)" size="sm" class="shrink-0" />
+          <span class="min-w-0 flex-1 text-sm break-keep text-highlighted [overflow-wrap:anywhere]">{{ row.unit.name }}</span>
+          <span class="flex w-12 shrink-0 justify-end">
+            <UTooltip v-if="row.unit.mayOpen" :text="$t('organization.label.tree_edit_open')">
+              <USwitch
+                :model-value="row.unit.open"
+                :aria-label="$t('organization.label.tree_edit_open_of', { name: row.unit.name })"
+                :loading="working === `open:${row.unit.id}`"
+                :disabled="busy"
+                data-unit-tree-open
+                @update:model-value="(open: boolean) => setOpen(row.unit, open)"
+              />
+            </UTooltip>
+            <UTooltip v-else-if="row.unit.open" :text="$t('organization.label.tree_open_mark')">
+              <UIcon name="i-material-symbols-lock-open-outline" class="size-5 shrink-0 text-muted" role="img" :aria-label="$t('organization.label.tree_open_mark')" data-unit-tree-open-mark />
+            </UTooltip>
+          </span>
+          <span class="flex w-8 shrink-0 justify-end">
+            <UDropdownMenu v-if="actionsOf(row.unit).length > 0" :items="actionsOf(row.unit)" :content="{ align: 'end' }">
+              <UButton
+                class="shrink-0"
+                color="neutral"
+                variant="ghost"
+                icon="i-material-symbols-more-vert"
+                :aria-label="$t('organization.label.unit_actions', { name: row.unit.name })"
+                :disabled="busy"
+                data-unit-tree-actions
+              />
+            </UDropdownMenu>
+          </span>
+        </li>
+      </ul>
+    </div>
 
     <p v-if="failure !== '' && rows !== null" role="alert" class="text-sm text-error">{{ failure }}</p>
 
@@ -95,7 +102,6 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
-import { useNarrow } from "bmo-ui/app/domain/screen";
 
 import { ORGANIZATION_KEY, ORGANIZATION_UNITS_KEY, UNIT_KEY, chosenLead, organizationNodeAddress, unitAvatar, unitLead } from "~/domain/organization";
 

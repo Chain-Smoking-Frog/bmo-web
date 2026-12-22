@@ -24,61 +24,82 @@
 
       <BrainLayersGroup v-else-if="part === 'layers'" :unit="unit" />
 
-      <ContentSkeleton v-else-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
-        <div class="flex items-center gap-4 py-3">
-          <div class="flex min-w-0 flex-1 flex-col gap-1">
-            <SkeletonLine width="w-2/3" />
-            <SkeletonLine width="w-1/4" />
-          </div>
-          <SkeletonBar class="h-8 w-20 shrink-0 rounded-md" />
-        </div>
-      </ContentSkeleton>
-
-      <div v-else-if="view === null" class="flex flex-col items-end gap-3">
-        <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
-        <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
-      </div>
-
       <template v-else>
-        <SettingsGroup v-if="part === 'own'" data-org-memory-own>
-          <EmptyState v-if="view.own.length === 0" :text="$t('org_memory.label.no_memories')" />
-          <SettingsRow v-for="memory in view.own" :key="memory.id" :label="memory.text" data-org-memory-row>
-            <template #description>
-              <OrganizationMemoryMarks :memory="memory" />
+        <SettingsList
+          v-if="part === 'own'"
+          :rows="view === null ? null : view.own"
+          :columns="ownColumns"
+          :row-key="(memory: OrgMemory) => String(memory.id)"
+          :fields="memoryFields"
+          :empty="$t('org_memory.label.no_memories')"
+          :loading-label="$t('org_memory.status.loading')"
+          :failure="view === null ? failure : ''"
+          :reading="reading"
+          data-org-memory-own
+          @retry="read"
+        >
+          <template #title="{ row }"><span class="whitespace-pre-wrap" data-org-memory-row>{{ row.text }}</span></template>
+          <template #sub="{ row }"><OrganizationMemoryMarks :memory="row" /></template>
+          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" data-org-memory-row :text="row.original.text" :query="query" /></template>
+          <template #details-cell="{ row }"><OrganizationMemoryMarks :memory="row.original" /></template>
+          <!-- One that may not be overwritten is neither edited nor deleted until it is allowed again. -->
+          <template #actions="{ row }">
+            <IconButton v-if="row.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${row.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(row, false)" />
+            <template v-else-if="row.source === null">
+              <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_memory.action.edit')" :disabled="busy" data-org-memory-edit @click="openEdit(row)" />
+              <IconButton icon="i-material-symbols-shield-lock-outline" :label="$t('org_memory.action.fix')" :loading="working === `fix:${row.id}`" :disabled="busy" data-org-memory-fix @click="setFixed(row, true)" />
+              <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete')" :loading="working === `drop:${row.id}`" :disabled="busy" data-org-memory-delete @click="drop(row)" />
             </template>
-            <!-- One that may not be overwritten is neither edited nor deleted until it is allowed again. -->
-            <IconButton v-if="memory.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${memory.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(memory, false)" />
-            <template v-else-if="memory.source === null">
-              <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_memory.action.edit')" :disabled="busy" data-org-memory-edit @click="openEdit(memory)" />
-              <IconButton icon="i-material-symbols-shield-lock-outline" :label="$t('org_memory.action.fix')" :loading="working === `fix:${memory.id}`" :disabled="busy" data-org-memory-fix @click="setFixed(memory, true)" />
-              <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete')" :loading="working === `drop:${memory.id}`" :disabled="busy" data-org-memory-delete @click="drop(memory)" />
-            </template>
-          </SettingsRow>
-        </SettingsGroup>
-
-        <SettingsGroup v-else-if="part === 'proposals'" data-org-memory-proposals>
-          <EmptyState v-if="view.proposals.length === 0" :text="$t('org_memory.label.no_proposals')" />
-          <SettingsRow v-for="memory in view.proposals" :key="memory.id" :label="memory.text" :description="proposedLine(memory)" data-org-memory-proposal>
-            <IconButton v-if="memory.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${memory.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(memory, false)" />
-            <template v-else>
-              <IconButton icon="i-material-symbols-check" :label="$t('org_memory.action.accept')" :loading="working === `accept:${memory.id}`" :disabled="busy" data-org-memory-accept @click="accept(memory)" />
-              <IconButton icon="i-material-symbols-close" color="error" :label="$t('org_memory.action.decline')" :loading="working === `drop:${memory.id}`" :disabled="busy" data-org-memory-decline @click="decline(memory)" />
-            </template>
-          </SettingsRow>
-        </SettingsGroup>
-
-        <SettingsGroup v-else data-org-memory-inherited>
-          <EmptyState v-if="inheritedCount === 0" :text="$t('org_memory.label.no_inherited')" />
-          <template v-for="group in view.inherited" :key="group.unit.id">
-            <SettingsRow v-for="memory in group.memories" :key="memory.id" :label="memory.text" data-org-memory-inherited-row>
-              <template #description>
-                <OrganizationMemoryMarks :memory="memory" :unit="group.unit.name" />
-              </template>
-            </SettingsRow>
           </template>
-        </SettingsGroup>
+        </SettingsList>
 
-        <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
+        <SettingsList
+          v-else-if="part === 'proposals'"
+          :rows="view === null ? null : view.proposals"
+          :columns="proposalColumns"
+          :row-key="(memory: OrgMemory) => String(memory.id)"
+          :fields="memoryFields"
+          :empty="$t('org_memory.label.no_proposals')"
+          :loading-label="$t('org_memory.status.loading')"
+          :failure="view === null ? failure : ''"
+          :reading="reading"
+          data-org-memory-proposals
+          @retry="read"
+        >
+          <template #title="{ row }"><span class="whitespace-pre-wrap" data-org-memory-proposal>{{ row.text }}</span></template>
+          <template #sub="{ row }">{{ proposedLine(row) }}</template>
+          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" data-org-memory-proposal :text="row.original.text" :query="query" /></template>
+          <template #proposer-cell="{ row }">{{ proposedLine(row.original) }}</template>
+          <template #actions="{ row }">
+            <IconButton v-if="row.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${row.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(row, false)" />
+            <template v-else>
+              <IconButton icon="i-material-symbols-check" :label="$t('org_memory.action.accept')" :loading="working === `accept:${row.id}`" :disabled="busy" data-org-memory-accept @click="accept(row)" />
+              <IconButton icon="i-material-symbols-close" color="error" :label="$t('org_memory.action.decline')" :loading="working === `drop:${row.id}`" :disabled="busy" data-org-memory-decline @click="decline(row)" />
+            </template>
+          </template>
+        </SettingsList>
+
+        <SettingsList
+          v-else
+          :rows="view === null ? null : inherited"
+          :columns="inheritedColumns"
+          :row-key="(one: Inherited) => String(one.memory.id)"
+          :fields="(one: Inherited) => [...memoryFields(one.memory), { label: '', text: one.unit, shown: true }]"
+          :empty="$t('org_memory.label.no_inherited')"
+          :loading-label="$t('org_memory.status.loading')"
+          :failure="view === null ? failure : ''"
+          :reading="reading"
+          data-org-memory-inherited
+          @retry="read"
+        >
+          <template #title="{ row }"><span class="whitespace-pre-wrap" data-org-memory-inherited-row>{{ row.memory.text }}</span></template>
+          <template #sub="{ row }"><OrganizationMemoryMarks :memory="row.memory" :unit="row.unit" /></template>
+          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" data-org-memory-inherited-row :text="row.original.memory.text" :query="query" /></template>
+          <template #unit-cell="{ row }">{{ row.original.unit }}</template>
+          <template #details-cell="{ row }"><OrganizationMemoryMarks :memory="row.original.memory" /></template>
+        </SettingsList>
+
+        <p v-if="view !== null && failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
       </template>
     </template>
 
@@ -93,7 +114,9 @@ import { formatDateClock } from "bmo-ui/app/domain/time";
 import { useConfirm } from "~/domain/confirm";
 import { UNIT_KEY, useOrgMemoryUnits } from "~/domain/organization";
 
+import type { SearchField } from "bmo-ui/shared/search";
 import type { Organization } from "~/domain/organization";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { OrgMemory, OrgMemoryDraft, OrgMemoryUnitView, OrgMemoryView } from "#shared/org-memory";
 
 const { t } = useI18n();
@@ -122,7 +145,26 @@ const edited = ref<OrgMemory | null>(null);
 const busy = computed(() => reading.value || working.value !== "");
 
 const chosen = computed<OrgMemoryUnitView | null>(() => units.value.find((one) => one.id === unit.value) ?? null);
-const inheritedCount = computed(() => (view.value?.inherited ?? []).reduce((sum, group) => sum + group.memories.length, 0));
+interface Inherited {
+  memory: OrgMemory;
+  unit: string;
+}
+
+const inherited = computed<Inherited[]>(() => (view.value?.inherited ?? []).flatMap((group) => group.memories.map((memory) => ({ memory, unit: group.unit.name }))));
+const memoryFields = (memory: OrgMemory): SearchField[] => [{ label: "", text: memory.text, shown: true }];
+const ownColumns = computed<SettingsColumn<OrgMemory>[]>(() => [
+  { id: "content", header: t("org_memory.label.content"), ceiling: 480 },
+  { id: "details", header: t("org_memory.label.details"), ceiling: 280 }
+]);
+const proposalColumns = computed<SettingsColumn<OrgMemory>[]>(() => [
+  { id: "content", header: t("org_memory.label.content"), ceiling: 480 },
+  { id: "proposer", header: t("org_memory.label.proposer"), ceiling: 280 }
+]);
+const inheritedColumns = computed<SettingsColumn<Inherited>[]>(() => [
+  { id: "content", header: t("org_memory.label.content"), ceiling: 480 },
+  { id: "unit", header: t("org_memory.label.unit"), ceiling: 200 },
+  { id: "details", header: t("org_memory.label.details"), ceiling: 280 }
+]);
 const editTitle = computed(() => t(edited.value === null ? "org_memory.action.add" : "org_memory.action.edit"));
 
 function proposedLine(memory: OrgMemory): string {

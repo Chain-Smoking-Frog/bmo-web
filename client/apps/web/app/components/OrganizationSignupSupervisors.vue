@@ -28,7 +28,7 @@
 
     <p v-else-if="!given" class="px-4 py-3 text-sm text-muted" data-signup-supervisors-empty>{{ $t("bmo_profile.status.signup_supervisors_none") }}</p>
 
-    <SettingsTable v-else :data="rows" :columns="columns" :row-key="() => 'default'" data-signup-supervisors-table>
+    <SettingsTable v-else :data="rows" fit :columns="columns" :row-key="() => 'default'" data-signup-supervisors-table>
       <template #supervisor-cell>
         <span :class="CELL_TEXT" class="ps-4" data-signup-supervisor-name>
           <span class="flex min-w-0 items-center gap-2">
@@ -40,14 +40,14 @@
 
       <template #call-names-cell>
         <span :class="CELL_TEXT">
-          <span class="truncate text-sm" :class="callNames === '' ? 'text-muted' : 'text-default'" data-signup-supervisor-call-names>{{ callNames === "" ? "—" : callNames }}</span>
+          <span class="truncate text-sm" :class="callNames === '' ? 'text-muted' : 'text-default'" data-signup-supervisor-call-names>{{ callNames === "" ? $t("common.label.none") : callNames }}</span>
         </span>
       </template>
 
       <template #persona-cell>
         <span :class="CELL_TEXT" class="flex-col items-start justify-center gap-0.5 py-1">
           <span v-if="props.persona !== null" class="truncate text-sm text-highlighted" data-org-persona-choice>{{ wordOf(props.personaItems, props.persona.own ?? "inherit") }}</span>
-          <span v-else class="text-sm text-muted">—</span>
+          <span v-else class="text-sm text-muted">{{ $t("common.label.not_applicable") }}</span>
           <span v-if="props.personaLine !== ''" class="text-xs text-muted">{{ props.personaLine }}</span>
         </span>
       </template>
@@ -55,7 +55,7 @@
       <template #below-cell>
         <span :class="CELL_TEXT">
           <span v-if="props.persona !== null" class="truncate text-sm text-highlighted" data-org-delegation="persona">{{ wordOf(props.delegationItems, props.persona.delegation) }}</span>
-          <span v-else class="text-sm text-muted">—</span>
+          <span v-else class="text-sm text-muted">{{ $t("common.label.not_applicable") }}</span>
         </span>
       </template>
 
@@ -209,10 +209,10 @@ async function save(): Promise<void> {
 }
 
 const columns = computed<SettingsColumn<{ key: string }>[]>(() => [
-  { id: "supervisor", header: t("agents.label.column_supervisor") },
-  { id: "call-names", header: t("bmo_profile.label.call_names") },
-  { id: "persona", header: t("org_agents.title.persona") },
-  { id: "below", header: t("org_agents.label.below") },
+  { id: "supervisor", header: t("agents.label.column_supervisor"), ceiling: 240 },
+  { id: "call-names", header: t("bmo_profile.label.call_names"), ceiling: 240, fold: 1 },
+  { id: "persona", header: t("org_agents.title.persona"), fold: 3 },
+  { id: "below", header: t("org_agents.label.below"), fold: 2 },
   { id: "actions", header: "" }
 ]);
 </script>

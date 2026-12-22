@@ -9,74 +9,78 @@
     </div>
 
     <div v-show="record === 'ledger'" class="flex flex-col" data-credit-ledger>
-      <FailedRead v-if="ledgerFailure !== ''" class="py-3" :message="ledgerFailure" :reading="false" @retry="void readLedger()" />
-      <ContentSkeleton v-else-if="ledger === null" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.ledger_loading')">
-        <div class="flex items-center gap-4 py-3">
+      <SettingsList
+        paged
+        :rows="ledger === null ? null : ledger.entries"
+        :columns="ledgerColumns"
+        :row-key="(one: LedgerEntry) => String(one.id)"
+        :fields="(one: LedgerEntry) => [{ label: '', text: ownerText(one), shown: true }]"
+        :empty="$t('supply.label.ledger_none')"
+        :loading-label="$t('supply.status.ledger_loading')"
+        :failure="ledger === null ? ledgerFailure : ''"
+        :reading="ledgerReading"
+        @retry="void readLedger()"
+      >
+        <template #title="{ row }">{{ ownerText(row) }}</template>
+        <template #sub="{ row }">
+          <span class="flex min-w-0 flex-wrap items-center gap-x-2">
+            <span class="tabular-nums" data-credit-amount>{{ amountText(row) }}</span>
+            <span>{{ kindText(t, row.kind) }}</span>
+            <span class="tabular-nums">{{ timeOf(row.at) }}</span>
+            <span v-if="row.words !== null && row.words !== ''">{{ row.words }}</span>
+          </span>
+        </template>
+        <template #owner-cell="{ row }">{{ ownerText(row.original) }}</template>
+        <template #kind-cell="{ row }">{{ kindText(t, row.original.kind) }}</template>
+        <template #at-cell="{ row }"><span class="tabular-nums">{{ timeOf(row.original.at) }}</span></template>
+        <template #words-cell="{ row }">{{ row.original.words }}</template>
+        <template #amount-cell="{ row }"><span class="tabular-nums" :class="row.original.amount < 0 ? 'text-toned' : 'text-highlighted'" data-credit-amount>{{ amountText(row.original) }}</span></template>
+      </SettingsList>
+      <NextPageFoot v-if="ledger !== null && ledger.entries.length > 0" inset="" :more="ledger.next !== null" :busy="ledgerReading" :next="moreLedger" :failed-words="$t('supply.error.ledger_failed')" :loading-label="$t('supply.status.ledger_loading')" list-class="flex flex-col">
+        <div class="flex items-center gap-4 border-t border-default py-3">
           <div class="flex min-w-0 flex-1 flex-col gap-1">
             <SkeletonLine width="w-1/3" />
             <SkeletonLine width="w-1/2" />
           </div>
           <SkeletonBar class="h-4 w-16 shrink-0 rounded-md" />
         </div>
-      </ContentSkeleton>
-      <EmptyState v-else-if="ledger.entries.length === 0" :text="$t('supply.label.ledger_none')" />
-      <div v-else>
-        <div class="flex flex-col divide-y divide-default">
-          <SettingsRow v-for="one in ledger.entries" :key="one.id" :label="$t(one.ownerKind === 'organisation' ? 'supply.label.owner_organisation' : 'supply.label.owner_user') + ' ' + one.ownerId">
-            <template #description>
-              <span class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-muted">
-                <span>{{ kindText(t, one.kind) }}</span>
-                <span class="tabular-nums">{{ formatStamp(Math.floor(one.at / 1000)) }}</span>
-                <span v-if="one.words !== null && one.words !== ''">{{ one.words }}</span>
-              </span>
-            </template>
-            <span class="text-sm tabular-nums" :class="one.amount < 0 ? 'text-toned' : 'text-highlighted'" data-credit-amount>{{ (one.amount < 0 ? '' : '+') + countText(one.amount) }}</span>
-          </SettingsRow>
-        </div>
-        <NextPageFoot inset="" :more="ledger.next !== null" :busy="ledgerReading" :next="moreLedger" :failed-words="$t('supply.error.ledger_failed')" :loading-label="$t('supply.status.ledger_loading')" list-class="flex flex-col">
-          <div class="flex items-center gap-4 border-t border-default py-3">
-            <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <SkeletonLine width="w-1/3" />
-              <SkeletonLine width="w-1/2" />
-            </div>
-            <SkeletonBar class="h-4 w-16 shrink-0 rounded-md" />
-          </div>
-        </NextPageFoot>
-      </div>
+      </NextPageFoot>
     </div>
 
     <div v-show="record === 'audit'" class="flex flex-col" data-credit-audit>
-      <FailedRead v-if="auditFailure !== ''" class="py-3" :message="auditFailure" :reading="false" @retry="void readAudit()" />
-      <ContentSkeleton v-else-if="audit === null" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.audit_loading')">
-        <div class="flex items-center gap-4 py-3">
+      <SettingsList
+        paged
+        :rows="audit === null ? null : audit.entries"
+        :columns="auditColumns"
+        :row-key="(one: AuditEntry) => String(one.id)"
+        :fields="(one: AuditEntry) => [{ label: '', text: subjectText(one), shown: true }]"
+        :empty="$t('supply.label.audit_none')"
+        :loading-label="$t('supply.status.audit_loading')"
+        :failure="audit === null ? auditFailure : ''"
+        :reading="auditReading"
+        @retry="void readAudit()"
+      >
+        <template #title="{ row }">{{ subjectText(row) }}</template>
+        <template #sub="{ row }">
+          <span class="flex min-w-0 flex-wrap items-center gap-x-2">
+            <span class="tabular-nums">{{ timeOf(row.at) }}</span>
+            <span>{{ row.byName }}</span>
+            <span v-if="row.detail !== ''">{{ row.detail }}</span>
+          </span>
+        </template>
+        <template #subject-cell="{ row }">{{ subjectText(row.original) }}</template>
+        <template #at-cell="{ row }"><span class="tabular-nums">{{ timeOf(row.original.at) }}</span></template>
+        <template #by-cell="{ row }">{{ row.original.byName }}</template>
+        <template #detail-cell="{ row }">{{ row.original.detail }}</template>
+      </SettingsList>
+      <NextPageFoot v-if="audit !== null && audit.entries.length > 0" inset="" :more="audit.next !== null" :busy="auditReading" :next="moreAudit" :failed-words="$t('supply.error.audit_failed')" :loading-label="$t('supply.status.audit_loading')" list-class="flex flex-col">
+        <div class="flex items-center gap-4 border-t border-default py-3">
           <div class="flex min-w-0 flex-1 flex-col gap-1">
             <SkeletonLine width="w-1/3" />
             <SkeletonLine width="w-1/2" />
           </div>
         </div>
-      </ContentSkeleton>
-      <EmptyState v-else-if="audit.entries.length === 0" :text="$t('supply.label.audit_none')" />
-      <div v-else>
-        <div class="flex flex-col divide-y divide-default">
-          <SettingsRow v-for="one in audit.entries" :key="one.id" :label="one.subject === '' ? kindText(t, one.kind) : `${kindText(t, one.kind)} · ${one.subject}`">
-            <template #description>
-              <span class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-muted">
-                <span class="tabular-nums">{{ formatStamp(Math.floor(one.at / 1000)) }}</span>
-                <span>{{ one.byName }}</span>
-                <span v-if="one.detail !== ''">{{ one.detail }}</span>
-              </span>
-            </template>
-          </SettingsRow>
-        </div>
-        <NextPageFoot inset="" :more="audit.next !== null" :busy="auditReading" :next="moreAudit" :failed-words="$t('supply.error.audit_failed')" :loading-label="$t('supply.status.audit_loading')" list-class="flex flex-col">
-          <div class="flex items-center gap-4 border-t border-default py-3">
-            <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <SkeletonLine width="w-1/3" />
-              <SkeletonLine width="w-1/2" />
-            </div>
-          </div>
-        </NextPageFoot>
-      </div>
+      </NextPageFoot>
     </div>
   </section>
 </template>
@@ -89,6 +93,7 @@ import { formatStamp } from "bmo-ui/app/domain/time";
 import { countText } from "~/domain/numbers";
 
 import type { SwitchItem } from "bmo-ui/app/domain/tabs";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { SupplyAuditPage, SupplyLedgerPage } from "#shared/supply";
 import type { Translate } from "#shared/wording";
 
@@ -132,6 +137,28 @@ function kindText(t: Translate, kind: string): string {
 
   return key === undefined ? t("supply.label.kind_named", { kind }) : t(key);
 }
+
+type LedgerEntry = SupplyLedgerPage["entries"][number];
+type AuditEntry = SupplyAuditPage["entries"][number];
+
+const timeOf = (at: number): string => formatStamp(Math.floor(at / 1000));
+const ownerText = (one: LedgerEntry): string => `${t(one.ownerKind === "organisation" ? "supply.label.owner_organisation" : "supply.label.owner_user")} ${one.ownerId}`;
+const amountText = (one: LedgerEntry): string => (one.amount < 0 ? "" : "+") + countText(one.amount);
+const subjectText = (one: AuditEntry): string => (one.subject === "" ? kindText(t, one.kind) : `${kindText(t, one.kind)} · ${one.subject}`);
+
+const ledgerColumns = computed<SettingsColumn<LedgerEntry>[]>(() => [
+  { id: "owner", header: t("common.label.target"), ceiling: 200 },
+  { id: "kind", header: t("common.label.kind") },
+  { id: "amount", header: t("supply.label.amount") },
+  { id: "at", header: t("common.label.time") },
+  { id: "words", header: t("common.label.description"), ceiling: 280 }
+]);
+const auditColumns = computed<SettingsColumn<AuditEntry>[]>(() => [
+  { id: "subject", header: t("common.label.target"), ceiling: 280 },
+  { id: "at", header: t("common.label.time") },
+  { id: "by", header: t("supply.label.by"), ceiling: 160 },
+  { id: "detail", header: t("common.label.description"), ceiling: 320 }
+]);
 
 async function readLedger(): Promise<void> {
   ledgerReading.value = true;

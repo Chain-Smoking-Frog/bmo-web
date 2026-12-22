@@ -6,49 +6,34 @@
   <div class="flex flex-col gap-4" :data-secret-space="props.unit ?? 'own'">
     <p class="whitespace-pre-line text-sm text-muted" data-secret-space-note>{{ props.note }}</p>
 
-    <UInput
-      v-if="!forbidden"
-      v-model="words"
-      icon="i-material-symbols-search"
-      class="w-full"
-      :placeholder="$t('secrets.label.search')"
-      :aria-label="$t('secrets.label.search')"
-      autocomplete="off"
-      data-secret-search
-    />
-
     <p v-if="forbidden" class="text-sm text-muted" data-secret-space-forbidden>{{ $t("secrets.label.unit_forbidden") }}</p>
 
-    <ContentSkeleton v-else-if="list === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('secrets.status.loading')">
-      <div class="flex items-center gap-4 py-3">
-        <div class="flex min-w-0 flex-1 flex-col gap-1">
-          <SkeletonLine width="w-1/3" />
-          <SkeletonLine width="w-1/2" />
-        </div>
-        <SkeletonBar class="h-6 w-20 shrink-0 rounded-md" />
-      </div>
-    </ContentSkeleton>
-
-    <FailedRead v-else-if="list === null" class="py-3" :message="failure" :reading="reading" @retry="load" />
-
     <template v-else>
-      <SettingsGroup>
-        <EmptyState v-if="list.length === 0" :text="$t('secrets.label.none')" data-secrets-none />
-        <EmptyState v-else-if="shown.length === 0" :text="$t('secrets.label.no_match')" data-secrets-no-match />
-        <div v-for="secret in shown" :key="secret.name" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" :data-secret="secret.name">
-          <div class="flex min-w-0 grow basis-40 flex-col">
-            <SearchText class="break-words text-sm text-highlighted" :text="secret.name" :query="words" />
-            <span class="text-sm text-muted">{{ $t("secrets.label.row", { bytes: countText(secret.bytes), time: formatStamp(Math.floor(secret.changedAt / 1000)) }) }}</span>
-          </div>
+      <SettingsList
+        ref="listing"
+        :rows="list === null ? null : sorted"
+        :columns="columns"
+        :row-key="(secret: KeptSecret) => secret.name"
+        :fields="fields"
+        :empty="$t('secrets.label.none')"
+        :loading-label="$t('secrets.status.loading')"
+        :failure="list === null ? failure : ''"
+        :reading="reading"
+        data-secrets
+        @retry="load"
+      >
+        <template #title="{ row, query }"><SearchText class="break-words" :data-secret="row.name" :text="row.name" :query="query" /></template>
+        <template #sub="{ row }">{{ sizeOf(row) }} · {{ timeOf(row) }}</template>
+        <template #name-cell="{ row, query }"><SearchText class="break-words" :data-secret="row.original.name" :text="row.original.name" :query="query" /></template>
+        <template #size-cell="{ row }"><span class="tabular-nums">{{ sizeOf(row.original) }}</span></template>
+        <template #changed-cell="{ row }"><span class="tabular-nums">{{ timeOf(row.original) }}</span></template>
+        <template #actions="{ row }">
+          <IconButton icon="i-material-symbols-published-with-changes" :label="$t('secrets.action.replace')" :disabled="busy" data-secret-replace @click="openForm(row.name)" />
+          <IconButton color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy" data-secret-delete @click="remove(row.name)" />
+        </template>
+      </SettingsList>
 
-          <div class="ms-auto flex shrink-0 items-center gap-2">
-            <UButton color="neutral" variant="ghost" size="sm" :label="$t('secrets.action.replace')" :disabled="busy" data-secret-replace @click="openForm(secret.name)" />
-            <UButton color="error" variant="ghost" size="sm" :label="$t('common.action.delete')" :disabled="busy" data-secret-delete @click="remove(secret.name)" />
-          </div>
-        </div>
-      </SettingsGroup>
-
-      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
+      <p v-if="list !== null && failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
 
     <SecretForm v-model:open="editing" :ask="ask" :kinds="kinds ?? []" :secrets="list ?? []" :target="base" @saved="onSaved" @kind-added="onKindAdded" />
@@ -57,15 +42,15 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { countLocale } from "bmo-ui/app/domain/numbers";
 import { formatStamp } from "bmo-ui/app/domain/time";
-import { filterRecords } from "bmo-ui/shared/search";
 
 import { useConfirm } from "~/domain/confirm";
 import { countText } from "~/domain/numbers";
 import { emptyAsk, useSecretLists } from "~/domain/secret-form";
 
+import type { SearchField } from "bmo-ui/shared/search";
 import type { SecretAsk } from "~/domain/secret-form";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { SecretKind, SecretKindList } from "#shared/secret-kinds";
 import type { KeptSecret, SecretList } from "#shared/types";
 
@@ -108,8 +93,16 @@ const busy = ref(false);
 const forbidden = ref(false);
 
 const sorted = computed(() => [...(list.value ?? [])].sort((one, other) => (one.name < other.name ? -1 : one.name > other.name ? 1 : 0)));
-const words = ref("");
-const shown = computed(() => filterRecords(sorted.value, (secret) => [{ label: "", text: secret.name, shown: true }], words.value, countLocale()));
+const listing = useTemplateRef<{ reveal: (row: KeptSecret) => void }>("listing");
+
+const sizeOf = (secret: KeptSecret): string => t("secrets.label.size", { bytes: countText(secret.bytes) });
+const timeOf = (secret: KeptSecret): string => formatStamp(Math.floor(secret.changedAt / 1000));
+const columns = computed<SettingsColumn<KeptSecret>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 320 },
+  { id: "size", header: t("common.label.size") },
+  { id: "changed", header: t("common.label.changed") }
+]);
+const fields = (secret: KeptSecret): SearchField[] => [{ label: "", text: secret.name, shown: true }];
 
 async function load(): Promise<void> {
   reading.value = true;
@@ -146,7 +139,7 @@ function openForm(name: string | null): void {
 }
 
 function onSaved(kept: KeptSecret): void {
-  if (filterRecords([kept], (secret) => [{ label: "", text: secret.name, shown: true }], words.value, countLocale()).length === 0) words.value = "";
+  listing.value?.reveal(kept);
   list.value = [...(list.value ?? []).filter((secret) => secret.name !== kept.name), kept];
 }
 

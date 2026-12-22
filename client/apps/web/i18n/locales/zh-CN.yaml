@@ -52,6 +52,12 @@ common:
     discard_changes: 要放弃未保存的更改吗？
     share: 共享
   label:
+    time: "时间"
+    target: "对象"
+    not_applicable: "不适用"
+    kind: "类型"
+    description: "说明"
+    changed: "最近修改"
     picked_of: "已选 {chosen} / 共 {total}"
     gone_choice: 不在列表中
     members: 人员
@@ -2344,6 +2350,7 @@ organization:
     move_unit: 移动
     move_unit_of: "移动 {name}"
   status:
+    unit_nodes_loading: "正在加载组织节点…"
     own_node: "本人设备"
     unit_machines_loading: "正在加载成员设备…"
     loading: 正在加载组织…
@@ -2400,6 +2407,11 @@ organization:
     tree_edit_refused: "只有上级组织负责人允许的负责人才能在此编辑。"
 org_memory:
   label:
+    unit: "组织"
+    source: "来源"
+    proposer: "提议人"
+    details: "属性"
+    content: "内容"
     layers_forbidden: "无权查看读取范围。"
     tab_review: "审核"
     tab_proposals: "提议"
@@ -2448,6 +2460,7 @@ org_memory:
     type_knowledge: "知识"
     type_other: "其他"
   action:
+    open_source: "打开来源"
     add: 添加记忆
     edit: 编辑记忆
     delete: 删除记忆
@@ -2464,6 +2477,8 @@ org_memory:
     add_info: "添加信息"
     delete_info: "删除信息"
   message:
+    drop_confirm: "要丢弃此候选吗？"
+    keep_confirm: "要保留在原 Brain 中吗？"
     delete_info: "要删除此信息吗？"
     delete_info_effect: "组织的主管将不再收到此信息。"
     delete: 要删除这条记忆吗？
@@ -2508,6 +2523,8 @@ catalogue:
     read_failed: 无法加载列表。
 invites:
   label:
+    target: "邀请对象"
+    state: "状态"
     shares_none: "没有设备共有请求"
     tab_links: "邀请链接"
     waiting: 等待连接电脑
@@ -3042,11 +3059,12 @@ org_mail:
   title:
     edit: 编辑服务器
   label:
+    none: "没有邮件服务器"
+    address: "地址"
+    account_count: "账号数"
     tab: 邮件服务器
     incoming: 收件服务器
     outgoing: 发件服务器
-    incoming_none: 没有收件服务器
-    outgoing_none: 没有发件服务器
     accounts: "{count} 个账户"
     protocol: 协议
     protocol_imap: IMAP
@@ -3092,6 +3110,7 @@ own_roles:
     supplied: "获得的角色"
     own: "我的角色"
   label:
+    standing: "状态"
     written: "自行设定"
     fixed: "组织已固定"
     name_shape: "小写字母、数字和连字符，最多{most}个字符"
@@ -3267,8 +3286,8 @@ secrets:
     kind_add: 添加类型
     kind_edit: 编辑类型
   label:
-    search: 按名称查找
-    no_match: 未找到机密
+    size: "{bytes} 字节"
+    kind_keys: "字段"
     compose: 自定义
     field_input: 输入
     field_key: 键
@@ -3302,7 +3321,6 @@ secrets:
     unit_forbidden: "你无权管理该组织的机密。"
     replace: 替换现有值
     replace_note: "之前的值会保留在 {name}.previous 文件中。"
-    row: "{bytes} 字节 · {time} 更改"
   action:
     add: 添加机密
     replace: 替换
@@ -3515,6 +3533,8 @@ agents:
     notice_setting_refused: 请输入不小于最小值的整数。
     workspace_failed: "无法保存工作区。"
   label:
+    key_unread: "尚未确认"
+    key_present: "已有密钥"
     peak_days: "星期"
     peak_ends: "结束"
     peak_hours: "自动休息时间（默认）"
@@ -5574,6 +5594,9 @@ supply:
     credit_allowance: 每月积分上限
     credentials: "AI 账号与密钥"
   label:
+    source: "供给来源"
+    cost: "费用"
+    by: "操作人"
     sources_none: 无供给来源
     source_none: 无所有者
     note: 登录和密钥的值不会显示在此页面，只显示名称和状态。

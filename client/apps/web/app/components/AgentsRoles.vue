@@ -15,7 +15,7 @@
     />
     <EmptyState v-else-if="view && view.roles.length === 0" class="px-4 py-3" :text="$t('agents.status.no_roles')" />
 
-    <SettingsTable v-if="view && view.roles.length > 0" layout="fill" :data="view.roles" :columns="columns" :row-key="(row: RoleView) => row.name">
+    <SettingsTable v-if="view && view.roles.length > 0" layout="fill" :data="view.roles" fit :columns="columns" :row-key="(row: RoleView) => row.name">
       <template #role-cell="{ row }">
         <span :id="settingsAnchor(`role-${row.original.name}`)" :class="CELL_TEXT" class="ps-4">
           <SearchText class="truncate font-mono text-sm font-medium text-highlighted" :text="row.original.name" :query="props.query" />
@@ -124,12 +124,12 @@ usePolling(() => {
 }, COUNTS_MS);
 
 const columns = computed<SettingsColumn<RoleView>[]>(() => [
-  { id: "role", header: t("agents.label.column_role") },
-  { id: "line", header: t("agents.label.run_line") },
-  { id: "bundles", header: t("agents.label.column_bundles"), ceiling: 320 },
-  { id: "skills", header: t("agents.label.agent_skills"), ceiling: 288 },
-  { id: "prompt", header: t("agents.label.role_prompt") },
-  { id: "agents", header: t("agents.label.role_agents") },
+  { id: "role", header: t("agents.label.column_role"), ceiling: 200 },
+  { id: "line", header: t("agents.label.run_line"), fold: 3 },
+  { id: "bundles", header: t("agents.label.column_bundles"), ceiling: 320, fold: 2 },
+  { id: "skills", header: t("agents.label.agent_skills"), ceiling: 288, fold: 1 },
+  { id: "prompt", header: t("agents.label.role_prompt"), fold: 4 },
+  { id: "agents", header: t("agents.label.role_agents"), fold: 5 },
   ...(props.readonly ? [] : [{ id: "actions", header: "" }])
 ]);
 

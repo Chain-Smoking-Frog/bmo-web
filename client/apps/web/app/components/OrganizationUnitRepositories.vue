@@ -3,20 +3,25 @@
        (docs/web.md, 「System and organisation」). Whether its people add and change repositories is a rule, and stands on
        the agent policies page; the add here stands while that rule allows it. -->
   <div class="flex flex-col gap-2" data-org-repositories>
-    <p v-if="repositories === null && failure !== ''" role="alert" class="py-3 text-sm text-error">{{ failure }}</p>
-    <ContentSkeleton v-else-if="repositories === null" :rows="1" list-class="flex flex-col" :label="$t('org_agents.status.loading')">
-      <div class="flex items-center py-3"><SkeletonLine width="w-1/3" /></div>
-    </ContentSkeleton>
-    <EmptyState v-else-if="repositories.length === 0" :text="$t('org_agents.label.repositories_none')" />
-    <SettingsGroup v-else>
-      <SettingsRow v-for="one in repositories" :key="one.name" :label="one.label ?? one.name" :data-org-repository="one.name">
-        <template #description>
-          <span class="font-mono text-sm text-muted wrap-anywhere">{{ one.path }}</span>
-        </template>
-        <IconButton size="xs" icon="i-material-symbols-settings-outline" :label="$t('org_agents.aria.repository_settings', { name: one.label ?? one.name })" :disabled="busy" data-org-repository-settings @click="openSettings(one.name)" />
-        <IconButton v-if="administrator" size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('org_agents.aria.repository_remove', { name: one.label ?? one.name })" :disabled="busy" @click="openRemoval(one)" />
-      </SettingsRow>
-    </SettingsGroup>
+    <SettingsList
+      :rows="repositories"
+      :columns="columns"
+      :row-key="(one: UnitRepository) => one.name"
+      :fields="fields"
+      :empty="$t('org_agents.label.repositories_none')"
+      :loading-label="$t('org_agents.status.loading')"
+      :failure="repositories === null ? failure : ''"
+      @retry="read"
+    >
+      <template #title="{ row }"><span :data-org-repository="row.name">{{ row.label ?? row.name }}</span></template>
+      <template #sub="{ row }"><span class="font-mono wrap-anywhere">{{ row.path }}</span></template>
+      <template #name-cell="{ row, query }"><SearchText :data-org-repository="row.original.name" :text="row.original.label ?? row.original.name" :query="query" /></template>
+      <template #path-cell="{ row, query }"><SearchText class="font-mono wrap-anywhere" :text="row.original.path" :query="query" /></template>
+      <template #actions="{ row }">
+        <IconButton size="xs" icon="i-material-symbols-settings-outline" :label="$t('org_agents.aria.repository_settings', { name: row.label ?? row.name })" :disabled="busy" data-org-repository-settings @click="openSettings(row.name)" />
+        <IconButton v-if="administrator" size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('org_agents.aria.repository_remove', { name: row.label ?? row.name })" :disabled="busy" @click="openRemoval(row)" />
+      </template>
+    </SettingsList>
     <p v-if="repositories !== null && failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
 
     <RepositorySettingsDialog v-if="settingsName !== null" :key="`${unit}:${settingsName}`" v-model:open="settingsOpen" :name="settingsName" :unit="unit" @saved="void read()" />
@@ -34,7 +39,9 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useAdministrator } from "~/domain/access";
 import { UNIT_KEY } from "~/domain/organization";
 
+import type { SearchField } from "bmo-ui/shared/search";
 import type { Organization } from "~/domain/organization";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { UnitAgentSettings, UnitRepository } from "#shared/organisation-agents";
 
 const props = withDefaults(defineProps<{ company?: Organization }>(), { company: undefined });
@@ -75,6 +82,16 @@ async function readRule(): Promise<void> {
     mayAdd.value = false;
   }
 }
+
+const columns = computed<SettingsColumn<UnitRepository>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 240 },
+  { id: "path", header: t("common.label.path"), ceiling: 360 }
+]);
+
+const fields = (one: UnitRepository): SearchField[] => [
+  { label: "", text: one.label ?? one.name, shown: true },
+  { label: "", text: one.path, shown: true }
+];
 
 // --- A repository's settings and its removal ---
 

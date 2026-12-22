@@ -19,18 +19,21 @@
     </template>
 
     <p v-if="view !== null && !view.mayAdd" class="pb-2 text-sm text-muted" data-own-repositories-withheld>{{ $t("org_agents.label.own_repositories_withheld") }}</p>
-    <p v-if="view === null && failure !== ''" role="alert" class="py-3 text-sm text-error">{{ failure }}</p>
-    <ContentSkeleton v-else-if="view === null" :rows="1" list-class="flex flex-col" :label="$t('org_agents.status.loading')">
-      <div class="flex items-center py-3"><SkeletonLine width="w-1/3" /></div>
-    </ContentSkeleton>
-    <SettingsRow v-else-if="view.items.length === 0" :label="$t('org_agents.label.own_repositories_none')" />
-    <template v-else>
-      <SettingsRow v-for="one in view.items" :key="one.name" :label="one.label ?? one.name" :data-own-repository="one.name">
-        <template #description>
-          <span class="font-mono text-sm text-muted wrap-anywhere">{{ one.path }}</span>
-        </template>
-      </SettingsRow>
-    </template>
+    <SettingsList
+      :rows="view === null ? null : view.items"
+      :columns="columns"
+      :row-key="(one: Item) => one.name"
+      :fields="fields"
+      :empty="$t('org_agents.label.own_repositories_none')"
+      :loading-label="$t('org_agents.status.loading')"
+      :failure="view === null ? failure : ''"
+      @retry="read"
+    >
+      <template #title="{ row }"><span :data-own-repository="row.name">{{ row.label ?? row.name }}</span></template>
+      <template #sub="{ row }"><span class="font-mono wrap-anywhere">{{ row.path }}</span></template>
+      <template #name-cell="{ row, query }"><SearchText :data-own-repository="row.original.name" :text="row.original.label ?? row.original.name" :query="query" /></template>
+      <template #path-cell="{ row, query }"><SearchText class="font-mono wrap-anywhere" :text="row.original.path" :query="query" /></template>
+    </SettingsList>
 
     <!-- A repository added under the reader's own account, as a unit's is added. -->
     <RepositoryAddDialog ref="addDialog" v-model:open="adding" :title="$t('org_agents.title.own_repository_add')" form-id="own-repository-form" mark="own" :busy="busy" :failure="dialogFailure" @add="(draft) => void add(draft)" />
@@ -38,10 +41,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, useTemplateRef } from "vue";
+import { computed, onMounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { failureText } from "bmo-ui/app/domain/errors";
 
+import type { SearchField } from "bmo-ui/shared/search";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { OwnRepositories } from "#shared/organisation-agents";
 
 const { t } = useI18n();
@@ -52,6 +57,18 @@ const adding = ref(false);
 const busy = ref(false);
 const dialogFailure = ref("");
 const addDialog = useTemplateRef<{ reset: () => void }>("addDialog");
+
+type Item = OwnRepositories["items"][number];
+
+const columns = computed<SettingsColumn<Item>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 240 },
+  { id: "path", header: t("common.label.path"), ceiling: 360 }
+]);
+
+const fields = (one: Item): SearchField[] => [
+  { label: "", text: one.label ?? one.name, shown: true },
+  { label: "", text: one.path, shown: true }
+];
 
 async function read(): Promise<void> {
   failure.value = "";

@@ -100,7 +100,7 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
 
         await page.goto(`${origin}/organization?tab=unit-members&unit=${unit}`, { waitUntil: "load" });
         await standing(page);
-        await page.locator(`[data-member-row="${user}"] [data-member-marks] button`).first().click();
+        await page.locator(`:is(tr, li):has([data-member-row="${user}"]) [data-member-marks] button`).first().click();
 
         const dialog = page.getByRole("dialog");
         const press = dialog.locator("[data-machine-unbind]");
@@ -195,7 +195,7 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
 
         await page.goto(`${origin}/organization?tab=unit-members&unit=${unit}`, { waitUntil: "load" });
         await standing(page);
-        await page.locator(`[data-member-row="${user}"] [data-member-marks] button`).first().click();
+        await page.locator(`:is(tr, li):has([data-member-row="${user}"]) [data-member-marks] button`).first().click();
 
         const dialog = page.getByRole("dialog");
         const section = dialog.locator("[data-designations]");
@@ -245,7 +245,7 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
         await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "hidden", timeout: 10_000 });
         expect(await discard.count()).toBe(0);
-        await page.locator(`[data-member-row="${user}"] [data-member-marks] button`).first().click();
+        await page.locator(`:is(tr, li):has([data-member-row="${user}"]) [data-member-marks] button`).first().click();
         await field.waitFor({ timeout: 20_000 });
         await field.fill("desk-next");
         await page.keyboard.press("Escape");

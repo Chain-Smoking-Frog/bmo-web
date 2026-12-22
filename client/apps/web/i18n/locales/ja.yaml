@@ -52,6 +52,12 @@ common:
     discard_changes: 保存していない変更を破棄しますか？
     share: 共有
   label:
+    time: "日時"
+    target: "対象"
+    not_applicable: "該当なし"
+    kind: "種類"
+    description: "説明"
+    changed: "最終更新"
     picked_of: "{total}件中{chosen}件を選択"
     gone_choice: 一覧にありません
     members: 人
@@ -2344,6 +2350,7 @@ organization:
     move_unit: 移動
     move_unit_of: "{name} を移動"
   status:
+    unit_nodes_loading: "組織ノードを読み込み中…"
     own_node: "本人のデバイス"
     unit_machines_loading: "メンバーのデバイスを読み込み中…"
     loading: 組織を読み込み中…
@@ -2400,6 +2407,11 @@ organization:
     tree_edit_refused: "上位組織の長が許可した組織の長だけがここを編集できます。"
 org_memory:
   label:
+    unit: "組織"
+    source: "提供元"
+    proposer: "提案者"
+    details: "プロパティ"
+    content: "内容"
     layers_forbidden: "読み取り範囲を見る権限がありません。"
     tab_review: "審査"
     tab_proposals: "提案"
@@ -2448,6 +2460,7 @@ org_memory:
     type_knowledge: "知識"
     type_other: "その他"
   action:
+    open_source: "出典を開く"
     add: 記憶を追加
     edit: 記憶を編集
     delete: 記憶を削除
@@ -2464,6 +2477,8 @@ org_memory:
     add_info: "情報を追加"
     delete_info: "情報を削除"
   message:
+    drop_confirm: "この候補を破棄しますか？"
+    keep_confirm: "元のブレインに残しますか？"
     delete_info: "この情報を削除しますか？"
     delete_info_effect: "組織のスーパーバイザーはこの情報を受け取らなくなります。"
     delete: この記憶を削除しますか？
@@ -2508,6 +2523,8 @@ catalogue:
     read_failed: 一覧を読み込めませんでした。
 invites:
   label:
+    target: "招待先"
+    state: "状態"
     shares_none: "端末の共同所有リクエストはありません"
     tab_links: "招待リンク"
     waiting: PC接続待ち
@@ -3042,11 +3059,12 @@ org_mail:
   title:
     edit: サーバーを編集
   label:
+    none: "メールサーバーなし"
+    address: "アドレス"
+    account_count: "アカウント数"
     tab: メールサーバー
     incoming: 受信サーバー
     outgoing: 送信サーバー
-    incoming_none: 受信サーバーなし
-    outgoing_none: 送信サーバーなし
     accounts: "アカウント {count}件"
     protocol: プロトコル
     protocol_imap: IMAP
@@ -3092,6 +3110,7 @@ own_roles:
     supplied: "受け取った役割"
     own: "自分の役割"
   label:
+    standing: "状態"
     written: "自分で指定"
     fixed: "組織が固定"
     name_shape: "英小文字・数字・ハイフンで{most}文字以内"
@@ -3267,8 +3286,8 @@ secrets:
     kind_add: 種類を追加
     kind_edit: 種類を編集
   label:
-    search: 名前で検索
-    no_match: 一致するシークレットなし
+    size: "{bytes}バイト"
+    kind_keys: "項目"
     compose: カスタム
     field_input: 入力
     field_key: キー
@@ -3302,7 +3321,6 @@ secrets:
     unit_forbidden: "この組織の秘密を管理する権限がありません。"
     replace: 既存の値を置き換え
     replace_note: "以前の値は {name}.previous ファイルに残ります。"
-    row: "{bytes} バイト · {time} に変更"
   action:
     add: シークレットを追加
     replace: 置き換え
@@ -3515,6 +3533,8 @@ agents:
     notice_setting_refused: 最小値以上の整数で入力してください。
     workspace_failed: "ワークスペースを保存できませんでした。"
   label:
+    key_unread: "未確認"
+    key_present: "キーあり"
     peak_days: "曜日"
     peak_ends: "終了"
     peak_hours: "自動休憩時間 (デフォルト)"
@@ -5574,6 +5594,9 @@ supply:
     credit_allowance: 月のクレジット上限
     credentials: "AI アカウント・キー"
   label:
+    source: "供給元"
+    cost: "費用"
+    by: "実行者"
     sources_none: 供給元なし
     source_none: 所有者なし
     note: ログインとキーの値はこの画面に表示されません。名前と状態のみ表示されます。

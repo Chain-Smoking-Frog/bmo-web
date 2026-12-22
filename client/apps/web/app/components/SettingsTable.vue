@@ -11,7 +11,7 @@
   <DataTable
     ref="table"
     data-settings-table
-    data-settings-layout
+    :data-settings-layout="props.layout"
     :data-settings-fit="props.fit ? '' : undefined"
     :data-laid-out="laid ? '' : undefined"
     :style="laid ? { '--settings-table-width': `${total}px` } : undefined"

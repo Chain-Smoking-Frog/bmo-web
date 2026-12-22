@@ -9543,7 +9543,7 @@ settings on the research screen (「Research screen」).
   (「영구 삭제」); each entry stands where the account service says the reader may. A head deletes only a unit with
   no people, and the console runs its cleanup across the units for them once the account service confirms the head.
   A row whose opening the reader holds — its parent's head, or the administrator — carries the switch 하위 조직 편집
-  허용, its label beside it where the list is wide and in its tooltip always, which lets that unit's own heads edit under it; a row open to its heads that the reader cannot switch carries
+  허용, in a column headed once by that name at every width, the name in its tooltip too, which lets that unit's own heads edit under it; a row open to its heads that the reader cannot switch carries
   an open lock named 편집 허용 by its tooltip. Every change reads the organisation tree again, and a refusal is said under the form in the pack's words.
 - **조직 정보**, **구성원** and **겸직**, the administrator's, show the unit chosen: its name, heads and acting head; its
   people; and the posts held in it, as the points below say.
@@ -10594,11 +10594,11 @@ through routes of the same set naming the platform in the unit's place, the admi
   on the same screen's 메일 tab with 플랫폼 전체 chosen (「메일」), and its server is one of the outgoing servers kept here at
   플랫폼 전체 — never a company's, a unit's or a
   person's; bmo-mail refuses a system send through any other.
-- **Two groups, 받는 서버 and 보내는 서버,** the node's own incoming servers (IMAP or POP3) and outgoing servers (SMTP),
-  one row each: the name as the row's label and under it the protocol, `host:port`, the security — TLS, STARTTLS or
-  암호화 없음 — and 계정 {count}개 where accounts stand on it; 수정 and 삭제 at its end. 받는 서버 없음 or 보내는 서버 없음
-  where the node holds none. 서버 추가 stands as the section's add. The list keeps its place with a skeleton
-  while it is first read, and a read that failed says its reason with 새로고침.
+- **One list of the node's servers,** incoming (IMAP or POP3) and outgoing (SMTP) told apart by the column 종류, 받는
+  서버 or 보내는 서버: each row the server's 이름, 종류, protocol, `host:port`, the security — TLS, STARTTLS or 암호화
+  없음 — and 계정 {count}개 where accounts stand on it, with 수정 and 삭제 at its end. 메일 서버 없음 where the node holds
+  none. 서버 추가 stands as the section's add. The list keeps its place with a skeleton while it is first read, and a
+  read that failed says its reason with 새로고침.
 - **The server form** (「Forms」) asks 프로토콜 (IMAP, POP3 or SMTP, fixed once the server is kept), 이름 marked 선택
   (the host where none is given), 호스트, 포트 (the protocol's usual port for the security chosen as its placeholder,
   sent where none is given), 보안 (POP3 offering TLS and 암호화 없음 alone), 인증서 이름 marked 선택 where the security
@@ -10642,15 +10642,14 @@ alone: no route of the console or of the account service answers a value.
   lock above it, the administrator only as such a head — and every reader with a user at 나; a reader who heads
   nothing finds the tab at 나 alone.
 - **Every space is drawn the same:** one muted line saying whose space it is and that agents and units are given a
-  secret's name, never its value; then 보관된 비밀, one row each, the name as the row's label and under it its size in
-  bytes and when it last changed, with 교체 and 삭제 at its end, and 보관된 비밀 없음 where it holds none. A search box,
-  이름으로 찾기, stands under that line and narrows the rows to the names holding what is typed, the matched part marked,
-  and 찾은 비밀 없음 where none does; it searches the name alone, not the size or the time, so a number typed finds no
-  row by them (an exception to 「List search」). A save whose name the search does not match clears the search. 비밀 추가 stands at
-  the section's add. 교체 opens the secret form on that name with replacing chosen, and 삭제 asks first, naming
-  the secret and that its value is kept as `<name>.previous`; a delete that goes through takes the row away. The form
-  is the settings' secret form (「Settings」, 비밀 보관함), and saves into the space of the node chosen. The list keeps
-  its place with a skeleton while it is first read, and a read that failed says its reason with 새로고침.
+  secret's name, never its value; then 보관된 비밀, a list of 이름, 크기 and 최근 수정, with 교체 and 삭제 at each row's end,
+  and 보관된 비밀 없음 where it holds none. Past what is read at a glance a search over the list narrows the rows to the
+  names holding what is typed, the matched part marked; it searches the name alone, so a number typed finds no row by
+  the size or the time (an exception to 「List search」). A save whose name the search does not match clears the search.
+  비밀 추가 stands at the section's add. 교체 opens the secret form on that name with replacing chosen, and 삭제 asks
+  first, naming the secret and that its value is kept as `<name>.previous`; a delete that goes through takes the row
+  away. The form is the settings' secret form (「Settings」, 비밀 보관함), and saves into the space of the node chosen. The
+  list keeps its place with a skeleton while it is first read, and a read that failed says its reason with 새로고침.
 - **At 나** the space is the signed-in login's own, read and written through the console's `/api/secrets` routes and
   drawn the same for every reader. The administrator's stands there like anyone's, though the store keeps it in
   `env/`, where every unit reads the deployment's secrets by file name; a provider's key, set in its settings on
@@ -10674,9 +10673,9 @@ alone: no route of the console or of the account service answers a value.
 A section of the 사용 정책 page at 플랫폼 전체. The kinds every person's secret form asks a value in (`docs/accounts.md`, 「Secret kinds」), the deployment's, kept
 by the administrator. Every login reads them, since every person's form asks in them; no secret is listed here.
 
-- **The kinds stand one row each,** under no heading of their own, in the order they were added: the kind's name as the row's label, its
-  description and its fields' keys under it, and 편집 and 삭제. 삭제 asks first, naming the kind and that no
-  secret stored is touched. A deployment holding none says 비밀 종류 없음.
+- **The kinds stand as one list,** under no heading of their own, in the order they were added: each row the kind's
+  이름, its fields' keys and its 설명, with 편집 and 삭제. 삭제 asks first, naming the kind and that no secret stored is
+  touched. A deployment holding none says 비밀 종류 없음.
 - **종류 추가**, the section's add, and 편집 open the kind's form, a dialog of its own (「Forms」): 키, for a kind
   being added alone, in English lower case letters, digits and hyphens, beginning with a letter; 이름; 설명; and 항목,
   the fields, each a row of its 키, 이름, 입력 (한 줄, 여러 줄 or 파일), 값 숨김 and 필수, removed by its own mark, with
@@ -10771,9 +10770,9 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
     moved to `active`; `{brain}`에 남김, which keeps it in its source, the candidate moved to `invalidated` with the
     reason `kept-in-source`; and 버림, in the error colour, which moves the source to `invalidated` in its own brain
     with the reason `dropped`, then the candidate the same way, and is refused where that source may not be
-    overwritten, 덮어쓰기가 금지된 기억이라 바꾸지 않았습니다. The last two grow a step of the row that asks first
-    (「Messages」), saying what going through does, 취소 first and the way through last. A decided candidate leaves the
-    list, and a refusal is said under its row, which stays. 검토할 후보 없음 where none is left. This is the one place a
+    overwritten, 덮어쓰기가 금지된 기억이라 바꾸지 않았습니다. The last two are asked first in a confirm dialog
+    (「Messages」), saying what going through does. A decided candidate leaves the
+    list, and a refusal is said under the list, the row staying. 검토할 후보 없음 where none is left. This is the one place a
     candidate is decided; the brain's screen reads the base, as every org brain, and writes none.
   - **읽기 범위** stands as at a company, the platform's own link, through `/api/organization/platform/brain-layers`.
   - The console reads and writes the base through `GET` and `POST /api/organization/platform/memory`, `PATCH` and

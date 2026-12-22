@@ -16,7 +16,7 @@
     />
     <EmptyState v-else-if="models !== undefined && rows.length === 0" class="px-4 py-3" :text="$t('agents.status.no_registrations')" />
 
-    <SettingsTable v-if="models !== undefined && rows.length > 0" layout="fill" :data="rows" :columns="columns" :row-key="(row: RegistryRow) => row.name">
+    <SettingsTable v-if="models !== undefined && rows.length > 0" layout="fill" :data="rows" fit :columns="columns" :row-key="(row: RegistryRow) => row.name">
       <template #name-cell="{ row }">
         <span :id="settingsAnchor(`registry-${row.original.name}`)" :class="CELL_TEXT" class="ps-4" :data-registration="row.original.name">
           <!-- Its label, its name where it keeps none, with the name beside a label in muted type, on one line. -->
@@ -35,7 +35,7 @@
 
       <template #health-cell="{ row }">
         <span :class="CELL_TEXT" class="text-sm" data-registration-health>
-          <span v-if="row.original.health === null" class="text-muted">—</span>
+          <span v-if="row.original.health === null" class="text-muted">{{ $t("common.label.not_applicable") }}</span>
           <span v-else class="flex min-w-0 items-center gap-1 whitespace-nowrap text-toned">
             <UIcon :name="row.original.health.icon" class="size-4 shrink-0" :class="row.original.health.tone" aria-hidden="true" />
             {{ row.original.health.text }}
@@ -45,7 +45,7 @@
 
       <template #addresses-cell="{ row }">
         <span :class="CELL_TEXT" class="w-full text-sm" data-registration-addresses>
-          <span v-if="row.original.addresses.length === 0" class="text-muted">—</span>
+          <span v-if="row.original.addresses.length === 0" class="text-muted">{{ $t("common.label.none") }}</span>
           <span v-else class="truncate text-toned">
             <template v-for="(one, at) in row.original.addresses" :key="one.node">
               <!-- The spaces stand as text of their own, since the template's compiler drops one opening a tag. -->
@@ -58,7 +58,7 @@
 
       <template #usedBy-cell="{ row }">
         <span :class="CELL_TEXT" class="w-full text-sm">
-          <span v-if="row.original.usedBy.length === 0" class="text-muted">—</span>
+          <span v-if="row.original.usedBy.length === 0" class="text-muted">{{ $t("common.label.none") }}</span>
           <span v-else class="truncate text-toned">
             <template v-for="(one, at) in row.original.usedBy" :key="one">
               <span v-if="at > 0" class="text-muted">{{ " · " }}</span>
@@ -70,7 +70,7 @@
 
       <template #cardService-cell="{ row }">
         <span :class="CELL_TEXT" class="text-sm">
-          <span class="whitespace-nowrap font-mono" :class="row.original.model.cardService ? 'text-toned' : 'text-muted'">{{ row.original.model.cardService ?? "—" }}</span>
+          <span class="whitespace-nowrap font-mono" :class="row.original.model.cardService ? 'text-toned' : 'text-muted'">{{ row.original.model.cardService ?? $t("common.label.none") }}</span>
         </span>
       </template>
 
@@ -178,12 +178,12 @@ interface RegistryRow {
 }
 
 const columns = computed<SettingsColumn<RegistryRow>[]>(() => [
-  { id: "name", header: t("common.label.name") },
-  { id: "model", header: t("common.label.model") },
+  { id: "name", header: t("common.label.name"), ceiling: 240 },
+  { id: "model", header: t("common.label.model"), ceiling: 240, fold: 4 },
   { id: "health", header: t("agents.label.registry_state") },
-  { id: "addresses", header: t("agents.label.provider_addresses"), ceiling: 288 },
-  { id: "usedBy", header: t("agents.label.used_by"), ceiling: 288 },
-  { id: "cardService", header: t("agents.label.card_service") },
+  { id: "addresses", header: t("agents.label.provider_addresses"), ceiling: 288, fold: 2 },
+  { id: "usedBy", header: t("agents.label.used_by"), ceiling: 288, fold: 3 },
+  { id: "cardService", header: t("agents.label.card_service"), fold: 1 },
   ...(props.readonly ? [] : [{ id: "actions", header: "" }])
 ]);
 

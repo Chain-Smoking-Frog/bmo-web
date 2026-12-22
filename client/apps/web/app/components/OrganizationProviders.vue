@@ -22,7 +22,7 @@
         <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="providersRetrying" @click="retryProviders" />
       </div>
 
-      <SettingsTable v-else layout="own" :data="providers" :columns="columns" :row-key="(row: ProviderFormView) => row.name" data-providers-table>
+      <SettingsTable v-else layout="own" :data="providers" fit :columns="columns" :row-key="(row: ProviderFormView) => row.name" data-providers-table>
         <template #provider-cell="{ row }">
           <span :class="CELL_TEXT" class="ps-4" :data-provider="row.original.name">
             <span class="flex min-w-0 items-center gap-2">
@@ -52,24 +52,27 @@
               <span v-if="group.name !== null" class="min-w-0 truncate text-sm text-muted">{{ loginText($t, group.name, group.loginNumber) }}</span>
               <UsageFigures :group="group" :now="now" />
             </span>
-            <span v-if="groupsOf(row.original).length === 0" class="text-sm text-muted">—</span>
+            <span v-if="groupsOf(row.original).length === 0" class="text-sm text-muted">{{ $t("common.label.none") }}</span>
           </span>
         </template>
 
         <!-- Whether the key it reads from a file stands and when it changed; a provider reading none has no key to say. -->
         <template #key-cell="{ row }">
           <span :class="CELL_TEXT" class="w-full" :data-provider-key-cell="row.original.name">
-            <span v-if="row.original.keyFile === null" class="text-sm text-muted">—</span>
-            <span v-else-if="keyOf(row.original.keyFile) !== null" class="break-words text-sm tabular-nums text-muted" data-provider-key-status="held">{{ $t("agents.label.key_held", { time: formatStamp(Math.floor(keyOf(row.original.keyFile)!.changedAt / 1000)) }) }}</span>
+            <span v-if="row.original.keyFile === null" class="text-sm text-muted">{{ $t("common.label.not_applicable") }}</span>
+            <span v-else-if="keyOf(row.original.keyFile) !== null" class="flex min-w-0 flex-col text-sm tabular-nums text-muted" data-provider-key-status="held">
+              <span>{{ $t("agents.label.key_present") }}</span>
+              <span>{{ formatStamp(Math.floor(keyOf(row.original.keyFile)!.changedAt / 1000)) }}</span>
+            </span>
             <span v-else-if="secrets !== undefined" class="break-words text-sm text-warning" data-provider-key-status="missing">{{ $t("agents.label.key_missing") }}</span>
-            <span v-else class="text-sm text-muted">—</span>
+            <span v-else class="text-sm text-muted">{{ $t("agents.label.key_unread") }}</span>
           </span>
         </template>
 
         <template #owner-cell="{ row }">
           <span :class="CELL_TEXT" class="w-full">
             <span v-if="owners.has(row.original.name)" class="truncate text-sm text-muted" data-provider-owner>{{ roadOwnerLine($t, owners.get(row.original.name), names) }}</span>
-            <span v-else class="text-sm text-muted">—</span>
+            <span v-else class="text-sm text-muted">{{ $t("common.label.none") }}</span>
           </span>
         </template>
 
@@ -220,12 +223,12 @@ function menuOf(provider: ProviderFormView): DropdownMenuItem[] {
 }
 
 const columns = computed<SettingsColumn<ProviderFormView>[]>(() => [
-  { id: "provider", header: t("agents.label.agent_provider") },
-  { id: "state", header: t("agents.label.column_state"), ceiling: 288 },
-  { id: "key", header: t("agents.label.provider_key"), ceiling: 240 },
-  { id: "usage", header: t("agents.label.column_usage"), ceiling: 320 },
-  { id: "owner", header: t("agents.label.column_owner"), ceiling: 240 },
-  { id: "enabled", header: t("agents.label.column_enabled") },
+  { id: "provider", header: t("agents.label.agent_provider"), ceiling: 200 },
+  { id: "state", header: t("agents.label.column_state"), ceiling: 288, fold: 4 },
+  { id: "key", header: t("agents.label.provider_key"), ceiling: 240, fold: 3 },
+  { id: "usage", header: t("agents.label.column_usage"), ceiling: 320, fold: 2 },
+  { id: "owner", header: t("agents.label.column_owner"), ceiling: 240, fold: 1 },
+  { id: "enabled", header: t("agents.label.column_enabled"), fold: 5 },
   { id: "actions", header: "" }
 ]);
 

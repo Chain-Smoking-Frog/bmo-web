@@ -29,7 +29,7 @@
     />
     <EmptyState v-else-if="catalogue !== undefined && catalogue.entries.length === 0" class="px-4 py-3" :text="$t('agents.status.no_catalogue')" />
 
-    <SettingsTable v-if="catalogue !== undefined && catalogue.entries.length > 0" layout="fill" :data="catalogue.entries" :columns="columns" :row-key="(row: CatalogueEntryView) => row.name">
+    <SettingsTable v-if="catalogue !== undefined && catalogue.entries.length > 0" layout="fill" :data="catalogue.entries" fit :columns="columns" :row-key="(row: CatalogueEntryView) => row.name">
       <template #entry-cell="{ row }">
         <span :id="settingsAnchor(`catalogue-${row.original.name}`)" :class="CELL_TEXT" class="ps-4" :data-entry="row.original.name">
           <span class="flex min-w-0 items-center gap-2">
@@ -62,8 +62,8 @@
 
       <template #engine-cell="{ row }">
         <span :class="CELL_TEXT" class="text-sm">
-          <SearchText class="whitespace-nowrap font-mono text-toned" :text="row.original.engine ?? '—'" :query="props.query" />
-          <SearchText class="whitespace-nowrap font-mono text-muted" :text="row.original.registration ?? '—'" :query="props.query" />
+          <SearchText class="whitespace-nowrap font-mono text-toned" :text="row.original.engine ?? $t('common.label.none')" :query="props.query" />
+          <SearchText class="whitespace-nowrap font-mono text-muted" :text="row.original.registration ?? $t('common.label.none')" :query="props.query" />
         </span>
       </template>
 
@@ -72,7 +72,7 @@
           <span v-if="row.original.nodes.length > 0" class="flex flex-wrap gap-1">
             <UBadge v-for="node in row.original.nodes" :key="node" color="neutral" variant="subtle" size="sm" class="font-mono">{{ node }}</UBadge>
           </span>
-          <span v-else class="text-sm text-muted">—</span>
+          <span v-else class="text-sm text-muted">{{ $t("common.label.none") }}</span>
         </span>
       </template>
 
@@ -91,7 +91,7 @@
 
       <template #note-cell="{ row }">
         <span :class="CELL_TEXT" class="w-full">
-          <span class="truncate text-sm text-muted">{{ row.original.note ?? "—" }}</span>
+          <span class="truncate text-sm text-muted">{{ row.original.note ?? $t("common.label.none") }}</span>
         </span>
       </template>
 
@@ -205,15 +205,15 @@ const { data: catalogue, refresh, status } = useFetch<CatalogueView>("/api/model
 const readFailure = useReadFailure({ failed: () => status.value === "error" && catalogue.value === undefined, reading: () => status.value === "pending", reread: () => void refresh() });
 
 const columns = computed<SettingsColumn<CatalogueEntryView>[]>(() => [
-  { id: "entry", header: t("agents.label.column_model_file") },
-  { id: "file", header: t("agents.label.model_file"), ceiling: 288 },
-  { id: "size", header: t("agents.label.column_size") },
-  { id: "sha", header: "SHA-256" },
-  { id: "source", header: t("agents.label.model_source"), ceiling: 240 },
-  { id: "engine", header: t("agents.label.engine") },
-  { id: "nodes", header: t("agents.label.column_nodes") },
-  { id: "defaults", header: t("agents.label.column_model_defaults"), ceiling: 320 },
-  { id: "note", header: t("agents.label.note"), ceiling: 240 },
+  { id: "entry", header: t("agents.label.column_model_file"), ceiling: 240 },
+  { id: "file", header: t("agents.label.model_file"), ceiling: 288, fold: 5 },
+  { id: "size", header: t("agents.label.column_size"), fold: 7 },
+  { id: "sha", header: "SHA-256", fold: 1 },
+  { id: "source", header: t("agents.label.model_source"), ceiling: 240, fold: 4 },
+  { id: "engine", header: t("agents.label.engine"), fold: 6 },
+  { id: "nodes", header: t("agents.label.column_nodes"), ceiling: 200, fold: 8 },
+  { id: "defaults", header: t("agents.label.column_model_defaults"), ceiling: 320, fold: 3 },
+  { id: "note", header: t("agents.label.note"), ceiling: 240, fold: 2 },
   ...(props.readonly ? [] : [{ id: "actions", header: "" }])
 ]);
 
@@ -313,7 +313,7 @@ async function save(): Promise<void> {
 async function use(entry: CatalogueEntryView): Promise<void> {
   const taken = await askFirst({
     title: t("agents.message.use_model_confirm", { engine: entry.engine ?? "", model: entry.label }),
-    effect: t("agents.message.use_model_moves", { registration: entry.registration ?? "—" }),
+    effect: t("agents.message.use_model_moves", { registration: entry.registration ?? t("common.label.none") }),
     confirm: t("agents.action.use_model")
   });
 

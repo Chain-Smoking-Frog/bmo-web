@@ -4,39 +4,29 @@
        which the tab names and opens; no secret is listed here. A row's two actions are icon buttons named by their
        tooltips. -->
   <div class="flex flex-col gap-4">
-    <ContentSkeleton v-if="kinds === null && failure === ''" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('secrets.status.kinds_loading')">
-      <div class="flex items-center gap-4 py-3">
-        <div class="flex min-w-0 flex-1 flex-col">
-          <SkeletonLine width="w-1/3" />
-          <SkeletonLine width="w-1/2" />
-        </div>
-        <SkeletonBar class="size-8 shrink-0 rounded-md" />
-        <SkeletonBar class="size-8 shrink-0 rounded-md" />
-      </div>
-    </ContentSkeleton>
+    <SettingsList
+      :rows="kinds"
+      :columns="columns"
+      :row-key="(kind: SecretKind) => kind.key"
+      :fields="fields"
+      :empty="$t('secrets.label.kinds_none')"
+      :loading-label="$t('secrets.status.kinds_loading')"
+      :failure="kinds === null ? failure : ''"
+      :reading="reading"
+      @retry="load"
+    >
+      <template #title="{ row }"><span :data-secret-kind-row="row.key">{{ row.name }}</span></template>
+      <template #sub="{ row }">{{ kindRow(row) }}</template>
+      <template #name-cell="{ row, query }"><SearchText :data-secret-kind-row="row.original.key" :text="row.original.name" :query="query" /></template>
+      <template #fields-cell="{ row, query }"><SearchText class="[overflow-wrap:anywhere]" :text="keysOf(row.original)" :query="query" /></template>
+      <template #description-cell="{ row, query }"><SearchText :text="row.original.description" :query="query" /></template>
+      <template #actions="{ row }">
+        <IconButton icon="i-material-symbols-edit-outline" :label="$t('common.action.edit')" :disabled="busy" data-secret-kind-edit @click="openKind(row)" />
+        <IconButton color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy" data-secret-kind-delete @click="removeKind(row)" />
+      </template>
+    </SettingsList>
 
-    <div v-else-if="kinds === null" class="flex flex-col items-end gap-3">
-      <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
-      <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="load" />
-    </div>
-
-    <template v-else>
-      <SettingsGroup>
-        <EmptyState v-if="kinds.length === 0" :text="$t('secrets.label.kinds_none')" />
-        <SettingsRow
-          v-for="kind in kinds"
-          :key="kind.key"
-          :label="kind.name"
-          :description="kindRow(kind)"
-          :data-secret-kind-row="kind.key"
-        >
-          <IconButton icon="i-material-symbols-edit-outline" :label="$t('common.action.edit')" :disabled="busy" data-secret-kind-edit @click="openKind(kind)" />
-          <IconButton color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy" data-secret-kind-delete @click="removeKind(kind)" />
-        </SettingsRow>
-      </SettingsGroup>
-
-      <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
-    </template>
+    <p v-if="kinds !== null && failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
 
     <SecretKindForm v-model:open="kindEditing" :kind="kindAsked" @saved="onKindSaved" />
   </div>
@@ -48,6 +38,8 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useConfirm } from "~/domain/confirm";
 import { useSecretLists } from "~/domain/secret-form";
 
+import type { SearchField } from "bmo-ui/shared/search";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { SecretKind, SecretKindList } from "#shared/secret-kinds";
 
 const { t } = useI18n();
@@ -73,8 +65,22 @@ async function load(): Promise<void> {
   }
 }
 
+const keysOf = (kind: SecretKind): string => kind.fields.map((field) => field.key).join(", ");
+
+const columns = computed<SettingsColumn<SecretKind>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 240 },
+  { id: "fields", header: t("secrets.label.kind_keys"), ceiling: 320 },
+  { id: "description", header: t("common.label.description"), ceiling: 320 }
+]);
+
+const fields = (kind: SecretKind): SearchField[] => [
+  { label: "", text: kind.name, shown: true },
+  { label: "", text: keysOf(kind), shown: true },
+  { label: "", text: kind.description, shown: true }
+];
+
 function kindRow(kind: SecretKind): string {
-  const keys = kind.fields.map((field) => field.key).join(", ");
+  const keys = keysOf(kind);
 
   return kind.description === "" ? keys : t("secrets.label.kind_row", { description: kind.description, keys });
 }

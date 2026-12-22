@@ -140,7 +140,7 @@ describe("every table of the screen", () => {
   });
 
   test("stands every column at its own width, a column whose cells vary in length under a ceiling of its own", () => {
-    expect(scriptOf(repositories)).toContain('{ id: "path", header: t("common.label.path"), ceiling: 320 }');
+    expect(scriptOf(repositories)).toContain('{ id: "path", header: t("common.label.path"), ceiling: 320, fold: 1 }');
     // A cell fills its column and cuts what passes it; no cell holds a width of its own.
     for (const source of sections) expect(templateOf(source)).not.toContain("w-max max-w-");
     expect(scriptOf(settingsTable)).toContain("columnWidths(asks)");

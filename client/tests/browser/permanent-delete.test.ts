@@ -194,7 +194,7 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
         await page.goto(`${origin}/organization?tab=unit-members&company=${unit}${width === 1280 ? `&unit=${team}` : ""}`, { waitUntil: "load" });
         await standing(page);
 
-        const mark = page.locator(`[data-member-row="${user}"] [data-member-delete]`);
+        const mark = page.locator(`:is(tr, li):has([data-member-row="${user}"]) [data-member-delete]`);
 
         await mark.waitFor({ timeout: 20_000 });
         await mark.scrollIntoViewIfNeeded();

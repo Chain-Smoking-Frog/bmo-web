@@ -22,41 +22,40 @@
 
     <template v-else>
       <!-- The reader's own local AIs: servers their own PC reaches, each tried from that PC before it is kept. -->
-      <ContentSkeleton v-if="part === 'local-ai' && localReading && localView === null" :rows="1" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
-        <div class="flex items-center gap-4 py-3">
-          <SkeletonLine width="w-1/3" />
-          <SkeletonBar class="ms-auto h-5 w-9 shrink-0 rounded-full" />
-        </div>
-      </ContentSkeleton>
-      <div v-else-if="part === 'local-ai' && localView !== null" class="flex flex-col" data-supply-local-ai>
+      <div v-if="part === 'local-ai'" class="flex flex-col gap-2" data-supply-local-ai>
         <SettingsGroup :title="$t('supply.title.local_ai')">
           <template #aside>
             <UTooltip :text="$t('supply.action.local_ai_add')">
-              <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :aria-label="$t('supply.action.local_ai_add')" :disabled="busy !== '' || !localView.allowed" data-supply-local-ai-add @click="openLocalAdd" />
+              <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :aria-label="$t('supply.action.local_ai_add')" :disabled="busy !== '' || !localView?.allowed" data-supply-local-ai-add @click="openLocalAdd" />
             </UTooltip>
           </template>
 
-          <EmptyState v-if="localView.items.length === 0" :text="$t('supply.label.local_ai_none')" />
-          <SettingsRow v-for="one in localView.items" v-else :key="one.name" :label="one.name" :data-supply-local-ai-row="one.name">
-            <template #description>
-              <span class="flex min-w-0 flex-col text-sm">
-                <span class="truncate font-mono text-muted">{{ one.url }}</span>
-                <span class="truncate text-muted">{{ one.modelName }}</span>
-              </span>
+          <SettingsList
+            :rows="localView === null ? null : localView.items"
+            :columns="localColumns"
+            :row-key="(one: LocalAi) => one.name"
+            :fields="localFields"
+            :empty="$t('supply.label.local_ai_none')"
+            :loading-label="$t('supply.status.loading')"
+            :failure="localView === null ? localReadFailure : ''"
+            :reading="localReading"
+            data-supply-local-ai-list
+            :data-supply-local-ai-read-failure="localView === null && localReadFailure !== '' ? '' : undefined"
+            @retry="loadLocal"
+          >
+            <template #title="{ row }"><span :data-supply-local-ai-row="row.name">{{ row.name }}</span></template>
+            <template #sub="{ row }"><span class="block truncate font-mono">{{ row.url }}</span><span class="block truncate">{{ row.modelName }}</span></template>
+            <template #name-cell="{ row, query }"><SearchText :data-supply-local-ai-row="row.original.name" :text="row.original.name" :query="query" /></template>
+            <template #url-cell="{ row, query }"><SearchText class="font-mono [overflow-wrap:anywhere]" :text="row.original.url" :query="query" /></template>
+            <template #model-cell="{ row, query }"><SearchText :text="row.original.modelName" :query="query" /></template>
+            <template #actions="{ row }">
+              <IconButton size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('supply.aria.local_ai_remove', { name: row.name })" :disabled="busy !== ''" @click="removeLocal(row)" />
+              <USwitch :model-value="row.enabled" :loading="busy === `local:${row.name}`" :disabled="busy !== '' || (!row.enabled && !localView?.allowed)" :aria-label="$t('supply.aria.local_ai_switch', { name: row.name })" @update:model-value="(on: boolean) => void setLocal(row, on)" />
             </template>
-            <IconButton size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('supply.aria.local_ai_remove', { name: one.name })" :disabled="busy !== ''" @click="removeLocal(one)" />
-            <USwitch :model-value="one.enabled" :loading="busy === `local:${one.name}`" :disabled="busy !== '' || (!one.enabled && !localView.allowed)" :aria-label="$t('supply.aria.local_ai_switch', { name: one.name })" @update:model-value="(on: boolean) => void setLocal(one, on)" />
-          </SettingsRow>
+          </SettingsList>
         </SettingsGroup>
-        <p v-if="!localView.allowed" class="text-sm text-muted" data-supply-local-ai-withheld>{{ $t("supply.label.local_ai_withheld") }}</p>
+        <p v-if="localView !== null && !localView.allowed" class="text-sm text-muted" data-supply-local-ai-withheld>{{ $t("supply.label.local_ai_withheld") }}</p>
       </div>
-      <!-- A read the agency refused or could not answer says why under the group's title, with a way to read again. -->
-      <SettingsGroup v-else-if="part === 'local-ai' && localReadFailure !== ''" :title="$t('supply.title.local_ai')" data-supply-local-ai-read-failure>
-        <div class="flex flex-col items-end gap-3 py-3">
-          <UAlert class="w-full" color="error" variant="subtle" :description="localReadFailure" />
-          <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="localReading" @click="loadLocal" />
-        </div>
-      </SettingsGroup>
 
       <!-- The sources a run of the reader's goes out on, in the order it walks them: their own first, then their
            organisation's where it stands open for them, and under them, greyed, the ones a layer closed with its
@@ -72,12 +71,20 @@
       </SettingsGroup>
 
       <SettingsGroup v-if="part === 'usage'" :title="$t('supply.title.usage')">
-        <EmptyState v-if="me.usage.length === 0" :text="$t('supply.label.usage_none')" />
-        <template v-else>
-          <SettingsRow v-for="one in me.usage" :key="one.source" :label="sourceLabel(t, one.source)">
-            <span class="text-sm tabular-nums text-highlighted" data-supply-usage>{{ creditsText(t, one.credits) }} · {{ costText(one.costMicros) }}</span>
-          </SettingsRow>
-        </template>
+        <SettingsList
+          :rows="me.usage"
+          :columns="usageColumns"
+          :row-key="(one: Usage) => one.source"
+          :fields="(one: Usage) => [{ label: '', text: sourceLabel(t, one.source), shown: true }]"
+          :empty="$t('supply.label.usage_none')"
+          :loading-label="$t('supply.status.loading')"
+        >
+          <template #title="{ row }">{{ sourceLabel(t, row.source) }}</template>
+          <template #sub="{ row }"><span class="tabular-nums" data-supply-usage>{{ creditsText(t, row.credits) }} · {{ costText(row.costMicros) }}</span></template>
+          <template #source-cell="{ row }">{{ sourceLabel(t, row.original.source) }}</template>
+          <template #credits-cell="{ row }"><span class="tabular-nums" data-supply-usage>{{ creditsText(t, row.original.credits) }}</span></template>
+          <template #cost-cell="{ row }"><span class="tabular-nums">{{ costText(row.original.costMicros) }}</span></template>
+        </SettingsList>
       </SettingsGroup>
 
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-supply-failure>{{ failure }}</p>
@@ -122,6 +129,8 @@ import { costText, creditsText, sourceLabel, sourceReasonText, sourceRows } from
 
 import { localAiNamed } from "#shared/local-ai";
 
+import type { SearchField } from "bmo-ui/shared/search";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { SupplyMe } from "#shared/supply";
 import type { LocalAi, LocalAiView } from "#shared/local-ai";
 
@@ -259,6 +268,24 @@ async function removeLocal(one: LocalAi): Promise<void> {
 // The sources as their rows stand (docs/web.md, 「Settings」, the supply section): the open ones in the order a run walks
 // them, then what a layer closed.
 const rows = computed(() => (me.value === null ? [] : sourceRows(me.value)));
+
+type Usage = SupplyMe["usage"][number];
+
+const localColumns = computed<SettingsColumn<LocalAi>[]>(() => [
+  { id: "name", header: t("common.label.name"), ceiling: 200 },
+  { id: "url", header: t("guide.label.address"), ceiling: 320 },
+  { id: "model", header: t("guide.label.model"), ceiling: 200 }
+]);
+const localFields = (one: LocalAi): SearchField[] => [
+  { label: "", text: one.name, shown: true },
+  { label: "", text: one.url, shown: true },
+  { label: "", text: one.modelName, shown: true }
+];
+const usageColumns = computed<SettingsColumn<Usage>[]>(() => [
+  { id: "source", header: t("supply.label.source"), ceiling: 240 },
+  { id: "credits", header: t("supply.label.credits") },
+  { id: "cost", header: t("supply.label.cost") }
+]);
 
 onMounted(() => void load());
 </script>

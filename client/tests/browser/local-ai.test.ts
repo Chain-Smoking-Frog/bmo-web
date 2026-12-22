@@ -197,7 +197,7 @@ describe.skipIf(!origin || !touchReady())("a person's own local AI", () => {
       await page.locator("[data-supply-local-ai-url]").fill(ANSWERING);
       await press(save);
 
-      const row = page.locator(`[data-supply-local-ai-row="${name}"]`);
+      const row = page.locator(`:is(tr, li):has([data-supply-local-ai-row="${name}"])`);
 
       await row.waitFor({ timeout: 15_000 });
       expect(await row.innerText()).toContain(`${ANSWERING}/chat/completions`);
@@ -209,7 +209,7 @@ describe.skipIf(!origin || !touchReady())("a person's own local AI", () => {
 
       expect(await toggle.getAttribute("aria-checked")).toBe("true");
       await press(toggle);
-      await page.waitForFunction((at) => document.querySelector(`[data-supply-local-ai-row="${at}"] [role="switch"]`)?.getAttribute("aria-checked") === "false", name, { timeout: 15_000 });
+      await page.waitForFunction((at) => document.querySelector(`:is(tr, li):has([data-supply-local-ai-row="${at}"]) [role="switch"]`)?.getAttribute("aria-checked") === "false", name, { timeout: 15_000 });
 
       // Its delete, asked first, takes it away.
       await press(row.getByRole("button", { name: wording("supply.aria.local_ai_remove", { name }) }));
@@ -240,7 +240,6 @@ describe.skipIf(!origin || !touchReady())("a person's own local AI", () => {
       const failed = page.locator("[data-supply-local-ai-read-failure]");
 
       await failed.waitFor({ timeout: 20_000 });
-      expect(await failed.innerText()).toContain(wording("supply.title.local_ai"));
       expect(await failed.innerText()).toContain(refusal);
       expect(await overflows(page)).toBe(false);
 

@@ -17,7 +17,7 @@ describe("a provider that reads its own key from a file", () => {
   test("says on the providers table whether the file stands, and is set in its settings, not on the platform's supply", () => {
     expect(providers).toContain('id: "key"');
     expect(providers).toContain("row.original.keyFile === null");
-    expect(providers).toContain('$t("agents.label.key_held"');
+    expect(providers).toContain('$t("agents.label.key_present"');
     expect(providers).toContain('$t("agents.label.key_missing")');
     expect(providers).toContain("refreshKeys()");
     expect(credentials).not.toContain("keyFile");

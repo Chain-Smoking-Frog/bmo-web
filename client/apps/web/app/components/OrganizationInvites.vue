@@ -13,48 +13,42 @@
     <InviteShareAsks v-if="part === 'shares'" :company="company" />
 
     <SettingsGroup v-if="part === 'links'" :title="$t('invites.label.open')">
-      <ContentSkeleton v-if="!loaded && readFailure === ''" :rows="1" listClass="flex flex-col divide-y divide-default" :label="$t('invites.status.loading')">
-        <div class="flex items-center gap-4 py-3">
-          <div class="flex min-w-0 flex-1 flex-col">
-            <SkeletonLine width="w-1/2" />
-            <SkeletonLine width="w-1/3" />
-          </div>
-          <SkeletonBar class="size-8 shrink-0 rounded-md" />
-          <SkeletonBar class="size-8 shrink-0 rounded-md" />
-        </div>
-      </ContentSkeleton>
-      <div v-else-if="!loaded" class="flex flex-col items-end gap-3 py-3">
-        <UAlert class="w-full" color="error" variant="subtle" :description="readFailure" />
-        <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="load" />
-      </div>
-      <EmptyState v-else-if="shownInvites.length === 0" :text="$t('invites.label.none')" />
-      <!-- An invitation whose account waits for its machine stays here, its link opening on the join page's
-           connection, renewed in place of taken back (docs/web.md, the invitations tab). -->
-      <SettingsRow
-        v-for="invite in shownInvites"
-        :key="invite.token"
-        :label="inviteLine(invite)"
-        :description="invite.state === 'waiting' ? $t('invites.label.waiting') : $t('invites.label.until', { time: formatStamp(invite.expiresAt / 1000) })"
-        :data-invite-waiting="invite.state === 'waiting' ? '' : undefined"
-        data-invite
+      <SettingsList
+        :rows="loaded ? shownInvites : null"
+        :columns="columns"
+        :row-key="(invite: Invite) => invite.token"
+        :fields="fields"
+        :empty="$t('invites.label.none')"
+        :loading-label="$t('invites.status.loading')"
+        :failure="loaded ? '' : readFailure"
+        :reading="reading"
+        @retry="load"
       >
-        <IconButton
-          :icon="copied === invite.token ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
-          :label="copied === invite.token ? $t('invites.status.copied') : $t('invites.action.copy')"
-          data-invite-copy
-          @click="copy(invite)"
-        />
-        <IconButton
-          v-if="invite.state === 'waiting' && administrator"
-          icon="i-material-symbols-autorenew"
-          :label="$t('invites.action.renew')"
-          :loading="renewing === invite.token"
-          :disabled="renewing !== ''"
-          data-invite-renew
-          @click="void renew(invite)"
-        />
-        <IconButton v-else color="error" icon="i-material-symbols-link-off" :label="$t('invites.action.drop')" data-invite-drop @click="drop(invite.token)" />
-      </SettingsRow>
+        <!-- An invitation whose account waits for its machine stays here, its link opening on the join page's
+             connection, renewed in place of taken back (docs/web.md, the invitations tab). -->
+        <template #title="{ row }"><span :data-invite="row.token" :data-invite-waiting="row.state === 'waiting' ? '' : undefined">{{ inviteLine(row) }}</span></template>
+        <template #sub="{ row }">{{ untilLine(row) }}</template>
+        <template #invite-cell="{ row, query }"><SearchText :data-invite="row.original.token" :data-invite-waiting="row.original.state === 'waiting' ? '' : undefined" :text="inviteLine(row.original)" :query="query" /></template>
+        <template #until-cell="{ row }">{{ untilLine(row.original) }}</template>
+        <template #actions="{ row }">
+          <IconButton
+            :icon="copied === row.token ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
+            :label="copied === row.token ? $t('invites.status.copied') : $t('invites.action.copy')"
+            data-invite-copy
+            @click="copy(row)"
+          />
+          <IconButton
+            v-if="row.state === 'waiting' && administrator"
+            icon="i-material-symbols-autorenew"
+            :label="$t('invites.action.renew')"
+            :loading="renewing === row.token"
+            :disabled="renewing !== ''"
+            data-invite-renew
+            @click="void renew(row)"
+          />
+          <IconButton v-else color="error" icon="i-material-symbols-link-off" :label="$t('invites.action.drop')" data-invite-drop @click="drop(row.token)" />
+        </template>
+      </SettingsList>
     </SettingsGroup>
 
     <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
@@ -123,7 +117,9 @@ import { UNIT_KEY, branchesAbove, unitBranches, unitPath } from "~/domain/organi
 import { useAdministrator } from "~/domain/access";
 import { useConfirm } from "~/domain/confirm";
 
+import type { SearchField } from "bmo-ui/shared/search";
 import type { Organization } from "~/domain/organization";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import type { Invite, InviteUnit } from "@web/server-client";
 
 interface Props {
@@ -215,6 +211,15 @@ function inviteLine(invite: Invite): string {
 
   return (invite.fullName ? [invite.fullName, ...parts] : parts).join(" · ");
 }
+
+const untilLine = (invite: Invite): string => (invite.state === "waiting" ? t("invites.label.waiting") : t("invites.label.until", { time: formatStamp(invite.expiresAt / 1000) }));
+
+const columns = computed<SettingsColumn<Invite>[]>(() => [
+  { id: "invite", header: t("invites.label.target"), ceiling: 360 },
+  { id: "until", header: t("invites.label.state"), ceiling: 280 }
+]);
+
+const fields = (invite: Invite): SearchField[] => [{ label: "", text: inviteLine(invite), shown: true }];
 
 // The words copied with a link: who invites whom into what, the link, and when it closes; for an invitation whose account
 // waits for its machine, that the account stands and the link connects its PC.
