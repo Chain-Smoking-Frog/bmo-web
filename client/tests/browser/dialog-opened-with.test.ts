@@ -187,7 +187,7 @@ function heldAnswer(change: (body: unknown) => unknown): { armed: { on: boolean 
 // A new record's form opened from a settings tab and closed untouched while the list it read as it opened is held,
 // that read let land only once the form has closed, and what landed drawn in the tab, where the record the change
 // names shows the text `landed`.
-async function addClosedBeforeItsReadLands(page: Page, add: string, list: RegExp, change: (body: unknown) => unknown, field: Locator, landed: string, tab?: Locator): Promise<void> {
+async function addClosedBeforeItsReadLands(page: Page, add: string, list: RegExp, change: (body: unknown) => unknown, field: Locator, landed: string | null, tab?: Locator): Promise<void> {
   const held = heldAnswer(change);
 
   await page.context().route(list, held.handle);
@@ -197,8 +197,12 @@ async function addClosedBeforeItsReadLands(page: Page, add: string, list: RegExp
   await field.waitFor({ timeout: 10_000 });
   await closesAtOnce(page, field);
   held.armed.on = false;
+  const landing = page.waitForResponse((answer) => list.test(answer.url()));
+
   held.land();
-  await page.getByText(landed, { exact: true }).first().waitFor({ timeout: 10_000 });
+  await landing;
+  // Null where the tab folds away the column that would show what landed.
+  if (landed !== null) await page.getByText(landed, { exact: true }).first().waitFor({ timeout: 10_000 });
   await page.context().unroute(list, held.handle);
 }
 
@@ -759,7 +763,8 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       try {
         await visit(page, `/organization?company=platform&tab=roles`);
         await page.locator("#setting-role-worker").waitFor({ timeout: 20_000 });
-        await addClosedBeforeItsReadLands(page, ROLE_ADD, /\/api\/roles$/, changed, name, skill);
+        // The skills column folds away, so the answer alone says it landed.
+        await addClosedBeforeItsReadLands(page, ROLE_ADD, /\/api\/roles$/, changed, name, null);
 
         await page.locator("tr:has(#setting-role-worker) [data-row-settings]").click({ timeout: 30_000 });
         await description.waitFor({ timeout: 10_000 });
@@ -861,7 +866,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       try {
         await visit(page, `/organization?company=platform&tab=repositories`);
         await page.locator("#setting-repository-repo-a").waitFor({ timeout: 20_000 });
-        await addClosedBeforeItsReadLands(page, "[data-tab-add]", /\/api\/repositories$/, changed, preamble, LANDED, documents);
+        await addClosedBeforeItsReadLands(page, "[data-tab-add]", /\/api\/repositories(\?.*)?$/, changed, preamble, LANDED, documents);
 
         await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click({ timeout: 30_000 });
         await documents.click({ timeout: 10_000 });
@@ -893,11 +898,11 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         // Written before the repository lands: what was written stays, read against the empty preamble it opened with.
         const first = heldAnswer(changed);
 
-        await context.route(/\/api\/repositories$/, first.handle);
+        await context.route(/\/api\/repositories(\?.*)?$/, first.handle);
         await late(first)();
         await preamble.click();
         await page.keyboard.type("abc");
-        const landing = page.waitForResponse((answer) => /\/api\/repositories$/.test(new URL(answer.url()).pathname));
+        const landing = page.waitForResponse((answer) => /\/api\/repositories(\?.*)?$/.test(new URL(answer.url()).pathname));
 
         first.land();
         await landing;
@@ -911,12 +916,12 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         for (let at = 0; at < 3; at += 1) await page.keyboard.press("Backspace");
         await saveIs(page, "disabled");
         await closesAtOnce(page, preamble);
-        await context.unroute(/\/api\/repositories$/, first.handle);
+        await context.unroute(/\/api\/repositories(\?.*)?$/, first.handle);
 
         // Pressed but left alone while the repository lands changed: the form takes what landed and holds no change.
         const second = heldAnswer(changed);
 
-        await context.route(/\/api\/repositories$/, second.handle);
+        await context.route(/\/api\/repositories(\?.*)?$/, second.handle);
         await late(second)();
         await preamble.click();
         second.land();

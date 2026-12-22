@@ -182,12 +182,12 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
 
       expect(await tabRow(page)).toContain(REPOS);
       // The roles and the model files are the platform's presets and files: no head reads a section of them at a
-      // company, where the policies page holds the company's own agent policy alone.
-      expect(await sectionsAt(page, { company }, "policies", (shown) => shown.includes("policies"))).toEqual(["policies"]);
+      // company, where the agent policy page opens on the company's own supervisors.
+      expect(await sectionsAt(page, { company }, "policies", (shown) => shown.includes("signup-supervisors"))).toEqual(["signup-supervisors"]);
       expect(await sectionsAt(page, { company }, "models", (shown) => shown.includes("models"))).not.toContain("model-files");
 
       // A section the reader may not open at the node lands on its page as the node holds it, the section absent.
-      expect(await sectionsAt(page, { company }, "roles")).toEqual(["policies"]);
+      expect(await sectionsAt(page, { company }, "roles")).toEqual(["signup-supervisors"]);
 
       // The unit's repository reads at the company, the subtree ask carrying the unit below it.
       await moved(page, address({ company }, "repositories"));

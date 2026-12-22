@@ -86,14 +86,14 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         // The page itself never scrolls sideways; a wide table scrolls inside its own box.
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
-        // Every table fills its box: at a phone's width its columns pass the box, the empty column stands at no width
-        // and the table scrolls sideways; wider, the empty column takes what the columns leave.
+        // Every table fills its box: at a phone's width it folds its columns away until it stands within the box; wider,
+        // the empty column takes what the columns leave.
         const filled = await page.locator("[data-settings-table]").first().evaluate(fillOf);
 
         expect(filled.table).toBeGreaterThanOrEqual(filled.box);
         expect(filled.drawn).toEqual({ head: true, rows: true, named: false });
         expect(filled.handles).toBe(filled.heads);
-        if (phone) expect({ filler: filled.filler, scrolls: filled.scrolls, table: filled.table }).toEqual({ filler: 0, scrolls: true, table: filled.columns });
+        if (phone) expect({ scrolls: filled.scrolls, table: filled.table }).toEqual({ scrolls: false, table: filled.box });
         else expect(filled.filler).toBe(Math.max(0, filled.box - filled.columns));
       } finally {
         await context.close();
@@ -459,8 +459,8 @@ async function keptPrefixDocuments(context: BrowserContext, documents: string[])
   const saves: Record<string, unknown>[] = [];
   const withKept = (repository: Record<string, unknown>) => (repository.name === "repo-a" ? { ...repository, prefixDocuments: kept } : repository);
 
-  await context.route(/\/api\/repositories(\/repo-a)?$/, async (route) => {
-    const answer = await route.fetch({ method: "GET", url: route.request().url().replace(/\/repo-a$/, "") });
+  await context.route(/\/api\/repositories(\/repo-a)?(\?.*)?$/, async (route) => {
+    const answer = await route.fetch({ method: "GET", url: route.request().url().replace(/\/repo-a(?=$|\?)/, "") });
     const listed = ((await answer.json()) as Record<string, unknown>[]).map(withKept);
 
     if (route.request().method() !== "PATCH") return await route.fulfill({ json: listed });
@@ -658,7 +658,8 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
 
         await page.goto(`${origin}/organization?company=platform&tab=repositories`, { waitUntil: "load" });
         await page.locator("#setting-repository-repo-u").waitFor({ timeout: 15_000 });
-        expect(await rowOf("repo-u").innerText()).toContain(wording("agents.label.checkouts_value_umbrella", { held: "0", all: "1" }));
+        // The checkouts column folds away where the table is narrow, its cell still written.
+        expect(await rowOf("repo-u").textContent()).toContain(wording("agents.label.checkouts_value_umbrella", { held: "0", all: "1" }));
 
         // A repository holding no node checkout names no columns: its empty state stands alone, while the row a
         // checkout is added from still names each of its two fields, filled or empty alike.
