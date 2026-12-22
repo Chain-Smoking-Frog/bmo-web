@@ -188,7 +188,9 @@ describe.skipIf(!origin)("a custom provider", () => {
 
       const dialog = page.getByRole("dialog");
       const fillIn = async (name: string, url: string): Promise<void> => {
+        await dialog.getByRole("tab", { name: wording("common.label.tab_basic"), exact: true }).click();
         await dialog.getByRole("textbox", { name: wording("common.label.name"), exact: true }).fill(name);
+        await dialog.getByRole("tab", { name: wording("common.label.tab_addresses"), exact: true }).click();
         await dialog.getByLabel(wording("agents.label.provider_node", { number: 1 })).fill("lab");
         await dialog.getByLabel(wording("agents.label.provider_url", { number: 1 }), { exact: true }).fill(url);
       };

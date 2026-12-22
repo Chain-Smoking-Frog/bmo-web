@@ -251,6 +251,7 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
         await dialog.waitFor({ state: "hidden", timeout: 10_000 });
         expect(await discard.count()).toBe(0);
         await page.locator(`:is(tr, li):has([data-member-row="${user}"]) [data-member-marks] button`).first().click();
+        await tabOf("tab_designations").click({ timeout: 20_000 });
         await field.waitFor({ timeout: 20_000 });
         await field.fill("desk-next");
         await page.keyboard.press("Escape");

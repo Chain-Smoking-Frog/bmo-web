@@ -798,6 +798,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
 
         // Typed and taken back, or nothing but spaces: no change.
         await open();
+        await dialog.getByRole("tab", { name: wording("common.label.tab_basic"), exact: true }).click();
         await label.click();
         await page.keyboard.type("abc");
         await saveIs(page, "enabled");
