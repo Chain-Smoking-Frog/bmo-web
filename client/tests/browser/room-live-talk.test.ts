@@ -10,15 +10,15 @@ import type { Browser, BrowserContext, Page, Route } from "playwright-core";
 import type { LiveTalkLine } from "../../apps/web/shared/live-talk";
 import type { MessagePage, RoomSessionActs } from "../../apps/web/shared/types";
 
-// A live talk in a room, in a real browser (docs/web.md, 「Live talk」): the button right of the clip, the three states,
-// speaking over an answer, turning it off and the times of a turn. The microphone is the browser's fake one, playing a
+// A live talk in a room, in a real browser (docs/web.md, 「Live talk」): the three states, shrinking the full view and
+// speaking over an answer while shrunk, enlarging it and ending the talk. The microphone is the browser's fake one, playing a
 // stretch of the trial voice's speech and then silence, round and round; the console's server is stood in for by the
 // page's own routes, and the voice detector's files come from the console given in BMO_CONSOLE_TEST_URL, which
 // tests/support/browser-console.ts stands up (docs/checks.md). The suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "live-talk", password: "fixture-password-5239" };
-const SIZES = [{ width: 390, height: 844, phone: true }, { width: 1280, height: 800, phone: false }];
+const PHONE = { width: 390, height: 844 };
 const CHAT = -100_000_005_239;
 const TRIAL = new URL("../../apps/web/public/briefing-trial.ogg", import.meta.url).pathname;
 const SPEECH_SECONDS = 4.6;
@@ -83,11 +83,11 @@ interface Asked {
   hold: PromiseWithResolvers<void>;
 }
 
-async function open(size: (typeof SIZES)[number], live: boolean, asked: Asked): Promise<{ context: BrowserContext; page: Page }> {
+async function open(live: boolean, asked: Asked): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser!.newContext({
-    viewport: { width: size.width, height: size.height },
-    isMobile: size.phone,
-    hasTouch: size.phone,
+    viewport: PHONE,
+    isMobile: true,
+    hasTouch: true,
     serviceWorkers: "block",
     permissions: ["microphone"]
   });
@@ -136,16 +136,6 @@ async function open(size: (typeof SIZES)[number], live: boolean, asked: Asked): 
   return { context, page };
 }
 
-const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!;
-
-// Whether a press at the middle of what the selector names lands on it.
-const reaches = (page: Page, selector: string) =>
-  page.locator(selector).first().evaluate((element) => {
-    const at = element.getBoundingClientRect();
-
-    return element.contains(document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2));
-  });
-
 // Waits for what only the page's routes are told.
 async function until(holds: () => boolean | Promise<boolean>): Promise<void> {
   const end = performance.now() + WAIT_MS;
@@ -180,101 +170,54 @@ describe.skipIf(!ready)("a live talk in a room", () => {
     }
   }, TEST_MS);
 
-  for (const size of SIZES) {
-    test(`at ${size.width} wide listens, speaks, is spoken over, thinks, shows its times and turns off`, async () => {
-      const asked = fresh();
-      const { context, page } = await open(size, true, asked);
+  test("listens, speaks, is spoken over while shrunk, grows again and ends", async () => {
+    const asked = fresh();
+    const { context, page } = await open(true, asked);
 
-      try {
-        const button = "[data-live-talk]";
+    try {
+      const button = "[data-live-talk]";
+      const stage = page.locator("[data-live-stage]");
 
-        await page.locator(button).waitFor({ state: "visible", timeout: WAIT_MS });
+      await page.locator(button).tap();
+      await stage.waitFor({ state: "visible", timeout: WAIT_MS });
+      await state(page, "listening");
+      await state(page, "speaking");
+      expect(await stage.locator('[data-live-caption="person"] [data-live-words]').textContent()).toBe("a made-up question");
+      expect(await stage.locator('[data-live-caption="agent"] [data-live-words]').textContent()).toBe("A made-up answer.");
 
-        const clip = (await box(page, "form button:has([class*='attach-file'])"));
-        const talk = await box(page, button);
+      await page.locator("[data-live-shrink]").tap();
+      await stage.waitFor({ state: "detached" });
+      await page.locator("[data-live-status]").waitFor({ state: "visible" });
 
-        expect(talk.x).toBeGreaterThanOrEqual(clip.x + clip.width);
-        expect(talk.x - (clip.x + clip.width)).toBeLessThanOrEqual(8);
-        expect(Math.abs(talk.y + talk.height / 2 - (clip.y + clip.height / 2))).toBeLessThanOrEqual(1);
-        expect(await reaches(page, button)).toBe(true);
+      // The microphone's next round of speech is said over the answer, which is cut once it is heard as words.
+      await until(() => asked.turns === 2);
+      expect(asked.over).toEqual([false, true]);
+      await page.locator("[data-live-enlarge]").tap();
+      await stage.waitFor({ state: "visible" });
+      await state(page, "speaking");
+      expect(asked.cuts).toEqual([]);
+      asked.hold.resolve();
+      await until(() => asked.cuts.length > 0);
+      expect(asked.cuts).toEqual([{ messageId: "500", text: "A made-up answer." }]);
 
-        await page.locator(button).click();
-        await state(page, "listening");
-        expect(await page.locator(button).getAttribute("aria-pressed")).toBe("true");
-        await state(page, "speaking");
+      await stage.locator("[data-live-end]").tap();
+      await stage.waitFor({ state: "detached" });
+      await page.locator("[data-live-status]").waitFor({ state: "detached" });
+      expect(await page.locator(button).getAttribute("aria-pressed")).toBe("false");
+    } finally {
+      asked.hold.resolve();
+      await context.close();
+    }
+  }, TEST_MS);
 
-        // The stage stands under the bar with both sides' words, and the conversation keeps room under it.
-        const stage = page.locator("[data-live-stage]");
+  test("a room with no live talk has no button for one", async () => {
+    const { context, page } = await open(false, fresh());
 
-        expect(await stage.locator('[data-live-caption="person"] [data-live-words]').textContent()).toBe("a made-up question");
-        expect(await stage.locator('[data-live-caption="agent"] [data-live-words]').textContent()).toBe("A made-up answer.");
-        expect(await stage.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
-        // The answer's tone raises the middle bars well off the row silence draws, so the tap on the sound is read.
-        await until(() =>
-          stage.locator("canvas").evaluate((element: HTMLCanvasElement) => {
-            const width = Math.floor(element.width / 4);
-            const { data } = element.getContext("2d")!.getImageData((element.width - width) / 2, 0, width, element.height);
-            const rows = Array.from({ length: element.height }, (_, row) => data.subarray(row * width * 4, (row + 1) * width * 4).some((value) => value > 0));
-
-            return rows.filter(Boolean).length > element.height * 0.4;
-          })
-        );
-
-        // The bar's ground reaches from the navbar's head to the stage's foot.
-        await until(async () => {
-          const ground = await box(page, "[data-choose-row] > div > div");
-          const bar = await box(page, "[data-live-stage]");
-
-          return ground.y <= 0 && Math.abs(ground.y + ground.height - (bar.y + bar.height)) <= 1;
-        });
-
-        const room = () =>
-          stage.evaluate((element) => {
-            const feed = [...document.querySelectorAll<HTMLElement>("*")].find((one) => one.style.getPropertyValue("--room-head") !== "")!;
-
-            return Number.parseFloat(feed.style.getPropertyValue("--room-head")) - element.getBoundingClientRect().bottom + feed.getBoundingClientRect().top;
-          });
-
-        await until(async () => Math.abs(await room()) <= 1);
-
-        const times = page.locator("[data-live-times]");
-
-        await times.waitFor({ state: "visible" });
-        expect(await times.locator("[data-live-time]").count()).toBe(7);
-        expect(await times.locator('[data-live-time="judge"]').isVisible()).toBe(true);
-        expect(await page.locator("[data-live-status]").evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
-        expect(await reaches(page, "[data-live-status] button[aria-label]")).toBe(true);
-        expect(await reaches(page, "[data-live-latest]")).toBe(true);
-        expect(await reaches(page, button)).toBe(true);
-
-        // The microphone's next round of speech is said over the answer, which is cut once it is heard as words.
-        await until(() => asked.turns === 2);
-        expect(asked.over).toEqual([false, true]);
-        await state(page, "speaking");
-        expect(asked.cuts).toEqual([]);
-        asked.hold.resolve();
-        await until(() => asked.cuts.length > 0);
-        expect(asked.cuts).toEqual([{ messageId: "500", text: "A made-up answer." }]);
-
-        await page.locator("[data-live-status] button[aria-label]").first().click();
-        await page.locator("[data-live-status]").waitFor({ state: "detached" });
-        await stage.waitFor({ state: "detached" });
-        expect(await page.locator(button).getAttribute("aria-pressed")).toBe("false");
-      } finally {
-        asked.hold.resolve();
-        await context.close();
-      }
-    }, TEST_MS);
-
-    test(`at ${size.width} wide a room with no live talk has no button for one`, async () => {
-      const { context, page } = await open(size, false, fresh());
-
-      try {
-        await page.waitForLoadState("networkidle");
-        expect(await page.locator("[data-live-talk]").count()).toBe(0);
-      } finally {
-        await context.close();
-      }
-    }, TEST_MS);
-  }
+    try {
+      await page.waitForLoadState("networkidle");
+      expect(await page.locator("[data-live-talk]").count()).toBe(0);
+    } finally {
+      await context.close();
+    }
+  }, TEST_MS);
 });

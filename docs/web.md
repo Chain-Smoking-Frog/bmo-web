@@ -4982,15 +4982,18 @@ Four bounds keep it from growing forever.
   send it there (Chromium's kind alone). After a turn handed on, the talk listens and takes turns as ever, and reads
   the agent's answer once it stands in the room and nothing is under way. One answer read settles every turn handed
   on before it was written.
-- **The input box's head** says whether it listens, thinks or speaks, turns the talk off, and shows what the last
-  turn took to its first sound: silence, judging where the end was judged, hearing, first sentence, voice,
-  playback and their total. A turn that sounded nothing and was handed on is timed to the first sound of its
-  answer, the wait for that answer standing as the first sentence. A press on the
-  state goes to the newest words, one on the times to the words they were measured on.
-- **The stage under the top bar** stands while a talk is on: the sound's spectrum, large, following the microphone
-  while it listens and the answer while it speaks, following the microphone while it thinks, breathing low when it is quiet, and still where less movement is asked
-  for, and under it the person's last words and the agent's, each under their name. The conversation keeps its room
-  under the stage.
+- **The full view** fills the window as a talk begins: the agent's name, the sound's spectrum, large, the state in
+  words (opening the microphone, listening, thinking or speaking), the words said, what the last turn took to its
+  first sound, the speaker switch where offered and the end button. The spectrum follows the microphone while it
+  listens or thinks and the answer while it speaks, breathes low when it is quiet and is still where less movement
+  is asked for. The words are the person's last and the agent's, each under their name, or, at the head's button,
+  every line of this talk; either is kept at its end unless the reader scrolled up.
+- **The times** are silence, judging where the end was judged, hearing, first sentence, voice, playback and their
+  total. A turn that sounded nothing and was handed on is timed to the first sound of its answer, the wait for that
+  answer standing as the first sentence. A press on them shrinks the view and goes to the words they were measured on.
+- **The small bar over the input box** is the full view shrunk by its button, Esc or Back, the talk going on: the
+  state, the last words on one line, an enlarge button and the end button. A press on the state or the words
+  enlarges it again.
 - **A talk's lines in the room** stand as any message, a spoken one with its play chip (「소리 듣기」).
 - **A briefing that comes by itself** while a talk is on plays without a sound, and leaving the room ends the talk.
 

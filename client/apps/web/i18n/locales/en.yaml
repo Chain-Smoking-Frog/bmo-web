@@ -469,6 +469,7 @@ room:
     live_listening: "Listening"
     live_thinking: "Thinking"
     live_speaking: "Speaking"
+    live_opening: "Opening the microphone"
     agent_listening: "{subject} is listening"
     situation_loading: Loading situation note…
     situation_none: No situation note
@@ -673,6 +674,9 @@ room:
     live_stop: "Turn off live talk"
     live_speaker: "Speaker mode"
     live_reopen: "Open again"
+    live_shrink: "Shrink"
+    live_enlarge: "Enlarge"
+    live_lines: "Talk so far"
     info: Room info
     room_open: Create
     new_chat_add: Add chat service room

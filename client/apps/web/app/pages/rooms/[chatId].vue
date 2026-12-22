@@ -142,12 +142,22 @@
               <RoomOverlay v-if="overlayStands" v-model:open="overlayOpen" :chat-id="chatId" :title="title" />
               <RoomRemovalDialog v-if="administrator" v-model:open="removalOpen" :chat-id="chatId" :title="title" />
               <AgentSessionDialog v-model:open="sessionOpen" :ask="sessionAsk" />
+              <RoomLiveStage
+                v-model:open="liveFull"
+                :state="liveState"
+                :taps="liveTaps"
+                :captions="liveCaptions"
+                :person="speaker.name"
+                :agent="liveAgentName"
+                :lines="liveLines"
+                :times="liveTimes"
+                :speaker="liveSpeaker"
+                @speaker="toggleLiveSpeaker"
+                @stop="stopTalk"
+                @jump="jumpFromTalk"
+              />
             </template>
           </ConsoleTitleBar>
-        </div>
-
-        <div v-if="liveState !== 'off'" ref="roomStage" class="pointer-events-auto relative z-10">
-          <RoomLiveStage :state="liveState" :taps="liveTaps" :captions="liveCaptions" :person="speaker.name" :agent="liveAgentName" />
         </div>
 
         <!-- While messages are being picked the bar grows downward and the choosing row unfolds in
@@ -160,7 +170,7 @@
              opens and folds as it closes, one movement on the one choosing motion, so neither is
              seen waiting for the other (docs/web.md, 「Motion」). -->
         <div ref="chooseRow" class="relative" data-choose-row>
-          <!-- The bar's ground, edge and fade, reaching up behind the navbar and a live talk's stage to the bar's top. The
+          <!-- The bar's ground, edge and fade, reaching up behind the navbar to the bar's top. The
                box moving it is the row's own height, so it rests folded at the navbar's foot by that
                height from the first frame drawn, measured by nothing. -->
           <div
@@ -464,8 +474,8 @@
 
             <!-- What the next message answers or quotes: the whole message a reply answers and the passages chosen
                  from any, one chip each, until they are sent or dropped. -->
-            <template v-if="replyTarget !== null || passageQuotes.length > 0 || liveState !== 'off'" #lead>
-              <RoomLiveStatus v-if="liveState !== 'off'" :state="liveState" :times="liveTimes" :speaker="liveSpeaker" @speaker="toggleLiveSpeaker" @stop="stopLive" @latest="scrollToBottom" @jump="jumpTo" />
+            <template v-if="replyTarget !== null || passageQuotes.length > 0 || (liveOn && !liveFull)" #lead>
+              <RoomLiveStatus v-if="liveOn && !liveFull" :state="liveState" :captions="liveCaptions" @enlarge="liveFull = true" @stop="stopTalk" />
               <RoomQuoteChips v-if="replyTarget !== null || passageQuotes.length > 0" v-model:quotes="passageQuotes" :reply="replyTarget" @jump="jumpTo" @cancel-reply="cancelReply" />
             </template>
           </ChatComposer>
@@ -676,9 +686,8 @@ const { current: voiceRow, state: voiceState, toggle: toggleVoice, stop: stopVoi
   void island.fail(new Error(said), said);
 });
 
-watch(liveOn, (on) => {
-  if (on) stopVoice();
-});
+// Whether the talk fills the window: it begins so, and shrinking it leaves the talk as it was.
+const liveFull = ref(false);
 
 const { data: listedRooms, status: roomsStatus } = useHeldRoomList();
 // The counts as the sidebar shows them, so the room opens at the first message unread by the newest count.
@@ -782,8 +791,6 @@ const composerPlaceholder = computed<string>(() => {
 useFootInView(composerFoot);
 const roomHead = useTemplateRef<HTMLElement>("roomHead");
 const roomNavbar = useTemplateRef<HTMLElement>("roomNavbar");
-// A live talk's stage, which the conversation keeps room for under the bar.
-const roomStage = useTemplateRef<HTMLElement>("roomStage");
 
 // Whether a keyboard overlays the foot of the window, where the input bar keeps no room for the gesture
 // bar the keyboard stands over.
@@ -1682,6 +1689,45 @@ const items = computed<FeedItem[]>(() =>
   days.value.flatMap((day) => day.items).filter((item) => item.pending === null)
 );
 const itemKeys = computed<string[]>(() => items.value.map((item) => item.key));
+
+// The last line standing when a talk began, which its own lines follow.
+const liveSince = ref<string | null>(null);
+
+watch(liveOn, (on) => {
+  liveFull.value = on;
+
+  if (!on) return;
+
+  stopVoice();
+  liveSince.value = items.value.findLast((item) => item.messageId !== null)?.key ?? null;
+});
+
+const liveLines = computed(() => {
+  if (!liveOn.value) return [];
+
+  const since = liveSince.value === null ? -1 : items.value.findIndex((item) => item.key === liveSince.value);
+
+  // A window of the history that no longer holds where the talk began shows none of it.
+  if (liveSince.value !== null && since === -1) return [];
+
+  return items.value.slice(since + 1).flatMap((item) => {
+    const words = item.transcript ?? item.shownText;
+
+    return item.notice || item.thinking || item.deleted || words.trim() === "" ? [] : [{ key: item.key, name: item.senderName, words }];
+  });
+});
+
+// Ending a talk whose microphone is still opening takes the toggle's own way out.
+function stopTalk(): void {
+  if (liveState.value === "off") toggleLive();
+  else stopLive();
+}
+
+async function jumpFromTalk(messageId: ExactMessageId): Promise<void> {
+  liveFull.value = false;
+  await nextTick();
+  await jumpTo(messageId);
+}
 
 // How far the reader has read, told to the server as messages come into sight, which moves the
 // room's unread count in the sidebar (docs/web.md, 「Sidebar」). Nothing is marked until the room has
@@ -3280,7 +3326,7 @@ function letGoOfAsked(): void {
 let barSizes: ResizeObserver | null = null;
 
 function readBars(): void {
-  headHeight.value = Math.ceil((roomNavbar.value?.getBoundingClientRect().height ?? 0) + (roomStage.value?.getBoundingClientRect().height ?? 0));
+  headHeight.value = Math.ceil((roomNavbar.value?.getBoundingClientRect().height ?? 0));
   chooseHeight.value = chooseRow.value?.getBoundingClientRect().height ?? 0;
   footHeight.value = Math.ceil(composerFoot.value?.offsetHeight ?? 0);
 

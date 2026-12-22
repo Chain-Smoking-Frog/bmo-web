@@ -476,6 +476,7 @@ room:
     live_listening: "듣는 중"
     live_thinking: "생각하는 중"
     live_speaking: "말하는 중"
+    live_opening: "마이크 여는 중"
     agent_listening: "{subject} 듣는 중"
     situation_loading: 상황 노트 불러오는 중…
     situation_none: 상황 노트 없음
@@ -680,6 +681,9 @@ room:
     live_stop: "실시간 대화 끄기"
     live_speaker: "스피커 모드"
     live_reopen: "다시 열기"
+    live_shrink: "작게 보기"
+    live_enlarge: "크게 보기"
+    live_lines: "대화 내용"
     info: 방 정보
     room_open: 만들기
     new_chat_add: 채팅 서비스 방 추가

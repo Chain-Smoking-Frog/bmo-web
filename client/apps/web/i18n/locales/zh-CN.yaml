@@ -469,6 +469,7 @@ room:
     live_listening: "正在听"
     live_thinking: "正在思考"
     live_speaking: "正在说"
+    live_opening: "正在打开麦克风"
     agent_listening: "{subject}正在聆听"
     situation_loading: 正在加载情况笔记…
     situation_none: 无情况笔记
@@ -673,6 +674,9 @@ room:
     live_stop: "关闭实时对话"
     live_speaker: "扬声器模式"
     live_reopen: "重新打开"
+    live_shrink: "缩小"
+    live_enlarge: "放大"
+    live_lines: "对话内容"
     info: 房间信息
     room_open: 创建
     new_chat_add: 添加聊天服务房间
