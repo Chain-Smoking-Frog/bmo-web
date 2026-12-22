@@ -82,28 +82,3 @@ bmo-ui layer's (bmo-ui's `docs/components.md`); this says how the console uses t
   the row is read in and is shorter, never taller, at the other widths.
 - What cannot be known before the answer is how long a list is. So what is promised is that the frame above the
   rows does not move: the toolbar, the search field and the first section's title stand where they stood.
-
-## The regression test
-
-- **Where:** the console's browser test of the skeletons, under `client/tests/`, which drives a real console and
-  reads the screen as numbers. It uses no production data.
-- **How to run it:** set `BMO_SKELETON_TEST_URL` to a development console's own address, standing on a scratch
-  database, with unit addresses nobody listens on. Its fixture account is made in that database alone.
-- **By default it is skipped:** the ordinary run has no console of its own.
-- **What it holds the screens to,** at a desktop width and at a phone's, every read but the login held open: the
-  screen's own title stands before anything is known; the place kept for the answer is inside the body, says it
-  is busy and holds nothing that can be pressed; and the title has not moved once the answer lands.
-- **What it holds the TODO board to** on top of that: every section title stands while the rows are read, the
-  placeholder row is the landing row's own height, width and left edge, and reading the board again keeps the
-  rows on the screen with no placeholder coming back.
-- **What it holds every fetching screen to,** at both widths: no bar and no busy status is on the screen before
-  hydration ends, and from then until the last placeholder goes, every frame holds only what stood in the frame
-  before it — no place changes its pieces or its height, and none stands after any other has turned into
-  content.
-- **What it holds the cache siren screen to,** at both widths: with a filter that leaves none of the rows read,
-  the foot's placeholder stands at most once while the further pages are read.
-- **What it holds the database screen to,** at both widths: each of its two placeholders keeps the dense table's
-  own head and row heights, and its head shares the table's left edge.
-- **What it holds the units' line to:** a room's box shows the pack's loading words while the ask is held, then
-  its failure words once the unreachable address has answered.
-- **Not covered here:** every screen's delay and failure paths one by one, and a real finger.

@@ -3,8 +3,7 @@ import { describe, expect, test } from "bun:test";
 import sharp from "sharp";
 
 // A sticker's picture on its way out (docs/web.md, the room screen's wordless messages): what is handed on exactly as
-// it came, and the only bytes an APNG's loop changes. That a moving picture is served looping forever, and as its
-// first frame for less movement, is read in the browser by tests/browser/room-stickers.test.ts.
+// it came, and the only bytes an APNG's loop changes.
 
 const { framedPicture } = await import("../../../apps/web/server/utils/sticker-pictures");
 

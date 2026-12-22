@@ -6,6 +6,11 @@ The suite `testbed.toml` declares has two units: the server's crate, whose test 
 client, a Bun project of its own by its manifest and lockfile in `client/`, whose `check` script runs the
 console's typecheck and then every test file under `client/tests` in one `bun test`.
 
+- **A screen gets no browser test of its own.** A browser test is written only for a flow whose breaking does
+  serious harm: sign-in, permissions, secrets, sending, saving or deleting. It runs once, at one width, in that
+  flow's existing file where there is one. Everything else goes to a fast test; spacing, colour, position, motion
+  and wording get no test. Each browser file drives a whole browser, one file after another, and a test that pins
+  appearance breaks with every design change.
 - **The browser tests run inside the client's check,** one file after another in that one process, so no two
   browsers ever come up side by side. The check runs with the real home, so Playwright finds the browser builds
   it pins; a file asks `touchReady()` and skips only on a machine without them. A test that drives Firefox or
@@ -16,8 +21,8 @@ console's typecheck and then every test file under `client/tests` in one `bun te
   repository does not have. So `client/` stays a project, and its browser files run in its check rather than as
   declared browser files.
 - **Most browser files drive a running console** rather than a page of their own: each reads the console's
-  address from `BMO_CONSOLE_TEST_URL`, except `skeleton`, which reads it from `BMO_SKELETON_TEST_URL`. The suite
-  stands up no console, so without those variables they skip; every other browser file runs.
+  address from `BMO_CONSOLE_TEST_URL`. The suite stands up no console, so without that variable they skip; every
+  other browser file runs.
 - **Every client file shares that one process,** its globals and the console's server state among them, such as
   the bundles attached. Bun reports a test that runs out of its time as failed and goes on, while the test's body
   runs on to its end in the tests after it. So state another describe sets up in its own hooks, the bundles
@@ -212,7 +217,6 @@ through the testbed, with the address the script printed:
 cd client
 bun tests/support/browser-console.ts
 BMO_CONSOLE_TEST_URL=<the address> bmo-testbed run -- bun test tests/browser/console-ids.test.ts
-BMO_SKELETON_TEST_URL=<the address> bmo-testbed run -- bun test tests/browser/skeleton.test.ts
 ```
 
 The first command stands until interrupted, so it runs in a shell of its own beside the others. Beside the
@@ -226,32 +230,21 @@ BMO_CONSOLE_TEST_URL=<the address> BMO_CONSOLE_TEST_MAIL=<the stand-in> bmo-test
 ```
 
 The console the script stands up listens on this machine's loopback address alone, so a file is run on the
-machine that stands it. The testbed's declaration names `BMO_CONSOLE_TEST_URL` and `BMO_SKELETON_TEST_URL` among
-the variables only this machine reaches, so a run that sets either is never placed on another machine, where it
-would find no console at the address and skip every test.
+machine that stands it. The testbed's declaration names `BMO_CONSOLE_TEST_URL` among the variables only this
+machine reaches, so a run that sets it is never placed on another machine, where it would find no console at the
+address and skip every test.
 
 ### How a speed budget is held
 
-Two browser files measure how long the console takes to answer: `todo-menu-speed`, a TODO row's menu over a board of
-hundreds of lines, and `console-load`, the console under an administrator's event stream. Both hold a budget on the
-middle of several timings of one kind — the middle of the presses, the middle of the panel's seconds, the middle of a
-typed phrase — and never on the widest of them.
+`console-load` measures how long the console takes to answer under an administrator's event stream.
 
 - **A timing read as the time from one task to the next is the machine's, not the console's.** Such a window charges
-  what it measures with everything else the page was waiting on while it ran: the board, the agents or the questions
-  coming back, an icon sheet or a picture the page asked for, a module the development server had not sent yet, the
-  first drawing of a long list, or other work the machine holds. The middle of many such windows is what the
-  console's own work takes, and a drawing that has wrongly found its way into a clock's second or into a menu's
-  opening costs every window of the run, which is what the middle of them catches. Measured on a 400-line board with
-  the console the harness stands: the panel's own second costs a fifth of a millisecond and draws no line, while the
-  widest of fifteen of its windows holds 36 ms on a quiet machine and hundreds on a busy one, and a row's menu that
-  is not the first to open stands 43 ms after the press. With four browsers driving that console at once the middle of
-  the presses is still 43 ms, while the widest window reaches 222 ms: the middle follows the console and the widest
-  follows the machine.
-- **A bound held on every task at all is read off the browser's own timing and needs the processor pinned,** which is
-  what `console-load` does: it takes every task the stream sets off from the browser's long-task record, allows none
-  past 50 ms, and runs its page with its processor slowed to half its speed so the bound says the same on every
-  machine. A file that measures windows rather than tasks pins nothing and bounds the middle.
+  what it measures with everything else the page was waiting on while it ran, and other work the machine holds. So a
+  budget on a timing is held on the middle of several timings of one kind, such as the keys of a typed phrase, and
+  never on the widest of them: the middle follows the console and the widest follows the machine.
+- **A bound held on every task at all is read off the browser's own timing and needs the processor pinned:**
+  `console-load` takes every task the stream sets off from the browser's long-task record, allows none past 50 ms,
+  and runs its page with its processor slowed to half its speed so the bound says the same on every machine.
 
 ### The vendored packages as installed
 

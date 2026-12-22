@@ -36,6 +36,10 @@ is a placeholder.
   it, the file `BMO_NAMES_LIST` names (`docs/checks.md`).
 - **Tests live in `tests/`:** the server's in `server/tests/`, the client's in `client/tests/`, and the checks
   that span the repository in the root `tests/`. No test sits beside the code it tests.
+- **A screen gets no browser test of its own.** A browser test is written only for a flow whose breaking does
+  serious harm: sign-in, permissions, secrets, sending, saving or deleting. It runs once, at one width, in that
+  flow's existing file where there is one. Everything else goes to a fast test; spacing, colour, position, motion
+  and wording get no test.
 - **No directory named after its parent** (no `x/x`), and **one manifest at the root**: the Cargo workspace's,
   whose members are `server/` and `server/client/`. The client is a Bun project of its own, its `package.json`
   and lockfile in `client/`.

@@ -126,8 +126,7 @@ describe("a rise's tail", () => {
 });
 
 // The conversation marks its own layer, an isolated stacking context under everything laid over it,
-// and a flight is drawn there with no number of its own; the flight-layer browser test reads the
-// paint order that gives.
+// and a flight is drawn there with no number of its own.
 describe("the layer a flight is drawn in", () => {
   test("is the list's marked layer, carries no number, and the flight leaves nothing behind", async () => {
     document.body.innerHTML = KO.line_112;

@@ -2711,14 +2711,12 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
   standing as the library's square with its words in its tooltip, and the room's bar folds its own buttons as well
   (「The top bar and the input bar lie over the conversation」), so the screen's name keeps its room. What a folded
   button opens over the screen — a popover over its button, or a sheet from the screen's foot — still follows the
-  screen's width, as every overlay does. `client/tests/browser/room-head.test.ts` holds the room's name to 40px or
-  more on a 1280px window with the TODO panel docked while a deployment runs.
+  screen's width, as every overlay does.
 - **The set of buttons is one instance, held by the layout,** and laid into the bar of whichever screen
   stands. A page change moves it into the next screen's bar: nothing in it is stood up again, read again or
   drawn as loading, a button that has its figures keeps showing them, and none of it blinks.
-  `client/tests/browser/title-bar.test.ts` holds that the set is the same element across a page change, and that
-  on an agent's screen the bar holds nothing past the name but the set, the agent's actions standing in the row
-  under it, and that on a room's the room's menu stands beside its name with no row under the bar.
+  On an agent's screen the bar holds nothing past the name but the set, the agent's actions standing in the row
+  under it, and on a room's the room's menu stands beside its name with no row under the bar.
 - **A screen a unit brings stands under the same bar.** The console offers its bar to every screen under its
   layout as bmo-ui's `docs/console-bundles.md` states the offer and the asking (「How a bundle mounts」, the title
   bar). Over a bundle's route that asks, the bar holds the sidebar button and the set of buttons as on every
@@ -2769,9 +2767,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
   **A room's picture and the presence dot on its corner are no icon buttons but the room's mark:** they
   stand where every other screen's mark stands and at that mark's size, the picture opening whole as a
   face in the conversation does and the dot opening the room's people, and the screen marks the cluster
-  as its mark for the bar to hold apart from its squares. `client/tests/browser/topbar-square.test.ts`
-  measures every icon button in the title bar, the room's mark apart, at a desktop width and a phone's,
-  in light and dark.
+  as its mark for the bar to hold apart from its squares.
 
 ### Tab bar and toolbar
 
@@ -4395,8 +4391,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
 - **At phone width the row stays one line** (sm). The branch goes, the uptime goes behind the chart mark,
   standing above the figures when it is pressed, and the mark stands for the uptime alone where the agent has no
   figures. The actions are one group behind the shared vertical-dots menu, whose button spins while a stop is
-  under way. No part of the row overlaps another. `client/tests/browser/agent-topbar.test.ts` measures the row of
-  a running worker at 360, 390 and 1280 pixels wide against a dev console, as the title bar checks do.
+  under way. No part of the row overlaps another.
 - **설정** opens, for every agent this screen opens, the dialog of its own kind: a supervisor's opens the
   supervisor's settings dialog (「Agent management screen」, 「감독관」), a role's the role's dialog of its 역할
   tab, with its session history, and a repository's the repository's dialog of its 저장소 tab. Saving here is saving

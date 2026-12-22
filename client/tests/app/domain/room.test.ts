@@ -1412,8 +1412,7 @@ describe("a sender's run", () => {
   });
 
   // The owner's ground is the one teal token the stylesheet declares, which the tail wears with it,
-  // and the raised ground stays everyone else's; every bubble draws its inks from its own ground, and
-  // the contrast on both is measured in client/browser/bubble-contrast.test.ts.
+  // and the raised ground stays everyone else's; every bubble draws its inks from its own ground.
   test("stands the owner's own on the teal token and everyone else's on the raised ground, both with inks of their own ground", () => {
     const place = { first: true, last: true };
 
