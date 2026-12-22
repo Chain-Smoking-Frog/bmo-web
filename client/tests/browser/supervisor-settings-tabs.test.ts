@@ -80,9 +80,41 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
         const written = `Agent A ${screen.width}`;
 
         await label.fill(written);
+
+        // The dialog is as tall as its tallest tab, so its foot stands where it did from tab to tab.
+        const foot = () => dialog.locator("[data-slot=footer]").boundingBox();
+        const stood = await foot();
+
         await tabs.getByRole("tab", { name: wording("agents.label.agent_prompt") }).click();
+        expect(await foot()).toEqual(stood);
         await tabs.getByRole("tab", { name: wording("agents.label.agent_tab_general") }).click();
         expect(await label.inputValue()).toBe(written);
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+
+    test(`open and mark the tab holding what a save was refused for, at ${screen.width}px`, async () => {
+      const { context, dialog } = await openSettings(screen, (page) =>
+        page.route("**/api/supervisors/agent-a", async (route) => {
+          if (route.request().method() !== "PATCH") return await route.fallback();
+
+          await route.fulfill({ status: 422, json: { statusCode: 422, message: "refused", data: { field: "label" } } });
+        }));
+
+      try {
+        const tabs = dialog.locator("[data-supervisor-tabs]");
+
+        await tabs.waitFor({ timeout: 10_000 });
+        await dialog.getByRole("textbox").first().fill(`Refused ${screen.width}`);
+
+        const prompt = tabs.getByRole("tab", { name: wording("agents.label.agent_prompt") });
+
+        await prompt.click();
+        await dialog.getByRole("button", { name: wording("common.action.save") }).click();
+        await dialog.locator("[data-tab-refused]").waitFor({ timeout: 10_000 });
+        expect(await prompt.getAttribute("aria-selected")).toBe("false");
+        expect(await dialog.locator("[data-supervisor-tab=general]").isVisible()).toBe(true);
       } finally {
         await context.close();
       }
