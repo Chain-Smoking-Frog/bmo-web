@@ -671,7 +671,7 @@ relation = "member"
 object = "web/account-service:root"
 why = "voice calls the account service under its own key"
 
-# no relation: drive, research, review, theater and voice name no person to the account service, so none acts for
+# no relation: drive, research, review and theater name no person to the account service, so none acts for
 #   `web/user:*`.
 # no relation: drive, note, research, review and voice read no user or unit of the account service, so none reads
 #   `web/account-model:root`.

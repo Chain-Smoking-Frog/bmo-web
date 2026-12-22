@@ -5682,6 +5682,18 @@ supply:
     local_ai_no_port: "There is no room to connect another local AI."
     local_ai_gone: "That local AI does not exist."
     local_ai_unchecked: "Your organization's setting could not be checked. Try again shortly."
+speech:
+  error:
+    bad_request: "The speech service settings were not accepted. {said}"
+    gone: "That speech service is gone. {said}"
+    not_allowed: "That speech service is not yours to use. {said}"
+    key_refused: "The speech service refused the key. {said}"
+    over_limit: "The speech service is over its limit. {said}"
+    refused: "The speech service refused the request. {said}"
+    slow: "The speech service took too long to answer. {said}"
+    unreachable: "The speech service could not be reached. {said}"
+    bad_answer: "The speech service answered with no words or sound. {said}"
+    unchecked: "Who may use the speech service could not be checked. {said}"
 security:
   label:
     forgot: "Forgot your password?"
@@ -5921,6 +5933,7 @@ removal:
       calls: Asynchronous calls
       pictures: Pictures
       settings: Settings
+      speech_services: Speech services
       slot_requests: Role slot requests
       attachments: Attachments
       mcp_servers: MCP servers
@@ -5952,6 +5965,7 @@ removal:
       mail: Mail
       pocket: Tool host
       calendar: Calendar
+      voice: Voice
   message:
     script_usage: "Usage: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE] --as USER"
     script_env_unread: "The environment file could not be read: {path}"

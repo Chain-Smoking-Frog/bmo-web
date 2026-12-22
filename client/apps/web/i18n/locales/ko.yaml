@@ -5707,6 +5707,18 @@ supply:
     local_ai_no_port: "로컬 AI를 더 연결할 자리가 없습니다."
     local_ai_gone: "그 로컬 AI가 없습니다."
     local_ai_unchecked: "조직 설정을 확인하지 못했습니다. 잠시 뒤 다시 시도하세요."
+speech:
+  error:
+    bad_request: "듣기·목소리 서비스 설정을 받아들이지 못했습니다. {said}"
+    gone: "삭제된 듣기·목소리 서비스입니다. {said}"
+    not_allowed: "사용할 수 없는 듣기·목소리 서비스입니다. {said}"
+    key_refused: "듣기·목소리 서비스가 키를 거절했습니다. {said}"
+    over_limit: "듣기·목소리 서비스의 사용 한도를 넘었습니다. {said}"
+    refused: "듣기·목소리 서비스가 요청을 거절했습니다. {said}"
+    slow: "듣기·목소리 서비스의 응답이 너무 늦습니다. {said}"
+    unreachable: "듣기·목소리 서비스에 연결하지 못했습니다. {said}"
+    bad_answer: "듣기·목소리 서비스가 글이나 소리를 보내지 않았습니다. {said}"
+    unchecked: "듣기·목소리 서비스를 사용할 수 있는지 확인하지 못했습니다. {said}"
 security:
   label:
     forgot: "비밀번호를 잊으셨나요?"
@@ -5946,6 +5958,7 @@ removal:
       calls: 비동기 호출
       pictures: 사진
       settings: 설정
+      speech_services: 듣기·목소리 서비스
       slot_requests: 역할 슬롯 요청
       attachments: 첨부 설정
       mcp_servers: MCP 서버
@@ -5977,6 +5990,7 @@ removal:
       mail: 메일
       pocket: 도구 호스트
       calendar: 캘린더
+      voice: 음성
   message:
     script_usage: "사용법: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE] --as USER"
     script_env_unread: "환경 파일을 읽지 못했습니다: {path}"

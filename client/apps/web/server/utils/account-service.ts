@@ -824,13 +824,13 @@ export async function keepSecret(
   return { name: kept.name, bytes: kept.bytes, changedAt: kept.changedAt };
 }
 
-/** The secret under a name in the login's own space moved aside to `<name>.previous`. */
-export async function dropSecret(name: string, user: string, options: ServiceOptions = {}): Promise<void> {
+/** The secret under a name in the login's own space moved aside to `<name>.previous`; `own` as `keepSecret` takes it. */
+export async function dropSecret(name: string, user: string, options: ServiceOptions = {}, own = false): Promise<void> {
   const client = clientOf(options);
   const reply = await sent(
     options,
     client.DELETE("/users/{user}/secrets/{name}", {
-      params: { path: { user, name }, header: { "Owner-Key": user } }
+      params: { path: { user, name }, query: own ? { own } : {}, header: { "Owner-Key": user } }
     })
   );
 

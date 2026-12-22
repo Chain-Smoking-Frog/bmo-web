@@ -188,6 +188,7 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
   "calls": "removal.label.kind.calls",
   "pictures": "removal.label.kind.pictures",
   "settings": "removal.label.kind.settings",
+  "speechServices": "removal.label.kind.speech_services",
 
 };
 
@@ -202,6 +203,7 @@ const UNIT_NAMES: Readonly<Record<string, string>> = {
   mail: "removal.label.unit.mail",
   pocket: "removal.label.unit.pocket",
   calendar: "removal.label.unit.calendar",
+  voice: "removal.label.unit.voice",
 
 };
 

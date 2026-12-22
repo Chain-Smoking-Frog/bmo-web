@@ -209,3 +209,14 @@ describe("a unit's counts as the dialog says them", () => {
     ]);
   });
 });
+
+describe("a unit that keeps nothing per organisation unit", () => {
+  test("is asked of an account's removal and of no organisation unit's", async () => {
+    const units: ContentUnit[] = [...UNITS.slice(0, 1), { name: "voice", setting: "REMOVAL_SECOND", accounts: "/accounts", asAdministrator: false, orgUnits: false }];
+    const run = await runUnitRemoval(UNIT, { withPeople: true }, { ...context(), units });
+
+    expect(run.finished).toBe(true);
+    expect(deletes(second)).toEqual([`/accounts/${PERSON}`]);
+    expect(run.steps.map((step) => step.unit)).toEqual(["agency", "web"]);
+  });
+});

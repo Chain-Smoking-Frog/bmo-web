@@ -24,6 +24,8 @@ export interface ContentUnit {
   setting: string;
   accounts: string;
   asAdministrator: boolean;
+  // False for a unit that keeps nothing per organisation unit and so is asked of no unit's removal.
+  orgUnits?: false;
 }
 
 /** The content units in the order the cascade asks them (docs/boundary.md, 「Calls the console makes」). */
@@ -35,7 +37,8 @@ export const REMOVAL_UNITS: readonly ContentUnit[] = [
   { name: "note", setting: "NOTE", accounts: "/accounts", asAdministrator: true },
   { name: "mail", setting: "MAIL", accounts: "/owners", asAdministrator: true },
   { name: "pocket", setting: "POCKET", accounts: "/accounts", asAdministrator: true },
-  { name: "calendar", setting: "CALENDAR", accounts: "/accounts", asAdministrator: true }
+  { name: "calendar", setting: "CALENDAR", accounts: "/accounts", asAdministrator: true },
+  { name: "voice", setting: "VOICE", accounts: "/accounts", asAdministrator: false, orgUnits: false }
 ];
 
 /** The name the account service's own step is kept under. */
@@ -76,6 +79,8 @@ function serviceCaller(context: RemovalContext): ProfileCaller {
 function unitsOf(context: RemovalContext): readonly ContentUnit[] {
   return context.units ?? REMOVAL_UNITS;
 }
+
+const orgUnitUnits = (context: RemovalContext): readonly ContentUnit[] => unitsOf(context).filter((unit) => unit.orgUnits !== false);
 
 // A unit's answer read as each kind and a whole number, from the field it carries them in.
 function countsIn(body: unknown, field: "counts" | "removed"): RemovalCounts | null {
@@ -181,7 +186,7 @@ export async function unitRemovalPreview(unit: number, context: RemovalContext):
   if (plan === null) return null;
 
   const units = await Promise.all(
-    unitsOf(context).map(async (content): Promise<RemovalUnitCount> => {
+    orgUnitUnits(context).map(async (content): Promise<RemovalUnitCount> => {
       const summed: RemovalCounts = {};
 
       for (const each of plan.units) {
@@ -212,10 +217,9 @@ function pendingAfter(steps: RemovalStep[], names: readonly string[]): void {
 
 // Each content unit asked to remove what it keeps, in order, by the paths `pathsOf` gives it; the results gathered,
 // or the steps up to the one that failed.
-async function contentSteps(context: RemovalContext, subject: string, pathsOf: (unit: ContentUnit) => string[]): Promise<{ steps: RemovalStep[]; gathered: RemovalUnits; failed: boolean }> {
+async function contentSteps(context: RemovalContext, units: readonly ContentUnit[], subject: string, pathsOf: (unit: ContentUnit) => string[]): Promise<{ steps: RemovalStep[]; gathered: RemovalUnits; failed: boolean }> {
   const steps: RemovalStep[] = [];
   const gathered: RemovalUnits = {};
-  const units = unitsOf(context);
 
   for (const [index, unit] of units.entries()) {
     const removed: RemovalCounts = {};
@@ -274,7 +278,7 @@ export async function runAccountRemoval(user: string, ask: { leave: boolean }, c
     return stopped(plan.refusal);
   }
 
-  const content = await contentSteps(context, user, (unit) => [accountPath(unit, user)]);
+  const content = await contentSteps(context, unitsOf(context), user, (unit) => [accountPath(unit, user)]);
 
   if (content.failed) return { finished: false, already: false, refusal: null, steps: content.steps, people: [] };
 
@@ -319,7 +323,7 @@ export async function runUnitRemoval(unit: number, ask: { withPeople: boolean },
   }
 
   const subject = String(unit);
-  const content = await contentSteps(context, subject, () => plan.units.map((each) => orgUnitPath(each.id, plan.company)));
+  const content = await contentSteps(context, orgUnitUnits(context), subject, () => plan.units.map((each) => orgUnitPath(each.id, plan.company)));
 
   if (content.failed) return { finished: false, already: false, refusal: null, steps: content.steps, people };
 

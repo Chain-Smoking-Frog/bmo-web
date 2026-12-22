@@ -5704,6 +5704,18 @@ supply:
     local_ai_no_port: "没有空位再连接本地 AI。"
     local_ai_gone: "该本地 AI 不存在。"
     local_ai_unchecked: "无法确认组织设置。请稍后重试。"
+speech:
+  error:
+    bad_request: "无法接受语音服务设置。 {said}"
+    gone: "该语音服务已被删除。 {said}"
+    not_allowed: "你无权使用该语音服务。 {said}"
+    key_refused: "语音服务拒绝了密钥。 {said}"
+    over_limit: "语音服务已超出使用限额。 {said}"
+    refused: "语音服务拒绝了请求。 {said}"
+    slow: "语音服务响应超时。 {said}"
+    unreachable: "无法连接语音服务。 {said}"
+    bad_answer: "语音服务没有返回文字或声音。 {said}"
+    unchecked: "无法确认能否使用该语音服务。 {said}"
 security:
   label:
     forgot: "忘记密码？"
@@ -5943,6 +5955,7 @@ removal:
       calls: 异步调用
       pictures: 图片
       settings: 设置
+      speech_services: 语音服务
       slot_requests: 角色槽位请求
       attachments: 附加项
       mcp_servers: MCP 服务器
@@ -5974,6 +5987,7 @@ removal:
       mail: 邮件
       pocket: 工具宿主
       calendar: 日历
+      voice: 语音
   message:
     script_usage: "用法: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE] --as USER"
     script_env_unread: "无法读取环境文件: {path}"

@@ -330,6 +330,12 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(ACCOUNT, "GET", /^\/api\/secrets$/),
   section(ACCOUNT, "POST", /^\/api\/secrets$/),
   section(ACCOUNT, "DELETE", /^\/api\/secrets\/[^/]+$/),
+  // A person's own speech services and the platform's they may use; a call on the platform's registrations is the
+  // administrator's, which each route judges by its `scope` (docs/web.md, 「Live talk」).
+  section(ACCOUNT, "GET", /^\/api\/speech-services(?:\/providers)?$/),
+  section(ACCOUNT, "POST", /^\/api\/speech-services(?:\/tests)?$/),
+  section(ACCOUNT, "PATCH", /^\/api\/speech-services\/\d+$/),
+  section(ACCOUNT, "DELETE", /^\/api\/speech-services\/\d+$/),
   section(ACCOUNT, "GET", /^\/api\/secret-kinds$/),
   // Where a reader put a pipeline's nodes, each login's own, which the editor lent to a unit's screen keeps whatever
   // the login's sections (docs/web.md, 「Lent editors」).
