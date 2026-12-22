@@ -43,7 +43,7 @@ export function useLiveTalk(chatId: number, t: Translate) {
   const road = talkRoad(chatId, () => microphone);
   const talk = new LiveTalk({
     async open(handlers) {
-      const opened = await openTalkDevice(handlers, appUrl("/live-talk/"), road.turnEnd);
+      const opened = await openTalkDevice(handlers, appUrl("/live-talk/"), road.turnEnd, road.report);
 
       taps.value = opened.taps;
       microphone = opened.microphone;

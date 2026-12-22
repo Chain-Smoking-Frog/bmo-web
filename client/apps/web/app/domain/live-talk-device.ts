@@ -6,8 +6,9 @@ import { LIVE_ASK_MS } from "./live-talk";
 import { TurnEnds } from "./live-turn-end";
 import { MICROPHONE_SETTINGS } from "#shared/live-talk";
 
+import type { Silence } from "./live-microphone";
 import type { EarHandlers, TalkPlayer, TalkRoad, TurnEars } from "./live-talk";
-import type { LiveTalkLine, LiveTurnEnd } from "#shared/live-talk";
+import type { LiveMicrophone, LiveTalkLine, LiveTurnEnd } from "#shared/live-talk";
 import type { ExactMessageId } from "#shared/types";
 
 // The browser's side of a live talk (docs/web.md, 「Live talk」): the microphone with its voice detector, the player
@@ -19,6 +20,8 @@ const SOUND_RATE = 24_000;
 const LABEL_CHARS = 120;
 // A sound context not running this long after the microphone was granted is not going to.
 const RUNNING_MS = 2_000;
+// How long after opening the microphone is reported, by when sound has come in if it is going to.
+const REPORT_AFTER_MS = 5_000;
 
 // Shared by every room's screen, since leaving one for another hands the microphone over too.
 const turns = new DeviceTurns((ms) => new Promise((done) => setTimeout(done, ms)));
@@ -33,11 +36,15 @@ export function microphoneAsked(input: string | null, echo = true): MediaStreamC
   return { audio };
 }
 
-/** The microphone as the browser opened it, as one line of JSON. */
-export function microphoneSettings(track: Pick<MediaStreamTrack, "label" | "getSettings">): string {
+function appliedMicrophone(track: Pick<MediaStreamTrack, "label" | "getSettings">) {
   const applied = track.getSettings();
 
-  return JSON.stringify({ label: track.label.slice(0, LABEL_CHARS), ...Object.fromEntries(MICROPHONE_SETTINGS.map((name) => [name, applied[name]])) });
+  return { label: track.label.slice(0, LABEL_CHARS), ...Object.fromEntries(MICROPHONE_SETTINGS.map((name) => [name, applied[name]])) };
+}
+
+/** The microphone as the browser opened it, as one line of JSON. */
+export function microphoneSettings(track: Pick<MediaStreamTrack, "label" | "getSettings">): string {
+  return JSON.stringify(appliedMicrophone(track));
 }
 
 /** Whether the speaker of a recording is done. */
@@ -57,15 +64,44 @@ function analyserOf(context: AudioContext): AnalyserNode {
   return analyser;
 }
 
-export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge): Promise<{ ears: TurnEars; player: TalkPlayer; taps: TalkTaps; microphone: string }> {
+export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge, report: (said: LiveMicrophone) => void): Promise<{ ears: TurnEars; player: TalkPlayer; taps: TalkTaps; microphone: string }> {
   const turn = turns.take();
   const contexts: AudioContext[] = [];
   const watching = new AbortController();
   let stream: MediaStream | null = null;
   let watched: ReturnType<typeof setInterval> | undefined;
+  let reporting: ReturnType<typeof setTimeout> | undefined;
+  const watch = new MicrophoneWatch(() => performance.now());
+  let speaker = false;
+  let askedAt = performance.now();
+  let fault: unknown = null;
+  let silence: Silence | null = null;
+  const tell = (stage: LiveMicrophone["stage"]): void => {
+    const track = stream?.getAudioTracks()[0];
+
+    report({
+      stage,
+      speaker,
+      seconds: Math.round((performance.now() - askedAt) / 100) / 10,
+      error: fault === null ? null : String(fault),
+      ...(track && appliedMicrophone(track)),
+      frames: watch.frames,
+      peak: watch.peak,
+      speech: watch.speech,
+      voices: watch.voices,
+      silence,
+      context: contexts[0]?.state ?? null,
+      sounding: contexts[1]?.state ?? null
+    });
+  };
+  const fail = (error: unknown): void => {
+    fault = error;
+    handlers.failed(error);
+  };
   const release = (): void => {
     watching.abort();
     clearInterval(watched);
+    clearTimeout(reporting);
 
     for (const track of stream?.getTracks() ?? []) track.stop();
 
@@ -85,6 +121,8 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
 
     const chosen = keptAudioChoice();
     const thresholds = thresholdsOf(chosen.sensitivity, chosen.speaker);
+    speaker = chosen.speaker;
+    askedAt = performance.now();
     // All are asked for before anything else is awaited: a phone allows sound and microphone from a press.
     const context = contextOf();
     // The answer sounds in a context of its own, so that holding it leaves the microphone's running.
@@ -117,7 +155,6 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
     let threshold = thresholds.begin;
     let beganAt = performance.now();
     let spokeAt = beganAt;
-    const watch = new MicrophoneWatch(() => performance.now());
     const vad = await MicVAD.new({
       model: "v5",
       baseAssetPath: assets,
@@ -162,25 +199,26 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
 
     for (const track of given.getAudioTracks()) {
       watch.muted = track.muted;
-      track.addEventListener("ended", () => handlers.failed(new Error("the microphone ended")), { signal });
+      track.addEventListener("ended", () => fail(new Error("the microphone ended")), { signal });
       track.addEventListener("mute", () => (watch.muted = true), { signal });
       track.addEventListener("unmute", () => (watch.muted = false), { signal });
     }
 
-    context.addEventListener("error", () => handlers.failed(new SilentMicrophone("the microphone's context broke")), { signal });
-    sounding.addEventListener("error", () => handlers.failed(new SoundShut("the sound's context broke")), { signal });
+    context.addEventListener("error", () => fail(new SilentMicrophone("the microphone's context broke")), { signal });
+    sounding.addEventListener("error", () => fail(new SoundShut("the sound's context broke")), { signal });
     watch.start();
     watched = setInterval(() => {
       // The sound's context is left as it is: a held answer suspends it on purpose.
       if (context.state !== "running") wake(context);
 
-      const silence = watch.silence();
+      silence = watch.silence();
 
       if (silence === null) return;
 
       clearInterval(watched);
-      handlers.failed(new SilentMicrophone(silence));
+      fail(new SilentMicrophone(silence));
     }, WATCH_EVERY_MS);
+    reporting = setTimeout(() => tell("opened"), REPORT_AFTER_MS);
 
     return {
       ears: {
@@ -190,6 +228,8 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
         },
         close: () => {
           ends.close();
+          // Told first: letting go closes what it tells of.
+          tell("closed");
           // Let go at once, so that the next open finds the microphone free; the detector is taken down after.
           release();
           void vad.destroy().catch(() => {});
@@ -200,6 +240,12 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
       microphone: given.getAudioTracks().map(microphoneSettings)[0] ?? ""
     };
   } catch (error) {
+    // An open a newer one replaced is no failure of the microphone.
+    if (!(error instanceof SupersededOpen)) {
+      fault = error;
+      tell("failed");
+    }
+
     release();
 
     throw error;
@@ -350,11 +396,15 @@ export async function* linesOf(body: ReadableStream<Uint8Array>): AsyncGenerator
   }
 }
 
-export function talkRoad(chatId: number, microphone: () => string = () => ""): TalkRoad & { turnEnd: TurnEndJudge } {
+export function talkRoad(chatId: number, microphone: () => string = () => ""): TalkRoad & { turnEnd: TurnEndJudge; report: (said: LiveMicrophone) => void } {
   const ask = (path: string, body: FormData | Record<string, string>, signal: AbortSignal) =>
     $fetch<ReadableStream<Uint8Array>>(`/api/rooms/${chatId}/${path}`, { method: "POST", body, signal, responseType: "stream" });
 
   return {
+    // Kept alive past a page being left, and its failure is nothing to the talk.
+    report(said) {
+      void $fetch(`/api/rooms/${chatId}/live-microphone`, { method: "POST", body: said, keepalive: true }).catch(() => {});
+    },
     async turnEnd(sound, signal) {
       const form = new FormData();
 

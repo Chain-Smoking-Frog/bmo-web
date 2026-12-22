@@ -6,6 +6,36 @@ import type { ExactMessageId } from "./types";
 /** What a turn says of its microphone beside the device's name, read off the settings the browser applied. */
 export const MICROPHONE_SETTINGS = ["echoCancellation", "noiseSuppression", "autoGainControl", "sampleRate", "channelCount"] as const;
 
+/** How a talk's microphone was opened and whether sound came in from it, as the console's server logs it. */
+export interface LiveMicrophone {
+  stage: "opened" | "closed" | "failed";
+  speaker: boolean;
+  // Since the microphone was asked for.
+  seconds: number;
+  error: string | null;
+  label?: string;
+  echoCancellation?: boolean | string;
+  noiseSuppression?: boolean;
+  autoGainControl?: boolean;
+  sampleRate?: number;
+  channelCount?: number;
+  frames: number;
+  // The loudest sample, 0 to 1, and the highest probability of speech.
+  peak: number;
+  speech: number;
+  voices: number;
+  silence: string | null;
+  // The states of the microphone's sound context and of the answer's.
+  context: string | null;
+  sounding: string | null;
+}
+
+export const LIVE_MICROPHONE_FIELDS: readonly (keyof LiveMicrophone)[] = [
+  ...["stage", "speaker", "seconds", "error", "label"] as const,
+  ...MICROPHONE_SETTINGS,
+  ...["frames", "peak", "speech", "voices", "silence", "context", "sounding"] as const
+];
+
 /** Whether the speaker of a recording is done, and what judging it took in milliseconds. */
 export interface LiveTurnEnd {
   ended: boolean;

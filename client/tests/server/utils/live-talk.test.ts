@@ -98,6 +98,7 @@ globals.requireReadableRoom = async () => undefined;
 const turnRoute = await routeOf<Response>(import("../../../apps/web/server/api/rooms/[chatId]/live-turn.post"));
 const cutRoute = await routeOf<{ answerId: string | null }>(import("../../../apps/web/server/api/rooms/[chatId]/live-cut.post"));
 const speechRoute = await routeOf<Response>(import("../../../apps/web/server/api/rooms/[chatId]/live-speech.post"));
+const microphoneRoute = await routeOf<null>(import("../../../apps/web/server/api/rooms/[chatId]/live-microphone.post"));
 
 const endRoute = await routeOf<{ ended: boolean; ms: number }>(import("../../../apps/web/server/api/live-turn-ends.post"));
 
@@ -285,6 +286,33 @@ describe("a live turn", () => {
     turn.send("ended", { answerId: 42, firstWordMs: 1 });
     await lines.until("ended");
     held = null;
+  });
+});
+
+describe("a talk's word on its microphone", () => {
+  async function told(body: unknown, context = room.context) {
+    const logged: string[] = [];
+    const info = spyOn(console, "info").mockImplementation((line: string) => void logged.push(line));
+
+    try {
+      return { status: (await asked(microphoneRoute, { ...room, context, body })).status, logged };
+    } finally {
+      info.mockRestore();
+    }
+  }
+
+  test("is logged as one line of the named fields, each cut short", async () => {
+    const { logged } = await told({ stage: "failed", error: `NotReadableError\nforged ${"e".repeat(300)}`, peak: 0.5, silence: null, label: { nested: "x" }, other: "x" });
+
+    expect(logged).toEqual([`room ${ROOM}: a live talk's microphone: ${JSON.stringify({ stage: "failed", error: `NotReadableError\nforged ${"e".repeat(300)}`.slice(0, 200), peak: 0.5, silence: null })}`]);
+    expect(logged[0]).not.toContain("\n");
+  });
+
+  test("of a room the reader may not write in is refused and not logged", async () => {
+    const found = await told({ stage: "opened" }, { readableRooms: new Set<number>() });
+
+    expect(found.status).toBeGreaterThanOrEqual(400);
+    expect(found.logged).toEqual([]);
   });
 });
 

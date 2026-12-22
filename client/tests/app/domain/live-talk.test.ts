@@ -911,3 +911,21 @@ test("a turn carries the settings its microphone was opened with", async () => {
 
   expect(JSON.parse(String(sent[0]!.get("microphone")))).toEqual({ label: "m".repeat(120), echoCancellation: true, sampleRate: 48_000 });
 });
+
+test("a microphone's report goes to its room, and failing to send it raises nothing", async () => {
+  const sent: [string, unknown][] = [];
+  const globals: Record<string, unknown> = globalThis;
+
+  globals.$fetch = async (path: string, options: { body: unknown }) => {
+    sent.push([path, options.body]);
+
+    throw new Error("offline");
+  };
+
+  const said = { stage: "closed", speaker: true, seconds: 3, error: null, frames: 9, peak: 0.1, speech: 0.9, voices: 1, silence: null, context: "running", sounding: "running" } as const;
+
+  talkRoad(7).report(said);
+  await new Promise((done) => setImmediate(done));
+
+  expect(sent).toEqual([["/api/rooms/7/live-microphone", said]]);
+});

@@ -4970,6 +4970,9 @@ Four bounds keep it from growing forever.
   contexts do not run, or the microphone stays muted, gives no frames, or has given nothing but zeros since it
   opened. A talk that could not listen says why in a notice with a press to open it again, and turns speaker mode
   off unless the microphone was refused.
+- **`POST /api/rooms/{chatId}/live-microphone`** logs how a talk's microphone was opened and whether sound came in
+  (`LiveMicrophone` of `shared/live-talk.ts`) in one line and answers 204, so it is read where no turn reached the
+  server. The browser sends it five seconds after opening, at closing and where the opening failed.
 - **Speaking over the agent**, while it thinks or its answer sounds, breaks into nothing by itself: an answer that
   sounds, or starts to under the voice, is held where it stands, and a pending one is left to come. A voice under
   half a second that began while the answer sounded, words the receiver keeps as no turn and words the agent passes
