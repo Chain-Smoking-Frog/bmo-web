@@ -926,6 +926,8 @@
 - reach a service → 연결되다: 봇에 연결되지 않아. Never 닿다.
 - request → 요청하다. Never 청하다.
 - choose, pick → 선택: 선택해 주세요, 선택 취소, {n}명 선택. Never 고르기, 골라 주세요, 물리기.
+- a list several are chosen from → 선택 {n} / 전체 {m} and 선택한 것만, a chosen value the list no longer offers →
+  목록에 없음; a dialog's tab holding what a save was refused for → 저장하지 못한 항목 있음.
 - enter text → 입력: 입력해 주세요, {n}자 이내로 입력. Never 적어 주세요.
 - launch, start a run → 실행. Never 띄우다, 뜨다, 발사.
 - a tool call's clock in an agent's log → `실행 중 {time}` while it runs, `{n}분 넘게 실행 중` past the long mark; its

@@ -11637,8 +11637,8 @@ What a screen or a dialog that keeps settings and records is held to, after the 
 - **A screen's switch or choice saves at once; a form of two inputs or more stands in a dialog with one save**
   (GitHub's Primer). One group never holds both.
 - **A dialog of more than six fields, or of two subjects, is tabbed** (`DialogTabs`). Every panel of a form stays
-  mounted in one place, so what was typed is kept and the dialog is as tall as its tallest panel, its foot staying
-  where it is. A refused save opens the tab holding the refused field and marks it.
+  mounted in one place, so what was typed is kept; a hidden panel takes its room up to what the dialog can show, so
+  the foot stays where it is and no tab scrolls far past its own end. A refused save opens the tab holding the refused field and marks it.
 - **Several chosen from a list:** where each choice needs its words read, `PickList` — a search past seven, the
   count chosen, the chosen alone on a press, and a list of one height scrolling inside itself, the one exception
   to a dialog's body being its one scroll (「Forms」); where a name is enough, `ChoiceSelect` with `multiple`. No

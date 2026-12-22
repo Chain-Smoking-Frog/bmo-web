@@ -59,7 +59,11 @@ async function openSettings(screen: (typeof SCREENS)[number], prepare: (page: Pa
 describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
   for (const screen of SCREENS) {
     test(`stand in tabs, and keep a change across them, at ${screen.width}px`, async () => {
-      const { context, dialog } = await openSettings(screen);
+      // A prompt far longer than the screen, so the hidden tab is the tall one.
+      const text = Array.from({ length: 200 }, (_, at) => `line ${at}`).join("\n");
+      const { context, dialog } = await openSettings(screen, (page) =>
+        page.route("**/api/chat-documents", async (route) =>
+          await route.fulfill({ json: { items: [{ name: "opening", kind: "chat", source: "file", version: null, text }], more: false } })));
 
       try {
         const tabs = dialog.locator("[data-supervisor-tabs]");
@@ -86,8 +90,21 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
         const stood = await foot();
 
         await tabs.getByRole("tab", { name: wording("agents.label.agent_prompt") }).click();
+        await dialog.locator("[data-chat-document]").waitFor({ timeout: 10_000 });
         expect(await foot()).toEqual(stood);
         await tabs.getByRole("tab", { name: wording("agents.label.agent_tab_general") }).click();
+        expect(await foot()).toEqual(stood);
+
+        // Scrolled to its end, the shorter tab still fills the dialog's body: the hidden one adds no long blank.
+        await dialog.locator("[data-slot=body]").evaluate((body) => body.scrollTo(0, body.scrollHeight));
+
+        const bottom = async (of: string) => {
+          const box = (await dialog.locator(of).boundingBox())!;
+
+          return box.y + box.height;
+        };
+
+        expect((await bottom("[data-slot=body]")) - (await bottom("[data-supervisor-tab=general]"))).toBeLessThanOrEqual(96);
         expect(await label.inputValue()).toBe(written);
       } finally {
         await context.close();

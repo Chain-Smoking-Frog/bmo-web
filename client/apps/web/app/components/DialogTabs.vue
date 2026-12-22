@@ -1,7 +1,8 @@
 <template>
   <!-- A dialog's body in tabs (docs/web.md, 「Settings screens」): the tab row and one panel to a tab, each drawn by
-       the slot named by its value. Every panel stays mounted and they stand in one place, so what was typed is kept and
-       the body is as tall as its tallest panel, its foot staying where it is from tab to tab. A dialog that is only
+       the slot named by its value. Every panel stays mounted and they stand in one place, so what was typed is kept; a
+       hidden one still takes its room up to what the dialog can show, so the foot stays where it is from tab to tab
+       and no tab scrolls far past its own end. A dialog that is only
        read draws a panel once its tab is first opened and gives each its own height. A refused save opens the tab
        holding what was refused and marks it. The row is left out where there is one tab. -->
   <div v-if="props.tabs.length > 1" ref="row" :class="['sticky -top-4 z-10 -mx-4 h-10 shrink-0 bg-default px-2 first:-mt-4', TAB_ROW_LINE]">
@@ -20,7 +21,7 @@
       <div
         v-if="!props.reading || opened.has(one.value)"
         class="col-start-1 row-start-1 min-w-0"
-        :class="one.value === shown ? '' : props.reading ? 'hidden' : 'invisible'"
+        :class="one.value === shown ? '' : props.reading ? 'hidden' : 'invisible max-h-[calc(100dvh-12rem)] overflow-hidden'"
         :data-dialog-panel="one.value"
       >
         <slot :name="one.value" />
