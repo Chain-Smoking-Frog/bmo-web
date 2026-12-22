@@ -310,6 +310,34 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
     }
   }
 
+  test("a unit's head is taken off by its own button, spinning until the answer lands", async () => {
+    await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(member)}`, "PUT");
+
+    const context = await contextFor(ADMINISTRATOR.name, 1280, 900, "light");
+
+    try {
+      const page = await context.newPage();
+      let release: () => void = () => undefined;
+      const held = new Promise<void>((resolve) => (release = resolve));
+
+      await page.goto(`${origin}/organization?tab=unit-detail&unit=${team}`, { waitUntil: "load" });
+      await standing(page);
+      await page.route(/\/api\/organization\/units\/\d+\/heads\//, async (route) => {
+        await held;
+        await route.continue();
+      });
+
+      const remove = page.locator(`[data-unit-chosen="${team}"] [data-unit-head] button`).first();
+
+      await remove.click();
+      await remove.locator(".animate-spin").waitFor({ timeout: 10_000 });
+      release();
+      await remove.waitFor({ state: "detached", timeout: 10_000 });
+    } finally {
+      await context.close();
+    }
+  }, 90_000);
+
   for (const [width, height] of [[1280, 800], [360, 780]] as const) {
     test(`the org memory tab stands for the node chosen in the tree, saying so where the reader writes none of it, at ${width}px`, async () => {
       // The member heads the team, so they write its memory and none of the company's own.
