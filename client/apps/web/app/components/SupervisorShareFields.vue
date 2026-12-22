@@ -6,10 +6,9 @@
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.memory_share") }}</h3>
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.memory_share_read_failed") }}</p>
     <template v-else>
-      <UFormField :label="$t('agents.label.memory_share_with')" name="with" :error="refusal ?? undefined">
-        <ChoiceSelect v-model="chosen" :items="items" value-key="value" multiple class="w-full" :placeholder="$t('agents.placeholder.memory_share_none')" :disabled="busy" :aria-label="$t('agents.label.memory_share_with')" />
+      <UFormField :label="$t('agents.label.memory_share_with')" name="with" :help="$t('agents.message.memory_share_help')" :error="refusal ?? undefined" :ui="{ help: 'whitespace-pre-line' }">
+        <ChoiceSelect v-model="chosen" :items="items" value-key="value" multiple class="w-full" :disabled="busy" :aria-label="$t('agents.label.memory_share_with')" />
       </UFormField>
-      <p class="whitespace-pre-line text-sm text-muted">{{ $t("agents.message.memory_share_help") }}</p>
     </template>
   </section>
 </template>

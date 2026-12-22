@@ -3897,7 +3897,6 @@ agents:
     repository_delete_confirm: このリポジトリを削除しますか？
     workspace_hint: "組織のキーはどのワークスペースにも属さないため、要求ごとにワークスペースを指定します。ワークスペース内で作ったキーなら既定を選んでください。"
   placeholder:
-    memory_share_none: "共有しない"
     provider_name: "my-engine"
     sign_in_code: コードを貼り付け
     account_name: claude-01

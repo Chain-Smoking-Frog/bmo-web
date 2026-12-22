@@ -3881,7 +3881,6 @@ agents:
     repository_delete_confirm: Delete this repository?
     workspace_hint: "An organisation's key belongs to no one workspace, so every request names one. For a key made inside a workspace, choose the default."
   placeholder:
-    memory_share_none: "Not shared"
     provider_name: "my-engine"
     sign_in_code: Paste code
     account_name: claude-01

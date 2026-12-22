@@ -3897,7 +3897,6 @@ agents:
     repository_delete_confirm: 要删除此仓库吗？
     workspace_hint: "组织密钥不属于任何工作区，因此每个请求都要指定工作区。在工作区内创建的密钥请选择默认。"
   placeholder:
-    memory_share_none: "不共享"
     provider_name: "my-engine"
     sign_in_code: 粘贴代码
     account_name: claude-01

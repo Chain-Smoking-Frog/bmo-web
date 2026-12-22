@@ -3899,7 +3899,6 @@ agents:
     repository_delete_confirm: 이 저장소를 삭제할까요?
     workspace_hint: "조직 키는 어느 워크스페이스에도 묶이지 않아서 요청마다 워크스페이스를 정해야 합니다. 워크스페이스 안에서 만든 키라면 기본 워크스페이스를 고르세요."
   placeholder:
-    memory_share_none: "공유 안 함"
     provider_name: "my-engine"
     sign_in_code: 코드 붙여 넣기
     account_name: claude-01

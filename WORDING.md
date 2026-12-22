@@ -132,7 +132,7 @@
 - the supervisor that answers every room naming none → 기본 응답 감독관; the supervisor a search or browse run no
   supervisor delegated writes its brain for → 리서치 감독관; the supervisor a group room is added with, one of the
   person adding it owns or 감독관 없음 → 그룹 감독관.
-- two supervisors recalling what the other learned → 기억 공유: 기억 공유, 기억을 공유할 감독관, 공유 안 함; taking a
+- two supervisors recalling what the other learned → 기억 공유: 기억 공유, 기억을 공유할 감독관; taking a
   partner off → 해제. Never 뇌 공유, 기억 연동, 페어링.
 - the road the researches a supervisor asks go out on → 리서치 모델, its choices 리서치 에이전트를 따름 (the default),
   감독관을 따름 and 직접 정함. Never 리서치 경로, 조사 모델.
