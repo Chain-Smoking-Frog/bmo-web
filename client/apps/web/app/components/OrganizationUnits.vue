@@ -1,7 +1,7 @@
 <template>
-  <!-- The units tab (docs/web.md, 「System and organisation」, its chart): the node chosen in the organisation tree, a unit or the
-       company itself, with its heads, its people, its posts and its nodes, in the tab's reading column; the tab draws no tree of
-       its own. What a unit is called is its name alone. -->
+  <!-- One part of the chart page (docs/web.md, 「System and organisation」, its chart) for the node chosen in the organisation
+       tree, a unit or the company itself: the unit with its heads, its people, or its posts, in the tab's reading column; the
+       tab draws no tree of its own. What a unit is called is its name alone. -->
   <div class="flex min-w-0 flex-col gap-4">
     <!-- A read that failed, and a deployment holding no unit, say so in its place. -->
     <div v-if="failed" class="flex flex-col items-end gap-3">
@@ -11,9 +11,9 @@
     <EmptyState v-else-if="empty" :text="$t('organization.label.none')" />
 
     <ContentSkeleton v-else-if="chosen === null" class="w-full" :label="$t('organization.status.loading')">
-      <!-- The unit's head, its heads and its people, each piece at the real one's height; the words that need
-           no read stand as they are, and the row the edit button stands on is kept for it. -->
-      <div class="flex flex-col gap-4">
+      <!-- The unit's head and its heads, or a list of people, each piece at the real one's height; the words that
+           need no read stand as they are, and the row the edit button stands on is kept for it. -->
+      <div v-if="part === 'info'" class="flex flex-col gap-4">
         <div class="flex flex-col gap-2">
           <div class="flex flex-col">
             <SkeletonLine width="w-1/3" />
@@ -24,79 +24,81 @@
         <SettingsGroup :title="$t('organization.label.heads')">
           <div class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
         </SettingsGroup>
-        <div class="flex flex-col">
-          <div class="flex min-h-8 items-center"><SkeletonBar class="h-4 w-24" /></div>
-          <div class="flex flex-col divide-y divide-default">
-            <div v-for="row in 2" :key="row" class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
-          </div>
+      </div>
+      <div v-else class="flex flex-col">
+        <div class="flex min-h-8 items-center"><SkeletonBar class="h-4 w-24" /></div>
+        <div class="flex flex-col divide-y divide-default">
+          <div v-for="row in 2" :key="row" class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
         </div>
       </div>
     </ContentSkeleton>
 
     <section v-else class="flex w-full min-w-0 flex-col gap-4" :data-unit-chosen="chosen.id">
-      <!-- The unit's head: its path standing whole above its name, the name a row of its own, and the edit
-           button on the row under it at its right end. -->
-      <div class="flex flex-col gap-2">
-        <div class="flex min-w-0 flex-col items-start">
-          <p v-if="pathOf(chosen.id).length > 1" class="max-w-full text-sm break-keep text-muted [overflow-wrap:anywhere]" data-unit-path>{{ pathText(chosen.id, false) }}</p>
-          <h2 class="max-w-full text-lg font-semibold break-keep text-highlighted [overflow-wrap:anywhere]">{{ chosen.name }}</h2>
-          <div v-if="chosen.kind || chosen.shortName || reportsToOf(chosen) !== null" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" data-unit-attributes>
-            <UBadge v-if="chosen.kind" :label="chosen.kind.name" color="neutral" variant="subtle" size="sm" data-unit-kind />
-            <span v-if="chosen.shortName" data-unit-short-name>{{ $t("organization.label.short_name_line", { name: chosen.shortName }) }}</span>
-            <ULink v-if="reportsToOf(chosen) !== null" class="text-start text-sm break-keep [overflow-wrap:anywhere]" data-unit-reports-to @click="choose(reportsToOf(chosen)!)">{{ $t("organization.label.reports_to_line", { path: pathText(reportsToOf(chosen)!, true) }) }}</ULink>
+      <template v-if="part === 'info'">
+        <!-- The unit's head: its path standing whole above its name, the name a row of its own, and the edit
+             button on the row under it at its right end. -->
+        <div class="flex flex-col gap-2">
+          <div class="flex min-w-0 flex-col items-start">
+            <p v-if="pathOf(chosen.id).length > 1" class="max-w-full text-sm break-keep text-muted [overflow-wrap:anywhere]" data-unit-path>{{ pathText(chosen.id, false) }}</p>
+            <h2 class="max-w-full text-lg font-semibold break-keep text-highlighted [overflow-wrap:anywhere]">{{ chosen.name }}</h2>
+            <div v-if="chosen.kind || chosen.shortName || reportsToOf(chosen) !== null" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" data-unit-attributes>
+              <UBadge v-if="chosen.kind" :label="chosen.kind.name" color="neutral" variant="subtle" size="sm" data-unit-kind />
+              <span v-if="chosen.shortName" data-unit-short-name>{{ $t("organization.label.short_name_line", { name: chosen.shortName }) }}</span>
+              <ULink v-if="reportsToOf(chosen) !== null" class="text-start text-sm break-keep [overflow-wrap:anywhere]" data-unit-reports-to @click="choose(reportsToOf(chosen)!)">{{ $t("organization.label.reports_to_line", { path: pathText(reportsToOf(chosen)!, true) }) }}</ULink>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <UButton color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('organization.action.edit')" data-unit-edit @click="openEdit" />
           </div>
         </div>
-        <div class="flex justify-end gap-2">
-          <UButton color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('organization.action.edit')" data-unit-edit @click="openEdit" />
-        </div>
-      </div>
 
-      <SettingsGroup :title="$t('organization.label.heads')">
-        <template #aside>
-          <ChoiceSelect
-            :model-value="undefined"
-            :items="people(chosen.heads)"
-            value-key="value"
-            icon="i-material-symbols-person-add-outline"
-            size="sm"
-            :placeholder="$t('organization.action.add_head')"
-            :disabled="busy"
-            class="w-56 min-w-0 shrink"
-            :ui="PICKER_UI"
-            :loading="working === 'heads'"
-            data-unit-add-head
-            @update:model-value="(user: unknown) => user && setHead(String(user), true)"
-          />
-        </template>
-        <EmptyState v-if="chosen.heads.length === 0" :text="$t('organization.label.no_heads')" />
-        <SettingsRow v-for="head in chosen.heads" :key="head" :label="nameOf(head)" data-unit-head>
-          <template #description>
-            <span v-if="actingUser === head || postHeads.has(head)" class="flex gap-1">
-              <UBadge v-if="actingUser === head" :label="$t('organization.label.acting_mark')" color="neutral" variant="subtle" size="sm" data-unit-head-acting />
-              <UBadge v-if="postHeads.has(head)" :label="$t('organization.label.post_mark')" color="neutral" variant="subtle" size="sm" data-unit-head-post />
-            </span>
+        <SettingsGroup :title="$t('organization.label.heads')">
+          <template #aside>
+            <ChoiceSelect
+              :model-value="undefined"
+              :items="people(chosen.heads)"
+              value-key="value"
+              icon="i-material-symbols-person-add-outline"
+              size="sm"
+              :placeholder="$t('organization.action.add_head')"
+              :disabled="busy"
+              class="w-56 min-w-0 shrink"
+              :ui="PICKER_UI"
+              :loading="working === 'heads'"
+              data-unit-add-head
+              @update:model-value="(user: unknown) => user && setHead(String(user), true)"
+            />
           </template>
-          <UTooltip v-if="actingUser !== head" :text="$t('organization.action.remove_head', { name: nameOf(head) })">
-            <UButton color="neutral" variant="ghost" icon="i-material-symbols-person-remove-outline" :aria-label="$t('organization.action.remove_head', { name: nameOf(head) })" :loading="working === `head:${head}`" :disabled="busy" @click="setHead(head, false)" />
-          </UTooltip>
-        </SettingsRow>
-      </SettingsGroup>
+          <EmptyState v-if="chosen.heads.length === 0" :text="$t('organization.label.no_heads')" />
+          <SettingsRow v-for="head in chosen.heads" :key="head" :label="nameOf(head)" data-unit-head>
+            <template #description>
+              <span v-if="actingUser === head || postHeads.has(head)" class="flex gap-1">
+                <UBadge v-if="actingUser === head" :label="$t('organization.label.acting_mark')" color="neutral" variant="subtle" size="sm" data-unit-head-acting />
+                <UBadge v-if="postHeads.has(head)" :label="$t('organization.label.post_mark')" color="neutral" variant="subtle" size="sm" data-unit-head-post />
+              </span>
+            </template>
+            <UTooltip v-if="actingUser !== head" :text="$t('organization.action.remove_head', { name: nameOf(head) })">
+              <UButton color="neutral" variant="ghost" icon="i-material-symbols-person-remove-outline" :aria-label="$t('organization.action.remove_head', { name: nameOf(head) })" :loading="working === `head:${head}`" :disabled="busy" @click="setHead(head, false)" />
+            </UTooltip>
+          </SettingsRow>
+        </SettingsGroup>
 
-      <!-- The person acting for the unit's head while an appointment runs (docs/accounts.md, 「Acting」). -->
-      <SettingsGroup :title="$t('organization.label.acting')" data-unit-acting>
-        <template #aside>
-          <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-person-add-outline" :label="$t('organization.action.appoint')" :disabled="busy || view === null" data-unit-appoint @click="actingOpen = true" />
-        </template>
-        <div v-if="view === null" class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
-        <SettingsRow v-else-if="view.acting" :label="nameOf(view.acting.user)" :description="$t('organization.label.acting_until', { date: lastDay(view.acting.until) })" data-unit-acting-row>
-          <UButton color="neutral" variant="outline" :label="$t('organization.action.end_acting')" :aria-label="$t('organization.action.end_acting_of', { name: nameOf(view.acting.user) })" :loading="working === 'acting'" :disabled="busy" data-unit-end-acting @click="endActing" />
-        </SettingsRow>
-        <EmptyState v-else :text="$t('organization.label.acting_none')" />
-      </SettingsGroup>
+        <!-- The person acting for the unit's head while an appointment runs (docs/accounts.md, 「Acting」). -->
+        <SettingsGroup :title="$t('organization.label.acting')" data-unit-acting>
+          <template #aside>
+            <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-person-add-outline" :label="$t('organization.action.appoint')" :disabled="busy || view === null" data-unit-appoint @click="actingOpen = true" />
+          </template>
+          <div v-if="view === null" class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
+          <SettingsRow v-else-if="view.acting" :label="nameOf(view.acting.user)" :description="$t('organization.label.acting_until', { date: lastDay(view.acting.until) })" data-unit-acting-row>
+            <UButton color="neutral" variant="outline" :label="$t('organization.action.end_acting')" :aria-label="$t('organization.action.end_acting_of', { name: nameOf(view.acting.user) })" :loading="working === 'acting'" :disabled="busy" data-unit-end-acting @click="endActing" />
+          </SettingsRow>
+          <EmptyState v-else :text="$t('organization.label.acting_none')" />
+        </SettingsGroup>
+      </template>
 
       <!-- Several people are chosen at once, a run of them by Shift or a held finger, and moved into another unit
            together after the move's preview (docs/web.md, 「Organisation settings」, the units tab). -->
-      <div ref="memberList">
+      <div v-if="part === 'members'" ref="memberList">
         <SettingsGroup :title="$t('organization.label.members', { count: countText(chosen.members.length) })">
           <template #aside>
             <ChoiceSelect
@@ -167,7 +169,7 @@
 
       <!-- The people holding a post in the unit, beside the people whose home unit it is (docs/accounts.md,
            「Concurrent posts」). -->
-      <SettingsGroup :title="$t('organization.label.posts', { count: countText(view?.concurrent.length ?? 0) })" data-unit-posts>
+      <SettingsGroup v-if="part === 'posts'" :title="$t('organization.label.posts', { count: countText(view?.concurrent.length ?? 0) })" data-unit-posts>
         <template #aside>
           <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-group-add-outline" :label="$t('organization.action.add_post')" :disabled="busy || view === null" data-unit-add-post @click="openPost(null)" />
         </template>
@@ -193,7 +195,6 @@
 
       <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
     </section>
-
 
     <SettingsDialog v-model:open="editing" :title="editOf?.name ?? ''" :dirty="editChanges.dirty.value || pictureHolding">
       <UForm id="unit-edit-form" :state="edit" class="flex flex-col gap-4" @submit="saveEdit">
@@ -262,6 +263,7 @@ import type { Unit, UnitRow, UserSummary } from "@web/server-client";
 interface Props {
   // The organisation chosen, whose units alone the tab stands for.
   company: Organization;
+  part: "info" | "members" | "posts";
 }
 
 const props = defineProps<Props>();
