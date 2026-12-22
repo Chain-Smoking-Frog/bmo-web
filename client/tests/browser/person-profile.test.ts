@@ -258,7 +258,7 @@ describe.skipIf(!origin || !touchReady())("a person's page", () => {
       }
     }, 120_000);
 
-    test(`대화하기 opens the room, says a refusal, and stands for nobody who may not, ${width}px wide`, async () => {
+    test(`the talk button opens the room, says a refusal, and stands for nobody who may not, ${width}px wide`, async () => {
       const { context, page } = await open(width);
       const bodies: unknown[] = [];
       let refused = true;
