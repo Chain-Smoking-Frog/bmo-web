@@ -12,9 +12,9 @@ import type { Browser, Page } from "playwright-core";
 // bubble's utilities stated by hand, and draws each state beside the shape it has to match.
 const source = await Bun.file(new URL("../../apps/web/app/components/BubbleTail.vue", import.meta.url)).text();
 const TAIL_CSS = parse(source).descriptor.styles.map((style) => style.content).join("\n");
-const SIDES = ["left", "right"] as const;
+type Side = "left" | "right";
 
-type Side = (typeof SIDES)[number];
+const SIDES: Side[] = ["left", "right"];
 
 const BOX = { width: 160, height: 80 };
 
