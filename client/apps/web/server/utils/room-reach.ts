@@ -82,9 +82,9 @@ export async function ownRooms(signed: SignedIn): Promise<ReadonlySet<number>> {
   return new Set([...held, ...reached].filter((room) => readableBy(privacies.get(room) ?? SHARED, account)));
 }
 
-// The rule `ownRooms` holds the whole set to, judged of one room from its own read, so that a call naming a room
-// waits for no pass over every room.
-async function ownsRoom(account: number, room: number): Promise<boolean> {
+/** Whether an account reads a room, which is then one it may change: the rule `ownRooms` holds the whole set to,
+ * judged of one room from its own read, so that a call naming a room waits for no pass over every room. */
+export async function accountReads(account: number, room: number): Promise<boolean> {
   const [memberships, user, standing, { left, pending }] = await Promise.all([accountRooms(account), userOf(account), roomStanding(room), roomsLeft(account)]);
   const senders = user?.senders ?? [];
   const member = memberships.includes(room) && !pending.has(room);
@@ -282,7 +282,7 @@ export async function readsRoom(event: H3Event, chatId: number): Promise<boolean
 
   const { id } = await signedInUser(event);
 
-  return id !== null && (await ownsRoom(id, chatId));
+  return id !== null && (await accountReads(id, chatId));
 }
 
 /** A room the signed-in user may read, or a refusal answering as if it did not stand. */

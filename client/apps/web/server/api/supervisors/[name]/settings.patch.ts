@@ -42,8 +42,6 @@ export default defineEventHandler(async (event): Promise<SupervisorSettingsView>
       ...(typeof body.persona === "string" || body.persona === null ? { persona: body.persona } : {}),
       ...(typeof body.generation === "object" && body.generation !== null ? { generation: body.generation } : {}),
       ...(typeof body.liveOn === "boolean" ? { liveOn: body.liveOn } : {}),
-      ...(typeof body.liveModel === "string" || body.liveModel === null ? { liveModel: body.liveModel } : {}),
-      ...(typeof body.liveRecentOn === "boolean" ? { liveRecentOn: body.liveRecentOn } : {}),
       ...Object.fromEntries(
         (["liveHearing", "liveVoice", "liveSilenceMs", "livePatienceMs"] as const).flatMap((field) => (typeof body[field] === "number" || body[field] === null ? [[field, body[field]]] : []))
       )

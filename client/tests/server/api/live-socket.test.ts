@@ -1,0 +1,244 @@
+import { afterAll, describe, expect, test } from "bun:test";
+
+import "../../support/nitro";
+import { globalsRestoredAfter } from "../../support/globals";
+import { dirname } from "node:path";
+
+import { createApp, createRouter, defineEventHandler, sealSession } from "h3";
+
+import { signIn } from "../../../apps/web/server/utils/account-service";
+import { wordingIn } from "../../../apps/web/shared/wording";
+import { standInAccountService } from "../../support/account-service";
+import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
+
+import type { Server, WebSocketHandler } from "bun";
+
+// A live talk's socket (docs/web.md, 「The live talk's socket」): who it opens for, and each part the hearing stream
+// finishes cut from the browser's sound and kept by the receiver, in the order told.
+
+const ROOM = -32;
+const SESSION = { name: "nuxt-session", password: "live-socket-test-password-0123456789" };
+
+const globals: Record<string, unknown> = globalThis;
+
+globalsRestoredAfter(["defineNitroPlugin", "useRuntimeConfig"]);
+globals.defineNitroPlugin = (plugin: unknown) => plugin;
+globals.useRuntimeConfig = () => ({ app: { baseURL: "/" }, session: SESSION });
+
+await scratchWebDatabase();
+
+const accounts = standInAccountService({ users: [{ id: 1, name: "tester", password: "a password", administrator: true }, { id: 7, name: "member", password: "a password" }] });
+
+process.env.WEB_SERVER_ADDRESS = accounts.address;
+process.env.WEB_SERVER_TOKEN = accounts.token;
+
+// Whose private room the room is.
+let privateOf: number | null = 1;
+// Refusals still to be answered with `no-talk`.
+let lost = 0;
+const parts: { form: FormData; at: number }[] = [];
+const talks: { method: string; body: unknown }[] = [];
+let nextMessage = 40;
+
+const receiver = Bun.serve({
+  hostname: "127.0.0.1",
+  port: 0,
+  async fetch(request) {
+    const path = new URL(request.url).pathname;
+
+    if (path === `/rooms/${ROOM}`) return answer({ id: ROOM, title: null, privateOf, sealed: false, senders: [] });
+    if (path === `/rooms/${ROOM}/own-room`) return answer({ supervisor: "agent-a" });
+    if (path.startsWith("/accounts/")) return answer({ rooms: [ROOM] });
+
+    if (path === `/rooms/${ROOM}/live-talks`) {
+      talks.push({ method: request.method, body: await request.json() });
+
+      return answer(request.method === "POST" ? { talk: `${ROOM}-1000` } : {});
+    }
+
+    if (path === `/rooms/${ROOM}/live-parts`) {
+      const form = await request.formData();
+
+      if (lost > 0) {
+        lost -= 1;
+
+        return answer({ code: "no-talk", error: "No such talk." }, 404);
+      }
+
+      parts.push({ form, at: parts.length });
+      // The first is answered late, so the order kept is the socket's own.
+      if (parts.length === 1) await Bun.sleep(30);
+
+      return answer({ messageId: nextMessage++ });
+    }
+
+    return answer({ code: "not-found", error: "Not served here." }, 404);
+  }
+});
+
+process.env.RECEIVER_ADDRESS = `http://127.0.0.1:${receiver.port}`;
+process.env.RECEIVER_TOKEN = "stand-in";
+
+standIn("AGENCY", () => answer({ items: [{ name: "agent-a", ownerAccount: 1, voice: "voice-a", liveOn: true, liveSilenceMs: 300, livePatienceMs: 1200 }], more: false }));
+
+const hearing = { opened: [] as { url: string; owner: string | null }[], frames: [] as (string | number[])[], socket: null as null | { send(data: string): void } };
+
+const voice = Bun.serve({
+  hostname: "127.0.0.1",
+  port: 0,
+  fetch(request, server) {
+    hearing.opened.push({ url: request.url, owner: request.headers.get("owner-key") });
+
+    return server.upgrade(request, { data: undefined }) ? undefined : new Response("no upgrade", { status: 400 });
+  },
+  websocket: {
+    open(socket) {
+      hearing.socket = socket;
+    },
+    message(_socket, message) {
+      hearing.frames.push(typeof message === "string" ? message : [...message]);
+    }
+  }
+});
+
+process.env.VOICE_ADDRESS = `http://127.0.0.1:${voice.port}`;
+process.env.VOICE_TOKEN = "stand-in";
+
+interface Adapter {
+  handleUpgrade: (request: Request, server: Server<unknown>) => Promise<Response | undefined>;
+  websocket: WebSocketHandler<unknown>;
+}
+
+const adapterOf = (await import(Bun.resolveSync("crossws/adapters/bun", dirname(Bun.resolveSync("h3", import.meta.dir))))).default as (options: unknown) => Adapter;
+const route = (await import("../../../apps/web/server/api/rooms/[chatId]/live")).default;
+const { standSocketLookup } = await import("../../../apps/web/server/plugins/sockets");
+
+const app = createApp();
+const router = createRouter();
+
+app.use("/", defineEventHandler(() => undefined));
+router.use("/api/rooms/:chatId/live", route as never);
+app.use("/", router.handler);
+standSocketLookup({ h3App: app, router });
+
+const adapter = adapterOf(app.websocket);
+const console_ = Bun.serve({
+  hostname: "127.0.0.1",
+  port: 0,
+  websocket: adapter.websocket as WebSocketHandler<undefined>,
+  async fetch(request, server) {
+    return (await adapter.handleUpgrade(request, server)) ?? new Response(null);
+  }
+});
+
+afterAll(() => {
+  void console_.stop(true);
+  void voice.stop(true);
+  void receiver.stop(true);
+  accounts.stop();
+
+  for (const name of ["WEB_SERVER", "RECEIVER", "VOICE"]) {
+    delete process.env[`${name}_ADDRESS`];
+    delete process.env[`${name}_TOKEN`];
+  }
+});
+
+async function cookieOf(id: number, name: string): Promise<string> {
+  const data = { administrator: false, user: { id, name }, remember: false, loggedInAt: Date.now(), sid: await signIn(name, "a password", "127.0.0.1") };
+  const sealed = await sealSession({ context: { sessions: { [SESSION.name]: { id: crypto.randomUUID(), createdAt: Date.now(), data } } } } as never, SESSION);
+
+  return `${SESSION.name}=${encodeURIComponent(sealed)}`;
+}
+
+const tester = await cookieOf(1, "tester");
+
+function opened(cookie: string | null) {
+  const SocketWith = WebSocket as new (url: string, options: string | string[] | Bun.WebSocketOptions) => WebSocket;
+  const socket = new SocketWith(`ws://127.0.0.1:${console_.port}/api/rooms/${ROOM}/live?since=1000`, { headers: cookie === null ? {} : { cookie } });
+  const heard: Record<string, unknown>[] = [];
+  const closed = new Promise<number>((resolve) => socket.addEventListener("close", (close) => resolve(close.code)));
+
+  socket.addEventListener("message", (message) => heard.push(JSON.parse(String(message.data)) as Record<string, unknown>));
+
+  return { socket, heard, closed };
+}
+
+async function until(holds: () => boolean): Promise<void> {
+  for (let tries = 0; tries < 300 && !holds(); tries++) await Bun.sleep(10);
+
+  expect(holds()).toBe(true);
+}
+
+const samples = (...values: number[]): Uint8Array<ArrayBuffer> => new Uint8Array(new Int16Array(values).buffer);
+const part = (id: number, from: number, to: number) => JSON.stringify({ type: "part", id, text: `part ${id}`, from, to, more: false, timings: { settledMs: 9 }, speaker: { key: "1", unknown: null } });
+
+async function soundOf(form: FormData): Promise<number[]> {
+  return [...new Int16Array((await (form.get("file") as File).arrayBuffer()).slice(44))];
+}
+
+describe("a live talk's socket", () => {
+  test("closes with nothing opened for nobody signed in, another account's room, and a member who may not write rooms", async () => {
+    // Refused at the door, the socket is told nothing; one let past it would be told why no talk opens.
+    const refused = async (cookie: string | null) => {
+      const { closed, heard } = opened(cookie);
+
+      expect(await closed).toBe(1008);
+      expect(heard).toEqual([]);
+    };
+
+    await refused(null);
+
+    try {
+      privateOf = null;
+      await refused(await cookieOf(7, "member"));
+      privateOf = 7;
+      await refused(tester);
+    } finally {
+      privateOf = 1;
+    }
+
+    expect(talks).toEqual([]);
+    expect(hearing.opened).toEqual([]);
+  });
+
+  test("keeps each part's own sound in the order told, what was said over the agent with the part it was said in", async () => {
+    const { socket, heard } = opened(tester);
+    const words = (type: string): number => heard.filter((event) => event.type === type).length;
+
+    await until(() => words("ready") === 1);
+    socket.send(samples(1, 2, 3, 4));
+    socket.send(JSON.stringify({ type: "pause" }));
+    await until(() => hearing.frames.length === 2);
+    // The next part's speech begins over the agent while the first is still to come.
+    socket.send(JSON.stringify({ type: "over" }));
+    socket.send(JSON.stringify({ type: "cut", messageId: "9007199254740993", seconds: 1.5 }));
+    socket.send(samples(5, 6, 7, 8));
+    await until(() => hearing.frames.length === 3);
+
+    lost = 1;
+    hearing.socket!.send(part(1, 0, 3));
+    hearing.socket!.send(part(2, 3, 8));
+    await until(() => words("part") === 2);
+
+    expect(heard.filter((event) => event.type === "part")).toMatchObject([
+      { messageId: "40", text: "part 1", to: 3, hearMs: 9, speaker: null },
+      { messageId: "41", text: "part 2", to: 8 }
+    ]);
+    expect(await Promise.all(parts.map((one) => soundOf(one.form)))).toEqual([[1, 2, 3], [4, 5, 6, 7, 8]]);
+    expect(parts.map((one) => [one.form.get("passing"), one.form.get("cut")])).toEqual([
+      [null, null],
+      [wordingIn("ko")("room.message.live_agreements"), '{"messageId":9007199254740993,"seconds":1.5}']
+    ]);
+    expect(parts[0]!.form.get("part")).toBe(part(1, 0, 3));
+    expect(hearing.opened[0]!.owner).toBe("1");
+    expect(new URL(hearing.opened[0]!.url).searchParams.get("patienceMs")).toBe("1200");
+    // Opened, then opened again for the talk the receiver held no longer.
+    expect(talks.map((one) => one.method)).toEqual(["POST", "POST"]);
+
+    socket.close();
+    await until(() => talks.length === 3);
+    expect(talks[2]).toEqual({ method: "DELETE", body: { account: 1, since: 1000 } });
+  });
+});
+

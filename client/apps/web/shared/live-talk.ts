@@ -74,3 +74,35 @@ export type LiveTalkLine =
   | { type: "ended"; answerId: ExactMessageId | null; handed: boolean }
   // `reason` is the voice engine's code where a chosen speech service did not hear or say it.
   | { type: "failed"; code: string; handed: boolean; answerId: ExactMessageId | null; reason?: string };
+
+/** What the browser says on a talk's socket beside its sound, one JSON object to a text frame; its sound goes as
+ * binary frames of 16 kHz mono 16-bit little-endian samples (docs/web.md, 「The live talk's socket」). */
+export type LiveSocketWord =
+  // The speaker fell silent, and speaks again.
+  | { type: "pause" }
+  | { type: "resume" }
+  // Speech began over the agent's voice, and how far into which of its messages.
+  | { type: "over" }
+  | { type: "cut"; messageId: ExactMessageId; seconds: number }
+  // What the last `over` and `cut` were said of was no speech.
+  | { type: "uncut" }
+  // The browser's figures of an answer, which are logged.
+  | ({ type: "timed" } & Record<string, unknown>);
+
+/** A part as it was kept: null `messageId` where it left nothing. */
+export interface LiveHeard {
+  messageId: ExactMessageId | null;
+  speaker: string | null;
+  unknown: number | null;
+  hearMs: number | null;
+}
+
+/** What the console's server says on a talk's socket, one JSON object to a text frame. */
+export type LiveSocketEvent =
+  | { type: "ready" }
+  // The words so far of the part being said.
+  | { type: "partial"; text: string }
+  // A part the speaker finished; `to` is the sample, of all this socket was sent, the next part begins with.
+  | ({ type: "part"; text: string; to: number } & LiveHeard)
+  // `to` as a part's, where a part was not kept.
+  | { type: "failed"; code: string; reason?: string; to?: number };

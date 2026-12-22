@@ -1,7 +1,6 @@
 <template>
-  <!-- A supervisor's live talk as a block of its settings form (docs/web.md, 「Live talk」): whether it is on, the
-       model that answers first, none where the supervisor answers alone, and whether the room's recent messages go
-       with a turn. Every change waits for the form's one save. -->
+  <!-- A supervisor's live talk as a block of its settings form (docs/web.md, 「Live talk」): whether it is on. The
+       change waits for the form's one save. -->
   <section class="flex min-w-0 flex-col gap-3" data-live-fields>
     <div class="flex min-h-10 items-center justify-between gap-3">
       <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.live_talk") }}</h3>
@@ -12,15 +11,7 @@
       <SkeletonBar class="h-8 w-full rounded-md" />
     </ContentSkeleton>
     <template v-else>
-      <p v-if="refusalAt('liveOn') !== undefined" role="alert" class="break-words text-sm text-error">{{ refusalAt("liveOn") }}</p>
-      <UFormField :label="$t('agents.label.live_model')" name="liveModel" :description="$t('agents.message.live_model_help')" :error="refusalAt('liveModel')">
-        <ChoiceSelect v-model="modelChoice" :items="modelItems" value-key="value" class="w-full" :disabled="busy || !draft.liveOn" :aria-label="$t('agents.label.live_model')" />
-      </UFormField>
-      <div class="flex min-h-10 items-center justify-between gap-3">
-        <span class="text-sm text-toned">{{ $t("agents.label.live_recent") }}</span>
-        <USwitch v-model="draft.liveRecentOn" :disabled="busy || !draft.liveOn || draft.liveModel === null" :aria-label="$t('agents.label.live_recent')" />
-      </div>
-      <p v-if="refusalAt('liveRecentOn') !== undefined" role="alert" class="break-words text-sm text-error">{{ refusalAt("liveRecentOn") }}</p>
+      <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error">{{ refusal }}</p>
     </template>
   </section>
 </template>
@@ -37,49 +28,18 @@ const { t } = useI18n();
 
 interface Draft {
   liveOn: boolean;
-  liveModel: string | null;
-  liveRecentOn: boolean;
 }
-
-// The choice of no separate answering model; no model's name holds a colon.
-const ALONE = ":alone";
 
 const held = ref<SupervisorSettingsView | null>(null);
 const draft = ref<Draft | null>(null);
 const failed = ref(false);
 const busy = ref(false);
-const refusal = ref<{ field: string; text: string } | null>(null);
+const refusal = ref<string | null>(null);
 
 const address = computed(() => `/api/supervisors/${encodeURIComponent(props.name)}/settings`);
 
 function draftOf(view: SupervisorSettingsView): Draft {
-  return { liveOn: view.liveOn, liveModel: view.liveModel, liveRecentOn: view.liveRecentOn };
-}
-
-// A model held though no longer offered stays a choice, so the form shows what is set.
-const modelItems = computed(() => {
-  const members = held.value?.members ?? [];
-  const local = held.value?.registrations ?? [];
-  const set = held.value?.liveModel ?? null;
-  const first = [{ label: t("agents.label.live_model_alone"), value: ALONE }];
-
-  if (set !== null && ![...members, ...local].some((one) => one.name === set)) first.push({ label: set, value: set });
-
-  const group = (label: string, models: { name: string; label: string }[]) =>
-    models.length === 0 ? [] : [[{ type: "label" as const, label }, ...models.map((one) => ({ label: one.label, value: one.name }))]];
-
-  return [first, ...group(t("agents.label.live_members"), members), ...group(t("agents.label.live_local"), local)];
-});
-
-const modelChoice = computed<string>({
-  get: () => draft.value?.liveModel ?? ALONE,
-  set: (value) => {
-    if (draft.value !== null) draft.value = { ...draft.value, liveModel: value === ALONE ? null : value };
-  }
-});
-
-function refusalAt(field: string): string | undefined {
-  return refusal.value?.field === field ? refusal.value.text : undefined;
+  return { liveOn: view.liveOn };
 }
 
 async function read(): Promise<void> {
@@ -102,11 +62,7 @@ async function save(): Promise<boolean> {
 
   if (now === null || before === null) return true;
 
-  const change = {
-    ...(now.liveOn === before.liveOn ? {} : { liveOn: now.liveOn }),
-    ...(now.liveModel === before.liveModel ? {} : { liveModel: now.liveModel }),
-    ...(now.liveRecentOn === before.liveRecentOn ? {} : { liveRecentOn: now.liveRecentOn })
-  };
+  const change = now.liveOn === before.liveOn ? {} : { liveOn: now.liveOn };
 
   if (Object.keys(change).length === 0) return true;
 
@@ -121,9 +77,7 @@ async function save(): Promise<boolean> {
 
     return true;
   } catch (failure) {
-    const field = (failure as { data?: { data?: { field?: unknown } } } | null)?.data?.data?.field;
-
-    refusal.value = { field: field === "liveOn" || field === "liveRecentOn" ? field : "liveModel", text: failureText(failure, t("common.error.save_failed")) };
+    refusal.value = failureText(failure, t("common.error.save_failed"));
 
     return false;
   } finally {

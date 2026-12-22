@@ -32,14 +32,11 @@ export function supervisorSettingsOf(answer: unknown): SupervisorSettingsView {
     personaFile: text(item.personaFile) ?? "",
     system: { text: text(system.text) ?? "", characters: typeof system.characters === "number" ? system.characters : 0, hash: text(system.hash) ?? "" },
     liveOn: settings.liveOn === true,
-    liveModel: text(settings.liveModel),
-    liveRecentOn: settings.liveRecentOn === true,
     liveHearing: whole(settings.liveHearing),
     liveVoice: whole(settings.liveVoice),
     liveSilenceMs: whole(settings.liveSilenceMs),
     livePatienceMs: whole(settings.livePatienceMs),
     liveWaits: (item.liveWaits ?? null) as SupervisorSettingsView["liveWaits"],
-    members: models(item.members),
     registrations: models(item.registrations)
   };
 }

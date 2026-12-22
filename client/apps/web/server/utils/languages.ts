@@ -1,4 +1,4 @@
-import { isConsoleLanguage } from "#shared/languages";
+import { acceptedTags, browserLanguage, isConsoleLanguage, SOURCE_LANGUAGE } from "#shared/languages";
 
 import type { ConsoleLanguage } from "#shared/languages";
 
@@ -18,4 +18,12 @@ export async function readLanguage(user: string): Promise<ConsoleLanguage | null
 export async function saveLanguage(user: string, language: ConsoleLanguage, now: number, userId: number | null): Promise<void> {
   await useWebSql().run(`INSERT INTO web_languages (user_name, language, updated_at, user_id) VALUES ($1, $2, $3, $4)
        ON CONFLICT (user_name) DO UPDATE SET language = excluded.language, updated_at = excluded.updated_at, user_id = excluded.user_id`, user, language, now, userId);
+}
+
+/** The language a browser's request asks to be answered in: the one its cookie carries, else the one its
+ * `Accept-Language` asks for, and the source language where it names none. */
+export function askedLanguage(cookie: string | undefined, accepted: string | undefined): ConsoleLanguage {
+  if (isConsoleLanguage(cookie)) return cookie;
+
+  return accepted === undefined || accepted.trim() === "" ? SOURCE_LANGUAGE : browserLanguage(acceptedTags(accepted));
 }

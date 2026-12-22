@@ -1,5 +1,7 @@
-import { acceptedTags, browserLanguage, isConsoleLanguage, LANGUAGE_COOKIE, SOURCE_LANGUAGE } from "#shared/languages";
+import { LANGUAGE_COOKIE, SOURCE_LANGUAGE } from "#shared/languages";
 import { speakBy } from "#shared/wording";
+
+import { askedLanguage } from "../utils/languages";
 
 import type { H3Event } from "h3";
 import type { ConsoleLanguage } from "#shared/languages";
@@ -13,10 +15,7 @@ export function requestLanguage(event: H3Event): ConsoleLanguage {
 
   if (context.language !== undefined) return context.language;
 
-  const kept = getCookie(event, LANGUAGE_COOKIE);
-  const header = getRequestHeader(event, "accept-language");
-
-  context.language = isConsoleLanguage(kept) ? kept : header === undefined || header.trim() === "" ? SOURCE_LANGUAGE : browserLanguage(acceptedTags(header));
+  context.language = askedLanguage(getCookie(event, LANGUAGE_COOKIE), getRequestHeader(event, "accept-language"));
 
   return context.language;
 }

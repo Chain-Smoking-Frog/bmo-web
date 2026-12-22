@@ -4073,8 +4073,7 @@ table.
   「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); 기억 공유, the owner's other supervisors it shares
   memories with (the agency's `docs/supervisors.md`, 「Sharing memories」, `GET` and `PUT
   /supervisors/{supervisorName}/memory-shares`); 실시간 대화, whether its live talk is
-  on (「Live talk」), the model that answers it first, a provider's or a registered one, 따로 두지 않음 where the
-  supervisor answers alone, and whether the room's recent messages go with a turn;
+  on (「Live talk」);
   and, for a supervisor whose sends its settings'
   pieces make (its `promptShape`), its own
   settings as the agency holds them (its `docs/api.md`, 「supervisors」, a supervisor's settings): 생성 파라미터, each
@@ -4931,36 +4930,25 @@ Four bounds keep it from growing forever.
 
 - **A voice that was not the sender's stands as a chip under the sender's name** on the message a live talk kept: 목소리 with
   the shown name of the account it sounded like, or 모르는 사람 with its number among several voices. The receiver sets
-  `heardSpeaker` and `heardUnknown` on the message and on the `heard` event, which the console's server hands on as
-  `speaker` and `unknown` of the `heard` line. The name above stays the sender's, and a recognised voice grants nothing.
+  `heardSpeaker` and `heardUnknown` on the message, which the console's server hands on as `speaker` and `unknown` of
+  the socket's `part`. The name above stays the sender's, and a recognised voice grants nothing.
 - **A live talk is held with the reader's own supervisor** in its own room, or with the agent that speaks in the
   reader's private room or in a shared room of the reader and one supervisor alone (`personAndSupervisor`, the reader
   its one member), and only where that supervisor has the talk on (`liveOn`) and a voice or a chosen speech service
   (`liveVoice`). The room's `session-agents` answer says whether it is (`live`), with the supervisor's waits
   (`liveWaits`).
-- **A supervisor's chosen speech services** hear the talk (`liveHearing`, sent as the live turn's `hearing`) and say
-  it (`liveVoice`, sent as the speech stream's `service` with the reader as `Owner-Key`). With none chosen the voice
-  engine's own hearing and the supervisor's voice do. A `failed` line carries `reason`, the voice engine's code,
-  where a chosen service did not hear or say the turn. A chosen number is saved only where the supervisor's owner may
+- **A supervisor's chosen speech services** hear the talk (`liveHearing`, sent as the hearing stream's `service`) and
+  say it (`liveVoice`, sent as the speech stream's `service`), each with the reader as `Owner-Key`. With none chosen the
+  voice engine's own hearing and the supervisor's voice do. A `failed` carries `reason` where a chosen service did not
+  hear or say. A chosen number is saved only where the supervisor's owner may
   use that registration.
 - **`/api/speech-services`** lists, adds (`POST`), changes (`PATCH /{id}`), deletes (`DELETE /{id}`) and tries
   (`POST /tests`) the voice engine's registrations, and `GET /providers` its forms. `scope=me` is the reader's own;
   `scope=platform` names no person and is the administrator's. A typed `key` goes to the secret store alone, under the
   name the engine gives: the reader's own folder for theirs, the platform's space for the platform's.
-- **What answers a turn first** is the supervisor's `liveModel`, a model of its provider or a registered one. With
-  none the supervisor answers alone: every turn is handed on, and no sentence is said before its answer.
-- **`POST /api/live-turn-ends`** takes a form of `file`, the recording so far, and answers `{ended, ms}`: whether
-  the speaker is done, as the voice engine's `POST /turn-ends` judges it. It asks for a session alone.
-- **`POST /api/rooms/{chatId}/live-turn`** takes a form of `file`, one recording, `since`, when the talk began,
-  `language`, and `over` where it was said while the agent was thinking or its answer sounded, sends it to the receiver's `POST /rooms/{roomId}/live-turns` under the reader's account, and answers
-  lines of JSON (`shared/live-talk.ts`): what was heard, the answer's words as they come, each sentence's sound
-  from the voice engine's `POST /speech-streams` as soon as the sentence stands, what each stage took, and how the
-  turn ended. A turn handed on or failed with no word of its own says nothing: the supervisor's answer
-  is what sounds.
-  With `over`, the pack's short words of agreement go along, and a recording of nothing else is kept as no turn.
-- **`POST /api/rooms/{chatId}/live-cut`** keeps a turn's answer only as far as it was heard, and
-  **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's, the supervisor's own answer to a
-  turn handed on.
+- **`GET /api/rooms/{chatId}/live?since=<ms>&language=<code>`** is the talk's socket (「The live talk's socket」).
+  `since` is when the talk was switched on; with no `language` the console's language of the request is heard.
+- **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's in the talk's voice.
 - **A browser that lets a request go** ends the receiver's answer and the voice's with it.
 - **The button right of the clip** turns the talk on and off (`app/domain/live-talk.ts`). The end of a turn is told
   by a voice detector on the microphone and a judge of the sound: after 300 ms of silence the last eight seconds
@@ -5010,6 +4998,26 @@ Four bounds keep it from growing forever.
   enlarges it again.
 - **A talk's lines in the room** stand as any message, a spoken one with its play chip (「소리 듣기」).
 - **A briefing that comes by itself** while a talk is on plays without a sound, and leaving the room ends the talk.
+
+### The live talk's socket
+
+The console's server judges sign-in, the right to change the room and its live agent once, as the socket opens, then
+opens the receiver's `POST /rooms/{roomId}/live-talks` and the voice engine's `GET /hearing-streams` with the
+supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. A supervisor with no waits opens none.
+
+- **The browser sends** its sound as binary frames (16 kHz mono 16-bit little-endian) and one JSON object to a text
+  frame (`LiveSocketWord` of `shared/live-talk.ts`): `pause` and `resume`; `over` and `cut {messageId, seconds}` as
+  speech begins over the agent's voice, `uncut` where it was no speech; `timed`, its figures of an answer, logged.
+- **`over` and `cut` belong to the first part whose sound ends past where they were said.** `over` sends the pack's
+  short words of agreement as `passing`, so a part of nothing else is not kept.
+- **The server sends** `ready`, `partial {text}`, `part {messageId, text, speaker, unknown, hearMs, to}` and
+  `failed {code, reason?, to?}` (`LiveSocketEvent`).
+- **A part** is cut from the socket's sound at the stream's `from` and `to` and posted to the receiver's `live-parts`,
+  one at a time in the order told, the talk opened again once on `no-talk`. `to` counts the samples sent over this
+  socket, so a browser that reconnects sends again the sound no `part` has covered. `messageId` is null where the part
+  left nothing.
+- **A closed socket** ends the talk's hearing; the browser opens another.
+
 
 ### Room screen
 

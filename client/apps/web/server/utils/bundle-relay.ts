@@ -75,24 +75,28 @@ function browserClose(code: number | undefined): number | undefined {
   return code === 1000 || (code !== undefined && code >= 3000 && code <= 4999) ? code : undefined;
 }
 
-// Who the upgrade's session says is signed in: null where it carries no login that stands, and `unanswered` where the
-// account service cannot say. The upgrade never reaches the console's own middleware, so the seal is read here
-// through the same module the routes read it with and asked about as a request's is (docs/web.md, 「Access」).
-async function signedIn(request: { headers: Headers }): Promise<SignedIn | null | "unanswered"> {
-  const config = useRuntimeConfig();
-  const name = config.session?.name ?? "nuxt-session";
-  // The cookie is read as the session layer reads it on every other request: split at its first equals sign, and
-  // the first of two by the same name — the one of the longer path, as the browser sends them — taken.
+/** The cookies of a request's header, read as the session layer reads them: each split at its first equals sign, and
+ * the first of two by the same name — the one of the longer path, as the browser sends them — taken. */
+export function cookiesOf(headers: Headers): Map<string, string> {
   const cookies = new Map<string, string>();
 
-  for (const part of (request.headers.get("cookie") ?? "").split(";")) {
+  for (const part of (headers.get("cookie") ?? "").split(";")) {
     const at = part.indexOf("=");
     const key = part.slice(0, at).trim();
 
     if (at > 0 && !cookies.has(key)) cookies.set(key, part.slice(at + 1).trim());
   }
 
-  const sealed = cookies.get(name);
+  return cookies;
+}
+
+// Who the upgrade's session says is signed in: null where it carries no login that stands, and `unanswered` where the
+// account service cannot say. The upgrade never reaches the console's own middleware, so the seal is read here
+// through the same module the routes read it with and asked about as a request's is (docs/web.md, 「Access」).
+export async function signedIn(request: { headers: Headers }): Promise<SignedIn | null | "unanswered"> {
+  const config = useRuntimeConfig();
+  const name = config.session?.name ?? "nuxt-session";
+  const sealed = cookiesOf(request.headers).get(name);
 
   if (sealed === undefined || sealed === "") return null;
 
