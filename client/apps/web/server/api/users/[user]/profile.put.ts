@@ -1,3 +1,4 @@
+import { PROFILE_MESSAGE_LIMIT } from "#shared/config";
 import { wording } from "#shared/wording";
 
 import { followPersonName } from "../../../utils/account-standing";
@@ -8,7 +9,7 @@ import { linkBase } from "../../../utils/sign-in";
 
 import type { UserProfile } from "#shared/types";
 
-// A user's person's name, job title and contact details written whole (docs/accounts.md, 「Users and senders」):
+// A user's person's name, job title, contact details and profile message written (docs/accounts.md, 「Users and senders」):
 // the account's holder or an administrator keeps them, and an empty field clears what it held. The values are
 // handed to the service as they read, and its answer is the profile as it now stands. A changed name is followed
 // by the person's own BMO and its room (docs/web.md, 「The join page」), by the account's identity on the record road
@@ -24,6 +25,7 @@ export default defineEventHandler(async (event): Promise<UserProfile> => {
   const profile = profileAsked(body);
 
   if (profile === null) throw fail(400, wording("account.error.profile_shape"));
+  if ((profile.message?.length ?? 0) > PROFILE_MESSAGE_LIMIT) throw fail(400, wording("common.error.too_long", { n: PROFILE_MESSAGE_LIMIT }));
 
   const caller = profileCaller(signed);
   const previous = await profileOf(user, caller);

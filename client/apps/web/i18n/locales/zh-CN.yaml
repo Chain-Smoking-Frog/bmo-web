@@ -1929,6 +1929,7 @@ account:
     duty: 负责业务
     landline: 座机
     mobile: 手机
+    message: 个人签名
     new_password: 新密码
     nothing_subscribed: 未接收任何通知
     other_devices: "其他 {n} 台设备"

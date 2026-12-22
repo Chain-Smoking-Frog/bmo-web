@@ -1,11 +1,15 @@
 <template>
-  <!-- An account's profile (docs/accounts.md, 「Users and senders」): the person's name, job title, rank, duty and
-       contact details, held until its one save writes them whole. The role is set on the chart, never here. Settings' account section opens it for the reader's own account, and
+  <!-- An account's profile (docs/accounts.md, 「Users and senders」): the person's name, profile message, job title,
+       rank, duty and contact details, held until its one save writes them whole. The role is set on the chart, never here. Settings' account section opens it for the reader's own account, and
        the people tab for a person the administrator looks up. -->
   <SettingsDialog v-model:open="open" :title="$t('account.title.profile')" :description="props.description" :dirty="changes">
     <UForm id="profile-form" :state="form" class="flex flex-col gap-4" @submit="save">
       <UFormField :label="$t('account.label.full_name')" name="fullName">
         <UInput v-model="form.fullName" class="w-full" autocomplete="name" />
+      </UFormField>
+
+      <UFormField :label="$t('account.label.message')" name="message">
+        <UInput v-model="form.message" class="w-full" :maxlength="PROFILE_MESSAGE_LIMIT" data-profile-message />
       </UFormField>
 
       <UFormField :label="$t('account.label.job_title')" name="jobTitle">
@@ -46,6 +50,8 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
+import { PROFILE_MESSAGE_LIMIT } from "#shared/config";
+
 import type { UserProfile } from "#shared/types";
 
 interface Props {
@@ -63,7 +69,7 @@ const open = defineModel<boolean>("open", { default: false });
 
 const { t } = useI18n();
 
-const form = reactive<UserProfile>({ fullName: "", jobTitle: "", rank: "", duty: "", landline: "", mobile: "", email: "" });
+const form = reactive<UserProfile>({ fullName: "", jobTitle: "", rank: "", duty: "", landline: "", mobile: "", email: "", message: "" });
 const pending = ref(false);
 const failure = ref<string | null>(null);
 

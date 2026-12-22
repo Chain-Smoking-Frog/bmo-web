@@ -8865,7 +8865,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
 - A changed login takes everything the account holds with it — the devices it rings, the phones that
   play its briefings, the tabs each screen stands with, its theme, its palette and its language.
 - **프로필** carries the person's name and the job title as its line, and 변경 opens the form: 이름, the name
-  people read the person by, then 직함, 직위, 담당업무, of a few lines, and the landline, mobile and email, each empty
+  people read the person by, then 프로필 메시지, one line of up to 100 characters they say of themselves, then 직함, 직위, 담당업무, of a few lines, and the landline, mobile and email, each empty
   where the account keeps none, and 저장, open only while one differs. The person's 직책 is set on 조직도, never here
   (`docs/accounts.md`, 「Users and senders」). The account's holder or an administrator reads and writes it; the console hands the login's own user
   and role to the service, and another login's call is refused.

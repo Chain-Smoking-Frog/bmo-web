@@ -1929,6 +1929,7 @@ account:
     duty: 担当業務
     landline: 固定電話
     mobile: 携帯電話
+    message: プロフィールメッセージ
     new_password: 新しいパスワード
     nothing_subscribed: 受け取る通知なし
     other_devices: "他のデバイス {n}台"

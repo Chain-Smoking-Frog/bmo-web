@@ -1024,6 +1024,7 @@
   again in place of the worker's words, which is 바로잡기.
 - a user's job title and contact details → 프로필: 직함, 유선 전화, 휴대전화, 이메일. Never 유선번호, 핸드폰, 메일, and never
   직책 for the free job title, which is 직함.
+- the one line a person says of themselves on their profile → 프로필 메시지. Never 상태 메시지, 한 줄 소개, 자기소개.
 - a person's grade in the company's scale → 직위; what they are in charge of → 담당업무. Never 직급, 담당 업무, 업무.
 - one of a company's roles, carried in a unit → 직책: 직책, 직책 없음, 지금 직책 유지; the company's list of them on its
   own tab → 직책·종류. Never 역할 for it, which stays the 조직장 or 구성원 place, nor 포지션.

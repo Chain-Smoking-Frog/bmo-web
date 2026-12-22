@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { PROFILE_MESSAGE_LIMIT } from "../../apps/web/shared/config";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Page, Route } from "playwright-core";
@@ -138,10 +139,35 @@ describe.skipIf(!origin || !touchReady())("the person's name", () => {
         expect((await fieldLabels(form))[0]).toBe(wording("account.label.full_name"));
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
+        // The profile message follows the name, takes no more than its limit and is kept as saved.
+        const message = form.locator("[data-profile-message]");
+
+        expect((await fieldLabels(form))[1]).toBe(wording("account.label.message"));
+        await message.fill("");
+        await message.pressSequentially("a".repeat(PROFILE_MESSAGE_LIMIT + 1));
+        expect(await message.inputValue()).toBe("a".repeat(PROFILE_MESSAGE_LIMIT));
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+
         await name.fill(given);
         await page.getByRole("button", { name: wording("common.action.save"), exact: true }).last().click();
         await form.waitFor({ state: "detached", timeout: 20_000 });
         await row.getByText(given).waitFor({ timeout: 10_000 });
+
+        // Opened again it holds what was saved, and emptied it is cleared.
+        const reopen = async (): Promise<void> => {
+          await row.getByRole("button", { name: wording("account.action.change"), exact: true }).click();
+          await message.waitFor({ timeout: 20_000 });
+        };
+
+        await reopen();
+        expect(await message.inputValue()).toBe("a".repeat(PROFILE_MESSAGE_LIMIT));
+        await message.fill("");
+        await page.getByRole("button", { name: wording("common.action.save"), exact: true }).last().click();
+        await form.waitFor({ state: "detached", timeout: 20_000 });
+        await reopen();
+        expect(await message.inputValue()).toBe("");
+        await page.keyboard.press("Escape");
+        await form.waitFor({ state: "detached", timeout: 10_000 });
 
         // The user menu at the sidebar's foot names the reader by it once the dialog is closed; on a phone the
         // sidebar is a drawer under the dialog, whose foot is the same menu.

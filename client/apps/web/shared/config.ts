@@ -304,6 +304,9 @@ export const RAISE_TITLE_LIMIT = 200;
 
 // How long a group room's name may be, as a person names it when they open it in the console.
 export const ROOM_TITLE_LIMIT = 100;
+
+// How long the profile message a person says of themselves may be, one line.
+export const PROFILE_MESSAGE_LIMIT = 100;
 export const RAISE_LIMIT = 2_000;
 
 // How long the line saying why an item is set aside may be. It is required, as bmo-job requires it, and it is a

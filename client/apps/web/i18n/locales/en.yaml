@@ -1925,6 +1925,7 @@ account:
     duty: Duties
     landline: Landline
     mobile: Mobile
+    message: Profile message
     new_password: New password
     nothing_subscribed: No notifications
     other_devices: "{n} other devices"

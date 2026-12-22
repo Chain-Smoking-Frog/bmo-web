@@ -26,8 +26,8 @@ export function profileCaller(signed: SignedIn): ProfileCaller {
 }
 
 /**
- * A profile as a request sent it, each field a string that may be empty, the rank and the duty only where sent;
- * null where one does not read as one.
+ * A profile as a request sent it, each field a string that may be empty, the rank, the duty and the profile message
+ * only where sent; null where one does not read as one.
  */
 export function profileAsked(body: unknown): ProfileAsk | null {
   if (typeof body !== "object" || body === null) return null;
@@ -44,7 +44,7 @@ export function profileAsked(body: unknown): ProfileAsk | null {
 
   const asked: ProfileAsk = { fullName, jobTitle, landline, mobile, email };
 
-  for (const name of ["rank", "duty"] as const) {
+  for (const name of ["rank", "duty", "message"] as const) {
     if (held[name] === undefined) continue;
 
     const value = text(name);

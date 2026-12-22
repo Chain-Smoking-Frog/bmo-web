@@ -116,6 +116,7 @@ interface StandInBody {
   replace?: boolean;
   encoding?: unknown;
   // A user's profile.
+  message?: string;
   jobTitle?: string;
   rank?: string;
   duty?: string;
@@ -129,7 +130,7 @@ interface StandInBody {
   users?: unknown;
 }
 
-/** A user's job title, rank, duty and contact details, as the stand-in keeps them. */
+/** A user's job title, rank, duty, contact details and profile message, as the stand-in keeps them. */
 export interface StandInProfile {
   jobTitle: string;
   rank: string;
@@ -137,6 +138,7 @@ export interface StandInProfile {
   landline: string;
   mobile: string;
   email: string;
+  message: string;
 }
 
 // A secret the stand-in's store holds: the value a test reads back to see it arrived, and when it was written.
@@ -797,20 +799,22 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         }
 
         if (request.method === "GET") {
-          return json({ fullName: user.fullName ?? "", ...(profiles.get(user.id) ?? { jobTitle: "", rank: "", duty: "", landline: "", mobile: "", email: "" }) });
+          return json({ fullName: user.fullName ?? "", ...(profiles.get(user.id) ?? { jobTitle: "", rank: "", duty: "", landline: "", mobile: "", email: "", message: "" }) });
         }
 
         user.fullName = String((body as { fullName?: unknown } | undefined)?.fullName ?? "").trim();
 
         const kept = profiles.get(user.id);
-        // The rank and the duty are left as they stand where the body names neither, as the service leaves them.
+        // The rank, the duty and the message are left as they stand where the body does not name them, as the service
+        // leaves them.
         const profile = {
           jobTitle: String(body?.jobTitle ?? ""),
           rank: body?.rank === undefined ? (kept?.rank ?? "") : String(body.rank),
           duty: body?.duty === undefined ? (kept?.duty ?? "") : String(body.duty),
           landline: String(body?.landline ?? ""),
           mobile: String(body?.mobile ?? ""),
-          email: String(body?.email ?? "")
+          email: String(body?.email ?? ""),
+          message: body?.message === undefined ? (kept?.message ?? "") : String(body.message)
         };
 
         profiles.set(user.id, profile);

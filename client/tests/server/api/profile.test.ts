@@ -1,5 +1,6 @@
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
 
+import { PROFILE_MESSAGE_LIMIT } from "../../../apps/web/shared/config";
 import { wording } from "../../../apps/web/shared/wording";
 import { standInAccountService } from "../../support/account-service";
 import { asked, routeOf } from "../../support/nitro";
@@ -70,8 +71,8 @@ afterEach(() => {
   globals.signedInUser = standing;
 });
 
-const PROFILE: UserProfile = { fullName: "", jobTitle: "Field engineer", rank: "", duty: "", landline: "office 12", mobile: "mobile 34", email: "engineer@example.com" };
-const EMPTY: UserProfile = { fullName: "", jobTitle: "", rank: "", duty: "", landline: "", mobile: "", email: "" };
+const PROFILE: UserProfile = { fullName: "", jobTitle: "Field engineer", rank: "", duty: "", landline: "office 12", mobile: "mobile 34", email: "engineer@example.com", message: "" };
+const EMPTY: UserProfile = { fullName: "", jobTitle: "", rank: "", duty: "", landline: "", mobile: "", email: "", message: "" };
 
 describe("an account's profile", () => {
   test("reads empty and is written whole by its holder, the login's user and role handed on", async () => {
@@ -121,6 +122,24 @@ describe("an account's profile", () => {
     await asked(write, { params: { user: "2" }, body: PROFILE });
 
     expect(receiver.asked.filter((call) => call.path === "/accounts/2/identity").map((call) => call.body)).toEqual([{ name: "member" }]);
+  });
+
+  test("keeps the profile message where a write does not name it, clears it on an empty one and bounds its length", async () => {
+    signedAs(2, false);
+    const full = "a".repeat(PROFILE_MESSAGE_LIMIT);
+
+    expect((await asked(write, { params: { user: "2" }, body: { ...PROFILE, message: `  ${full}  ` } })).answer).toEqual({ ...PROFILE, message: full });
+
+    expect(await asked(write, { params: { user: "2" }, body: { ...PROFILE, message: `${full}a` } })).toMatchObject({
+      status: 400,
+      message: wording("common.error.too_long", { n: PROFILE_MESSAGE_LIMIT })
+    });
+    expect(service.profiles.get(2)?.message).toBe(full);
+
+    const { message: _unnamed, ...unnamed } = PROFILE;
+
+    expect((await asked(write, { params: { user: "2" }, body: unnamed })).answer).toEqual({ ...PROFILE, message: full });
+    expect((await asked(write, { params: { user: "2" }, body: PROFILE })).answer).toEqual(PROFILE);
   });
 
   test("is refused to another login before the service is asked", async () => {
