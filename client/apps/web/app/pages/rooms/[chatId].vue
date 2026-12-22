@@ -622,13 +622,13 @@ import { useRoomWindow } from "~/domain/room-window";
 import { clearFound, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
 
-import type { ArchivedMessage, ExactMessageId, Judgement, OwnerChat, Quote, RoomDayStart, RoomHits, SendOutcomeRecord, SentAttachments, SentMessage } from "#shared/types";
+import type { ArchivedMessage, BotEvent, ExactMessageId, Judgement, OwnerChat, Quote, RoomDayStart, RoomHits, SendOutcomeRecord, SentAttachments, SentMessage } from "#shared/types";
 import type { AvatarProps, DropdownMenuItem } from "@nuxt/ui";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
 import type { ComposedMessage, PickedFile } from "~/domain/attachments";
 import type { RoomInfoTab } from "~/domain/room-info";
-import type { RunState } from "~/domain/events";
+import type { RefreshCause, RunState } from "~/domain/events";
 import type { LandedPicture, OutboxItem, SendOutcome } from "~/domain/outbox";
 import type { PassageQuote } from "~/domain/passage-quotes";
 import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker } from "~/domain/room";
@@ -3384,23 +3384,16 @@ onBeforeUnmount(() => {
 // written into the archive — someone speaking here, or an answer sent from somewhere else — is
 // news and nothing more.
 //
-// The news names the message, so news is answered by reading that message and not the end of the
-// room again: a fast room said a hundred rows a minute at the screen for the sake of one. The
-// other two causes are not news — a stream that came back missed whatever happened while it was
-// down, and the clock only runs while there is no stream at all — so neither of them knows what
-// it is missing, and both read the page.
+// The news names the messages, so news is answered by reading those and not the end of
+// the room again: a fast room said a hundred rows a minute at the screen for the sake of one. The
+// other two causes mean something may have gone unannounced — the stream was down — so they read
+// the page first.
 useLiveRefresh(
-  (cause, event) => {
-    if (cause !== "event") {
-      void refreshFeed();
-
-      return;
-    }
-
-    void catchUpFeed(event?.messageId ?? null);
+  (cause, events) => {
+    void catchUpFeed(cause, events);
 
     // An act the record kept on a message may have set or taken off its pin, so the room's pins are read again.
-    if (event?.type === "message-changed") void readPins();
+    if (events.some((event) => event.type === "message-changed")) void readPins();
   },
   {
     // A message kept, and an act the record kept on one: a reaction, a pin, an edit or a delete.
@@ -3416,17 +3409,11 @@ if (administrator.value) {
   useLiveRefresh(() => void readControl(), { on: ROUND_ENDED, everyMs: POLL_INTERVAL_MS });
 }
 
-async function refreshFeed(): Promise<void> {
-  await roomFeed.refresh();
-
-  await followAfterRender();
-}
-
 // A room whose record was cleared, here or from another device, holds none of what the screen shows: the feed and the
 // pins are read again from nothing.
 useLiveRefresh(
-  (cause) => {
-    if (cause !== "event") return;
+  (_cause, events) => {
+    if (events.length === 0) return;
 
     void roomFeed.restart();
     void readPins();
@@ -3434,11 +3421,16 @@ useLiveRefresh(
   { on: ["room-cleared"], where: (event) => event.chatId === chatId }
 );
 
-// The same, for the news that named one message. A reader standing back in the room is left
-// where they stand either way: what arrives is added at the end, and only a reader already at
-// the end is carried along.
-async function catchUpFeed(messageId: ExactMessageId | null): Promise<void> {
-  await roomFeed.catchUp(messageId);
+// The same, for the news of messages. A reader standing back in the room is left where they stand
+// either way: what arrives is added at the end, and only a reader already at the end is carried along.
+async function catchUpFeed(cause: RefreshCause, events: readonly BotEvent[]): Promise<void> {
+  if (cause === "event") {
+    await roomFeed.catchUp(events.map((event) => event.messageId ?? null));
+  } else {
+    await roomFeed.refresh();
+    // The end page carries no changed message standing above it.
+    await roomFeed.catchUp(events.flatMap((event) => event.type === "message-changed" && event.messageId != null ? [event.messageId] : []));
+  }
 
   await followAfterRender();
 }

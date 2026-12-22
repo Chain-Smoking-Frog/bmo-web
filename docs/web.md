@@ -6100,8 +6100,8 @@ Four bounds keep it from growing forever.
     with nothing is deleted the way any message is.
 - **What was done to a message** — the acts a room's record keeps on its messages (the receiver's
   `docs/messages.md`, 「What an agent can send back」) stand on the message itself, in every room the receiver serves
-  them for, a record room among them, and follow the receiver's `message-changed` news: the room reads that one
-  message again the moment the news comes, as it reads one that was edited.
+  them for, a record room among them, and follow the receiver's `message-changed` news: the room reads each
+  message named again as the news comes, those arriving close together in one read by number.
   - **A deleted message** stands where it stood as one quiet line in its bubble, 삭제된 메시지, with its time; what it
     carried is gone, and its menu offers nothing but its link. A message deleted on its messenger keeps
     its words in the record (the receiver's `docs/messages.md`): its line reads 삭제된 메시지 · 눌러서 보기, and

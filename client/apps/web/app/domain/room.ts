@@ -1,5 +1,5 @@
 import { MEDIA_LABELS, mediaMark, withoutMark } from "#shared/text-marks";
-import { PAGING, POLL_INTERVAL_MS, ROUND_FIGURES_AGAIN_MS, ROUND_FIGURES_AT_ONCE, ROUND_FIGURES_UNTIL_MS } from "#shared/config";
+import { NAMED_MESSAGES_AT_ONCE, PAGING, POLL_INTERVAL_MS, ROUND_FIGURES_AGAIN_MS, ROUND_FIGURES_AT_ONCE, ROUND_FIGURES_UNTIL_MS } from "#shared/config";
 import { chatAgent } from "#shared/agent-names";
 import { onScopeDispose } from "vue";
 import { agentNameLabel, agentRowName, bmoLabel, otherAnswererOf, defaultAnswererName } from "./agents";
@@ -638,54 +638,58 @@ export function copyItemOf(item: FeedItem): CopyItem {
   };
 }
 
-// Which read one piece of news calls for.
+// A read the bot's news calls for.
 export type FeedRead =
   | { kind: "page" }
-  | { kind: "one"; messageId: ExactMessageId }
+  | { kind: "rows"; messageIds: ExactMessageId[] }
   | { kind: "after"; after: ExactMessageId; limit: number };
 
 /**
- * The bot's news names one message, so it is answered by reading that message rather than the end
- * of the room again. Four things this has to survive, and the feed's merge carries three of them:
- * a row announced twice is set by its own number and stays one row, a page keeps the order the
- * archive gave it, and news that never arrives is never asked for by name — the read past the
- * newest row held brings everything missed along with it.
+ * The bot's news names messages, so it is answered by reading those rather than the end of the room
+ * again. A number the room holds is a message that changed — an edit leaves the number where it was —
+ * and is read by that number, in the order the rows stand, no more than one read may name at a time.
+ * A number it does not hold, or news carrying none, is a new message standing past everything held, so
+ * one read past the newest row brings all of them, with whatever news never arrived.
  *
- * The fourth is here, and it turns on one question: does the room already hold that number? If it
- * does, the message was edited rather than said — an edit leaves the number where it was — and that
- * row is asked for by its own number, alone. If it does not, the message is new and stands past
- * everything the room holds, so the read is past the newest row held.
- *
- * What the room holds is the only way to tell the two apart. Comparing the announced number with
- * the newest number held cannot do it: a room mixes Telegram's numbers, counting up from one, with
- * the archive's own for what never went through Telegram, counting down below zero, and a number of
- * one ranks against a number of the other by nothing at all. Nor is a row asked for by name as a
- * cursor — past the number before it, for one — since the number before it belongs to neither
- * numbering and names no row, and a cursor that names no row has no position to read past.
- *
- * A room holding nothing has no position to read past either, so it reads the page.
+ * What the room holds is the only way to tell the two apart: a room mixes Telegram's numbers, counting
+ * up from one, with the archive's own, counting down below zero, and the two rank against each other
+ * by nothing at all. A room holding nothing has no position to read past, so it reads the page.
  */
-export function feedRead(
+export function feedReads(
   held: readonly { messageId: ExactMessageId }[],
-  announced: ExactMessageId | null,
+  announced: readonly (ExactMessageId | null)[],
   pageSize: number,
-): FeedRead {
+): FeedRead[] {
+  if (announced.length === 0) {
+    return [];
+  }
+
   const newest = held[held.length - 1];
 
   if (newest === undefined) {
-    return { kind: "page" };
+    return [{ kind: "page" }];
   }
 
-  return announced !== null && held.some((message) => message.messageId === announced)
-    ? { kind: "one", messageId: announced }
-    : { kind: "after", after: newest.messageId, limit: pageSize };
+  const unheld = new Set(announced);
+  const rows = held.filter((message) => unheld.delete(message.messageId)).map((message) => message.messageId);
+  const reads: FeedRead[] = [];
+
+  for (let from = 0; from < rows.length; from += NAMED_MESSAGES_AT_ONCE) {
+    reads.push({ kind: "rows", messageIds: rows.slice(from, from + NAMED_MESSAGES_AT_ONCE) });
+  }
+
+  if (unheld.size > 0) {
+    reads.push({ kind: "after", after: newest.messageId, limit: pageSize });
+  }
+
+  return reads;
 }
 
 // Whether what came back settles it. A gap wider than a page is the one shape that cannot be
 // appended: the answer is the oldest of what was missed rather than the newest, and what the room
 // wants is its end. That reads the page, which is what a room screen did for every message before
-// and is still the right answer here. A row read by its own number is never a gap, so it never
-// turns into a page read.
+// and is still the right answer here. Rows read by their own numbers are never a gap, so they never
+// turn into a page read.
 export function needsPage(read: FeedRead, hasMore: boolean): boolean {
   return read.kind === "after" && hasMore;
 }
@@ -713,9 +717,9 @@ export interface RoomFeed {
   // message, and a page after it. False where the room holds no such message.
   loadAround: (messageId: ExactMessageId) => Promise<boolean>;
   refresh: () => Promise<void>;
-  // What the room reads when the bot says one message landed. The number is the one the news
+  // What the room reads when the bot says messages landed or changed: the number each piece of news
   // carried, or null where it carried none.
-  catchUp: (messageId: ExactMessageId | null) => Promise<void>;
+  catchUp: (announced: ExactMessageId | null | readonly (ExactMessageId | null)[]) => Promise<void>;
   // The feed emptied and the room's end read again: what a room whose record was cleared reads.
   restart: () => Promise<void>;
   addLiveJudgement: (judgement: Judgement) => void;
@@ -989,9 +993,9 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
     return await $fetch<MessagePage>(`/api/rooms/${chatId}/messages`, { query: { after, limit } });
   }
 
-  // One row by its own number, which is what an edited message is read as.
-  async function fetchOne(messageId: ExactMessageId): Promise<MessagePage> {
-    return await $fetch<MessagePage>(`/api/rooms/${chatId}/messages`, { query: { at: messageId } });
+  // Rows by their own numbers, which is what changed messages are read as.
+  async function fetchNamed(messageIds: readonly ExactMessageId[]): Promise<MessagePage> {
+    return await $fetch<MessagePage>(`/api/rooms/${chatId}/messages`, { query: { at: messageIds.join(",") } });
   }
 
   // The room's end, asked for. Nothing is put in the feed until it is handed to load.
@@ -1117,7 +1121,7 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
 
     try {
       const [one, before, after] = await Promise.all([
-        fetchOne(messageId),
+        fetchNamed([messageId]),
         $fetch<MessagePage>(`/api/rooms/${chatId}/messages`, { query: { before: messageId, limit: half } }),
         fetchAfter(messageId, half)
       ]);
@@ -1201,44 +1205,50 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
     merge(end);
   }
 
-  // The bot said a message landed in this room. What that costs is one row rather than the end of
-  // the room again: what to ask for is worked out above, and on the ordinary round it is that one
-  // message.
-  async function catchUp(messageId: ExactMessageId | null): Promise<void> {
-    const read = feedRead(messages.value, messageId, PAGING.defaultSize);
-
-    // A feed standing back in the room takes an edit of a row it holds and nothing past its end,
+  // The bot said messages landed or changed in this room. What that costs is those rows rather than the
+  // end of the room again: what to ask for is worked out above, and the reads go one after another.
+  async function catchUp(announced: ExactMessageId | null | readonly (ExactMessageId | null)[]): Promise<void> {
+    const ids = announced === null || typeof announced === "string" ? [announced] : announced;
+    // A feed standing back in the room takes changes of the rows it holds and nothing past its end,
     // which it reads when it is read down to it.
-    if (newer.value && read.kind !== "one") {
-      return;
-    }
-
-    if (read.kind === "page") {
-      await refresh();
-
-      return;
-    }
-
+    const reads = feedReads(messages.value, ids, PAGING.defaultSize).filter((read) => !newer.value || read.kind === "rows");
     const mine = generation;
+    let failed: string | null = null;
 
-    try {
-      const page = read.kind === "one" ? await fetchOne(read.messageId) : await fetchAfter(read.after, read.limit);
-
-      // Read past a row of a feed that has since been replaced, so it belongs to none of it.
+    for (const read of reads) {
+      // A feed that has since been replaced is owed none of these.
       if (mine !== generation) {
         return;
       }
 
-      if (needsPage(read, page.hasMore)) {
+      if (read.kind === "page") {
         await refresh();
 
         return;
       }
 
-      merge(page);
-      failure.value = null;
-    } catch (error) {
-      failure.value = describe(error);
+      try {
+        const page = read.kind === "rows" ? await fetchNamed(read.messageIds) : await fetchAfter(read.after, read.limit);
+
+        if (mine !== generation) {
+          return;
+        }
+
+        if (needsPage(read, page.hasMore)) {
+          await refresh();
+          failure.value = failed ?? failure.value;
+
+          return;
+        }
+
+        merge(page);
+      } catch (error) {
+        failed = describe(error);
+      }
+    }
+
+    if (reads.length > 0) {
+      failure.value = failed;
     }
   }
 

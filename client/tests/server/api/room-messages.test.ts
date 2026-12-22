@@ -47,7 +47,9 @@ const receiver = standIn("RECEIVER", (one) => {
   const url = new URL(one.path, "http://receiver");
 
   if (url.pathname === "/rooms/-12/messages") return answer({ items: [row(HIGH[0]!)], more: false });
-  if (url.pathname === `/rooms/-12/messages/${HIGH[0]}`) return answer(row(HIGH[0]!));
+  const own = HIGH.find((id) => url.pathname === `/rooms/-12/messages/${id}`);
+
+  if (own !== undefined) return answer(row(own));
   if (url.pathname === "/rooms/-12/answerers") return answer({ default: "", voice: "", items: [], more: false });
   if (url.pathname === "/providers") return answer({ items: listed, more: false });
   // Room -12 is on all three, two of which read its past back; room -13 only on the one that reads nothing back.
@@ -112,6 +114,23 @@ describe("a room's page read by a cursor", () => {
       expect(await asked(page, { params: { chatId: "-12" }, query: { before: value } })).toMatchObject({ status: 400, message: wording("common.error.bad_cursor") });
     }
 
+    expect(cursors()).toEqual([]);
+  });
+});
+
+describe("a room's messages read by their numbers", () => {
+  const read = async (at: string) => await asked(page, { params: { chatId: "-12" }, query: { at } });
+  const ids = async (at: string) => (await read(at)).answer?.messages.map((message) => message.messageId);
+
+  test("answers each in the order asked, leaving out one the room does not hold", async () => {
+    expect(await ids(`${HIGH[1]},${HIGH[0]}`)).toEqual([HIGH[1], HIGH[0]]);
+    expect(await ids(`${HIGH[1]},5,${HIGH[0]}`)).toEqual([HIGH[1], HIGH[0]]);
+  });
+
+  test("refuses more than one read may name, and never reaches the receiver", async () => {
+    receiver.asked.length = 0;
+
+    expect(await read(Array.from({ length: 101 }, (_, at) => String(at + 1)).join(","))).toMatchObject({ status: 400, message: wording("common.error.bad_cursor") });
     expect(cursors()).toEqual([]);
   });
 });

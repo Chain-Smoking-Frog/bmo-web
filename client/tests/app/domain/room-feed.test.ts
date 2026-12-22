@@ -23,12 +23,13 @@ globals.computed = computed;
 interface Asked {
   query: Record<string, unknown>;
   answer: (page: MessagePage) => void;
+  refuse: (error: Error) => void;
 }
 
 const asked: Asked[] = [];
 
 globals.$fetch = (_url: string, options?: { query?: Record<string, unknown> }) =>
-  new Promise<MessagePage>((resolve) => asked.push({ query: options?.query ?? {}, answer: resolve }));
+  new Promise<MessagePage>((resolve, reject) => asked.push({ query: options?.query ?? {}, answer: resolve, refuse: reject }));
 
 const { useRoomFeed } = await import("../../../apps/web/app/domain/room");
 
@@ -151,6 +152,54 @@ describe("a read of the room's end past a gap", () => {
 
     expect(feed.messages.value.map((message) => message.messageId)).toEqual(ids(941, 950).map(String));
     expect(feed.older.value).toBe(true);
+  });
+});
+
+describe("news of several messages at once", () => {
+  const ids = (messages: ArchivedMessage[]) => messages.map((message) => message.messageId);
+  const read = (id: number): ArchivedMessage => ({ ...said(id), text: "read" });
+  const news = ["40", "10", "30", "20", "50", "101", "102"];
+  const upTo = (last: number) => Array.from({ length: last }, (_, at) => String(at + 1));
+
+  test("is answered by one read of the held rows and one past the end, and every row changes", async () => {
+    const feed = await feedAtEnd();
+    const catching = feed.catchUp(news);
+
+    takeAsked((query) => query.at === "10,20,30,40,50").answer({ messages: [10, 20, 30, 40, 50].map(read), judgements: [], hasMore: false });
+    await settled();
+    takeAsked((query) => query.after === "100").answer(page([101, 102]));
+    await catching;
+
+    expect(asked).toHaveLength(0);
+    expect(ids(feed.messages.value)).toEqual(upTo(102));
+    expect(ids(feed.messages.value.filter((message) => message.text === "read"))).toEqual(["10", "20", "30", "40", "50"]);
+  });
+
+  test("still brings the new messages where the read of the held rows fails, and says it failed", async () => {
+    const feed = await feedAtEnd();
+    const catching = feed.catchUp(news);
+
+    takeAsked((query) => query.at !== undefined).refuse(new Error("refused"));
+    await settled();
+    takeAsked((query) => query.after === "100").answer(page([101, 102]));
+    await catching;
+
+    expect(ids(feed.messages.value)).toEqual(upTo(102));
+    expect(feed.failure.value).not.toBeNull();
+  });
+
+  test("reads only the held rows in a feed standing back in the room", async () => {
+    const feed = await feedAtEnd();
+
+    await goTo20(feed);
+
+    const catching = feed.catchUp(["21", "150", "18"]);
+
+    takeAsked((query) => query.at === "18,21").answer(page([18, 21]));
+    await catching;
+
+    expect(asked).toHaveLength(0);
+    expect(ids(feed.messages.value)).toEqual(["18", "19", "20", "21", "22"]);
   });
 });
 

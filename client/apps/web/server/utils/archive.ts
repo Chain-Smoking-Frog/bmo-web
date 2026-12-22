@@ -650,6 +650,26 @@ export async function readOneMessage(chatId: number, messageId: ExactMessageId):
   return await pageOf(chatId, { items: [message], more: false }, false);
 }
 
+/**
+ * The named messages of a room as one page, each once and in the order asked; one the room does not hold is left out.
+ * No verdicts are read: they cover the stretch from the first message to the last, however far apart those stand.
+ */
+export async function readNamedMessages(chatId: number, messageIds: readonly ExactMessageId[]): Promise<MessagePage> {
+  const read = await Promise.all(
+    [...new Set(messageIds)].map(async (messageId) => {
+      try {
+        return [receivedOf(await exactMessage(chatId, messageId))];
+      } catch (error) {
+        if ((error as { statusCode?: number } | null)?.statusCode === 404) return [];
+
+        throw error;
+      }
+    })
+  );
+
+  return { messages: await messagesOf(chatId, read.flat()), judgements: [], hasMore: false };
+}
+
 /** Where a day begins in a room: the first message a person said at or after a moment, or null. */
 export async function readDayStart(chatId: number, from: number): Promise<{ messageId: ExactMessageId } | null> {
   const { messageId } = (await exactAnswer<{ messageId: number | null }>(

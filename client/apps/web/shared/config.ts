@@ -13,6 +13,9 @@ export const PAGING: PagingLimits = { defaultSize: 30, maxSize: 500 };
 // The most answers one read of round figures names; a room asking about more asks again for the rest.
 export const ROUND_FIGURES_AT_ONCE = 100;
 
+// The most messages one read by number names; a screen that heard of more reads the rest in further reads.
+export const NAMED_MESSAGES_AT_ONCE = 100;
+
 // How often a round with a run still open is asked about again, and for how long: an answer reaches the room up to
 // half a minute before its run closes and its usage is booked.
 export const ROUND_FIGURES_AGAIN_MS = 3_000;

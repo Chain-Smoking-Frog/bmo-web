@@ -120,7 +120,7 @@ describe("the room screen's acts", () => {
   test("reads the room's pins from the receiver, on opening, on a message's change and after a pin", () => {
     expect(screen).toContain("pins.value = await loadPins(chatId);");
     expect(screen).toContain("void readPins();");
-    expect(screen).toContain('if (event?.type === "message-changed") void readPins();');
+    expect(screen).toContain('if (events.some((event) => event.type === "message-changed")) void readPins();');
     expect(screen).toContain("await readPins();");
   });
 });

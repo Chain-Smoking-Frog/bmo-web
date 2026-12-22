@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, spyOn, test } from "bun:test";
 import { computed, createRenderer, defineComponent, nextTick, onMounted, onScopeDispose, readonly, ref, shallowRef, watch } from "vue";
 
-import { ANSWER_WAIT_MS, otherAnswererOf, retryDelay, runKey, shouldRefresh, ROUND_ENDED, useBotEvents, useRoomRun } from "../../../apps/web/app/domain/events";
+import { ANSWER_WAIT_MS, otherAnswererOf, retryDelay, runKey, shouldRefresh, ROUND_ENDED, useBotEvents, useLiveRefresh, useRoomRun } from "../../../apps/web/app/domain/events";
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
 import { TAB_OPENED } from "../../../apps/web/app/domain/room-removal";
 
@@ -1217,7 +1217,7 @@ interface WatchedStream {
 
 // A screen holding the tab's one stream, with the clock taken in hand: every wait the stream asks
 // for is written down rather than run, and a test lets it run out when it chooses.
-function holdingStream(body: (held: WatchedStream) => void): void {
+function holdingStream(body: (held: WatchedStream) => void | Promise<void>, screen: () => void = () => undefined): void | Promise<void> {
   const realSetTimeout = globalThis.setTimeout;
   const realClearTimeout = globalThis.clearTimeout;
   const realSetInterval = globalThis.setInterval;
@@ -1266,11 +1266,21 @@ function holdingStream(body: (held: WatchedStream) => void): void {
     defineComponent({
       setup() {
         state = useBotEvents(() => undefined);
+        screen();
 
         return () => null;
       }
     })
   );
+
+  const letGo = (): void => {
+    app.unmount();
+    globalThis.setTimeout = realSetTimeout;
+    globalThis.clearTimeout = realClearTimeout;
+    globalThis.setInterval = realSetInterval;
+    globalThis.clearInterval = realClearInterval;
+  };
+  let waited: void | Promise<void> = undefined;
 
   try {
     app.mount({});
@@ -1279,7 +1289,7 @@ function holdingStream(body: (held: WatchedStream) => void): void {
       throw new Error("the screen opened no stream");
     }
 
-    body({
+    waited = body({
       state,
       current: () => FakeStream.opened!,
       waits,
@@ -1292,13 +1302,76 @@ function holdingStream(body: (held: WatchedStream) => void): void {
       }
     });
   } finally {
-    app.unmount();
-    globalThis.setTimeout = realSetTimeout;
-    globalThis.clearTimeout = realClearTimeout;
-    globalThis.setInterval = realSetInterval;
-    globalThis.clearInterval = realClearInterval;
+    // A body that waits on the screen's own watchers lets go once it has finished.
+    if (waited === undefined) {
+      letGo();
+    }
   }
+
+  return (waited as Promise<void> | undefined)?.finally(letGo);
 }
+
+describe("what a screen keeping up with the bot is handed", () => {
+  const calls: { cause: RefreshCause; ids: (string | null | undefined)[] }[] = [];
+  const busy = ref(false);
+
+  function keepingUp(body: (held: WatchedStream) => Promise<void> | void): void | Promise<void> {
+    calls.length = 0;
+    busy.value = false;
+
+    return holdingStream(body, () =>
+      useLiveRefresh((cause, events) => calls.push({ cause, ids: events.map((event) => event.messageId) }), {
+        on: ["message", "message-changed"],
+        busy: () => busy.value
+      })
+    );
+  }
+
+  const say = (stream: FakeStream, type: "message" | "message-changed", ...ids: string[]) => {
+    for (const messageId of ids) {
+      stream.write("bot", botEvent({ type, messageId }));
+    }
+  };
+
+  test("every piece of news of one wait, in order, and none of it again", () =>
+    keepingUp(({ current, elapseWait }) => {
+      say(current(), "message-changed", "1", "2", "3", "4", "5");
+      say(current(), "message", "6");
+      elapseWait(500);
+      say(current(), "message", "7");
+      elapseWait(500);
+
+      expect(calls).toEqual([{ cause: "event", ids: ["1", "2", "3", "4", "5", "6"] }, { cause: "event", ids: ["7"] }]);
+    }));
+
+  test("a reopened stream stays the cause when news follows it", () =>
+    keepingUp(async ({ current, elapse, elapseWait }) => {
+      current().write("run", { run: "run-c" });
+      current().write("error", {});
+      elapse();
+      current().write("run", { run: "run-c" });
+      await nextTick();
+      say(current(), "message-changed", "8");
+      elapseWait(500);
+
+      expect(calls).toEqual([{ cause: "reopen", ids: ["8"] }]);
+    }));
+
+  test("news that arrived while the screen was busy, once it is free", () =>
+    keepingUp(async ({ current, elapseWait }) => {
+      busy.value = true;
+      await nextTick();
+      say(current(), "message-changed", "9", "10");
+      elapseWait(500);
+      expect(calls).toEqual([]);
+
+      busy.value = false;
+      await nextTick();
+      elapseWait(500);
+
+      expect(calls).toEqual([{ cause: "event", ids: ["9", "10"] }]);
+    }));
+});
 
 describe("a stream that drops", () => {
   test("says so and tries again after a second, then after five", () => {

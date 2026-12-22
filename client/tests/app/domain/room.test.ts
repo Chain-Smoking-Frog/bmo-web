@@ -14,7 +14,7 @@ import {
   choosingMotion,
   copyItemOf,
   deletedBody,
-  feedRead,
+  feedReads,
   keptRows,
   mergedMessages,
   NAME_COLOURS,
@@ -1204,29 +1204,33 @@ describe("what a row hands over when it is copied", () => {
 
 // A room screen used to read the newest hundred messages again every time the bot said one
 // message had landed. In a fast room that is a hundred rows a minute at the screen for the sake
-// of one, and worse than the clock it replaced. The news names the message, so the news is
-// answered by reading past what the room already holds — one row on the ordinary round.
-describe("what one piece of news is worth reading", () => {
+// of one, and worse than the clock it replaced. The news names the messages, so the news is
+// answered by reading those alone.
+describe("what the news of messages is worth reading", () => {
   const page = 100;
   // What the room is holding, oldest last — which is the order a page arrives in.
   const holding = (...ids: number[]) => ids.map((messageId) => ({ messageId: String(messageId) }));
+  const rows = (...messageIds: string[]) => ({ kind: "rows" as const, messageIds });
+  const after = (held: string) => ({ kind: "after" as const, after: held, limit: page });
 
-  test("everything past the newest row the room holds, which is that one message", () => {
-    expect(feedRead(holding(8999, 9000), "9001", page)).toEqual({ kind: "after", after: "9000", limit: page });
-  });
-
-  // A piece of news that never arrived is not a row that is lost: the next one reads past the
-  // newest row held and brings everything in between with it.
-  test("and everything else that landed while the news was on its way", () => {
-    expect(feedRead(holding(8999, 9000), "9004", page)).toEqual({ kind: "after", after: "9000", limit: page });
+  test("everything past the newest row the room holds, once, however much landed", () => {
+    expect(feedReads(holding(8999, 9000), ["9001"], page)).toEqual([after("9000")]);
+    expect(feedReads(holding(8999, 9000), ["9001", "9004", null], page)).toEqual([after("9000")]);
   });
 
   // An edit leaves the number where it was, so the number arriving is one the room already holds.
-  // That row is asked for by its own number rather than past the number before it — the number
-  // before it names no row as often as not.
-  test("one row by its own number where the news names a message the room already holds", () => {
-    expect(feedRead(holding(8700, 9000), "9000", page)).toEqual({ kind: "one", messageId: "9000" });
-    expect(feedRead(holding(8700, 9000), "8700", page)).toEqual({ kind: "one", messageId: "8700" });
+  test("the held rows named, each once and in the order they stand", () => {
+    expect(feedReads(holding(8700, 8800, 9000), ["9000", "8700", "9000"], page)).toEqual([rows("8700", "9000")]);
+  });
+
+  test("and new messages beside changed ones are read after them", () => {
+    expect(feedReads(holding(8700, 9000), ["9001", "9000", "9002"], page)).toEqual([rows("9000"), after("9000")]);
+  });
+
+  test("more rows than one read may name are read in further reads", () => {
+    const ids = Array.from({ length: 101 }, (_, at) => at + 1);
+
+    expect(feedReads(holding(...ids), ids.map(String), page)).toEqual([rows(...ids.slice(0, 100).map(String)), rows("101")]);
   });
 
   // The two numberings of one room. A word said from the console is numbered below zero and still
@@ -1234,26 +1238,15 @@ describe("what one piece of news is worth reading", () => {
   // number of the other by nothing at all: what tells a new message from an edited one is whether
   // the room is holding that number, and nothing else.
   test("a console number announced into a room of Telegram numbers is new, not an edit", () => {
-    expect(feedRead(holding(900012, 900013), "-9001", page)).toEqual({
-      kind: "after",
-      after: "900013",
-      limit: page,
-    });
+    expect(feedReads(holding(900012, 900013), ["-9001"], page)).toEqual([after("900013")]);
   });
 
   test("and the console row the room does hold is read as the edit it is", () => {
-    expect(feedRead(holding(900013, -9000), "-9000", page)).toEqual({
-      kind: "one",
-      messageId: "-9000",
-    });
+    expect(feedReads(holding(900013, -9000), ["-9000"], page)).toEqual([rows("-9000")]);
   });
 
   test("a Telegram number announced past a console row at the end is new too", () => {
-    expect(feedRead(holding(900013, -9000), "900014", page)).toEqual({
-      kind: "after",
-      after: "-9000",
-      limit: page,
-    });
+    expect(feedReads(holding(900013, -9000), ["900014"], page)).toEqual([after("-9000")]);
   });
 
   // A chat service may number its messages past 2^53, where neighbours read as one JavaScript number. The news names
@@ -1261,29 +1254,25 @@ describe("what one piece of news is worth reading", () => {
   test("a row numbered past what a number holds is read by its exact id", () => {
     const held = [{ messageId: "3973718726668978177" }, { messageId: "3973737757693106177" }];
 
-    expect(feedRead(held, "3973718726668978177", page)).toEqual({ kind: "one", messageId: "3973718726668978177" });
-    expect(feedRead(held, "3973718726668978178", page)).toEqual({ kind: "after", after: "3973737757693106177", limit: page });
+    expect(feedReads(held, ["3973718726668978177"], page)).toEqual([rows("3973718726668978177")]);
+    expect(feedReads(held, ["3973718726668978178"], page)).toEqual([after("3973737757693106177")]);
   });
 
   test("the page where the room holds nothing to read past", () => {
-    expect(feedRead(holding(), "9001", page)).toEqual({ kind: "page" });
-    expect(feedRead(holding(), null, page)).toEqual({ kind: "page" });
+    expect(feedReads(holding(), ["9001", null], page)).toEqual([{ kind: "page" }]);
   });
 
-  test("and the page where the news carried no number at all", () => {
-    expect(feedRead(holding(9000), null, page)).toEqual({ kind: "after", after: "9000", limit: page });
+  test("nothing where there is no news, and past the newest row where the news carried no number", () => {
+    expect(feedReads(holding(9000), [], page)).toEqual([]);
+    expect(feedReads(holding(9000), [null], page)).toEqual([after("9000")]);
   });
 
   // The one shape that cannot be appended: what came back is the oldest of the gap and the room
-  // wants its end.
+  // wants its end. Rows read by number are never turned into a page read.
   test("a gap wider than a page is read as a page instead", () => {
-    expect(needsPage(feedRead(holding(9000), "9400", page), true)).toBe(true);
-    expect(needsPage(feedRead(holding(9000), "9001", page), false)).toBe(false);
-  });
-
-  // The one-row read is never turned into a page read: there is nothing past one row to want.
-  test("a row read by its own number is never turned into a page read", () => {
-    expect(needsPage(feedRead(holding(9000), "9000", page), true)).toBe(false);
+    expect(needsPage(after("9000"), true)).toBe(true);
+    expect(needsPage(after("9000"), false)).toBe(false);
+    expect(needsPage(rows("9000"), true)).toBe(false);
     expect(needsPage({ kind: "page" }, true)).toBe(false);
   });
 });
@@ -1305,23 +1294,21 @@ describe("the rows standing at the feed's foot", () => {
 });
 
 const screen = await Bun.file(new URL("../../../apps/web/app/pages/rooms/[chatId].vue", import.meta.url)).text();
-// A message kept and an act kept on one are the same news to the room: one row read again.
-const wiring = screen.slice(screen.indexOf('on: ["message", "message-changed"]') - 700, screen.indexOf('on: ["message", "message-changed"]'));
+const subscription = screen.indexOf('on: ["message", "message-changed"]');
+// A message kept and an act kept on one are the same news to the room.
+const wiring = screen.slice(screen.lastIndexOf("useLiveRefresh(", subscription), subscription);
 
 // The reading itself lives in a composable the browser runs; what is held here is that the screen
-// still routes the bot's news to it. The three causes are not alike — news names one message, a
-// stream that came back missed whatever happened while it was down, and the clock only runs while
-// there is no stream at all — so only the first of them can read one row.
-describe("what the room screen does with each cause", () => {
-
+// still routes all of the bot's news to it.
+describe("what the room screen does with the news", () => {
   test("there is wiring to read at all, so nothing below passes on an empty string", () => {
     expect(wiring).toContain("useLiveRefresh");
   });
 
-  test("news reads one row and the other two read the page", () => {
-    expect(wiring).toContain('if (cause !== "event") {');
-    expect(wiring).toContain("void refreshFeed();");
-    expect(wiring).toContain("void catchUpFeed(event?.messageId ?? null);");
+  test("hands every piece of news on, and reads the page first where something may have gone unannounced", () => {
+    expect(wiring).toContain("void catchUpFeed(cause, events);");
+    expect(screen).toContain("await roomFeed.catchUp(events.map((event) => event.messageId ?? null));");
+    expect(screen).toContain("await roomFeed.refresh();");
   });
 });
 

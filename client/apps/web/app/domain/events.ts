@@ -844,7 +844,7 @@ export interface LiveRefreshOptions {
 // A screen that keeps up with the bot. What it shows is read again when the bot says the thing
 // it shows has moved, once more whenever the stream comes back from a drop, and, where one was
 // explicitly requested, on its own clock while the stream is down.
-export function useLiveRefresh(run: (cause: RefreshCause, event: BotEvent | null) => void, options: LiveRefreshOptions): void {
+export function useLiveRefresh(run: (cause: RefreshCause, events: readonly BotEvent[]) => void, options: LiveRefreshOptions): void {
   if (import.meta.server) {
     return;
   }
@@ -856,17 +856,23 @@ export function useLiveRefresh(run: (cause: RefreshCause, event: BotEvent | null
   // A read the screen was too busy for. It is not dropped — nothing else would ask for it — so
   // it is taken up the moment the hand lets go.
   let owed = false;
-  // Why the read is owed, and what arrived to owe it. A screen that can read one thing rather
-  // than everything needs both: the cause says whether the news was complete, and the news says
-  // what to read. Several things in one wait leave the last of them here, which is the right one
-  // to keep — a screen catching up on that one reaches everything before it on the way.
-  let why: RefreshCause = "clock";
-  let what: BotEvent | null = null;
+  // Why the next read is made, and every piece of news that arrived for it, in order. The wider cause stays: news
+  // following a reopen or a clock round does not narrow it, since what those missed was never announced.
+  let why: RefreshCause | null = null;
+  let news: BotEvent[] = [];
 
-  function schedule(cause: RefreshCause, event: BotEvent | null): void {
+  function collect(cause: RefreshCause, event: BotEvent | null): void {
+    if (why === null || cause !== "event") {
+      why = cause;
+    }
+
+    if (event !== null) {
+      news.push(event);
+    }
+  }
+
+  function schedule(): void {
     owed = false;
-    why = cause;
-    what = event;
 
     if (waiting !== null) {
       return;
@@ -881,7 +887,13 @@ export function useLiveRefresh(run: (cause: RefreshCause, event: BotEvent | null
         return;
       }
 
-      run(why, what);
+      const cause = why!;
+      const events = news;
+
+      owed = false;
+      why = null;
+      news = [];
+      run(cause, events);
     }, SETTLE_MS);
   }
 
@@ -895,12 +907,14 @@ export function useLiveRefresh(run: (cause: RefreshCause, event: BotEvent | null
     };
 
     if (shouldRefresh(question)) {
-      schedule(cause, event);
+      collect(cause, event);
+      schedule();
 
       return;
     }
 
     if (busy.value && shouldRefresh({ ...question, busy: false })) {
+      collect(cause, event);
       owed = true;
     }
   }
@@ -917,7 +931,7 @@ export function useLiveRefresh(run: (cause: RefreshCause, event: BotEvent | null
 
   watch(busy, (held) => {
     if (!held && owed) {
-      schedule(why, what);
+      schedule();
     }
   });
 
