@@ -76,9 +76,16 @@ fn line_in(namespace: &str, line: &DesignedRelation) -> Result<Line, Refusal> {
 
   if matches!(asked.subject, Subject::User(_) | Subject::Unit(_) | Subject::Link(_)) {
     return Err(Refusal::bad(format!(
-      "`{}` is no subject a declaration takes: one is `service:<namespace>`, `public:anyone`, `user:*`, \
+      "`{}` is no subject a declaration takes: one is `service:<namespace>`, `service:*`, `public:anyone`, `user:*`, \
        `system:root` or an object",
       line.subject
+    )));
+  }
+
+  if asked.subject == Subject::AnyService && !matches!(asked.relation, "viewer" | "editor") {
+    return Err(Refusal::bad(format!(
+      "`service:*` takes viewer and editor alone, not {}",
+      asked.relation
     )));
   }
 
@@ -230,6 +237,7 @@ fn subject_text(subject: &Subject) -> String {
     Subject::Unit(unit) => format!("unit:{unit}"),
     Subject::System => "system:root".to_owned(),
     Subject::Service(namespace) => format!("service:{namespace}"),
+    Subject::AnyService => "service:*".to_owned(),
     Subject::Public => "public:anyone".to_owned(),
     Subject::SignedIn => "user:*".to_owned(),
     Subject::Link(hash) => format!("link:{hash}"),

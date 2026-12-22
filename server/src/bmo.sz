@@ -33,12 +33,13 @@ definition bmo_org_memory {
 }
 
 // The holders an object takes beside people and units (docs/accounts.md, 「Relations」): `service:<ns>`, a unit that
-// calls the service under its own key; `public:anyone`, which holds a relation for every subject; `user:*`, which
+// calls the service under its own key; `service:*`, every such unit; `public:anyone`, which holds a relation for every subject; `user:*`, which
 // holds it for every person, and is no sumida wildcard, since that would also hold for units and services; and
 // `link:<sha256>`, a bearer capability whose hash the unit that made it keeps.
 definition bmo_service { }
 definition bmo_public { }
 definition bmo_signed_in { }
+definition bmo_any_service { }
 definition bmo_link { }
 
 // One object another unit keeps, by its full name `<service>/<kind>:<id>` (docs/accounts.md, 「Relations」): who
@@ -55,8 +56,8 @@ definition bmo_link { }
 // service acts for the people of an object kind: `service:<ns>` on `<ns>/user:*`.
 definition bmo_object {
   relation owner:   user | organization#member | system
-  relation editor:  user | organization#member | bmo_service | bmo_object | bmo_link | bmo_signed_in
-  relation viewer:  user | organization#member | bmo_service | bmo_object | bmo_link | bmo_signed_in | bmo_public
+  relation editor:  user | organization#member | bmo_service | bmo_any_service | bmo_object | bmo_link | bmo_signed_in
+  relation viewer:  user | organization#member | bmo_service | bmo_any_service | bmo_object | bmo_link | bmo_signed_in | bmo_public
   relation member:  user | organization#member | bmo_service | bmo_object | bmo_link | bmo_signed_in
   relation admin:   user | organization#member
   relation act_for: bmo_service | bmo_object

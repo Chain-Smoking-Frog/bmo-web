@@ -6,6 +6,7 @@ mod support;
 
 mod admission;
 mod agents;
+mod attach;
 mod baseline;
 mod callers;
 mod chain;

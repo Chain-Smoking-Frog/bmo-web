@@ -1,5 +1,7 @@
 //! Every body and member the account service's routes carry (`docs/boundary.md`, 「What the server serves」).
 
+use std::collections::BTreeMap;
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -85,6 +87,102 @@ pub struct DesignedService {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct DesignedList {
   pub services: Vec<DesignedService>,
+}
+
+/// One kind a service lets others link to.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct AttachedKind {
+  pub kind: String,
+  /// The kind's name by language.
+  pub name: BTreeMap<String, String>,
+  pub icon: String,
+  /// Whether it asks for a tab of its own.
+  #[serde(default)]
+  pub tab: bool,
+}
+
+/// What a service states it offers, whole.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct AttachmentWrite {
+  /// Where the service answers.
+  pub address: String,
+  /// The service's name by language.
+  pub name: BTreeMap<String, String>,
+  pub icon: String,
+  #[serde(default)]
+  pub links: Vec<AttachedKind>,
+}
+
+/// One attached service, under the namespace of its key.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Attachment {
+  pub service: String,
+  pub address: String,
+  pub name: BTreeMap<String, String>,
+  pub icon: String,
+  pub links: Vec<AttachedKind>,
+}
+
+/// Every attached service, in name order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct AttachmentList {
+  pub attachments: Vec<Attachment>,
+}
+
+/// What a person may do with what an owner holds, each level including the ones before it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum OwnerAccess {
+  Read,
+  Edit,
+  Manage,
+  Owner,
+}
+
+/// One person of an owner record.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct OwnerPerson {
+  pub account: i32,
+  pub access: OwnerAccess,
+}
+
+/// An owner record as its unit states it, whole.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct OwnerWrite {
+  pub name: String,
+  /// The owner's chat room id.
+  pub room: Option<String>,
+  pub archived: bool,
+  pub people: Vec<OwnerPerson>,
+}
+
+/// One owner record as a follower reads it, without its people.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct OwnerRecord {
+  pub owner: String,
+  pub name: String,
+  pub room: Option<String>,
+  pub archived: bool,
+  pub deleted: bool,
+  pub revision: i64,
+}
+
+/// One owner record beside the access of the account asked about.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct OwnerRead {
+  pub owner: String,
+  pub name: String,
+  pub room: Option<String>,
+  pub archived: bool,
+  pub deleted: bool,
+  pub access: Option<OwnerAccess>,
+  pub revision: i64,
+}
+
+/// The records changed after a revision, in revision order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct OwnerList {
+  pub owners: Vec<OwnerRecord>,
 }
 
 /// Whether a relation holds.

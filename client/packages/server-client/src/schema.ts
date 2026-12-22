@@ -38,6 +38,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every attached service, in name order. */
+        get: operations["attachments"];
+        /** States the attachment of the service a Caller-Key names whole, replacing what it stated before. The address is an absolute http or https one with no user information, query or fragment, http only on this machine or a private network. */
+        put: operations["putAttachment"];
+        post?: never;
+        /** Withdraws the attachment of the service a Caller-Key names. */
+        delete: operations["withdrawAttachment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attachments/{namespace}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraws a service's attachment on the server's token, for its removal; a call under a key withdraws its own only. */
+        delete: operations["removeAttachment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/callers/check": {
         parameters: {
             query?: never;
@@ -863,6 +899,42 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The owner records changed after a revision, in revision order, at most 200; with none the answer is held until one is stated or a minute passes. */
+        get: operations["ownersAfter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/owners/{owner}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One owner record with what the account may do with it. */
+        get: operations["owner"];
+        /** States an owner record of the caller's namespace whole; the same content again raises no revision, and a deleted label is refused. */
+        put: operations["putOwner"];
+        post?: never;
+        /** Marks an owner record of the caller's namespace deleted. */
+        delete: operations["removeOwner"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2719,6 +2791,46 @@ export interface components {
             until: number;
             user: string;
         };
+        /** @description One kind a service lets others link to. */
+        AttachedKind: {
+            icon: string;
+            kind: string;
+            /** @description The kind's name by language. */
+            name: {
+                [key: string]: string;
+            };
+            /**
+             * @description Whether it asks for a tab of its own.
+             * @default false
+             */
+            tab: boolean;
+        };
+        /** @description One attached service, under the namespace of its key. */
+        Attachment: {
+            address: string;
+            icon: string;
+            links: components["schemas"]["AttachedKind"][];
+            name: {
+                [key: string]: string;
+            };
+            service: string;
+        };
+        /** @description Every attached service, in name order. */
+        AttachmentList: {
+            attachments: components["schemas"]["Attachment"][];
+        };
+        /** @description What a service states it offers, whole. */
+        AttachmentWrite: {
+            /** @description Where the service answers. */
+            address: string;
+            icon: string;
+            /** @default [] */
+            links: components["schemas"]["AttachedKind"][];
+            /** @description The service's name by language. */
+            name: {
+                [key: string]: string;
+            };
+        };
         /**
          * @description Which service a key names and whether it holds the relation asked: `caller` is the namespace, null for a key the
          *     service does not know.
@@ -3612,6 +3724,50 @@ export interface components {
             /** @default [] */
             callNames: string[];
             name?: string | null;
+        };
+        /**
+         * @description What a person may do with what an owner holds, each level including the ones before it.
+         * @enum {string}
+         */
+        OwnerAccess: "read" | "edit" | "manage" | "owner";
+        /** @description The records changed after a revision, in revision order. */
+        OwnerList: {
+            owners: components["schemas"]["OwnerRecord"][];
+        };
+        /** @description One person of an owner record. */
+        OwnerPerson: {
+            access: components["schemas"]["OwnerAccess"];
+            /** Format: int32 */
+            account: number;
+        };
+        /** @description One owner record beside the access of the account asked about. */
+        OwnerRead: {
+            access: components["schemas"]["OwnerAccess"] | null;
+            archived: boolean;
+            deleted: boolean;
+            name: string;
+            owner: string;
+            /** Format: int64 */
+            revision: number;
+            room: string | null;
+        };
+        /** @description One owner record as a follower reads it, without its people. */
+        OwnerRecord: {
+            archived: boolean;
+            deleted: boolean;
+            name: string;
+            owner: string;
+            /** Format: int64 */
+            revision: number;
+            room: string | null;
+        };
+        /** @description An owner record as its unit states it, whole. */
+        OwnerWrite: {
+            archived: boolean;
+            name: string;
+            people: components["schemas"]["OwnerPerson"][];
+            /** @description The owner's chat room id. */
+            room: string | null;
         };
         /** @description A desktop pairing approved: the machine it was bound to. */
         PairingApproved: {
@@ -5024,6 +5180,122 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: bad-request, conflict, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    attachments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentList"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    putAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachmentWrite"];
+            };
+        };
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    withdrawAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    removeAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                namespace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -7081,6 +7353,132 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: forbidden, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    ownersAfter: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerList"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    owner: {
+        parameters: {
+            query: {
+                account: number;
+            };
+            header?: never;
+            path: {
+                owner: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerRead"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    putOwner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerWrite"];
+            };
+        };
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, owner-deleted, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    removeOwner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

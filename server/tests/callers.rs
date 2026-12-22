@@ -16,15 +16,15 @@ use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-const TOKEN: &str = "the server's token";
-const KEY_A: &str = "key of svc-a";
-const KEY_B: &str = "key of svc-b";
+pub(crate) const TOKEN: &str = "the server's token";
+pub(crate) const KEY_A: &str = "key of svc-a";
+pub(crate) const KEY_B: &str = "key of svc-b";
 
-fn kept(folder: &Path, namespace: &str, key: &str) {
+pub(crate) fn kept(folder: &Path, namespace: &str, key: &str) {
   std::fs::write(folder.join(format!("{namespace}.token")), format!("{key}\n")).unwrap();
 }
 
-async fn standing(scratch: &Scratch, folder: &Path) -> Router {
+pub(crate) async fn standing(scratch: &Scratch, folder: &Path) -> Router {
   ready();
   scratch.console_account("boss", &console_hash("the password")).await;
   run_move(scratch.db(), MoveAsk::default()).await.unwrap();
@@ -57,7 +57,7 @@ async fn person(scratch: &Scratch, name: &str) -> i32 {
   user
 }
 
-async fn call(
+pub(crate) async fn call(
   app: &Router,
   method: Method,
   path: &str,
@@ -83,15 +83,15 @@ async fn call(
   (status, said)
 }
 
-fn line(subject: &str, relation: &str, object: &str) -> Value {
+pub(crate) fn line(subject: &str, relation: &str, object: &str) -> Value {
   json!({ "subject": subject, "relation": relation, "object": object, "why": "the design needs it" })
 }
 
-async fn declared(app: &Router, key: &str, lines: Vec<Value>) -> (StatusCode, Value) {
+pub(crate) async fn declared(app: &Router, key: &str, lines: Vec<Value>) -> (StatusCode, Value) {
   call(app, Method::PUT, "/relations/designed", Some(key), json!({ "relations": lines })).await
 }
 
-async fn holds(app: &Router, subject: &str, relation: &str, object: &str) -> bool {
+pub(crate) async fn holds(app: &Router, subject: &str, relation: &str, object: &str) -> bool {
   let (status, said) = call(
     app,
     Method::POST,
@@ -105,7 +105,7 @@ async fn holds(app: &Router, subject: &str, relation: &str, object: &str) -> boo
   said["allowed"].as_bool().unwrap()
 }
 
-async fn asked_as(
+pub(crate) async fn asked_as(
   app: &Router,
   key: &str,
   relation: &str,
@@ -465,6 +465,43 @@ async fn a_tuple_two_declarations_hold_stays_and_one_given_at_run_time_is_never_
     "/relations",
     None,
     json!({ "subject": "service:svc-b", "relation": "viewer", "object": kind }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn service_star_opens_to_every_registered_service_and_to_no_one_else() {
+  let scratch = Scratch::new().await;
+  let folder = tempfile::tempdir().unwrap();
+  kept(folder.path(), "svc-a", KEY_A);
+  kept(folder.path(), "svc-b", KEY_B);
+  let app = standing(&scratch, folder.path()).await;
+  let person = format!("user:{}", person(&scratch, "reader").await);
+
+  let (status, said) =
+    declared(&app, KEY_A, vec![line("service:*", "viewer", "svc-a/link-read:root")]).await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  assert_eq!(
+    asked_as(&app, KEY_B, "viewer", "svc-a/link-read:root", None).await,
+    json!({ "caller": "svc-b", "holds": true })
+  );
+  assert_eq!(
+    asked_as(&app, "unknown", "viewer", "svc-a/link-read:root", None).await,
+    json!({ "caller": null, "holds": false })
+  );
+  assert!(!holds(&app, &person, "viewer", "svc-a/link-read:root").await);
+
+  for relation in ["act_for", "member", "owner"] {
+    let (status, _) = declared(&app, KEY_A, vec![line("service:*", relation, "svc-a/user:*")]).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{relation}");
+  }
+  let (status, _) = call(
+    &app,
+    Method::PUT,
+    "/relations",
+    Some(KEY_A),
+    json!({ "subject": "service:*", "relation": "viewer", "object": "svc-a/doc:1" }),
   )
   .await;
   assert_eq!(status, StatusCode::BAD_REQUEST);

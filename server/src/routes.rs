@@ -103,6 +103,7 @@ pub async fn stand(
     mail: Arc::new(crate::security::mail::NoMail),
     tickets: Arc::default(),
     identities: Arc::new(crate::callers::Identities::in_folder(identities)),
+    owners: Arc::default(),
   })
 }
 
@@ -264,6 +265,8 @@ fn own() -> Router<Service> {
     .merge(crate::relations::routes())
     .merge(crate::callers::routes())
     .merge(crate::designed::routes())
+    .merge(crate::attachments::routes())
+    .merge(crate::owners::routes())
     .merge(crate::entry::routes())
     .merge(crate::invites::routes())
     .merge(crate::machines::routes())

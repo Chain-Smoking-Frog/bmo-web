@@ -1542,6 +1542,110 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
+    "GET",
+    "/attachments",
+    "attachments",
+    "Attachments",
+    "Every attached service, in name order.",
+    params: vec![],
+    body: None,
+    answers: vec![(200, json_answer::<AttachmentList>(&mut generator))],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "PUT",
+    "/attachments",
+    "putAttachment",
+    "Attachments",
+    "States the attachment of the service a Caller-Key names whole, replacing what it stated before. The address is an absolute http or https one with no user information, query or fragment, http only on this machine or a private network.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<AttachmentWrite>())),
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "DELETE",
+    "/attachments",
+    "withdrawAttachment",
+    "Attachments",
+    "Withdraws the attachment of the service a Caller-Key names.",
+    params: vec![],
+    body: None,
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "DELETE",
+    "/attachments/{namespace}",
+    "removeAttachment",
+    "Attachments",
+    "Withdraws a service's attachment on the server's token, for its removal; a call under a key withdraws its own only.",
+    params: vec![string_path("namespace")],
+    body: None,
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "GET",
+    "/owners",
+    "ownersAfter",
+    "Attachments",
+    "The owner records changed after a revision, in revision order, at most 200; with none the answer is held until one is stated or a minute passes.",
+    params: vec![parameter("after", "integer", false)],
+    body: None,
+    answers: vec![(200, json_answer::<OwnerList>(&mut generator))],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "GET",
+    "/owners/{owner}",
+    "owner",
+    "Attachments",
+    "One owner record with what the account may do with it.",
+    params: vec![string_path("owner"), parameter("account", "integer", true)],
+    body: None,
+    answers: vec![(200, json_answer::<OwnerRead>(&mut generator))],
+    codes: vec!["bad-request", "unauthorized", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "PUT",
+    "/owners/{owner}",
+    "putOwner",
+    "Attachments",
+    "States an owner record of the caller's namespace whole; the same content again raises no revision, and a deleted label is refused.",
+    params: vec![string_path("owner")],
+    body: Some(json!(generator.subschema_for::<OwnerWrite>())),
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "owner-deleted", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "DELETE",
+    "/owners/{owner}",
+    "removeOwner",
+    "Attachments",
+    "Marks an owner record of the caller's namespace deleted.",
+    params: vec![string_path("owner")],
+    body: None,
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
     "POST",
     "/checks/org-memory",
     "checkOrgMemory",

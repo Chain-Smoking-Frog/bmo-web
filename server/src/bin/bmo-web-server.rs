@@ -251,6 +251,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
   // The membership domain's expiry, renewal and notices, run hourly on this service's own state and its
   // own advisory lock, as sumida's membership guide asks (docs/accounts.md, 「Supply」).
   let scheduler = tokio::spawn(membership(service.clone()));
+  let owners = service.owners.clone();
   let app = in_force(service, token.clone()).await.map_err(|why| why.to_string())?;
   let address = settings.server.address();
 
@@ -267,7 +268,10 @@ async fn serve(settings: Settings) -> Result<(), String> {
 
   // Both roads answer this router: the address configured, and the machine's socket beside its port.
   bmo_app_transport::serving(listener, app)
-    .with_graceful_shutdown(stopped())
+    .with_graceful_shutdown(async move {
+      stopped().await;
+      owners.close();
+    })
     .await
     .map_err(|why| why.to_string())?;
   scheduler.abort();

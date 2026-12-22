@@ -340,6 +340,46 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["relations", "designed"])).await
   }
 
+  /// `PUT /attachments`, as the unit its `with_caller_key` names.
+  pub async fn put_attachment(&self, ask: &AttachmentWrite) -> Answer<()> {
+    Self::nothing(self.send(Method::PUT, &["attachments"], ask)).await
+  }
+
+  /// `DELETE /attachments`, the calling unit's own.
+  pub async fn withdraw_attachment(&self) -> Answer<()> {
+    Self::nothing(self.request(Method::DELETE, &["attachments"])).await
+  }
+
+  /// `DELETE /attachments/{namespace}`.
+  pub async fn remove_attachment(&self, namespace: &str) -> Answer<()> {
+    Self::nothing(self.request(Method::DELETE, &["attachments", namespace])).await
+  }
+
+  /// `GET /attachments`.
+  pub async fn attachments(&self) -> Answer<AttachmentList> {
+    Self::answered(self.request(Method::GET, &["attachments"])).await
+  }
+
+  /// `PUT /owners/{owner}`, as the unit its `with_caller_key` names.
+  pub async fn put_owner(&self, owner: &str, ask: &OwnerWrite) -> Answer<()> {
+    Self::nothing(self.send(Method::PUT, &["owners", owner], ask)).await
+  }
+
+  /// `DELETE /owners/{owner}`.
+  pub async fn remove_owner(&self, owner: &str) -> Answer<()> {
+    Self::nothing(self.request(Method::DELETE, &["owners", owner])).await
+  }
+
+  /// `GET /owners/{owner}?account=`.
+  pub async fn owner(&self, owner: &str, account: i32) -> Answer<OwnerRead> {
+    Self::answered(self.request(Method::GET, &["owners", owner]).query(&[("account", account)])).await
+  }
+
+  /// `GET /owners?after=`, held by the service while there is nothing new.
+  pub async fn owners_after(&self, after: i64) -> Answer<OwnerList> {
+    Self::answered(self.request(Method::GET, &["owners"]).query(&[("after", after)])).await
+  }
+
   /// `POST /checks/org-memory`.
   pub async fn check_org_memory(&self, ask: &UnitCheckAsk) -> Answer<CheckAnswer> {
     Self::answered(self.send(Method::POST, &["checks", "org-memory"], ask)).await

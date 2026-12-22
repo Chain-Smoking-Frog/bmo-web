@@ -416,6 +416,118 @@
         ],
         "type": "object"
       },
+      "AttachedKind": {
+        "description": "One kind a service lets others link to.",
+        "properties": {
+          "icon": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The kind's name by language.",
+            "type": "object"
+          },
+          "tab": {
+            "default": false,
+            "description": "Whether it asks for a tab of its own.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "icon",
+          "tab"
+        ],
+        "type": "object"
+      },
+      "Attachment": {
+        "description": "One attached service, under the namespace of its key.",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/AttachedKind"
+            },
+            "type": "array"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "address",
+          "name",
+          "icon",
+          "links"
+        ],
+        "type": "object"
+      },
+      "AttachmentList": {
+        "description": "Every attached service, in name order.",
+        "properties": {
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "attachments"
+        ],
+        "type": "object"
+      },
+      "AttachmentWrite": {
+        "description": "What a service states it offers, whole.",
+        "properties": {
+          "address": {
+            "description": "Where the service answers.",
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "links": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AttachedKind"
+            },
+            "type": "array"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The service's name by language.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "address",
+          "name",
+          "icon",
+          "links"
+        ],
+        "type": "object"
+      },
       "CallerAnswer": {
         "description": "Which service a key names and whether it holds the relation asked: `caller` is the namespace, null for a key the\nservice does not know.",
         "properties": {
@@ -3221,6 +3333,162 @@
         },
         "required": [
           "callNames"
+        ],
+        "type": "object"
+      },
+      "OwnerAccess": {
+        "description": "What a person may do with what an owner holds, each level including the ones before it.",
+        "enum": [
+          "read",
+          "edit",
+          "manage",
+          "owner"
+        ],
+        "type": "string"
+      },
+      "OwnerList": {
+        "description": "The records changed after a revision, in revision order.",
+        "properties": {
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/OwnerRecord"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "owners"
+        ],
+        "type": "object"
+      },
+      "OwnerPerson": {
+        "description": "One person of an owner record.",
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/OwnerAccess"
+          },
+          "account": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "account",
+          "access"
+        ],
+        "type": "object"
+      },
+      "OwnerRead": {
+        "description": "One owner record beside the access of the account asked about.",
+        "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnerAccess"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "owner",
+          "name",
+          "room",
+          "archived",
+          "deleted",
+          "access",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "OwnerRecord": {
+        "description": "One owner record as a follower reads it, without its people.",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "owner",
+          "name",
+          "room",
+          "archived",
+          "deleted",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "OwnerWrite": {
+        "description": "An owner record as its unit states it, whole.",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/OwnerPerson"
+            },
+            "type": "array"
+          },
+          "room": {
+            "description": "The owner's chat room id.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "room",
+          "archived",
+          "people"
         ],
         "type": "object"
       },
@@ -7241,6 +7509,177 @@
         ]
       }
     },
+    "/attachments": {
+      "delete": {
+        "operationId": "withdrawAttachment",
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Withdraws the attachment of the service a Caller-Key names.",
+        "tags": [
+          "Attachments"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "get": {
+        "operationId": "attachments",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentList"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Every attached service, in name order.",
+        "tags": [
+          "Attachments"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "put": {
+        "operationId": "putAttachment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "States the attachment of the service a Caller-Key names whole, replacing what it stated before. The address is an absolute http or https one with no user information, query or fragment, http only on this machine or a private network.",
+        "tags": [
+          "Attachments"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/attachments/{namespace}": {
+      "delete": {
+        "operationId": "removeAttachment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Withdraws a service's attachment on the server's token, for its removal; a call under a key withdraws its own only.",
+        "tags": [
+          "Attachments"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
     "/callers/check": {
       "post": {
         "operationId": "checkCaller",
@@ -10946,6 +11385,223 @@
         "x-codes": [
           "forbidden",
           "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/owners": {
+      "get": {
+        "operationId": "ownersAfter",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerList"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The owner records changed after a revision, in revision order, at most 200; with none the answer is held until one is stated or a minute passes.",
+        "tags": [
+          "Attachments"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/owners/{owner}": {
+      "delete": {
+        "operationId": "removeOwner",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Marks an owner record of the caller's namespace deleted.",
+        "tags": [
+          "Attachments"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "get": {
+        "operationId": "owner",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerRead"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One owner record with what the account may do with it.",
+        "tags": [
+          "Attachments"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "put": {
+        "operationId": "putOwner",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, owner-deleted, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "States an owner record of the caller's namespace whole; the same content again raises no revision, and a deleted label is refused.",
+        "tags": [
+          "Attachments"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "owner-deleted",
           "not-in-force",
           "database",
           "failed"

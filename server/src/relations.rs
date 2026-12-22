@@ -57,6 +57,7 @@ pub(crate) const KIND_WIDE_RELATIONS: &[&str] = &["viewer", "editor", "member", 
 const PUBLIC_KEY: &str = "bmo_public:anyone";
 const SIGNED_IN_KEY: &str = "bmo_signed_in:any";
 const SERVICE_TYPE: &str = "bmo_service";
+const ANY_SERVICE_KEY: &str = "bmo_any_service:any";
 const LINK_TYPE: &str = "bmo_link";
 /// The longest object name taken.
 const LONGEST: usize = 512;
@@ -83,6 +84,8 @@ pub(crate) enum Subject {
   System,
   /// A unit that calls under its own key, `service:<namespace>`.
   Service(String),
+  /// Every unit that calls under its own key, `service:*`.
+  AnyService,
   /// Everyone, `public:anyone`.
   Public,
   /// Every person, `user:*`: a unit, a service and the system are no person.
@@ -110,7 +113,7 @@ pub(crate) struct Asked {
 pub(crate) fn subject_in(text: &str) -> Result<Subject, Refusal> {
   let bad = || {
     Refusal::bad(format!(
-      "`{text}` is no subject; one is `user:<id>`, `unit:<id>`, `system:root`, `service:<namespace>`, \
+      "`{text}` is no subject; one is `user:<id>`, `unit:<id>`, `system:root`, `service:<namespace>`, `service:*`, \
        `link:<sha256>`, `user:*`, `public:anyone` or an object `<service>/<kind>:<id>`"
     ))
   };
@@ -120,6 +123,7 @@ pub(crate) fn subject_in(text: &str) -> Result<Subject, Refusal> {
     ("system", "root") => return Ok(Subject::System),
     ("public", "anyone") => return Ok(Subject::Public),
     ("user", "*") => return Ok(Subject::SignedIn),
+    ("service", "*") => return Ok(Subject::AnyService),
     ("service", id) if named(id) => return Ok(Subject::Service(id.to_owned())),
     ("link", id) if is_hash(id) => return Ok(Subject::Link(id.to_owned())),
     _ => {}
@@ -247,7 +251,7 @@ async fn holders<C: ConnectionTrait>(
   let mut services = std::collections::BTreeSet::new();
   let mut objects = std::collections::BTreeSet::new();
   let mut links = std::collections::BTreeSet::new();
-  let (mut signed_in, mut public, mut system) = (false, false, false);
+  let (mut every_service, mut signed_in, mut public, mut system) = (false, false, false, false);
 
   match object {
     Object::Platform => {
@@ -303,6 +307,7 @@ async fn holders<C: ConnectionTrait>(
           (LINK_TYPE, "") => {
             links.insert(id);
           }
+          ("bmo_any_service", "") => every_service = true,
           ("bmo_signed_in", "") => signed_in = true,
           ("bmo_public", "") => public = true,
           ("system", "") => system = id == "root",
@@ -321,6 +326,7 @@ async fn holders<C: ConnectionTrait>(
     .map(|id| format!("user:{id}"))
     .chain(units.into_iter().map(|id| format!("unit:{id}")))
     .chain(services.into_iter().map(|id| format!("service:{id}")))
+    .chain(every_service.then(|| "service:*".to_owned()))
     .chain(objects)
     .chain(links.into_iter().map(|hash| format!("link:{hash}")))
     .collect();
@@ -421,7 +427,10 @@ async fn subject_keys<C: ConnectionTrait>(db: &C, subject: &Subject) -> Result<V
 
       keys
     }
-    Subject::Service(namespace) => vec![format!("{SERVICE_TYPE}:{namespace}")],
+    Subject::Service(namespace) => {
+      vec![format!("{SERVICE_TYPE}:{namespace}"), ANY_SERVICE_KEY.to_owned()]
+    }
+    Subject::AnyService => vec![ANY_SERVICE_KEY.to_owned()],
     Subject::Public => Vec::new(),
     Subject::SignedIn => vec![SIGNED_IN_KEY.to_owned()],
     Subject::Link(hash) => vec![format!("{LINK_TYPE}:{hash}")],
@@ -702,6 +711,7 @@ pub(crate) fn key_of(subject: &Subject) -> SubjectKey {
       relation: String::new(),
     },
     Subject::Service(namespace) => SubjectKey::userset(SERVICE_TYPE, namespace, ""),
+    Subject::AnyService => SubjectKey::userset("bmo_any_service", "any", ""),
     Subject::Public => SubjectKey::userset("bmo_public", "anyone", ""),
     Subject::SignedIn => SubjectKey::userset("bmo_signed_in", "any", ""),
     Subject::Link(hash) => SubjectKey::userset(LINK_TYPE, hash, ""),
@@ -724,13 +734,15 @@ pub(crate) fn kind_wide_object(object: &str) -> bool {
   object.ends_with(":*")
 }
 
-/// What a call may write at run time: no object standing for a whole kind, and no `user:*` or `public:anyone`,
-/// which a service's declaration alone gives.
+/// What a call may write at run time: no object standing for a whole kind, and no `user:*`, `service:*` or
+/// `public:anyone`, which a service's declaration alone gives.
 fn written_at_run_time(asked: &Asked, object: &str) -> Result<(), Refusal> {
-  if kind_wide_object(object) || matches!(asked.subject, Subject::SignedIn | Subject::Public) {
+  if kind_wide_object(object)
+    || matches!(asked.subject, Subject::SignedIn | Subject::Public | Subject::AnyService)
+  {
     return Err(Refusal::bad(
-      "an object standing for every object of a kind, `user:*` and `public:anyone` are given by a service's \
-       declaration (`PUT /relations/designed`), never by a write",
+      "an object standing for every object of a kind, `user:*`, `service:*` and `public:anyone` are given by a \
+       service's declaration (`PUT /relations/designed`), never by a write",
     ));
   }
 

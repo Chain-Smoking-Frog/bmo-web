@@ -156,10 +156,12 @@ route's request and answer; this section states what each does.
   `system:root`, the platform's own subject, which holds `owner` alone on an object the platform keeps for no person
   or unit (a system-owned node, for example). It may also be `service:<namespace>`, a unit that calls under its own
   key; an object by its own name `<service>/<kind>:<id>`, or every object of a kind by `<service>/<kind>:*`;
+  `service:*`, every unit that calls under its own key;
   `link:<hash>`, a bearer link whose SHA-256 in 64 lowercase hex digits the unit that made it keeps, the service
   looking at the shape alone; `user:*`, every person; and `public:anyone`, everyone. `user:*` is no sumida
   wildcard, since that would also hold for units and services: a person is checked as `bmo_signed_in:any` besides
-  their own subjects, and every subject, of any kind, as `bmo_public:anyone`.
+  their own subjects, and every subject, of any kind, as `bmo_public:anyone`. `service:*` takes `viewer` and
+  `editor` alone, and a service is checked as `bmo_any_service:any` besides its own name.
   The object is `<service>/<kind>:<id>`, the service and kind lowercase letters, digits, `-` and `_` (for example
   `agency/supervisor:<name>`, `agency/agent:<name>`, `agency/claude-login:<name>`, `agency/key:<id>`,
   `agency/model:<name>`, `agency/repository:<name>`, `agency/node:<name>`, and `<service>/stream:events`, the event
@@ -189,12 +191,12 @@ route's request and answer; this section states what each does.
   the order asked; a subject that does not stand holds nothing. **`PUT /relations`** writes one, again changing
   nothing, and **`DELETE /relations`** removes one, a relation that does not stand changing nothing. A write names
   a user or unit that stands; `system:root` always stands and takes `owner` alone.
-- **A call writes only what a service's own people give.** An object standing for a kind, `user:*` and
+- **A call writes only what a service's own people give.** An object standing for a kind, `user:*`, `service:*` and
   `public:anyone` are refused 400 on both writes: only a service's declaration (below) gives them. Where the call
   names a key, it writes on the objects named `<namespace>/…` of that key's service alone and is refused 403 on
   any other; a call with no key is taken as before.
 - **`POST /relations/subjects`** lists exactly who `POST /relations/check` answers yes for, as each is written: users,
-  then units, services, objects, links, `user:*`, `public:anyone`, and `system:root` where it owns the object, a unit
+  then units, services, `service:*`, objects, links, `user:*`, `public:anyone`, and `system:root` where it owns the object, a unit
   standing for its people and the people of the units below it, `user:*` and `public:anyone` for everyone they hold
   for, owning and administering counted as editing
   and viewing and editing as viewing, and for `admin`, `editor` and `viewer` the platform administrators and the
@@ -213,7 +215,7 @@ route's request and answer; this section states what each does.
 - **`PUT /relations/designed` is a service's declaration** of the relations its own design needs and why, as
   `{relations: [{subject, relation, object, why}]}`; the whole list replaces what the service declared before.
   It is made under the service's key and refused 401 without one. Each line's object is its own service's, in
-  `<namespace>/`, and its subject is `service:<namespace>`, `public:anyone`, `user:*`, `system:root` or an object,
+  `<namespace>/`, and its subject is `service:<namespace>`, `service:*`, `public:anyone`, `user:*`, `system:root` or an object,
   never a person or a unit by number or a link; any other is 400, and so is a line with no why or one the rules
   do not take. A new line is written as a tuple given by `designed` where none stands; a line the list leaves out is
   taken away where its tuple was given by `designed` and no other service declares it, so a tuple a call wrote at
@@ -230,6 +232,16 @@ route's request and answer; this section states what each does.
   `viewer` on `web/reset:<id>` or `web/verify:<id>`, the id its row's number. The tuple ends when the link does, and is
   taken away when the link is used, renewed, replaced or dropped. Whether the link opens is judged by the row it is kept
   as; the service writes the tuples of the links that stand as it starts.
+
+### What attaches
+
+The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what it states and judges who states it.
+
+- **An attachment is filed under the namespace of the key** that states it (`PUT /attachments`), and a key changes
+  no other's. `DELETE /attachments/{namespace}` on the server's token is a removal's.
+- **An owner record is stated under its label's namespace** (`PUT` and `DELETE /owners/{owner}`). Its revision is
+  taken under a lock held to the commit, so a follower of `GET /owners?after=` passes no revision still to appear;
+  an ask with nothing new is held a minute, and a stop of the service answers every one held.
 
 ### A room's callers
 
@@ -2162,6 +2174,8 @@ Beside sumida's own, the schema holds:
 | `remembered_devices` | each browser remembered for the second factor: the token hashed, the user and when it stands until |
 | `account_devices` | each session the sign-in made: its id hashed, the user, the address, the user agent, when it was made, last seen and ended |
 | `designed_relations` | each relation a service declared and why, kept so a later declaration takes away what it no longer holds and no more (「Relations」) |
+| `attachments` | each attached service's address and what it offers, under its namespace (「What attaches」) |
+| `owner_records` | each owner record as it stands, its people among it, and the revision of its last change; a deleted one stays, marked (「What attaches」) |
 | `lent_pictures` | each company's picture once lent its people's BMOs, the bytes with their type, kept until the console has told them from the pictures set on BMOs and gone with the company (「A person's BMO profile」) |
 | `node_services` | each service a unit reads on a person's own node: its key, its name, its probe and when it was last declared (「Node services」) |
 | `unit_pictures` | each unit's own picture: the bytes with their type, and who set it and when (「A unit's picture」) |

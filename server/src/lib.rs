@@ -7,6 +7,7 @@ pub mod acting;
 pub mod admission;
 pub mod agency;
 pub mod agents;
+pub mod attachments;
 pub mod attributes;
 // The supply domain: what the service answers of who pays, both to the agency and to the console.
 pub mod callers;
@@ -36,6 +37,7 @@ pub mod node_probe;
 pub mod node_services;
 pub mod nodes;
 pub mod org_memory;
+pub mod owners;
 pub mod pairings;
 pub mod people;
 pub mod phones;
@@ -122,6 +124,8 @@ pub struct Service {
   pub tickets: Arc<security::sign_in::Tickets>,
   /// The keys the units call under, read from the data root's `env/identity` (docs/accounts.md, 「Where it answers」).
   pub identities: Arc<callers::Identities>,
+  /// What holds the followers of the owner records (docs/accounts.md, 「What attaches」).
+  pub owners: Arc<owners::Feed>,
 }
 
 impl Service {
@@ -160,6 +164,12 @@ impl Service {
   /// The same service sending the platform's own mail through `mail`.
   pub fn sending_mail(mut self, mail: Arc<dyn security::mail::MailService>) -> Self {
     self.mail = mail;
+    self
+  }
+
+  /// The same service holding a follower's ask at most `hold`.
+  pub fn holding_owners(mut self, hold: std::time::Duration) -> Self {
+    self.owners = Arc::new(owners::Feed::holding(hold));
     self
   }
 
