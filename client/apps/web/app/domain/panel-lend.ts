@@ -21,16 +21,13 @@ export interface ConsolePanelOffer {
 
 type BundleLoad = (screen: ConsoleScreen) => Promise<ConsoleBundleModule>;
 
-// Reached once a screen asks for a place, so offering the panels loads nothing.
-const loadedBundle: BundleLoad = async (screen) => (await import("./bundle-loader")).loadBundle(screen);
-
 /** Offers the panels of the reader's bundles to every screen under the layout. */
-export function provideConsolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>): void {
-  provide(CONSOLE_PANELS, consolePanels(screens));
+export function provideConsolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>, load: BundleLoad): void {
+  provide(CONSOLE_PANELS, consolePanels(screens, load));
 }
 
 /** The panels of the screens at a place, each listed once its bundle has loaded and left out where it does not. */
-export function consolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>, load: BundleLoad = loadedBundle): ConsolePanelOffer {
+export function consolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>, load: BundleLoad): ConsolePanelOffer {
   const loaded = shallowReactive(new Map<string, Component>());
   const asked = new Set<string>();
 
@@ -50,7 +47,7 @@ export function consolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>, 
     const key = `${screen.module} ${panel.name}`;
 
     // A bundle is loaded in the browser alone.
-    if (!asked.has(key) && typeof window !== "undefined") {
+    if (!asked.has(key) && "window" in globalThis) {
       asked.add(key);
       void ask(key, screen, panel);
     }
