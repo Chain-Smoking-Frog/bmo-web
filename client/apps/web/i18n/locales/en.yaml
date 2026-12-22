@@ -3369,6 +3369,7 @@ agents:
     provider_key_failed: "The key could not be saved."
     provider_key_exists: "The secret vault already holds a key named {name}. Choose it from the list, or replace it in the provider's settings."
     sleep_read_failed: "The sleep setting could not be read."
+    memory_share_read_failed: "The memory sharing setting could not be read."
     live_read_failed: "Could not read the live talk settings."
     login_which: "Choose either an account to sign in again or a name for a new account, not both."
     login_not_directory: Only config directory accounts can sign in here.
@@ -3501,6 +3502,7 @@ agents:
     live_local: "Local models"
     live_recent: "Send recent messages too"
     sleep_hour: "Sleep hour"
+    memory_share_with: "Supervisors to share memories with"
     agency: Platform
     notice_rest: "Rest notices"
     notice_rest_note: "Tells when a rest begins and when it lifts."
@@ -3845,6 +3847,7 @@ agents:
     sleep_never: "It has not slept yet."
     live_model_help: "What you say and the persona go to the chosen model first."
     sleep_last: "Last slept: the night of {date}"
+    memory_share_help: "Each chosen supervisor and this one recall what the other learned.\nRemoving one starts both on new sessions."
     sign_in_steps: "Open the sign-in page, approve with this account, then paste the code shown on the page."
     account_delete_confirm: Delete this account?
     catalogue_delete_confirm: Remove this model file from the list?
@@ -3878,6 +3881,7 @@ agents:
     repository_delete_confirm: Delete this repository?
     workspace_hint: "An organisation's key belongs to no one workspace, so every request names one. For a key made inside a workspace, choose the default."
   placeholder:
+    memory_share_none: "Not shared"
     provider_name: "my-engine"
     sign_in_code: Paste code
     account_name: claude-01
@@ -3974,6 +3978,7 @@ agents:
     provider_add: "Add provider"
     notices: "Notices"
     sleep: "Sleep"
+    memory_share: "Memory sharing"
     live_talk: "Live talk"
     sign_in: "Sign in to {name}"
     repository_add: Add repository

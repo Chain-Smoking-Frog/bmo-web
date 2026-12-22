@@ -3383,6 +3383,7 @@ agents:
     provider_key_failed: "キーを保存できませんでした。"
     provider_key_exists: "シークレット保管庫に {name} のキーがすでにあります。一覧から選ぶか、プロバイダーの設定で置き換えてください。"
     sleep_read_failed: "睡眠の設定を読み込めませんでした。"
+    memory_share_read_failed: "記憶の共有設定を読み込めませんでした。"
     live_read_failed: "リアルタイム会話の設定を読み込めませんでした。"
     login_which: 再ログインするアカウントか、新しいアカウントの名前のどちらか一方だけを指定してください。
     login_not_directory: ここでログインできるのは設定ディレクトリのアカウントだけです。
@@ -3515,6 +3516,7 @@ agents:
     live_local: "ローカルモデル"
     live_recent: "最近の会話も送る"
     sleep_hour: "睡眠の時刻"
+    memory_share_with: "記憶を共有するスーパーバイザー"
     agency: プラットフォーム
     notice_rest: "休憩通知"
     notice_rest_note: "休憩が始まるときと解除されたときに知らせます。"
@@ -3859,6 +3861,7 @@ agents:
     sleep_never: "まだ眠ったことがありません。"
     live_model_help: "話した内容とペルソナは選んだモデルに先に送られます。"
     sleep_last: "前回の睡眠: {date}の夜"
+    memory_share_help: "選んだスーパーバイザーとは、互いに学んだことを思い出します。\n解除すると両方が新しいセッションで始まります。"
     sign_in_steps: ログインページを開いてこのアカウントで承認し、ページに表示されたコードを貼り付けてください。
     account_delete_confirm: このアカウントを削除しますか？
     catalogue_delete_confirm: このモデルファイルを一覧から削除しますか？
@@ -3894,6 +3897,7 @@ agents:
     repository_delete_confirm: このリポジトリを削除しますか？
     workspace_hint: "組織のキーはどのワークスペースにも属さないため、要求ごとにワークスペースを指定します。ワークスペース内で作ったキーなら既定を選んでください。"
   placeholder:
+    memory_share_none: "共有しない"
     provider_name: "my-engine"
     sign_in_code: コードを貼り付け
     account_name: claude-01
@@ -3990,6 +3994,7 @@ agents:
     provider_add: "プロバイダーを追加"
     notices: "通知"
     sleep: "睡眠"
+    memory_share: "記憶の共有"
     live_talk: "リアルタイム会話"
     sign_in: "{name} にログイン"
     repository_add: リポジトリを追加

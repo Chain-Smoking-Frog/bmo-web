@@ -1,6 +1,6 @@
 <template>
   <!-- A supervisor's settings (docs/web.md, 「Agent management screen」, the agents tab): one form with one save at its foot,
-       its fields in tabs as an agent's are — its own settings, its live talk and its sleep; for a supervisor whose sends its settings'
+       its fields in tabs as an agent's are — its own settings, its live talk, its sleep and its memory sharing; for a supervisor whose sends its settings'
        pieces make its generation settings, reference, persona and system prompt, and for the one whose sends its window
        makes the texts its system prompt is composed of. Every tab stays mounted while another is shown, so a change made
        in one is kept and saved with the rest. The agents tab and the supervisor's own screen open this one dialog. A
@@ -44,6 +44,8 @@
       <SupervisorLiveFields :name="props.name" />
 
       <SupervisorSleepFields :name="props.name" />
+
+      <SupervisorShareFields :name="props.name" :owner="supervisor.ownerAccount" />
     </div>
 
     <div v-if="supervisor.promptShape === 'pieces' || supervisor.promptShape === 'window'" v-show="tab === 'prompt'" class="flex flex-col gap-8" data-supervisor-tab="prompt">

@@ -4070,7 +4070,9 @@ table.
   작업 저장소, the repository its TODO items go to,
   a list of the repositories; 수면, whether it sleeps each night (매일 밤 수면) and at what hour (수면 시각), each hour of the
   day with the agency's own marked `(기본값)`, and the night it last slept, as the agency holds them (its `docs/sleep.md`,
-  「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); 실시간 대화, whether its live talk is
+  「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); 기억 공유, the owner's other supervisors it shares
+  memories with (the agency's `docs/supervisors.md`, 「Sharing memories」, `GET` and `PUT
+  /supervisors/{supervisorName}/memory-shares`); 실시간 대화, whether its live talk is
   on (「Live talk」), the model that answers it first, a provider's or a registered one, 따로 두지 않음 where the
   supervisor answers alone, and whether the room's recent messages go with a turn;
   and, for a supervisor whose sends its settings'

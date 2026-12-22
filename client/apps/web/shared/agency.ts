@@ -129,6 +129,13 @@ export interface SupervisorSleepView {
   triedAt: number | null;
 }
 
+// The partners chosen for a supervisor to share memories with, and those whose memory it can read now (the agency's
+// `docs/api.md`, 「supervisors」).
+export interface SupervisorMemorySharesView {
+  with: string[];
+  reads: { name: string; label: string | null; ownerAccount: number }[];
+}
+
 // One of the chat agent's own documents the owner may keep a text of (the agency's `docs/api.md`,
 // 「chat-documents」): the text it stands as now, where that text comes from, and when it was last saved.
 export interface ChatDocumentView {

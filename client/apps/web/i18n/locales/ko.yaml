@@ -3387,6 +3387,7 @@ agents:
     provider_key_failed: "키를 저장하지 못했습니다."
     provider_key_exists: "비밀 보관함에 {name} 키가 이미 있습니다. 목록에서 고르거나 공급자 설정에서 바꿔 주세요."
     sleep_read_failed: "수면 설정을 읽지 못했어요."
+    memory_share_read_failed: "기억 공유 설정을 읽지 못했어요."
     live_read_failed: "실시간 대화 설정을 읽지 못했어요."
     login_which: 다시 로그인할 계정이나 새 계정의 이름 중 하나만 정해 주세요.
     login_not_directory: 설정 디렉터리 계정만 여기서 로그인할 수 있습니다.
@@ -3519,6 +3520,7 @@ agents:
     live_local: "로컬 모델"
     live_recent: "최근 대화 함께 보내기"
     sleep_hour: "수면 시각"
+    memory_share_with: "기억을 공유할 감독관"
     agency: 플랫폼
     notice_rest: "휴식 알림"
     notice_rest_note: "휴식이 시작될 때와 풀렸을 때 알립니다."
@@ -3861,6 +3863,7 @@ agents:
     sleep_never: "아직 잔 적이 없어요."
     live_model_help: "고른 모델에 말한 내용과 페르소나가 먼저 전달돼요."
     sleep_last: "지난 수면: {date} 밤"
+    memory_share_help: "고른 감독관과 서로 배운 것을 떠올려요.\n해제하면 두 감독관 모두 새 세션으로 시작해요."
     sign_in_steps: 로그인 페이지를 열어 이 계정으로 승인한 뒤, 페이지에 나온 코드를 붙여 넣어 주세요.
     account_delete_confirm: 계정을 삭제할까요?
     catalogue_delete_confirm: 모델 파일을 목록에서 삭제할까요?
@@ -3896,6 +3899,7 @@ agents:
     repository_delete_confirm: 이 저장소를 삭제할까요?
     workspace_hint: "조직 키는 어느 워크스페이스에도 묶이지 않아서 요청마다 워크스페이스를 정해야 합니다. 워크스페이스 안에서 만든 키라면 기본 워크스페이스를 고르세요."
   placeholder:
+    memory_share_none: "공유 안 함"
     provider_name: "my-engine"
     sign_in_code: 코드 붙여 넣기
     account_name: claude-01
@@ -3992,6 +3996,7 @@ agents:
     provider_add: "공급자 추가"
     notices: "알림"
     sleep: "수면"
+    memory_share: "기억 공유"
     live_talk: "실시간 대화"
     sign_in: "{name} 로그인"
     repository_add: 저장소 추가

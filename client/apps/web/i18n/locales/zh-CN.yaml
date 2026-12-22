@@ -3383,6 +3383,7 @@ agents:
     provider_key_failed: "无法保存密钥。"
     provider_key_exists: "密钥库中已有名为 {name} 的密钥。请从列表中选择，或在提供商设置中替换它。"
     sleep_read_failed: "无法读取睡眠设置。"
+    memory_share_read_failed: "无法读取记忆共享设置。"
     live_read_failed: "无法读取实时对话设置。"
     login_which: 请只指定要重新登录的账号或新账号的名称之一。
     login_not_directory: 只有配置目录账号可以在此登录。
@@ -3515,6 +3516,7 @@ agents:
     live_local: "本地模型"
     live_recent: "同时发送最近对话"
     sleep_hour: "睡眠时间"
+    memory_share_with: "共享记忆的主管"
     agency: 平台
     notice_rest: "休息通知"
     notice_rest_note: "在休息开始时和解除时发送通知。"
@@ -3859,6 +3861,7 @@ agents:
     sleep_never: "还没有睡过。"
     live_model_help: "所说内容和角色设定会先发送给所选模型。"
     sleep_last: "上次睡眠：{date}夜"
+    memory_share_help: "与所选主管互相记起对方学到的内容。\n解除后，双方都会以新会话开始。"
     sign_in_steps: 请打开登录页面，用此账号批准后，粘贴页面上显示的代码。
     account_delete_confirm: 要删除此账号吗？
     catalogue_delete_confirm: 要从列表中删除此模型文件吗？
@@ -3894,6 +3897,7 @@ agents:
     repository_delete_confirm: 要删除此仓库吗？
     workspace_hint: "组织密钥不属于任何工作区，因此每个请求都要指定工作区。在工作区内创建的密钥请选择默认。"
   placeholder:
+    memory_share_none: "不共享"
     provider_name: "my-engine"
     sign_in_code: 粘贴代码
     account_name: claude-01
@@ -3990,6 +3994,7 @@ agents:
     provider_add: "添加提供方"
     notices: "通知"
     sleep: "睡眠"
+    memory_share: "记忆共享"
     live_talk: "实时对话"
     sign_in: "登录 {name}"
     repository_add: 添加仓库
