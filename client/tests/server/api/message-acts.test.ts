@@ -94,6 +94,7 @@ standIn("WEB_SERVER", (one) => {
 const react = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reaction.put")));
 const unreact = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reaction.delete")));
 const pin = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/pin.put")));
+const resend = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/resend.post")));
 const forward = readingIn([-7, -8], await routeOf<ForwardedMessage>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/forward.post")));
 const edit = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/edit.patch")));
 const remove = readingIn([-7, -8], await routeOf<MessageAct>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/remove.delete")));
@@ -154,6 +155,13 @@ describe("the reader's own acts on a message", () => {
       ["PUT", "/rooms/-7/messages/21/pin", { on: true, account: 1 }],
       ["PUT", "/rooms/-7/messages/21/pin", { on: false, account: 1 }]
     ]);
+  });
+
+  test("asks the receiver to send the reader's own message again, as their account", async () => {
+    receiver.asked.length = 0;
+
+    expect((await asked(resend, { params: params("21") })).answer).toEqual({ messageId: "21" });
+    expect(acts().map((one) => [one.method, one.path, one.body])).toEqual([["POST", "/rooms/-7/messages/21/resends", { account: 1 }]]);
   });
 
   test("edits the reader's own message with the words the box took", async () => {

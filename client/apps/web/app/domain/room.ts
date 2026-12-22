@@ -280,9 +280,10 @@ export interface PendingMark {
 // Where a message of the reader's own stands on its way, told by one mark beside its time. Every
 // such message carries one — an archived one is sent — so a change of state changes the mark alone
 // and never what stands around it.
-// One the record holds that a chat service of the room did not take is undelivered, and a sent one at least one
-// person read, as its chat services told, is read.
-export type SendMark = OutboxState | "sent" | "read" | "undelivered";
+// One the record holds that a chat service of the room did not take is undelivered, or resending while every such
+// service is still to be tried without its writer, and a sent one at least one person read, as its chat services
+// told, is read.
+export type SendMark = OutboxState | "sent" | "read" | "undelivered" | "resending";
 
 export function sendMark(item: Pick<FeedItem, "look" | "pending" | "undelivered" | "readCount">): SendMark | null {
   if (item.look.side !== "right") {
@@ -290,7 +291,7 @@ export function sendMark(item: Pick<FeedItem, "look" | "pending" | "undelivered"
   }
 
   if (item.pending === null && (item.undelivered ?? []).length > 0) {
-    return "undelivered";
+    return item.undelivered!.every((one) => one.state === "waiting" || one.state === "sending") ? "resending" : "undelivered";
   }
 
   if (item.pending === null && (item.readCount ?? 0) > 0) {

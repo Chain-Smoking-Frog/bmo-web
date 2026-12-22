@@ -465,6 +465,7 @@ question:
     window: Job questions
 room:
   status:
+    resending: Sending again
     live_listening: "Listening"
     live_thinking: "Thinking"
     live_speaking: "Speaking"
@@ -516,6 +517,8 @@ room:
     quote_choose_words: Select the part to quote.
     invite_code: "Creating an invite code"
   error:
+    resend_failed: Could not send it again.
+    carry_unsure: Could not tell whether it was sent. It may already have gone, so check in the messenger first.
     live_mic_failed: "Could not open the microphone."
     live_mic_absent: "No microphone was found. Connect one."
     live_mic_busy: "Another app is using the microphone."

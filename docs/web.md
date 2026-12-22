@@ -6267,6 +6267,11 @@ Four bounds keep it from growing forever.
   the page pressed but could not prove says that only the chat can tell and to look there before sending
   again; and a send whose files all stayed out says none went. Each of these says what to do beside what
   stopped it; every other service reads the common words for the same code.
+  While the receiver is still to try every such service on its own (`waiting` or `sending`), the mark is the clock,
+  its tooltip 다시 보내는 중; one `held` for its writer makes it the red mark. Where the receiver says the writer may
+  send it again (`resend`), the menu ends in **다시 보내기**, which asks the receiver for it, the message keeping its
+  line, and reads that one row again. A send that got no answer (`unsure`) is said as one that may already have gone,
+  to be looked for in the messenger first.
 - **An act a chat service did not take** — an edit, a delete, a pin or a reaction the record kept and a chat service of
   the room did not — is said once in the notice at the top, the service by its name and why under it, since the people
   reading the message there still see it as it was. The row shows the record.

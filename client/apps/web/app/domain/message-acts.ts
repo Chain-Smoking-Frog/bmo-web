@@ -30,6 +30,11 @@ export async function pinMessage(chatId: number, messageId: ExactMessageId, on: 
   return await $fetch<MessageAct>(`/api/rooms/${chatId}/messages/${messageId}/pin`, { method: "PUT", body: { on } });
 }
 
+/** The reader's own message sent again to the chat services that did not take it. */
+export async function resendMessage(chatId: number, messageId: ExactMessageId): Promise<MessageAct> {
+  return await $fetch<MessageAct>(`/api/rooms/${chatId}/messages/${messageId}/resend`, { method: "POST" });
+}
+
 /** The reader's own message edited to the words given. */
 export async function editMessage(chatId: number, messageId: ExactMessageId, text: string): Promise<MessageAct> {
   return await $fetch<MessageAct>(`/api/rooms/${chatId}/messages/${messageId}/edit`, { method: "PATCH", body: { text } });

@@ -465,6 +465,7 @@ question:
     window: Job 提问
 room:
   status:
+    resending: 正在重新发送
     live_listening: "正在听"
     live_thinking: "正在思考"
     live_speaking: "正在说"
@@ -516,6 +517,8 @@ room:
     quote_choose_words: 请选择要引用的部分。
     invite_code: "正在生成邀请码"
   error:
+    resend_failed: 无法重新发送。
+    carry_unsure: 无法确认是否已发送。消息可能已经发出，请先在通讯软件中确认。
     live_mic_failed: "无法打开麦克风。"
     live_mic_absent: "找不到麦克风。请连接麦克风。"
     live_mic_busy: "其他应用正在使用麦克风，无法打开。"

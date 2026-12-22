@@ -465,6 +465,7 @@ question:
     window: Job からの質問
 room:
   status:
+    resending: 再送信中
     live_listening: "聞き取り中"
     live_thinking: "考え中"
     live_speaking: "発話中"
@@ -516,6 +517,8 @@ room:
     quote_choose_words: 引用する部分を選んでください。
     invite_code: "招待コードを作成中"
   error:
+    resend_failed: 再送信できませんでした。
+    carry_unsure: 送信されたか確認できませんでした。すでに送信されている可能性があるため、先にメッセンジャーで確認してください。
     live_mic_failed: "マイクを開けませんでした。"
     live_mic_absent: "マイクが見つかりません。マイクを接続してください。"
     live_mic_busy: "ほかのアプリがマイクを使っているため開けませんでした。"

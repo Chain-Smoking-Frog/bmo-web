@@ -54,11 +54,13 @@ function worded(table: Readonly<Record<string, string>>, key: string | null | un
   return key != null && Object.hasOwn(table, key) ? table[key] : undefined;
 }
 
-/** Why one chat service did not take it, in the reader's language. */
+/** Why one chat service did not take it, in the reader's language. A send that got no answer is told as one that may
+ * have gone, unless the service has its own words for it. */
 export function carryReason(say: Translate, one: NotCarried): string {
   return say(
     worded(REASONS, one.reason) ??
       worded(PROVIDER_REFUSALS, one.code === null ? null : `${one.provider}.${one.code}`) ??
+      (one.unsure ? "room.error.carry_unsure" : undefined) ??
       worded(REFUSALS, one.code) ??
       "room.error.carry_refused"
   );

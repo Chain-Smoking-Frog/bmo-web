@@ -781,6 +781,9 @@
   says to look in the chat before sending again. Each names what to do and none claims a disconnection; every
   other service keeps the common words.
   Never 전달 실패, 전송 실패, 미전송.
+- a message a room's messenger did not take that is being tried again without its writer → 다시 보내는 중; the press
+  that sends it again → 다시 보내기; a send that got no answer → 보내졌는지 확인하지 못했습니다. 이미 보내졌을 수
+  있으니 메신저에서 먼저 확인해 주세요. Never 재전송, 재시도.
 - a message a chat service took while leaving some of its files out → `<chat service>`에 일부만 보내짐, with
   메시지는 보냈지만 일부 파일은 함께 보내지 못했습니다. under it, and which files did not go named beneath that:
   보내지 못한 파일: {names}, each file by its own name with its size beside it, and the rest of a long set counted as

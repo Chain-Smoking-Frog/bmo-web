@@ -116,7 +116,8 @@ const held = [
       }
     ]
   }),
-  message(72, { room: -17, undelivered: [], readCount: 0 })
+  message(72, { room: -17, undelivered: [], readCount: 0 }),
+  message(74, { room: -17, undelivered: [{ provider: "telegram", reason: "refused", state: "held", unsure: true, resend: true }] })
 ];
 // In the owner's own account: an answer the receiver named the agent and the voice on, one it named in the agent's own
 // bot account, and the owner's own line under the same number, which it names no agent on.
@@ -858,12 +859,13 @@ describe("a page of a room", () => {
           files: [{ name: "holiday.png", bytes: 3145728 }, { name: "notes.txt" }]
         }
       ],
-      undefined
+      undefined,
+      [{ provider: "telegram", reason: "refused", code: null, state: "held", unsure: true, resend: true }]
     ]);
   });
 
   test("carries how many read a message as its chat services told, a told none among them, and nothing where none told", async () => {
-    expect((await readMessagePage(-17, null, 50)).messages.map((one) => one.readCount)).toEqual([2, undefined, undefined, 0]);
+    expect((await readMessagePage(-17, null, 50)).messages.map((one) => one.readCount)).toEqual([2, undefined, undefined, 0, undefined]);
   });
 
   test("carries the place a message shares, which stands as no system line, and none where it shares none", async () => {

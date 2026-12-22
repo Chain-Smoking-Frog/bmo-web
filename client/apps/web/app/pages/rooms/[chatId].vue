@@ -347,6 +347,7 @@
                     @forward="forwardMessageOf"
                     @react="reactToMessage"
                     @pin="pinMessageAsReader"
+                    @resend="resendMessageAsReader"
                     @edit="editMessageOf"
                     @remove="removeMessage"
                   />
@@ -550,7 +551,7 @@ import { ROOM_BACK_MESSAGE, asksBack, asksEmbedded } from "~/domain/room-embed";
 import { copyText } from "~/domain/copy";
 import { bodyOf, copyChipsOf, messageRef, reportOf } from "~/domain/room-copy";
 import { failureText } from "bmo-ui/app/domain/errors";
-import { deleteMessage as deleteOwnMessage, editMessage as editOwnMessage, forwardMessage as forwardCopy, mineReaction, pinMessage, reactTo, readPins as loadPins } from "~/domain/message-acts";
+import { deleteMessage as deleteOwnMessage, editMessage as editOwnMessage, forwardMessage as forwardCopy, mineReaction, pinMessage, reactTo, readPins as loadPins, resendMessage } from "~/domain/message-acts";
 import { ROUND_ENDED, useBotEvents, useLiveRefresh, useRoomRun } from "~/domain/events";
 import { firstOpening, handedLines, secretRequestsOf, useConsoleBases, useSecretForm, useSecretRequest, useSecretSaved } from "~/domain/secret-form";
 import { useDragSelect } from "bmo-ui/app/domain/dragselect";
@@ -949,6 +950,19 @@ async function pinMessageAsReader(key: string, on: boolean): Promise<void> {
     await readPins();
   } catch (error) {
     island.fail(error, t("room.error.pin_message_failed"));
+  }
+}
+
+async function resendMessageAsReader(key: string): Promise<void> {
+  const item = itemOf(key);
+
+  if (item === undefined) return;
+
+  try {
+    await resendMessage(chatId, item.messageId);
+    await roomFeed.catchUp(item.messageId);
+  } catch (error) {
+    island.fail(error, t("room.error.resend_failed"));
   }
 }
 

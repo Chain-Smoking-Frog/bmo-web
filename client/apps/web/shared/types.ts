@@ -536,6 +536,12 @@ export interface NotCarried {
   reason: string;
   code?: string | null;
   files?: UnsentFile[];
+  // On a message's `undelivered` alone: tried again soon, being sent now, or held for its writer.
+  state?: "waiting" | "sending" | "held";
+  // The send got no answer, so the service may hold the message all the same.
+  unsure?: boolean;
+  // Its writer may send it again.
+  resend?: boolean;
 }
 
 // One file of a message a chat service did not take: the name its writer gave it and its size in bytes where it

@@ -37,7 +37,7 @@ const CHANGES = { passStatus: [403], exactIds: MESSAGE_IDS };
  * on these routes, so each is asked on its address (docs/boundary.md, 「Gaps the console meets」). The message answers
  * as it now stands, its ids exact.
  */
-export async function actOnMessage(acted_: ActedMessage, method: "PUT" | "PATCH" | "DELETE", route: string, body?: Record<string, unknown>): Promise<ExactMessage> {
+export async function actOnMessage(acted_: ActedMessage, method: "PUT" | "PATCH" | "POST" | "DELETE", route: string, body?: Record<string, unknown>): Promise<ExactMessage> {
   const account = acted_.account === null ? {} : { account: acted_.account };
   const path = `/rooms/${acted_.chatId}/messages/${acted_.messageId}${route}`;
 
@@ -62,10 +62,13 @@ export function acted(message: { id: ExactMessageId; notCarried?: readonly NotCa
 /** The chat services the receiver names as not having taken a message or an act, without the services' own
  * sentences: what did not go is held as data — each file named and measured — so a screen words it itself. */
 export function notCarriedOf(held: readonly NotCarried[] | null | undefined): NotCarried[] {
-  return (held ?? []).map(({ provider, reason, code, files }) => ({
+  return (held ?? []).map(({ provider, reason, code, files, state, unsure, resend }) => ({
     provider,
     reason,
     code: code ?? null,
+    ...(state === undefined ? {} : { state }),
+    ...(unsure ? { unsure } : {}),
+    ...(resend ? { resend } : {}),
     ...(files === undefined || files.length === 0 ? {} : { files })
   }));
 }

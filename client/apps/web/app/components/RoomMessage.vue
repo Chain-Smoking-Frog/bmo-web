@@ -827,7 +827,8 @@ const MARK_WORDS: Record<Exclude<SendMark, "failed" | "undelivered">, string> = 
   waiting: "room.status.waiting",
   checking: "room.status.checking",
   sent: "room.status.sent",
-  read: "room.status.read"
+  read: "room.status.read",
+  resending: "room.status.resending"
 };
 const markWord = computed<string>(() =>
   t(mark.value === null || mark.value === "failed" || mark.value === "undelivered" ? "room.status.sending" : MARK_WORDS[mark.value], {
@@ -842,15 +843,18 @@ const failedReason = computed<string>(() => props.item.pending?.reason ?? t("com
 // for which of its files did not go (docs/web.md, the room screen's section on a message being sent). The files are
 // one line however many a message carried, and that line breaks rather than widening the menu past the screen.
 const undeliveredWord = computed<string>(() => (props.item.undelivered ?? []).map((one) => undeliveredTitle(t, one)).join(", "));
-const undeliveredItems = computed<DropdownMenuItem[][]>(() =>
-  (props.item.undelivered ?? []).map((one) => [
+const undeliveredItems = computed<DropdownMenuItem[][]>(() => [
+  ...(props.item.undelivered ?? []).map((one): DropdownMenuItem[] => [
     { type: "label", label: undeliveredTitle(t, one) },
     { type: "label", label: carryReason(t, one), class: "font-normal text-muted whitespace-normal break-words" },
     ...(carryFiles(t, one) === undefined
       ? []
       : [{ type: "label" as const, label: carryFiles(t, one)!, class: "font-normal text-muted whitespace-normal break-words" }])
-  ])
-);
+  ]),
+  ...(props.writable && (props.item.undelivered ?? []).some((one) => one.resend)
+    ? [[{ label: t("room.action.resend"), icon: "i-material-symbols-undo", onSelect: () => emit("resend", props.item.key) }]]
+    : [])
+]);
 
 // A failed message is pressed for why it did not go, and sent again or dropped from there.
 const failedItems = computed<DropdownMenuItem[][]>(() => [
@@ -906,6 +910,8 @@ const emit = defineEmits<{
   // A message that failed to go: sent once more as it stands, or given up on.
   retry: [key: string];
   discard: [key: string];
+  // A message the record holds that a chat service did not take, sent to it again.
+  resend: [key: string];
   // The owner's forward of the message into another room.
   forward: [key: string];
   // The reader's own acts on the message: a reaction by its emoji, a pin set or taken off, an edit of their own

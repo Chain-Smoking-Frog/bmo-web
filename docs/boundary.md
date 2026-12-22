@@ -1029,7 +1029,9 @@ for it, and no file or table of that unit is read meanwhile.
   as none, so a room stands as its other roads give it.
 - **Why a message or an act did not go to a chat service.** The receiver's published client types neither `undelivered`
   on a message nor the `code` of a `notCarried` entry, so the console reads both off the answer, the `provider`, the
-  `reason` and the `code` alone (`docs/web.md`, the room screen's section on a message being sent).
+  `reason` and the `code` (`docs/web.md`, the room screen's section on a message being sent), and on a message
+  `state`, `unsure` and `resend`. Its send-again route, `POST /rooms/{roomId}/messages/{messageId}/resends`, is asked
+  on its address as the other acts on a message are.
 - **How many read a message.** The receiver's published client does not type `readCount` on a message, so the
   console reads it off the answer: a count of people other than the sender, every read teller of the room counted
   together — the chat services that tell reads, or the receiver's own mark where the record keeps the room as one

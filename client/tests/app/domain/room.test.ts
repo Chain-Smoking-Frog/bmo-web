@@ -602,6 +602,16 @@ describe("a message that is still on its way", () => {
     expect(buildDays(wording, [refused], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark)).toEqual(["undelivered"]);
   });
 
+  test("marks a message as being sent again only while no chat service holds it for its writer", () => {
+    const mark = (...states: ("waiting" | "sending" | "held")[]) => {
+      const one = { ...archived(1, KO.line_387), undelivered: states.map((state) => ({ provider: "telegram", reason: "refused", state })) };
+
+      return buildDays(wording, [one], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark);
+    };
+
+    expect([mark("waiting", "sending"), mark("waiting", "held")]).toEqual([["resending"], ["undelivered"]]);
+  });
+
   test("turns a sent message read once anyone but its sender read it, and keeps it sent where nobody did or none told", () => {
     const told = [{ ...archived(1, KO.line_387), readCount: 1 }, { ...archived(2, KO.line_387), readCount: 0 }, archived(3, KO.line_387)];
     const items = buildDays(wording, told, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);

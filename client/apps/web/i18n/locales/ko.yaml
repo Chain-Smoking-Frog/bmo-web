@@ -472,6 +472,7 @@ question:
 
 room:
   status:
+    resending: 다시 보내는 중
     live_listening: "듣는 중"
     live_thinking: "생각하는 중"
     live_speaking: "말하는 중"
@@ -523,6 +524,8 @@ room:
     quote_choose_words: 인용할 부분을 골라 주세요.
     invite_code: "초대 코드 만드는 중"
   error:
+    resend_failed: 다시 보내지 못했습니다.
+    carry_unsure: 보내졌는지 확인하지 못했습니다. 이미 보내졌을 수 있으니 메신저에서 먼저 확인해 주세요.
     live_mic_failed: "마이크를 열지 못했습니다."
     live_mic_absent: "마이크를 찾지 못했습니다. 마이크를 연결해 주세요."
     live_mic_busy: "다른 앱이 마이크를 쓰고 있어 열지 못했습니다."
