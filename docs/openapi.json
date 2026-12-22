@@ -3430,7 +3430,7 @@
         "type": "object"
       },
       "PersonDetail": {
-        "description": "One person of the directory looked up: what a search row answers, and their posts.",
+        "description": "One person of the directory looked up: what a search row answers, their posts and their profile message.",
         "properties": {
           "duty": {
             "default": "",
@@ -3452,6 +3452,10 @@
               "string",
               "null"
             ]
+          },
+          "message": {
+            "description": "The line they say of themselves, empty where none is kept.",
+            "type": "string"
           },
           "mobile": {
             "type": [
@@ -3498,7 +3502,8 @@
           "jobTitle",
           "rank",
           "duty",
-          "posts"
+          "posts",
+          "message"
         ],
         "type": "object"
       },
@@ -3720,7 +3725,7 @@
         "type": "object"
       },
       "ProfileAsk": {
-        "description": "A user's profile written: the name, the job title and the contact details whole, and the rank and the duty\nwhere named, each left as it stands where absent.",
+        "description": "A user's profile written: the name, the job title and the contact details whole, and the rank, the duty and the\nprofile message where named, each left as it stands where absent.",
         "properties": {
           "duty": {
             "type": [
@@ -3739,6 +3744,12 @@
           },
           "landline": {
             "type": "string"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "mobile": {
             "type": "string"
@@ -6883,7 +6894,7 @@
         "type": "object"
       },
       "UserProfile": {
-        "description": "A user's person's name, job title, rank, duty and contact details, which the account's holder or an\nadministrator keeps (docs/accounts.md, 「Users and senders」). Every field is a string, empty where the account\nkeeps none.",
+        "description": "A user's person's name, job title, rank, duty, contact details and profile message, which the account's holder\nor an administrator keeps (docs/accounts.md, 「Users and senders」). Every field is a string, empty where the account\nkeeps none.",
         "properties": {
           "duty": {
             "default": "",
@@ -6902,6 +6913,11 @@
           "landline": {
             "type": "string"
           },
+          "message": {
+            "default": "",
+            "description": "The line the person says of themselves.",
+            "type": "string"
+          },
           "mobile": {
             "type": "string"
           },
@@ -6917,7 +6933,8 @@
           "duty",
           "landline",
           "mobile",
-          "email"
+          "email",
+          "message"
         ],
         "type": "object"
       },
@@ -17471,7 +17488,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "One person of the reader's directory: their own company, and for the platform administrator every further company that made him a head of its own unit. With their posts and the contact details only an administrator or the person themselves may see.",
+        "summary": "One person of the reader's directory: their own company, and for the platform administrator every further company that made him a head of its own unit. With their posts, their profile message and the contact details only an administrator or the person themselves may see.",
         "tags": [
           "Users and senders"
         ],
@@ -17796,7 +17813,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A user's job title and contact details, read by the account's holder or an administrator.",
+        "summary": "A user's job title, contact details and profile message, read by the account's holder or an administrator.",
         "tags": [
           "Users and senders"
         ],
@@ -17868,7 +17885,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Writes a user's job title and contact details whole, and their rank and duty where named, by the account's holder or an administrator.",
+        "summary": "Writes a user's job title and contact details whole, and their rank, duty and profile message where named, by the account's holder or an administrator.",
         "tags": [
           "Users and senders"
         ],

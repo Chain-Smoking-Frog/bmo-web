@@ -2242,7 +2242,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One person of the reader's directory: their own company, and for the platform administrator every further company that made him a head of its own unit. With their posts and the contact details only an administrator or the person themselves may see. */
+        /** One person of the reader's directory: their own company, and for the platform administrator every further company that made him a head of its own unit. With their posts, their profile message and the contact details only an administrator or the person themselves may see. */
         get: operations["person"];
         put?: never;
         post?: never;
@@ -2295,10 +2295,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A user's job title and contact details, read by the account's holder or an administrator. */
+        /** A user's job title, contact details and profile message, read by the account's holder or an administrator. */
         get: operations["userProfile"];
         put?: never;
-        /** Writes a user's job title and contact details whole, and their rank and duty where named, by the account's holder or an administrator. */
+        /** Writes a user's job title and contact details whole, and their rank, duty and profile message where named, by the account's holder or an administrator. */
         post: operations["setUserProfile"];
         delete?: never;
         options?: never;
@@ -3695,7 +3695,7 @@ export interface components {
             role?: components["schemas"]["RoleRef"] | null;
             user: string;
         };
-        /** @description One person of the directory looked up: what a search row answers, and their posts. */
+        /** @description One person of the directory looked up: what a search row answers, their posts and their profile message. */
         PersonDetail: {
             /**
              * @description The duty kept, empty where none is.
@@ -3709,6 +3709,8 @@ export interface components {
              */
             jobTitle: string;
             landline?: string | null;
+            /** @description The line they say of themselves, empty where none is kept. */
+            message: string;
             mobile?: string | null;
             name: string;
             organization: string;
@@ -3794,8 +3796,8 @@ export interface components {
             posts: components["schemas"]["Post"][];
         };
         /**
-         * @description A user's profile written: the name, the job title and the contact details whole, and the rank and the duty
-         *     where named, each left as it stands where absent.
+         * @description A user's profile written: the name, the job title and the contact details whole, and the rank, the duty and the
+         *     profile message where named, each left as it stands where absent.
          */
         ProfileAsk: {
             duty?: string | null;
@@ -3803,6 +3805,7 @@ export interface components {
             fullName: string;
             jobTitle: string;
             landline: string;
+            message?: string | null;
             mobile: string;
             rank?: string | null;
         };
@@ -4875,8 +4878,8 @@ export interface components {
             items: components["schemas"]["UserPicture"][];
         };
         /**
-         * @description A user's person's name, job title, rank, duty and contact details, which the account's holder or an
-         *     administrator keeps (docs/accounts.md, 「Users and senders」). Every field is a string, empty where the account
+         * @description A user's person's name, job title, rank, duty, contact details and profile message, which the account's holder
+         *     or an administrator keeps (docs/accounts.md, 「Users and senders」). Every field is a string, empty where the account
          *     keeps none.
          */
         UserProfile: {
@@ -4887,6 +4890,11 @@ export interface components {
             /** @description The job title kept, as free text. */
             jobTitle: string;
             landline: string;
+            /**
+             * @description The line the person says of themselves.
+             * @default
+             */
+            message: string;
             mobile: string;
             /** @default  */
             rank: string;

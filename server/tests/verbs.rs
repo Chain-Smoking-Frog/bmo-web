@@ -246,7 +246,7 @@ async fn an_account_is_shown_changed_field_by_field_and_section_by_section_and_m
     Step::Set,
     &ask(
       Some(&person.to_string()),
-      json!({ "fullName": "Person A", "rank": "lead" }),
+      json!({ "fullName": "Person A", "rank": "lead", "message": 1234 }),
       json!({ "writes": section.clone() }),
       json!({}),
     ),
@@ -255,6 +255,7 @@ async fn an_account_is_shown_changed_field_by_field_and_section_by_section_and_m
   .unwrap();
   assert_eq!(shown["profile"]["fullName"], "Person A", "{shown}");
   assert_eq!(shown["profile"]["rank"], "lead", "{shown}");
+  assert_eq!(shown["profile"]["message"], "1234", "{shown}");
   assert_eq!(shown["profile"]["mobile"], "10", "a field not named stands, as text: {shown}");
   assert_eq!(shown["name"], "2024", "a login of digits is sent as text: {shown}");
   let rooms = |shown: &Value| {

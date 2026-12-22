@@ -17,7 +17,7 @@ says who may do it and where.
 
 | Entry | Key | Fields (`set`) | Lists (`add`, `remove`) |
 |---|---|---|---|
-| `bmo/account` | user id | `name` (login), `fullName`, `jobTitle`, `rank`, `duty`, `landline`, `mobile`, `email`, `unit`, `enabled`, `agentPermission` | `sections` (read), `writes` (read and write), by section key |
+| `bmo/account` | user id | `name` (login), `fullName`, `jobTitle`, `rank`, `duty`, `landline`, `mobile`, `email`, `message` (the profile message), `unit`, `enabled`, `agentPermission` | `sections` (read), `writes` (read and write), by section key |
 | `bmo/org_unit` | unit id | `name`, `parent`, `kind`, `shortName`, `reportsTo`, `agentPermission`, `acting` (`{"user": "7", "until": <epoch ms>}`, or `null`) | `heads`, `memoryWriters` (user ids), `posts` (a user id, or `{"user", "role", "head"}`) |
 | `bmo/company` | company's unit id | none | `roles`, `unitKinds`: add `{"key", "name", "place"?}`, remove by key |
 | `bmo/invite` | token | `add`: `unit`, `head`, `hours`, `fullName` | none |

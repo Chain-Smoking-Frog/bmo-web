@@ -360,10 +360,11 @@ route's request and answer; this section states what each does.
 - **`POST /users/{user}/password`** — the current password and the next; refused with 401 where the current one
   does not match, and hashed as sumida hashes every password.
 - **`POST /users/{user}/name`** — another name; refused with 409 where another user holds it.
-- **`GET /users/{user}/profile`** — a user's person's name, job title, rank, duty, landline, mobile and email,
-  each an empty string where the account keeps none; **`POST /users/{user}/profile`** writes the name, the job
-  title and the three contact details whole, an empty value clearing it, the name trimmed, writes the rank and
-  the duty where the body names them and leaves them as they stand where it does not, and answers the profile as
+- **`GET /users/{user}/profile`** — a user's person's name, job title, rank, duty, landline, mobile, email and
+  profile message, each an empty string where the account keeps none; **`POST /users/{user}/profile`** writes
+  the name, the job title and the three contact details whole, an empty value clearing it, the name trimmed, writes the rank, the
+  duty and the message (`message`, trimmed) where the body names them and leaves them as they stand where it does
+  not, and answers the profile as
   it now stands. Both are the account's holder's or an administrator's: the console hands on the login it acts
   for in `Owner-Key`, and any other login is refused 403 before a row is read or written. The
   person's name is sumida's own full name on `users`, so the directory and every answer above read the same one;
@@ -1255,10 +1256,11 @@ route's request and answer; this section states what each does.
 - **A person answers these fields:** their user id, their name (their full name where they keep one, their
   user name otherwise), their unit's name, their title as one line (「Users and senders」), their rank, their role
   in their home unit, their duty, and their landline, mobile and email. The person lookup answers their posts as
-  well, each unit by its name with its role.
+  well, each unit by its name with its role, and their profile message, which a search row does not carry and no
+  search matches.
 - **The contact details are read by the platform administrator and by the person themselves.** Everyone else
-  in the company reads the name, the unit, the title, the rank, the role, the duty and the posts alone; the three
-  contact fields are absent from the answer, not empty.
+  in the company reads the name, the unit, the title, the rank, the role, the duty, the posts and the profile
+  message alone; the three contact fields are absent from the answer, not empty.
 - **The members list is every person of the reader's company who has not left,** the users of the company at the
   top of the reader's branch of the tree but those marked left (「A person who leaves」), each by their user id, their
   name and the name of their unit alone, in the directory's order and with no limit: what a picker needs to find a
@@ -2128,13 +2130,14 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   `m20261212_000019_own_photo_hidden` adds `web_own_photo_hidden`; its way down drops it.
   `m20261218_000020_own_photo_shown` adds `web_own_photo_shown` and drops `web_own_photo_hidden`; its way down does
   the reverse.
+  `m20261222_000021_profile_message` adds `user_profiles.message`; its way down drops it.
 
 Beside sumida's own, the schema holds:
 
 | Table | What it holds |
 |---|---|
 | `user_senders` | the link from a chat service's sender to a user |
-| `user_profiles` | a user's job title, rank, duty and contact details, keyed by sumida's user; an account keeping none has no row and reads empty |
+| `user_profiles` | a user's job title, rank, duty, contact details and profile message, keyed by sumida's user; an account keeping none has no row and reads empty |
 | `company_roles` | each company's roles: key, name and place, lowest first (「Roles and unit kinds」) |
 | `unit_kinds` | each company's unit kinds: key, name and their order |
 | `unit_attributes` | a unit's kind, short name and the unit it reports to, with its company so a short name is held once in it; a unit setting none has no row |
@@ -2234,9 +2237,9 @@ Beside sumida's own, the schema holds:
   sign-in that carries its app's pairing.
 - **The profile tests** read an account's profile empty where it keeps none, have its holder and an
   administrator write it whole, the person's name among it, see that name answered by the user's own route,
-  the users list and the directory, and refuse any other login. A body of the five fields alone leaves the rank
-  and the duty as they stand; the directory and the roster answer the title composed from the rank and the role
-  where either is set, and the job title kept where neither is.
+  the users list and the directory, and refuse any other login. A body of the five fields alone leaves the rank,
+  the duty and the message as they stand; the directory and the roster answer the title composed from the rank
+  and the role where either is set, and the job title kept where neither is.
 - **The organisation tests** make a company and units under it as the administrator, rename and move one, refuse
   a move into another company and under itself, grant and take away a head, place a user, and refuse every one
   of these to a member.

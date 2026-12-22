@@ -1,7 +1,8 @@
 //! A user's profile (docs/accounts.md, 「Users and senders」; docs/boundary.md, 「Users and senders」): the
-//! person's name, job title, rank, duty and contact details an account keeps, read and written whole but for the
-//! rank and the duty, which a write that names neither leaves as they stand. Its holder or an
-//! platform administrator keeps it, as sumida holds the user the call names in `Owner-Key`; any other login is
+//! person's name, job title, rank, duty, contact details and profile message an account keeps, read and written
+//! whole but for the rank, the duty and the message, which a write leaves as they stand where it does not name
+//! them. Its holder or an platform
+//! administrator keeps it, as sumida holds the user the call names in `Owner-Key`; any other login is
 //! refused before a row is read or written.
 
 use axum::Json;

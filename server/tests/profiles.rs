@@ -80,7 +80,7 @@ async fn a_profile_reads_empty_where_nothing_is_kept_and_its_holder_writes_it_wh
   assert_eq!(status, StatusCode::OK, "{held}");
   assert_eq!(
     held,
-    json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "" })
+    json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "", "message": "" })
   );
 
   let kept = json!({
@@ -90,7 +90,8 @@ async fn a_profile_reads_empty_where_nothing_is_kept_and_its_holder_writes_it_wh
     "duty": "",
     "landline": "office 12",
     "mobile": "mobile 34",
-    "email": "engineer@example.com"
+    "email": "engineer@example.com",
+    "message": ""
   });
   let (status, saved) = asked(&app, Method::POST, &path, Some(kept.clone()), Some(member)).await;
 
@@ -122,13 +123,33 @@ async fn a_profile_reads_empty_where_nothing_is_kept_and_its_holder_writes_it_wh
   assert_eq!(status, StatusCode::OK);
   assert_eq!(saved, kept);
 
-  let cleared = json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "" });
+  // The message is kept trimmed, stands where a write does not name it, and an empty one clears it.
+  let mut said = kept.clone();
+  said["message"] = json!("  Out until noon  ");
+  let (status, saved) = asked(&app, Method::POST, &path, Some(said), Some(member)).await;
+
+  assert_eq!(status, StatusCode::OK, "{saved}");
+  assert_eq!(saved["message"], "Out until noon");
+
+  let mut unnamed = kept.clone();
+  unnamed.as_object_mut().unwrap().remove("message");
+  let (status, saved) = asked(&app, Method::POST, &path, Some(unnamed), Some(member)).await;
+
+  assert_eq!(status, StatusCode::OK, "{saved}");
+  assert_eq!(saved["message"], "Out until noon");
+
+  let (status, saved) = asked(&app, Method::POST, &path, Some(kept.clone()), Some(member)).await;
+
+  assert_eq!(status, StatusCode::OK, "{saved}");
+  assert_eq!(saved["message"], "");
+
+  let cleared = json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "", "message": "" });
   let (status, empty) = asked(&app, Method::POST, &path, Some(cleared), Some(member)).await;
 
   assert_eq!(status, StatusCode::OK);
   assert_eq!(
     empty,
-    json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "" })
+    json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "", "message": "" })
   );
 }
 
@@ -146,7 +167,8 @@ async fn an_administrator_keeps_anothers_profile_and_another_login_is_refused() 
     "duty": "",
     "landline": "office 12",
     "mobile": "mobile 34",
-    "email": "engineer@example.com"
+    "email": "engineer@example.com",
+    "message": ""
   });
 
   // Another account's profile is neither read nor written by a member.
@@ -170,7 +192,7 @@ async fn an_administrator_keeps_anothers_profile_and_another_login_is_refused() 
   assert_eq!(status, StatusCode::OK);
   assert_eq!(
     held,
-    json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "" })
+    json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "", "message": "" })
   );
 
   let (status, saved) = asked(&app, Method::POST, &path, Some(kept.clone()), Some(boss)).await;

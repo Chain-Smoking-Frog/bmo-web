@@ -8,7 +8,8 @@ use super::{Ask, Noun, Refused, Step, Web, changed_list, member_key, picked};
 
 pub struct Account;
 
-const PROFILE: &[&str] = &["fullName", "jobTitle", "rank", "duty", "landline", "mobile", "email"];
+const PROFILE: &[&str] =
+  &["fullName", "jobTitle", "rank", "duty", "landline", "mobile", "email", "message"];
 const FIELDS: &[&str] = &[
   "name",
   "fullName",
@@ -18,6 +19,7 @@ const FIELDS: &[&str] = &[
   "landline",
   "mobile",
   "email",
+  "message",
   "unit",
   "enabled",
   "agentPermission",
@@ -135,8 +137,8 @@ impl Noun for Account {
     }
     ask.only(self, FIELDS, LISTS)?;
 
-    let ask =
-      &ask.textual(&["name", "fullName", "jobTitle", "rank", "duty", "landline", "mobile", "email"]);
+    let ask = &ask
+      .textual(&["name", "fullName", "jobTitle", "rank", "duty", "landline", "mobile", "email", "message"]);
     if let Some(name) = ask.set.get("name") {
       web
         .ask(self, Method::POST, &format!("/users/{user}/name"), Some(json!({ "name": name })))

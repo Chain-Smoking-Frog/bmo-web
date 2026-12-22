@@ -271,6 +271,7 @@ async fn a_member_sees_no_contact_detail_and_matches_none_but_their_own() {
       landline: "landline-b".into(),
       mobile: "mobile-b".into(),
       email: "other@example.com".into(),
+      message: Some("away-note".into()),
       ..ProfileAsk::default()
     },
   )
@@ -300,11 +301,23 @@ async fn a_member_sees_no_contact_detail_and_matches_none_but_their_own() {
   assert_eq!(status, StatusCode::OK, "{said}");
   assert_eq!(names(&said), vec!["member-c"], "{said}");
 
-  // The person's page carries the same fields as the search.
+  // The person's page carries the same fields as the search, and the profile message a search neither answers
+  // nor matches.
   let (status, said) = asked(&app, &format!("/users/{other}/person"), Some(&key), Some("member")).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
   assert!(said.get("email").is_none(), "{said}");
+  assert_eq!(said["message"], "away-note", "{said}");
+
+  let (status, said) = asked(&app, "/users/search?q=Designer", Some(&key), Some("member")).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert!(people(&said).iter().all(|one| one.get("message").is_none()), "{said}");
+
+  let (status, said) = asked(&app, "/users/search?q=away-note", Some(&key), Some("member")).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert!(people(&said).is_empty(), "{said}");
 
   let (status, said) = asked(&app, &format!("/users/{member}/person"), Some(&key), Some("member")).await;
 

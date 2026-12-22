@@ -271,12 +271,14 @@ pub struct PersonPost {
   pub role: Option<RoleRef>,
 }
 
-/// One person of the directory looked up: what a search row answers, and their posts.
+/// One person of the directory looked up: what a search row answers, their posts and their profile message.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PersonDetail {
   #[serde(flatten)]
   pub person: Person,
   pub posts: Vec<PersonPost>,
+  /// The line they say of themselves, empty where none is kept.
+  pub message: String,
 }
 
 /// The people a search found, in the organisation's own order.
@@ -442,8 +444,8 @@ pub struct Sections {
   pub sections: Vec<SectionRow>,
 }
 
-/// A user's person's name, job title, rank, duty and contact details, which the account's holder or an
-/// administrator keeps (docs/accounts.md, 「Users and senders」). Every field is a string, empty where the account
+/// A user's person's name, job title, rank, duty, contact details and profile message, which the account's holder
+/// or an administrator keeps (docs/accounts.md, 「Users and senders」). Every field is a string, empty where the account
 /// keeps none.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -458,10 +460,13 @@ pub struct UserProfile {
   pub landline: String,
   pub mobile: String,
   pub email: String,
+  /// The line the person says of themselves.
+  #[serde(default)]
+  pub message: String,
 }
 
-/// A user's profile written: the name, the job title and the contact details whole, and the rank and the duty
-/// where named, each left as it stands where absent.
+/// A user's profile written: the name, the job title and the contact details whole, and the rank, the duty and the
+/// profile message where named, each left as it stands where absent.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ProfileAsk {
@@ -474,6 +479,8 @@ pub struct ProfileAsk {
   pub rank: Option<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub duty: Option<String>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub message: Option<String>,
 }
 
 /// A company's default for its people's BMOs (docs/accounts.md, 「A person's BMO profile」): its name, the names

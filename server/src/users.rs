@@ -435,8 +435,8 @@ pub async fn link<C: ConnectionTrait>(db: &C, sender: i64, user: i32) -> Result<
   Ok(())
 }
 
-/// A user's person's name, job title and contact details, every field empty where the account keeps none
-/// (docs/accounts.md, 「Users and senders」). A user that does not stand is answered absent.
+/// A user's person's name, job title, contact details and profile message, every field empty where the account
+/// keeps none (docs/accounts.md, 「Users and senders」). A user that does not stand is answered absent.
 pub async fn profile_of<C: ConnectionTrait>(db: &C, user: i32) -> Result<UserProfile, Refusal> {
   let full_name: String = one(
     db,
@@ -449,7 +449,7 @@ pub async fn profile_of<C: ConnectionTrait>(db: &C, user: i32) -> Result<UserPro
 
   let held = one(
     db,
-    r#"SELECT "job_title", "rank", "duty", "landline", "mobile", "email" FROM "user_profiles" WHERE "user_id" = $1"#,
+    r#"SELECT "job_title", "rank", "duty", "landline", "mobile", "email", "message" FROM "user_profiles" WHERE "user_id" = $1"#,
     vec![user.into()],
   )
   .await?;
@@ -469,12 +469,13 @@ pub async fn profile_of<C: ConnectionTrait>(db: &C, user: i32) -> Result<UserPro
     landline: row.try_get("", "landline")?,
     mobile: row.try_get("", "mobile")?,
     email: row.try_get("", "email")?,
+    message: row.try_get("", "message")?,
   })
 }
 
 /// A user's profile written, an empty field clearing it: the person's name onto sumida's own full name, the rest
-/// into the service's table, the rank and the duty only where the ask names them. The user must stand, so a
-/// profile is never kept for nobody.
+/// into the service's table, the rank, the duty and the profile message only where the ask names them. The user
+/// must stand, so a profile is never kept for nobody.
 pub async fn set_profile<C: ConnectionTrait>(
   db: &C,
   user: i32,
@@ -493,11 +494,13 @@ pub async fn set_profile<C: ConnectionTrait>(
   run(
     db,
     r#"INSERT INTO "user_profiles"
-         ("user_id", "job_title", "landline", "mobile", "email", "updated_at", "rank", "duty")
-       VALUES ($1, $2, $3, $4, $5, $6, COALESCE($7, ''), COALESCE($8, ''))
+         ("user_id", "job_title", "landline", "mobile", "email", "updated_at", "rank", "duty",
+          "message")
+       VALUES ($1, $2, $3, $4, $5, $6, COALESCE($7, ''), COALESCE($8, ''), COALESCE($9, ''))
        ON CONFLICT ("user_id") DO UPDATE SET
          "job_title" = $2, "landline" = $3, "mobile" = $4, "email" = $5, "updated_at" = $6,
-         "rank" = COALESCE($7, "user_profiles"."rank"), "duty" = COALESCE($8, "user_profiles"."duty")"#,
+         "rank" = COALESCE($7, "user_profiles"."rank"), "duty" = COALESCE($8, "user_profiles"."duty"),
+         "message" = COALESCE($9, "user_profiles"."message")"#,
     vec![
       user.into(),
       profile.job_title.clone().into(),
@@ -507,6 +510,7 @@ pub async fn set_profile<C: ConnectionTrait>(
       now_ms().into(),
       profile.rank.as_deref().map(|rank| rank.trim().to_owned()).into(),
       profile.duty.as_deref().map(|duty| duty.trim().to_owned()).into(),
+      profile.message.as_deref().map(|message| message.trim().to_owned()).into(),
     ],
   )
   .await?;

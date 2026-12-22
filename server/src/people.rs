@@ -294,7 +294,7 @@ async fn of<C: ConnectionTrait>(db: &C, reader: &Reader, user: i32) -> Result<Pe
   binds.push(user.into());
 
   let sql = format!(
-    r#"SELECT {COLUMNS} {FROM} WHERE {condition} AND u."id" = $4"#,
+    r#"SELECT {COLUMNS}, COALESCE(p."message", '') AS "message" {FROM} WHERE {condition} AND u."id" = $4"#,
     condition = reach.condition
   );
   let row = one(db, &sql, binds)
@@ -311,6 +311,7 @@ async fn of<C: ConnectionTrait>(db: &C, reader: &Reader, user: i32) -> Result<Pe
         role: post.role,
       })
       .collect(),
+    message: row.try_get("", "message")?,
   })
 }
 
