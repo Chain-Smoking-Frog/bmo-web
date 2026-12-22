@@ -5251,11 +5251,12 @@ Four bounds keep it from growing forever.
     the conversation glides along. It never fades: an item of a list does not, and a fade never runs beside the
     glide (「Motion」).
   - A message the owner sends rises out of the input bar as its own bubble: from the first frame the bubble —
-    its ground, corners and tail, its words, pictures and meta line — stands at its own size and line breaks,
+    its ground and corners, its words, pictures and meta line — stands at its own size and line breaks,
     its first part where that part stood in the input box — the first line of the words, or the file's
     preview — and only moves to its place. Nothing changes size and nothing is scaled, so no line breaks anew
-    on the way, no letter or picture stretches and no corner rounds late; a picture keeps the room its shape
-    asks for from the start. The rise follows the bubble's place frame by frame, so a list gliding under it is
+    on the way and no letter or picture stretches; a picture keeps the room its shape
+    asks for from the start. Only the tail changes shape: it starts merged into the body and comes out as far as
+    the flight has come, ending as the landing bubble's own stands. The rise follows the bubble's place frame by frame, so a list gliding under it is
     followed.
     - The words take the bubble's width and line breaks in the frame the flight leaves the box, and keep them
       to the landing. Where the box broke them otherwise, as a long message in a wide room, they break anew in
@@ -5272,13 +5273,15 @@ Four bounds keep it from growing forever.
       changing while the bubble flies changes on the landed bubble, in place.
     - The archived message taking the place of the one on its way while it still flies takes over as the place
       the flight goes to, so the flight runs to its end and lands on that row.
-    - The flight moves on `transform` alone, so nothing is laid out again for it from its first frame to its
-      last, and its clock starts at its first drawn frame, so the work of sending never eats its start.
+    - The flight moves on `transform`, and its tail is painted anew as it comes out, so nothing is laid out again
+      for it from its first frame to its last, and its clock starts at its first drawn frame, so the work of sending never eats its start.
     - A message on its way changing state draws its own row again and no other, and a read of the archive draws
       again only the rows whose message it found changed: every other row keeps the drawing it has, so sending
       and the reads that follow it put no work on the page that would hold the flight's frames.
   - Only the new row moves. A row taking another's place — the archived message taking the place of the one that
-    was on its way — comes in still; every row already standing keeps its place and its look through the arrival.
+    was on its way — comes in still; every row already standing keeps its place and its look through the arrival,
+    but for the tail of the bubble that stops being its run's last, which draws back into its body. While the room
+    opens or is read back, and as more rows land at once than a round says, tails change at once.
     - A picture the owner sent never goes blank at that change. Until the archived message's own copy of it has
       loaded and been decoded, the archived row draws the preview the row on its way was drawing, at the shape
       that preview measured, whether the change comes during the rise or after it; the preview is let go once

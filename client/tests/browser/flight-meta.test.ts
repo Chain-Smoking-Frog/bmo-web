@@ -24,7 +24,8 @@ const fixture = `<!doctype html><meta name="viewport" content="width=device-widt
   <style>
     :root { --spacing: 0.25rem; --chat-meta-gap: 4px; --chat-meta-line: 20px; }
     body { margin: 0; font: 16px/24px monospace; }
-    [data-bubble] { display: inline-block; width: fit-content; max-width: 240px; background: #d1f4e6; border-radius: 16px; }
+    [data-bubble] { display: inline-block; width: fit-content; max-width: 240px; background: #d1f4e6; border-radius: 16px; --chat-tail: 1; }
+    .bubble-tail { position: absolute; bottom: 0; width: 12px; height: 16px; }
     .body { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; padding: 8px 12px; }
     [data-words] { min-width: 0; max-width: 100%; flex-grow: 1; }
     p { margin: 0; white-space: pre-wrap; }

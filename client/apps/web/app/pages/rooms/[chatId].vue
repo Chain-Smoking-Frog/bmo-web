@@ -232,7 +232,7 @@
       <!-- The conversation is a layer of its own, and a message flying to its place flies in it: over
            the rows, under the bars and everything else laid over the conversation (docs/web.md,
            「What arrives comes in at the end」). -->
-      <UContainer ref="feed" data-flight-layer class="relative isolate flex-1 flex flex-col gap-4 sm:gap-6 py-4 sm:py-6">
+      <UContainer ref="feed" data-flight-layer :data-tails-still="tailsStill || undefined" class="relative isolate flex-1 flex flex-col gap-4 sm:gap-6 py-4 sm:py-6">
         <!-- Messages chosen one after another stand on one band painted across the conversation's
              whole width, from the panel's edge to the scrollbar, its ground running across the room
              between them, with no room added round a bubble. The bands lie behind the rows and are
@@ -838,6 +838,9 @@ const wayDownEnd = ref(16);
 // The rows that have just arrived at the end of the room being read, which come in rising. Nothing
 // stands as arrived before the room has taken its opening place (opened, below).
 const arrivals = ref<ReadonlySet<string>>(new Set());
+// Whether the rows' tails take their new places at once: while the room opens or is read back, not as
+// it takes a round's arrivals.
+const tailsStill = ref(true);
 const ARRIVALS_AT_ONCE = 5;
 
 // The room the feed's scrollbar takes, kept at the bar's trailing edge as well, so the column the
@@ -1661,15 +1664,18 @@ watch(
   (now, last) => {
     const before = last ?? { keys: [], pending: [], back: false };
 
-    if (!opened.value || before.back || now.back) {
-      return;
-    }
-
     // A room with nothing in it yet takes its first rows as arrivals; any other takes only what
     // stands after the last row it already had.
     const known = new Set(before.keys);
     const after = now.keys.findLastIndex((key) => known.has(key));
     const fresh = before.keys.length === 0 ? now.keys : after === -1 ? [] : now.keys.slice(after + 1).filter((key) => !known.has(key));
+
+    tailsStill.value = !opened.value || before.back || now.back || fresh.length > ARRIVALS_AT_ONCE;
+
+    if (!opened.value || before.back || now.back) {
+      return;
+    }
+
     const pending = new Set(now.pending);
     const handedOver = before.pending.some((key) => !now.keys.includes(key));
     const rows = new Map(dayRuns.value.flatMap((entry) => entry.runs.flatMap((run) => run.rows)).map((row) => [row.key, row]));

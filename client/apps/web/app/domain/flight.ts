@@ -124,7 +124,8 @@ export function riseStart(origin: Point, now: Rect, inset: Point): RiseStart {
 // at the end」): a layer of the bubble's own colour, corners and tail, and a copy of its words and
 // pictures laid out at its final size, both standing from the first frame where its first part stood
 // at `origin`, and only moving. Nothing changes size or is scaled, so no line breaks anew, no letter
-// stretches and no corner rounds late. The bubble in the list stands hidden under the two until they
+// stretches. Only the tail changes shape, drawn out of the body as far as the flight has come of the
+// share the landing bubble's own stands at. The bubble in the list stands hidden under the two until they
 // land on it, and each frame reads where it stands now, so a list gliding under the rise is followed.
 // Where the bubble leaves the page while it flies — the archived message taking the place of the one
 // on its way — `follow` names the bubble standing in its place, and the rise goes on to that one.
@@ -180,10 +181,13 @@ function fly(bubble: HTMLElement, startAt: (now: Rect, inset: Point) => RiseStar
   });
   ground.style.setProperty("--bubble", look.backgroundColor);
 
-  const tail = bubble.querySelector(".bubble-tail");
+  const tail = bubble.querySelector<HTMLElement>(".bubble-tail");
 
   if (tail !== null) {
     ground.append(tail.cloneNode(true));
+    // The ground is no bubble, so it states the corner on the tail's side itself.
+    ground.style[tail.dataset.side === "right" ? "borderBottomRightRadius" : "borderBottomLeftRadius"] =
+      "calc(var(--chat-radius-joined) * (1 - var(--chat-tail)))";
   }
 
   const contents = bubble.cloneNode(true) as HTMLElement;
@@ -201,6 +205,8 @@ function fly(bubble: HTMLElement, startAt: (now: Rect, inset: Point) => RiseStar
     width: `${box.width}px`,
     height: `${box.height}px`,
     backgroundColor: "transparent",
+    // Its tail's share is written every frame, which the bubble's own transition would trail.
+    transition: "none",
   });
 
   flightLayer(bubble).append(ground, contents);
@@ -212,7 +218,8 @@ function fly(bubble: HTMLElement, startAt: (now: Rect, inset: Point) => RiseStar
   function draw(share: number): void {
     const at = landing.getBoundingClientRect();
     const stands = { left: at.left, top: at.top, width: at.width, height: at.height };
-    const drawn = riseFrame(startAt(stands, inset), stands, inset, ease(share));
+    const come = ease(share);
+    const drawn = riseFrame(startAt(stands, inset), stands, inset, come);
     const width = `${drawn.ground.width}px`;
     const height = `${drawn.ground.height}px`;
 
@@ -223,6 +230,13 @@ function fly(bubble: HTMLElement, startAt: (now: Rect, inset: Point) => RiseStar
 
     ground.style.transform = `translate(${drawn.ground.left}px, ${drawn.ground.top}px)`;
     contents.style.transform = `translate(${drawn.contents.x}px, ${drawn.contents.y}px)`;
+
+    if (tail !== null) {
+      const out = String(come * Number(getComputedStyle(landing).getPropertyValue("--chat-tail")));
+
+      ground.style.setProperty("--chat-tail", out);
+      contents.style.setProperty("--chat-tail", out);
+    }
   }
 
   draw(0);

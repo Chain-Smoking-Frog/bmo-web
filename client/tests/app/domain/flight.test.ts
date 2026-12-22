@@ -92,6 +92,39 @@ describe("a rise whose bubble is taken over", () => {
   });
 });
 
+// The tail is drawn out of the body with the flight, as far as the landing bubble's own stands out.
+describe("a rise's tail", () => {
+  const frame = (): Promise<number> => new Promise((done) => requestAnimationFrame(done));
+
+  async function shares(standing: number): Promise<string[]> {
+    document.body.innerHTML = `<div data-bubble style="--chat-tail: ${standing}"><span class="bubble-tail" data-side="right"></span></div>`;
+    const bubble = document.querySelector<HTMLElement>("[data-bubble]")!;
+    const flying = riseOutOf(bubble, { x: 0, y: 300 }, { duration: 1e7, ease: [0, 0, 1, 1] }, () => null);
+    const layers = [...document.querySelectorAll<HTMLElement>("[data-rise-ground], [data-rise-contents]")];
+    const first = layers.map((layer) => layer.style.getPropertyValue("--chat-tail"));
+
+    await frame();
+    await frame();
+    const later = layers.map((layer) => layer.style.getPropertyValue("--chat-tail"));
+
+    bubble.remove();
+    await flying;
+
+    return [...first, ...later];
+  }
+
+  test("starts merged and comes out on the ground and the contents alike", async () => {
+    const [ground, contents, laterGround, laterContents] = await shares(1);
+
+    expect([ground, contents]).toEqual(["0", "0"]);
+    expect(laterContents).toBe(laterGround!);
+  });
+
+  test("stays merged all the way for a bubble that is not its run's last", async () => {
+    expect(await shares(0)).toEqual(["0", "0", "0", "0"]);
+  });
+});
+
 // The conversation marks its own layer, an isolated stacking context under everything laid over it,
 // and a flight is drawn there with no number of its own; the flight-layer browser test reads the
 // paint order that gives.
