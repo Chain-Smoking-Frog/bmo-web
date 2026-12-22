@@ -609,18 +609,6 @@ const reactions = computed(() => (props.item.deleted ? [] : (props.item.reaction
 // Whether the words a message deleted on its messenger still holds stand opened under its line.
 const showingDeleted = ref(false);
 
-const empty = computed<boolean>(
-  () =>
-    !props.item.shownText &&
-    props.item.imageUrl === null &&
-    (props.item.attachments ?? []).length === 0 &&
-    stickerEmoji.value === null &&
-    buttonLinks.value.length === 0
-);
-// Whether the row's message stands as the card of the place it shares.
-const placed = computed<boolean>(() => props.item.place !== undefined);
-const worded = computed<boolean>(() => !placed.value && (props.item.shownText !== "" || empty.value));
-
 // What the record heard in a voice note: the words, how long the recording ran in seconds, and whether it could be
 // heard at all (the receiver's `docs/messages.md`). All nothing on a sound that is not a voice note.
 const transcript = computed<string | null>(() => ((props.item.transcript ?? "").trim() === "" ? null : props.item.transcript!));
@@ -637,6 +625,19 @@ const chipIcon = computed<string>(() => {
 
   return props.chip === "starting" ? "i-material-symbols-progress-activity" : "i-material-symbols-stop";
 });
+
+const empty = computed<boolean>(
+  () =>
+    !props.item.shownText &&
+    props.item.imageUrl === null &&
+    (props.item.attachments ?? []).length === 0 &&
+    stickerEmoji.value === null &&
+    buttonLinks.value.length === 0 &&
+    !said.value
+);
+// Whether the row's message stands as the card of the place it shares.
+const placed = computed<boolean>(() => props.item.place !== undefined);
+const worded = computed<boolean>(() => !placed.value && (props.item.shownText !== "" || empty.value));
 
 // Whether the bubble holds only its words, with no link card, secret request, file, inline button or
 // reaction that would set its width rather than the words.
