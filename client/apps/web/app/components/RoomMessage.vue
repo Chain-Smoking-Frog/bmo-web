@@ -156,6 +156,9 @@
                   class="relative"
                   :class="[bubbleClass, albumed ? 'w-80 max-w-full' : pictured ? 'w-fit max-w-80' : 'w-fit max-w-full', props.arriving ? 'bubble-rise' : '', props.item.look.side === 'right' ? 'ms-auto' : '', bare && pictured ? 'rounded-(--chat-radius)' : '']"
                 >
+                  <!-- Ahead of the content, so the tail lies over the ground and under words and pictures. -->
+                  <BubbleTail v-if="!bare" :side="props.item.look.side" />
+
                   <div class="relative flex flex-col overflow-hidden rounded-inherit">
                     <!-- The sender's name, once at the head of the run's first bubble, and the
                          message this one answers: a line pressed to go there, one the archive does
@@ -475,10 +478,6 @@
                       </RoomMetaLine>
                     </div>
                   </div>
-
-                  <!-- The run's last bubble hangs its tail off its foot on the photo's side, in the
-                       bubble's own colour. -->
-                  <BubbleTail v-if="tailed" :side="props.item.look.side" />
                 </div>
               </template>
             </UChatMessage>
@@ -684,7 +683,6 @@ const letters = computed<string>(() => {
 const { t } = useI18n();
 
 const bubbleClass = computed<string>(() => bubbleLook(props.item.look, props.place));
-const tailed = computed<boolean>(() => props.item.look.variant === "soft" && props.place.last);
 
 const attachments = computed<MessageAttachment[]>(() => props.item.attachments ?? []);
 

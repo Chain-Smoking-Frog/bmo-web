@@ -5084,18 +5084,22 @@ Four bounds keep it from growing forever.
     runs carry no name: the right side is theirs alone.
   - Every corner of a bubble takes the large tier; where two bubbles of a run meet, the corners on the photo's
     side take the small tier, so the run reads as one block, and the corner its tail hangs from is square.
+  - That corner and the tail are drawn from one number on the bubble, the tail's share from 0, merged into
+    the body with the corner at the small tier, to 1, the tail at rest. A bubble that stops or starts being
+    its run's last moves between the two; a bubble first drawn stands at its value without moving.
   - A notice and a date mark each end the run before them.
 - **The run's last bubble carries the tail.** A small tail in the bubble's own colour hangs off its foot on the
   photo's side, left for the others and right for the owner, and that corner is square. No other bubble of the
-  run carries one, and a message with no bubble has no tail either.
+  run shows one, and a message with no bubble has no tail either.
   - **The tail wraps the photo.** Its concave edge is an arc on the photo circle's own centre, its radius the
     photo's radius plus the step between the photo and the bubble, so it follows the photo's edge at that one
     step all the way. The arc leaves the bubble's side at the height of the photo's centre, where it runs
     straight down the side, so the two meet without a corner, and ends on the bubble's foot line.
   - Its size is read off the photo and that step alone: as tall as the photo's radius and as wide as the step.
     A photo or a step of another size draws another tail, and no measure of the tail's own stands anywhere.
-  - It reaches a pixel into the bubble, painted in the same colour, so no seam stands between the two at any
-    pixel ratio.
+  - Body and tail are one shape all the way between merged and at rest: one outline runs from the bubble's small
+    corner to the tail, reaching the small tier into the bubble under its words and pictures, painted in the same
+    colour, so no seam stands between the two.
 - **One width for both sides.** A bubble on either side is at most the same width, set by the room's width.
   - Under 640px, a phone's width, it is the row less its own photo's column and the choosing column
     (「Choosing and copying」), so it runs on over most of the far side's photo column: a phone has no room to keep that
@@ -5153,14 +5157,14 @@ Four bounds keep it from growing forever.
 
   | Measure | Value | Telegram |
   | --- | --- | --- |
-  | Bubble corner | 8px, the large tier; 4px where two bubbles of a run meet; the tail's corner square | 15–16px, 5px |
+  | Bubble corner | 8px, the large tier; 4px where two bubbles of a run meet; the tail's corner square, and between the two while the tail moves | 15–16px, 5px |
   | A run's join time | 10 minutes between one message and the next | |
   | Bubble inner room | 8px top and foot, 12px sides; a reasoning block keeps the same room round its title line and words | 8px and 11px |
   | Step between messages | 4px between two messages of one run, whoever sent it — a person or any supervisor — so the run reads as one; 8px between runs: a quarter of the 8px is each row's own room round its box and a quarter each run's round its rows. Only a day mark and a passing word keep room of their own round them | 2px within a run, 6–8px between runs |
   | Day mark | centred, 32px from the bubble above it and 32px from the one below, the same on both sides wherever it stands | |
   | Photo | 32px, a circle | 33px |
   | Photo to bubble | 8px | 7px |
-  | Tail | an arc on the photo's centre, 24px round, from the photo's centre height to the foot; 16px tall, 8px across, reaching 1px into the bubble | 11 × 20px |
+  | Tail | an arc on the photo's centre, 24px round, from the photo's centre height to the foot; 16px tall, 8px across, reaching 4px into the bubble | 11 × 20px |
   | Choosing column | 24px: the mark's 20px square hung 4px outside the reading column, and the photo's 8px gap from it | |
   | Bubble's widest | under 640px the row less its own photo column and the choosing column; from 640px the row less both photo columns, and at most three quarters of the row less one | 430px |
   | Name to what follows it | 4px | 4px |

@@ -1386,14 +1386,27 @@ describe("a sender's run", () => {
     expect(notice.map((run) => run.notice)).toEqual([false, true]);
   });
 
+  test("keeps a row above out of the last place while the sent line turns into the archived one", () => {
+    const first = archived(1, KO.line_836);
+    const sent = pendingItems(outboxOf(KO.line_836_2, [], 1_788_000_100), speaker, avatars);
+    const sending = buildDays(wording, [first], new Map(), imageUrl, avatars, sent, [owner]).flatMap((day) => day.items);
+    const kept = buildDays(wording, [first, { ...archived(2, KO.line_836_2), sentAt: 1_788_000_100 }], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+
+    for (const said of [sending, kept]) {
+      expect(senderRuns(said, "day:1").map((run) => run.rows.length)).toEqual([2]);
+    }
+  });
+
   test("rounds its bubbles as one block on the shared tiers, its last square at the foot where the tail hangs", () => {
     const left = { side: "left" as const, variant: "soft" as const };
 
     expect(bubbleLook(left, { first: true, last: true })).toContain("rounded-(--chat-radius)");
-    expect(bubbleLook(left, { first: true, last: true })).toContain("rounded-bl-none");
-    expect(bubbleLook(left, { first: true, last: false })).toContain("rounded-bl-(--chat-radius-joined)");
+    expect(bubbleLook(left, { first: true, last: true })).toContain("rounded-bl-(--chat-tail-corner)");
+    expect(bubbleLook(left, { first: true, last: true }).split(" ")).toContain("chat-tailed");
+    expect(bubbleLook(left, { first: true, last: false })).toContain("rounded-bl-(--chat-tail-corner)");
+    expect(bubbleLook(left, { first: true, last: false }).split(" ")).not.toContain("chat-tailed");
     expect(bubbleLook(left, { first: false, last: true })).toContain("rounded-tl-(--chat-radius-joined)");
-    expect(bubbleLook({ side: "right", variant: "soft" }, { first: false, last: true })).toContain("rounded-br-none");
+    expect(bubbleLook({ side: "right", variant: "soft" }, { first: false, last: true })).toContain("rounded-br-(--chat-tail-corner)");
     expect(bubbleLook({ side: "left", variant: "naked" }, { first: true, last: true })).toBe("");
     expect(bubbleLook(left, { first: true, last: true })).not.toMatch(/rounded-[a-z0-9]*-?\[/);
   });

@@ -218,6 +218,15 @@
   --bubble: var(--chat-theirs);
 }
 
+/* How far a bubble's tail stands out of its body: at 0 merged into it, at 1 the tail at rest. The
+   corner on the tail's side and the tail's outline are both drawn from it, and it is inherited so the
+   tail element follows the bubble's transition in every engine. */
+@property --chat-tail {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 /* Every colour drawn on a bubble but its words is an ink of that bubble's own ground, so it reads
    on whatever ground the bubble wears, and keeps reading when a ground changes colour (docs/web.md,
    「The conversation's measures」). An ink takes its lightness from the ground, moved its share of the
@@ -263,6 +272,17 @@
   --ui-border: color-mix(in oklch, var(--bubble), var(--chat-far-ground) calc(var(--chat-edge) * 100%));
   --ui-border-muted: color-mix(in oklch, var(--bubble), var(--chat-far-ground) calc(var(--chat-edge-muted) * 100%));
   --ui-border-accented: color-mix(in oklch, var(--bubble), var(--chat-far-ground) calc(var(--chat-edge-accented) * 100%));
+  --chat-tail: 0;
+  --chat-tail-corner: calc(var(--chat-radius-joined) * (1 - var(--chat-tail)));
+  transition: --chat-tail var(--bmo-motion-unfold) var(--bmo-ease-move);
+}
+
+.chat-tailed {
+  --chat-tail: 1;
+}
+
+[data-tails-still] .chat-bubble {
+  transition: none;
 }
 
 .dark {

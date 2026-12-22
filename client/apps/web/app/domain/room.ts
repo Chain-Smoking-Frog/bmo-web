@@ -178,8 +178,8 @@ export function runPlace(first: boolean, last: boolean): RunPlace {
 // the teal the stylesheet declares once for it, and every bubble draws its secondary colours as inks
 // of its own ground and its surfaces as steps from it (docs/web.md, 「The conversation's measures」); the tail drawn beside it wears the
 // same ground, so the two match exactly. Every corner takes the shared radius every box of the console takes; where two bubbles of a run meet, the corners on the photo's side take the small tier, so the
-// run reads as one block, and the last bubble's foot on that side is square where its tail hangs. The
-// bubble keeps no inner room of its own: its parts keep it, since a picture runs to its edges. A row
+// run reads as one block, and the foot on that side follows the tail: square where the last bubble's
+// tail hangs. The bubble keeps no inner room of its own: its parts keep it, since a picture runs to its edges. A row
 // that is one picture alone has no bubble at all, a picture or an animation taking the corners on itself.
 export function bubbleLook(look: Pick<MessageLook, "side" | "variant">, place: RunPlace): string {
   if (look.variant === "naked") {
@@ -189,9 +189,10 @@ export function bubbleLook(look: Pick<MessageLook, "side" | "variant">, place: R
   const right = look.side === "right";
   const ground = right ? "chat-mine" : "chat-theirs";
   const head = place.first ? "" : right ? "rounded-tr-(--chat-radius-joined)" : "rounded-tl-(--chat-radius-joined)";
-  const foot = place.last ? (right ? "rounded-br-none" : "rounded-bl-none") : right ? "rounded-br-(--chat-radius-joined)" : "rounded-bl-(--chat-radius-joined)";
+  const foot = right ? "rounded-br-(--chat-tail-corner)" : "rounded-bl-(--chat-tail-corner)";
+  const tail = place.last ? "chat-tailed" : "";
 
-  return ["chat-bubble rounded-(--chat-radius) bg-(--bubble)", ground, head, foot].filter((part) => part !== "").join(" ");
+  return ["chat-bubble rounded-(--chat-radius) bg-(--bubble)", ground, head, foot, tail].filter((part) => part !== "").join(" ");
 }
 
 // One sender's run: messages one after another from the same sender on the same side, within one
