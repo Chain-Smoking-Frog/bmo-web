@@ -641,6 +641,7 @@ room:
     background_output_failed: "출력을 불러오지 못했습니다."
     open_title: 방 이름을 입력해 주세요.
     open_no_bmo: 나만의 감독관이 없어 방을 만들 수 없습니다.
+    direct_forbidden: 이 사람과는 대화할 수 없습니다.
     open_failed: 방을 만들지 못했습니다.
     session_failed: 세션 정보를 불러오지 못했습니다.
     unpin_failed: 방의 고정을 해제하지 못했습니다.

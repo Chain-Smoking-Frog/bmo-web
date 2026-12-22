@@ -634,6 +634,7 @@ room:
     background_output_failed: "出力を読み込めませんでした。"
     open_title: ルーム名を入力してください。
     open_no_bmo: 自分のスーパーバイザーがないため、ルームを作成できません。
+    direct_forbidden: この相手とは会話できません。
     open_failed: ルームを作成できませんでした。
     session_failed: セッション情報を読み込めませんでした。
     unpin_failed: ルームの固定を解除できませんでした。

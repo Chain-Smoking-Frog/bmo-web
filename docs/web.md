@@ -6772,6 +6772,11 @@ Four bounds keep it from growing forever.
   - The room stands in the opener's company and belongs to the opener's unit while it names their BMO, since a room
     belongs to its leader's unit (`docs/accounts.md`, 「A room's callers」). The console goes to the room once it
     stands. Closing the dialog while it holds a name or a choice of the reader's asks first.
+- **Two people talk alone through one call** (`POST /api/rooms/direct`, naming the person), refused for anyone but
+  another member of the reader's own company who has not left. It answers the console room whose members are those
+  two and no other, neither private nor carried by a messenger, the one last spoken in where several stand. Where none
+  stands the console opens one as 만들기 does: named after the two, answered by the reader's first supervisor, the
+  person let in; a reader with no BMO of their own is told so and nothing is made.
 - **People are let in only in a room the console made.** A room a messenger carries — any chat service on its list
   beside the record — takes its people from that messenger: its dialog shows no people to choose and no line about
   them, and the console's server refuses a letting in there however it is asked. A room whose list of chat services cannot be read offers no letting in either.

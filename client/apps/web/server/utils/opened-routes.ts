@@ -357,8 +357,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "GET", path: /^\/api\/rooms\/-?\d+\/brain-piece$/, scope: "user", administrator: true },
   // A group room opened in the console; adding one from a chat service stays the administrator's, refused in the route.
   section(ROOM, "POST", /^\/api\/rooms$/),
-  // A shared room made, or come into by an invite code.
-  section(ROOM, "POST", /^\/api\/rooms\/(shared|join)$/),
+  // A shared room made, or come into by an invite code, and the room two people talk in alone.
+  section(ROOM, "POST", /^\/api\/rooms\/(shared|join|direct)$/),
   { ...section(ROOM, "GET", /^\/api\/rooms\/-?\d+\/messages$/), scope: "room" },
   { ...section(ROOM, "POST", /^\/api\/rooms\/-?\d+\/read$/), scope: "room" },
   { ...section(ROOM, "POST", /^\/api\/rooms\/-?\d+\/messages\/-?\d+\/reading$/), scope: "room" },

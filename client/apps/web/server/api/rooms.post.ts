@@ -3,8 +3,8 @@ import { wording } from "#shared/wording";
 
 import { signedInUser } from "../utils/accounts";
 import { supervisorsOwnedBy } from "../utils/axes";
-import { acting, openRecordRoom } from "../utils/console-rooms";
-import { letChosenIn } from "../utils/room-opening";
+import { acting } from "../utils/console-rooms";
+import { openedWith } from "../utils/room-opening";
 import { ownerHeaders } from "../utils/owner-key";
 import { roomReachChanged, roomReachSettled } from "../utils/room-reach";
 import { unitsPeople } from "../utils/room-units";
@@ -55,13 +55,8 @@ async function openedRoom(event: H3Event, asked: { title?: unknown; accounts?: u
   if (organisations === null) throw fail(403, wording("members.error.entry_forbidden"));
 
   const supervisors = signed.administrator && asked.supervisors !== undefined ? [...new Set(names.map((name) => name.trim()))] : [own.name];
-  const room = await openRecordRoom(title, supervisors, String(signed.id));
 
-  roomReachChanged({ account: signed.id, room: room.id, left: false });
-
-  const missed = await letChosenIn(signed, room.id, accounts, organisations);
-
-  return { chatId: room.id, title: room.title ?? title, ...(missed.length > 0 ? { missed } : {}) };
+  return await openedWith(signed, title, supervisors, accounts, organisations);
 }
 
 // A room added from a chat service, for the administrator: the service, a title that may be left out, and one of the room as the service numbers it, a contact to start a one-to-one with, or the

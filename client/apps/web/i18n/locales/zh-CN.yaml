@@ -634,6 +634,7 @@ room:
     background_output_failed: "无法加载输出。"
     open_title: 请输入房间名称。
     open_no_bmo: 你没有自己的主管，无法创建房间。
+    direct_forbidden: 无法与此人对话。
     open_failed: 无法创建房间。
     session_failed: 无法加载会话信息。
     unpin_failed: 无法取消置顶房间。

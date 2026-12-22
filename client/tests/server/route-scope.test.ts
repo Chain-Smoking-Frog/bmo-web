@@ -426,6 +426,7 @@ describe("a console route as another user meets it", () => {
 
     const opened: Route[] = [
       { file: "rooms.post", method: "POST", path: "/api/rooms" },
+      { file: "rooms/direct.post", method: "POST", path: "/api/rooms/direct" },
       { file: "rooms.get", method: "GET", path: "/api/rooms" },
       { file: "rooms/[chatId]/accounts/[user].put", method: "PUT", path: "/api/rooms/-7/accounts/6" },
       { file: "rooms/[chatId]/accounts/[user].delete", method: "DELETE", path: "/api/rooms/-7/accounts/6" },

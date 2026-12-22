@@ -634,6 +634,7 @@ room:
     background_output_failed: "Couldn't load the output."
     open_title: Enter a room name.
     open_no_bmo: "You don't have your own supervisor, so you can't create a room."
+    direct_forbidden: You cannot chat with this person.
     open_failed: "Couldn't create the room."
     session_failed: "Couldn't load session details."
     unpin_failed: "Couldn't unpin the room."

@@ -1,11 +1,11 @@
 import { wording } from "#shared/wording";
 
-import { letSeveralIntoRoom, letUnitIntoRoom, recordNameOf } from "./console-rooms";
+import { letSeveralIntoRoom, letUnitIntoRoom, openRecordRoom, recordNameOf } from "./console-rooms";
 import { requireEntry } from "./room-entry";
-import { roomReachSettled } from "./room-reach";
+import { roomReachChanged, roomReachSettled } from "./room-reach";
 
 import type { SignedIn } from "./accounts";
-import type { RoomOpenMiss } from "#shared/types";
+import type { RoomAdded, RoomOpenMiss } from "#shared/types";
 
 // The people chosen as a console room is opened, let in once it stands (docs/web.md, the room screen's section on
 // opening a room and letting people in). Unlike letting people into a standing room, where one refusal refuses the whole, the room already
@@ -91,4 +91,22 @@ export async function letChosenIn(
   return await Promise.all(
     [...missed].map(async ([account, reason]) => ({ name: (await recordNameOf(Number(account)).catch(() => null)) ?? account, reason }))
   );
+}
+
+/** A console room opened by `signed`, titled and answered as given, the people and organisations chosen let in once it
+ * stands; the answer names each who could not be let in. */
+export async function openedWith(
+  signed: SignedIn,
+  title: string,
+  supervisors: readonly string[],
+  accounts: readonly string[],
+  units: readonly { id: number; people: readonly string[] }[]
+): Promise<RoomAdded> {
+  const room = await openRecordRoom(title, supervisors, String(signed.id));
+
+  roomReachChanged({ account: signed.id, room: room.id, left: false });
+
+  const missed = await letChosenIn(signed, room.id, accounts, units);
+
+  return { chatId: room.id, title: room.title ?? title, ...(missed.length > 0 ? { missed } : {}) };
 }
