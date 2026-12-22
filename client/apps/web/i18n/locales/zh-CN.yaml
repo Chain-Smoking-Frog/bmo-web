@@ -2026,6 +2026,8 @@ settings:
 people:
   title:
     person: 人员
+    contact: 联系方式
+    affiliation: 所属
   label:
     name: 姓名
     organization: 组织
@@ -2034,10 +2036,15 @@ people:
     position: 职务
     duty: 负责业务
     posts: 兼职
-    presence: 在线状态
     landline: 座机
     mobile: 手机
     email: 邮箱
+    message_empty: 请输入个人签名
+  action:
+    talk: 发起对话
+    profile: 修改资料
+    change_picture: 更换照片
+    change_message: 修改个人签名
   status:
     loading: 正在加载人员…
   error:

@@ -39,11 +39,12 @@ import { useOpenings } from "bmo-ui/app/domain/openings";
 
 import { AGENT_CHOICE, PERSON_CHOICE, UNIT_CHOICE, choiceMatches, chosenOf, headedChoices, useRoomChoices } from "~/domain/room-choices";
 import { sameValue } from "~/domain/form-values";
+import { sayMissed } from "~/domain/room-missed";
 import { ROOM_TITLE_LIMIT } from "#shared/config";
 
 import type { RoomChoice, RoomChoiceHeading } from "~/domain/room-choices";
 import type { PersonView, UnitChoice } from "#shared/people";
-import type { RoomAdded, RoomOpenMiss, RoomOpenSupervisor } from "#shared/types";
+import type { RoomAdded, RoomOpenSupervisor } from "#shared/types";
 
 const open = defineModel<boolean>("open", { required: true });
 const emit = defineEmits<{ added: [room: RoomAdded] }>();
@@ -122,14 +123,6 @@ async function findChoices(words: string): Promise<(RoomChoice | RoomChoiceHeadi
   );
 }
 
-// The people a room could not let in, one line for each reason with everyone it kept out, so the few lines the notice
-// shows name them all.
-function missedLines(missed: readonly RoomOpenMiss[]): string {
-  const byReason = Map.groupBy(missed, (one) => one.reason);
-
-  return [...byReason].map(([reason, people]) => t("room.message.room_open_missed_one", { names: people.map((one) => one.name).join(", "), reason })).join("\n");
-}
-
 async function make(): Promise<void> {
   busy.value = true;
   failure.value = "";
@@ -145,17 +138,7 @@ async function make(): Promise<void> {
       }
     });
 
-    // The room stands; anyone it could not let in is named with why, and the notice stays until it is read.
-    if (room.missed !== undefined && room.missed.length > 0) {
-      island.say({
-        key: `room-open-missed:${room.chatId}`,
-        tone: "warning",
-        title: t("room.message.room_open_missed", { count: room.missed.length }),
-        description: missedLines(room.missed),
-        duration: null
-      });
-    }
-
+    sayMissed(island, t, room);
     open.value = false;
     emit("added", room);
   } catch (error) {

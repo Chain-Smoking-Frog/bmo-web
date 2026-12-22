@@ -2026,6 +2026,8 @@ settings:
 people:
   title:
     person: メンバー
+    contact: 連絡先
+    affiliation: 所属
   label:
     name: 名前
     organization: 組織
@@ -2034,10 +2036,15 @@ people:
     position: 役職
     duty: 担当業務
     posts: 兼務
-    presence: オンライン状態
     landline: 固定電話
     mobile: 携帯電話
     email: メールアドレス
+    message_empty: プロフィールメッセージを入力してください
+  action:
+    talk: 会話する
+    profile: プロフィールを変更
+    change_picture: 写真を変更
+    change_message: プロフィールメッセージを変更
   status:
     loading: メンバーを読み込み中…
   error:

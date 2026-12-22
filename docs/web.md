@@ -1748,7 +1748,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     receiver's `picture-forbidden` said in the pack's sentence.
   **One's own** stands in the same shape but is kept by the account service, never in the receiver's slot, so no
   picture a chat service hands in later displaces it (`docs/accounts.md`, 「A person's picture」): in 설정 › 계정,
-  프로필 사진, shown while the account holds a number, for every signed-in person, the administrator's as anyone's,
+  프로필 사진, and on one's own page (「Person's page」), shown while the account holds a number, for every signed-in
+  person, the administrator's as anyone's,
   through the console's `PUT` and `DELETE /api/account/picture`. One's own BMO's is kept there too
   (`docs/accounts.md`, 「A person's BMO profile」): on 플랫폼's 에이전트 at 나, its way back 사진 삭제. A company's
   default sets no picture: no BMO wears one it did not have set on itself. It is no receiver's picture until the
@@ -8623,14 +8624,23 @@ Four bounds keep it from growing forever.
 
 - **`/people/<user>` is one person of the reader's directory,** their own company, and for the platform
   administrator every further company that made him a head of its own unit, reached from a result of the console
-  search or from an address. It reads the person's name, organisation and title, their 직위, 직책 and 담당업무 where kept, their 겸직, each unit by its name with the post's
-  직책, and the landline, mobile and email the reader may see: those stand for the platform administrator and for the person themselves, and a
-  member's page holds no contact row (`docs/accounts.md`, 「The people directory」).
+  search or from an address. Its head holds the person's picture, opened whole by a press (「Profile photos」),
+  their name, title, organisation, 접속 상태 and 프로필 메시지; under it stand 연락처, the landline, mobile and
+  email the reader may see, each a `tel:` or `mailto:` link, and 소속, their 직위, 직책 and 담당업무 where kept and
+  their 겸직, each unit by its name with the post's 직책. Contact details stand for the platform administrator
+  and for the person themselves, and a member's page holds no 연락처 group (`docs/accounts.md`,
+  「The people directory」).
 - **It is the account section's.** A reader whose account section is not read is taken to the first section
   they may open, as any other screen of that section is. The administrator's page of anyone stands with the
   contact rows, a member's page of another without them, and a member's own page with them.
 - **A person of the reader's company carries 접속 상태** while their presence is known, as 「Presence and typing」
-  draws it; the row stands and goes with the presence, and a page of another company's person carries none.
+  draws it; the badge stands and goes with the presence, and a page of another company's person carries none.
+- **One's own page changes what it shows where it stands:** the picture through the button on its corner (「Profile
+  photos」), the 프로필 메시지 in its own line, saved alone, and the whole profile through 프로필 변경, the
+  form 설정 › 계정 opens.
+- **대화하기** stands on the page of another person the reader may talk with alone, for a reader who may write in
+  rooms. It opens the room the two talk in alone, making it where there is none, and names anyone the room could
+  not let in as 방 만들기 does.
 
 ### The start guide
 
@@ -12206,7 +12216,7 @@ in a table.
   at once.
 - **A person of the reader's company outside a room** wears the presence handed by account, and a person of another
   company, or one whose presence nobody told, wears nothing:
-  - **a person's page** (「Person's page」) carries a row 접속 상태 under the job title while the person is here or
+  - **a person's page** (「Person's page」) carries a 접속 상태 badge in its head while the person is here or
     was last seen at a known moment: a badge of 온라인 in the success colour, 자리 비움 in the warning colour, or
     최근 접속 and the time since in the neutral one;
   - **대화상대** (「대화상대」): a member who is an account the room tells nothing of wears the presence handed by

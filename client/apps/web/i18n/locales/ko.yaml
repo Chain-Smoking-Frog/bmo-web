@@ -2046,6 +2046,8 @@ settings:
 people:
   title:
     person: 사람
+    contact: 연락처
+    affiliation: 소속
   label:
     name: 이름
     organization: 조직
@@ -2054,10 +2056,15 @@ people:
     position: 직책
     duty: 담당업무
     posts: 겸직
-    presence: 접속 상태
     landline: 유선 전화
     mobile: 휴대전화
     email: 이메일
+    message_empty: 프로필 메시지를 입력해 주세요
+  action:
+    talk: 대화하기
+    profile: 프로필 변경
+    change_picture: 사진 변경
+    change_message: 프로필 메시지 변경
   status:
     loading: 사람 불러오는 중…
   error:

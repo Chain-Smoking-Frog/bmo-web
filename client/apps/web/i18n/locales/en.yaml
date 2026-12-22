@@ -2022,6 +2022,8 @@ settings:
 people:
   title:
     person: Person
+    contact: Contact
+    affiliation: Affiliation
   label:
     name: Name
     organization: Organization
@@ -2030,10 +2032,15 @@ people:
     position: Position
     duty: Duties
     posts: Concurrent posts
-    presence: Presence
     landline: Landline
     mobile: Mobile
     email: Email
+    message_empty: Write a profile message
+  action:
+    talk: Chat
+    profile: Change profile
+    change_picture: Change photo
+    change_message: Change profile message
   status:
     loading: Loading person…
   error:
