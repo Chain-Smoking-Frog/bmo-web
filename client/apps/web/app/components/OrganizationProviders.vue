@@ -38,7 +38,7 @@
           <span :class="CELL_TEXT_LINE" class="w-full">
             <UIcon :name="markOf(row.original).icon" class="size-4 shrink-0" :class="markOf(row.original).tone" />
             <HintTip v-if="row.original.reason !== null" :text="row.original.reasonEnglish ?? undefined" :disabled="row.original.reasonEnglish === null" class="min-w-0">
-              <span class="truncate text-sm text-warning" data-provider-reason>{{ row.original.reason }}</span>
+              <span class="block truncate text-sm text-warning" data-provider-reason>{{ row.original.reason }}</span>
             </HintTip>
           </span>
         </template>

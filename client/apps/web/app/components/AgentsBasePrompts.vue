@@ -26,8 +26,8 @@
           :data-base-prompt="row.original.name"
           @click="openText(row.original.name)"
         >
-          <SearchText class="truncate text-sm font-medium text-highlighted" :text="row.original.label" :query="props.query" />
-          <SearchText class="truncate font-mono text-sm text-muted" :text="row.original.name" :query="props.query" />
+          <SearchText class="max-w-full truncate text-sm font-medium text-highlighted" :text="row.original.label" :query="props.query" />
+          <SearchText class="max-w-full truncate font-mono text-sm text-muted" :text="row.original.name" :query="props.query" />
         </button>
       </template>
 
