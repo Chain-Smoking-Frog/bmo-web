@@ -53,7 +53,7 @@ describe("the screen's sections", () => {
       const tab = rows.find((one) => one.value === value)!;
 
       expect(tab.load.toString()).toContain(component);
-      expect(Object.keys(tab.links ?? {}).sort()).toEqual(value === "model-files" ? ["platform"] : ["me", "platform"]);
+      expect(Object.keys(tab.links ?? {}).sort()).toEqual(value === "model-files" || value === "roles" ? ["platform"] : ["me", "platform"]);
       expect(tab.wide).toBe(true);
     }
 

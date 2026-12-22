@@ -1,5 +1,5 @@
 <template>
-  <!-- The platform's credit settings (docs/web.md, 「System and organisation」, the policies page with the platform chosen):
+  <!-- The platform's credit settings (docs/web.md, 「System and organisation」, the use policies page with the platform chosen):
        the conversion, the reservation and the switch that makes limits refuse; its ledger and audit stand last on the
        supply tab (OrganizationPlatformRecords). No balance of anyone's is shown, and no top-up stands: payments are off,
        and a grant is made at the wallet it fills. -->
@@ -43,7 +43,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import type { SupplyPlatformView } from "#shared/supply";
 
-// The platform's credit settings, the administrator's (docs/web.md, 「System and organisation」, the policies page with the
+// The platform's credit settings, the administrator's (docs/web.md, 「System and organisation」, the use policies page with the
 // platform chosen). Every switch and field here takes effect as it is changed; the service is the owner of each
 // refusal, which is said under the group.
 

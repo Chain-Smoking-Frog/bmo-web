@@ -21,7 +21,7 @@
       <p v-if="withheldLine !== null" class="text-sm text-muted" data-own-roles-withheld>{{ withheldLine }}</p>
       <p v-if="actionFailure !== ''" role="alert" class="break-words text-sm text-error" data-own-roles-failure>{{ actionFailure }}</p>
 
-      <SettingsGroup :title="$t('own_roles.title.supplied')" data-own-supplied-roles>
+      <SettingsGroup v-if="part === 'supplied'" :title="$t('own_roles.title.supplied')" data-own-supplied-roles>
         <EmptyState v-if="view.roles.length === 0" :text="$t('own_roles.label.no_supplied')" />
         <SettingsRow v-for="role in view.roles" :key="role.name" :label="role.label" :data-own-supplied-role="role.name">
           <template #description>
@@ -34,7 +34,7 @@
         </SettingsRow>
       </SettingsGroup>
 
-      <SettingsGroup :title="$t('own_roles.title.own')" data-own-made-roles>
+      <SettingsGroup v-else :title="$t('own_roles.title.own')" data-own-made-roles>
         <p v-if="full" class="py-2 text-sm text-muted">{{ $t("own_roles.error.too_many") }}</p>
         <EmptyState v-if="view.own.length === 0" :text="$t('own_roles.label.no_own')" />
         <SettingsRow v-for="role in view.own" :key="role.name" :label="role.label" :data-own-made-role="role.name">
@@ -60,6 +60,13 @@ import { useConfirm } from "~/domain/confirm";
 import { laidFields, LAID_FIELD_WORDS } from "#shared/own-roles";
 
 import type { MadeRoleView, OwnRoleChange, OwnRolesView, SuppliedRoleView } from "#shared/own-roles";
+
+interface Props {
+  // Which of the reader's role tabs is open: those supplied to them, or those they made.
+  part: "supplied" | "made";
+}
+
+const props = defineProps<Props>();
 
 const { t } = useI18n();
 const askFirst = useConfirm();
@@ -151,7 +158,7 @@ onMounted(read);
 
 // The tab row's add names this section's add by its word and opens it.
 defineExpose({
-  addLabel: computed(() => (view.value === null ? null : t("agents.title.role_add"))),
+  addLabel: computed(() => (props.part !== "made" || view.value === null ? null : t("agents.title.role_add"))),
   addDisabled: computed(() => view.value === null || !view.value.change.allowed || full.value),
   openAdd: () => edit(null)
 });

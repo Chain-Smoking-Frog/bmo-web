@@ -1,5 +1,5 @@
 <template>
-  <!-- Who may write the org memory of the unit chosen, a section of the policies page (docs/web.md, 「System and
+  <!-- Who may write the org memory of the unit chosen, a section of the use policies page (docs/web.md, 「System and
        organisation」, the org memory tab): the people a head granted it to, a grant from the people under the unit,
        and each grant taken back. A unit whose memory the reader does not head says so. -->
   <div class="flex flex-col gap-4">

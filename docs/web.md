@@ -513,7 +513,7 @@ console page. No answer says which framework drew it. Strict transport is the re
     agency, asked as the reader, answers it to. **An agent filed under no account and no unit is nobody's.**
     **A supervisor is filed under an account,** never under an organisation: an organisation, the platform's whole
     among them, holds no agent and only declares the agents its people are given (「System and organisation」, the
-    policies page). A reader's lists hold the supervisors filed under their own account. A supervisor the agency files
+    agent policies page). A reader's lists hold the supervisors filed under their own account. A supervisor the agency files
     under no account is nobody's: it stands
     in no list, and every route naming it answers as if it did not stand, a platform administrator's among them; a
     role agent filed under no account and no unit, likewise. Every list and every choice of agents the console draws
@@ -3835,14 +3835,14 @@ it is handed and is lent to unit screens (「Lent editors」).
 ### Agent management screen
 
 - **Its parts are sections of 「System and organisation」's pages.** The four sections stand at the node the reader
-  chose — 역할 on 정책, 저장소 on a page of its own, 등록 모델 and 모델 파일 on 모델·공급 — and their address is
+  chose — 역할 on 에이전트 정책, 저장소 on a page of its own, 등록 모델 and 모델 파일 on 모델·공급 — and their address is
   that screen's: `?company=<node>&tab=<section>`, which opens the section's page, a unit named by `&unit=<unit>` beside
   its company. The address `/agents` stands for no page: it lands the reader on the platform's
   own link with the tab its key names, a key naming none opening that screen's first tab, and `/agents?tab=supervisors`
   lands on the reader's own agents at 나 (`?company=me&tab=agents`). The old administrator address `/admin` lands the same way
   (「System and organisation」).
 - **The agents stand at 나 alone and are the reader's own** (「System and organisation」, 「내 에이전트」): an organisation,
-  전체 among them, holds no agent, and what it sets of its people's agents is its declarations and policies on 정책. A
+  전체 among them, holds no agent, and what it sets of its people's agents is its declarations and policies on 에이전트 정책. A
   supervisor's settings dialog, its add and its removal (「감독관」 below) are opened from that table and from the agent
   screen.
 - **What it is for.** The two axes the agency runs work on and the places it runs it (the agency's
@@ -4170,7 +4170,7 @@ table.
 
 #### 기본 프롬프트
 
-- **The base prompts stand on the policies page beside 역할, at the platform's own link and for the administrator
+- **The base prompts stand on the agent policies page beside 역할, at the platform's own link and for the administrator
   alone,** as the agency lets the owner alone change them (the agency's `docs/base-prompts.md`); the console's
   routes for them are the administrator's (「Access」).
 - **One table of the base prompts the agency holds,** read from its `GET /prompt-documents`: 기본 프롬프트, its label
@@ -9401,10 +9401,9 @@ settings on the research screen (「Research screen」).
   as two regions: the settings of the node chosen, and the page open. On a narrow screen the page fills the body and
   the settings tree opens as a bottom drawer from the head row's button. The tree holds the node's pages in this order
   and under these branches: 조직 — 조직도, 사용자, 직책·종류 and 초대; 에이전트 — 에이전트, 저장소 and 조직 기억;
-  모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 아티팩트 저장 and 메일; 인증, 자격 증명 and 정책, three pages on their own side
-  by side; and 배포·알림, a page on its own the platform alone holds. A page never holds two lists of different kinds: how a
+  모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 아티팩트 저장 and 메일; 인증 and 자격 증명, two pages on their own side by side; 정책 — 에이전트 정책 and 사용 정책; and 배포·알림, a page on its own the platform alone holds. A page never holds two lists of different kinds: how a
   person proves who they are stands on 인증, the secrets a run may use on 자격 증명 (the 비밀 보관함 alone; 플랫폼 전체 holds
-  none), every rule of who may use what on 정책, and 모델·공급 keeps what runs go out on, with the logins and keys it
+  none), the rules on the agents on 에이전트 정책 and every rule of who may use what on 사용 정책, and 모델·공급 keeps what runs go out on, with the logins and keys it
   goes out with. A branch leads
   with its icon and holds its pages, which stand by their names alone; a page standing on its own leads with its icon.
   A page stands where the node holds at least one of its sections and a branch where it holds at least one of its
@@ -9415,12 +9414,10 @@ settings on the research screen (「Research screen」).
   its order, under its name (「Settings screens」); a page holding one section shows no tab. The pages and their sections: 조직도 — the units, and the unit's own machines at a company or a unit; 사용자 — the people, a person's console sections being a tab of the person
   (「권한」); 직책·종류; 초대; 에이전트 — 내 에이전트, at 나 alone, the reader's own agents in one table, whose
   supervisor's row menu opens the agent's own detail at `/agents/<name>` for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
-  the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억; 모델·공급 — 공급자, 공급 로그인·키, 등록 모델, 모델 파일 and 공급 (the credits, the usage and the plans, last, since its ledger loads on as it scrolls);
+  the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억; 모델·공급 — 공급자, 공급 로그인·키, 공급자 비밀 at 전체, 등록 모델, 모델 파일 and 크레딧 (the credits and the plans), and at 나 공급 로그인·키, 로컬 AI, 공급 순서, 등록 모델 and 사용량;
   앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
   (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 공급 로그인·키 stands on 모델·공급 — a unit's own supply keys at a company or a
-  unit, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at 전체; 정책 — 에이전트 설정, what a node
-  sets for its people's agents, 역할, 기본 프롬프트, 공급 정책 (who may use which supply, the accounts' rule and the
-  platform's credits grant at 전체), 개인 앱, 조직 기억 쓰기 권한 at a company or a unit, and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
+  unit, the reader's own logins and keys at 나, and the platform's Claude accounts at 전체; 에이전트 정책 — 감독관 (those given at sign-up), 구성원 에이전트, 지침·권한, 감독관 설정 권한 at a company or a unit, 역할 and 기본 프롬프트, and at 나 받은 역할 and 내 역할; 사용 정책 — 모델 제공, 공급 규칙 (the organisation supply, the accounts' rule, the allowance and the platform's credit settings), 개인 앱, 조직 기억 쓰기 권한 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
   carrying the page's name, a name cut short reading whole in its tooltip; then the page's tabs where it holds two or
   more, else its name; the agent tabs' search where the page holds one of them; and the add of the tab open, where it
@@ -9429,10 +9426,12 @@ settings on the research screen (「Research screen」).
   the search stands as its button.
 - **The address carries the tab as `?tab=`** with its section's key — `unit-tree`, `unit-detail`, `unit-nodes`,
   `people`, `permissions`, `catalogue`, `invites`, `agents`, `repositories`, `own-repositories`, `unit-repositories`,
-  `memory`, `providers`, `supply-credentials`, `models`, `model-files`, `credits`, `apps`, `storage`, `mail-servers`,
-  `system-mail`, `security`, `secrets`, `policies`, `roles`, `base-prompts`, `supply-policy`, `personal-apps`,
+  `memory`, `providers`, `supply-credentials`, `provider-secrets`, `local-ai`, `supply-sources`, `models`, `model-files`, `credits`,
+  `supply-usage`, `apps`, `storage`, `mail-servers`,
+  `system-mail`, `security`, `secrets`, `signup-supervisors`, `declarations`, `agent-rules`, `supervisor-permissions`,
+  `roles`, `supplied-roles`, `own-roles`, `base-prompts`, `model-providers`, `supply-policy`, `personal-apps`,
   `memory-writers`, `secret-kinds` and `operations`, 조직 구성 being the node's own address. A page's key —
-  `organization`, `supply`, `mail` and `credentials` among them — opens the page's first tab. A shared link opens the
+  `organization`, `supply`, `mail`, `credentials`, `agent-policies` and `use-policies` among them — opens the page's first tab. A shared link opens the
   same tab, moving between pages and tabs is a step of the history and keeps the node chosen, and a key naming nothing
   the reader may open there opens the first tab they may. A tab stays as the node changes where the new node holds it,
   else the first tab of the same page stands. Where an address names a node and no tab, the node arrives on its own:
@@ -9473,7 +9472,7 @@ settings on the research screen (「Research screen」).
   the account service for the link the lock stands at; 조직이 정함 alone where the unit cannot be named, and 전역 설정으로
   정함 where the platform holds it. The control the lock holds stands disabled showing what the lock holds.
 - **A key of a section that moved away leads to where it stands now,** so a link made before it moved still lands
-  on it: `agent` to 정책, `own-agents` to 에이전트 and `plans` to 공급 (`credits`), each keeping the node the address named, `research` to the research
+  on it: `agent` and `policies` to 에이전트 정책, `own-agents` to 에이전트 and `plans` to 공급 (`credits`), each keeping the node the address named, `research` to the research
   screen's 설정 tab, `briefing` to the settings dialog's 보이스브리핑 over this screen. The address is replaced
   rather than stepped, so the back gesture does not return to the old key.
 - **Who opens it.** The administrator opens every tab, the platform's three among them; 공급자, 비밀 종류 and 메일 stand
@@ -10305,7 +10304,7 @@ by the agency for them; the console decides none of it.
   view of a company or a unit, for the reader who heads it; and the platform's is the view of 플랫폼 전체, the
   administrator's alone.
 - **The model is the organisation's set and the person's layer over it.** What the reader's company and units supply —
-  the agents of each role and their roads, declared on 정책 as 구성원에게 주는 에이전트, and their 조직 지침 — stands first,
+  the agents of each role and their roads, declared on 에이전트 정책 as 구성원에게 주는 에이전트, and their 조직 지침 — stands first,
   each item saying where it came from; what the reader changes stands over it and is taken back with 되돌리기, so the
   supplied value stands again. Each kind of change is allowed or withheld by the organisation, set by its heads on the
   same tab (개인 설정 허용), allowed where nobody set it, so with nothing set a person may make every change.
@@ -10536,8 +10535,7 @@ through routes of the same set naming the platform in the unit's place, the admi
   word, `offered` and `on` each true, false or null and `locks`, each where the body names it; `POST` and `DELETE
   /api/organization/platform/apps/{app}/recall` recall the app and lift it; and `GET
   /api/organization/platform/app-requests` reads the requests from the agency.
-- **개인 앱** is a rule, not an app, so it stands apart from the apps as its own section of the 정책 page, keyed
-  `personal-apps`, at a company, a unit and 플랫폼 전체: what the people under the node may do with
+- **개인 앱** is a rule, not an app, so it stands apart from the apps as its own section of the 사용 정책 page, keyed `personal-apps`, at a company, a unit and 플랫폼 전체: what the people under the node may do with
   personal apps (the agency's `docs/person-nodes.md`, 「Personal apps」 and 「Shared apps」), six settings the agency
   declares on the delegation chain, one row each, read and written through the console's own routes (`GET` and `PUT
   /api/organization/units/{unit}/personal-apps`, and `/api/organization/platform/personal-apps` for the platform's
@@ -10671,7 +10669,7 @@ alone: no route of the console or of the account service answers a value.
 
 #### 비밀 종류
 
-A section of the 정책 page at 플랫폼 전체. The kinds every person's secret form asks a value in (`docs/accounts.md`, 「Secret kinds」), the deployment's, kept
+A section of the 사용 정책 page at 플랫폼 전체. The kinds every person's secret form asks a value in (`docs/accounts.md`, 「Secret kinds」), the deployment's, kept
 by the administrator. Every login reads them, since every person's form asks in them; no secret is listed here.
 
 - **The kinds stand one row each,** under no heading of their own, in the order they were added: the kind's name as the row's label, its
@@ -10740,8 +10738,7 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
   Which unit's memory stands for a topic is the brain's answer for the path (`GET /org-topics`), so the tab says what
   an agent of the unit is given. The group stands only under a unit below a company, and says 상위 조직의 기억 없음 where
   none of them holds one.
-- **조직 기억 쓰기 권한** is a rule, not a memory, so it stands apart from the memories as its own section of the 정책
-  page, keyed `memory-writers`, opening for the heads; under a unit the reader does not head it says
+- **조직 기억 쓰기 권한** is a rule, not a memory, so it stands apart from the memories as its own section of the 사용 정책 page, keyed `memory-writers`, opening for the heads; under a unit the reader does not head it says
   `이 조직의 기억 쓰기 권한은 조직장이 정합니다.` For a reader who heads the unit it is the people granted the unit's org memory write, one row
   each with its name and 권한 해제 at its end, and 권한 부여 at the right end of its heading, a list of the people standing
   in the unit or under it, searched by name, a person chosen granted as they are chosen; a head writes without it.
@@ -10818,7 +10815,7 @@ does not hold the people list, the head of a unit below its company.
 
 The supply of the node chosen: what runs there go out on, and the credits that pay for them.
 Its parts stand on three pages by their kind, each reading the same routes below: the credits and the members' spend on
-모델·공급 as 공급; 조직 공급 and the accounts' rule on 정책 as 공급 정책, the platform's credit settings
+모델·공급 as 크레딧; 조직 공급 and the accounts' rule on 사용 정책 as 공급 규칙, the platform's credit settings
 among them at 플랫폼 전체; and every login and key a road may name on 모델·공급 as 공급 로그인·키 — a unit's own supply
 keys, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at 플랫폼 전체. The
 policy sections and the credentials section stand for a reader holding the unit's credits, and the administrator.

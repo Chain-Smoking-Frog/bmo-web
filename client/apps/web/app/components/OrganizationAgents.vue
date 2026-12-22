@@ -8,7 +8,8 @@
   <div class="flex flex-col gap-4" data-org-agents>
     <!-- The supervisors a person here is given, their persona a cell of the table rather than a section of its own. -->
     <OrganizationBmo
-      v-if="company !== undefined || props.platform"
+      v-if="(part === 'supervisors' || part === 'permissions') && (company !== undefined || props.platform)"
+      :part="part"
       :company="company"
       :unit="unit"
       :platform="props.platform"
@@ -22,19 +23,19 @@
       @persona="(value: unknown) => void choose('persona', value)"
       @persona-below="(value: unknown) => void delegate('persona', value)"
     />
-    <ContentSkeleton v-if="view === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('org_agents.status.loading')">
+    <ContentSkeleton v-if="part === 'rules' && view === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('org_agents.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <SkeletonLine width="w-1/3" />
         <SkeletonBar class="ms-auto h-8 w-40 shrink-0 rounded-md" />
       </div>
     </ContentSkeleton>
 
-    <div v-else-if="view === null" class="flex flex-col items-end gap-3">
+    <div v-else-if="(part === 'rules' || part === 'supervisors') && view === null && failure !== ''" class="flex flex-col items-end gap-3">
       <UAlert class="w-full" color="error" variant="subtle" :description="failure" data-org-agents-failure />
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
     </div>
 
-    <template v-else>
+    <template v-else-if="part === 'rules' && view !== null">
       <SettingsGroup v-if="view.instructions !== null" :title="$t('org_agents.title.instructions')" data-org-instructions>
         <SettingsRow :label="$t('org_agents.label.instructions_own')">
           <template #description>
@@ -87,11 +88,13 @@
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-org-agents-refusal>{{ failure }}</p>
     </template>
 
-    <OrganizationDeclarations v-if="company !== undefined || props.platform" :company="company" :platform="props.platform" />
+    <p v-if="part === 'supervisors' && view !== null && failure !== ''" role="alert" class="break-words text-sm text-error" data-org-agents-refusal>{{ failure }}</p>
+
+    <OrganizationDeclarations v-if="part === 'declarations' && (company !== undefined || props.platform)" :company="company" :platform="props.platform" />
 
     <!-- What the unit's people may change of the agents it supplies, each allowed, withheld or following above, with what
          the units below may do with it beside it. -->
-    <SettingsGroup v-if="view !== null && personChanges.length > 0" :title="$t('org_agents.title.person_changes')" data-org-person-changes>
+    <SettingsGroup v-if="part === 'rules' && view !== null && personChanges.length > 0" :title="$t('org_agents.title.person_changes')" data-org-person-changes>
       <SettingsRow v-for="change in personChanges" :key="change.key" :label="$t(change.label)" :description="manageLine(change.setting)" :data-org-person-change="change.key">
         <!-- The two choices stand one above the other: side by side they run past the narrow column the group shares. -->
         <div class="flex flex-col items-end gap-2">
@@ -118,7 +121,7 @@
     </SettingsGroup>
 
     <!-- Whether the unit's people add and change repositories; the repositories it owns stand on the repositories page. -->
-    <SettingsGroup v-if="view !== null && view.repositories !== null" :title="$t('org_agents.title.repositories')" data-org-repositories-rule>
+    <SettingsGroup v-if="part === 'rules' && view !== null && view.repositories !== null" :title="$t('org_agents.title.repositories')" data-org-repositories-rule>
       <SettingsRow :label="$t('org_agents.label.repositories_manage')" :description="manageLine(view.repositories)">
         <ChoiceSelect
           :model-value="view.repositories.own === null ? 'inherit' : view.repositories.own ? 'allow' : 'deny'"
@@ -174,6 +177,8 @@ interface Props {
   // The organisation chosen; the unit read is the one the tree chooses under it, the company itself where none is.
   // None where the platform's own link is read instead.
   company?: Organization;
+  // Which of the agent policies' tabs is open; one read of the node's settings stands for them all.
+  part: "supervisors" | "declarations" | "rules" | "permissions";
   // Whether the view stands for the platform's own link (docs/web.md, 「System and organisation」, the agents tab with the
   // platform chosen), the administrator's.
   platform?: boolean;

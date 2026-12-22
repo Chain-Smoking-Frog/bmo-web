@@ -1,7 +1,7 @@
 <template>
   <!-- The repositories the unit chosen owns, whose people's agents alone work on them, a section of the repositories page
        (docs/web.md, 「System and organisation」). Whether its people add and change repositories is a rule, and stands on
-       the policies page; the add here stands while that rule allows it. -->
+       the agent policies page; the add here stands while that rule allows it. -->
   <div class="flex flex-col gap-2" data-org-repositories>
     <p v-if="repositories === null && failure !== ''" role="alert" class="py-3 text-sm text-error">{{ failure }}</p>
     <ContentSkeleton v-else-if="repositories === null" :rows="1" list-class="flex flex-col" :label="$t('org_agents.status.loading')">
@@ -53,7 +53,7 @@ const unit = computed(() => {
 const repositories = ref<UnitRepository[] | null>(null);
 const failure = ref("");
 const busy = ref(false);
-// Whether the chain lets the unit's people add repositories, as the policies page's rule stands for this unit.
+// Whether the chain lets the unit's people add repositories, as the agent policies page's rule stands for this unit.
 const mayAdd = ref(false);
 
 async function read(): Promise<void> {

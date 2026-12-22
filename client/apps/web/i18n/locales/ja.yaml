@@ -2271,6 +2271,15 @@ organization:
     post_unit: 組織
     post_head: 組織長を兼任
     page_policies: ポリシー
+    page_agent_policies: エージェントポリシー
+    page_use_policies: 利用ポリシー
+    tab_credits: クレジット
+    tab_usage: 使用量
+    tab_supply_order: 供給順
+    tab_supervisors: 監督者
+    tab_declarations: メンバーのエージェント
+    tab_agent_rules: 指示・権限
+    tab_supply_rules: 供給ルール
     unit_tree: 組織構成
     unit_detail: 組織情報
     tree_none: 編集できる組織なし
@@ -2804,6 +2813,7 @@ org_agents:
   status:
     loading: エージェント設定を読み込み中…
   label:
+    providers_none: 提供中のプロバイダーなし
     declarations_note: "この組織の下の各メンバーは、ここで決めたエージェントを1つずつ受け取ります。上位の組織がロックした役割でなければ、ここで決めた役割は、上位の組織とプラットフォームの設定の代わりに使われます。"
     declarations_none: "決めたエージェントはありません"
     column_enabled: "使用"
@@ -2825,7 +2835,6 @@ org_agents:
     person_change_instructions: "自分の指示"
     person_change_road: "プロバイダー · モデルの選択"
     person_change_agents: "エージェントの追加・オフ"
-    tab: エージェント設定
     instructions_own: 指針
     instructions_none: 指針なし
     instructions_above: "上位組織の指針 {count} 件が先に適用されます。"
@@ -5548,7 +5557,6 @@ supply:
     keys: 供給キー
     sources: 供給元
     usage: 今月の利用量
-    policy: 供給ポリシー
     audit: 監査記録
     key_add: 供給キーを追加
     login_rename: "供給ログインの名前を変更"

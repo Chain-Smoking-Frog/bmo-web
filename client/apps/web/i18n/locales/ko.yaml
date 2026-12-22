@@ -2291,6 +2291,15 @@ organization:
     post_unit: 조직
     post_head: 조직장 겸임
     page_policies: 정책
+    page_agent_policies: 에이전트 정책
+    page_use_policies: 사용 정책
+    tab_credits: 크레딧
+    tab_usage: 사용량
+    tab_supply_order: 공급 순서
+    tab_supervisors: 감독관
+    tab_declarations: 구성원 에이전트
+    tab_agent_rules: 지침·권한
+    tab_supply_rules: 공급 규칙
     unit_tree: 조직 구성
     unit_detail: 조직 정보
     tree_none: 편집할 수 있는 조직 없음
@@ -2810,6 +2819,7 @@ org_agents:
   status:
     loading: 에이전트 설정 불러오는 중…
   label:
+    providers_none: 제공하는 공급자 없음
     declarations_note: "이 조직 아래 사람마다 여기서 정한 에이전트를 하나씩 받습니다. 상위 조직이 잠근 역할이 아니면 여기서 정한 역할이 상위 조직과 플랫폼 설정 대신 쓰입니다."
     declarations_none: "정한 에이전트 없음"
     column_enabled: "사용"
@@ -2831,7 +2841,6 @@ org_agents:
     person_change_instructions: "내 지침"
     person_change_road: "공급자 · 모델 선택"
     person_change_agents: "에이전트 추가·끄기"
-    tab: 에이전트 설정
     instructions_own: 지침
     instructions_none: 지침 없음
     instructions_above: "상위 조직 지침 {count}개가 먼저 적용됩니다."
@@ -5551,7 +5560,6 @@ supply:
     keys: 공급 키
     sources: 공급원
     usage: 이번 달 사용량
-    policy: 공급 정책
     audit: 감사 기록
     key_add: 공급 키 추가
     login_rename: "공급 로그인 이름 변경"

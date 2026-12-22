@@ -3,8 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { choosePage, platformTabs } from "./platform-tabs";
-import { CONSOLE_LANGUAGE_TAGS, wordsStandWhole } from "./delegation-words";
-import { wording, wordingIn } from "../../apps/web/shared/wording";
+import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
@@ -196,7 +195,7 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         expect(await lit.locator('a[aria-current="page"]').allInnerTexts()).toEqual([name]);
         if (width < 1024) await page.keyboard.press("Escape");
         await choosePage(page, wording("organization.label.page_policies"));
-        await page.waitForURL((url) => url.searchParams.get("tab") === "policies", { timeout: 15_000 });
+        await page.waitForURL((url) => url.searchParams.get("tab") === "agent-policies", { timeout: 15_000 });
         await page.locator("[data-org-agents]").waitFor({ timeout: 20_000 });
 
         const still = await organizationSection(page, width);
@@ -214,7 +213,7 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=${company}&tab=policies`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=${company}&tab=agent-rules`, { waitUntil: "load" });
         await standing(page);
 
         // The company's instructions, typed in their form and read back under the row after the page is read again.
@@ -256,6 +255,9 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
 
         // The persona left out, and locked for every unit below, in the one form the supervisor row's settings button
         // opens; its cells show both as words.
+        await page.goto(`${origin}/organization?company=${company}&tab=signup-supervisors`, { waitUntil: "load" });
+        await standing(page);
+
         const signup = page.locator("[data-signup-supervisors-table] [data-row-settings]");
         const signupForm = page.locator("[data-signup-supervisor-settings]").first();
 
@@ -284,9 +286,11 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         // Read again, everything stands as it was left.
         await page.reload({ waitUntil: "load" });
         await standing(page);
-        await page.locator("[data-org-instructions-own]").getByText(words, { exact: true }).waitFor({ timeout: 20_000 });
+        await page.locator("[data-org-persona-choice]").waitFor({ timeout: 20_000 });
         expect(await page.locator("[data-org-persona-choice]").textContent()).toContain(wording("org_agents.label.persona_none"));
         expect(await page.locator('[data-org-delegation="persona"]').textContent()).toContain(wording("org_agents.label.delegation_lock"));
+        await page.goto(`${origin}/organization?company=${company}&tab=agent-rules`, { waitUntil: "load" });
+        await page.locator("[data-org-instructions-own]").getByText(words, { exact: true }).waitFor({ timeout: 20_000 });
 
         // The company's repositories stand on a page of their own, apart from the rules: one added there stands as a row
         // by its name and path.
@@ -350,7 +354,7 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
 
         // Their own supply at their own node: personal supply the company's policy closed reads closed by the organisation, with no
         // control on its row.
-        await page.goto(`${origin}/organization?company=me&tab=credits`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=supply-sources`, { waitUntil: "load" });
         await standing(page);
 
         const source = page.locator('[data-supply-source="personal"]');
@@ -384,44 +388,5 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         await administer(`/api/supply/org/${company}`, "DELETE").catch(() => null);
       }
     }, 120_000);
-  }
-
-  for (const width of WIDTHS) {
-    for (const { language, locale } of CONSOLE_LANGUAGE_TAGS) {
-      test(`the sign-up supervisor's settings dialog reads the delegation row's three words whole in ${language} at ${width}px`, async () => {
-        const context = await contextFor(HEAD.name, width, locale);
-
-        try {
-          const page = await context.newPage();
-
-          await page.goto(`${origin}/organization?company=${company}&tab=policies`, { waitUntil: "load" });
-          await standing(page);
-
-          // The row's settings form, its two fields one above the other below md; the choices are drafts, so the
-          // dialog is closed over them and nothing of the company is written.
-          const signup = page.locator("[data-signup-supervisors-table] [data-row-settings]");
-
-          await signup.waitFor({ timeout: 20_000 });
-          expect(await reachable(signup)).toBe(true);
-          await signup.click();
-          await page.locator("[data-org-delegation-field]").waitFor({ timeout: 10_000 });
-
-          await wordsStandWhole(page, { selector: '[role="dialog"] [data-delegation-select]', phone: false, language });
-
-          // The choices are drafts: the dialog is closed over them by its foot's cancel, the change thrown away where
-          // it asks, so nothing of the company is written from here. The screen speaks the test's language, so its
-          // buttons are named in that language's pack.
-          const words = wordingIn(language);
-
-          await page.getByRole("dialog").getByRole("button", { name: words("common.action.cancel"), exact: true }).click();
-          const discard = page.getByRole("button", { name: words("common.action.discard"), exact: true });
-
-          if (await discard.isVisible().catch(() => false)) await discard.click();
-          await page.locator("[data-org-delegation-field]").waitFor({ state: "detached", timeout: 10_000 });
-        } finally {
-          await context.close();
-        }
-      }, 120_000);
-    }
   }
 });

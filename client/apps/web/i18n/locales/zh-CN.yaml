@@ -2271,6 +2271,15 @@ organization:
     post_unit: 组织
     post_head: 兼任负责人
     page_policies: 策略
+    page_agent_policies: 代理策略
+    page_use_policies: 使用策略
+    tab_credits: 额度
+    tab_usage: 用量
+    tab_supply_order: 供应顺序
+    tab_supervisors: 监督者
+    tab_declarations: 成员代理
+    tab_agent_rules: 指令与权限
+    tab_supply_rules: 供应规则
     unit_tree: 组织结构
     unit_detail: 组织信息
     tree_none: 没有可编辑的组织
@@ -2804,6 +2813,7 @@ org_agents:
   status:
     loading: 正在加载智能体设置…
   label:
+    providers_none: 没有可用的供应商
     declarations_note: "该组织下的每个成员都会获得这里设定的每个智能体各一个。除非上级组织锁定了该角色，这里设定的角色会取代上级组织和平台的设定。"
     declarations_none: "未设定智能体"
     column_enabled: "启用"
@@ -2825,7 +2835,6 @@ org_agents:
     person_change_instructions: "我的指示"
     person_change_road: "选择提供商 · 模型"
     person_change_agents: "添加和关闭智能体"
-    tab: 智能体设置
     instructions_own: 指引
     instructions_none: 无指引
     instructions_above: "上级组织的 {count} 条指引优先适用。"
@@ -5548,7 +5557,6 @@ supply:
     keys: 供给密钥
     sources: 供给来源
     usage: 本月用量
-    policy: 供给策略
     audit: 审计记录
     key_add: 添加供给密钥
     login_rename: "重命名供给登录"

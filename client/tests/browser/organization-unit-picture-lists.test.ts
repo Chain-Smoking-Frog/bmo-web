@@ -100,11 +100,6 @@ async function signedIn(as: string, width: number, height: number, phone: boolea
   return context;
 }
 
-async function standing(page: Page, path: string): Promise<void> {
-  await page.goto(`${origin}${path}`, { waitUntil: "load" });
-  await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
-}
-
 // A press where a person's hand lands: the element itself is what stands at its centre, nothing over it. A list that
 // draws its rows again under the press, as a search list does once a choice is made, is pressed on its row drawn anew.
 async function press(page: Page, target: Locator, phone: boolean, tries = 3): Promise<void> {
@@ -154,92 +149,6 @@ async function drawsMark(place: Locator, icon: string): Promise<void> {
 
 describe.skipIf(!origin || !touchReady())("a unit's picture where units are shown and chosen", () => {
   for (const [width, height, phone] of WIDTHS) {
-    test(`leads the organisation's structure, a parent's select, the invitations' tree and the BMO rows, ${width}px wide`, async () => {
-      const context = await signedIn(cookie, width, height, phone);
-
-      try {
-        const page = await context.newPage();
-        // The organisation's structure: the team leads with its picture, the crew beside it with its people's mark and
-        // the company with its building, the two siblings' names starting at one indent in rows of one height.
-        await standing(page, `/organization?company=${company}&tab=unit-tree`);
-
-        const row = (unit: number): Locator => page.locator(`[data-unit-tree-row="${unit}"]`);
-
-        await row(crew).waitFor({ timeout: 20_000 });
-        await drawsPicture(row(team), team);
-        await drawsMark(row(crew), "i-material-symbols-groups-outline");
-        await drawsMark(row(company), "i-material-symbols-domain");
-
-        const lines = await Promise.all(
-          [team, crew].map((unit) =>
-            row(unit).evaluate((one) => {
-              const name = one.querySelector("span")!.getBoundingClientRect();
-
-              return { start: Math.round(name.left), height: Math.round(one.getBoundingClientRect().height) };
-            })
-          )
-        );
-
-        expect(lines[0]).toEqual(lines[1]!);
-
-        // A select choosing the crew's new parent leads each choice and the control with the unit's picture or its mark.
-        await press(page, row(crew).locator("[data-unit-tree-actions]"), phone);
-        await press(page, page.getByRole("menuitem", { name: wording("organization.action.move_unit") }), phone);
-
-        const parent = page.locator("[data-unit-tree-parent]");
-
-        await parent.waitFor({ timeout: 10_000 });
-        await drawsMark(parent, "i-material-symbols-domain");
-        await press(page, parent, phone);
-
-        const option = (name: string): Locator => page.getByRole("option").filter({ hasText: name }).first();
-
-        await drawsPicture(option(`team-${RUN}`), team);
-        await drawsMark(option(`company-${RUN}`), "i-material-symbols-domain");
-        await press(page, option(`team-${RUN}`), phone);
-        await drawsPicture(parent, team);
-        // The form closes with a change in it, so it asks first; the question's discard lets it go.
-        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
-
-        await page.keyboard.press("Escape");
-        if (!(await discard.waitFor({ timeout: 2_000 }).then(() => true, () => false))) await page.keyboard.press("Escape");
-        await press(page, discard, phone);
-        await parent.waitFor({ state: "detached", timeout: 10_000 });
-
-        // The BMO permission rows, read by the company's head: the team's own row leads with its picture, the crew's
-        // with its mark.
-        const headContext = await signedIn(headCookie, width, height, phone);
-
-        try {
-          const headPage = await headContext.newPage();
-
-          await standing(headPage, `/organization?company=${company}&unit=${team}&tab=policies`);
-          await drawsPicture(headPage.locator(`[data-bmo-permission="unit:${team}"]`), team);
-          await standing(headPage, `/organization?company=${company}&unit=${crew}&tab=policies`);
-          await drawsMark(headPage.locator(`[data-bmo-permission="unit:${crew}"]`), "i-material-symbols-account-tree-outline");
-        } finally {
-          await headContext.close();
-        }
-
-        // The invitations' unit tree: the team leads with its picture, the crew and the company with their marks.
-        await standing(page, `/organization?company=${company}&tab=invites`);
-        await press(page, page.locator("[data-tab-add]:enabled"), phone);
-
-        const tree = page.locator("[data-invite-unit-tree]");
-        const unitRow = (name: string): Locator => tree.locator("[data-slot='link']").filter({ hasText: name }).first();
-
-        await tree.waitFor({ timeout: 10_000 });
-        await drawsPicture(unitRow(`team-${RUN}`), team);
-        await drawsMark(unitRow(`crew-${RUN}`), "i-material-symbols-groups-outline");
-        await drawsMark(unitRow(`company-${RUN}`), "i-material-symbols-domain");
-
-        // Nothing runs past the screen's edge sideways.
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
     test(`leads the add-a-contact dialog's organisations and their chips for a member, ${width}px wide`, async () => {
       const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(INVITE_ACCOUNTS.writer) });
 

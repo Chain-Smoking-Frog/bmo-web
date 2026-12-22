@@ -77,7 +77,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own roles", () => {
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=me&tab=roles`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=supplied-roles`, { waitUntil: "load" });
 
         const seeker = page.locator('[data-own-supplied-role="seeker"]');
         const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-own-role-save]") });
@@ -121,6 +121,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own roles", () => {
         expect(await off.getAttribute("aria-checked")).toBe("false");
 
         // A role of their own, added from the tab row and deleted after the question.
+        await page.goto(`${origin}/organization?company=me&tab=own-roles`, { waitUntil: "load" });
         const name = `notes-${viewport.width}`;
         const made = page.locator(`[data-own-made-role^="${name}-u"]`);
 

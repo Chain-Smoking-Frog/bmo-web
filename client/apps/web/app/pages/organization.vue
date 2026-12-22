@@ -570,7 +570,7 @@ function choose(node: string | number): void {
 }
 
 const body = useTemplateRef<HTMLElement>("body");
-const filled = computed(() => open.value !== null && open.value.tab.wide && !ownViewed(open.value.tab));
+const filled = computed(() => open.value !== null && open.value.tab.wide);
 
 // A tab laid in the column scrolls in the region and holds its tables' heads at the region's top; the region stands
 // from one tab to the next, so each starts at its own top.
@@ -641,11 +641,7 @@ const narrow = useNarrow();
 
 const agentSections = AGENT_SECTIONS as readonly string[];
 const pageSections = computed(() => (open.value?.sections ?? []).map((one) => one.value));
-function ownViewed(one: OrganizationTab): boolean {
-  return link.value !== null && (one.ownViews?.includes(link.value) ?? false);
-}
-
-const agentRowSections = computed(() => (open.value?.sections ?? []).filter((one) => !ownViewed(one)).map((one) => one.value).filter((one): one is AgentSection => agentSections.includes(one)));
+const agentRowSections = computed(() => pageSections.value.filter((one): one is AgentSection => agentSections.includes(one)));
 const agentInRow = computed(() => agentRowSections.value.length > 0);
 
 // What an agent section is handed: writability its own section says, and the search's phrase for its rows to mark

@@ -85,7 +85,7 @@ async function opened(viewport: { width: number; height: number }): Promise<Page
 
   const page = await context.newPage();
 
-  await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
+  await page.goto(`${origin}/organization?company=platform&tab=provider-secrets`, { waitUntil: "load" });
   for (const row of ROWS) await rowOf(page, row.field).locator("button").waitFor({ timeout: 30_000 });
 
   return page;

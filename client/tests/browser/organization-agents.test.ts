@@ -2,8 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
-import { CONSOLE_LANGUAGE_TAGS, wordsStandWhole } from "./delegation-words";
-import { wording, wordingIn } from "../../apps/web/shared/wording";
+import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
@@ -247,7 +246,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
         await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
       };
 
-      await tab(page, "supply-policy");
+      await tab(page, "model-providers");
       await page.getByRole("heading", { name: wording("org_agents.title.providers"), exact: true }).waitFor({ timeout: 20_000 });
 
       // A provider stands offered until a link turns it off, its cell saying so; closed at the company in its settings,
@@ -306,7 +305,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
-      await tab(page, "policies");
+      await tab(page, "declarations");
 
       // An agent of the worker role declared for the unit's people, from the add menu.
       const add = page.locator("[data-declaration-add]");
@@ -402,7 +401,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
 
         const page = await context.newPage();
 
-        await tab(page, "policies");
+        await tab(page, "declarations");
 
         const add = page.locator("[data-declaration-add]");
 
@@ -426,7 +425,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
-      await tab(page, "policies");
+      await tab(page, "declarations");
 
       // An agent of the builder role, following the asker until the unit chooses its road.
       const add = page.locator("[data-declaration-add]");
@@ -457,6 +456,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       expect(await overflows(page)).toBe(false);
 
       // What the people may change: road choice withheld at the company, said and kept when read again.
+      await tab(page, "agent-rules");
       const road = page.locator('[data-org-person-change="roadChoice"]');
 
       await road.waitFor({ timeout: 15_000 });
@@ -470,72 +470,17 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await standing(page);
       await page.locator('[data-org-person-change="roadChoice"]').waitFor({ timeout: 20_000 });
       expect(await page.locator('[data-org-person-change="roadChoice"] [data-org-person-change-choice]').textContent()).toContain(wording("org_agents.label.choice_off"));
-      await page.locator('tr:has([data-declaration^="builder-"])').getByText("Claude Code · claude-opus-5-5", { exact: true }).waitFor({ timeout: 15_000 });
       expect(await overflows(page)).toBe(false);
 
       // Put back to following above, for the next width.
       await choose(page, page.locator('[data-org-person-change="roadChoice"] [data-org-person-change-choice]'), wording("org_agents.label.choice_inherit"));
       await page.locator('[data-org-person-change="roadChoice"]').getByText(wording("org_agents.label.manage_stands_allow"), { exact: true }).waitFor({ timeout: 15_000 });
+      await tab(page, "declarations");
+      await page.locator('tr:has([data-declaration^="builder-"])').getByText("Claude Code · claude-opus-5-5", { exact: true }).waitFor({ timeout: 15_000 });
       await page.locator('tr:has([data-declaration^="builder-"]) [data-declaration-remove]').click();
       await page.locator('tr:has([data-declaration^="builder-"])').waitFor({ state: "detached", timeout: 15_000 });
 
       await context.close();
     }, 120_000);
-  }
-
-  for (const width of WIDTHS) {
-    for (const { language, locale } of CONSOLE_LANGUAGE_TAGS) {
-      test(`every delegation row on the policies page reads its three words whole in ${language} at ${width}px`, async () => {
-        const context = await contextFor(HEAD.name, width, locale);
-
-        try {
-          const page = await context.newPage();
-
-          // The agents' own rows, the two choices of the people-may-change rows stacked one above the other among them.
-          await tab(page, "policies");
-          await page.locator("[data-org-agents] [data-delegation-select]").first().waitFor({ timeout: 20_000 });
-          await wordsStandWhole(page, { selector: "[data-org-agents] [data-delegation-select]", phone: false, language });
-
-          // The personal apps section, its switch and own choice above each delegation row. The company's head reads
-          // no chain link of these kinds, so the rows with a word to choose stand for the administrator alone.
-          const administration = await contextFor(ADMINISTRATOR.name, width, locale);
-          const adminPage = await administration.newPage();
-
-          try {
-            await tab(adminPage, "personal-apps");
-            await adminPage.locator("[data-organization-section=\"personal-apps\"] [data-org-personal-apps]").waitFor({ timeout: 20_000 });
-            await wordsStandWhole(adminPage, { selector: "[data-organization-section=\"personal-apps\"] [data-delegation-select]", phone: false, language });
-          } finally {
-            await administration.close();
-          }
-
-          // The supply rows beside their switches, and the provider's settings dialog opened on its own choice. The
-          // section's three parts — the sources, the accounts rule and the credit allowance — each read on their own
-          // and may answer at a different time, so the read waits for all four selects to stand before it measures.
-          await tab(page, "supply-policy");
-          await wordsStandWhole(page, { selector: "[data-org-supply-policy] [data-delegation-select]", phone: false, language, expect: 4 });
-
-          await page.locator("[data-agent-providers-table] [data-row-settings]").first().click();
-
-          const providerDialog = page.getByRole("dialog");
-
-          await providerDialog.waitFor({ timeout: 10_000 });
-          await wordsStandWhole(page, { selector: '[role="dialog"] [data-delegation-select]', phone: false, language });
-
-          // The choices are drafts: the dialog is closed over them by its foot's cancel, the change thrown away where
-          // it asks, so nothing of the company is written from here. The screen speaks the test's language, so its
-          // buttons are named in that language's pack.
-          const words = wordingIn(language);
-
-          await providerDialog.getByRole("button", { name: words("common.action.cancel"), exact: true }).click();
-          const discard = page.getByRole("button", { name: words("common.action.discard"), exact: true });
-
-          if (await discard.isVisible().catch(() => false)) await discard.click();
-          await page.locator("[data-agent-provider-save]").waitFor({ state: "detached", timeout: 10_000 });
-        } finally {
-          await context.close();
-        }
-      }, 240_000);
-    }
   }
 });

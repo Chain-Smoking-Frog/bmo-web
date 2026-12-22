@@ -1,7 +1,7 @@
 <template>
   <!-- The supply tab's credits (docs/web.md, 「System and organisation」, the supply tab): of the unit chosen in the tree, the
        company where none is — its credit wallet and this month's spend by member — and the way to grant it credits,
-       for a reader holding its credits. Who may use its supply stands on the policies page (OrganizationAgentSupply). No
+       for a reader holding its credits. Who may use its supply stands on the use policies page (OrganizationAgentSupply). No
        credential stands here; credits are a measure of the organisation's own supply, not a payment. -->
   <div class="flex flex-col gap-4">
     <ContentSkeleton v-if="view === null && failure === ''" :rows="4" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">

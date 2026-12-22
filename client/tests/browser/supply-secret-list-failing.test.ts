@@ -113,7 +113,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply screen while 
         const store = { failing: true };
 
         await standIn(page, store);
-        await open(page, "/organization?company=me&tab=credits");
+        await open(page, "/organization?company=me&tab=local-ai");
 
         // The local AI form's optional key stands with the store's reason and its own refresh in the names' place.
         await press(page, page.locator("[data-supply-local-ai-add]"), phone);

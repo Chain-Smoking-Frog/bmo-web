@@ -1,7 +1,7 @@
 <template>
   <!-- The organisation screen's supply section at a company or a unit (docs/web.md, 「System and organisation」, the supply
        tab): its credits and this month's spend, for a reader who holds its credits. Who may use its supply stands on the
-       policies page and its keys on the supply page. -->
+       use policies page and its keys on the supply page. -->
   <div class="flex flex-col gap-4" data-org-supply>
     <OrganizationSupply :company="company" />
   </div>

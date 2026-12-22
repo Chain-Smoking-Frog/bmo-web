@@ -1,5 +1,5 @@
 <template>
-  <!-- A unit's organisation supply rules (docs/web.md, 「System and organisation」, the policies page): the unit chosen in the tree,
+  <!-- A unit's organisation supply rules (docs/web.md, 「System and organisation」, the use policies page): the unit chosen in the tree,
        the company where none is — whether the platform offers it to the company, whether it and a person's own local
        AI stand open under the unit, closed here or following above with what the links below may do, and which providers
        and models its people may use. The
@@ -18,7 +18,7 @@
     </div>
 
     <template v-else>
-      <SettingsGroup :title="$t('org_agents.label.source_organisation')" data-agent-supply-organisation>
+      <SettingsGroup v-if="part === 'rules'" :title="$t('org_agents.label.source_organisation')" data-agent-supply-organisation>
         <SettingsRow v-if="view.companyOpened !== null" :label="$t('org_agents.label.company_provided')" data-agent-supply-company>
           <USwitch :model-value="view.companyOpened" :loading="busy === 'company'" :disabled="busy !== ''" :aria-label="$t('org_agents.label.company_provided')" @update:model-value="(on: boolean) => void openCompany(on)" />
         </SettingsRow>
@@ -46,7 +46,8 @@
            whether it stands open, what the links below may do with it, and the unit's own list of its withheld models,
            each a cell that shows it. The row's settings button opens one form of the three, saved at its foot; a model a
            link above withholds stands chosen and disabled there with who withholds it. -->
-      <section v-if="view.providers.length > 0" class="flex min-w-0 flex-col" :aria-label="$t('org_agents.title.providers')" data-agent-supply-providers>
+      <EmptyState v-if="part === 'providers' && view.providers.length === 0" :text="$t('org_agents.label.providers_none')" />
+      <section v-else-if="part === 'providers'" class="flex min-w-0 flex-col" :aria-label="$t('org_agents.title.providers')" data-agent-supply-providers>
         <h3 class="flex h-12 items-center px-4 text-sm font-medium text-highlighted">{{ $t("org_agents.title.providers") }}</h3>
         <SettingsTable :data="view.providers" :columns="providerColumns" :row-key="(row: UnitProviderView) => row.provider" data-agent-providers-table>
           <template #provider-cell="{ row }">
@@ -149,6 +150,8 @@ import type { ChainDelegation, SourceKind, UnitFlagView, UnitProviderView, UnitS
 interface Props {
   // The organisation chosen; the unit read is the one the tree chooses under it, the company itself where none is.
   company: Organization;
+  // Which part stands: the providers' table, or the organisation supply's rows.
+  part: "providers" | "rules";
 }
 
 const props = defineProps<Props>();

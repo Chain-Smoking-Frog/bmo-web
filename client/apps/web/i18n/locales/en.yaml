@@ -2267,6 +2267,15 @@ organization:
     post_unit: Organization
     post_head: Also head
     page_policies: Policies
+    page_agent_policies: Agent policies
+    page_use_policies: Use policies
+    tab_credits: Credits
+    tab_usage: Usage
+    tab_supply_order: Supply order
+    tab_supervisors: Supervisors
+    tab_declarations: People's agents
+    tab_agent_rules: Instructions and permissions
+    tab_supply_rules: Supply rules
     unit_tree: Structure
     unit_detail: Unit details
     tree_none: No unit you may edit
@@ -2792,6 +2801,7 @@ org_agents:
   status:
     loading: Loading agent settings…
   label:
+    providers_none: No providers offered
     declarations_note: "Each person under this organization is given one of each agent declared here. Unless an organization above locks it, a role declared here takes the place of what the organizations above and the platform declare."
     declarations_none: "No agents declared"
     column_enabled: "On"
@@ -2813,7 +2823,6 @@ org_agents:
     person_change_instructions: "My instructions"
     person_change_road: "Choose provider · model"
     person_change_agents: "Add and turn off agents"
-    tab: Agent settings
     instructions_own: Instructions
     instructions_none: No instructions
     instructions_above: "{count} instructions from the organizations above apply first."
@@ -5526,7 +5535,6 @@ supply:
     keys: Supply keys
     sources: Supply sources
     usage: Usage this month
-    policy: Supply policy
     audit: Audit log
     key_add: Add supply key
     login_rename: "Rename supply login"

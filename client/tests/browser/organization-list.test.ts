@@ -508,7 +508,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply sources", () 
         await page.route(/\/api\/supply\/logins$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ active: null, accounts: [] }) }));
         await page.route(/\/api\/supply\/personal$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
 
-        await open(page, "/organization?company=me&tab=credits");
+        await open(page, "/organization?company=me&tab=supply-sources");
         await sourceRow(page, "organisation").waitFor({ timeout: 20_000 });
 
         // The open source first, the closed one after it with the layer that closed it, and no end of the fall.

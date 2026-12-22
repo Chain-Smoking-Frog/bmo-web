@@ -1,10 +1,10 @@
 <template>
-  <!-- The reader's own supply (docs/web.md, 「System and organisation」, the supply tab with the reader's own node chosen): their
-       own local AIs, each with its switch, then the sources a run of theirs goes out on, in the order it walks them,
-       and this month's spend. Their logins and keys stand on the supply page (SettingsSupplyLogins). -->
+  <!-- The reader's own supply (docs/web.md, 「System and organisation」, the supply page with the reader's own node chosen),
+       a tab each and one read: their own local AIs, each with its switch; the sources a run of theirs goes out on, in
+       the order it walks them; and this month's spend. -->
   <div class="flex flex-col gap-6">
     <div v-if="me === null && failure === ''" class="flex flex-col gap-6" aria-busy="true">
-      <ContentSkeleton v-for="group in 2" :key="group" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
+      <ContentSkeleton :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
         <div class="flex items-center gap-4 py-3">
           <div class="flex min-w-0 flex-1 flex-col gap-1">
             <SkeletonLine width="w-1/3" />
@@ -22,13 +22,13 @@
 
     <template v-else>
       <!-- The reader's own local AIs: servers their own PC reaches, each tried from that PC before it is kept. -->
-      <ContentSkeleton v-if="localReading && localView === null" :rows="1" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
+      <ContentSkeleton v-if="part === 'local-ai' && localReading && localView === null" :rows="1" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
         <div class="flex items-center gap-4 py-3">
           <SkeletonLine width="w-1/3" />
           <SkeletonBar class="ms-auto h-5 w-9 shrink-0 rounded-full" />
         </div>
       </ContentSkeleton>
-      <div v-else-if="localView !== null" class="flex flex-col" data-supply-local-ai>
+      <div v-else-if="part === 'local-ai' && localView !== null" class="flex flex-col" data-supply-local-ai>
         <SettingsGroup :title="$t('supply.title.local_ai')">
           <template #aside>
             <UTooltip :text="$t('supply.action.local_ai_add')">
@@ -51,7 +51,7 @@
         <p v-if="!localView.allowed" class="text-sm text-muted" data-supply-local-ai-withheld>{{ $t("supply.label.local_ai_withheld") }}</p>
       </div>
       <!-- A read the agency refused or could not answer says why under the group's title, with a way to read again. -->
-      <SettingsGroup v-else-if="localReadFailure !== ''" :title="$t('supply.title.local_ai')" data-supply-local-ai-read-failure>
+      <SettingsGroup v-else-if="part === 'local-ai' && localReadFailure !== ''" :title="$t('supply.title.local_ai')" data-supply-local-ai-read-failure>
         <div class="flex flex-col items-end gap-3 py-3">
           <UAlert class="w-full" color="error" variant="subtle" :description="localReadFailure" />
           <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="localReading" @click="loadLocal" />
@@ -62,7 +62,7 @@
            organisation's where it stands open for them, and under them, greyed, the ones a layer closed with its
            reason. Nothing here is the reader's to switch or move: the personal-account rule and the organisation's
            supply stand on the delegation chain. -->
-      <SettingsGroup :title="$t('supply.title.sources')">
+      <SettingsGroup v-if="part === 'sources'" :title="$t('supply.title.sources')">
         <EmptyState v-if="rows.length === 0" :text="$t('supply.label.sources_none')" />
         <SettingsRow v-for="row in rows" v-else :key="row.source" :label="sourceLabel(t, row.source)" :class="row.open ? '' : 'opacity-60'" :data-supply-source="row.source">
           <template #description>
@@ -71,7 +71,7 @@
         </SettingsRow>
       </SettingsGroup>
 
-      <SettingsGroup :title="$t('supply.title.usage')">
+      <SettingsGroup v-if="part === 'usage'" :title="$t('supply.title.usage')">
         <EmptyState v-if="me.usage.length === 0" :text="$t('supply.label.usage_none')" />
         <template v-else>
           <SettingsRow v-for="one in me.usage" :key="one.source" :label="sourceLabel(t, one.source)">
@@ -130,6 +130,13 @@ import type { LocalAi, LocalAiView } from "#shared/local-ai";
 // first, while the secret names and the local AIs are read apart, each showing its failure in its own
 // place alone. Every refusal is the agency's or the account service's, said by the pack's sentence for its
 // code; nothing is decided here.
+
+interface Props {
+  // Which of the reader's supply tabs is open.
+  part: "local-ai" | "sources" | "usage";
+}
+
+defineProps<Props>();
 
 const { t } = useI18n();
 const confirm = useConfirm();

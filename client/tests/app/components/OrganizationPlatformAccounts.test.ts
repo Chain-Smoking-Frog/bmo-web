@@ -48,7 +48,7 @@ describe("the Claude accounts group", () => {
     const section = ORGANIZATION_TABS.find((tab) => tab.value === "supply-credentials")!;
     const address = organizationLinkAddress(PLATFORM_NODE, {}, "supply-credentials");
 
-    expect(section.links?.platform?.toString()).toContain("OrganizationPlatformSupplyCredentials.vue");
+    expect(section.links?.platform?.toString()).toContain("OrganizationPlatformAccounts.vue");
     expect({ path, group }).toEqual({ path: `${address.path}?company=${address.query.company}&tab=${address.query.tab}`, group: "accounts" });
   });
 

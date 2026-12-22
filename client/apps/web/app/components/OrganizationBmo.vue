@@ -4,7 +4,7 @@
        a form, or the platform's own; a default lends no picture, a BMO wearing its own or its letter — and, at a unit, who
        may personalise their BMO: the unit's own row and each person standing in it, each a choice saved as it is made. -->
   <div class="flex flex-col gap-4" data-org-bmo>
-    <template v-if="platform">
+    <template v-if="platform && part === 'supervisors'">
       <OrganizationSignupSupervisors
         :defaults="companyDefault"
         :failure="defaultFailure"
@@ -26,7 +26,7 @@
     <!-- The supervisors a person here is given as they sign up, a row each with what is set of it at this node: the
          company's default where the reader heads the company, and at a unit what it sets of them. -->
     <OrganizationSignupSupervisors
-      v-if="!platform && ((mayDefault && node === Number(company)) || props.persona !== null)"
+      v-if="part === 'supervisors' && !platform && ((mayDefault && node === Number(company)) || props.persona !== null)"
       :defaults="mayDefault && node === Number(company) ? companyDefault : null"
       :failure="defaultFailure"
       :editable="mayDefault && node === Number(company)"
@@ -43,7 +43,7 @@
       @given="(value: boolean) => emit('given', value)"
     />
 
-    <ContentSkeleton v-if="!platform && units === null && unitsFailure === ''" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
+    <ContentSkeleton v-if="part === 'permissions' && units === null && unitsFailure === ''" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <SkeletonLine width="w-1/3" />
@@ -52,12 +52,12 @@
       </div>
     </ContentSkeleton>
 
-    <div v-else-if="!platform && units === null" class="flex flex-col items-end gap-3">
+    <div v-else-if="part === 'permissions' && units === null" class="flex flex-col items-end gap-3">
       <UAlert class="w-full" color="error" variant="subtle" :description="unitsFailure" />
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="unitsPending" @click="refreshUnits()" />
     </div>
 
-    <template v-else-if="!platform && company !== ''">
+    <template v-else-if="part === 'permissions' && company !== ''">
       <SettingsGroup v-if="headsNode" :title="$t('bmo_profile.label.permission')">
         <p v-if="treeFailure !== ''" role="alert" class="py-3 text-sm text-error">{{ treeFailure }}</p>
         <ContentSkeleton v-else-if="tree === null" :rows="3" listClass="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
@@ -113,6 +113,8 @@ import type { InviteUnit } from "@web/server-client";
 import type { AvatarProps } from "@nuxt/ui";
 
 interface Props {
+  // Which part stands: the supervisors given at sign-up, or who may set their own supervisor.
+  part: "supervisors" | "permissions";
   // The organisation chosen, and the node chosen in its tree, the company itself where none is; none for the platform.
   company?: Organization;
   unit?: number;

@@ -230,10 +230,12 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
         // The policies page at the same node: the platform's own BMO default and who may personalise one.
-        await page.goto(`${origin}/organization?company=platform&tab=policies`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=platform&tab=signup-supervisors`, { waitUntil: "load" });
         await standing(page);
         await page.locator("[data-org-platform-agents]").waitFor({ timeout: 20_000 });
         await page.locator("[data-signup-supervisors]").waitFor({ timeout: 20_000 });
+        await page.goto(`${origin}/organization?company=platform&tab=agent-rules`, { waitUntil: "load" });
+        await standing(page);
         await page.locator("[data-org-personalize]").waitFor({ timeout: 20_000 });
         expect(await overflow(page)).toBeLessThanOrEqual(0);
       } finally {
@@ -284,7 +286,7 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
 
         const page = await owner.newPage();
 
-        await page.goto(`${origin}/organization?company=${company}&tab=policies`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=${company}&tab=signup-supervisors`, { waitUntil: "load" });
         await standing(page);
         await page.locator("[data-signup-supervisors]").waitFor({ timeout: 20_000 });
 
@@ -306,7 +308,7 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
 
         for (const { tab, view } of [
           { tab: "agents", view: "[data-org-person-agents]" },
-          { tab: "credits", view: "[data-org-person-supply]" }
+          { tab: "local-ai", view: "[data-supply-local-ai]" }
         ]) {
           await page.goto(`${origin}/organization?company=me&tab=${tab}`, { waitUntil: "load" });
           await standing(page);
