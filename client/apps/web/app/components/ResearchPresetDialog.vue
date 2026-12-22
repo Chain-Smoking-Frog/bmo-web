@@ -96,17 +96,21 @@
 
 <script setup lang="ts">
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
-import { failureText } from "bmo-ui/app/domain/errors";
+import { PRESET_PUT_REFUSALS } from "~/domain/preset-editor";
+import { refusalOf, refusalText } from "~/domain/refusal";
 import { SUBJECT_ID, draftOf, mapComplete, nodeComplete, nodeKeyFault, presetNameFault, putOf, withLink, withNewNode, withoutNode } from "~/domain/research-map";
 
 import type { ResearchPreset } from "#shared/research";
+import type { PresetEditorApi } from "~/domain/preset-editor";
 import type { DraftLink, MapEdge, MapNode, PresetDraft } from "~/domain/research-map";
 
 const props = defineProps<{
   // The preset changed, or null for one made.
   preset: ResearchPreset | null;
-  // The map a new preset opens with.
+  put: PresetEditorApi["put"];
+  // The map a new preset opens with, and its purpose where it copies another.
   start: ResearchPreset["map"];
+  purpose?: string;
   // The names the unit's presets hold, which a new one may not take.
   taken: readonly string[];
 }>();
@@ -116,7 +120,7 @@ const emit = defineEmits<{ saved: [] }>();
 
 const { t } = useI18n();
 
-const opening = (): PresetDraft => draftOf(props.preset ?? { name: "", purpose: "", map: props.start });
+const opening = (): PresetDraft => draftOf(props.preset ?? { name: "", purpose: props.purpose ?? "", map: props.start });
 
 const draft = ref<PresetDraft>(opening());
 const selected = ref<string | null>(null);
@@ -236,12 +240,12 @@ async function save(): Promise<void> {
   refusal.value = null;
 
   try {
-    await $fetch<ResearchPreset>(`/api/research/presets/${encodeURIComponent(draft.value.name)}`, { method: "PUT", body: putOf(draft.value) });
+    await props.put(draft.value.name, putOf(draft.value));
 
     emit("saved");
     open.value = false;
   } catch (error) {
-    refusal.value = failureText(error, t("research.error.preset_save_failed"));
+    refusal.value = refusalText(refusalOf(error), PRESET_PUT_REFUSALS, t, t("research.error.preset_save_failed"));
   } finally {
     busy.value = false;
   }

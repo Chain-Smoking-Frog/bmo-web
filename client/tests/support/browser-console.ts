@@ -592,6 +592,12 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "account", read: true, write: true }
     ]
   },
+  // A member with no account section, who borrows the editors on a unit's screen (tests/browser/lent-editors.test.ts).
+  {
+    name: "lent-editors",
+    password: "fixture-password-5358",
+    sections: [{ section: "rooms", read: true, write: false }]
+  },
   // The research screen opened to a member, research the first section they read.
   {
     name: "research-reader",
@@ -1559,6 +1565,38 @@ const uses: Record<string, unknown>[] = [];
 // `?menu=on` it also draws an input menu from the console's own copy of Nuxt UI, imported by the path a unit's bundle
 // imports it by (docs/web.md, 「Wording and the language pack」). The services its manifest names under `calls` are the
 // ones its pages reach besides its own.
+// What the stand-in screen hands a borrowed editor (tests/browser/lent-editors.test.ts): an owner's list of one item of
+// its own and one shared, the calls made of its functions kept on the page.
+const LENT_EDITORS = `
+function lentEditor(kind, editable, offered) {
+  const calls = (globalThis.__lentCalls = []);
+  const call = (name, value) => { calls.push([name, ...value]); return Promise.resolve(); };
+  const node = (key) => ({ key, name: key, kind: "work", agent: "coder", instruction: "", tool: null, repeat: null, commits: false, seat: null, declare: null, aside: false });
+  const definition = { node: [node("a"), node("b")], edge: [{ from: "a", to: "b", when: "always", max: null }] };
+  const record = (name) => ({ ...definition, name, version: 1, default: false, shared: name === "shared-flow", versions: [{ version: 1, writtenBy: "tester", writtenAt: 0 }] });
+  const preset = (name) => ({ name, purpose: name + " purpose", updatedAt: 0, map: { nodes: [{ key: "a", ko: "a", en: "a", holds: "one", optional: false }], links: [] } });
+  const api = kind === "pipelines"
+    ? {
+        list: () => Promise.resolve({ default: null, pipelines: [{ name: "own-flow", version: 1 }], shared: [{ name: "shared-flow", version: 1 }] }),
+        read: (name) => Promise.resolve(record(name)),
+        create: (body) => call("create", [body]).then(() => record(body.name)),
+        change: (name, body) => call("change", [name, body]).then(() => record(name)),
+        remove: (name) => call("remove", [name]),
+        setDefault: (name) => call("setDefault", [name]),
+        choices: () => Promise.resolve({ roles: [{ name: "coder", label: "coder" }], agents: [] })
+      }
+    : {
+        list: () => Promise.resolve({ default: { name: "shared-preset", shared: true }, presets: [preset("own-preset")], shared: [preset("shared-preset")] }),
+        put: (name, body) => call("put", [name, body]),
+        remove: (name) => call("remove", [name]),
+        setDefault: (name) => call("setDefault", [name])
+      };
+  const props = kind === "pipelines" ? { api, editable, layoutPrefix: "project:7/", onDirty: (dirty) => (globalThis.__lentDirty = dirty) } : { api, editable };
+
+  return () => h("div", { "data-lent": kind, style: "display:flex;flex-direction:column;height:calc(100dvh - 7rem);min-width:0" }, [h(offered.component, props)]);
+}
+`;
+
 function screenUnit(name: string, path: string, calls: readonly string[] = [], fields: Record<string, unknown> = {}, words: Record<string, string> = { title: name }): Response | null {
   if (path === "/console-manifest") {
     return Response.json(manifestFields(name, { icon: "i-material-symbols-widgets", calls, ...fields }));
@@ -1573,8 +1611,14 @@ import InputMenu from "@nuxt/ui/components/InputMenu.vue";
 // What a library inside a unit's build reads at the top of its module, before any of its own code runs.
 const built = process.env.NODE_ENV;
 
+${LENT_EDITORS}
 const Screen = defineComponent({
   setup() {
+    const asked = new URLSearchParams(window.location.search);
+    const borrowed = asked.get("editor");
+    const editors = { pipelines: inject("bmo-console-pipeline-editor", null), presets: inject("bmo-console-preset-editor", null) };
+    if (borrowed !== null) return lentEditor(borrowed, asked.get("edit") !== "off", editors[borrowed]);
+
     const ticks = ref(0);
     const offered = inject("bmo-console-title-bar", null) !== null;
     // Asked for rows, the screen lends the side panel a tab that holds the console's job queue rows; asked for

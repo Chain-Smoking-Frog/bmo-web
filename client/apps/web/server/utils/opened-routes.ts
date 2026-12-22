@@ -331,6 +331,10 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(ACCOUNT, "POST", /^\/api\/secrets$/),
   section(ACCOUNT, "DELETE", /^\/api\/secrets\/[^/]+$/),
   section(ACCOUNT, "GET", /^\/api\/secret-kinds$/),
+  // Where a reader put a pipeline's nodes, each login's own, which the editor lent to a unit's screen keeps whatever
+  // the login's sections (docs/web.md, 「Lent editors」).
+  { method: "GET", path: /^\/api\/tab-states\/pipeline-layouts$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/tab-states\/pipeline-layouts$/, scope: "user" },
   section(ACCOUNT, "GET", /^\/api\/tab-states\/[^/]+$/),
   section(ACCOUNT, "PUT", /^\/api\/tab-states\/[^/]+$/),
   // Whose sender is the account's and the room's; the account is what every reader keeps.

@@ -19,13 +19,16 @@
 </template>
 
 <script setup lang="ts">
-import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
+import { PIPELINE_REFUSALS, faultOf } from "~/domain/pipeline-editor";
+import { refusalOf, refusalText } from "~/domain/refusal";
 
 import type { PipelineDefinition, PipelineRecord } from "#shared/agency";
 import type { PipelineFault } from "#shared/pipelines";
+import type { PipelineEditorApi } from "~/domain/pipeline-editor";
 
 const props = defineProps<{
+  create: PipelineEditorApi["create"];
   // What the new pipeline is made of: the nodes and the wires on the screen.
   definition: PipelineDefinition;
   // The names the pipelines hold, which a new one may not take.
@@ -76,18 +79,19 @@ async function clone(): Promise<void> {
   refusal.value = null;
 
   try {
-    const record = await $fetch<PipelineRecord>("/api/pipelines", { method: "POST", body: { name: made, ...props.definition } });
+    const record = await props.create({ name: made, ...props.definition });
 
     await opened.take();
     open.value = false;
     emit("cloned", record);
   } catch (error) {
-    const data = (error as { data?: { data?: { code?: string; nodes?: string[]; edges?: string[] } } }).data?.data;
+    const said = refusalOf(error);
+    const fault = faultOf(said, props.definition, made);
 
-    if (data?.code === "pipeline-exists") exists.value = true;
-    else refusal.value = failureText(error, t("pipelines.error.clone_failed"));
+    if (said.code === "pipeline-exists") exists.value = true;
+    else refusal.value = refusalText(said, PIPELINE_REFUSALS, t, t("pipelines.error.clone_failed"));
 
-    if (data?.code === "pipeline-invalid") emit("refused", { nodes: data.nodes ?? [], edges: data.edges ?? [] });
+    if (fault !== null) emit("refused", fault);
   } finally {
     busy.value = false;
   }

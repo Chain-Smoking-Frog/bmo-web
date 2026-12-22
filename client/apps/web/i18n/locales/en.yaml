@@ -4060,6 +4060,8 @@ live:
     unchecked: Not checked yet
 research:
   aria:
+    default_preset_named: "Make preset {name} the default"
+    copy_preset_named: "Duplicate preset {name}"
     branches_of: "{key} branches"
     category_filter: Category filter
     delete_source_named: "Delete source #{id}"
@@ -4083,6 +4085,7 @@ research:
     export_preset_named: "Export preset {name}"
     link_handle: "Draw a link from {name}"
   error:
+    preset_default_failed: "Could not change the default preset."
     ask_conflict: "The same item is already waiting, running or stuck."
     ask_failed: "Couldn't send the request."
     ask_refused: "The research unit didn't accept this name or address."
@@ -4155,6 +4158,8 @@ research:
     node_key_help: Lower-case letters, digits and -
     node_optional_help: Taken only by a research that names it.
   label:
+    preset_shared: "Shared"
+    preset_default: "Default"
     address: Address
     all_categories: All categories
     all_states: All states
@@ -4357,6 +4362,8 @@ research:
     preset_import: "Import preset"
     preset_edit: "Edit preset {name}"
   action:
+    preset_make_default: "Make default"
+    preset_copy: "Duplicate"
     ask: Request
     dismiss: Dismiss
     follow_up: Follow up
@@ -4487,6 +4494,7 @@ pipelines:
     port_out: "{name} output: {port}"
     versions: "Version"
   error:
+    unknown_agent: "An agent here is unknown. Choose the agent again."
     checks_failed: "Couldn't load the checks."
     check_exists: "A check with this name already exists."
     check_missing: "This check no longer exists."
@@ -4521,6 +4529,7 @@ pipelines:
     import_failed: "Couldn't import the pipeline."
     name_empty: "Enter a name."
   label:
+    shared: "Shared"
     tab_pipelines: "Pipelines"
     tab_checks: "Checks"
     check_name: "Check"

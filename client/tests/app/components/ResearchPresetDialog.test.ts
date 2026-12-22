@@ -4,6 +4,7 @@ import { computed, defineComponent, h, nextTick, ref, useTemplateRef, watch } fr
 
 import "../../support/render-page";
 import { createApp } from "../document-app";
+import { consolePresets } from "../../../apps/web/app/domain/preset-editor";
 
 import type { App, Component, PropType } from "vue";
 import type { MapEdge, MapNode } from "../../../apps/web/app/domain/research-map";
@@ -94,7 +95,8 @@ const settled = async (): Promise<void> => {
 async function opened(preset: ResearchPreset | null): Promise<{ app: App; root: HTMLElement }> {
   const open = ref(false);
   const app = createApp({
-    render: () => h(Dialog, { open: open.value, "onUpdate:open": (value: boolean) => (open.value = value), preset, start: PRESET.map, taken: ["preset-a"] })
+    render: () => h(Dialog, { open: open.value, put: consolePresets.put,
+        "onUpdate:open": (value: boolean) => (open.value = value), preset, start: PRESET.map, taken: ["preset-a"] })
   });
   const root = document.createElement("div");
 

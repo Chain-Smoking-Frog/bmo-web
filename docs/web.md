@@ -3697,6 +3697,8 @@ archive and this week's tokens remain. That is all that can actually be known th
     ring around it. A card is dragged to place it and pressed to change it; a link is drawn from the mark under a
     card to another card, by dragging or by pressing the mark and then the card; a link is chosen by its label, or
     from the list in either of its nodes' fields. **노드 추가** adds an empty card under the others.
+  - The list and its dialogs are `ResearchPresets`, which calls the functions it is handed and is lent to unit screens
+    (「Lent editors」).
   - **The chosen node's fields** stand beside the map, under it on a phone and brought into view: 키, 한국어 이름,
     영어 이름, 담는 내용, 선택 노드 (taken only by a research that names it), its links and 삭제. A chosen link shows
     the two it runs between, its 관계 and 삭제.
@@ -3761,6 +3763,8 @@ The screen edits the job pipelines the agency keeps (its `docs/api.md`, 「Pipel
 and wires, kept as numbered versions, and one of them is the default a job runs where its item names none. It is the
 administrator's alone: its sidebar entry carries `administrator`, so the member's shell never lists it and the permissions
 tab holds no row for it, and its routes stand in no section of `server/utils/opened-routes.ts`, so a member is answered 404.
+The page holds the title bar, the tabs and the address; the editor itself is `PipelineEditor`, which calls the functions
+it is handed and is lent to unit screens (「Lent editors」).
 
 - **Its routes** stand at `/api/pipelines` (list, create), `/api/pipelines/<name>` (read, with `?version=`, change,
   delete), `/api/pipeline-default` and `/api/pipeline-choices`, each relaying the agency's call through the typed client.
@@ -3768,7 +3772,7 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   agents a node may take as its seat, each as a name and the label it is shown by.
 - **A refusal is said by the pack's sentence for its code** (`server/utils/pipelines.ts`). The agency answers a refused
   definition with one English sentence naming the first fault, which stays on the server: the console reads the nodes and
-  the wires the sentence names from the draft's own keys (`faultAt`) and answers the save 400 with those beside the code,
+  the wires the sentence names from the draft's own keys (`faultAt`, `shared/pipelines.ts`) and answers the save 400 with those beside the code,
   the node whose key holds another's as a prefix not taken for it. A sentence that names none marks the whole graph.
 - **The canvas is `@vue-flow/core`** (`PipelineCanvas`): one card to each node, its input port on the left and its output
   ports on the right, a curved wire from an output port to an input port. A wire is drawn by dragging from a port or by
@@ -3778,12 +3782,13 @@ tab holds no row for it, and its routes stand in no section of `server/utils/ope
   at the middle of what is in view, and on a wide screen also by a drag onto the canvas. The canvas is fitted to its graph
   no smaller than the zoom its words are drawn at twelve pixels; a graph wider than the view then opens at its first node
   and is panned to the rest.
-- **The draft is the screen's**: the canvas and the panels hold nothing and tell every change to the screen, which applies
+- **The draft is the editor's**: the canvas and the panels hold nothing and tell every change to the editor, which applies
   it through `app/domain/pipeline-graph.ts`. The graph of a definition and back is identity, a node with no kept place
   standing where `layout` puts it, and a wire a node's kind has no port for stays drawn from its first port with the
   condition it had.
 - **Where the nodes stand is kept against the account** under the screen key `pipeline-layouts`, since a definition holds
-  no place: written on a save, a clone and an import, dropped with a pipeline that is deleted.
+  no place: written on a save, a clone and an import, dropped with a pipeline that is deleted. That one screen key is
+  opened to every signed-in login, each keeping its own.
 - **The panel of what is chosen** stands beside the canvas on a wide screen and opens as a bottom drawer on a phone. A node
   has its name, key, kind and instruction; its role and the agent it runs on, either a seat chosen from the agency's agents
   or one declared in the node with a role prompt, a provider, a model and an effort; whether it runs for each part and
@@ -7278,6 +7283,34 @@ Four bounds keep it from growing forever.
   head, state tabs, search, conditions, pause or deployment band, draws no section that holds nothing, shows every
   state whatever the panel is set to, and marks the screen's own phrase. It reads `GET /api/todos?ids=`, and reads
   it again on a word naming one of its items or none.
+
+#### Lent editors
+
+A screen a unit brings may borrow the pipeline editor under the key `bmo-console-pipeline-editor` and the preset list
+with its editor under `bmo-console-preset-editor`. Both shells offer `{ component }` under each, loaded once mounted.
+The screen mounts the component in a window of its own, which gives it its height and padding, and hands it the
+functions of its own routes; the component asks none of the console's pipeline or preset routes.
+
+- **The pipeline editor** takes:
+  - `api`: `list()` answering `{ default: { name, shared } | null, pipelines, shared }`, each list of `{ name, version }`;
+    `read(name, version | null)` answering a pipeline's record, with `shared` where it is a shared one;
+    `create({ name, node, edge })` and `change(name, { node, edge })` answering the record; `remove(name)`;
+    `setDefault(name)`; and `choices()` answering `{ roles, agents }`, each of `{ name, label }`.
+  - `editable`: whether the reader may change anything. A shared pipeline is never changed or deleted; it is cloned,
+    exported and made the default.
+  - `layoutPrefix`: ends in `/`; the node places of the list's own pipelines are kept under it, a shared one's under its
+    name alone.
+  - `pipeline`, optional: the pipeline opened first.
+  - It emits `dirty` with whether the draft holds a change, so the window holding it can ask before closing. It asks by
+    itself before another pipeline or version is chosen or the screen is left.
+- **The preset list** takes `api` (`list()` answering `{ default: { name, shared } | null, presets, shared }`;
+  `put(name, { purpose, map })`; `remove(name)`; and `setDefault(name)`, left out where there is no default to choose)
+  and `editable`. A shared preset is exported, copied under a new name and made the default, never changed or deleted.
+- **A refused call** rejects with `code`, `message` and, for a pipeline, the node keys and edges at fault as `data.nodes`
+  and `data.edges`. A code the console has a sentence for is read as that sentence, any other as `message`; a
+  `pipeline-invalid` with no places has them read from `message`.
+- **`client/tests/browser/lent-editors.test.ts`** borrows both on the stand-in screen as a member with no account
+  section, at a phone's width and a desktop's.
 
 #### TODO 패널
 

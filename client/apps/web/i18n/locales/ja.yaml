@@ -4076,6 +4076,8 @@ live:
     unchecked: 未確認
 research:
   aria:
+    default_preset_named: "プリセット{name}を既定にする"
+    copy_preset_named: "プリセット{name}を複製"
     branches_of: "{key}のブランチ"
     category_filter: 分類フィルター
     delete_source_named: "出典 #{id}を削除"
@@ -4099,6 +4101,7 @@ research:
     export_preset_named: "プリセット {name} をエクスポート"
     link_handle: "{name} からリンクを引く"
   error:
+    preset_default_failed: "既定のプリセットを変更できませんでした。"
     ask_conflict: 同じ項目がすでに待機中、実行中、または停滞しています。
     ask_failed: 依頼できませんでした。
     ask_refused: リサーチユニットがこの名前またはアドレスを受け付けませんでした。
@@ -4171,6 +4174,8 @@ research:
     node_key_help: 英小文字・数字・-
     node_optional_help: 指定した調査にだけ含まれます。
   label:
+    preset_shared: "共用"
+    preset_default: "既定"
     address: アドレス
     all_categories: すべての分類
     all_states: すべての状態
@@ -4373,6 +4378,8 @@ research:
     preset_import: "プリセットをインポート"
     preset_edit: "プリセット {name} を編集"
   action:
+    preset_make_default: "既定にする"
+    preset_copy: "複製"
     ask: 依頼
     dismiss: 除外
     follow_up: 追加調査
@@ -4503,6 +4510,7 @@ pipelines:
     port_out: "{name} の出力: {port}"
     versions: "バージョン"
   error:
+    unknown_agent: "不明な担当者があります。担当者を選び直してください。"
     checks_failed: "チェックを読み込めませんでした。"
     check_exists: "同じ名前のチェックがすでにあります。"
     check_missing: "このチェックはもうありません。"
@@ -4537,6 +4545,7 @@ pipelines:
     import_failed: "パイプラインをインポートできませんでした。"
     name_empty: "名前を入力してください。"
   label:
+    shared: "共用"
     tab_pipelines: "パイプライン"
     tab_checks: "チェック"
     check_name: "チェック"

@@ -33,12 +33,14 @@
 </template>
 
 <script setup lang="ts">
-import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
+import { PIPELINE_REFUSALS, faultOf } from "~/domain/pipeline-editor";
 import { edgeId } from "~/domain/pipeline-graph";
+import { refusalOf, refusalText } from "~/domain/refusal";
 
 import type { PipelineRecord } from "#shared/agency";
 import type { PipelineFault } from "#shared/pipelines";
+import type { PipelineEditorApi } from "~/domain/pipeline-editor";
 import type { PipelineFileRead } from "~/domain/pipeline-file";
 import type { Positions } from "~/domain/pipeline-graph";
 import type { FileFault } from "~/domain/shared-file";
@@ -51,6 +53,7 @@ const FAULT_KEY: Record<FileFault, string> = {
 };
 
 const props = defineProps<{
+  create: PipelineEditorApi["create"];
   // The file picked, by its name, and what was read of it.
   picked: { fileName: string; read: PipelineFileRead } | null;
   // The names the pipelines hold, which a new one may not take.
@@ -123,19 +126,19 @@ async function save(): Promise<void> {
   refused.value = null;
 
   try {
-    const record = await $fetch<PipelineRecord>("/api/pipelines", { method: "POST", body: { name: made, node: read.node, edge: read.edge } });
+    const record = await props.create({ name: made, node: read.node, edge: read.edge });
 
     await opened.take();
     done.value = true;
     open.value = false;
     emit("imported", record, read.layout);
   } catch (error) {
-    const data = (error as { data?: { data?: { code?: string; nodes?: string[]; edges?: string[] } } }).data?.data;
+    const said = refusalOf(error);
 
-    if (data?.code === "pipeline-exists") exists.value = true;
-    else refusal.value = failureText(error, t("pipelines.error.import_failed"));
+    if (said.code === "pipeline-exists") exists.value = true;
+    else refusal.value = refusalText(said, PIPELINE_REFUSALS, t, t("pipelines.error.import_failed"));
 
-    if (data?.code === "pipeline-invalid") refused.value = { nodes: data.nodes ?? [], edges: data.edges ?? [] };
+    refused.value = faultOf(said, { node: read.node, edge: read.edge }, made);
   } finally {
     busy.value = false;
   }

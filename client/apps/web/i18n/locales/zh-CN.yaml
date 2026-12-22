@@ -4076,6 +4076,8 @@ live:
     unchecked: 尚未检查
 research:
   aria:
+    default_preset_named: "将预设 {name} 设为默认"
+    copy_preset_named: "复制预设 {name}"
     branches_of: "{key} 的分支"
     category_filter: 分类筛选
     delete_source_named: "删除来源 #{id}"
@@ -4099,6 +4101,7 @@ research:
     export_preset_named: "导出预设 {name}"
     link_handle: "从 {name} 连出链接"
   error:
+    preset_default_failed: "无法更改默认预设。"
     ask_conflict: 相同条目已在等待、运行或卡住。
     ask_failed: 无法发出请求。
     ask_refused: 研究单元未接受此名称或地址。
@@ -4171,6 +4174,8 @@ research:
     node_key_help: 小写字母、数字和 -
     node_optional_help: 仅在指定它的调查中包含。
   label:
+    preset_shared: "公用"
+    preset_default: "默认"
     address: 地址
     all_categories: 全部分类
     all_states: 全部状态
@@ -4373,6 +4378,8 @@ research:
     preset_import: "导入预设"
     preset_edit: "编辑预设 {name}"
   action:
+    preset_make_default: "设为默认"
+    preset_copy: "复制"
     ask: 请求
     dismiss: 排除
     follow_up: 后续调查
@@ -4503,6 +4510,7 @@ pipelines:
     port_out: "{name} 输出：{port}"
     versions: "版本"
   error:
+    unknown_agent: "有无法识别的负责人，请重新选择。"
     checks_failed: "无法加载检查。"
     check_exists: "已有同名的检查。"
     check_missing: "该检查已不存在。"
@@ -4537,6 +4545,7 @@ pipelines:
     import_failed: "无法导入流水线。"
     name_empty: "请输入名称。"
   label:
+    shared: "公用"
     tab_pipelines: "流水线"
     tab_checks: "检查"
     check_name: "检查"

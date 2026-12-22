@@ -83,7 +83,10 @@ const moduleRoutes: Route[] = [
   { file: "nuxt icon collection", method: "GET", path: "/api/_nuxt_icon/material-symbols.json" }
 ];
 
-const routes = [...routeFiles(apiRoot).map(routeOf), ...moduleRoutes];
+// The one tab-state screen opened by name, which the screen parameter's file answers.
+const namedScreens: Route[] = ["GET", "PUT"].map((method) => ({ file: `tab-states/[screen].${method.toLowerCase()}`, method, path: "/api/tab-states/pipeline-layouts" }));
+
+const routes = [...routeFiles(apiRoot).map(routeOf), ...moduleRoutes, ...namedScreens];
 
 const globals: Record<string, unknown> = globalThis;
 let session: Record<string, unknown> = {};
@@ -343,6 +346,19 @@ describe("a console route as another user meets it", () => {
     expect(await answer({ file: "people/search.get", method: "GET", path: "/api/people/search" })).toBe(404);
     expect(await answer({ file: "people/[user].get", method: "GET", path: "/api/people/1" })).toBe(404);
     expect(await answer({ file: "people/members.get", method: "GET", path: "/api/people/members" })).toBe(404);
+  });
+
+  // docs/web.md, 「Lent editors」: the pipeline editor keeps each login's node places whatever its sections.
+  test("a member with no account section keeps their pipeline layouts and no other screen's tabs", async () => {
+    service.sections.set(4, new Map());
+    session = { user: { name: "no-account", id: 4 }, sid: "bmo.sid=no-account", administrator: false };
+
+    for (const method of ["GET", "PUT"]) {
+      expect(await answer({ file: "tab-states", method, path: "/api/tab-states/pipeline-layouts" })).toBe(200);
+      for (const screen of ["notice-reads", "pipeline-layouts-other"]) {
+        expect(await answer({ file: "tab-states", method, path: `/api/tab-states/${screen}` })).toBe(404);
+      }
+    }
   });
 
   // docs/web.md, 「Presence and typing」: a tab's report is its account's presence, whatever the account may read.

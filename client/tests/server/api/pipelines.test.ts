@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { faultAt } from "../../../apps/web/server/utils/pipelines";
+import { faultAt } from "../../../apps/web/shared/pipelines";
 import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 

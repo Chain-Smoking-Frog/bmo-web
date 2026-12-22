@@ -4,6 +4,7 @@ import { computed, defineComponent, h, nextTick, ref, useModel, watch } from "vu
 
 import "../../support/render-page";
 import { createApp } from "../document-app";
+import { consolePipelines } from "../../../apps/web/app/domain/pipeline-editor";
 import { parsePipelineFile, pipelineFileOf } from "../../../apps/web/app/domain/pipeline-file";
 
 import type { App, Component } from "vue";
@@ -80,6 +81,7 @@ async function opened(text: string): Promise<{ app: App; root: HTMLElement; impo
     render: () =>
       h(Dialog, {
         open: open.value,
+        create: consolePipelines.create,
         "onUpdate:open": (value: boolean) => (open.value = value),
         picked: { fileName: "shared.bmo-pipeline.json", read: parsePipelineFile(text) },
         taken: taken.value,

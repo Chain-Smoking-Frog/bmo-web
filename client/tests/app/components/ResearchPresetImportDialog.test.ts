@@ -4,6 +4,7 @@ import { computed, defineComponent, h, nextTick, ref, useModel, watch } from "vu
 
 import "../../support/render-page";
 import { createApp } from "../document-app";
+import { consolePresets } from "../../../apps/web/app/domain/preset-editor";
 import { parsePresetFile, presetFileOf } from "../../../apps/web/app/domain/research-preset-file";
 
 import type { App, Component } from "vue";
@@ -79,6 +80,7 @@ async function opened(text: string): Promise<{ app: App; root: HTMLElement; open
     render: () =>
       h(Dialog, {
         open: open.value,
+        put: consolePresets.put,
         "onUpdate:open": (value: boolean) => (open.value = value),
         picked: { fileName: "shared.bmo-research-preset.json", read: parsePresetFile(text) },
         taken: taken.value,

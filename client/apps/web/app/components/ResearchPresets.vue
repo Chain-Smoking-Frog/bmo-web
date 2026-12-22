@@ -1,23 +1,28 @@
-<!-- The node presets a research's mind map starts from (docs/web.md, 「Research screen」, the presets tab), one row
-     each, with a preset made, changed, saved to a file, imported from one and taken away. The tab names them and
-     holds their add, so the section carries no head. -->
+<!-- The node presets a research's mind map starts from (docs/web.md, 「Research screen」, the presets tab, and 「Lent
+     editors」), one row each, with a preset made, changed, saved to a file, imported from one and taken away. A shared
+     preset in an owner's list is read and copied and nothing else. The section carries no head. -->
 <template>
   <section class="flex min-w-0 flex-col gap-3" :aria-label="$t('research.label.tab_presets')" data-research-presets>
-    <div class="flex justify-end">
+    <div v-if="props.editable" class="flex justify-end gap-2">
+      <UButton v-if="!props.hostAdds" :label="$t('research.title.preset_add')" size="sm" :disabled="!data" data-preset-add @click="openAdd()" />
       <UButton :label="$t('common.action.import')" size="sm" color="neutral" variant="subtle" :loading="status === 'pending'" :disabled="!data" data-preset-import @click="chooser?.click()" />
       <input ref="chooser" type="file" accept=".json,application/json" hidden :aria-label="$t('common.action.import')" data-preset-file @change="pick" />
     </div>
 
-    <ReadFailure v-if="error && !data" :failure="readFailure" :message="failureText(error, $t('research.error.presets_read_failed'))" :reading="status === 'pending'" @retry="refresh()" />
+    <ReadFailure v-if="error && !data" :failure="readFailure" :message="refusalText(refusalOf(error), {}, $t, $t('research.error.presets_read_failed'))" :reading="status === 'pending'" @retry="refresh()" />
 
     <DataTableSkeleton v-else-if="!data" :headers="tableHeaders(columns)" :rows="2" :label="$t('research.status.presets_loading')" />
 
-    <EmptyState v-else-if="data.length === 0" class="py-4" :text="$t('research.status.no_presets')" />
+    <EmptyState v-else-if="rows.length === 0" class="py-4" :text="$t('research.status.no_presets')" />
 
-    <DataTable v-else :data="data" :columns="columns">
+    <DataTable v-else :data="rows" :columns="columns">
       <template #name-cell="{ row }">
         <span :class="CELL_TEXT" class="ps-4">
-          <span class="font-mono text-highlighted">{{ row.original.name }}</span>
+          <span class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-highlighted">{{ row.original.name }}</span>
+            <UBadge v-if="sharedNames.has(row.original.name)" :label="$t('research.label.preset_shared')" size="sm" color="neutral" variant="subtle" data-preset-shared />
+            <UBadge v-if="row.original.name === data?.default?.name" :label="$t('research.label.preset_default')" size="sm" color="primary" variant="subtle" data-preset-default />
+          </span>
           <span class="block max-w-64 whitespace-normal break-words text-sm text-muted">{{ row.original.purpose }}</span>
         </span>
       </template>
@@ -32,13 +37,27 @@
 
       <template #actions-cell="{ row }">
         <span :class="CELL_TEXT" class="flex-row items-center justify-end gap-1 pe-4">
+          <UTooltip v-if="props.editable && props.api.setDefault && row.original.name !== data?.default?.name" :text="$t('research.action.preset_make_default')">
+            <UButton
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              icon="i-material-symbols-star-outline"
+              :loading="defaulting === row.original.name"
+              :aria-label="$t('research.aria.default_preset_named', { name: row.original.name })"
+              @click="void makeDefault(row.original)"
+            />
+          </UTooltip>
+          <UTooltip v-if="props.editable && sharedNames.has(row.original.name)" :text="$t('research.action.preset_copy')">
+            <UButton size="xs" color="neutral" variant="ghost" icon="i-material-symbols-content-copy-outline" :aria-label="$t('research.aria.copy_preset_named', { name: row.original.name })" @click="openDialog(null, row.original)" />
+          </UTooltip>
           <UTooltip :text="$t('common.action.export')">
             <UButton size="xs" color="neutral" variant="ghost" icon="i-material-symbols-download" :aria-label="$t('research.aria.export_preset_named', { name: row.original.name })" @click="exportFile(row.original)" />
           </UTooltip>
-          <UTooltip :text="$t('common.action.edit')">
+          <UTooltip v-if="props.editable && !sharedNames.has(row.original.name)" :text="$t('common.action.edit')">
             <UButton size="xs" color="neutral" variant="ghost" icon="i-material-symbols-edit-outline" :aria-label="$t('research.aria.edit_preset_named', { name: row.original.name })" @click="openDialog(row.original)" />
           </UTooltip>
-          <UTooltip :text="$t('common.action.delete')">
+          <UTooltip v-if="props.editable && !sharedNames.has(row.original.name)" :text="$t('common.action.delete')">
             <UButton
               size="xs"
               color="neutral"
@@ -53,45 +72,59 @@
       </template>
     </DataTable>
 
-    <ResearchPresetDialog v-model:open="dialogOpen" :preset="editing" :start="start" :taken="taken" @saved="refresh()" />
-    <ResearchPresetImportDialog v-model:open="importing" :picked="picked" :taken="taken" @imported="refresh()" />
+    <ResearchPresetDialog v-model:open="dialogOpen" :put="props.api.put" :preset="editing" :start="start" :purpose="copied?.purpose" :taken="taken" @saved="refresh()" />
+    <ResearchPresetImportDialog v-model:open="importing" :put="props.api.put" :picked="picked" :taken="taken" @imported="refresh()" />
   </section>
 </template>
 
 <script setup lang="ts">
 import { tableHeaders } from "bmo-ui/app/domain/column-widths";
-import { failureText } from "bmo-ui/app/domain/errors";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { countText } from "bmo-ui/app/domain/numbers";
 import { CELL_TEXT } from "~/domain/agent-settings";
 import { useConfirm } from "~/domain/confirm";
 import { downloadJson } from "~/domain/download";
 import { useReadFailure } from "~/domain/events";
+import { PRESET_REMOVE_REFUSALS } from "~/domain/preset-editor";
+import { refusalOf, refusalText } from "~/domain/refusal";
 import { parsePresetFile, presetFileName, presetFileOf } from "~/domain/research-preset-file";
 
 import type { ResearchPreset } from "#shared/research";
 import type { TableColumn } from "@nuxt/ui";
+import type { PresetEditorApi } from "~/domain/preset-editor";
 import type { PresetFileRead } from "~/domain/research-preset-file";
 
 // The preset a research takes where none is named, whose map a new preset opens with.
 const DEFAULT_PRESET = "default";
 
+const props = defineProps<{
+  api: PresetEditorApi;
+  // Whether the reader may change what the list holds; a shared preset in an owner's list is never changed.
+  editable: boolean;
+  // Whether the host holds the add, which the section then leaves out.
+  hostAdds?: boolean;
+}>();
+
 const { t } = useI18n();
 const island = useIsland(t);
 const askFirst = useConfirm();
 
-const { data, error, refresh, status } = useFetch<ResearchPreset[]>("/api/research/presets", { key: "research-presets", lazy: true, server: false });
+const { data, error, refresh, status } = useAsyncData(`research-presets:${useId()}`, () => props.api.list(), { lazy: true, server: false });
 const readFailure = useReadFailure({ failed: () => Boolean(error.value), reading: () => status.value === "pending", reread: () => void refresh() });
 
 const removing = ref<string | null>(null);
+const defaulting = ref<string | null>(null);
+const copied = ref<ResearchPreset | null>(null);
 const dialogOpen = ref(false);
 const editing = ref<ResearchPreset | null>(null);
 const chooser = useTemplateRef<HTMLInputElement>("chooser");
 const importing = ref(false);
 const picked = ref<{ fileName: string; read: PresetFileRead } | null>(null);
-const taken = computed(() => (data.value ?? []).map((one) => one.name));
+const rows = computed(() => [...(data.value?.presets ?? []), ...(data.value?.shared ?? [])]);
+const sharedNames = computed(() => new Set(data.value?.shared.map((one) => one.name)));
+const taken = computed(() => rows.value.map((one) => one.name));
 
-const start = computed<ResearchPreset["map"]>(() => data.value?.find((one) => one.name === DEFAULT_PRESET)?.map ?? { nodes: [], links: [] });
+const start = computed<ResearchPreset["map"]>(() => copied.value?.map ?? rows.value.find((one) => one.name === DEFAULT_PRESET)?.map ?? { nodes: [], links: [] });
 
 const columns = computed<TableColumn<ResearchPreset>[]>(() => [
   { accessorKey: "name", header: t("common.label.name") },
@@ -100,8 +133,9 @@ const columns = computed<TableColumn<ResearchPreset>[]>(() => [
   { id: "actions", header: "" }
 ]);
 
-function openDialog(preset: ResearchPreset | null): void {
+function openDialog(preset: ResearchPreset | null, copy: ResearchPreset | null = null): void {
   editing.value = preset;
+  copied.value = copy;
   dialogOpen.value = true;
 }
 
@@ -145,12 +179,25 @@ async function remove(preset: ResearchPreset): Promise<void> {
   removing.value = preset.name;
 
   try {
-    await $fetch<null>(`/api/research/presets/${encodeURIComponent(preset.name)}`, { method: "DELETE" });
+    await props.api.remove(preset.name);
     await refresh();
   } catch (failure) {
-    island.fail(failure, t("research.error.preset_delete_failed"));
+    island.say({ tone: "error", title: t("research.error.preset_delete_failed"), description: refusalText(refusalOf(failure), PRESET_REMOVE_REFUSALS, t, "") });
   } finally {
     removing.value = null;
+  }
+}
+
+async function makeDefault(preset: ResearchPreset): Promise<void> {
+  defaulting.value = preset.name;
+
+  try {
+    await props.api.setDefault?.(preset.name);
+    await refresh();
+  } catch (failure) {
+    island.say({ tone: "error", title: t("research.error.preset_default_failed"), description: refusalText(refusalOf(failure), {}, t, "") });
+  } finally {
+    defaulting.value = null;
   }
 }
 </script>

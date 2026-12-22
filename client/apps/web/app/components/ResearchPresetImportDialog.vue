@@ -28,11 +28,13 @@
 </template>
 
 <script setup lang="ts">
-import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { countText } from "bmo-ui/app/domain/numbers";
+import { PRESET_PUT_REFUSALS } from "~/domain/preset-editor";
+import { refusalOf, refusalText } from "~/domain/refusal";
 import { presetNameFault } from "~/domain/research-map";
 
+import type { PresetEditorApi } from "~/domain/preset-editor";
 import type { PresetFileRead } from "~/domain/research-preset-file";
 import type { FileFault } from "~/domain/shared-file";
 
@@ -44,6 +46,7 @@ const FAULT_KEY: Record<FileFault, string> = {
 };
 
 const props = defineProps<{
+  put: PresetEditorApi["put"];
   // The file picked, by its name, and what was read of it.
   picked: { fileName: string; read: PresetFileRead } | null;
   // The names the unit's presets hold, which a new one may not take.
@@ -96,14 +99,14 @@ async function save(): Promise<void> {
   refusal.value = null;
 
   try {
-    await $fetch<unknown>(`/api/research/presets/${encodeURIComponent(name.value)}`, { method: "PUT", body: { purpose: read.purpose, map: read.map } });
+    await props.put(name.value, { purpose: read.purpose, map: read.map });
 
     await opened.take();
     done.value = true;
     open.value = false;
     emit("imported");
   } catch (error) {
-    refusal.value = failureText(error, t("research.error.preset_import_failed"));
+    refusal.value = refusalText(refusalOf(error), PRESET_PUT_REFUSALS, t, t("research.error.preset_import_failed"));
   } finally {
     busy.value = false;
   }

@@ -120,7 +120,7 @@
 
         <ResearchSources v-if="!failedFirst && tab === 'sources'" ref="sourcesRef" :categories="stateView?.categories ?? []" :quiet="failing" />
 
-        <ResearchPresets v-if="!failedFirst && tab === 'presets'" ref="presetsRef" />
+        <ResearchPresets v-if="!failedFirst && tab === 'presets'" ref="presetsRef" :api="consolePresets" editable host-adds />
 
         <ResearchSettings v-if="tab === 'settings'" class="-mx-4 sm:-mx-6" />
       </div>
@@ -142,6 +142,7 @@ import { ITEM_CHANGES, ITEM_STATES, RESEARCH_TABS, followOfAddress, followOfItem
 import { useFootInView } from "bmo-ui/app/domain/foot";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { TAB_ADD_ICON } from "~/domain/tab-create";
+import { consolePresets } from "~/domain/preset-editor";
 
 import type { ResearchItem, ResearchQueuePage, ResearchStateChange, ResearchStateView } from "#shared/research";
 import type { ItemChange, ResearchFollow, ResearchTab } from "~/domain/research";
