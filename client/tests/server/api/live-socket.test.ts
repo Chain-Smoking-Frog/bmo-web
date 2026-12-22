@@ -7,6 +7,7 @@ import { dirname } from "node:path";
 import { createApp, createRouter, defineEventHandler, sealSession } from "h3";
 
 import { signIn } from "../../../apps/web/server/utils/account-service";
+import { forgetSectionAccess } from "../../../apps/web/server/utils/section-access";
 import { wordingIn } from "../../../apps/web/shared/wording";
 import { standInAccountService } from "../../support/account-service";
 import { answer, standIn } from "../../support/units";
@@ -133,6 +134,8 @@ const console_ = Bun.serve({
 });
 
 afterAll(() => {
+  // The member's sections are held a moment by their id, which another file of this process reads.
+  forgetSectionAccess("7");
   void console_.stop(true);
   void voice.stop(true);
   void receiver.stop(true);

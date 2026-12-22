@@ -23,6 +23,7 @@ const OWES_NOTHING: Record<string, string> = {
   "console-version.test.ts": "asks git about the checkout",
   "layer-patches.test.ts": "reads manifests, patches and installed packages, which run every test",
   "vendored-installs.test.ts": "reads manifests, vendored and installed packages, which run every test",
+  "server/api/live-socket.test.ts": "resolves an installed package",
   "server/api/relay-socket.test.ts": "resolves an installed package",
   "server/remove-script.test.ts": "runs its script, named by URL, from the app's folder",
   "browser/console-ids.test.ts": "imports what a running console serves",

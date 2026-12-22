@@ -161,7 +161,7 @@ async function mayTalk(signed: SignedIn, chatId: number): Promise<boolean> {
   if (signed.id === null) return false;
 
   if (!signed.administrator) {
-    const opened = openedRoute("POST", `/api/rooms/${chatId}/live`);
+    const opened = openedRoute("GET", `/api/rooms/${chatId}/live`);
     const access = await sectionAccessOf(String(signed.id), { key: String(signed.id) });
 
     if (opened === null || !(opened.sections ?? []).some((section) => mayWrite(access, section))) return false;
@@ -338,7 +338,7 @@ export class LiveSocket {
     // A part told after the socket closed is not kept: its talk may already be let go.
     if (this.over) return;
 
-    let event: { type?: string; code?: string; reason?: string; text?: string };
+    let event: Partial<Part> & { type?: string; code?: string; reason?: string };
 
     try {
       event = JSON.parse(raw) as typeof event;
@@ -348,7 +348,7 @@ export class LiveSocket {
 
     if (event.type === "partial") this.tell({ type: "partial", text: event.text ?? "" });
     else if (event.type === "failed") this.tell({ type: "failed", code: event.code ?? "failed", ...(event.reason === undefined ? {} : { reason: event.reason }) });
-    else if (event.type === "part") this.part(raw, event as unknown as Part);
+    else if (event.type === "part") this.part(raw, event as Part);
   }
 
   private part(raw: string, part: Part): void {
