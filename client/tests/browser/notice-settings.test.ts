@@ -67,7 +67,7 @@ async function opened(tab: "operations" | "job-notices", viewport: { width: numb
   const page = await context.newPage();
 
   await page.goto(`${origin}/organization?company=platform&tab=${tab}`, { waitUntil: "load" });
-  await boxOf(page, "standingMostItems").waitFor({ timeout: 30_000 });
+  await boxOf(page, tab === "operations" ? "deployJournalLines" : "standingMostItems").waitFor({ timeout: 30_000 });
 
   return page;
 }

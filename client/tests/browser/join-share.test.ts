@@ -266,7 +266,7 @@ describe.skipIf(!origin || !touchReady())("the invitations tab's share asks", ()
         await press(first.locator("[data-share-approve]"));
         await page.waitForFunction(() => document.querySelectorAll("[data-share-ask]").length === 1, null, { timeout: 10_000 });
         await press(page.locator("[data-share-ask] [data-share-refuse]").first());
-        await page.locator("[data-share-asks]").waitFor({ state: "detached", timeout: 10_000 });
+        await page.locator("[data-share-ask]").waitFor({ state: "detached", timeout: 10_000 });
         expect(decided).toEqual(["31:approve", "32:refuse"]);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
       } finally {

@@ -321,6 +321,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
 
         const organisation = page.locator("[data-own-org-instructions]");
 
+        await organisation.getByText("Never share a customer's files outside the company.").waitFor({ timeout: 15_000 });
         await expect(organisation.textContent()).resolves.toContain("Never share a customer's files outside the company.");
 
         const own = page.locator("[data-own-instructions]");
