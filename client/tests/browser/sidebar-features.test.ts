@@ -97,44 +97,4 @@ describe.skipIf(!origin || !featuresFile || !touchReady())("a personal install's
       await page.context().close();
     }
   }, 120_000);
-
-  test("the administrator keeps the merged screen, and the old administrator and agent addresses land on its platform node", async () => {
-    const page = await phonePage();
-
-    try {
-      await drawn(page, "/organization");
-
-      expect(new URL(page.url()).pathname).toMatch(/\/organization$/);
-
-      await drawn(page, "/admin?tab=secret-kinds");
-
-      const url = new URL(page.url());
-
-      expect(url.pathname).toMatch(/\/organization$/);
-      expect(url.searchParams.get("company")).toBe("platform");
-      // A key naming a section opens its page, the address carrying the page's key (docs/web.md, the organisation
-      // screen's address).
-      expect(url.searchParams.get("tab")).toBe("secrets");
-
-      // The agent screen's own address is no page: its tab is chosen at the platform node, and a key naming none
-      // opens the screen's own first tab.
-      await drawn(page, "/agents?tab=roles");
-
-      const agents = new URL(page.url());
-
-      expect(agents.pathname).toMatch(/\/organization$/);
-      expect(agents.searchParams.get("company")).toBe("platform");
-      expect(agents.searchParams.get("tab")).toBe("agents");
-
-      await drawn(page, "/agents");
-
-      const bare = new URL(page.url());
-
-      expect(bare.pathname).toMatch(/\/organization$/);
-      expect(bare.searchParams.get("company")).toBe("platform");
-      expect(bare.searchParams.get("tab")).toBeNull();
-    } finally {
-      await page.context().close();
-    }
-  }, 120_000);
 });

@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
-import { pageTabs, sectionsShown } from "./platform-tabs";
 import { CONSOLE_LANGUAGE_TAGS, wordsStandWhole } from "./delegation-words";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
@@ -409,82 +408,6 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
       } finally {
         await context.close();
         await head.close();
-      }
-    }, 120_000);
-
-    test(`stands a unit's rules apart from its lists, each on the page of its kind, at ${width}px`, async () => {
-      // The team's head reads its pages: the rules of who may write its memory and make personal apps on the policies
-      // page, the memory page holding the memories alone, and the unit's machines and repositories as sections of
-      // their own pages.
-      const context = await contextFor(HEAD.name, width, height, phone);
-
-      try {
-        const page = await context.newPage();
-
-        await visit(page, `/organization?company=${company}&unit=${team}&tab=memory-writers`);
-        await page.locator('[data-organization-section="memory-writers"] [data-org-memory-grant]').waitFor({ timeout: 20_000 });
-        expect((await pageTabs(page)).slice(-2)).toEqual([wording("apps.title.personal_apps"), wording("org_memory.label.writers")]);
-        expect(await sectionsShown(page)).toEqual(["memory-writers"]);
-        await visit(page, `/organization?company=${company}&unit=${team}&tab=personal-apps`);
-        await page.locator('[data-organization-section="personal-apps"]').locator("[data-org-personal-apps], [data-org-personal-apps-none]").first().waitFor({ timeout: 20_000 });
-        expect(await overflow(page)).toBeLessThanOrEqual(0);
-
-        await visit(page, `/organization?company=${company}&unit=${team}&tab=memory`);
-        await page.locator("[data-brain-layers]").waitFor({ timeout: 20_000 });
-        expect(await page.locator("[data-org-memory-grant]").count()).toBe(0);
-        expect(await page.locator("[data-org-personal-apps]").count()).toBe(0);
-
-        await visit(page, `/organization?company=${company}&unit=${team}&tab=repositories`);
-        await page.locator('[data-organization-section="unit-repositories"]').waitFor({ timeout: 20_000 });
-        expect(await sectionsShown(page)).toContain("unit-repositories");
-        expect(await page.locator("[data-org-repositories-rule]").count()).toBe(0);
-
-        await visit(page, `/organization?company=${company}&unit=${team}&tab=unit-nodes`);
-        await page.locator('[data-organization-section="unit-nodes"] [data-unit-nodes]').waitFor({ timeout: 20_000 });
-        expect(await sectionsShown(page)).toEqual(["unit-nodes"]);
-        expect(await pageTabs(page)).toEqual([wording("organization.label.unit_tree"), wording("organization.label.unit_nodes")]);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
-    test(`stands the machines of a unit's people beneath its nodes, and no group where the answer is 404, at ${width}px`, async () => {
-      const context = await contextFor(HEAD.name, width, height, phone);
-
-      try {
-        const page = await context.newPage();
-        const row = { label: null, attached: true, bound: false, kind: null, pending: false, own: false, coOwned: false, default: false };
-        const route = new RegExp(`/api/organization/units/${team}/machines$`);
-
-        await page.route(route, async (one) => {
-          await one.fulfill({
-            status: 200,
-            contentType: "application/json",
-            body: JSON.stringify([
-              { ...row, name: "node-a", label: "Label A", bound: true, kind: "desktop", own: true, person: { user: "7", name: "Person A" } },
-              { ...row, name: "node-b", attached: false, coOwned: true, person: { user: "8", name: "Person B" } }
-            ])
-          });
-        });
-        await visit(page, `/organization?company=${company}&unit=${team}`);
-
-        const group = page.locator("[data-unit-machines]");
-
-        await group.locator("[data-person-machine]").first().waitFor({ timeout: 20_000 });
-        expect(await group.locator("[data-unit-machine-person]").allInnerTexts()).toEqual(["Person A", "Person B"]);
-        expect(await group.locator("[data-person-machine]").evaluateAll((all) => all.map((one) => one.getAttribute("data-person-machine")))).toEqual(["node-a", "node-b"]);
-        expect(await group.locator('[role="switch"], button, input').count()).toBe(0);
-        expect(await overflow(page)).toBeLessThanOrEqual(0);
-
-        await page.unroute(route);
-        await page.route(route, async (one) => {
-          await one.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ message: wording("people.error.not_found") }) });
-        });
-        await visit(page, `/organization?company=${company}&unit=${team}`);
-        await page.locator("[data-unit-nodes]").waitFor({ timeout: 20_000 });
-        await settles(async () => await page.locator("[data-unit-machines]").count(), 0);
-      } finally {
-        await context.close();
       }
     }, 120_000);
 

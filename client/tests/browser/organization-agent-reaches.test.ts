@@ -151,13 +151,13 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
     const page = await opened(ADMINISTRATOR, address({ company: "platform" }, "roles"));
 
     try {
-      // Every agent section stands: the platform's agent policy, the roles and the base prompts on the policies page,
+      // Every agent section stands: the platform's agent policy, the roles and the base prompts tabs of the policies page,
       // the repositories on their own, the models and their files on the supply page. The reader's own agents list
       // stands at their own node alone.
-      expect(await until(() => sectionsShown(page), (shown) => shown.includes("roles"))).toEqual(["policies", "roles", "base-prompts"]);
+      expect(await until(() => sectionsShown(page), (shown) => shown.includes("roles"))).toEqual(["roles"]);
       expect(await tabRow(page)).toContain(REPOS);
       expect(await sectionsAt(page, { company: "platform" }, "repositories", (shown) => shown.includes("repositories"))).toEqual(["repositories"]);
-      expect(await sectionsAt(page, { company: "platform" }, "models", (shown) => shown.includes("models"))).toEqual(["providers", "supply-credentials", "models", "model-files", "supply"]);
+      expect(await sectionsAt(page, { company: "platform" }, "models", (shown) => shown.includes("models"))).toEqual(["models"]);
 
       await moved(page, address({ company: "platform" }, "repositories"));
       await page.locator(`#setting-repository-${TEAM_REPO}`).waitFor({ timeout: 20_000 });

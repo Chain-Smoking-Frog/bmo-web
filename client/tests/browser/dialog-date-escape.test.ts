@@ -96,7 +96,7 @@ describe.skipIf(!origin || !touchReady())("Esc in a date field's segment inside 
       const page = await context.newPage();
 
       try {
-        await page.goto(`${origin}/organization?unit=${unit}`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?tab=unit-detail&unit=${unit}`, { waitUntil: "load" });
         await standing(page);
 
         await appointment(page);

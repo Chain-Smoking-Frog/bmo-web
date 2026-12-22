@@ -98,7 +98,7 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
 
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?unit=${unit}`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?tab=unit-detail&unit=${unit}`, { waitUntil: "load" });
         await standing(page);
         await page.locator(`[data-member-row="${user}"] [data-member-marks] button`).first().click();
 
@@ -193,7 +193,7 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
 
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?unit=${unit}`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?tab=unit-detail&unit=${unit}`, { waitUntil: "load" });
         await standing(page);
         await page.locator(`[data-member-row="${user}"] [data-member-marks] button`).first().click();
 

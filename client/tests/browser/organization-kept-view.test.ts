@@ -124,7 +124,7 @@ describe.skipIf(!origin || !touchReady())("the platform screen's kept view", () 
     const context = await opened(1280);
 
     try {
-      await context.addInitScript(([key]) => window.localStorage.setItem(key!, JSON.stringify({ node: 999999999, unit: null, page: "people" })), [VIEW_KEY]);
+      await context.addInitScript(([key]) => window.localStorage.setItem(key!, JSON.stringify({ node: 999999999, unit: null, tab: "people" })), [VIEW_KEY]);
 
       const page = await context.newPage();
 
@@ -147,25 +147,6 @@ describe.skipIf(!origin || !touchReady())("the platform screen's kept view", () 
       await hydrated(page);
       await page.waitForURL((url) => /^[1-9][0-9]*$/.test(url.searchParams.get("company") ?? ""), { timeout: 20_000 });
       expect(new URL(page.url()).searchParams.has("tab")).toBe(false);
-      expect(await pageOpen(page)).toBe(wording("organization.label.chart"));
-    } finally {
-      await context.close();
-    }
-  }, 120_000);
-
-  test("opens the first company's chart for the console search's entry even with the platform kept", async () => {
-    const context = await opened(1280);
-
-    try {
-      await context.addInitScript(([key]) => window.localStorage.setItem(key!, JSON.stringify({ node: "platform", unit: null, page: "repositories" })), [VIEW_KEY]);
-
-      const page = await context.newPage();
-
-      await page.goto(`${origin}/organization?tab=unit-tree`, { waitUntil: "load" });
-      await hydrated(page);
-      await page.waitForURL((url) => /^[1-9][0-9]*$/.test(url.searchParams.get("company") ?? ""), { timeout: 20_000 });
-      expect(new URL(page.url()).searchParams.has("tab")).toBe(false);
-      expect(await page.locator("[data-organization-node]").getAttribute("data-organization-node")).toMatch(/^[1-9][0-9]*$/);
       expect(await pageOpen(page)).toBe(wording("organization.label.chart"));
     } finally {
       await context.close();

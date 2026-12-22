@@ -232,7 +232,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       };
 
       try {
-        await visit(page, `/organization?unit=${subunit.id}`);
+        await visit(page, `/organization?tab=unit-detail&unit=${subunit.id}`);
 
         await open();
         // The close stands in the dialog's top right corner, as far from the top as from the right, on the title's line.

@@ -105,8 +105,3 @@ export async function choosePage(page: Page, name: string): Promise<void> {
 
   await tree.locator("[data-choice-tree-row]").filter({ hasText: new RegExp(`^${name}$`) }).first().click();
 }
-
-// The open page's tabs, by their names, in their order; none where it holds one.
-export async function pageTabs(page: Page): Promise<string[]> {
-  return (await page.locator('[data-organization-tabs] [role="tab"]').allInnerTexts()).map((name) => name.trim());
-}

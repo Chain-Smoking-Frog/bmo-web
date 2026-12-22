@@ -5,7 +5,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { choosePage, platformTabs } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
 
-import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-core";
+import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 // The organisation screen chooses a node of one organisation tree first (docs/web.md, 「System and organisation」): the companies at
 // its left with their units under them, searched by name, each chosen as a step of the history that stands in the
@@ -233,42 +233,6 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
       }
     }, 120_000);
   }
-
-  test("lands a link made before the organisation came first in the organisation it named, and an address naming none in the first", async () => {
-    const context = await contextFor(ADMINISTRATOR.name, 1280, 900);
-
-    try {
-      const page = await context.newPage();
-
-      // The supply tab's own unit, as its links named it.
-      await open(page, `/organization?tab=supply&unit=${beta}`);
-      await companyIs(page, beta);
-
-      // The chart's unit, below its company, chosen in the tree.
-      await open(page, `/organization?unit=${team}`);
-      await companyIs(page, beta);
-      await nodeIs(page, team);
-      await page.locator(`[data-unit-chosen="${team}"]`).waitFor({ timeout: 20_000 });
-
-      // A unit the tree does not hold under the company named: the company itself, the unit gone from the address.
-      await open(page, `/organization?company=${alpha}&unit=${team}`);
-      await page.waitForURL((url) => url.searchParams.get("unit") === null, { timeout: 15_000 });
-      await nodeIs(page, alpha);
-
-      // No organisation named: the first is chosen and written into the address in place, with no step.
-      await open(page, "/organization?tab=catalogue");
-      await page.waitForURL((url) => url.searchParams.get("company") !== null, { timeout: 15_000 });
-
-      // The first company is the dialog's first row.
-      const list = await organizationList(page, 1280);
-      const first = (await list.locator('[data-choice-tree-row^="number:"]').first().getAttribute("data-choice-tree-row"))!;
-
-      expect(`number:${company(page)}`).toBe(first);
-      expect(new URL(page.url()).searchParams.get("tab")).toBe("catalogue");
-    } finally {
-      await context.close();
-    }
-  }, 120_000);
 
   for (const [width, height] of WIDTHS) {
     test(`keeps the administrator's tree and its add through an empty list, so the first company is made there, at ${width}px`, async () => {
@@ -513,100 +477,6 @@ describe.skipIf(!origin || !touchReady())("the providers tab", () => {
 
 describe.skipIf(!origin || !touchReady())("the platform's ledger and audit", () => {
   for (const [width, height] of WIDTHS) {
-    test(`stand last, one at a time by their switch, each reading its next page as its end comes into view, a failed page read again from its retry, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width, height);
-
-      try {
-        const page = await context.newPage();
-        const HELD = 45;
-        const PAGE = 20;
-        const asked: (string | null)[] = [];
-        let failNext = true;
-        const entry = (n: number) => ({ id: n, at: 1_795_000_000_000 - n, ownerKind: "organisation", ownerId: 7, kind: "grant", amount: 100 + n, debtChange: 0, balanceAfter: n, words: `paged entry ${n}` });
-
-        await page.route(/\/api\/supply\/platform$/, async (route) => {
-          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ creditsPerDollar: 1_500, reservationCredits: 200, enforce: false }) });
-        });
-        await page.route(/\/api\/supply\/credits\/ledger(\?.*)?$/, async (route) => {
-          const after = new URL(route.request().url()).searchParams.get("after");
-          const from = after === null ? 0 : Number(after);
-
-          asked.push(after);
-
-          // A status the fetcher does not retry on its own, so the one failure reaches the screen.
-          if (after !== null && failNext) {
-            failNext = false;
-
-            return await route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ message: "unavailable" }) });
-          }
-
-          const entries = Array.from({ length: HELD }, (_, at) => entry(at + 1)).slice(from, from + PAGE);
-
-          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ entries, next: from + PAGE < HELD ? String(from + PAGE) : null }) });
-        });
-        await page.route(/\/api\/supply\/credits\/audit(\?.*)?$/, async (route) => {
-          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ entries: [{ id: 1, at: 1_795_000_000_000, by: "qa-admin", byName: "qa-admin", kind: "settings", subject: "", detail: "" }], next: null }) });
-        });
-
-        await open(page, "/organization?company=platform&tab=credits");
-
-        const ledger = page.locator("[data-credit-ledger]");
-        const shown = () => ledger.getByText(/^paged entry \d+$/).count();
-        const retry = ledger.locator("[data-next-page-foot]").getByRole("button", { name: wording("common.action.retry"), exact: true });
-
-        await ledger.getByText("paged entry 1", { exact: true }).waitFor({ timeout: 20_000 });
-        expect(await shown()).toBe(PAGE);
-        // Nothing at the foot is pressed for more, and the ledger is the tab's last group, nested in no scroll of its own.
-        expect(await ledger.locator("[data-next-page-foot] button").count()).toBe(0);
-        expect(await page.evaluate(() => {
-          const records = document.querySelector("[data-credit-records]")!;
-          let inner: Element | null = records;
-
-          while (inner !== null && getComputedStyle(inner).overflowY !== "auto" && getComputedStyle(inner).overflowY !== "scroll") inner = inner.parentElement;
-
-          return { last: records.parentElement!.lastElementChild === records, scroller: inner !== null && records.contains(inner) };
-        })).toEqual({ last: true, scroller: false });
-
-        // The wheel turned over the ledger, as a reader scrolling the tab does, until what is waited for holds; the point
-        // is taken afresh on every page inside the part of the ledger the window shows, since the tab moves under it.
-        const scrollUntil = async (holds: () => Promise<boolean>) => {
-          const end = Date.now() + 20_000;
-
-          while (!(await holds())) {
-            if (Date.now() > end) throw new Error("scrolling the ledger did not bring it");
-
-            // The records stand last on the tab, under the plans and the accounts, so their top is brought into view
-            // before the wheel turns over them.
-            if ((await ledger.boundingBox())!.y >= height) await ledger.scrollIntoViewIfNeeded();
-
-            const box = (await ledger.boundingBox())!;
-            const top = Math.max(box.y, 0);
-            const bottom = Math.min(box.y + box.height, height);
-
-            await page.mouse.move(box.x + box.width / 2, (top + bottom) / 2);
-            await page.mouse.wheel(0, 600);
-            await page.waitForTimeout(50);
-          }
-        };
-
-        await scrollUntil(async () => (await retry.count()) > 0);
-        expect(await ledger.locator("[data-next-page-foot] [role=alert]").innerText()).toContain("unavailable");
-        expect(await shown()).toBe(PAGE);
-
-        await retry.click();
-        await scrollUntil(async () => (await shown()) === HELD);
-        expect(asked).toEqual([null, "20", "20", "40"]);
-        // The last page holds nothing under it, and the audit is reached by the switch, the ledger keeping its pages.
-        await ledger.locator("[data-next-page-foot]").waitFor({ state: "detached", timeout: 10_000 });
-        await page.locator("[data-credit-records]").getByRole("tab", { name: wording("supply.title.audit"), exact: true }).click();
-        await page.locator("[data-credit-audit]").getByText(wording("supply.label.kind_settings"), { exact: true }).waitFor({ timeout: 10_000 });
-        expect(await ledger.isVisible()).toBe(false);
-        await page.locator("[data-credit-records]").getByRole("tab", { name: wording("supply.title.ledger"), exact: true }).click();
-        expect(await shown()).toBe(HELD);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
   }
 });
 

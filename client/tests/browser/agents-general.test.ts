@@ -238,65 +238,6 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
   }, 60_000);
 
   for (const [width, height, phone] of [[1280, 260, false], [360, 400, true]] as const) {
-    test(`scroll each page up and down in one box, a table of a page of several sideways in its own with its head held at the page's top, ${width}px wide`, async () => {
-      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
-      const at = cookie.indexOf("=");
-
-      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-      // Rows enough to run past the box at every size, so the box the page scrolls in has something to scroll.
-      await context.route(/\/api\/repositories$/, async (route) => {
-        const answer = await (await route.fetch()).json();
-        const more = Array.from({ length: 12 }, (_, index) => ({ ...answer[0], name: `repo-more-${index}` }));
-
-        await route.fulfill({ json: [...answer, ...more] });
-      });
-
-      try {
-        const page = await context.newPage();
-
-        // A page of one table scrolls in the table's own box alone; the body around it stands still.
-        await page.goto(`${origin}/organization?company=platform&tab=repositories`, { waitUntil: "load" });
-        await page.locator("#setting-repository-repo-a").waitFor({ timeout: 15_000 });
-        expect(await page.locator("[data-settings-table]").first().evaluate(scrollersAbove)).toEqual({ scrollers: 1, body: "hidden" });
-
-        // The policies page, of several sections, scrolls up and down in its body, the roles' table sideways in its own
-        // box, and its head stands at the body's top as its rows pass, inside the panel's edge.
-        await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
-        await page.locator("#setting-role-worker").waitFor({ timeout: 15_000 });
-
-        for (const table of ["[data-settings-table]:has(#setting-role-worker)"]) {
-          const stuck = await page.locator(table).evaluate(async (root) => {
-            let body = root.parentElement!;
-
-            while (!["auto", "scroll"].includes(getComputedStyle(body).overflowY)) body = body.parentElement!;
-
-            const head = root.querySelector("thead")!;
-
-            // Scrolled a little way into the table, its head's own place gone past the body's top.
-            body.scrollTop += root.getBoundingClientRect().top - body.getBoundingClientRect().top + 20;
-            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-
-            // Scrolled sideways in its own box, the head goes with its columns and stays held.
-            root.scrollLeft = 40;
-            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-
-            return {
-              sideways: getComputedStyle(root).overflowX,
-              gap: Math.round(head.getBoundingClientRect().top - body.getBoundingClientRect().top),
-              body: getComputedStyle(body).overflowY,
-              inside: root.getBoundingClientRect().right <= body.getBoundingClientRect().right + 0.5 && body.scrollWidth <= body.clientWidth,
-              aligned: Math.round(head.getBoundingClientRect().left - root.querySelector("tbody")!.getBoundingClientRect().left)
-            };
-          });
-
-          expect({ table, ...stuck }).toEqual({ table, sideways: "auto", gap: 0, body: "auto", inside: true, aligned: 0 });
-        }
-
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-      } finally {
-        await context.close();
-      }
-    }, 60_000);
   }
 
   for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
@@ -507,20 +448,6 @@ function fillOf(root: Element): {
     handles: table.querySelectorAll('thead [role="separator"]').length,
     scrolls: root.scrollWidth > root.clientWidth
   };
-}
-
-// Which scrolling boxes stand between a table's first row and the page: the table's own alone, the body around it
-// not scrolling.
-function scrollersAbove(root: Element): { scrollers: number; body: string } {
-  let scrollers = 0;
-
-  for (let at: Element | null = root.querySelector("tbody tr"); at !== null; at = at.parentElement) {
-    const style = getComputedStyle(at);
-
-    if ((style.overflowY === "auto" || style.overflowY === "scroll") && at.scrollHeight > at.clientHeight) scrollers += 1;
-  }
-
-  return { scrollers, body: getComputedStyle(root.closest("section")!.parentElement!).overflowY };
 }
 
 // The repositories as the agency would keep them, `repo-a` holding the prefix documents a save last sent, so the

@@ -86,7 +86,7 @@ describe.skipIf(!origin || !touchReady())("a unit's own picture", () => {
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?unit=${team}`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?tab=unit-detail&unit=${team}`, { waitUntil: "load" });
         await standing(page);
         await page.locator(`[data-unit-chosen="${team}"]`).waitFor({ timeout: 20_000 });
         const edit = page.locator("[data-unit-edit]");
