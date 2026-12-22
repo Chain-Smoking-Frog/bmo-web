@@ -545,6 +545,25 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
 
         expect(await inside.evaluate(() => Reflect.get(globalThis, "__screenMounts"))).toEqual([{ screen: "screen-a", offered: true, bar: false }]);
 
+        // Refresh loads the framed page anew and leaves the console standing.
+        const stale = (await frame.elementHandle())!;
+
+        await inside.evaluate(() => Reflect.set(globalThis, "__beforeRefresh", true));
+        await page.evaluate(() => Reflect.set(globalThis, "__beforeRefresh", true));
+
+        const head = page.locator("div:visible", { has: page.locator('> button[aria-label="Copy address"]') }).last();
+
+        await head.getByRole("button", { name: "Refresh", exact: true }).click();
+        await page.waitForFunction((element) => !element.isConnected, stale, { timeout: 20_000 });
+        await framed.locator('[data-console-bundle] [data-screen-row="screen-a"]').waitFor({ timeout: 60_000 });
+
+        const renewed = (await (await frame.elementHandle())!.contentFrame())!;
+
+        expect(await renewed.evaluate(() => Reflect.get(globalThis, "__beforeRefresh"))).toBeUndefined();
+        expect(await frame.getAttribute("src")).toBe(`${origin}/screen-a?embed=1`);
+        expect(await page.evaluate(() => Reflect.get(globalThis, "__beforeRefresh"))).toBe(true);
+        await page.locator('[role="tab"][aria-selected="true"]:visible', { hasText: "Artifacts" }).last().waitFor({ timeout: 20_000 });
+
         await page.locator('[data-test-link="plain-link"]').dispatchEvent("click", { button: 0 });
         await page.waitForURL(`${origin}/screen-a`, { timeout: 60_000 });
       } finally {

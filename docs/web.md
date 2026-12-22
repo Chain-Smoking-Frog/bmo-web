@@ -7243,8 +7243,9 @@ Four bounds keep it from growing forever.
   device shows a press made there once it is reloaded.
 - **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
   the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A
-  share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded page does. Its head copies
-  the page's address and opens the page in a new tab; a link marked `data-leaves-side` is left to the browser.
+  share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded page does. Its head loads
+  that page again, leaving the rest of the console as it stands, copies the page's address and opens the page in a
+  new tab; a link marked `data-leaves-side` is left to the browser.
 - **A link marked `data-opens-side` to an address of the console opens in this tab the same way,** its page framed
   bare with `embed=1` (「A room embedded」), while the head copies and opens the plain address.
 - **The artifacts tab keeps a width of its own:** half the window until it is dragged, then as dragged, kept in the

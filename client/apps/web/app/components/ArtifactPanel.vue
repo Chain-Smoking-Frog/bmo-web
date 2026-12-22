@@ -9,6 +9,16 @@
           <UButton icon="i-material-symbols-arrow-back" color="neutral" variant="ghost" size="sm" :aria-label="$t('side.action.back')" @click="emit('back')" />
         </UTooltip>
         <span class="min-w-0 flex-1 truncate text-sm text-highlighted">{{ share.title }}</span>
+        <UTooltip :text="$t('common.action.refresh')">
+          <UButton
+            icon="i-material-symbols-refresh"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            :aria-label="$t('common.action.refresh')"
+            @click="reloads += 1"
+          />
+        </UTooltip>
         <UTooltip :text="$t('side.action.copy_address')">
           <UButton
             icon="i-material-symbols-content-copy-outline"
@@ -32,7 +42,7 @@
           />
         </UTooltip>
       </div>
-      <iframe :key="share.href" :src="framed" :title="share.title" class="min-h-0 w-full flex-1 border-0" />
+      <iframe :key="`${share.href} ${reloads}`" :src="framed" :title="share.title" class="min-h-0 w-full flex-1 border-0" />
     </template>
   </div>
 </template>
@@ -52,6 +62,8 @@ const { t } = useI18n();
 const island = useIsland(t);
 const base = useRuntimeConfig().app.baseURL;
 const framed = computed(() => (share.value === null ? undefined : framedInSide(share.value.href, window.location.origin, base)));
+// A press of the refresh button makes the frame anew, loading its page alone.
+const reloads = ref(0);
 
 // The address the head stands for is put on the clipboard, and the island says whether it went there.
 async function copyAddress(): Promise<void> {
