@@ -272,9 +272,9 @@
           <!-- Every section is the layer's sortable list, and in the waiting queue a line that waits is carried by its
                handle: lifted where it stands, following the pointer while the lines it passes slide to make room, the
                panel creeping at its edges, a finger by the console's one long press, and Space or Enter, the arrows and
-               Escape from the keyboard (docs/web.md, 「Changing an order」). A running line stands at the head of the
-               queue whoever is carried where, so it holds no handle and nothing lands on it, and no line of another
-               section moves. The row is a part of its own inside the list's item, drawn again only when what it is
+               Escape from the keyboard (docs/web.md, 「Changing an order」). A line a job goes on for, one waiting
+               for its seat among them, is pinned whoever is carried where, so it holds no handle and nothing lands on
+               it, and no line of another section moves. The row is a part of its own inside the list's item, drawn again only when what it is
                handed changed, so it is handed values and no slot (docs/web.md, the TODO panel's section). -->
           <SortableList
             :items="section.items"
@@ -797,8 +797,9 @@ const searchTallyLine = computed(() =>
 const queueRows = computed(() => sections.value.find((section) => section.key === "waiting")?.items ?? []);
 const summary = computed(() => todoSummary(t, board.value));
 
-// The queue lines a carry moves: a waiting line, where the view shows every line an order could move. A running
-// line stands at the head of the queue whoever is carried where, so it holds no handle and nothing lands on it.
+// The queue lines a carry moves: a waiting line, where the view shows every line an order could move. A line a job
+// goes on for, one waiting for its seat among them, is pinned whoever is carried where, so it holds no handle and
+// nothing lands on it.
 const carriedLines = computed(() => new Set(queueRows.value.filter((one) => canDrag(one, shownView.value, searched.value !== "")).map((one) => one.id)));
 
 // A line set down at another place in the queue, by where it stood and where it landed among the queue's lines.

@@ -1252,8 +1252,8 @@ export function canDrag(item: TodoItem, view: TodoView = DEFAULT_VIEW, searching
 
 // Whether the handles are taken away. Dragging saves the whole queue in the order its rows stand
 // in, so it is offered only where every row an order could move is on the screen. The waiting tab
-// shows every row an order moves and hides only ones none does — those a job goes on for, which the pin holds at
-// the front, and one that is only reporting — so it drags like the whole list; any other tab, a condition or
+// hides only rows no order moves — those a job runs on now and one that is only reporting — so it drags like the
+// whole list, a job waiting for its seat standing in it, pinned at the front with no handle; any other tab, a condition or
 // a search hides waiting rows in between, and a saved order would move rows nobody could see.
 export function dragBlocked(view: TodoView, searching: boolean = false): boolean {
   return (view.filter !== "all" && view.filter !== "waiting") || conditionCount(view.conditions) > 0 || searching;
