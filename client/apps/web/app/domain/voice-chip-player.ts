@@ -59,7 +59,6 @@ export class VoiceChipPlayer {
 
     this.sounding = null;
     step.abort();
-    device.player.stop();
     device.close();
     this.set(null, null);
   }
@@ -101,15 +100,11 @@ export class VoiceChipPlayer {
 
     if (lines === null) return false;
 
-    let sentence = "";
-
     for await (const line of lines) {
       if (signal.aborted) return true;
 
-      if (line.type === "sentence") {
-        sentence = line.text;
-      } else if (line.type === "sound") {
-        device.player.play(line.index, sentence, bytesOf(line.data));
+      if (line.type === "sound") {
+        device.player.play(bytesOf(line.data));
         started();
       } else if (line.type === "failed") {
         return false;

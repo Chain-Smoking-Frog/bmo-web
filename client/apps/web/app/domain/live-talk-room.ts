@@ -1,20 +1,23 @@
 import { useIsland } from "bmo-ui/app/domain/island";
 
 import { liveTalkingState } from "./briefing";
+import { useBotEvents } from "./events";
 import { speakerChoosable, useAudioChoice } from "./audio-devices";
+import { talkSocket } from "./live-link";
 import { faultOf } from "./live-microphone";
 import { LiveTalk, serviceFailureText } from "./live-talk";
 import { openTalkDevice, talkRoad } from "./live-talk-device";
+import { briefingSoundUrl } from "./player";
 import { appUrl } from "./urls";
 
 import type { MicrophoneFault } from "./live-microphone";
 import type { Captions, LiveState, LiveTimes, SaidMessage, TalkFailure } from "./live-talk";
 import type { TalkTaps } from "./live-talk-device";
-import type { TurnWaits } from "./live-turn-end";
+import type { TalkWaits } from "./live-sound";
 import type { Translate } from "#shared/wording";
 
 // The live talk of one room's screen, closed as the screen goes (docs/web.md, 「Live talk」).
-export function useLiveTalk(chatId: number, t: Translate, waits: () => TurnWaits | undefined) {
+export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits | undefined) {
   const state = ref<LiveState>("off");
   const opening = ref(false);
   const times = ref<LiveTimes | null>(null);
@@ -35,24 +38,34 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TurnWaits
   };
   const said: Record<Exclude<TalkFailure, "open" | "mic">, () => string> = {
     turn: () => t("room.error.live_turn_failed"),
-    answer: () => t("room.error.live_answer_failed"),
     voice: () => t("room.error.live_voice_failed")
   };
 
   const notice = `live-talk:${chatId}`;
-  let microphone = "";
-  const road = talkRoad(chatId, () => microphone);
+  const road = talkRoad(chatId);
   const talk = new LiveTalk({
     async open(handlers) {
-      const opened = await openTalkDevice(handlers, appUrl("/live-talk/"), road.turnEnd, road.report, waits());
+      const opened = await openTalkDevice(handlers, appUrl("/live-talk/"), road.report, waits());
 
       taps.value = opened.taps;
-      microphone = opened.microphone;
 
       return opened;
     },
-    road,
+    socket(since) {
+      const url = new URL(appUrl(`/api/rooms/${chatId}/live?since=${since}`), location.href);
+
+      url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+
+      return talkSocket(url.href);
+    },
+    soundUrl: briefingSoundUrl,
+    waits,
     now: Date.now,
+    after: (ms, run) => {
+      const timer = setTimeout(run, ms);
+
+      return () => clearTimeout(timer);
+    },
     changed: (next) => {
       state.value = next;
       talking.value = next !== "off";
@@ -69,7 +82,7 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TurnWaits
 
       if (what === "open" || what === "mic") cannotListen(faultOf(error));
       else {
-        const sentence = serviceFailureText(t, what, reason) ?? said[what]();
+        const sentence = serviceFailureText(t, what, reason) ?? (reason === "unavailable" ? t("room.error.live_unavailable") : said[what]());
 
         void island.fail(new Error(sentence), sentence);
       }
@@ -124,6 +137,10 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TurnWaits
     opening.value = false;
     void start();
   }
+
+  useBotEvents((event) => {
+    if (event.type === "voice-briefing" && event.voice.chatId === chatId) talk.speech(event.phase, event.voice);
+  });
 
   onMounted(() => (choosable.value = speakerChoosable()));
   onScopeDispose(() => {

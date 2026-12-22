@@ -573,14 +573,15 @@ export interface MessageBriefing {
 }
 
 // One briefing as the voice engine keeps it (its `docs/boundary-api.md`, 「Briefings」): the room and the line it
-// speaks — none while a summary awaits its line — whether it is a line's summary or its full reading, its title,
+// speaks — none while a summary awaits its line — whether it is a line's summary, its full reading or words an
+// agent says in its own voice, its title,
 // where it stands, how long it runs, whether a listener plays it by itself, the voice message an old one went out
 // as, whether the engine spoke it, and when it ended, in epoch milliseconds.
 export interface VoiceBriefing {
   id: number;
   chatId: number;
   messageId: ExactMessageId | null;
-  kind: "summary" | "full";
+  kind: "summary" | "full" | "speech";
   title: string | null;
   state: "waiting" | "done" | "failed" | "stopped";
   durationMs: number | null;

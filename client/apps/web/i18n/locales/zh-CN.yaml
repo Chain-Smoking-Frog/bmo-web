@@ -467,7 +467,6 @@ room:
   status:
     resending: 正在重新发送
     live_listening: "正在听"
-    live_thinking: "正在思考"
     live_speaking: "正在说"
     live_opening: "正在打开麦克风"
     agent_listening: "{subject}正在聆听"
@@ -527,7 +526,6 @@ room:
     live_mic_silent: "麦克风没有传入声音。"
     live_sound_shut: "无法播放声音，对话未能打开。"
     live_turn_failed: "无法发送所说内容。"
-    live_answer_failed: "未收到回答。"
     live_voice_failed: "无法朗读回答。"
     live_unavailable: "此房间无法进行实时对话。"
     live_service:

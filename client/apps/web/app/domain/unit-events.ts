@@ -176,7 +176,7 @@ export function voiceEvent(data: Fields): BotEvent | null {
     id,
     chatId,
     messageId,
-    kind: row.kind === "full" ? "full" : "summary",
+    kind: row.kind === "full" || row.kind === "speech" ? row.kind : "summary",
     title: text(row.title),
     state: briefingStateOf(row.state),
     durationMs: number(row.durationMs),

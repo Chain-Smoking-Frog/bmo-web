@@ -41,14 +41,11 @@ function chip(unsaid: Record<string, null> = {}) {
         });
       },
       player: {
-        play: () => (log.push("said"), 0),
+        play: () => void log.push("said"),
         drained: () => new Promise<void>((done) => (endSaid = done)),
-        hush: () => {},
-        resume: () => {},
-        stop: () => (endSaid?.(), []),
         close: () => {}
       },
-      close: () => log.push("close")
+      close: () => (endSaid?.(), log.push("close"))
     };
   };
   const player = new VoiceChipPlayer({

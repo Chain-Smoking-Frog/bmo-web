@@ -467,7 +467,6 @@ room:
   status:
     resending: 再送信中
     live_listening: "聞き取り中"
-    live_thinking: "考え中"
     live_speaking: "発話中"
     live_opening: "マイクを準備中"
     agent_listening: "{subject}が聞いています"
@@ -527,7 +526,6 @@ room:
     live_mic_silent: "マイクから音が入ってきません。"
     live_sound_shut: "音を出せないため会話を開けませんでした。"
     live_turn_failed: "発言を送信できませんでした。"
-    live_answer_failed: "回答を受信できませんでした。"
     live_voice_failed: "回答を読み上げられませんでした。"
     live_unavailable: "この部屋ではリアルタイム会話ができません。"
     live_service:

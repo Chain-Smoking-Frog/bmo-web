@@ -4939,10 +4939,10 @@ Four bounds keep it from growing forever.
   (`liveVoice`). The room's `session-agents` answer says whether it is (`live`), with the supervisor's waits
   (`liveWaits`).
 - **A supervisor's chosen speech services** hear the talk (`liveHearing`, sent as the hearing stream's `service`) and
-  say it (`liveVoice`, sent as the speech stream's `service`), each with the reader as `Owner-Key`. With none chosen the
-  voice engine's own hearing and the supervisor's voice do. A `failed` carries `reason` where a chosen service did not
-  hear or say. A chosen number is saved only where the supervisor's owner may
-  use that registration.
+  say what the agent speaks in it (`liveVoice`, which the receiver hands the voice engine), each with the reader as
+  its owner. With none chosen the voice engine's own hearing and the supervisor's voice do. A `failed` carries
+  `reason` where a chosen service did not hear. A chosen number is saved only where the supervisor's owner may use
+  that registration.
 - **`/api/speech-services`** lists, adds (`POST`), changes (`PATCH /{id}`), deletes (`DELETE /{id}`) and tries
   (`POST /tests`) the voice engine's registrations, and `GET /providers` its forms. `scope=me` is the reader's own;
   `scope=platform` names no person and is the administrator's. A typed `key` goes to the secret store alone, under the
@@ -4951,49 +4951,54 @@ Four bounds keep it from growing forever.
   `since` is when the talk was switched on; with no `language` the console's language of the request is heard.
 - **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's in the talk's voice.
 - **A browser that lets a request go** ends the receiver's answer and the voice's with it.
-- **The button right of the clip** turns the talk on and off (`app/domain/live-talk.ts`). The end of a turn is told
-  by a voice detector on the microphone and a judge of the sound: after 300 ms of silence the last eight seconds
-  are judged, a finished turn goes at once and an unfinished one after 2 s of silence, and with no judgement by
-  600 ms of silence it goes then. A supervisor's own waits (`liveWaits`) stand in their place: a finished turn goes
-  at `silenceMs` of silence, an unfinished one at `patienceMs`, and one with no judgement at the longer of 600 ms
-  and `silenceMs`. A failure with a chosen service's `reason` is said as the side that failed, why and what to do. The detector's worklet, model and runtime are served under the console's own
-  `/live-talk/`. It listens on the chosen microphone, the default one where that is gone, and how sure a voice must be
-  follows the chosen input sensitivity (「Settings」, the voice section).
-- **The agent's own sound** is taken out of the microphone by the browser's own echo cancellation, and while the
-  answer sounds a voice has to be surer to break in. Each turn carries the settings the browser applied to the
-  microphone and the device's name, which the console's server writes to its log. The microphone is asked without
-  the browser's noise suppression and gain control, which can wipe a word's quiet first sound.
+- **The button right of the clip** turns the talk on and off (`app/domain/live-talk.ts`). A talk has no turns: what
+  is said goes as it is said, what the agent speaks is played as it is made, and neither waits for the other. Its
+  states are listening, and speaking while a spoken line sounds.
+- **A voice detector on the microphone** says which sound goes (`app/domain/live-sound.ts`): from 300 ms before
+  speech begins, with `pause` once it has been quiet for the supervisor's `silenceMs` and `resume` where it goes on,
+  until the part is answered or the quiet has passed `patienceMs` by half a second. The hearing side decides where a
+  part ends. A failure with a chosen service's `reason` is said as the side that failed, why and what to do. The
+  detector's worklet, model and runtime are served under the console's own `/live-talk/`. It listens on the chosen
+  microphone, the default one where that is gone, and how sure a voice must be follows the chosen input sensitivity
+  (「Settings」, the voice section).
+- **A socket that breaks** is opened again (`app/domain/live-link.ts`), up to four times in a row (a socket that stood ten seconds starts the count again), and the sound no
+  `part` has covered is sent again first. A refused one (1008), or one that says the talk is unavailable, ends the
+  talk.
+- **Turning the talk off** closes the microphone and the sound at once, and keeps the socket until what was being
+  said has its `part`, at most ten seconds.
+- **The agent's own sound** is taken out of the microphone by the browser's own echo cancellation, and while a line
+  sounds a voice has to be surer to break in. The browser's noise suppression and gain control are not asked for,
+  which can wipe a word's quiet first sound.
 - **Speaker mode** is off by default, the browser's own echo cancellation and so the phone's call mode with its
   call volume. On a device whose main input is touch, the full live talk view offers a switch for it, kept with the audio
   choice in this browser. On, the microphone is asked without echo cancellation, so the phone stays out of call mode
-  and the answer sounds from the speaker at media volume; the agent's own sound is then heard by the microphone, so
-  no voice may begin a turn while the answer sounds. Changing it while talking opens the talk again.
+  and the agent sounds from the speaker at media volume; its sound is then heard by the microphone. Changing it while
+  talking opens the talk again.
 - **A talk's device is opened one at a time** (`app/domain/live-microphone.ts`): the next waits until the one before
   has stopped its tracks and closed its sound contexts, and a short pause after. A talk ends where its sound
   contexts do not run, or the microphone stays muted, gives no frames, or has given nothing but zeros since it
   opened. A talk that could not listen says why in a notice with a press to open it again, and turns speaker mode
   off unless the microphone was refused.
 - **`POST /api/rooms/{chatId}/live-microphone`** logs how a talk's microphone was opened and whether sound came in
-  (`LiveMicrophone` of `shared/live-talk.ts`) in one line and answers 204, so it is read where no turn reached the
+  (`LiveMicrophone` of `shared/live-talk.ts`) in one line and answers 204, so it is read where no sound reached the
   server. The browser sends it five seconds after opening, at closing and where the opening failed.
-- **Speaking over the agent**, while it thinks or its answer sounds, breaks into nothing by itself: an answer that
-  sounds, or starts to under the voice, is held where it stands, and a pending one is left to come. A voice under
-  half a second that began while the answer sounded, words the receiver keeps as no turn and words the agent passes
-  over let it go on. Words the receiver keeps show as the person's last words as soon as heard; words the agent
-  answers, as that answer starts, stop it and its request and keep it as far as the sentences that had begun to
-  sound. The sound plays in a context apart from the microphone's, on the chosen output device where the browser can
-  send it there (Chromium's kind alone). After a turn handed on, the talk listens and takes turns as ever, and reads
-  the agent's answer once it stands in the room and nothing is under way. One answer read settles every turn handed
-  on before it was written.
+- **What the agent speaks** is a `speech` briefing of the room, which the talk plays from the voice engine's first
+  sound of it (`voice-briefing`, `sounding`) off `/api/briefings/{id}/sound`, one line after another in the order
+  told. A message the agent writes is not read aloud. The line plays on the chosen output device where the browser
+  can send it there (Chromium's kind alone).
+- **Speaking over the agent** holds the line where it stands. Where no part comes of it, or one that left nothing, the
+  line goes on; where a part is kept, the line is let go and the receiver is told how far it was heard. A line not
+  heard yet, and lines told meanwhile, wait for the quiet.
 - **The full view** fills the window as a talk begins: the agent's name, the sound's spectrum, large, the state in
-  words (opening the microphone, listening, thinking or speaking), the words said, what the last turn took to its
-  first sound, the speaker switch where offered and the end button. The spectrum follows the microphone while it
-  listens or thinks and the answer while it speaks, breathes low when it is quiet and is still where less movement
-  is asked for. The words are the person's last and the agent's, each under their name, or, at the head's button,
-  every line of this talk; either is kept at its end unless the reader scrolled up.
-- **The times** are silence, judging where the end was judged, hearing, first sentence, voice, playback and their
-  total. A turn that sounded nothing and was handed on is timed to the first sound of its answer, the wait for that
-  answer standing as the first sentence. A press on them shrinks the view and goes to the words they were measured on.
+  words (opening the microphone, listening or speaking), the words said, the last times, the speaker switch where
+  offered and the end button. The spectrum follows the microphone while it listens and the line while it speaks, and
+  is still where less movement is asked for. The words are the person's last, shown as they are heard, and the
+  agent's line that sounds, each under their name, or, at the head's button, every line of this talk; either is kept
+  at its end unless the reader scrolled up.
+- **The times** run from the end of what was last said to the first sound of the first line spoken after it: silence,
+  hearing, first sentence (until that line's sound stands), voice (until it sounds), playback and their total. The
+  browser also sends them as `timed`, which the console's server logs. A press on them shrinks the view and goes to
+  the words they were measured on.
 - **The small bar over the input box** is the full view shrunk by its button, Esc or Back, the talk going on: the
   state, the last words on one line, an enlarge button and the end button. A press on the state or the words
   enlarges it again.
@@ -5019,7 +5024,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   socket, so a browser that reconnects sends again the sound no `part` has covered. `messageId` is null where the part
   left nothing.
 - **A closed socket** ends the talk's hearing, and speech no `part` has covered is dropped: a browser switching the
-  talk off sends `pause` and waits for the last `part` before closing.
+  talk off sends `pause`, the quiet that reaches `patienceMs`, and waits for the last `part` before closing.
 
 
 ### Room screen

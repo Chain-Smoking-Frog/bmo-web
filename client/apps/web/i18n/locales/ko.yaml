@@ -474,7 +474,6 @@ room:
   status:
     resending: 다시 보내는 중
     live_listening: "듣는 중"
-    live_thinking: "생각하는 중"
     live_speaking: "말하는 중"
     live_opening: "마이크 여는 중"
     agent_listening: "{subject} 듣는 중"
@@ -534,7 +533,6 @@ room:
     live_mic_silent: "마이크에서 소리가 들어오지 않습니다."
     live_sound_shut: "소리를 낼 수 없어 대화를 열지 못했습니다."
     live_turn_failed: "말을 보내지 못했습니다."
-    live_answer_failed: "답을 받지 못했습니다."
     live_voice_failed: "답을 소리로 읽지 못했습니다."
     live_unavailable: "이 방에서는 실시간 대화를 할 수 없습니다."
     live_service:

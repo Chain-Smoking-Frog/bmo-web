@@ -36,12 +36,6 @@ export const LIVE_MICROPHONE_FIELDS: readonly (keyof LiveMicrophone)[] = [
   ...["frames", "peak", "speech", "voices", "silence", "context", "sounding"] as const
 ];
 
-/** Whether the speaker of a recording is done, and what judging it took in milliseconds. */
-export interface LiveTurnEnd {
-  ended: boolean;
-  ms: number;
-}
-
 /** What a turn took on its way to the first sound, in milliseconds. */
 export interface LiveTiming {
   // The speech server's hearing, as the receiver measured it.

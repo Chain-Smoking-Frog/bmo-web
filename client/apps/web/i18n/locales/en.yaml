@@ -467,7 +467,6 @@ room:
   status:
     resending: Sending again
     live_listening: "Listening"
-    live_thinking: "Thinking"
     live_speaking: "Speaking"
     live_opening: "Opening the microphone"
     agent_listening: "{subject} is listening"
@@ -527,7 +526,6 @@ room:
     live_mic_silent: "No sound is coming from the microphone."
     live_sound_shut: "Could not open the sound, so the talk did not start."
     live_turn_failed: "Could not send what you said."
-    live_answer_failed: "No answer arrived."
     live_voice_failed: "Could not read the answer aloud."
     live_unavailable: "You cannot talk live in this room."
     live_service:

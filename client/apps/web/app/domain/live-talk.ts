@@ -1,22 +1,22 @@
-import type { LiveTalkLine } from "#shared/live-talk";
+import { LiveLink } from "./live-link";
+import { LIVE_WAITS, SoundGate } from "./live-sound";
+
+import type { TalkSocket } from "./live-link";
+import type { TalkWaits } from "./live-sound";
+import type { LiveSocketEvent, LiveTalkLine } from "#shared/live-talk";
 import type { Translate } from "#shared/wording";
-import type { ExactMessageId } from "#shared/types";
+import type { BotEvent, ExactMessageId, VoiceBriefing } from "#shared/types";
 
-// A live talk in the browser (docs/web.md, 「Live talk」): what is heard, said and cut, with the ends of a turn, the
-// road to the console's server and the sound's player handed in.
+// A live talk in the browser (docs/web.md, 「Live talk」): what is said goes as it is said, what the agent speaks is
+// played as it is made, and neither waits for the other. The microphone, the socket and the speaker are handed in.
 
-export type LiveState = "off" | "listening" | "thinking" | "speaking";
+export type LiveState = "off" | "listening" | "speaking";
 
-/** How long a pause stands before the judge is asked whether what was said is whole. */
-export const LIVE_ASK_MS = 300;
-/** The least a pause stands before what was said is taken as whole where no judgement came. */
-export const LIVE_SILENCE_MS = 600;
-/** How long a pause stands, by default, where the judge finds what was said unfinished. */
-export const LIVE_PATIENCE_MS = 2_000;
-// The judge hears the last eight seconds, at the detector's 16 kHz.
-export const LIVE_JUDGE_SAMPLES = 8 * 16_000;
-// A voice over the agent's sound shorter than this is let pass.
-const LIVE_PASSING_MS = 500;
+// How long a part is still waited for once its sound stopped going, and how long a closing talk waits for its last one.
+export const LIVE_PART_MS = 4_000;
+export const LIVE_CLOSING_MS = 10_000;
+// A sound that stood this long before the talk began, by clocks that may differ, is none of this talk's.
+export const SINCE_MARGIN_MS = 60_000;
 
 // The voice engine's codes for a chosen speech service, each with the pack's key saying why and what to do.
 const SERVICE_REASONS: Readonly<Record<string, string>> = {
@@ -40,61 +40,56 @@ export function serviceFailureText(t: Translate, what: TalkFailure, reason: stri
   return t(key, { side: t(what === "voice" ? "room.error.live_service.voice" : "room.error.live_service.hearing") });
 }
 
-// The receiver reads the lines of a talk from the moment it began by its own clock, which the browser's may run ahead of.
-export const SINCE_MARGIN_MS = 60_000;
-
-/** What tells when a turn is spoken: the microphone and the voice detector on it. */
-export interface TurnEars {
+/** What tells what is said: the microphone and the voice detector on it. */
+export interface TalkEars {
   // While the agent's sound is heard, what counts as a voice beginning asks for more, so that sound does not cut itself.
   speaking: (on: boolean) => void;
   close: () => void;
 }
 
-/** What a finished turn held: the pause behind it, the speech in it, and what judging its end took. */
-export interface SpokenTurn {
-  silentMs: number;
-  speechMs: number;
-  judgeMs: number | null;
-}
-
 export interface EarHandlers {
+  // Each piece of the microphone's sound, 16 kHz mono, and whether it begins speech or carries it on.
+  frame: (samples: Int16Array, begins: boolean, holds: boolean) => void;
   // A voice that is surely speech has begun.
   started: () => void;
-  // The turn is over.
-  ended: (recording: Blob, spoken: SpokenTurn) => void;
-  // What sounded like a voice was none, and nothing said before it is held.
-  dropped: () => void;
   failed: (error: unknown) => void;
 }
 
-export interface TalkRoad {
-  // `over` where it was said while the agent was thinking or its answer sounded.
-  turn: (recording: Blob, since: number, over: boolean, signal: AbortSignal) => Promise<AsyncIterable<LiveTalkLine>>;
-  // A message of the room said aloud; null where it is another agent's.
-  speech: (messageId: ExactMessageId, signal: AbortSignal) => Promise<AsyncIterable<LiveTalkLine> | null>;
-  cut: (messageId: ExactMessageId, text: string) => Promise<ExactMessageId | null>;
+export interface SoundEvents {
+  sounding: () => void;
+  ended: () => void;
+  failed: (error: unknown) => void;
 }
 
-export interface TalkPlayer {
-  // A piece of a sentence's sound, played after what stands before it; answers how long until it is heard.
-  play: (sentence: number, text: string, sound: Uint8Array) => number;
-  drained: () => Promise<void>;
-  // Holds all sound where it stands, and lets it go on from there.
+/** Plays one spoken line at a time, from the first of its sound that stands. */
+export interface TalkSpeaker {
+  play: (url: string, events: SoundEvents) => void;
+  // Holds the line where it stands, and lets it go on from there.
   hush: () => void;
   resume: () => void;
-  // Stops all sound; answers the sentences that had begun to be heard, a half-heard one among them.
-  stop: () => string[];
+  stop: () => void;
+  // How much of the line has been heard.
+  heardSeconds: () => number;
   close: () => void;
 }
 
-/** A room's message an agent wrote, as far as a talk needs it. */
+/** What the voice chips ask of the console's server. */
+export interface TalkRoad {
+  // A message of the room said aloud; null where it is another agent's.
+  speech: (messageId: ExactMessageId, signal: AbortSignal) => Promise<AsyncIterable<LiveTalkLine> | null>;
+}
+
+export interface TalkPlayer {
+  // A piece of a sentence's sound, played after what stands before it.
+  play: (sound: Uint8Array) => void;
+  drained: () => Promise<void>;
+  close: () => void;
+}
+
+/** A room's message, as far as a talk needs it. */
 export interface SaidMessage {
-  messageId: ExactMessageId;
-  sentAt: number;
-  agent?: boolean;
-  // An agent's progress or notice line, which is not read aloud unprompted.
-  thinking?: boolean;
-  notice?: boolean;
+  messageId: ExactMessageId | null;
+  text: string;
 }
 
 /** The last words of each side of a talk, as a screen shows them. */
@@ -103,13 +98,20 @@ export interface Captions {
   agent: string;
 }
 
-export type TalkFailure = "open" | "turn" | "answer" | "voice" | "mic";
+export type TalkFailure = "open" | "turn" | "voice" | "mic";
+
+export type SpeechPhase = Extract<BotEvent, { type: "voice-briefing" }>["phase"];
 
 export interface TalkDeps {
   // Called as the button is pressed, so that the microphone and the sound are asked for in that press.
-  open: (handlers: EarHandlers) => Promise<{ ears: TurnEars; player: TalkPlayer }>;
-  road: TalkRoad;
+  open: (handlers: EarHandlers) => Promise<{ ears: TalkEars; speaker: TalkSpeaker }>;
+  // A new socket of the talk switched on at `since`.
+  socket: (since: number) => TalkSocket;
+  soundUrl: (briefingId: number) => string;
+  waits: () => TalkWaits | undefined;
   now: () => number;
+  // Runs once after a while; answers how to call that off.
+  after: (ms: number, run: () => void) => () => void;
   changed: (state: LiveState) => void;
   timed: (times: LiveTimes) => void;
   caption: (captions: Captions) => void;
@@ -117,89 +119,65 @@ export interface TalkDeps {
   failed: (what: TalkFailure, error: unknown, reason?: string) => void;
 }
 
-/** What one turn took, from the end of speech to the first sound, part by part. */
+/** What it took from the end of what was said to the first sound of what was spoken next, part by part. */
 export interface LiveTimes {
   silenceMs: number;
-  // The part of the silence taken to judge the turn over; none where nothing judged it.
+  // None: the hearing side judges within the silence.
   judgeMs: number | null;
   hearMs: number;
   sentenceMs: number;
   voiceMs: number;
   playMs: number;
   totalMs: number;
-  // The words the turn was kept as.
+  // The words last said.
   messageId: ExactMessageId | null;
 }
 
-interface Turn {
-  abort: AbortController;
-  messageId: ExactMessageId | null;
-  // Broken into: nothing more of it sounds, and it is let go once its words are kept.
-  superseded: boolean;
-  // A message read off the room, which has no live turn of its own to cut.
-  readAloud: boolean;
-  handed: boolean;
-  // The sentence whose sound is arriving.
-  sentence: string;
-  // Settles once the receiver has said it kept the words, or never will.
-  kept: PromiseWithResolvers<void>;
+// One spoken line of the agent's, waiting or playing.
+interface Line {
+  id: number;
+  // When it was told of.
+  at: number;
+  sounded: boolean;
 }
 
-const newTurn = (readAloud: boolean): Turn => ({
-  abort: new AbortController(),
-  messageId: null,
-  superseded: false,
-  readAloud,
-  handed: false,
-  sentence: "",
-  kept: Promise.withResolvers<void>()
-});
-
-// The lines by which a turn's own answer starts.
-const ANSWERING: ReadonlySet<LiveTalkLine["type"]> = new Set(["words", "sentence", "sound", "handed"]);
-
-// The answers turns handed to the agent's own round, still to come.
-interface Awaited {
-  // The words handed on and not yet answered, oldest first: no answer stands before the first of them in time.
-  turns: ExactMessageId[];
-  tried: Set<ExactMessageId>;
-  // The times so far of the newest turn that sounded nothing, which its answer's first sound completes.
-  unsounded: Unsounded | null;
-}
-
-interface Unsounded {
+interface LastPart {
   messageId: ExactMessageId;
-  silenceMs: number;
-  judgeMs: number | null;
-  sentAt: number;
-  heardAt: number;
+  endedAt: number;
+  keptAt: number;
+  hearMs: number;
+  timed: boolean;
+}
+
+// What an open talk holds.
+interface Open {
+  ears: TalkEars;
+  speaker: TalkSpeaker;
+  link: LiveLink;
+  gate: SoundGate;
+  since: number;
 }
 
 export class LiveTalk {
   state: LiveState = "off";
-  private ears: TurnEars | null = null;
-  private player: TalkPlayer | null = null;
+  private on: Open | null = null;
   private opening = false;
-  private since = 0;
-  private turn: Turn | null = null;
-  private awaited: Awaited | null = null;
-  // The person is speaking, over which nothing is read aloud.
-  private voicing = false;
-  // The voice now heard began while the agent was thinking or its answer sounded.
-  private over = false;
-  // The voice now heard began while the agent's answer sounded.
-  private overSound = false;
-  // The player's sound is held for a voice.
-  private held = false;
-  // Turns said over the agent and not yet answered, oldest first, which leave what stands until they are.
-  private readonly aside = new Set<Turn>();
+  // Something is being said that no part has answered, over which nothing is spoken.
+  private holding = false;
+  private hushed = false;
+  private line: Line | null = null;
+  private queued: Line[] = [];
+  private readonly told = new Set<number>();
+  // The room's message each spoken line stands under, as far as it has been named.
+  private readonly named = new Map<number, ExactMessageId>();
   private said: SaidMessage[] = [];
-  private readonly answered = new Set<ExactMessageId>();
-  // The messages standing as the talk started, and those read aloud with no turn handed on.
-  private readonly known = new Set<ExactMessageId>();
-  private readonly unprompted = new Set<ExactMessageId>();
-  private cutting: Promise<unknown> = Promise.resolve();
   private captions: Captions = { person: "", agent: "" };
+  // The person's words of the last part kept, shown again where what came after was nothing.
+  private kept = "";
+  private endedAt = 0;
+  private part: LastPart | null = null;
+  private givenUp: (() => void) | null = null;
+  private closing: { link: LiveLink; until: number; calledOff: () => void } | null = null;
   // Moves as the talk is turned off, so that what was under way for it is dropped.
   private run = 0;
 
@@ -209,52 +187,17 @@ export class LiveTalk {
     if (this.state !== "off" || this.opening) return;
 
     const run = ++this.run;
+    const since = this.deps.now();
 
     this.opening = true;
-    this.since = this.deps.now() - SINCE_MARGIN_MS;
-    this.known.clear();
-    this.unprompted.clear();
-    for (const one of this.said) this.known.add(one.messageId);
 
     try {
       const opened = await this.deps.open({
+        frame: (samples, begins, holds) => {
+          if (run === this.run) this.on?.gate.frame(samples, begins, holds);
+        },
         started: () => {
-          if (run !== this.run) return;
-
-          this.voicing = true;
-
-          // An answer being fetched to be read stands while the talk still listens.
-          if (this.state === "listening" && this.turn === null) return;
-
-          this.over = true;
-
-          if (this.state === "speaking") {
-            this.overSound = true;
-            this.held = true;
-            this.player?.hush();
-            this.tune();
-          }
-        },
-        ended: (recording, spoken) => {
-          if (run !== this.run) return;
-
-          const over = this.over;
-          const passing = this.overSound && spoken.speechMs < LIVE_PASSING_MS;
-
-          this.voicing = false;
-          this.over = false;
-          this.overSound = false;
-
-          if (passing) this.letOn();
-          else void this.take(recording, spoken, over);
-        },
-        dropped: () => {
-          if (run !== this.run) return;
-
-          this.voicing = false;
-          this.over = false;
-          this.overSound = false;
-          this.letOn();
+          if (run === this.run) this.started();
         },
         failed: (error) => {
           if (run !== this.run) return;
@@ -266,13 +209,42 @@ export class LiveTalk {
 
       if (run !== this.run) {
         opened.ears.close();
-        opened.player.close();
+        opened.speaker.close();
 
         return;
       }
 
-      this.ears = opened.ears;
-      this.player = opened.player;
+      const link = new LiveLink({
+        socket: () => this.deps.socket(since),
+        after: this.deps.after,
+        event: (event) => this.event(link, event),
+        lost: (code) => {
+          if (run !== this.run) return this.closed(link);
+
+          this.stop();
+          this.deps.failed("turn", code ?? "lost", code);
+        }
+      });
+      const gate = new SoundGate(
+        {
+          sound: (samples) => link.sound(samples),
+          pause: () => {
+            this.endedAt = this.deps.now() - Math.round(gate.quietSamples / 16);
+            link.word({ type: "pause" });
+          },
+          resume: () => {
+            this.givenUp?.();
+            this.givenUp = null;
+            link.word({ type: "resume" });
+          },
+          stopped: () => {
+            this.givenUp = this.deps.after(LIVE_PART_MS, () => this.giveUp());
+          }
+        },
+        this.deps.waits() ?? LIVE_WAITS
+      );
+
+      this.on = { ears: opened.ears, speaker: opened.speaker, link, gate, since };
       this.move("listening");
     } catch (error) {
       if (run === this.run) this.deps.failed("open", error);
@@ -282,30 +254,263 @@ export class LiveTalk {
   }
 
   stop(): void {
-    this.overtake();
-    this.breakIn();
+    const on = this.on;
+
     this.run++;
     this.opening = false;
-    this.awaited = null;
-    this.voicing = false;
-    this.over = false;
-    this.overSound = false;
-    this.held = false;
-    this.answered.clear();
-    this.known.clear();
-    this.unprompted.clear();
-    this.ears?.close();
-    this.player?.close();
-    this.ears = null;
-    this.player = null;
+    this.on = null;
+
+    if (on !== null) {
+      const waiting = on.gate.open || this.givenUp !== null;
+
+      on.ears.close();
+      on.speaker.close();
+
+      // What was just said is still being cut into its part, which only an open socket keeps.
+      if (waiting) {
+        const until = on.link.sent - (on.gate.voiced ? 0 : on.gate.quietSamples);
+
+        this.closed(this.closing?.link);
+        this.closing = { link: on.link, until, calledOff: this.deps.after(LIVE_CLOSING_MS, () => this.closed(on.link)) };
+        on.gate.flush();
+      } else {
+        on.link.close();
+      }
+    }
+
+    this.givenUp?.();
+    this.givenUp = null;
+    this.holding = false;
+    this.hushed = false;
+    this.line = null;
+    this.queued = [];
+    this.told.clear();
+    this.named.clear();
+    this.part = null;
+    this.kept = "";
     this.caption({ person: "", agent: "" });
     this.move("off");
   }
 
-  /** The room's messages as they stand, among which a handed turn's answer comes. */
+  /** The room's messages as they stand, among which the words of a spoken line are. */
   heard(messages: SaidMessage[]): void {
     this.said = messages;
-    void this.readAwaited();
+    this.showSpoken();
+  }
+
+  /** What the voice engine told of one of this room's briefings. */
+  speech(phase: SpeechPhase, voice: VoiceBriefing): void {
+    const on = this.on;
+
+    if (on === null || voice.kind !== "speech" || !voice.plays) return;
+
+    if (voice.messageId !== null) {
+      this.named.set(voice.id, voice.messageId);
+      this.showSpoken();
+    }
+
+    const stands = phase === "sounding" || (phase === "ended" && voice.state === "done" && (voice.soundAt ?? 0) >= on.since - SINCE_MARGIN_MS);
+
+    if (!stands || this.told.has(voice.id)) return;
+
+    this.told.add(voice.id);
+    this.queued.push({ id: voice.id, at: this.deps.now(), sounded: false });
+    this.next();
+  }
+
+  private started(): void {
+    const on = this.on;
+
+    if (on === null) return;
+
+    this.holding = true;
+
+    if (this.line === null || this.hushed) return;
+
+    this.hushed = true;
+    on.speaker.hush();
+    this.over(on);
+    this.move("listening");
+  }
+
+  // Tells the server what of the agent's voice is being spoken over.
+  private over({ link, speaker }: Open): void {
+    if (this.line === null || !this.line.sounded) return;
+
+    const messageId = this.named.get(this.line.id);
+
+    link.word({ type: "over" });
+
+    if (messageId !== undefined) link.word({ type: "cut", messageId, seconds: Math.round(speaker.heardSeconds() * 10) / 10 });
+  }
+
+  private event(link: LiveLink, event: LiveSocketEvent): void {
+    const on = this.on;
+
+    if (on === null || on.link !== link) {
+      const closing = this.closing;
+
+      if (closing?.link === link && (event.type === "part" || event.type === "failed") && (event.to ?? 0) >= closing.until) this.closed(link);
+
+      return;
+    }
+
+    if (event.type === "partial") {
+      if (event.text !== "") this.caption({ ...this.captions, person: event.text });
+    } else if (event.type === "part") {
+      const last = this.covers(on, event.to);
+
+      if (event.messageId !== null) {
+        this.kept = event.text;
+        if (last) this.part = { messageId: event.messageId, endedAt: this.endedAt, keptAt: this.deps.now(), hearMs: event.hearMs ?? 0, timed: false };
+      }
+
+      this.caption({ ...this.captions, person: this.kept });
+      this.answered(on, event.messageId !== null, last);
+    } else if (event.type === "failed") {
+      // A talk whose pauses cannot be judged still cuts its parts at the patience.
+      if (event.code === "turn-unjudged") return;
+
+      if (event.to !== undefined) this.answered(on, false, this.covers(on, event.to));
+
+      // A socket about to close says why once it is given up.
+      if (event.to !== undefined || event.reason !== undefined) this.deps.failed("turn", event.code, event.reason);
+    }
+  }
+
+  // Whether a part ending at `to` holds the last of what was said.
+  private covers({ gate, link }: Open, to: number): boolean {
+    return !gate.voiced && to >= link.sent - gate.quietSamples;
+  }
+
+  // A part was answered: `kept` where it left a message, `last` where nothing said after it still waits for its own.
+  private answered(on: Open, kept: boolean, last: boolean): void {
+    if (last) {
+      this.givenUp?.();
+      this.givenUp = null;
+      on.gate.taken();
+      this.holding = false;
+    }
+
+    // A line not heard yet is not one that was spoken over: it waits for the quiet.
+    if (kept && this.hushed && this.line?.sounded === true) {
+      // Spoken over in words: the rest of that line is let go.
+      this.hushed = false;
+      this.line = null;
+      on.speaker.stop();
+    } else if (this.hushed && this.holding) {
+      // The part took what was said of the line, which the words still being said are over too.
+      this.over(on);
+    }
+
+    this.goOn(on);
+  }
+
+  // Sound stopped going and no part came of it: it was no speech.
+  private giveUp(): void {
+    const on = this.on;
+
+    this.givenUp = null;
+
+    if (on === null) return;
+
+    this.holding = false;
+    on.link.forget();
+    on.link.word({ type: "uncut" });
+    this.caption({ ...this.captions, person: this.kept });
+    this.goOn(on);
+  }
+
+  private goOn(on: Open): void {
+    if (this.holding) return;
+
+    if (!this.hushed) return this.next();
+
+    this.hushed = false;
+    on.speaker.resume();
+
+    if (this.line?.sounded === true) this.move("speaking");
+  }
+
+  private next(): void {
+    const on = this.on;
+
+    if (on === null || this.holding || this.line !== null) return;
+
+    const line = this.queued.shift();
+
+    if (line === undefined) return;
+
+    const run = this.run;
+    const done = (): void => {
+      if (run !== this.run || this.line !== line) return;
+
+      this.line = null;
+      this.move("listening");
+      this.next();
+    };
+
+    this.line = line;
+    on.speaker.play(this.deps.soundUrl(line.id), {
+      sounding: () => {
+        if (run !== this.run || this.line !== line || this.hushed) return;
+
+        if (!line.sounded) {
+          line.sounded = true;
+          this.showSpoken();
+          this.time(on, line);
+        }
+
+        this.move("speaking");
+      },
+      ended: done,
+      failed: (error) => {
+        if (run === this.run && this.line === line) this.deps.failed("voice", error);
+
+        done();
+      }
+    });
+  }
+
+  // The first sound of the first line told after a part is that part's answer.
+  private time({ link }: Open, line: Line): void {
+    const part = this.part;
+
+    if (part === null || part.timed || line.at < part.keptAt) return;
+
+    part.timed = true;
+
+    const now = this.deps.now();
+    const figures = {
+      silenceMs: Math.max(0, part.keptAt - part.endedAt - part.hearMs),
+      hearMs: part.hearMs,
+      sentenceMs: line.at - part.keptAt,
+      voiceMs: now - line.at,
+      playMs: 0,
+      totalMs: now - part.endedAt
+    };
+
+    this.deps.timed({ ...figures, judgeMs: null, messageId: part.messageId });
+    link.word({ type: "timed", ...figures });
+  }
+
+  private showSpoken(): void {
+    if (this.line === null || !this.line.sounded) return;
+
+    const messageId = this.named.get(this.line.id);
+    const words = messageId === undefined ? "" : (this.said.find((one) => one.messageId === messageId)?.text ?? "");
+
+    if (words !== this.captions.agent) this.caption({ ...this.captions, agent: words });
+  }
+
+  private closed(link: LiveLink | undefined): void {
+    const closing = this.closing;
+
+    if (closing === null || closing.link !== link) return;
+
+    this.closing = null;
+    closing.calledOff();
+    closing.link.close();
   }
 
   private caption(captions: Captions): void {
@@ -313,400 +518,12 @@ export class LiveTalk {
     this.deps.caption(captions);
   }
 
-  // A sentence about to sound: the first of a turn's takes the agent's line, the rest follow it.
-  private voiced(turn: Turn, text: string): void {
-    this.caption({ ...this.captions, agent: turn.sentence === "" ? text : `${this.captions.agent} ${text}` });
-    turn.sentence = text;
-  }
-
   private move(state: LiveState): void {
     if (this.state === state) return;
 
     this.state = state;
-    this.tune();
+    this.on?.ears.speaking(state === "speaking");
     this.deps.changed(state);
-  }
-
-  // An answer sounding under a voice said over the agent is held for it.
-  private aloud(): void {
-    if (this.over) {
-      this.held = true;
-      this.player?.hush();
-    }
-
-    this.move("speaking");
-  }
-
-  // A voice need be surer only while sound is heard, and never partway through one.
-  private tune(): void {
-    this.ears?.speaking(this.state === "speaking" && !this.held && !this.voicing);
-  }
-
-  // The answer held for a voice goes on, unless a voice or words not yet answered still stand over it.
-  private letOn(): void {
-    if (this.voicing || this.aside.size > 0) return;
-
-    this.held = false;
-    this.player?.resume();
-
-    if (this.state === "thinking" && this.turn === null) this.move("listening");
-
-    this.tune();
-    void this.readAwaited();
-  }
-
-  // Words not yet answered that were said before `newer`, or all of them, are let go, now or once they are kept.
-  private overtake(newer?: Turn): void {
-    for (const turn of this.aside) {
-      if (turn === newer) break;
-
-      this.aside.delete(turn);
-      turn.superseded = true;
-
-      if (turn.messageId !== null) this.letGo(turn, []);
-    }
-  }
-
-  // Words said over the agent are answered: they take the place of what stands.
-  private takeOver(turn: Turn): void {
-    this.overtake(turn);
-    this.aside.delete(turn);
-    this.breakIn();
-    this.turn = turn;
-    this.move("thinking");
-  }
-
-  // The person speaks over the agent: the sound stops, and the answer under way keeps what was heard of it.
-  private breakIn(): void {
-    const turn = this.turn;
-
-    if (turn === null) return;
-
-    this.turn = null;
-    this.held = false;
-    turn.superseded = true;
-
-    const heard = this.player?.stop() ?? [];
-
-    if (turn.handed) this.expect(turn);
-
-    if (turn.readAloud) {
-      turn.abort.abort();
-    } else if (turn.messageId !== null) {
-      this.letGo(turn, heard);
-    } else {
-      // Its words are not kept yet: it is let go once they are, and the next turn waits for that.
-      this.cutting = Promise.all([this.cutting, turn.kept.promise]);
-    }
-  }
-
-  private expect(turn: Turn): void {
-    if (turn.messageId === null) return;
-
-    this.awaited ??= { turns: [], tried: new Set(), unsounded: null };
-    this.awaited.turns.push(turn.messageId);
-  }
-
-  // One answer answers every turn handed on before it was written.
-  private settled(answer: SaidMessage): void {
-    const awaited = this.awaited;
-
-    if (awaited === null) return;
-
-    awaited.turns = awaited.turns.filter((id) => {
-      const words = this.said.find((one) => one.messageId === id);
-
-      return words === undefined || words.sentAt > answer.sentAt;
-    });
-
-    if (awaited.turns.length === 0) this.awaited = null;
-  }
-
-  private letGo(turn: Turn, heard: string[]): void {
-    turn.abort.abort();
-
-    const messageId = turn.messageId;
-
-    if (messageId === null) return;
-
-    this.cutting = this.cutting
-      .then(() => this.deps.road.cut(messageId, heard.join(" ")))
-      .then((answerId) => {
-        if (answerId !== null) this.answered.add(answerId);
-      })
-      .catch((error: unknown) => this.deps.failed("answer", error));
-  }
-
-  private async take(recording: Blob, { silentMs, judgeMs }: SpokenTurn, over: boolean): Promise<void> {
-    // An answer read after newer words no longer times the older ones.
-    if (this.awaited !== null) this.awaited.unsounded = null;
-
-    const turn = newTurn(false);
-    const run = this.run;
-    const sentAt = this.deps.now();
-    let heardAt: number | null = null;
-    let server: { sentenceMs: number; voiceMs: number } = { sentenceMs: 0, voiceMs: 0 };
-    let sounded = false;
-    let ended = false;
-    let said = "";
-    const show = (): void => {
-      if (said !== "") this.caption({ person: said, agent: "" });
-    };
-
-    // What goes before this turn: the cuts and the words still to be kept, those of the turn that stands among them.
-    const standing = this.turn;
-    const before = standing === null || standing.readAloud ? this.cutting : Promise.all([this.cutting, standing.kept.promise]);
-
-    if (over) {
-      // It breaks into nothing until its own answer starts, and whatever comes after it waits for its words to be kept.
-      this.aside.add(turn);
-      this.cutting = Promise.all([before, turn.kept.promise]);
-      this.tune();
-
-      if (standing === null) this.move("thinking");
-    } else {
-      this.turn = turn;
-      this.move("thinking");
-    }
-
-    try {
-      await before;
-
-      const lines = await this.deps.road.turn(recording, this.since, over, turn.abort.signal);
-
-      for await (const line of lines) {
-        if (line.type === "heard") {
-          heardAt = this.deps.now();
-          turn.messageId = line.messageId;
-
-          if (turn.superseded || run !== this.run) {
-            this.letGo(turn, []);
-            turn.kept.resolve();
-
-            return;
-          }
-
-          if (line.messageId === null && this.aside.delete(turn)) {
-            turn.kept.resolve();
-            this.letOn();
-
-            return;
-          }
-        }
-
-        turn.kept.resolve();
-
-        if (turn.superseded || run !== this.run) continue;
-
-        if (this.aside.has(turn) && ANSWERING.has(line.type)) {
-          this.takeOver(turn);
-          show();
-        }
-
-        if (line.type === "heard") {
-          said = line.messageId === null ? "" : line.text;
-
-          // Words still waiting on their answer take the person's line alone.
-          if (!this.aside.has(turn)) show();
-          else this.caption({ ...this.captions, person: said });
-        } else if (line.type === "handed") {
-          turn.handed = true;
-        } else if (line.type === "timing") {
-          server = { sentenceMs: line.sentenceMs ?? 0, voiceMs: line.voiceMs };
-        } else if (line.type === "sentence") {
-          this.voiced(turn, line.text);
-        } else if (line.type === "sound") {
-          const untilMs = this.player!.play(line.index, turn.sentence, bytesOf(line.data));
-
-          if (!sounded) {
-            const hearMs = (heardAt ?? sentAt) - sentAt;
-            const totalMs = silentMs + (this.deps.now() - sentAt) + untilMs;
-
-            sounded = true;
-            this.aloud();
-            this.deps.timed({
-              silenceMs: silentMs,
-              judgeMs,
-              hearMs,
-              ...server,
-              playMs: Math.max(0, totalMs - silentMs - hearMs - server.sentenceMs - server.voiceMs),
-              totalMs,
-              messageId: turn.messageId
-            });
-          }
-        } else if (line.type === "ended") {
-          ended = true;
-          turn.handed = line.handed;
-
-          if (line.answerId !== null) this.answered.add(line.answerId);
-        } else if (line.type === "failed") {
-          ended = true;
-          turn.handed = line.handed;
-
-          if (line.answerId !== null) this.answered.add(line.answerId);
-
-          // A chosen service's failure is said even where the turn was handed on.
-          if (!line.handed || line.reason !== undefined) this.deps.failed(line.code === "voice" ? "voice" : "answer", line.code, line.reason);
-        }
-      }
-
-      if (!ended && !turn.superseded && run === this.run) this.deps.failed("answer", "cut");
-    } catch (error) {
-      if (!turn.abort.signal.aborted && run === this.run) this.deps.failed("turn", error);
-    }
-
-    turn.kept.resolve();
-
-    // Never answered: what it was said over goes on.
-    if (this.aside.delete(turn)) {
-      this.letOn();
-
-      return;
-    }
-
-    if (turn.superseded || run !== this.run) return;
-
-    if (turn.handed) {
-      this.expect(turn);
-
-      if (!sounded && turn.messageId !== null && this.awaited !== null) {
-        this.awaited.unsounded = { messageId: turn.messageId, silenceMs: silentMs, judgeMs, sentAt, heardAt: heardAt ?? sentAt };
-      }
-    }
-
-    await this.finish(turn);
-  }
-
-  // The turn's sound has all been played, or was broken into: listen again, a handed answer still to come or not.
-  private async finish(turn: Turn): Promise<void> {
-    await this.player?.drained();
-
-    if (this.turn !== turn) return;
-
-    this.turn = null;
-    this.move(this.aside.size === 0 ? "listening" : "thinking");
-    await this.readAwaited();
-  }
-
-  // Whether something stands that nothing is read over.
-  private busy(): boolean {
-    return this.turn !== null || this.voicing || this.aside.size > 0 || this.state === "off";
-  }
-
-  private async readAwaited(): Promise<void> {
-    if (this.busy()) return;
-
-    const awaited = this.awaited;
-    let message: SaidMessage | undefined;
-
-    if (awaited !== null) {
-      const handed = this.said.find((one) => one.messageId === awaited.turns[0]);
-
-      if (handed === undefined) return;
-
-      message = this.said.find(
-        (one) => one.agent === true && one.sentAt >= handed.sentAt && !this.answered.has(one.messageId) && !awaited.tried.has(one.messageId)
-      );
-    }
-
-    if (message === undefined) {
-      const run = this.run;
-
-      // A cut turn's answer lands among the answered before anything is chosen.
-      await this.cutting;
-
-      if (run !== this.run || this.busy()) return;
-
-      message = this.said.find(
-        (one) =>
-          one.agent === true &&
-          one.thinking !== true &&
-          one.notice !== true &&
-          !this.known.has(one.messageId) &&
-          !this.answered.has(one.messageId) &&
-          !this.unprompted.has(one.messageId) &&
-          !(awaited?.tried.has(one.messageId) ?? false)
-      );
-
-      if (message === undefined) return;
-    }
-
-    awaited?.tried.add(message.messageId);
-    this.unprompted.add(message.messageId);
-
-    const turn = newTurn(true);
-    const run = this.run;
-
-    this.turn = turn;
-
-    let settled = false;
-    const settle = (): void => {
-      if (!settled) this.settled(message);
-
-      settled = true;
-    };
-
-    const askedAt = this.deps.now();
-
-    try {
-      const lines = await this.deps.road.speech(message.messageId, turn.abort.signal);
-
-      if (lines !== null) {
-        for await (const line of lines) {
-          if (turn.superseded || run !== this.run) break;
-
-          if (line.type === "sentence") {
-            this.voiced(turn, line.text);
-          } else if (line.type === "sound") {
-            settle();
-            const untilMs = this.player!.play(line.index, turn.sentence, bytesOf(line.data));
-
-            this.aloud();
-            if (awaited !== null) this.timeAnswer(awaited, message, askedAt, untilMs);
-          } else if (line.type === "ended") {
-            settle();
-          } else if (line.type === "failed") {
-            settle();
-            this.deps.failed("voice", line.code, line.reason);
-          }
-        }
-      }
-    } catch (error) {
-      if (!turn.abort.signal.aborted && run === this.run) this.deps.failed("voice", error);
-    }
-
-    if (turn.superseded) {
-      // Broken into while it was still being fetched, it is read no more.
-      settle();
-
-      return;
-    }
-
-    if (run === this.run) await this.finish(turn);
-  }
-
-  // The first sound of the answer to a turn that sounded nothing is that turn's first sound.
-  private timeAnswer(awaited: Awaited, answer: SaidMessage, askedAt: number, untilMs: number): void {
-    const turn = awaited.unsounded;
-
-    if (turn === null) return;
-
-    const words = this.said.find((one) => one.messageId === turn.messageId);
-
-    // An answer standing before the turn's words answers an earlier turn.
-    if (words === undefined || answer.sentAt < words.sentAt) return;
-
-    awaited.unsounded = null;
-    this.deps.timed({
-      silenceMs: turn.silenceMs,
-      judgeMs: turn.judgeMs,
-      hearMs: turn.heardAt - turn.sentAt,
-      sentenceMs: askedAt - turn.heardAt,
-      voiceMs: this.deps.now() - askedAt,
-      playMs: untilMs,
-      totalMs: turn.silenceMs + (this.deps.now() - turn.sentAt) + untilMs,
-      messageId: turn.messageId
-    });
   }
 }
 

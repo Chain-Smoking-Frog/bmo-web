@@ -170,7 +170,7 @@ const still = useNarrow("(prefers-reduced-motion: reduce)");
 const spectrum = new Uint8Array(STAGE_BINS);
 let frame: number | null = null;
 
-function draw(now: number): void {
+function draw(): void {
   const element = canvas.value;
   const painted = element?.getContext("2d");
 
@@ -188,7 +188,7 @@ function draw(now: number): void {
 
     source?.getByteFrequencyData(spectrum);
 
-    const bars = stageBars(props.state, source === undefined ? null : spectrum, now, still.value);
+    const bars = stageBars(source === undefined ? null : spectrum, still.value);
     const slot = width / bars.length;
     const thick = slot * (1 - BAR_GAP);
 

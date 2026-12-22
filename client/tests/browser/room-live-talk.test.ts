@@ -6,12 +6,11 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
-import type { Browser, BrowserContext, Page, Route } from "playwright-core";
-import type { LiveTalkLine } from "../../apps/web/shared/live-talk";
+import type { Browser, BrowserContext, Page, Route, WebSocketRoute } from "playwright-core";
 import type { MessagePage, RoomSessionActs } from "../../apps/web/shared/types";
 
-// A live talk in a room, in a real browser (docs/web.md, 「Live talk」): the three states, shrinking the full view and
-// speaking over an answer while shrunk, enlarging it and ending the talk. The microphone is the browser's fake one, playing a
+// A live talk in a room, in a real browser (docs/web.md, 「Live talk」): the microphone's sound going over the socket as
+// it is said, a spoken line played from its sound, speaking over it while the view is shrunk, and ending the talk. The microphone is the browser's fake one, playing a
 // stretch of the trial voice's speech and then silence, round and round; the console's server is stood in for by the
 // page's own routes, and the voice detector's files come from the console given in BMO_CONSOLE_TEST_URL, which
 // tests/support/browser-console.ts stands up (docs/checks.md). The suite stands up no console, so there it skips.
@@ -56,31 +55,29 @@ afterAll(async () => {
   if (scratch !== "") rmSync(scratch, { recursive: true, force: true });
 }, BROWSER_HOOK_MS);
 
-// An answer of one sentence with half a minute of a quiet tone for its sound, long enough to be spoken over.
-function answer(): string {
-  const samples = new Int16Array(24_000 * 30);
+// Half a minute of a quiet tone, long enough to be spoken over.
+function line(): Buffer {
+  const made = Bun.spawnSync(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=220:duration=30", "-af", "volume=0.05", "-ac", "1", "-ar", "24000", "-f", "wav", "-"]);
 
-  for (let at = 0; at < samples.length; at++) samples[at] = Math.round(Math.sin(at / 9) * 300);
+  expect(made.exitCode).toBe(0);
 
-  const lines: LiveTalkLine[] = [
-    { type: "heard", messageId: "500", text: "a made-up question", speaker: null, unknown: null },
-    { type: "words", text: "A made-up answer." },
-    { type: "timing", hearMs: 200, heardMs: 300, wordsMs: 400, sentenceMs: 500, voiceMs: 300, serverMs: 1100, speech: null },
-    { type: "sentence", index: 0, text: "A made-up answer." },
-    { type: "sound", index: 0, data: Buffer.from(samples.buffer).toString("base64") },
-    { type: "ended", answerId: "501", handed: false }
-  ];
+  return Buffer.from(made.stdout);
+}
 
-  return lines.map((line) => `${JSON.stringify(line)}\n`).join("");
+// The voice engine's word that a line of the room stands to be heard, as the console's event stream carries it.
+function sounding(): string {
+  const briefing = { id: 9, chatId: CHAT, messageId: "501", kind: "speech", title: null, state: "speaking", durationMs: null, plays: true, voiceMessageId: null, synthesisId: 3, soundAt: Date.now(), finishedAt: null };
+
+  return `event: voice\ndata: ${JSON.stringify({ id: 1, kind: "briefing.sounding", at: Date.now(), data: briefing })}\n\n`;
 }
 
 interface Asked {
-  turns: number;
-  // Whether each turn said it was spoken over the answer.
-  over: boolean[];
-  cuts: unknown[];
-  // What the second turn waits on, so that the held answer stands to be read.
-  hold: PromiseWithResolvers<void>;
+  // What the browser said on the talk's socket, and how many bytes of sound it sent.
+  words: { type: string }[];
+  bytes: number;
+  socket: WebSocketRoute | null;
+  // What the event stream waits on before it tells of the spoken line.
+  speak: PromiseWithResolvers<void>;
 }
 
 async function open(live: boolean, asked: Asked): Promise<{ context: BrowserContext; page: Page }> {
@@ -94,13 +91,35 @@ async function open(live: boolean, asked: Asked): Promise<{ context: BrowserCont
   const at = cookie.indexOf("=");
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-  await context.route(/\/api\/live-turn-ends$/, (route: Route) => route.fulfill({ json: { ended: false, ms: 5 } }));
+  await context.routeWebSocket(new RegExp(`/api/rooms/${CHAT}/live\\?`), (socket) => {
+    asked.socket = socket;
+    socket.onMessage((message) => {
+      if (typeof message === "string") asked.words.push(JSON.parse(message) as { type: string });
+      else asked.bytes += message.length;
+    });
+  });
+
+  let told = false;
+
+  await context.route(/\/api\/events(\?|$)/, async (route: Route) => {
+    await asked.speak.promise;
+
+    // Told once; the stream opened again after it is left standing.
+    if (told) return;
+
+    told = true;
+    await route.fulfill({ status: 200, contentType: "text/event-stream", body: sounding() });
+  });
+  await context.route(/\/api\/briefings\/9\/sound$/, (route: Route) => route.fulfill({ status: 200, contentType: "audio/wav", body: line() }));
   await context.route(new RegExp(`/api/rooms/${CHAT}/`), async (route: Route) => {
     const path = new URL(route.request().url()).pathname;
 
     if (path.endsWith("/messages")) {
       const page: MessagePage = {
-        messages: [{ chatId: CHAT, messageId: "1", senderId: 777_002, senderName: "tester", sentAt: 1_791_400_000, text: "a first line", imagePath: null, replyToMessageId: null }],
+        messages: [
+          { chatId: CHAT, messageId: "1", senderId: 777_002, senderName: "tester", sentAt: 1_791_400_000, text: "a first line", imagePath: null, replyToMessageId: null },
+          { chatId: CHAT, messageId: "501", senderId: 777_003, senderName: "helper", sentAt: 1_791_400_001, text: "A made-up answer.", imagePath: null, replyToMessageId: null }
+        ],
         judgements: [],
         hasMore: false
       };
@@ -112,16 +131,6 @@ async function open(live: boolean, asked: Asked): Promise<{ context: BrowserCont
       const acts: RoomSessionActs = { ownRoom: false, agents: [], live };
 
       await route.fulfill({ json: acts });
-    } else if (path.endsWith("/live-turn")) {
-      asked.turns++;
-      asked.over.push(route.request().postDataBuffer()!.includes('name="over"'));
-
-      if (asked.turns > 1) await asked.hold.promise;
-
-      await route.fulfill({ status: 200, contentType: "application/x-ndjson", body: answer() });
-    } else if (path.endsWith("/live-cut")) {
-      asked.cuts.push(route.request().postDataJSON());
-      await route.fulfill({ json: { answerId: "502" } });
     } else {
       await route.fulfill({ status: 404, json: { message: "no such fixture" } });
     }
@@ -150,7 +159,7 @@ async function until(holds: () => boolean | Promise<boolean>): Promise<void> {
 const state = (page: Page, name: string) => page.locator(`[data-live-state="${name}"]`).waitFor({ state: "visible", timeout: WAIT_MS });
 
 describe.skipIf(!ready)("a live talk in a room", () => {
-  const fresh = (): Asked => ({ turns: 0, over: [], cuts: [], hold: Promise.withResolvers<void>() });
+  const fresh = (): Asked => ({ words: [], bytes: 0, socket: null, speak: Promise.withResolvers<void>() });
 
   test("the voice detector's files answer a signed-in reader", async () => {
     const files: [string, string | null][] = [
@@ -170,9 +179,10 @@ describe.skipIf(!ready)("a live talk in a room", () => {
     }
   }, TEST_MS);
 
-  test("listens, speaks, is spoken over while shrunk, grows again and ends", async () => {
+  test("sends what is said, plays what is spoken, is spoken over while shrunk and ends", async () => {
     const asked = fresh();
     const { context, page } = await open(true, asked);
+    const said = (type: string): number => asked.words.filter((word) => word.type === type).length;
 
     try {
       const button = "[data-live-talk]";
@@ -181,31 +191,32 @@ describe.skipIf(!ready)("a live talk in a room", () => {
       await page.locator(button).tap();
       await stage.waitFor({ state: "visible", timeout: WAIT_MS });
       await state(page, "listening");
+      await until(() => said("pause") > 0);
+      expect(asked.bytes).toBeGreaterThan(16_000);
+      asked.socket!.send(JSON.stringify({ type: "part", messageId: "500", text: "a made-up question", speaker: null, unknown: null, hearMs: 100, to: asked.bytes / 2 }));
+      await stage.locator('[data-live-caption="person"] [data-live-words]', { hasText: "a made-up question" }).waitFor();
+
+      asked.speak.resolve();
       await state(page, "speaking");
-      expect(await stage.locator('[data-live-caption="person"] [data-live-words]').textContent()).toBe("a made-up question");
       expect(await stage.locator('[data-live-caption="agent"] [data-live-words]').textContent()).toBe("A made-up answer.");
+      await stage.locator('[data-live-time="total"]').waitFor();
 
       await page.locator("[data-live-shrink]").tap();
       await stage.waitFor({ state: "detached" });
       await page.locator("[data-live-status]").waitFor({ state: "visible" });
 
-      // The microphone's next round of speech is said over the answer, which is cut once it is heard as words.
-      await until(() => asked.turns === 2);
-      expect(asked.over).toEqual([false, true]);
-      await page.locator("[data-live-enlarge]").tap();
-      await stage.waitFor({ state: "visible" });
-      await state(page, "speaking");
-      expect(asked.cuts).toEqual([]);
-      asked.hold.resolve();
-      await until(() => asked.cuts.length > 0);
-      expect(asked.cuts).toEqual([{ messageId: "500", text: "A made-up answer." }]);
+      // The microphone's next round of speech is said over the line.
+      await until(() => said("cut") > 0);
+      expect(asked.words.find((word) => word.type === "cut")).toMatchObject({ messageId: "501" });
+      await state(page, "listening");
 
+      await page.locator("[data-live-enlarge]").tap();
       await stage.locator("[data-live-end]").tap();
       await stage.waitFor({ state: "detached" });
       await page.locator("[data-live-status]").waitFor({ state: "detached" });
       expect(await page.locator(button).getAttribute("aria-pressed")).toBe("false");
     } finally {
-      asked.hold.resolve();
+      asked.speak.resolve();
       await context.close();
     }
   }, TEST_MS);

@@ -37,7 +37,7 @@ export function briefingOfEvent(event: BotEvent): HeardBriefing | null {
 
   const voice = event.voice;
 
-  if (voice.kind !== "summary" || !voice.plays || !voice.spoken) return null;
+  if (voice.kind === "full" || !voice.plays || !voice.spoken) return null;
 
   if (event.phase === "sounding") {
     return voice.state === "waiting" ? { id: voice.id, chatId: voice.chatId, messageId: voice.messageId, at: voice.soundAt ?? event.at, title: voice.title } : null;
