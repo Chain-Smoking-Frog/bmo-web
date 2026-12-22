@@ -311,7 +311,7 @@ describe("a talk's word on its microphone", () => {
   test("of a room the reader may not write in is refused and not logged", async () => {
     const found = await told({ stage: "opened" }, { readableRooms: new Set<number>() });
 
-    expect(found.status).toBeGreaterThanOrEqual(400);
+    expect(found.status).toBe(404);
     expect(found.logged).toEqual([]);
   });
 });
