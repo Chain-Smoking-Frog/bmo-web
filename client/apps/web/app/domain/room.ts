@@ -206,9 +206,6 @@ export interface SenderRun {
   avatar: AvatarProps | undefined;
   notice: boolean;
   rows: FeedItem[];
-  // A run of a live talk's lines, whoever said them, which folds as one record; `inner` parts them by sender.
-  live?: boolean;
-  inner?: SenderRun[];
 }
 
 // How long after one message the next of the same sender still joins its run.
@@ -230,22 +227,15 @@ function sameSender(before: FeedItem, next: FeedItem): boolean {
   return senderIdentity(before) === senderIdentity(next);
 }
 
-// One day's rows as runs. `opening` names the place the day's first run follows. A live talk's lines standing
-// one after another are one run.
+// One day's rows as runs. `opening` names the place the day's first run follows.
 export function senderRuns(rows: readonly FeedItem[], opening: string): SenderRun[] {
-  const runs = joinedRuns(rows, opening, (before, next) => (before.live || next.live ? before.live === next.live : sameSender(before, next)));
-
-  return runs.map((run) => (run.rows[0]!.live ? { ...run, live: true, inner: joinedRuns(run.rows, run.key, sameSender) } : run));
-}
-
-function joinedRuns(rows: readonly FeedItem[], opening: string, joins: (before: FeedItem, next: FeedItem) => boolean): SenderRun[] {
   const runs: SenderRun[] = [];
   let previous: FeedItem | null = null;
 
   for (const row of rows) {
     const current = runs.at(-1);
 
-    if (current !== undefined && previous !== null && joins(previous, row)) {
+    if (current !== undefined && previous !== null && sameSender(previous, row)) {
       current.rows.push(row);
     } else {
       runs.push({

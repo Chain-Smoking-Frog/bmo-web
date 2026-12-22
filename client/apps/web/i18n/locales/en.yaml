@@ -673,8 +673,6 @@ room:
     live_stop: "Turn off live talk"
     live_speaker: "Speaker mode"
     live_reopen: "Open again"
-    live_replay: "Play all"
-    live_replay_pause: "Pause"
     info: Room info
     room_open: Create
     new_chat_add: Add chat service room
@@ -730,9 +728,6 @@ room:
     live_sentence: "First sentence {seconds}s"
     live_voice: "Voice {seconds}s"
     live_play: "Playback {seconds}s"
-    live_record: "Live talk record"
-    live_record_count: "Lines: {n}"
-    live_replay_place: "Playback position"
     live_total: "Total {seconds}s"
     presence_away: Away
     presence_last_seen: "Last seen {ago} ago"

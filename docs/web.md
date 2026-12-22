@@ -4991,11 +4991,7 @@ Four bounds keep it from growing forever.
   while it listens and the answer while it speaks, following the microphone while it thinks, breathing low when it is quiet, and still where less movement is asked
   for, and under it the person's last words and the agent's, each under their name. The conversation keeps its room
   under the stage.
-- **A talk's lines in the room** stand folded as one 실시간 대화 기록, which opens at a press or on the way to one of
-  its lines.
-- **The record's head** plays it from its first line on (`app/domain/live-record-player.ts`): a line that kept its
-  recording plays it, any other is said again by `live-speech`, and one that cannot be is passed over. The line heard
-  is marked and followed, a slider of one step a line moves to any of them, and a live talk turning on ends it.
+- **A talk's lines in the room** stand as any message.
 - **A briefing that comes by itself** while a talk is on plays without a sound, and leaving the room ends the talk.
 
 ### Room screen

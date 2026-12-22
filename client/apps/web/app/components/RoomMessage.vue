@@ -46,11 +46,9 @@
         props.selecting ? 'cursor-pointer' : '',
         letters,
         props.quoting ? 'bg-primary/5' : '',
-        (props.flashed || props.playing) && !props.selected ? 'bg-primary/10 ring-1 ring-primary/40' : ''
+        props.flashed && !props.selected ? 'bg-primary/10 ring-1 ring-primary/40' : ''
       ]"
       :data-quoting="props.quoting ? '' : undefined"
-      :data-playing="props.playing ? '' : undefined"
-      :aria-current="props.playing ? 'true' : undefined"
       :data-message="props.item.key"
       :data-message-id="props.item.messageId ?? undefined"
       :data-row="props.item.key"
@@ -521,8 +519,6 @@ interface Props {
   selected: boolean;
   // Whether this row is the one a quote just brought into view, marked for a moment.
   flashed: boolean;
-  // The line a live record's replay stands at.
-  playing?: boolean;
   // Whether the reader asked to quote a part of this message: its words take a finger's hold as the browser's own
   // selection, so a part can be chosen without entering choosing first.
   quoting?: boolean;
@@ -544,7 +540,7 @@ interface Props {
   writable?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { arriving: false, playing: false, quoting: false, administrator: false, governs: false, writable: false });
+const props = withDefaults(defineProps<Props>(), { arriving: false, quoting: false, administrator: false, governs: false, writable: false });
 const ownPhoto = useOwnPhoto();
 
 // The archived message the row stands for, which a picture, a file, a sound, a link and the words' expressions are
