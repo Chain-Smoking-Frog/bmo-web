@@ -317,6 +317,10 @@
                 :administrator="manages"
                 :governs="governs"
                 :writable="writable"
+                :chip="voiceRow === item.key ? voiceState : null"
+                :talking="liveOn"
+                :speaks="sessionActs?.live === true"
+                @voice="toggleVoice"
                 @select="startAt"
                 @pick="pick"
                 @reply="startReply"
@@ -507,6 +511,7 @@ import { mentionCandidates, mentionedWords } from "~/domain/mentions";
 import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { useLiveTalk } from "~/domain/live-talk-room";
+import { useVoiceChipPlayer } from "~/domain/voice-chip-player";
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { controlLine, useControlStatus } from "~/domain/control";
 import { actNotCarried, carryReason } from "#shared/not-carried";
@@ -663,6 +668,17 @@ const quoteOrigins = useQuoteOrigins(chatId, roomFeed.messages);
 const { state: liveState, opening: liveOpening, times: liveTimes, captions: liveCaptions, taps: liveTaps, speaker: liveSpeaker, toggleSpeaker: toggleLiveSpeaker, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t);
 
 watch(roomFeed.messages, liveHeard);
+
+const liveOn = computed<boolean>(() => liveOpening.value || liveState.value !== "off");
+const { current: voiceRow, state: voiceState, toggle: toggleVoice, stop: stopVoice } = useVoiceChipPlayer(chatId, () => {
+  const said = t("room.error.live_voice_failed");
+
+  void island.fail(new Error(said), said);
+});
+
+watch(liveOn, (on) => {
+  if (on) stopVoice();
+});
 
 const { data: listedRooms, status: roomsStatus } = useHeldRoomList();
 // The counts as the sidebar shows them, so the room opens at the first message unread by the newest count.

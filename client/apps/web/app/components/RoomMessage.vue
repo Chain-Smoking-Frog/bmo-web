@@ -237,6 +237,26 @@
                       <!-- A sticker sent alone stands as the picture alone in its fixed box, its time beside its foot. -->
                       <MessageSticker v-if="bare && stuck" :src="stickerPicture" :attachment="stickerFile" :emoji="stickerEmoji" :chat-id="props.chatId" :message-id="archivedId" :alt="$t('room.label.sticker_preview')" />
 
+                      <!-- A message said aloud stands its chip over its words, and under the chip the words heard in a voice
+                           note, or the one line that it could not be heard (docs/web.md, the room screen's sound messages). -->
+                      <div v-if="said" class="flex min-w-0 basis-full flex-col gap-1" data-voice>
+                        <UButton
+                          v-if="chipped"
+                          class="self-start tabular-nums"
+                          color="neutral"
+                          variant="soft"
+                          :icon="chipIcon"
+                          :ui="{ leadingIcon: props.chip === 'starting' ? 'animate-spin' : '' }"
+                          :label="voiceSeconds === null ? $t('common.action.play') : playClock(voiceSeconds)"
+                          :aria-label="props.chip === null ? $t('room.action.voice_play') : $t('room.action.voice_stop')"
+                          :disabled="props.talking"
+                          data-voice-play
+                          @click.stop="emit('voice', props.item)"
+                        />
+                        <p v-if="transcript !== null" data-transcript class="min-w-0 break-words whitespace-pre-wrap">{{ transcript }}</p>
+                        <p v-else-if="voiceFailed" data-voice-failed class="text-sm text-dimmed">{{ $t("room.label.voice_failed") }}</p>
+                      </div>
+
                       <!-- A message that shares a place stands as its card in place of the words the archive wrote for it. -->
                       <MessagePlace v-if="props.item.place !== undefined" :place="props.item.place" />
 
@@ -343,27 +363,15 @@
                         <TelegramAsset v-if="attachment.kind === 'sticker'" :attachment="attachment" :chat-id="props.chatId" :message-id="archivedId" :fallback="$t('room.label.sticker_preview')" />
                         <!-- A sound the browser can play stands as the player, which carries its size and download
                              itself; a video's still stands over the inner room, and its file line here. -->
-                        <!-- A sound stands as its player, the recording's length beside it and, on a voice note, the words
-                             heard in it under them — or the one line that it could not be heard (docs/web.md, the room
-                             screen's sound messages). -->
-                        <div
-                          v-else-if="heard(attachment)"
-                          data-sound
-                          class="flex w-80 max-w-full min-w-full flex-col gap-1"
-                        >
-                          <div class="flex min-w-0 items-center gap-2">
-                            <AudioPlayer
-                              class="min-w-0 flex-1"
-                              :src="`${mediaUrl(attachment.kind, props.chatId, archivedId)}?item=${attachment.id}`"
-                              :download="`${mediaUrl(attachment.kind, props.chatId, archivedId)}?item=${attachment.id}&as=download`"
-                              :name="attachment.name"
-                              :size="attachment.bytes === null ? null : fileSizeText(attachment.bytes)"
-                              :trail-room="playerLast && index === filed.length - 1 ? metaWidth : null"
-                            />
-                            <span v-if="voiceSeconds !== null" data-voice-seconds class="shrink-0 text-xs tabular-nums text-dimmed">{{ playClock(voiceSeconds) }}</span>
-                          </div>
-                          <p v-if="transcript !== null" data-transcript class="min-w-0 text-sm break-words whitespace-pre-wrap text-toned">{{ transcript }}</p>
-                          <p v-else-if="voiceFailed" data-voice-failed class="text-sm text-dimmed">{{ $t("room.label.voice_failed") }}</p>
+                        <div v-else-if="heard(attachment)" data-sound class="flex w-80 max-w-full min-w-full items-center gap-2">
+                          <AudioPlayer
+                            class="min-w-0 flex-1"
+                            :src="`${mediaUrl(attachment.kind, props.chatId, archivedId)}?item=${attachment.id}`"
+                            :download="`${mediaUrl(attachment.kind, props.chatId, archivedId)}?item=${attachment.id}&as=download`"
+                            :name="attachment.name"
+                            :size="attachment.bytes === null ? null : fileSizeText(attachment.bytes)"
+                            :trail-room="playerLast && index === filed.length - 1 ? metaWidth : null"
+                          />
                         </div>
                         <!-- A file stands as a line of its own on the bubble's ground, as the messenger
                              stands one, with no frame of its own: its mark, its name over its size, and the way
@@ -501,7 +509,8 @@ import { quoteGroups, senderIdentity } from "~/domain/room";
 import { messageMenu, reactionStrip } from "~/domain/messagemenu";
 import { mineReaction } from "~/domain/message-acts";
 import { mediaUrl } from "~/domain/player";
-import { asideSlide, bubbleLook, choosingMotion, nameColour, sendMark, sideLayout, wordsWrap } from "~/domain/room";
+import type { ChipState } from "~/domain/voice-chip-player";
+import { asideSlide, bubbleLook, choosingMotion, nameColour, playable, sendMark, sideLayout, wordsWrap } from "~/domain/room";
 import { secretRequestsOf, useConsoleBases, useSecretRequest } from "~/domain/secret-form";
 import { releaseFocusOutside } from "~/domain/tapfocus";
 import { playClock } from "bmo-ui/app/domain/player";
@@ -538,9 +547,15 @@ interface Props {
   governs?: boolean;
   // Whether the reader may write to the room: the answer and the acts on a message follow it.
   writable?: boolean;
+  // Where this row's voice stands as its chip plays it; null where it does not sound.
+  chip?: ChipState | null;
+  // Whether a live talk is on or opening, whose microphone would hear a line played.
+  talking?: boolean;
+  // Whether the room has a live talk, whose voice says again an agent's line that kept no recording.
+  speaks?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { arriving: false, quoting: false, administrator: false, governs: false, writable: false });
+const props = withDefaults(defineProps<Props>(), { arriving: false, quoting: false, administrator: false, governs: false, writable: false, chip: null, talking: false, speaks: false });
 const ownPhoto = useOwnPhoto();
 
 // The archived message the row stands for, which a picture, a file, a sound, a link and the words' expressions are
@@ -606,6 +621,23 @@ const empty = computed<boolean>(
 const placed = computed<boolean>(() => props.item.place !== undefined);
 const worded = computed<boolean>(() => !placed.value && (props.item.shownText !== "" || empty.value));
 
+// What the record heard in a voice note: the words, how long the recording ran in seconds, and whether it could be
+// heard at all (the receiver's `docs/messages.md`). All nothing on a sound that is not a voice note.
+const transcript = computed<string | null>(() => ((props.item.transcript ?? "").trim() === "" ? null : props.item.transcript!));
+const voiceSeconds = computed<number | null>(() => props.item.voiceSeconds ?? null);
+const voiceFailed = computed<boolean>(() => props.item.voiceState === "failed");
+
+// Whether the row has a voice to play: its recording, or an agent's live line the talk's voice can say again.
+const chipped = computed<boolean>(
+  () => props.item.voiceNote !== undefined || (props.speaks && props.item.live === true && props.item.look.role === "assistant" && !props.item.deleted && props.item.messageId !== null)
+);
+const said = computed<boolean>(() => chipped.value || transcript.value !== null || voiceFailed.value);
+const chipIcon = computed<string>(() => {
+  if (props.chip === null) return "i-material-symbols-play-arrow";
+
+  return props.chip === "starting" ? "i-material-symbols-progress-activity" : "i-material-symbols-stop";
+});
+
 // Whether the bubble holds only its words, with no link card, secret request, file, inline button or
 // reaction that would set its width rather than the words.
 const wordsOnly = computed<boolean>(
@@ -615,7 +647,8 @@ const wordsOnly = computed<boolean>(
     secretRequests.value.length === 0 &&
     filed.value.length === 0 &&
     buttonLinks.value.length === 0 &&
-    reactions.value.length === 0
+    reactions.value.length === 0 &&
+    !said.value
 );
 // How wide the meta line stands at the bubble's trailing foot, which the words keep clear at the right
 // of their last line and the sound player keeps clear at its trailing end.
@@ -638,8 +671,10 @@ const boxLast = computed<boolean>(
     !bare.value &&
     reactions.value.length === 0 &&
     (buttonLinks.value.length > 0 ||
-      (filed.value.length > 0 ? !playerLast.value : placed.value || carded.value || secretRequests.value.length > 0))
+      (filed.value.length > 0 ? !playerLast.value : placed.value || carded.value || secretRequests.value.length > 0 || chipLast.value))
 );
+// Whether the chip closes the bubble with no words under it.
+const chipLast = computed<boolean>(() => chipped.value && !worded.value && transcript.value === null && !voiceFailed.value);
 
 // The times a row shows, read once per message rather than on every redraw: choosing redraws every
 // row as it opens and closes, and reading a time in the owner's zone is among the costliest parts of a row's drawing.
@@ -699,7 +734,11 @@ const moving = computed<MessageAttachment[]>(() => attachments.value.filter((att
 // standing as pictures.
 const filed = computed<MessageAttachment[]>(() =>
   attachments.value.filter(
-    (attachment) => attachment !== stickerFile.value && !(stickerEmoji.value !== null && attachment.kind === "sticker") && !moving.value.includes(attachment)
+    (attachment) =>
+      attachment !== stickerFile.value &&
+      !(stickerEmoji.value !== null && attachment.kind === "sticker") &&
+      !moving.value.includes(attachment) &&
+      attachment.id !== props.item.voiceNote?.id
   )
 );
 
@@ -761,6 +800,7 @@ const overPicture = computed<boolean>(
   () =>
     pictured.value &&
     !worded.value &&
+    !said.value &&
     filed.value.length === 0 &&
     links.value.length === 0 &&
     buttonLinks.value.length === 0 &&
@@ -780,7 +820,7 @@ const bodyLook = computed<string>(() => {
   // A body that stands a player, a link card, inline buttons or a place's card stacks its parts, so the bubble is as
   // wide as the widest of them — the words or a card's least width — rather than all of them laid end to end, as a
   // wrapping row is measured (docs/web.md, the link previews rule).
-  const flow = placed.value || buttonLinks.value.length > 0 || voiced.value || carded.value ? "relative flex flex-col gap-y-(--chat-meta-gap)" : "relative flex flex-wrap items-end gap-x-2 gap-y-(--chat-meta-gap)";
+  const flow = placed.value || buttonLinks.value.length > 0 || voiced.value || said.value || carded.value ? "relative flex flex-col gap-y-(--chat-meta-gap)" : "relative flex flex-wrap items-end gap-x-2 gap-y-(--chat-meta-gap)";
 
   if (bare.value) {
     return "relative flex flex-wrap items-end gap-x-1 gap-y-(--chat-meta-gap)";
@@ -868,28 +908,18 @@ const heldItems = computed<DropdownMenuItem[][]>(() => [
   [{ label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", onSelect: () => emit("discard", props.item.key) }]
 ]);
 
-// Whether a kept file stands as its player: a video or a sound, received, of a type the browser
-// plays. Anything else is its file line alone.
-function playable(attachment: MessageAttachment): boolean {
-  return (attachment.kind === "video" || attachment.kind === "audio") && attachment.available && attachment.type?.startsWith(`${attachment.kind}/`) === true;
-}
-
 // Whether a kept file stands as the sound player, which is its file line as well.
 function heard(attachment: MessageAttachment): boolean {
   return attachment.kind === "audio" && playable(attachment);
 }
-
-// What the record heard in a voice note: the words, how long the recording ran in seconds, and whether it could be
-// heard at all (the receiver's `docs/messages.md`). All nothing on a sound that is not a voice note.
-const transcript = computed<string | null>(() => ((props.item.transcript ?? "").trim() === "" ? null : props.item.transcript!));
-const voiceSeconds = computed<number | null>(() => props.item.voiceSeconds ?? null);
-const voiceFailed = computed<boolean>(() => props.item.voiceState === "failed");
 
 const emit = defineEmits<{
   // What the menu on this message offers, and what a plain tap does while choosing.
   select: [key: string];
   pick: [key: string, range: boolean];
   reply: [key: string];
+  // The row's chip was pressed, to play its voice or to stop it.
+  voice: [item: FeedItem];
   // The reader asked to quote a part of this message: its words are opened to selection.
   quote: [key: string];
   // The reader pressed the message they had asked to quote with no words chosen in it: the asking is over and the

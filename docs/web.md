@@ -4991,7 +4991,7 @@ Four bounds keep it from growing forever.
   while it listens and the answer while it speaks, following the microphone while it thinks, breathing low when it is quiet, and still where less movement is asked
   for, and under it the person's last words and the agent's, each under their name. The conversation keeps its room
   under the stage.
-- **A talk's lines in the room** stand as any message.
+- **A talk's lines in the room** stand as any message, a spoken one with its play chip (「소리 듣기」).
 - **A briefing that comes by itself** while a talk is on plays without a sound, and leaving the room ends the talk.
 
 ### Room screen
@@ -7041,8 +7041,12 @@ Four bounds keep it from growing forever.
 
 #### 소리 듣기
 
-- **A kept sound stands as its player.** the chat agent's voice briefings sent to a room that speak no line of it, a voice message someone sent in a
-  room, an audio file somebody sent, and a file line whose name is a sound — MP3, WAV, OGG, OGA, OPUS, M4A, AAC,
+- **A message said aloud stands a play chip in place of the player** (`app/domain/voice-chip-player.ts`): a voice
+  note, a live talk's line, a line marked as voice. A press plays it from its start, a second press stops it, and
+  another line's press takes over; it has no slider. An agent's live line that kept no recording stands the chip too
+  where the room has a live talk, and is said again by `live-speech`. The chip is off while a live talk is on, and a
+  talk turning on stops what plays.
+- **Any other kept sound stands as its player.** the chat agent's voice briefings sent to a room that speak no line of it, an audio file somebody sent, and a file line whose name is a sound — MP3, WAV, OGG, OGA, OPUS, M4A, AAC,
   FLAC — whatever kind of row holds it, so a recording the chat agent sent as a file plays too. It stands in place of its file
   line as the console's own audio player, and nothing of the browser's own player shows.
 - **A bubble holding a player is as wide as the player or its words, whichever is wider.** The player asks for
@@ -7050,9 +7054,9 @@ Four bounds keep it from growing forever.
   stands past its waveform; words wider than it widen the bubble and the player with it.
 - **A voice note stands what was heard in it.** The record keeps the recording's length, the words heard in it and
   whether it could be heard at all (the receiver's `docs/messages.md`), and the bubble stands all three: the length
-  beside the player, then the words under it as its own paragraph, in the room's reading and wrapping as words do. A
-  recording that could not be heard stands one muted line, 듣지 못함, where the words would have stood, and the player
-  plays it all the same. A sound that is no voice note — an audio file, a briefing sent as a file — keeps its player
+  on the chip, then the words under it as its own paragraph, in the room's reading and wrapping as words do. A
+  recording that could not be heard stands one muted line, 듣지 못함, where the words would have stood, and the chip
+  plays it all the same. A sound that is not said aloud — an audio file, a briefing sent as a file — keeps its player
   alone. The words are the bubble's own to find: 검색 matches them as it matches the message's text. The
   meta line stands at the bubble's trailing foot on the blank kept beside the last line of the heard words or the
   unheard line, so it never covers them, and their lines shorten around it only where the room caps the bubble

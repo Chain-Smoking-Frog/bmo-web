@@ -711,6 +711,8 @@ room:
     show_in_message: 메시지에서 보기
     sticker: 스티커
     stop_recording: 녹음 끝내기
+    voice_play: "음성 메시지 재생"
+    voice_stop: "음성 메시지 정지"
     spoiler_show: 스포일러 표시
     quote_expand: 인용 확장
     quote_collapse: 인용 축소

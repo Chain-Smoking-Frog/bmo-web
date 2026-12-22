@@ -704,6 +704,8 @@ room:
     show_in_message: Show in message
     sticker: Stickers
     stop_recording: Stop recording
+    voice_play: "Play voice message"
+    voice_stop: "Stop voice message"
     spoiler_show: Show spoiler
     quote_expand: Expand quote
     quote_collapse: Collapse quote

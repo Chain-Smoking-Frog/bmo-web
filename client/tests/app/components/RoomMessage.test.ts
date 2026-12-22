@@ -128,23 +128,9 @@ describe("the padding a row keeps", () => {
   });
 });
 
-// A bubble holding a sound player is as wide as the player or its words, and the player takes its
-// whole width, so no blank stands past the waveform; the overlay meta line stands over the bubble's
-// trailing foot, and the player keeps clear room for it at its own trailing end (docs/web.md, the
-// room screen's sound section and the meta line).
+// A bubble's overlay meta line stands over its trailing foot, and a player that closes the bubble keeps clear room for
+// it at its own trailing end (docs/web.md, the room screen's sound section and the meta line).
 describe("a voice bubble", () => {
-  const player = tagOf('v-else-if="heard(attachment)"');
-
-  test("stands its parts in one column, so it asks for its widest part rather than all of them side by side", () => {
-    expect(source).toContain('voiced.value || carded.value ? "relative flex flex-col gap-y-(--chat-meta-gap)"');
-  });
-
-  test("hands the player the bubble's whole width, asking for 320 px", () => {
-    // The sound's column asks for 320 px, and the player takes it whole beside the recording's length.
-    expect(player).toContain('class="flex w-80 max-w-full min-w-full flex-col gap-1"');
-    expect(source).toContain('class="min-w-0 flex-1"');
-  });
-
   test("keeps the meta line clear at the last player's trailing end, and reserves a blank beside the last line for it", () => {
     expect(source).toContain(':trail-room="playerLast && index === filed.length - 1 ? metaWidth : null"');
     expect(source).toContain("[data-meta-reserve]::before");
@@ -256,7 +242,7 @@ describe("a message's inline URL buttons", () => {
     expect(declaration("empty")).toContain("buttonLinks.value.length === 0");
     expect(declaration("wordsOnly")).toContain("buttonLinks.value.length === 0");
     expect(declaration("overPicture")).toContain("buttonLinks.value.length === 0");
-    expect(source).toContain("placed.value || buttonLinks.value.length > 0 || voiced.value || carded.value ? \"relative flex flex-col gap-y-(--chat-meta-gap)\"");
+    expect(source).toContain("placed.value || buttonLinks.value.length > 0 || voiced.value");
   });
 });
 

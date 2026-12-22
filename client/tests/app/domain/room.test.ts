@@ -1380,6 +1380,32 @@ describe("the room's bars", () => {
   });
 });
 
+// A message said aloud keeps its recording apart for the bubble's chip.
+describe("a voice message", () => {
+  const rows = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+  const sound = (over: Partial<NonNullable<ArchivedMessage["attachments"]>[number]> = {}) => ({
+    attachments: [{ id: 1, kind: "audio" as const, name: "", bytes: null, type: "audio/ogg", available: true, ...over }]
+  });
+  const agent = (id: number, text: string) => ({ ...archived(id, text, "agent-a"), ...sound() });
+
+  test("is one said by a person or one an agent's line marks as voice", () => {
+    const said = rows([{ ...archived(1, ""), ...sound(), voiceSeconds: 3 }, agent(2, "[Voice] an answer"), { ...archived(3, "a live line"), ...sound(), live: true }]);
+
+    expect(said.map((row) => row.voiceNote?.id)).toEqual([1, 1, 1]);
+    expect(said[1]!.shownText).toBe("an answer");
+  });
+
+  test("is no sound sent as a file, none the browser cannot play and no deleted one", () => {
+    const none = rows([
+      agent(1, "[File song.mp3]"),
+      { ...archived(2, "[Voice] unplayable"), ...sound({ type: "application/octet-stream" }) },
+      { ...agent(3, "[Voice] gone"), deletedAt: 1_788_000_100 }
+    ]);
+
+    expect(none.map((row) => row.voiceNote)).toEqual([undefined, undefined, undefined]);
+  });
+});
+
 // One sender's messages one after another stand as one block beside one photo.
 describe("a sender's run", () => {
   const rows = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);

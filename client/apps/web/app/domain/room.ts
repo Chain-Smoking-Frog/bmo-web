@@ -306,6 +306,12 @@ export interface AlbumPicture {
 // Where a message's picture at a place is fetched from; the first stands at 0.
 export type ImageUrlFor = (chatId: number, messageId: ExactMessageId, place?: number) => string;
 
+// Whether a kept file stands as its player: a video or a sound, received, of a type the browser plays. Anything else
+// is its file line alone.
+export function playable(attachment: MessageAttachment): boolean {
+  return (attachment.kind === "video" || attachment.kind === "audio") && attachment.available && attachment.type?.startsWith(`${attachment.kind}/`) === true;
+}
+
 // One line of the conversation.
 export interface FeedItem {
   key: string;
@@ -346,6 +352,9 @@ export interface FeedItem {
   // not rows of their own. Absent otherwise.
   album?: AlbumPicture[];
   attachments?: ArchivedMessage["attachments"];
+  // The recording of a message said aloud that the browser plays, which stands as the bubble's chip; absent on every
+  // other message.
+  voiceNote?: MessageAttachment;
   expressions?: ArchivedMessage["expressions"];
   // The formatting the message's words were sent with, on the same base as the expressions, moved as the
   // bubble's words are.
@@ -1781,6 +1790,9 @@ function feedItemOf(
   const deleted = message.deletedAt != null;
   const attachments = deleted ? [] : (message.attachments ?? []);
   const pictured = !deleted && message.imagePath !== null;
+  // A message said aloud, by whatever made it; a sound sent as music or as a file is none.
+  const aloud = message.voiceSeconds != null || message.voiceState != null || message.live === true || mediaMark(message.text)?.kind === "voice";
+  const voiceNote = aloud ? attachments.find((attachment) => attachment.kind === "audio" && playable(attachment)) : undefined;
   // A picture the message was sent as a sticker stands as a sticker, never as a photo.
   const sticker = pictured && message.sticker === true;
   // A sticker nothing of which is kept to draw stands as its emoji, in the sticker's box.
@@ -1825,6 +1837,7 @@ function feedItemOf(
     ...(!pictured || message.imageShape === undefined ? {} : { imageShape: message.imageShape }),
     ...(several ? { album: picturesOf(message, imageUrlFor) } : {}),
     attachments: deleted ? [] : message.attachments,
+    ...(voiceNote === undefined ? {} : { voiceNote }),
     expressions: shown.expressions,
     ...(shown.formats.length === 0 ? {} : { formats: shown.formats }),
     ...(buttons.length === 0 ? {} : { buttons }),
