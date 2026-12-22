@@ -85,6 +85,16 @@ describe("a dialog's tabs", () => {
     expect(tabs.tab.value).toBe("first");
   });
 
+  test("open the tab holding a control the browser finds invalid", async () => {
+    const tabs = opened();
+    const address = tabs.root.querySelector<HTMLInputElement>("[data-field=address]")!;
+
+    address.required = true;
+    address.dispatchEvent(new Event("invalid", { bubbles: true }));
+    await settled();
+    expect(tabs.tab.value).toBe("second");
+  });
+
   test("stand no row for a single tab", () => {
     expect(opened({ tabs: [TABS[0]!] }).root.querySelector("nav")).toBeNull();
   });

@@ -5,7 +5,7 @@
 <template>
   <SettingsDialog v-model:open="open" wide :title="title" :dirty="changes">
     <form id="research-preset-form" class="flex min-w-0 flex-col gap-4" novalidate @submit.prevent="void save()">
-      <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
+      <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template #basic>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
             <div class="grid gap-4 sm:grid-cols-2">
@@ -201,6 +201,7 @@ const tabs = computed(() => [
   { value: "basic", label: t("common.label.tab_basic"), fields: ["name"] },
   { value: "structure", label: t("common.label.tab_structure"), fields: ["key"] }
 ]);
+const refused = computed(() => [...(nameError.value === undefined ? [] : ["name"]), ...(keyError.value === undefined ? [] : ["key"])]);
 
 watch(open, (opened) => {
   if (!opened) return;

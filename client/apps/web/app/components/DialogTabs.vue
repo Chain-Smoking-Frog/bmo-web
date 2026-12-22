@@ -4,7 +4,8 @@
        hidden one still takes its room up to what the dialog can show, so the foot stays where it is from tab to tab
        and no tab scrolls far past its own end. A dialog that is only
        read draws a panel once its tab is first opened and gives each its own height. A refused save opens the tab
-       holding what was refused and marks it. The row is left out where there is one tab. -->
+       holding what was refused and marks it, and one the browser finds invalid opens the tab holding the first such
+       control. The row is left out where there is one tab. -->
   <div v-if="props.tabs.length > 1" ref="row" :class="['sticky -top-4 z-10 -mx-4 h-10 shrink-0 bg-default px-2 first:-mt-4', TAB_ROW_LINE]">
     <UTabs v-bind="$attrs" v-model="tab" :items="[...props.tabs]" :content="false" color="neutral" variant="link" size="sm" :ui="TAB_ROW_UI">
       <template #trailing="{ item }">
@@ -16,7 +17,7 @@
     </UTabs>
   </div>
 
-  <div ref="panels" class="grid min-w-0 shrink-0 scroll-mt-10 grid-cols-[minmax(0,1fr)]">
+  <div ref="panels" class="grid min-w-0 shrink-0 scroll-mt-10 grid-cols-[minmax(0,1fr)]" @invalid.capture="openInvalid">
     <template v-for="one in props.tabs" :key="one.value">
       <div
         v-if="!props.reading || opened.has(one.value)"
@@ -66,6 +67,15 @@ watch(shown, () => {
 
 function refusedIn(item: unknown): boolean {
   return (item as DialogTab).fields?.some((name) => props.refused.includes(name)) === true;
+}
+
+// The browser says nothing about a control it cannot focus, so the tab of the one it would focus is opened first.
+function openInvalid(event: Event): void {
+  const control = event.target as HTMLInputElement;
+  const first = control.form?.querySelector(":invalid:not(fieldset)") ?? control;
+  const holding = first.closest<HTMLElement>("[data-dialog-panel]")?.dataset.dialogPanel;
+
+  if (holding !== undefined) tab.value = holding;
 }
 
 // A name refused anew opens its tab; one that stays refused leaves the reader where they are.

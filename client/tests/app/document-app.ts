@@ -23,10 +23,11 @@ export const { createApp } = createRenderer<Node, Element>({
   nextSibling: (node) => node.nextSibling,
   patchProp: (element, key, previous, next) => {
     if (key.startsWith("on")) {
-      const event = key.slice(2).toLowerCase();
+      const capture = key.endsWith("Capture");
+      const event = key.slice(2, capture ? -"Capture".length : undefined).toLowerCase();
 
-      if (previous) element.removeEventListener(event, previous as EventListener);
-      if (next) element.addEventListener(event, next as EventListener);
+      if (previous) element.removeEventListener(event, previous as EventListener, capture);
+      if (next) element.addEventListener(event, next as EventListener, capture);
     } else if (key === "value") {
       Reflect.set(element, key, next);
     } else if (next === null || next === undefined || next === false) {
