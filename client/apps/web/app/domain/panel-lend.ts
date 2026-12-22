@@ -1,8 +1,7 @@
 import { computed, markRaw, provide, shallowReactive } from "vue";
 
-import { loadBundle } from "./bundle-loader";
-
 import type { ConsolePanel, ConsoleScreen } from "#shared/console-bundles";
+import type { ConsoleBundleModule } from "bmo-ui/shared/console-manifest";
 import type { Component, ComputedRef, Ref } from "vue";
 
 /** The key a screen reads the panels of the reader's bundles by (docs/web.md, 「Panels」). */
@@ -20,13 +19,18 @@ export interface ConsolePanelOffer {
   at: (place: string) => ComputedRef<DrawnPanel[]>;
 }
 
+type BundleLoad = (screen: ConsoleScreen) => Promise<ConsoleBundleModule>;
+
+// Reached once a screen asks for a place, so offering the panels loads nothing.
+const loadedBundle: BundleLoad = async (screen) => (await import("./bundle-loader")).loadBundle(screen);
+
 /** Offers the panels of the reader's bundles to every screen under the layout. */
 export function provideConsolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>): void {
   provide(CONSOLE_PANELS, consolePanels(screens));
 }
 
 /** The panels of the screens at a place, each listed once its bundle has loaded and left out where it does not. */
-export function consolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>, load = loadBundle): ConsolePanelOffer {
+export function consolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>, load: BundleLoad = loadedBundle): ConsolePanelOffer {
   const loaded = shallowReactive(new Map<string, Component>());
   const asked = new Set<string>();
 
