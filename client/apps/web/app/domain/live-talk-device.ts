@@ -8,6 +8,7 @@ import { MICROPHONE_SETTINGS } from "#shared/live-talk";
 
 import type { Silence } from "./live-microphone";
 import type { EarHandlers, TalkPlayer, TalkRoad, TurnEars } from "./live-talk";
+import type { TurnWaits } from "./live-turn-end";
 import type { LiveMicrophone, LiveTalkLine, LiveTurnEnd } from "#shared/live-talk";
 import type { ExactMessageId } from "#shared/types";
 
@@ -64,7 +65,7 @@ function analyserOf(context: AudioContext): AnalyserNode {
   return analyser;
 }
 
-export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge, report: (said: LiveMicrophone) => void): Promise<{ ears: TurnEars; player: TalkPlayer; taps: TalkTaps; microphone: string }> {
+export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge, report: (said: LiveMicrophone) => void, waits?: TurnWaits): Promise<{ ears: TurnEars; player: TalkPlayer; taps: TalkTaps; microphone: string }> {
   const turn = turns.take();
   const contexts: AudioContext[] = [];
   const watching = new AbortController();
@@ -143,6 +144,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
     const given = stream;
     const wav = (sound: Float32Array): Blob => new Blob([utils.encodeWAV(sound, 1, 16_000, 1, 16)], { type: "audio/wav" });
     const ends = new TurnEnds({
+      waits,
       judge: (sound, signal) => judge(wav(sound), signal),
       send: (sound, spoken) => handlers.ended(wav(sound), spoken),
       now: () => performance.now(),

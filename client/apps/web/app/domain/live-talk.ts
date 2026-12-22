@@ -1,4 +1,5 @@
 import type { LiveTalkLine } from "#shared/live-talk";
+import type { Translate } from "#shared/wording";
 import type { ExactMessageId } from "#shared/types";
 
 // A live talk in the browser (docs/web.md, 「Live talk」): what is heard, said and cut, with the ends of a turn, the
@@ -8,14 +9,36 @@ export type LiveState = "off" | "listening" | "thinking" | "speaking";
 
 /** How long a pause stands before the judge is asked whether what was said is whole. */
 export const LIVE_ASK_MS = 300;
-/** How long a pause stands before what was said is taken as whole where no judgement came. */
+/** The least a pause stands before what was said is taken as whole where no judgement came. */
 export const LIVE_SILENCE_MS = 600;
-/** The longest a pause stands where the judge finds what was said unfinished. */
+/** How long a pause stands, by default, where the judge finds what was said unfinished. */
 export const LIVE_PATIENCE_MS = 2_000;
 // The judge hears the last eight seconds, at the detector's 16 kHz.
 export const LIVE_JUDGE_SAMPLES = 8 * 16_000;
 // A voice over the agent's sound shorter than this is let pass.
 const LIVE_PASSING_MS = 500;
+
+// The voice engine's codes for a chosen speech service, each with the pack's key saying why and what to do.
+const SERVICE_REASONS: Readonly<Record<string, string>> = {
+  "service-gone": "room.error.live_service.gone",
+  "service-not-allowed": "room.error.live_service.not_allowed",
+  "service-key-refused": "room.error.live_service.key_refused",
+  "service-over-limit": "room.error.live_service.over_limit",
+  "service-refused": "room.error.live_service.refused",
+  "service-slow": "room.error.live_service.slow",
+  "service-unreachable": "room.error.live_service.unreachable",
+  "service-bad-answer": "room.error.live_service.bad_answer",
+  "access-unchecked": "room.error.live_service.unchecked"
+};
+
+/** What a failed talk says of a chosen service's reason, naming the side that failed; null for any other. */
+export function serviceFailureText(t: Translate, what: TalkFailure, reason: string | undefined): string | null {
+  const key = reason !== undefined && Object.hasOwn(SERVICE_REASONS, reason) ? SERVICE_REASONS[reason] : undefined;
+
+  if (key === undefined) return null;
+
+  return t(key, { side: t(what === "voice" ? "room.error.live_service.voice" : "room.error.live_service.hearing") });
+}
 
 // The receiver reads the lines of a talk from the moment it began by its own clock, which the browser's may run ahead of.
 export const SINCE_MARGIN_MS = 60_000;
@@ -90,7 +113,8 @@ export interface TalkDeps {
   changed: (state: LiveState) => void;
   timed: (times: LiveTimes) => void;
   caption: (captions: Captions) => void;
-  failed: (what: TalkFailure, error: unknown) => void;
+  // `reason` is the voice engine's code where a chosen speech service failed.
+  failed: (what: TalkFailure, error: unknown, reason?: string) => void;
 }
 
 /** What one turn took, from the end of speech to the first sound, part by part. */
@@ -521,7 +545,8 @@ export class LiveTalk {
 
           if (line.answerId !== null) this.answered.add(line.answerId);
 
-          if (!line.handed) this.deps.failed(line.code === "voice" ? "voice" : "answer", line.code);
+          // A chosen service's failure is said even where the turn was handed on.
+          if (!line.handed || line.reason !== undefined) this.deps.failed(line.code === "voice" ? "voice" : "answer", line.code, line.reason);
         }
       }
 
@@ -642,7 +667,7 @@ export class LiveTalk {
             settle();
           } else if (line.type === "failed") {
             settle();
-            this.deps.failed("voice", line.code);
+            this.deps.failed("voice", line.code, line.reason);
           }
         }
       }

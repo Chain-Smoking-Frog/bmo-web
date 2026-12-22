@@ -537,6 +537,18 @@ room:
     live_answer_failed: "답을 받지 못했습니다."
     live_voice_failed: "답을 소리로 읽지 못했습니다."
     live_unavailable: "이 방에서는 실시간 대화를 할 수 없습니다."
+    live_service:
+      hearing: "듣기"
+      voice: "목소리"
+      gone: "{side} 서비스가 삭제되었습니다. 감독관 설정의 실시간 대화에서 다시 고르세요."
+      not_allowed: "{side} 서비스를 사용할 수 없습니다. 감독관 설정의 실시간 대화에서 다른 서비스를 고르세요."
+      key_refused: "{side} 서비스가 키를 거절했습니다. 모델·공급의 듣기·목소리에서 키를 확인하세요."
+      over_limit: "{side} 서비스의 사용 한도를 넘었습니다. 공급사의 한도를 확인하거나 잠시 뒤에 다시 시도하세요."
+      refused: "{side} 서비스가 요청을 거절했습니다. 모델·공급의 듣기·목소리에서 모델과 주소를 확인하세요."
+      slow: "{side} 서비스의 응답이 너무 늦습니다. 잠시 뒤에 다시 시도하세요."
+      unreachable: "{side} 서비스에 연결하지 못했습니다. 모델·공급의 듣기·목소리에서 주소를 확인하세요."
+      bad_answer: "{side} 서비스가 글이나 소리를 보내지 않았습니다. 모델·공급의 듣기·목소리에서 모델과 주소를 확인하세요."
+      unchecked: "{side} 서비스를 사용할 수 있는지 확인하지 못했습니다. 잠시 뒤에 다시 시도하세요."
     leave_failed: 방에서 나가지 못했습니다.
     supervisor_answering_failed: 감독관을 켜거나 끄지 못했습니다.
     bad_typing: 입력 중 표시의 형식이 올바르지 않습니다.

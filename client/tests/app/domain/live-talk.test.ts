@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 
-import { LiveTalk, SINCE_MARGIN_MS } from "../../../apps/web/app/domain/live-talk";
+import { LiveTalk, serviceFailureText, SINCE_MARGIN_MS } from "../../../apps/web/app/domain/live-talk";
 import { linesOf, microphoneAsked, microphoneSettings, talkPlayer, talkRoad } from "../../../apps/web/app/domain/live-talk-device";
 
 import type { Captions, EarHandlers, LiveState, LiveTimes, TalkFailure, TalkRoad } from "../../../apps/web/app/domain/live-talk";
@@ -54,6 +54,7 @@ function talk() {
   const times: LiveTimes[] = [];
   const captions: Captions[] = [];
   const failures: TalkFailure[] = [];
+  const reasons: (string | undefined)[] = [];
   const thresholds: boolean[] = [];
   const cuts: [string, string][] = [];
   const turns: { since: number; over: boolean; signal: AbortSignal; feed: ReturnType<typeof channel> }[] = [];
@@ -123,7 +124,10 @@ function talk() {
     changed: (state) => states.push(state),
     timed: (next) => times.push(next),
     caption: (next) => captions.push(next),
-    failed: (what) => failures.push(what)
+    failed: (what, _error, reason) => {
+      failures.push(what);
+      reasons.push(reason);
+    }
   });
 
   return {
@@ -132,6 +136,7 @@ function talk() {
     times,
     captions,
     failures,
+    reasons,
     thresholds,
     cuts,
     turns,
@@ -229,6 +234,34 @@ describe("a live talk's turn", () => {
     await t.send(null);
     expect(t.failures).toEqual(["answer"]);
     expect(t.one.state).toBe("listening");
+  });
+});
+
+describe("a chosen speech service's failure", () => {
+  test("is passed on with its reason, a handed turn's too", async () => {
+    const t = talk();
+
+    await t.one.start();
+    t.spoke();
+    await settle();
+    await t.send({ type: "failed", code: "unheard", handed: false, answerId: null, reason: "service-slow" });
+    await t.send(null);
+    t.spoke();
+    await settle();
+    await t.send(heard("10"));
+    await t.send({ type: "failed", code: "voice", handed: true, answerId: null, reason: "service-key-refused" });
+    await t.send(null);
+
+    expect([t.failures, t.reasons]).toEqual([["answer", "voice"], ["service-slow", "service-key-refused"]]);
+  });
+
+  test("names the side that failed, and leaves any other code to the talk's own sentence", () => {
+    const said = (key: string, params?: Record<string, unknown>): string => (params === undefined ? key : `${key}:${String(params.side)}`);
+
+    expect(serviceFailureText(said, "answer", "service-key-refused")).toBe("room.error.live_service.key_refused:room.error.live_service.hearing");
+    expect(serviceFailureText(said, "voice", "service-gone")).toBe("room.error.live_service.gone:room.error.live_service.voice");
+    expect(serviceFailureText(said, "voice", "bad-request")).toBeNull();
+    expect(serviceFailureText(said, "answer", undefined)).toBeNull();
   });
 });
 

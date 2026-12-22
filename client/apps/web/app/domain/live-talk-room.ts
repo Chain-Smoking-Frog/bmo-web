@@ -3,17 +3,18 @@ import { useIsland } from "bmo-ui/app/domain/island";
 import { liveTalkingState } from "./briefing";
 import { speakerChoosable, useAudioChoice } from "./audio-devices";
 import { faultOf } from "./live-microphone";
-import { LiveTalk } from "./live-talk";
+import { LiveTalk, serviceFailureText } from "./live-talk";
 import { openTalkDevice, talkRoad } from "./live-talk-device";
 import { appUrl } from "./urls";
 
 import type { MicrophoneFault } from "./live-microphone";
 import type { Captions, LiveState, LiveTimes, SaidMessage, TalkFailure } from "./live-talk";
 import type { TalkTaps } from "./live-talk-device";
+import type { TurnWaits } from "./live-turn-end";
 import type { Translate } from "#shared/wording";
 
 // The live talk of one room's screen, closed as the screen goes (docs/web.md, 「Live talk」).
-export function useLiveTalk(chatId: number, t: Translate) {
+export function useLiveTalk(chatId: number, t: Translate, waits: () => TurnWaits | undefined) {
   const state = ref<LiveState>("off");
   const opening = ref(false);
   const times = ref<LiveTimes | null>(null);
@@ -43,7 +44,7 @@ export function useLiveTalk(chatId: number, t: Translate) {
   const road = talkRoad(chatId, () => microphone);
   const talk = new LiveTalk({
     async open(handlers) {
-      const opened = await openTalkDevice(handlers, appUrl("/live-talk/"), road.turnEnd, road.report);
+      const opened = await openTalkDevice(handlers, appUrl("/live-talk/"), road.turnEnd, road.report, waits());
 
       taps.value = opened.taps;
       microphone = opened.microphone;
@@ -63,11 +64,15 @@ export function useLiveTalk(chatId: number, t: Translate) {
     },
     timed: (next) => (times.value = next),
     caption: (next) => (captions.value = next),
-    failed: (what, error) => {
-      console.warn("live talk:", error);
+    failed: (what, error, reason) => {
+      console.warn("live talk:", error, reason ?? "");
 
       if (what === "open" || what === "mic") cannotListen(faultOf(error));
-      else void island.fail(new Error(said[what]()), said[what]());
+      else {
+        const sentence = serviceFailureText(t, what, reason) ?? said[what]();
+
+        void island.fail(new Error(sentence), sentence);
+      }
     }
   });
 

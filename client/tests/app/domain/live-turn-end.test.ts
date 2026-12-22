@@ -3,6 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { LIVE_JUDGE_SAMPLES } from "../../../apps/web/app/domain/live-talk";
 import { TurnEnds } from "../../../apps/web/app/domain/live-turn-end";
 
+import type { TurnWaits } from "../../../apps/web/app/domain/live-turn-end";
+
 import type { SpokenTurn } from "../../../apps/web/app/domain/live-talk";
 
 // When a live talk's turn is over (docs/web.md, 「Live talk」), with the judge, the clock and the timers standing in.
@@ -11,12 +13,13 @@ const settle = async (): Promise<void> => {
   for (let turn = 0; turn < 10; turn++) await Promise.resolve();
 };
 
-function ends() {
+function ends(waits?: TurnWaits) {
   let clock = 0;
   let timers: { at: number; run: () => void }[] = [];
   const sent: { samples: number; spoken: SpokenTurn; at: number }[] = [];
   const asked: { samples: number; signal: AbortSignal; answer: PromiseWithResolvers<boolean> }[] = [];
   const one = new TurnEnds({
+    waits,
     judge: (sound, signal) => {
       const answer = Promise.withResolvers<boolean>();
 
@@ -139,6 +142,46 @@ describe("the end of a turn", () => {
 
     await t.pass(1);
     expect(t.sent.map((one) => one.spoken.silentMs)).toEqual([2_000]);
+  });
+
+  test("waits out a supervisor's longer waits, a finished turn and an unjudged one alike", async () => {
+    for (const [verdict, silentMs] of [[true, 900], [null, 900], [false, 3_000]] as const) {
+      const t = ends({ silenceMs: 900, patienceMs: 3_000 });
+
+      t.pause();
+      if (verdict !== null) await t.answer(verdict);
+      await t.pass(silentMs - 301);
+      expect(t.sent).toEqual([]);
+
+      await t.pass(1);
+      expect(t.sent.map((one) => one.spoken.silentMs)).toEqual([silentMs]);
+    }
+  });
+
+  test("keeps a finished turn's longer wait after a sound that was no speech", async () => {
+    const t = ends({ silenceMs: 900, patienceMs: 3_000 });
+
+    t.pause();
+    await t.answer(true);
+    t.one.spoke();
+    expect(t.one.misfire()).toBe(true);
+    await t.pass(599);
+    expect(t.sent).toEqual([]);
+
+    await t.pass(1);
+    expect(t.sent).toHaveLength(1);
+  });
+
+  test("gives an unfinished turn no longer than a shortened wait", async () => {
+    const t = ends({ silenceMs: 300, patienceMs: 600 });
+
+    t.pause();
+    await t.answer(false);
+    await t.pass(299);
+    expect(t.sent).toEqual([]);
+
+    await t.pass(1);
+    expect(t.sent.map((one) => one.spoken.silentMs)).toEqual([600]);
   });
 
   test("closed, sends nothing more", async () => {

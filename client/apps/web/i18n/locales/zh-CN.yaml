@@ -530,6 +530,18 @@ room:
     live_answer_failed: "未收到回答。"
     live_voice_failed: "无法朗读回答。"
     live_unavailable: "此房间无法进行实时对话。"
+    live_service:
+      hearing: "听写"
+      voice: "语音"
+      gone: "{side}服务已被删除。请在主管设置的实时对话中重新选择。"
+      not_allowed: "你无权使用{side}服务。请在主管设置的实时对话中选择其他服务。"
+      key_refused: "{side}服务拒绝了密钥。请在模型与供应的听写和语音中检查密钥。"
+      over_limit: "{side}服务已超出使用限额。请检查供应商的限额，或稍后重试。"
+      refused: "{side}服务拒绝了请求。请在模型与供应的听写和语音中检查模型和地址。"
+      slow: "{side}服务响应超时。请稍后重试。"
+      unreachable: "无法连接{side}服务。请在模型与供应的听写和语音中检查地址。"
+      bad_answer: "{side}服务没有返回文字或声音。请在模型与供应的听写和语音中检查模型和地址。"
+      unchecked: "无法确认能否使用{side}服务。请稍后重试。"
     leave_failed: 无法退出房间。
     supervisor_answering_failed: 无法打开或关闭主管。
     bad_typing: 正在输入提示的格式无效。

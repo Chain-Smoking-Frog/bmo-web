@@ -530,6 +530,18 @@ room:
     live_answer_failed: "No answer arrived."
     live_voice_failed: "Could not read the answer aloud."
     live_unavailable: "You cannot talk live in this room."
+    live_service:
+      hearing: "listening"
+      voice: "voice"
+      gone: "The {side} service was deleted. Choose another in the supervisor's live talk settings."
+      not_allowed: "You may not use the {side} service. Choose another in the supervisor's live talk settings."
+      key_refused: "The {side} service refused the key. Check the key under Models and supply, listening and voice."
+      over_limit: "The {side} service is over its limit. Check the provider's limit or try again shortly."
+      refused: "The {side} service refused the request. Check the model and address under Models and supply, listening and voice."
+      slow: "The {side} service took too long to answer. Try again shortly."
+      unreachable: "The {side} service could not be reached. Check the address under Models and supply, listening and voice."
+      bad_answer: "The {side} service answered with no words or sound. Check the model and address under Models and supply, listening and voice."
+      unchecked: "Whether you may use the {side} service could not be checked. Try again shortly."
     leave_failed: Could not leave the room.
     supervisor_answering_failed: Could not turn the supervisor on or off.
     bad_typing: "The typing indicator isn't in a valid format."

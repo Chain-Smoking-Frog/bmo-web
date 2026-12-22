@@ -670,7 +670,7 @@ function handBack(): void {
 
 const roomFeed = useRoomFeed(t, chatId, () => void followMove());
 const quoteOrigins = useQuoteOrigins(chatId, roomFeed.messages);
-const { state: liveState, opening: liveOpening, times: liveTimes, captions: liveCaptions, taps: liveTaps, speaker: liveSpeaker, toggleSpeaker: toggleLiveSpeaker, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t);
+const { state: liveState, opening: liveOpening, times: liveTimes, captions: liveCaptions, taps: liveTaps, speaker: liveSpeaker, toggleSpeaker: toggleLiveSpeaker, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t, () => sessionActs.value?.liveWaits);
 
 watch(roomFeed.messages, liveHeard);
 

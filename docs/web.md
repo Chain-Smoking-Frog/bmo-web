@@ -4965,7 +4965,9 @@ Four bounds keep it from growing forever.
 - **The button right of the clip** turns the talk on and off (`app/domain/live-talk.ts`). The end of a turn is told
   by a voice detector on the microphone and a judge of the sound: after 300 ms of silence the last eight seconds
   are judged, a finished turn goes at once and an unfinished one after 2 s of silence, and with no judgement by
-  600 ms of silence it goes then. The detector's worklet, model and runtime are served under the console's own
+  600 ms of silence it goes then. A supervisor's own waits (`liveWaits`) stand in their place: a finished turn goes
+  at `silenceMs` of silence, an unfinished one at `patienceMs`, and one with no judgement at the longer of 600 ms
+  and `silenceMs`. A failure with a chosen service's `reason` is said as the side that failed, why and what to do. The detector's worklet, model and runtime are served under the console's own
   `/live-talk/`. It listens on the chosen microphone, the default one where that is gone, and how sure a voice must be
   follows the chosen input sensitivity (「Settings」, the voice section).
 - **The agent's own sound** is taken out of the microphone by the browser's own echo cancellation, and while the
