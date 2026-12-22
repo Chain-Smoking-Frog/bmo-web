@@ -195,6 +195,7 @@ describe.skipIf(!origin)("a custom provider", () => {
         await dialog.getByLabel(wording("agents.label.provider_url", { number: 1 }), { exact: true }).fill(url);
       };
       const typeKey = async (value: string): Promise<void> => {
+        await dialog.getByRole("tab", { name: wording("common.label.tab_basic"), exact: true }).click();
         await dialog.getByRole("button", { name: wording("agents.label.provider_key"), exact: true }).click();
         await page.getByRole("option", { name: wording("agents.label.provider_key_new") }).click();
         await dialog.locator("[data-provider-key-new]").fill(value);

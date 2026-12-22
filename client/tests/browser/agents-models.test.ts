@@ -165,9 +165,11 @@ describe.skipIf(!origin || !touchReady())("the agents screen's model sections", 
 
       await add.getByLabel(wording("common.label.name"), { exact: true }).fill("entry-c");
       await add.getByLabel(wording("agents.label.worker_label"), { exact: true }).fill("Entry C");
+      await add.getByRole("tab", { name: wording("common.label.tab_file"), exact: true }).click();
       await add.getByLabel(wording("agents.label.model_file"), { exact: true }).fill("entry-c.gguf");
       await add.getByLabel(wording("agents.label.model_bytes")).fill("1000000000");
       await add.getByLabel("SHA-256").first().fill("b".repeat(64));
+      await add.getByRole("tab", { name: wording("common.label.tab_generation"), exact: true }).click();
       await add.getByLabel(wording("agents.label.engine")).fill("engine-a");
       await add.getByRole("button", { name: wording("common.action.add") }).click();
 

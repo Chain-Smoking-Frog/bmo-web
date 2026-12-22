@@ -681,6 +681,9 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         const umbrella = dialog.locator("[data-repository-umbrella]");
         const nodes = dialog.locator("[data-repository-node-checkouts]");
         const addNode = nodes.getByRole("button", { name: wording("agents.action.node_checkout_add"), exact: true });
+        const tab = async (name: "tab_basic" | "tab_nodes"): Promise<void> => dialog.getByRole("tab", { name: wording(`common.label.${name}`), exact: true }).click();
+
+        await tab("tab_nodes");
 
         expect(await until(async () => await addNode.count(), (value) => value === 1, 15_000)).toBe(1);
 
@@ -706,7 +709,9 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         expect(await lefts(head)).toEqual(await lefts(nodes.locator("[data-node-checkout]").first()));
 
         // Turned on, no node checkout is added; the one standing stays listed.
+        await tab("tab_basic");
         await umbrella.getByRole("switch").click();
+        await tab("tab_nodes");
         expect(await addNode.count()).toBe(0);
         expect(await nodes.innerText()).toContain(wording("agents.message.umbrella_no_node_checkouts"));
         expect(await nodes.locator("[data-node-checkout]").count()).toBe(1);
@@ -720,7 +725,9 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         expect(await umbrella.getByRole("switch").getAttribute("aria-checked")).toBe("true");
 
         // Turned off again, a node checkout can be added once more.
+        await tab("tab_basic");
         await umbrella.getByRole("switch").click();
+        await tab("tab_nodes");
         expect(await addNode.count()).toBe(1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
@@ -731,7 +738,6 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         await umbrella.waitFor({ state: "detached", timeout: 10_000 });
         expect(await discard.count()).toBe(0);
         await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click();
-        await until(async () => await addNode.count(), (value) => value === 1, 15_000);
         await umbrella.getByRole("switch").click();
         await page.keyboard.press("Escape");
         await discard.click({ timeout: 10_000 });

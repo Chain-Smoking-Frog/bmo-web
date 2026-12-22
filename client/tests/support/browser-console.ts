@@ -2693,6 +2693,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
       return Response.json({ items: rows.map((row) => filedUnderAdministrator(row, request)), more: false });
     }
+    if (path === "/slot-requests" && request.method === "GET") return Response.json({ items: [], more: false });
     if (path === "/slots") {
       // The worker's runs, each on the agent of the role it was let in on: a job's, which opens by the job's run, and
       // one its asker named the work of. The seeker's run is one no job carries, named by what it was asked to do. The
