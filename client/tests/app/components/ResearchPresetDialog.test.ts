@@ -102,6 +102,7 @@ async function opened(preset: ResearchPreset | null): Promise<{ app: App; root: 
 
   app.config.globalProperties.$t = (key: string) => key;
   app.component("SettingsDialog", defineComponent({ setup: (_, { slots }) => () => h("div", [slots.default?.(), slots.footer?.({ close: () => undefined })]) }));
+  app.component("DialogTabs", defineComponent({ setup: (_, { slots }) => () => h("div", [slots.basic?.(), slots.structure?.()]) }));
   app.component("UFormField", field);
   app.component("UInput", input);
   app.component("GrowingTextarea", input);

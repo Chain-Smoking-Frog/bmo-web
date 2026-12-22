@@ -94,6 +94,7 @@ describe.skipIf(!origin)("a custom provider", () => {
 
       await dialog.getByRole("textbox", { name: wording("common.label.name"), exact: true }).fill("engine-b");
       await dialog.getByRole("textbox", { name: wording("agents.label.display_name") }).fill("Engine B");
+      await dialog.getByRole("tab", { name: wording("common.label.tab_addresses"), exact: true }).click();
       // The address row names each of its fields over it, so a filled field still says what it is.
       for (const key of ADDRESS_LABELS) await expect(dialog.getByText(wording(key), { exact: true }).isVisible()).resolves.toBe(true);
 
@@ -132,6 +133,7 @@ describe.skipIf(!origin)("a custom provider", () => {
 
       // The most emptied alone is no limit.
       await settings.locator("[data-provider-edit]").click();
+      await dialog.getByRole("tab", { name: wording("common.label.tab_addresses"), exact: true }).click();
       await dialog.getByLabel(wording("agents.label.most_runs_of", { number: 1 })).fill("");
       await dialog.getByRole("button", { name: wording("common.action.save") }).click();
       await dialog.waitFor({ state: "detached", timeout: 10_000 });
@@ -143,6 +145,7 @@ describe.skipIf(!origin)("a custom provider", () => {
       // An address the agency refuses is said under the addresses, the form kept open.
       await add.click();
       await dialog.getByRole("textbox", { name: wording("common.label.name"), exact: true }).fill("engine-c");
+      await dialog.getByRole("tab", { name: wording("common.label.tab_addresses"), exact: true }).click();
       await dialog.getByLabel(wording("agents.label.provider_node", { number: 1 })).fill("lab");
       await dialog.getByLabel(wording("agents.label.provider_url", { number: 1 }), { exact: true }).fill("https://engine.example/v1");
       await dialog.getByRole("button", { name: wording("common.action.add"), exact: true }).click();
@@ -247,6 +250,7 @@ describe.skipIf(!origin)("a custom provider", () => {
 
       const dialog = page.getByRole("dialog");
 
+      await dialog.getByRole("tab", { name: wording("common.label.tab_addresses"), exact: true }).click();
       await dialog.getByLabel(wording("agents.label.most_runs_of", { number: 1 })).waitFor();
       // Where the row wraps, a later row names its fields too.
       await dialog.getByRole("button", { name: wording("agents.action.provider_address_add") }).click();

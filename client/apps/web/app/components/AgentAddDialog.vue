@@ -6,53 +6,51 @@
        it that could not be saved is said there with why. -->
   <SettingsDialog v-model:open="open" wide :title="$t('own_agents.title.add')" :dirty="addChanges">
     <form id="agent-add-form" class="flex flex-col gap-4" data-agent-add-form @submit.prevent="void add()">
-      <UFormField :label="$t('agents.label.column_role')" name="kind" :error="addErrorAt('kind')">
-        <ChoiceSelect v-model="draft.kind" :items="kindItems" value-key="value" class="w-full sm:w-1/2" :aria-label="$t('agents.label.column_role')" data-agent-add-kind />
-      </UFormField>
+      <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
+        <template #basic>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+            <UFormField :label="$t('agents.label.column_role')" name="kind" :error="addErrorAt('kind')">
+              <ChoiceSelect v-model="draft.kind" :items="kindItems" value-key="value" class="w-full sm:w-1/2" :aria-label="$t('agents.label.column_role')" data-agent-add-kind />
+            </UFormField>
 
-      <template v-if="chosen?.kind === 'supervisor'">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <UFormField :label="$t('common.label.name')" name="name" :error="addErrorAt('name')">
-            <UInput v-model="draft.name" class="w-full font-mono" :aria-label="$t('common.label.name')" data-agent-add-key />
-          </UFormField>
-          <UFormField :label="$t('agents.label.display_name')" name="label" :error="addErrorAt('label')">
-            <UInput v-model="draft.label" class="w-full" :aria-label="$t('agents.label.display_name')" data-agent-add-name />
-          </UFormField>
-        </div>
+            <template v-if="chosen?.kind === 'supervisor'">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <UFormField :label="$t('common.label.name')" name="name" :error="addErrorAt('name')">
+                  <UInput v-model="draft.name" class="w-full font-mono" :aria-label="$t('common.label.name')" data-agent-add-key />
+                </UFormField>
+                <UFormField :label="$t('agents.label.display_name')" name="label" :error="addErrorAt('label')">
+                  <UInput v-model="draft.label" class="w-full" :aria-label="$t('agents.label.display_name')" data-agent-add-name />
+                </UFormField>
+              </div>
 
-        <UFormField :label="$t('agents.label.room_title')" name="room" :error="addErrorAt('room')">
-          <UInput v-model="draft.room" class="w-full" :aria-label="$t('agents.label.room_title')" />
-        </UFormField>
+              <UFormField :label="$t('agents.label.room_title')" name="room" :error="addErrorAt('room')">
+                <UInput v-model="draft.room" class="w-full" :aria-label="$t('agents.label.room_title')" />
+              </UFormField>
 
-        <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false" :refusal="addRefusal" :disabled="addBusy" />
+              <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false" :refusal="addRefusal" :disabled="addBusy" />
 
-        <UFormField :label="$t('agents.label.work_repository')" name="repository" :error="addErrorAt('repository')">
-          <ChoiceSelect v-model="draft.repository" :items="repositoryItems" value-key="value" class="w-full sm:w-1/2" :aria-label="$t('agents.label.work_repository')" />
-        </UFormField>
-      </template>
+              <UFormField :label="$t('agents.label.work_repository')" name="repository" :error="addErrorAt('repository')">
+                <ChoiceSelect v-model="draft.repository" :items="repositoryItems" value-key="value" class="w-full sm:w-1/2" :aria-label="$t('agents.label.work_repository')" />
+              </UFormField>
+            </template>
 
-      <UFormField v-else-if="chosen !== null" :label="$t('common.label.name')" name="label" :help="nameHelp" :error="addErrorAt('label') ?? addErrorAt('name')">
-        <UInput v-model="draft.label" class="w-full sm:w-1/2" :maxlength="AGENT_LABEL_MOST" :placeholder="namePlaceholder" :aria-label="$t('common.label.name')" data-agent-add-name />
-      </UFormField>
-
-      <!-- The reader's skills and MCP servers the agent is given, each group disabled and saying so where the agent's
-           line takes none of it. -->
-      <section v-for="group in shownGroups" :key="group" class="flex flex-col gap-2" :data-agent-add-group="group">
-        <h3 class="text-sm font-semibold text-highlighted">{{ $t(GROUP_WORDS[group].title) }}</h3>
-        <p v-if="!takes(group)" class="text-sm text-muted">{{ $t(GROUP_WORDS[group].takesNone) }}</p>
-        <div v-else role="group" :aria-label="$t(GROUP_WORDS[group].title)" class="flex flex-col gap-3">
-          <UCheckbox
-            v-for="item in props.attachments?.[group] ?? []"
-            :key="item.name"
-            :model-value="draft[group].includes(item.name)"
-            :label="itemTitle(item)"
-            :description="item.origin === 'installed' ? $t('skills.label.installed') : $t('skills.label.own')"
-            :disabled="addBusy"
-            :data-agent-add-item="item.name"
-            @update:model-value="(on: boolean | 'indeterminate') => choose(group, item.name, on === true)"
-          />
-        </div>
-      </section>
+            <UFormField v-else-if="chosen !== null" :label="$t('common.label.name')" name="label" :help="nameHelp" :error="addErrorAt('label') ?? addErrorAt('name')">
+              <UInput v-model="draft.label" class="w-full sm:w-1/2" :maxlength="AGENT_LABEL_MOST" :placeholder="namePlaceholder" :aria-label="$t('common.label.name')" data-agent-add-name />
+            </UFormField>
+          </div>
+        </template>
+        <template #attachments>
+          <!-- The reader's skills and MCP servers the agent is given, each group disabled and saying so where the agent's
+               line takes none of it. -->
+          <div class="flex min-w-0 flex-col gap-6" data-dialog-tab="attachments">
+            <section v-for="group in shownGroups" :key="group" class="flex flex-col gap-2" :data-agent-add-group="group">
+              <h3 class="text-sm font-semibold text-highlighted">{{ $t(GROUP_WORDS[group].title) }}</h3>
+              <p v-if="!takes(group)" class="text-sm text-muted">{{ $t(GROUP_WORDS[group].takesNone) }}</p>
+              <PickList v-else :model-value="draft[group]" :items="itemsOf(group)" :label="$t(GROUP_WORDS[group].title)" :disabled="addBusy" @update:model-value="(chosen) => (draft[group] = chosen)" />
+            </section>
+          </div>
+        </template>
+      </DialogTabs>
 
       <p v-if="addRefusal !== null && !FIELDS.has(addRefusal.field ?? '')" role="alert" class="break-words text-sm text-error" data-agent-add-refusal>{{ addRefusal.text }}</p>
     </form>
@@ -106,6 +104,12 @@ const { data: repositories } = useFetch<RepositoryView[]>("/api/repositories", {
 
 // The fields a refusal of the add may stand under.
 const FIELDS = new Set(["kind", "name", "label", "room", "repository", "provider", "model"]);
+const tab = ref("basic");
+const tabs = computed(() => [
+  { value: "basic", label: t("common.label.tab_basic"), fields: ["kind", "name", "label", "room", "repository", "provider", "model"] },
+  ...(shownGroups.value.length > 0 ? [{ value: "attachments", label: t("common.label.tab_attachments") }] : [])
+]);
+const refused = computed(() => (typeof addRefusal.value?.field === "string" ? [addRefusal.value.field] : []));
 const GROUPS: readonly AttachedKind[] = ["skills", "mcp"];
 const GROUP_WORDS: Readonly<Record<AttachedKind, { title: string; takesNone: string }>> = {
   skills: { title: "attachments.label.skills", takesNone: "attachments.label.takes_no_skills" },
@@ -161,6 +165,7 @@ watch(
 
     draft.value = emptyDraft();
     addRefusal.value = null;
+    tab.value = "basic";
   },
   { flush: "sync" }
 );
@@ -203,8 +208,8 @@ function itemTitle(item: AttachableItem): string {
   return item.titles[locale.value] ?? item.title ?? item.name;
 }
 
-function choose(group: AttachedKind, name: string, on: boolean): void {
-  draft.value[group] = on ? [...new Set([...draft.value[group], name])] : draft.value[group].filter((one) => one !== name);
+function itemsOf(group: AttachedKind): { value: string; label: string; description: string }[] {
+  return (props.attachments?.[group] ?? []).map((item) => ({ value: item.name, label: itemTitle(item), description: t(item.origin === "installed" ? "skills.label.installed" : "skills.label.own") }));
 }
 
 // The control a refusal of the field names stands in: the name's input for a name, else the save button.

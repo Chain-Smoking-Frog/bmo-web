@@ -52,6 +52,27 @@ common:
     discard_changes: 保存していない変更を破棄しますか？
     share: 共有
   label:
+    tab_basic: "基本"
+    tab_abilities: "機能・スキル"
+    tab_prompt: "プロンプト"
+    tab_nodes: "ノード"
+    tab_documents: "文書・指示"
+    tab_model: "モデル"
+    tab_addresses: "アドレス・モデル"
+    tab_file: "ファイル"
+    tab_generation: "生成設定"
+    tab_machine: "機器"
+    tab_install: "インストール"
+    tab_designations: "追加接続"
+    tab_server: "サーバー"
+    tab_security: "セキュリティ・ログイン"
+    tab_profile: "基本情報"
+    tab_contact: "連絡先"
+    tab_target: "収集対象"
+    tab_schedule: "条件・間隔"
+    tab_structure: "構成"
+    tab_run: "実行条件"
+    tab_attachments: "スキル・MCP"
     time: "日時"
     target: "対象"
     not_applicable: "該当なし"
@@ -197,6 +218,7 @@ common:
     zoom_in: 拡大
     zoom_out: 縮小
   aria:
+    dialog_tabs: "ダイアログのタブ"
     refused_tab: 保存できなかった項目があります
     close_named: "{name}を閉じる"
     column_width: "{name}の幅"
@@ -3890,6 +3912,7 @@ agents:
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
   message:
+    role_skills_default: "ロールの既定のスキル一式をすべて使います。"
     peak_delete_confirm: "自動休憩時間を削除しますか？"
     peak_ends_hint: "開始以前の時刻は翌日"
     provider_key_line: "シークレット保管庫に保存したキーを名前で選びます。"
@@ -5818,6 +5841,7 @@ security:
     outcome_locked: "ロック中の試行"
     outcome_disabled: "無効なアカウント"
   action:
+    change: "変更"
     send_link: "再設定リンクを受け取る"
     change_password: "パスワードを変更"
     ask_again: "再設定リンクをもう一度受け取る"
@@ -5840,7 +5864,6 @@ security:
     disable: "アカウントを無効化"
     enable: "アカウントを有効化"
     send: "送信"
-    save: "保存"
     cancel: "キャンセル"
     more: "その他"
   message:

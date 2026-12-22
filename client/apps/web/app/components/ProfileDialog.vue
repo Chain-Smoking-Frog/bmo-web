@@ -4,37 +4,46 @@
        the people tab for a person the administrator looks up. -->
   <SettingsDialog v-model:open="open" :title="$t('account.title.profile')" :description="props.description" :dirty="changes">
     <UForm id="profile-form" :state="form" class="flex flex-col gap-4" @submit="save">
-      <UFormField :label="$t('account.label.full_name')" name="fullName">
-        <UInput v-model="form.fullName" class="w-full" autocomplete="name" />
-      </UFormField>
+      <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
+        <template #profile>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="profile">
+            <UFormField :label="$t('account.label.full_name')" name="fullName">
+              <UInput v-model="form.fullName" class="w-full" autocomplete="name" />
+            </UFormField>
 
-      <UFormField :label="$t('account.label.message')" name="message">
-        <UInput v-model="form.message" class="w-full" :maxlength="PROFILE_MESSAGE_LIMIT" data-profile-message />
-      </UFormField>
+            <UFormField :label="$t('account.label.message')" name="message">
+              <UInput v-model="form.message" class="w-full" :maxlength="PROFILE_MESSAGE_LIMIT" data-profile-message />
+            </UFormField>
 
-      <UFormField :label="$t('account.label.job_title')" name="jobTitle">
-        <UInput v-model="form.jobTitle" class="w-full" autocomplete="organization-title" />
-      </UFormField>
+            <UFormField :label="$t('account.label.job_title')" name="jobTitle">
+              <UInput v-model="form.jobTitle" class="w-full" autocomplete="organization-title" />
+            </UFormField>
 
-      <UFormField :label="$t('account.label.rank')" name="rank">
-        <UInput v-model="form.rank" class="w-full" data-profile-rank />
-      </UFormField>
+            <UFormField :label="$t('account.label.rank')" name="rank">
+              <UInput v-model="form.rank" class="w-full" data-profile-rank />
+            </UFormField>
 
-      <UFormField :label="$t('account.label.duty')" name="duty">
-        <UTextarea v-model="form.duty" :rows="2" autoresize class="w-full" data-profile-duty />
-      </UFormField>
+            <UFormField :label="$t('account.label.duty')" name="duty">
+              <UTextarea v-model="form.duty" :rows="2" autoresize class="w-full" data-profile-duty />
+            </UFormField>
+          </div>
+        </template>
+        <template #contact>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="contact">
+            <UFormField :label="$t('account.label.landline')" name="landline">
+              <UInput v-model="form.landline" class="w-full" type="tel" autocomplete="tel" />
+            </UFormField>
 
-      <UFormField :label="$t('account.label.landline')" name="landline">
-        <UInput v-model="form.landline" class="w-full" type="tel" autocomplete="tel" />
-      </UFormField>
+            <UFormField :label="$t('account.label.mobile')" name="mobile">
+              <UInput v-model="form.mobile" class="w-full" type="tel" autocomplete="tel" />
+            </UFormField>
 
-      <UFormField :label="$t('account.label.mobile')" name="mobile">
-        <UInput v-model="form.mobile" class="w-full" type="tel" autocomplete="tel" />
-      </UFormField>
-
-      <UFormField :label="$t('account.label.email')" name="email">
-        <UInput v-model="form.email" class="w-full" inputmode="email" autocomplete="email" />
-      </UFormField>
+            <UFormField :label="$t('account.label.email')" name="email">
+              <UInput v-model="form.email" class="w-full" inputmode="email" autocomplete="email" />
+            </UFormField>
+          </div>
+        </template>
+      </DialogTabs>
 
       <UAlert v-if="failure" color="error" variant="subtle" :description="failure" />
     </UForm>
@@ -73,10 +82,17 @@ const form = reactive<UserProfile>({ fullName: "", jobTitle: "", rank: "", duty:
 const pending = ref(false);
 const failure = ref<string | null>(null);
 
+const tab = ref("profile");
+const tabs = computed(() => [
+  { value: "profile", label: t("common.label.tab_profile") },
+  { value: "contact", label: t("common.label.tab_contact") }
+]);
+
 // Every opening starts from the profile as saved.
 watch(
   open,
   (now) => {
+    if (now) tab.value = "profile";
     if (!now || props.profile === null) return;
 
     Object.assign(form, props.profile);

@@ -11,17 +11,7 @@
 
       <FailedRead v-else-if="ceiling === null" :message="failure" :reading="reading" @retry="void read()" />
 
-      <div v-else role="group" :aria-label="$t('app_catalogue.label.targets')" class="flex flex-col gap-3">
-        <UCheckbox
-          v-for="scope in SHARE_SCOPES"
-          :key="scope"
-          :model-value="chosen.includes(scope)"
-          :label="$t(FILTER_WORDS[scope])"
-          :disabled="!ceiling.includes(scope) || busy"
-          :data-catalogue-share-scope="scope"
-          @update:model-value="(on: boolean | 'indeterminate') => choose(scope, on === true)"
-        />
-      </div>
+      <PickList v-else :model-value="chosen" :items="scopeItems" :label="$t('app_catalogue.label.targets')" :disabled="busy" @update:model-value="(next) => (chosen = next)" />
 
       <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-catalogue-share-refusal>{{ refusal }}</p>
     </div>
@@ -89,9 +79,7 @@ async function read(): Promise<void> {
 
 watch(open, (now) => void (now ? read() : undefined), { immediate: true });
 
-function choose(scope: ShareScope, on: boolean): void {
-  chosen.value = on ? [...new Set([...chosen.value, scope])] : chosen.value.filter((one) => one !== scope);
-}
+const scopeItems = computed(() => SHARE_SCOPES.map((scope) => ({ value: scope, label: t(FILTER_WORDS[scope]), disabled: ceiling.value?.includes(scope) !== true })));
 
 async function share(): Promise<void> {
   busy.value = true;

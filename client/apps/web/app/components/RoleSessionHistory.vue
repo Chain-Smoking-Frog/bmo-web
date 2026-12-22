@@ -2,9 +2,7 @@
   <!-- A role's session history (docs/web.md, 「Agent management screen」, the roles tab; the agency's docs/sessions.md,
        「The session history of a role」): the sessions its runs opened, newest first, one row each. It is a record,
        not a setting, and nothing in it is pressed; the next page is read as the list's end comes into view. -->
-  <section class="flex min-w-0 flex-col gap-2" :aria-labelledby="titleId">
-    <h3 :id="titleId" class="text-sm font-medium text-highlighted">{{ $t("agents.title.session_history") }}</h3>
-
+  <section class="flex min-w-0 flex-col gap-2" :aria-label="$t('agents.title.session_history')">
     <p v-if="failure !== '' && items === null" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     <ContentSkeleton v-else-if="items === null" :rows="3" listClass="flex flex-col divide-y divide-default" :label="$t('agents.status.session_history_loading')">
       <div class="flex flex-col gap-1 py-2">
@@ -60,7 +58,6 @@ import type { RoleSessionPage, RoleSessionView } from "#shared/axes";
 const props = defineProps<{ role: string }>();
 const { t } = useI18n();
 const { data: providers } = useProviders();
-const titleId = useId();
 
 const items = ref<RoleSessionView[] | null>(null);
 const more = ref(false);

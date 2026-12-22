@@ -10620,12 +10620,13 @@ through routes of the same set naming the platform in the unit's place, the admi
 The system mail the platform sends its own mail through (`docs/accounts.md`, 「The platform's own mail」), read and
 written through `GET`/`PUT /api/admin/mail`.
 
-- **시스템 메일** — a form in the tab itself: 발송 서버, a choice of bmo-mail's outgoing servers by name with the host
-  muted beside it, then 없음; 보내는 주소; 보내는 이름; and 로그인 비밀, a choice of the administrator's own secrets of the
-  kind `account-login` by name, then 없음 for a server that asks for no sign-in. The secret's value is never read here:
-  비밀 보관함 keeps it, and a name chosen that no longer stands is said under the choice. Where bmo-mail is not named or
-  does not answer, the group says so in one line and 발송 서버 offers none. 저장 is open while a field differs from what
-  was read; a refusal is said under the form.
+- **시스템 메일** — one row in the tab, the server's name with the sender under it and 변경, which opens the form in a
+  dialog: 발송 서버, a choice of bmo-mail's outgoing servers by name with the host muted beside it, then 없음; 보내는
+  주소; 보내는 이름; and 로그인 비밀, a choice of the administrator's own secrets of the kind `account-login` by name,
+  then 없음 for a server that asks for no sign-in. The secret's value is never read here: 비밀 보관함 keeps it, and a
+  name chosen that no longer stands is said in the row and under the choice. Where bmo-mail is not named or does not
+  answer, the dialog says so in one line and 발송 서버 offers none. 저장 is open while a field differs from what was
+  read; a refusal is said under the form.
 - **상태** — 설정됨 or 설정 안 됨 as a chip at the group's heading.
 - **테스트 메일 보내기** — one row with 받는 주소, the reader's own email filled in where they keep one, and 보내기, which
   sends one mail and says under the row that it went or bmo-mail's sentence in the error colour. It stands open only

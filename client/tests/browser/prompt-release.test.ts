@@ -141,6 +141,9 @@ describe.skipIf(!origin || !touchReady())("a prompt that follows the release", (
         const own = page.locator('[data-provider-prompt-release="claude-code"]');
         const following = page.locator('[data-provider-prompt-release="codex"]');
 
+        const promptTab = page.getByRole("tab", { name: wording("common.label.tab_prompt"), exact: true });
+
+        await promptTab.click({ timeout: 10_000 });
         await prompt.waitFor({ timeout: 10_000 });
         expect(await prompt.getAttribute("data-release-standing")).toBe("own-differs");
         expect(await own.getAttribute("data-release-standing")).toBe("own-differs");
@@ -166,6 +169,7 @@ describe.skipIf(!origin || !touchReady())("a prompt that follows the release", (
 
         // One provider prompt put back names that provider alone, and a form being written keeps what was written.
         await press(row.locator("[data-row-settings]"), phone);
+        await promptTab.click();
         await promptBox.fill("release-text written");
         await press(own.locator("[data-release-put-back]"), phone);
         await confirmPutBack(page, phone);

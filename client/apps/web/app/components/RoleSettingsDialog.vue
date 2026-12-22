@@ -13,115 +13,109 @@
 
     <div v-else class="flex flex-col gap-8">
       <form :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
-        <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
-          <UInput v-model="form.name" class="w-full font-mono sm:w-64" :disabled="!adding || busy" :aria-label="$t('common.label.name')" />
-        </UFormField>
+        <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
+          <template #basic>
+            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+              <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
+                <UInput v-model="form.name" class="w-full font-mono sm:w-64" :disabled="!adding || busy" :aria-label="$t('common.label.name')" />
+              </UFormField>
 
-        <UFormField :label="$t('agents.label.description')" name="description" :error="errorAt('description')">
-          <UInput v-model="form.description" class="w-full" :disabled="busy" :aria-label="$t('agents.label.description')" />
-        </UFormField>
+              <UFormField :label="$t('agents.label.description')" name="description" :error="errorAt('description')">
+                <UInput v-model="form.description" class="w-full" :disabled="busy" :aria-label="$t('agents.label.description')" />
+              </UFormField>
 
-        <UFormField :label="$t('agents.label.run_line')" name="line" :error="errorAt('line')">
-          <ChoiceSelect v-model="form.line" :items="lineItems" value-key="value" class="w-full sm:w-64" :disabled="busy" :aria-label="$t('agents.label.run_line')" />
-        </UFormField>
+              <UFormField :label="$t('agents.label.run_line')" name="line" :error="errorAt('line')">
+                <ChoiceSelect v-model="form.line" :items="lineItems" value-key="value" class="w-full sm:w-64" :disabled="busy" :aria-label="$t('agents.label.run_line')" />
+              </UFormField>
 
-        <!-- Whether its agents follow the supervisor that asks a run of them, each agent's own road its fallback. -->
-        <UFormField name="followsAsker" :error="errorAt('followsAsker')">
-          <USwitch v-model="form.followsAsker" :label="$t('agents.label.agent_follows')" :disabled="busy" data-role-follows />
-        </UFormField>
-
-        <UFormField :label="$t('agents.label.column_bundles')" name="bundles" :error="errorAt('bundles')">
-          <div class="grid gap-2 sm:grid-cols-2">
-            <UCheckbox
-              v-for="bundle in view?.bundles ?? []"
-              :key="bundle.name"
-              :model-value="form.bundles.includes(bundle.name)"
-              :label="bundle.label"
-              :description="bundle.name"
-              :disabled="busy"
-              @update:model-value="toggleBundle(bundle.name, $event === true)"
-            />
-          </div>
-        </UFormField>
-
-        <!-- The skills the role's runs carry: none named leaves them the whole plugin the release places for the
-             role, and a list names them one by one. -->
-        <UFormField :label="$t('agents.label.agent_skills')" name="skills" :error="errorAt('skills')">
-          <div class="flex flex-col gap-3">
-            <USwitch
-              :model-value="form.skills !== null"
-              :label="$t('agents.label.role_skills_own')"
-              :description="$t('agents.label.role_skills_hint')"
-              :disabled="busy"
-              data-role-skills-own
-              @update:model-value="(on: boolean) => (form.skills = on ? [] : null)"
-            />
-            <div v-if="form.skills !== null" class="grid gap-2 sm:grid-cols-2" data-role-skills>
-              <UCheckbox
-                v-for="skill in skillChoices"
-                :key="skill"
-                :model-value="form.skills.includes(skill)"
-                :label="skill"
-                :disabled="busy"
-                :ui="{ label: 'font-mono text-sm' }"
-                @update:model-value="toggleSkill(skill, $event === true)"
-              />
+              <!-- Whether its agents follow the supervisor that asks a run of them, each agent's own road its fallback. -->
+              <UFormField name="followsAsker" :error="errorAt('followsAsker')">
+                <USwitch v-model="form.followsAsker" :label="$t('agents.label.agent_follows')" :disabled="busy" data-role-follows />
+              </UFormField>
             </div>
-          </div>
-        </UFormField>
+          </template>
+          <template #abilities>
+            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="abilities">
+              <UFormField :label="$t('agents.label.column_bundles')" name="bundles" :error="errorAt('bundles')">
+                <PickList v-model="form.bundles" :items="bundleChoices" :label="$t('agents.label.column_bundles')" :disabled="busy" data-role-bundles />
+              </UFormField>
 
-        <!-- The prompt every run of the role opens with grows with what it holds, and the dialog's body scrolls. -->
-        <UFormField :label="$t('agents.label.role_prompt')" name="prompt" :error="errorAt('prompt')">
-          <div class="flex flex-col gap-2">
-            <GrowingTextarea v-model="form.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('agents.label.role_prompt')" />
-            <!-- Whether the prompt follows the release, and the way back to it for a person's own text. -->
-            <ReleaseStanding
-              v-if="role !== null"
-              :standing="releaseStanding(role.promptFollowsRelease, role.promptDiffersFromRelease)"
-              :name="$t('agents.label.role_prompt')"
-              put-back
-              :busy="puttingBack === PROMPT_SLOT"
-              :disabled="busy || puttingBack !== null"
-              data-role-prompt-release
-              @put-back="void putBack(null)"
-            />
-          </div>
-        </UFormField>
+              <!-- The skills the role's runs carry: none named leaves them the whole plugin the release places for the
+                   role, and a list names them one by one. -->
+              <UFormField :label="$t('agents.label.agent_skills')" name="skills" :error="errorAt('skills')">
+                <div class="flex flex-col gap-3">
+                  <USwitch
+                    :model-value="form.skills !== null"
+                    :label="$t('agents.label.role_skills_own')"
+                    :description="$t('agents.label.role_skills_hint')"
+                    :disabled="busy"
+                    data-role-skills-own
+                    @update:model-value="(on: boolean) => (form.skills = on ? [] : null)"
+                  />
+                  <PickList :model-value="form.skills ?? []" :items="skillItems" :label="$t('agents.label.agent_skills')" :disabled="busy || form.skills === null" data-role-skills @update:model-value="chooseSkills" />
+                </div>
+              </UFormField>
+            </div>
+          </template>
+          <template #prompt>
+            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="prompt">
+              <!-- The prompt every run of the role opens with grows with what it holds, and the dialog's body scrolls. -->
+              <UFormField :label="$t('agents.label.role_prompt')" name="prompt" :error="errorAt('prompt')">
+                <div class="flex flex-col gap-2">
+                  <GrowingTextarea v-model="form.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('agents.label.role_prompt')" />
+                  <!-- Whether the prompt follows the release, and the way back to it for a person's own text. -->
+                  <ReleaseStanding
+                    v-if="role !== null"
+                    :standing="releaseStanding(role.promptFollowsRelease, role.promptDiffersFromRelease)"
+                    :name="$t('agents.label.role_prompt')"
+                    put-back
+                    :busy="puttingBack === PROMPT_SLOT"
+                    :disabled="busy || puttingBack !== null"
+                    data-role-prompt-release
+                    @put-back="void putBack(null)"
+                  />
+                </div>
+              </UFormField>
 
-        <!-- What a run of the role carries after the prompt, by the provider its program stands on: a box for every
-             provider whose program carries the role's line, and for any other the role still holds a text for. -->
-        <UFormField v-if="promptProviders.length > 0" :label="$t('agents.label.provider_prompts')" name="providerPrompts" :error="errorAt('providerPrompts')">
-          <div class="flex flex-col gap-3" data-provider-prompts>
-            <UFormField v-for="provider in promptProviders" :key="provider" :label="providerWord(providers, provider)" :name="`providerPrompts.${provider}`">
-              <GrowingTextarea
-                :model-value="form.providerPrompts[provider] ?? ''"
-                :rows="2"
-                class="font-mono"
-                :ui="{ base: 'text-sm' }"
-                :disabled="busy"
-                :aria-label="$t('agents.aria.provider_prompt_of', { provider: providerWord(providers, provider) })"
-                :data-provider-prompt="provider"
-                @update:model-value="(text: string | undefined) => (form.providerPrompts = { ...form.providerPrompts, [provider]: text ?? '' })"
-              />
-              <ReleaseStanding
-                v-if="role !== null && role.providerPrompts[provider] !== undefined"
-                class="mt-2"
-                :standing="providerStanding(role, provider)"
-                :name="$t('agents.aria.provider_prompt_of', { provider: providerWord(providers, provider) })"
-                put-back
-                :busy="puttingBack === provider"
-                :disabled="busy || puttingBack !== null"
-                :data-provider-prompt-release="provider"
-                @put-back="void putBack(provider)"
-              />
-            </UFormField>
-          </div>
-        </UFormField>
+              <!-- What a run of the role carries after the prompt, by the provider its program stands on: a box for every
+                   provider whose program carries the role's line, and for any other the role still holds a text for. -->
+              <UFormField v-if="promptProviders.length > 0" :label="$t('agents.label.provider_prompts')" name="providerPrompts" :error="errorAt('providerPrompts')">
+                <div class="flex flex-col gap-3" data-provider-prompts>
+                  <UFormField v-for="provider in promptProviders" :key="provider" :label="providerWord(providers, provider)" :name="`providerPrompts.${provider}`">
+                    <GrowingTextarea
+                      :model-value="form.providerPrompts[provider] ?? ''"
+                      :rows="2"
+                      class="font-mono"
+                      :ui="{ base: 'text-sm' }"
+                      :disabled="busy"
+                      :aria-label="$t('agents.aria.provider_prompt_of', { provider: providerWord(providers, provider) })"
+                      :data-provider-prompt="provider"
+                      @update:model-value="(text: string | undefined) => (form.providerPrompts = { ...form.providerPrompts, [provider]: text ?? '' })"
+                    />
+                    <ReleaseStanding
+                      v-if="role !== null && role.providerPrompts[provider] !== undefined"
+                      class="mt-2"
+                      :standing="providerStanding(role, provider)"
+                      :name="$t('agents.aria.provider_prompt_of', { provider: providerWord(providers, provider) })"
+                      put-back
+                      :busy="puttingBack === provider"
+                      :disabled="busy || puttingBack !== null"
+                      :data-provider-prompt-release="provider"
+                      @put-back="void putBack(provider)"
+                    />
+                  </UFormField>
+                </div>
+              </UFormField>
+            </div>
+          </template>
+          <template #history>
+            <RoleSessionHistory v-if="props.name !== null" :role="props.name" />
+          </template>
+        </DialogTabs>
 
         <p v-if="errorAt('form') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("form") }}</p>
       </form>
 
-      <RoleSessionHistory v-if="!adding && props.name !== null" :role="props.name" />
     </div>
 
     <template #footer="{ close }">
@@ -241,18 +235,23 @@ function errorAt(place: string): string | undefined {
   return at === place ? refusal.value.text : undefined;
 }
 
-function toggleBundle(name: string, on: boolean): void {
-  const rest = form.value.bundles.filter((one) => one !== name);
+const bundleChoices = computed(() => (view.value?.bundles ?? []).map((bundle) => ({ value: bundle.name, label: bundle.label, description: bundle.name })));
+const skillItems = computed(() => skillChoices.value.map((skill) => ({ value: skill, label: skill })));
 
-  form.value.bundles = on ? [...rest, name] : rest;
+// The chosen skills are kept in the order the choices stand in.
+function chooseSkills(chosen: string[]): void {
+  form.value.skills = skillChoices.value.filter((one) => chosen.includes(one));
 }
 
-// A skill chosen or taken out, the list kept in the order the choices stand in.
-function toggleSkill(name: string, on: boolean): void {
-  const chosen = new Set([...(form.value.skills ?? []).filter((one) => one !== name), ...(on ? [name] : [])]);
-
-  form.value.skills = skillChoices.value.filter((one) => chosen.has(one));
-}
+// The tabs the fields stand in; the session history's only for a role that stands.
+const tab = ref("basic");
+const tabs = computed(() => [
+  { value: "basic", label: t("common.label.tab_basic"), fields: ["name", "description", "line", "followsAsker"] },
+  { value: "abilities", label: t("common.label.tab_abilities"), fields: ["bundles", "skills"] },
+  { value: "prompt", label: t("common.label.tab_prompt"), fields: ["prompt", "providerPrompts"] },
+  ...(adding.value ? [] : [{ value: "history", label: t("agents.title.session_history") }])
+]);
+const refused = computed(() => (typeof refusal.value?.field === "string" ? [refusal.value.field] : []));
 
 // Every opening starts from what the agency holds now; a role read before the list lands takes it once it does.
 function load(): void {
@@ -271,6 +270,7 @@ watch(open, async (now) => {
   if (!now) return;
 
   load();
+  tab.value = "basic";
   failed.value = false;
 
   let succeeded = true;

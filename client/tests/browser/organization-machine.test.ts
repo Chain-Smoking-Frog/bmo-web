@@ -202,6 +202,7 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
         const field = section.locator("[data-designation-name]");
         const add = section.locator("[data-designation-add]");
 
+        await dialog.getByRole("tab", { name: wording("common.label.tab_designations"), exact: true }).click();
         await section.getByText(wording("organization.label.designation_none"), { exact: true }).waitFor({ timeout: 20_000 });
         expect(await add.isDisabled()).toBe(true);
 
@@ -222,7 +223,11 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
         // The bound machine is the default node; the designation's own button marks it the default in its place.
+        const tabOf = (name: "tab_machine" | "tab_designations") => dialog.getByRole("tab", { name: wording(`common.label.${name}`), exact: true });
+
+        await tabOf("tab_machine").click();
         await dialog.locator("[data-machine] [data-default-state]").waitFor();
+        await tabOf("tab_designations").click();
         await section.locator("button[data-designation-default]").click();
         await section.locator("[data-designation] [data-default-state]").getByText(wording("organization.status.default_node"), { exact: true }).waitFor();
         expect(await dialog.locator("[data-machine] [data-default-state]").count()).toBe(0);

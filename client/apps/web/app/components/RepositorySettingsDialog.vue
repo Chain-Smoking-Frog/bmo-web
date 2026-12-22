@@ -13,174 +13,188 @@
     </ContentSkeleton>
 
     <form v-else :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
-          <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding || busy" :aria-label="$t('common.label.name')" />
-        </UFormField>
-        <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
-          <UInput v-model="form.label" class="w-full" :disabled="busy" :aria-label="$t('agents.label.display_name')" />
-        </UFormField>
-      </div>
-
-      <UFormField :label="$t('common.label.path')" name="path" :error="errorAt('path')">
-        <UInput v-model="form.path" class="w-full font-mono" :disabled="busy" :aria-label="$t('common.label.path')" />
-      </UFormField>
-
-      <!-- An umbrella takes no node checkouts: while it stands on, no node checkout is added, and the agency's refusal
-           of one left standing is said under the switch. -->
-      <UFormField data-repository-umbrella name="umbrella" :error="errorAt('umbrella')" :help="$t('agents.message.umbrella_means')">
-        <USwitch v-model="form.umbrella" :label="$t('agents.label.umbrella')" :disabled="busy" />
-      </UFormField>
-
-      <!-- Named apart from the refusal's field: a control named `nodeName` would stand as the form's own `nodeName`,
-           which the select's list reads to place itself. -->
-      <UFormField :label="$t('agents.label.exec_node')" name="node" :error="errorAt('nodeName')">
-        <ChoiceSelect v-model="form.node" :items="nodeItems" value-key="value" class="w-full" data-repository-node :disabled="busy" :aria-label="$t('agents.label.exec_node')" />
-      </UFormField>
-
-      <!-- The checkouts kept on the work nodes, the list sent whole with the save: one standing keeps its own path, a
-           new one names its path or leaves it to the agency's place beside the base. -->
-      <UFormField
-        v-if="!adding"
-        data-repository-node-checkouts
-        :label="$t('agents.label.node_checkouts')"
-        name="nodeCheckouts"
-        :error="errorAt('nodeCheckouts')"
-        :help="nodeCheckoutsHelp"
-      >
-        <div class="flex flex-col gap-2">
-          <!-- The list's columns are named over them in the rows' own widths, so each word stands above its column. The
-               list never wraps, so they line up at every width; the last cell only holds the room the remove button
-               takes, so the path column ends where the rows' does. -->
-          <template v-if="form.nodeCheckouts.length > 0">
-            <div data-node-checkout-head class="flex min-w-0 items-center gap-2 text-sm font-medium text-default">
-              <span class="w-28 shrink-0 sm:w-36">{{ $t('agents.label.checkout_node') }}</span>
-              <span class="min-w-0 flex-1">{{ $t('common.label.path') }}</span>
-              <span class="w-10 shrink-0" aria-hidden="true" />
+      <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
+        <template #basic>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
+                <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding || busy" :aria-label="$t('common.label.name')" />
+              </UFormField>
+              <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
+                <UInput v-model="form.label" class="w-full" :disabled="busy" :aria-label="$t('agents.label.display_name')" />
+              </UFormField>
             </div>
-            <ul class="flex flex-col gap-1">
-              <li v-for="checkout in form.nodeCheckouts" :key="checkout.nodeName" data-node-checkout class="flex min-w-0 items-center gap-2 text-sm">
-                <span class="w-28 shrink-0 truncate text-toned sm:w-36">{{ nodeLabel(checkout.nodeName) }}</span>
-                <span class="min-w-0 flex-1 truncate font-mono" :class="checkout.path === '' ? 'text-muted' : ''">{{ checkout.path === "" ? "—" : checkout.path }}</span>
-                <UTooltip :text="$t('agents.aria.node_checkout_remove', { node: nodeLabel(checkout.nodeName) })">
-                  <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :disabled="busy" :aria-label="$t('agents.aria.node_checkout_remove', { node: nodeLabel(checkout.nodeName) })" @click="dropNodeCheckout(checkout.nodeName)" />
-                </UTooltip>
-              </li>
-            </ul>
-          </template>
-          <EmptyState v-else :text="$t('agents.status.no_node_checkouts')" />
-          <!-- The row a new checkout is added from names each of its two fields, which stand filled or empty alike. -->
-          <div v-if="form.node === HERE && !form.umbrella" data-node-checkout-add class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end">
-            <UFormField :label="$t('agents.label.checkout_node')" :error="checkoutFault" class="w-full sm:w-44">
-              <ChoiceSelect
-                v-model="addingCheckout.node"
-                :items="checkoutNodeItems"
-                value-key="value"
-                class="w-full"
-                :disabled="busy || checkoutNodeItems.length === 0"
-                :aria-label="$t('agents.aria.node_checkout_node')"
-              />
+
+            <UFormField :label="$t('common.label.path')" name="path" :error="errorAt('path')">
+              <UInput v-model="form.path" class="w-full font-mono" :disabled="busy" :aria-label="$t('common.label.path')" />
             </UFormField>
-            <UFormField :label="$t('common.label.path')" :error="checkoutFault" class="min-w-0 flex-1">
-              <div class="flex min-w-0 items-center gap-2">
-                <UInput
-                  v-model="addingCheckout.path"
-                  class="min-w-0 flex-1 font-mono"
-                  :disabled="busy"
-                  :aria-label="$t('agents.aria.node_checkout_path')"
-                  @keydown.enter.prevent="addNodeCheckout"
-                />
-                <UTooltip :text="$t('agents.action.node_checkout_add')">
-                  <UButton icon="i-material-symbols-add" color="neutral" variant="ghost" :disabled="addingCheckout.node === '' || busy" :aria-label="$t('agents.action.node_checkout_add')" @click="addNodeCheckout" />
-                </UTooltip>
-              </div>
+
+            <!-- An umbrella takes no node checkouts: while it stands on, no node checkout is added, and the agency's refusal
+                 of one left standing is said under the switch. -->
+            <UFormField data-repository-umbrella name="umbrella" :error="errorAt('umbrella')" :help="$t('agents.message.umbrella_means')">
+              <USwitch v-model="form.umbrella" :label="$t('agents.label.umbrella')" :disabled="busy" />
             </UFormField>
           </div>
-        </div>
-      </UFormField>
-
-      <!-- The documents a run's prefix carries in this repository, in order, sent whole. -->
-      <UFormField :label="$t('agents.label.prefix_documents')" name="prefixDocuments" :error="errorAt('prefixDocuments')">
-        <!-- The documents stand in the layer's sortable list: a document is carried by its handle, lifted and
-             following the pointer while the others slide to make room, or with the handle focused Space or Enter
-             picks it up and sets it down, the arrows move it a place and Escape puts it back. Where it lands is a
-             change of the form. -->
-        <div class="flex flex-col gap-2">
-          <SortableList
-            v-if="prefixItems.length > 0"
-            :items="prefixItems"
-            :item-key="(one: PrefixItem) => one.key"
-            :item-label="(one: PrefixItem) => one.path"
-            :disabled="busy"
-            tag="div"
-            item-tag="div"
-            list-class="flex flex-col gap-2"
-            @move="(from: number, to: number) => movePrefix(from, to)"
-          >
-            <template #row="{ item: one, index: at }">
-              <div data-prefix-document class="flex min-w-0 items-center gap-1">
-                <SortableHandle :index="at" />
-                <span class="min-w-0 flex-1 truncate font-mono text-sm">{{ one.path }}</span>
-                <UTooltip :text="$t('agents.aria.prefix_document_remove', { path: one.path })">
-                  <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :disabled="busy" :aria-label="$t('agents.aria.prefix_document_remove', { path: one.path })" @click="dropPrefix(at)" />
-                </UTooltip>
-              </div>
-            </template>
-          </SortableList>
-          <div class="flex min-w-0 items-center gap-2">
-            <UInput v-model="addingPrefix" class="min-w-0 flex-1 font-mono" :disabled="busy" :aria-label="$t('agents.aria.prefix_document_path')" @keydown.enter.prevent="addPrefix" />
-            <UTooltip :text="$t('agents.action.prefix_document_add')">
-              <UButton icon="i-material-symbols-add" color="neutral" variant="ghost" :disabled="addingPrefix.trim() === '' || busy" :aria-label="$t('agents.action.prefix_document_add')" @click="addPrefix" />
-            </UTooltip>
-          </div>
-        </div>
-      </UFormField>
-
-      <UFormField :label="$t('agents.label.preamble')" name="preamble" :error="errorAt('preamble')">
-        <GrowingTextarea v-model="form.preamble" :rows="4" :maxlength="PREAMBLE_MOST" :disabled="busy" :aria-label="$t('agents.label.preamble')" />
-      </UFormField>
-
-      <div class="grid gap-4 sm:grid-cols-2">
-        <UFormField :label="$t('agents.label.rules_folder')" name="rules" :error="errorAt('rules')">
-          <UInput v-model="form.rules" class="w-full font-mono" :disabled="busy" :aria-label="$t('agents.label.rules_folder')" />
-        </UFormField>
-        <UFormField :label="$t('agents.label.dev_server')" name="devCommand" :error="errorAt('devCommand')">
-          <UInput v-model="form.devCommand" class="w-full font-mono" :maxlength="DEV_COMMAND_MOST" :disabled="busy" :aria-label="$t('agents.label.dev_server')" />
-        </UFormField>
-      </div>
-
-      <!-- The model every job here runs on instead of its role's order, or the role's order. -->
-      <UFormField :label="$t('agents.label.pinned_model')" name="pin" :error="errorAt('pin')" :help="form.pinProvider === ROLE_ORDER ? undefined : $t('agents.message.pin_waits')">
-        <div class="grid gap-2 sm:grid-cols-2">
-          <ChoiceSelect v-model="form.pinProvider" :items="pinProviderItems" value-key="value" class="w-full" :disabled="busy" :aria-label="$t('agents.label.pinned_provider')" @update:model-value="() => (form.pinModel = '')" />
-          <ChoiceSelect
-            v-if="form.pinProvider !== ROLE_ORDER"
-            :model-value="form.pinModel === '' ? undefined : form.pinModel"
-            :items="pinModelItems"
-            value-key="value"
-            class="w-full"
-            :loading="pinModels.reading"
-            :disabled="busy"
-            :aria-label="$t('agents.label.pinned_model')"
-            @update:model-value="(value: string) => (form.pinModel = value)"
-          />
-        </div>
-        <!-- The models that could not be read stand where the field's error stands, said as they come. -->
-        <template v-if="pinModels.failure !== null && errorAt('pin') === undefined" #error>
-          <span role="alert" class="break-words">{{ pinModels.failure }}</span>
         </template>
-      </UFormField>
+        <template #nodes>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="nodes">
+            <!-- Named apart from the refusal's field: a control named `nodeName` would stand as the form's own `nodeName`,
+                 which the select's list reads to place itself. -->
+            <UFormField :label="$t('agents.label.exec_node')" name="node" :error="errorAt('nodeName')">
+              <ChoiceSelect v-model="form.node" :items="nodeItems" value-key="value" class="w-full" data-repository-node :disabled="busy" :aria-label="$t('agents.label.exec_node')" />
+            </UFormField>
 
-      <!-- The sampling a run on a pinned registration is sent: a setting the repository leaves out is the engine's own. -->
-      <div v-if="samplingShown" class="flex flex-col gap-2">
-        <h3 :id="`${formId}-sampling`" class="text-sm font-medium text-highlighted">{{ $t("agents.label.sampling") }}</h3>
-        <GenerationFields v-model="form.sampling" :settings="samplingSettings" :id-prefix="`${formId}-sampling`" :labelledby="`${formId}-sampling`" :disabled="busy" :refusal-at="samplingRefusal" />
-        <p v-if="errorAt('sampling') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("sampling") }}</p>
-      </div>
+            <!-- The checkouts kept on the work nodes, the list sent whole with the save: one standing keeps its own path, a
+                 new one names its path or leaves it to the agency's place beside the base. -->
+            <UFormField
+              v-if="!adding"
+              data-repository-node-checkouts
+              :label="$t('agents.label.node_checkouts')"
+              name="nodeCheckouts"
+              :error="errorAt('nodeCheckouts')"
+              :help="nodeCheckoutsHelp"
+            >
+              <div class="flex flex-col gap-2">
+                <!-- The list's columns are named over them in the rows' own widths, so each word stands above its column. The
+                     list never wraps, so they line up at every width; the last cell only holds the room the remove button
+                     takes, so the path column ends where the rows' does. -->
+                <template v-if="form.nodeCheckouts.length > 0">
+                  <div data-node-checkout-head class="flex min-w-0 items-center gap-2 text-sm font-medium text-default">
+                    <span class="w-28 shrink-0 sm:w-36">{{ $t('agents.label.checkout_node') }}</span>
+                    <span class="min-w-0 flex-1">{{ $t('common.label.path') }}</span>
+                    <span class="w-10 shrink-0" aria-hidden="true" />
+                  </div>
+                  <ul class="flex flex-col gap-1">
+                    <li v-for="checkout in form.nodeCheckouts" :key="checkout.nodeName" data-node-checkout class="flex min-w-0 items-center gap-2 text-sm">
+                      <span class="w-28 shrink-0 truncate text-toned sm:w-36">{{ nodeLabel(checkout.nodeName) }}</span>
+                      <span class="min-w-0 flex-1 truncate font-mono" :class="checkout.path === '' ? 'text-muted' : ''">{{ checkout.path === "" ? "—" : checkout.path }}</span>
+                      <UTooltip :text="$t('agents.aria.node_checkout_remove', { node: nodeLabel(checkout.nodeName) })">
+                        <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :disabled="busy" :aria-label="$t('agents.aria.node_checkout_remove', { node: nodeLabel(checkout.nodeName) })" @click="dropNodeCheckout(checkout.nodeName)" />
+                      </UTooltip>
+                    </li>
+                  </ul>
+                </template>
+                <EmptyState v-else :text="$t('agents.status.no_node_checkouts')" />
+                <!-- The row a new checkout is added from names each of its two fields, which stand filled or empty alike. -->
+                <div v-if="form.node === HERE && !form.umbrella" data-node-checkout-add class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end">
+                  <UFormField :label="$t('agents.label.checkout_node')" :error="checkoutFault" class="w-full sm:w-44">
+                    <ChoiceSelect
+                      v-model="addingCheckout.node"
+                      :items="checkoutNodeItems"
+                      value-key="value"
+                      class="w-full"
+                      :disabled="busy || checkoutNodeItems.length === 0"
+                      :aria-label="$t('agents.aria.node_checkout_node')"
+                    />
+                  </UFormField>
+                  <UFormField :label="$t('common.label.path')" :error="checkoutFault" class="min-w-0 flex-1">
+                    <div class="flex min-w-0 items-center gap-2">
+                      <UInput
+                        v-model="addingCheckout.path"
+                        class="min-w-0 flex-1 font-mono"
+                        :disabled="busy"
+                        :aria-label="$t('agents.aria.node_checkout_path')"
+                        @keydown.enter.prevent="addNodeCheckout"
+                      />
+                      <UTooltip :text="$t('agents.action.node_checkout_add')">
+                        <UButton icon="i-material-symbols-add" color="neutral" variant="ghost" :disabled="addingCheckout.node === '' || busy" :aria-label="$t('agents.action.node_checkout_add')" @click="addNodeCheckout" />
+                      </UTooltip>
+                    </div>
+                  </UFormField>
+                </div>
+              </div>
+            </UFormField>
 
-      <UFormField name="downgradeHeal" :error="errorAt('downgradeHeal')">
-        <USwitch v-model="form.downgradeHeal" :label="markedDefault($t, $t('agents.label.restore'), form.downgradeHeal === DEFAULT_DOWNGRADE_HEAL)" :disabled="busy" />
-      </UFormField>
+            <UFormField :label="$t('agents.label.dev_server')" name="devCommand" :error="errorAt('devCommand')">
+              <UInput v-model="form.devCommand" class="w-full font-mono" :maxlength="DEV_COMMAND_MOST" :disabled="busy" :aria-label="$t('agents.label.dev_server')" />
+            </UFormField>
+          </div>
+        </template>
+        <template #documents>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="documents">
+            <!-- The documents a run's prefix carries in this repository, in order, sent whole. -->
+            <UFormField :label="$t('agents.label.prefix_documents')" name="prefixDocuments" :error="errorAt('prefixDocuments')">
+              <!-- The documents stand in the layer's sortable list: a document is carried by its handle, lifted and
+                   following the pointer while the others slide to make room, or with the handle focused Space or Enter
+                   picks it up and sets it down, the arrows move it a place and Escape puts it back. Where it lands is a
+                   change of the form. -->
+              <div class="flex flex-col gap-2">
+                <SortableList
+                  v-if="prefixItems.length > 0"
+                  :items="prefixItems"
+                  :item-key="(one: PrefixItem) => one.key"
+                  :item-label="(one: PrefixItem) => one.path"
+                  :disabled="busy"
+                  tag="div"
+                  item-tag="div"
+                  list-class="flex flex-col gap-2"
+                  @move="(from: number, to: number) => movePrefix(from, to)"
+                >
+                  <template #row="{ item: one, index: at }">
+                    <div data-prefix-document class="flex min-w-0 items-center gap-1">
+                      <SortableHandle :index="at" />
+                      <span class="min-w-0 flex-1 truncate font-mono text-sm">{{ one.path }}</span>
+                      <UTooltip :text="$t('agents.aria.prefix_document_remove', { path: one.path })">
+                        <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :disabled="busy" :aria-label="$t('agents.aria.prefix_document_remove', { path: one.path })" @click="dropPrefix(at)" />
+                      </UTooltip>
+                    </div>
+                  </template>
+                </SortableList>
+                <div class="flex min-w-0 items-center gap-2">
+                  <UInput v-model="addingPrefix" class="min-w-0 flex-1 font-mono" :disabled="busy" :aria-label="$t('agents.aria.prefix_document_path')" @keydown.enter.prevent="addPrefix" />
+                  <UTooltip :text="$t('agents.action.prefix_document_add')">
+                    <UButton icon="i-material-symbols-add" color="neutral" variant="ghost" :disabled="addingPrefix.trim() === '' || busy" :aria-label="$t('agents.action.prefix_document_add')" @click="addPrefix" />
+                  </UTooltip>
+                </div>
+              </div>
+            </UFormField>
+
+            <UFormField :label="$t('agents.label.preamble')" name="preamble" :error="errorAt('preamble')">
+              <GrowingTextarea v-model="form.preamble" :rows="4" :maxlength="PREAMBLE_MOST" :disabled="busy" :aria-label="$t('agents.label.preamble')" />
+            </UFormField>
+
+            <UFormField :label="$t('agents.label.rules_folder')" name="rules" :error="errorAt('rules')">
+              <UInput v-model="form.rules" class="w-full font-mono" :disabled="busy" :aria-label="$t('agents.label.rules_folder')" />
+            </UFormField>
+          </div>
+        </template>
+        <template #model>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="model">
+            <!-- The model every job here runs on instead of its role's order, or the role's order. -->
+            <UFormField :label="$t('agents.label.pinned_model')" name="pin" :error="errorAt('pin')" :help="form.pinProvider === ROLE_ORDER ? undefined : $t('agents.message.pin_waits')">
+              <div class="grid gap-2 sm:grid-cols-2">
+                <ChoiceSelect v-model="form.pinProvider" :items="pinProviderItems" value-key="value" class="w-full" :disabled="busy" :aria-label="$t('agents.label.pinned_provider')" @update:model-value="() => (form.pinModel = '')" />
+                <ChoiceSelect
+                  v-if="form.pinProvider !== ROLE_ORDER"
+                  :model-value="form.pinModel === '' ? undefined : form.pinModel"
+                  :items="pinModelItems"
+                  value-key="value"
+                  class="w-full"
+                  :loading="pinModels.reading"
+                  :disabled="busy"
+                  :aria-label="$t('agents.label.pinned_model')"
+                  @update:model-value="(value: string) => (form.pinModel = value)"
+                />
+              </div>
+              <!-- The models that could not be read stand where the field's error stands, said as they come. -->
+              <template v-if="pinModels.failure !== null && errorAt('pin') === undefined" #error>
+                <span role="alert" class="break-words">{{ pinModels.failure }}</span>
+              </template>
+            </UFormField>
+
+            <!-- The sampling a run on a pinned registration is sent: a setting the repository leaves out is the engine's own. -->
+            <div v-if="samplingShown" class="flex flex-col gap-2">
+              <h3 :id="`${formId}-sampling`" class="text-sm font-medium text-highlighted">{{ $t("agents.label.sampling") }}</h3>
+              <GenerationFields v-model="form.sampling" :settings="samplingSettings" :id-prefix="`${formId}-sampling`" :labelledby="`${formId}-sampling`" :disabled="busy" :refusal-at="samplingRefusal" />
+              <p v-if="errorAt('sampling') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("sampling") }}</p>
+            </div>
+
+            <UFormField name="downgradeHeal" :error="errorAt('downgradeHeal')">
+              <USwitch v-model="form.downgradeHeal" :label="markedDefault($t, $t('agents.label.restore'), form.downgradeHeal === DEFAULT_DOWNGRADE_HEAL)" :disabled="busy" />
+            </UFormField>
+          </div>
+        </template>
+      </DialogTabs>
 
       <p v-if="errorAt('form') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("form") }}</p>
     </form>
@@ -330,6 +344,21 @@ const refusal = ref<{ field: string | null; text: string } | null>(null);
 const changes = useOpenedWith(() => ({ ...form.value, sampling: generationMeaning(form.value.sampling) }), {
   open,
   ready: () => (adding.value ? (repositories.value ?? null) !== null : held.value !== null)
+});
+const tab = ref("basic");
+const tabs = computed(() => [
+  { value: "basic", label: t("common.label.tab_basic"), fields: ["name", "label", "path", "umbrella"] },
+  { value: "nodes", label: t("common.label.tab_nodes"), fields: ["nodeName", "nodeCheckouts", "devCommand"] },
+  { value: "documents", label: t("common.label.tab_documents"), fields: ["prefixDocuments", "preamble", "rules"] },
+  { value: "model", label: t("common.label.tab_model"), fields: ["pin", "sampling", "sampling-setting", "downgradeHeal"] }
+]);
+// A refusal naming one sampling setting is the model tab's.
+const refused = computed(() => {
+  const field = refusal.value?.field;
+
+  if (typeof field !== "string") return [];
+
+  return [FIELDS.includes(field) ? field : "sampling-setting"];
 });
 const complete = computed(() => form.value.name.trim() !== "" && (form.value.pinProvider === ROLE_ORDER || form.value.pinModel !== ""));
 

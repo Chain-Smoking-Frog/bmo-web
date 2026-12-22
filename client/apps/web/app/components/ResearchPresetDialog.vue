@@ -5,84 +5,93 @@
 <template>
   <SettingsDialog v-model:open="open" wide :title="title" :dirty="changes">
     <form id="research-preset-form" class="flex min-w-0 flex-col gap-4" novalidate @submit.prevent="void save()">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <UFormField :label="$t('common.label.name')" name="name" :error="nameError">
-          <UInput v-model="draft.name" class="w-full font-mono" :disabled="props.preset !== null || busy" :aria-label="$t('common.label.name')" data-preset-name />
-        </UFormField>
+      <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
+        <template #basic>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <UFormField :label="$t('common.label.name')" name="name" :error="nameError">
+                <UInput v-model="draft.name" class="w-full font-mono" :disabled="props.preset !== null || busy" :aria-label="$t('common.label.name')" data-preset-name />
+              </UFormField>
 
-        <UFormField :label="$t('research.label.preset_purpose')" name="purpose">
-          <UInput v-model="draft.purpose" class="w-full" :disabled="busy" :aria-label="$t('research.label.preset_purpose')" />
-        </UFormField>
-      </div>
-
-      <div class="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
-        <section class="flex min-w-0 flex-col gap-2" aria-labelledby="research-preset-map">
-          <div class="flex items-center gap-2">
-            <h3 id="research-preset-map" class="me-auto text-sm font-semibold text-highlighted">{{ $t("research.label.mind_map") }}</h3>
-            <UButton :label="$t('research.action.node_add')" size="sm" color="neutral" variant="subtle" :disabled="busy" data-node-add @click="addNode()" />
+              <UFormField :label="$t('research.label.preset_purpose')" name="purpose">
+                <UInput v-model="draft.purpose" class="w-full" :disabled="busy" :aria-label="$t('research.label.preset_purpose')" />
+              </UFormField>
+            </div>
           </div>
+        </template>
+        <template #structure>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="structure">
+            <div class="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
+              <section class="flex min-w-0 flex-col gap-2" aria-labelledby="research-preset-map">
+                <div class="flex items-center gap-2">
+                  <h3 id="research-preset-map" class="me-auto text-sm font-semibold text-highlighted">{{ $t("research.label.mind_map") }}</h3>
+                  <UButton :label="$t('research.action.node_add')" size="sm" color="neutral" variant="subtle" :disabled="busy" data-node-add @click="addNode()" />
+                </div>
 
-          <ResearchMapCanvas
-            :subject="$t('research.label.subject')"
-            :nodes="mapNodes"
-            :edges="mapEdges"
-            :selected="selected"
-            editable
-            @select="(id: string | null) => (selected = id)"
-            @move="moveNode"
-            @connect="connect"
-          />
-        </section>
+                <ResearchMapCanvas
+                  :subject="$t('research.label.subject')"
+                  :nodes="mapNodes"
+                  :edges="mapEdges"
+                  :selected="selected"
+                  editable
+                  @select="(id: string | null) => (selected = id)"
+                  @move="moveNode"
+                  @connect="connect"
+                />
+              </section>
 
-        <div ref="panel" class="flex min-w-0 flex-col gap-4" data-preset-panel>
-          <template v-if="node !== null">
-            <UFormField :label="$t('research.label.node_key')" name="key" :error="keyError" :help="$t('research.message.node_key_help')">
-              <UInput v-model="node.key" class="w-full font-mono" :disabled="busy" :aria-label="$t('research.label.node_key')" data-node-key />
-            </UFormField>
-            <UFormField :label="$t('research.label.node_ko')" name="ko">
-              <UInput v-model="node.ko" class="w-full" :disabled="busy" :aria-label="$t('research.label.node_ko')" data-node-ko />
-            </UFormField>
-            <UFormField :label="$t('research.label.node_en')" name="en">
-              <UInput v-model="node.en" class="w-full" :disabled="busy" :aria-label="$t('research.label.node_en')" data-node-en />
-            </UFormField>
-            <UFormField :label="$t('research.label.node_holds')" name="holds">
-              <GrowingTextarea v-model="node.holds" :rows="3" :disabled="busy" :aria-label="$t('research.label.node_holds')" data-node-holds />
-            </UFormField>
-            <USwitch v-model="node.optional" :label="$t('research.label.node_optional')" :description="$t('research.message.node_optional_help')" :disabled="busy" data-node-optional />
+              <div ref="panel" class="flex min-w-0 flex-col gap-4" data-preset-panel>
+                <template v-if="node !== null">
+                  <UFormField :label="$t('research.label.node_key')" name="key" :error="keyError" :help="$t('research.message.node_key_help')">
+                    <UInput v-model="node.key" class="w-full font-mono" :disabled="busy" :aria-label="$t('research.label.node_key')" data-node-key />
+                  </UFormField>
+                  <UFormField :label="$t('research.label.node_ko')" name="ko">
+                    <UInput v-model="node.ko" class="w-full" :disabled="busy" :aria-label="$t('research.label.node_ko')" data-node-ko />
+                  </UFormField>
+                  <UFormField :label="$t('research.label.node_en')" name="en">
+                    <UInput v-model="node.en" class="w-full" :disabled="busy" :aria-label="$t('research.label.node_en')" data-node-en />
+                  </UFormField>
+                  <UFormField :label="$t('research.label.node_holds')" name="holds">
+                    <GrowingTextarea v-model="node.holds" :rows="3" :disabled="busy" :aria-label="$t('research.label.node_holds')" data-node-holds />
+                  </UFormField>
+                  <USwitch v-model="node.optional" :label="$t('research.label.node_optional')" :description="$t('research.message.node_optional_help')" :disabled="busy" data-node-optional />
 
-            <div v-if="nodeLinks.length > 0" class="flex min-w-0 flex-col gap-1">
-              <p class="text-sm font-medium text-highlighted">{{ $t("research.label.preset_links") }}</p>
-              <UButton
-                v-for="one in nodeLinks"
-                :key="one.id"
-                :label="one.text"
-                size="sm"
-                color="neutral"
-                variant="soft"
-                class="w-full justify-start"
-                data-node-link
-                @click="selected = one.id"
-              />
+                  <div v-if="nodeLinks.length > 0" class="flex min-w-0 flex-col gap-1">
+                    <p class="text-sm font-medium text-highlighted">{{ $t("research.label.preset_links") }}</p>
+                    <UButton
+                      v-for="one in nodeLinks"
+                      :key="one.id"
+                      :label="one.text"
+                      size="sm"
+                      color="neutral"
+                      variant="soft"
+                      class="w-full justify-start"
+                      data-node-link
+                      @click="selected = one.id"
+                    />
+                  </div>
+
+                  <div class="flex justify-end">
+                    <UButton :label="$t('common.action.delete')" size="sm" color="error" variant="ghost" :disabled="busy" data-node-delete @click="removeNode(node.id)" />
+                  </div>
+                </template>
+
+                <template v-else-if="link !== null">
+                  <p class="break-words text-sm text-highlighted">{{ endsText(link) }}</p>
+                  <UFormField :label="$t('research.label.link_label')" name="label">
+                    <UInput v-model="link.label" class="w-full" :disabled="busy" :aria-label="$t('research.label.link_label')" data-link-label />
+                  </UFormField>
+                  <div class="flex justify-end">
+                    <UButton :label="$t('common.action.delete')" size="sm" color="error" variant="ghost" :disabled="busy" data-link-delete @click="removeLink(link.id)" />
+                  </div>
+                </template>
+
+                <EmptyState v-else class="py-4" :text="$t('research.status.map_unselected')" />
+              </div>
             </div>
-
-            <div class="flex justify-end">
-              <UButton :label="$t('common.action.delete')" size="sm" color="error" variant="ghost" :disabled="busy" data-node-delete @click="removeNode(node.id)" />
-            </div>
-          </template>
-
-          <template v-else-if="link !== null">
-            <p class="break-words text-sm text-highlighted">{{ endsText(link) }}</p>
-            <UFormField :label="$t('research.label.link_label')" name="label">
-              <UInput v-model="link.label" class="w-full" :disabled="busy" :aria-label="$t('research.label.link_label')" data-link-label />
-            </UFormField>
-            <div class="flex justify-end">
-              <UButton :label="$t('common.action.delete')" size="sm" color="error" variant="ghost" :disabled="busy" data-link-delete @click="removeLink(link.id)" />
-            </div>
-          </template>
-
-          <EmptyState v-else class="py-4" :text="$t('research.status.map_unselected')" />
-        </div>
-      </div>
+          </div>
+        </template>
+      </DialogTabs>
 
       <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error">{{ refusal }}</p>
     </form>
@@ -187,10 +196,17 @@ const mapEdges = computed((): MapEdge[] => [
   ...draft.value.links.map((one): MapEdge => ({ id: one.id, from: one.from, to: one.to, label: one.label, kind: "link" }))
 ]);
 
+const tab = ref("basic");
+const tabs = computed(() => [
+  { value: "basic", label: t("common.label.tab_basic"), fields: ["name"] },
+  { value: "structure", label: t("common.label.tab_structure"), fields: ["key"] }
+]);
+
 watch(open, (opened) => {
   if (!opened) return;
 
   draft.value = opening();
+  tab.value = "basic";
   selected.value = null;
   refusal.value = null;
 });

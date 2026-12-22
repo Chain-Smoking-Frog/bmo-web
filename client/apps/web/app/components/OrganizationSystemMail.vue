@@ -1,7 +1,7 @@
 <template>
   <!-- The system mail tab at the platform node (docs/web.md, 「System and organisation」, the mail tab): the system mail the platform sends its own mail
        through — one of bmo-mail's outgoing servers kept for the platform, the sender and the name of the secret it signs
-       in with, saved with its one save — and a test mail sent through it once it is set up. -->
+       in with, summed up on a row whose button opens the form in a dialog with its one save — and a test mail sent through it once it is set up. -->
   <div class="flex flex-col gap-4" data-admin-mail>
     <FailedRead v-if="view === null && failure !== ''" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
 
@@ -17,7 +17,28 @@
         </div>
       </ContentSkeleton>
 
-      <UForm v-else id="mail-form" :state="form" class="flex flex-col gap-4 py-3" @submit="void save()">
+      <div v-else class="flex items-center gap-4 py-3" data-mail-summary>
+        <div class="flex min-w-0 flex-1 flex-col">
+          <p class="truncate text-sm text-highlighted">{{ serverLine }}</p>
+          <p v-if="senderLine !== ''" class="truncate text-sm text-muted">{{ senderLine }}</p>
+          <p v-if="secretGone" class="text-sm text-error">{{ $t("security.message.secret_missing") }}</p>
+        </div>
+        <UButton color="neutral" variant="outline" :label="$t('security.action.change')" data-mail-change @click="edit()" />
+      </div>
+    </SettingsGroup>
+
+    <SettingsGroup v-if="view !== null && view.configured" :title="$t('security.label.test_mail')">
+      <UForm id="mail-test-form" :state="test" class="flex flex-wrap items-end gap-2 py-3" @submit="void sendTest()">
+        <UFormField :label="$t('security.label.test_to')" name="to" class="min-w-0 grow basis-48">
+          <UInput v-model="test.to" class="w-full" type="email" data-mail-test-to />
+        </UFormField>
+        <UButton type="submit" form="mail-test-form" color="neutral" variant="outline" :label="$t('security.action.send')" :loading="testing" :disabled="testing || test.to.trim() === ''" data-mail-test-send />
+      </UForm>
+      <p v-if="testLine !== ''" :role="testFailed ? 'alert' : undefined" class="break-words pb-3 text-sm" :class="testFailed ? 'text-error' : 'text-muted'" data-mail-test-line>{{ testLine }}</p>
+    </SettingsGroup>
+
+    <SettingsDialog v-model:open="editing" :title="$t('security.label.system_mail')" :dirty="changes">
+      <UForm v-if="view !== null" id="mail-form" :state="form" class="flex flex-col gap-4" @submit="void save()">
         <p v-if="!view.mailService" class="text-sm text-muted" data-mail-no-service>{{ $t("security.message.mail_no_service") }}</p>
         <UFormField :label="$t('security.label.mail_server')" name="server">
           <ChoiceSelect v-model="form.server" :items="serverItems" value-key="value" class="w-full" data-mail-server />
@@ -32,26 +53,19 @@
           <ChoiceSelect v-model="form.secret" :items="secretItems" value-key="value" class="w-full" data-mail-secret />
         </UFormField>
         <p v-if="saveFailure !== ''" role="alert" class="text-sm text-error">{{ saveFailure }}</p>
-        <div class="flex justify-end">
-          <UButton type="submit" form="mail-form" :label="$t('security.action.save')" :loading="saving" :disabled="saving || !changed" data-mail-save />
-        </div>
       </UForm>
-    </SettingsGroup>
 
-    <SettingsGroup v-if="view !== null && view.configured" :title="$t('security.label.test_mail')">
-      <UForm id="mail-test-form" :state="test" class="flex flex-wrap items-end gap-2 py-3" @submit="void sendTest()">
-        <UFormField :label="$t('security.label.test_to')" name="to" class="min-w-0 grow basis-48">
-          <UInput v-model="test.to" class="w-full" type="email" data-mail-test-to />
-        </UFormField>
-        <UButton type="submit" form="mail-test-form" color="neutral" variant="outline" :label="$t('security.action.send')" :loading="testing" :disabled="testing || test.to.trim() === ''" data-mail-test-send />
-      </UForm>
-      <p v-if="testLine !== ''" :role="testFailed ? 'alert' : undefined" class="break-words pb-3 text-sm" :class="testFailed ? 'text-error' : 'text-muted'" data-mail-test-line>{{ testLine }}</p>
-    </SettingsGroup>
+      <template #footer="{ close }">
+        <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="saving" @click="close()" />
+        <UButton type="submit" form="mail-form" :label="$t('common.action.save')" :loading="saving" :disabled="saving || !changes.dirty.value" data-mail-save />
+      </template>
+    </SettingsDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
+import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import type { SystemMail } from "@web/server-client";
 import type { UserProfile } from "#shared/types";
@@ -88,17 +102,21 @@ const secretItems = computed(() => {
 });
 const secretMissing = computed(() => view.value !== null && !view.value.secretStands && form.secret === (view.value.secret ?? NONE));
 
-const changed = computed(() => {
-  const held = view.value;
+const editing = ref(false);
+const changes = useOpenedWith(() => ({ ...form }), { open: editing });
 
-  if (held === null) return false;
+const serverLine = computed(() => serverItems.value.find((one) => one.value === (view.value?.server ?? NONE))?.label ?? "");
+const senderLine = computed(() => [view.value?.fromName, view.value?.from].filter((one) => one).join(" · "));
+const secretGone = computed(() => view.value !== null && view.value.secret !== null && !view.value.secretStands);
 
-  return form.server !== (held.server ?? NONE) || form.from !== held.from || form.fromName !== held.fromName || form.secret !== (held.secret ?? NONE);
-});
-
-function take(read: SystemMail): void {
-  view.value = read;
+function fill(read: SystemMail): void {
   Object.assign(form, { server: read.server ?? NONE, from: read.from, fromName: read.fromName, secret: read.secret ?? NONE });
+}
+
+function edit(): void {
+  fill(view.value!);
+  saveFailure.value = "";
+  editing.value = true;
 }
 
 async function read(): Promise<void> {
@@ -108,7 +126,7 @@ async function read(): Promise<void> {
     const [mail, own] = await Promise.all([$fetch<SystemMail>("/api/admin/mail"), $fetch<{ secrets: { name: string; kind?: string | null }[] }>("/api/secrets").catch(() => ({ secrets: [] }))]);
 
     secrets.value = own.secrets;
-    take(mail);
+    view.value = mail;
     failure.value = "";
   } catch (error) {
     failure.value = failureText(error, t("security.error.read_failed"));
@@ -129,12 +147,13 @@ async function save(): Promise<void> {
   saveFailure.value = "";
 
   try {
-    take(
-      await $fetch<SystemMail>("/api/admin/mail", {
-        method: "PUT",
-        body: { server: form.server === NONE ? null : form.server, from: form.from, fromName: form.fromName, secret: form.secret === NONE ? null : form.secret }
-      })
-    );
+    view.value = await $fetch<SystemMail>("/api/admin/mail", {
+      method: "PUT",
+      body: { server: form.server === NONE ? null : form.server, from: form.from, fromName: form.fromName, secret: form.secret === NONE ? null : form.secret }
+    });
+    fill(view.value);
+    await changes.take();
+    editing.value = false;
   } catch (error) {
     saveFailure.value = failureText(error, t("security.error.failed"));
   } finally {

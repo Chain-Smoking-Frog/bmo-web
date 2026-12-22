@@ -52,6 +52,27 @@ common:
     discard_changes: 要放弃未保存的更改吗？
     share: 共享
   label:
+    tab_basic: "基本"
+    tab_abilities: "功能与技能"
+    tab_prompt: "提示词"
+    tab_nodes: "节点"
+    tab_documents: "文档与指南"
+    tab_model: "模型"
+    tab_addresses: "地址与模型"
+    tab_file: "文件"
+    tab_generation: "生成设置"
+    tab_machine: "设备"
+    tab_install: "安装"
+    tab_designations: "追加连接"
+    tab_server: "服务器"
+    tab_security: "安全与登录"
+    tab_profile: "基本信息"
+    tab_contact: "联系方式"
+    tab_target: "采集对象"
+    tab_schedule: "条件与周期"
+    tab_structure: "结构"
+    tab_run: "执行条件"
+    tab_attachments: "技能与 MCP"
     time: "时间"
     target: "对象"
     not_applicable: "不适用"
@@ -197,6 +218,7 @@ common:
     zoom_in: 放大
     zoom_out: 缩小
   aria:
+    dialog_tabs: "对话框标签页"
     refused_tab: 有未能保存的项目
     close_named: "关闭{name}"
     column_width: "{name}宽度"
@@ -3890,6 +3912,7 @@ agents:
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
   message:
+    role_skills_default: "使用角色的全部默认技能包。"
     peak_delete_confirm: "要删除这个自动休息时间吗？"
     peak_ends_hint: "不晚于开始时间则为次日"
     provider_key_line: "按名称选择保存在密钥库中的密钥。"
@@ -5818,6 +5841,7 @@ security:
     outcome_locked: "锁定期间尝试"
     outcome_disabled: "已停用账户"
   action:
+    change: "更改"
     send_link: "获取重置链接"
     change_password: "更改密码"
     ask_again: "重新获取重置链接"
@@ -5840,7 +5864,6 @@ security:
     disable: "停用账户"
     enable: "启用账户"
     send: "发送"
-    save: "保存"
     cancel: "取消"
     more: "更多"
   message:

@@ -9,39 +9,15 @@
     <form id="attachments-form" class="flex flex-col gap-6" data-attachments-form @submit.prevent="void save()">
       <p v-if="lockLine !== null" class="text-sm text-muted" data-attachments-locked>{{ lockLine }}</p>
 
-      <section v-for="group in GROUPS" :key="group" class="flex flex-col gap-2" :data-attachments-group="group" :data-attachments-takes="props.holder.takes[group]">
-        <h3 class="text-sm font-semibold text-highlighted">{{ $t(GROUP_WORDS[group].title) }}</h3>
-        <p v-if="!props.holder.takes[group]" class="text-sm text-muted" data-attachments-takes-none>{{ $t(GROUP_WORDS[group].takesNone) }}</p>
-        <EmptyState v-else-if="props.items[group].length === 0 && props.holder.builtIn[group].length === 0" data-attachments-empty :text="$t(GROUP_WORDS[group].none)" />
-        <div v-if="props.holder.builtIn[group].length > 0 || props.items[group].length > 0" role="group" :aria-label="$t(GROUP_WORDS[group].title)" class="flex flex-col gap-3">
-          <!-- The checkbox hands its attributes to its box alone, so the mark the item carries is held by a wrapper. -->
-          <div v-for="item in props.holder.builtIn[group]" :key="`built-in:${item.name}`" :data-attachments-built-in="item.name">
-            <UCheckbox
-              :model-value="used[group].includes(item.name)"
-              :description="item.description ?? undefined"
-              :disabled="builtInLocked || busy"
-              @update:model-value="(on: boolean | 'indeterminate') => use(group, item.name, on === true)"
-            >
-              <template #label>
-                <span class="inline-flex items-center gap-2">
-                  <span>{{ itemTitle(item) }}</span>
-                  <UBadge color="neutral" variant="soft" size="sm" :label="$t('attachments.label.built_in')" data-attachments-built-in-mark />
-                </span>
-              </template>
-            </UCheckbox>
-          </div>
-          <UCheckbox
-            v-for="item in props.items[group]"
-            :key="item.name"
-            :model-value="chosen[group].includes(item.name)"
-            :label="itemTitle(item)"
-            :description="item.origin === 'installed' ? $t('skills.label.installed') : $t('skills.label.own')"
-            :disabled="!props.holder.takes[group] || !props.may.allowed || busy"
-            :data-attachments-item="item.name"
-            @update:model-value="(on: boolean | 'indeterminate') => choose(group, item.name, on === true)"
-          />
-        </div>
-      </section>
+      <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
+        <template v-for="group in GROUPS" :key="group" #[group]>
+          <section class="flex min-w-0 flex-col gap-2" :aria-label="$t(GROUP_WORDS[group].title)" :data-attachments-group="group" :data-attachments-takes="props.holder.takes[group]">
+            <p v-if="!props.holder.takes[group]" class="text-sm text-muted" data-attachments-takes-none>{{ $t(GROUP_WORDS[group].takesNone) }}</p>
+            <EmptyState v-if="choices[group].length === 0" data-attachments-empty :text="$t(GROUP_WORDS[group].none)" />
+            <PickList v-else :model-value="picked(group)" :items="choices[group]" :label="$t(GROUP_WORDS[group].title)" :disabled="busy" @update:model-value="(next) => pick(group, next)" />
+          </section>
+        </template>
+      </DialogTabs>
 
       <div class="flex flex-wrap justify-end gap-2">
         <UButton
@@ -109,6 +85,16 @@ const GROUP_WORDS: Readonly<Record<AttachedKind, { title: string; none: string; 
 // The catalogue kind an installed item is attached under.
 const KIND_GROUPS: Readonly<Partial<Record<CatalogueApp["kind"], AttachedKind>>> = { skill: "skills", mcp: "mcp" };
 
+interface PickItem {
+  value: string;
+  label: string;
+  description?: string;
+  badge?: string;
+  disabled: boolean;
+}
+
+const tab = ref<string>("skills");
+const tabs = computed(() => GROUPS.map((group) => ({ value: group, label: t(GROUP_WORDS[group].title) })));
 const chosen = reactive<Record<AttachedKind, string[]>>({ skills: [], mcp: [] });
 const used = reactive<Record<AttachedKind, string[]>>({ skills: [], mcp: [] });
 const busy = ref(false);
@@ -141,6 +127,7 @@ watch(
     used.skills = props.holder.builtIn.skills.filter((item) => item.on).map((item) => item.name);
     used.mcp = props.holder.builtIn.mcp.filter((item) => item.on).map((item) => item.name);
     refusal.value = "";
+    tab.value = "skills";
   },
   { immediate: true }
 );
@@ -150,12 +137,43 @@ function itemTitle(item: AttachableItem | BuiltInItem): string {
   return item.titles[locale.value] ?? item.title ?? item.name;
 }
 
-function choose(group: AttachedKind, name: string, on: boolean): void {
-  chosen[group] = on ? [...new Set([...chosen[group], name])] : chosen[group].filter((one) => one !== name);
+// The built-ins and the reader's own items stand in one list, told apart by the prefix of the value.
+const BUILT_IN = "built-in:";
+const OWN = "own:";
+
+const choices = computed<Record<AttachedKind, PickItem[]>>(() => ({ skills: choicesOf("skills"), mcp: choicesOf("mcp") }));
+
+function choicesOf(group: AttachedKind): PickItem[] {
+  const builtIn = props.holder.builtIn[group].map((item) => ({
+    value: `${BUILT_IN}${item.name}`,
+    label: itemTitle(item),
+    description: item.description ?? undefined,
+    badge: t("attachments.label.built_in"),
+    disabled: builtInLocked.value
+  }));
+  const own = props.items[group].map((item) => ({
+    value: `${OWN}${item.name}`,
+    label: itemTitle(item),
+    description: t(item.origin === "installed" ? "skills.label.installed" : "skills.label.own"),
+    disabled: !props.holder.takes[group] || !props.may.allowed
+  }));
+
+  return [...builtIn, ...own];
 }
 
-function use(group: AttachedKind, name: string, on: boolean): void {
-  used[group] = on ? [...new Set([...used[group], name])] : used[group].filter((one) => one !== name);
+function picked(group: AttachedKind): string[] {
+  const listed = new Set(choices.value[group].map((one) => one.value));
+
+  return [...used[group].map((name) => `${BUILT_IN}${name}`), ...chosen[group].map((name) => `${OWN}${name}`)].filter((value) => listed.has(value));
+}
+
+// A name held that the list no longer offers is kept as it stands.
+function pick(group: AttachedKind, next: string[]): void {
+  const namesOf = (prefix: string): string[] => next.filter((value) => value.startsWith(prefix)).map((value) => value.slice(prefix.length));
+  const gone = chosen[group].filter((name) => !props.items[group].some((item) => item.name === name));
+
+  used[group] = namesOf(BUILT_IN);
+  chosen[group] = [...namesOf(OWN), ...gone];
 }
 
 // An item installed from its repository is listed once the reader's items are read again, and checked for this agent
@@ -165,7 +183,7 @@ function installed(app: CatalogueApp): void {
 
   emit("installed");
 
-  if (group !== undefined && props.holder.takes[group]) choose(group, app.name, true);
+  if (group !== undefined && props.holder.takes[group]) chosen[group] = [...new Set([...chosen[group], app.name])];
 }
 
 async function save(): Promise<void> {

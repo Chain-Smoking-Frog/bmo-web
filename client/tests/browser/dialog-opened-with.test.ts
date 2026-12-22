@@ -775,8 +775,10 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       const dialog = page.getByRole("dialog");
       const label = dialog.getByRole("textbox", { name: wording("agents.label.display_name"), exact: true });
       const preamble = dialog.getByRole("textbox", { name: wording("agents.label.preamble"), exact: true });
+      const documents = page.getByRole("tab", { name: wording("common.label.tab_documents"), exact: true });
       const open = async (): Promise<void> => {
         await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click({ timeout: 30_000 });
+        await documents.click({ timeout: 10_000 });
         await preamble.waitFor({ timeout: 10_000 });
       };
 
@@ -785,6 +787,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
 
         // A new repository's empty form, left as it opened.
         await page.locator("[data-tab-add]").click({ timeout: 30_000 });
+        await documents.click({ timeout: 10_000 });
         await preamble.waitFor({ timeout: 10_000 });
         await closesAtOnce(page, preamble);
 
@@ -813,6 +816,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         // field.
         await open();
         const node = dialog.locator("[data-repository-node]");
+        await dialog.getByRole("tab", { name: wording("common.label.tab_nodes"), exact: true }).click();
         const here = wording("agents.label.this_machine");
 
         expect((await node.textContent())?.trim()).toBe(here);
@@ -832,6 +836,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await closesAtOnce(page, preamble);
 
         await open();
+        await dialog.getByRole("tab", { name: wording("common.label.tab_nodes"), exact: true }).click();
         await choose(page, node, /^Node B/);
         await asksThenDiscards(page, preamble);
 

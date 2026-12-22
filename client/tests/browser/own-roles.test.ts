@@ -89,13 +89,16 @@ describe.skipIf(!origin || !touchReady())("the reader's own roles", () => {
         // Written over: only the prompt is taken as the reader's own, and the row says so.
         await press(page, seeker.locator("[data-row-settings]"), phone);
         const prompt = dialog.locator('[data-own-role-field="prompt"]');
+        const promptTab = dialog.getByRole("tab", { name: wording("common.label.tab_prompt"), exact: true });
 
+        await press(page, promptTab, phone);
         expect(await prompt.locator("textarea").isDisabled()).toBe(true);
         // Untouched, it offers no save and closes without asking.
         expect(await dialog.locator("[data-own-role-save]").isDisabled()).toBe(true);
         await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "detached" });
         await press(page, seeker.locator("[data-row-settings]"), phone);
+        await press(page, promptTab, phone);
         await press(page, prompt.getByRole("switch"), phone);
         await prompt.locator("textarea").fill("Search the notes first.");
         // Changed, closing it asks first, and staying keeps what was written.

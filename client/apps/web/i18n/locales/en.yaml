@@ -52,6 +52,27 @@ common:
     discard_changes: Discard unsaved changes?
     share: Share
   label:
+    tab_basic: "Basics"
+    tab_abilities: "Functions and skills"
+    tab_prompt: "Prompt"
+    tab_nodes: "Nodes"
+    tab_documents: "Documents and instructions"
+    tab_model: "Model"
+    tab_addresses: "Addresses and models"
+    tab_file: "File"
+    tab_generation: "Generation"
+    tab_machine: "Machine"
+    tab_install: "Install"
+    tab_designations: "Additional machines"
+    tab_server: "Server"
+    tab_security: "Security and sign-in"
+    tab_profile: "Profile"
+    tab_contact: "Contact"
+    tab_target: "What to collect"
+    tab_schedule: "Filters and cadence"
+    tab_structure: "Structure"
+    tab_run: "Run conditions"
+    tab_attachments: "Skills and MCP"
     time: "Time"
     target: "Target"
     not_applicable: "Not applicable"
@@ -197,6 +218,7 @@ common:
     zoom_in: Zoom in
     zoom_out: Zoom out
   aria:
+    dialog_tabs: "Dialog tabs"
     refused_tab: Has a field that was not saved
     close_named: "Close {name}"
     column_width: "{name} width"
@@ -3876,6 +3898,7 @@ agents:
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
   message:
+    role_skills_default: "The role’s default skill bundle is used whole."
     peak_delete_confirm: "Delete these automatic rest hours?"
     peak_ends_hint: "Next day if not later than the start"
     provider_key_line: "Choose a key saved in the secret vault by its name."
@@ -5796,6 +5819,7 @@ security:
     outcome_locked: "Tried while locked"
     outcome_disabled: "Disabled account"
   action:
+    change: "Change"
     send_link: "Send reset link"
     change_password: "Change password"
     ask_again: "Get a new reset link"
@@ -5818,7 +5842,6 @@ security:
     disable: "Disable account"
     enable: "Enable account"
     send: "Send"
-    save: "Save"
     cancel: "Cancel"
     more: "More"
   message:

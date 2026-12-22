@@ -53,6 +53,27 @@ common:
     discard_changes: 저장하지 않은 변경을 버릴까요?
     share: 공유
   label:
+    tab_basic: "기본"
+    tab_abilities: "기능·스킬"
+    tab_prompt: "프롬프트"
+    tab_nodes: "노드"
+    tab_documents: "문서·지침"
+    tab_model: "모델"
+    tab_addresses: "주소·모델"
+    tab_file: "파일"
+    tab_generation: "생성 설정"
+    tab_machine: "기기"
+    tab_install: "설치"
+    tab_designations: "추가 연결"
+    tab_server: "서버"
+    tab_security: "보안·로그인"
+    tab_profile: "기본 정보"
+    tab_contact: "연락처"
+    tab_target: "수집 대상"
+    tab_schedule: "조건·주기"
+    tab_structure: "구조"
+    tab_run: "실행 조건"
+    tab_attachments: "스킬·MCP"
     time: "일시"
     target: "대상"
     not_applicable: "해당 없음"
@@ -198,6 +219,7 @@ common:
     zoom_in: 확대
     zoom_out: 축소
   aria:
+    dialog_tabs: "대화상자 탭"
     refused_tab: 저장하지 못한 항목 있음
     close_named: "{name} 닫기"
     column_width: "{name} 너비"
@@ -3892,6 +3914,7 @@ agents:
     workspace_default: "기본 워크스페이스"
     workspace_id: "워크스페이스 ID"
   message:
+    role_skills_default: "역할의 기본 스킬 묶음 전체를 씁니다."
     peak_delete_confirm: "자동 휴식 시간을 삭제할까요?"
     peak_ends_hint: "시작보다 이르거나 같으면 다음 날"
     provider_key_line: "비밀 보관함에 저장한 키를 이름으로 고릅니다."
@@ -5821,6 +5844,7 @@ security:
     outcome_locked: "잠긴 동안 시도"
     outcome_disabled: "비활성 계정"
   action:
+    change: "변경"
     send_link: "재설정 링크 받기"
     change_password: "비밀번호 변경"
     ask_again: "재설정 링크 다시 받기"
@@ -5843,7 +5867,6 @@ security:
     disable: "계정 비활성화"
     enable: "계정 활성화"
     send: "보내기"
-    save: "저장"
     cancel: "취소"
     more: "더 보기"
   message:

@@ -6,55 +6,64 @@
        provider by the same save. A field the agency refuses keeps the box open with the reason under that field. -->
   <SettingsDialog v-model:open="open" :title="adding ? $t('agents.title.provider_add') : shownName({ name: opened.name, label: opened.label })" :description="adding || opened.label === '' ? undefined : opened.name" :dirty="changes">
     <form id="provider-form" class="flex flex-col gap-4" @submit.prevent="save">
-      <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
-        <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :placeholder="$t('agents.placeholder.provider_name')" :aria-label="$t('common.label.name')" />
-      </UFormField>
-
-      <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
-        <UInput v-model="form.label" class="w-full" :placeholder="form.name.trim() === '' ? undefined : form.name.trim()" :aria-label="$t('agents.label.display_name')" />
-      </UFormField>
-
-      <UFormField :label="$t('agents.label.provider_protocol')" name="protocol" :error="errorAt('protocol')">
-        <ChoiceSelect v-model="form.protocol" :items="protocols" value-key="value" class="w-full" :aria-label="$t('agents.label.provider_protocol')" />
-      </UFormField>
-
-      <UFormField :label="$t('agents.label.provider_key')" :description="$t('agents.message.provider_key_line')" :help="form.newKey === null ? undefined : $t('agents.message.provider_key_new_hint', { name: providerKeyName(form.name) })" name="keyFile" :error="errorAt('keyFile')">
-        <div class="flex flex-col gap-2">
-          <ChoiceSelect
-            :model-value="form.newKey === null ? (form.keyFile ?? NONE) : NEW"
-            :items="keyChoices"
-            value-key="value"
-            class="w-full"
-            :aria-label="$t('agents.label.provider_key')"
-            @update:model-value="chooseKey"
-          />
-          <UInput v-if="form.newKey !== null" v-model="form.newKey" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" :disabled="busy" :aria-label="$t('agents.label.provider_key_value')" data-provider-key-new />
-        </div>
-      </UFormField>
-
-      <UFormField :label="$t('agents.label.provider_addresses')" :description="$t('agents.message.provider_addresses_line')" name="addresses" :error="errorAt('addresses')">
-        <div class="flex flex-col gap-2">
-          <div v-for="(address, at) in form.addresses" :key="at" class="flex flex-wrap items-end gap-2 sm:flex-nowrap" data-provider-address>
-            <UFormField :label="$t('agents.label.address_node')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-full sm:w-32">
-              <UInput v-model="address.node" class="w-full font-mono" :aria-label="$t('agents.label.provider_node', { number: at + 1 })" />
+      <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
+        <template #basic>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+            <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
+              <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :placeholder="$t('agents.placeholder.provider_name')" :aria-label="$t('common.label.name')" />
             </UFormField>
-            <UFormField :label="$t('agents.label.address_url')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-full min-w-0 sm:flex-1">
-              <UInput v-model="address.url" class="w-full font-mono" :placeholder="urlHint" :aria-label="$t('agents.label.provider_url', { number: at + 1 })" />
+
+            <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
+              <UInput v-model="form.label" class="w-full" :placeholder="form.name.trim() === '' ? undefined : form.name.trim()" :aria-label="$t('agents.label.display_name')" />
             </UFormField>
-            <UFormField :label="$t('agents.label.address_most_runs')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-28">
-              <UInput v-model="address.mostRuns" class="w-full" inputmode="numeric" :aria-label="$t('agents.label.most_runs_of', { number: at + 1 })" />
+
+            <UFormField :label="$t('agents.label.provider_protocol')" name="protocol" :error="errorAt('protocol')">
+              <ChoiceSelect v-model="form.protocol" :items="protocols" value-key="value" class="w-full" :aria-label="$t('agents.label.provider_protocol')" />
             </UFormField>
-            <UTooltip :text="$t('agents.action.provider_address_remove', { number: at + 1 })">
-              <UButton color="neutral" variant="ghost" icon="i-material-symbols-close" :disabled="form.addresses.length === 1" :aria-label="$t('agents.action.provider_address_remove', { number: at + 1 })" @click="form.addresses.splice(at, 1)" />
-            </UTooltip>
+
+            <UFormField :label="$t('agents.label.provider_key')" :description="$t('agents.message.provider_key_line')" :help="form.newKey === null ? undefined : $t('agents.message.provider_key_new_hint', { name: providerKeyName(form.name) })" name="keyFile" :error="errorAt('keyFile')">
+              <div class="flex flex-col gap-2">
+                <ChoiceSelect
+                  :model-value="form.newKey === null ? (form.keyFile ?? NONE) : NEW"
+                  :items="keyChoices"
+                  value-key="value"
+                  class="w-full"
+                  :aria-label="$t('agents.label.provider_key')"
+                  @update:model-value="chooseKey"
+                />
+                <UInput v-if="form.newKey !== null" v-model="form.newKey" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" :disabled="busy" :aria-label="$t('agents.label.provider_key_value')" data-provider-key-new />
+              </div>
+            </UFormField>
           </div>
-          <UButton class="self-start" color="neutral" variant="ghost" icon="i-material-symbols-add" :label="$t('agents.action.provider_address_add')" @click="form.addresses.push(emptyAddress())" />
-        </div>
-      </UFormField>
+        </template>
+        <template #addresses>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="addresses">
+            <UFormField :label="$t('agents.label.provider_addresses')" :description="$t('agents.message.provider_addresses_line')" name="addresses" :error="errorAt('addresses')">
+              <div class="flex flex-col gap-2">
+                <div v-for="(address, at) in form.addresses" :key="at" class="flex flex-wrap items-end gap-2 sm:flex-nowrap" data-provider-address>
+                  <UFormField :label="$t('agents.label.address_node')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-full sm:w-32">
+                    <UInput v-model="address.node" class="w-full font-mono" :aria-label="$t('agents.label.provider_node', { number: at + 1 })" />
+                  </UFormField>
+                  <UFormField :label="$t('agents.label.address_url')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-full min-w-0 sm:flex-1">
+                    <UInput v-model="address.url" class="w-full font-mono" :placeholder="urlHint" :aria-label="$t('agents.label.provider_url', { number: at + 1 })" />
+                  </UFormField>
+                  <UFormField :label="$t('agents.label.address_most_runs')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-28">
+                    <UInput v-model="address.mostRuns" class="w-full" inputmode="numeric" :aria-label="$t('agents.label.most_runs_of', { number: at + 1 })" />
+                  </UFormField>
+                  <UTooltip :text="$t('agents.action.provider_address_remove', { number: at + 1 })">
+                    <UButton color="neutral" variant="ghost" icon="i-material-symbols-close" :disabled="form.addresses.length === 1" :aria-label="$t('agents.action.provider_address_remove', { number: at + 1 })" @click="form.addresses.splice(at, 1)" />
+                  </UTooltip>
+                </div>
+                <UButton class="self-start" color="neutral" variant="ghost" icon="i-material-symbols-add" :label="$t('agents.action.provider_address_add')" @click="form.addresses.push(emptyAddress())" />
+              </div>
+            </UFormField>
 
-      <UFormField :label="$t('agents.label.provider_models')" name="models" :error="errorAt('models')">
-        <ChoiceSelect v-model="form.models" :items="modelChoices" value-key="value" multiple class="w-full" :loading="models === undefined" :aria-label="$t('agents.label.provider_models')" />
-      </UFormField>
+            <UFormField :label="$t('agents.label.provider_models')" name="models" :error="errorAt('models')">
+              <ChoiceSelect v-model="form.models" :items="modelChoices" value-key="value" multiple class="w-full" :loading="models === undefined" :aria-label="$t('agents.label.provider_models')" />
+            </UFormField>
+          </div>
+        </template>
+      </DialogTabs>
 
       <p v-if="errorAt('form') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("form") }}</p>
     </form>
@@ -97,6 +106,13 @@ const refusal = ref<{ place: string; text: string } | null>(null);
 // The vault name a key was written under in this dialog, so a save after the provider was refused replaces that key
 // where it stands and no other.
 const keptKey = ref<string | null>(null);
+
+const tab = ref("basic");
+const tabs = computed(() => [
+  { value: "basic", label: t("common.label.tab_basic"), fields: ["name", "label", "protocol", "keyFile"] },
+  { value: "addresses", label: t("common.label.tab_addresses"), fields: ["addresses", "models"] }
+]);
+const refused = computed(() => (refusal.value === null ? [] : [refusal.value.place]));
 
 function errorAt(place: string): string | undefined {
   return refusal.value?.place === place ? refusal.value.text : undefined;
@@ -153,6 +169,7 @@ function show(provider: ProviderFormView | null): void {
   opened.value = provider === null ? emptyProviderForm() : providerForm(provider);
   refusal.value = null;
   keptKey.value = null;
+  tab.value = "basic";
   open.value = true;
   void readSecrets();
   void readModels();

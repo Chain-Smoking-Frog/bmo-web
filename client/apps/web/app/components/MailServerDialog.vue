@@ -4,27 +4,38 @@
        foot asks bmo-mail to reach the server as the form holds it, and a refusal is said under the form. -->
   <SettingsDialog v-model:open="open" :title="props.server === null ? $t('org_mail.action.add') : $t('org_mail.title.edit')" :dirty="changes">
     <UForm id="mail-server-form" :state="draft" class="flex flex-col gap-4" @submit="save">
-      <UFormField :label="$t('org_mail.label.protocol')" name="protocol" required>
-        <ChoiceSelect :model-value="draft.protocol" :items="protocolItems" value-key="value" class="w-full" :disabled="props.server !== null" data-mail-protocol @update:model-value="chooseProtocol" />
-      </UFormField>
-      <UFormField :label="$t('common.label.name')" name="name" :hint="$t('common.label.optional')">
-        <UInput v-model="draft.name" :placeholder="draft.host.trim() || undefined" class="w-full" data-mail-input="name" />
-      </UFormField>
-      <UFormField :label="$t('org_mail.label.host')" name="host" required>
-        <UInput v-model="draft.host" autocomplete="off" spellcheck="false" class="w-full" data-mail-input="host" />
-      </UFormField>
-      <UFormField :label="$t('org_mail.label.port')" name="port">
-        <UInput v-model="draft.port" type="number" inputmode="numeric" :placeholder="$t('org_mail.placeholder.port', { port: usual })" class="w-full" data-mail-input="port" />
-      </UFormField>
-      <UFormField :label="$t('org_mail.label.security')" name="security" required>
-        <ChoiceSelect v-model="draft.security" :items="securityItems" value-key="value" class="w-full" data-mail-security />
-      </UFormField>
-      <UFormField v-if="draft.security !== 'none'" :label="$t('org_mail.label.tls_name')" name="tlsName" :hint="$t('common.label.optional')">
-        <UInput v-model="draft.tlsName" autocomplete="off" spellcheck="false" :placeholder="draft.host.trim() || undefined" class="w-full" data-mail-input="tls-name" />
-      </UFormField>
-      <UFormField v-if="draft.protocol === 'smtp'" :label="$t('org_mail.label.auth')" name="auth" required>
-        <ChoiceSelect v-model="draft.auth" :items="authItems" value-key="value" class="w-full" data-mail-auth />
-      </UFormField>
+      <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
+        <template #server>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="server">
+            <UFormField :label="$t('org_mail.label.protocol')" name="protocol" required>
+              <ChoiceSelect :model-value="draft.protocol" :items="protocolItems" value-key="value" class="w-full" :disabled="props.server !== null" data-mail-protocol @update:model-value="chooseProtocol" />
+            </UFormField>
+            <UFormField :label="$t('common.label.name')" name="name" :hint="$t('common.label.optional')">
+              <UInput v-model="draft.name" :placeholder="draft.host.trim() || undefined" class="w-full" data-mail-input="name" />
+            </UFormField>
+            <UFormField :label="$t('org_mail.label.host')" name="host" required>
+              <UInput v-model="draft.host" autocomplete="off" spellcheck="false" class="w-full" data-mail-input="host" />
+            </UFormField>
+            <UFormField :label="$t('org_mail.label.port')" name="port">
+              <UInput v-model="draft.port" type="number" inputmode="numeric" :placeholder="$t('org_mail.placeholder.port', { port: usual })" class="w-full" data-mail-input="port" />
+            </UFormField>
+          </div>
+        </template>
+        <template #security>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="security">
+            <UFormField :label="$t('org_mail.label.security')" name="security" required>
+              <ChoiceSelect v-model="draft.security" :items="securityItems" value-key="value" class="w-full" data-mail-security />
+            </UFormField>
+            <UFormField v-if="draft.security !== 'none'" :label="$t('org_mail.label.tls_name')" name="tlsName" :hint="$t('common.label.optional')">
+              <UInput v-model="draft.tlsName" autocomplete="off" spellcheck="false" :placeholder="draft.host.trim() || undefined" class="w-full" data-mail-input="tls-name" />
+            </UFormField>
+            <UFormField v-if="draft.protocol === 'smtp'" :label="$t('org_mail.label.auth')" name="auth" required>
+              <ChoiceSelect v-model="draft.auth" :items="authItems" value-key="value" class="w-full" data-mail-auth />
+            </UFormField>
+          </div>
+        </template>
+      </DialogTabs>
+
       <p v-if="tested !== null" :class="['text-sm', tested ? 'text-success' : 'text-error']" role="status" data-mail-tested>
         {{ tested ? $t("org_mail.label.test_reached") : $t("org_mail.label.test_unreached") }}
       </p>
@@ -96,9 +107,16 @@ function filled(server: MailServerView): Draft {
   return { protocol, name, host, port: String(port), security, tlsName: tlsName ?? "", auth };
 }
 
+const tab = ref("server");
+const tabs = computed(() => [
+  { value: "server", label: t("common.label.tab_server") },
+  { value: "security", label: t("common.label.tab_security") }
+]);
+
 watch(open, (now) => {
   if (!now) return;
 
+  tab.value = "server";
   Object.assign(draft, props.server === null ? blank() : filled(props.server));
   failure.value = "";
   tested.value = null;

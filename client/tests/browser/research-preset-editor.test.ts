@@ -139,6 +139,7 @@ describe.skipIf(!origin || !touchReady())("a research's mind map on a phone", ()
       const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
       const open = async (): Promise<void> => {
         await page.getByRole("button", { name: wording("research.aria.edit_preset_named", { name: "preset-a" }), exact: true }).tap();
+        await dialog.getByRole("tab", { name: wording("common.label.tab_structure"), exact: true }).tap();
         await card("claims").waitFor({ timeout: 20_000 });
         await dialog.locator("[data-research-map]").scrollIntoViewIfNeeded();
       };

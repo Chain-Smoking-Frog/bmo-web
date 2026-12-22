@@ -5,60 +5,48 @@
     <form :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
       <p v-if="closedLine !== null" class="text-sm text-muted" data-own-role-closed>{{ closedLine }}</p>
 
-      <template v-if="supplied === null">
-        <UFormField v-if="role === null" :label="$t('common.label.name')" name="name" :description="$t('own_roles.label.name_shape', { most: view.nameMost })" :error="errorAt('name')">
-          <UInput v-model="form.name" class="w-full font-mono sm:w-64" :maxlength="view.nameMost" :disabled="busy" :aria-label="$t('common.label.name')" data-own-role-name />
-        </UFormField>
+      <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
+        <template v-for="group in FIELD_TABS" :key="group.value" #[group.value]>
+          <div class="flex min-w-0 flex-col gap-4" :data-dialog-tab="group.value">
+            <template v-if="group.value === 'basic' && supplied === null">
+              <UFormField v-if="role === null" :label="$t('common.label.name')" name="name" :description="$t('own_roles.label.name_shape', { most: view.nameMost })" :error="errorAt('name')">
+                <UInput v-model="form.name" class="w-full font-mono sm:w-64" :maxlength="view.nameMost" :disabled="busy" :aria-label="$t('common.label.name')" data-own-role-name />
+              </UFormField>
 
-        <UFormField :label="$t('agents.label.run_line')" name="line" :error="errorAt('line')">
-          <ChoiceSelect v-model="form.line" :items="lineItems" value-key="value" class="w-full sm:w-64" :disabled="closed" :aria-label="$t('agents.label.run_line')" />
-        </UFormField>
+              <UFormField :label="$t('agents.label.run_line')" name="line" :error="errorAt('line')">
+                <ChoiceSelect v-model="form.line" :items="lineItems" value-key="value" class="w-full sm:w-64" :disabled="closed" :aria-label="$t('agents.label.run_line')" />
+              </UFormField>
 
-        <UFormField name="followsAsker" :error="errorAt('followsAsker')">
-          <USwitch v-model="form.followsAsker" :label="$t('agents.label.agent_follows')" :disabled="closed" />
-        </UFormField>
-      </template>
+              <UFormField name="followsAsker" :error="errorAt('followsAsker')">
+                <USwitch v-model="form.followsAsker" :label="$t('agents.label.agent_follows')" :disabled="closed" />
+              </UFormField>
+            </template>
 
-      <UFormField v-for="field in LAID_FIELDS" :key="field" :label="$t(LAID_FIELD_WORDS[field])" :name="field" :error="errorAt(field)" :data-own-role-field="field">
-        <div class="flex flex-col gap-2">
-          <USwitch v-if="supplied !== null" v-model="form.over[field]" :label="$t('own_roles.label.written')" :disabled="closed || held(field)" data-own-role-written />
-          <p v-if="held(field)" class="text-sm text-muted">{{ $t("own_roles.label.fixed") }}</p>
+            <UFormField v-for="field in group.fields" :key="field" :label="$t(LAID_FIELD_WORDS[field])" :name="field" :error="errorAt(field)" :data-own-role-field="field">
+              <div class="flex flex-col gap-2">
+                <USwitch v-if="supplied !== null" v-model="form.over[field]" :label="$t('own_roles.label.written')" :disabled="closed || held(field)" data-own-role-written />
+                <p v-if="held(field)" class="text-sm text-muted">{{ $t("own_roles.label.fixed") }}</p>
 
-          <UInput v-if="field === 'description'" :model-value="shown.description" class="w-full" :disabled="locks(field)" :aria-label="$t(LAID_FIELD_WORDS[field])" @update:model-value="(text: string | number) => (form.description = String(text))" />
-          <GrowingTextarea v-else-if="field === 'prompt'" :model-value="shown.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="locks(field)" :aria-label="$t(LAID_FIELD_WORDS[field])" @update:model-value="(text: string | undefined) => (form.prompt = text ?? '')" />
-          <div v-else-if="field === 'bundles'" class="grid gap-2 sm:grid-cols-2">
-            <UCheckbox
-              v-for="bundle in view.bundles"
-              :key="bundle.name"
-              :model-value="shown.bundles.includes(bundle.name)"
-              :label="bundle.label"
-              :disabled="locks(field)"
-              @update:model-value="(on) => (form.bundles = toggled(form.bundles, bundle.name, on === true))"
-            />
+                <UInput v-if="field === 'description'" :model-value="shown.description" class="w-full" :disabled="locks(field)" :aria-label="$t(LAID_FIELD_WORDS[field])" @update:model-value="(text: string | number) => (form.description = String(text))" />
+                <GrowingTextarea v-else-if="field === 'prompt'" :model-value="shown.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="locks(field)" :aria-label="$t(LAID_FIELD_WORDS[field])" @update:model-value="(text: string | undefined) => (form.prompt = text ?? '')" />
+                <PickList v-else-if="field === 'bundles'" :model-value="shown.bundles" :items="bundleChoices" :label="$t(LAID_FIELD_WORDS[field])" :disabled="locks(field)" @update:model-value="(chosen) => (form.bundles = chosen)" />
+                <template v-else>
+                  <USwitch
+                    v-if="supplied === null"
+                    :model-value="form.skills !== null"
+                    :label="$t('agents.label.role_skills_own')"
+                    :description="$t('agents.label.role_skills_hint')"
+                    :disabled="closed"
+                    @update:model-value="(on: boolean) => (form.skills = on ? [] : null)"
+                  />
+                  <p v-if="supplied !== null && shown.skills === null" class="text-sm text-muted">{{ $t("agents.message.role_skills_default") }}</p>
+                  <PickList :model-value="shown.skills ?? []" :items="skillItems" :label="$t(LAID_FIELD_WORDS[field])" :disabled="locks(field) || shown.skills === null" @update:model-value="(chosen) => (form.skills = chosen)" />
+                </template>
+              </div>
+            </UFormField>
           </div>
-          <template v-else>
-            <USwitch
-              v-if="supplied === null"
-              :model-value="form.skills !== null"
-              :label="$t('agents.label.role_skills_own')"
-              :disabled="closed"
-              @update:model-value="(on: boolean) => (form.skills = on ? [] : null)"
-            />
-            <p v-if="shown.skills === null" class="text-sm text-muted">{{ $t("agents.label.default_only") }}</p>
-            <div v-else class="grid gap-2 sm:grid-cols-2">
-              <UCheckbox
-                v-for="skill in skillChoices"
-                :key="skill"
-                :model-value="shown.skills.includes(skill)"
-                :label="skill"
-                :disabled="locks(field)"
-                :ui="{ label: 'font-mono text-sm' }"
-                @update:model-value="(on) => (form.skills = toggled(form.skills ?? [], skill, on === true))"
-              />
-            </div>
-          </template>
-        </div>
-      </UFormField>
+        </template>
+      </DialogTabs>
 
       <p v-if="errorAt('form') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("form") }}</p>
     </form>
@@ -132,9 +120,24 @@ watch(
 
     form.value = formOf();
     refusal.value = null;
+    tab.value = "basic";
   },
   { immediate: true }
 );
+
+// The tabs the fields stand in; a role's name, line and following are set on a role of the reader's own alone.
+const FIELD_TABS = [
+  { value: "basic", fields: ["description"] },
+  { value: "abilities", fields: ["bundles", "skills"] },
+  { value: "prompt", fields: ["prompt"] }
+] as const satisfies readonly { value: string; fields: readonly LaidField[] }[];
+const tab = ref("basic");
+const tabs = computed(() => [
+  { value: "basic", label: t("common.label.tab_basic"), fields: ["name", "line", "followsAsker", "description"] },
+  { value: "abilities", label: t("common.label.tab_abilities"), fields: ["bundles", "skills"] },
+  { value: "prompt", label: t("common.label.tab_prompt"), fields: ["prompt"] }
+]);
+const refused = computed(() => (typeof refusal.value?.field === "string" ? [refusal.value.field] : []));
 
 const closed = computed(() => busy.value || props.closedLine !== null);
 // The group of a declaration's settings each field stands in; the description stands in none.
@@ -151,14 +154,9 @@ const shown = computed(() => {
 });
 
 const lineItems = computed(() => props.view.lines.map((line) => ({ label: line, value: line })));
-const skillChoices = computed(() => [...props.view.skills, ...(shown.value.skills ?? []).filter((one) => !props.view.skills.includes(one))]);
+const bundleChoices = computed(() => props.view.bundles.map((bundle) => ({ value: bundle.name, label: bundle.label })));
+const skillItems = computed(() => [...props.view.skills, ...(shown.value.skills ?? []).filter((one) => !props.view.skills.includes(one))].map((skill) => ({ value: skill, label: skill })));
 const complete = computed(() => props.role !== null || (form.value.name.trim() !== "" && form.value.line !== ""));
-
-function toggled(list: readonly string[], name: string, on: boolean): string[] {
-  const rest = list.filter((one) => one !== name);
-
-  return on ? [...rest, name] : rest;
-}
 
 function errorAt(place: string): string | undefined {
   if (refusal.value === null) return undefined;

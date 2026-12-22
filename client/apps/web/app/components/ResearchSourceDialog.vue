@@ -3,41 +3,50 @@
        alone, then its address, its search words, its filter, its cadence and how many items one reading asks for.
        Whether the kind takes them is the research unit's to say, and its refusal stands under the dialog. -->
   <SettingsDialog v-model:open="open" :title="title" :dirty="changes">
-    <form id="research-source-form" class="flex flex-col gap-4" @submit.prevent="void save()">
-      <div v-if="props.source === null" class="grid gap-4 sm:grid-cols-2">
-        <UFormField :label="$t('research.label.category')" name="categoryName">
-          <ChoiceSelect v-model="draft.categoryName" :items="categoryItems" value-key="value" class="w-full" :aria-label="$t('research.label.category')" />
-        </UFormField>
-        <UFormField :label="$t('research.label.kind')" name="kind">
-          <ChoiceSelect v-model="draft.kind" :items="kindItems" value-key="value" class="w-full" :aria-label="$t('research.label.kind')" />
-        </UFormField>
-      </div>
+    <form id="research-source-form" class="flex flex-col gap-4" novalidate @submit.prevent="void save()">
+      <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
+        <template #target>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="target">
+            <div v-if="props.source === null" class="grid gap-4 sm:grid-cols-2">
+              <UFormField :label="$t('research.label.category')" name="categoryName">
+                <ChoiceSelect v-model="draft.categoryName" :items="categoryItems" value-key="value" class="w-full" :aria-label="$t('research.label.category')" />
+              </UFormField>
+              <UFormField :label="$t('research.label.kind')" name="kind">
+                <ChoiceSelect v-model="draft.kind" :items="kindItems" value-key="value" class="w-full" :aria-label="$t('research.label.kind')" />
+              </UFormField>
+            </div>
 
-      <UFormField :label="$t('research.label.address')" name="address">
-        <UInput v-model="draft.address" type="url" class="w-full font-mono" :aria-label="$t('research.label.address')" />
-      </UFormField>
+            <UFormField :label="$t('research.label.address')" name="address">
+              <UInput v-model="draft.address" type="url" class="w-full font-mono" :aria-label="$t('research.label.address')" />
+            </UFormField>
 
-      <UFormField :label="$t('research.label.search_words')" name="query">
-        <UInput v-model="draft.query" class="w-full font-mono" :aria-label="$t('research.label.search_words')" />
-      </UFormField>
+            <UFormField :label="$t('research.label.search_words')" name="query">
+              <UInput v-model="draft.query" class="w-full font-mono" :aria-label="$t('research.label.search_words')" />
+            </UFormField>
+          </div>
+        </template>
+        <template #schedule>
+          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="schedule">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <UFormField :label="$t('research.label.require_words')" name="require" :help="$t('research.message.words_help')">
+                <UInput v-model="draft.require" class="w-full" :aria-label="$t('research.label.require_words')" />
+              </UFormField>
+              <UFormField :label="$t('research.label.exclude_words')" name="exclude" :help="$t('research.message.words_help')">
+                <UInput v-model="draft.exclude" class="w-full" :aria-label="$t('research.label.exclude_words')" />
+              </UFormField>
+            </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <UFormField :label="$t('research.label.require_words')" name="require" :help="$t('research.message.words_help')">
-          <UInput v-model="draft.require" class="w-full" :aria-label="$t('research.label.require_words')" />
-        </UFormField>
-        <UFormField :label="$t('research.label.exclude_words')" name="exclude" :help="$t('research.message.words_help')">
-          <UInput v-model="draft.exclude" class="w-full" :aria-label="$t('research.label.exclude_words')" />
-        </UFormField>
-      </div>
-
-      <div class="flex flex-wrap gap-4">
-        <UFormField :label="$t('research.label.every')" name="everyMinutes" :help="props.source === null ? $t('research.message.every_help') : undefined">
-          <NumberInput v-model="draft.everyMinutes" :min="1" :digits="5" :unit="$t('research.label.minute_unit')" :aria-label="$t('research.label.every')" />
-        </UFormField>
-        <UFormField :label="$t('research.label.limit')" name="limit">
-          <NumberInput v-model="draft.limit" :min="1" :digits="4" :aria-label="$t('research.label.limit')" />
-        </UFormField>
-      </div>
+            <div class="flex flex-wrap gap-4">
+              <UFormField :label="$t('research.label.every')" name="everyMinutes" :help="props.source === null ? $t('research.message.every_help') : undefined">
+                <NumberInput v-model="draft.everyMinutes" :min="1" :digits="5" :unit="$t('research.label.minute_unit')" :aria-label="$t('research.label.every')" />
+              </UFormField>
+              <UFormField :label="$t('research.label.limit')" name="limit">
+                <NumberInput v-model="draft.limit" :min="1" :digits="4" :aria-label="$t('research.label.limit')" />
+              </UFormField>
+            </div>
+          </div>
+        </template>
+      </DialogTabs>
 
       <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error">{{ refusal }}</p>
     </form>
@@ -109,10 +118,17 @@ const ready = computed(() => (props.source === null ? draft.value.categoryName !
 const categoryItems = computed(() => props.categories.map((one) => ({ value: one.name, label: one.name })));
 const kindItems = computed(() => Object.keys(SOURCE_KIND_LABELS).map((kind) => ({ value: kind, label: sourceKindLabel(t, kind) })));
 
+const tab = ref("target");
+const tabs = computed(() => [
+  { value: "target", label: t("common.label.tab_target") },
+  { value: "schedule", label: t("common.label.tab_schedule") }
+]);
+
 watch(open, (opened) => {
   if (!opened) return;
 
   draft.value = draftOf(props.source);
+  tab.value = "target";
   refusal.value = null;
 });
 

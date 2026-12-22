@@ -181,7 +181,9 @@ describe.skipIf(!origin || !touchReady())("the mail servers a company offers its
       await press(page.locator("[data-tab-add]"));
       await choose(page, dialog.locator("[data-mail-protocol]"), wording("org_mail.label.protocol_smtp"));
       expect(await dialog.locator('[data-mail-input="port"]').getAttribute("placeholder")).toBe(wording("org_mail.placeholder.port", { port: 587 }));
+      await dialog.getByRole("tab", { name: wording("common.label.tab_security"), exact: true }).click();
       await dialog.locator("[data-mail-auth]").waitFor();
+      await dialog.getByRole("tab", { name: wording("common.label.tab_server"), exact: true }).click();
       await dialog.locator('[data-mail-input="host"]').fill(IN_USE_HOST);
       await dialog.locator('[data-mail-input="name"]').fill(outgoing);
       await press(save);
@@ -193,7 +195,9 @@ describe.skipIf(!origin || !touchReady())("the mail servers a company offers its
       await press(rowOf(tab, incoming).locator("[data-mail-edit]"));
       expect(await dialog.locator("[data-mail-protocol]").isDisabled()).toBe(true);
       expect(await save.isDisabled()).toBe(true);
+      await dialog.getByRole("tab", { name: wording("common.label.tab_security"), exact: true }).click();
       await choose(page, dialog.locator("[data-mail-security]"), wording("org_mail.label.security_starttls"));
+      await dialog.getByRole("tab", { name: wording("common.label.tab_server"), exact: true }).click();
       await dialog.locator('[data-mail-input="port"]').fill("");
       await press(save);
       await dialog.waitFor({ state: "detached", timeout: 15_000 });

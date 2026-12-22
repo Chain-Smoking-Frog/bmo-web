@@ -111,62 +111,73 @@
 
     <SettingsDialog v-model:open="editing" :title="adding ? $t('agents.title.catalogue_add') : form.label || form.name" :description="adding || form.label === '' || form.label === form.name ? undefined : form.name" :dirty="changes">
       <form id="catalogue-form" class="flex flex-col gap-4" @submit.prevent="save">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
-            <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :aria-label="$t('common.label.name')" />
-          </UFormField>
-          <UFormField :label="$t('agents.label.worker_label')" name="label" :error="errorAt('label')">
-            <UInput v-model="form.label" class="w-full" :placeholder="form.name" :aria-label="$t('agents.label.worker_label')" />
-          </UFormField>
-        </div>
+        <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
+          <template #basic>
+            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
+                  <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :aria-label="$t('common.label.name')" />
+                </UFormField>
+                <UFormField :label="$t('agents.label.worker_label')" name="label" :error="errorAt('label')">
+                  <UInput v-model="form.label" class="w-full" :placeholder="form.name" :aria-label="$t('agents.label.worker_label')" />
+                </UFormField>
+              </div>
 
-        <UFormField :label="$t('agents.label.model_file')" name="file" :error="errorAt('file')">
-          <UInput v-model="form.file" class="w-full font-mono" placeholder="model-Q4_K_M.gguf" :aria-label="$t('agents.label.model_file')" />
-        </UFormField>
+              <UFormField :label="$t('agents.title.registry')" name="registration" :error="errorAt('registration')">
+                <UInput v-model="form.registration" class="w-full font-mono" :aria-label="$t('agents.title.registry')" />
+              </UFormField>
 
-        <div class="grid gap-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
-          <UFormField :label="$t('agents.label.model_bytes')" name="bytes" :error="errorAt('bytes')">
-            <NumberInput v-model="form.bytes" v-bind="WHOLE_NUMBER" :digits="15" :aria-label="$t('agents.label.model_bytes')" />
-          </UFormField>
-          <UFormField label="SHA-256" name="sha256" :error="errorAt('sha256')">
-            <UInput v-model="form.sha256" class="w-full min-w-0 font-mono" aria-label="SHA-256" />
-          </UFormField>
-        </div>
+              <UFormField :label="$t('agents.label.note')" name="note" :error="errorAt('note')">
+                <GrowingTextarea v-model="form.note" :rows="2" :aria-label="$t('agents.label.note')" />
+              </UFormField>
+            </div>
+          </template>
+          <template #file>
+            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="file">
+              <UFormField :label="$t('agents.label.model_file')" name="file" :error="errorAt('file')">
+                <UInput v-model="form.file" class="w-full font-mono" placeholder="model-Q4_K_M.gguf" :aria-label="$t('agents.label.model_file')" />
+              </UFormField>
 
-        <UFormField :label="$t('agents.label.model_source')" name="source" :error="errorAt('source')">
-          <UInput v-model="form.source" class="w-full font-mono" placeholder="https://… | train-a/run" :aria-label="$t('agents.label.model_source')" />
-        </UFormField>
+              <div class="grid gap-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                <UFormField :label="$t('agents.label.model_bytes')" name="bytes" :error="errorAt('bytes')">
+                  <NumberInput v-model="form.bytes" v-bind="WHOLE_NUMBER" :digits="15" :aria-label="$t('agents.label.model_bytes')" />
+                </UFormField>
+                <UFormField label="SHA-256" name="sha256" :error="errorAt('sha256')">
+                  <UInput v-model="form.sha256" class="w-full min-w-0 font-mono" aria-label="SHA-256" />
+                </UFormField>
+              </div>
 
-        <div class="grid gap-4 sm:grid-cols-2">
-          <UFormField :label="$t('agents.label.engine')" name="engine" :error="errorAt('engine')">
-            <UInput v-model="form.engine" class="w-full font-mono" placeholder="engine-a" :aria-label="$t('agents.label.engine')" />
-          </UFormField>
-          <UFormField :label="$t('agents.title.registry')" name="registration" :error="errorAt('registration')">
-            <UInput v-model="form.registration" class="w-full font-mono" :aria-label="$t('agents.title.registry')" />
-          </UFormField>
-        </div>
+              <UFormField :label="$t('agents.label.model_source')" name="source" :error="errorAt('source')">
+                <UInput v-model="form.source" class="w-full font-mono" placeholder="https://… | train-a/run" :aria-label="$t('agents.label.model_source')" />
+              </UFormField>
+            </div>
+          </template>
+          <template #generation>
+            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="generation">
+              <UFormField :label="$t('agents.label.engine')" name="engine" :error="errorAt('engine')">
+                <UInput v-model="form.engine" class="w-full font-mono" placeholder="engine-a" :aria-label="$t('agents.label.engine')" />
+              </UFormField>
 
-        <div class="grid gap-4 sm:grid-cols-3">
-          <UFormField :label="$t('agents.label.thinking')" name="thinking" :error="errorAt('thinking')">
-            <ChoiceSelect :model-value="form.thinking === '' ? undefined : form.thinking" :items="thinkingItems" value-key="value" class="w-full" :aria-label="$t('agents.label.thinking')" @update:model-value="(value: string) => (form.thinking = value === 'on' ? 'on' : 'off')" />
-          </UFormField>
-          <UFormField v-for="one in GENERATION_FIELDS" :key="one.field" :label="one.label" :name="one.field" :error="errorAt(one.field)">
-            <NumberInput
-              v-model="form[one.field]"
-              :min="one.min"
-              :max="one.max"
-              :step="one.step"
-              :digits="one.field === 'maxTokens' ? 9 : 4"
-              :format-options="{ useGrouping: true, maximumFractionDigits: one.field === 'maxTokens' ? 0 : 2 }"
-              locale="en-US"
-              :aria-label="one.label"
-            />
-          </UFormField>
-        </div>
-
-        <UFormField :label="$t('agents.label.note')" name="note" :error="errorAt('note')">
-          <GrowingTextarea v-model="form.note" :rows="2" :aria-label="$t('agents.label.note')" />
-        </UFormField>
+              <div class="grid gap-4 sm:grid-cols-3">
+                <UFormField :label="$t('agents.label.thinking')" name="thinking" :error="errorAt('thinking')">
+                  <ChoiceSelect :model-value="form.thinking === '' ? undefined : form.thinking" :items="thinkingItems" value-key="value" class="w-full" :aria-label="$t('agents.label.thinking')" @update:model-value="(value: string) => (form.thinking = value === 'on' ? 'on' : 'off')" />
+                </UFormField>
+                <UFormField v-for="one in GENERATION_FIELDS" :key="one.field" :label="one.label" :name="one.field" :error="errorAt(one.field)">
+                  <NumberInput
+                    v-model="form[one.field]"
+                    :min="one.min"
+                    :max="one.max"
+                    :step="one.step"
+                    :digits="one.field === 'maxTokens' ? 9 : 4"
+                    :format-options="{ useGrouping: true, maximumFractionDigits: one.field === 'maxTokens' ? 0 : 2 }"
+                    locale="en-US"
+                    :aria-label="one.label"
+                  />
+                </UFormField>
+              </div>
+            </div>
+          </template>
+        </DialogTabs>
 
         <p v-if="errorAt('form') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("form") }}</p>
       </form>
@@ -260,6 +271,14 @@ const changes = useOpenedWith(() => form.value, { open: editing });
 const refusal = ref<{ place: string; text: string } | null>(null);
 const actionFailed = ref("");
 
+const tab = ref("basic");
+const tabs = computed(() => [
+  { value: "basic", label: t("common.label.tab_basic"), fields: ["name", "label", "registration", "note"] },
+  { value: "file", label: t("common.label.tab_file"), fields: ["file", "bytes", "sha256", "source"] },
+  { value: "generation", label: t("common.label.tab_generation"), fields: ["engine", "thinking", ...GENERATION_FIELDS.map((one) => one.field)] }
+]);
+const refused = computed(() => (refusal.value === null ? [] : [refusal.value.place]));
+
 function errorAt(place: string): string | undefined {
   return refusal.value?.place === place ? refusal.value.text : undefined;
 }
@@ -281,6 +300,7 @@ function openAdd(): void {
   adding.value = true;
   form.value = emptyCatalogueForm();
   refusal.value = null;
+  tab.value = "basic";
   editing.value = true;
 }
 
@@ -288,6 +308,7 @@ function openEdit(entry: CatalogueEntryView): void {
   adding.value = false;
   form.value = catalogueForm(entry);
   refusal.value = null;
+  tab.value = "basic";
   editing.value = true;
 }
 

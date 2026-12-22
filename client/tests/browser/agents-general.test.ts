@@ -268,6 +268,8 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         const dialog = page.getByRole("dialog");
         const boxes = dialog.locator("[data-provider-prompts] textarea");
 
+        await dialog.getByRole("tab", { name: wording("common.label.tab_prompt"), exact: true }).click();
+
         // The providers whose program carries the search line, in the agency's order, then the one the role still holds.
         await boxes.nth(2).waitFor({ timeout: 10_000 });
         expect(await boxes.evaluateAll((all) => all.map((one) => one.closest("[data-provider-prompt]")?.getAttribute("data-provider-prompt")))).toEqual([
@@ -480,6 +482,7 @@ async function openPrefixDocuments(page: Page): Promise<Locator> {
 
   const dialog = page.getByRole("dialog");
 
+  await dialog.getByRole("tab", { name: wording("common.label.tab_documents"), exact: true }).click();
   await dialog.locator("[data-prefix-document]").first().waitFor({ timeout: 15_000 });
 
   return dialog.locator("[data-sortable-list]", { has: page.locator("[data-prefix-document]") });
@@ -662,6 +665,8 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         await page.locator("tr:has(#setting-repository-repo-b) [data-row-settings]").click();
 
         const empty = page.getByRole("dialog").locator("[data-repository-node-checkouts]");
+
+        await page.getByRole("dialog").getByRole("tab", { name: wording("common.label.tab_nodes"), exact: true }).click();
 
         expect(await until(async () => await empty.locator("[data-node-checkout-add]").count(), (value) => value === 1, 15_000)).toBe(1);
         expect(await empty.locator("[data-node-checkout]").count()).toBe(0);

@@ -13,108 +13,119 @@
         <SkeletonLine width="w-1/2" />
       </ContentSkeleton>
       <template v-else>
-        <div v-if="machine !== null" class="flex items-center gap-2" data-machine>
-          <template v-if="machine.agent !== undefined && machine.agent !== null">
-            <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-              <!-- The machine by its node's label, the PC's own name, where it says more than the hub name; else by the
-                   hub name in the code face. -->
-              <span v-if="boundLabel !== null" class="min-w-0 truncate text-sm" :title="machine.agent" data-machine-label>{{ boundLabel }}</span>
-              <code v-else class="min-w-0 truncate text-sm">{{ machine.agent }}</code>
-              <UBadge :color="machine.attached ? 'success' : 'warning'" variant="subtle" :label="machine.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
-              <UBadge v-if="machine.attached && machine.kind != null" color="neutral" variant="subtle" :label="$t(machine.kind === 'desktop' ? 'machines.label.desktop' : 'machines.label.installed')" data-machine-kind />
-              <UBadge v-if="settled && machine.coOwned" color="neutral" variant="subtle" :label="$t('organization.status.co_owned')" data-machine-co-owned-state />
-              <UBadge v-if="settled && machine.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
-            </div>
-            <IconButton
-              v-if="settled && machine.node !== null && !machine.default"
-              icon="i-material-symbols-star-outline"
-              :label="$t('organization.action.make_default')"
-              :loading="machineBusy === `default:${machine.node}`"
-              :disabled="machineBusy !== null"
-              data-machine-default
-              @click="void markDefault(machine.node)"
-            />
-          </template>
-          <EmptyState v-else :text="$t('organization.label.machine_none')" />
-        </div>
-
-        <UFormField v-if="administrator" :label="$t('organization.label.machine_name')">
-          <UInput v-model="machineName" :placeholder="$t('organization.label.machine_name_placeholder')" class="w-full" />
-        </UFormField>
-
-        <USwitch
-          v-if="administrator"
-          v-model="machineCoOwned"
-          :label="$t('organization.label.machine_co_owned')"
-          :description="$t('organization.label.machine_co_owned_help')"
-          :ui="{ description: 'break-keep whitespace-pre-line' }"
-          data-machine-co-owned
-        />
-
-        <div v-if="installs.length > 0" class="flex flex-col gap-2">
-          <p class="whitespace-pre-line break-keep break-words text-sm">{{ $t("organization.message.install") }}</p>
-          <div v-for="install in installs" :key="install.label" class="flex flex-col gap-1">
-            <span class="text-sm font-medium">{{ install.label }}</span>
-            <div class="flex items-start gap-2">
-              <code class="min-w-0 flex-1 break-all rounded-md bg-elevated p-2 text-sm">{{ install.line }}</code>
-              <IconButton
-                :icon="copied === install.line ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
-                :label="copied === install.line ? $t('common.status.copied') : $t('common.action.copy')"
-                data-install-copy
-                @click="copy(install.line)"
-              />
-            </div>
-          </div>
-        </div>
-
-        <section v-if="machine !== null" class="flex flex-col gap-2" :aria-label="$t('organization.label.designations')" data-designations>
-          <h3 class="text-sm font-medium">{{ $t("organization.label.designations") }}</h3>
-          <ul v-if="machine.designations.length > 0" class="flex flex-col gap-1">
-            <li v-for="designation in machine.designations" :key="designation.node" class="flex items-center gap-2" data-designation>
-              <!-- The node by the node service's label, a person's words, else by its name in the code face; its marks
-                   wrap under it on a narrow screen, the buttons kept at the row's end. -->
-              <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                <span v-if="designation.label !== null" class="min-w-0 truncate text-sm" :title="designation.node">{{ designation.label }}</span>
-                <code v-else class="min-w-0 truncate text-sm">{{ designation.node }}</code>
-                <UBadge :color="designation.attached ? 'success' : 'warning'" variant="subtle" :label="designation.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
-                <UBadge v-if="designation.own" color="neutral" variant="subtle" :label="$t('organization.status.own_node')" data-own-state />
-                <UBadge v-if="designation.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
+        <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
+          <template #machine>
+            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="machine">
+              <div v-if="machine !== null" class="flex items-center gap-2" data-machine>
+                <template v-if="machine.agent !== undefined && machine.agent !== null">
+                  <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                    <!-- The machine by its node's label, the PC's own name, where it says more than the hub name; else by the
+                         hub name in the code face. -->
+                    <span v-if="boundLabel !== null" class="min-w-0 truncate text-sm" :title="machine.agent" data-machine-label>{{ boundLabel }}</span>
+                    <code v-else class="min-w-0 truncate text-sm">{{ machine.agent }}</code>
+                    <UBadge :color="machine.attached ? 'success' : 'warning'" variant="subtle" :label="machine.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
+                    <UBadge v-if="machine.attached && machine.kind != null" color="neutral" variant="subtle" :label="$t(machine.kind === 'desktop' ? 'machines.label.desktop' : 'machines.label.installed')" data-machine-kind />
+                    <UBadge v-if="settled && machine.coOwned" color="neutral" variant="subtle" :label="$t('organization.status.co_owned')" data-machine-co-owned-state />
+                    <UBadge v-if="settled && machine.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
+                  </div>
+                  <IconButton
+                    v-if="settled && machine.node !== null && !machine.default"
+                    icon="i-material-symbols-star-outline"
+                    :label="$t('organization.action.make_default')"
+                    :loading="machineBusy === `default:${machine.node}`"
+                    :disabled="machineBusy !== null"
+                    data-machine-default
+                    @click="void markDefault(machine.node)"
+                  />
+                </template>
+                <EmptyState v-else :text="$t('organization.label.machine_none')" />
               </div>
-              <IconButton
-                v-if="!designation.default"
-                icon="i-material-symbols-star-outline"
-                :label="$t('organization.action.make_default')"
-                :loading="machineBusy === `default:${designation.node}`"
-                :disabled="machineBusy !== null"
-                data-designation-default
-                @click="void markDefault(designation.node)"
+
+              <UFormField v-if="administrator" :label="$t('organization.label.machine_name')">
+                <UInput v-model="machineName" :placeholder="$t('organization.label.machine_name_placeholder')" class="w-full" />
+              </UFormField>
+
+              <USwitch
+                v-if="administrator"
+                v-model="machineCoOwned"
+                :label="$t('organization.label.machine_co_owned')"
+                :description="$t('organization.label.machine_co_owned_help')"
+                :ui="{ description: 'break-keep whitespace-pre-line' }"
+                data-machine-co-owned
               />
-              <IconButton
-                icon="i-material-symbols-link-off"
-                :label="$t('organization.action.undesignate')"
-                :loading="machineBusy === `undesignate:${designation.node}`"
-                :disabled="machineBusy !== null"
-                data-designation-remove
-                @click="void undesignate(designation.node)"
-              />
-            </li>
-          </ul>
-          <EmptyState v-else :text="$t('organization.label.designation_none')" />
-          <div class="flex items-end gap-2">
-            <UFormField :label="$t('organization.label.node_name')" class="min-w-0 flex-1">
-              <UInput v-model="designationName" class="w-full" data-designation-name @keydown.enter.prevent="void designate()" />
-            </UFormField>
-            <UButton
-              color="neutral"
-              variant="subtle"
-              :label="$t('organization.action.designate')"
-              :loading="machineBusy === 'designate'"
-              :disabled="machineBusy !== null || designationName.trim() === ''"
-              data-designation-add
-              @click="void designate()"
-            />
-          </div>
-        </section>
+            </div>
+          </template>
+          <template #install>
+            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="install">
+              <div class="flex flex-col gap-2">
+                <p class="whitespace-pre-line break-keep break-words text-sm">{{ $t("organization.message.install") }}</p>
+                <div v-for="install in installs" :key="install.label" class="flex flex-col gap-1">
+                  <span class="text-sm font-medium">{{ install.label }}</span>
+                  <div class="flex items-start gap-2">
+                    <code class="min-w-0 flex-1 break-all rounded-md bg-elevated p-2 text-sm">{{ install.line }}</code>
+                    <IconButton
+                      :icon="copied === install.line ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
+                      :label="copied === install.line ? $t('common.status.copied') : $t('common.action.copy')"
+                      data-install-copy
+                      @click="copy(install.line)"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+          <template #designations>
+            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="designations">
+              <section v-if="machine !== null" class="flex flex-col gap-2" :aria-label="$t('organization.label.designations')" data-designations>
+                <ul v-if="machine.designations.length > 0" class="flex flex-col gap-1">
+                  <li v-for="designation in machine.designations" :key="designation.node" class="flex items-center gap-2" data-designation>
+                    <!-- The node by the node service's label, a person's words, else by its name in the code face; its marks
+                         wrap under it on a narrow screen, the buttons kept at the row's end. -->
+                    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                      <span v-if="designation.label !== null" class="min-w-0 truncate text-sm" :title="designation.node">{{ designation.label }}</span>
+                      <code v-else class="min-w-0 truncate text-sm">{{ designation.node }}</code>
+                      <UBadge :color="designation.attached ? 'success' : 'warning'" variant="subtle" :label="designation.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
+                      <UBadge v-if="designation.own" color="neutral" variant="subtle" :label="$t('organization.status.own_node')" data-own-state />
+                      <UBadge v-if="designation.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
+                    </div>
+                    <IconButton
+                      v-if="!designation.default"
+                      icon="i-material-symbols-star-outline"
+                      :label="$t('organization.action.make_default')"
+                      :loading="machineBusy === `default:${designation.node}`"
+                      :disabled="machineBusy !== null"
+                      data-designation-default
+                      @click="void markDefault(designation.node)"
+                    />
+                    <IconButton
+                      icon="i-material-symbols-link-off"
+                      :label="$t('organization.action.undesignate')"
+                      :loading="machineBusy === `undesignate:${designation.node}`"
+                      :disabled="machineBusy !== null"
+                      data-designation-remove
+                      @click="void undesignate(designation.node)"
+                    />
+                  </li>
+                </ul>
+                <EmptyState v-else :text="$t('organization.label.designation_none')" />
+                <div class="flex items-end gap-2">
+                  <UFormField :label="$t('organization.label.node_name')" class="min-w-0 flex-1">
+                    <UInput v-model="designationName" class="w-full" data-designation-name @keydown.enter.prevent="void designate()" />
+                  </UFormField>
+                  <UButton
+                    color="neutral"
+                    variant="subtle"
+                    :label="$t('organization.action.designate')"
+                    :loading="machineBusy === 'designate'"
+                    :disabled="machineBusy !== null || designationName.trim() === ''"
+                    data-designation-add
+                    @click="void designate()"
+                  />
+                </div>
+              </section>
+            </div>
+          </template>
+        </DialogTabs>
 
         <UAlert v-if="machineFailure !== ''" color="error" variant="subtle" :description="machineFailure" />
       </template>
@@ -246,6 +257,18 @@ const installs = computed(() =>
       ]
 );
 
+// The install tab stands while a machine just bound waits to attach; the designations once the machine is read.
+const tab = ref("machine");
+const tabs = computed(() => [
+  { value: "machine", label: t("common.label.tab_machine") },
+  ...(installs.value.length > 0 ? [{ value: "install", label: t("common.label.tab_install") }] : []),
+  ...(machine.value === null ? [] : [{ value: "designations", label: t("common.label.tab_designations") }])
+]);
+watch(
+  () => installs.value.length > 0,
+  (shown) => (tab.value = shown ? "install" : tab.value === "install" ? "machine" : tab.value)
+);
+
 function machinePath(): string {
   return `/api/organization/users/${encodeURIComponent(props.user ?? "")}/node`;
 }
@@ -282,6 +305,7 @@ watch(
     rebound.value = null;
     machineFailure.value = "";
     asking.value = false;
+    tab.value = "machine";
     void readMachine();
   },
   { immediate: true }

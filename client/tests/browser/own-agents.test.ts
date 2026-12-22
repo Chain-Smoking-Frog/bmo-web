@@ -537,16 +537,21 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         expect(await page.getByRole("dialog").filter({ has: form }).innerText()).not.toMatch(/-u\d+\b/);
 
         // The MCP group stands disabled, saying the agent's line takes none; the skills group holds what is given.
+        const tabOf = (group: "skills" | "mcp"): Locator => page.getByRole("tab", { name: wording(`attachments.label.${group}`), exact: true });
+
+        await press(page, tabOf("mcp"), phone);
         await expect(mcp.locator("[data-attachments-takes-none]").textContent()).resolves.toBe(wording("attachments.label.takes_no_mcp"));
         await expect(mcp.getByRole("checkbox", { name: "Tickets" }).isDisabled()).resolves.toBe(true);
+        await press(page, tabOf("skills"), phone);
         await expect(skills.getByRole("checkbox", { name: "Notes" }).getAttribute("aria-checked")).resolves.toBe("true");
         await expect(skills.getByRole("checkbox", { name: "review-steps" }).getAttribute("aria-checked")).resolves.toBe("false");
         await expect(form.locator("[data-attachments-takes-none]").count()).resolves.toBe(1);
 
         // The built-ins stand first in each group, marked as built-ins, used or held off as the agent is; the MCP tools the
         // system hands stand even where the line takes no attached MCP server.
-        await expect(skills.locator("[data-attachments-built-in='planning'] [data-attachments-built-in-mark]").textContent()).resolves.toBe(wording("attachments.label.built_in"));
+        await expect(skills.locator("[data-pick='built-in:planning']").textContent()).resolves.toContain(wording("attachments.label.built_in"));
         await expect(skills.getByRole("checkbox", { name: "planning" }).getAttribute("aria-checked")).resolves.toBe("true");
+        await press(page, tabOf("mcp"), phone);
         await expect(mcp.getByRole("checkbox", { name: "Mail ko" }).getAttribute("aria-checked")).resolves.toBe("false");
         await expect(mcp.getByRole("checkbox", { name: "Mail ko" }).isDisabled()).resolves.toBe(false);
         await expect(form.locator("[data-attachments-locked]").count()).resolves.toBe(0);
@@ -554,9 +559,10 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
 
         // Nothing changed, nothing to save; a skill checked opens the save.
         await expect(page.locator("[data-attachments-save]").isDisabled()).resolves.toBe(true);
+        await press(page, mcp.getByRole("checkbox", { name: "Mail ko" }), phone);
+        await press(page, tabOf("skills"), phone);
         await press(page, skills.getByRole("checkbox", { name: "review-steps" }), phone);
         await press(page, skills.getByRole("checkbox", { name: "planning" }), phone);
-        await press(page, mcp.getByRole("checkbox", { name: "Mail ko" }), phone);
         await press(page, page.locator("[data-attachments-save]"), phone);
 
         // The refusal stands in the form with the choice kept; the save again goes through and closes it.
