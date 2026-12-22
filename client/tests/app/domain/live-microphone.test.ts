@@ -43,24 +43,24 @@ test("an open replaced while it waited asks for nothing, and the newest still wa
   const first = one.take();
   const second = one.take();
   const third = one.take();
-  let second_failed: unknown = null;
-  let third_asked = false;
+  let secondFailed: unknown = null;
+  let thirdAsked = false;
 
   void second.ready!.catch((error: unknown) => {
-    second_failed = error;
+    secondFailed = error;
     second.free(null);
   });
-  void third.ready!.then(() => (third_asked = true));
+  void third.ready!.then(() => (thirdAsked = true));
   await settled();
-  expect(third_asked).toBe(false);
+  expect(thirdAsked).toBe(false);
 
   first.free([Promise.resolve()]);
   await settled();
   waits.at(-1)!();
   await settled();
 
-  expect(second_failed).toBeInstanceOf(SupersededOpen);
-  expect(third_asked).toBe(true);
+  expect(secondFailed).toBeInstanceOf(SupersededOpen);
+  expect(thirdAsked).toBe(true);
 });
 
 test("an open that failed holds up nothing after it", async () => {
