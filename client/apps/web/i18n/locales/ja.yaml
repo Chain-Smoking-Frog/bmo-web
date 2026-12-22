@@ -2193,6 +2193,9 @@ permissions:
     write_of: "{name}の編集"
 organization:
   label:
+    unit_machines_forbidden: "メンバーの端末を見る権限がありません。"
+    tab_posts: "兼任"
+    tab_members: "メンバー"
     node_name: "ノード名"
     choose_description: "設定する会社または組織を選んでください"
     organization: "組織"
@@ -2397,12 +2400,14 @@ organization:
     tree_edit_refused: "上位組織の長が許可した組織の長だけがここを編集できます。"
 org_memory:
   label:
+    layers_forbidden: "読み取り範囲を見る権限がありません。"
+    tab_review: "審査"
+    tab_proposals: "提案"
+    tab_memories: "記憶"
     tab: 組織の記憶
     no_units: 組織の記憶を書き込める組織がありません。
     choose_unit: 組織一覧から記憶を書き込める組織を選択してください。
-    own: この組織の記憶
     no_memories: 記憶なし
-    proposals: "提案 {count}件"
     no_proposals: 提案なし
     proposed_by: "{name} · {when}"
     inherited: 上位組織の記憶
@@ -2436,7 +2441,6 @@ org_memory:
     layer_organisation: "組織の記憶を読む"
     base: "全体の記憶"
     base_none: "全体の記憶なし"
-    review: "レビュー {count}件"
     review_none: "レビューする候補なし"
     review_source: "{brain} · 記憶 {id}"
     type_tip: "ヒント"
@@ -2504,6 +2508,8 @@ catalogue:
     read_failed: 一覧を読み込めませんでした。
 invites:
   label:
+    shares_none: "端末の共同所有リクエストはありません"
+    tab_links: "招待リンク"
     waiting: PC接続待ち
     make: 招待リンクを作成
     full_name: 名前
@@ -2880,7 +2886,6 @@ org_agents:
     source_personal_local_ai: "個人のローカルAI"
     withheld_models: 除外したモデル
     withheld_none: なし
-    own_agents: 自分のエージェント
   aria:
     declaration_remove: "{name} を削除"
     source_switch: "{name}をオン"
@@ -2910,6 +2915,7 @@ org_agents:
     bad_withheld: 除外したモデルを保存できません。
 own_agents:
   title:
+    tab_instructions: "指示"
     rest_hours: "自動休憩時間"
     add: "エージェントを追加"
     agents: "エージェント"
@@ -5171,6 +5177,7 @@ bmo_profile:
     failed: スーパーバイザーの設定を保存できませんでした。
 apps:
   label:
+    tab_list: "一覧"
     name_explorer: ウェブ検索
     name_paint: ペイント
     name_voice: 音声

@@ -585,7 +585,7 @@ watch(
 );
 
 const tabbed = computed(() => (open.value?.sections.length ?? 0) > 1);
-const tabItems = computed(() => (open.value?.sections ?? []).map((one) => ({ value: one.value, label: t(one.label) })));
+const tabItems = computed(() => (open.value?.sections ?? []).map((one) => ({ value: one.value, label: t(one.label), badge: section.value?.tabCounts?.[one.value] || undefined })));
 const tabRow = useTemplateRef<HTMLElement>("tabRow");
 
 watch(

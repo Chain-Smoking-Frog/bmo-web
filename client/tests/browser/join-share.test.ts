@@ -255,7 +255,7 @@ describe.skipIf(!origin || !touchReady())("the invitations tab's share asks", ()
       const press = await presser(page, size.touch);
 
       try {
-        await page.goto(`${origin}/organization?company=${company}&tab=invites`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=${company}&tab=share-asks`, { waitUntil: "load" });
         await page.locator("[data-share-ask]").first().waitFor({ timeout: 30_000 });
         expect(await page.locator("[data-share-ask]").count()).toBe(2);
         const first = page.locator("[data-share-ask]").first();

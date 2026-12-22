@@ -2189,6 +2189,9 @@ permissions:
     write_of: "Write {name}"
 organization:
   label:
+    unit_machines_forbidden: "You may not view the members' machines."
+    tab_posts: "Concurrent posts"
+    tab_members: "Members"
     node_name: "Node name"
     choose_description: "Pick the company or unit to set"
     organization: "Organisation"
@@ -2387,12 +2390,14 @@ organization:
     tree_edit_refused: "Only a head the unit above allowed may edit here."
 org_memory:
   label:
+    layers_forbidden: "You may not view the read layers."
+    tab_review: "Review"
+    tab_proposals: "Proposals"
+    tab_memories: "Memories"
     tab: Organization memory
     no_units: No organizations where you can write organization memory.
     choose_unit: Select an organization where you can write memory from the list.
-    own: "This organization's memories"
     no_memories: No memories
-    proposals: "{count} proposals"
     no_proposals: No proposals
     proposed_by: "{name} · {when}"
     inherited: "Parent organizations' memories"
@@ -2426,7 +2431,6 @@ org_memory:
     layer_organisation: "Read the organisation memory"
     base: "Platform memory"
     base_none: "No platform memory"
-    review: "Review {count}"
     review_none: "No candidates to review"
     review_source: "{brain} · memory {id}"
     type_tip: "Tip"
@@ -2494,6 +2498,8 @@ catalogue:
     read_failed: "Couldn't load the list."
 invites:
   label:
+    shares_none: "No machine sharing requests"
+    tab_links: "Invite links"
     waiting: Waiting for the PC to connect
     make: Create invite link
     full_name: Name
@@ -2868,7 +2874,6 @@ org_agents:
     source_personal_local_ai: "Personal local AI"
     withheld_models: Excluded models
     withheld_none: None
-    own_agents: My agents
   aria:
     declaration_remove: "Delete {name}"
     source_switch: "Turn on {name}"
@@ -2898,6 +2903,7 @@ org_agents:
     bad_withheld: "Couldn't save the excluded models."
 own_agents:
   title:
+    tab_instructions: "Instructions"
     rest_hours: "Automatic rest hours"
     add: "Add agent"
     agents: "Agents"
@@ -5153,6 +5159,7 @@ bmo_profile:
     failed: "Couldn't save the supervisor settings."
 apps:
   label:
+    tab_list: "List"
     name_explorer: Web search
     name_paint: Paint
     name_voice: Voice

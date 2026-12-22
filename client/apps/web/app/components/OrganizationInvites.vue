@@ -4,15 +4,15 @@
        the organisation tree, with the role the person
        takes there and, where the maker gives it, the person's name, in a dialog the tab row's add opens; copied with its words and when it closes,
        in the press that makes it, or by a copy of its own in the dialog where the browser refused that; the open
-       ones into the organisation listed, each copied again or taken back by its two marks, under the asks to share a
-       machine the reader may decide. While they are first read the list keeps its
+       ones into the organisation listed, each copied again or taken back by its two marks; the asks to share a machine
+       the reader may decide are the page's other tab. While they are first read the list keeps its
        place with a skeleton, and a read that failed says why in its place. -->
   <div class="flex flex-col gap-4">
-    <p v-if="units !== null && treeUnits.length === 0" class="text-sm text-muted">{{ $t("invites.label.no_units") }}</p>
+    <p v-if="part === 'links' && units !== null && treeUnits.length === 0" class="text-sm text-muted">{{ $t("invites.label.no_units") }}</p>
 
-    <InviteShareAsks :company="company" />
+    <InviteShareAsks v-if="part === 'shares'" :company="company" />
 
-    <SettingsGroup :title="$t('invites.label.open')">
+    <SettingsGroup v-if="part === 'links'" :title="$t('invites.label.open')">
       <ContentSkeleton v-if="!loaded && readFailure === ''" :rows="1" listClass="flex flex-col divide-y divide-default" :label="$t('invites.status.loading')">
         <div class="flex items-center gap-4 py-3">
           <div class="flex min-w-0 flex-1 flex-col">
@@ -129,6 +129,7 @@ import type { Invite, InviteUnit } from "@web/server-client";
 interface Props {
   // The organisation chosen, whose units alone a link is made into and whose links alone are listed.
   company: Organization;
+  part: "links" | "shares";
 }
 
 const props = defineProps<Props>();
@@ -328,5 +329,5 @@ onMounted(() => void load());
 
 // The tab's create: a link, by its dialog, standing off until the units the reader may invite into are read and
 // while there are none.
-defineExpose({ addLabel: computed(() => t("invites.label.make")), addDisabled: computed(() => treeUnits.value.length === 0), openAdd: openMake });
+defineExpose({ addLabel: computed(() => (props.part === "links" ? t("invites.label.make") : null)), addDisabled: computed(() => treeUnits.value.length === 0), openAdd: openMake });
 </script>

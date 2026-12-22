@@ -115,7 +115,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         await page.locator('[data-own-supervisor="agent-c"]').waitFor({ timeout: 15_000 });
 
         // The add stands in the table's head inside the screen's width, nothing standing over it.
-        const add = page.locator("[data-own-agent-add]");
+        const add = page.locator("[data-tab-add]");
         const box = (await add.boundingBox())!;
 
         expect(box.x).toBeGreaterThanOrEqual(0);

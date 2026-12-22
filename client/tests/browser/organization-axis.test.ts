@@ -307,7 +307,7 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         const page = await member.newPage();
 
         for (const { tab, view } of [
-          { tab: "agents", view: "[data-org-person-agents]" },
+          { tab: "agents", view: "[data-own-agents]" },
           { tab: "local-ai", view: "[data-supply-local-ai]" }
         ]) {
           await page.goto(`${origin}/organization?company=me&tab=${tab}`, { waitUntil: "load" });

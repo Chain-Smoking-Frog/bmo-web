@@ -1,13 +1,12 @@
 <template>
   <!-- The own-agents section (docs/web.md, 「Settings」, the own-agents section): the agents the reader's organisation
        supplies, each role's seats first with where they came from, and the reader's own changes over them — an agent
-       added, a road chosen, a supplied agent switched off — each put back to what was supplied by its way back; then the
-       organisation's instructions, read only, and the reader's own. Every value of a row is a cell that shows it, what
-       the agent is doing now among them, whose press opens its log; the
+       added, a road chosen, a supplied agent switched off — each put back to what was supplied by its way back. Every
+       value of a row is a cell that shows it, what the agent is doing now among them, whose press opens its log; the
        row's settings button opens its settings — a supervisor's own dialog, an agent's road, switch and instruction in
        one form — where they are changed. A change a unit above withholds stands disabled with who decided it. Each
        supervisor and each agent opens what it is given of the reader's skills and MCP servers through its skills and
-       MCP button. -->
+       MCP button. The add stands on the page's tab row. -->
   <div class="flex flex-col gap-6" data-own-agents>
     <ContentSkeleton v-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('own_agents.status.loading')">
       <div class="flex items-center gap-4 py-3">
@@ -28,23 +27,6 @@
       <!-- The reader's agents as one table, the supervisors' table above it standing their own supervisors: a row an
            agent, its role and name, where it came from, its road, whether it is on and its presses. -->
       <section class="flex min-w-0 flex-col" :aria-label="$t('own_agents.title.agents')" data-own-agents-list>
-        <div class="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
-          <h2 class="text-sm font-medium text-highlighted">{{ $t("own_agents.title.agents") }}</h2>
-          <!-- One add, opening the window where what the agent stands as is chosen with its name, skills and MCP
-               servers: the reader's own BMO made again where they hold none and their organisation lets them
-               personalise it, a supervisor under any name filed under the administrator's own account (the
-               administrator's act alone), or an agent of a role with a seat left. -->
-          <UButton
-            size="sm"
-            color="neutral"
-            variant="ghost"
-            icon="i-material-symbols-add"
-            :label="$t('own_agents.action.add')"
-            :disabled="!addable || busy !== ''"
-            data-own-agent-add
-            @click="adding = true"
-          />
-        </div>
         <p v-if="addLine !== null" class="px-4 py-2 text-sm text-muted" data-own-add-decided>{{ addLine }}</p>
         <p v-if="roadLocked !== null" class="px-4 py-2 text-sm text-muted" data-own-road-decided>{{ roadLocked }}</p>
         <EmptyState v-if="rows.length === 0" class="px-4 py-3" data-own-agents-empty :text="$t('own_agents.label.no_agents')" />
@@ -140,33 +122,8 @@
 
         <p v-for="role in offRoles" :key="`off:${role.role}`" class="px-4 py-2 text-sm text-muted" :data-own-role-off="role.role">{{ role.label }} · {{ offLine(role) }}</p>
         <p v-if="actionFailure !== ''" role="alert" class="break-words px-4 py-2 text-sm text-error" data-own-agents-failure>{{ actionFailure }}</p>
+        <p v-if="instructionsFailure !== ''" role="alert" class="break-words px-4 py-2 text-sm text-error">{{ instructionsFailure }}</p>
       </section>
-
-      <SettingsGroup :title="$t('own_agents.title.organisation_instructions')" data-own-org-instructions>
-        <p v-if="instructions === null && instructionsFailure !== ''" role="alert" class="py-3 text-sm text-error">{{ instructionsFailure }}</p>
-        <ContentSkeleton v-else-if="instructions === null" :rows="1" list-class="flex flex-col" :label="$t('own_agents.status.loading')">
-          <div class="flex items-center py-3"><SkeletonLine width="w-1/2" /></div>
-        </ContentSkeleton>
-        <EmptyState v-else-if="instructions.organisation.length === 0" :text="$t('own_agents.label.organisation_none')" />
-        <template v-else>
-          <SettingsRow v-for="(one, index) in instructions.organisation" :key="index" :label="decidedLine(t, one.by) ?? $t('org_agents.label.decided_unit')">
-            <template #description>
-              <span class="line-clamp-4 whitespace-pre-wrap text-sm text-default wrap-anywhere">{{ one.text }}</span>
-            </template>
-          </SettingsRow>
-          <p class="py-2 text-sm text-muted">{{ $t("own_agents.label.organisation_first") }}</p>
-        </template>
-      </SettingsGroup>
-
-      <SettingsGroup v-if="instructions !== null" :title="$t('own_agents.title.instructions')" data-own-instructions>
-        <p v-if="instructionsDecided !== null" class="py-2 text-sm text-muted" data-own-instructions-decided>{{ instructionsDecided }}</p>
-        <SettingsRow :label="$t('own_agents.label.all_agents')" data-own-instruction="all">
-          <template #description>
-            <span class="line-clamp-3 whitespace-pre-wrap text-sm wrap-anywhere" :class="instructions.all === null ? 'text-muted' : 'text-default'">{{ instructions.all ?? $t("org_agents.label.instructions_none") }}</span>
-          </template>
-          <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="!instructions.allowed.allowed || savingInstructions" data-own-instruction-change @click="openInstruction(null)" />
-        </SettingsRow>
-      </SettingsGroup>
 
       <SupervisorSettingsDialog v-if="settingsOf !== ''" v-model:open="settingsOpen" :name="settingsOf" :own-refused="ownInstruction?.refused === true" :reread="async () => void (await rereadSupervisors())">
         <template #own>
@@ -223,19 +180,6 @@
         :save="saveRow"
         @roads-changed="void read()"
       />
-
-      <!-- Every agent's instruction, typed as one text; an empty text leaves none. -->
-      <SettingsDialog v-model:open="editing" :title="editingTitle" :description="$t('own_agents.label.instructions_note')" :dirty="draftChanged">
-        <form id="own-instruction-form" class="flex flex-col gap-2" @submit.prevent="void saveInstruction()">
-          <UTextarea v-model="draft" class="w-full" :rows="8" autoresize :maxlength="instructions?.mostCharacters || undefined" :aria-label="editingTitle" data-own-instruction-text />
-          <p class="text-end text-xs text-muted tabular-nums">{{ $t("own_agents.label.characters", { count: draft.length, most: instructions?.mostCharacters ?? 0 }) }}</p>
-          <p v-if="dialogFailure !== ''" role="alert" class="break-words text-sm text-error">{{ dialogFailure }}</p>
-        </form>
-        <template #footer="{ close: shut }">
-          <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="savingInstructions" @click="shut()" />
-          <UButton type="submit" form="own-instruction-form" :label="$t('common.action.save')" :loading="savingInstructions" :disabled="savingInstructions || !draftChanged" data-own-instruction-save />
-        </template>
-      </SettingsDialog>
     </template>
   </div>
 </template>
@@ -266,7 +210,7 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { SupervisorView } from "#shared/axes";
 import type { OwnBmoView } from "#shared/bmo-profile";
-import type { InstructedAgent, OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnRoad, OwnRoleView } from "#shared/own-agents";
+import type { OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnRoad, OwnRoleView } from "#shared/own-agents";
 import type { RowChanges, RowSwitch } from "~/domain/own-agents";
 import type { DeclarationGroup } from "#shared/organisation-supply";
 
@@ -467,10 +411,6 @@ async function readAdded(): Promise<void> {
 
 const addLine = computed(() => (view.value === null || view.value.add.allowed ? null : t("own_agents.label.add_decided", { decided: decidedLine(t, view.value.add.decided) ?? "" })));
 const roadLocked = computed(() => (view.value === null || view.value.road.allowed ? null : t("own_agents.label.road_decided", { decided: decidedLine(t, view.value.road.decided) ?? "" })));
-const instructionsDecided = computed(() =>
-  instructions.value === null || instructions.value.allowed.allowed ? null : t("own_agents.label.instructions_decided", { decided: decidedLine(t, instructions.value.allowed.decided) ?? "" })
-);
-
 // Where an agent came from, and whether the reader's own change stands over it.
 // Whether the agent was given of a declaration that holds `group` of its settings fixed, which leaves the reader no
 // change of it.
@@ -508,12 +448,6 @@ function suppliedLine(agent: OwnAgentView): string {
 
 function offLine(role: OwnRoleView): string {
   return `${t("own_agents.label.role_off")} · ${decidedLine(t, role.offBy) ?? t("org_agents.label.decided_unit")}`;
-}
-
-function namedLabel(one: InstructedAgent): string {
-  if (one.kind === "supervisor") return one.label ?? t("agents.label.column_supervisor");
-
-  return one.label ?? ownAgentText(one.name);
 }
 
 // One act on an agent, the list read again after it; a refusal is said under the list.
@@ -656,31 +590,7 @@ async function saveRow(changes: RowChanges): Promise<void> {
   }
 }
 
-// --- The reader's own instructions ---
-
-const editing = ref(false);
-// The agent whose instruction is edited, null for every agent's.
-const editingAgent = ref<string | null>(null);
-const draft = ref("");
-const dialogFailure = ref("");
-const savingInstructions = ref(false);
-
-const editingTitle = computed(() => {
-  if (editingAgent.value === null) return t("own_agents.label.all_agents");
-
-  const named = instructions.value?.named.find((one) => one.name === editingAgent.value);
-
-  return named === undefined ? ownAgentText(editingAgent.value) : namedLabel(named);
-});
-const heldText = computed(() => (editingAgent.value === null ? (instructions.value?.all ?? "") : (instructions.value?.agents[editingAgent.value] ?? "")));
-const draftChanged = computed(() => draft.value.trim() !== heldText.value.trim());
-
-function openInstruction(agent: string | null): void {
-  editingAgent.value = agent;
-  draft.value = agent === null ? (instructions.value?.all ?? "") : (instructions.value?.agents[agent] ?? "");
-  dialogFailure.value = "";
-  editing.value = true;
-}
+// --- The reader's instruction to one agent ---
 
 // One agent's instruction written into the instructions, sent whole; an empty text leaves it none.
 async function writeInstruction(agent: string, words: string): Promise<void> {
@@ -696,35 +606,11 @@ async function writeInstruction(agent: string, words: string): Promise<void> {
   instructions.value = await $fetch<OwnInstructionsView>("/api/account/own-instructions", { method: "PUT", body: { all: held.all, agents } });
 }
 
-// The instructions written whole, the one edited replaced.
-async function saveInstruction(): Promise<void> {
-  const held = instructions.value;
-
-  if (held === null) return;
-
-  const text = draft.value.trim();
-  const agents = { ...held.agents };
-  let all = held.all;
-
-  if (editingAgent.value === null) {
-    all = text === "" ? null : text;
-  } else if (text === "") {
-    delete agents[editingAgent.value];
-  } else {
-    agents[editingAgent.value] = text;
-  }
-
-  savingInstructions.value = true;
-  dialogFailure.value = "";
-  try {
-    instructions.value = await $fetch<OwnInstructionsView>("/api/account/own-instructions", { method: "PUT", body: { all, agents } });
-    editing.value = false;
-  } catch (error) {
-    dialogFailure.value = failureText(error, t("own_agents.error.failed"));
-  } finally {
-    savingInstructions.value = false;
-  }
-}
+defineExpose({
+  addLabel: computed(() => (view.value === null ? null : t("own_agents.action.add"))),
+  addDisabled: computed(() => !addable.value || busy.value !== ""),
+  openAdd: () => (adding.value = true)
+});
 
 onMounted(() => void Promise.all([read(), readInstructions(), readAttachments()]));
 </script>

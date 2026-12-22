@@ -364,6 +364,8 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await visit(page, "/organization?company=platform&tab=memory");
         await page.locator("[data-org-memory-base]").waitFor({ timeout: 20_000 });
 
+        await visit(page, "/organization?company=platform&tab=memory-review");
+
         const review = page.locator("[data-org-memory-review]");
         const candidate = review.locator("[data-org-memory-candidate]").first();
 
@@ -386,10 +388,12 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
 
           await press(page, raised.locator("[data-decide='raise']"), phone);
           await raised.waitFor({ state: "detached", timeout: 10_000 });
+          await visit(page, "/organization?company=platform&tab=memory");
           await page.locator("[data-org-memory-base] [data-org-memory-row]").filter({ hasText: text }).waitFor({ timeout: 10_000 });
         }
 
         // The platform's read layers, the base's read turned off and on again.
+        await visit(page, "/organization?company=platform&tab=memory-layers");
         const layer = page.locator("[data-brain-layers] [data-brain-layer='global'] [data-brain-layer-switch]");
 
         await layer.waitFor({ timeout: 10_000 });
@@ -403,7 +407,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         // A team stands with its own read layers, read by its head, since a unit's link is its heads'.
         const headPage = await head.newPage();
 
-        await visit(headPage, `/organization?company=${company}&unit=${team}&tab=memory`);
+        await visit(headPage, `/organization?company=${company}&unit=${team}&tab=memory-layers`);
         await headPage.locator("[data-brain-layers] [data-brain-layer='organisation']").waitFor({ timeout: 20_000 });
       } finally {
         await context.close();
@@ -446,7 +450,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         try {
           const page = await context.newPage();
 
-          await visit(page, `/organization?company=${company}&unit=${team}&tab=memory`);
+          await visit(page, `/organization?company=${company}&unit=${team}&tab=memory-layers`);
           await page.locator("[data-brain-layers] [data-brain-layer='organisation']").waitFor({ timeout: 20_000 });
           await wordsStandWhole(page, { selector: "[data-brain-layers] [data-delegation-select]", phone, language });
         } finally {

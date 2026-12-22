@@ -35,6 +35,13 @@ export function placeName(t: Translate, place: string | null): string {
   return key === undefined ? name : t(key);
 }
 
+/** The settings only the storage form shows: opaque ids no reader checks on the page. */
+const FORM_ALONE: ReadonlySet<string> = new Set(["sharepoint.site", "sharepoint.drive"]);
+
+export function inFormAlone(place: string, field: string): boolean {
+  return FORM_ALONE.has(`${place}.${field}`);
+}
+
 /** A setting's label: its word in the pack, its own key where the pack has none. */
 export function storageFieldLabel(t: Translate, place: string, field: string): string {
   const key = FIELD_WORDS[`${place}.${field}`];

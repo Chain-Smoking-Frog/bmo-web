@@ -51,7 +51,7 @@ describe.skipIf(!origin || !touchReady())("a reader's automatic rest hours", () 
         const page = await context.newPage();
         const press = async (control: Locator): Promise<void> => (phone ? await control.tap() : await control.click());
 
-        await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=rest-hours`, { waitUntil: "load" });
 
         const provider = page.locator('[data-rest-provider="deepseek"]');
         const rows = provider.locator("[data-peak-window]");

@@ -1,9 +1,9 @@
 <template>
-  <!-- The nodes the unit chosen holds and the machines of its people, a section of the chart page (docs/web.md,
+  <!-- The nodes the unit chosen holds, or the machines of its people, each a tab of the chart page (docs/web.md,
        「System and organisation」): the unit the tree chooses, the company itself where none is. -->
-  <div v-if="unit > 0" class="flex flex-col gap-6">
-    <OrganizationUnitNodes :unit="unit" />
-    <OrganizationUnitMachines :key="unit" :unit="unit" />
+  <div v-if="unit > 0" class="flex flex-col gap-4">
+    <OrganizationUnitNodes v-if="part === 'nodes'" :unit="unit" />
+    <OrganizationUnitMachines v-else :key="unit" :unit="unit" />
   </div>
 </template>
 
@@ -12,7 +12,7 @@ import { UNIT_KEY } from "~/domain/organization";
 
 import type { Organization } from "~/domain/organization";
 
-const props = withDefaults(defineProps<{ company?: Organization }>(), { company: undefined });
+const props = withDefaults(defineProps<{ company?: Organization; part: "nodes" | "machines" }>(), { company: undefined });
 
 const route = useRoute();
 

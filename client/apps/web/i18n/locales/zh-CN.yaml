@@ -2193,6 +2193,9 @@ permissions:
     write_of: "写入{name}"
 organization:
   label:
+    unit_machines_forbidden: "无权查看成员的设备。"
+    tab_posts: "兼任"
+    tab_members: "成员"
     node_name: "节点名称"
     choose_description: "选择要设置的公司或组织"
     organization: "组织"
@@ -2397,12 +2400,14 @@ organization:
     tree_edit_refused: "只有上级组织负责人允许的负责人才能在此编辑。"
 org_memory:
   label:
+    layers_forbidden: "无权查看读取范围。"
+    tab_review: "审核"
+    tab_proposals: "提议"
+    tab_memories: "记忆"
     tab: 组织记忆
     no_units: 没有可以写入组织记忆的组织。
     choose_unit: 请从组织列表中选择可以写入记忆的组织。
-    own: 本组织的记忆
     no_memories: 无记忆
-    proposals: "{count} 条提议"
     no_proposals: 无提议
     proposed_by: "{name} · {when}"
     inherited: 上级组织的记忆
@@ -2436,7 +2441,6 @@ org_memory:
     layer_organisation: "读取组织记忆"
     base: "全局记忆"
     base_none: "没有全局记忆"
-    review: "待审 {count} 条"
     review_none: "没有待审候选"
     review_source: "{brain} · 记忆 {id}"
     type_tip: "提示"
@@ -2504,6 +2508,8 @@ catalogue:
     read_failed: 无法加载列表。
 invites:
   label:
+    shares_none: "没有设备共有请求"
+    tab_links: "邀请链接"
     waiting: 等待连接电脑
     make: 创建邀请链接
     full_name: 姓名
@@ -2880,7 +2886,6 @@ org_agents:
     source_personal_local_ai: "个人本地 AI"
     withheld_models: 已排除的模型
     withheld_none: 无
-    own_agents: 我的智能体
   aria:
     declaration_remove: "删除 {name}"
     source_switch: "开启{name}"
@@ -2910,6 +2915,7 @@ org_agents:
     bad_withheld: 无法保存已排除的模型。
 own_agents:
   title:
+    tab_instructions: "指令"
     rest_hours: "自动休息时间"
     add: "添加智能体"
     agents: "智能体"
@@ -5171,6 +5177,7 @@ bmo_profile:
     failed: 无法保存主管设置。
 apps:
   label:
+    tab_list: "列表"
     name_explorer: 网页搜索
     name_paint: 画图
     name_voice: 语音

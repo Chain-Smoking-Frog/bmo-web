@@ -56,7 +56,7 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function opened(viewport: { width: number; height: number }): Promise<Page> {
+async function opened(tab: "operations" | "job-notices", viewport: { width: number; height: number }): Promise<Page> {
   await returnToDefaults();
 
   const context = await browser!.newContext({ viewport });
@@ -66,7 +66,7 @@ async function opened(viewport: { width: number; height: number }): Promise<Page
 
   const page = await context.newPage();
 
-  await page.goto(`${origin}/organization?company=platform&tab=operations`, { waitUntil: "load" });
+  await page.goto(`${origin}/organization?company=platform&tab=${tab}`, { waitUntil: "load" });
   await boxOf(page, "standingMostItems").waitFor({ timeout: 30_000 });
 
   return page;
@@ -98,12 +98,12 @@ async function shows(box: Locator, words: string): Promise<void> {
 
 describe.skipIf(!origin || !touchReady())("the queue notices' settings on the deploys and notices page", () => {
   test("show each row with its unit and figure in force, save one row alone, say its refusal there and return it to its default", async () => {
-    const page = await opened({ width: 1280, height: 900 });
+    const page = await opened("job-notices", { width: 1280, height: 900 });
 
     try {
       const defaults = await held();
 
-      for (const setting of NOTICE_SETTINGS) {
+      for (const setting of NOTICE_SETTINGS.filter((one) => one.part === "job")) {
         const row = rowOf(page, setting.field);
 
         await expect(row.getByText(wording(setting.label), { exact: true }).isVisible()).resolves.toBe(true);
@@ -137,7 +137,7 @@ describe.skipIf(!origin || !touchReady())("the queue notices' settings on the de
   }, TEST_MS);
 
   test("keep the rows and their boxes within the screen's width on a phone", async () => {
-    const page = await opened(PHONE);
+    const page = await opened("operations", PHONE);
 
     try {
       for (const target of [page.locator("[data-notice-settings]"), boxOf(page, "deployJournalLines")]) {

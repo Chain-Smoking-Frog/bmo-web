@@ -2,9 +2,10 @@
   <!-- The read layers on the organisation screen's org memory tab (docs/web.md, 「System and organisation」, the org memory tab): whether the
        base and the org brains are read for the people under the node, each a switch that turns the layer off here or
        on again to follow above, beside what the units below may do with it. A layer off above stands off and
-       disabled; the group stands only where the chain answers the reader the node's link. -->
-  <SettingsGroup v-if="!hidden" :title="$t('org_memory.label.layers')" data-brain-layers>
-    <ContentSkeleton v-if="view === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
+       disabled; a reader the chain answers no link of the node is told so. -->
+  <SettingsGroup data-brain-layers>
+    <EmptyState v-if="hidden" :text="$t('org_memory.label.layers_forbidden')" data-brain-layers-forbidden />
+    <ContentSkeleton v-else-if="view === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <SkeletonLine width="w-1/3" />
         <SkeletonBar class="ms-auto h-8 w-40 shrink-0 rounded-md" />
@@ -70,7 +71,7 @@ const failure = ref("");
 const reading = ref(false);
 // The layer whose change is under way, or the empty word.
 const busy = ref("");
-// Whether the chain answers the reader no link of the node: the group then stands not at all.
+// Whether the chain answers the reader no link of the node.
 const hidden = ref(false);
 
 const address = computed(() => (props.unit === null ? "/api/organization/platform/brain-layers" : `/api/organization/units/${props.unit}/brain-layers`));

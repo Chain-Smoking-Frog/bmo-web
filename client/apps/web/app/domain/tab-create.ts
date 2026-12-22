@@ -8,6 +8,8 @@ export interface TabCreate {
   addDisabled?: boolean;
   // What a press does.
   openAdd?: () => void;
+  // How many wait on each tab the open component draws, by the tab's key, shown beside its name.
+  tabCounts?: Readonly<Record<string, number>>;
 }
 
 // The add mark the tab row's add stands as, the row's grey icon at every width.

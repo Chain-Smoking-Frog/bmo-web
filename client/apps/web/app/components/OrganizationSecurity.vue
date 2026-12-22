@@ -8,7 +8,7 @@
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="void read()" />
     </div>
 
-    <SettingsGroup v-else :title="$t('security.label.second_factor')">
+    <SettingsGroup v-else>
       <ContentSkeleton v-if="view === null" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('security.message.loading')">
         <div class="flex items-center gap-4 py-3">
           <SkeletonLine width="w-1/3" />

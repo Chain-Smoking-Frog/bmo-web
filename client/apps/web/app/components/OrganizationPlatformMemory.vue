@@ -2,9 +2,11 @@
   <!-- The organisation screen's org memory tab with the platform chosen (docs/web.md, 「System and organisation」, the org memory
        tab): the base, what holds for any agent anywhere — its standing memories, each edited or deleted, the review of
        its candidates, each raised, kept in its source or dropped with it, the last two asked first — and whether the
-       base and the org brains are read under the platform. -->
+       base and the org brains are read under the platform, each a tab of the page. -->
   <div class="flex flex-col gap-4" data-org-memory-platform>
-    <ContentSkeleton v-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
+    <BrainLayersGroup v-if="part === 'layers'" :unit="null" />
+
+    <ContentSkeleton v-else-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <SkeletonLine width="w-2/3" />
@@ -17,7 +19,7 @@
     <FailedRead v-else-if="view === null" class="py-3" :message="failure" :reading="reading" @retry="read" />
 
     <template v-else>
-      <SettingsGroup :title="$t('org_memory.label.base')" data-org-memory-base>
+      <SettingsGroup v-if="part === 'own'" :title="$t('org_memory.label.base')" data-org-memory-base>
         <EmptyState v-if="view.memories.length === 0" :text="$t('org_memory.label.base_none')" />
         <SettingsRow v-for="memory in view.memories" :key="memory.id" :label="memory.text" data-org-memory-row>
           <template #description>
@@ -32,7 +34,7 @@
         </SettingsRow>
       </SettingsGroup>
 
-      <SettingsGroup :title="$t('org_memory.label.review', { count: countText(view.candidates.length) })" data-org-memory-review>
+      <SettingsGroup v-else data-org-memory-review>
         <EmptyState v-if="view.candidates.length === 0" :text="$t('org_memory.label.review_none')" />
         <div v-for="candidate in view.candidates" :key="candidate.id" class="flex flex-col gap-2 py-3" :data-org-memory-candidate="candidate.id">
           <div class="flex min-w-0 items-start gap-3">
@@ -78,8 +80,6 @@
         </div>
       </SettingsGroup>
 
-      <BrainLayersGroup :unit="null" />
-
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
 
@@ -91,11 +91,12 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 
 import { useConfirm } from "~/domain/confirm";
-import { countText } from "~/domain/numbers";
 
 import type { BaseCandidate, BaseDecision, BaseMemoryView, OrgMemory, OrgMemoryDraft } from "#shared/org-memory";
 
 const { t } = useI18n();
+// The base's own memories, the review of its candidates (the registry's proposals part) or its read layers.
+const props = defineProps<{ part: "own" | "proposals" | "layers" }>();
 const confirm = useConfirm();
 
 const view = ref<BaseMemoryView | null>(null);
@@ -215,5 +216,10 @@ async function acting(mark: string, act: () => Promise<unknown>): Promise<void> 
 
 onMounted(() => void read());
 
-defineExpose({ addLabel: computed(() => t("org_memory.action.add")), addDisabled: computed(() => view.value === null), openAdd });
+defineExpose({
+  tabCounts: computed(() => ({ "memory-review": view.value?.candidates.length ?? 0 })),
+  addLabel: computed(() => (props.part === "own" ? t("org_memory.action.add") : null)),
+  addDisabled: computed(() => view.value === null),
+  openAdd
+});
 </script>

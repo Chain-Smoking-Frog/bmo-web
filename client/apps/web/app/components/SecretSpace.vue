@@ -32,7 +32,7 @@
     <FailedRead v-else-if="list === null" class="py-3" :message="failure" :reading="reading" @retry="load" />
 
     <template v-else>
-      <SettingsGroup :title="$t('settings.label.secrets')">
+      <SettingsGroup>
         <EmptyState v-if="list.length === 0" :text="$t('secrets.label.none')" data-secrets-none />
         <EmptyState v-else-if="shown.length === 0" :text="$t('secrets.label.no_match')" data-secrets-no-match />
         <div v-for="secret in shown" :key="secret.name" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" :data-secret="secret.name">

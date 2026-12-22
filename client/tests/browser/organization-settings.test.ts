@@ -198,7 +198,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           if (pass === "reloaded") await page.reload({ waitUntil: "load" });
 
           await standing(page);
-          await column(page).getByText(wording("catalogue.label.kinds"), { exact: true }).waitFor({ timeout: 20_000 });
+          await page.locator("[data-organization-tabs]").getByText(wording("catalogue.label.kinds"), { exact: true }).waitFor({ timeout: 20_000 });
           // A head of a company edits the units under it, writes the org memory of the units they head, sets the policies
           // of their people's agents and manages that company's supply, so the chart, policies, org memory and supply
           // pages stand for them too (docs/web.md, 「System and organisation」).
@@ -248,7 +248,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
 
             expect(row).toEqual([wording("organization.label.page_agents"), wording("agents.label.tab_repositories"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("organization.label.page_credentials")]);
             expect(await pageOpen(page)).toBe(wording("organization.label.page_agents"));
-            expect(await page.locator("[data-org-person-agents]").count()).toBe(1);
+            expect(await page.locator("[data-own-agents]").count()).toBe(1);
             expect(await page.locator("[data-organization-body]").count()).toBe(1);
             expect(await overflow(page)).toBeLessThanOrEqual(0);
           }
@@ -388,7 +388,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?tab=unit-detail&unit=${from}`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?tab=unit-members&unit=${from}`, { waitUntil: "load" });
         await standing(page);
 
         const rowOf = (name: string) => page.locator("[data-unit-member]").filter({ hasText: name });
@@ -487,9 +487,9 @@ describe.skipIf(!origin || !touchReady())("a company's catalogue carried in its 
         await handle(name).press("Space");
       };
       const open = async (): Promise<void> => {
-        // The kinds stand second, after the roles.
-        await page.locator("[data-organization-column]").getByText(wording("catalogue.label.kinds"), { exact: true }).waitFor({ timeout: 20_000 });
-        await page.locator("[data-catalogue-edit]").nth(1).click();
+        // The kinds are the page's second tab.
+        await page.locator("[data-organization-tabs]").getByText(wording("catalogue.label.kinds"), { exact: true }).click();
+        await page.locator('[data-catalogue-list="unit-kinds"] [data-catalogue-edit]').click();
         await page.locator("[data-catalogue-rows]").waitFor({ timeout: 20_000 });
       };
 

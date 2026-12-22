@@ -3,7 +3,7 @@
        one row each with a number box in the setting's own unit, saved once it is left or Enter is pressed, emptied to
        return to the agency's default. A refusal is said in the refused row's description, its box keeping what was
        written. -->
-  <SettingsGroup :title="$t('agents.title.job_notices')" data-notice-settings>
+  <SettingsGroup data-notice-settings>
     <ContentSkeleton v-if="held === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('agents.status.notice_settings_loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -17,7 +17,7 @@
     <FailedRead v-else-if="held === null" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
 
     <template v-else>
-      <SettingsRow v-for="setting in NOTICE_SETTINGS" :key="setting.field" :label="$t(setting.label)" :data-notice-setting="setting.field">
+      <SettingsRow v-for="setting in NOTICE_SETTINGS.filter((one) => one.part === part)" :key="setting.field" :label="$t(setting.label)" :data-notice-setting="setting.field">
         <template #description>
           <span v-if="boxes[setting.field].refusal !== ''" class="text-sm text-error" data-notice-setting-refusal>{{ boxes[setting.field].refusal }}</span>
           <span v-else-if="setting.note !== null" class="text-sm text-muted">{{ $t(setting.note) }}</span>
@@ -59,6 +59,9 @@ interface Box {
   refusal: string;
   refused: string | null;
 }
+
+// The settings of the deploys, or of the queue's other notices.
+defineProps<{ part: "deploy" | "job" }>();
 
 const { t } = useI18n();
 

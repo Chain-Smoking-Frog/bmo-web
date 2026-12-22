@@ -2,7 +2,7 @@
   <!-- The organisation screen's org memory tab (docs/web.md, 「System and organisation」, the org memory tab): one unit's
        memory, which every agent serving its people and the people under it is given — its own memories, the
        proposals waiting on it, the memories of the units above it, for a head who may write it without heading it,
-       and whether the base and the org brains are read for its people. -->
+       and whether the base and the org brains are read for its people, each a tab of the page. -->
   <div class="flex flex-col gap-4">
     <ContentSkeleton v-if="!answered" :rows="1" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
       <div class="flex items-center gap-4 py-3">
@@ -22,6 +22,8 @@
       <!-- The unit is the node chosen in the organisation tree; one whose memory the reader does not write says so. -->
       <p v-if="unit === 0" class="text-sm text-muted" data-org-memory-not-writer>{{ $t("org_memory.label.choose_unit") }}</p>
 
+      <BrainLayersGroup v-else-if="part === 'layers'" :unit="unit" />
+
       <ContentSkeleton v-else-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
         <div class="flex items-center gap-4 py-3">
           <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -38,7 +40,7 @@
       </div>
 
       <template v-else>
-        <SettingsGroup :title="$t('org_memory.label.own')" data-org-memory-own>
+        <SettingsGroup v-if="part === 'own'" data-org-memory-own>
           <EmptyState v-if="view.own.length === 0" :text="$t('org_memory.label.no_memories')" />
           <SettingsRow v-for="memory in view.own" :key="memory.id" :label="memory.text" data-org-memory-row>
             <template #description>
@@ -54,7 +56,7 @@
           </SettingsRow>
         </SettingsGroup>
 
-        <SettingsGroup :title="$t('org_memory.label.proposals', { count: countText(view.proposals.length) })" data-org-memory-proposals>
+        <SettingsGroup v-else-if="part === 'proposals'" data-org-memory-proposals>
           <EmptyState v-if="view.proposals.length === 0" :text="$t('org_memory.label.no_proposals')" />
           <SettingsRow v-for="memory in view.proposals" :key="memory.id" :label="memory.text" :description="proposedLine(memory)" data-org-memory-proposal>
             <IconButton v-if="memory.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${memory.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(memory, false)" />
@@ -65,7 +67,7 @@
           </SettingsRow>
         </SettingsGroup>
 
-        <SettingsGroup v-if="chosen !== null && chosen.parent !== null" :title="$t('org_memory.label.inherited')" data-org-memory-inherited>
+        <SettingsGroup v-else data-org-memory-inherited>
           <EmptyState v-if="inheritedCount === 0" :text="$t('org_memory.label.no_inherited')" />
           <template v-for="group in view.inherited" :key="group.unit.id">
             <SettingsRow v-for="memory in group.memories" :key="memory.id" :label="memory.text" data-org-memory-inherited-row>
@@ -75,8 +77,6 @@
             </SettingsRow>
           </template>
         </SettingsGroup>
-
-        <BrainLayersGroup :unit="unit" />
 
         <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
       </template>
@@ -92,7 +92,6 @@ import { formatDateClock } from "bmo-ui/app/domain/time";
 
 import { useConfirm } from "~/domain/confirm";
 import { UNIT_KEY, useOrgMemoryUnits } from "~/domain/organization";
-import { countText } from "~/domain/numbers";
 
 import type { Organization } from "~/domain/organization";
 import type { OrgMemory, OrgMemoryDraft, OrgMemoryUnitView, OrgMemoryView } from "#shared/org-memory";
@@ -103,6 +102,7 @@ const confirm = useConfirm();
 const props = defineProps<{
   // The organisation chosen: the tab offers the units of it whose memory the reader writes.
   company: Organization;
+  part: "own" | "proposals" | "inherited" | "layers";
 }>();
 const memory = useOrgMemoryUnits();
 const units = computed(() => memory.units.value.filter((one) => one.company.id === props.company.id));
@@ -234,5 +234,10 @@ async function decline(memory: OrgMemory): Promise<void> {
   if (taken) await acting(`drop:${memory.id}`, () => $fetch(`/api/organization/memory/${unit.value}/${memory.id}`, { method: "DELETE" }), read, failure);
 }
 
-defineExpose({ addLabel: computed(() => t("org_memory.action.add")), addDisabled: computed(() => chosen.value === null || view.value === null), openAdd });
+defineExpose({
+  tabCounts: computed(() => ({ "memory-proposals": view.value?.proposals.length ?? 0 })),
+  addLabel: computed(() => (props.part === "own" ? t("org_memory.action.add") : null)),
+  addDisabled: computed(() => chosen.value === null || view.value === null),
+  openAdd
+});
 </script>

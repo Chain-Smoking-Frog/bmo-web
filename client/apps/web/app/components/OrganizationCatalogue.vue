@@ -1,9 +1,9 @@
 <template>
   <!-- The roles and kinds tab (docs/web.md, 「System and organisation」, its roles and kinds tab; docs/accounts.md, 「Roles and unit
-       kinds」): the organisation chosen's roles, the highest first, and its unit kinds in its order, each list in its
-       own words and written whole in its form. -->
+       kinds」): the organisation chosen's roles, the highest first, and its unit kinds in its order, each a tab of its
+       own and written whole in its form. -->
   <div class="flex flex-col gap-4">
-    <SettingsGroup v-for="list in LISTS" :key="list.kind" :title="$t(list.title)" :data-catalogue-list="list.kind">
+    <SettingsGroup v-for="list in LISTS.filter((one) => one.kind === part)" :key="list.kind" :data-catalogue-list="list.kind">
       <template #aside>
         <UButton color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('catalogue.action.edit')" :disabled="read[list.kind] === null" data-catalogue-edit @click="editing = list.kind" />
       </template>
@@ -37,6 +37,7 @@ import type { Organization } from "~/domain/organization";
 interface Props {
   // The organisation chosen, whose lists the tab holds.
   company: Organization;
+  part: ListKind;
 }
 
 const props = defineProps<Props>();

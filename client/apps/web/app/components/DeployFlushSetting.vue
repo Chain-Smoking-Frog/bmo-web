@@ -2,7 +2,7 @@
   <!-- The minutes between two of the agency's flushes of the deploy queue (docs/web.md, 「System and organisation」, the providers
        tab): one box in minutes, saved once it is left or Enter is pressed, emptied to return to the agency's own. A
        refusal is said under the row's label, the box keeping what was written. -->
-  <SettingsGroup :title="$t('agents.title.deploy')" data-deploy-flush>
+  <SettingsGroup data-deploy-flush>
     <ContentSkeleton v-if="held === null && failure === ''" :rows="1" list-class="flex flex-col divide-y divide-default" :label="$t('agents.status.deploy_flush_loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">

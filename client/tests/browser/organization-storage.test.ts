@@ -149,9 +149,14 @@ describe.skipIf(!origin || !touchReady())("where a company's documents are kept"
       await dialog.waitFor({ state: "detached", timeout: 15_000 });
 
       await group.locator("[data-storage-place]").getByText(wording("org_storage.label.place_sharepoint"), { exact: true }).waitFor({ timeout: 15_000 });
-      await group.locator('[data-storage-field="site"]').getByText("site-1", { exact: true }).waitFor({ timeout: 15_000 });
-      await group.locator('[data-storage-field="drive"]').getByText(DRIVE, { exact: true }).waitFor();
       await group.locator('[data-storage-field="account"]').getByText(wording("org_storage.label.sharepoint_account_unset"), { exact: true }).waitFor();
+      // The ids saved stand in the form alone.
+      await group.locator("[data-storage-change]").click();
+      await dialog.waitFor({ timeout: 15_000 });
+      expect(await dialog.locator('[data-storage-input="site"]').inputValue()).toBe("site-1");
+      expect(await dialog.locator('[data-storage-input="drive"]').inputValue()).toBe(DRIVE);
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached", timeout: 15_000 });
       expect(await overflows(page)).toBe(false);
 
       // The units below locked out of it.

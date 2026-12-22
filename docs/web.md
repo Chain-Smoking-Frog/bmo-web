@@ -9411,11 +9411,11 @@ settings on the research screen (「Research screen」).
   page, choosing a page opens it, and its search narrows the pages by name. Each setting has one page at one place: a
   node never shows a setting another page of it holds.
 - **A page is its sections, one open at a time.** Each section of a page the node holds is a tab of the page, in
-  its order, under its name (「Settings screens」); a page holding one section shows no tab. The pages and their sections: 조직도 — the units, and the unit's own machines at a company or a unit; 사용자 — the people, a person's console sections being a tab of the person
-  (「권한」); 직책·종류; 초대; 에이전트 — 내 에이전트, at 나 alone, the reader's own agents in one table, whose
+  its order, under its name (「Settings screens」); a page holding one section shows no tab. The pages and their sections: 조직도 — 조직 구성, 조직 정보, 구성원, 겸직, 조직 노드 and 구성원 기기; 사용자 — the people, a person's console sections being a tab of the person
+  (「권한」); 직책·종류 — 직책 and 조직 종류; 초대 — 초대 링크 and 기기 공동 소유 요청; 에이전트 — 에이전트, 지침 and 자동 휴식 시간, the three at 나 alone, the reader's own agents in one table, whose
   supervisor's row menu opens the agent's own detail at `/agents/<name>` for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
-  the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억; 모델·공급 — 공급자, 공급 로그인·키, 공급자 비밀 at 전체, 등록 모델, 모델 파일 and 크레딧 (the credits and the plans), and at 나 공급 로그인·키, 로컬 AI, 공급 순서, 등록 모델 and 사용량;
-  앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
+  the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억 — 기억, 제안 (검토 at 전체), 상위 조직의 기억 and 읽기 범위; 모델·공급 — 공급자, 공급 로그인·키, 공급자 비밀 at 전체, 등록 모델, 모델 파일 and 크레딧 (the credits and the plans), and at 나 공급 로그인·키, 로컬 AI, 공급 순서, 등록 모델 and 사용량;
+  앱·도구·스킬 — 목록, and 플랫폼 앱 요청 at 전체; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
   (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 공급 로그인·키 stands on 모델·공급 — a unit's own supply keys at a company or a
   unit, the reader's own logins and keys at 나, and the platform's Claude accounts at 전체; 에이전트 정책 — 감독관 (those given at sign-up), 구성원 에이전트, 지침·권한, 감독관 설정 권한 at a company or a unit, 역할 and 기본 프롬프트, and at 나 받은 역할 and 내 역할; 사용 정책 — 모델 제공, 공급 규칙 (the organisation supply, the accounts' rule, the allowance and the platform's credit settings), 개인 앱, 조직 기억 쓰기 권한 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
@@ -9424,13 +9424,14 @@ settings on the research screen (「Research screen」).
   has one. On a narrow screen the tabs take a row of their own under it, scrolling sideways with the open one in view,
   so the screen stands two rows under the title bar (「Tab bar and toolbar」). Beside tabs, and on a narrow screen,
   the search stands as its button.
-- **The address carries the tab as `?tab=`** with its section's key — `unit-tree`, `unit-detail`, `unit-nodes`,
-  `people`, `permissions`, `catalogue`, `invites`, `agents`, `repositories`, `own-repositories`, `unit-repositories`,
-  `memory`, `providers`, `supply-credentials`, `provider-secrets`, `local-ai`, `supply-sources`, `models`, `model-files`, `credits`,
-  `supply-usage`, `apps`, `storage`, `mail-servers`,
+- **The address carries the tab as `?tab=`** with its section's key — `unit-tree`, `unit-detail`, `unit-members`,
+  `unit-posts`, `unit-nodes`, `member-nodes`, `people`, `permissions`, `catalogue`, `unit-kinds`, `invites`,
+  `share-asks`, `agents`, `own-instructions`, `rest-hours`, `repositories`, `own-repositories`, `unit-repositories`,
+  `memory`, `memory-proposals`, `memory-review`, `memory-inherited`, `memory-layers`, `providers`, `supply-credentials`, `provider-secrets`, `local-ai`, `supply-sources`, `models`, `model-files`, `credits`,
+  `supply-usage`, `apps`, `app-requests`, `storage`, `mail-servers`,
   `system-mail`, `security`, `secrets`, `signup-supervisors`, `declarations`, `agent-rules`, `supervisor-permissions`,
   `roles`, `supplied-roles`, `own-roles`, `base-prompts`, `model-providers`, `supply-policy`, `personal-apps`,
-  `memory-writers`, `secret-kinds` and `operations`, 조직 구성 being the node's own address. A page's key —
+  `memory-writers`, `secret-kinds`, `operations`, `job-notices` and `notice-kinds`, 조직 구성 being the node's own address. A page's key —
   `organization`, `supply`, `mail`, `credentials`, `agent-policies` and `use-policies` among them — opens the page's first tab. A shared link opens the
   same tab, moving between pages and tabs is a step of the history and keeps the node chosen, and a key naming nothing
   the reader may open there opens the first tab they may. A tab stays as the node changes where the new node holds it,
@@ -9533,7 +9534,7 @@ settings on the research screen (「Research screen」).
 
 #### 조직도
 
-- **조직도 holds two sections: 조직 구성 and 조직 정보.** Both stand for the node chosen on the scope bar and draw no
+- **조직도 holds 조직 구성 and the unit chosen: 조직 정보, 구성원 and 겸직, then 조직 노드 and 구성원 기기.** All stand for the node chosen on the scope bar and draw no
   tree selector of their own; while first read each keeps its place with a skeleton.
 - **조직 구성** stands for the administrator and for every head. It lists the node chosen and every unit under it the
   reader reaches (`docs/accounts.md`, 「Companies and organisation units」, tree editing by heads), each indented under its parent with its picture. A
@@ -9544,8 +9545,8 @@ settings on the research screen (「Research screen」).
   A row whose opening the reader holds — its parent's head, or the administrator — carries the switch 하위 조직 편집
   허용, its label beside it where the list is wide and in its tooltip always, which lets that unit's own heads edit under it; a row open to its heads that the reader cannot switch carries
   an open lock named 편집 허용 by its tooltip. Every change reads the organisation tree again, and a refusal is said under the form in the pack's words.
-- **조직 정보**, the administrator's, shows the unit chosen: its head, its heads, its acting head, its people, its
-  posts and the nodes it holds, as the points below say.
+- **조직 정보**, **구성원** and **겸직**, the administrator's, show the unit chosen: its name, heads and acting head; its
+  people; and the posts held in it, as the points below say.
 - **The unit chosen** is headed by its name on a row of its own, with the path above it standing whole, wrapping onto
   more lines between its steps where the row is too narrow. 편집 stands on the row under the name, at its right end.
   편집 opens the unit's form: at its head 조직 사진, saved on its own press (「Profile photos」); 종류, 없음 or one of its
@@ -9660,12 +9661,12 @@ settings on the research screen (「Research screen」).
   head. A refusal is said under the list in words naming who may do it, or why the node cannot be given: a machine
   one account holds as its own, or a node the node service does not keep as a hub node. Giving a node designates
   nobody onto it, and taking it away leaves the designations onto it standing.
-  A group, **구성원 기기**, stands beneath it, read-only: the machines of the people standing in the unit or under it
+  **구성원 기기** (`member-nodes`) is the tab beside it, read-only: the machines of the people standing in the unit or under it
   (`GET /api/organization/units/<unit>/machines`), one row each with the person in front and the columns of the people
   tab's machines tab. The people are those the account service's subtree answers the reader, a head of the unit or of
   one above it; a row stays where the account service gives the reader `admin` on its node (`agency/node:<name>`),
   asked in one call, so a head sees the machines of the people under them and no other. A reader the subtree is refused
-  to is answered 404, and the group does not stand for them; the platform administrator reads every machine on the
+  to is answered 404, and the tab says they may not read them; the platform administrator reads every machine on the
   people tab. While it is read its rows wait; with none it says 구성원 기기 없음; a read that failed says so with
   새로고침.
 - Each mark is an icon button with its name as its tooltip. A head or a person taken away or added, and a person
@@ -9959,7 +9960,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   link, the old one opening nothing from then, and copies the new one (`docs/accounts.md`, 「Invitations and a
   person's machine」).
 - **기기 공동 소유 요청 lists the asks the reader may decide** (`docs/accounts.md`, 「A machine shared at an invitation's
-  ask」), above the open invitations and only where one waits: each by the person's name, where they were invited,
+  ask」), on a tab of its own, 기기 공동 소유 요청 없음 where none waits: each by the person's name, where they were invited,
   the machine they ask to share and the accounts already on it, and when they asked, with 승인 and 거절. 승인 binds the
   share and 거절 refuses it, each at once with no question, and the row leaves the list; a refusal of either is said on
   the island.
@@ -10292,7 +10293,7 @@ and `POST /api/account/own-agents`, `PATCH` and `DELETE /api/account/own-agents/
 a reader reaches their own agents alone. Whether the reader may make each change is the delegation chain's word, read
 by the agency for them; the console decides none of it.
 
-- **자동 휴식 시간** stands under the agents: at each provider the hours the reader's agents rest, the provider's own,
+- **자동 휴식 시간** is the page's third tab: at each provider the hours the reader's agents rest, the provider's own,
   marked (기본값), until the reader writes a list of their own. An add, a change and a delete each save the whole list
   (`PUT /api/account/rest-hours/{provider}`), an empty one resting at no hour; 기본값으로 되돌리기 drops it (`DELETE`).
   `GET /api/account/rest-hours` reads them.
@@ -10381,7 +10382,7 @@ by the agency for them; the console decides none of it.
 - **페르소나 사용** is a cell of the table, on the row of the reader's own BMO (`u<user>`) alone: the reader's one word on
   whether their own BMO keeps its persona, 켬 or 끔, and where its word comes from (「내 BMO」's 페르소나 사용), changed in
   the BMO's settings dialog; every other row's cell is —.
-- **내 지침** last: 모든 에이전트, the text every agent of the reader's is given, 지침 없음 where none stands, changed by
+- **지침** is the page's second tab, the organisation's instructions read only and then **내 지침**: 모든 에이전트, the text every agent of the reader's is given, 지침 없음 where none stands, changed by
   변경; each agent's own text stands in its row's 내 지침 cell and is changed in that row's settings. Each is one text of
   several lines held to the agency's ceiling, its count shown under it, and its save writes the instructions whole. Withheld, the row and the cells stand
   disabled and a line saying `내 지침: 조직이 정함 · {unit}`; what the
@@ -10525,7 +10526,7 @@ through routes of the same set naming the platform in the unit's place, the admi
     row as it closes.
   - **회수 해제** lifts the lock and takes the platform's own word on its on away, so the value its publisher declared
     and everything said below it stand again, at once and with no question, since it only gives back.
-- **플랫폼 앱 요청** stands under the platform's apps, a group under its heading: every company's request to make a
+- **플랫폼 앱 요청** is the tab beside the platform's apps (`app-requests`): every company's request to make a
   shared personal app a platform app (「App catalogue」), newest first, each a row of the app's title with the company,
   who asked and when under it, and the note they gave; 요청 없음 where none stands. The administrator reads the app's
   source and, where it is to ship, puts it as a platform tool (bmo-pocket's `docs/catalogue.md`, 「A promotion」).
@@ -10567,7 +10568,8 @@ through routes of the same set naming the platform in the unit's place, the admi
 - **저장 위치** says the place standing for the unit: its own, or 위를 따라 `{place}` where it follows above, 이 서버 being
   what nothing set runs on. A place is shown by its word, 이 서버 for the local place and SharePoint for a SharePoint
   library, and by the name bmo-artifact gives it where the pack has no word. The settings of the place shown stand
-  under it, one row each — for SharePoint 사이트 ID, 드라이브 ID, 폴더 and 토큰 계정, 문서 주인 where no account is named.
+  under it, one row each — for SharePoint 폴더 and 토큰 계정, 문서 주인 where no account is named; 사이트 ID and
+  드라이브 ID stand in the form alone.
 - **변경 on its row opens the form** (「Forms」): 저장 위치, 위를 따름 or one of the places bmo-artifact offers, and a field
   for each setting the place takes, marked 선택 where it may stay empty; 폴더 says under it that `{login}` becomes the
   person's login and `{document}` the document's number. 저장 at its foot is open only while a field differs and
@@ -10752,8 +10754,9 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
   what the units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금; under a lock above both stand disabled,
   the line naming who holds the lock. Each choice is written on the
   chain as the reader and the group read again, through `GET` and `PUT /api/organization/units/{unit}/brain-layers`,
-  `layer` `global` or `organisation` with `value`, false or null, and `delegation`; the group stands only where the
-  chain answers the reader the node's link.
+  `layer` `global` or `organisation` with `value`, false or null, and `delegation`; where the chain answers the reader
+  no link of the node, the tab says they may not read it. The tab opens for the administrator and for a reader who
+  both heads a unit and writes an org memory.
 - **With 플랫폼 전체 chosen, the tab is the base** (the brain's `docs/design.md`, 「The base」): the org brain keyed
   `platform` for both its keys, what holds for any agent anywhere, which the administrator alone writes, every write
   carrying the standing `head`. The base is found as a unit's org brain is, and made with its first memory.
@@ -10762,7 +10765,7 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
     기억 추가 as the section's add opens the same memory form, less 인물 and 사내 한정, since the base holds no
     memory about a person and none of its memories is kept from a room. 전역 베이스 없음 where it holds none.
   - **검토** lists the base's candidates (the brain's `docs/design.md`, 「Raising a memory to the base」), oldest first,
-    its heading carrying how many: each the candidate's words, and under them, muted, its type, the model's reason and
+    its tab carrying how many: each the candidate's words, and under them, muted, its type, the model's reason and
     its source, the source brain's name and the memory's number, a link opening that memory on the brain's screen.
     Three icon buttons stand at its end, each named by its tooltip: 전역으로, which raises it at once, the candidate
     moved to `active`; `{brain}`에 남김, which keeps it in its source, the candidate moved to `invalidated` with the
@@ -11159,7 +11162,9 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 #### 배포·알림
 
 - **A page of its own at 전체, the platform's operations apart from its supply:** how often the agency puts the
-  waiting commits live and how it tells of the queue, each a group under its name. It stands at no other node.
+  waiting commits live and how it tells of the queue, in three tabs: 배포 (the flush, the delayed deploy's notice and
+  the failed log's lines), Job 알림 (the queue's other spans and sizes) and 알림 (the owner's switches). It stands at no
+  other node.
 - **The deployment's rest stands as a band at the page's head** while it rests: the whole deployment resting while the
   platform's own Claude logins are at their usage limit or the service is down (the agency's `docs/api.md`,
   「accounts, rest and usage」). The band holds a recharging battery in the warning tone, `휴식 중 · {until}까지`, the

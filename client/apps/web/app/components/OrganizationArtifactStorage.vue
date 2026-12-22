@@ -9,7 +9,7 @@
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" data-storage-retry @click="read()" />
     </div>
 
-    <SettingsGroup v-else :title="$t('org_storage.title.storage')" data-storage>
+    <SettingsGroup v-else data-storage>
       <ContentSkeleton v-if="view === null" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
         <div class="flex items-center gap-4 py-3">
           <SkeletonLine width="w-1/3" />
@@ -50,7 +50,7 @@ import { decidedLine } from "~/domain/chain-decided";
 import { failureText } from "bmo-ui/app/domain/errors";
 
 import { UNIT_KEY } from "~/domain/organization";
-import { placeName, storageFieldLabel, unsetLine } from "~/domain/artifact-storage";
+import { inFormAlone, placeName, storageFieldLabel, unsetLine } from "~/domain/artifact-storage";
 
 import type { Organization } from "~/domain/organization";
 import type { UnitStorageView } from "#shared/artifact-storage";
@@ -95,7 +95,7 @@ const fieldRows = computed(() => {
 
   if (value === null || place === undefined) return [];
 
-  return place.fields.map((field) => ({
+  return place.fields.filter((field) => !inFormAlone(value.place, field.key)).map((field) => ({
     key: field.key,
     label: storageFieldLabel(t, value.place, field.key),
     value: value[field.key] === undefined ? unsetLine(t, value.place, field.key) : String(value[field.key])

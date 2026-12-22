@@ -163,7 +163,7 @@ const presetsRef = useTemplateRef<{ openAdd: () => void; loaded: boolean }>("pre
 // The open tab's own create: an ask on the queue's, a topic, a source, a preset; the settings' makes nothing. An ask
 // and a source stand off until a category is known to put them under, a topic until the state is read, a preset until
 // the presets are.
-const create = computed<(Required<TabCreate> & { addLabel: string }) | null>(() => {
+const create = computed<(Required<Omit<TabCreate, "tabCounts">> & { addLabel: string }) | null>(() => {
   const noCategory = (stateView.value?.categories.length ?? 0) === 0;
 
   switch (tab.value) {

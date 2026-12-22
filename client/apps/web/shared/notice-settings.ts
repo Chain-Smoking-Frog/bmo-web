@@ -14,6 +14,8 @@ export type NoticeUnit = keyof typeof NOTICE_UNITS;
 
 export interface NoticeSettingEntry {
   field: string;
+  // The tab of the deploys-and-notices page the setting stands on.
+  part: "deploy" | "job";
   unit: NoticeUnit;
   label: string;
   // The line under the name, only where the name does not already say it.
@@ -21,15 +23,15 @@ export interface NoticeSettingEntry {
 }
 
 export const NOTICE_SETTINGS = [
-  { field: "standingMostItems", unit: "items", label: "agents.label.notice_standing_most_items", note: null },
-  { field: "standingFreshSeconds", unit: "seconds", label: "agents.label.notice_standing_fresh_seconds", note: "agents.label.notice_standing_fresh_seconds_note" },
-  { field: "noticeRetellSeconds", unit: "seconds", label: "agents.label.notice_notice_retell_seconds", note: "agents.label.notice_notice_retell_seconds_note" },
-  { field: "noticeOweGraceSeconds", unit: "seconds", label: "agents.label.notice_notice_owe_grace_seconds", note: "agents.label.notice_notice_owe_grace_seconds_note" },
-  { field: "waitRetellSeconds", unit: "seconds", label: "agents.label.notice_wait_retell_seconds", note: null },
-  { field: "waitRaiseSeconds", unit: "seconds", label: "agents.label.notice_wait_raise_seconds", note: "agents.label.notice_wait_raise_seconds_note" },
-  { field: "startingSeconds", unit: "seconds", label: "agents.label.notice_starting_seconds", note: "agents.label.notice_starting_seconds_note" },
-  { field: "deployStaleMinutes", unit: "minutes", label: "agents.label.notice_deploy_stale_minutes", note: "agents.label.notice_deploy_stale_minutes_note" },
-  { field: "deployJournalLines", unit: "lines", label: "agents.label.notice_deploy_journal_lines", note: null }
+  { field: "standingMostItems", part: "job", unit: "items", label: "agents.label.notice_standing_most_items", note: null },
+  { field: "standingFreshSeconds", part: "job", unit: "seconds", label: "agents.label.notice_standing_fresh_seconds", note: "agents.label.notice_standing_fresh_seconds_note" },
+  { field: "noticeRetellSeconds", part: "job", unit: "seconds", label: "agents.label.notice_notice_retell_seconds", note: "agents.label.notice_notice_retell_seconds_note" },
+  { field: "noticeOweGraceSeconds", part: "job", unit: "seconds", label: "agents.label.notice_notice_owe_grace_seconds", note: "agents.label.notice_notice_owe_grace_seconds_note" },
+  { field: "waitRetellSeconds", part: "job", unit: "seconds", label: "agents.label.notice_wait_retell_seconds", note: null },
+  { field: "waitRaiseSeconds", part: "job", unit: "seconds", label: "agents.label.notice_wait_raise_seconds", note: "agents.label.notice_wait_raise_seconds_note" },
+  { field: "startingSeconds", part: "job", unit: "seconds", label: "agents.label.notice_starting_seconds", note: "agents.label.notice_starting_seconds_note" },
+  { field: "deployStaleMinutes", part: "deploy", unit: "minutes", label: "agents.label.notice_deploy_stale_minutes", note: "agents.label.notice_deploy_stale_minutes_note" },
+  { field: "deployJournalLines", part: "deploy", unit: "lines", label: "agents.label.notice_deploy_journal_lines", note: null }
 ] as const satisfies readonly NoticeSettingEntry[];
 
 export type NoticeSetting = (typeof NOTICE_SETTINGS)[number];

@@ -148,6 +148,13 @@ const platformAgentSettings = () => import("~/components/OrganizationPlatformAge
 const ownRoles = () => import("~/components/SettingsOwnRoles.vue");
 const supplyPolicy = () => import("~/components/OrganizationSupplyPolicy.vue");
 const ownSupply = () => import("~/components/SettingsSupply.vue");
+const unitDetail = () => import("~/components/OrganizationUnits.vue");
+const unitNodes = () => import("~/components/OrganizationUnitNodesSection.vue");
+const unitMemory = () => import("~/components/OrganizationMemory.vue");
+const platformMemory = () => import("~/components/OrganizationPlatformMemory.vue");
+const catalogueLists = () => import("~/components/OrganizationCatalogue.vue");
+const invitations = () => import("~/components/OrganizationInvites.vue");
+const operations = () => import("~/components/OrganizationPlatformOperations.vue");
 
 // Every reader the screen stands for, wherever they stand in its tree.
 function everyReaderOpens(): boolean {
@@ -180,6 +187,12 @@ function supplyPolicyOpens(reader: OrganizationReader): boolean {
 // unit of the organisation chosen (「System and organisation」, the org memory tab).
 function memoryReaderOpens(reader: OrganizationReader): boolean {
   return reader.administrator || reader.memory;
+}
+
+// The read layers: whoever writes a memory and heads a unit of the organisation chosen, since the chain answers a
+// unit's link to its heads.
+function layersOpens(reader: OrganizationReader): boolean {
+  return reader.administrator || (reader.heads && reader.memory);
 }
 
 // The agents, storage and mail servers tabs' readers: the administrator, and a member who heads a unit of the organisation chosen, a company's
@@ -228,19 +241,26 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // The units under the node chosen, added, renamed, moved and deleted in place: the administrator's everywhere, and a
   // head's under a unit the head above opened to them, which the account service judges row by row.
   { value: "unit-tree", label: "organization.label.unit_tree", page: "organization", icon: "i-material-symbols-account-tree-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnitEditor.vue") },
-  { value: "unit-detail", label: "organization.label.unit_detail", page: "organization", icon: "i-material-symbols-groups-outline", opens: administratorOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnits.vue") },
+  { value: "unit-detail", label: "organization.label.unit_detail", page: "organization", icon: "i-material-symbols-groups-outline", opens: administratorOpens, keys: [], wide: false, props: { part: "info" }, load: unitDetail },
+  { value: "unit-members", label: "organization.label.tab_members", page: "organization", icon: "i-material-symbols-group-outline", opens: administratorOpens, keys: [], wide: false, props: { part: "members" }, load: unitDetail },
+  { value: "unit-posts", label: "organization.label.tab_posts", page: "organization", icon: "i-material-symbols-badge-outline", opens: administratorOpens, keys: [], wide: false, props: { part: "posts" }, load: unitDetail },
   // The nodes the unit chosen holds, which a head delegates down to a unit they head as well (the agency's
   // docs/person-nodes.md, 「An organisation's nodes」): a list of what the unit has, beside its tree and its people.
-  { value: "unit-nodes", label: "organization.label.unit_nodes", page: "organization", icon: "i-material-symbols-computer-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnitNodesSection.vue") },
+  { value: "unit-nodes", label: "organization.label.unit_nodes", page: "organization", icon: "i-material-symbols-computer-outline", opens: headReaderOpens, keys: [], wide: false, props: { part: "nodes" }, load: unitNodes },
+  { value: "member-nodes", label: "organization.label.unit_machines", page: "organization", icon: "i-material-symbols-devices-outline", opens: headReaderOpens, keys: [], wide: false, props: { part: "machines" }, load: unitNodes },
   { value: PEOPLE_TAB, label: "roster.label.tab", page: "people", icon: "i-material-symbols-group-outline", opens: rosterReaderOpens, keys: ["q", "kind", "role", "state", "user", PERSON_PANE_KEY], wide: true, load: () => import("~/components/OrganizationPeople.vue") },
   { value: PERMISSIONS_TAB, label: "settings.label.permissions", page: "people", coveredBy: PEOPLE_TAB, coveredPane: "permissions", icon: "i-material-symbols-admin-panel-settings-outline", opens: headReaderOpens, keys: ["user"], wide: false, load: () => import("~/components/OrganizationPermissions.vue") },
-  { value: "catalogue", label: "catalogue.label.tab", page: "catalogue", icon: "i-material-symbols-category-outline", opens: rosterReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationCatalogue.vue") },
+  { value: "catalogue", label: "catalogue.label.roles", page: "catalogue", icon: "i-material-symbols-category-outline", opens: rosterReaderOpens, keys: [], wide: false, props: { part: "roles" }, load: catalogueLists },
+  { value: "unit-kinds", label: "catalogue.label.kinds", page: "catalogue", icon: "i-material-symbols-label-outline", opens: rosterReaderOpens, keys: [], wide: false, props: { part: "unit-kinds" }, load: catalogueLists },
   // What it sets is a link made into a unit of the organisation chosen and the asks to share a machine into that
   // company, so it declares no view of a link of the chain and stands at an organisation node alone.
-  { value: "invites", label: "settings.label.invites", page: "invites", icon: "i-material-symbols-person-add-outline", opens: everyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationInvites.vue") },
+  { value: "invites", label: "invites.label.tab_links", page: "invites", icon: "i-material-symbols-person-add-outline", opens: everyReaderOpens, keys: [], wide: false, props: { part: "links" }, load: invitations },
+  { value: "share-asks", label: "invites.label.shares", page: "invites", icon: "i-material-symbols-devices-outline", opens: everyReaderOpens, keys: [], wide: false, props: { part: "shares" }, load: invitations },
   // The agents page is the list of agents and each one's own detail; what a node sets for its people's agents stands on
   // the agent policies page. The reader's own agents are their list at their own node.
-  { value: "agents", label: "org_agents.label.own_agents", page: "agents", icon: "i-material-symbols-smart-toy-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationPersonAgents.vue"), links: { me: () => import("~/components/OrganizationPersonAgents.vue") } },
+  { value: "agents", label: "own_agents.title.agents", page: "agents", icon: "i-material-symbols-smart-toy-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/SettingsOwnAgents.vue"), links: { me: () => import("~/components/SettingsOwnAgents.vue") } },
+  { value: "own-instructions", label: "own_agents.title.tab_instructions", page: "agents", icon: "i-material-symbols-description-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/SettingsOwnInstructions.vue"), links: { me: () => import("~/components/SettingsOwnInstructions.vue") } },
+  { value: "rest-hours", label: "own_agents.title.rest_hours", page: "agents", icon: "i-material-symbols-bedtime-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OwnRestHours.vue"), links: { me: () => import("~/components/OwnRestHours.vue") } },
   {
     value: "repositories", page: "repositories",
     label: agentWord("repositories"),
@@ -258,7 +278,11 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // The repositories the unit chosen owns, whose people's agents alone work on them; whether its people add them is a
   // rule on the agent policies page.
   { value: "unit-repositories", label: "org_agents.title.repositories", page: "repositories", icon: "i-material-symbols-folder-managed-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnitRepositories.vue") },
-  { value: "memory", label: "org_memory.label.tab", page: "memory", icon: "i-material-symbols-psychology-outline", opens: memoryReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMemory.vue"), links: { platform: () => import("~/components/OrganizationPlatformMemory.vue") } },
+  { value: "memory", label: "org_memory.label.tab_memories", page: "memory", icon: "i-material-symbols-psychology-outline", opens: memoryReaderOpens, keys: [], wide: false, props: { part: "own" }, load: unitMemory, links: { platform: platformMemory } },
+  { value: "memory-proposals", label: "org_memory.label.tab_proposals", page: "memory", icon: "i-material-symbols-inbox-outline", opens: memoryReaderOpens, keys: [], wide: false, props: { part: "proposals" }, load: unitMemory },
+  { value: "memory-review", label: "org_memory.label.tab_review", page: "memory", icon: "i-material-symbols-rate-review-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "proposals" }, load: platformMemory, links: { platform: platformMemory } },
+  { value: "memory-inherited", label: "org_memory.label.inherited", page: "memory", icon: "i-material-symbols-account-tree-outline", opens: memoryReaderOpens, keys: [], wide: false, props: { part: "inherited" }, load: unitMemory },
+  { value: "memory-layers", label: "org_memory.label.layers", page: "memory", icon: "i-material-symbols-layers-outline", opens: layersOpens, keys: [], wide: false, props: { part: "layers" }, load: unitMemory, links: { platform: platformMemory } },
   // The providers every run goes out on, beside the supply they carry.
   { value: "providers", label: "settings.label.providers", page: "supply", icon: "i-material-symbols-hub-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationProviders.vue"), links: { platform: () => import("~/components/OrganizationProviders.vue") } },
   // The logins and keys runs go out on, with every credential the roads may name: the reader's own at their link, a
@@ -286,7 +310,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // its plan alone — the administrator everywhere (docs/web.md, 「System and organisation」, the supply tab).
   { value: "credits", label: "organization.label.tab_credits", page: "supply", icon: "i-material-symbols-bolt-outline", opens: supplyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSupplyTab.vue"), links: { platform: () => import("~/components/OrganizationPlatformSupply.vue") } },
   { value: "supply-usage", page: "supply", label: "organization.label.tab_usage", icon: "i-material-symbols-monitoring", opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "usage" }, load: ownSupply, links: { me: ownSupply } },
-  { value: "apps", label: "apps.label.tab", page: "apps", icon: "i-material-symbols-apps", opens: everyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationApps.vue"), links: { platform: () => import("~/components/OrganizationPlatformApps.vue"), me: () => import("~/components/OrganizationPersonApps.vue") } },
+  { value: "apps", label: "apps.label.tab_list", page: "apps", icon: "i-material-symbols-apps", opens: everyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationApps.vue"), links: { platform: () => import("~/components/OrganizationPlatformApps.vue"), me: () => import("~/components/OrganizationPersonApps.vue") } },
+  // The requests to make a shared personal app a platform app, at the platform's own link.
+  { value: "app-requests", label: "app_catalogue.label.promotions", page: "apps", icon: "i-material-symbols-move-to-inbox-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAppRequests.vue"), links: { platform: () => import("~/components/OrganizationAppRequests.vue") } },
   { value: "storage", label: "org_storage.label.tab", page: "storage", icon: "i-material-symbols-hard-drive-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationArtifactStorage.vue") },
   { value: "mail-servers", label: "org_mail.label.tab", page: "mail", icon: "i-material-symbols-mail-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMailServers.vue"), links: { platform: () => import("~/components/OrganizationPlatformMailServers.vue") } },
   // The platform's system mail, beside the servers it sends through. Its own content and its platform view are the
@@ -331,7 +357,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   { value: "secret-kinds", label: "secrets.label.kinds", page: "use-policies", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecretKinds.vue"), links: { platform: () => import("~/components/OrganizationSecretKinds.vue") } },
   // How often the agency puts the waiting commits live and how it tells of the queue: the platform's operations, apart
   // from its supply, at its own link alone.
-  { value: "operations", label: "organization.label.page_operations", page: "operations", icon: "i-material-symbols-notifications-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationPlatformOperations.vue"), links: { platform: () => import("~/components/OrganizationPlatformOperations.vue") } }
+  { value: "operations", label: "agents.title.deploy", page: "operations", icon: "i-material-symbols-rocket-launch-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "deploy" }, load: operations, links: { platform: operations } },
+  { value: "job-notices", label: "agents.title.job_notices", page: "operations", icon: "i-material-symbols-timer-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "job" }, load: operations, links: { platform: operations } },
+  { value: "notice-kinds", label: "agents.title.notices", page: "operations", icon: "i-material-symbols-notifications-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "kinds" }, load: operations, links: { platform: operations } },
 ];
 
 // Where a section that once stood here as a tab stands now, by the key its tab had, so a link made before it moved

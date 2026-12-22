@@ -113,7 +113,7 @@ const UNKNOWN_MEMBER: OrganizationReader = { administrator: false, roster: false
 
 describe("the organisation screen", () => {
   test("stands its sections in their pages' order, the platform's three beside their kin", () => {
-    expect(ORGANIZATION_TABS.map((tab) => tab.value)).toEqual(["unit-tree", "unit-detail", "unit-nodes", "people", "permissions", "catalogue", "invites", "agents", "repositories", "own-repositories", "unit-repositories", "memory", "providers", "supply-credentials", "provider-secrets", "local-ai", "supply-sources", "models", "model-files", "credits", "supply-usage", "apps", "storage", "mail-servers", "system-mail", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "roles", "supplied-roles", "own-roles", "base-prompts", "model-providers", "supply-policy", "personal-apps", "memory-writers", "secret-kinds", "operations"]);
+    expect(ORGANIZATION_TABS.map((tab) => tab.value)).toEqual(["unit-tree", "unit-detail", "unit-members", "unit-posts", "unit-nodes", "member-nodes", "people", "permissions", "catalogue", "unit-kinds", "invites", "share-asks", "agents", "own-instructions", "rest-hours", "repositories", "own-repositories", "unit-repositories", "memory", "memory-proposals", "memory-review", "memory-inherited", "memory-layers", "providers", "supply-credentials", "provider-secrets", "local-ai", "supply-sources", "models", "model-files", "credits", "supply-usage", "apps", "app-requests", "storage", "mail-servers", "system-mail", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "roles", "supplied-roles", "own-roles", "base-prompts", "model-providers", "supply-policy", "personal-apps", "memory-writers", "secret-kinds", "operations", "job-notices", "notice-kinds"]);
   });
 
   test("stands its pages in the settings tree's order, each under its branch or on its own, every section on one of them", () => {
@@ -213,17 +213,17 @@ describe("the organisation screen", () => {
   });
 
   test("opens every section but those of the platform's and the reader's own node, and the permissions list the people list covers to the administrator at a company, the agent tabs only to a head whose section was granted, and the invitations tab to every member", () => {
-    expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 16);
+    expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 22);
     expect(organizationTabsFor(ADMINISTRATOR).map((tab) => tab.value)).not.toContain("providers");
-    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE)).toHaveLength(ORGANIZATION_TABS.length - 20);
+    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE)).toHaveLength(ORGANIZATION_TABS.length - 29);
     // A reader holding the people list reads each person's permissions there, so the permissions list stands not.
-    expect(organizationTabsFor(COMPANY_HEAD).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "people", "catalogue", "invites", "unit-repositories", "memory", "supply-credentials", "credits", "apps", "storage", "mail-servers", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "model-providers", "supply-policy", "personal-apps", "memory-writers"]);
+    expect(organizationTabsFor(COMPANY_HEAD).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "member-nodes", "people", "catalogue", "unit-kinds", "invites", "share-asks", "unit-repositories", "memory", "memory-proposals", "memory-inherited", "memory-layers", "supply-credentials", "credits", "apps", "storage", "mail-servers", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "model-providers", "supply-policy", "personal-apps", "memory-writers"]);
     // Heading and section together stand the agent sections at the node; the roles and the model files do not open there at all.
-    expect(organizationTabsFor(COMPANY_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "people", "catalogue", "invites", "repositories", "unit-repositories", "memory", "supply-credentials", "models", "credits", "apps", "storage", "mail-servers", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "model-providers", "supply-policy", "personal-apps", "memory-writers"]);
-    expect(organizationTabsFor(UNIT_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "permissions", "invites", "repositories", "unit-repositories", "memory", "apps", "storage", "mail-servers", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "personal-apps", "memory-writers"]);
-    expect(organizationTabsFor(UNIT_HEAD).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "permissions", "invites", "unit-repositories", "memory", "apps", "storage", "mail-servers", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "personal-apps", "memory-writers"]);
-    expect(organizationTabsFor(MEMORY_WRITER).map((tab) => tab.value)).toEqual(["invites", "memory", "apps"]);
-    expect(organizationTabsFor(MEMBER).map((tab) => tab.value)).toEqual(["invites", "apps"]);
+    expect(organizationTabsFor(COMPANY_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "member-nodes", "people", "catalogue", "unit-kinds", "invites", "share-asks", "repositories", "unit-repositories", "memory", "memory-proposals", "memory-inherited", "memory-layers", "supply-credentials", "models", "credits", "apps", "storage", "mail-servers", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "model-providers", "supply-policy", "personal-apps", "memory-writers"]);
+    expect(organizationTabsFor(UNIT_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "member-nodes", "permissions", "invites", "share-asks", "repositories", "unit-repositories", "memory", "memory-proposals", "memory-inherited", "memory-layers", "apps", "storage", "mail-servers", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "personal-apps", "memory-writers"]);
+    expect(organizationTabsFor(UNIT_HEAD).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "member-nodes", "permissions", "invites", "share-asks", "unit-repositories", "memory", "memory-proposals", "memory-inherited", "memory-layers", "apps", "storage", "mail-servers", "security", "secrets", "signup-supervisors", "declarations", "agent-rules", "supervisor-permissions", "personal-apps", "memory-writers"]);
+    expect(organizationTabsFor(MEMORY_WRITER).map((tab) => tab.value)).toEqual(["invites", "share-asks", "memory", "memory-proposals", "memory-inherited", "apps"]);
+    expect(organizationTabsFor(MEMBER).map((tab) => tab.value)).toEqual(["invites", "share-asks", "apps"]);
   });
 
   test("opens the supply tab, its policy and its credentials to the administrator", () => {
@@ -233,13 +233,13 @@ describe("the organisation screen", () => {
   test("stands at a link node every tab declaring a view of it, and the same row whatever the reader rights are", () => {
     // The node's views are the whole of its row, save the agent tabs, whose view of one's own link stands or falls
     // by the section alone, and the platform's link, which only the administrator's tree holds.
-    expect(organizationTabsFor(MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply-credentials", "local-ai", "supply-sources", "supply-usage", "apps", "secrets", "supplied-roles", "own-roles"]);
+    expect(organizationTabsFor(MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-instructions", "rest-hours", "own-repositories", "supply-credentials", "local-ai", "supply-sources", "supply-usage", "apps", "secrets", "supplied-roles", "own-roles"]);
     // Where the repositories table stands at one's own link it lists one's own repositories, so the own list gives way.
-    expect(organizationTabsFor(SECTION_MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply-credentials", "local-ai", "supply-sources", "supply-usage", "apps", "secrets", "supplied-roles", "own-roles"]);
-    expect(organizationTabsFor(UNIT_HEAD, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply-credentials", "local-ai", "supply-sources", "supply-usage", "apps", "secrets", "supplied-roles", "own-roles"]);
-    expect(organizationTabsFor(ADMINISTRATOR, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply-credentials", "local-ai", "supply-sources", "models", "supply-usage", "apps", "secrets", "supplied-roles", "own-roles"]);
-    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["repositories", "memory", "providers", "supply-credentials", "provider-secrets", "models", "model-files", "credits", "apps", "mail-servers", "system-mail", "security", "signup-supervisors", "declarations", "agent-rules", "roles", "base-prompts", "supply-policy", "personal-apps", "secret-kinds", "operations"]);
-    expect(organizationTabsFor(MEMBER, null).map((tab) => tab.value)).toEqual(["invites", "apps"]);
+    expect(organizationTabsFor(SECTION_MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-instructions", "rest-hours", "repositories", "supply-credentials", "local-ai", "supply-sources", "supply-usage", "apps", "secrets", "supplied-roles", "own-roles"]);
+    expect(organizationTabsFor(UNIT_HEAD, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-instructions", "rest-hours", "own-repositories", "supply-credentials", "local-ai", "supply-sources", "supply-usage", "apps", "secrets", "supplied-roles", "own-roles"]);
+    expect(organizationTabsFor(ADMINISTRATOR, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-instructions", "rest-hours", "repositories", "supply-credentials", "local-ai", "supply-sources", "models", "supply-usage", "apps", "secrets", "supplied-roles", "own-roles"]);
+    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["repositories", "memory", "memory-review", "memory-layers", "providers", "supply-credentials", "provider-secrets", "models", "model-files", "credits", "apps", "app-requests", "mail-servers", "system-mail", "security", "signup-supervisors", "declarations", "agent-rules", "roles", "base-prompts", "supply-policy", "personal-apps", "secret-kinds", "operations", "job-notices", "notice-kinds"]);
+    expect(organizationTabsFor(MEMBER, null).map((tab) => tab.value)).toEqual(["invites", "share-asks", "apps"]);
   });
 
   test("leaves no link node with a tab that holds nothing to set there", () => {
@@ -280,21 +280,21 @@ describe("the organisation screen", () => {
 
     expect(pages(organizationPagesFor(ADMINISTRATOR, PLATFORM_NODE))).toEqual([
       ["repositories", ["repositories"]],
-      ["memory", ["memory"]],
+      ["memory", ["memory", "memory-review", "memory-layers"]],
       ["supply", ["providers", "supply-credentials", "provider-secrets", "models", "model-files", "credits"]],
-      ["apps", ["apps"]],
+      ["apps", ["apps", "app-requests"]],
       ["mail", ["mail-servers", "system-mail"]],
       ["security", ["security"]],
       ["agent-policies", ["signup-supervisors", "declarations", "agent-rules", "roles", "base-prompts"]],
       ["use-policies", ["supply-policy", "personal-apps", "secret-kinds"]],
-      ["operations", ["operations"]]
+      ["operations", ["operations", "job-notices", "notice-kinds"]]
     ]);
     expect(pages(organizationPagesFor(UNIT_HEAD))).toEqual([
-      ["organization", ["unit-tree", "unit-nodes"]],
+      ["organization", ["unit-tree", "unit-nodes", "member-nodes"]],
       ["people", ["permissions"]],
-      ["invites", ["invites"]],
+      ["invites", ["invites", "share-asks"]],
       ["repositories", ["unit-repositories"]],
-      ["memory", ["memory"]],
+      ["memory", ["memory", "memory-proposals", "memory-inherited", "memory-layers"]],
       ["apps", ["apps"]],
       ["storage", ["storage"]],
       ["mail", ["mail-servers"]],
@@ -304,7 +304,7 @@ describe("the organisation screen", () => {
       ["use-policies", ["personal-apps", "memory-writers"]]
     ]);
     expect(pages(organizationPagesFor(MEMBER))).toEqual([
-      ["invites", ["invites"]],
+      ["invites", ["invites", "share-asks"]],
       ["apps", ["apps"]]
     ]);
   });
@@ -393,7 +393,7 @@ describe("the organisation screen", () => {
     expect(screen.opensWhereLeft).toBe(true);
     expect(screen.feature).toBe("organizations");
     // Each section is found by the search on its own, its key opening its page.
-    expect(screen.tabs?.map((tab) => tabAddress(screen, tab))).toEqual(["/organization?tab=unit-tree", "/organization?tab=unit-detail", "/organization?tab=unit-nodes", "/organization?tab=people", "/organization?tab=permissions", "/organization?tab=catalogue", "/organization?tab=invites", "/organization?tab=agents", "/organization?tab=repositories", "/organization?tab=own-repositories", "/organization?tab=unit-repositories", "/organization?tab=memory", "/organization?tab=providers", "/organization?tab=supply-credentials", "/organization?tab=provider-secrets", "/organization?tab=local-ai", "/organization?tab=supply-sources", "/organization?tab=models", "/organization?tab=model-files", "/organization?tab=credits", "/organization?tab=supply-usage", "/organization?tab=apps", "/organization?tab=storage", "/organization?tab=mail-servers", "/organization?tab=system-mail", "/organization?tab=security", "/organization?tab=secrets", "/organization?tab=signup-supervisors", "/organization?tab=declarations", "/organization?tab=agent-rules", "/organization?tab=supervisor-permissions", "/organization?tab=roles", "/organization?tab=supplied-roles", "/organization?tab=own-roles", "/organization?tab=base-prompts", "/organization?tab=model-providers", "/organization?tab=supply-policy", "/organization?tab=personal-apps", "/organization?tab=memory-writers", "/organization?tab=secret-kinds", "/organization?tab=operations"]);
+    expect(screen.tabs?.map((tab) => tabAddress(screen, tab))).toEqual(["/organization?tab=unit-tree", "/organization?tab=unit-detail", "/organization?tab=unit-members", "/organization?tab=unit-posts", "/organization?tab=unit-nodes", "/organization?tab=member-nodes", "/organization?tab=people", "/organization?tab=permissions", "/organization?tab=catalogue", "/organization?tab=unit-kinds", "/organization?tab=invites", "/organization?tab=share-asks", "/organization?tab=agents", "/organization?tab=own-instructions", "/organization?tab=rest-hours", "/organization?tab=repositories", "/organization?tab=own-repositories", "/organization?tab=unit-repositories", "/organization?tab=memory", "/organization?tab=memory-proposals", "/organization?tab=memory-review", "/organization?tab=memory-inherited", "/organization?tab=memory-layers", "/organization?tab=providers", "/organization?tab=supply-credentials", "/organization?tab=provider-secrets", "/organization?tab=local-ai", "/organization?tab=supply-sources", "/organization?tab=models", "/organization?tab=model-files", "/organization?tab=credits", "/organization?tab=supply-usage", "/organization?tab=apps", "/organization?tab=app-requests", "/organization?tab=storage", "/organization?tab=mail-servers", "/organization?tab=system-mail", "/organization?tab=security", "/organization?tab=secrets", "/organization?tab=signup-supervisors", "/organization?tab=declarations", "/organization?tab=agent-rules", "/organization?tab=supervisor-permissions", "/organization?tab=roles", "/organization?tab=supplied-roles", "/organization?tab=own-roles", "/organization?tab=base-prompts", "/organization?tab=model-providers", "/organization?tab=supply-policy", "/organization?tab=personal-apps", "/organization?tab=memory-writers", "/organization?tab=secret-kinds", "/organization?tab=operations", "/organization?tab=job-notices", "/organization?tab=notice-kinds"]);
     expect(screen.section).toBe("administration");
     expect(SCREENS.some((entry) => entry.to === "/admin")).toBe(false);
   });
@@ -615,9 +615,13 @@ describe("the link nodes", () => {
   test("are shown by the tabs that declare a view of them, the apps, supply and repositories tabs declaring both, the reader's own agents, repositories and secrets their own link alone, the mail servers, org memory, security tabs and the platform's own three the platform", () => {
     expect(ORGANIZATION_TABS.filter((tab) => tab.links !== undefined).map((tab) => [tab.value, Object.keys(tab.links!).toSorted()])).toEqual([
       ["agents", ["me"]],
+      ["own-instructions", ["me"]],
+      ["rest-hours", ["me"]],
       ["repositories", ["me", "platform"]],
       ["own-repositories", ["me"]],
       ["memory", ["platform"]],
+      ["memory-review", ["platform"]],
+      ["memory-layers", ["platform"]],
       ["providers", ["platform"]],
       ["supply-credentials", ["me", "platform"]],
       ["provider-secrets", ["platform"]],
@@ -628,6 +632,7 @@ describe("the link nodes", () => {
       ["credits", ["platform"]],
       ["supply-usage", ["me"]],
       ["apps", ["me", "platform"]],
+      ["app-requests", ["platform"]],
       ["mail-servers", ["platform"]],
       ["system-mail", ["platform"]],
       ["security", ["platform"]],
@@ -642,10 +647,12 @@ describe("the link nodes", () => {
       ["supply-policy", ["platform"]],
       ["personal-apps", ["platform"]],
       ["secret-kinds", ["platform"]],
-      ["operations", ["platform"]]
+      ["operations", ["platform"]],
+      ["job-notices", ["platform"]],
+      ["notice-kinds", ["platform"]]
     ]);
     // The roles and the model files declare no company view at all: the platform's own tabs stand nowhere else.
-    expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 16);
+    expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 22);
   });
 
   test("hold where the old administrator screen's addresses lead, each naming the platform node", () => {

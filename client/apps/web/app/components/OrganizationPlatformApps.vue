@@ -2,8 +2,7 @@
   <!-- The organisation screen's apps tab with the platform chosen (docs/web.md, 「System and organisation」, the apps tab): every
        app the delegation chain holds as it stands at the platform's own link, each a row of its icon, its name and how
        it stands there, with whether it is offered where no rule says otherwise, whether it is on, its lock and its
-       recall at the row's end, each saved as it is made; the recall asked first as a step the row grows. The requests
-       to make a shared app a platform app stand under the apps. -->
+       recall at the row's end, each saved as it is made; the recall asked first as a step the row grows. -->
   <div class="flex flex-col gap-4">
     <SettingsGroup>
       <ContentSkeleton v-if="rows === null && failure === ''" :rows="3" listClass="flex flex-col divide-y divide-default" :label="$t('apps.status.loading')">
@@ -97,8 +96,6 @@
         </div>
       </template>
     </SettingsGroup>
-
-    <OrganizationAppRequests />
   </div>
 </template>
 

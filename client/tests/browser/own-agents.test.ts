@@ -265,7 +265,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         // A name of this run alone, so a console that served an earlier run still takes it.
         const name = `helper-${width}-${process.pid}`;
 
-        await press(page, list.locator("[data-own-agent-add]"), phone);
+        await press(page, page.locator("[data-tab-add]"), phone);
 
         const form = page.locator("[data-agent-add-form]");
 
@@ -283,7 +283,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await expect(added.locator("[data-own-agent-origin]").textContent()).resolves.toBe(wording("own_agents.label.own"));
 
         await page.waitForFunction(() => getComputedStyle(document.body).pointerEvents !== "none", undefined, { timeout: 10_000 });
-        await press(page, list.locator("[data-own-agent-add]"), phone);
+        await press(page, page.locator("[data-tab-add]"), phone);
         await form.waitFor({ timeout: 10_000 });
         await pick(page, form.locator("[data-agent-add-kind]"), "Builder", phone);
         await form.locator("[data-agent-add-name]").fill(name);
@@ -317,6 +317,8 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await asked.waitFor({ state: "detached", timeout: 10_000 });
 
         // The organisation's instructions read only, and the reader's own withheld with who decided it.
+        await page.goto(`${origin}/organization?company=me&tab=own-instructions`, { waitUntil: "load" });
+
         const organisation = page.locator("[data-own-org-instructions]");
 
         await expect(organisation.textContent()).resolves.toContain("Never share a customer's files outside the company.");

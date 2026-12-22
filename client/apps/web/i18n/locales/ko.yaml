@@ -2213,6 +2213,9 @@ permissions:
     write_of: "{name} 쓰기"
 organization:
   label:
+    unit_machines_forbidden: "구성원 기기를 볼 권한이 없습니다."
+    tab_posts: "겸직"
+    tab_members: "구성원"
     node_name: "노드 이름"
     choose_description: "설정할 회사나 조직을 고르세요"
     organization: "조직"
@@ -2411,12 +2414,14 @@ organization:
     tree_edit_refused: "상위 조직장이 허용한 조직장만 여기를 편집할 수 있습니다."
 org_memory:
   label:
+    layers_forbidden: "읽기 범위를 볼 권한이 없습니다."
+    tab_review: "검토"
+    tab_proposals: "제안"
+    tab_memories: "기억"
     tab: 조직 기억
     no_units: 조직 기억을 쓸 수 있는 조직이 없습니다.
     choose_unit: 조직 목록에서 기억을 쓸 수 있는 조직을 선택해 주세요.
-    own: 이 조직의 기억
     no_memories: 기억 없음
-    proposals: "제안 {count}건"
     no_proposals: 제안 없음
     proposed_by: "{name} · {when}"
     inherited: 상위 조직의 기억
@@ -2450,7 +2455,6 @@ org_memory:
     layer_organisation: "조직 기억 읽기"
     base: "전역 베이스"
     base_none: "전역 베이스 없음"
-    review: "검토 {count}건"
     review_none: "검토할 후보 없음"
     review_source: "{brain} · 기억 {id}"
     type_tip: "요령"
@@ -2516,6 +2520,8 @@ catalogue:
     read_failed: 목록을 불러오지 못했습니다.
 invites:
   label:
+    shares_none: "기기 공동 소유 요청 없음"
+    tab_links: "초대 링크"
     waiting: PC 연결 대기
     make: 초대 링크 만들기
     full_name: 이름
@@ -2886,7 +2892,6 @@ org_agents:
     source_personal_local_ai: "개인 로컬 AI"
     withheld_models: 제외한 모델
     withheld_none: 없음
-    own_agents: 내 에이전트
   aria:
     declaration_remove: "{name} 삭제"
     source_switch: "{name} 켬"
@@ -2916,6 +2921,7 @@ org_agents:
     bad_withheld: 제외한 모델을 저장할 수 없습니다.
 own_agents:
   title:
+    tab_instructions: "지침"
     rest_hours: "자동 휴식 시간"
     add: "에이전트 추가"
     agents: "에이전트"
@@ -5174,6 +5180,7 @@ bmo_profile:
 # section of 설정): an app's state, where it comes from, the lock and the offer, and the refusals.
 apps:
   label:
+    tab_list: "목록"
     name_explorer: 웹 검색
     name_paint: 그림
     name_voice: 음성
