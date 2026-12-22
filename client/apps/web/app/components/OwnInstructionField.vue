@@ -42,6 +42,8 @@ watch(
   (held) => (text.value = held ?? "")
 );
 
+defineExpose({ refused: computed(() => failure.value !== "") });
+
 useFormPart({
   dirty: () => text.value.trim() !== (props.held ?? "").trim(),
   save: async () => {

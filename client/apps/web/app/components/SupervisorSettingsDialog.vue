@@ -15,51 +15,49 @@
       </div>
     </ContentSkeleton>
 
-    <template v-else>
-    <!-- The tab row stands against the dialog's edges, its line running from side to side, and holds to the top of the
-         dialog's body while a long text scrolls under it. -->
-    <div v-if="tabs.length > 1" :class="['sticky -top-4 z-10 -mx-4 -mt-4 h-10 shrink-0 bg-default px-2', TAB_ROW_LINE]">
-      <UTabs v-model="tab" :items="tabs" :content="false" color="neutral" variant="link" size="sm" :ui="TAB_ROW_UI" :aria-label="$t('agents.aria.supervisor_tabs')" data-supervisor-tabs />
-    </div>
+    <DialogTabs v-else v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('agents.aria.supervisor_tabs')" data-supervisor-tabs>
+      <template #general>
+        <div class="flex flex-col gap-8" data-supervisor-tab="general">
+          <!-- Its profile: for the reader's own BMO the name, the call names, the persona and the picture their
+               organisation handed down at sign-up, each changed as far as its permissions allow; for any other supervisor
+               the picture set for it here, but another account's own BMO, whose picture is that person's profile's. -->
+          <SettingsBmo v-if="ownBmo" data-supervisor-profile />
+          <SettingsGroup v-else-if="numbered && !profiledBmo(props.name)" :title="$t('bmo_profile.label.picture')" data-supervisor-profile>
+            <div class="flex flex-col gap-1 py-3">
+              <PictureSetting kind="agent" :subject="supervisor.name" :avatar="agentPicture(supervisor, faces)" />
+            </div>
+          </SettingsGroup>
 
-    <div v-show="tab === 'general'" class="flex flex-col gap-8" data-supervisor-tab="general">
-      <!-- Its profile: for the reader's own BMO the name, the call names, the persona and the picture their
-           organisation handed down at sign-up, each changed as far as its permissions allow; for any other supervisor
-           the picture set for it here, but another account's own BMO, whose picture is that person's profile's. -->
-      <SettingsBmo v-if="ownBmo" data-supervisor-profile />
-      <SettingsGroup v-else-if="numbered && !profiledBmo(props.name)" :title="$t('bmo_profile.label.picture')" data-supervisor-profile>
-        <div class="flex flex-col gap-1 py-3">
-          <PictureSetting kind="agent" :subject="supervisor.name" :avatar="agentPicture(supervisor, faces)" />
+          <SupervisorFields ref="supervisorBlock" :supervisor="supervisor" :call-names="!ownBmo" @saved="(saved) => (supervisor = saved)" @unsaved="(held) => (roadUnsaved = held)" />
+
+          <!-- What the place that opened the dialog adds of its own, a block of the same form: the reader's own
+               instruction to their supervisor, where their own agents' table opens it. -->
+          <slot name="own" />
+
+          <SupervisorAccounts :name="props.name" />
+
+          <SupervisorLiveFields ref="liveBlock" :name="props.name" />
+
+          <SupervisorSleepFields ref="sleepBlock" :name="props.name" />
+
+          <SupervisorShareFields :name="props.name" :owner="supervisor.ownerAccount" />
         </div>
-      </SettingsGroup>
-
-      <SupervisorFields :supervisor="supervisor" :call-names="!ownBmo" @saved="(saved) => (supervisor = saved)" @unsaved="(held) => (roadUnsaved = held)" />
-
-      <!-- What the place that opened the dialog adds of its own, a block of the same form: the reader's own
-           instruction to their supervisor, where their own agents' table opens it. -->
-      <slot name="own" />
-
-      <SupervisorAccounts :name="props.name" />
-
-      <SupervisorLiveFields :name="props.name" />
-
-      <SupervisorSleepFields :name="props.name" />
-
-      <SupervisorShareFields :name="props.name" :owner="supervisor.ownerAccount" />
-    </div>
-
-    <div v-if="supervisor.promptShape === 'pieces' || supervisor.promptShape === 'window'" v-show="tab === 'prompt'" class="flex flex-col gap-8" data-supervisor-tab="prompt">
-      <template v-if="supervisor.promptShape === 'pieces'">
-        <p v-if="piecesFailed" role="alert" class="text-sm text-error">{{ $t("agents.error.supervisors_read_failed") }}</p>
-        <ContentSkeleton v-else-if="pieces === null" :rows="1" :label="$t('agents.status.supervisors_loading')">
-          <SkeletonBar class="h-8 w-full rounded-md" />
-        </ContentSkeleton>
-        <SupervisorPiecesFields v-else :view="pieces" @saved="(saved) => (pieces = saved)" />
       </template>
 
-      <ChatDocumentsFields v-else />
-    </div>
-    </template>
+      <template #prompt>
+        <div class="flex flex-col gap-8" data-supervisor-tab="prompt">
+          <template v-if="supervisor.promptShape === 'pieces'">
+            <p v-if="piecesFailed" role="alert" class="text-sm text-error">{{ $t("agents.error.supervisors_read_failed") }}</p>
+            <ContentSkeleton v-else-if="pieces === null" :rows="1" :label="$t('agents.status.supervisors_loading')">
+              <SkeletonBar class="h-8 w-full rounded-md" />
+            </ContentSkeleton>
+            <SupervisorPiecesFields v-else ref="piecesBlock" :view="pieces" @saved="(saved) => (pieces = saved)" />
+          </template>
+
+          <ChatDocumentsFields v-else ref="documentsBlock" />
+        </div>
+      </template>
+    </DialogTabs>
 
     <template #footer="{ close }">
       <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="form.saving.value" @click="close()" />
@@ -70,23 +68,23 @@
 
 <script setup lang="ts">
 import { useFormSave } from "bmo-ui/app/domain/form-save";
-import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
 import { useAdministrator, useSignedUser } from "~/domain/access";
 import { agentPicture, profiledBmo, useAgentFaces } from "~/domain/agent-face";
 
 import type { SupervisorSettingsView, SupervisorView } from "#shared/axes";
 import type { AgentFace } from "#shared/types";
-import type { TabsItem } from "@nuxt/ui";
 
 interface Props {
   // The supervisor's name; its settings are read each time the dialog opens.
   name: string;
   // What the screen it was opened on reads again once a save went through.
   reread?: () => Promise<void>;
+  // Whether the save of what the opening place adds was refused.
+  ownRefused?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { reread: async () => {} });
+const props = withDefaults(defineProps<Props>(), { reread: async () => {}, ownRefused: false });
 const open = defineModel<boolean>("open", { required: true });
 
 const { t } = useI18n();
@@ -117,13 +115,25 @@ const { data: faceRows } = useFetch<AgentFace[]>("/api/agent-faces", { key: "age
 const numbered = computed(() => faceRows.value.some((face) => face.name === props.name && face.numbered));
 
 // The tabs its fields stand in; the system prompt's only for a supervisor whose sends are made of pieces or a window.
-type Tab = "general" | "prompt";
-const tab = ref<Tab>("general");
-const tabs = computed<TabsItem[]>(() => [
-  { label: t("agents.label.agent_tab_general"), value: "general" },
+const tab = ref("general");
+const tabs = computed(() => [
+  { value: "general", label: t("agents.label.agent_tab_general"), fields: ["supervisor", "own", "live", "sleep"] },
   ...(supervisor.value?.promptShape === "pieces" || supervisor.value?.promptShape === "window"
-    ? [{ label: t("agents.label.agent_prompt"), value: "prompt" }]
+    ? [{ value: "prompt", label: t("agents.label.agent_prompt"), fields: ["pieces", "documents"] }]
     : [])
+]);
+
+// The blocks whose save was refused.
+const blocks = {
+  supervisor: useTemplateRef<{ refused: boolean }>("supervisorBlock"),
+  live: useTemplateRef<{ refused: boolean }>("liveBlock"),
+  sleep: useTemplateRef<{ refused: boolean }>("sleepBlock"),
+  pieces: useTemplateRef<{ refused: boolean }>("piecesBlock"),
+  documents: useTemplateRef<{ refused: boolean }>("documentsBlock")
+};
+const refused = computed(() => [
+  ...Object.entries(blocks).flatMap(([name, block]) => (block.value?.refused === true ? [name] : [])),
+  ...(props.ownRefused ? ["own"] : [])
 ]);
 
 async function saveAll(): Promise<void> {

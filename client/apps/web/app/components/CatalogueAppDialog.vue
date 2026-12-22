@@ -62,100 +62,106 @@
 
       <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-catalogue-refusal>{{ refusal }}</p>
 
-      <!-- The tab row stands against the dialog's edges, its line running from side to side, and holds to the top of
-           the dialog's body while a long tab scrolls under it. -->
-      <div :class="['sticky -top-4 z-10 -mx-4 h-10 shrink-0 bg-default px-2', TAB_ROW_LINE]">
-        <UTabs v-model="tab" :items="tabs" :content="false" color="neutral" variant="link" size="sm" :ui="TAB_ROW_UI" :aria-label="$t('app_catalogue.aria.tabs')" data-catalogue-tabs />
-      </div>
+      <DialogTabs v-model="tab" :tabs="tabs" reading :aria-label="$t('app_catalogue.aria.tabs')" data-catalogue-tabs>
+        <template #details>
+          <!-- Its details: the review and the way to a unit's apps tab beside the properties, as the marketplace keeps its
+               facts in a column beside the guide. -->
+          <div :class="['grid min-w-0 gap-6', detailsMain ? 'sm:grid-cols-[minmax(0,1fr)_16rem]' : '']" data-catalogue-details>
+            <div v-if="detailsMain" class="flex min-w-0 flex-col gap-6">
+              <!-- A head turns the app on, locks it and recalls it for a unit on the organisation screen's apps tab, like
+                   every other app: a door to the nearest unit they head on their path. -->
+              <SettingsGroup v-if="nearest !== null" :title="$t('app_catalogue.title.unit')" data-catalogue-units>
+                <SettingsRow :label="nearest.label" :description="$t('app_catalogue.label.unit_door')">
+                  <UButton color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('common.action.open')" :to="unitAddress" data-catalogue-unit-door @click="open = false" />
+                </SettingsRow>
+              </SettingsGroup>
 
-      <!-- Its details: the review and the way to a unit's apps tab beside the properties, as the marketplace keeps its
-           facts in a column beside the guide. -->
-      <div v-if="tab === 'details'" :class="['grid min-w-0 gap-6', detailsMain ? 'sm:grid-cols-[minmax(0,1fr)_16rem]' : '']" data-catalogue-details>
-        <div v-if="detailsMain" class="flex min-w-0 flex-col gap-6">
-          <!-- A head turns the app on, locks it and recalls it for a unit on the organisation screen's apps tab, like
-               every other app: a door to the nearest unit they head on their path. -->
-          <SettingsGroup v-if="nearest !== null" :title="$t('app_catalogue.title.unit')" data-catalogue-units>
-            <SettingsRow :label="nearest.label" :description="$t('app_catalogue.label.unit_door')">
-              <UButton color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('common.action.open')" :to="unitAddress" data-catalogue-unit-door @click="open = false" />
+              <SettingsGroup v-if="reviewShown(props.app)" :title="$t('app_catalogue.label.review')" data-catalogue-review>
+                <div class="min-w-0 py-3" data-catalogue-review-text>
+                  <TranslatedText v-if="props.app.review.state === 'written'" :text="reviewText" kind="document" text-class="break-words text-sm" />
+                  <p v-else class="whitespace-pre-line break-keep break-words text-sm text-muted">{{ reviewText }}</p>
+                </div>
+              </SettingsGroup>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-3">
+              <p v-if="props.app.registryOrigin?.waiting" class="break-words text-sm text-primary" data-catalogue-registry-update>
+                {{ $t("app_catalogue.label.registry_update", { version: props.app.registryOrigin.upstream ?? "" }) }}
+              </p>
+              <PropertyList :rows="properties" class="min-w-0" data-catalogue-properties />
+            </div>
+          </div>
+        </template>
+
+        <template #injections>
+          <!-- What it injects into the platform, each point with what it is and what an install puts there. -->
+          <CatalogueInjections
+            :injections="injected"
+            :kind="props.app.kind"
+            :memories="props.app.memories"
+            :server="props.app.server"
+            :missing-secret="missingSecret"
+          />
+        </template>
+
+        <template #permissions>
+          <div class="min-w-0" data-catalogue-permissions>
+            <ul v-if="props.app.kind === 'skill'" class="flex min-w-0 flex-col gap-1 text-sm" data-app-permissions>
+              <li class="text-default" data-app-permission="none">{{ $t("app_catalogue.label.skill_permissions") }}</li>
+              <li class="break-keep text-muted" data-app-permission="none-note">{{ $t("app_catalogue.label.skill_permissions_note") }}</li>
+            </ul>
+            <AppPermissionList v-else :permissions="props.app.permissions" :reach="props.catalogue.reach" />
+          </div>
+        </template>
+
+        <template #requires>
+          <!-- The other extensions it needs and the platform it needs, kept as its manifest wrote them. -->
+          <PropertyList :rows="requirementRows" class="min-w-0" data-catalogue-requires />
+        </template>
+
+        <template #versions>
+          <!-- Every version the catalogue holds, oldest first, each when it was shared: the history an update is weighed
+               against. -->
+          <SettingsGroup data-catalogue-versions>
+            <SettingsRow v-for="one in versionRows" :key="one.version" :label="one.version" :description="one.at" :data-catalogue-version="one.version">
+              <span v-if="one.now" class="text-sm text-primary">{{ $t("app_catalogue.label.version_now") }}</span>
             </SettingsRow>
           </SettingsGroup>
+        </template>
 
-          <SettingsGroup v-if="reviewShown(props.app)" :title="$t('app_catalogue.label.review')" data-catalogue-review>
-            <div class="min-w-0 py-3" data-catalogue-review-text>
-              <TranslatedText v-if="props.app.review.state === 'written'" :text="reviewText" kind="document" text-class="break-words text-sm" />
-              <p v-else class="whitespace-pre-line break-keep break-words text-sm text-muted">{{ reviewText }}</p>
+        <template #source>
+          <div class="min-w-0" data-catalogue-source>
+            <div v-if="source === null" class="flex items-center justify-start">
+              <UButton
+                color="neutral"
+                variant="outline"
+                icon="i-material-symbols-code"
+                :label="$t('app_catalogue.action.source')"
+                :loading="busy === 'source'"
+                :disabled="busy !== null"
+                data-catalogue-source-open
+                @click="void readSource()"
+              />
             </div>
-          </SettingsGroup>
-        </div>
-
-        <div class="flex min-w-0 flex-col gap-3">
-          <p v-if="props.app.registryOrigin?.waiting" class="break-words text-sm text-primary" data-catalogue-registry-update>
-            {{ $t("app_catalogue.label.registry_update", { version: props.app.registryOrigin.upstream ?? "" }) }}
-          </p>
-          <PropertyList :rows="properties" class="min-w-0" data-catalogue-properties />
-        </div>
-      </div>
-
-      <!-- What it injects into the platform, each point with what it is and what an install puts there. -->
-      <CatalogueInjections
-        v-else-if="tab === 'injections'"
-        :injections="injected"
-        :kind="props.app.kind"
-        :memories="props.app.memories"
-        :server="props.app.server"
-        :missing-secret="missingSecret"
-      />
-
-      <div v-else-if="tab === 'permissions'" class="min-w-0" data-catalogue-permissions>
-        <ul v-if="props.app.kind === 'skill'" class="flex min-w-0 flex-col gap-1 text-sm" data-app-permissions>
-          <li class="text-default" data-app-permission="none">{{ $t("app_catalogue.label.skill_permissions") }}</li>
-          <li class="break-keep text-muted" data-app-permission="none-note">{{ $t("app_catalogue.label.skill_permissions_note") }}</li>
-        </ul>
-        <AppPermissionList v-else :permissions="props.app.permissions" :reach="props.catalogue.reach" />
-      </div>
-
-      <!-- The other extensions it needs and the platform it needs, kept as its manifest wrote them. -->
-      <PropertyList v-else-if="tab === 'requires'" :rows="requirementRows" class="min-w-0" data-catalogue-requires />
-
-      <!-- Every version the catalogue holds, oldest first, each when it was shared: the history an update is weighed
-           against. -->
-      <SettingsGroup v-else-if="tab === 'versions'" data-catalogue-versions>
-        <SettingsRow v-for="one in versionRows" :key="one.version" :label="one.version" :description="one.at" :data-catalogue-version="one.version">
-          <span v-if="one.now" class="text-sm text-primary">{{ $t("app_catalogue.label.version_now") }}</span>
-        </SettingsRow>
-      </SettingsGroup>
-
-      <div v-else-if="tab === 'source'" class="min-w-0" data-catalogue-source>
-        <div v-if="source === null" class="flex items-center justify-start">
-          <UButton
-            color="neutral"
-            variant="outline"
-            icon="i-material-symbols-code"
-            :label="$t('app_catalogue.action.source')"
-            :loading="busy === 'source'"
-            :disabled="busy !== null"
-            data-catalogue-source-open
-            @click="void readSource()"
-          />
-        </div>
-        <div v-else class="flex min-w-0 flex-col gap-4">
-          <!-- The item's own guide, read as it is written rather than as a file listing. -->
-          <div v-if="readme !== null" class="flex min-w-0 flex-col gap-2" data-catalogue-readme>
-            <MarkdownText :text="readme" kind="document" class="min-w-0" />
+            <div v-else class="flex min-w-0 flex-col gap-4">
+              <!-- The item's own guide, read as it is written rather than as a file listing. -->
+              <div v-if="readme !== null" class="flex min-w-0 flex-col gap-2" data-catalogue-readme>
+                <MarkdownText :text="readme" kind="document" class="min-w-0" />
+              </div>
+              <div v-for="(text, path) in otherFiles" :key="path" class="flex min-w-0 flex-col gap-2" :data-catalogue-file="path">
+                <span class="font-mono text-sm text-highlighted">{{ path }}</span>
+                <MarkdownText :text="sourceBlock(String(path), text)" class="min-w-0 overflow-x-auto" />
+              </div>
+            </div>
           </div>
-          <div v-for="(text, path) in otherFiles" :key="path" class="flex min-w-0 flex-col gap-2" :data-catalogue-file="path">
-            <span class="font-mono text-sm text-highlighted">{{ path }}</span>
-            <MarkdownText :text="sourceBlock(String(path), text)" class="min-w-0 overflow-x-auto" />
-          </div>
-        </div>
-      </div>
+        </template>
+      </DialogTabs>
     </div>
   </SettingsDialog>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { useConfirm } from "~/domain/confirm";
@@ -165,7 +171,6 @@ import { useAutoTranslate, useFollowedReading } from "~/domain/text-reading";
 
 import { linkUnit } from "#shared/app-catalogue";
 
-import type { TabsItem } from "@nuxt/ui";
 import type { Catalogue, CatalogueApp, CatalogueSource, CatalogueTarget } from "#shared/app-catalogue";
 
 interface Props {
@@ -305,7 +310,7 @@ const acted = computed(() => {
 const detailsMain = computed(() => nearest.value !== null || reviewShown(props.app));
 
 // The tabs the item has something for: its details and its injections always, the rest where they hold anything.
-const tabs = computed<TabsItem[]>(() => [
+const tabs = computed(() => [
   { label: t("app_catalogue.label.tab_details"), value: "details" },
   { label: t("app_catalogue.label.injections"), value: "injections", badge: injected.value.length },
   { label: t("app_catalogue.label.tab_permissions"), value: "permissions" },

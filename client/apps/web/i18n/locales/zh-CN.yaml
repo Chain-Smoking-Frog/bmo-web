@@ -52,6 +52,8 @@ common:
     discard_changes: 要放弃未保存的更改吗？
     share: 共享
   label:
+    picked_of: "已选 {chosen} / 共 {total}"
+    gone_choice: 不在列表中
     members: 人员
     permission_edit: 编辑
     permission_read: 查看
@@ -125,6 +127,7 @@ common:
     view: 查看
     volume: 音量
   action:
+    picked_only: 仅看已选
     export: 导出
     go_back: 返回
     go_home: 返回首页
@@ -188,6 +191,7 @@ common:
     zoom_in: 放大
     zoom_out: 缩小
   aria:
+    refused_tab: 有未能保存的项目
     close_named: "关闭{name}"
     column_width: "{name}宽度"
     decrease: 减少

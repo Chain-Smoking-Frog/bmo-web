@@ -168,10 +168,11 @@
         </SettingsRow>
       </SettingsGroup>
 
-      <SupervisorSettingsDialog v-if="settingsOf !== ''" v-model:open="settingsOpen" :name="settingsOf" :reread="async () => void (await rereadSupervisors())">
+      <SupervisorSettingsDialog v-if="settingsOf !== ''" v-model:open="settingsOpen" :name="settingsOf" :own-refused="ownInstruction?.refused === true" :reread="async () => void (await rereadSupervisors())">
         <template #own>
           <OwnInstructionField
             v-if="instructions !== null"
+            ref="ownInstruction"
             :held="instructions.agents[settingsOf] ?? null"
             :allowed="instructions.allowed.allowed"
             :most="instructions.mostCharacters"
@@ -387,6 +388,7 @@ const administrator = useAdministrator();
 const sectionAccess = useSectionAccess();
 const readsSupervisors = computed(() => administrator.value || mayRead(sectionAccess.value, "supervisors"));
 const settingsOf = ref("");
+const ownInstruction = useTemplateRef<{ refused: boolean }>("ownInstruction");
 const settingsOpen = ref(false);
 const sessionAsk = ref<AgentSessionAsk | null>(null);
 const sessionOpen = ref(false);

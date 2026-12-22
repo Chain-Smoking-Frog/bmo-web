@@ -166,6 +166,8 @@ function discard(): void {
   refusal.value = null;
 }
 
+defineExpose({ refused: computed(() => refusal.value !== null) });
+
 useFormPart({ dirty: changes, save, discard });
 
 const systemOpen = ref(false);

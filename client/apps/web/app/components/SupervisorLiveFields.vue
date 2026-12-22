@@ -85,6 +85,8 @@ async function save(): Promise<boolean> {
   }
 }
 
+defineExpose({ refused: computed(() => refusal.value !== null) });
+
 useFormPart({
   dirty: changes,
   save,

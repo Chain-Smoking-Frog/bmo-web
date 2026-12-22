@@ -52,6 +52,8 @@ common:
     discard_changes: Discard unsaved changes?
     share: Share
   label:
+    picked_of: "{chosen} of {total} selected"
+    gone_choice: Not in the list
     members: People
     permission_edit: Edit
     permission_read: Read
@@ -125,6 +127,7 @@ common:
     view: View
     volume: Volume
   action:
+    picked_only: Selected only
     export: Export
     go_back: Back
     go_home: Home
@@ -188,6 +191,7 @@ common:
     zoom_in: Zoom in
     zoom_out: Zoom out
   aria:
+    refused_tab: Has a field that was not saved
     close_named: "Close {name}"
     column_width: "{name} width"
     decrease: Decrease

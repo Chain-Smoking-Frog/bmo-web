@@ -126,6 +126,8 @@ async function save(): Promise<boolean> {
 // What the form holds of each document: its text, and whether a save puts it back to its file.
 const changes = useOpenedWith(() => ({ drafts, resets }), { ready: () => documents.value !== null });
 
+defineExpose({ refused: computed(() => Object.values(failure).some((one) => one !== undefined)) });
+
 useFormPart({
   dirty: changes,
   save,

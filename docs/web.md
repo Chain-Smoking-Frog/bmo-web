@@ -9410,9 +9410,8 @@ settings on the research screen (「Research screen」).
   pages, so no branch stands empty and no page could only say it has nothing to set. Choosing a branch opens its first
   page, choosing a page opens it, and its search narrows the pages by name. Each setting has one page at one place: a
   node never shows a setting another page of it holds.
-- **A page is its sections, one under the other.** A page shows every section of it the node holds, in its order, each
-  under its name as a heading with its own add at the heading's right end; a page holding one section shows no
-  heading. The pages and their sections: 조직도 — the units, and the unit's own machines at a company or a unit; 사용자 — the people, a person's console sections being a tab of the person
+- **A page is its sections, one open at a time.** Each section of a page the node holds is a tab of the page, in
+  its order, under its name (「Settings screens」); a page holding one section shows no tab. The pages and their sections: 조직도 — the units, and the unit's own machines at a company or a unit; 사용자 — the people, a person's console sections being a tab of the person
   (「권한」); 직책·종류; 초대; 에이전트 — 내 에이전트, at 나 alone, the reader's own agents in one table, whose
   supervisor's row menu opens the agent's own detail at `/agents/<name>` for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
   the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억; 모델·공급 — 공급자, 공급 로그인·키, 등록 모델, 모델 파일 and 공급 (the credits, the usage and the plans, last, since its ledger loads on as it scrolls);
@@ -9420,14 +9419,10 @@ settings on the research screen (「Research screen」).
   (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 공급 로그인·키 stands on 모델·공급 — a unit's own supply keys at a company or a
   unit, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at 전체; 정책 — 에이전트 설정, what a node
   sets for its people's agents, 역할, 기본 프롬프트, 공급 정책 (who may use which supply, the accounts' rule and the
-  platform's credits grant at 전체), 개인 앱, 조직 기억 쓰기 권한 at a company or a unit, and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」). A page of several sections is one region
-  scrolling as a whole: every section stands in the centred reading column, a table as wide as that column, scrolling
-  sideways in its own box with its head held at the region's top as it passes. 사용자 alone keeps its people list and
-  the person open as regions of their own, filling the height the sections above them leave. Only a page of one
-  section has a table filling the region and scrolling inside itself.
+  platform's credits grant at 전체), 개인 앱, 조직 기억 쓰기 권한 at a company or a unit, and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
   carrying the page's name, a name cut short reading whole in its tooltip; then the page's name; the agent sections'
-  search where the page holds one of them; and the page's own add where it holds one section with one.
+  search where the page holds one of them; and the add of the section open, where it has one.
 - **The address carries the page as `?tab=`** with its key — `people`, `catalogue`, `invites`, `agents`,
   `repositories`, `memory`, `supply`, `apps`, `storage`, `mail`, `security`, `credentials`, `policies` and `operations`, 조직도 being the
   node's own address. A shared link opens the same page, moving between pages is a step of the history and keeps the
@@ -9515,18 +9510,18 @@ settings on the research screen (「Research screen」).
   the node rather than to the reader: an address naming a tab it holds no view of is drawn on that node's arrival tab
   at once, and its address is replaced once the reader is known. So the page never holds a tab the reader did not ask
   for.
-- **A section's add** stands at the head row's right end where the page holds that section alone, the row's grey
-  icon on a phone and, wider, naming what it makes beside its icon so it is found at a glance; and at the right end
-  of the section's heading where the page holds several, the heading's grey icon at every width (「The title bar」):
+- **A section's add** stands at the head row's right end while its section is open, the row's grey icon on a phone
+  and, wider, naming what it makes beside its icon so it is found at a glance (「The title bar」):
   종류 추가 on 비밀 종류 and 초대 링크 만들기 on 초대. The head row's line meets the trees' head lines, and
   on a narrow screen the trees' buttons stand at its start, giving way to the page's name, which is cut short with its
   whole name in its tooltip.
-- **A tab's content** stands in groups under small headings as the settings dialog's sections do, in a reading
-  column centred in the screen's body: 768px of content at most, the body's padding outside it, 16px on every side
-  at every width. The groups stand 16px apart, and the body scrolls on its own edge. 사용자 lays its list and the
-  person across the whole body instead (「사용자」). Each tab's lists keep their place with skeletons shaped like their rows
-  while they are first read, and a read that failed says its reason in their place with 새로고침, which spins while
-  the read is asked again; the reason stands until a read goes through.
+- **A tab's content** is one list or one subject's settings (「Settings screens」). Settings stand in groups under
+  small headings as the settings dialog's sections do, in a reading column centred in the screen's body: 768px of
+  content at most, the body's padding outside it, 16px on every side at every width. The groups stand 16px apart,
+  and the body scrolls on its own edge. A list takes the body's whole width. 사용자 lays its list and the person
+  across the whole body (「사용자」). Each tab's lists keep their place with skeletons shaped like their rows while
+  they are first read, and a read that failed says its reason in their place with 새로고침, which spins while the
+  read is asked again; the reason stands until a read goes through.
 - **Two or three actions on one row are icon buttons,** each named by its tooltip: a link's copy and its taking back
   on 초대.
 
@@ -11623,6 +11618,31 @@ so a reader sees and does what their own account may alone, and the agency's wor
 - **What is not this.** A confirmation that belongs to the row or the item it acts on stays where that item is, as a
   step the row grows rather than a thing floating over the screen. A form's own refusal stays in the form, beside the field that was refused. Both are states of a
   screen rather than news.
+
+### Settings screens
+
+What a screen or a dialog that keeps settings and records is held to, after the settings of the products named.
+
+- **One tab, one thing.** A tab holds one list, or the settings of one subject. Values read against each other stay
+  on one tab (Atlassian's and Carbon's tab guidance).
+- **A tab is named in one or two words,** the ones used most standing first (Atlassian), and a screen opens again on
+  the tab last seen there (Apple).
+- **Records are a table, settings are rows.** Records of one kind stand as a table (Linear); a setting stands as a
+  row, its name and description at the left and its control at the right (Windows' SettingsCard). `SettingsList` is
+  the records of a settings screen: the count, a search past seven rows, two-line rows on a narrow screen, a long
+  text cut at three lines until its row is pressed, and the list's reading, failed read and empty states in one
+  place.
+- **Nothing moves as a switch is thrown.** A control that cannot be used now stays, disabled, its description line
+  saying why (Windows), and a row's description and buttons keep their places whatever its switch says.
+- **A screen's switch or choice saves at once; a form of two inputs or more stands in a dialog with one save**
+  (GitHub's Primer). One group never holds both.
+- **A dialog of more than six fields, or of two subjects, is tabbed** (`DialogTabs`). Every panel of a form stays
+  mounted in one place, so what was typed is kept and the dialog is as tall as its tallest panel, its foot staying
+  where it is. A refused save opens the tab holding the refused field and marks it.
+- **Several chosen from a list:** where each choice needs its words read, `PickList` — a search past seven, the
+  count chosen, the chosen alone on a press, and a list of one height scrolling inside itself, the one exception
+  to a dialog's body being its one scroll (「Forms」); where a name is enough, `ChoiceSelect` with `multiple`. No
+  run of checkboxes.
 
 ### Forms
 

@@ -52,6 +52,8 @@ common:
     discard_changes: 保存していない変更を破棄しますか？
     share: 共有
   label:
+    picked_of: "{total}件中{chosen}件を選択"
+    gone_choice: 一覧にありません
     members: 人
     permission_edit: 編集
     permission_read: 閲覧
@@ -125,6 +127,7 @@ common:
     view: 表示
     volume: 音量
   action:
+    picked_only: 選択中のみ
     export: エクスポート
     go_back: 戻る
     go_home: ホームへ
@@ -188,6 +191,7 @@ common:
     zoom_in: 拡大
     zoom_out: 縮小
   aria:
+    refused_tab: 保存できなかった項目があります
     close_named: "{name}を閉じる"
     column_width: "{name}の幅"
     decrease: 減らす

@@ -53,6 +53,8 @@ common:
     discard_changes: 저장하지 않은 변경을 버릴까요?
     share: 공유
   label:
+    picked_of: "선택 {chosen} / 전체 {total}"
+    gone_choice: 목록에 없음
     members: 사람
     permission_edit: 편집
     permission_read: 읽기
@@ -126,6 +128,7 @@ common:
     view: 보기
     volume: 볼륨
   action:
+    picked_only: 선택한 것만
     export: 내보내기
     go_back: 뒤로
     go_home: 홈으로
@@ -189,6 +192,7 @@ common:
     zoom_in: 확대
     zoom_out: 축소
   aria:
+    refused_tab: 저장하지 못한 항목 있음
     close_named: "{name} 닫기"
     column_width: "{name} 너비"
     decrease: 감소
