@@ -388,7 +388,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           { section: "invites", path: "/organization?tab=invites" },
           { section: "providers", path: "/organization?company=platform&tab=providers" },
           { section: "secret-kinds", path: "/organization?company=platform&tab=secret-kinds" },
-          { section: "supply", path: "/organization?company=platform&tab=supply" }
+          { section: "credits", path: "/organization?company=platform&tab=credits" }
         ];
 
         for (const { section, path } of columned) {
@@ -479,7 +479,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
 
             await hit.waitFor({ timeout: 10_000 });
             await hit.click();
-            await page.waitForURL((url) => url.pathname.endsWith("/organization") && url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === "policies", { timeout: 10_000 });
+            await page.waitForURL((url) => url.pathname.endsWith("/organization") && url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === "secret-kinds", { timeout: 10_000 });
           }
 
           // Every old way onto the providers, the secret kinds and the system mail lands on the same tab of the
@@ -487,17 +487,17 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           // administrator screen's address, and an old key naming no tab of that screen onto its first tab.
           const onPlatform = (tab: string) => (url: URL) => url.pathname.endsWith("/organization") && url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === tab && !url.searchParams.has("settings");
           const landsOnPlatform = [
-            { old: "/organization?tab=providers", tab: "supply", label: "organization.label.page_supply" },
-            { old: "/organization?tab=secret-kinds", tab: "policies", label: "organization.label.page_policies" },
-            { old: "/?settings=providers", tab: "supply", label: "organization.label.page_supply" },
-            { old: "/?settings=secret-kinds", tab: "policies", label: "organization.label.page_policies" },
-            { old: "/admin", tab: "supply", label: "organization.label.page_supply" },
-            { old: "/admin?tab=providers", tab: "supply", label: "organization.label.page_supply" },
-            { old: "/admin?tab=secret-kinds", tab: "policies", label: "organization.label.page_policies" },
-            { old: "/admin?tab=mail", tab: "mail", label: "organization.label.page_mail" },
+            { old: "/organization?tab=providers", tab: "providers", label: "organization.label.page_supply" },
+            { old: "/organization?tab=secret-kinds", tab: "secret-kinds", label: "organization.label.page_policies" },
+            { old: "/?settings=providers", tab: "providers", label: "organization.label.page_supply" },
+            { old: "/?settings=secret-kinds", tab: "secret-kinds", label: "organization.label.page_policies" },
+            { old: "/admin", tab: "providers", label: "organization.label.page_supply" },
+            { old: "/admin?tab=providers", tab: "providers", label: "organization.label.page_supply" },
+            { old: "/admin?tab=secret-kinds", tab: "secret-kinds", label: "organization.label.page_policies" },
+            { old: "/admin?tab=mail", tab: "system-mail", label: "organization.label.page_mail" },
             { old: "/admin?tab=apps", tab: "apps", label: "apps.label.tab" },
-            { old: "/admin?tab=plans", tab: "supply", label: "organization.label.page_supply" },
-            { old: "/admin?tab=stray", tab: "supply", label: "organization.label.page_supply" }
+            { old: "/admin?tab=plans", tab: "credits", label: "organization.label.page_supply" },
+            { old: "/admin?tab=stray", tab: "providers", label: "organization.label.page_supply" }
           ];
 
           for (const { old, tab, label } of landsOnPlatform) {

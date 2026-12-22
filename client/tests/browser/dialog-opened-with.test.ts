@@ -22,7 +22,7 @@ import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-c
 
 // The roles share the agents page with the other agent sections, so their add stands at their own section's head
 // (docs/web.md, 「System and organisation」).
-const ROLE_ADD = '[data-organization-section="roles"] [data-section-add]';
+const ROLE_ADD = '[data-organization-head] [data-tab-add]';
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "opened-with", password: "fixture-password-3376" };
 const RUN = Date.now().toString(36);

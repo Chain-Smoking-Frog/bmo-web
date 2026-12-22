@@ -60,7 +60,7 @@
 import { useAdministrator, useSignedUser } from "~/domain/access";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useOpenings } from "bmo-ui/app/domain/openings";
-import { organizationMovedAway, organizationTabNamed } from "~/domain/organization";
+import { organizationMovedAway, pageKeyOf } from "~/domain/organization";
 import { SETTINGS_SECTIONS, openSettings, sectionOf, sectionsFor, settingsAsked, useSettings } from "~/domain/settings-dialog";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { ORGANIZATION_PATH } from "#shared/paths";
@@ -160,12 +160,11 @@ async function answerAddress(): Promise<void> {
     return;
   }
 
-  // A key the dialog holds no section for was made before its section moved away: one a tab of the organisation
-  // screen holds leads to that tab, and one that moved on from there to where it stands now — the administrator's
+  // A key the dialog holds no section for was made before its section moved away: one a page or tab of the
+  // organisation screen holds leads there, and one that moved on from there to where it stands now — the administrator's
   // screen among them — the dialog staying shut (docs/web.md, 「Settings」).
   const own = SETTINGS_SECTIONS.some((one) => one.key === asked.key);
-  const tab = own ? null : organizationTabNamed(asked.key);
-  const moved = own ? null : tab !== null ? { path: ORGANIZATION_PATH, query: { tab: tab.value } } : organizationMovedAway(asked.key, asked.rest);
+  const moved = own ? null : pageKeyOf(asked.key) !== undefined ? { path: ORGANIZATION_PATH, query: { tab: asked.key } } : organizationMovedAway(asked.key, asked.rest);
 
   if (moved !== null) {
     await router.replace(moved);

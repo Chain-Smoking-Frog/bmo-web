@@ -128,15 +128,15 @@ describe("every table of the screen", () => {
     for (const source of sections) expect(templateOf(source)).toMatch(/class="flex h-full min-h-12 items-center justify-end (gap-1 )?pe-2"/);
   });
 
-  test("gives a page of one table the page's whole height, its head stuck to the top, and lays it with the page's scroll where it stands among other sections", () => {
+  test("gives a table's tab the region's whole height, its head stuck to the top", () => {
     for (const source of [roles, repositories, registry, catalogue]) expect(templateOf(source)).toContain('<SettingsTable v-if');
-    for (const source of [roles, repositories, registry, catalogue]) expect(templateOf(source)).toContain(`:layout="props.stacked ? 'own' : 'fill'"`);
+    for (const source of [roles, repositories, registry, catalogue]) expect(templateOf(source)).toContain('layout="fill"');
   });
 
-  test("scrolls a page of several sections in the region as a whole, its tables running with it", () => {
-    expect(organizationPage).toContain('<div v-else ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto" data-organization-body>');
-    expect(organizationPage).toContain("useHeldHeads");
-    expect(organizationPage).not.toContain("one.wide ?");
+  test("draws the open tab alone, one laid across the region and every other in the column that scrolls", () => {
+    expect(organizationPage).toContain("filled ? 'overflow-hidden' : 'overflow-x-hidden overflow-y-auto px-4 pb-4'");
+    expect(organizationPage).toContain("useHeldHeads(() => (filled.value ? null : body.value));");
+    expect(organizationPage).not.toContain("v-for=\"one in");
   });
 
   test("stands every column at its own width, a column whose cells vary in length under a ceiling of its own", () => {

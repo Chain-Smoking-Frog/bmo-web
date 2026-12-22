@@ -548,7 +548,7 @@ describe.skipIf(!origin || !touchReady())("the platform's ledger and audit", () 
           await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ entries: [{ id: 1, at: 1_795_000_000_000, by: "qa-admin", byName: "qa-admin", kind: "settings", subject: "", detail: "" }], next: null }) });
         });
 
-        await open(page, "/organization?company=platform&tab=supply");
+        await open(page, "/organization?company=platform&tab=credits");
 
         const ledger = page.locator("[data-credit-ledger]");
         const shown = () => ledger.getByText(/^paged entry \d+$/).count();
@@ -638,7 +638,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply sources", () 
         await page.route(/\/api\/supply\/logins$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ active: null, accounts: [] }) }));
         await page.route(/\/api\/supply\/personal$/, async (route) => await route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
 
-        await open(page, "/organization?company=me&tab=supply");
+        await open(page, "/organization?company=me&tab=credits");
         await sourceRow(page, "organisation").waitFor({ timeout: 20_000 });
 
         // The open source first, the closed one after it with the layer that closed it, and no end of the fall.

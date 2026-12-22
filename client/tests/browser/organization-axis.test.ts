@@ -208,13 +208,13 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
       try {
         const page = await admin.newPage();
 
-        await page.goto(`${origin}/organization?company=${company}&tab=supply`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=${company}&tab=credits`, { waitUntil: "load" });
         await standing(page);
         await page.locator("[data-org-supply]").waitFor({ timeout: 20_000 });
 
         // The platform chosen in the tree, the supply tab staying open on the platform's own supply.
         await chooseNode(page, "string:platform", viewport.phone);
-        await page.waitForURL((url) => url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === "supply", { timeout: 15_000 });
+        await page.waitForURL((url) => url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === "credits", { timeout: 15_000 });
         await page.locator("[data-org-platform-supply]").waitFor({ timeout: 10_000 });
         expect(await page.locator("[data-platform-settings]").count()).toBe(0);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -306,7 +306,7 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
 
         for (const { tab, view } of [
           { tab: "agents", view: "[data-org-person-agents]" },
-          { tab: "supply", view: "[data-org-person-supply]" }
+          { tab: "credits", view: "[data-org-person-supply]" }
         ]) {
           await page.goto(`${origin}/organization?company=me&tab=${tab}`, { waitUntil: "load" });
           await standing(page);

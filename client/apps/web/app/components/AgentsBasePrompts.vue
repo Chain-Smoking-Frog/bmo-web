@@ -3,8 +3,8 @@
        docs/base-prompts.md): one row each with its length and whether its text follows the release, a person's own
        text that differs from the release's put back from its row's more-menu or its text's dialog. Pressing a prompt
        opens its text. -->
-  <section class="flex min-w-0 flex-col" :class="props.stacked ? '' : 'min-h-0 flex-1'" :aria-label="$t('agents.label.tab_base_prompts')">
-    <DataTableSkeleton v-if="!view && !error" :layout="props.stacked ? 'own' : 'fill'" :headers="tableHeaders(columns)" :rows="2" :label="$t('agents.status.base_prompts_loading')" />
+  <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('agents.label.tab_base_prompts')">
+    <DataTableSkeleton v-if="!view && !error" layout="fill" :headers="tableHeaders(columns)" :rows="2" :label="$t('agents.status.base_prompts_loading')" />
     <ReadFailure
       v-else-if="error && !view"
       class="mx-4 my-4 w-auto"
@@ -15,7 +15,7 @@
     />
     <EmptyState v-else-if="view && view.prompts.length === 0" class="px-4 py-3" :text="$t('agents.status.no_base_prompts')" />
 
-    <SettingsTable v-if="view && view.prompts.length > 0" :layout="props.stacked ? 'own' : 'fill'" :data="view.prompts" :columns="columns" :row-key="(row: BasePromptView) => row.name">
+    <SettingsTable v-if="view && view.prompts.length > 0" layout="fill" :data="view.prompts" :columns="columns" :row-key="(row: BasePromptView) => row.name">
       <template #prompt-cell="{ row }">
         <button
           :id="settingsAnchor(`base-prompt-${row.original.name}`)"
@@ -97,9 +97,7 @@ import type { DropdownMenuItem } from "@nuxt/ui";
 import type { ReleaseStanding } from "~/domain/prompt-release";
 import type { SettingsColumn } from "~/domain/settings-columns";
 
-// `stacked` lays the table in a page holding other sections, running with the page's scroll rather than filling the
-// region and scrolling inside itself (docs/web.md, 「System and organisation」).
-const props = withDefaults(defineProps<{ query?: string; stacked?: boolean }>(), { query: "", stacked: false });
+const props = withDefaults(defineProps<{ query?: string }>(), { query: "" });
 const { t } = useI18n();
 const askFirst = useConfirm();
 const island = useIsland(t);

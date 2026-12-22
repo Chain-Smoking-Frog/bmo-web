@@ -1461,7 +1461,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   that does not scroll is drawn where nothing can reach it.
 - **It leads to the accounts.** The panel's own heading carries the way to the Claude 계정 list,
   where the logins and their switches are — what the figures are read against, and the
-  only place any of it is changed. The way is the reader's own supply, `/organization?company=me&tab=supply`, where
+  only place any of it is changed. The way is the reader's own supply, `/organization?company=me&tab=supply-credentials`, where
   their own logins are, for every reader, since the figures are of their own logins alone.
 - **Every reader reads their own logins alone, the administrator too.** The view reads the agency's fallback and
   accounts `owned` (its `docs/api.md`, 「Who a caller acts for」): the logins the account service's relations say the
@@ -2771,7 +2771,8 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 
 ### Tab bar and toolbar
 
-- **One row under the title bar, never two.** A screen whose sections stand as tabs holds them on the one row
+- **One row under the title bar, never two,** save the 플랫폼 screen on a narrow screen, whose page's tabs stand
+  under its head row (「System and organisation」). A screen whose sections stand as tabs holds them on the one row
   under its title bar, and what acts on the screen's content — its refresh and the moment it was read, its
   filters, a status line it keeps — stands at that same row's right end. No screen stacks a second row of its
   own controls under its tabs. Where the row is too narrow for both, the tabs scroll sideways inside it, a
@@ -9380,8 +9381,8 @@ settings on the research screen (「Research screen」).
   - **Choosing a node is a step of the history** and stands in the address: a company as `?company=` and its
     number, a unit as `?unit=` and its number beside its company's `?company=`, the reader's own as `?company=me`
     and the platform as `?company=platform`, so a shared link opens the same node. An address naming nothing at all, as the sidebar's 플랫폼 and the console
-    search's own entry open the screen, stands on the node and the page this browser last kept, with no step of the
-    history and no node drawn before them; a node and its page are kept whenever the address names that node, and a
+    search's own entry open the screen, stands on the node and the tab this browser last kept, with no step of the
+    history and no node drawn before them; a node and its tab are kept whenever the address names that node, and a
     press of the lit entry on the screen itself still lands as below. Otherwise, where the address names no
     company, or one the reader may not set — the platform for a member among them — the first company is chosen
     with no step, and 나 where the reader sets no company; where it names no unit of the company chosen's tree, the
@@ -9392,7 +9393,7 @@ settings on the research screen (「Research screen」).
     person — opens the organisation that person stands in.
 - **`/admin` is the old administrator screen's address, and it opens this screen on its platform half.** The
   redirect stands before any page draws, and it names the platform node with the tab the address's key held:
-  `providers`, `secret-kinds` and `mail` their own tabs, `apps` 앱·도구·스킬, `plans` and `credits` 공급, and a key
+  `providers` and `secret-kinds` their own tabs, `mail` 시스템 메일, `apps` 앱·도구·스킬, `plans` and `credits` 공급, and a key
   naming none 공급자. A member asking any address under `/admin` lands on the screen as it stands for them, their
   first organisation chosen and the first tab they open, as a link naming a node they may not set always does.
 - **Inside the node chosen, a page of settings chosen from a settings tree.** Under the scope bar stands the settings
@@ -9421,22 +9422,28 @@ settings on the research screen (「Research screen」).
   sets for its people's agents, 역할, 기본 프롬프트, 공급 정책 (who may use which supply, the accounts' rule and the
   platform's credits grant at 전체), 개인 앱, 조직 기억 쓰기 권한 at a company or a unit, and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
-  carrying the page's name, a name cut short reading whole in its tooltip; then the page's name; the agent sections'
-  search where the page holds one of them; and the add of the section open, where it has one.
-- **The address carries the page as `?tab=`** with its key — `people`, `catalogue`, `invites`, `agents`,
-  `repositories`, `memory`, `supply`, `apps`, `storage`, `mail`, `security`, `credentials`, `policies` and `operations`, 조직도 being the
-  node's own address. A shared link opens the same page, moving between pages is a step of the history and keeps the
-  node chosen, and a key naming no page the reader may open there opens the first they may. Where an address names a node and no page, the
-  node arrives on its own: 조직도 at a company or a unit, and at a link of the chain the first page holding a view of it.
-  A key naming a section of a page — `roles`, `providers`, `models`, `model-files`, `mail-servers`,
-  `secrets`, `supply-credentials`, `supply-policy`, `secret-kinds`, `unit-nodes`, `unit-repositories`, `personal-apps` and `memory-writers` — opens that page with the section brought to the region's top, the address replaced by the page's
-  key with no step of the history; `permissions` opens 사용자 with the person its `user=` names at their 권한 tab where the
-  reader holds the people list, and the 권한 section of 사용자 otherwise.
+  carrying the page's name, a name cut short reading whole in its tooltip; then the page's tabs where it holds two or
+  more, else its name; the agent tabs' search where the page holds one of them; and the add of the tab open, where it
+  has one. On a narrow screen the tabs take a row of their own under it, scrolling sideways with the open one in view,
+  so the screen stands two rows under the title bar (「Tab bar and toolbar」). Beside tabs, and on a narrow screen,
+  the search stands as its button.
+- **The address carries the tab as `?tab=`** with its section's key — `unit-tree`, `unit-detail`, `unit-nodes`,
+  `people`, `permissions`, `catalogue`, `invites`, `agents`, `repositories`, `own-repositories`, `unit-repositories`,
+  `memory`, `providers`, `supply-credentials`, `models`, `model-files`, `credits`, `apps`, `storage`, `mail-servers`,
+  `system-mail`, `security`, `secrets`, `policies`, `roles`, `base-prompts`, `supply-policy`, `personal-apps`,
+  `memory-writers`, `secret-kinds` and `operations`, 조직 구성 being the node's own address. A page's key —
+  `organization`, `supply`, `mail` and `credentials` among them — opens the page's first tab. A shared link opens the
+  same tab, moving between pages and tabs is a step of the history and keeps the node chosen, and a key naming nothing
+  the reader may open there opens the first tab they may. A tab stays as the node changes where the new node holds it,
+  else the first tab of the same page stands. Where an address names a node and no tab, the node arrives on its own:
+  조직도 at a company or a unit, and at a link of the chain the first page holding a view of it. `permissions` opens
+  사용자 with the person its `user=` names at their 권한 tab where the reader holds the people list, and the 권한 tab
+  of 사용자 otherwise.
   Every section reads and writes the company of the node chosen alone, and a section that stands for one unit —
   조직도, 사용자, 초대, 에이전트 설정, 앱·도구·스킬, 아티팩트 저장, 메일 서버, 비밀 보관함, 조직 기억, 권한 and 공급 — stands for
   the node chosen, the company itself where a company is chosen; none of them chooses an organisation or a unit of its
   own.
-  The console search finds each section as it finds every screen's tab, opening its page; the sidebar lists the
+  The console search finds each section as it finds every screen's tab, opening it; the sidebar lists the
   screen as one entry, 플랫폼, among the 시스템 서비스, and the pages stand in the settings tree alone
   (「Sidebar」).
 - **With a link node chosen, the pages hold only the sections declaring a view of that link.** A link of the chain
@@ -9453,11 +9460,12 @@ settings on the research screen (「Research screen」).
   share a machine into that company, which has nothing to say at a link of the chain (「초대」). An address naming a link
   node beside a unit loses the unit, replaced with no step.
 - **Three sections stand at the platform node alone: 공급자, 비밀 종류 and 시스템 메일, keyed `providers`, `secret-kinds`
-  and `mail` (「공급자」, 「비밀 종류」, 「메일」).** They declare a view of 전체 and of nothing else and open for no
+  and `system-mail` (「공급자」, 「비밀 종류」, 「메일」).** They declare a view of 전체 and of nothing else and open for no
   reader at a company, a unit or 나, so they stand in their pages at the platform alone; since that node stands in the
   administrator's tree alone, they are the administrator's sections and no member ever counts them. They
   stand beside their kin in their pages: 시스템 메일 after 메일 서버, 비밀 종류 after 비밀 보관함, 공급자 after 공급. An address
-  naming one of the three's keys with no node chosen — the console search's entry among them — chooses 전체
+  naming one of the three's keys with no node chosen — the console search's entry among them, and `mail` as the
+  system mail's — chooses 전체
   for the administrator with no step of the history; the key names no tab a member opens, so a member asking it lands
   on the first tab they may, as any key naming no tab of theirs does.
 - **A lock above the node is said by who holds it.** Wherever a setting stands locked by a link above the node — a
@@ -9465,7 +9473,7 @@ settings on the research screen (「Research screen」).
   the account service for the link the lock stands at; 조직이 정함 alone where the unit cannot be named, and 전역 설정으로
   정함 where the platform holds it. The control the lock holds stands disabled showing what the lock holds.
 - **A key of a section that moved away leads to where it stands now,** so a link made before it moved still lands
-  on it: `agent` to 정책, `own-agents` to 에이전트 and `plans` to 공급, each keeping the node the address named, `research` to the research
+  on it: `agent` to 정책, `own-agents` to 에이전트 and `plans` to 공급 (`credits`), each keeping the node the address named, `research` to the research
   screen's 설정 tab, `briefing` to the settings dialog's 보이스브리핑 over this screen. The address is replaced
   rather than stepped, so the back gesture does not return to the old key.
 - **Who opens it.** The administrator opens every tab, the platform's three among them; 공급자, 비밀 종류 and 메일 stand
@@ -9510,11 +9518,10 @@ settings on the research screen (「Research screen」).
   the node rather than to the reader: an address naming a tab it holds no view of is drawn on that node's arrival tab
   at once, and its address is replaced once the reader is known. So the page never holds a tab the reader did not ask
   for.
-- **A section's add** stands at the head row's right end while its section is open, the row's grey icon on a phone
+- **A tab's add** stands at the head row's right end while its tab is open, the row's grey icon on a phone
   and, wider, naming what it makes beside its icon so it is found at a glance (「The title bar」):
   종류 추가 on 비밀 종류 and 초대 링크 만들기 on 초대. The head row's line meets the trees' head lines, and
-  on a narrow screen the trees' buttons stand at its start, giving way to the page's name, which is cut short with its
-  whole name in its tooltip.
+  on a narrow screen the trees' buttons stand at its start.
 - **A tab's content** is one list or one subject's settings (「Settings screens」). Settings stand in groups under
   small headings as the settings dialog's sections do, in a reading column centred in the screen's body: 768px of
   content at most, the body's padding outside it, 16px on every side at every width. The groups stand 16px apart,
@@ -10937,7 +10944,7 @@ The providers themselves, switched on and off with what they have left, stand on
 - **Claude 계정** — the platform's own Claude accounts at the agency, those no person owns (`userId` of `null`), its
   subscription logins and its API keys, a group under its heading with no add: a person adds their own logins on 나, and
   what each person has left stands on 사용자. The address
-  `/organization?company=platform&tab=supply#accounts` names the group: the tab opens with it brought to the top of the
+  `/organization?company=platform&tab=supply-credentials#accounts` names the group: the tab opens with it brought to the top of the
   body once it stands, which is where the title bar's usage panel leads (「Usage in the title bar」). Its rows are
   parted by hairlines with no box round them, one row each, in no order of their own — each road of an agent or a
   supervisor names the account it goes out on (the agency's `docs/cache-fallback.md`, 「The accounts are registered,

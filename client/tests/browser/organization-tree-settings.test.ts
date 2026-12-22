@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
-import { sectionsShown } from "./platform-tabs";
+import { pageTabs, sectionsShown } from "./platform-tabs";
 import { CONSOLE_LANGUAGE_TAGS, wordsStandWhole } from "./delegation-words";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
@@ -273,7 +273,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         // A save whose name the search does not match clears the search, so the new row shows.
         await search.fill(`no-such-secret-${RUN}`);
         await page.locator("[data-secrets-no-match]").waitFor({ timeout: 10_000 });
-        await press(page, page.locator('[data-organization-section="secrets"] [data-section-add]'), phone);
+        await press(page, page.locator('[data-organization-head] [data-tab-add]'), phone);
         await page.locator("[data-secret-form]").waitFor({ timeout: 10_000 });
         await page.locator("[data-secret-kind]").click();
         await page.getByRole("option", { name: apiKey!.name, exact: true }).click();
@@ -422,10 +422,11 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         const page = await context.newPage();
 
         await visit(page, `/organization?company=${company}&unit=${team}&tab=memory-writers`);
-        await page.waitForURL((url) => url.searchParams.get("tab") === "policies", { timeout: 15_000 });
         await page.locator('[data-organization-section="memory-writers"] [data-org-memory-grant]').waitFor({ timeout: 20_000 });
+        expect((await pageTabs(page)).slice(-2)).toEqual([wording("apps.title.personal_apps"), wording("org_memory.label.writers")]);
+        expect(await sectionsShown(page)).toEqual(["memory-writers"]);
+        await visit(page, `/organization?company=${company}&unit=${team}&tab=personal-apps`);
         await page.locator('[data-organization-section="personal-apps"]').locator("[data-org-personal-apps], [data-org-personal-apps-none]").first().waitFor({ timeout: 20_000 });
-        expect((await sectionsShown(page)).slice(-2)).toEqual(["personal-apps", "memory-writers"]);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
         await visit(page, `/organization?company=${company}&unit=${team}&tab=memory`);
@@ -439,10 +440,9 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         expect(await page.locator("[data-org-repositories-rule]").count()).toBe(0);
 
         await visit(page, `/organization?company=${company}&unit=${team}&tab=unit-nodes`);
-        // The chart is the screen's first page, so the address that opens it carries no tab at all.
-        await page.waitForURL((url) => !url.searchParams.has("tab"), { timeout: 15_000 });
         await page.locator('[data-organization-section="unit-nodes"] [data-unit-nodes]').waitFor({ timeout: 20_000 });
-        expect(await sectionsShown(page)).toEqual(["unit-tree", "unit-nodes"]);
+        expect(await sectionsShown(page)).toEqual(["unit-nodes"]);
+        expect(await pageTabs(page)).toEqual([wording("organization.label.unit_tree"), wording("organization.label.unit_nodes")]);
       } finally {
         await context.close();
       }

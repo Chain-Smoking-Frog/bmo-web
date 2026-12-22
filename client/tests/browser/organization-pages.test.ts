@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
-import { platformTabs, sectionsShown } from "./platform-tabs";
+import { pageTabs, platformTabs, sectionsShown } from "./platform-tabs";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
 
@@ -9,7 +9,7 @@ import type { Browser, Locator, Page } from "playwright-core";
 
 // The platform screen's settings tree (docs/web.md, 「System and organisation」): the node's pages under their branches
 // beside the page open, a branch pressed opening its first page and a page pressed opening it, and a page of several
-// sections standing them one under the other under their headings, each heading with its own add. Worked as a hand
+// sections standing them as tabs, one open at a time, the open one's add in the head row. Worked as a hand
 // works it at a phone's width and a desk's: the row pressed is the one the finger lands on, and what the press does is
 // read back off the screen.
 //
@@ -58,9 +58,32 @@ async function press(page: Page, row: Locator, phone: boolean): Promise<void> {
   await (phone ? row.tap() : row.click());
 }
 
+// The open tab alone standing, once the address names it.
+async function openOn(page: Page, tab: string, section = tab): Promise<void> {
+  await page.waitForURL((url) => url.searchParams.get("tab") === tab, { timeout: 15_000 });
+  await page.locator(`[data-organization-section="${section}"]`).waitFor({ timeout: 20_000 });
+  expect(await sectionsShown(page)).toEqual([section]);
+}
+
+function tabOf(page: Page, label: string): Locator {
+  return page.locator('[data-organization-tabs] [role="tab"]').filter({ hasText: new RegExp(`^${wording(label)}$`) });
+}
+
+// Whether the open tab stands whole within its row's view.
+async function openTabInView(page: Page): Promise<boolean> {
+  return await page.evaluate(() => {
+    const tab = document.querySelector('[data-organization-tabs] [role="tab"][data-state="active"]')!.getBoundingClientRect();
+    const row = document.querySelector('[data-organization-tabs] [role="tablist"]')!.getBoundingClientRect();
+
+    return tab.left >= row.left - 1 && tab.right <= row.right + 1;
+  });
+}
+
+const SUPPLY_TABS = ["settings.label.providers", "organization.label.supply_credentials", "agents.label.tab_models", "agents.label.tab_model_files", "supply.label.tab"];
+
 describe.skipIf(!origin || !touchReady())("the platform screen's settings tree", () => {
   for (const width of WIDTHS) {
-    test(`stands the pages under their branches, opens a branch's first page and a page by a press, and stacks a page's sections, ${width}px wide`, async () => {
+    test(`stands the pages under their branches and a page's sections as tabs, one open at a time, ${width}px wide`, async () => {
       const phone = width < 600;
       const context = await browser!.newContext({ viewport: { width, height: phone ? 780 : 900 }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce", locale: "ko-KR" });
       const at = cookie.indexOf("=");
@@ -69,6 +92,7 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
 
       try {
         const page = await context.newPage();
+        const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
         await page.goto(`${origin}/organization?company=platform&tab=supply`, { waitUntil: "load" });
         await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
@@ -79,90 +103,100 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
           ["agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_policies", "organization.label.page_operations"].map((key) => wording(key))
         );
 
-        // The supply page stands its five sections one under the other, each under its heading, the providers' add on
-        // its heading's right end, the ledger last.
-        await page.locator('[data-organization-section="model-files"]').waitFor({ timeout: 20_000 });
-        expect(await sectionsShown(page)).toEqual(["providers", "supply-credentials", "models", "model-files", "supply"]);
-        expect(await page.locator("[data-section-head] h3").allInnerTexts()).toEqual(["settings.label.providers", "organization.label.supply_credentials", "agents.label.tab_models", "agents.label.tab_model_files", "supply.label.tab"].map((key) => wording(key)));
+        // The supply page's key opens its first tab, the others standing beside it, the ledger's last, and the add of
+        // the open one in the head row.
+        await openOn(page, "supply", "providers");
+        expect(await pageTabs(page)).toEqual(SUPPLY_TABS.map((key) => wording(key)));
 
-        const providersAdd = page.locator('[data-organization-section="providers"] [data-section-add]');
+        const add = page.locator("[data-organization-head] [data-tab-add]:enabled");
 
-        await providersAdd.waitFor({ timeout: 20_000 });
-        await providersAdd.scrollIntoViewIfNeeded();
-        expect(await providersAdd.isEnabled()).toBe(true);
+        await add.waitFor({ timeout: 20_000 });
+        expect(await add.getAttribute("aria-label")).toBe(wording("agents.title.provider_add"));
+        // On a phone the tabs take a row of their own under the head row.
+        const head = (await page.locator("[data-organization-head]").boundingBox())!;
+        const row = (await page.locator("[data-organization-tabs]").boundingBox())!;
 
-        // Beside other sections a table stands in the reading column, never wider than it.
-        for (const section of ["models", "model-files"]) {
-          const shown = page.locator(`[data-organization-section="${section}"]`);
-          const table = shown.locator("[data-settings-table]");
+        expect(phone ? row.y >= head.y + head.height - 1 : row.y >= head.y - 1 && row.y + row.height <= head.y + head.height + 1).toBe(true);
 
-          await table.waitFor({ timeout: 20_000 });
+        // A tab pressed is a step of the history: back returns the one before.
+        await tabOf(page, "supply.label.tab").click();
+        await openOn(page, "credits");
+        expect(await openTabInView(page)).toBe(true);
+        expect(await page.locator("[data-organization-head] [data-tab-add]").count()).toBe(0);
+        await page.goBack();
+        await openOn(page, "supply", "providers");
 
-          const column = (await shown.locator("[data-organization-column]").boundingBox())!;
-          const box = (await table.boundingBox())!;
+        // A table tab fills the region, and one in the column stands centred in it.
+        await tabOf(page, "agents.label.tab_model_files").click();
+        await openOn(page, "model-files");
+        expect(await openTabInView(page)).toBe(true);
+        expect(await page.locator("[data-organization-column]").count()).toBe(0);
+        expect(await overflow()).toBeLessThanOrEqual(0);
 
-          expect({ section, left: box.x >= column.x - 1, right: box.x + box.width <= column.x + column.width + 1 }).toEqual({ section, left: true, right: true });
-        }
+        // The node changed keeps the tab where the new node holds it, else opens the same page's first one.
+        await tabOf(page, "supply.label.tab").click();
+        await openOn(page, "credits");
+        await page.locator('[data-organization-scope-node="me"]').click();
+        await openOn(page, "credits");
+        await page.locator('[data-organization-scope-node="platform"]').click();
+        await openOn(page, "credits");
+        await tabOf(page, "settings.label.providers").click();
+        await openOn(page, "providers");
+        await page.locator('[data-organization-scope-node="me"]').click();
+        await openOn(page, "supply", "supply-credentials");
 
         // A branch pressed opens its first page: the services' first, the apps.
+        await page.locator('[data-organization-scope-node="platform"]').click();
+
         const tree = await settingsTree(page, phone);
         const branch = tree.locator("[data-choice-tree-row]").filter({ hasText: new RegExp(`^${wording("organization.label.group_services")}$`) });
 
         await press(page, branch, phone);
-        await page.waitForURL((url) => url.searchParams.get("tab") === "apps", { timeout: 15_000 });
-        await page.locator('[data-organization-section="apps"]').waitFor({ timeout: 20_000 });
+        await openOn(page, "apps");
 
-        // A page pressed opens it: the mail page, its servers and the system mail one under the other.
+        // A page pressed opens it: the mail page at its servers, the system mail on the tab beside.
         const again = await settingsTree(page, phone);
         const mail = again.locator("[data-choice-tree-row]").filter({ hasText: new RegExp(`^${wording("organization.label.page_mail")}$`) });
 
         await press(page, mail, phone);
-        await page.waitForURL((url) => url.searchParams.get("tab") === "mail", { timeout: 15_000 });
-        await page.locator('[data-organization-section="mail"]').waitFor({ timeout: 20_000 });
-        expect(await sectionsShown(page)).toEqual(["mail-servers", "mail"]);
+        await openOn(page, "mail", "mail-servers");
+        await tabOf(page, "security.label.mail_tab").click();
+        await openOn(page, "system-mail");
 
-        // Each page holds one kind of list: the policies page every rule, the supply policy and the secret kinds among
-        // them, and the supply page neither.
-        for (const { label, tab, sections } of [
-          { label: "organization.label.page_policies", tab: "policies", sections: ["policies", "roles", "base-prompts", "supply-policy", "personal-apps", "secret-kinds"] }
-        ]) {
-          const tree = await settingsTree(page, phone);
+        // The old system mail key with no node named still lands the administrator on it at the platform.
+        await page.goto(`${origin}/organization?tab=mail`, { waitUntil: "load" });
+        await openOn(page, "system-mail");
 
-          await press(page, tree.locator("[data-choice-tree-row]").filter({ hasText: new RegExp(`^${wording(label)}$`) }), phone);
-          await page.waitForURL((url) => url.searchParams.get("tab") === tab, { timeout: 15_000 });
-          await page.locator(`[data-organization-section="${sections.at(-1)}"]`).waitFor({ timeout: 20_000 });
-          expect({ tab, shown: await sectionsShown(page) }).toEqual({ tab, shown: sections });
-        }
+        // Each tab starts at its own top, and a search result on a sibling tab opens that tab.
+        await page.goto(`${origin}/organization?company=platform&tab=policies`, { waitUntil: "load" });
+        await openOn(page, "policies");
+        await page.locator("[data-org-agents] [data-delegation-select]").first().waitFor({ timeout: 20_000 });
+        await page.locator("[data-organization-body]").evaluate((body) => (body.scrollTop = body.scrollHeight));
+        await tabOf(page, "supply.title.policy").click();
+        await openOn(page, "supply-policy");
+        expect(await page.locator("[data-organization-body]").evaluate((body) => body.scrollTop)).toBe(0);
 
-        await page.locator("#accounts").waitFor({ state: "detached", timeout: 20_000 });
+        await page.locator(`[data-organization-head] button[aria-label="${wording("agents.placeholder.find_settings")}"]`).click();
+
+        const search = page.getByRole("dialog");
+
+        await search.locator("input").fill("worker");
+        await search.getByText(wording("agents.label.find_role", { name: "worker" })).first().click();
+        await openOn(page, "roles");
+
         await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
-        await page.waitForURL((url) => url.searchParams.get("tab") === "supply", { timeout: 15_000 });
+        await openOn(page, "supply-credentials");
         await page.locator("#accounts").waitFor({ timeout: 20_000 });
+        expect(await overflow()).toBeLessThanOrEqual(0);
 
-        // A section's key opens its page with that section brought to the region's top.
-        await page.goto(`${origin}/organization?company=platform&tab=model-files`, { waitUntil: "load" });
-        await page.waitForURL((url) => url.searchParams.get("tab") === "supply", { timeout: 15_000 });
-
-        const files = page.locator('[data-organization-section="model-files"]');
-
-        await files.waitFor({ timeout: 20_000 });
-        await page.waitForFunction(() => {
-          const body = document.querySelector("[data-organization-body]")!.getBoundingClientRect();
-          const section = document.querySelector('[data-organization-section="model-files"]')!.getBoundingClientRect();
-
-          // The section stands as high as the region scrolls: its top on the region's top, or the region at its foot.
-          return Math.abs(section.top - body.top) <= 2 || section.bottom <= body.bottom + 1;
-        }, null, { timeout: 10_000 });
-
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-
-        // A page of one table alone fills the region.
+        // A page of one tab names itself and stands no tab, its table filling the region.
         await page.route(/\/api\/repositories$/, (route) => route.fulfill({ json: [{ name: "repo-a", label: "Repository A", ownLabel: null, icon: null, path: "/work/repo-a", nodeName: null, umbrella: false, prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: false, sampling: {}, samplingSettings: [], checkouts: [] }] }));
         await page.goto(`${origin}/organization?company=platform&tab=repositories`, { waitUntil: "load" });
 
         const repositories = page.locator('[data-organization-section="repositories"] [data-settings-table]');
 
         await repositories.waitFor({ timeout: 20_000 });
+        expect(await page.locator("[data-organization-tabs]").count()).toBe(0);
         expect((await repositories.boundingBox())!.width).toBeCloseTo((await page.locator("[data-organization-body]").boundingBox())!.width, 0);
       } finally {
         await context.close();

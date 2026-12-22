@@ -45,15 +45,15 @@ export async function platformTabs(page: Page): Promise<string[]> {
   return names;
 }
 
-// The head row standing with its page named: the page's title beside the trees, or the page's button where the trees
-// stand in drawers.
+// The head row standing with its page named: the page's title or its tabs beside the trees, or the page's button
+// where the trees stand in drawers.
 async function headStands(page: Page): Promise<void> {
   await page.waitForFunction(
     () => {
       const shown = (one: Element | null | undefined) => one instanceof HTMLElement && one.offsetParent !== null;
       const openers = document.querySelectorAll("[data-organization-head] [data-choice-sidebar-open]");
 
-      return shown(document.querySelector("[data-organization-page-title]")) || shown(openers[0]);
+      return shown(document.querySelector("[data-organization-page-title]")) || shown(document.querySelector("[data-organization-tabs]")) || shown(openers[0]);
     },
     null,
     { timeout: 20_000 }
@@ -73,7 +73,11 @@ export async function pageOpen(page: Page): Promise<string> {
 
   await headStands(page);
 
-  return ((await title.isVisible().catch(() => false)) ? await title.innerText() : await opener.innerText()).trim();
+  if (await title.isVisible().catch(() => false)) return (await title.innerText()).trim();
+  if (await opener.isVisible().catch(() => false)) return (await opener.innerText()).trim();
+
+  // Beside the trees a page of several tabs stands them in place of its title, their list named after the page.
+  return (await page.locator("[data-organization-tabs] [aria-label]").first().getAttribute("aria-label"))!.trim();
 }
 
 // A page chosen in the settings tree as a hand chooses it: its drawer opened first on a narrow screen, the branch
@@ -100,4 +104,9 @@ export async function choosePage(page: Page, name: string): Promise<void> {
   }
 
   await tree.locator("[data-choice-tree-row]").filter({ hasText: new RegExp(`^${name}$`) }).first().click();
+}
+
+// The open page's tabs, by their names, in their order; none where it holds one.
+export async function pageTabs(page: Page): Promise<string[]> {
+  return (await page.locator('[data-organization-tabs] [role="tab"]').allInnerTexts()).map((name) => name.trim());
 }

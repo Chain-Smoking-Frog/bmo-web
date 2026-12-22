@@ -19,7 +19,7 @@ const ACCOUNT = { name: "custom-providers", password: "fixture-password-4303" };
 const TAB = "/organization?company=platform&tab=providers";
 // The providers share the supply page with the other supply sections, so their add stands at their own section's
 // head (docs/web.md, 「System and organisation」).
-const PROVIDER_ADD = '[data-organization-section="providers"] [data-section-add]';
+const PROVIDER_ADD = '[data-organization-head] [data-tab-add]';
 const ADDRESS = "https://engine.example/v1/chat/completions";
 const ADDRESS_LABELS = ["agents.label.address_node", "agents.label.address_url", "agents.label.address_most_runs"] as const;
 

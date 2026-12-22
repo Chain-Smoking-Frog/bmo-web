@@ -291,14 +291,14 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         // The company's repositories stand on a page of their own, apart from the rules: one added there stands as a row
         // by its name and path.
         await page.goto(`${origin}/organization?company=${company}&tab=unit-repositories`, { waitUntil: "load" });
-        await page.waitForURL((url) => url.searchParams.get("tab") === "repositories", { timeout: 15_000 });
+        await page.locator('[data-organization-section="unit-repositories"]').waitFor({ timeout: 20_000 });
         expect(await page.locator("[data-org-instructions-own]").count()).toBe(0);
 
         const name = `team-tools-${width}-${RUN}`;
-        const add = page.locator('[data-organization-section="unit-repositories"] [data-section-add]');
+        const add = page.locator("[data-organization-head] [data-tab-add]");
 
         await add.waitFor({ timeout: 20_000 });
-        await page.waitForFunction(() => document.querySelector('[data-organization-section="unit-repositories"] [data-section-add]')?.hasAttribute("disabled") === false, null, { timeout: 20_000 });
+        await page.waitForFunction(() => document.querySelector("[data-organization-head] [data-tab-add]")?.hasAttribute("disabled") === false, null, { timeout: 20_000 });
 
         expect(await reachable(add)).toBe(true);
         await add.click();
@@ -350,7 +350,7 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
 
         // Their own supply at their own node: personal supply the company's policy closed reads closed by the organisation, with no
         // control on its row.
-        await page.goto(`${origin}/organization?company=me&tab=supply`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=credits`, { waitUntil: "load" });
         await standing(page);
 
         const source = page.locator('[data-supply-source="personal"]');

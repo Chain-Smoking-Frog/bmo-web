@@ -4,8 +4,8 @@
        job's item and role, every value a cell that shows it. The row's settings button opens its dialog, where they are
        changed; its more-menu holds its log and — to the platform administrator alone — its removal, which the removal
        dialog reads first and then confirms. -->
-  <section class="flex min-w-0 flex-col" :class="props.stacked ? '' : 'min-h-0 flex-1'" :aria-label="$t('agents.label.tab_repositories')">
-    <DataTableSkeleton v-if="repositories === undefined && !error" :layout="props.stacked ? 'own' : 'fill'" :headers="tableHeaders(columns)" :rows="4" :label="$t('agents.status.repositories_loading')" />
+  <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('agents.label.tab_repositories')">
+    <DataTableSkeleton v-if="repositories === undefined && !error" layout="fill" :headers="tableHeaders(columns)" :rows="4" :label="$t('agents.status.repositories_loading')" />
     <ReadFailure
       v-else-if="error && repositories === undefined"
       class="mx-4 my-4 w-auto"
@@ -16,7 +16,7 @@
     />
     <EmptyState v-else-if="repositories !== undefined && repositories.length === 0" class="px-4 py-3" :text="$t('agents.status.no_repositories')" />
 
-    <SettingsTable v-if="repositories !== undefined && repositories.length > 0" :layout="props.stacked ? 'own' : 'fill'" :data="repositories" :columns="columns" :row-key="(row: RepositoryView) => row.name">
+    <SettingsTable v-if="repositories !== undefined && repositories.length > 0" layout="fill" :data="repositories" :columns="columns" :row-key="(row: RepositoryView) => row.name">
       <template #repository-cell="{ row }">
         <span :id="settingsAnchor(`repository-${row.original.name}`)" :class="CELL_TEXT" class="flex-row items-start justify-start gap-2 ps-4">
           <UIcon :name="row.original.icon ?? (row.original.umbrella ? UMBRELLA_ICON : REPOSITORY_ICON)" class="mt-0.5 size-5 shrink-0 text-muted" />
@@ -97,9 +97,7 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 
 // `company` is the node the organisation screen passes to a tab of a company or a unit; the address is what
 // decides the scope, so the prop stands only to take it out of the way.
-// `stacked` lays the table in a page holding other sections, running with the page's scroll rather than filling
-// the region and scrolling inside itself (docs/web.md, 「System and organisation」).
-const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; stacked?: boolean; company?: unknown }>(), { query: "", readonly: false, stacked: false });
+const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; company?: unknown }>(), { query: "", readonly: false });
 const { t } = useI18n();
 // A repository's removal is the administrator's alone, whatever the section grants (docs/web.md, 「Access」).
 const administrator = useAdministrator();

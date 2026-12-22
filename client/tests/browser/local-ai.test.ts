@@ -170,7 +170,7 @@ describe.skipIf(!origin || !touchReady())("a person's own local AI", () => {
       const context = await contextFor(width);
       const page = await context.newPage();
 
-      await page.goto(`${origin}/organization?company=me&tab=supply`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=me&tab=credits`, { waitUntil: "load" });
       await standing(page);
 
       const group = page.locator("[data-supply-local-ai]");
@@ -234,7 +234,7 @@ describe.skipIf(!origin || !touchReady())("a person's own local AI", () => {
       };
 
       await page.route("**/api/supply/local-ai", refuse);
-      await page.goto(`${origin}/organization?company=me&tab=supply`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=me&tab=credits`, { waitUntil: "load" });
       await standing(page);
 
       const failed = page.locator("[data-supply-local-ai-read-failure]");
