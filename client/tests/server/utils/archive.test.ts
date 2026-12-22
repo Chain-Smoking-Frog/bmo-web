@@ -489,6 +489,22 @@ describe("the rooms", () => {
     }
   });
 
+  test("say of a room a unit holds that one does, and nothing of the others", async () => {
+    const kept = room(-24, { title: "Kept", added: true, holder: "unit-a" });
+    const free = room(-25, { title: "Free", added: true, holder: null });
+
+    rooms.push(kept, free);
+
+    try {
+      const listed = await listRooms();
+
+      expect(listed.find((one) => one.chatId === -24)?.heldByUnit).toBe(true);
+      expect(listed.find((one) => one.chatId === -25)).not.toHaveProperty("heldByUnit");
+    } finally {
+      rooms.splice(rooms.indexOf(kept), 2);
+    }
+  });
+
   test("a room the receiver marks unlisted stays off the list, and is named still where a view asks for it", async () => {
     const framed = room(-26, { title: "Framed", lastMessageAt: 5_000, supervisors: ["agent-b"], listed: false });
 

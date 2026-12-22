@@ -1,6 +1,6 @@
 import { toUnixSeconds } from "bmo-ui/app/domain/time";
 
-import type { BotEvent, RoomRemovalCopy, RoomRemovalFolder, RoomRemovalPreview, RoomRemovalRows } from "#shared/types";
+import type { BotEvent, RoomRemovalCopy, RoomRemovalFolder, RoomRemovalPreview, RoomRemovalRows, RoomSummary } from "#shared/types";
 
 // What the registration removal dialog shows of bmo-server's preview (docs/web.md, the room screen's
 // registration removal): what goes, group by group, what stays, and whether the room can be removed
@@ -50,6 +50,11 @@ export function removalGroups(preview: RoomRemovalPreview): RemovalGroups {
     warnings: preview.warnings,
     undeclared: preview.settings.undeclared,
   };
+}
+
+/** Whether a room's removal is offered at all: to a reader who may manage it, and never for a room a unit holds. */
+export function removalOffered(manageable: boolean, room: Pick<RoomSummary, "heldByUnit"> | null | undefined): boolean {
+  return manageable && room?.heldByUnit !== true;
 }
 
 /** Whether the dialog offers the confirm: only for a room no declaration refuses. */

@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { INVITE_ACCOUNTS, INVITE_ROOM } from "../support/invite-room";
-import { roomInfo } from "./room-info";
+import { openRoomInfo, roomInfo } from "./room-info";
 import { BROWSER_HOOK_MS, centreOf, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -19,12 +19,14 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 // skips. An administrator's menu over the record room, whose supervisor holds a session, offers that session handed
 // over and reset and the room's registration removed, and each opens its own dialog from the list. With the reads the
 // menu asks held back, it stands at the press all the same, and what they decide fills in under what already stands,
-// low on the screen too, where the whole menu stands above the press.
+// low on the screen too, where the whole menu stands above the press. Where the console says a unit holds that room,
+// the list's menu, the room screen's menu, framed too, and its room information offer no removal of it.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
-// The administrator the session's acts are driven as, and the record room its supervisor answers
-// (tests/browser/session-acts.test.ts).
+// The administrator the list's waiting menu is driven as, the record room its supervisor answers
+// (tests/browser/session-acts.test.ts), and the administrator who leads that room, whom alone its removal is offered.
 const ADMINISTRATOR = { name: "session-acts", password: "fixture-password-4115" };
+const LEADER = { name: "room-info", password: "fixture-password-3755" };
 const RECORD_CHAT = -9_000_000_000_099;
 const RECORD_LISTED = `[data-room-row="${RECORD_CHAT}"]:not(nav [data-room-row="${RECORD_CHAT}"])`;
 const ROW = `[data-room-row="${INVITE_ROOM}"]`;
@@ -151,6 +153,43 @@ async function standsBeforeReads(page: Page, press: () => Promise<void>, withinM
   expect(menu.y + menu.height).toBeLessThanOrEqual(pressY);
 }
 
+// The console's read of the room list with the record room in it as `altered` leaves it, or out of it for null.
+async function listAnswers(page: Page, altered: ((room: Record<string, unknown>) => Record<string, unknown>) | null): Promise<void> {
+  await page.route((url) => url.pathname.endsWith("/api/rooms"), async (route) => {
+    const response = await route.fetch();
+    const rooms = await response.json() as Record<string, unknown>[];
+
+    await route.fulfill({ response, json: rooms.flatMap((room) => (room.chatId !== RECORD_CHAT ? [room] : altered === null ? [] : [altered(room)])) });
+  });
+}
+
+// The record room's own screen, known by its head alone: its menu and its room information offer the removal, or with
+// the room held by a unit neither does. A framed screen (`embed=1`) is the same one.
+async function screenOffers(page: Page, held: boolean, query = ""): Promise<void> {
+  await listAnswers(page, null);
+  await page.route((url) => url.pathname.endsWith(`/api/rooms/${RECORD_CHAT}/head`), async (route) => {
+    const response = await route.fetch();
+
+    await route.fulfill({ response, json: { ...(await response.json() as object), ...(held ? { heldByUnit: true } : {}) } });
+  });
+  // The screen is drawn on the server, so a press counts only once it has asked for what the browser alone reads.
+  const hydrated = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith(`/api/rooms/${RECORD_CHAT}/session-agents`), { timeout: 60_000 });
+
+  await page.goto(`${origin}/rooms/${RECORD_CHAT}${query}`, { waitUntil: "load" });
+  await hydrated;
+  const info = await openRoomInfo(page);
+
+  // The room's governance is a read of its own, which the picture's button stands by, so it is waited for first.
+  await info.locator("[data-room-info-set-picture]").waitFor({ timeout: 30_000 });
+  expect(await info.locator("[data-room-info-delete]").count()).toBe(held ? 0 : 1);
+  await page.keyboard.press("Escape");
+  await info.waitFor({ state: "hidden", timeout: 10_000 });
+  await page.locator("[data-title-bar] [data-room-menu]").click();
+  // The session's acts are a read of their own, standing above the removal's group.
+  await menuItem(page, "agent_session.action.reset").waitFor({ timeout: 10_000 });
+  expect(await menuItem(page, "room.action.remove_registration").count()).toBe(held ? 0 : 1);
+}
+
 describe.skipIf(!origin || !touchReady())("a room's menu in a room list", () => {
   test("a right press on a sidebar room opens its menu and its information, and the room-list screen leaves it, 1280px wide", async () => {
     const context = await signedIn(INVITE_ACCOUNTS.leavers[0], 1280, 900, false);
@@ -207,7 +246,7 @@ describe.skipIf(!origin || !touchReady())("a room's menu in a room list", () => 
   }, BROWSER_HOOK_MS * 2);
 
   test("an administrator's menu hands the room's session over, resets it and removes the room, each through its dialog, 1280px wide", async () => {
-    const context = await signedIn(ADMINISTRATOR, 1280, 900, false);
+    const context = await signedIn(LEADER, 1280, 900, false);
 
     try {
       const page = await context.newPage();
@@ -234,6 +273,38 @@ describe.skipIf(!origin || !touchReady())("a room's menu in a room list", () => 
       await context.close();
     }
   }, BROWSER_HOOK_MS * 2);
+
+  test("the list's menu offers no removal of a room a unit holds, 1280px wide", async () => {
+    const context = await signedIn(LEADER, 1280, 900, false);
+
+    try {
+      const page = await context.newPage();
+
+      await listAnswers(page, (room) => ({ ...room, heldByUnit: true }));
+      await page.goto(`${origin}/rooms`, { waitUntil: "load" });
+      await page.locator(RECORD_LISTED).first().click({ button: "right", timeout: 60_000 });
+      await menuItem(page, "agent_session.action.reset").waitFor({ timeout: 10_000 });
+      expect(await menuItem(page, "room.action.remove_registration").count()).toBe(0);
+    } finally {
+      await context.close();
+    }
+  }, BROWSER_HOOK_MS * 2);
+
+  for (const [title, held, query, width, phone] of [
+    ["a held room's screen offers no removal, 360px wide", true, "", 360, true],
+    ["a held room's framed screen offers no removal, 1280px wide", true, "?embed=1", 1280, false],
+    ["a room no unit holds is offered its removal on its screen, 360px wide", false, "", 360, true]
+  ] as const) {
+    test(title, async () => {
+      const context = await signedIn(LEADER, width, phone ? 780 : 900, phone);
+
+      try {
+        await screenOffers(await context.newPage(), held, query);
+      } finally {
+        await context.close();
+      }
+    }, BROWSER_HOOK_MS * 2);
+  }
 
   test("a right press opens the menu before the room's reads are back, 1280px wide", async () => {
     const context = await signedIn(ADMINISTRATOR, 1280, 900, false);

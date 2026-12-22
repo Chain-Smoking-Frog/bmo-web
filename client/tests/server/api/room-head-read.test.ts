@@ -24,7 +24,7 @@ const OTHERS = -44;
 
 const view = (id: number, extra: Record<string, unknown> = {}) => ({ id, title: null, senders: [], supervisors: [], privateOf: null, sealed: false, listed: true, ...extra });
 const ROOMS = [
-  view(PROJECT, { title: "Project A", listed: false, personAndSupervisor: false }),
+  view(PROJECT, { title: "Project A", listed: false, personAndSupervisor: false, holder: "unit-a" }),
   view(OWN, { title: "Person A", privateOf: READER, supervisors: ["agent-a"], personAndSupervisor: true }),
   view(UNTITLED),
   view(OTHERS, { title: "Person B", privateOf: 8 })
@@ -62,11 +62,12 @@ const read = (room: number) => asked(head, { params: { chatId: String(room) } })
 
 describe("a room's head", () => {
   test("names a room the list never holds by its title, to be written in, with no read of the list", async () => {
-    expect((await read(PROJECT)).answer).toEqual({ title: "Project A", agent: null, writable: true, listed: false, oneToOne: false });
+    expect((await read(PROJECT)).answer).toEqual({ title: "Project A", agent: null, writable: true, listed: false, oneToOne: false, heldByUnit: true });
     expect(listReads).toBe(0);
   });
 
   test("names a private room by its agent and a room with no title by the person it is with", async () => {
+    // A room no unit holds says nothing of it.
     expect((await read(OWN)).answer).toEqual({ title: "Agent A", agent: "agent-a", writable: true, listed: true, oneToOne: true });
     expect((await read(UNTITLED)).answer).toMatchObject({ title: "Person C", agent: null });
   });

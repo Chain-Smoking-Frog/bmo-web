@@ -253,7 +253,8 @@ export async function listRooms(options: { unlisted?: boolean } = {}): Promise<R
         messageCount: room.messageCount,
         lastMessageAt: room.lastMessageAt === null ? null : seconds(room.lastMessageAt),
         pinned: room.pinned,
-        ...(room.federated === true ? { federated: true } : {})
+        ...(room.federated === true ? { federated: true } : {}),
+        ...(room.holder ? { heldByUnit: true } : {})
       };
     })
   );

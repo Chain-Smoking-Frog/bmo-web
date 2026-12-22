@@ -19,6 +19,7 @@ import { roomSessionItems } from "~/domain/agent-session";
 import { useConfirm } from "~/domain/confirm";
 import { useRoomClear } from "~/domain/room-clear";
 import { useHeldRoomList } from "~/domain/room-list";
+import { removalOffered } from "~/domain/room-removal";
 import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 
 import type { ContextMenuItem } from "@nuxt/ui";
@@ -119,7 +120,7 @@ function roomActs(chatId: number, acts: RoomActs | null): ContextMenuItem[][] {
   if (acts === null) return [reading, [{ label: t("common.status.loading"), loading: true, disabled: true }]];
 
   const writable = roomWritable && roomMayWrite(access.value, administrator.value, accessReady.value);
-  const removable = administrator.value && roomWritable && acts.governs && writable;
+  const removable = removalOffered(administrator.value && roomWritable && acts.governs && writable, room);
   const leaves = writable && acts.entry.leaves && signedUser.value !== null;
   const takesAway: ContextMenuItem[] = [
     ...(leaves ? [{ label: t("members.action.leave"), icon: "i-material-symbols-logout", color: "error" as const, onSelect: () => void leave(chatId, title) }] : []),

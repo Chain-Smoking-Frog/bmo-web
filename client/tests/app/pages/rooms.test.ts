@@ -63,7 +63,7 @@ describe("the room screen's write controls", () => {
     expect(members).toContain('v-if="props.manages && supervisor.named && !supervisor.byAccount"');
     expect(members).toContain('<RoomSupervisorAnswers\n          v-if="props.manages"');
     expect(script).toContain('...(removable.value ? [[{ label: t("room.action.remove_registration")');
-    expect(script).toContain("const removable = computed<boolean>(() => manages.value && governs.value);");
+    expect(script).toContain("const removable = computed<boolean>(() => removalOffered(manages.value && governs.value, shownRoom.value));");
     expect(template).toContain(':governs="governs"');
   });
 });

@@ -6470,9 +6470,9 @@ Four bounds keep it from growing forever.
   letter has nothing to open. An agent's private room stands there as its agent, its picture the agent's own and set
   on the agent's page, so it carries no 방 사진 (「Profile photos」). For whoever governs any other room and may
   change it (「Access」), a 방 사진 button stands at the head's end and opens the room's picture setting as a dialog
-  over the view. For the platform administrator, in every room he reads and governs, 영구 삭제 stands last at the
-  head's end, in the error colour, and opens the room's removal dialog over the view (「방 등록 삭제」); nobody else
-  sees it.
+  over the view. For the platform administrator, in every room he reads and governs that no unit holds, 영구 삭제
+  stands last at the head's end, in the error colour, and opens the room's removal dialog over the view
+  (「방 등록 삭제」); nobody else sees it.
 - **Its tabs stand on one row of the component library's tabs under the head,** the row scrolling sideways where it
   is narrower than its tabs, in this order: 대화상대, 미디어, 파일, 링크, 음악, 음성, 상황, then for the
   owner 세션 정보. The view opens on 대화상대, and on the tab it
@@ -6853,10 +6853,12 @@ Four bounds keep it from growing forever.
 #### 방 등록 삭제
 
 - **Every room's menu carries 방 등록 삭제 for the owner alone,** last, in a group of its own, in every room he may
-  change and governs (「Access」), the room's menu in a room list as well (「A room's menu in a room list」). Nobody else signed in sees it, nor he in a room he does not govern, and the
+  change and governs (「Access」), the room's menu in a room list as well (「A room's menu in a room list」), but for a
+  room a unit holds (「A held room cannot be deleted」). Nobody else signed in sees it, nor he in a room he does not
+  govern, and the
   console's server refuses its two routes for anyone but the administrator (the chat library's `docs/protocol.md`, 「Removing a room's registration」).
 - **The administrator removes a room he governs,** of his own: 방 정보's 영구 삭제 opens the same
-  dialog in every one of them (「방 정보」). The routes read the room as he reads it, a room he does not read answering
+  dialog in every one of them no unit holds (「방 정보」). The routes read the room as he reads it, a room he does not read answering
   as if it did not stand, and take its preview and its removal only of a room he governs as anyone does (「Access」) —
   one he leads, or one a leader of whose unit he heads; a room no account and no unit leads is governed by nobody —
   refusing any other 403 `not-room-leader` before the receiver is asked, which judges the same again; the dialog says
@@ -6902,8 +6904,11 @@ Four bounds keep it from growing forever.
 
 - **A room a unit holds, such as a project's room, is removed by that unit alone** (the receiver's
   `docs/receiver.md`, 「Removing a room's registration」). The receiver refuses the preview and the removal 409
-  `held-room`, 방 등록 삭제 stays in the menu, and the dialog says 프로젝트 방은 따로 삭제할 수 없습니다. 프로젝트를
-  삭제하면 함께 삭제됩니다. with 닫기 alone.
+  `held-room`.
+- **The console offers no removal of it:** the receiver's room reads name the unit holding a room, the console's room
+  list and room head say that one does (`heldByUnit`), and 방 등록 삭제 stands in no menu of the room, nor 영구 삭제
+  in its 방 정보. No unit's name is read. The dialog still says the receiver's refusal where the room became held
+  after the screen read it.
 
 #### 대화 기록 초기화
 
@@ -6942,7 +6947,7 @@ Four bounds keep it from growing forever.
     reader governs the room and may write in it (「대화 기록 초기화」).
   - What takes the room away from the reader, in the error colour: 나가기, where the reader may leave the room
     (every room but a private room or a sealed one, for a reader whose rooms section writes), and 방 등록 삭제 for
-    the administrator where he governs the room (「방 등록 삭제」).
+    the administrator where he governs the room and no unit holds it (「방 등록 삭제」).
 - **나가기 asks first,** naming the room and saying it leaves the list until somebody lets the reader in again while
   its record stays. Gone through, it leaves as the members tab's own leave does, says 방에서 나갔습니다 with the room's
   name, reads the room list again, and a screen standing in that room goes home. The room leaves the list whatever

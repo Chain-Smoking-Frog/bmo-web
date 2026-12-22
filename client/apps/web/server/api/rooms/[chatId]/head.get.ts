@@ -19,5 +19,5 @@ export default defineEventHandler(async (event): Promise<RoomHead> => {
   const privacy = privacyIn(room);
   const [signed, named] = await Promise.all([signedInUser(event), roomNaming(room, privacy.privateOf)]);
 
-  return { ...named, writable: await changeJudge(signed)(chatId, privacy), listed: isListed(room), oneToOne: room.personAndSupervisor !== false, ...(room.federated === true ? { federated: true } : {}) };
+  return { ...named, writable: await changeJudge(signed)(chatId, privacy), listed: isListed(room), oneToOne: room.personAndSupervisor !== false, ...(room.federated === true ? { federated: true } : {}), ...(room.holder ? { heldByUnit: true } : {}) };
 });

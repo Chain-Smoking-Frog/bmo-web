@@ -545,7 +545,7 @@ import { useReadMarks } from "~/domain/read-marks";
 import { useHeldRoomList, useNewestReads } from "~/domain/room-list";
 import { moveRoomDraft, useComposerCall } from "~/domain/drafts";
 import { carriedBox, carryBox, movedRoom, roomMissing, roomMovedTo } from "~/domain/room-move";
-import { removedRoom } from "~/domain/room-removal";
+import { removalOffered, removedRoom } from "~/domain/room-removal";
 import { ROOM_BACK_MESSAGE, asksBack, asksEmbedded } from "~/domain/room-embed";
 import { copyText } from "~/domain/copy";
 import { bodyOf, copyChipsOf, messageRef, reportOf } from "~/domain/room-copy";
@@ -712,7 +712,7 @@ const manages = computed<boolean>(() => administrator.value && roomWritable.valu
 // read nobody governs, so no control stands that the receiver would refuse.
 const { data: governance } = useFetch<RoomGovernance>(`/api/rooms/${chatId}/governance`, { key: `room-governance:${chatId}`, lazy: true, server: false, default: () => ({ governs: false }) });
 const governs = computed<boolean>(() => governance.value.governs && writable.value);
-const removable = computed<boolean>(() => manages.value && governs.value);
+const removable = computed<boolean>(() => removalOffered(manages.value && governs.value, shownRoom.value));
 
 const { control, link: controlState, reachable, read: readControl } = useControlStatus();
 

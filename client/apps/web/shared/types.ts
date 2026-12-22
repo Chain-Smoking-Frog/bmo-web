@@ -204,6 +204,8 @@ export interface RoomSummary {
   pinned: boolean;
   // Present on a room shared with other servers.
   federated?: boolean;
+  // Present on a room a unit holds, whose registration is not removed by itself.
+  heldByUnit?: boolean;
 }
 
 // The agent a private room stands as: its registration name and the name it answers to in the room.
@@ -240,7 +242,7 @@ export interface ListedRoom extends RoomSummary, RoomRead {
 
 // One room as its own read says it, which its screen draws before the room list answers and where the list holds no
 // such room (docs/web.md, 「Room screen」).
-export interface RoomHead extends Pick<ListedRoom, "title" | "agent" | "writable" | "federated"> {
+export interface RoomHead extends Pick<ListedRoom, "title" | "agent" | "writable" | "federated" | "heldByUnit"> {
   // False for a room the receiver keeps off the room list, which carries no read mark there.
   listed: boolean;
   // False for a room of more than one person and one supervisor, which the room screen treats as a group.

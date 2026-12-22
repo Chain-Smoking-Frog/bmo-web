@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { removable, removalGroups, removedRoom, rowsTally } from "../../../apps/web/app/domain/room-removal";
+import { removable, removalGroups, removalOffered, removedRoom, rowsTally } from "../../../apps/web/app/domain/room-removal";
 
 import type { RoomRemovalPreview } from "../../../apps/web/shared/types";
 
@@ -66,6 +66,14 @@ describe("what the dialog lists of a removal", () => {
     expect(removable(refused)).toBe(false);
     expect(removable(null)).toBe(false);
     expect(removalGroups(refused).refused).toBe(refusal);
+  });
+
+  test("offers no removal of a room a unit holds, and none to a reader who may not manage the room", () => {
+    expect(removalOffered(true, { heldByUnit: true })).toBe(false);
+    expect(removalOffered(true, {})).toBe(true);
+    expect(removalOffered(true, undefined)).toBe(true);
+    expect(removalOffered(true, null)).toBe(true);
+    expect(removalOffered(false, {})).toBe(false);
   });
 
   test("a removal closes its room only where it was made after the tab opened", () => {
