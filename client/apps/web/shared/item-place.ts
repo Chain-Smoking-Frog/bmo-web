@@ -42,10 +42,11 @@ export function waitsForDeploy(code: ItemPlaceState): boolean {
   return code === "awaiting-deploy" || code === "deploying";
 }
 
-// Whether a job of the item works on it now, which is what the queue's running count and its chip hold. An item
-// whose change is on its way live is not worked on, whatever its job is doing beside it.
+// Whether a job of the item works on it now, which is what the queue's running count and its chip hold. A job
+// waiting for its agent's seat has been launched and nobody works on it, and an item whose change is on its way live
+// is not worked on, whatever its job is doing beside it.
 export function jobRunsNow(code: ItemPlaceState): boolean {
-  return jobGoingOn(code) && !waitsForDeploy(code);
+  return jobGoingOn(code) && code !== "waiting-seat" && !waitsForDeploy(code);
 }
 
 // Whether the job whose log a row or the item's page opens stands with this place: the job under way, named by every

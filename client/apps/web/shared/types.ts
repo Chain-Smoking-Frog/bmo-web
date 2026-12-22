@@ -1205,7 +1205,7 @@ export interface TodoBoardRow {
 
 export interface TodoStanding {
   queue: number;
-  // The rows of the queue a run is going on for, a held one still ending included.
+  // The rows of the queue a job works on now, a held one still ending included, one waiting for its seat not.
   running: number;
   // The rows of the queue whose close merged their commit and that wait, no run going, for its deployment, those a
   // deployment under way carries among them.

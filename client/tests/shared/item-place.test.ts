@@ -31,8 +31,8 @@ describe("the families the places fall into", () => {
     expect(PLACE_CODES.length).toBe(18);
 
     for (const code of PLACE_CODES) {
-      // A place on its way live is worked on no more, whatever its job is doing beside the close.
-      expect(jobRunsNow(code)).toBe(JOB_GOES_ON.includes(code) && !ON_ITS_WAY_LIVE.includes(code));
+      // Nobody works on a wait for the seat, nor on a place on its way live, whatever its job is doing beside the close.
+      expect(jobRunsNow(code)).toBe(JOB_GOES_ON.includes(code) && code !== "waiting-seat" && !ON_ITS_WAY_LIVE.includes(code));
       expect(waitsForDeploy(code)).toBe(ON_ITS_WAY_LIVE.includes(code));
     }
   });

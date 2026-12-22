@@ -221,7 +221,7 @@ describe("the panel's sections", () => {
       merged: [item(161, { place: place(161, "merged") })],
       dropped: [item(162, { place: place(162, "dropped") })],
       done: [reporting, ...board.done],
-      standing: { queue: rowsOf.length, running: 7, deploy: 2, deploying: 1, pending: 1, held: 1, merged: 1 }
+      standing: { queue: rowsOf.length, running: 6, deploy: 2, deploying: 1, pending: 1, held: 1, merged: 1 }
     };
     const whole = todoSections(wording, full, { ...DEFAULT_VIEW, filter: "all" });
     const tabs = todoFilters().filter((filter) => filter !== "all") as TodoSection["key"][];
@@ -243,8 +243,8 @@ describe("the panel's sections", () => {
     }
 
     expect(whole.find((section) => section.key === "deploying")?.items.map((one) => one.id)).toEqual([111]);
-    expect(whole.find((section) => section.key === "waiting")?.items.map((one) => one.id)).toEqual([100, 101, 102, 103]);
-    expect(whole.find((section) => section.key === "running")?.items.map((one) => one.id).sort()).toEqual([104, 105, 106, 107, 108, 109, 110, 150]);
+    expect(whole.find((section) => section.key === "waiting")?.items.map((one) => one.id)).toEqual([106, 100, 101, 102, 103]);
+    expect(whole.find((section) => section.key === "running")?.items.map((one) => one.id).sort()).toEqual([104, 105, 107, 108, 109, 110, 150]);
   });
 
   test("the titles stand before the rows do, and only the rows are waited for", () => {
@@ -522,14 +522,14 @@ describe("where an item stands is the code the agency answers", () => {
     expect(canDrag(running)).toBe(false);
   });
 
-  test("a job waiting for its seat wears its own word and stands under the running chip, with no drag handle", () => {
+  test("a job waiting for its seat wears its own word and stands under the waiting chip, with no drag handle", () => {
     const row = item(3, { place: place(3, "waiting-seat") });
 
     expect(stateLabel(wording, row)).toBe(wording("todo.label.state_waiting_seat"));
     expect(stateColour(row)).toBe("warning");
     expect(jobGoingOn("waiting-seat")).toBe(true);
-    expect(shownUnder("running", row)).toBe(true);
-    expect(shownUnder("waiting", row)).toBe(false);
+    expect(shownUnder("running", row)).toBe(false);
+    expect(shownUnder("waiting", row)).toBe(true);
     expect(canDrag(row)).toBe(false);
   });
 
@@ -624,7 +624,7 @@ describe("where an item stands is the code the agency answers", () => {
     expect(stateLabel(wording, both)).toBe(wording("todo.label.state_stopped"));
   });
 
-  test("every code stands under the chip its family names, and the running chip holds every job not yet ended", () => {
+  test("every code stands under the chip its family names, and the running chip holds every job running now", () => {
     const chips: [ItemPlaceState, TodoFilter][] = [
       ["awaiting-approval", "pending"],
       ["waiting", "waiting"],
@@ -640,7 +640,7 @@ describe("where an item stands is the code the agency answers", () => {
       ["reporting", "running"],
       ["starting", "running"],
       ["working", "running"],
-      ["waiting-seat", "running"],
+      ["waiting-seat", "waiting"],
       ["reviewing", "running"],
       ["closing", "running"],
       ["checking-live", "running"]
@@ -648,7 +648,7 @@ describe("where an item stands is the code the agency answers", () => {
 
     for (const [code, chip] of chips) {
       expect(shownUnder(chip, item(20, { place: place(20, code) }))).toBe(true);
-      expect(jobGoingOn(code)).toBe(chip === "running");
+      expect(jobRunsNow(code)).toBe(chip === "running");
     }
 
     // Each code stands under one chip alone.
@@ -1346,6 +1346,21 @@ describe("a line read again on a word naming its item", () => {
     expect(patched?.queue[0]).toBe(waiting.queue[0]!);
     expect(patched?.pending).toBe(waiting.pending);
     expect(patched?.standing.running).toBe(1);
+  });
+
+  test("a job reaching its seat wait moves nothing into the running count, and leaving it for work does", () => {
+    const waiting: TodoBoard = { ...board, queue: [item(1, { place: place(1, "waiting") })], standing: { ...board.standing, running: 0 } };
+    const under = (at: TodoBoard, key: "waiting" | "running") => todoSections(wording, at).find((section) => section.key === key)?.items.map((one) => one.id);
+    const seated = patchedBoard(waiting, [{ list: "queue", item: item(1, { place: place(1, "waiting-seat") }) }])!;
+
+    expect(seated.standing.running).toBe(0);
+    expect(under(seated, "waiting")).toEqual([1]);
+
+    const working = patchedBoard(seated, [{ list: "queue", item: item(1, { place: place(1, "working") }) }])!;
+
+    expect(working.standing.running).toBe(1);
+    expect(under(working, "waiting")).toEqual([]);
+    expect(under(working, "running")).toEqual([1]);
   });
 
   test("a line that came back as it was hands the very board back", () => {

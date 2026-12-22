@@ -927,7 +927,7 @@ function rowList(item: Item, items: Items, places: Places, stops: Stops): List {
 }
 
 // The queue's counts, read off the very codes the rows wear their words, their chips and their tab off: a line counts
-// as running while a job of it works on it and its change is not on its way live, as waiting on a deployment while
+// as running while a job of it works on it, neither waiting for its seat nor with its change on its way live, as waiting on a deployment while
 // its place is one the deployment speaks of, and as being put live while a deployment under way carries its change
 // (docs/web.md, the TODO panel's section).
 function standingOf(items: readonly Item[], all: Items, places: Places, stops: Stops): TodoStanding {

@@ -415,7 +415,7 @@ describe("the lists each item stands in", () => {
 
     const board = await readTodoBoard();
 
-    expect(board.standing).toMatchObject({ queue: 6, running: 3, deploy: 2, deploying: 1 });
+    expect(board.standing).toMatchObject({ queue: 6, running: 2, deploy: 2, deploying: 1 });
   });
 
   test("an item its job held only until its commit goes live stands in the queue as waiting, never set aside", async () => {
@@ -499,9 +499,9 @@ describe("the lists each item stands in", () => {
       [4, "working", "worker-04"],
       [5, "reviewing", null]
     ]);
-    // The running tab counts the lines a job goes on for, a wait for its seat among them, never one leased with no job
+    // The running tab counts the lines a job runs on now, never one waiting for its seat nor one leased with no job
     // yet.
-    expect(board.standing).toMatchObject({ queue: 5, running: 4 });
+    expect(board.standing).toMatchObject({ queue: 5, running: 3 });
     expect((await readTodoItem(2))?.place.state).toBe("waiting-seat");
     expect((await readTodoItems([1, 5])).map((row) => row.place.state)).toEqual(["waiting", "reviewing"]);
   });

@@ -7748,22 +7748,24 @@ Four bounds keep it from growing forever.
     its own tab and under a search. A tab stands only its own group. The queue's rows are cut into the 대기, 진행 중 and 배포 중 groups, each row in the queue's own order.
   - **결재** — the items in the `draft` state, requests another room's chat agent received from a room's person and filed,
     gather at the top. The only group asking the owner something, so first. Who asked in which room stands, and it does not enter the queue before approval.
-  - **대기** — approved unfinished items not yet started stand, and with them every wait that starts by itself, each marked by a chip: an
+  - **대기** — approved unfinished items not yet started stand, those whose job waits for its agent's seat (에이전트 대기), and with them every wait that starts by itself, each marked by a chip: an
     item held while an item it waits for has not ended (**후속 대기**), one held by a supervisor or the agency and left to
     a check (**확인 대기**), and one whose commit waits for its repository's deployment (**배포 대기**); none of them is
     a 보류, which only the owner's own hold is. With several workers this one line splits into per-worker lines to run, but
     what stands on screen is one list and each line's worker tag says which line it belongs to. **Every line a job is still going on for stands at the top** — 시작 중,
     진행 중, 중단 대기 중, 중지 중, 마무리 중 and 결과 보고 중 alike — the lines whose job is at work this moment first, waiting on
     nothing, and under them the lines whose job waits — on the work it left running, a seat (에이전트 대기), a checkout — stands under
-    its orderer's examination or winds down, each group in the queue's own order; below them the rest in **the queue's own order**:
+    its orderer's examination or winds down, each group in the queue's own order; a line reading 에이전트 대기 stands under
+    대기 rather than 진행 중, at the head of that group, and is not dragged; below them the rest in **the queue's own order**:
     bmo-job's priority, the lower first and a negative number allowed, then the place it holds among the items of that priority, then its number. The board is drawn in
     that order because it is the order the agency's free seats ask for work in, so the top of the screen is the item asked
     about first; dragging a line, or moving one up or down, saves that place (bmo-job's `docs/api.md`, 「Its place in a
     queue」). The queue orders by priority before place, so a moved line takes the priority of where it lands with a place
     there: 맨 위로 the lowest priority among its queue's unfinished lines and a place before them all, 맨 아래로 the highest
     and a place after them all, one line up or down the priority of the line it passes, and a line set down the priority
-    of the line it now stands over, or of the one it stands under where it lands last. Whether a job is still going on for a line is one judgement of the panel's, the same one that answers an
-    item with an unfinished job line, so the pin, the 진행 중 filter and its badge never disagree about a line. Each line has a number, title and state;
+    of the line it now stands over, or of the one it stands under where it lands last. Whether a job is still going on for a line is one judgement of the panel's, which places the pin and marks an
+    item with an unfinished job line. Whether a job runs on it now is another, which the 진행 중 group, its tab and its
+    badge all read. Each line has a number, title and state;
     under the title stand the lines the row says in words, and its chips — the state, the model, the worker and every other tag —
     stand last, at the row's foot,
     and an item nobody has taken yet is **대기**, as is an item whose job waits for its send — for its agent's seat, a
@@ -7797,9 +7799,9 @@ Four bounds keep it from growing forever.
     title, above its chips, the first line of the stop reason, the reason not yet resumed and the counted failure count — reading the bot's
     judgement as is and not guessing separately (bmo-job's `docs/work-orders.md`, 「A stopped work order's turn」). Which of 대기 and
     진행 중 is answered by the place the agency gave the row, not by a reading of the job: every place whose job has not
-    ended (its work, a wait for the seat it runs on, the examination of its report, its close, its work read off the
+    ended but the wait for the seat it runs on (its work, the examination of its report, its close, its work read off the
     running system, its report going out, its way into a hold) stands under 진행 중, and every other place that waits
-    (대기, 모델 대기, 배포 대기, a hold that is not the owner's, the row the console could not read) stands under 대기, whatever word its row wears; only a place a deployment is putting live has a tab of its own, 배포 중. The letters on the item and its lease are not asked. The 진행 중 tab's badge counts the same lines, and the
+    (대기, 에이전트 대기, 모델 대기, 배포 대기, a hold that is not the owner's, the row the console could not read) stands under 대기, whatever word its row wears; only a place a deployment is putting live has a tab of its own, 배포 중. The letters on the item and its lease are not asked. The 진행 중 tab's badge counts the same lines, and the
     대기 tab's badge the rest of the queue. The queue's own figures — how many lines a job works on, how many wait on
     a deployment, how many are being put live — are read off the same codes the rows wear their words and their tabs
     off, at the console's server as on the screen, so a badge, the strip and a row can never say three things of one

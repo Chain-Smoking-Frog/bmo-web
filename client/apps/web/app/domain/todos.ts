@@ -70,8 +70,8 @@ export const DEFAULT_VIEW: TodoView = { filter: "all", conditions: NO_CONDITIONS
 export const AWAITING_VIEW: TodoView = { filter: "all", conditions: { ...NO_CONDITIONS, question: "awaiting" } };
 
 // The place each chip of the panel's state row stands for, in the order work takes them. A chip holds one code of its
-// own, except the running one, which holds every code whose job has not ended and the queue's, which holds every wait
-// that starts by itself; its word is the word the console wears for a job at work.
+// own, except the running one, which holds every code whose job has not ended but the wait for its seat, and the
+// queue's, which holds that wait and every one that starts by itself; its word is the word the console wears for a job at work.
 const FILTER_PLACES: Record<Exclude<TodoFilter, "all">, ItemPlaceState> = {
   pending: "awaiting-approval",
   waiting: "waiting",
@@ -313,8 +313,9 @@ export const PANEL_DEFAULT_WIDTH = 320;
 // Whether a row stands under the queue's own rest chip, which is the panel's own cut: nothing is being worked on it,
 // whether because no job has taken it, because its job is held before its first send for want of a model, because
 // it waits on an earlier item or a check, because its change waits for its deployment, or because the console read
-// nothing that decides it. A job waiting for its seat has been launched, so it goes on. A hold standing in the queue
-// is one the owner did not set: his own stand in the held list.
+// nothing that decides it. A job waiting for its seat stands under that chip too but is left out here: it has been
+// launched, so no order moves it. A hold standing in the queue is one the owner did not set: his own stand in the
+// held list.
 function inQueueRest(code: ItemPlaceState): boolean {
   return code === "waiting" || code === "waiting-model" || code === "unread" || code === "held" || code === "awaiting-deploy";
 }
@@ -1251,8 +1252,8 @@ export function canDrag(item: TodoItem, view: TodoView = DEFAULT_VIEW, searching
 
 // Whether the handles are taken away. Dragging saves the whole queue in the order its rows stand
 // in, so it is offered only where every row an order could move is on the screen. The waiting tab
-// hides only rows no order moves — the ones a job goes on for, which the pin holds at the front,
-// and one that is only reporting — so it drags like the whole list; any other tab, a condition or
+// shows every row an order moves and hides only ones none does — those a job goes on for, which the pin holds at
+// the front, and one that is only reporting — so it drags like the whole list; any other tab, a condition or
 // a search hides waiting rows in between, and a saved order would move rows nobody could see.
 export function dragBlocked(view: TodoView, searching: boolean = false): boolean {
   return (view.filter !== "all" && view.filter !== "waiting") || conditionCount(view.conditions) > 0 || searching;
@@ -1529,11 +1530,12 @@ function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boo
 }
 
 // The section a row of the queue stands in: the deploying one for a row whose change is being deployed, the running one
-// for every other row a job goes on for, whatever word it wears, and the waiting one for the rest, which no job is working.
+// for every other row a job runs on now, whatever word it wears, and the waiting one for the rest, which no job is
+// working, a job waiting for its seat among them.
 function queueSectionOf(code: ItemPlaceState): "waiting" | "running" | "deploying" {
   if (code === "deploying") return "deploying";
 
-  return jobGoingOn(code) ? "running" : "waiting";
+  return jobRunsNow(code) ? "running" : "waiting";
 }
 
 // How far back the finished list currently reaches, and how far the next read should. The panel
