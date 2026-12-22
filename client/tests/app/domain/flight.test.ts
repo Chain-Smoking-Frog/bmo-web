@@ -92,7 +92,7 @@ describe("a rise whose bubble is taken over", () => {
   });
 });
 
-// The tail is drawn out of the body with the flight, as far as the landing bubble's own stands out.
+// The flight states one share for its tail on both layers, as far out as the landing bubble's own stands.
 describe("a rise's tail", () => {
   const frame = (): Promise<number> => new Promise((done) => requestAnimationFrame(done));
 
@@ -113,7 +113,7 @@ describe("a rise's tail", () => {
     return [...first, ...later];
   }
 
-  test("starts merged and comes out on the ground and the contents alike", async () => {
+  test("starts merged, the ground and the contents alike", async () => {
     const [ground, contents, laterGround, laterContents] = await shares(1);
 
     expect([ground, contents]).toEqual(["0", "0"]);

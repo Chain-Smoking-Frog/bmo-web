@@ -42,6 +42,8 @@ interface Flown {
   corner: { right: number; bottom: number };
   // Whether the copy stood exactly on the ground, frame by frame.
   together: boolean[];
+  // The flying tail's share, frame by frame.
+  tails: number[];
   // Whether any letter line box overlapped the meta line, frame by frame and on arrival.
   flyingClear: boolean[];
   landedOverlap: number;
@@ -123,7 +125,7 @@ async function fly(): Promise<Flown> {
 
       return count;
     };
-    const flown: Omit<Flown, "landed" | "corner" | "landedOverlap" | "reserved"> = { flying: [], together: [], flyingClear: [], host: false };
+    const flown: Omit<Flown, "landed" | "corner" | "landedOverlap" | "reserved"> = { flying: [], together: [], tails: [], flyingClear: [], host: false };
     let watching = true;
 
     const watch = (): void => {
@@ -134,6 +136,7 @@ async function fly(): Promise<Flown> {
         const one = contents.getBoundingClientRect();
         const other = ground.getBoundingClientRect();
 
+        flown.tails.push(Number((ground as HTMLElement).style.getPropertyValue("--chat-tail")));
         flown.flying.push(at(contents.querySelector("[data-meta]")!, contents));
         flown.together.push(one.left === other.left && one.top === other.top && one.width === other.width && one.height === other.height);
         flown.flyingClear.push(overlaps(contents) === 0);
@@ -181,6 +184,9 @@ describe.skipIf(!ready)("a sent message's flight in Chromium", () => {
     }
 
     expect(flown.together.every(Boolean)).toBe(true);
+    // The tail comes out with the flight, never drawing back.
+    expect(flown.tails).toEqual([...flown.tails].sort((a, b) => a - b));
+    expect(flown.tails.some((share) => share > 0 && share < 1)).toBe(true);
     expect(flown.reserved).toBe(true);
     expect(flown.flyingClear.every(Boolean)).toBe(true);
     expect(flown.landedOverlap).toBe(0);
