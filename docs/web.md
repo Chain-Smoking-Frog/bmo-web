@@ -4964,7 +4964,12 @@ Four bounds keep it from growing forever.
   call volume. On a device whose main input is touch, the live status offers a switch for it, kept with the audio
   choice in this browser. On, the microphone is asked without echo cancellation, so the phone stays out of call mode
   and the answer sounds from the speaker at media volume; the agent's own sound is then heard by the microphone, so
-  no voice may begin a turn while the answer sounds. Changing it while talking opens the talk again in the same press.
+  no voice may begin a turn while the answer sounds. Changing it while talking opens the talk again.
+- **A talk's device is opened one at a time** (`app/domain/live-microphone.ts`): the next waits until the one before
+  has stopped its tracks and closed its sound contexts, and a short pause after. A talk ends where its sound
+  contexts do not run, or the microphone stays muted, gives no frames, or has given nothing but zeros since it
+  opened. A talk that could not listen says why in a notice with a press to open it again, and turns speaker mode
+  off unless the microphone was refused.
 - **Speaking over the agent**, while it thinks or its answer sounds, breaks into nothing by itself: an answer that
   sounds, or starts to under the voice, is held where it stands, and a pending one is left to come. A voice under
   half a second that began while the answer sounded, words the receiver keeps as no turn and words the agent passes

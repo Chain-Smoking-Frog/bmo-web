@@ -517,6 +517,10 @@ room:
     invite_code: "正在生成邀请码"
   error:
     live_mic_failed: "无法打开麦克风。"
+    live_mic_absent: "找不到麦克风。请连接麦克风。"
+    live_mic_busy: "其他应用正在使用麦克风，无法打开。"
+    live_mic_silent: "麦克风没有传入声音。"
+    live_sound_shut: "无法播放声音，对话未能打开。"
     live_turn_failed: "无法发送所说内容。"
     live_answer_failed: "未收到回答。"
     live_voice_failed: "无法朗读回答。"
@@ -665,6 +669,7 @@ room:
     live_talk: "实时对话"
     live_stop: "关闭实时对话"
     live_speaker: "扬声器模式"
+    live_reopen: "重新打开"
     live_replay: "自动播放"
     live_replay_pause: "暂停"
     info: 房间信息

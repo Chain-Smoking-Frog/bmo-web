@@ -517,6 +517,10 @@ room:
     invite_code: "Creating an invite code"
   error:
     live_mic_failed: "Could not open the microphone."
+    live_mic_absent: "No microphone was found. Connect one."
+    live_mic_busy: "Another app is using the microphone."
+    live_mic_silent: "No sound is coming from the microphone."
+    live_sound_shut: "Could not open the sound, so the talk did not start."
     live_turn_failed: "Could not send what you said."
     live_answer_failed: "No answer arrived."
     live_voice_failed: "Could not read the answer aloud."
@@ -665,6 +669,7 @@ room:
     live_talk: "Live talk"
     live_stop: "Turn off live talk"
     live_speaker: "Speaker mode"
+    live_reopen: "Open again"
     live_replay: "Play all"
     live_replay_pause: "Pause"
     info: Room info

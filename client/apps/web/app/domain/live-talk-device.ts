@@ -1,6 +1,7 @@
 import { TAP_FFT } from "bmo-ui/app/domain/sound-tap";
 
 import { keptAudioChoice, playOn, thresholdsOf } from "./audio-devices";
+import { DeviceTurns, MicrophoneWatch, SilentMicrophone, SoundShut, SupersededOpen, WATCH_EVERY_MS } from "./live-microphone";
 import { LIVE_ASK_MS } from "./live-talk";
 import { TurnEnds } from "./live-turn-end";
 import { MICROPHONE_SETTINGS } from "#shared/live-talk";
@@ -16,6 +17,11 @@ import type { ExactMessageId } from "#shared/types";
 const SOUND_RATE = 24_000;
 // A device's name is cut here, so that a turn's microphone field stays within what the console's server reads.
 const LABEL_CHARS = 120;
+// A sound context not running this long after the microphone was granted is not going to.
+const RUNNING_MS = 2_000;
+
+// Shared by every room's screen, since leaving one for another hands the microphone over too.
+const turns = new DeviceTurns((ms) => new Promise((done) => setTimeout(done, ms)));
 
 /** What the microphone is asked for. */
 export function microphoneAsked(input: string | null, echo = true): MediaStreamConstraints {
@@ -52,26 +58,48 @@ function analyserOf(context: AudioContext): AnalyserNode {
 }
 
 export async function openTalkDevice(handlers: EarHandlers, assets: string, judge: TurnEndJudge): Promise<{ ears: TurnEars; player: TalkPlayer; taps: TalkTaps; microphone: string }> {
-  // All are asked for before anything is awaited: a phone allows sound and microphone from a press alone.
-  const chosen = keptAudioChoice();
-  const thresholds = thresholdsOf(chosen.sensitivity, chosen.speaker);
-  const context = new AudioContext();
-  // The answer sounds in a context of its own, so that holding it leaves the microphone's running.
-  const sounding = new AudioContext();
-  const asked = navigator.mediaDevices.getUserMedia(microphoneAsked(chosen.input, !chosen.speaker));
-  void context.resume();
-  void sounding.resume();
+  const turn = turns.take();
+  const contexts: AudioContext[] = [];
+  const watching = new AbortController();
   let stream: MediaStream | null = null;
+  let watched: ReturnType<typeof setInterval> | undefined;
   const release = (): void => {
+    watching.abort();
+    clearInterval(watched);
+
     for (const track of stream?.getTracks() ?? []) track.stop();
 
-    void context.close();
-    void sounding.close();
+    turn.free(contexts.length === 0 ? null : contexts.splice(0).map((one) => one.close()));
+  };
+  const contextOf = (): AudioContext => {
+    const made = new AudioContext();
+
+    contexts.push(made);
+
+    return made;
   };
 
   try {
+    // Only where a device is still being let go: one opened beside it keeps the phone's mode of the one before.
+    if (turn.ready !== null) await turn.ready;
+
+    const chosen = keptAudioChoice();
+    const thresholds = thresholdsOf(chosen.sensitivity, chosen.speaker);
+    // All are asked for before anything else is awaited: a phone allows sound and microphone from a press.
+    const context = contextOf();
+    // The answer sounds in a context of its own, so that holding it leaves the microphone's running.
+    const sounding = contextOf();
+    const asked = navigator.mediaDevices.getUserMedia(microphoneAsked(chosen.input, !chosen.speaker));
+    wake(context);
+    wake(sounding);
     stream = await asked;
+
+    if (turn.superseded()) throw new SupersededOpen("a newer talk is opening");
+
+    wake(context);
+    wake(sounding);
     await playOn(sounding, chosen.output);
+    await Promise.all([running(context, new SilentMicrophone("the microphone's context did not run")), running(sounding, new SoundShut("the sound's context did not run"))]);
 
     const { MicVAD, utils } = await import("@ricky0123/vad-web");
     const given = stream;
@@ -89,6 +117,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
     let threshold = thresholds.begin;
     let beganAt = performance.now();
     let spokeAt = beganAt;
+    const watch = new MicrophoneWatch(() => performance.now());
     const vad = await MicVAD.new({
       model: "v5",
       baseAssetPath: assets,
@@ -107,11 +136,14 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
       redemptionMs: LIVE_ASK_MS,
       preSpeechPadMs: 300,
       minSpeechMs: 250,
-      onFrameProcessed: (probabilities) => {
+      onFrameProcessed: (probabilities, frame) => {
+        watch.frame(probabilities.isSpeech, frame);
+
         if (probabilities.isSpeech >= thresholds.begin) spokeAt = performance.now();
       },
       onSpeechStart: () => {
         beganAt = performance.now();
+        watch.voice();
         ends.spoke();
       },
       onSpeechRealStart: () => handlers.started(),
@@ -126,7 +158,29 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
     context.createMediaStreamSource(given).connect(taps.mic);
     taps.heard.connect(sounding.destination);
 
-    for (const track of given.getAudioTracks()) track.addEventListener("ended", () => handlers.failed(new Error("the microphone ended")));
+    const { signal } = watching;
+
+    for (const track of given.getAudioTracks()) {
+      watch.muted = track.muted;
+      track.addEventListener("ended", () => handlers.failed(new Error("the microphone ended")), { signal });
+      track.addEventListener("mute", () => (watch.muted = true), { signal });
+      track.addEventListener("unmute", () => (watch.muted = false), { signal });
+    }
+
+    context.addEventListener("error", () => handlers.failed(new SilentMicrophone("the microphone's context broke")), { signal });
+    sounding.addEventListener("error", () => handlers.failed(new SoundShut("the sound's context broke")), { signal });
+    watch.start();
+    watched = setInterval(() => {
+      // The sound's context is left as it is: a held answer suspends it on purpose.
+      if (context.state !== "running") wake(context);
+
+      const silence = watch.silence();
+
+      if (silence === null) return;
+
+      clearInterval(watched);
+      handlers.failed(new SilentMicrophone(silence));
+    }, WATCH_EVERY_MS);
 
     return {
       ears: {
@@ -136,7 +190,9 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
         },
         close: () => {
           ends.close();
-          void vad.destroy().finally(release);
+          // Let go at once, so that the next open finds the microphone free; the detector is taken down after.
+          release();
+          void vad.destroy().catch(() => {});
         }
       },
       player: talkPlayer(soundOutput(sounding, taps.heard)),
@@ -147,6 +203,28 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, judg
     release();
 
     throw error;
+  }
+}
+
+// A closed context refuses both, which is nothing to tell.
+const wake = (context: AudioContext): void => void context.resume().catch(() => {});
+
+async function running(context: AudioContext, shut: Error): Promise<void> {
+  if (context.state === "running") return;
+
+  const ran = Promise.withResolvers<void>();
+  const look = (): void => {
+    if (context.state === "running") ran.resolve();
+  };
+  const timer = setTimeout(() => ran.reject(shut), RUNNING_MS);
+
+  context.addEventListener("statechange", look);
+
+  try {
+    await ran.promise;
+  } finally {
+    clearTimeout(timer);
+    context.removeEventListener("statechange", look);
   }
 }
 
@@ -171,8 +249,8 @@ export function soundOutput(context: AudioContext, into: AudioNode = context.des
   return {
     now: () => context.currentTime,
     latency: () => context.outputLatency ?? 0,
-    suspend: () => void context.suspend(),
-    resume: () => void context.resume(),
+    suspend: () => void context.suspend().catch(() => {}),
+    resume: () => wake(context),
     piece(samples) {
       const buffer = context.createBuffer(1, samples.length, SOUND_RATE);
       const source = context.createBufferSource();

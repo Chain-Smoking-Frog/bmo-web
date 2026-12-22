@@ -524,6 +524,10 @@ room:
     invite_code: "초대 코드 만드는 중"
   error:
     live_mic_failed: "마이크를 열지 못했습니다."
+    live_mic_absent: "마이크를 찾지 못했습니다. 마이크를 연결해 주세요."
+    live_mic_busy: "다른 앱이 마이크를 쓰고 있어 열지 못했습니다."
+    live_mic_silent: "마이크에서 소리가 들어오지 않습니다."
+    live_sound_shut: "소리를 낼 수 없어 대화를 열지 못했습니다."
     live_turn_failed: "말을 보내지 못했습니다."
     live_answer_failed: "답을 받지 못했습니다."
     live_voice_failed: "답을 소리로 읽지 못했습니다."
@@ -672,6 +676,7 @@ room:
     live_talk: "실시간 대화"
     live_stop: "실시간 대화 끄기"
     live_speaker: "스피커 모드"
+    live_reopen: "다시 열기"
     live_replay: "자동 재생"
     live_replay_pause: "일시정지"
     info: 방 정보
