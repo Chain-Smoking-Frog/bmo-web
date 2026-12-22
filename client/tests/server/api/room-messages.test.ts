@@ -123,8 +123,8 @@ describe("a room's messages read by their numbers", () => {
   const ids = async (at: string) => (await read(at)).answer?.messages.map((message) => message.messageId);
 
   test("answers each in the order asked, leaving out one the room does not hold", async () => {
-    expect(await ids(`${HIGH[1]},${HIGH[0]}`)).toEqual([HIGH[1], HIGH[0]]);
-    expect(await ids(`${HIGH[1]},5,${HIGH[0]}`)).toEqual([HIGH[1], HIGH[0]]);
+    expect(await ids(`${HIGH[1]},${HIGH[0]}`)).toEqual([HIGH[1]!, HIGH[0]!]);
+    expect(await ids(`${HIGH[1]},5,${HIGH[0]}`)).toEqual([HIGH[1]!, HIGH[0]!]);
   });
 
   test("refuses more than one read may name, and never reaches the receiver", async () => {
