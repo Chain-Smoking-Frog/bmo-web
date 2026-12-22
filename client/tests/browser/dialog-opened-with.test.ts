@@ -840,12 +840,12 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await open();
         await dialog.getByRole("tab", { name: wording("common.label.tab_nodes"), exact: true }).click();
         await choose(page, node, /^Node B/);
-        await asksThenDiscards(page, dialog);
+        await asksThenDiscards(page, dialog.first());
 
         await open();
         await preamble.click();
         await page.keyboard.type("abc");
-        await asksThenDiscards(page, dialog);
+        await asksThenDiscards(page, dialog.first());
       } finally {
         await context.close();
       }

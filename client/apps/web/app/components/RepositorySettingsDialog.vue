@@ -491,6 +491,7 @@ watch(open, async (now) => {
   if (!now) return;
 
   load();
+  tab.value = "basic";
   failed.value = false;
   await refresh();
   // A read that lands once the dialog has closed, or has opened again, belongs to no form standing now (docs/web.md,
