@@ -187,12 +187,13 @@ function heldAnswer(change: (body: unknown) => unknown): { armed: { on: boolean 
 // A new record's form opened from a settings tab and closed untouched while the list it read as it opened is held,
 // that read let land only once the form has closed, and what landed drawn in the tab, where the record the change
 // names shows the text `landed`.
-async function addClosedBeforeItsReadLands(page: Page, add: string, list: RegExp, change: (body: unknown) => unknown, field: Locator, landed: string): Promise<void> {
+async function addClosedBeforeItsReadLands(page: Page, add: string, list: RegExp, change: (body: unknown) => unknown, field: Locator, landed: string, tab?: Locator): Promise<void> {
   const held = heldAnswer(change);
 
   await page.context().route(list, held.handle);
   held.armed.on = true;
   await page.locator(add).click({ timeout: 30_000 });
+  await tab?.click({ timeout: 10_000 });
   await field.waitFor({ timeout: 10_000 });
   await closesAtOnce(page, field);
   held.armed.on = false;
@@ -789,12 +790,12 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await page.locator("[data-tab-add]").click({ timeout: 30_000 });
         await documents.click({ timeout: 10_000 });
         await preamble.waitFor({ timeout: 10_000 });
-        await closesAtOnce(page, preamble);
+        await closesAtOnce(page, dialog);
 
         await open();
-        await closesAtOnce(page, preamble);
+        await closesAtOnce(page, dialog);
         await open();
-        await closesAtOnce(page, preamble, "back");
+        await closesAtOnce(page, dialog, "back");
 
         // Typed and taken back, or nothing but spaces: no change.
         await open();
@@ -804,13 +805,13 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await saveIs(page, "enabled");
         for (let at = 0; at < 3; at += 1) await page.keyboard.press("Backspace");
         await saveIs(page, "disabled");
-        await closesAtOnce(page, preamble);
+        await closesAtOnce(page, dialog);
 
         await open();
         await preamble.click();
         await page.keyboard.type("   ");
         await saveIs(page, "disabled");
-        await closesAtOnce(page, preamble);
+        await closesAtOnce(page, dialog);
 
         // The node it runs on, at the machine the repository stands on: a node chosen and the machine chosen back is no
         // change. The select stands inside the screen, and its list is placed on the screen once it has measured its
@@ -834,17 +835,17 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await saveIs(page, "enabled");
         await choose(page, node, here);
         await saveIs(page, "disabled");
-        await closesAtOnce(page, preamble);
+        await closesAtOnce(page, dialog);
 
         await open();
         await dialog.getByRole("tab", { name: wording("common.label.tab_nodes"), exact: true }).click();
         await choose(page, node, /^Node B/);
-        await asksThenDiscards(page, preamble);
+        await asksThenDiscards(page, dialog);
 
         await open();
         await preamble.click();
         await page.keyboard.type("abc");
-        await asksThenDiscards(page, preamble);
+        await asksThenDiscards(page, dialog);
       } finally {
         await context.close();
       }
@@ -854,14 +855,16 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       const context = await contextAt(width, height);
       const page = await context.newPage();
       const preamble = page.getByRole("dialog").getByRole("textbox", { name: wording("agents.label.preamble"), exact: true });
+      const documents = page.getByRole("tab", { name: wording("common.label.tab_documents"), exact: true });
       const changed = (body: unknown): unknown => (body as { name: string }[]).map((one) => (one.name === "repo-a" ? { ...one, label: LANDED } : one));
 
       try {
         await visit(page, `/organization?company=platform&tab=repositories`);
         await page.locator("#setting-repository-repo-a").waitFor({ timeout: 20_000 });
-        await addClosedBeforeItsReadLands(page, "[data-tab-add]", /\/api\/repositories$/, changed, preamble, LANDED);
+        await addClosedBeforeItsReadLands(page, "[data-tab-add]", /\/api\/repositories$/, changed, preamble, LANDED, documents);
 
         await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click({ timeout: 30_000 });
+        await documents.click({ timeout: 10_000 });
         await preamble.waitFor({ timeout: 10_000 });
         await saveIs(page, "disabled");
         await closesAtOnce(page, preamble);
@@ -874,9 +877,11 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       const context = await contextAt(width, height);
       const page = await context.newPage();
       const preamble = page.getByRole("dialog").getByRole("textbox", { name: wording("agents.label.preamble"), exact: true });
+      const documents = page.getByRole("tab", { name: wording("common.label.tab_documents"), exact: true });
       const late = (held: ReturnType<typeof heldAnswer>) => async (): Promise<void> => {
         held.armed.on = true;
         await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click({ timeout: 30_000 });
+        await documents.click({ timeout: 10_000 });
         await preamble.waitFor({ timeout: 10_000 });
       };
       const changed = (body: unknown): unknown => (body as { name: string }[]).map((one) => (one.name === "repo-a" ? { ...one, preamble: LANDED } : one));

@@ -681,7 +681,7 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         const umbrella = dialog.locator("[data-repository-umbrella]");
         const nodes = dialog.locator("[data-repository-node-checkouts]");
         const addNode = nodes.getByRole("button", { name: wording("agents.action.node_checkout_add"), exact: true });
-        const tab = async (name: "tab_basic" | "tab_nodes"): Promise<void> => dialog.getByRole("tab", { name: wording(`common.label.${name}`), exact: true }).click();
+        const tab = async (name: "tab_basic" | "tab_nodes"): Promise<void> => dialog.getByRole("tab", { name: wording(`common.label.${name}`) }).click();
 
         await tab("tab_nodes");
 
