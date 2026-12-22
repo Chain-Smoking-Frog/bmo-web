@@ -265,7 +265,7 @@ describe.skipIf(!origin || !touchReady())("a person's page", () => {
 
       await context.route(/\/api\/rooms\/direct$/, async (route) => {
         bodies.push(route.request().postDataJSON());
-        await route.fulfill(refused ? { status: 403, json: { statusCode: 403, message: "tester-refusal", statusMessage: "tester-refusal" } } : { json: { chatId: READ_CHAT, title: "tester-room" } });
+        await route.fulfill(refused ? { status: 403, json: { statusCode: 403, message: "tester-refusal", statusMessage: "tester-refusal" } } : { json: { chatId: READ_CHAT, title: "tester-room", missed: [{ name: "tester-missed", reason: "tester-reason" }] } });
       });
 
       try {
@@ -276,6 +276,8 @@ describe.skipIf(!origin || !touchReady())("a person's page", () => {
         await page.locator("[data-person-talk]").click();
         await page.waitForURL((url) => url.pathname.endsWith(`/rooms/${READ_CHAT}`), { timeout: 30_000 });
         expect(bodies).toEqual([{ user: OTHER.user }, { user: OTHER.user }]);
+        await page.getByText(wording("room.message.room_open_missed", { count: 1 })).waitFor();
+        await page.getByText(wording("room.message.room_open_missed_one", { names: "tester-missed", reason: "tester-reason" })).waitFor();
       } finally {
         await context.close();
       }

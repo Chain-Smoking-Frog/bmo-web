@@ -282,6 +282,7 @@ function messageSaved(message: string): void {
 watch(
   () => route.params.user,
   () => {
+    failure.value = "";
     talking.value = false;
     actionFailure.value = "";
     picturing.value = false;
