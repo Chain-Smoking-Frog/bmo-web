@@ -202,7 +202,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           // A head of a company edits the units under it, writes the org memory of the units they head, sets the policies
           // of their people's agents and manages that company's supply, so the chart, policies, org memory and supply
           // pages stand for them too (docs/web.md, 「System and organisation」).
-          expect({ pass, tabs: await tabNames(page) }).toEqual({ pass, tabs: ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies"].map((key) => wording(key)) });
+          expect({ pass, tabs: await tabNames(page) }).toEqual({ pass, tabs: ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_agent_policies", "organization.label.page_use_policies"].map((key) => wording(key)) });
           expect(await pageOpen(page)).toBe(wording("catalogue.label.tab"));
           expect({ pass, invites: await column(page).getByText(wording("invites.label.open"), { exact: true }).count() }).toEqual({ pass, invites: 0 });
         }
@@ -264,7 +264,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           const deadline = Date.now() + 20_000;
 
           while (!(await tabNames(page)).includes(wording("organization.label.page_supply")) && Date.now() < deadline) await page.waitForTimeout(500);
-          expect(await tabNames(page)).toEqual([wording("organization.label.chart"), wording("roster.label.tab"), wording("settings.label.invites"), wording("agents.label.tab_repositories"), wording("org_memory.label.tab"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("org_storage.label.tab"), wording("organization.label.page_mail"), wording("security.label.security_tab"), wording("organization.label.page_credentials"), wording("organization.label.page_policies")]);
+          expect(await tabNames(page)).toEqual([wording("organization.label.chart"), wording("roster.label.tab"), wording("settings.label.invites"), wording("agents.label.tab_repositories"), wording("org_memory.label.tab"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("org_storage.label.tab"), wording("organization.label.page_mail"), wording("security.label.security_tab"), wording("organization.label.page_credentials"), wording("organization.label.page_agent_policies"), wording("organization.label.page_use_policies")]);
 
           // A head asks for a link into their unit from the invitations page's add and its dialog, and the service
           // takes the ask as theirs: a link stands among the open ones, or, where the deployment names no machine hub

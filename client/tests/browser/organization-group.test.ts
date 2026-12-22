@@ -188,13 +188,13 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         // The screen keeps its settings tree, every page of it the administrator's, and the entry is lit on any of them.
         // The tree holds the people page under the organisation's branch, and the policies page under the agents' branch,
         // where what a company sets for its people's agents stands.
-        expect(await platformTabs(page)).toEqual(expect.arrayContaining([wording("roster.label.tab"), wording("organization.label.page_policies")]));
+        expect(await platformTabs(page)).toEqual(expect.arrayContaining([wording("roster.label.tab"), wording("organization.label.page_agent_policies")]));
 
         const lit = await organizationSection(page, width);
 
         expect(await lit.locator('a[aria-current="page"]').allInnerTexts()).toEqual([name]);
         if (width < 1024) await page.keyboard.press("Escape");
-        await choosePage(page, wording("organization.label.page_policies"));
+        await choosePage(page, wording("organization.label.page_agent_policies"));
         await page.waitForURL((url) => url.searchParams.get("tab") === "agent-policies", { timeout: 15_000 });
         await page.locator("[data-org-agents]").waitFor({ timeout: 20_000 });
 
