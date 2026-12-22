@@ -4961,7 +4961,7 @@ Four bounds keep it from growing forever.
   microphone and the device's name, which the console's server writes to its log. The microphone is asked without
   the browser's noise suppression and gain control, which can wipe a word's quiet first sound.
 - **Speaker mode** is off by default, the browser's own echo cancellation and so the phone's call mode with its
-  call volume. On a device whose main input is touch, the live status offers a switch for it, kept with the audio
+  call volume. On a device whose main input is touch, the full live talk view offers a switch for it, kept with the audio
   choice in this browser. On, the microphone is asked without echo cancellation, so the phone stays out of call mode
   and the answer sounds from the speaker at media volume; the agent's own sound is then heard by the microphone, so
   no voice may begin a turn while the answer sounds. Changing it while talking opens the talk again.
