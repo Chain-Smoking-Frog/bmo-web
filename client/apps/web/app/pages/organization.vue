@@ -584,6 +584,8 @@ watch(
   { flush: "post" }
 );
 
+// The open tab's component, which names its own create and its tabs' counts.
+const section = useTemplateRef<TabCreate>("section");
 const tabbed = computed(() => (open.value?.sections.length ?? 0) > 1);
 const tabItems = computed(() => (open.value?.sections ?? []).map((one) => ({ value: one.value, label: t(one.label), badge: section.value?.tabCounts?.[one.value] || undefined })));
 const tabRow = useTemplateRef<HTMLElement>("tabRow");
@@ -595,7 +597,6 @@ watch(
 );
 
 // The open tab's own create, which its component names and opens itself; a component with none stands no add.
-const section = useTemplateRef<TabCreate>("section");
 const tabAdd = computed(() => sectionAdd(section.value ?? undefined));
 
 // On a phone the tree's button shares the tab row with the tabs, the agent tabs' search and the open tab's add, and
