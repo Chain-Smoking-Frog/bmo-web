@@ -31,7 +31,7 @@ import type { Page } from "playwright-core";
 // instead (the agency's docs/worker-bench.md).
 
 /** How wide a shot may be, in pixels. The same ceiling the browse agent's own browser carries. */
-export const shotWidth = 1280;
+const shotWidth = 1280;
 
 /** How hard the JPEG is squeezed. Enough that text stays legible and a gradient does not band. */
 export const shotQuality = 72;
@@ -59,7 +59,7 @@ const captureTries = 4;
 const captureWaitMs = 100;
 
 /** The name a shot is written under, which says which of the two encodings it holds. */
-export function shotPath(path: string, format: ShotFormat): string {
+function shotPath(path: string, format: ShotFormat): string {
   return `${path.replace(/\.(png|jpe?g|webp)$/i, "")}${format === "jpeg" ? ".jpg" : ".png"}`;
 }
 
@@ -118,9 +118,4 @@ export async function shot(
     format,
     considered,
   };
-}
-
-/** What a shot cost a session that reads it back: the file as base64, which is what a Read is. */
-export function readCost(bytes: number): number {
-  return Math.ceil(bytes / 3) * 4;
 }

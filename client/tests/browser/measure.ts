@@ -64,7 +64,7 @@ export interface Middles {
   centred: boolean;
 }
 
-export interface Centre {
+interface Centre {
   at: number;
   text: string;
   /** Where the words stand across the screen. */

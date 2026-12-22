@@ -10,16 +10,16 @@ import marks from "../../apps/web/i18n/data/ko.yaml";
 export const SYSTEM_ROOM = -9_002_000_000_004;
 
 /** The supervisor the handover line names by its key, and the label the harness's agency gives it. */
-export const HANDED_AGENT = { key: "agent-c", label: "Agent C" };
+const HANDED_AGENT = { key: "agent-c", label: "Agent C" };
 
 /** The words the marked row says after its mark. */
-export const MARKED_WORDS = "restarting briefly";
+const MARKED_WORDS = "restarting briefly";
 
 /** The marks the service's own lines opened with in rows kept before they were fixed lines. */
-export const NOTICE_MARKS = (marks as { marks: { notice: string[] } }).marks.notice;
+const NOTICE_MARKS = (marks as { marks: { notice: string[] } }).marks.notice;
 
 /** The room's messages, oldest first, by id: the person's words, the marked row, the stop and the handover. */
-export const SYSTEM_IDS = { words: "1", marked: "2", stop: "3", handover: "4" } as const;
+const SYSTEM_IDS = { words: "1", marked: "2", stop: "3", handover: "4" } as const;
 
 function message(id: string, at: number, over: Record<string, unknown>): Record<string, unknown> {
   return {

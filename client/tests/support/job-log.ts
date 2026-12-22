@@ -6,7 +6,7 @@
 // send that has published no row leaves the job with no run name at all; the job's lines answer to the job alone,
 // which is what every screen opens them by (docs/web.md, 「Where the log comes from」).
 
-export const JOB_LOG = {
+const JOB_LOG = {
   seat: "seat-a",
   worker: "worker-slot-a",
   item: 77,
