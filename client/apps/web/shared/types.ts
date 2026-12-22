@@ -2974,6 +2974,8 @@ export interface RoomSessionActs {
   ownRoom: boolean;
   agents: string[];
   live: boolean;
+  // The waits after which a live talk takes the speaker to be done, where the supervisor holds them.
+  liveWaits?: { silenceMs: number; patienceMs: number };
 }
 
 // What clearing a room's record took: how many messages and files went (docs/web.md, 「Clearing a room's record」).

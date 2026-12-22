@@ -4935,8 +4935,18 @@ Four bounds keep it from growing forever.
   `speaker` and `unknown` of the `heard` line. The name above stays the sender's, and a recognised voice grants nothing.
 - **A live talk is held with the reader's own supervisor** in its own room, or with the agent that speaks in the
   reader's private room or in a shared room of the reader and one supervisor alone (`personAndSupervisor`, the reader
-  its one member), and only where that supervisor has the talk on (`liveOn`) and a voice. The room's
-  `session-agents` answer says whether it is (`live`).
+  its one member), and only where that supervisor has the talk on (`liveOn`) and a voice or a chosen speech service
+  (`liveVoice`). The room's `session-agents` answer says whether it is (`live`), with the supervisor's waits
+  (`liveWaits`).
+- **A supervisor's chosen speech services** hear the talk (`liveHearing`, sent as the live turn's `hearing`) and say
+  it (`liveVoice`, sent as the speech stream's `service` with the reader as `Owner-Key`). With none chosen the voice
+  engine's own hearing and the supervisor's voice do. A `failed` line carries `reason`, the voice engine's code,
+  where a chosen service did not hear or say the turn. A chosen number is saved only where the supervisor's owner may
+  use that registration.
+- **`/api/speech-services`** lists, adds (`POST`), changes (`PATCH /{id}`), deletes (`DELETE /{id}`) and tries
+  (`POST /tests`) the voice engine's registrations, and `GET /providers` its forms. `scope=me` is the reader's own;
+  `scope=platform` names no person and is the administrator's. A typed `key` goes to the secret store alone, under the
+  name the engine gives: the reader's own folder for theirs, the platform's space for the platform's.
 - **What answers a turn first** is the supervisor's `liveModel`, a model of its provider or a registered one. With
   none the supervisor answers alone: every turn is handed on, and no sentence is said before its answer.
 - **`POST /api/live-turn-ends`** takes a form of `file`, the recording so far, and answers `{ended, ms}`: whether

@@ -1,12 +1,14 @@
 import { wording } from "#shared/wording";
 
+import { supervisorOwner } from "../../../utils/agent-ownership";
 import { requireOwnSupervisor } from "../../../utils/agent-reach";
+import { requireUsableService } from "../../../utils/speech-services";
 
 import type { SupervisorSettingsView } from "#shared/axes";
 
-// One save of a supervisor's own settings — its reference switch, its persona and its generation settings — carried to
-// the agency under the signed-in user, who the change is kept as made by (the agency's `docs/api.md`, 「supervisors」,
-// a supervisor's settings). A field the save leaves out is left as it stands.
+// One save of a supervisor's own settings — its reference switch, its persona, its live talk and its generation
+// settings — carried to the agency under the signed-in user, who the change is kept as made by (the agency's
+// `docs/api.md`, 「supervisors」, a supervisor's settings). A field the save leaves out is left as it stands.
 export default defineEventHandler(async (event): Promise<SupervisorSettingsView> => {
   const session = await signedInUser(event);
   const name = axisName(getRouterParam(event, "name"));
@@ -16,6 +18,19 @@ export default defineEventHandler(async (event): Promise<SupervisorSettingsView>
   const body = await readBody<Record<string, unknown>>(event);
 
   if (typeof body !== "object" || body === null) throw fail(400, wording("common.error.bad_action"));
+
+  const chosen = (["liveHearing", "liveVoice"] as const).filter((field) => typeof body[field] === "number");
+
+  if (chosen.length > 0) {
+    const rows = (await agencyCall(agency(event).GET("/supervisors"))).items;
+    const row = rows.find((one) => one.name === name);
+    const owner = row === undefined ? null : supervisorOwner(row);
+
+    if (owner === null) throw fail(404, wording("common.error.bad_action"));
+
+    // Judged for the supervisor's owner, who the talk calls the service for, whoever saves it.
+    for (const field of chosen) await requireUsableService(field, body[field] as number, field === "liveHearing" ? "hearing" : "speech", owner.id);
+  }
 
   // Asked by its path: the published client names no live talk field (docs/boundary.md, 「Gaps the console meets」).
   const saved = await agencyRoute(
@@ -28,7 +43,10 @@ export default defineEventHandler(async (event): Promise<SupervisorSettingsView>
       ...(typeof body.generation === "object" && body.generation !== null ? { generation: body.generation } : {}),
       ...(typeof body.liveOn === "boolean" ? { liveOn: body.liveOn } : {}),
       ...(typeof body.liveModel === "string" || body.liveModel === null ? { liveModel: body.liveModel } : {}),
-      ...(typeof body.liveRecentOn === "boolean" ? { liveRecentOn: body.liveRecentOn } : {})
+      ...(typeof body.liveRecentOn === "boolean" ? { liveRecentOn: body.liveRecentOn } : {}),
+      ...Object.fromEntries(
+        (["liveHearing", "liveVoice", "liveSilenceMs", "livePatienceMs"] as const).flatMap((field) => (typeof body[field] === "number" || body[field] === null ? [[field, body[field]]] : []))
+      )
     },
     {},
     event

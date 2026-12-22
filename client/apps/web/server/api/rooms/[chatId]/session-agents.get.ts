@@ -19,9 +19,10 @@ export default defineEventHandler(async (event): Promise<RoomSessionActs> => {
 
   if (own === null) return { ownRoom: false, agents: [], live: false };
 
-  const live = await liveAgent(chatId, signed, own.supervisor).then((agent) => agent !== null).catch(() => false);
+  const talk = await liveAgent(chatId, signed, own.supervisor).catch(() => null);
+  const live = { live: talk !== null, ...(talk?.waits ? { liveWaits: talk.waits } : {}) };
 
-  if (own.supervisor === null) return { ownRoom: false, agents: [], live };
+  if (own.supervisor === null) return { ownRoom: false, agents: [], ...live };
 
   const [answerers, supervisors] = await Promise.all([
     receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId: chatId } } })),
@@ -37,5 +38,5 @@ export default defineEventHandler(async (event): Promise<RoomSessionActs> => {
     })
   );
 
-  return { ownRoom: true, agents: allowed.filter((name): name is string => name !== null), live };
+  return { ownRoom: true, agents: allowed.filter((name): name is string => name !== null), ...live };
 });

@@ -406,7 +406,7 @@ export interface WorkNodeView {
 // bounds and the values it holds, its reference switch, its persona — null where it keeps none and its file's text
 // stands — the system prompt its next send carries, and how many room sessions a change of its generation starts afresh;
 // and its live talk: whether it is on, the model that answers first, null where the supervisor answers alone, whether the
-// room's recent messages go with a turn, and the models offered: its provider's members and the registrations.
+// room's recent messages go with a turn, its speech services and waits with their bounds, and the models offered: its provider's members and the registrations.
 export interface SupervisorSettingsView {
   name: string;
   sessions: number;
@@ -419,6 +419,12 @@ export interface SupervisorSettingsView {
   liveOn: boolean;
   liveModel: string | null;
   liveRecentOn: boolean;
+  // The registered speech services chosen and the waits set, each null for the default.
+  liveHearing: number | null;
+  liveVoice: number | null;
+  liveSilenceMs: number | null;
+  livePatienceMs: number | null;
+  liveWaits: Record<"liveSilenceMs" | "livePatienceMs", { min: number; max: number; default: number }> | null;
   members: { name: string; label: string }[];
   registrations: { name: string; label: string }[];
 }

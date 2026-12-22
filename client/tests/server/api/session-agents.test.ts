@@ -18,7 +18,7 @@ const ADMINISTRATOR = 1;
 let own: { supervisor: string | null } = { supervisor: null };
 let ownStatus = 200;
 // What the supervisor's row names of its live talk.
-let talk: Record<string, string | boolean> = {};
+let talk: Record<string, string | boolean | number> = {};
 // What the receiver says of the room, and the rooms the reader is a member of.
 let view: Record<string, unknown> = {};
 let joined: number[] = [];
@@ -68,6 +68,10 @@ describe("a room's session acts", () => {
     talk = { liveOn: true, voice: "voice-a" };
 
     expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: true, agents: ["agent-a"], live: true });
+
+    talk = { liveOn: true, liveVoice: 4, liveSilenceMs: 500, livePatienceMs: 3000 };
+
+    expect((await asked(route, roomOnly)).answer).toEqual({ ownRoom: true, agents: ["agent-a"], live: true, liveWaits: { silenceMs: 500, patienceMs: 3000 } });
     talk = {};
   });
 

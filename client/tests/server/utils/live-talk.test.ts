@@ -15,7 +15,9 @@ import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
 const ROOM = -32;
 const OWNER = 7;
 
-let supervisor = { name: "agent-a", ownerAccount: OWNER, voice: "voice-a", liveOn: true, liveModel: "model-a" as string | null };
+let supervisor: Record<string, unknown> = { name: "agent-a", ownerAccount: OWNER, voice: "voice-a", liveOn: true, liveModel: "model-a" };
+// Set, a speech stream is refused with this code.
+let unsaid: string | null = null;
 let events: [string, unknown][] = [];
 // A turn's answer the test writes itself and holds open, in place of `events`.
 let held: ReadableStream<Uint8Array> | null = null;
@@ -80,13 +82,14 @@ let judged: [unknown, number] = [{}, 200];
 
 const voice = standIn("VOICE", (one) => {
   if (one.path === "/turn-ends") return answer(...judged);
+  if (unsaid !== null) return answer({ code: unsaid, error: "No." }, 502);
 
   const sound = sounds[String(one.body?.text)];
 
   if (sound === undefined) return answer({ code: "bad-request", error: "Nothing to say." }, 400);
 
   return new Response(new Uint8Array(sound), { headers: { "content-type": "audio/pcm", "speech-timing": '{"device":"card"}' } });
-});
+}, { headers: true });
 
 const globals: Record<string, unknown> = globalThis;
 
@@ -313,6 +316,51 @@ describe("a talk's word on its microphone", () => {
 
     expect(found.status).toBe(404);
     expect(found.logged).toEqual([]);
+  });
+});
+
+describe("a talk with speech services chosen", () => {
+  const chosen = async (with_: Record<string, unknown>, run: () => Promise<void>) => {
+    const held = supervisor;
+
+    supervisor = { ...supervisor, ...with_ };
+    voice.asked.length = 0;
+    receiver.asked.length = 0;
+
+    try {
+      await run();
+    } finally {
+      supervisor = held;
+      unsaid = null;
+    }
+  };
+
+  test("is heard and said by them for the speaker, with no voice of the agent's own", async () => {
+    sounds["The first one."] = [1, 0];
+    events = [["heard", { messageId: 41, text: "test question", hearMs: 1 }], ["words", { text: "The first one." }], ["ended", { answerId: 42 }]];
+
+    await chosen({ voice: "", liveHearing: 3, liveVoice: 4 }, async () => {
+      const found = await lines((await asked(turnRoute, recording())).answer);
+
+      expect(receiver.asked.find((one) => one.path === `/rooms/${ROOM}/live-turns`)!.raw!).toContain('name="hearing"\r\n\r\n3');
+      expect(voice.asked.map((one) => [one.body, one.headers?.["owner-key"]])).toEqual([[{ text: "The first one.", service: 4 }, String(OWNER)]]);
+      expect(found.at(-1)).toEqual({ type: "ended", answerId: "42", handed: false });
+    });
+  });
+
+  test("says why one did not hear or say it", async () => {
+    await chosen({ liveHearing: 3 }, async () => {
+      events = [["failed", { code: "unheard", reason: "service-slow" }]];
+
+      expect((await lines((await asked(turnRoute, recording())).answer)).at(-1)).toEqual({ type: "failed", code: "unheard", handed: false, answerId: null, reason: "service-slow" });
+    });
+
+    await chosen({ liveVoice: 4 }, async () => {
+      unsaid = "service-key-refused";
+
+      expect((await lines((await asked(speechRoute, { ...room, body: { messageId: "51" } })).answer)).at(-1)).toEqual({ type: "failed", code: "voice", handed: false, answerId: null, reason: "service-key-refused" });
+      expect(voice.asked[0]!.body).toMatchObject({ voiceName: "voice-a", service: 4 });
+    });
   });
 });
 

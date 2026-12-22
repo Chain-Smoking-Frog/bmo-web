@@ -2,6 +2,7 @@ import type { SupervisorSettingsView } from "#shared/axes";
 import type { H3Event } from "h3";
 
 const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
+const whole = (value: unknown): number | null => (typeof value === "number" ? value : null);
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 const record = (value: unknown): Record<string, unknown> => (typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {});
 const models = (value: unknown): { name: string; label: string }[] =>
@@ -33,6 +34,11 @@ export function supervisorSettingsOf(answer: unknown): SupervisorSettingsView {
     liveOn: settings.liveOn === true,
     liveModel: text(settings.liveModel),
     liveRecentOn: settings.liveRecentOn === true,
+    liveHearing: whole(settings.liveHearing),
+    liveVoice: whole(settings.liveVoice),
+    liveSilenceMs: whole(settings.liveSilenceMs),
+    livePatienceMs: whole(settings.livePatienceMs),
+    liveWaits: (item.liveWaits ?? null) as SupervisorSettingsView["liveWaits"],
     members: models(item.members),
     registrations: models(item.registrations)
   };

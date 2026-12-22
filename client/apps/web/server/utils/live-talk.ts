@@ -24,10 +24,25 @@ import type { SpooledFile } from "./streamed-forms";
 
 const ANSWER_IDS: ReadonlySet<string> = new Set(["messageId", "answerId"]);
 
-/** The agent a live talk in a room is held with, and the voice it speaks in. */
-export interface LiveAgent {
-  name: string;
+/** What an answer is said in: the agent's voice, or the registered service chosen over it, called for the account. */
+export interface AnswerVoice {
   voice: string;
+  speech: number | null;
+  account: number;
+}
+
+/** The waits after which a talk takes the speaker to be done, in milliseconds. */
+export interface LiveWaits {
+  silenceMs: number;
+  patienceMs: number;
+}
+
+/** The agent a live talk in a room is held with, what it speaks in and what hears it. */
+export interface LiveAgent extends AnswerVoice {
+  name: string;
+  // The registered service that hears the talk; null for the voice engine's own.
+  hearing: number | null;
+  waits: LiveWaits | null;
   // Whether it answers alone, with no model answering first.
   alone: boolean;
 }
@@ -38,14 +53,19 @@ interface LiveRow {
   voice?: unknown;
   liveOn?: unknown;
   liveModel?: unknown;
+  liveHearing?: unknown;
+  liveVoice?: unknown;
+  liveSilenceMs?: unknown;
+  livePatienceMs?: unknown;
 }
 
 const named = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
+const numbered = (value: unknown): number | null => (typeof value === "number" ? value : null);
 
 /**
  * Who the signed-in person talks with live in a room, by the receiver's own rule: the supervisor whose own room it
  * is, `ownSupervisor`, else, in the person's private room or their one-to-one, the agent that speaks there. None unless
- * that agent is the person's, has the live talk on and a voice to speak it in.
+ * that agent is the person's, has the live talk on and a voice or a speech service to speak it in.
  */
 export async function liveAgent(chatId: number, signed: SignedIn, ownSupervisor: string | null): Promise<LiveAgent | null> {
   if (signed.id === null) return null;
@@ -63,9 +83,25 @@ export async function liveAgent(chatId: number, signed: SignedIn, ownSupervisor:
   const page = await agencyRoute<{ items: LiveRow[] }>("GET", "/supervisors");
   const row = page.items.find((one) => one.name === name);
 
-  if (row === undefined || supervisorOwner(row)?.id !== signed.id || row.liveOn !== true || named(row.voice) === "") return null;
+  if (row === undefined || supervisorOwner(row)?.id !== signed.id || row.liveOn !== true) return null;
 
-  return { name, voice: named(row.voice), alone: named(row.liveModel) === "" };
+  const voice = named(row.voice);
+  const speech = numbered(row.liveVoice);
+
+  if (voice === "" && speech === null) return null;
+
+  const silenceMs = numbered(row.liveSilenceMs);
+  const patienceMs = numbered(row.livePatienceMs);
+
+  return {
+    name,
+    voice,
+    speech,
+    account: signed.id,
+    alone: named(row.liveModel) === "",
+    hearing: numbered(row.liveHearing),
+    waits: silenceMs === null || patienceMs === null ? null : { silenceMs, patienceMs }
+  };
 }
 
 // Whether the room is private to the account, or a shared room of one person and one supervisor that the account is
@@ -165,28 +201,34 @@ async function* chunks(body: ReadableStream<Uint8Array>): AsyncGenerator<Uint8Ar
 }
 
 // Sentences said one after another, each one's samples written as they come; `sounding` is told before the first.
-function speaking(voiceName: string, write: (line: LiveTalkLine) => void, signal: AbortSignal, sounding: (speech: unknown) => void) {
+function speaking({ voice, speech, account }: AnswerVoice, write: (line: LiveTalkLine) => void, signal: AbortSignal, sounding: (speech: unknown) => void) {
   let queue: Promise<void> = Promise.resolve();
   let count = 0;
   let sounded = false;
-  let broken = false;
+  // Why the voice failed, its code where the engine refused a chosen service with one.
+  let broken: { reason?: string } | null = null;
 
   const one = async (index: number, text: string): Promise<void> => {
     const unit = unitAt("VOICE");
 
-    if (broken || signal.aborted) return;
+    if (broken !== null || signal.aborted) return;
     if (unit === null) throw new Error("no voice engine is named");
 
     const answer = await roadFetch(`${unit.address}/speech-streams`, {
       method: "POST",
-      headers: { ...unitHeaders(unit), "content-type": "application/json" },
-      body: JSON.stringify({ voiceName, text }),
+      headers: { ...unitHeaders(unit), ...(speech === null ? {} : { "owner-key": String(account) }), "content-type": "application/json" },
+      body: JSON.stringify({ ...(voice === "" ? {} : { voiceName: voice }), text, ...(speech === null ? {} : { service: speech }) }),
       signal
     });
 
     // Words with nothing to say in them, a mark or a picture alone, sound nothing.
     if (answer.status === 400) return;
-    if (!answer.ok || answer.body === null) throw new Error(`the voice engine answered ${answer.status}`);
+    if (!answer.ok || answer.body === null) {
+      const refused = speech === null ? null : ((await answer.json().catch(() => null)) as { code?: unknown } | null);
+      const reason = typeof refused?.code === "string" ? refused.code : undefined;
+
+      throw Object.assign(new Error(`the voice engine answered ${answer.status}${reason === undefined ? "" : ` ${reason}`}`), { reason });
+    }
 
     let odd: Uint8Array = new Uint8Array();
     let opened = false;
@@ -219,14 +261,16 @@ function speaking(voiceName: string, write: (line: LiveTalkLine) => void, signal
         .catch((error: unknown) => {
           if (!signal.aborted) console.warn(`live talk: a sentence was not said: ${String(error)}`);
 
-          broken = true;
+          const reason = (error as { reason?: string } | null)?.reason;
+
+          broken = reason === undefined ? {} : { reason };
         });
     },
-    /** Settles once every sentence has sounded; false where the voice failed. */
-    async done(): Promise<boolean> {
+    /** Settles once every sentence has sounded; null, or why the voice failed. */
+    async done(): Promise<{ reason?: string } | null> {
       await queue;
 
-      return !broken;
+      return broken;
     }
   };
 }
@@ -240,15 +284,17 @@ function speechTiming(said: string | null): unknown {
 }
 
 /** A message already in the room, said in the agent's voice sentence by sentence. */
-export function spokenMessage(voice: string, text: string, aborted: AbortController): Response {
+export function spokenMessage(speaker: AnswerVoice, text: string, aborted: AbortController): Response {
   return talkLines(aborted, async (write) => {
-    const voiced = speaking(voice, write, aborted.signal, () => {});
+    const voiced = speaking(speaker, write, aborted.signal, () => {});
 
     const sentences = new Sentences();
 
     for (const sentence of [...sentences.push(text), ...sentences.rest()]) voiced.say(sentence);
 
-    write((await voiced.done()) ? { type: "ended", answerId: null, handed: false } : { type: "failed", code: "voice", handed: false, answerId: null });
+    const broken = await voiced.done();
+
+    write(broken === null ? { type: "ended", answerId: null, handed: false } : { type: "failed", code: "voice", handed: false, answerId: null, ...broken });
   });
 }
 
@@ -323,9 +369,7 @@ async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<{ event
 
 export interface LiveTurn {
   chatId: number;
-  account: number;
-  voice: string;
-  alone: boolean;
+  speaker: LiveAgent;
   // The moment the console took the turn's request.
   startedAt: number;
 }
@@ -342,7 +386,7 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
     let wordsAt: number | null = null;
     let sentenceAt: number | null = null;
     const since = (from: number | null, to: number | null): number | null => (from === null || to === null ? null : to - from);
-    const voiced = speaking(turn.voice, write, aborted.signal, (speech) => {
+    const voiced = speaking(turn.speaker, write, aborted.signal, (speech) => {
       const now = Date.now();
       const timing = {
         hearMs,
@@ -370,6 +414,8 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
     let answerId: ExactMessageId | null = null;
     // Stands until the receiver's own last event says how the turn ended.
     let failed: string | null = "cut";
+    // Why a chosen service did not hear the turn, as the receiver says it.
+    let unheard: string | null = null;
 
     try {
       for await (const { event, data } of events(answer)) {
@@ -401,6 +447,7 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
           break;
         } else if (event === "failed") {
           failed = String(data.code ?? "");
+          if (turn.speaker.hearing !== null && typeof data.reason === "string") unheard = data.reason;
           break;
         }
       }
@@ -420,10 +467,10 @@ export function answeredTurn(turn: LiveTurn, answer: ReadableStream<Uint8Array>,
     // Told before anything more sounds, so that a talk broken into here still waits for the answer.
     if (failed !== null && handed) write({ type: "handed", request: "" });
 
-    const sounded = await voiced.done();
+    const broken = await voiced.done();
 
-    if (failed !== null) write({ type: "failed", code: failed, handed, answerId });
-    else if (!sounded) write({ type: "failed", code: "voice", handed, answerId });
+    if (failed !== null) write({ type: "failed", code: failed, handed, answerId, ...(unheard === null ? {} : { reason: unheard }) });
+    else if (broken !== null) write({ type: "failed", code: "voice", handed, answerId, ...broken });
     else write({ type: "ended", answerId, handed });
   });
 }

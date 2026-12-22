@@ -58,6 +58,7 @@ export default defineEventHandler(async (event): Promise<Response> => {
     const fields: [string, string][] = [["account", speaker.account], ["name", speaker.name], ["since", since]];
 
     if (language !== "") fields.push(["language", language]);
+    if (agent.hearing !== null) fields.push(["hearing", String(agent.hearing)]);
     // Words said over the agent's answer: a recording of nothing but these is no turn.
     if (form.fields.get("over") === "1") fields.push(["passing", wording("room.message.live_agreements")]);
 
@@ -67,7 +68,7 @@ export default defineEventHandler(async (event): Promise<Response> => {
 
     forgetRoomList();
 
-    return answeredTurn({ chatId, account: Number(speaker.account), voice: agent.voice, alone: agent.alone, startedAt }, answer, aborted);
+    return answeredTurn({ chatId, speaker: agent, startedAt }, answer, aborted);
   } finally {
     await form.drop();
   }

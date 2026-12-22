@@ -6,7 +6,7 @@ import { liveAgent, ownRoomSupervisor, spokenMessage } from "../../../utils/live
 import { exactMessage } from "../../../utils/receiver";
 import { requireWritableRoom } from "../../../utils/room-reach";
 
-// The answer the supervisor's own round gave to a handed turn, said in its voice (docs/web.md, 「Live talk」): one
+// The answer the supervisor's own round gave to a handed turn, said in the talk's voice (docs/web.md, 「Live talk」): one
 // message of the room, and only one of the agent the talk is held with.
 export default defineEventHandler(async (event): Promise<Response> => {
   await requireUserSession(event);
@@ -28,5 +28,5 @@ export default defineEventHandler(async (event): Promise<Response> => {
   if (message.agentName !== agent.name) throw fail(404, wording("room.error.message_unknown"));
 
   // A voice note keeps what it said in its transcript.
-  return spokenMessage(agent.voice, message.transcript?.trim() || message.text, untilLetGo(event));
+  return spokenMessage(agent, message.transcript?.trim() || message.text, untilLetGo(event));
 });
