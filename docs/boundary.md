@@ -984,8 +984,8 @@ What the console needs and no unit serves stands empty in the console until a un
 for it, and no file or table of that unit is read meanwhile.
 
 - **A live talk.** The receiver's and the agency's published clients name no live talk, so the console asks the
-  receiver's live talk routes on its address as every unit call is made, and reads and saves a supervisor's `liveOn`
-  on the agency's address the same way.
+  receiver's live talk routes on its address as every unit call is made, and reads and saves a supervisor's `liveOn`,
+  `liveHearing`, `liveVoice`, `liveSilenceMs` and `livePatienceMs` on the agency's address the same way.
 - **A room's members.** The receiver's published client carries no route for a room's members, so the console asks
   `GET /rooms/{roomId}/members` on the receiver's address as every unit call is made, and reads its answer field by
   field: `members`, each `person` (the person number the room's lines carry, or null where none was given), `name`

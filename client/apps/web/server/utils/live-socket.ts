@@ -128,7 +128,7 @@ interface Part {
   from: number;
   to: number;
   timings?: { settledMs?: unknown };
-  speaker?: { key?: string | null; unknown?: number | null };
+  speaker?: { key?: string | null; unknown?: number | null; voices?: number };
 }
 
 function receiverAt(path: string, method: string, body: FormData | string): Promise<Response> {
@@ -308,7 +308,8 @@ export class LiveSocket {
         break;
       }
       case "uncut":
-        this.notes = [];
+        // What was said since the last `over`; an earlier part still to come keeps its own.
+        this.notes.splice(Math.max(this.notes.findLastIndex((note) => note.over === true), 0));
         break;
       case "timed":
         this.timed(word);
@@ -334,6 +335,9 @@ export class LiveSocket {
 
   // An event of the hearing stream.
   private heard(raw: string): void {
+    // A part told after the socket closed is not kept: its talk may already be let go.
+    if (this.over) return;
+
     let event: { type?: string; code?: string; reason?: string; text?: string };
 
     try {
@@ -404,7 +408,10 @@ export class LiveSocket {
       speaker = await exactMessage(talk.chatId, messageId).then((message) => (message as { heardSpeaker?: string | null }).heardSpeaker ?? null).catch(() => null);
     }
 
-    return { messageId, speaker, unknown: key === null ? (part.speaker?.unknown ?? null) : null, hearMs };
+    // An unknown voice is numbered only where the talk has heard several.
+    const unknown = key === null && (part.speaker?.voices ?? 0) > 1 ? (part.speaker?.unknown ?? null) : null;
+
+    return { messageId, speaker, unknown, hearMs };
   }
 
   private tell(event: LiveSocketEvent): void {

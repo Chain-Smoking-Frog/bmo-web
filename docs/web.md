@@ -4930,8 +4930,9 @@ Four bounds keep it from growing forever.
 
 - **A voice that was not the sender's stands as a chip under the sender's name** on the message a live talk kept: 목소리 with
   the shown name of the account it sounded like, or 모르는 사람 with its number among several voices. The receiver sets
-  `heardSpeaker` and `heardUnknown` on the message, which the console's server hands on as `speaker` and `unknown` of
-  the socket's `part`. The name above stays the sender's, and a recognised voice grants nothing.
+  `heardSpeaker` and `heardUnknown` on the message. The socket's `part` carries `speaker`, the message's
+  `heardSpeaker`, and `unknown`, the voice engine's number of an unknown voice where the talk has heard several. The
+  name above stays the sender's, and a recognised voice grants nothing.
 - **A live talk is held with the reader's own supervisor** in its own room, or with the agent that speaks in the
   reader's private room or in a shared room of the reader and one supervisor alone (`personAndSupervisor`, the reader
   its one member), and only where that supervisor has the talk on (`liveOn`) and a voice or a chosen speech service
@@ -5007,16 +5008,18 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 
 - **The browser sends** its sound as binary frames (16 kHz mono 16-bit little-endian) and one JSON object to a text
   frame (`LiveSocketWord` of `shared/live-talk.ts`): `pause` and `resume`; `over` and `cut {messageId, seconds}` as
-  speech begins over the agent's voice, `uncut` where it was no speech; `timed`, its figures of an answer, logged.
+  speech begins over the agent's voice, in that order, `uncut` where it was no speech, which takes back what was said
+  since the last `over`; `timed`, its figures of an answer, logged.
 - **`over` and `cut` belong to the first part whose sound ends past where they were said.** `over` sends the pack's
   short words of agreement as `passing`, so a part of nothing else is not kept.
 - **The server sends** `ready`, `partial {text}`, `part {messageId, text, speaker, unknown, hearMs, to}` and
-  `failed {code, reason?, to?}` (`LiveSocketEvent`).
+  `failed {code, reason?, to?}` (`LiveSocketEvent`). A `failed` ends the talk only where the socket then closes.
 - **A part** is cut from the socket's sound at the stream's `from` and `to` and posted to the receiver's `live-parts`,
   one at a time in the order told, the talk opened again once on `no-talk`. `to` counts the samples sent over this
   socket, so a browser that reconnects sends again the sound no `part` has covered. `messageId` is null where the part
   left nothing.
-- **A closed socket** ends the talk's hearing; the browser opens another.
+- **A closed socket** ends the talk's hearing, and speech no `part` has covered is dropped: a browser switching the
+  talk off sends `pause` and waits for the last `part` before closing.
 
 
 ### Room screen
