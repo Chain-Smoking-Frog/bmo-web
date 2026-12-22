@@ -68,11 +68,13 @@ describe("the reactions at the head of a row's menu", () => {
 
 describe("the room screen's acts", () => {
   test("answers each row's act through the acts' own domain and the owner the room stands", () => {
-    expect(screen).toContain('import { deleteMessage as deleteOwnMessage, editMessage as editOwnMessage, forwardMessage as forwardCopy, mineReaction, pinMessage, reactTo, readPins as loadPins } from "~/domain/message-acts";');
+    expect(screen).toContain('import { deleteMessage as deleteOwnMessage, editMessage as editOwnMessage, forwardMessage as forwardCopy, mineReaction, pinMessage, reactTo, readPins as loadPins, resendMessage } from "~/domain/message-acts";');
     expect(screen).toContain('@react="reactToMessage"');
     expect(screen).toContain('@pin="pinMessageAsReader"');
     expect(screen).toContain('@edit="editMessageOf"');
     expect(screen).toContain('@remove="removeMessage"');
+    expect(screen).toContain('@resend="resendMessageAsReader"');
+    expect(screen).toContain("await resendMessage(chatId, item.messageId);");
     expect(screen).toContain("sayNotCarried(await reactTo(chatId, item.messageId, emoji, mineReaction(item) !== emoji));");
     expect(screen).toContain("sayNotCarried(await pinMessage(chatId, item.messageId, on));");
     expect(screen).toContain("sayNotCarried(await editOwnMessage(chatId, item.messageId, text));");
@@ -80,7 +82,7 @@ describe("the room screen's acts", () => {
   });
 
   test("reads the row again after each act, the path the record's news takes", () => {
-    expect(screen.match(/await roomFeed\.catchUp\(item\.messageId\);/g)?.length).toBe(4);
+    expect(screen.match(/await roomFeed\.catchUp\(item\.messageId\);/g)?.length).toBe(5);
   });
 
   test("asks before a delete, in a dialog showing the message's words", () => {
