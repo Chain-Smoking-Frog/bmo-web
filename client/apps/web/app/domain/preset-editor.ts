@@ -21,7 +21,7 @@ export interface PresetEditorApi {
 
 /** The pack's sentences for a borrowing screen's refusal codes; the console's own routes answer their sentence. */
 export const PRESET_PUT_REFUSALS: Record<string, string> = { "bad-request": "research.error.preset_refused", conflict: "research.error.preset_taken" };
-export const PRESET_REMOVE_REFUSALS: Record<string, string> = { "not-found": "research.error.no_preset", conflict: "research.error.preset_held" };
+export const PRESET_REMOVE_REFUSALS: Record<string, string> = { "not-found": "research.error.no_preset", conflict: "research.error.preset_default_held" };
 
 const presetAt = (name: string): string => `/api/research/presets/${encodeURIComponent(name)}`;
 

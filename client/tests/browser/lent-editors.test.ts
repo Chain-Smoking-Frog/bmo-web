@@ -66,13 +66,22 @@ async function chooseShared(page: Page, width: number): Promise<void> {
 }
 
 describe.skipIf(!origin || !touchReady())("the editors lent to a unit's screen", () => {
-  for (const width of [390, 1280]) {
+  for (const width of [360, 1280]) {
     test(`the pipeline editor changes an owner's own and only reads a shared one, ${width} wide`, async () => {
       const { context, page, asked, layouts } = await opened(width, "editor=pipelines");
 
       try {
         await page.locator("[data-pipeline-body]").waitFor();
         expect(await page.locator("[data-pipeline-save]").isDisabled()).toBe(true);
+
+        // Back closes the list's drawer and leaves the screen standing.
+        if (width < 600) {
+          await page.locator("[data-choice-sidebar-open]").click();
+          await page.locator('[data-choice-sidebar-row="shared-flow"]').waitFor();
+          await page.goBack();
+          await page.getByRole("dialog").waitFor({ state: "detached" });
+          expect(new URL(page.url()).pathname.endsWith("/screen-a")).toBe(true);
+        }
 
         const palette = page.locator('[data-palette-kind="work"]');
 
@@ -129,7 +138,20 @@ describe.skipIf(!origin || !touchReady())("the editors lent to a unit's screen",
         await button("research.aria.default_preset_named", "own-preset").click();
         await called(page, 1);
         expect(await calls(page)).toEqual([["setDefault", "own-preset"]]);
-        await button("research.aria.copy_preset_named", "shared-preset").click();
+        const copy = button("research.aria.copy_preset_named", "shared-preset");
+        const cancel = () => page.getByRole("dialog").getByRole("button", { name: wording("common.action.cancel"), exact: true }).last().click();
+        const question = page.getByRole("dialog").filter({ hasText: wording("common.title.discard_changes") });
+
+        // Closed untouched, the copy asks nothing; changed, it asks and staying keeps it open.
+        await copy.click();
+        await page.locator("[data-preset-name]").waitFor();
+        await cancel();
+        await page.getByRole("dialog").waitFor({ state: "detached" });
+        await copy.click();
+        await page.locator("[data-preset-name]").fill("copied-preset");
+        await cancel();
+        await question.getByRole("button", { name: wording("common.action.cancel"), exact: true }).click();
+        await question.waitFor({ state: "detached" });
         await page.locator("[data-preset-name]").fill("copied-preset");
         await page.locator('button[type="submit"][form="research-preset-form"]').click();
         await called(page, 2);

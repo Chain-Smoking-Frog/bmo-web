@@ -4102,6 +4102,7 @@ research:
     link_handle: "{name} からリンクを引く"
   error:
     preset_default_failed: "既定のプリセットを変更できませんでした。"
+    preset_default_held: "既定のプリセットは削除できません。先に別のプリセットを既定にしてください。"
     ask_conflict: 同じ項目がすでに待機中、実行中、または停滞しています。
     ask_failed: 依頼できませんでした。
     ask_refused: リサーチユニットがこの名前またはアドレスを受け付けませんでした。
@@ -4510,7 +4511,7 @@ pipelines:
     port_out: "{name} の出力: {port}"
     versions: "バージョン"
   error:
-    unknown_agent: "不明な担当者があります。担当者を選び直してください。"
+    unknown_agent: "不明なエージェントがあります。エージェントを選び直してください。"
     checks_failed: "チェックを読み込めませんでした。"
     check_exists: "同じ名前のチェックがすでにあります。"
     check_missing: "このチェックはもうありません。"

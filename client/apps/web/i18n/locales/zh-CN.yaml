@@ -4102,6 +4102,7 @@ research:
     link_handle: "从 {name} 连出链接"
   error:
     preset_default_failed: "无法更改默认预设。"
+    preset_default_held: "默认预设无法删除。请先将另一个预设设为默认。"
     ask_conflict: 相同条目已在等待、运行或卡住。
     ask_failed: 无法发出请求。
     ask_refused: 研究单元未接受此名称或地址。
@@ -4510,7 +4511,7 @@ pipelines:
     port_out: "{name} 输出：{port}"
     versions: "版本"
   error:
-    unknown_agent: "有无法识别的负责人，请重新选择。"
+    unknown_agent: "有无法识别的智能体，请重新选择。"
     checks_failed: "无法加载检查。"
     check_exists: "已有同名的检查。"
     check_missing: "该检查已不存在。"

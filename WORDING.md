@@ -1229,6 +1229,7 @@
 - 노드 → node / ノード / 节点; 링크 → link / リンク / 链接.
 - 파이프라인 → pipeline / パイプライン / 流水线; 연결선 → wire / 接続線 / 连线; 합류 → join / 合流 / 汇合.
 - 확인 (a job's), 반려 문구 → check, return message / チェック, 差し戻し文言 / 检查, 退回文字.
+- 공용 → shared / 共用 / 公用.
 - 내보내기, 가져오기 (a file) → Export, Import / エクスポート, インポート / 导出, 导入.
 - 플랫폼 → platform / プラットフォーム / 平台.
 - 계정 서비스 → account service / アカウントサービス / 账号服务.
