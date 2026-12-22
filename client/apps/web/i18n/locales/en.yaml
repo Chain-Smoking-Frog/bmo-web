@@ -4007,7 +4007,7 @@ agents:
     peak_add: "Add automatic rest hours"
     peak_edit: "Edit automatic rest hours"
     provider_add: "Add provider"
-    notices: "Notices"
+    notices: "Notice kinds"
     sleep: "Sleep"
     memory_share: "Memory sharing"
     live_talk: "Live talk"

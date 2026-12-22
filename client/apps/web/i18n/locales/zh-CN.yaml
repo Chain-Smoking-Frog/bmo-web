@@ -4023,7 +4023,7 @@ agents:
     peak_add: "添加自动休息时间"
     peak_edit: "编辑自动休息时间"
     provider_add: "添加提供方"
-    notices: "通知"
+    notices: "通知类型"
     sleep: "睡眠"
     memory_share: "记忆共享"
     live_talk: "实时对话"

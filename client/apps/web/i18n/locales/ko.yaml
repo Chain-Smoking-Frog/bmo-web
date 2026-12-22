@@ -4025,7 +4025,7 @@ agents:
     peak_add: "자동 휴식 시간 추가"
     peak_edit: "자동 휴식 시간 수정"
     provider_add: "공급자 추가"
-    notices: "알림"
+    notices: "알림 종류"
     sleep: "수면"
     memory_share: "기억 공유"
     live_talk: "실시간 대화"

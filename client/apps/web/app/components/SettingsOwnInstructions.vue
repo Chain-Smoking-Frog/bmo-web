@@ -33,7 +33,7 @@
     <SettingsDialog v-model:open="editing" :title="$t('own_agents.label.all_agents')" :description="$t('own_agents.label.instructions_note')" :dirty="changed">
       <form id="own-instruction-form" class="flex flex-col gap-2" @submit.prevent="void save()">
         <UTextarea v-model="draft" class="w-full" :rows="8" autoresize :maxlength="instructions?.mostCharacters || undefined" :aria-label="$t('own_agents.label.all_agents')" data-own-instruction-text />
-        <p class="text-end text-xs text-muted tabular-nums">{{ $t("own_agents.label.characters", { count: draft.length, most: instructions?.mostCharacters ?? 0 }) }}</p>
+        <p class="text-end text-sm text-muted tabular-nums">{{ $t("own_agents.label.characters", { count: draft.length, most: instructions?.mostCharacters ?? 0 }) }}</p>
         <p v-if="saveFailure !== ''" role="alert" class="break-words text-sm text-error">{{ saveFailure }}</p>
       </form>
       <template #footer="{ close }">

@@ -4023,7 +4023,7 @@ agents:
     peak_add: "自動休憩時間を追加"
     peak_edit: "自動休憩時間を編集"
     provider_add: "プロバイダーを追加"
-    notices: "通知"
+    notices: "通知の種類"
     sleep: "睡眠"
     memory_share: "記憶の共有"
     live_talk: "リアルタイム会話"
