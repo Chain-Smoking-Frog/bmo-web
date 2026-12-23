@@ -28,7 +28,7 @@
         </div>
       </UFormField>
 
-      <UFormField required :label="$t('research.label.topic_calendar')" name="calendar">
+      <UFormField :required="draft.writes" :label="$t('research.label.topic_calendar')" name="calendar">
         <div class="flex flex-col gap-3">
           <SettingsRow class="py-0!" :label="$t('research.label.calendar_writes')" :description="$t('research.message.calendar_help')">
             <USwitch :aria-label="$t('research.label.calendar_writes')" v-model="draft.writes" :disabled="busy" data-topic-calendar />
