@@ -5723,10 +5723,12 @@ Four bounds keep it from growing forever.
 - **위치 카드** — a message that shares a place stands as a card in place of the archive's words for it, leading to the
   place on Google Maps in a new tab: a place the chat service names under its name and address, any other under
   위치, or 실시간 위치 while its sender goes on sharing it, and its coordinates.
-- **메타 줄** — the foot of every message bubble is one line, drawn by one component: the time and its marks,
-  and nothing else. What the room was reacted with is not on it — the reactions stand on a line of their own
+- **메타 줄** — the foot of every message bubble is one line, drawn by one component: the time, its marks and the
+  play chip (「소리 듣기」), and nothing else. What the room was reacted with is not on it — the reactions stand on a line of their own
   inside the bubble, above this line (「What was done to a message」).
-  - At its trailing end stand the time and the owner's send mark (「보내는 중」), the trailing end standing the
+  - In a bubble that holds only a voice to play, under its name or quote if any, this line takes a row of its own
+    and gives the bubble its size.
+  - At its trailing end stand the play chip, the time and the owner's send mark (「보내는 중」), the trailing end standing the
     bubble's inner room from its edge.
   - Every message carries its own time, whatever place it holds in its run and whoever sent it — a notice the chat agent
     voices, a job's report and the owner's own words alike — so a line that lands minutes after another of the
@@ -5760,8 +5762,8 @@ Four bounds keep it from growing forever.
     the light theme's needs the darker step for its letters to read at 4.5:1.
   - Its ground is black at half opacity, its corners the small tier, and it stands 4px in from the picture's
     trailing edge and foot.
-  - It keeps 8px of room at both ends and 4px between its parts — the time, the send
-    mark — on the meta line's 20px line; no part keeps side room of its own.
+  - It keeps 8px of room at both ends and 4px between its parts — the play chip, the time,
+    the send mark — on the meta line's 20px line; no part keeps side room of its own.
   - Its letters are white at three quarters at rest; a part that is pressed answers a pointer by its letters
     alone, full white under the pointer and pressed, and draws no box of its own, so nothing lightens over the
     picture and the mark and the picture stay read.
@@ -7046,8 +7048,8 @@ Four bounds keep it from growing forever.
 
 #### 소리 듣기
 
-- **A message said aloud stands a play chip in place of the player** (`app/domain/voice-chip-player.ts`): a voice
-  note, a live talk's line, a line marked as voice. A press plays it from its start, a second press stops it, and
+- **A message said aloud stands a play chip just before its time, in place of the player**
+  (`app/domain/voice-chip-player.ts`): a voice note, a live talk's line, a line marked as voice. A press plays it from its start, a second press stops it, and
   another line's press takes over; it has no slider. An agent's live line that kept no recording stands the chip too
   where the room has a live talk, and is said again by `live-speech`. The chip is off while a live talk is on, and a
   talk turning on stops what plays.
@@ -7059,7 +7061,7 @@ Four bounds keep it from growing forever.
   stands past its waveform; words wider than it widen the bubble and the player with it.
 - **A voice note stands what was heard in it.** The record keeps the recording's length, the words heard in it and
   whether it could be heard at all (the receiver's `docs/messages.md`), and the bubble stands all three: the length
-  on the chip, then the words under it as its own paragraph, in the room's reading and wrapping as words do. A
+  on the chip beside the time, and the words as its own paragraph, in the room's reading and wrapping as words do. A
   recording that could not be heard stands one muted line, 듣지 못함, where the words would have stood, and the chip
   plays it all the same. A sound that is not said aloud — an audio file, a briefing sent as a file — keeps its player
   alone. The words are the bubble's own to find: 검색 matches them as it matches the message's text. The

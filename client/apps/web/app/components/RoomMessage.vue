@@ -237,22 +237,9 @@
                       <!-- A sticker sent alone stands as the picture alone in its fixed box, its time beside its foot. -->
                       <MessageSticker v-if="bare && stuck" :src="stickerPicture" :attachment="stickerFile" :emoji="stickerEmoji" :chat-id="props.chatId" :message-id="archivedId" :alt="$t('room.label.sticker_preview')" />
 
-                      <!-- A message said aloud stands its chip over its words, and under the chip the words heard in a voice
-                           note, or the one line that it could not be heard (docs/web.md, the room screen's sound messages). -->
+                      <!-- A voice note stands the words heard in it, or the one line that it could not be heard; its play chip
+                           stands beside the time (docs/web.md, the room screen's sound messages). -->
                       <div v-if="said" class="flex min-w-0 basis-full flex-col gap-1" data-voice>
-                        <UButton
-                          v-if="chipped"
-                          class="self-start tabular-nums"
-                          color="neutral"
-                          variant="soft"
-                          :icon="chipIcon"
-                          :ui="{ leadingIcon: props.chip === 'starting' ? 'animate-spin' : '' }"
-                          :label="voiceSeconds === null ? $t('common.action.play') : playClock(voiceSeconds)"
-                          :aria-label="props.chip === null ? $t('room.action.voice_play') : $t('room.action.voice_stop')"
-                          :disabled="props.talking"
-                          data-voice-play
-                          @click.stop="emit('voice', props.item)"
-                        />
                         <p v-if="transcript !== null" data-transcript class="min-w-0 break-words whitespace-pre-wrap">{{ transcript }}</p>
                         <p v-else-if="voiceFailed" data-voice-failed class="text-sm text-dimmed">{{ $t("room.label.voice_failed") }}</p>
                       </div>
@@ -421,8 +408,8 @@
                            line, as the messenger lays them (docs/web.md, 「What was done to a message」). -->
                       <RoomReactions v-if="reactions.length > 0" class="basis-full pt-(--chat-meta-gap)" :reactions="reactions" :trail-room="bare ? null : metaWidth" @react="emit('react', props.item.key, $event)" />
 
-                      <!-- The meta line carries the time and its marks alone, at the bubble's trailing foot. -->
-                      <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" @room="metaWidth = $event">
+                      <!-- The meta line carries the time, its marks and the play chip, at the bubble's trailing foot. -->
+                      <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" :alone="metaAlone" @room="metaWidth = $event">
                         <template #clock>
                           <!-- A pinned message wears the pin; an edited one says so, and when, in its tooltip. -->
                           <HintTip v-if="props.item.pinnedAt" :text="$t('room.label.pinned_at', { time: formatStamp(props.item.pinnedAt) })" class="pointer-events-auto inline-flex" data-pinned>
@@ -431,6 +418,21 @@
                           <HintTip v-if="props.item.editedAt && !props.item.deleted" :text="$t('room.label.edited_at', { time: formatStamp(props.item.editedAt) })" class="pointer-events-auto" data-edited>
                             {{ $t("room.label.edited") }}
                           </HintTip>
+                          <!-- The play chip, as small as the time; its press area reaches past it for a finger. While messages
+                               are chosen a press on it is the choosing. -->
+                          <button
+                            v-if="chipped"
+                            type="button"
+                            class="relative flex h-(--chat-meta-line) items-center gap-1 rounded-sm text-sm leading-(--chat-meta-line) tabular-nums transition-colors before:absolute before:-inset-y-2 before:-start-1 before:-end-5 before:content-[''] disabled:opacity-50"
+                            :class="[chipLook(true, overPicture || bare), props.selecting ? 'pointer-events-none' : 'pointer-events-auto']"
+                            :aria-label="props.chip === null ? $t('room.action.voice_play') : $t('room.action.voice_stop')"
+                            :disabled="props.talking"
+                            data-voice-play
+                            @click.stop="emit('voice', props.item)"
+                          >
+                            <UIcon :name="chipIcon" class="size-4 shrink-0" :class="{ 'animate-spin': props.chip === 'starting' }" />
+                            <span v-if="voiceSeconds !== null">{{ playClock(voiceSeconds) }}</span>
+                          </button>
                           <span data-clock>{{ clock }}</span>
                           <!-- Where a message of the reader's own stands on its way, one mark in a column
                                of its own width beside the time, so a change of state changes the mark and
@@ -505,6 +507,7 @@ import { secretRequestOfLink } from "#shared/secret-kinds";
 import { fileSizeText } from "#shared/file-sizes";
 import { carryFiles, carryReason, undeliveredTitle } from "#shared/not-carried";
 import { keepFitted } from "~/domain/bubble-fit";
+import { chipLook } from "~/domain/chips";
 import { quoteGroups, senderIdentity } from "~/domain/room";
 import { messageMenu, reactionStrip } from "~/domain/messagemenu";
 import { mineReaction } from "~/domain/message-acts";
@@ -619,7 +622,7 @@ const voiceFailed = computed<boolean>(() => props.item.voiceState === "failed");
 const chipped = computed<boolean>(
   () => props.item.voiceNote !== undefined || (props.speaks && props.item.live === true && props.item.look.role === "assistant" && !props.item.deleted && props.item.messageId !== null)
 );
-const said = computed<boolean>(() => chipped.value || transcript.value !== null || voiceFailed.value);
+const said = computed<boolean>(() => transcript.value !== null || voiceFailed.value);
 const chipIcon = computed<string>(() => {
   if (props.chip === null) return "i-material-symbols-play-arrow";
 
@@ -633,7 +636,8 @@ const empty = computed<boolean>(
     (props.item.attachments ?? []).length === 0 &&
     stickerEmoji.value === null &&
     buttonLinks.value.length === 0 &&
-    !said.value
+    !said.value &&
+    !chipped.value
 );
 // Whether the row's message stands as the card of the place it shares.
 const placed = computed<boolean>(() => props.item.place !== undefined);
@@ -672,10 +676,23 @@ const boxLast = computed<boolean>(
     !bare.value &&
     reactions.value.length === 0 &&
     (buttonLinks.value.length > 0 ||
-      (filed.value.length > 0 ? !playerLast.value : placed.value || carded.value || secretRequests.value.length > 0 || chipLast.value))
+      (filed.value.length > 0 ? !playerLast.value : placed.value || carded.value || secretRequests.value.length > 0))
 );
-// Whether the chip closes the bubble with no words under it.
-const chipLast = computed<boolean>(() => chipped.value && !worded.value && transcript.value === null && !voiceFailed.value);
+// Whether the play chip is all the bubble holds besides its head, so the meta line itself gives the bubble its size.
+const metaAlone = computed<boolean>(
+  () =>
+    chipped.value &&
+    !worded.value &&
+    !said.value &&
+    !pictured.value &&
+    !bare.value &&
+    !placed.value &&
+    filed.value.length === 0 &&
+    links.value.length === 0 &&
+    secretRequests.value.length === 0 &&
+    buttonLinks.value.length === 0 &&
+    reactions.value.length === 0
+);
 
 // The times a row shows, read once per message rather than on every redraw: choosing redraws every
 // row as it opens and closes, and reading a time in the owner's zone is among the costliest parts of a row's drawing.
