@@ -5,7 +5,7 @@ import { injectionLines, injections, reviewShown, shownText, sourceShown, untold
 import { catalogueId } from "../../../apps/web/shared/app-catalogue";
 import { catalogueAppOf } from "../../../apps/web/server/utils/app-catalogue";
 
-import type { CatalogueApp, CatalogueExtension, CatalogueLesson, CatalogueVersion } from "../../../apps/web/shared/app-catalogue";
+import type { CatalogueApp, CatalogueExtension, CatalogueLesson, CataloguePart, CatalogueVersion } from "../../../apps/web/shared/app-catalogue";
 
 // An item's text and its details as a reader meets them (docs/web.md, 「App catalogue」): a platform app's own name
 // stands as its title as it is while its description is read as any other's, and a review or a source with nothing to
@@ -107,8 +107,8 @@ test("a record naming no parts reads as a plugin holding the one item its old fi
     kind: "skill",
     descriptions: { en: "Takes notes." },
     permissions: { network: ["example.com"], secrets: [] },
-    versions: [{ version: "v1", sharedAt: 20, permissions: { network: [], secrets: ["key"] } }, { version: "v0", sharedAt: 10 }]
-  } as unknown as CatalogueApp);
+    versions: [{ version: "v1", sharedAt: 20, permissions: { network: [], secrets: ["key"] } } as CatalogueVersion, { version: "v0", sharedAt: 10 } as CatalogueVersion]
+  } as CatalogueApp);
 
   expect(read.parts).toMatchObject([{ kind: "skill", name: "note-taking", descriptions: { en: "Takes notes." }, permissions: { network: ["example.com"] } }]);
   expect(read.versions[0]!.parts[0]!.permissions).toEqual({ network: [], secrets: ["key"] });
@@ -116,7 +116,7 @@ test("a record naming no parts reads as a plugin holding the one item its old fi
 });
 
 test("a plugin holding several items keeps each and is no app", () => {
-  const read = catalogueAppOf({ name: "kit", kind: "plugin", parts: [{ kind: "skill", name: "one" }, { kind: "mcp", name: "two" }] } as unknown as CatalogueApp);
+  const read = catalogueAppOf({ name: "kit", kind: "plugin", parts: [{ kind: "skill", name: "one" } as CataloguePart, { kind: "mcp", name: "two" } as CataloguePart] } as CatalogueApp);
 
   expect(read.kind).toBe("plugin");
   expect(read.parts.map((part) => [part.kind, part.name])).toEqual([["skill", "one"], ["mcp", "two"]]);
