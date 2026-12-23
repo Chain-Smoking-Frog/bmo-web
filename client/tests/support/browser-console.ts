@@ -1,8 +1,7 @@
 // A console of its own for the browser tests that drive one (docs/checks.md, 「How the suite runs the tests」):
 // the account service on a scratch database of the test server, a stand-in for every unit the console reads, the
-// fixture account each of those tests signs in with, and the console's development server on top of them, the
-// one console that serves the screen-measuring module; with `BMO_CONSOLE_TEST_BUILT=1`, the console's production
-// build and its server in the development server's place. It prints the console's address once the console answers,
+// fixture account each of those tests signs in with, and the console's development server on top of them; with
+// `BMO_CONSOLE_TEST_BUILT=1`, the console's production build and its server in the development server's place. It prints the console's address once the console answers,
 // and stands until it is told to stop, then stops everything it started and drops the database.
 //
 // Usage, from `client/`: `bun tests/support/browser-console.ts`, on the checkout's own server build, or on the
@@ -1849,6 +1848,8 @@ async function personalFace(path: string, request: Request): Promise<Response | 
 const UNITS: Record<string, (path: string, request: Request) => Response | null | Promise<Response | null>> = {
   AGENCY: async (path, request) => {
     if (path === "/person-nodes") return Response.json({ items: personNodes, more: false });
+    // No pipeline stands, so the pipeline screen draws its empty editor.
+    if (path === "/pipelines" && request.method === "GET") return Response.json({ default: "standard", pipelines: [] });
     // A reader's own screens' session, issued for the personal-screens and personal-names accounts alone.
     const screened = /^\/personal-apps\/([^/]+)\/screen-session$/.exec(path)?.[1];
 

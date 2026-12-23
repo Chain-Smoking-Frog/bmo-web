@@ -79,7 +79,7 @@ export (below, 「Already in bmo-ui」), and each holds only that name:
 - `app/domain/player.ts`, for `mediaUrl`, which five receiver screens import (`JudgementChips`, `MessageVideo`,
   `RoomMessage`, `RoomQuote`, `TelegramAsset`). It names the console's own media road, and bmo-ui's player takes
   a sound's address as given.
-- `browser/touch.ts`, the touch harness 17 kept browser tests drive the page with, at `client/tests/browser/`.
+- `browser/touch.ts`, the browser tests' touch harness, at `client/tests/browser/`.
   bmo-ui keeps its own copy among its tests, which its package does not export.
 
 `shared/wording.ts` is the shell's: the `wording()` function over the console's pack, taking its `Translate`,

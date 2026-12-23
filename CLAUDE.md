@@ -38,8 +38,11 @@ is a placeholder.
   that span the repository in the root `tests/`. No test sits beside the code it tests.
 - **A screen gets no browser test of its own.** A browser test is written only for a flow whose breaking does
   serious harm: sign-in, permissions, secrets, sending, saving or deleting. It runs once, at one width, in that
-  flow's existing file where there is one. Everything else goes to a fast test; spacing, colour, position, motion
+  flow's existing file where there is one. Widths are read by `client/tests/browser/screens.test.ts` alone, and a
+  new screen only adds its address there. Everything else goes to a fast test; spacing, colour, position, motion
   and wording get no test.
+- **The whole browser run takes about five minutes, the test console included.** Somewhat over is accepted; far
+  over, tests are taken out or the way the console stands is changed.
 - **No directory named after its parent** (no `x/x`), and **one manifest at the root**: the Cargo workspace's,
   whose members are `server/` and `server/client/`. The client is a Bun project of its own, its `package.json`
   and lockfile in `client/`.

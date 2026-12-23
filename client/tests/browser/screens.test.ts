@@ -212,9 +212,13 @@ describe.skipIf(!origin || !touchReady())("every screen at a desk's width and a 
       const found: string[] = [];
 
       for (const [holder, visits] of [[signedIn, signedInVisits(company)], [signedOut, SIGNED_OUT.map((address) => ({ address }))]] as const) {
-        const page = await holder.newPage();
+        // A page of its own for each visit, so an address the screen before rewrites late never cuts the next one off.
+        for (const visit of visits) {
+          const page = await holder.newPage();
 
-        for (const visit of visits) found.push(...(await sweep(page, visit)));
+          found.push(...(await sweep(page, visit)));
+          await page.close();
+        }
       }
 
       expect(found).toEqual([]);

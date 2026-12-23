@@ -8,14 +8,16 @@ console's typecheck and then every test file under `client/tests` in one `bun te
 
 - **A screen gets no browser test of its own.** A browser test is written only for a flow whose breaking does
   serious harm: sign-in, permissions, secrets, sending, saving or deleting. It runs once, at one width, in that
-  flow's existing file where there is one. Everything else goes to a fast test; spacing, colour, position, motion
-  and wording get no test. Each browser file drives a whole browser, one file after another, and a test that pins
-  appearance breaks with every design change.
+  flow's existing file where there is one. Widths are read by `client/tests/browser/screens.test.ts` alone, and a
+  new screen only adds its address there. Everything else goes to a fast test; spacing, colour, position, motion
+  and wording get no test.
+- **The whole browser run takes about five minutes, the test console included.** Somewhat over is accepted; far
+  over, tests are taken out or the way the console stands is changed.
+  Each browser file drives a whole browser, one file after another, and a test that pins appearance breaks with
+  every design change.
 - **The browser tests run inside the client's check,** one file after another in that one process, so no two
   browsers ever come up side by side. The check runs with the real home, so Playwright finds the browser builds
-  it pins; a file asks `touchReady()` and skips only on a machine without them. A test that drives Firefox or
-  WebKit as it ships, with no clipboard permission granted, reads what landed by pasting it, and skips only where
-  that engine's build is missing.
+  it pins; a file asks `touchReady()` and skips only on a machine without them.
 - **They are not in the testbed's browser lane.** The testbed gathers no test file inside a project of its own,
   and its layout check holds every `package.json` to a project or the root's package workspace, which this
   repository does not have. So `client/` stays a project, and its browser files run in its check rather than as
@@ -55,8 +57,8 @@ A test is reached only through a name the testbed can read:
 neither is declared nor says there why it owes nothing, and on a declared glob that reaches no file.
 
 The browser files that drive a running console import none of the screens they drive, so a change to a screen does
-not reach them. The change check stands up no console and they skip there; the files that test a changed screen are
-chosen and run by hand (「Running the console-driven browser files」).
+not reach them. The change check stands up no console and they skip there. A change to one of the flows they guard,
+or to the harness, runs them whole once; any other change runs none (「Running the console-driven browser files」).
 
 ### The scratch databases
 
@@ -104,147 +106,52 @@ its interrupt, which alone takes its own folder and scratch database away, leave
     (「The account model on a scratch console」), on a scratch database of the test server (`BMO_TEST_POSTGRES`, or
     the machine's own socket where it names none), its account model brought into force before any other account
     is made;
-  - a stand-in for bmo-secret, the store the account service's secret routes front: each space's secrets kept in
-    memory by name, written whole or laid line by line over what the name holds, listed with the keys of a text
-    value's lines where every line carries one, and never answered back; the account service is named it, and the
-    agency's stand-in, so a fixed line naming a supervisor names it by the label the stand-in gives it;
-  - a stand-in for bmo-mail, the road the platform's own mail goes through: one outgoing server kept for the platform,
-    every system mail handed to it kept and read back at its `GET /sent`; the account service is named it, the system
-    mail is set to its server, the console's public address is the console's own, and the account security files'
-    members each keep an email verified through the link it was mailed;
-  - a stand-in for each unit the console reads, answering the agent list, the owner's room and its figures, the
-    Claude accounts with what each has left and the user each belongs to, one of them a fixture account's and the
-    rest the platform's, a provider keeping a balance, the model gateway's members with the account each belongs
-    to, a road owned whole by that fixture account and another the platform's, an empty TODO board and silent event
-    streams, the node service's machines and their live readings as a running one answers them, captured and made
-    neutral, stamped as they are asked, a unit's own supply kept as the agency keeps it, a unit's own repositories
-    added and removed as the agency keeps them, a unit's declarations kept as the agency keeps them, the models two providers list, each with whether a unit's chain withholds it and the
-    outermost link naming it, read off that chain as the agency reads it, and a list of them judged as the agency
-    judges it, one fixture member whose runs only their
-    own supply can carry, the credentials a road may name — a person's Claude login and two DeepSeek keys, one off,
-    and a unit's key their supply order closes, or a unit's one key —, the roads of one agent whose key is changed as
-    the agency changes it, each person's own gateway keys added, listed and taken away as the agency keeps them, a
-    person holding one holding supply of their own, every supply source tried answering, another fixture member of
-    that kind who may add a local AI of their own, whose local AIs are kept, switched and taken away as the agency
-    keeps them and tried answering at `localhost:11434` alone, every other address unreached from their PC, one fixture administrator
-    answered a platform with no working source — every provider but Claude Code unable to answer and no Claude
-    account — and a registration's address set, and every other road with the unit's own not-found;
-  - in the stand-ins of the agency, the receiver, the brain's organisation face, bmo-artifact and bmo-mail, each
-    unit's four removal routes, at the account path it serves, counting and removing a fixed few records of an
-    account and of an organisation unit, a kind the packs hold no word for among them, and answering every kind at
-    none once removed, so the permanent delete runs through every unit the harness names;
-  - the agency's own kinds on the delegation chain, declared as the agency declares them as it stands, each
-    provider's `provider.<code>.offered` and `provider.<code>.withheld-models` among them, and one DeepSeek model
-    withheld at the platform's link;
-  - in the brain's stand-in for organisations' memories, the org brains made and found by their keys, each keeping
-    the memories written into it and moved to `invalidated`, so a page read again shows what a write left, and the
-    base standing from the start with one candidate raised from an agent's brain, its source named in its labels,
-    and another raised whenever none is left;
-  - the brain's two layers on the delegation chain, `brain.global` and `brain.organisation`, declared as the brain
-    declares them as it stands;
-  - in the receiver's stand-in, whose private room each room is, `privateOf` and `sealed` on every room it reads:
-    another account's private room with two lines said in it, `private-room`, and the owner's room, sealed where the
-    script runs with `BROWSER_CONSOLE_SEALED_OWNER=1`; a write naming an account in another account's private room, or
-    any account in a sealed room, is refused 403 `private-room` as the receiver refuses it; and, on its event stream
-    as it opens, three members online in a room no fixture account stands in: one of the fixture's company, one of it
-    who turned their presence off, and one the script moves into a company of its own;
-  - in the receiver's stand-in, a room's leaders: none, no account and no unit, for every room it reads but the
-    record room, which the room information's account leads, and the pictures room, which the `session-acts` account
-    leads, and 404 `not-found` for any other; and the record room and the two rooms read back to their oldest line,
-    which stand in no room list, among every account's console memberships, since an administrator reads no room that
-    is neither his own nor the deployment's;
-  - in the agency's stand-in, a scoped list asked below a unit spans the units the account service answers under it
-    to the person the console asks for, as the agency reads them, so a company other than that person's own spans
-    only where it made them a head;
-  - in the receiver's stand-in, a room of system lines: a person's words, a row kept with the old notice mark under
-    a sender the room does not answer as, the service's stop kept as a fixed line, and a session handed over naming a
-    supervisor by its key;
-  - in the receiver's stand-in, a room opened in the console that keeps its members as the receiver keeps them: its
-    opener leading it, a member who writes there and one whose rooms section only reads, the opener's words its
-    first line, and a guest for each width the invite file drives, each let in by a member and the room hearing who
-    let whom in; the account service is named the receiver's stand-in, so its entry check reads the room's leaders
-    and members from it;
-  - a stand-in for the tool host's control socket on a Unix socket in the scratch directory, with the console's tool
-    session token in a file beside it, answering bmo-explorer's link preview for the pages the media room's link
-    messages lead to and its card picture for the picture one of them names (`docs/boundary.md`, 「The web beyond the
-    units」), so a card fills with no outside site asked;
-  - the fixture accounts each file signs in with, made by the console's own `user` script. Every account made
-    with the administrator flag is a platform administrator by the account service's word, and the members, made
-    without it, stay members, whose console sections are written whole as the 플랫폼's 권한 tab writes them.
-    The first account is the one the data move made, a platform administrator, and the harness links the fixture's first sender to it the
-    way any person's sender is linked, so it is the owner's account: a file that reads the owner's words as the
-    reader's own signs in with it. The accounts the media
-    room's and the sticker room's files sign in with each have a sender of their own linked to them, so what each said
-    in its room stands on the right;
-  - the second stand-in screen's two app kinds on the delegation chain (`docs/accounts.md`, 「An app's two settings」),
-    declared as the unit publishing it would, offered and on wherever nobody says otherwise, so a file turns the app
-    off for a company of its own and every other file reads the screen as before;
-  - the console's development server, under the base path `/console/`, with a build folder of its own,
-    `.nuxt-browser-tests`. Only the development server serves the screen-measuring module `console-ids` reads.
-    The app's own type settings still stand in `.nuxt`, so a checkout the app was never prepared in is prepared
-    first, by `bun run typecheck` in `client/` or `nuxi prepare` in `client/apps/web`. The development server
-    bundles every library the console's own files import before any page opens, as the console's Nuxt settings
-    name them, since one it met only once a page stood would reload every open page and lose what a test built.
-    With `BMO_CONSOLE_TEST_BUILT=1` the console is instead its production build, made as the script starts into
-    `client/apps/web/.check-build/browser` through the testbed, and served by the build's own server.
+  - a stand-in for bmo-secret, the store the account service's secret routes front, and one for bmo-mail, the road
+    the platform's own mail goes through, which keeps every mail handed to it and reads them back at `GET /sent`;
+  - a stand-in for each unit the console reads, answering what the screens ask of it, and for the tool host's
+    control socket, so no unit and no outside site is asked;
+  - the fixture accounts the browser files sign in with, made by the console's own `user` script: those made with
+    the administrator flag are platform administrators, and the members have their console sections written as the
+    플랫폼's 권한 tab writes them. The first account is the one the data move made, and the harness links the
+    fixture's first sender to it the way any person's sender is linked, so a file that reads the owner's words as
+    the reader's own signs in with it;
+  - the console, under the base path `/console/`: its development server, or with `BMO_CONSOLE_TEST_BUILT=1` its
+    production build, made into `client/apps/web/.check-build/browser` through the testbed beside the rest of the
+    preparation. The app's own type settings stand in `.nuxt`, so a checkout the app was never prepared in is
+    prepared first.
 - **What it prints:** the console's address, once it answers, and `BMO_CONSOLE_TEST_MAIL=` with the stand-in
   bmo-mail's address, which `account-security` reads the mails from and skips without.
 - **When it stops:** on an interrupt, stopping everything it started, dropping the database and removing its scratch
-  directory. It watches every process it started: where one ends while it stands, the account service or the
-  development server alike, it names that process and how it ended, stops the rest the same way, keeps the scratch
-  directory, whose logs the failure names, and exits with a failure, so a later browser file never meets a console
-  that is gone. Where it failed to start it does the same. Where the database cannot be dropped it says so and
-  exits with a failure, keeping the directory too.
+  directory. It watches every process it started: where one ends while it stands, it names that process and how it
+  ended, stops the rest, keeps the scratch directory, whose logs the failure names, and exits with a failure. Where
+  it failed to start it does the same, as where the database cannot be dropped.
 
-The tests serve the rest of what they measure through the page's own routes. A change runs the files that test
-what it changed, never every file under `tests/browser/`: the whole set is the batch deployment's to stand for, and
-a run of it holds one console for hours. Where its first files fail the same way, the run stops and that cause is
-found before the rest runs. The console stands on the development server, which holds about two gigabytes as it
-starts and grows by a few hundred megabytes with every screen it compiles, to four to six over a run of files: little
-of it is the program's own heap, so a heap ceiling bounds next to nothing. One console serves every file of a change
-and is stopped once they are done.
+The whole set runs in one command, from `client/`:
+
+```
+BMO_CONSOLE_TEST_BUILT=1 bmo-testbed run -- bun run browser
+```
+
+It stands the console, runs every file under `tests/browser/` against it, prints the seconds preparing, testing and
+both took, stops everything and ends with the tests' exit code. Files named after it run alone, as in
+`bun run browser tests/browser/room-write.test.ts`.
+
+To look at the console by hand, `bun tests/support/browser-console.ts` stands it and leaves it until interrupted;
+a test run beside it is given the address it printed:
+
+```
+BMO_CONSOLE_TEST_URL=<the address> BMO_CONSOLE_TEST_MAIL=<the stand-in> bmo-testbed run -- bun test tests/browser/account-security.test.ts
+```
+
+The console listens on this machine's loopback address alone, so a file is run on the machine that stands it. The
+testbed's declaration names `BMO_CONSOLE_TEST_URL` among the variables only this machine reaches, so a run that sets
+it is never placed on another machine, where it would skip every test.
 
 **The development server stands in a memory scope of its own.** The browser console and the dev console start it
 under `systemd-run --user --scope` with a memory ceiling, `BMO_WEB_DEV_MEMORY_MAX` where it is set and eight gigabytes
 otherwise, two more of swap, so its growth is counted against its own ceiling rather than the agents' unit it was
-started from: a job's pane and every other pane of the machine share that unit's ceiling, and a development server
-growing inside it is the largest process the kernel takes when the unit runs out, while the machine still has room.
-Past its own ceiling the kernel takes the development server alone. Where the user manager cannot be asked for a
-scope, the development server starts as it stands, and the script says so once. The files run one at a time,
-through the testbed, with the address the script printed:
-
-```
-cd client
-bun tests/support/browser-console.ts
-BMO_CONSOLE_TEST_URL=<the address> bmo-testbed run -- bun test tests/browser/console-ids.test.ts
-```
-
-The first command stands until interrupted, so it runs in a shell of its own beside the others. Beside the
-address it prints `BMO_CONSOLE_TEST_FEATURES=` and the console features file that console reads, which stands
-nowhere until a test writes it (`docs/web.md`, 「The console's features」); the file that leaves features out,
-`sidebar-features`, reads it from that variable and skips without it, and takes the file back once done:
-
-```
-BMO_CONSOLE_TEST_URL=<the address> BMO_CONSOLE_TEST_FEATURES=<the file> bmo-testbed run -- bun test tests/browser/sidebar-features.test.ts
-BMO_CONSOLE_TEST_URL=<the address> BMO_CONSOLE_TEST_MAIL=<the stand-in> bmo-testbed run -- bun test tests/browser/account-security.test.ts
-```
-
-The console the script stands up listens on this machine's loopback address alone, so a file is run on the
-machine that stands it. The testbed's declaration names `BMO_CONSOLE_TEST_URL` among the variables only this
-machine reaches, so a run that sets it is never placed on another machine, where it would find no console at the
-address and skip every test.
-
-### How a speed budget is held
-
-`console-load` measures how long the console takes to answer under an administrator's event stream.
-
-- **A timing read as the time from one task to the next is the machine's, not the console's.** Such a window charges
-  what it measures with everything else the page was waiting on while it ran, and other work the machine holds. So a
-  budget on a timing is held on the middle of several timings of one kind, such as the keys of a typed phrase, and
-  never on the widest of them: the middle follows the console and the widest follows the machine.
-- **A bound held on every task at all is read off the browser's own timing and needs the processor pinned:**
-  `console-load` takes every task the stream sets off from the browser's long-task record, allows none past 50 ms,
-  and runs its page with its processor slowed to half its speed so the bound says the same on every machine.
+started from. Where the user manager cannot be asked for a scope, the development server starts as it stands, and
+the script says so once.
 
 ### The vendored packages as installed
 
