@@ -10,8 +10,8 @@ export const ORGANIZATION_PATH = "/organization";
  * `?company=` that chooses it (docs/web.md, 「System and organisation」). */
 export const PLATFORM_NODE = "platform";
 
-// The name the accounts group answers to in an address: the organisation screen's supply page with the platform chosen,
-// at that group (docs/web.md, 「System and organisation」, the supply page).
+// The platform's logins and keys in an address: the organisation screen's supply page with the platform chosen, at that
+// tab (docs/web.md, 「System and organisation」, the supply page).
 export const ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PLATFORM_NODE}&tab=supply-credentials`;
 
 // Where a notification goes when it is pressed. The server writes these into a push and the

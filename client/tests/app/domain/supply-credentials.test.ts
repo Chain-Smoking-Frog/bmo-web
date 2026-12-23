@@ -72,6 +72,7 @@ describe("a row's calls", () => {
   test("an untouched save asks nothing, and a changed field travels alone", () => {
     expect(saved(row({}), {})).toEqual([]);
     expect(saved(row({}), { name: "home" })).toEqual([["POST", "/api/supply/logins", { action: "update-account", account: "a1", name: "home" }]]);
+    expect(saved(row({ via: "platform" }), { name: "home" })).toEqual([["POST", "/api/fallback", { action: "update-account", account: "a1", name: "home" }]]);
     expect(saved(row({ kind: "key", credentialKind: "api-key", secret: "old" }), { secret: "new" })).toEqual([
       ["POST", "/api/supply/logins", { action: "update-account", account: "a1", keyFile: "new" }]
     ]);

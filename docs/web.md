@@ -9414,7 +9414,7 @@ settings on the research screen (「Research screen」).
 - **The address carries the tab as `?tab=`** with its section's key — `unit-tree`, `unit-detail`, `unit-members`,
   `unit-posts`, `unit-nodes`, `member-nodes`, `people`, `permissions`, `catalogue`, `unit-kinds`, `invites`,
   `share-asks`, `agents`, `own-instructions`, `rest-hours`, `repositories`, `own-repositories`, `unit-repositories`,
-  `memory`, `memory-proposals`, `memory-review`, `memory-inherited`, `memory-layers`, `providers`, `supply-credentials`, `provider-secrets`, `local-ai`, `supply-sources`, `models`, `model-files`, `credits`,
+  `memory`, `memory-proposals`, `memory-review`, `memory-inherited`, `memory-layers`, `providers`, `supply-credentials`, `local-ai`, `supply-sources`, `models`, `model-files`, `credits`,
   `supply-usage`, `apps`, `app-requests`, `storage`, `mail-servers`,
   `system-mail`, `security`, `secrets`, `signup-supervisors`, `declarations`, `agent-rules`, `supervisor-permissions`,
   `roles`, `supplied-roles`, `own-roles`, `base-prompts`, `model-providers`, `supply-policy`, `personal-apps`,
@@ -10992,7 +10992,7 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   agent of theirs whose road names it. 로컬 AI 추가 at the heading's end opens a form of 이름 — lowercase letters,
   digits and hyphens —, 주소, the OpenAI-compatible base address as their own PC reaches it, `localhost` being the
   PC's own, the chat completions path added where it does not end in it, 모델, and 키 (선택), one of the reader's
-  own secrets chosen by name, as 키 추가 chooses one; 시험 후 저장 asks the agency to try it from their PC
+  own secrets chosen by name, as 로그인·키 추가 chooses one; 시험 후 저장 asks the agency to try it from their PC
   (`POST /api/supply/local-ai/test`, the agency's `POST /supply-test` with `local`) and saves it only once it answers
   (`PUT /api/supply/local-ai/{name}`), the agency's reason said in the form otherwise. Where the chain does not let
   the reader add one, the add stands disabled and one muted line under the group says their organisation does not
