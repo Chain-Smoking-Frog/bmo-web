@@ -81,7 +81,8 @@ export function metaLine(t: Translate, item: PlatformItem): string {
   // An app nothing names a maker of says nothing of one on its row.
   const maker = item.kind === "app" && item.maker === null ? [] : [makerLine(t, item)];
 
-  return [...maker, ...(app === null ? [] : [app])].join(" · ");
+  // An app made by the unit of its own name says it once.
+  return [...new Set([...maker, ...(app === null ? [] : [app])])].join(" · ");
 }
 
 /** Every text of a row for the search: those it shows, `states` among them, then its name and the maker's own texts. */
@@ -103,7 +104,8 @@ export function rowFields<S extends AppName>(
     field("common.label.description", shown.description, true),
     ...states.map((state) => field("apps.label.field_state", state, true)),
     field("common.label.name", [item.name, item.title, ...Object.values(item.titles)].filter((one) => one !== null).join(" · "), false),
-    field("common.label.description", item.description, false)
+    field("common.label.description", item.description, false),
+    field("apps.label.field_used", usedLines(t, item).join(" · "), false)
   ];
 }
 

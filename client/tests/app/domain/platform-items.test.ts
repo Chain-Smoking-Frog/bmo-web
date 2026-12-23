@@ -55,6 +55,7 @@ test("the list narrows to a kind and finds by every text of a row, as filed and 
   expect(found("all", "parcel")).toEqual([]);
   expect(found("all", "parcel", new Map([["Sends a letter.", "Sends a parcel."]]))).toEqual(["space/one"]);
   expect(found("all", "switched on", new Map(), ["switched on"])).toEqual(["app-a"]);
+  expect(filteredRows(platformRows([item({ users: [{ kind: "agent", name: "agent-b", label: null }] })], []), { kind: "all", query: "agent-b" }, (row) => rowFields(t, row, "en", new Map()), () => "", "en")).toHaveLength(1);
 });
 
 test("a reading is asked of descriptions and of titles the locale lacks, never of an app's title", () => {
