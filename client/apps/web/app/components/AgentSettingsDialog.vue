@@ -42,7 +42,7 @@
                   :items="switchItems(props.role.preset.followsAsker)"
                   value-key="value"
                   class="w-full sm:w-48"
-                  :disabled="!editable('followsAsker') || props.agent.road === null"
+                  :disabled="!editable('followsAsker') || !form.own.followsAsker || props.agent.road === null"
                   :aria-label="$t('agents.label.agent_follows')"
                   data-agent-follows
                   @update:model-value="(value: string) => form && (form.followsAsker = value === 'on')"
