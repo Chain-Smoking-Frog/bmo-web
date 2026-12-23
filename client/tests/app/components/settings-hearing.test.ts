@@ -8,7 +8,7 @@ const read = async (path: string) => await Bun.file(new URL(`../../../apps/web/$
 
 const section = await read("app/components/SettingsHearing.vue");
 const sections = await read("app/domain/settings-dialog.ts");
-const types = await read("shared/types.ts");
+const types = await read("shared/room-shapes.ts");
 const routes = await Promise.all(["get", "put", "delete"].map((method) => read(`server/api/hearing-corrections.${method}.ts`)));
 
 const between = (from: string, to: string) => section.slice(section.indexOf(from), section.indexOf(to, section.indexOf(from)));

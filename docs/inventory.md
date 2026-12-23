@@ -158,8 +158,8 @@ Stands here as `client/apps/web/` at the same path, calling the agency over HTTP
 
 `app/domain/chips.ts`, `app/domain/judgements.ts` and `app/domain/vitals.ts`, with their tests, were first sorted
 with the receiver and ops screens; the agency screens read them, and they are the earliest group that does.
-`shared/types.ts` stands with the shell, which carries the shapes every screen shares; the agency screens' shapes
-are added to it.
+`shared/types.ts` stands with the shell and gives out the shapes every screen shares, which the `shared/*-shapes.ts`
+files beside it hold; the agency screens' shapes are added to those.
 
 How the agency screens stand here:
 
@@ -173,7 +173,7 @@ How the agency screens stand here:
   of the 169 files: every conversational agent is a supervisor, set in the supervisors tab's dialog, and a room
   names the supervisors that answer it.
 - **The shapes they read are written here:** `shared/agency.ts`, the agency's answers; the rest stand in
-  `shared/types.ts` beside the shell's, the node unit's and the gate unit's among them.
+  `shared/*-shapes.ts` beside the shell's, the node unit's and the gate unit's among them.
 - **Copied in from the old shared packages:** `shared/mcp-names.ts`, `app/domain/model-face.ts` and
   `app/domain/watch-name.ts`; and, out of modules of later groups the agency screens read,
   `app/domain/polling.ts` (the polling and the feed's edges, out of the room module), `app/domain/agent-folds.ts`
@@ -232,7 +232,7 @@ How the job screens stand here:
   and the question card stand with none; a task's end; and a work order's translation, bmo-gate's.
 - **Copied in from the old shared packages:** `shared/todo-blocks.ts`, `shared/ran-model.ts` and
   `shared/work-time.ts`, out of the old job package, and `app/domain/queue-place.ts`, its words for a stopped
-  order's place and a held row said through the pack; the work-order shapes stand in `shared/types.ts`. Out of
+  order's place and a held row said through the pack; the work-order shapes stand in `shared/todo-shapes.ts`. Out of
   modules of later groups the job screens read: `shared/translation.ts` and `shared/translation-parts.ts`, the
   cutting of a text for the translator (listed with the brain screens, whose document viewer reads them too; their
   test comes with that group); the deployment hold's

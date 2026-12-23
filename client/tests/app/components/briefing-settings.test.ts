@@ -11,7 +11,7 @@ const read = async (path: string) => await Bun.file(new URL(`../../../apps/web/$
 const section = await read("app/components/SettingsBriefing.vue");
 const readRoute = await read("server/api/voice-briefing.get.ts");
 const writeRoute = await read("server/api/voice-briefing.put.ts");
-const types = await read("shared/types.ts");
+const types = await read("shared/room-shapes.ts");
 
 describe("the voice briefing's settings", () => {
   test("carry the whole-briefing switch alone", () => {

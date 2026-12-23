@@ -6063,7 +6063,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     One that said nothing else says what it carried: 「사진」, 「스티커」, 「동영상」 or 「음성 메시지」 with the length
     the archive's mark gives, or a file's own name.
   - The chip at the head of the input box, while a reply is being written, says the same words on one line.
-  - **A reply and a passage are one quote** (`shared/types.ts`, `Quote`): the whole message where it is answered, or a
+  - **A reply and a passage are one quote** (`shared/room-shapes.ts`, `Quote`): the whole message where it is answered, or a
     part chosen from it where it is quoted, each naming the message it came from and standing in the one card
     (`RoomQuote`). Quotes from one message stand under one source — its sender — and quotes from different messages
     each stand as a card of their own.
