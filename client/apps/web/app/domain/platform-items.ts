@@ -119,6 +119,16 @@ export function itemTexts(item: PlatformItem, locale: string, readings: Readonly
   };
 }
 
+/** The description an item's details show: the locale's own where the item carries one, else the maker's, which alone
+ * may be read in the reader's language. */
+export function detailDescription(item: PlatformItem, locale: string): { text: string; own: boolean } | null {
+  const own = item.descriptions[locale];
+
+  if (own !== undefined) return { text: own, own: true };
+
+  return item.description === null ? null : { text: item.description, own: false };
+}
+
 /** The line under a row's name: who made it, and the app it belongs to. */
 export function metaLine(t: Translate, item: PlatformItem): string {
   const app = belongsTo(item);

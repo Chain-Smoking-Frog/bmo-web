@@ -98,12 +98,28 @@ const PLUGIN = {
   installed: { version: "1", how: "self" },
   may: { turnOn: [], recall: [] }
 };
+// A built-in as a company's catalogue lists it too, under its app's name, each of its tools an app part.
+const BUILT_IN = {
+  ...PLUGIN,
+  id: "publisher-a-loose",
+  key: "loose",
+  name: "loose",
+  title: "Loose",
+  description: "As the catalogue tells it.",
+  maker: "service-a",
+  parts: [
+    { kind: "app", name: "loose_run" },
+    { kind: "skill", name: "loose-notes" }
+  ],
+  installed: null,
+  builtIn: true
+};
 const personal = (name: string, kindOf = "app") => ({ name, kind: kindOf, version: "1", putAt: 1, entries: [{ name: `${name}_run`, title: null, description: "Runs." }], permissions: {}, kept: null });
 
 const agency = standIn(
   "AGENCY",
   (call) => {
-    if (call.path.startsWith("/catalogue/")) return answer({ company: "3", ceiling: [], apps: [PLUGIN], notices: [] });
+    if (call.path.startsWith("/catalogue/")) return answer({ company: "3", ceiling: [], apps: [PLUGIN, BUILT_IN], notices: [] });
     if (call.path.startsWith("/personal-apps/")) return answer({ items: [personal("weekly"), personal("kit_app"), personal("server", "mcp")], reached: false });
     if (unread) return answer({ code: "tool-host-unread", error: "unread" }, 503);
 
@@ -140,6 +156,22 @@ describe("a node's apps, tools and skills", () => {
     expect(read.items.find((one) => one.name === "loose")).toMatchObject({ plugin: "publisher-a-loose", holds: [{ kind: "mcp", name: "files" }] });
     expect(read.items.find((one) => one.name === OURS)).toMatchObject({ kinds: ["app", "skill"], maker: "maker-a", plugin: "plugin-1", holds: [{ name: "kit_app" }, { name: "kit-notes" }] });
     expect(read.items.find((one) => one.name === "mine")?.maker).toBeNull();
+  });
+
+  test("say the same of a built-in app whether or not the company's catalogue is read", async () => {
+    globals.signedInUser = async () => ({ ...member, administrator: true });
+
+    const atUnit = (await unitRead({ params: { unit: "3" }, context: {} } as RouteEvent)) as PlatformItems;
+
+    globals.signedInUser = async () => member;
+
+    const atOwn = (await own({ context: {} } as RouteEvent)) as PlatformItems;
+
+    for (const read of [atOwn, atUnit]) {
+      const loose = read.items.find((one) => one.name === "loose")!;
+
+      expect([loose.kinds, loose.holds, loose.maker, loose.plugin]).toEqual([["app"], [{ kind: "mcp", name: "files", titles: {} }], "publisher-a", "publisher-a-loose"]);
+    }
   });
 
   test("tell a member that a role uses an item and no role's name", async () => {

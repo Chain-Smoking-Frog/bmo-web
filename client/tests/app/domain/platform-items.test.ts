@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { belongsTo, filteredRows, heldBy, itemOriginals, itemTexts, makerLine, platformRows, pluginAddress, rowFields, unlistedParts, usedLines } from "../../../apps/web/app/domain/platform-items";
+import { belongsTo, detailDescription, filteredRows, heldBy, itemOriginals, itemTexts, makerLine, platformRows, pluginAddress, rowFields, unlistedParts, usedLines } from "../../../apps/web/app/domain/platform-items";
 
 import type { PlatformItem } from "../../../apps/web/shared/platform-items";
 
@@ -69,6 +69,15 @@ test("a reading is asked of descriptions and of titles the locale lacks, never o
   expect(itemTexts(TOOL, "en", new Map([["Send", "Post"]]))).toEqual({ title: "Post", description: "Sends a letter." });
   expect(itemTexts(SKILL, "ko", new Map())).toEqual({ title: "Titled", description: null });
   expect(itemTexts(item({}), "en", new Map()).title).toBe("space/one");
+});
+
+test("an item's details show the locale's own description before the maker's", () => {
+  const both = item({ description: "Maker's.", descriptions: { ko: "Own." } });
+
+  expect(detailDescription(both, "ko")).toEqual({ text: "Own.", own: true });
+  expect(detailDescription(both, "ja")).toEqual({ text: "Maker's.", own: false });
+  expect(detailDescription(item({ descriptions: { ko: "Own." } }), "ko")).toEqual({ text: "Own.", own: true });
+  expect(detailDescription(item({}), "ko")).toBeNull();
 });
 
 test("an item says who made it, the app it belongs to and who uses it", () => {

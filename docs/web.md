@@ -10533,7 +10533,9 @@ through routes of the same set naming the platform in the unit's place, the admi
   Another company's shared app and what it holds stand only at the platform, and at 나 an app not offered to the reader
   is left out with its tools and skills. A source that does not answer fails the read whole.
   - **A shared plugin is one row,** its texts, maker, marketplace page and contents read off its company's catalogue,
-    listed under every kind it holds, an MCP server among the tools.
+    listed under every kind it holds, an MCP server among the tools. A built-in app stands as the agency lists it.
+  - **The details show a description of the reader's language** where the item carries one, else the maker's, which
+    can be read in it.
   - **나 holds the reader's personal apps** beside what the agency lists of theirs.
 - **The platform's routes** are the administrator's alone: `GET /api/organization/platform/apps` reads every app's
   platform link, the value standing, the platform's own word or none and the value its publisher declared for each

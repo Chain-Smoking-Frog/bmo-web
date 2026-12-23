@@ -15,8 +15,9 @@
 
         <dt class="text-muted">{{ $t("common.label.description") }}</dt>
         <dd class="min-w-0 break-words" data-item-detail-description>
-          <TranslatedText v-if="shown.item.description !== null" :key="shown.key" :text="shown.item.description" />
-          <template v-else>{{ $t("apps.label.no_description") }}</template>
+          <template v-if="description === null">{{ $t("apps.label.no_description") }}</template>
+          <MarkdownText v-else-if="description.own" :text="description.text" kind="words" class="text-sm text-highlighted" />
+          <TranslatedText v-else :key="shown.key" :text="description.text" />
         </dd>
 
         <dt class="text-muted">{{ $t("apps.label.field_maker") }}</dt>
@@ -68,7 +69,7 @@
 <script setup lang="ts" generic="S extends AppName">
 import { OFF_HISTORY } from "bmo-ui/app/domain/overlays";
 
-import { belongsTo, heldBy, ITEM_KIND_ICONS, ITEM_KIND_WORDS, itemTexts, makerLine, PART_KIND_WORDS, partName, pluginAddress, unlistedParts, usedLines } from "~/domain/platform-items";
+import { belongsTo, detailDescription, heldBy, ITEM_KIND_ICONS, ITEM_KIND_WORDS, itemTexts, makerLine, PART_KIND_WORDS, partName, pluginAddress, unlistedParts, usedLines } from "~/domain/platform-items";
 
 import type { ModalProps } from "@nuxt/ui";
 import type { PlatformRow } from "~/domain/platform-items";
@@ -93,6 +94,7 @@ watch(
 );
 
 const title = computed(() => (shown.value === null ? "" : itemTexts(shown.value.item, locale.value, props.readings).title));
+const description = computed(() => (shown.value === null ? null : detailDescription(shown.value.item, locale.value)));
 const held = computed(() => (shown.value?.item.kind === "app" ? heldBy(props.rows, shown.value.item.name) : []));
 const parts = computed(() => (shown.value === null ? [] : unlistedParts(shown.value.item, held.value)));
 // The row of the app a tool or skill belongs to.

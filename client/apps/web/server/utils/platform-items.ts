@@ -178,7 +178,8 @@ async function peopleNames(signed: SignedIn): Promise<Map<string, string>> {
   return new Map(people);
 }
 
-// The shared plugins of the companies named, by their key on the delegation chain.
+// The shared plugins of the companies named, by their key on the delegation chain; a catalogue's built-ins are left to
+// what the agency lists of them.
 async function sharedPlugins(signed: SignedIn, companies: Iterable<number | null>): Promise<Map<string, SharedPlugin>> {
   const asked = [...new Set(companies)].filter((company): company is number => company !== null);
 
@@ -187,7 +188,10 @@ async function sharedPlugins(signed: SignedIn, companies: Iterable<number | null
   const [read, people] = await Promise.all([Promise.all(asked.map((company) => companyPlugins(signed, company))), peopleNames(signed)]);
 
   return new Map(
-    read.flatMap((plugins) => [...plugins]).map(([key, app]) => [key, { app, maker: app.listing.developer ?? people.get(app.maker) ?? null }])
+    read
+      .flatMap((plugins) => [...plugins])
+      .filter(([key]) => sharedAppCompany(key) !== null)
+      .map(([key, app]) => [key, { app, maker: app.listing.developer ?? people.get(app.maker) ?? null }])
   );
 }
 
