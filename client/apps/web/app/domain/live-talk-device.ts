@@ -43,10 +43,12 @@ function appliedMicrophone(track: Pick<MediaStreamTrack, "label" | "getSettings"
   return { label: track.label.slice(0, LABEL_CHARS), ...Object.fromEntries(MICROPHONE_SETTINGS.map((name) => [name, applied[name]])) };
 }
 
-/** What a screen reads the talk's sound off: the microphone's, and the answer's on its way out. */
+/** What a screen reads the talk's sound off: the microphone's, the answer's on its way out, and the answer's as
+ * another device sounds it. */
 export interface TalkTaps {
   mic: AnalyserNode;
   heard: AnalyserNode;
+  elsewhere: AnalyserNode;
 }
 
 function analyserOf(context: AudioContext): AnalyserNode {
@@ -57,7 +59,7 @@ function analyserOf(context: AudioContext): AnalyserNode {
   return analyser;
 }
 
-export async function openTalkDevice(handlers: EarHandlers, assets: string, report: (said: LiveMicrophone) => void, waits: TalkWaits = LIVE_WAITS): Promise<{ ears: TalkEars; speaker: TalkSpeaker; taps: TalkTaps }> {
+export async function openTalkDevice(handlers: EarHandlers, assets: string, report: (said: LiveMicrophone) => void, waits: TalkWaits = LIVE_WAITS): Promise<{ ears: TalkEars; speaker: TalkSpeaker; taps: TalkTaps; follower: TalkSpeaker }> {
   const turn = turns.take();
   const contexts: AudioContext[] = [];
   const watching = new AbortController();
@@ -70,6 +72,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, repo
   let fault: unknown = null;
   let silence: Silence | null = null;
   let element: HTMLAudioElement | null = null;
+  let copy: HTMLAudioElement | null = null;
   const tell = (stage: LiveMicrophone["stage"]): void => {
     const track = stream?.getAudioTracks()[0];
 
@@ -100,6 +103,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, repo
     for (const track of stream?.getTracks() ?? []) track.stop();
 
     element?.pause();
+    copy?.pause();
     turn.free(contexts.length === 0 ? null : contexts.splice(0).map((one) => one.close()));
   };
   const contextOf = (): AudioContext => {
@@ -125,6 +129,9 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, repo
 
     element = new Audio(SILENT_WAV);
     void element.play().catch(() => {});
+    // Sounds nothing here: a line another device sounds is played on it for the spectrum alone.
+    copy = new Audio(SILENT_WAV);
+    void copy.play().catch(() => {});
 
     const asked = navigator.mediaDevices.getUserMedia(microphoneAsked(chosen.input, !chosen.speaker));
     wake(context);
@@ -167,11 +174,16 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, repo
       onSpeechRealStart: () => handlers.started()
     });
 
-    const taps: TalkTaps = { mic: analyserOf(context), heard: analyserOf(sounding) };
+    const taps: TalkTaps = { mic: analyserOf(context), heard: analyserOf(sounding), elsewhere: analyserOf(sounding) };
+    const unheard = sounding.createGain();
 
     context.createMediaStreamSource(given).connect(taps.mic);
     taps.heard.connect(sounding.destination);
     sounding.createMediaElementSource(element).connect(taps.heard);
+    unheard.gain.value = 0;
+    unheard.connect(sounding.destination);
+    taps.elsewhere.connect(unheard);
+    sounding.createMediaElementSource(copy).connect(taps.elsewhere);
 
     const { signal } = watching;
 
@@ -213,6 +225,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, repo
         }
       },
       speaker: talkSpeaker(element),
+      follower: talkSpeaker(copy),
       taps
     };
   } catch (error) {

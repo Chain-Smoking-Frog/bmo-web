@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 
-import { LIVE_CLOSING_MS, LIVE_PART_MS, LiveTalk, serviceFailureText } from "../../../apps/web/app/domain/live-talk";
+import { lineFollower, LIVE_CLOSING_MS, LIVE_PART_MS, LiveTalk, serviceFailureText } from "../../../apps/web/app/domain/live-talk";
 import { linesOf, microphoneAsked, talkPlayer, talkRoad } from "../../../apps/web/app/domain/live-talk-device";
 
 import type { TalkSocket } from "../../../apps/web/app/domain/live-link";
@@ -433,4 +433,35 @@ test("a microphone's report goes to its room, and failing to send it raises noth
   await new Promise((done) => setImmediate(done));
 
   expect(sent).toEqual([["/api/rooms/7/live-microphone", said]]);
+});
+
+describe("following another device's line", () => {
+  test("plays a line once, holds and carries it on, and lets go of the followed line alone", () => {
+    const did: string[] = [];
+    let ended = (): void => {};
+    const follow = lineFollower(
+      {
+        play: (url, events) => {
+          did.push(`play ${url}`);
+          ended = events.ended;
+        },
+        hush: () => void did.push("hush"),
+        resume: () => void did.push("resume"),
+        stop: () => void did.push("stop")
+      },
+      (id) => `/sound/${id}`
+    );
+
+    follow(7, "playing");
+    follow(7, "paused");
+    follow(7, "playing");
+    follow(8, "paused");
+    follow(8, "ended");
+    follow(7, "ended");
+    follow(8, "playing");
+    ended();
+    follow(8, "playing");
+
+    expect(did).toEqual(["play /sound/7", "hush", "resume", "stop", "play /sound/8", "stop", "play /sound/8"]);
+  });
 });

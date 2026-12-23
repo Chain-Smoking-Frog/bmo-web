@@ -3,7 +3,7 @@ import { LIVE_WAITS, SoundGate } from "./live-sound";
 
 import type { TalkSocket } from "./live-link";
 import type { TalkWaits } from "./live-sound";
-import type { LiveSocketEvent, LiveTalkLine } from "#shared/live-talk";
+import type { LiveSocketEvent, LiveTalkLine, LiveVoicePhase } from "#shared/live-talk";
 import type { Translate } from "#shared/wording";
 import type { BotEvent, ExactMessageId, VoiceBriefing } from "#shared/types";
 
@@ -71,6 +71,29 @@ export interface TalkSpeaker {
   // How much of the line has been heard.
   heardSeconds: () => number;
   close: () => void;
+}
+
+/** Follows a line another device of the account sounds, on a speaker that is not heard here. A line that cannot be
+ * followed moves nothing but the spectrum, so nothing is said of it. */
+export function lineFollower(speaker: Pick<TalkSpeaker, "play" | "hush" | "resume" | "stop">, soundUrl: (briefingId: number) => string): (briefingId: number, phase: LiveVoicePhase) => void {
+  let following: number | null = null;
+  // A line played to its end is let go, or a later resume would start it over.
+  const stop = (): void => {
+    following = null;
+    speaker.stop();
+  };
+
+  return (briefingId, phase) => {
+    if (phase === "playing") {
+      if (briefingId === following) return speaker.resume();
+
+      following = briefingId;
+      speaker.play(soundUrl(briefingId), { sounding: () => {}, ended: stop, failed: () => {} });
+    } else if (briefingId === following) {
+      if (phase === "paused") speaker.hush();
+      else stop();
+    }
+  };
 }
 
 /** What the voice chips ask of the console's server. */

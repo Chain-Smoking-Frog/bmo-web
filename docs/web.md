@@ -4993,13 +4993,16 @@ Four bounds keep it from growing forever.
   other tab plays it as a briefing, one tab of a browser, silent on a device that muted the briefings and stopped by
   the engine's stop. Such a line tells `live-voice` how it stands from when it is first heard. Paused by another sound
   of the page's it waits that sound out, and paused otherwise, or refused by the browser, it goes, having no press.
+- **A line another device sounds** moves the agent's spectrum on the talking one: at its `live-voice` the talk plays
+  the same sound on a second player that is not heard, held and let go as the sounding device tells.
 - **Speaking over the agent** holds the line where it stands. Where no part comes of it, or one that left nothing, the
   line goes on; where a part is kept, the line is let go and the receiver is told how far it was heard. A line not
   heard yet, and lines told meanwhile, wait for the quiet.
 - **The full view** fills the window as a talk begins: the agent's name, the sound's spectrum, large, the state in
   words (opening the microphone, listening or speaking), the words said, the last times, the speaker switch where
-  offered and the end button. The spectrum follows the microphone while it listens and the line while it speaks, and
-  is still where less movement is asked for. The words are the person's last, shown as they are heard, and the
+  offered and the end button. The spectrum is two, one over the other, each moving with its own sound: the agent's
+  in the mascot's mint and, narrower on top, the person's in their bubble's hue. Both are still where less movement
+  is asked for. The words are the person's last, shown as they are heard, and the
   agent's line that sounds, each under their name, or, at the head's button, every line of this talk; either is kept
   at its end unless the reader scrolled up.
 - **The times** run from the end of what was last said to the first sound of the first line spoken after it: silence,

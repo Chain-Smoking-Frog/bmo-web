@@ -5,7 +5,7 @@ import { useBotEvents } from "./events";
 import { speakerChoosable, useAudioChoice } from "./audio-devices";
 import { talkSocket } from "./live-link";
 import { faultOf } from "./live-microphone";
-import { LiveTalk, serviceFailureText } from "./live-talk";
+import { lineFollower, LiveTalk, serviceFailureText } from "./live-talk";
 import { openTalkDevice, talkRoad } from "./live-talk-device";
 import { briefingSoundUrl } from "./player";
 import { appUrl } from "./urls";
@@ -43,11 +43,14 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
 
   const notice = `live-talk:${chatId}`;
   const road = talkRoad(chatId);
+  // Follows what another device sounds, while this one's talk stands.
+  let follow: ReturnType<typeof lineFollower> | null = null;
   const talk = new LiveTalk({
     async open(handlers) {
       const opened = await openTalkDevice(handlers, appUrl("/live-talk/"), road.report, waits());
 
       taps.value = opened.taps;
+      follow = lineFollower(opened.follower, briefingSoundUrl);
 
       return opened;
     },
@@ -73,6 +76,7 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
       if (next === "off") {
         times.value = null;
         taps.value = null;
+        follow = null;
       }
     },
     timed: (next) => (times.value = next),
@@ -140,6 +144,7 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
 
   useBotEvents((event) => {
     if (event.type === "voice-briefing" && event.voice.chatId === chatId) talk.speech(event.phase, event.voice);
+    else if (event.type === "live-voice" && event.chatId === chatId && state.value !== "off") follow?.(event.briefingId, event.phase);
   });
 
   onMounted(() => (choosable.value = speakerChoosable()));
