@@ -6251,7 +6251,7 @@ Four bounds keep it from growing forever.
   other, so a reload leaves it standing with its reason until it is resent or deleted.
 - **메신저에 보내지 못함** — a message the record took that a chat service of the room did not (the receiver's
   `docs/receiver.md`, 「A room's chat providers」) stands in the room as any message does, and its mark is the same red
-  exclamation mark instead of the check. Its tooltip names each such service, and pressing it opens a menu with why for
+  exclamation mark instead of the check. Its tooltip names each such service, saying of a send that may have gone (`unsure`) that it is not known whether it went, and pressing it opens a menu with why for
   each, in the pack's words for the receiver's reason and code and never in the service's own sentence. A room no chat
   service carries says so the same way. It is read off the message, so it stands after a reload and on every screen of
   its writer. Where the service took the words and left files of them out, the mark says 일부만, and the menu names

@@ -30,7 +30,7 @@ const LINE: ArchivedMessage[] = [
   said("9002", "no road", { undelivered: [{ provider: "", reason: "no-road", code: null }] }),
   said("9004", "account off", { undelivered: [{ provider: "teams", reason: "refused", code: "account-unavailable" }] }),
   said("9005", "chat unready", { undelivered: [{ provider: "teams", reason: "refused", code: "read-only" }] }),
-  said("9006", "unconfirmed", { undelivered: [{ provider: "teams", reason: "refused", code: "failed" }] }),
+  said("9006", "unconfirmed", { undelivered: [{ provider: "teams", reason: "refused", code: "failed", unsure: true }] }),
   said("9007", "files did not go", {
     // The page carried none of the files, and the record names them under the protocol's own code.
     undelivered: [{ provider: "telegram", reason: "refused", code: "no-picture-sent", files: [{ name: "look.png", bytes: 1024 * 1024 }] }]
@@ -115,7 +115,7 @@ describe.skipIf(!origin || !touchReady())("a message a chat service did not take
           ["9004", wording("room.status.undelivered", { name: wording("room.label.road_teams") }), wording("room.error.carry_box_held")],
           // A send a person's own client page could not carry, and a send it could not prove, each say what they are.
           ["9005", wording("room.status.undelivered", { name: wording("room.label.road_teams") }), wording("room.error.carry_chat_unready")],
-          ["9006", wording("room.status.undelivered", { name: wording("room.label.road_teams") }), wording("room.error.carry_send_unconfirmed")]
+          ["9006", wording("room.status.undelivered_unsure", { name: wording("room.label.road_teams") }), wording("room.error.carry_send_unconfirmed")]
         ] as const) {
           expect(await mark(id).getAttribute("aria-label")).toBe(title);
           await mark(id).click();

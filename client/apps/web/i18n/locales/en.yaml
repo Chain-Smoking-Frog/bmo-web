@@ -486,6 +486,7 @@ room:
     undelivered: "Not sent to {name}"
     undelivered_any: Not sent to a messenger
     undelivered_partly: "Partly sent to {name}"
+    undelivered_unsure: "Unknown if sent to {name}"
     nothing_after: No messages after that day
     outcome_run_failed: "{name}'s run failed."
     outcome_run_cut: "{name}'s run was cut and will carry on."

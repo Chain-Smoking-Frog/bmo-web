@@ -86,13 +86,18 @@ export function carryFiles(say: Translate, one: NotCarried): string | undefined 
 }
 
 /** That a message did not go to a chat service, or to any where no service carries the room. Where the service took
- * the message and left files of it out, the mark says so, since the words did go. */
+ * the message and left files of it out, the mark says so, since the words did go; a send that may have gone is
+ * told as unknown. */
 export function undeliveredTitle(say: Translate, one: NotCarried): string {
   if (one.provider === "") {
     return say("room.status.undelivered_any");
   }
 
   const name = roadName(say, one.provider);
+
+  if (one.unsure) {
+    return say("room.status.undelivered_unsure", { name });
+  }
 
   return say(one.code === "partly" ? "room.status.undelivered_partly" : "room.status.undelivered", { name });
 }

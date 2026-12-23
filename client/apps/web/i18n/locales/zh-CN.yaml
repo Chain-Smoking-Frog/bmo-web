@@ -486,6 +486,7 @@ room:
     undelivered: "未发送到 {name}"
     undelivered_any: 未发送到即时通讯工具
     undelivered_partly: "部分已发送到 {name}"
+    undelivered_unsure: "无法确认是否已发送到 {name}"
     nothing_after: 当天之后没有对话
     outcome_run_failed: "{name}的运行失败了。"
     outcome_run_cut: "{name}的运行被中断，将接着继续。"

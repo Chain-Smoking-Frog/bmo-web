@@ -32,6 +32,12 @@ describe("why a chat service did not take it", () => {
     expect(undeliveredTitle(wording, { provider: "", reason: "no-road" })).toBe(wording("room.status.undelivered_any"));
   });
 
+  test("says a send that may have gone as unknown, not as never sent", () => {
+    const one: NotCarried = { provider: "teams", reason: "refused", code: "failed", unsure: true };
+
+    expect(undeliveredTitle(wording, one)).toBe(wording("room.status.undelivered_unsure", { name: wording("room.label.road_teams") }));
+  });
+
   test("says a service that took the words and left files out as partly, not as never sent", () => {
     const one: NotCarried = { provider: "teams", reason: "refused", code: "partly" };
 

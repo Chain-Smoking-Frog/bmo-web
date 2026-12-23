@@ -486,6 +486,7 @@ room:
     undelivered: "{name}に送信できませんでした"
     undelivered_any: メッセンジャーに送信できませんでした
     undelivered_partly: "{name}に一部送信済み"
+    undelivered_unsure: "{name}に送信されたか不明"
     nothing_after: その日以降の会話なし
     outcome_run_failed: "{name}の実行が失敗しました。"
     outcome_run_cut: "{name}の実行が中断されました。続きから再開します。"

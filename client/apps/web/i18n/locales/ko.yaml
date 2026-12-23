@@ -493,6 +493,7 @@ room:
     undelivered: "{name}에 보내지 못함"
     undelivered_any: 메신저에 보내지 못함
     undelivered_partly: "{name}에 일부만 보내짐"
+    undelivered_unsure: "{name}에 보내졌는지 알 수 없음"
     nothing_after: 그날 이후 대화 없음
     outcome_run_failed: "{name}의 실행이 실패했습니다."
     outcome_run_cut: "{name}의 실행이 중단되었습니다. 이어서 진행합니다."
