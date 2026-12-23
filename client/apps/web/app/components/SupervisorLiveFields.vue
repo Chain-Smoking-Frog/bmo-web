@@ -2,15 +2,15 @@
   <!-- A supervisor's live talk as a block of its settings form (docs/web.md, 「Live talk」): whether it is on. The
        change waits for the form's one save. -->
   <section class="flex min-w-0 flex-col gap-3" data-live-fields>
-    <div class="flex min-h-10 items-center justify-between gap-3">
-      <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.live_talk") }}</h3>
-      <USwitch v-if="draft !== null" v-model="draft.liveOn" :disabled="busy" :aria-label="$t('agents.label.live_on')" />
-    </div>
+    <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.live_talk") }}</h3>
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.live_read_failed") }}</p>
     <ContentSkeleton v-else-if="draft === null" :rows="1" :label="$t('agents.status.live_loading')">
       <SkeletonBar class="h-8 w-full rounded-md" />
     </ContentSkeleton>
     <template v-else>
+      <SettingsRow class="py-0!" :label="$t('agents.label.live_on')">
+        <USwitch v-model="draft.liveOn" :disabled="busy" :aria-label="$t('agents.label.live_on')" />
+      </SettingsRow>
       <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error">{{ refusal }}</p>
     </template>
   </section>
