@@ -8,22 +8,26 @@ import { SIGN_IN_ASK_AGAIN_MS, SIGN_IN_WAIT_MS, startWhenReady } from "../../../
 
 const PREPARING = { data: { data: { code: "node-not-ready" } } };
 
+const clock = globalThis.setTimeout;
 let now = 0;
 let waits: { ms: number; wake: () => void }[] = [];
-let spies: { mockRestore: () => void }[] = [];
+let dates: { mockRestore: () => void } | null = null;
 
 beforeEach(() => {
   now = 0;
   waits = [];
-  spies = [
-    spyOn(Date, "now").mockImplementation(() => now),
-    spyOn(globalThis, "setTimeout").mockImplementation(((wake: () => void, ms: number) => {
+  dates = spyOn(Date, "now").mockImplementation(() => now);
+  Object.assign(globalThis, {
+    setTimeout: (wake: () => void, ms: number) => {
       waits.push({ ms, wake });
-    }) as unknown as typeof setTimeout)
-  ];
+    }
+  });
 });
 
-afterEach(() => spies.forEach((spy) => spy.mockRestore()));
+afterEach(() => {
+  dates?.mockRestore();
+  Object.assign(globalThis, { setTimeout: clock });
+});
 
 const flushed = async (): Promise<void> => {
   for (let turn = 0; turn < 5; turn += 1) await Promise.resolve();
