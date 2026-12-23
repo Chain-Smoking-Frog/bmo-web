@@ -73,8 +73,9 @@ const items = computed<({ key: string; said: string; tool: null } | { key: strin
 );
 const hasContent = computed<boolean>(() => items.value.length > 0);
 // With nothing to open, the title neither shows an arrow nor answers the pointer as a button does.
+// The body never scrolls, so the block's scroll fade, a mask it sets inline while its rows fold, is taken off.
 const ui = computed(() => ({
-  body: "max-h-none overflow-visible break-keep wrap-anywhere",
+  body: "max-h-none overflow-visible mask-none! break-keep wrap-anywhere",
   ...(hasContent.value ? {} : { trigger: "cursor-default hover:text-muted", trailingIcon: "hidden" })
 }));
 

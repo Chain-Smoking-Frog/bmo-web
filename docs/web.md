@@ -6401,7 +6401,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   - **Its body is what is being done now,** open until the reader folds it and then folded until they open it: the
     progress text the work says, and each tool it calls as Nuxt UI's tool row, with a passing light while it runs.
     A new text or call takes the old one's place, and nothing earlier stands. A line with neither has no arrow and
-    does not open.
+    does not open. The body stands whole at its own height, with no scroll and no fade over its edges.
   - **Who reads the text and the calls:** a room holding nobody but the supervisor and the person it serves reads
     them whatever the work is for. In any other room the administrator reads them while the work is that room's own,
     and a member never does. The receiver sends them only to a room that may see them, and the console's server takes
