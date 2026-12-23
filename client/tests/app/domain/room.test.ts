@@ -1244,6 +1244,8 @@ describe("the rows standing at the feed's foot", () => {
 });
 
 const screen = await Bun.file(new URL("../../../apps/web/app/pages/rooms/[chatId].vue", import.meta.url)).text();
+const split = await Promise.all(["reader-acts", "follow-move", "sending", "scroll", "quoting", "choosing", "find-bar"].map((part) => Bun.file(new URL(`../../../apps/web/app/domain/room-${part}.ts`, import.meta.url)).text()));
+const wholeScreen = [screen, ...split].join("\n");
 const subscription = screen.indexOf('on: ["message", "message-changed"]');
 // A message kept and an act kept on one are the same news to the room.
 const wiring = screen.slice(screen.lastIndexOf("useLiveRefresh(", subscription), subscription);
@@ -1291,7 +1293,7 @@ describe("how the room screen opens", () => {
   // would tie it into the room screen's code and into the server's bundle, where it can never run
   // (docs/web.md, 「The first instant is literal」).
   test("the room screen never carries the renderer itself, only the loader that fetches it", () => {
-    expect(screen).not.toMatch(/^import (?!type )[^\n]*domain\/markdown"/m);
+    expect(wholeScreen).not.toMatch(/^import (?!type )[^\n]*domain\/markdown"/m);
     expect(screen).toContain('from "~/domain/markdown-load"');
   });
 
@@ -1311,7 +1313,7 @@ describe("the room's bars", () => {
   test("the title bar stands the window's clock beside the room's name while the window is open", () => {
     const beside = screen.slice(screen.indexOf("<template #trailing>"), screen.indexOf("</ConsoleTitleBar>"));
 
-    expect(screen).not.toContain("data-room-row");
+    expect(wholeScreen).not.toContain("data-room-row");
     expect(beside).toContain("data-room-menu");
     expect(beside).toContain('<RoomWindowClock v-if="listeningWindow !== null" :closes-at="listeningWindow.closesAt" />');
   });

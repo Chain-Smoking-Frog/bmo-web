@@ -512,76 +512,54 @@ import { roomMayWrite, useAdministrator, useSignedUser } from "~/domain/access";
 import { keepDialogFocus } from "~/domain/menu-focus";
 import { roomSessionItems } from "~/domain/agent-session";
 import { useRoomClear } from "~/domain/room-clear";
-import { mentionCandidates, mentionedWords } from "~/domain/mentions";
+import { useRoomReaderActs } from "~/domain/room-reader-acts";
+import { useRoomFollowMove } from "~/domain/room-follow-move";
+import { useRoomSending } from "~/domain/room-sending";
+import { useRoomScroll } from "~/domain/room-scroll";
+import { useRoomQuoting } from "~/domain/room-quoting";
+import { useRoomChoosing } from "~/domain/room-choosing";
+import { useRoomFindBar } from "~/domain/room-find-bar";
 import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { useLiveTalk } from "~/domain/live-talk-room";
 import { useVoiceChipPlayer } from "~/domain/voice-chip-player";
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { controlLine, useControlStatus } from "~/domain/control";
-import { actNotCarried, carryReason } from "#shared/not-carried";
-import { messageOfQuery, roomRoute } from "#shared/paths";
+import { messageOfQuery } from "#shared/paths";
 import { screenKey } from "~/domain/route-key";
-import { agentNameLabel, bmoLabel, otherAnswererOf, roomTitle } from "~/domain/agents";
-import { chatAgent } from "#shared/agent-names";
+import { agentNameLabel, otherAnswererOf, roomTitle } from "~/domain/agents";
 import { useAgentCatalogue } from "~/domain/catalogue";
-import { attachmentBody } from "~/domain/attachments";
 import { roomFace, useAgentAvatars } from "~/domain/agent-face";
 import { avatarFor, hueNamed } from "~/domain/avatars";
-import { followBottom } from "~/domain/bottom";
-import { flightTiming, riseOutOf } from "~/domain/flight";
-import { measurePicture, messagePicture, releaseStandIn, rememberShape, shapeOf, standIn } from "~/domain/picture-shapes";
 import { readsFromFirstLine } from "~/domain/first-line";
 import { loadMarkdownRenderer } from "~/domain/markdown-load";
 import { useFootInView, useOverlaid } from "~/domain/overlay";
 import { keepPlace } from "bmo-ui/app/domain/fullscreen";
 import { useReadMarks } from "~/domain/read-marks";
 import { useHeldRoomList, useNewestReads } from "~/domain/room-list";
-import { moveRoomDraft, useComposerCall } from "~/domain/drafts";
-import { carriedBox, carryBox, movedRoom, roomMissing, roomMovedTo } from "~/domain/room-move";
+import { useComposerCall } from "~/domain/drafts";
+import { carriedBox, movedRoom } from "~/domain/room-move";
 import { removalOffered, removedRoom } from "~/domain/room-removal";
 import { ROOM_BACK_MESSAGE, asksBack, asksEmbedded } from "~/domain/room-embed";
-import { copyText } from "~/domain/copy";
-import { bodyOf, messageRef, reportOf } from "~/domain/room-copy";
-import { failureText } from "bmo-ui/app/domain/errors";
-import { deleteMessage as deleteOwnMessage, editMessage as editOwnMessage, forwardMessage as forwardCopy, mineReaction, pinMessage, reactTo, readPins as loadPins, resendMessage } from "~/domain/message-acts";
 import { ROUND_ENDED, useBotEvents, useLiveRefresh, useRoomRun } from "~/domain/events";
 import { firstOpening, handedLines, secretRequestsOf, useConsoleBases, useSecretForm, useSecretRequest, useSecretSaved } from "~/domain/secret-form";
-import { useDragSelect } from "bmo-ui/app/domain/dragselect";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useConfirm } from "~/domain/confirm";
-import { homedJudgements, judgementsByMessage, readWholeJudgements } from "~/domain/judgements";
-import { CHOOSE_GUTTER, chosenRuns } from "bmo-ui/app/domain/chooseall";
-import { NARROW_MAX_PX, STABLE_GUTTER, useNarrow, useScrollGutter } from "bmo-ui/app/domain/screen";
+import { homedJudgements, judgementsByMessage } from "~/domain/judgements";
+import { CHOOSE_GUTTER } from "bmo-ui/app/domain/chooseall";
+import { STABLE_GUTTER, useNarrow, useScrollGutter } from "bmo-ui/app/domain/screen";
 import { useTitleBarShort } from "~/domain/title-bar";
 import { stepsLanded, useBackClose } from "bmo-ui/app/domain/layers";
 import { ROOM_PICTURES } from "~/domain/gallery";
 import { QUOTE_ORIGINS, useQuoteOrigins } from "~/domain/quote-origins";
 import { QUOTE_SELECTING } from "~/domain/quote-selecting";
-import { isBackEscape } from "bmo-ui/app/domain/overlays";
 import {
   echoedKeys,
-  graceEndsAt,
   heldMessages,
-  keyChecks,
-  landedPictures,
-  nextSend,
-  outboxOf,
-  previewsOf,
-  sendOutcome,
-  sendRetryMs,
-  settledKeys,
   standingKeys,
-  withChecking,
-  withFailed,
-  withKeyOutcome,
-  withResending,
-  withSent,
-  withWaiting,
   without
 } from "~/domain/outbox";
 import { outboxStore } from "~/domain/outbox-store";
-import { messageQuotes, quotedMessage, rewrittenQuote } from "~/domain/passage-quotes";
 import { useQuoteSources } from "~/domain/quote-sources";
 import {
   answererTypists,
@@ -589,10 +567,7 @@ import {
   atFoot,
   agentAvatar,
   botSpeaker,
-  bubbleLook,
   choosingMotion,
-  copyItemOf,
-  deletedBody,
   groupDays,
   identitySeed,
   keptRows,
@@ -606,40 +581,33 @@ import {
   withLives,
   wordsWrap
 } from "~/domain/room";
-import { SCROLL_BOTTOM_THRESHOLD_PX, SCROLL_TOP_THRESHOLD_PX } from "~/domain/polling";
-import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/time";
+import { useNowSeconds } from "bmo-ui/app/domain/time";
 import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, useLoops, usePresence, useTyping, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
 import { loopDoing, outcomeLine } from "~/domain/working";
 import type { ThinkingAgent } from "~/domain/working";
 import { useRoomThinking } from "~/domain/room-thinking";
 import { useRoomWindow } from "~/domain/room-window";
-import { clearFound, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
 
-import type { ArchivedMessage, BotEvent, ExactMessageId, Judgement, OwnerChat, Quote, RoomDayStart, RoomHits, SendOutcomeRecord, SentAttachments, SentMessage } from "#shared/types";
+import type { ArchivedMessage, BotEvent, ExactMessageId, Judgement, OwnerChat, Quote } from "#shared/types";
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
-import type { ComposedMessage, PickedFile } from "~/domain/attachments";
 import type { RoomInfoTab } from "~/domain/room-info";
 import type { RefreshCause, RunState } from "~/domain/events";
-import type { LandedPicture, OutboxItem, SendOutcome } from "~/domain/outbox";
+import type { OutboxItem } from "~/domain/outbox";
 import type { PassageQuote } from "~/domain/passage-quotes";
-import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker } from "~/domain/room";
+import type { DayGroup, FeedItem, SenderRun, Speaker } from "~/domain/room";
 import type { MentionAgent, MentionPerson } from "~/domain/mentions";
 import type { ComposerTray } from "~/domain/room-move";
-import type { AttachLimits, MessageAct, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomHead, RoomMentionable, RoomOverlay, RoomPast, RoomSessionActs } from "#shared/types";
-import type { Point } from "~/domain/flight";
+import type { AttachLimits, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomHead, RoomMentionable, RoomOverlay, RoomPast, RoomSessionActs } from "#shared/types";
 
 // Another room is another screen; the rest of the address is not the room's, and a message it names is
 // gone to where the room stands (docs/web.md, 「Room screen」).
 definePageMeta({ key: (route) => screenKey(route, []), member: true });
 
 const feedRef = useTemplateRef<{ $el?: HTMLElement }>("feed");
-
-// What keeps the reader at the end of the feed when the feed's end moves under them.
-let bottom: ReturnType<typeof followBottom> | null = null;
 // What hands the feed's own place to the full screen hold for as long as the room stands.
 let releaseFullscreen: (() => void) | null = null;
 
@@ -827,7 +795,6 @@ const wayDownEnd = ref(16);
 // The owner's words standing as the input box stood, for the frame before their row takes its box
 // over; and the rows flying out of the input box, with how they fly.
 
-
 // The rows that have just arrived at the end of the room being read, which come in rising. Nothing
 // stands as arrived before the room has taken its opening place (opened, below).
 const arrivals = ref<ReadonlySet<string>>(new Set());
@@ -868,204 +835,7 @@ const { runs, current, outcome } = useRoomRun(chatId, {
   answered: (run: RunState) => roundAnswer(run, (otherAnswererOf(run.speaker) ?? botSpeaker(roomFeed.messages.value)).id, roomFeed.messages.value) !== undefined
 });
 
-// The room's pinned messages as the receiver lists them (docs/web.md, 「What was done to a message」), newest pin
-// first: read when the room opens, when the record says a message changed and after a pin is set or taken off, so the
-// button steps through the room's pins rather than through the stretch the feed happens to hold.
-const pins = ref<PinnedMessage[]>([]);
-const pinnedAt = ref(0);
-const pinnedShown = computed(() => (pins.value.length === 0 ? null : pins.value[pinnedAt.value % pins.value.length]!));
-const pinnedLine = computed(() => (pinnedShown.value?.text ?? "").split("\n").find((line) => line.trim() !== "")?.trim() ?? t("room.label.pinned"));
-const pinnedTip = computed(() =>
-  pins.value.length > 1 ? t("room.label.pinned_of", { at: countText((pinnedAt.value % pins.value.length) + 1), n: countText(pins.value.length), words: pinnedLine.value }) : pinnedLine.value
-);
-
-async function readPins(): Promise<void> {
-  try {
-    pins.value = await loadPins(chatId);
-  } catch {
-    // The button stands beside the room, not in it: a read that fails leaves the button as it stood.
-  }
-}
-
-async function stepPinned(): Promise<void> {
-  const shown = pinnedShown.value;
-
-  if (shown === null) return;
-
-  pinnedAt.value = (pinnedAt.value + 1) % pins.value.length;
-  await jumpTo(shown.messageId);
-}
-
-// The reader's own act on a message, through this app's server to the receiver (docs/web.md, the room screen's
-// message menu): the record keeps it and the room reads that one row again, which is the same path the record's
-// `message-changed` news takes, so the row is never drawn from what the screen sent. A refusal is said in the pack's
-// sentence for the receiver's code.
-function itemOf(key: string): ArchivedItem | undefined {
-  return items.value.find((held): held is ArchivedItem => held.key === key && held.messageId !== null);
-}
-
-// An act the record keeps that a chat service of the room did not take is said with why, since the people reading the
-// message there see it as it was.
-function sayNotCarried(act: MessageAct): void {
-  const held = act.notCarried ?? [];
-
-  if (held.length === 0) return;
-
-  island.say({
-    title: actNotCarried(t, held),
-    description: [...new Set(held.map((one) => carryReason(t, one)))].join("\n"),
-    tone: "warning"
-  });
-}
-
-async function reactToMessage(key: string, emoji: string): Promise<void> {
-  const item = itemOf(key);
-
-  if (item === undefined) return;
-
-  try {
-    sayNotCarried(await reactTo(chatId, item.messageId, emoji, mineReaction(item) !== emoji));
-    await roomFeed.catchUp(item.messageId);
-  } catch (error) {
-    island.fail(error, t("room.error.reaction_failed"));
-  }
-}
-
-async function pinMessageAsReader(key: string, on: boolean): Promise<void> {
-  const item = itemOf(key);
-
-  if (item === undefined) return;
-
-  try {
-    sayNotCarried(await pinMessage(chatId, item.messageId, on));
-    await roomFeed.catchUp(item.messageId);
-    await readPins();
-  } catch (error) {
-    island.fail(error, t("room.error.pin_message_failed"));
-  }
-}
-
-async function resendMessageAsReader(key: string): Promise<void> {
-  const item = itemOf(key);
-
-  if (item === undefined) return;
-
-  try {
-    await resendMessage(chatId, item.messageId);
-    await roomFeed.catchUp(item.messageId);
-  } catch (error) {
-    island.fail(error, t("room.error.resend_failed"));
-  }
-}
-
-// The message being edited, and the box it is edited in. The box is asked for the words it stands on and answers
-// whether the record took them, so a refusal is said inside it rather than over the room.
-const editing = ref<ArchivedItem | null>(null);
-const editingOpen = computed<boolean>({
-  get: () => editing.value !== null,
-  set: (open: boolean) => {
-    if (!open) editing.value = null;
-  }
-});
-
-function editMessageOf(key: string): void {
-  const item = itemOf(key);
-
-  if (item !== undefined && item.deleted !== true) {
-    editing.value = item;
-  }
-}
-
-async function saveEdit(text: string): Promise<string | null> {
-  const item = editing.value;
-
-  if (item === null) return null;
-
-  try {
-    await editRow(item, text);
-
-    return null;
-  } catch (error) {
-    return failureText(error, t("room.error.edit_failed"));
-  }
-}
-
-// A row's message given new words, the row read again after: the path the record's news takes.
-async function editRow(item: { messageId: ExactMessageId }, text: string): Promise<void> {
-  sayNotCarried(await editOwnMessage(chatId, item.messageId, text));
-  await roomFeed.catchUp(item.messageId);
-}
-
-// A delete is asked for first in a dialog, as every destructive act of the console is, and the record clears
-// the words and keeps where the message stood.
-async function removeMessage(key: string): Promise<void> {
-  const item = itemOf(key);
-
-  if (item === undefined) return;
-
-  const taken = await askFirst({
-    title: t("room.message.delete_ask"),
-    body: deletedBody(t, item),
-    confirm: t("common.action.delete")
-  });
-
-  if (!taken) return;
-
-  try {
-    sayNotCarried(await deleteOwnMessage(chatId, item.messageId));
-    await roomFeed.catchUp(item.messageId);
-  } catch (error) {
-    island.fail(error, t("room.error.delete_failed"));
-  }
-}
-
-// The message being forwarded, and the rooms it can go into: every room the console lists but the one it stands in,
-// each under the name the console shows it by. The copy is the record's, so the screen opens it where it went.
-const forwarding = ref<ArchivedItem | null>(null);
-const forwardingOpen = computed<boolean>({
-  get: () => forwarding.value !== null,
-  set: (open: boolean) => {
-    if (!open) forwarding.value = null;
-  }
-});
-// A message goes into no room the reader may not change.
-const forwardingRooms = computed(() => rooms.value.filter((room) => room.chatId !== chatId && room.writable !== false).map((room) => ({ chatId: room.chatId, title: roomTitle(t, rooms.value, room.chatId) })));
-const forwardingDescription = computed<string>(() => {
-  const item = forwarding.value;
-
-  if (item === null) return "";
-
-  const said = item.shownText.split("\n").find((line) => line.trim() !== "")?.trim() ?? "";
-
-  return said === "" ? item.senderName : `${item.senderName} · ${said}`;
-});
-
-function forwardMessageOf(key: string): void {
-  const item = itemOf(key);
-
-  if (item !== undefined && item.deleted !== true) {
-    forwarding.value = item;
-  }
-}
-
-async function saveForward(to: number): Promise<string | null> {
-  const item = forwarding.value;
-
-  if (item === null) return null;
-
-  try {
-    const copy = await forwardCopy(chatId, item.messageId, to);
-
-    island.say({
-      title: t("room.message.forwarded", { room: roomTitle(t, rooms.value, copy.room) }),
-      to: `/rooms/${copy.room}?at=${copy.messageId}`
-    });
-
-    return null;
-  } catch (error) {
-    return failureText(error, t("room.error.forward_failed"));
-  }
-}
+const { pins, pinnedShown, pinnedLine, pinnedTip, readPins, stepPinned, itemOf, reactToMessage, pinMessageAsReader, resendMessageAsReader, editing, editingOpen, editMessageOf, saveEdit, editRow, removeMessage, forwardingOpen, forwardingRooms, forwardingDescription, forwardMessageOf, saveForward } = useRoomReaderActs({ chatId, island, askFirst, roomFeed, rooms, items: computed(() => items.value), jumpTo: (messageId) => jumpTo(messageId) });
 
 // The room's verdicts by the message they stand under, wherever the gate filed it (docs/web.md, the room screen's
 // verdicts).
@@ -1107,7 +877,6 @@ async function showInMessage(messageId: ExactMessageId): Promise<void> {
   await jumpTo(messageId);
 }
 
-
 // Whether this room is a group, where the chat agent listens through its window and passes rounds over without
 // a word (docs/web.md, 「The window's time left stands in the top bar」); none until the room's head says so.
 const group = computed<boolean>(() => headRead.value?.oneToOne === false);
@@ -1134,7 +903,6 @@ function questionArea(): WindowFrame | null {
 
   return { left: foot.left, top: head.bottom, width: foot.width, height: Math.max(0, foot.top - head.bottom) };
 }
-
 
 // The room's menu gives the keyboard back to its button as it closes, a moment after it has gone; an entry that opened a
 // sheet or a dialog keeps it instead, so the hand-back never takes it from a field typed in there (docs/web.md, the
@@ -1273,71 +1041,7 @@ function leaveRemoved(): void {
   void router.replace("/");
 }
 
-// A room its chat service gave another number is the same room there (docs/web.md, 「A room given another number」), so
-// this screen goes to it in place, whether the stream says so or a read or a send of the old number is refused, and
-// takes with it what this browser keeps for the room and what the box holds. Asked while it is on its way, it answers
-// as that does: whether the screen goes.
-let following: Promise<boolean> | null = null;
-let screenGone = false;
-
-onScopeDispose(() => {
-  screenGone = true;
-});
-
-function followMove(): Promise<boolean> {
-  following ??= goWhereMoved()
-    .catch(() => false)
-    .then((goes) => {
-      if (!goes) {
-        following = null;
-
-        // What could not be moved stands as it was, and the lines on their way go on, what they came to meanwhile kept.
-        if (leaving.value) {
-          leaving.value = false;
-
-          if (writable.value) void keptOutbox.save(chatId, outbox.value);
-
-          void pump();
-        }
-      }
-
-      return goes;
-    });
-
-  return following;
-}
-
-async function goWhereMoved(): Promise<boolean> {
-  const away = (): boolean => screenGone || Number(route.params.chatId) !== chatId;
-  const moved = await roomMovedTo(chatId, messageOfQuery(route.query.at));
-
-  if (moved === null || away()) return false;
-
-  const numberThere = async (messageId: ExactMessageId): Promise<ExactMessageId> => {
-    const there = await roomMovedTo(chatId, messageId);
-
-    if (there === null || there.messageId === null || there.chatId !== moved.chatId) throw new Error("the room moved again");
-
-    return there.messageId;
-  };
-  const answering = replyTarget.value;
-  const reply = answering === null ? null : { ...answering, messageId: await numberThere(answering.messageId) };
-
-  leaving.value = true;
-
-  if (writable.value) await keptOutbox.save(chatId, outbox.value);
-
-  await keptOutbox.move(chatId, moved.chatId, numberThere);
-  moveRoomDraft(chatId, moved.chatId);
-
-  if (away()) return true;
-
-  carryBox(moved.chatId, { tray: composer.value?.handOver() ?? null, reply });
-  void refreshNuxtData("rooms");
-  await router.replace({ path: roomRoute(moved.chatId), query: { ...route.query, at: moved.messageId ?? undefined }, hash: route.hash });
-
-  return true;
-}
+const { followMove, following } = useRoomFollowMove({ chatId, leaving, writable, keptOutbox, outbox, replyTarget, composer, pump: () => pump(), route, router });
 
 // What the screen of the room's old number held in its box stands in this one's.
 watch(
@@ -1769,1345 +1473,29 @@ function standAtFirstUnread(): void {
 
   if (row !== null) {
     scrollWithin(row, "center");
-    bottom?.release();
+    bottom()?.release();
   }
 }
 
-// An archived message that arrives takes the place of the row that was standing for it. The
-// feed is re-read on its own timer as well as after a send, so this is where a row goes.
-watch(() => roomFeed.messages.value, settleOutbox);
-
-function settleOutbox(): void {
-  const handed = handOverPictures(landedPictures(outbox.value, roomFeed.messages.value, speaker.value.id));
-
-  drop(settledKeys(outbox.value, roomFeed.messages.value, speaker.value.id, toUnixSeconds(Date.now())), handed);
-}
-
-// The pictures of the rows going because the archive carries them: each archived message keeps the
-// shape its preview measured and draws that preview until its own copy has loaded, so the picture
-// neither moves nor goes blank as it takes the row's place. The previews handed over are no longer
-// the rows' to let go of.
-const handedPictures = new Set<string>();
-
-function handOverPictures(landed: readonly LandedPicture[]): Set<string> {
-  for (const { messageId, place, previewUrl } of landed) {
-    const key = messagePicture(messageId, place);
-    const shape = shapeOf(previewUrl);
-
-    if (shape !== null) {
-      rememberShape(key, shape);
-    }
-
-    standIn(key, previewUrl);
-    handedPictures.add(key);
-  }
-
-  return new Set(landed.map((one) => one.previewUrl));
-}
-
-onScopeDispose(() => {
-  for (const key of handedPictures) {
-    releaseStandIn(key);
-  }
-});
-
-// A row whose message went and never came back leaves once its grace is out, whether or not the
-// archive was read again by then.
-let graceTimer: ReturnType<typeof setTimeout> | null = null;
-
-watch(() => graceEndsAt(outbox.value), (ends) => {
-  if (graceTimer !== null) {
-    clearTimeout(graceTimer);
-  }
-
-  graceTimer = ends === null ? null : setTimeout(settleOutbox, Math.max(0, ends * 1000 - Date.now()) + 500);
-});
-
-onScopeDispose(() => {
-  if (graceTimer !== null) {
-    clearTimeout(graceTimer);
-  }
-});
+const { send, pump, restoreOutbox, retry, discard, drop } = useRoomSending({ chatId, island, roomFeed, outbox, keptOutbox, speaker, typingTeller, mentionSources, passageQuotes, replyTarget, composer, composerFoot, leaving, reachable, administrator, readControl, settle, followMove, quotesReply: (quotes) => quotesReply(quotes), stopQuote: () => stopQuote(), scrollToBottom: () => scrollToBottom(), rowOf: (messageId) => rowOf(messageId), catchUpEnd: () => bottom()?.catchUp() });
 
 // The panel scrolls its own body; the container this page fills it with sits inside it.
 function scroller(): HTMLElement | null {
   return feedRef.value?.$el?.parentElement ?? null;
 }
 
-// The row an address names, brought into view. A row the feed holds is scrolled to; any other is
-// read with the stretch of the room around it, which takes the feed away from the room's end until
-// it is read back down to it — so a message from months ago costs three reads, not every page
-// between it and today.
-async function scrollToMessage(messageId: ExactMessageId): Promise<boolean> {
-  await nextTick();
+const { openAt, rowLine, rowOf, jumpToDay, jumpTo, scrollToBottom, followAfterRender, onScroll, startAt, keepFeedStill, fullscreenPlace, bottom, holdEnd, letEndGo } = useRoomScroll({ chatId, island, roomFeed, items, scroller, firstUnreadOutOfView, flashKey, FLASH_MS, scrolledUp, selecting, selected, anchor, stopQuote: () => stopQuote() });
 
-  if (rowOf(rowLine(messageId)) === null) {
-    if (!(await roomFeed.loadAround(messageId))) {
-      return false;
-    }
+const { startReply, startQuote, stopQuote, quotesReply, sendQuote, rewriteQuote, cancelReply, onEscape } = useRoomQuoting({ island, askFirst, items, replyTarget, composer, selecting, quotingKey, passageQuotes, quoteSource, itemOf, send, removeMessage, editRow, stopSelecting: () => stopSelecting() });
 
-    bottom?.release();
-    await nextTick();
-  }
+const { pick, startSelecting, stopSelecting, choiceBoxes, chooseAll, copyOne, copyRef, copyBody, copySelected, copyAll } = useRoomChoosing({ chatId, island, title, items, itemKeys, feedRef, scroller, selecting, selected, anchor, quotingKey, itemOf, startAt, keepFeedStill, stopQuote, closeFind: () => closeFind() });
 
-  const row = rowOf(rowLine(messageId));
-
-  if (row === null) {
-    return false;
-  }
-
-  scrollWithin(row, "center");
-  bottom?.release();
-
-  return true;
-}
-
-// The room's opening at a message: the stretch around it read as the first read, and the rows
-// scrolled in the same moment they are laid out, so the first frame drawn already stands there. The
-// first unread message opens the room there only where it would stand out of view at the room's end
-// (docs/web.md, 「Room screen」); a message the address names is always gone to.
-async function openAt(messageId: ExactMessageId, asked: boolean): Promise<boolean> {
-  if (!(await roomFeed.loadAround(messageId))) {
-    return false;
-  }
-
-  await nextTick();
-
-  if (!asked && !roomFeed.newer.value) {
-    bottom?.jump();
-
-    if (firstUnreadOutOfView() === null) {
-      return true;
-    }
-  }
-
-  const row = rowOf(rowLine(messageId));
-
-  if (row === null) {
-    return false;
-  }
-
-  scrollWithin(row, "center");
-  bottom?.release();
-
-  return true;
-}
-
-// The row a message stands in, which is where a jump to it lands. A voice briefing of a line stands
-// on that line rather than as a row — the island's own press is a jump to one — and a picture of an
-// album stands in the album's row.
-function rowLine(messageId: ExactMessageId): ExactMessageId {
-  const briefs = roomFeed.messages.value.find((message) => message.messageId === messageId)?.briefs;
-
-  if (briefs != null) {
-    return briefs;
-  }
-
-  return items.value.find((item) => item.album?.some((picture) => picture.messageId === messageId))?.messageId ?? messageId;
-}
-
-function rowOf(messageId: ExactMessageId): HTMLElement | null {
-  return scroller()?.querySelector<HTMLElement>(`[data-message="m${messageId}"]`) ?? null;
-}
-
-// A day chosen from a day heading's calendar: the first thing said that day or after it, and a day
-// with nothing after it says so.
-async function jumpToDay(day: string): Promise<void> {
-  try {
-    const found = await $fetch<RoomDayStart>(`/api/rooms/${chatId}/day`, { query: { date: day } });
-
-    if (found.start === null) {
-      island.say({ title: t("room.status.nothing_after") });
-
-      return;
-    }
-
-    await jumpTo(found.start.messageId);
-  } catch (error) {
-    island.fail(error, t("room.error.jump_failed"));
-  }
-}
-
-// A pressed quote: the message it answers, brought into view and marked for a moment.
-async function jumpTo(messageId: ExactMessageId): Promise<void> {
-  if (!(await scrollToMessage(messageId))) {
-    island.say({ title: t("room.error.message_not_found"), tone: "warning" });
-
-    return;
-  }
-
-  const key = `m${rowLine(messageId)}`;
-
-  flashKey.value = key;
-  setTimeout(() => {
-    if (flashKey.value === key) {
-      flashKey.value = null;
-    }
-  }, FLASH_MS);
-}
-
-// The menu's reply: the next send answers this message, and the keyboard goes to the box.
-function startReply(key: string): void {
-  const item = itemOf(key);
-
-  if (item === undefined) {
-    return;
-  }
-
-  replyTarget.value = replyOf(item);
-  void nextTick(() => composer.value?.focus());
-}
-
-// The menu's quote: the message's words are opened to the browser's own selection, so the reader picks the part to
-// quote on any screen; a finger's hold there selects rather than choosing. The hint names the next step, since a
-// selection made on a phone shows nothing until it is read.
-const QUOTE_HINT_KEY = "room-quote-choose-words";
-
-function startQuote(key: string): void {
-  if (selecting.value) stopSelecting();
-
-  quotingKey.value = key;
-  island.say({
-    key: QUOTE_HINT_KEY,
-    title: t("room.status.quote_choose_words"),
-    duration: null,
-    actions: [{ label: t("common.action.cancel"), press: stopQuote }]
-  });
-}
-
-// The one way out of asking to quote: the row goes back to what it was and the hint comes down with it.
-function stopQuote(): void {
-  quotingKey.value = null;
-  island.settle(QUOTE_HINT_KEY);
-}
-
-// A press outside the row asked to quote, the box and the hint, or Esc where no box stands, gives the asking up; a
-// selection standing means words are being chosen, which the press may be adjusting.
-function onQuotePress(event: MouseEvent): void {
-  const target = event.target;
-
-  if (
-    target instanceof Element &&
-    target.closest("[data-quoting], [data-quote-panel], [data-quote-note], [data-quote-menu], [role='status']") === null &&
-    (getSelection()?.isCollapsed ?? true)
-  ) {
-    stopQuote();
-  }
-}
-
-function onQuoteKey(event: KeyboardEvent): void {
-  if (event.key === "Escape" && document.querySelector("[data-quote-panel]") === null && document.querySelector("[data-quote-menu]") === null) {
-    stopQuote();
-  }
-}
-
-watch(quotingKey, (key, before) => {
-  if (key !== null && before === null) {
-    document.addEventListener("click", onQuotePress, true);
-    document.addEventListener("keydown", onQuoteKey);
-  } else if (key === null) {
-    document.removeEventListener("click", onQuotePress, true);
-    document.removeEventListener("keydown", onQuoteKey);
-  }
-});
-
-onScopeDispose(() => {
-  if (import.meta.client) {
-    document.removeEventListener("click", onQuotePress, true);
-    document.removeEventListener("keydown", onQuoteKey);
-  }
-});
-
-// A passage added to the box ends the asking: the part was chosen, the row goes back to what it was,
-// and the keyboard goes to the composer.
-watch(
-  () => passageQuotes.value.length,
-  (now, before) => {
-    if (now <= before) return;
-
-    stopQuote();
-    void nextTick(() => composer.value?.focus());
-  }
-);
-
-// The quote a send answering this message carries.
-function replyOf(item: ArchivedItem): Quote {
-  return {
-    messageId: item.messageId,
-    scope: "message",
-    senderName: item.senderName,
-    text: item.text,
-    ...(item.literal === true ? { literal: true } : {}),
-    pictured: item.imageUrl !== null,
-    ...(item.stickerPicture === true ? { sticker: true } : {}),
-    attachment: item.attachments?.[0] ?? null
-  };
-}
-
-// The message a send of passages answers: the reply the box holds, else the one message every passage came from where
-// they all came from one.
-function quotesReply(quotes: readonly PassageQuote[]): Quote | null {
-  if (replyTarget.value !== null) return replyTarget.value;
-
-  const sources = new Set(quotes.map((quote) => quote.messageId));
-  const [only] = sources;
-  const item = sources.size === 1 ? items.value.find((held): held is ArchivedItem => held.messageId === only) : undefined;
-
-  return item === undefined ? null : replyOf(item);
-}
-
-// Sending words just chosen as a reply: one or several passages go at once as one message, a reply where they all
-// came from one message, leaving the box and what it holds as they stand.
-function sendQuote(quotes: PassageQuote[]): void {
-  if (quotes.length === 0) return;
-
-  stopQuote();
-  void send({ text: quotedMessage("", quotes), files: [] }, false, quotesReply(quotes));
-}
-
-// A passage of the reader's own sent message given new words, or taken out where they are null: the message is
-// edited to the words it would have been sent as, and one left with nothing is deleted as any message is.
-async function rewriteQuote(rowKey: string, at: number, note: string | null): Promise<void> {
-  const item = itemOf(rowKey);
-  const quoted = item === undefined ? null : messageQuotes(item.text, quoteSource.value);
-
-  if (item === undefined || quoted === null) return;
-
-  const text = rewrittenQuote(quoted, at, note);
-
-  if (text.trim() === "") {
-    await removeMessage(rowKey);
-
-    return;
-  }
-
-  if (note === null) {
-    const taken = await askFirst({
-      title: t("room.message.quote_delete_ask"),
-      item: quoted.quotes[at]?.text ?? "",
-      effect: t("room.message.quote_delete_note"),
-      confirm: t("common.action.delete")
-    });
-
-    if (!taken) return;
-  }
-
-  try {
-    await editRow(item, text);
-  } catch (error) {
-    island.fail(error, t("room.error.edit_failed"));
-  }
-}
-
-function cancelReply(): void {
-  replyTarget.value = null;
-}
-
-// Esc in the box drops the reply, when there is one to drop.
-function onEscape(event: KeyboardEvent): void {
-  if (replyTarget.value === null) {
-    return;
-  }
-
-  event.preventDefault();
-  cancelReply();
-}
-
-// The room's end. A feed standing back in the room reads its end first.
-async function scrollToBottom(): Promise<void> {
-  if (roomFeed.newer.value) {
-    await roomFeed.load();
-  }
-
-  await nextTick();
-
-  bottom?.jump();
-}
-
-// Render first, then follow only if the reader still stands at the end. The resize observer
-// covers later image loads and streaming growth as well as changes to the viewport itself.
-async function followAfterRender(): Promise<void> {
-  await nextTick();
-  bottom?.follow();
-}
-
-// Reading upward: the older page is prepended, so the row the reader sees is put back where it
-// stood. That row is read as the page lands rather than when it was asked for, since a jump — a
-// quote, a picture's show-in-message — may have taken the feed elsewhere in the meantime; and the
-// row is put back by where it now stands rather than by what grew, since the browser has already
-// held it in place itself wherever the feed was not at its very top. Reading downward in a feed
-// standing back in the room: the newer page is appended under the reader, who stays where they are.
-// How far the feed must move before its direction is read, and where it stood when it was last read.
-const SCROLL_TURN_PX = 4;
-let lastScrollTop = 0;
-
-async function onScroll(): Promise<void> {
-  const element = scroller();
-
-  if (element === null) {
-    return;
-  }
-
-  // The way the reader is going, read off a move of more than a few pixels so a pixel's settling
-  // does not turn it about.
-  const moved = element.scrollTop - lastScrollTop;
-
-  if (Math.abs(moved) > SCROLL_TURN_PX) {
-    scrolledUp.value = moved < 0;
-    lastScrollTop = element.scrollTop;
-  }
-
-  if (roomFeed.newer.value && element.scrollHeight - element.scrollTop - element.clientHeight < SCROLL_BOTTOM_THRESHOLD_PX) {
-    await roomFeed.loadNewer();
-
-    return;
-  }
-
-  if (element.scrollTop > SCROLL_TOP_THRESHOLD_PX) {
-    return;
-  }
-
-  const held: { place: { putBack: () => void } | null } = { place: null };
-  // Runs before the page is drawn, while the rows standing are still the ones the reader sees.
-  const stop = watch(
-    () => roomFeed.messages.value,
-    () => {
-      held.place ??= feedPlace(element, firstMessageInView(element));
-    },
-    { flush: "pre" }
-  );
-  const added = await roomFeed.loadOlder();
-
-  stop();
-
-  if (added === 0) {
-    return;
-  }
-
-  await nextTick();
-  held.place?.putBack();
-}
-
-// The menu's select starts choosing, with the message it was opened on already picked.
-function startAt(key: string): Promise<void> {
-  stopQuote();
-
-  return keepFeedStill(() => {
-    selecting.value = true;
-    selected.value = new Set([key]);
-    anchor.value = key;
-  }, key);
-}
-
-// Entering choosing and leaving it are meant to move no row: the bar grows over the feed rather than
-// taking its room, and the messages only slide aside. The feed is held through the change all the
-// same, so nothing the change draws can carry the reader off: the message named — the one a finger
-// holds — or else the first one in view stays where it stood, and a reader at the room's end stays at
-// the end.
-async function keepFeedStill(change: () => void, key: string | null = null): Promise<void> {
-  const element = scroller();
-
-  if (element === null) {
-    change();
-
-    return;
-  }
-
-  const place = feedPlace(element, key);
-
-  change();
-  await nextTick();
-  place.putBack();
-}
-
-// Where the reader stands in the feed, and what puts them back there once the rows around them
-// have moved: at the room's end, or the message named — else the first one in view — at the height
-// it stood. Putting back lands in the same place however often it runs.
-function feedPlace(element: HTMLElement, key: string | null = null): { atEnd: boolean; putBack: () => void } {
-  const atEnd = key === null && !roomFeed.newer.value && element.scrollHeight - element.scrollTop - element.clientHeight <= 1;
-  const held = key ?? firstMessageInView(element);
-  const rowTop = (): number | null => (held === null ? null : (element.querySelector(`[data-message="${held}"]`)?.getBoundingClientRect().top ?? null));
-  const was = rowTop();
-
-  return {
-    atEnd,
-    putBack() {
-      if (atEnd) {
-        bottom?.jump();
-
-        return;
-      }
-
-      const now = rowTop();
-
-      if (was !== null && now !== null) {
-        element.scrollTop += now - was;
-      }
-    },
-  };
-}
-
-// A video taken full screen takes the feed's end with it, and the bottom test reads a reader in the
-// middle as standing at the end; one who was not there is let go of following once put back.
-function fullscreenPlace(element: HTMLElement): () => void {
-  const place = feedPlace(element);
-
-  return () => {
-    place.putBack();
-
-    if (!place.atEnd) {
-      bottom?.release();
-    }
-  };
-}
-
-function firstMessageInView(element: HTMLElement): string | null {
-  const top = element.getBoundingClientRect().top;
-
-  for (const row of element.querySelectorAll<HTMLElement>("[data-message]")) {
-    if (row.getBoundingClientRect().bottom > top) {
-      return row.getAttribute("data-message");
-    }
-  }
-
-  return null;
-}
-
-function pick(key: string, range: boolean): void {
-  const keys = items.value.map((item) => item.key);
-  const from = anchor.value === null ? -1 : keys.indexOf(anchor.value);
-  const to = keys.indexOf(key);
-
-  if (range && from !== -1 && to !== -1) {
-    const next = new Set(selected.value);
-
-    for (const between of keys.slice(Math.min(from, to), Math.max(from, to) + 1)) {
-      next.add(between);
-    }
-
-    selected.value = next;
-
-    return;
-  }
-
-  const next = new Set(selected.value);
-
-  if (!next.delete(key)) {
-    next.add(key);
-  }
-
-  selected.value = next;
-  anchor.value = key;
-}
-
-// A finger held on a message chooses it — the room goes into choosing if it was not — and a finger
-// that goes on to move chooses every message it passes, scrolling the feed while it stands at an
-// edge. The gesture itself is the console's own, shared with every other list that chooses more
-// than one row; what this room says of it is which presses are its to read — a finger on a chosen
-// message is left to the browser, whose hold there selects the words — and what a hold means here.
-useDragSelect({
-  surface: () => feedRef.value?.$el ?? null,
-  scroller,
-  rowMark: "data-message",
-  choosableMark: "data-choosable",
-  keys: () => items.value.map((item) => item.key),
-  selected,
-  // A hold on the words of the row the reader asked to quote is the browser's selection; elsewhere it chooses the row.
-  press: (key) => (quotingKey.value === key || (selecting.value && selected.value.has(key)) ? "browser" : "hold"),
-  // The held message stays under the finger while choosing opens around it.
-  hold: (key) => {
-    if (!selecting.value) {
-      return startAt(key);
-    }
-
-    return keepFeedStill(() => {
-      selected.value = new Set([...selected.value, key]);
-      anchor.value = key;
-    }, key);
-  }
-});
-
-// Finding a phrase in the room (docs/web.md, the room screen's find): the numbers of the messages of the whole room
-// that hold it, oldest first, as the receiver answers them, the one shown among them, and the marks on what stands on
-// the screen. A hit not loaded is read with the stretch around it when it is stepped to. The bar grows by the find row
-// as it does for choosing, and the two never stand at once.
-const finding = ref(false);
-const findQuery = ref("");
-const found = ref<ExactMessageId[]>([]);
-const findShown = ref<ExactMessageId | null>(null);
-const findBox = useTemplateRef<{ inputRef?: HTMLInputElement }>("findBox");
-const barGrown = computed(() => selecting.value || finding.value);
-const foundAt = computed(() => {
-  const at = findShown.value === null ? -1 : found.value.indexOf(findShown.value);
-
-  return at === -1 ? null : at;
-});
-const findCount = computed(() =>
-  findQuery.value.trim() === "" ? "" : t("room.status.find_count", { at: foundAt.value === null ? 0 : foundAt.value + 1, n: found.value.length })
-);
-
-useBackClose(finding, () => closeFind());
-
-function openFind(): void {
-  if (selecting.value) stopSelecting();
-
-  finding.value = true;
-  void nextTick(() => findBox.value?.inputRef?.focus());
-}
-
-function closeFind(): void {
-  finding.value = false;
-  findQuery.value = "";
-  findShown.value = null;
-  found.value = [];
-  findAsked += 1;
-  clearFound();
-}
-
-// The room's hits of the phrase now typed. An answer that arrives after a later question was put is dropped.
-let findAsked = 0;
-
-async function askHits(): Promise<void> {
-  const asked = (findAsked += 1);
-  const phrase = findQuery.value.trim();
-
-  if (!finding.value || phrase === "") {
-    found.value = [];
-
-    return;
-  }
-
-  try {
-    const answer = await $fetch<RoomHits>(`/api/rooms/${chatId}/hits`, { query: { q: phrase } });
-
-    if (asked === findAsked) found.value = answer.messageIds;
-  } catch (error) {
-    if (asked !== findAsked) return;
-
-    found.value = [];
-    island.fail(error, t("room.error.find_failed"));
-  }
-}
-
-// A step to the hit before or after the one shown, which is brought into view and marked for a moment. A step pressed
-// while the phrase is still being typed asks for the room's hits first and shows the newest, as the typing would have.
-async function stepFound(by: -1 | 1): Promise<void> {
-  if (typed !== null) {
-    clearTimeout(typed);
-    typed = null;
-    findShown.value = null;
-    await askHits();
-  }
-
-  const at = steppedHit(found.value.length, foundAt.value, by);
-
-  if (at === null) return;
-
-  findShown.value = found.value[at]!;
-  await jumpTo(findShown.value);
-}
-
-// A phrase typed asks for its hits and shows the newest, a moment after the typing stops.
-let typed: ReturnType<typeof setTimeout> | null = null;
-
-watch(findQuery, () => {
-  if (typed !== null) clearTimeout(typed);
-
-  typed = setTimeout(async () => {
-    typed = null;
-    findShown.value = null;
-    await askHits();
-    if (found.value.length > 0) void stepFound(-1);
-  }, 300);
-});
-
-// A message that comes in at the room's end while the find is open is asked for again; the hit shown stays the one shown
-// where the new list still holds it.
-watch(
-  () => (roomFeed.newer.value ? null : (roomFeed.messages.value[roomFeed.messages.value.length - 1]?.messageId ?? null)),
-  (end, before) => {
-    if (finding.value && typed === null && end !== null && before !== undefined && end !== before) void askHits();
-  }
-);
-
-// The marks follow the phrase, the hit shown and every row that comes or goes.
-watch(
-  () => [finding.value, findQuery.value, findShown.value, items.value.length] as const,
-  async () => {
-    await nextTick();
-    await nextTick();
-
-    if (!finding.value) {
-      clearFound();
-
-      return;
-    }
-
-    const shown = findShown.value === null ? null : `m${rowLine(findShown.value)}`;
-
-    markFound(scroller(), findQuery.value, (row) => row.getAttribute("data-message") === shown);
-  },
-  { flush: "post" }
-);
-
-onBeforeUnmount(clearFound);
-
-// The box they write in stands through the mode, so entering and leaving it touch neither the box
-// nor where the keyboard is.
-function startSelecting(): void {
-  closeFind();
-  stopQuote();
-  void keepFeedStill(() => {
-    selecting.value = true;
-    selected.value = new Set();
-    anchor.value = null;
-  });
-}
-
-function stopSelecting(): void {
-  void keepFeedStill(() => {
-    selecting.value = false;
-    selected.value = new Set();
-    anchor.value = null;
-  });
-}
-
-// One band to each run of messages chosen one after another, from the top of its first row to the
-// foot of its last and across the whole of the scrolling panel but its scrollbar, measured off the
-// rows and the panel as they stand inside the feed. It is measured again as
-// the choice changes and as the feed changes size — a picture landing, the window narrowing.
-interface ChoiceBox {
-  key: string;
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-}
-
-const choiceBoxes = ref<ChoiceBox[]>([]);
-
-function measureChoice(): void {
-  const content = feedRef.value?.$el;
-
-  if (!selecting.value || content === undefined || selected.value.size === 0) {
-    choiceBoxes.value = [];
-
-    return;
-  }
-
-  const origin = content.getBoundingClientRect();
-  const panel = scroller();
-  const left = panel === null ? 0 : panel.getBoundingClientRect().left - origin.left;
-  const width = panel?.clientWidth ?? origin.width;
-  const rowOf = (key: string) => content.querySelector(`[data-row="${CSS.escape(key)}"]`)?.getBoundingClientRect() ?? null;
-
-  choiceBoxes.value = chosenRuns(itemKeys.value, selected.value).flatMap((run) => {
-    const first = rowOf(run[0]!);
-    const last = rowOf(run[run.length - 1]!);
-
-    return first === null || last === null
-      ? []
-      : [{ key: run[0]!, top: first.top - origin.top, left, width, height: last.bottom - first.top }];
-  });
-}
-
-watch([selecting, selected, itemKeys], () => measureChoice(), { flush: "post" });
-
-let choiceSizes: ResizeObserver | null = null;
-
-watch(
-  selecting,
-  (on) => {
-    choiceSizes?.disconnect();
-    choiceSizes = null;
-
-    const content = feedRef.value?.$el;
-
-    if (on && content !== undefined) {
-      choiceSizes = new ResizeObserver(() => measureChoice());
-      choiceSizes.observe(content);
-    }
-  },
-  { flush: "post" }
-);
-
-onBeforeUnmount(() => choiceSizes?.disconnect());
-
-// The whole choice is taken or given up at once, which is what the toolbar's checkbox stands for.
-function chooseAll(all: boolean): void {
-  selected.value = all ? new Set(itemKeys.value) : new Set();
-  anchor.value = null;
-}
-
-// What is copied is the whole record of those messages — every judgement, whatever the
-// screen is showing — under the room it came from.
-async function copyReport(chosen: FeedItem[]): Promise<void> {
-  if (chosen.length === 0) {
-    return;
-  }
-
-  // The verdicts are read whole for the copy, every message at once; a read that fails leaves their marks.
-  const items = await Promise.all(
-    chosen.map(async (item) => ({ ...copyItemOf(item), whole: await readWholeJudgements(chatId, item.judgements).catch((): Judgement[] => []) }))
-  );
-  const done = await copyText(reportOf(t, title.value, chatId, items));
-
-  island.say(
-    done
-      ? { title: t("room.message.messages_copied", { n: countText(chosen.length) }), tone: "success" }
-      : { title: t("common.error.copy_failed"), tone: "error" }
-  );
-}
-
-async function copyOne(key: string): Promise<void> {
-  const item = items.value.find((held) => held.key === key);
-
-  if (item === undefined) {
-    return;
-  }
-
-  await copyReport([item]);
-}
-
-// The menu's copy-conversation-number: which room and which message, for the chat agent to find it by.
-async function copyRef(key: string): Promise<void> {
-  const item = itemOf(key);
-
-  if (item === undefined) {
-    return;
-  }
-
-  const done = await copyText(messageRef(t, title.value, chatId, item.messageId));
-
-  island.say(
-    done
-      ? { title: t("room.message.id_copied"), tone: "success" }
-      : { title: t("common.error.copy_failed"), tone: "error" }
-  );
-}
-
-// The menu's copy-text-only: the words alone, with none of the record around them.
-async function copyBody(key: string): Promise<void> {
-  const item = items.value.find((held) => held.key === key);
-
-  if (item === undefined) {
-    return;
-  }
-
-  const done = await copyText(bodyOf(item));
-
-  island.say(
-    done
-      ? { title: t("room.message.text_copied"), tone: "success" }
-      : { title: t("common.error.copy_failed"), tone: "error" }
-  );
-}
-
-// Copying is what a selection is for, so a copy ends the selection.
-async function copySelected(): Promise<void> {
-  if (selected.value.size === 0) {
-    return;
-  }
-
-  await copyReport(items.value.filter((item) => selected.value.has(item.key)));
-  stopSelecting();
-}
-
-async function copyAll(): Promise<void> {
-  await copyReport(items.value);
-}
+const { finding, findQuery, found, findBox, barGrown, foundAt, findCount, openFind, closeFind, stepFound } = useRoomFindBar({ chatId, island, roomFeed, items, scroller, selecting, stopSelecting, jumpTo, rowLine });
 
 function onDrop(event: DragEvent): void {
   dragging.value = false;
   composer.value?.attach([...(event.dataTransfer?.files ?? [])]);
 }
-
-// The rows still standing hold the previews the tray handed them.
-function release(): void {
-  for (const url of previewsOf(outbox.value, outbox.value.map((held) => held.key))) {
-    URL.revokeObjectURL(url);
-  }
-}
-
-onScopeDispose(release);
-
-// Pressing send puts the words and the files in the feed at once and hands them to the bot
-// afterwards, so nothing waits on the round trip. The box and the tray are emptied here
-// because what was in them is standing in the conversation now. Words the console puts in the room
-// itself go the same road and leave the box, and the reply it holds, as they stand.
-async function send(message: ComposedMessage, fromBox = true, answering: Quote | null = null): Promise<void> {
-  typingTeller.stopped();
-
-  if (message.files.some((file) => file.voice !== undefined) && message.files.length > 1) {
-    island.say({ title: t("room.error.voice_with_files"), tone: "warning" });
-
-    return;
-  }
-
-  // Passages quoted over the box go in the same message as the words, their reply the one message they came from.
-  // The names picked in the box lose their @ here, where the words are final, and each person among them is told by
-  // the span their name stands at; the passages quoted after the words move none.
-  const named = fromBox ? mentionedWords(message.text, mentionCandidates(mentionSources.value)) : { text: message.text, mentions: [] };
-  const quotes = fromBox ? passageQuotes.value : [];
-  const text = quotes.length > 0 ? quotedMessage(named.text, quotes) : named.text;
-  const reply = !fromBox ? answering : quotes.length > 0 ? quotesReply(quotes) : replyTarget.value;
-  const fresh = outboxOf(text, message.files, toUnixSeconds(Date.now()), reply, named.mentions);
-
-  if (fresh.length === 0) {
-    return;
-  }
-
-  // A feed standing back in the room reads its end first; one already there takes what is sent as
-  // the new part, read from its first line.
-  const back = roomFeed.newer.value;
-
-  // A picture keeps the room its shape asks for from its first drawing, so its bubble neither jumps
-  // when it loads nor rises at one size and lands at another.
-  await Promise.all(
-    fresh.map(async (held) => {
-      const preview = held.file?.previewUrl ?? null;
-      const shape = preview === null ? null : await measurePicture(preview);
-
-      if (preview !== null && shape !== null) {
-        rememberShape(preview, shape);
-      }
-    })
-  );
-
-  // Where each message rises from, read while the input box still holds it.
-  const starts = back || !fromBox ? [] : riseStarts(fresh);
-
-  if (!back) {
-    bottom?.catchUp();
-  }
-
-  outbox.value = [...outbox.value, ...fresh];
-
-  if (fromBox) {
-    composer.value?.clear({ keepPreviews: true });
-    replyTarget.value = null;
-    stopQuote();
-    passageQuotes.value = [];
-  }
-
-  if (back) {
-    await scrollToBottom();
-  } else {
-    void riseInto(fresh, starts);
-  }
-
-  await pump();
-}
-
-// Where each message just sent rises from (docs/web.md, 「What arrives comes in at the end」): the place
-// its first part stood in the input box — the preview of its file, or the first line of its words. A
-// reader who asked for less movement sees each arrive at once.
-function riseStarts(fresh: readonly OutboxItem[]): (Point | null)[] {
-  const form = composerFoot.value?.querySelector("form");
-
-  if (form === null || form === undefined || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return fresh.map(() => null);
-  }
-
-  const previews = [...form.querySelectorAll("[data-picked]")];
-  const words = form.querySelector<HTMLElement>("[data-composer-words]");
-  const wordsAt = words === null ? null : wordsOrigin(words);
-  let picked = 0;
-
-  return fresh.map((held) => {
-    const preview = held.file === null ? null : previews[picked++];
-    const at = held.file === null ? wordsAt : ((preview?.querySelector("img") ?? preview)?.getBoundingClientRect() ?? null);
-
-    return at === null ? null : { x: at.left, y: at.top };
-  });
-}
-
-// Where the first line of words stood in the editor they were typed in: inside its own padding.
-function wordsOrigin(words: HTMLElement): { left: number; top: number } {
-  const at = words.getBoundingClientRect();
-  const style = getComputedStyle(words);
-
-  return { left: at.left + Number.parseFloat(style.paddingLeft), top: at.top + Number.parseFloat(style.paddingTop) };
-}
-
-// Each message just sent rises into the bubble it now stands as, from the frame that bubble is put in
-// the list: the flight is laid over it before that frame is painted, so the box emptying and the
-// flight leaving it are one frame, with no frame of either the bubble standing in its place or of
-// nothing at all.
-async function riseInto(fresh: readonly OutboxItem[], starts: readonly (Point | null)[]): Promise<void> {
-  const timing = flightTiming(document.documentElement);
-
-  if (timing === null) {
-    return;
-  }
-
-  await nextTick();
-
-  await Promise.all(
-    fresh.map((held, at) => {
-      const start = starts[at] ?? null;
-      const bubble = document.querySelector<HTMLElement>(`[data-row="${held.key}"] [data-bubble]`);
-
-      if (start === null || bubble === null) {
-        return undefined;
-      }
-
-      const landed = landedAs(held.key);
-
-      return riseOutOf(bubble, start, timing, landed.bubble).finally(landed.stop);
-    })
-  );
-}
-
-// The bubble standing for a message on its way once the archived message has taken its row's place:
-// the number the bot sent it as is noted while the row is still the outbox's, since the row goes
-// with it, until `stop`.
-function landedAs(key: string): { bubble: () => HTMLElement | null; stop: () => void } {
-  let sentAs: ExactMessageId | null = null;
-
-  const stop = watch(outbox, (items) => {
-    sentAs = items.find((held) => held.key === key)?.messageId ?? sentAs;
-  }, { flush: "sync" });
-
-  return { bubble: () => (sentAs === null ? null : (rowOf(sentAs)?.querySelector<HTMLElement>("[data-bubble]") ?? null)), stop };
-}
-
-
-// The sends go one at a time, in the order they were pressed (docs/web.md, the room screen's section on sending one line at a time): the
-// next goes once the one before it has answered. A send that met no bot or no app waits, and the
-// ones behind it wait behind it; it goes again after a rest that grows with each try, or at once when
-// the bot is read answering again or the browser comes back online.
-let pumping = false;
-let waitingTries = 0;
-let retryTimer: ReturnType<typeof setTimeout> | null = null;
-
-async function pump(): Promise<void> {
-  if (pumping || leaving.value) {
-    return;
-  }
-
-  pumping = true;
-
-  if (retryTimer !== null) {
-    clearTimeout(retryTimer);
-    retryTimer = null;
-  }
-
-  try {
-    for (let batch = nextSend(outbox.value); batch.length > 0; batch = nextSend(outbox.value)) {
-      const outcome = await deliver(batch);
-
-      // The room is under another number, and its screen there sends on what this one had not.
-      if (leaving.value) {
-        return;
-      }
-
-      if (outcome === "waiting") {
-        waitingTries += 1;
-        retryTimer = setTimeout(() => void pump(), sendRetryMs(waitingTries));
-
-        return;
-      }
-
-      waitingTries = 0;
-    }
-  } finally {
-    pumping = false;
-  }
-}
-
-watch(reachable, (now) => {
-  if (now) {
-    void pump();
-  }
-});
-
-function onOnline(): void {
-  void pump();
-}
-
-onMounted(() => window.addEventListener("online", onOnline));
-
-onScopeDispose(() => {
-  if (import.meta.client) {
-    window.removeEventListener("online", onOnline);
-  }
-
-  if (retryTimer !== null) {
-    clearTimeout(retryTimer);
-  }
-});
-
-// The lines this browser kept for the room stand again where they stood, and what had not been
-// answered goes on, its wait started afresh. A line whose send ran late has its key asked after at
-// once; one already in the archive leaves at once.
-async function restoreOutbox(): Promise<void> {
-  const kept = await keptOutbox.load(chatId);
-  const standing = new Set(outbox.value.map((held) => held.key));
-  const back = kept.filter((held) => !standing.has(held.key));
-
-  if (back.length === 0) {
-    return;
-  }
-
-  outbox.value = [...back, ...outbox.value];
-  settleOutbox();
-  void checkRound();
-  void pump();
-}
-
-// Hands one send to the bot and writes on each row what came back: the words through the say
-// route, the files through the attach route, which answers for each file on its own. Every try of
-// one send carries its key, so the app hands it to the bot once however often it is tried.
-async function deliver(batch: readonly OutboxItem[]): Promise<SendOutcome | "answered"> {
-  const files = batch.filter((held) => held.file !== null);
-  const first = batch[0];
-
-  if (first === undefined) {
-    return "answered";
-  }
-
-  try {
-    const voice = first.file?.voice !== undefined;
-
-    if (voice) {
-      const body = attachmentBody(first.text, [first.file as PickedFile], first.reply?.messageId ?? null);
-
-      body.set("key", first.sendKey);
-
-      const answer = await $fetch<SentMessage>(`/api/rooms/${chatId}/voice`, { method: "POST", body });
-
-      outbox.value = withSent(outbox.value, first.key, answer.messageId);
-    } else if (files.length > 0) {
-      const body = attachmentBody(first.text, files.map((held) => held.file as PickedFile), files[0]?.reply?.messageId ?? null);
-
-      body.set("key", first.sendKey);
-
-      const answer = await $fetch<SentAttachments>(`/api/rooms/${chatId}/attach`, { method: "POST", body });
-
-      markFiles(files, answer);
-    } else {
-      const said = await $fetch<SentMessage>(`/api/rooms/${chatId}/say`, {
-        method: "POST",
-        body: { text: first.text, mentions: first.mentions, replyTo: first.reply?.messageId, key: first.sendKey }
-      });
-
-      outbox.value = withSent(outbox.value, first.key, said.messageId);
-    }
-  } catch (error) {
-    // A room under another number took nothing under this one, so the send goes from its screen there, as it stands.
-    if (leaving.value || (roomMissing(error) && (await followMove()))) {
-      return "waiting";
-    }
-
-    const outcome = sendOutcome(error);
-
-    // Nothing went: the send waits for a bot and an app to answer, and goes again as it stands, however long
-    // that takes, the sends behind it waiting behind it; the owner deletes it where it is no longer wanted.
-    if (outcome === "waiting") {
-      outbox.value = withWaiting(outbox.value, batch.map((held) => held.key));
-
-      if (administrator.value) void readControl();
-
-      return outcome;
-    }
-
-    // What another try of its key is still carrying may well be in the room already.
-    if (outcome === "checking") {
-      check(batch);
-      await settle();
-      settleOutbox();
-
-      return outcome;
-    }
-
-    const reason = failureText(error, t("common.error.not_sent"));
-
-    for (const held of batch) {
-      outbox.value = withFailed(outbox.value, held.key, reason);
-    }
-
-    if (administrator.value) await readControl();
-
-    return outcome;
-  }
-
-  // The archive is read again at once; the row stands until the message it stands for is in
-  // it, or until it is plain that no message is coming — a file that is no message of its own.
-  await settle();
-  settleOutbox();
-
-  return "answered";
-}
-
-// The attach route answers file by file, by name; each row takes its own answer.
-function markFiles(batch: readonly OutboxItem[], answer: SentAttachments): void {
-  const left = [...batch];
-  const take = (name: string): OutboxItem | undefined => {
-    const at = left.findIndex((held) => held.file?.file.name === name);
-
-    return at === -1 ? undefined : left.splice(at, 1)[0];
-  };
-
-  // The pictures of one message stand by their place in it, in the order they went.
-  const placed = new Map<ExactMessageId, number>();
-
-  for (const one of answer.sent) {
-    const held = take(one.name);
-
-    if (held !== undefined) {
-      // The picture's shape follows it to the archived message that takes its row's place.
-      const shape = shapeOf(held.file?.previewUrl);
-
-      if (shape !== null && one.messageId !== null) {
-        const place = placed.get(one.messageId) ?? 0;
-
-        placed.set(one.messageId, place + 1);
-        rememberShape(messagePicture(one.messageId, place), shape);
-      }
-
-      outbox.value = withSent(outbox.value, held.key, one.messageId);
-    }
-  }
-
-  for (const failure of answer.failed) {
-    const held = take(failure.name);
-
-    if (held !== undefined) {
-      outbox.value = withFailed(outbox.value, held.key, failure.reason);
-    }
-  }
-
-  check(answer.checking.flatMap((one) => take(one.name) ?? []));
-
-  // A file the answer does not name has no account of what became of it, and is not sent again
-  // under a key that would only answer the same.
-  for (const held of left) {
-    outbox.value = withFailed(outbox.value, held.key, t("common.error.not_sent"));
-  }
-}
-
-// Rows another try of their key is still carrying wait for the archive to carry them, and have their key
-// asked after every few seconds for the message the send went out as, which a line the archive keeps as
-// another speaker's is found by alone. A row waits so until one of the two settles it, or the owner deletes
-// it (docs/web.md, the room screen's 「Checking」).
-const CHECK_EVERY_MS = 5_000;
-let checkTimer: ReturnType<typeof setTimeout> | null = null;
-let checkingRound = false;
-// Whether the screen has gone, so a round still answering leaves no timer behind it.
-let checksOver = false;
-
-function check(rows: readonly OutboxItem[]): void {
-  if (rows.length === 0) {
-    return;
-  }
-
-  for (const held of rows) {
-    outbox.value = withChecking(outbox.value, held.key);
-  }
-
-  watchChecks();
-}
-
-function watchChecks(): void {
-  if (checksOver || checkTimer !== null || !outbox.value.some((held) => held.state === "checking")) {
-    return;
-  }
-
-  checkTimer = setTimeout(() => {
-    checkTimer = null;
-    void checkRound();
-  }, CHECK_EVERY_MS);
-}
-
-async function checkRound(): Promise<void> {
-  if (checkingRound) {
-    return;
-  }
-
-  checkingRound = true;
-
-  try {
-    const answered = await askKeys();
-
-    // A row the key answered for is the archived message by number, which the archive is read for.
-    if (answered) {
-      await settle();
-    }
-
-    settleOutbox();
-  } finally {
-    checkingRound = false;
-    watchChecks();
-  }
-}
-
-// Each checked row's key asked after, and what it came to written on the row; whether any came back
-// as the message it went out as. A key that could not be asked is asked again next round.
-async function askKeys(): Promise<boolean> {
-  const outcomes = await Promise.all(
-    keyChecks(outbox.value).map(async (held) => ({
-      key: held.key,
-      outcome: await $fetch<SendOutcomeRecord<SentMessage>>(`/api/rooms/${chatId}/sends/${held.sendKey}`).catch(() => null)
-    }))
-  );
-
-  for (const { key, outcome } of outcomes) {
-    if (outcome !== null) {
-      outbox.value = withKeyOutcome(outbox.value, key, outcome);
-    }
-  }
-
-  // A key no record stands under is a send that did not go, and it goes again.
-  if (outcomes.some(({ outcome }) => outcome?.state === "unknown")) {
-    void pump();
-  }
-
-  return outcomes.some(({ outcome }) => outcome?.state === "answered");
-}
-
-onScopeDispose(() => {
-  checksOver = true;
-
-  if (checkTimer !== null) {
-    clearTimeout(checkTimer);
-  }
-});
-
-// A row that failed goes again as it stands, words, file and all.
-function retry(key: string): void {
-  const held = outbox.value.find((one) => one.key === key);
-
-  if (held === undefined || held.state !== "failed") {
-    return;
-  }
-
-  outbox.value = withResending(outbox.value, key);
-
-  void pump();
-}
-
-// A row the owner gives up on leaves the feed.
-function discard(key: string): void {
-  drop([key]);
-}
-
-// Rows the feed is done with: their previews go back to the browser with them, but for the ones
-// handed to the archived messages taking their place.
-function drop(keys: readonly string[], handed: ReadonlySet<string> = new Set()): void {
-  if (keys.length === 0) {
-    return;
-  }
-
-  for (const url of previewsOf(outbox.value, keys)) {
-    if (!handed.has(url)) {
-      URL.revokeObjectURL(url);
-    }
-  }
-
-  outbox.value = without(outbox.value, keys);
-}
-
 
 // A run that ended wrote its message and its judgements; the archive is asked again at once,
 // and once more a moment later for whatever landed just after.
@@ -3128,39 +1516,6 @@ async function follow(): Promise<void> {
   setTimeout(() => void roomFeed.refresh(), 2000);
 }
 
-// What is watched is the height of the feed itself rather than a list of the things that change
-// it. A list has to be added to every time something new is put at the end of this feed, and
-// nothing says so when it is not: the line that says a job is running was left out of one, and a
-// reader who opened the room at the newest message was pushed that line's height off the end a
-// moment later, for as long as they did not scroll. The height answers for all of them at once,
-// including whatever is put here next.
-
-// Every one of these is registered only while choosing. A registered shortcut takes its key
-// from the page whether it does anything with it or not, so one standing all the time is one
-// the browser never sees: Esc would be taken from the message menu — a menu that cannot be
-// closed is a trap — and copy and select-all would be taken from the words on the screen, which
-// is how a room full of text came to be uncopyable.
-const whileChoosing = (run: () => void) => ({ usingInput: false, handler: run });
-
-defineShortcuts(
-  computed(() =>
-    selecting.value
-      ? {
-          // An Esc that is the back gesture closing what floats over the room is that layer's alone.
-          escape: () => {
-            if (!isBackEscape()) {
-              stopSelecting();
-            }
-          },
-          meta_c: whileChoosing(() => void copySelected()),
-          ctrl_c: whileChoosing(() => void copySelected()),
-          meta_a: whileChoosing(() => chooseAll(true)),
-          ctrl_a: whileChoosing(() => chooseAll(true))
-        }
-      : {}
-  )
-);
-
 onMounted(async () => {
   const element = scroller();
 
@@ -3173,7 +1528,7 @@ onMounted(async () => {
   if (element !== null && content !== undefined) {
     // A conversation, not a log: a new part is read from its first line, and rises into view, while
     // what stood as the reader came to the end keeps them there however late it sizes itself.
-    bottom = followBottom(element, content, {
+    holdEnd(element, content, {
       away: () => roomFeed.newer.value,
       ...readsFromFirstLine(scroller),
       smooth: () => !opening,
@@ -3252,7 +1607,7 @@ onMounted(async () => {
   }
 
   // The number led to another room, whose screen takes this one's place.
-  if (following !== null && (await following)) {
+  if (following() !== null && (await following())) {
     return;
   }
 
@@ -3313,12 +1668,12 @@ function readBars(): void {
     wayDownEnd.value = Math.round(foot.getBoundingClientRect().right - send.right);
   }
 
-  void nextTick(() => bottom?.keep());
+  void nextTick(() => bottom()?.keep());
 }
 
 // The typing band coming and going changes the room under the conversation as a bar does, so a reader at the end stays
 // there.
-watch(typingBand, () => void nextTick(() => bottom?.keep()));
+watch(typingBand, () => void nextTick(() => bottom()?.keep()));
 
 onMounted(() => {
   barSizes = new ResizeObserver(readBars);
@@ -3351,8 +1706,7 @@ onBeforeUnmount(() => {
   element?.removeEventListener("scroll", onScroll);
   releaseFullscreen?.();
   releaseFullscreen = null;
-  bottom?.stop();
-  bottom = null;
+  letEndGo();
 });
 
 // A message landing in this room is the one thing the room learns of no other way. Its own run

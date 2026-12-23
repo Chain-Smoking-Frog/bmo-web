@@ -6,6 +6,8 @@ import { describe, expect, test } from "bun:test";
 
 const source = await Bun.file(new URL("../../../apps/web/app/components/RoomTypingPicture.vue", import.meta.url)).text();
 const room = await Bun.file(new URL("../../../apps/web/app/pages/rooms/[chatId].vue", import.meta.url)).text();
+const split = await Promise.all(["reader-acts", "follow-move", "sending", "scroll", "quoting", "choosing", "find-bar"].map((part) => Bun.file(new URL(`../../../apps/web/app/domain/room-${part}.ts`, import.meta.url)).text()));
+const whole = [room, ...split].join("\n");
 const message = await Bun.file(new URL("../../../apps/web/app/components/RoomMessage.vue", import.meta.url)).text();
 
 describe("the room's typing picture with agents", () => {
@@ -28,14 +30,14 @@ describe("the room screen's typing picture", () => {
   });
 
   test("takes the band's height from typingStanding alone, with no guard for the owner's own chat", () => {
-    expect(room).not.toContain("ownersOwnChat");
+    expect(whole).not.toContain("ownersOwnChat");
     expect(room).toContain("const typingBand = computed<number>(() => (typingStanding.value ? TYPING_BAND_PX : 0));");
     expect(room).not.toMatch(/<RoomTypingPicture[^>]*v-if=/s);
   });
 
   test("draws no RunProgress in the conversation", () => {
-    expect(room).not.toContain("useHandOver");
-    expect(room).not.toContain("RunProgress");
+    expect(whole).not.toContain("useHandOver");
+    expect(whole).not.toContain("RunProgress");
     expect(message).not.toContain("RunProgress");
   });
 });

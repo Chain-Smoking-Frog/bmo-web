@@ -8,6 +8,7 @@ const read = async (path: string) => await Bun.file(new URL(`../../../apps/web/$
 
 const composer = await read("app/components/ChatComposer.vue");
 const screen = await read("app/pages/rooms/[chatId].vue");
+const whole = [screen, ...(await Promise.all(["app/domain/room-reader-acts.ts", "app/domain/room-follow-move.ts", "app/domain/room-sending.ts", "app/domain/room-scroll.ts", "app/domain/room-quoting.ts", "app/domain/room-choosing.ts", "app/domain/room-find-bar.ts"].map(read)))].join("\n");
 const picker = await read("app/components/RoomStickerPicker.vue");
 
 describe("the input box's tools", () => {
@@ -29,7 +30,7 @@ describe("the input box's tools", () => {
 
   test("keep the sticker picker and its road, with no button for it in the room", () => {
     expect(picker).toContain("sendSticker");
-    expect(screen).not.toContain("<RoomStickerPicker");
+    expect(whole).not.toContain("<RoomStickerPicker");
   });
 
   test("attach in every room, a room the console made among them", () => {

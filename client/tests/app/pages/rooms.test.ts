@@ -12,6 +12,7 @@ const page = await read("app/pages/rooms/[chatId].vue");
 const message = await read("app/components/RoomMessage.vue");
 const info = await read("app/components/RoomInfoSheet.vue");
 const members = await read("app/components/RoomMembersPanel.vue");
+const readerActs = await read("app/domain/room-reader-acts.ts");
 const template = page.slice(0, page.indexOf("<script"));
 const script = page.slice(page.indexOf("<script"));
 
@@ -35,7 +36,7 @@ describe("the room screen's write controls", () => {
     expect(info).toContain('<PictureDialog\n    v-if="props.pictureSettable"');
     expect(info).toContain(':manages="props.manages"');
 
-    expect(script).toContain("room.chatId !== chatId && room.writable !== false");
+    expect(readerActs).toContain("room.chatId !== chatId && room.writable !== false");
   });
 
   // The permanent delete is the administrator's in a room he governs (docs/web.md, 「Access」): the removal dialog
