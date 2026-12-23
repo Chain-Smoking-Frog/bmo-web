@@ -1556,7 +1556,7 @@ const OWN_BUNDLES = [{ name: "web.read", code: "web-read", label: "Web reading" 
 const OWN_SKILLS = ["notes", "planning"];
 const OWN_MCP = [{ name: "mail", title: "Mail", description: "Reads and drafts mail." }, { name: "calendar", title: "Calendar", description: "Reads the calendar." }];
 
-function ownPreset(role: string): Record<string, unknown> {
+function ownPreset(role: unknown): Record<string, unknown> {
   return { prompt: `Carry out the ${role}'s work.`, providerPrompts: { "claude-code": "Plan before editing." }, bundles: ["web.read"], skills: ["notes"], followsAsker: false };
 }
 
