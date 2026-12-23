@@ -82,6 +82,10 @@ const agency = standIn("AGENCY", (call) => {
     return answer({ id: "1-notes", key: "shared-3-1-notes", kind: call.body?.kind ?? "skill", name: "notes", title: "Notes", description: "", titles: { ja: "Notes in ja" }, machine: ["ja"], may: { install: false } });
   }
 
+  if (call.method === "POST" && /^\/catalogue\/1\/apps\/1-notes\/(install|listing)$/.test(path)) {
+    return answer({ id: "1-notes", key: "shared-3-1-notes", kind: "plugin", name: "notes", title: "Notes", description: "", may: {} });
+  }
+
   return answer({ code: "not-found", error: "no route" }, 404);
 });
 
@@ -92,6 +96,8 @@ const removeSkill = await routeOf<null>(import("../../../apps/web/server/api/acc
 const readAttachments = await routeOf<Attachments>(import("../../../apps/web/server/api/account/attachments.get"));
 const writeAttachments = await routeOf<AttachmentHolder>(import("../../../apps/web/server/api/account/attachments/[kind]/[name].put"));
 const share = await routeOf<CatalogueApp>(import("../../../apps/web/server/api/account/app-catalogue.post"));
+const install = await routeOf<CatalogueApp>(import("../../../apps/web/server/api/account/app-catalogue/[id]/install.post"));
+const relist = await routeOf<CatalogueApp>(import("../../../apps/web/server/api/account/app-catalogue/[id]/listing.post"));
 const translate = await routeOf<CatalogueApp>(import("../../../apps/web/server/api/account/app-catalogue/[id]/translate.post"));
 
 describe("the reader's skills", () => {
@@ -250,6 +256,23 @@ describe("a shared item of the store", () => {
     expect((await asked(share, { body: { name: "fresh-one", targets: [] } })).status).toBe(400);
     await asked(share, { body: { name: "weekly", targets: [], language: "xx" } });
     expect(agency.asked.at(-1)?.body).toEqual({ name: "weekly", targets: [], kind: "app" });
+  });
+
+  test("several items are shared as one plugin with its listing, then installed and relisted, a part of no kind refused", async () => {
+    const body = { name: "meeting-kit", targets: [{ team: true }], parts: [{ kind: "skill", name: "notes" }, { kind: "app", name: "weekly" }], listing: { category: "work" } };
+
+    expect((await asked(share, { body })).status).toBe(200);
+    expect(agency.asked.at(-1)).toMatchObject({ method: "POST", path: "/catalogue/1/apps", body });
+
+    await asked(install, { params: { id: "1-notes" }, body: {} });
+    expect(agency.asked.at(-1)).toMatchObject({ method: "POST", path: "/catalogue/1/apps/1-notes/install" });
+    await asked(relist, { params: { id: "1-notes" }, body: { category: "tools" } });
+    expect(agency.asked.at(-1)).toMatchObject({ method: "POST", path: "/catalogue/1/apps/1-notes/listing", body: { category: "tools" } });
+
+    const before = agency.asked.length;
+
+    expect((await asked(share, { body: { ...body, parts: [{ kind: "room", name: "notes" }] } })).status).toBe(400);
+    expect(agency.asked.length).toBe(before);
   });
 
   test("the fill of its other languages asks the agency's translate, answered as the item then stands", async () => {
