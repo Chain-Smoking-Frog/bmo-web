@@ -1321,8 +1321,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 
 - **The page stands in the account's theme and palette from its first frame.** The server reads both
   for the page it sends and states their colours in the page's head, over the library's own, so even
-  the ground painted before any stylesheet arrives is the account's. The account's own-photo switch (「대화방」)
-  is read with them, for the page sent and again with them.
+  the ground painted before any stylesheet arrives is the account's. The account's own-photo and thinking line switches
+  (「대화방」) are read with them, for the page sent and again with them.
 - **A read that fails says nothing of the choice.** A page drawn while the account service does not answer stands in
   the defaults, so the tab reads both as it starts and whenever it is looked at again; a read that fails there leaves
   what the tab holds standing, and neither is ever put back to the default but by signing out.
@@ -12700,7 +12700,7 @@ the minutes it missed at once. The console stays light under that whatever a uni
 
 - **The console's own tables are the server's** (`docs/accounts.md`, 「The tables」): the console accounts, the push
   devices, the tab states, the palettes, themes and languages, the accounts that turned their presence off, the
-  accounts that show their own photo, how far each user has read each room, and the threads about a document. The
+  accounts that show their own photo, those that hid the thinking line, how far each user has read each room, and the threads about a document. The
   console reads and writes those and no other unit's.
 - **Everything else a screen shows is another unit's,** read through that unit's routes (`docs/boundary.md`): the
   agents, their log and their runs are the agency's; the TODO items, their talk, the questions, the jobs and the
