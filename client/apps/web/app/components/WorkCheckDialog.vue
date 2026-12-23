@@ -34,11 +34,15 @@
             </UFormField>
 
             <UFormField name="once" :error="errorAt('once')">
-              <USwitch v-model="form.once" :label="$t('pipelines.label.check_once_switch')" :disabled="busy" data-work-check-once />
+              <SettingsRow class="py-0!" :label="$t('pipelines.label.check_once_switch')">
+                <USwitch :aria-label="$t('pipelines.label.check_once_switch')" v-model="form.once" :disabled="busy" data-work-check-once />
+              </SettingsRow>
             </UFormField>
 
             <UFormField name="enabled" :error="errorAt('enabled')">
-              <USwitch v-model="form.enabled" :label="$t('pipelines.label.check_enabled')" :disabled="busy" data-work-check-enabled-field />
+              <SettingsRow class="py-0!" :label="$t('pipelines.label.check_enabled')">
+                <USwitch :aria-label="$t('pipelines.label.check_enabled')" v-model="form.enabled" :disabled="busy" data-work-check-enabled-field />
+              </SettingsRow>
             </UFormField>
           </div>
         </template>

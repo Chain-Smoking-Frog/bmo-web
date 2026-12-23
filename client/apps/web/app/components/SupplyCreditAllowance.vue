@@ -39,7 +39,7 @@
           />
         </div>
       </SettingsRow>
-      <SettingsRow v-if="shown === AMOUNT" :label="$t('supply.label.allowance_amount')" data-supply-allowance-amount-row>
+      <SettingsRow :label="$t('supply.label.allowance_amount')" :description="$t('supply.label.allowance_amount_help')" data-supply-allowance-amount-row>
         <form class="flex items-center gap-2" novalidate @submit.prevent="saveAmount">
           <NumberInput
             v-model="draft"
@@ -49,12 +49,12 @@
             locale="en-US"
             :digits="9"
             :aria-label="$t('supply.label.allowance_amount')"
-            :disabled="locked"
+            :disabled="locked || shown !== AMOUNT"
             data-supply-allowance-amount
             @input="typed"
           />
           <UTooltip :text="$t('common.action.save')">
-            <UButton type="submit" icon="i-material-symbols-check" color="primary" variant="soft" :loading="busy" :disabled="locked || draft === null || draft === view.own" :aria-label="$t('common.action.save')" data-supply-allowance-save />
+            <UButton type="submit" icon="i-material-symbols-check" color="primary" variant="soft" :loading="busy" :disabled="locked || shown !== AMOUNT || draft === null || draft === view.own" :aria-label="$t('common.action.save')" data-supply-allowance-save />
           </UTooltip>
         </form>
       </SettingsRow>

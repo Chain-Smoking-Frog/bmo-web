@@ -3101,6 +3101,8 @@ org_mail:
   status:
     loading: Loading mail servers…
   message:
+    auth_sending_only: "Applies to a sending server only."
+    tls_name_used: "Used with encryption."
     delete_confirm: Delete this server?
     not_installed: The mail service isn't installed.
   error:
@@ -3124,7 +3126,7 @@ own_roles:
     written: "Write my own"
     fixed: "Fixed by the organisation"
     name_shape: "Lower-case letters, digits and hyphens, at most {most} characters"
-    off: "Off"
+    use: "Use"
     no_supplied: "No supplied roles"
     no_own: "No roles of my own"
     overwritten: "Overwritten: {fields}"
@@ -3898,6 +3900,9 @@ agents:
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
   message:
+    provider_key_new_off: "Choose a new key to type its value."
+    sampling_registered: "Applies when a registered model is pinned."
+    pin_choose_provider: "Choose a provider to choose a model."
     role_skills_default: "The role’s default skill bundle is used whole."
     peak_delete_confirm: "Delete these automatic rest hours?"
     peak_ends_hint: "Next day if not later than the start"
@@ -3964,6 +3969,7 @@ agents:
     registry_name: "Lowercase letters, digits, hyphens"
     token_path: Absolute path of the token file
   status:
+    account_off_usage: "An account that is off reads no usage."
     peak_korean: "Korea time {time}"
     peak_none: "No automatic rest hours"
     peak_time: "{days} · {starts}~{ends}"
@@ -5595,6 +5601,7 @@ supply:
     credit_allowance: Monthly credit allowance
     credentials: "AI accounts and keys"
   label:
+    allowance_amount_help: "Used when the limit is a number of credits."
     source: "Source"
     cost: "Cost"
     by: "By"

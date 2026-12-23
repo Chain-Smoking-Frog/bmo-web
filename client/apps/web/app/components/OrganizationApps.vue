@@ -65,12 +65,11 @@
               @click="change(row, { locks: !row.locks })"
             />
             <IconButton
-              v-if="row.shared === true"
               size="sm"
               color="error"
               icon="i-material-symbols-block"
               :label="$t('apps.action.unit_recall')"
-              :disabled="saving !== null || !row.writable || asking === row.app"
+              :disabled="saving !== null || !row.writable || row.shared !== true || asking === row.app"
               data-app-unit-recall
               @click="void ask(row)"
             />

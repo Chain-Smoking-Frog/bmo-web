@@ -45,14 +45,9 @@
                 <UInput v-model="machineName" :placeholder="$t('organization.label.machine_name_placeholder')" class="w-full" />
               </UFormField>
 
-              <USwitch
-                v-if="administrator"
-                v-model="machineCoOwned"
-                :label="$t('organization.label.machine_co_owned')"
-                :description="$t('organization.label.machine_co_owned_help')"
-                :ui="{ description: 'break-keep whitespace-pre-line' }"
-                data-machine-co-owned
-              />
+              <SettingsRow v-if="administrator" class="py-0!" :label="$t('organization.label.machine_co_owned')" :description="$t('organization.label.machine_co_owned_help')">
+                <USwitch :aria-label="$t('organization.label.machine_co_owned')" v-model="machineCoOwned" data-machine-co-owned />
+              </SettingsRow>
             </div>
           </template>
           <template #install>

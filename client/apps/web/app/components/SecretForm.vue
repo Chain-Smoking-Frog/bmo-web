@@ -15,13 +15,9 @@
         <UInput v-model="form.name" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" data-secret-name />
       </UFormField>
 
-      <USwitch
-        v-if="standing"
-        v-model="form.replace"
-        :label="$t('secrets.label.replace')"
-        :description="$t('secrets.label.replace_note', { name: form.name })"
-        data-secret-replace
-      />
+      <SettingsRow v-if="standing" class="py-0!" :label="$t('secrets.label.replace')" :description="$t('secrets.label.replace_note', { name: form.name })">
+        <USwitch :aria-label="$t('secrets.label.replace')" v-model="form.replace" data-secret-replace />
+      </SettingsRow>
 
       <template v-if="composing">
         <div v-for="(field, at) in composed" :key="field.id" class="flex flex-col gap-2" data-secret-composed>
@@ -40,7 +36,9 @@
               </div>
             </UFormField>
           </div>
-          <USwitch v-if="field.input !== 'file'" v-model="field.masked" :label="$t('secrets.label.field_masked')" />
+          <SettingsRow class="py-0!" :label="$t('secrets.label.field_masked')">
+            <USwitch :aria-label="$t('secrets.label.field_masked')" :model-value="field.input !== 'file' && field.masked" :disabled="field.input === 'file'" @update:model-value="(on: boolean) => (field.masked = on)" />
+          </SettingsRow>
         </div>
         <div class="flex justify-end">
           <UButton color="neutral" variant="subtle" icon="i-material-symbols-add" :label="$t('secrets.action.field_add')" data-secret-field-add @click="addComposed" />
@@ -58,13 +56,15 @@
 
       <!-- The kinds are the deployment's, so keeping fields as one is the administrator's alone. -->
       <template v-if="composing && administrator">
-        <USwitch v-model="form.saveAsKind" :label="$t('secrets.label.save_as_kind')" data-secret-save-kind />
-        <div v-if="form.saveAsKind" class="flex min-w-0 gap-2">
-          <UFormField :label="$t('secrets.label.kind_key')" :help="$t('secrets.label.kind_key_hint')" class="min-w-0 flex-1" :error="newKindErrors.key">
-            <UInput v-model="form.kindKey" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" data-secret-kind-key />
+        <SettingsRow class="py-0!" :label="$t('secrets.label.save_as_kind')">
+          <USwitch :aria-label="$t('secrets.label.save_as_kind')" v-model="form.saveAsKind" data-secret-save-kind />
+        </SettingsRow>
+        <div class="flex min-w-0 gap-2">
+          <UFormField :label="$t('secrets.label.kind_key')" :help="$t('secrets.label.kind_key_hint')" class="min-w-0 flex-1" :error="form.saveAsKind ? newKindErrors.key : undefined">
+            <UInput v-model="form.kindKey" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="!form.saveAsKind" data-secret-kind-key />
           </UFormField>
-          <UFormField :label="$t('secrets.label.new_kind_name')" class="min-w-0 flex-1" :error="newKindErrors.name">
-            <UInput v-model="form.kindName" class="w-full" autocomplete="off" data-secret-kind-name />
+          <UFormField :label="$t('secrets.label.new_kind_name')" class="min-w-0 flex-1" :error="form.saveAsKind ? newKindErrors.name : undefined">
+            <UInput v-model="form.kindName" class="w-full" autocomplete="off" :disabled="!form.saveAsKind" data-secret-kind-name />
           </UFormField>
         </div>
       </template>

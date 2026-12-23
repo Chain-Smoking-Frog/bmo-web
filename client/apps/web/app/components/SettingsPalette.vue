@@ -8,7 +8,7 @@
           v-model="choice"
           :items="items"
           value-key="value"
-          class="w-36"
+          class="w-44"
           :ui="{ base: 'ps-12' }"
           :aria-label="$t('account.label.palette')"
           @highlight="preview.onHighlight"

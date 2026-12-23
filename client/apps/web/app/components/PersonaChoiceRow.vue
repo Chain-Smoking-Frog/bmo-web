@@ -12,7 +12,7 @@
       </div>
       <span v-if="view !== null && props.cell" class="shrink-0 whitespace-nowrap text-sm" :class="view.on ? 'text-highlighted' : 'text-muted'" data-persona-word>{{ view.on ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
       <div v-else-if="view !== null" class="ms-auto flex shrink-0 items-center gap-2">
-        <IconButton v-if="view.own !== null && view.decided === null" size="sm" icon="i-material-symbols-restart-alt" :label="$t('apps.action.follow')" :disabled="saving" data-persona-follow @click="change(null)" />
+        <IconButton size="sm" icon="i-material-symbols-restart-alt" :label="$t('apps.action.follow')" :disabled="saving || view.own === null || view.decided !== null" data-persona-follow @click="change(null)" />
         <USwitch :model-value="view.on" :aria-label="$t('org_agents.label.persona_use')" :loading="saving" :disabled="saving || view.decided !== null" data-persona-switch @update:model-value="(on: boolean) => change(on)" />
       </div>
     </div>

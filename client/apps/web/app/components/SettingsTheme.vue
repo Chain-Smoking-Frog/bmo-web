@@ -17,7 +17,7 @@
           v-model="choice"
           :items="items"
           value-key="value"
-          class="w-40"
+          class="w-44"
           :ui="{ base: 'ps-12' }"
           :aria-label="$t('account.label.theme')"
           @highlight="preview.onHighlight"

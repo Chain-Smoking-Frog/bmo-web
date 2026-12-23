@@ -12,11 +12,15 @@
       <UFormField v-if="!props.platform" :label="$t('org_memory.label.person')" :help="$t('org_memory.label.person_help')" name="about">
         <ChoiceSelect v-model="draft.about" :items="personItems" value-key="value" class="w-full" :aria-label="$t('org_memory.label.person')" data-org-memory-person />
       </UFormField>
-      <UFormField :label="$t('org_memory.label.locked')" :help="$t('org_memory.label.locked_help')" name="locked">
-        <USwitch v-model="draft.locked" data-org-memory-locked />
+      <UFormField name="locked">
+        <SettingsRow class="py-0!" :label="$t('org_memory.label.locked')" :description="$t('org_memory.label.locked_help')">
+          <USwitch :aria-label="$t('org_memory.label.locked')" v-model="draft.locked" data-org-memory-locked />
+        </SettingsRow>
       </UFormField>
-      <UFormField v-if="!props.platform" :label="$t('org_memory.label.internal')" :help="$t('org_memory.label.internal_help')" name="internalOnly">
-        <USwitch v-model="draft.internalOnly" data-org-memory-internal />
+      <UFormField v-if="!props.platform" name="internalOnly">
+        <SettingsRow class="py-0!" :label="$t('org_memory.label.internal')" :description="$t('org_memory.label.internal_help')">
+          <USwitch :aria-label="$t('org_memory.label.internal')" v-model="draft.internalOnly" data-org-memory-internal />
+        </SettingsRow>
       </UFormField>
       <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
     </UForm>

@@ -549,7 +549,7 @@
   for every agent 모든 에이전트. Never 커스텀 에이전트, 개인화, 기본 에이전트 for a supplied one.
 - a person's own roles on the roles tab at 나 → 받은 역할 for the ones supplied, 내 역할 for those they made; a field
   written over a supplied role → 직접 정함, the line naming them `직접 정함: {fields}`, put back by 되돌리기; a supplied
-  role switched off → 사용 안 함, one a unit turned off → 쓸 수 없는 역할; one their jobs run on → 일이 실행되는 역할이라 끌 수 없음; the chain withholding the
+  the switch that keeps a role in use → 사용, a role switched off → 사용 안 함, one a unit turned off → 쓸 수 없는 역할; one their jobs run on → 일이 실행되는 역할이라 끌 수 없음; the chain withholding the
   change → 역할 변경 막힘 · `{decided}`. Never 커스텀 역할, 개인화, 오버라이드.
 - a seat given of a declaration its organisation fixed → 조직이 고정함, after where it came from, or 조직이 일부 고정함 where
   only some groups of its settings are fixed; its refusal

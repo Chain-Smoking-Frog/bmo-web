@@ -31,8 +31,10 @@
 
             <!-- An umbrella takes no node checkouts: while it stands on, no node checkout is added, and the agency's refusal
                  of one left standing is said under the switch. -->
-            <UFormField data-repository-umbrella name="umbrella" :error="errorAt('umbrella')" :help="$t('agents.message.umbrella_means')">
-              <USwitch v-model="form.umbrella" :label="$t('agents.label.umbrella')" :disabled="busy" />
+            <UFormField data-repository-umbrella name="umbrella" :error="errorAt('umbrella')">
+              <SettingsRow class="py-0!" :label="$t('agents.label.umbrella')" :description="$t('agents.message.umbrella_means')">
+                <USwitch :aria-label="$t('agents.label.umbrella')" v-model="form.umbrella" :disabled="busy" />
+              </SettingsRow>
             </UFormField>
           </div>
         </template>
@@ -76,14 +78,14 @@
                 </template>
                 <EmptyState v-else :text="$t('agents.status.no_node_checkouts')" />
                 <!-- The row a new checkout is added from names each of its two fields, which stand filled or empty alike. -->
-                <div v-if="form.node === HERE && !form.umbrella" data-node-checkout-add class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end">
+                <div data-node-checkout-add class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end">
                   <UFormField :label="$t('agents.label.checkout_node')" :error="checkoutFault" class="w-full sm:w-44">
                     <ChoiceSelect
                       v-model="addingCheckout.node"
                       :items="checkoutNodeItems"
                       value-key="value"
                       class="w-full"
-                      :disabled="busy || checkoutNodeItems.length === 0"
+                      :disabled="busy || checkoutClosed || checkoutNodeItems.length === 0"
                       :aria-label="$t('agents.aria.node_checkout_node')"
                     />
                   </UFormField>
@@ -92,12 +94,12 @@
                       <UInput
                         v-model="addingCheckout.path"
                         class="min-w-0 flex-1 font-mono"
-                        :disabled="busy"
+                        :disabled="busy || checkoutClosed"
                         :aria-label="$t('agents.aria.node_checkout_path')"
                         @keydown.enter.prevent="addNodeCheckout"
                       />
                       <UTooltip :text="$t('agents.action.node_checkout_add')">
-                        <UButton icon="i-material-symbols-add" color="neutral" variant="ghost" :disabled="addingCheckout.node === '' || busy" :aria-label="$t('agents.action.node_checkout_add')" @click="addNodeCheckout" />
+                        <UButton icon="i-material-symbols-add" color="neutral" variant="ghost" :disabled="addingCheckout.node === '' || busy || checkoutClosed" :aria-label="$t('agents.action.node_checkout_add')" @click="addNodeCheckout" />
                       </UTooltip>
                     </div>
                   </UFormField>
@@ -161,17 +163,16 @@
         <template #model>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="model">
             <!-- The model every job here runs on instead of its role's order, or the role's order. -->
-            <UFormField :label="$t('agents.label.pinned_model')" name="pin" :error="errorAt('pin')" :help="form.pinProvider === ROLE_ORDER ? undefined : $t('agents.message.pin_waits')">
+            <UFormField :label="$t('agents.label.pinned_model')" name="pin" :error="errorAt('pin')" :help="form.pinProvider === ROLE_ORDER ? $t('agents.message.pin_choose_provider') : $t('agents.message.pin_waits')">
               <div class="grid gap-2 sm:grid-cols-2">
                 <ChoiceSelect v-model="form.pinProvider" :items="pinProviderItems" value-key="value" class="w-full" :disabled="busy" :aria-label="$t('agents.label.pinned_provider')" @update:model-value="() => (form.pinModel = '')" />
                 <ChoiceSelect
-                  v-if="form.pinProvider !== ROLE_ORDER"
                   :model-value="form.pinModel === '' ? undefined : form.pinModel"
                   :items="pinModelItems"
                   value-key="value"
                   class="w-full"
                   :loading="pinModels.reading"
-                  :disabled="busy"
+                  :disabled="busy || form.pinProvider === ROLE_ORDER"
                   :aria-label="$t('agents.label.pinned_model')"
                   @update:model-value="(value: string) => (form.pinModel = value)"
                 />
@@ -183,14 +184,17 @@
             </UFormField>
 
             <!-- The sampling a run on a pinned registration is sent: a setting the repository leaves out is the engine's own. -->
-            <div v-if="samplingShown" class="flex flex-col gap-2">
+            <div v-if="samplingSettings.length > 0" class="flex flex-col gap-2">
               <h3 :id="`${formId}-sampling`" class="text-sm font-medium text-highlighted">{{ $t("agents.label.sampling") }}</h3>
-              <GenerationFields v-model="form.sampling" :settings="samplingSettings" :id-prefix="`${formId}-sampling`" :labelledby="`${formId}-sampling`" :disabled="busy" :refusal-at="samplingRefusal" />
+              <p class="text-sm text-muted">{{ $t("agents.message.sampling_registered") }}</p>
+              <GenerationFields v-model="form.sampling" :settings="samplingSettings" :id-prefix="`${formId}-sampling`" :labelledby="`${formId}-sampling`" :disabled="busy || !samplingShown" :refusal-at="samplingRefusal" />
               <p v-if="errorAt('sampling') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("sampling") }}</p>
             </div>
 
             <UFormField name="downgradeHeal" :error="errorAt('downgradeHeal')">
-              <USwitch v-model="form.downgradeHeal" :label="markedDefault($t, $t('agents.label.restore'), form.downgradeHeal === DEFAULT_DOWNGRADE_HEAL)" :disabled="busy" />
+              <SettingsRow class="py-0!" :label="markedDefault($t, $t('agents.label.restore'), form.downgradeHeal === DEFAULT_DOWNGRADE_HEAL)">
+                <USwitch :aria-label="markedDefault($t, $t('agents.label.restore'), form.downgradeHeal === DEFAULT_DOWNGRADE_HEAL)" v-model="form.downgradeHeal" :disabled="busy" />
+              </SettingsRow>
             </UFormField>
           </div>
         </template>
@@ -377,6 +381,9 @@ function errorAt(place: string): string | undefined {
 function nodeLabel(name: string): string {
   return nodes.value?.find((node) => node.name === name)?.label ?? name;
 }
+
+// A checkout is added only for a repository on this machine that is no umbrella.
+const checkoutClosed = computed(() => form.value.node !== HERE || form.value.umbrella);
 
 const nodeCheckoutsHelp = computed(() => {
   if (form.value.umbrella) return t("agents.message.umbrella_no_node_checkouts");

@@ -21,7 +21,7 @@
               <ChoiceSelect v-model="form.protocol" :items="protocols" value-key="value" class="w-full" :aria-label="$t('agents.label.provider_protocol')" />
             </UFormField>
 
-            <UFormField :label="$t('agents.label.provider_key')" :description="$t('agents.message.provider_key_line')" :help="form.newKey === null ? undefined : $t('agents.message.provider_key_new_hint', { name: providerKeyName(form.name) })" name="keyFile" :error="errorAt('keyFile')">
+            <UFormField :label="$t('agents.label.provider_key')" :description="$t('agents.message.provider_key_line')" :help="form.newKey === null ? $t('agents.message.provider_key_new_off') : $t('agents.message.provider_key_new_hint', { name: providerKeyName(form.name) })" name="keyFile" :error="errorAt('keyFile')">
               <div class="flex flex-col gap-2">
                 <ChoiceSelect
                   :model-value="form.newKey === null ? (form.keyFile ?? NONE) : NEW"
@@ -31,7 +31,7 @@
                   :aria-label="$t('agents.label.provider_key')"
                   @update:model-value="chooseKey"
                 />
-                <UInput v-if="form.newKey !== null" v-model="form.newKey" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" :disabled="busy" :aria-label="$t('agents.label.provider_key_value')" data-provider-key-new />
+                <UInput :model-value="form.newKey ?? ''" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" :disabled="busy || form.newKey === null" :aria-label="$t('agents.label.provider_key_value')" data-provider-key-new @update:model-value="typeKey" />
               </div>
             </UFormField>
           </div>
@@ -141,6 +141,10 @@ const keyChoices = computed(() => {
 
   return [...listed.map((name) => ({ label: name, value: name })), { label: t("agents.label.provider_key_new"), value: NEW }, { label: t("common.label.none"), value: NONE }];
 });
+
+function typeKey(value: string): void {
+  if (form.value.newKey !== null) form.value.newKey = value;
+}
 
 function chooseKey(value: string): void {
   form.value.newKey = value === NEW ? (form.value.newKey ?? "") : null;

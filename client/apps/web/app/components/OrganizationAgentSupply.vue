@@ -25,9 +25,8 @@
         <SettingsRow v-for="row in view.sources" :key="row.source" :label="sourceName(row.source)" :description="flagLine(row)" :data-agent-source="row.source">
           <div class="flex flex-wrap items-center justify-end gap-2">
             <DelegationSelect
-              v-if="row.delegation !== null"
-              :model-value="row.delegation"
-              :disabled="busy !== '' || !row.writable"
+              :model-value="row.delegation ?? ''"
+              :disabled="busy !== '' || !row.writable || row.delegation === null"
               :aria-label="$t('org_agents.aria.delegation', { name: sourceName(row.source) })"
               @update:model-value="(value: unknown) => void delegate(row, value)"
             />
@@ -85,14 +84,9 @@
 
       <SettingsDialog v-if="providerFor !== null" v-model:open="providerOpen" :title="providerFor.label" :dirty="providerChanges" data-agent-provider-settings>
         <form :id="providerFormId" class="flex flex-col gap-4" @submit.prevent="void saveProvider()">
-          <USwitch
-            v-if="providerFor.offered !== null"
-            v-model="providerDraft.on"
-            :label="$t('agents.label.column_enabled')"
-            :description="flagLine(providerFor.offered) || undefined"
-            :disabled="!providerFor.offered.writable || (!providerFor.offered.stands && !providerFor.offered.closedHere)"
-            data-agent-provider-switch
-          />
+          <SettingsRow v-if="providerFor.offered !== null" class="py-0!" :label="$t('agents.label.column_enabled')" :description="flagLine(providerFor.offered) || undefined">
+            <USwitch :aria-label="$t('agents.label.column_enabled')" v-model="providerDraft.on" :disabled="!providerFor.offered.writable || (!providerFor.offered.stands && !providerFor.offered.closedHere)" data-agent-provider-switch />
+          </SettingsRow>
           <UFormField v-if="providerFor.offered !== null && providerFor.offered.delegation !== null" :label="$t('org_agents.label.below')" name="delegation">
             <DelegationSelect
               v-model="providerDraft.delegation"

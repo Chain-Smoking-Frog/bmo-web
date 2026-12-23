@@ -3113,6 +3113,8 @@ org_mail:
   status:
     loading: メールサーバーを読み込み中…
   message:
+    auth_sending_only: "送信サーバーにのみ適用します。"
+    tls_name_used: "暗号化するときに使います。"
     delete_confirm: サーバーを削除しますか？
     not_installed: メールサービスがインストールされていません。
   error:
@@ -3136,7 +3138,7 @@ own_roles:
     written: "自分で指定"
     fixed: "組織が固定"
     name_shape: "英小文字・数字・ハイフンで{most}文字以内"
-    off: "使用しない"
+    use: "使用する"
     no_supplied: "受け取った役割はありません"
     no_own: "自分の役割はありません"
     overwritten: "自分で指定: {fields}"
@@ -3912,6 +3914,9 @@ agents:
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
   message:
+    provider_key_new_off: "新しいキーを選ぶと値を入力できます。"
+    sampling_registered: "登録モデルに固定したときに適用します。"
+    pin_choose_provider: "プロバイダーを選ぶとモデルを選べます。"
     role_skills_default: "ロールの既定のスキル一式をすべて使います。"
     peak_delete_confirm: "自動休憩時間を削除しますか？"
     peak_ends_hint: "開始以前の時刻は翌日"
@@ -3980,6 +3985,7 @@ agents:
     registry_name: 英小文字・数字・ハイフン
     token_path: トークンファイルの絶対パス
   status:
+    account_off_usage: "オフのアカウントは使用量を読み込みません。"
     peak_korean: "韓国時間 {time}"
     peak_none: "自動休憩時間なし"
     peak_time: "{days} · {starts}~{ends}"
@@ -5617,6 +5623,7 @@ supply:
     credit_allowance: 月のクレジット上限
     credentials: "AI アカウント・キー"
   label:
+    allowance_amount_help: "クレジット数で制限するときに使います。"
     source: "供給元"
     cost: "費用"
     by: "実行者"

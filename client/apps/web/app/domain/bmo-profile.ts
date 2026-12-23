@@ -134,9 +134,9 @@ export function shownSetting(row: Pick<PermissionRow, "setting" | "company">): P
 }
 
 /** The muted line under a row that follows above: what it resolves to, the unit above's word or, for a company, the
- * platform's. None for a row set on its own. */
-export function followsLine(t: Translate, row: Pick<PermissionRow, "setting" | "allowed" | "company">): string | null {
-  if (row.setting !== "inherit") return null;
+ * platform's; a row set on its own says so. */
+export function followsLine(t: Translate, row: Pick<PermissionRow, "setting" | "allowed" | "company">): string {
+  if (row.setting !== "inherit") return t("apps.label.own");
   if (row.company) return t(row.allowed ? "bmo_profile.label.follows_platform_allowed" : "bmo_profile.label.follows_platform_denied");
 
   return t(row.allowed ? "bmo_profile.label.follows_allowed" : "bmo_profile.label.follows_denied");

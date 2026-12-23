@@ -28,7 +28,7 @@
         :model-value="held.settings[setting.field] ?? NONE"
         :items="choicesOf(setting.kind, held.settings[setting.field] ?? null)"
         value-key="value"
-        class="w-48"
+        class="w-44"
         :loading="saving === setting.field"
         :disabled="saving !== null"
         :aria-label="$t(setting.label)"

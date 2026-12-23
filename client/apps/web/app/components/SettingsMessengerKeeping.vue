@@ -42,6 +42,7 @@
             @click="openRooms(service)"
           />
         </UTooltip>
+        <span v-else class="size-8 shrink-0" aria-hidden="true" />
         <USwitch
           :model-value="service.keep"
           :aria-label="$t('messengers.label.keeping_switch', { service: service.label })"
@@ -70,7 +71,7 @@
               value-key="value"
               :aria-label="$t('messengers.label.room_keep', { room: titleOf(room) })"
               :disabled="roomBusy === room.id"
-              class="min-w-40"
+              class="w-44"
               data-keeping-room-choice
               @update:model-value="(value: string) => setRoom(room, value)"
             />

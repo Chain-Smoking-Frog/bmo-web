@@ -30,7 +30,9 @@
 
               <!-- Whether its agents follow the supervisor that asks a run of them, each agent's own road its fallback. -->
               <UFormField name="followsAsker" :error="errorAt('followsAsker')">
-                <USwitch v-model="form.followsAsker" :label="$t('agents.label.agent_follows')" :disabled="busy" data-role-follows />
+                <SettingsRow class="py-0!" :label="$t('agents.label.agent_follows')">
+                  <USwitch :aria-label="$t('agents.label.agent_follows')" v-model="form.followsAsker" :disabled="busy" data-role-follows />
+                </SettingsRow>
               </UFormField>
             </div>
           </template>
@@ -44,14 +46,9 @@
                    role, and a list names them one by one. -->
               <UFormField :label="$t('agents.label.agent_skills')" name="skills" :error="errorAt('skills')">
                 <div class="flex flex-col gap-3">
-                  <USwitch
-                    :model-value="form.skills !== null"
-                    :label="$t('agents.label.role_skills_own')"
-                    :description="$t('agents.label.role_skills_hint')"
-                    :disabled="busy"
-                    data-role-skills-own
-                    @update:model-value="(on: boolean) => (form.skills = on ? [] : null)"
-                  />
+                  <SettingsRow class="py-0!" :label="$t('agents.label.role_skills_own')" :description="$t('agents.label.role_skills_hint')">
+                    <USwitch :aria-label="$t('agents.label.role_skills_own')" :model-value="form.skills !== null" :disabled="busy" data-role-skills-own @update:model-value="(on: boolean) => (form.skills = on ? [] : null)" />
+                  </SettingsRow>
                   <PickList :model-value="form.skills ?? []" :items="skillItems" :label="$t('agents.label.agent_skills')" :disabled="busy || form.skills === null" data-role-skills @update:model-value="chooseSkills" />
                 </div>
               </UFormField>

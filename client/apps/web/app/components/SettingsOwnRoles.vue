@@ -39,8 +39,8 @@
           <template #description-cell="{ row, query }"><SearchText class="wrap-anywhere" :text="describe(row.original)" :query="query" /></template>
           <template #standing-cell="{ row }"><span v-if="standing(row.original) !== ''" data-own-role-standing>{{ standing(row.original) }}</span></template>
           <template #actions="{ row }">
-            <USwitch :model-value="row.off" :label="$t('own_roles.label.off')" :disabled="busy !== '' || offClosed(row)" :loading="busy === row.name" data-own-role-off @update:model-value="(off: boolean) => void change(row.name, { off })" />
-            <IconButton v-if="row.offOwn || laidFields(row.layer).length > 0" size="sm" icon="i-material-symbols-restart-alt" :label="$t('own_roles.aria.back', { name: row.label })" :disabled="busy !== ''" data-own-role-back @click="void back(row)" />
+            <USwitch :model-value="!row.off" :label="$t('own_roles.label.use')" :disabled="busy !== '' || offClosed(row)" :loading="busy === row.name" data-own-role-off @update:model-value="(on: boolean) => void change(row.name, { off: !on })" />
+            <IconButton size="sm" icon="i-material-symbols-restart-alt" :label="$t('own_roles.aria.back', { name: row.label })" :disabled="busy !== '' || (!row.offOwn && laidFields(row.layer).length === 0)" data-own-role-back @click="void back(row)" />
             <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.label })" :disabled="busy !== ''" data-row-settings @click="edit(row)" />
           </template>
         </SettingsList>

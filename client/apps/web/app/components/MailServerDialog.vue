@@ -26,11 +26,11 @@
             <UFormField :label="$t('org_mail.label.security')" name="security" required>
               <ChoiceSelect v-model="draft.security" :items="securityItems" value-key="value" class="w-full" data-mail-security />
             </UFormField>
-            <UFormField v-if="draft.security !== 'none'" :label="$t('org_mail.label.tls_name')" name="tlsName" :hint="$t('common.label.optional')">
-              <UInput v-model="draft.tlsName" autocomplete="off" spellcheck="false" :placeholder="draft.host.trim() || undefined" class="w-full" data-mail-input="tls-name" />
+            <UFormField :label="$t('org_mail.label.tls_name')" name="tlsName" :hint="$t('common.label.optional')" :help="$t('org_mail.message.tls_name_used')">
+              <UInput v-model="draft.tlsName" autocomplete="off" spellcheck="false" :placeholder="draft.host.trim() || undefined" :disabled="draft.security === 'none'" class="w-full" data-mail-input="tls-name" />
             </UFormField>
-            <UFormField v-if="draft.protocol === 'smtp'" :label="$t('org_mail.label.auth')" name="auth" required>
-              <ChoiceSelect v-model="draft.auth" :items="authItems" value-key="value" class="w-full" data-mail-auth />
+            <UFormField :label="$t('org_mail.label.auth')" name="auth" :help="$t('org_mail.message.auth_sending_only')" required>
+              <ChoiceSelect :model-value="draft.protocol === 'smtp' ? draft.auth : 'password'" :items="authItems" value-key="value" class="w-full" :disabled="draft.protocol !== 'smtp'" data-mail-auth @update:model-value="(value: MailAuth) => (draft.auth = value)" />
             </UFormField>
           </div>
         </template>

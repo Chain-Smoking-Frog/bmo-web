@@ -54,7 +54,9 @@
                   <UFormField :label="$t('research.label.node_holds')" name="holds">
                     <GrowingTextarea v-model="node.holds" :rows="3" :disabled="busy" :aria-label="$t('research.label.node_holds')" data-node-holds />
                   </UFormField>
-                  <USwitch v-model="node.optional" :label="$t('research.label.node_optional')" :description="$t('research.message.node_optional_help')" :disabled="busy" data-node-optional />
+                  <SettingsRow class="py-0!" :label="$t('research.label.node_optional')" :description="$t('research.message.node_optional_help')">
+                    <USwitch :aria-label="$t('research.label.node_optional')" v-model="node.optional" :disabled="busy" data-node-optional />
+                  </SettingsRow>
 
                   <div v-if="nodeLinks.length > 0" class="flex min-w-0 flex-col gap-1">
                     <p class="text-sm font-medium text-highlighted">{{ $t("research.label.preset_links") }}</p>

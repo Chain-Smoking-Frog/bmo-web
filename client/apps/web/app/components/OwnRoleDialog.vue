@@ -18,27 +18,26 @@
               </UFormField>
 
               <UFormField name="followsAsker" :error="errorAt('followsAsker')">
-                <USwitch v-model="form.followsAsker" :label="$t('agents.label.agent_follows')" :disabled="closed" />
+                <SettingsRow class="py-0!" :label="$t('agents.label.agent_follows')">
+                  <USwitch :aria-label="$t('agents.label.agent_follows')" v-model="form.followsAsker" :disabled="closed" />
+                </SettingsRow>
               </UFormField>
             </template>
 
             <UFormField v-for="field in group.fields" :key="field" :label="$t(LAID_FIELD_WORDS[field])" :name="field" :error="errorAt(field)" :data-own-role-field="field">
               <div class="flex flex-col gap-2">
-                <USwitch v-if="supplied !== null" v-model="form.over[field]" :label="$t('own_roles.label.written')" :disabled="closed || held(field)" data-own-role-written />
+                <SettingsRow v-if="supplied !== null" class="py-0!" :label="$t('own_roles.label.written')">
+                  <USwitch :aria-label="$t('own_roles.label.written')" v-model="form.over[field]" :disabled="closed || held(field)" data-own-role-written />
+                </SettingsRow>
                 <p v-if="held(field)" class="text-sm text-muted">{{ $t("own_roles.label.fixed") }}</p>
 
                 <UInput v-if="field === 'description'" :model-value="shown.description" class="w-full" :disabled="locks(field)" :aria-label="$t(LAID_FIELD_WORDS[field])" @update:model-value="(text: string | number) => (form.description = String(text))" />
                 <GrowingTextarea v-else-if="field === 'prompt'" :model-value="shown.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="locks(field)" :aria-label="$t(LAID_FIELD_WORDS[field])" @update:model-value="(text: string | undefined) => (form.prompt = text ?? '')" />
                 <PickList v-else-if="field === 'bundles'" :model-value="shown.bundles" :items="bundleChoices" :label="$t(LAID_FIELD_WORDS[field])" :disabled="locks(field)" @update:model-value="(chosen) => (form.bundles = chosen)" />
                 <template v-else>
-                  <USwitch
-                    v-if="supplied === null"
-                    :model-value="form.skills !== null"
-                    :label="$t('agents.label.role_skills_own')"
-                    :description="$t('agents.label.role_skills_hint')"
-                    :disabled="closed"
-                    @update:model-value="(on: boolean) => (form.skills = on ? [] : null)"
-                  />
+                  <SettingsRow v-if="supplied === null" class="py-0!" :label="$t('agents.label.role_skills_own')" :description="$t('agents.label.role_skills_hint')">
+                    <USwitch :aria-label="$t('agents.label.role_skills_own')" :model-value="form.skills !== null" :disabled="closed" @update:model-value="(on: boolean) => (form.skills = on ? [] : null)" />
+                  </SettingsRow>
                   <p v-if="supplied !== null && shown.skills === null" class="text-sm text-muted">{{ $t("agents.message.role_skills_default") }}</p>
                   <PickList :model-value="shown.skills ?? []" :items="skillItems" :label="$t(LAID_FIELD_WORDS[field])" :disabled="locks(field) || shown.skills === null" @update:model-value="(chosen) => (form.skills = chosen)" />
                 </template>

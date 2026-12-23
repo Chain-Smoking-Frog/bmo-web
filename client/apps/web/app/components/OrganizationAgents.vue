@@ -66,7 +66,7 @@
             :model-value="view.personalize.own === null ? 'inherit' : view.personalize.own ? 'allow' : 'deny'"
             :items="personalizeChoices"
             value-key="value"
-            class="w-40"
+            class="w-44"
             :loading="busy === 'personalize'"
             :disabled="busy !== '' || !view.personalize.writable"
             :aria-label="$t('org_agents.label.personalize')"
@@ -102,7 +102,7 @@
             :model-value="change.setting.own === null ? 'inherit' : change.setting.own ? 'allow' : 'deny'"
             :items="manageChoices"
             value-key="value"
-            class="w-36"
+            class="w-44"
             :loading="busy === change.key"
             :disabled="busy !== '' || !change.setting.writable"
             :aria-label="$t(change.label)"
@@ -127,7 +127,7 @@
           :model-value="view.repositories.own === null ? 'inherit' : view.repositories.own ? 'allow' : 'deny'"
           :items="manageChoices"
           value-key="value"
-          class="w-40"
+          class="w-44"
           :loading="busy === 'repositories'"
           :disabled="busy !== '' || !view.repositories.writable"
           :aria-label="$t('org_agents.label.repositories_manage')"
@@ -244,7 +244,8 @@ function lockLine(setting: { locker: UnitChainSetting<unknown>["locker"] }): str
 // What the persona's row says under its name: a lock above, or what following above comes to.
 function personaLine(setting: UnitChainSetting<PersonaChoice>): string {
   if (setting.lockedBy !== null) return lockLine(setting);
-  if (setting.own !== null || props.platform) return "";
+  if (setting.own !== null) return t("apps.label.own");
+  if (props.platform) return t("org_agents.label.choice_default");
 
   return setting.stands === "none" ? t("org_agents.label.persona_stands_none") : t("org_agents.label.persona_stands_own");
 }
@@ -252,8 +253,8 @@ function personaLine(setting: UnitChainSetting<PersonaChoice>): string {
 // What repository management's row says under its name, as the persona's does.
 function manageLine(setting: UnitChainSetting<boolean>): string {
   if (setting.lockedBy !== null) return lockLine(setting);
-  if (setting.own !== null) return "";
-  if (props.platform) return "";
+  if (setting.own !== null) return t("apps.label.own");
+  if (props.platform) return t("org_agents.label.choice_default");
 
   return setting.stands ? t("org_agents.label.manage_stands_allow") : t("org_agents.label.manage_stands_deny");
 }

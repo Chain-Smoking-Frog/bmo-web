@@ -34,9 +34,13 @@
                 <UButton class="mt-6" icon="i-material-symbols-close" color="neutral" variant="ghost" :aria-label="$t('secrets.action.field_remove')" @click="removeField(at)" />
               </UTooltip>
             </div>
-            <div class="flex flex-wrap gap-4">
-              <USwitch v-if="field.input !== 'file'" v-model="field.masked" :label="$t('secrets.label.field_masked')" />
-              <USwitch v-model="field.required" :label="$t('secrets.label.field_required')" />
+            <div class="flex flex-col gap-2">
+              <SettingsRow class="py-0!" :label="$t('secrets.label.field_masked')">
+                <USwitch :aria-label="$t('secrets.label.field_masked')" :model-value="field.input !== 'file' && field.masked" :disabled="field.input === 'file'" @update:model-value="(on: boolean) => (field.masked = on)" />
+              </SettingsRow>
+              <SettingsRow class="py-0!" :label="$t('secrets.label.field_required')">
+                <USwitch :aria-label="$t('secrets.label.field_required')" v-model="field.required" />
+              </SettingsRow>
             </div>
           </div>
 

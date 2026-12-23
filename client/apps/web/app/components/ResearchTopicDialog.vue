@@ -30,10 +30,12 @@
 
       <UFormField :label="$t('research.label.topic_calendar')" name="calendar">
         <div class="flex flex-col gap-3">
-          <USwitch v-model="draft.writes" :label="$t('research.label.calendar_writes')" :description="$t('research.message.calendar_help')" :disabled="busy" data-topic-calendar />
-          <div v-if="draft.writes" class="grid gap-3 sm:grid-cols-2">
-            <ChoiceSelect v-model="draft.realm" :items="realmItems" value-key="value" class="w-full" :disabled="busy" :aria-label="$t('research.label.calendar_realm')" />
-            <UInput v-model="draft.calendarId" class="w-full font-mono" :placeholder="$t('research.label.calendar_id')" :disabled="busy" :aria-label="$t('research.label.calendar_id')" />
+          <SettingsRow class="py-0!" :label="$t('research.label.calendar_writes')" :description="$t('research.message.calendar_help')">
+            <USwitch :aria-label="$t('research.label.calendar_writes')" v-model="draft.writes" :disabled="busy" data-topic-calendar />
+          </SettingsRow>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <ChoiceSelect v-model="draft.realm" :items="realmItems" value-key="value" class="w-full" :disabled="busy || !draft.writes" :aria-label="$t('research.label.calendar_realm')" />
+            <UInput v-model="draft.calendarId" class="w-full font-mono" :placeholder="$t('research.label.calendar_id')" :disabled="busy || !draft.writes" :aria-label="$t('research.label.calendar_id')" />
           </div>
         </div>
       </UFormField>

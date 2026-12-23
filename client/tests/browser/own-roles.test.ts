@@ -117,11 +117,11 @@ describe.skipIf(!origin || !touchReady())("the reader's own roles", () => {
         const off = seeker.locator("[data-own-role-off]");
 
         await press(page, off, phone);
-        await page.waitForFunction(() => document.querySelector(':is(tr, li):has([data-own-supplied-role="seeker"]) [data-own-role-off]')?.getAttribute("aria-checked") === "true");
+        await page.waitForFunction(() => document.querySelector(':is(tr, li):has([data-own-supplied-role="seeker"]) [data-own-role-off]')?.getAttribute("aria-checked") === "false");
         await press(page, seeker.locator("[data-own-role-back]"), phone);
         await press(page, page.getByRole("dialog").getByRole("button", { name: wording("own_roles.action.back"), exact: true }), phone);
-        await seeker.locator("[data-own-role-back]").waitFor({ state: "detached" });
-        expect(await off.getAttribute("aria-checked")).toBe("false");
+        await page.waitForFunction(() => document.querySelector<HTMLButtonElement>(':is(tr, li):has([data-own-supplied-role="seeker"]) [data-own-role-back]')?.disabled === true);
+        expect(await off.getAttribute("aria-checked")).toBe("true");
 
         // A role of their own, added from the tab row and deleted after the question.
         await page.goto(`${origin}/organization?company=me&tab=own-roles`, { waitUntil: "load" });

@@ -19,8 +19,10 @@
       <UFormField :label="$t('organization.label.position')" name="role">
         <ChoiceSelect v-model="draft.role" :items="roleItems" value-key="value" class="w-full" data-post-role />
       </UFormField>
-      <UFormField :label="$t('organization.label.post_head')" name="head">
-        <USwitch v-model="draft.head" data-post-head />
+      <UFormField name="head">
+        <SettingsRow class="py-0!" :label="$t('organization.label.post_head')">
+          <USwitch :aria-label="$t('organization.label.post_head')" v-model="draft.head" data-post-head />
+        </SettingsRow>
       </UFormField>
       <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
     </UForm>

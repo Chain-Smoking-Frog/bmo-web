@@ -8,8 +8,8 @@
         <URadioGroup v-model="choice" :items="choices" value-key="value" :disabled="busy" data-provider-workspace-choice />
       </UFormField>
       <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end">
-        <UFormField v-if="choice === 'id'" :label="$t('agents.label.workspace_id')" name="workspaceId" class="min-w-0 flex-1">
-          <UInput v-model="id" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="wrkspc_…" :disabled="busy" data-provider-workspace-id />
+        <UFormField :label="$t('agents.label.workspace_id')" name="workspaceId" class="min-w-0 flex-1">
+          <UInput v-model="id" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="wrkspc_…" :disabled="busy || choice !== 'id'" data-provider-workspace-id />
         </UFormField>
         <UButton
           type="submit"

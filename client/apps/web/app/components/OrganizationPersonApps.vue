@@ -31,11 +31,10 @@
 
         <div class="ms-auto flex shrink-0 items-center gap-2">
           <IconButton
-            v-if="row.own !== null && row.decided === null"
             size="sm"
             icon="i-material-symbols-restart-alt"
             :label="$t('apps.action.follow')"
-            :disabled="saving !== null"
+            :disabled="saving !== null || row.own === null || row.decided !== null"
             data-app-follow
             @click="change(row, null)"
           />

@@ -107,7 +107,9 @@
         </UFormField>
 
         <UFormField name="roleFiles" :error="errorAt('roleFiles')">
-          <USwitch v-model="form.roleFiles" :label="$t('agents.label.role_files')" :disabled="form.cardService.trim() === ''" />
+          <SettingsRow class="py-0!" :label="$t('agents.label.role_files')">
+            <USwitch :aria-label="$t('agents.label.role_files')" v-model="form.roleFiles" :disabled="form.cardService.trim() === ''" />
+          </SettingsRow>
         </UFormField>
 
         <p v-if="errorAt('form') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("form") }}</p>

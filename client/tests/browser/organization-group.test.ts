@@ -349,7 +349,7 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
 
         expect(persona.on).toBe(false);
         expect(persona.decided).not.toBeNull();
-        expect(await page.locator("[data-persona-follow]").count()).toBe(0);
+        expect(await page.locator("button[data-persona-follow]:not([disabled])").count()).toBe(0);
         expect(await overflows(page)).toBe(false);
 
         // Their own supply at their own node: personal supply the company's policy closed reads closed by the organisation, with no

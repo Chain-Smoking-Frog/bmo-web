@@ -7,7 +7,7 @@
       <span v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</span>
       <span v-else class="whitespace-pre-line text-sm text-muted">{{ $t("app.label.language_description") }}</span>
     </template>
-    <ChoiceSelect v-model="spoken" :items="items" value-key="value" class="w-36" :aria-label="$t('app.label.language')" data-language-choice />
+    <ChoiceSelect v-model="spoken" :items="items" value-key="value" class="w-44" :aria-label="$t('app.label.language')" data-language-choice />
   </SettingsRow>
 </template>
 

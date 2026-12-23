@@ -395,13 +395,13 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's one apps ta
         expect(await switchControl.isDisabled()).toBe(false);
 
         // The head switches the app on for the company: the row stops being the member's and says who decided it,
-        // its switch standing disabled with nothing beside it to press.
+        // its switch and its way back standing disabled.
         await wrote(HEAD.name, `/api/organization/units/${company}/apps/${APP}`, { on: true });
         await page.reload({ waitUntil: "load" });
         await standing(page);
         await row.locator("[data-app-state]", { hasText: decided }).waitFor({ timeout: 20_000 });
         expect(await switchControl.isDisabled()).toBe(true);
-        expect(await row.locator("[data-app-follow]").count()).toBe(0);
+        expect(await row.locator("button[data-app-follow]").isDisabled()).toBe(true);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
         // The app stands on for the member, and a word of their own reaches nowhere: the account service keeps what
@@ -437,7 +437,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's one apps ta
         // Switched on by the member themselves under the company's `false`: their own row, and taken back again.
         await press(page, toggle, viewport.phone);
         await row.locator("[data-app-state]", { hasText: wording("apps.label.own") }).waitFor({ timeout: 20_000 });
-        expect(await row.locator("[data-app-follow]").count()).toBe(1);
+        expect(await row.locator("button[data-app-follow]").isDisabled()).toBe(false);
         await relaysAs({ status: 200, code: null });
         await press(page, row.locator("button[data-app-follow]"), viewport.phone);
         await row.locator("[data-app-state]", { hasText: wording("apps.label.follows_organization") }).waitFor({ timeout: 20_000 });

@@ -6,8 +6,12 @@
       <UFormField :label="$t('room.label.room_open_title')" name="title">
         <UInput v-model="form.title" class="w-full" :maxlength="ROOM_TITLE_LIMIT" />
       </UFormField>
-      <USwitch v-model="form.supervisors_allowed" :label="$t('room_federation.label.supervisors_allowed')" />
-      <USwitch v-model="form.supervisors_answer_each_other" :label="$t('room_federation.label.supervisors_answer')" />
+      <SettingsRow class="py-0!" :label="$t('room_federation.label.supervisors_allowed')">
+        <USwitch :aria-label="$t('room_federation.label.supervisors_allowed')" v-model="form.supervisors_allowed" />
+      </SettingsRow>
+      <SettingsRow class="py-0!" :label="$t('room_federation.label.supervisors_answer')">
+        <USwitch :aria-label="$t('room_federation.label.supervisors_answer')" v-model="form.supervisors_answer_each_other" />
+      </SettingsRow>
       <UFormField :label="$t('room_federation.label.supervisor_limit')" name="limit">
         <UInputNumber v-model="form.supervisor_messages_per_10min" class="w-full" :min="0" />
       </UFormField>
@@ -18,13 +22,15 @@
         <UFormField :label="$t('room_federation.label.mode')" name="mode">
           <ChoiceSelect v-model="form.succession_mode" :items="modes" value-key="value" class="w-full" data-room-federation-mode />
         </UFormField>
-        <template v-if="form.succession_mode === 'vote'">
-          <USwitch v-model="form.vote_early_close" :label="$t('room_federation.label.early_close')" />
-        </template>
+        <SettingsRow class="py-0!" :label="$t('room_federation.label.early_close')">
+          <USwitch :aria-label="$t('room_federation.label.early_close')" v-model="form.vote_early_close" :disabled="form.succession_mode !== 'vote'" />
+        </SettingsRow>
         <UFormField :label="$t('room_federation.label.period_days')" name="period">
           <UInputNumber v-model="periodDays" class="w-full" :min="1" />
         </UFormField>
-        <USwitch v-model="form.history_visible" :label="$t('room_federation.label.history')" :description="$t('room_federation.message.irreversible')" />
+        <SettingsRow class="py-0!" :label="$t('room_federation.label.history')" :description="$t('room_federation.message.irreversible')">
+          <USwitch :aria-label="$t('room_federation.label.history')" v-model="form.history_visible" />
+        </SettingsRow>
       </template>
       <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
     </form>

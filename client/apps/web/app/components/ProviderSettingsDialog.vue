@@ -5,16 +5,9 @@
        workspace its workspace; its peak hours; and for a custom provider its addresses and the models it lists, with the way to its own form. -->
   <SettingsDialog v-model:open="open" :title="props.provider?.label ?? ''" :description="props.provider === null || props.provider.label === props.provider.name ? undefined : props.provider.name">
     <div v-if="props.provider !== null" class="flex min-w-0 flex-col gap-4" :data-provider-settings="props.provider.name">
-      <USwitch
-        :model-value="props.provider.enabled"
-        :loading="props.switching"
-        :disabled="props.switching"
-        :label="$t('agents.label.column_enabled')"
-        :description="props.provider.reason ?? undefined"
-        :ui="{ description: 'break-words text-warning' }"
-        data-provider-switch
-        @update:model-value="(on: boolean) => emit('switch', on)"
-      />
+      <SettingsRow class="py-0!" :label="$t('agents.label.column_enabled')" :description="props.provider.reason ?? undefined">
+        <USwitch :aria-label="$t('agents.label.column_enabled')" :model-value="props.provider.enabled" :loading="props.switching" :disabled="props.switching" data-provider-switch @update:model-value="(on: boolean) => emit('switch', on)" />
+      </SettingsRow>
 
       <ProviderKey v-if="props.provider.keyFile !== null && secretNameIsPlain(props.provider.keyFile)" :provider="props.provider" @saved="emit('keySaved')" />
 

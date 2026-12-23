@@ -49,7 +49,7 @@
           @update:model-value="(kind: ResearchRoadKind) => pickResearchRoad(kind)"
         />
       </UFormField>
-      <RoadField v-if="draft.researchRoad.kind === 'chosen'" v-model="researchRoadShown" :line="RESEARCH_LINE" :whole="false" :disabled="busy" :runs-as-owner="props.supervisor.runsAsOwner" />
+      <RoadField v-model="researchRoadShown" :line="RESEARCH_LINE" :whole="false" :disabled="busy || draft.researchRoad.kind !== 'chosen'" :runs-as-owner="props.supervisor.runsAsOwner" />
     </div>
 
     <UFormField :label="$t('agents.label.column_warming')" name="warming" :error="errorAt('warming')">

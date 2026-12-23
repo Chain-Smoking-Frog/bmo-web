@@ -69,7 +69,7 @@ const rows = computed<PairRow[] | null>(() => {
       key: "permission",
       label: t("bmo_profile.label.permission"),
       value: t(one.standing.personalize ? "bmo_profile.label.allow" : "bmo_profile.label.deny"),
-      under: followsLine(t, { setting: one.personalizeSetting, allowed: one.standing.personalize, company: false }) ?? undefined
+      under: followsLine(t, { setting: one.personalizeSetting, allowed: one.standing.personalize, company: false })
     },
     // The road of their supervisor, in the words agent management's road cell reads it in.
     { key: "road", label: t("agents.label.column_road"), value: one.road === null ? "—" : (roadText(providers.value, one.road) ?? "—") }

@@ -130,7 +130,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's research model", () =>
       expect((await block.getByRole("button", { name: wording("common.label.model"), exact: true }).innerText()).trim()).toContain("deepseek");
       await choice().tap();
       await picked(page, wording("agents.label.research_road_supervisor"));
-      await block.getByRole("button", { name: wording("agents.label.agent_provider"), exact: true }).waitFor({ state: "detached", timeout: 10_000 });
+      expect(await block.getByRole("button", { name: wording("agents.label.agent_provider"), exact: true }).isDisabled()).toBe(true);
       await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).tap();
       await dialog.waitFor({ state: "hidden", timeout: 10_000 });
       expect(bodies.at(-1)).toEqual({ researchRoad: { kind: "supervisor" } });

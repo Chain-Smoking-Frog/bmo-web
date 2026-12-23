@@ -3113,6 +3113,8 @@ org_mail:
   status:
     loading: 正在加载邮件服务器…
   message:
+    auth_sending_only: "仅适用于发件服务器。"
+    tls_name_used: "启用加密时使用。"
     delete_confirm: 删除此服务器？
     not_installed: 未安装邮件服务。
   error:
@@ -3136,7 +3138,7 @@ own_roles:
     written: "自行设定"
     fixed: "组织已固定"
     name_shape: "小写字母、数字和连字符，最多{most}个字符"
-    off: "不使用"
+    use: "使用"
     no_supplied: "没有获得的角色"
     no_own: "没有我的角色"
     overwritten: "自行设定：{fields}"
@@ -3912,6 +3914,9 @@ agents:
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
   message:
+    provider_key_new_off: "选择新密钥后即可输入其值。"
+    sampling_registered: "固定为已登记的模型时生效。"
+    pin_choose_provider: "选择提供商后即可选择模型。"
     role_skills_default: "使用角色的全部默认技能包。"
     peak_delete_confirm: "要删除这个自动休息时间吗？"
     peak_ends_hint: "不晚于开始时间则为次日"
@@ -3980,6 +3985,7 @@ agents:
     registry_name: 小写字母、数字、连字符
     token_path: 令牌文件的绝对路径
   status:
+    account_off_usage: "已关闭的账户不读取用量。"
     peak_korean: "韩国时间 {time}"
     peak_none: "没有自动休息时间"
     peak_time: "{days} · {starts}~{ends}"
@@ -5617,6 +5623,7 @@ supply:
     credit_allowance: 每月积分上限
     credentials: "AI 账号与密钥"
   label:
+    allowance_amount_help: "按积分数量限制时使用。"
     source: "供给来源"
     cost: "费用"
     by: "操作人"

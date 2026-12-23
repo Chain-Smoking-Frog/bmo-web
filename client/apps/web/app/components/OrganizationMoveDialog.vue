@@ -12,7 +12,7 @@
       </UFormField>
       <SettingsGroup :title="$t('organization.label.role')">
         <SettingsRow v-for="user in draft.people" :key="user" :label="props.nameOf(user)" data-move-person>
-          <ChoiceSelect v-model="draft.roles[user]" :items="roleItems" value-key="value" class="w-28" :aria-label="$t('organization.label.role_of', { name: props.nameOf(user) })" data-move-role />
+          <ChoiceSelect v-model="draft.roles[user]" :items="roleItems" value-key="value" class="w-44" :aria-label="$t('organization.label.role_of', { name: props.nameOf(user) })" data-move-role />
         </SettingsRow>
       </SettingsGroup>
     </UForm>

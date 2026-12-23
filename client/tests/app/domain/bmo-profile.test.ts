@@ -66,7 +66,7 @@ describe("the permission tree", () => {
     const rows = permissionRows(TREE, new Set([2]));
 
     expect(followsLine(t, rows.find((row) => row.key === "unit:2")!)).toBe("bmo_profile.label.follows_allowed");
-    expect(followsLine(t, rows.find((row) => row.key === "unit:3")!)).toBeNull();
+    expect(followsLine(t, rows.find((row) => row.key === "unit:3")!)).toBe("apps.label.own");
   });
 
   test("stands one node's own row and the people standing in it, a unit below set at its own node", () => {

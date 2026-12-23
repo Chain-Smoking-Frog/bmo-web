@@ -75,7 +75,7 @@
               </span>
               <div class="flex min-w-0 flex-1 flex-col">
                 <span class="truncate text-sm text-highlighted">{{ row.name }}</span>
-                <span v-if="followsLine(t, row) !== null" class="text-sm text-muted">{{ followsLine(t, row) }}</span>
+                <span class="text-sm text-muted">{{ followsLine(t, row) }}</span>
               </div>
               <ChoiceSelect
                 :model-value="shownSetting(row)"

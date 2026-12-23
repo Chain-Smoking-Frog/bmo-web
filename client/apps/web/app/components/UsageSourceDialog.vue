@@ -14,8 +14,10 @@
       <UFormField :label="$t('usage.label.source_secret')" :description="$t('usage.message.source_secret_hint')" name="secret" :error="refusals.secret">
         <ChoiceSelect v-model="draft.secret" :items="secretChoices" value-key="value" class="w-full" :loading="secretsStatus === 'pending'" data-usage-source-secret />
       </UFormField>
-      <UFormField v-if="props.saved !== null" :label="$t('usage.label.source_enabled')" name="enabled">
-        <USwitch v-model="draft.enabled" data-usage-source-enabled />
+      <UFormField v-if="props.saved !== null" name="enabled">
+        <SettingsRow class="py-0!" :label="$t('usage.label.source_enabled')">
+          <USwitch :aria-label="$t('usage.label.source_enabled')" v-model="draft.enabled" data-usage-source-enabled />
+        </SettingsRow>
       </UFormField>
       <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
     </UForm>

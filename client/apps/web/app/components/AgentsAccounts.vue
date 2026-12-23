@@ -55,11 +55,12 @@
         </span>
 
         <!-- What the account has left, on a line of its own under the row, as wide as the row past its handle: the
-             panel's own figures of that login, a skeleton while they are first read, and nothing for an account that
-             is off, which answers nothing. -->
-        <div v-if="one.enabled && (props.usage.initial || accountGroup(props.usage.groups, one.id) !== null)" class="col-span-2 pb-1" :data-account-usage="one.id">
+             panel's own figures of that login, a skeleton while they are first read. An account that is off answers
+             nothing, and keeps the room its figures took. -->
+        <div class="relative col-span-2 min-h-5 pb-1" :data-account-usage="one.id">
           <SkeletonStatus v-if="props.usage.initial" :label="$t('usage.status.loading')"><SkeletonLine width="w-2/3" /></SkeletonStatus>
-          <UsageFigures v-else :group="accountGroup(props.usage.groups, one.id)!" :now="props.usage.now" />
+          <UsageFigures v-else-if="figuresOf(one.id) !== null" :class="one.enabled ? '' : 'invisible'" :group="figuresOf(one.id)!" :now="props.usage.now" />
+          <span v-if="!one.enabled" class="absolute inset-x-0 top-0 text-sm text-muted" data-account-usage-off>{{ $t("agents.status.account_off_usage") }}</span>
         </div>
       </li>
 
@@ -151,7 +152,7 @@ import { accountGroup } from "~/domain/usage";
 import { ACCOUNTS_GROUP } from "#shared/paths";
 
 import type { ClaudeAccountView, ClaudeLoginStarted } from "#shared/types";
-import type { UsageFiguresRead } from "~/domain/usage";
+import type { UsageFiguresRead, UsageGroup } from "~/domain/usage";
 import type { UnitChoiceItem } from "~/domain/organization";
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { UnitRow } from "@web/server-client";
@@ -251,6 +252,17 @@ const unitItems = computed<UnitChoiceItem[]>(() => [
   { label: t("supply.label.unit_none"), value: NO_UNIT, icon: "i-material-symbols-person-outline" },
   ...props.units.map((unit) => ({ label: unitNameOf(unit.id) ?? unit.name, value: String(unit.id), ...unitLead(unit) }))
 ]);
+
+// The figures each login last answered: one switched off answers none, and its row keeps their room.
+const remembered = new Map<string, UsageGroup>();
+
+function figuresOf(id: string): UsageGroup | null {
+  const group = accountGroup(props.usage.groups, id);
+
+  if (group !== null) remembered.set(id, group);
+
+  return group ?? remembered.get(id) ?? null;
+}
 
 function labelOf(account: ClaudeAccountView): string {
   return loginText(t, account.name, ownNumbers.value.get(account.id) ?? null);

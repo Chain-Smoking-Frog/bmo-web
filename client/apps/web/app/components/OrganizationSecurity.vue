@@ -26,7 +26,7 @@
             :model-value="choice"
             :items="choices"
             value-key="value"
-            class="w-40"
+            class="w-44"
             :loading="busy"
             :disabled="busy || !view.writable"
             :aria-label="$t('security.label.require_factor')"

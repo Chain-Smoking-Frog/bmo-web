@@ -46,7 +46,7 @@
               :model-value="one.own === null ? 'inherit' : one.own ? 'allow' : 'deny'"
               :items="flagItems"
               value-key="value"
-              class="w-36"
+              class="w-44"
               :loading="busy === one.setting"
               :disabled="busy !== '' || !one.writable"
               :aria-label="$t(LABELS[one.setting])"
@@ -133,7 +133,8 @@ function scopeChoice(one: PersonalAppSettingView): string {
 // What a row says under its name: a lock above, or what following above comes to.
 function lineOf(one: PersonalAppSettingView): string {
   if (one.lockedBy !== null) return decidedLine(t, one.locker) ?? t("org_agents.label.decided_unit");
-  if (one.own !== null || props.platform) return "";
+  if (one.own !== null) return t("apps.label.own");
+  if (props.platform) return t("org_agents.label.choice_default");
   if (Array.isArray(one.stands)) return t("apps.label.personal_follows", { value: scopeItems.value.find((item) => item.value === scopeChoice({ ...one, own: one.stands }))?.label ?? "" });
 
   return one.stands ? t("org_agents.label.manage_stands_allow") : t("org_agents.label.manage_stands_deny");

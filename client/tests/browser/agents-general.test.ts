@@ -713,7 +713,7 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         await tab("tab_basic");
         await umbrella.getByRole("switch").click();
         await tab("tab_nodes");
-        expect(await addNode.count()).toBe(0);
+        expect(await addNode.isDisabled()).toBe(true);
         expect(await nodes.innerText()).toContain(wording("agents.message.umbrella_no_node_checkouts"));
         expect(await nodes.locator("[data-node-checkout]").count()).toBe(1);
 
@@ -730,6 +730,7 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         await umbrella.getByRole("switch").click();
         await tab("tab_nodes");
         expect(await addNode.count()).toBe(1);
+        expect(await addRow.locator("input").isDisabled()).toBe(false);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
         // Changed back, the dialog closes asking nothing; turned on and left, it asks before the change is thrown away.
