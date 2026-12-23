@@ -5280,6 +5280,7 @@ apps:
     no_app: 앱을 찾을 수 없습니다.
     read_failed: 앱 설정을 불러오지 못했습니다.
     failed: 앱 설정을 저장하지 못했습니다.
+    items_unread: 도구와 스킬을 불러오지 못했습니다.
 
 # The app catalogue (docs/web.md, 「App catalogue」): the personal apps a company's people share, the share dialog of
 # the personal apps section and the administrator's platform app requests.

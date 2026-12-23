@@ -90,6 +90,10 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // decides who writes which link of the delegation chain (docs/accounts.md, 「Who changes a link」).
   { method: "GET", path: /^\/api\/organization\/units\/\d+\/apps$/, scope: "user" },
   { method: "PUT", path: /^\/api\/organization\/units\/\d+\/apps\/[^/]+$/, scope: "user" },
+  // The tools, skills and apps of a unit and of the reader, with who uses each: every signed-in login asks, and the account
+  // service and the agency decide what each reaches (docs/web.md, 「System and organisation」, the apps tab).
+  { method: "GET", path: /^\/api\/organization\/units\/\d+\/platform-items$/, scope: "user" },
+  { method: "GET", path: /^\/api\/account\/platform-items$/, scope: "user" },
   // An organisation's agents — its supply sources, the providers and models its people may use, its own keys and the
   // agents it declares for its people: every signed-in login asks, and the account service and the agency decide who heads what (docs/web.md, 「System and organisation」).
   { method: "GET", path: /^\/api\/organization\/units\/\d+\/(?:supply|declarations)$/, scope: "user" },

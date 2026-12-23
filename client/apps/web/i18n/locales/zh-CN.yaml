@@ -5279,6 +5279,7 @@ apps:
     no_app: 找不到该应用。
     read_failed: 无法加载应用设置。
     failed: 无法保存应用设置。
+    items_unread: 无法加载工具和技能。
 # The app catalogue (docs/web.md, 「App catalogue」): the personal apps a company's people share, the share dialog of
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:

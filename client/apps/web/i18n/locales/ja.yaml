@@ -5279,6 +5279,7 @@ apps:
     no_app: アプリが見つかりません。
     read_failed: アプリの設定を読み込めませんでした。
     failed: アプリの設定を保存できませんでした。
+    items_unread: ツールとスキルを読み込めませんでした。
 # The app catalogue (docs/web.md, 「App catalogue」): the personal apps a company's people share, the share dialog of
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
