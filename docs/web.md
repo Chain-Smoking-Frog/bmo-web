@@ -7922,8 +7922,8 @@ functions of its own routes; the component asks none of the console's pipeline o
     that takes; the agency keeps the job's lease through the close (its `docs/role-slots.md`, 「The line」), so the line
     never falls back to 대기 on its way out. **배포 중** is a state of its own, with its own
     filter chip, count and colour, apart from 대기: an item whose close merged its commit has its work done, and no
-    queue would take it again. **배포 대기** is no tab but a chip on the 배포 중 tab, since such an item starts nothing by itself
-    and leaves once its deployment runs; it (the console's info colour) stands for such an item, whether or not its job still goes on past
+    queue would take it again. **배포 대기** is no tab but a chip on the 배포 중 tab, since only its deployment is left of such an item,
+    which rises to the top of the tab as that deployment runs; it (the console's info colour) stands for such an item, whether or not its job still goes on past
     its close: a row says one state, so one whose close merged is never 진행 중, and neither the 진행 중 chip nor its
     count takes it; and
     배포 중 (its secondary colour) for one a deployment run under way carries, which the very same answer of the
