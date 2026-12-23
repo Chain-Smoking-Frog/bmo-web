@@ -31,15 +31,12 @@
           </div>
         </div>
 
-        <div v-if="props.leftOut.length > 0" class="flex min-w-0 flex-col gap-1 text-sm" data-catalogue-left-out>
-          <span class="font-medium text-highlighted">{{ $t("app_catalogue.label.left_out") }}</span>
-          <p v-if="props.leftOut.some((one) => one.kind === 'hook')" class="whitespace-pre-line break-keep text-warning" data-catalogue-hook-warning>{{ $t("app_catalogue.message.hook_warning") }}</p>
-          <ul class="flex min-w-0 flex-col gap-1">
-            <li v-for="one in props.leftOut" :key="`${one.kind}:${one.path}:${one.name}`" class="min-w-0 break-all">{{ leftOutLine(t, one) }}</li>
-          </ul>
+        <div v-if="props.leftOut.length > 0" class="flex min-w-0 flex-col gap-1">
+          <span class="text-sm font-medium text-highlighted">{{ $t("app_catalogue.label.left_out") }}</span>
+          <CatalogueLeftOutList :left-out="props.leftOut" />
         </div>
 
-        <CataloguePartList :parts="props.parts" :reach="props.reach" :language="props.language" :memories="props.memories" />
+        <CataloguePartList :parts="props.parts" :reach="props.reach" :language="props.language" :memories="props.memories" :built-in="props.builtIn" :unread="props.unread" />
       </div>
     </template>
 
@@ -53,32 +50,18 @@
 </template>
 
 <script setup lang="ts">
-import { KIND_WORDS, leftOutLine, partChanges } from "~/domain/app-catalogue";
+import { KIND_WORDS, partChanges } from "~/domain/app-catalogue";
 
-import type { PermissionReach } from "#shared/app-permissions";
-import type { CatalogueLeftOut, CatalogueLesson, CataloguePart } from "#shared/app-catalogue";
+import type { CatalogueAsked } from "~/domain/catalogue-ask";
+import type { CataloguePart } from "#shared/app-catalogue";
 
-interface Props {
-  item: string;
-  update: boolean;
-  parts: CataloguePart[];
-  // What the reader's copy holds, for an update; null for an install and where that version is no longer listed.
-  before: CataloguePart[] | null;
-  leftOut: CatalogueLeftOut[];
-  reach: PermissionReach;
-  language?: string | null;
-  memories?: CatalogueLesson[];
-  // Whether the agency says the newer version asks for more.
-  grown?: boolean;
-}
-
-const props = withDefaults(defineProps<Props>(), { language: null, memories: () => [], grown: false });
+const props = withDefaults(defineProps<CatalogueAsked>(), { language: null, grown: false, builtIn: false, unread: false, effect: "" });
 const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ close: [taken: boolean]; "after:leave": [] }>();
 const { t } = useI18n();
 
 const changes = computed(() => (props.before === null ? null : partChanges(props.before, props.parts)));
-const effect = computed(() => (props.update ? "app_catalogue.message.update_effect" : "app_catalogue.message.install_plugin_effect"));
+const effect = computed(() => props.effect || (props.update ? "app_catalogue.message.update_effect" : "app_catalogue.message.install_plugin_effect"));
 
 const named = (part: CataloguePart) => `${t(KIND_WORDS[part.kind])} · ${part.name}`;
 

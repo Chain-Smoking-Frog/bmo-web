@@ -61,10 +61,8 @@
 
     <CatalogueShareDialog
       v-if="sharing !== null"
-      :open="sharing !== null"
-      :name="sharing.name"
-      :title="skillTitle(sharing)"
-      kind="skill"
+      :open="true"
+      :preselect="{ kind: 'skill', name: sharing.name }"
       @update:open="(standing: boolean) => (standing ? undefined : (sharing = null))"
       @shared="(shared) => (sharedNote = $t('app_catalogue.message.shared_skill', { app: shared.title }))"
     />

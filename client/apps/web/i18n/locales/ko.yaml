@@ -5308,6 +5308,12 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
+    no_items: "공유할 항목이 없습니다."
+    item_gone: "내 항목에 없음"
+    plugin_name: "키"
+    plugin_name_hint: "주소에 쓰이며 처음 공유할 때만 정합니다."
+    tab_contents: "담긴 것"
+    tab_listing: "소개"
     none: "공유된 플러그인 없음"
     scope: 공유 범위
     scope_all: "모든 공유 대상"
@@ -5337,7 +5343,6 @@ app_catalogue:
     version: 버전
     installs: 설치
     targets: 공유 대상
-    permissions: 요구 권한
     review: 검토 보고서
     review_pending: 검토 중
     review_failed: 검토 보고서를 쓰지 못했습니다.
@@ -5358,14 +5363,11 @@ app_catalogue:
     kind_persona: 페르소나
     kind_memory_pack: 기억 묶음
     kind_system_prompt: 시스템 프롬프트
-    kind_tool: 툴
     built_in: 빌트인
     built_in_off: 빌트인 (꺼짐)
     repository: 저장소
     files: 파일
     git_ref: 참조
-    injections: "주입"
-    injected_values: "주입되는 값"
     tab_details: "세부 정보"
     requires: 요구
     dependencies: "의존 플러그인"
@@ -5429,6 +5431,10 @@ app_catalogue:
     github_url: "github.com/주인/저장소 또는 주인/저장소{'@'}판"
     registry_search: "스킬 찾기"
   action:
+    choose_icon: "아이콘 선택"
+    share_plugin: "플러그인 공유"
+    share_version: "새 버전 공유"
+    edit_listing: "소개 수정"
     install: 설치
     update: 업데이트
     clone: 복제
@@ -5452,35 +5458,34 @@ app_catalogue:
     registry_page: "레지스트리에서 보기"
     attach: "에이전트에 붙이기"
   title:
+    edit_listing: "소개 수정"
+    share_version: "새 버전 공유"
     clone: 내 개인 앱으로 복제할까요?
     uninstall: "플러그인을 삭제할까요?"
     withdraw: 공유를 중단할까요?
     promote: 플랫폼 앱으로 요청할까요?
     share: "플러그인 공유"
     unit: 조직 설정
-    install_skill: 스킬을 설치할까요?
-    share_skill: 스킬 공유
     install_from_github: GitHub 저장소에서 설치
-    install_github: "이 플러그인을 설치할까요?"
     turn_off: "이 플러그인을 끌까요?"
     turn_on: "이 플러그인을 켤까요?"
     install_from_registry: "레지스트리에서 설치"
     install_plugin: "플러그인을 설치할까요?"
     update_plugin: "플러그인을 업데이트할까요?"
   message:
-    inject_personas_what: "에이전트의 성격과 말투를 정하는 글입니다."
+    share_unreached: "PC가 꺼져 있어 앱과 MCP 서버를 읽을 수 없습니다."
+    link_https: "링크는 https:// 주소만 입력할 수 있습니다."
+    plugin_name_shape: "영문 소문자로 시작하고 영문 소문자, 숫자, -, _ 로 64자 이내로 입력해 주세요."
+    plugin_name_taken: "이미 사용 중인 키입니다. 새 버전은 그 플러그인 페이지에서 공유합니다."
+    missing_parts: "담을 항목을 선택해 주세요."
+    missing_name: "키를 입력해 주세요."
+    icon_too_big: "아이콘은 64KB 이하의 SVG 파일만 업로드할 수 있습니다."
     inject_personas: "이 계정 에이전트의 브레인에 페르소나 한 줄로 들어갑니다.\n삭제하거나 끄면 빠집니다."
-    inject_memory_packs_what: "에이전트가 어떤 상황을 만났을 때 떠올리는 지침 모음입니다."
     inject_memory_packs: "각 지침이 이 계정이 가진 모든 에이전트의 브레인에 기억으로 들어갑니다.\n삭제하거나 끄면 빠집니다."
-    inject_system_prompts_what: "에이전트가 받는 지시문 한 조각입니다."
     inject_system_prompts: "이 계정의 지시 층에 더해져, 에이전트가 받는 지시에 함께 쓰입니다.\n삭제하거나 끄면 빠집니다."
-    inject_tools_what: "에이전트가 일하는 중에 불러 쓰는 기능입니다."
     inject_tools: "이 계정 에이전트의 툴 목록에 들어갑니다.\n삭제하거나 끄면 빠집니다."
-    inject_apps_what: "콘솔 화면과 그 기능을 갖출 수 있는 앱입니다."
     inject_apps: "이 계정에 앱이 더해지고, 화면이 있는 앱은 콘솔에 화면이 생깁니다.\n공유받은 앱은 내 PC가 원본을 받아 빌드해 실행하고, 데이터는 그 PC에만 쌓입니다."
-    inject_skills_what: "에이전트가 일할 때 읽는 지침 문서입니다."
     inject_skills: "플랫폼에 보관되고, 내가 붙인 에이전트만 읽습니다.\n권한은 요구하지 않습니다."
-    inject_mcp_servers_what: "에이전트에게 외부 도구를 열어 주는 MCP 서버입니다."
     inject_mcp_servers: "이 서버가 연결되어, 내가 붙인 에이전트가 이 MCP 서버의 도구를 씁니다."
     update_effect: "담긴 것을 모두 새 버전으로 바꿉니다."
     update_grown: "새 버전이 더 많은 권한을 요구합니다."

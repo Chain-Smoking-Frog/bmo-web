@@ -312,6 +312,8 @@ export interface CatalogueNotice {
 /** The reader's company's catalogue as they see it, with the names of the people and units it mentions. */
 export interface Catalogue {
   company: string;
+  // The reader's own account, which the ids of the plugins they share begin with.
+  me: string;
   ceiling: ShareScope[];
   apps: CatalogueApp[];
   notices: CatalogueNotice[];
@@ -343,6 +345,8 @@ export interface CataloguePreview {
   parts: CataloguePart[];
   leftOut: CatalogueLeftOut[];
   listing: CatalogueListing;
+  // What the reader's own apps may have of what it asks for.
+  reach: PermissionReach;
 }
 
 /** What the store shows of a registry's skill before it installs anything: the item as its own manifest gives it,

@@ -9,7 +9,7 @@
         <span class="min-w-0 break-keep">{{ $t(KIND_WORDS[group.kind]) }}</span>
         <UBadge v-if="group.parts.length > 0" color="neutral" variant="subtle" size="sm" class="tabular-nums" :label="group.parts.length.toLocaleString()" />
       </h3>
-      <p v-if="!props.builtIn" class="whitespace-pre-line break-keep text-sm text-muted" data-catalogue-injection-injects>{{ $t(POINT_TEXTS[KIND_POINTS[group.kind]].injects) }}</p>
+      <p v-if="!props.builtIn" class="whitespace-pre-line break-keep text-sm text-muted" data-catalogue-injection-injects>{{ $t(POINT_TEXTS[KIND_POINTS[group.kind]]) }}</p>
 
       <ul class="flex min-w-0 flex-col gap-2">
         <li v-for="part in group.parts" :key="part.name" class="flex min-w-0 flex-col gap-2 rounded-lg bg-elevated/40 p-3" :data-catalogue-part="part.name">
@@ -49,7 +49,7 @@
             <TranslatedText :text="told(part)" kind="document" text-class="break-words text-sm" />
           </div>
 
-          <div v-if="part.kind === 'mcp'" class="flex min-w-0 flex-col gap-1" data-catalogue-connection>
+          <div v-if="part.kind === 'mcp' && !props.unread" class="flex min-w-0 flex-col gap-1" data-catalogue-connection>
             <span class="text-sm text-muted">{{ $t("app_catalogue.label.connection") }}</span>
             <p v-if="part.server === null" class="text-sm text-muted" data-catalogue-connection-none>{{ $t("app_catalogue.label.connection_unread") }}</p>
             <PropertyList v-else :rows="connectionRows(t, part.server)" />
@@ -83,10 +83,12 @@ interface Props {
   memories?: CatalogueLesson[];
   // A built-in is installed by nobody, and tells of its tools by name.
   builtIn?: boolean;
+  // Nothing was read of how a server connects, as of an item not yet kept.
+  unread?: boolean;
   tools?: Record<string, string>;
 }
 
-const props = withDefaults(defineProps<Props>(), { language: null, memories: () => [], builtIn: false, tools: () => ({}) });
+const props = withDefaults(defineProps<Props>(), { language: null, memories: () => [], builtIn: false, unread: false, tools: () => ({}) });
 const { t, locale } = useI18n();
 
 const groups = computed(() => {

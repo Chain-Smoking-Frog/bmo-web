@@ -4,7 +4,7 @@
        own word on it, its lock for everything under it and, for the administrator, the platform's offer to it, each
        saved as it is made; what its people may do with personal apps is a rule and stands on the use policies page. A company's own shared app is turned on
        through the agency, so its people's PCs install it, and recalled there, asked first as a step the row grows; its
-       kind, an app, a skill or an MCP server, stands before its state. -->
+       contents, the apps, skills and MCP servers it holds, stand before its state. -->
   <div class="flex flex-col gap-4">
     <SettingsGroup>
       <ContentSkeleton v-if="rows === null && failure === ''" :rows="3" listClass="flex flex-col divide-y divide-default" :label="$t('apps.status.loading')">
@@ -27,9 +27,9 @@
 
       <template v-else>
         <div v-for="row in rows" :key="row.app" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" :data-app-row="row.app">
-          <AppRowName :icon="row.icon ?? (row.kind === undefined ? APP_ICON : KIND_ICONS[row.kind])" :row="row">
+          <AppRowName :icon="row.icon ?? iconOf(row)" :row="row">
             <span class="text-sm text-muted" data-app-state>
-              <template v-if="row.kind !== undefined"><span :data-app-kind="row.kind">{{ $t(KIND_WORDS[row.kind]) }}</span> · </template>{{ unitAppLine(t, row, company) }}
+              <template v-if="row.holds !== undefined"><span data-app-holds>{{ contentsLine(t, row.holds) }}</span> · </template>{{ unitAppLine(t, row, company) }}
             </span>
           </AppRowName>
 
@@ -95,7 +95,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { KIND_ICONS, KIND_WORDS } from "~/domain/app-catalogue";
+import { KIND_ICONS, contentsLine } from "~/domain/app-catalogue";
 import { APP_ICON, appRowControl, appTitle, choiceWord, unitAppChoice, unitAppChoices, unitAppLine } from "~/domain/apps";
 import { UNIT_KEY } from "~/domain/organization";
 
@@ -182,6 +182,13 @@ async function saved(row: UnitApp, act: () => Promise<unknown>): Promise<void> {
     await read();
     saving.value = null;
   }
+}
+
+// A plugin of one item is marked by that item's kind.
+function iconOf(row: UnitApp): string {
+  if (row.holds === undefined) return APP_ICON;
+
+  return KIND_ICONS[row.holds.length === 1 ? row.holds[0]!.kind : "plugin"];
 }
 
 // The question opened under the row, the keyboard's place handed to its way out; closed, it goes back to the row.

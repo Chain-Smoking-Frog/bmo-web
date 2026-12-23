@@ -677,7 +677,7 @@ nothing.
   console screen belongs to the section its address names, agent management's and the monitor's as their parts
   stand, and a member opens every one of them whose section they read, each screen holding back by itself what
   is the administrator's alone, as the research screen's 리서치 감독관. A screen whose address names no section
-  opens to a member only where it says a member may: the store (「App catalogue」), the settings sections their
+  opens to a member only where it says a member may: the marketplace (「App catalogue」), the settings sections their
   account reads and 플랫폼's 초대 where they head a unit. Beside them stand the rooms they may read, and the screens units bring whose
   manifest's role is `member` and whose section the administrator has left read — and, where the manifest asks
   for the owner key, only when their login has a user.
@@ -694,7 +694,7 @@ nothing.
   never leads back to the address refused: where the first one they may open is that address, as for a member who
   reads no section at all, it stands, and its routes answer as if nothing stood there.
 - **A member's console stands in a shell of its own.** Its sidebar is the console's mark, the console's own
-  sections they may read, the 조직 and 스토어 entries under 시스템 서비스 where they hold a user of the account service, and the
+  sections they may read, the 조직 and 마켓플레이스 entries under 시스템 서비스 where they hold a user of the account service, and the
   screens units bring that they may open, in the sidebar's sections (「Sidebar」), their rooms and the user menu: no agents
   block, nodes or search, no queue panel, question bar or briefing player, and nothing in it reports which room
   the tab shows. Its sidebar hears the bot's stream for
@@ -1883,10 +1883,10 @@ Four groups.
 
 - **The screens** — in three sections, each under its heading: **시스템 서비스**, what the administrator needs to keep
   the deployment running, what the heads of the organisations set for the people under them, and the company's
-  스토어 every person opens; **애플리케이션**,
+  마켓플레이스 every person opens; **애플리케이션**,
   every other screen a unit brings; and **내 앱**, the reader's own screens.
   - **시스템 서비스** holds the console's own cache siren, DB, document viewer,
-    리서치, 파이프라인 (the administrator's alone, 「Pipeline screen」), monitor, 플랫폼 and 스토어 (「App catalogue」), and every screen a unit brings whose manifest names it: the brain's (브레인),
+    리서치, 파이프라인 (the administrator's alone, 「Pipeline screen」), monitor, 플랫폼 and 마켓플레이스 (「App catalogue」), and every screen a unit brings whose manifest names it: the brain's (브레인),
     code review's, BMO's face (비모 얼굴), the tool host's (도구) and the remote
     machines' (원격) among them.
   - **플랫폼** is one entry of 시스템 서비스, the screen of the platform's settings and the organisation
@@ -1895,9 +1895,9 @@ Four groups.
     administrator, and for every member with a user of the account service, the screen holding that reader's own link of
     the delegation chain whether or not they head a unit; a reader with no such user is listed no entry, having nothing
     to set anywhere on the screen. A member who opens no other administrator service meets 시스템 서비스 under its heading
-    with 플랫폼 and 스토어 in it.
-  - **스토어** is one entry of 시스템 서비스 that stands for every person with a user of the account service, so every
-    such person meets 시스템 서비스 under its heading with 스토어 in it.
+    with 플랫폼 and 마켓플레이스 in it.
+  - **마켓플레이스** is one entry of 시스템 서비스 that stands for every person with a user of the account service, so every
+    such person meets 시스템 서비스 under its heading with 마켓플레이스 in it.
   - **애플리케이션** holds every screen a unit brings that names no other section: mail, 파일,
     아티팩트, 캘린더, 노트, 일정 관리 and 극장 among them.
   - **내 앱** holds the screens of the reader's own personal apps (「A reader's own screens」), each under the name its
@@ -1905,7 +1905,7 @@ Four groups.
     any other reader's.
   - **A 내 앱 name is read in the reader's language.** Where a screen's words carry its name in the reader's locale, that
     name stands. Where they carry none, the maker's name — that of the first language its words carry — is read through
-    the console's translator on view, as a store item's title is (「App catalogue」), with the same reading kept for the
+    the console's translator on view, as a marketplace plugin's title is (「App catalogue」), with the same reading kept for the
     tab and the same browser choice of reading on opening (「The original, and its translation in its place」): where
     the browser reads on opening, the reading stands in the row in the original's place once it comes, and the rows
     stand by the names so read. A row is a link with no room for the line that offers 원문 보기, so the shared tooltip
@@ -7711,7 +7711,7 @@ functions of its own routes; the component asks none of the console's pipeline o
       the console's own, where a call relayed from that page would be the bundle's and refused. A console that
       names no gate offers no reading, and its line stands disabled, saying why.
     - **The road is every signed-in reader's.** A text read on view stands before a member as much as before the
-      administrator — a store item's title and description, a 내 앱 name in the sidebar, the search and the user
+      administrator — a marketplace plugin's title and description, a 내 앱 name in the sidebar, the search and the user
       menu — so the route answers every signed-in login, of no section, and asks the gate for the reader: their
       user in `Owner-Key`, and their role in `Owner-Role`, `administrator` for the platform administrator and
       `member` for anyone else. It carries
@@ -9225,13 +9225,10 @@ account the reader's user is, so a reader reaches their own apps alone.
 - **One row per app,** by its kind's icon and its name: its entry's title where it gives one, else its name. Under it, in
   muted lines, its kind, 앱 or MCP, as the agency's answer names it (an app where it names none), what its entry does, when
   it was put and its version in the monospace face; the name and what it does in another language than the reader's are
-  read through the translator as the 스토어's text is (「App catalogue」), the name following the line over what it does; then what it may reach beyond its own
+  read through the translator as the marketplace's text is (「App catalogue」), the name following the line over what it does; then what it may reach beyond its own
   data, line by line as 「App catalogue」 words it — 자기 데이터만 사용 where it asks for nothing more.
-- **공유** opens the app's share, a dialog titled 앱 공유 with the app's name under it: three boxes, 팀, 상위 조직장 and 회사
-  전체, whom the app is shared with in the reader's company (「App catalogue」), each open as far as the reader's organisation
-  lets them share and the first two chosen as it opens. 공유 at its foot shares the version in place through the console's
-  own route (`POST /api/account/app-catalogue`) and closes it, one muted line under the list then saying it was shared;
-  a refusal is said in the dialog. A dialog whose choice moved asks before it closes.
+- **공유** opens the marketplace's share dialog with that app picked (「App catalogue」); one muted line under the list
+  then says it was shared.
 - **이전 버전으로** sends the app back to the version before the one in place, which the PC keeps; it is off where the PC
   keeps none older. It asks first, saying the version in place is deleted from the PC.
 - **삭제** asks first, naming the app and saying its source and data stay on the PC; a delete that goes through takes the
@@ -9245,7 +9242,7 @@ account the reader's user is, so a reader reaches their own apps alone.
 #### 내 스킬
 
 The reader's skills: instructions an agent reads, each a `SKILL.md` and its reference files kept at home, the reader's own
-or a copy installed from the 스토어, reaching only the agents the reader attaches them to (「내 에이전트」; the agency's
+or a copy installed from the 마켓플레이스, reaching only the agents the reader attaches them to (「내 에이전트」; the agency's
 `docs/api.md`, 「personal-skills」). Every person with a user of the account service sees it. The console reads and changes
 them through its own routes (`GET /api/account/personal-skills`, `GET`, `PUT` and `DELETE
 /api/account/personal-skills/{name}`), which ask the agency for the account the reader's user is, so a reader reaches
@@ -9253,7 +9250,7 @@ their own skills alone; whether they may make one is the delegation chain's `per
 
 - **One row per skill,** in the order of their names: the skill's icon and its title in the reader's locale where it
   carries one, else the maker's, else its name; under it, in muted lines, its summary or else its description, read
-  through the translator where it is in another language than the reader's, where it came from — 직접 만듦 or 스토어에서
+  through the translator where it is in another language than the reader's, where it came from — 직접 만듦 or 마켓플레이스에서
   설치 — and `붙인 에이전트: {agents}` where it is attached to any.
 - **새 스킬**, an icon button at the group's head named by its tooltip, and **편집**, on a skill of the reader's own, open
   its form, a dialog of its own (「Forms」): 이름, for a new skill alone, a lower-case letter and then lower-case letters, digits and `-`, at most 64, a name
@@ -9264,10 +9261,10 @@ their own skills alone; whether they may make one is the delegation chain's `per
   every key it held and setting `name` and `description`, then the body — and hands the agency every file, the reference
   files as they stood. A refusal is said in the form: a name an installed copy holds, a skill the agency cannot read, a
   bundle too large, and the organisation withholding the making.
-- **공유**, on a skill of the reader's own, opens the share as 내 개인 앱's does, titled 스킬 공유, the share naming the
-  kind `skill` and the reader's language (「App catalogue」); one muted line under the list then says it was shared.
+- **공유**, on a skill of the reader's own, opens the marketplace's share dialog with that skill picked (「App
+  catalogue」); one muted line under the list then says it was shared.
 - **삭제** asks first, naming the skill and that it is taken off the agents it is attached to; the reader's own skill is
-  deleted through the agency, an installed copy dropped from the 스토어 (`DELETE
+  deleted through the agency, an installed copy dropped from the 마켓플레이스 (`DELETE
   /api/account/app-catalogue/{id}/install`) and saying the reader's copy is deleted.
 - **None says 스킬 없음.** The rows keep their place with a skeleton while they are first read; a read that failed says its
   reason with 새로고침, and a change refused says its reason under the list, the rows read again.
@@ -10392,11 +10389,11 @@ by the agency for them; the console decides none of it.
 - **스킬·MCP**, on each of the reader's supervisors and each agent they hold, opens what that agent is given beyond its
   line, read as the view opens through the console's `GET /api/account/attachments` (the agency's `docs/api.md`,
   「attachments」): a dialog of two groups of boxes, 스킬 and MCP 서버, each the reader's own and installed items by their
-  title in the reader's locale, else the maker's, else the name, with 직접 만듦 or 스토어에서 설치 under each, checked where
+  title in the reader's locale, else the maker's, else the name, with 직접 만듦 or 마켓플레이스에서 설치 under each, checked where
   the agent holds it. Each group opens on what the system hands the agent itself (`builtIn`), each box marked 빌트인
   and checked where the agent uses it; these stand even where the line takes no attached item of the kind. A group
   the agent's line takes none of (`takes`) holds its attachable items disabled with one line saying so, `이
-  에이전트에는 스킬을 붙일 수 없습니다.` or its MCP 서버 sentence. 저장소에서 설치 opens the store's GitHub install
+  에이전트에는 스킬을 붙일 수 없습니다.` or its MCP 서버 sentence. 저장소에서 설치 opens the marketplace's GitHub install
   dialog, and the item it installs is read back checked in its group. Where the delegation chain's
   `agency.agent-extensions` withholds the change (`may`), every box and the install stand disabled under the line
   `스킬·MCP 변경: {decided}`; where the declaration the agent is given of holds its 스킬·MCP group fixed
@@ -10459,9 +10456,9 @@ through routes of the same set naming the platform in the unit's place, the admi
   - **제공**, a switch the administrator alone is shown, offers the app to the node or withholds it: the platform's
     rule for that unit (`docs/accounts.md`, 「Rules and groups」), so no head below it can offer it back.
   - Controls the reader may not change — a lock above, a link they do not write — stand disabled.
-- **A company's own shared app** (「App catalogue」) — an app, a skill or an MCP server — stands on a unit's row as every
-  app does, its kind's icon in place of a screen's, its title the catalogue's where it has no screen of its own, and its
-  kind's word, 앱, 스킬 or MCP, before its state line, read off the company's catalogue as the reader reads it; one the
+- **A company's own shared plugin** (「App catalogue」) stands on a unit's row as every app does, its kind's icon in
+  place of a screen's (the plugin's where it holds several items), its title the catalogue's where it has no screen of
+  its own, and what it holds, counted by kind, before its state line, read off the company's marketplace; one the
   catalogue does not hold for the reader stands as an app with no screen. What a head does there reaches its people's
   PCs and, for a skill, their skill stores (the agency's `docs/person-nodes.md`, 「Shared apps」):
   - **켬** asks the agency to turn the app on for the unit, with the row's lock, so every member's PC under it installs
@@ -11240,170 +11237,48 @@ The section of the 인증 page, its one section.
 
 ### App catalogue
 
-The 스토어: the extensions the reader's company holds (the agency's `docs/person-nodes.md`, 「Shared apps」) — what
-people of the company share, what the reader installed from a GitHub repository, and the platform's own services stood
-beside them as 빌트인. A shared item is of six kinds: a personal app another person's BMO made on their PC, a skill,
-the instructions an agent reads kept at home, an MCP server, put on a PC as a personal app is and reaching a remote
-server or running one there, a 페르소나 (a piece of an agent's character), a 시스템 프롬프트 (an instruction an agent is
-given) and a 기억 묶음 (the lessons alone). The reader installs one for
-themselves, a head turns it on for a unit and recalls it there on 플랫폼's 앱·도구·스킬 (「앱·도구·스킬」); a skill and an
-MCP server reach only the agents the reader attaches them to (「내 에이전트」); a persona, a system prompt and a memory
-pack place nothing on a PC, and what stands of them stands in a brain or in a prompt while the copy stands. Every mechanism below holds for every kind
-unless it says otherwise. Nothing of another company stands in it. It stands at `/store` in the sidebar's 시스템
-서비스 as 스토어, its entry opening it there, and opens to every person with a user of the account service, a member in
-their own shell; `/app-catalogue` forwards to `/store` with the query it carries. The console reads and changes it
-through its own routes under `/api/account/app-catalogue`, which ask the agency for the account the reader's user is,
-so a reader sees and does what their own account may alone, and the agency's word is what every control shows.
+The 마켓플레이스 holds the plugins the reader's company shares (the agency's `docs/person-nodes.md`, 「Shared apps」),
+what the reader installed from a GitHub repository or a skill registry, and the platform's own services as 빌트인. A
+plugin holds any mix of personal apps, skills, MCP servers, personas, system prompts and memory packs. It stands at
+`/marketplace` for every person with a user of the account service; `/store` and `/app-catalogue` forward there with
+the query they carry. The console reads and changes it through its routes under `/api/account/app-catalogue`, which
+ask the agency for the reader's own account, so the agency's word (`may`) is what every control shows. The
+administrator reads their home company's marketplace like any member and shares nothing into it.
 
-- **Every reader reads their own company's catalogue,** the administrator theirs as any member does: the console's
-  server names the administrator's home company to the agency on every read and act of theirs, since the agency
-  answers the administrator's account an empty catalogue where no company is named. Another company's shared apps
-  are turned on and recalled for its units on 플랫폼's 앱·도구·스킬 at that company's nodes (「앱·도구·스킬」), and recalled
-  everywhere at 플랫폼 전체; no second choice of an organisation stands here.
-- **A search, a door to a repository and two filters stand over the list,** on one row at a desk and the filters on a
-  row of their own under the search on a phone: 앱 찾기, matching an item's title, its description and its name, the
-  maker's and those of the reader's language alike, as the reader types; 저장소에서 설치, opening the dialog that reads
-  an item off a GitHub repository and installs it (below); 공유 범위 — 전체, 팀, 상위 조직장, 회사 전체 and 직접 지정 —
-  leaving the items shared with that scope, 직접 지정 being those shared with a person, a group or a unit by name; and
-  종류 — 모든 종류, 페르소나, 기억 묶음, 시스템 프롬프트, 툴, 앱, 스킬, MCP and 빌트인 — leaving the items filed under that
-  kind, which is what an item's manifest files it under (`categories`) where it names any and its own kind where it
-  names none, so an app contributing tools is met under both, and 빌트인 leaves the platform's own services.
-- **알림 stands above the list where the reader has any,** one row each with 보기, which opens the app: an app shared
-  with the reader since they last looked, `{app} 앱이 공유되었습니다.`; a copy waiting for them to confirm what its new
-  version asks for, `{app} 업데이트에 확인이 필요합니다.`; and a version waiting for their approval as a head,
-  `{app} 앱이 승인을 기다립니다.`. 모두 확인 beside the heading keeps that they looked, and the shared ones go.
-- **One row per item,** in the order of their titles, a press opening its details: its mark in a box of its own — the
-  picture the item's own bundle holds, which its manifest points at and the tool host reads out as
-  `iconSvg`, drawn as a picture, so nothing of it runs on the page, else the icon the
-  manifest names (`iconName`), else the one every item of its kind is marked by, the fallback named by its tooltip; its
-  title, its states as small icons right after it, each named by its tooltip — 번역기로 번역됨 where the text
-  the reader reads was written by a translation, 공유 중단됨, 승인 대기, 업데이트 있음 (a newer version in the shelf and a
-  repository that has moved past the commit the copy is pinned to are this one state), 빌트인 and 빌트인 (꺼짐) as the
-  platform's own service stands for the reader, and 설치됨 or 조직에서 설치 where the
-  reader holds a copy — and under it its kind's word, who stands behind it (게시자 where its manifest names one, the
-  service behind a 빌트인, else the person who made it) and what it does; and how many installed it, in a column
-  of its own at the row's end, which a 빌트인 leaves empty since nobody installs it. None says 공유된 앱 없음. The rows keep their place with a
-  skeleton while they are first read, and a read that failed says its reason with 새로고침.
-- **An item's text is read in the reader's language.** Its title and description stand in the reader's locale where the
-  item carries that locale's text (its `titles` and `descriptions`), marked 번역기로 번역됨 where a translation wrote it
-  (`machine`); where it carries none, the maker's text is read through the console's translator on view, exactly as a
-  text a worker wrote is (「The original, and its translation in its place」), with the same reading kept for the tab and
-  the same browser choice of reading on opening: a row stands the reading in the original's place where the browser
-  reads on opening, and the details carry the line with 원문 보기 and 번역 보기 over the description, the title following
-  it. The review report is read the same way. A 빌트인's title is its own name instead (below), never read through the
-  translator; its description is read as any other's. Nothing a reader reads is written back into the item.
-- **The details open in a dialog titled 확장 기능, laid out as the marketplace's extension page:** a head with the
-  item's mark at its large size, its name, its kind's word and who stands behind it, its install count (none for a
-  빌트인), its description, and its acts — 설치, or 업데이트 where the reader's copy has a newer version, a 빌트인's
-  끄기/켜기 (below), and a menu of the acts the reader may take besides; then tabs, each shown only where it has
-  something to show. What the reader may do is the agency's word alone.
-  - **세부 정보:** the properties (종류, 만든 사람, 게시자, 버전, 공유 시각, 공유 대상, 저장소, 고정된 판 for an item
-    installed from a repository), in a column beside 조직에서 설정 for a head and 검토 보고서 (검토 중 while it is
-    written, none where a written review holds no report).
-  - **주입:** what the item puts into the platform, one section per point — 페르소나, 기억 묶음, 시스템 프롬프트, 툴, 앱, 스킬,
-    MCP — its manifest names (the tool host's `docs/catalogue.md`, 「The extension manifest」), or its own kind's
-    point under its name where it names none; lessons always stand under 기억 묶음 and an MCP item's 연결 under MCP.
-    Each says what such a thing is, what an install puts there and until when, and 주입되는 값: the bundle's paths or
-    a built-in's names, each with what it is where anything tells it — what the tool host read off the item's own
-    files (the agency's `extension.about`: a tool by its entries, an app and a skill by their descriptions, a lesson
-    by its text), else a lesson of the same key with its situation, else, at the item's own kind's point, the item's
-    own description, since a shared bundle carries one item — read as one list in the reader's language; the memory
-    pack's lessons no value tells, read in the reader's language; and an MCP server's 연결 (below). This is what the
-    reader confirms an install against.
-  - **권한:** 요구 권한, what the item may reach beyond its own data, line by line (below); for a skill 권한 없음.
-  - **요구:** the extensions it names under 의존 확장 기능 and each engine it needs, in the monospace face.
-  - **판 이력:** where the shelf holds more than one version, each with the day it was shared and 사용 중 at the reader's.
-  - **원본:** where the shelf keeps a version, 원본 보기 reads its source: `README.md` drawn as a document, the rest of
-    the files in coloured code blocks.
-  - **연결**, an MCP server's, as the agency answers it with the item, read off its newest version's `mcp.toml`
-    (the agency's `docs/api.md`, 「catalogue」, the item's `server`): 방식 원격, its 주소 in the monospace face, 인증 — 없음,
-    Bearer 토큰 or the header's name with 헤더 — and 비밀, the name of the secret it reads in the reader's own 비밀 보관함,
-    with 비밀 보관함에 없음 and the name in the warning colour where the reader's space does not hold it; or 방식 내 PC에서
-    실행 and its 명령 in the monospace face. An MCP item the agency answers no server for says it could not be read.
-  - **설치** asks first, naming the item and what it asks for in the same lines as plain text, then 주입 and one line per
-    point it puts something into with its values, each told value on a line of its own with what it is, a memory pack's
-    lessons no value tells each on a line under it, then what installing it
-    does: for an app, that the reader's PC fetches its source and builds it with its data staying there; for a skill,
-    that it is kept by BMO and only the agents the reader attaches it to use it; for an MCP server, that it is installed
-    on the reader's PC and only the agents the reader attaches it to use its tools; for a persona, that it is added to
-    the persona of the agents this account uses and goes when the item is removed; for a system prompt, that it is
-    added to this account's instruction layer on the same terms; for a memory pack, that it is left as memory in those
-    agents' brains on the same terms. Each kind's question is titled with
-    its own word: 앱을, 스킬을, MCP 서버를, 페르소나를, 시스템 프롬프트를 or 기억 묶음을 설치할까요?. Then the copy is installed.
-  - **업데이트** moves the reader's copy onto the newest version, asked first under its kind's own title, with the newest
-    version's permissions and memory pack in the same lines as 설치's, saying where the new version asks for more
-    than the copy did; a version asking for nothing more reaches the copy by itself as the reader's PC is next heard.
-    For an item installed from a repository the read is asked of the repository first (below), so the newest thing
-    standing where the copy came from is what the copy moves onto.
-  - **꺼기/켜기**, beside 설치 and 업데이트 for a 빌트인, whose foot never carries 설치, 업데이트 or 삭제 since nobody installs
-    or uninstalls the platform's own service: it asks under 이 확장 기능을 끌까요? / 켤까요?, saying that turning off
-    withholds the service's tools from this account's agents and closes its screen, and that it can be turned on
-    again. What it changes is the app's own `app.<key>.on` on the delegation chain, held at the reader's own link or at
-    a unit's they head, which is the same setting 플랫폼's 앱·도구·스킬 and the settings screen hold (「앱·도구·스킬」,
-    「Settings」), so the store, the screen gate and the withheld tools never disagree.
-  - **The menu** holds 승인, which approves the newest version, for a head of the maker's unit where the organisation
-    asks for one; 복제, which makes the copy the reader's own personal app, receiving no update again; 플랫폼 앱 요청,
-    which asks the administrator to make it a platform app; 다른 언어 채우기, for the maker, the owner and a head of the
-    maker's unit where the agency's `may.translate` says so, which has the agency write the text of every one of the
-    console's four languages the item lacks through its translator, each marked as a translation's, answered with the
-    item as it then stands (`POST /api/account/app-catalogue/{id}/translate`); and, in the error colour, 삭제, which takes the copy off the
-    reader's PC, its data staying there, and 공유 중단, the owner's or the maker's, saying nobody installs it from then
-    and every copy goes on. Each but 승인 and 다른 언어 채우기 asks first, and a lock of the organisation's refuses 복제 and
-    삭제.
-  - **조직에서 설정**, for a head: one row naming the nearest unit they head on their path with 열기, a door to 플랫폼's
-    앱·도구·스킬 at that unit, the dialog closing as it is followed, where the app is turned on, locked and recalled for a
-    unit like every other app (「앱·도구·스킬」).
-  - A refusal is said in the dialog under the acts, and every act answers the app as it then stands.
-- **What an app may reach is said plainly, line by line,** wherever it is shown — the details, the questions of 설치
-  and 업데이트, and 내 개인 앱 (「Settings」) — for the reader's own PC (the agency's `docs/person-nodes.md`, 「The network and
-  secrets of a call」):
-  - 자기 데이터만 사용, alone, where it asks for nothing more;
-  - 네트워크 사용 and the addresses its manifest lists, each in the monospace face, and under it, muted, that it reaches
-    those addresses and nowhere else;
-  - 비밀 사용 and the names of the secrets it reads, each in the monospace face, and under it, muted, that it receives
-    their values from the reader's 비밀 보관함 only while it runs and that BMO never sees them;
-  - in the warning colour, 비밀 보관함에 없음 and the names the reader's own secret space does not hold, and where the
-    reader's organisation does not let their personal apps have the network or secrets, that the app does not run
-    for that reason.
-  The console's server reads the last two for the reader as it answers the catalogue and the personal apps: the
-  names their space holds, as the secret store lists them, and the delegation chain's `personal-apps.network` and
-  `personal-apps.secrets` resolved for them, each off where it does not resolve, and both on for the administrator,
-  whom the agency holds to neither. The answer carries them as `reach`, `{network, secrets, held}`.
-- **저장소에서 설치 opens a dialog titled GitHub 저장소에서 설치,** standing beside the search: a line saying only a
-  github.com repository can be installed and that what it puts where is shown first, and one field taking
-  `github.com/주인/저장소`, that address with a `/tree/<판>` part, or `주인/저장소@판`. 저장소 읽기 reads it and nothing is kept
-  by the read; until a read answers the dialog offers no install. A read shows the item's mark, its name, its kind and
-  who publishes it, the commit it stands on and its 참조 where the address named one, what it asks for, its 주입 as the
-  details show it, and its README drawn as a document. 설치 then asks again under 이 확장 기능을 설치할까요? with those
-  injections in its own lines and the sentence that the install is for this account alone and is pinned to this
-  version (`POST /api/account/app-catalogue/github/preview`, then `POST /api/account/app-catalogue/github/install`,
-  each carrying the company the reader is looking at). An address of another host, or one carrying a user, a port or a
-  query, is refused before anything is read, and a read that failed says 저장소를 읽지 못했습니다 with its reason. The
-  copy then stands in the list as any other, carrying 고정된 판 in its details and 업데이트 있음 once the repository has
-  moved past the commit it was pinned to; its 업데이트 reads the repository again and shares what stands there now as a
-  new version aimed at the installer alone, so nothing of a person's copy ever moves by itself (the agency's
-  `docs/person-nodes.md`, 「Installing from a repository」).
-- **레지스트리에서 설치 stands beside 저장소에서 설치,** in the store and in the attachment dialog, and opens a dialog of
-  the outside skill registries attached for the reader, saying so where none is. A registry's skills are listed most
-  downloaded first, or by the words searched, each with its publisher, version, summary and its page at the registry;
-  더 보기 reads the next page of the unsearched list. A skill chosen is read with nothing kept and shown as a
-  repository's is, with the registry, the version, the first twelve digits of the source hash and the registry's
-  verdict as a chip; one marked 악성 offers no install. 설치 asks first, saying our review runs before the install,
-  then sends back the publisher, version and source hash that were shown; the dialog holds its cancel and says 검토 중
-  until the answer comes, which the console's server waits for past its usual five minutes. The installed item's
-  details name the registry, the pinned version and hash and the verdict, and say the newer version where the registry
-  has one (`GET /api/account/app-catalogue/registries`, then `.../<registry>/search`, `preview` and `install`; the
-  agency's `docs/person-nodes.md`, 「Installing from a registry」).
-- **The platform's own services stand in the list as 빌트인,** read from the records the tool host keeps beside the
-  company's shelf (the agency's `docs/person-nodes.md`, 「Built-in extensions」): each with its own mark and kind, its
-  게시자 (the platform's own word where its manifest names none), the service behind it in the line under its title, no
-  install count, and its state 빌트인 or 빌트인 (꺼짐) as its app stands on the chain for the reader. It carries no
-  버전, 공유 시각, 설치 수, 공유 대상, 판 이력, 검토 보고서 or 원본, holds no menu, and its 주입 name what it puts in
-  rather than what travels in a bundle, since a built-in is never shared, copied or placed. Its title in every console
-  language is the console's name for its app, the one the sidebar reads: its bundle's words at its manifest's title,
-  merged into the console's pack, or for an app whose service brings no bundle the pack's own name for it; the console's
-  server lays it on the item as `names`, and a store row, its details and a unit's apps tab show it as it is. A service whose record was
-  withdrawn is not listed, and a store the tool host does not answer lists its shared items alone.
+- **The list** is a grid of cards, one per plugin: its mark, title, state icons, description, what it holds counted
+  by kind, who stands behind it and its install count. A search and the choices of 카테고리, 담긴 것, 공유 대상 and 정렬
+  narrow and order it; notices stand above it; 저장소에서 설치, 레지스트리에서 설치 and 플러그인 공유 are its doors.
+- **A plugin's page,** `/marketplace/<id>`, has its mark, name, description and acts, then three tabs: 세부 정보
+  (properties, links, the detailed description, what it holds with what each item asks for, what is left out of an
+  install, its requirements and related plugins), 검토·버전 and 원본. Its menu holds 새 버전 공유 for the reader's own
+  plugin, 소개 수정 where `may.text` allows, and the other acts the agency allows: approve, clone, platform request,
+  translate, delete and end sharing. A 빌트인 is switched off and on for the reader instead of installed.
+- **Install and update ask first,** in one dialog opened by the page and by the installs from outside: every item the
+  plugin holds with what it asks for, the lessons it carries, what is left out (a hook warned of), and for an update
+  what is added, removed and asks for more than the reader's version.
+- **Sharing** is one dialog in three tabs: 담긴 것 picks among the reader's own apps, MCP servers and skills; 소개 is
+  the key, given on the first share only, and the listing (name, description, category, details, SVG icon, links);
+  공유 대상 is the scopes the organisation allows, people, groups and units already named being kept. A share under a
+  key the reader already uses is a new version of that plugin and opens with what the last one held. Only the listing
+  fields that changed are sent, since a sent one no longer follows the manifest. 소개 수정 shows the 소개 tab alone and
+  makes no version (`POST /api/account/app-catalogue/{id}/listing`). The settings' share buttons open the same
+  dialog with their item picked.
+- **A text is read in the reader's language** where the plugin carries it, marked 번역기로 번역됨 where a translation
+  wrote it, else read through the console's translator (「The original, and its translation in its place」). A 빌트인's
+  title is the console's name for its app, which the console's server lays on it as `names`.
+- **What an app may reach is said line by line** wherever it is shown, and in 내 개인 앱 (「Settings」): its own data
+  alone, else the addresses and the secrets it names, with what the reader's secret vault lacks and what the
+  organisation does not allow in the warning colour. The server answers the reader's side of it as `reach`,
+  `{network, secrets, held}`, read off their secret space and the delegation chain's `personal-apps.network` and
+  `personal-apps.secrets`, both on for the administrator.
+- **An install from outside** reads first and keeps nothing: a repository by its address (GitHub alone, no user,
+  port or query), pinned to the commit read, or a registry's skill by its publisher, version and source hash, one
+  marked malicious offering no install. The preview shows what the plugin holds, what is left out, its listing and
+  README. Such a copy updates only when its reader asks (the agency's `docs/person-nodes.md`, 「Installing from a
+  repository」 and 「Installing from a registry」).
+- **A head turns a shared plugin on for a unit** and recalls it on 플랫폼's 앱·도구·스킬 (「앱·도구·스킬」), where its row
+  says what it holds; the plugin's page has a door there. A skill and an MCP server reach only the agents the reader
+  attaches them to (「내 에이전트」).
 
 ### The desktop app's window
 
@@ -12840,7 +12715,7 @@ data root's `env/console-features.toml`, from the preset installed and the units
 
 | Feature | What it leaves out where it is `false` |
 |---|---|
-| `organizations` | For members: the 플랫폼 screen's sidebar entry, search entries, tabs and address, and their `/admin` with it; and the 스토어 screen for every reader |
+| `organizations` | For members: the 플랫폼 screen's sidebar entry, search entries, tabs and address, and their `/admin` with it; and the 마켓플레이스 screen for every reader |
 | `research` | The 리서치 screen, and the research section on 플랫폼's 권한 |
 | `siren` | The cache siren screen, and its section on 플랫폼's 권한 |
 | `monitor` | The monitor screen with its card board, and its section on 플랫폼's 권한 |

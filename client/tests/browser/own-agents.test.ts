@@ -607,7 +607,11 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         language: "en",
         permissions: { network: [], secrets: [] },
         memories: [],
-        extension
+        extension,
+        parts: [{ kind: "skill", name: "minutes", titles: {}, descriptions: {}, permissions: { network: [], secrets: [] }, server: null, tools: [], hooks: [] }],
+        leftOut: [],
+        listing: { category: null, details: {}, icon: null, links: { documentation: null, support: null, website: null, privacy: null }, developer: null },
+        reach: { network: true, secrets: true, held: [] }
       };
 
       // The reader's items are read again once the install is done, the installed skill among them.
@@ -655,7 +659,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         const ask = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.message.install_github_effect") });
 
         await ask.waitFor({ timeout: 10_000 });
-        await press(page, ask.getByRole("button", { name: wording("app_catalogue.action.install_github") }), phone);
+        await press(page, ask.getByRole("button", { name: wording("app_catalogue.action.install") }), phone);
         await page.waitForFunction(() => document.querySelector("[data-catalogue-github-form]") === null, undefined, { timeout: 10_000 });
 
         // The box stays open, the installed skill listed and checked beside the reader's own choice.

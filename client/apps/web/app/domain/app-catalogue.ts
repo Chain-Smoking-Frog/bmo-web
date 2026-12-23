@@ -112,60 +112,20 @@ export const LINK_WORDS: Readonly<Record<keyof CatalogueLinks, string>> = {
   privacy: "app_catalogue.label.link_privacy"
 };
 
-/** The points an item injects into the platform at, in the order an injection list reads them: the kinds an item
- * reaches. */
-export const POINT_ORDER = ["personas", "memory_packs", "system_prompts", "tools", "apps", "skills", "mcp_servers"] as const;
+export type InjectionPoint = "personas" | "memory_packs" | "system_prompts" | "tools" | "apps" | "skills" | "mcp_servers";
 
-export type InjectionPoint = (typeof POINT_ORDER)[number];
-
-/** What a reader is told of each point before an install: the word it is shown under, its icon, what such a thing is
- * and what installing puts into the platform there. */
-export const POINT_TEXTS: Readonly<Record<InjectionPoint, { word: string; icon: string; what: string; injects: string }>> = {
-  personas: {
-    word: "app_catalogue.label.kind_persona",
-    icon: "i-material-symbols-face-2-outline",
-    what: "app_catalogue.message.inject_personas_what",
-    injects: "app_catalogue.message.inject_personas"
-  },
-  memory_packs: {
-    word: "app_catalogue.label.kind_memory_pack",
-    icon: "i-material-symbols-psychology-outline",
-    what: "app_catalogue.message.inject_memory_packs_what",
-    injects: "app_catalogue.message.inject_memory_packs"
-  },
-  system_prompts: {
-    word: "app_catalogue.label.kind_system_prompt",
-    icon: "i-material-symbols-terminal-outline",
-    what: "app_catalogue.message.inject_system_prompts_what",
-    injects: "app_catalogue.message.inject_system_prompts"
-  },
-  tools: {
-    word: "app_catalogue.label.kind_tool",
-    icon: "i-material-symbols-build-outline",
-    what: "app_catalogue.message.inject_tools_what",
-    injects: "app_catalogue.message.inject_tools"
-  },
-  apps: {
-    word: "app_catalogue.label.kind_app",
-    icon: "i-material-symbols-widgets-outline",
-    what: "app_catalogue.message.inject_apps_what",
-    injects: "app_catalogue.message.inject_apps"
-  },
-  skills: {
-    word: "app_catalogue.label.kind_skill",
-    icon: "i-material-symbols-menu-book-outline",
-    what: "app_catalogue.message.inject_skills_what",
-    injects: "app_catalogue.message.inject_skills"
-  },
-  mcp_servers: {
-    word: "app_catalogue.label.kind_mcp",
-    icon: "i-material-symbols-hub-outline",
-    what: "app_catalogue.message.inject_mcp_servers_what",
-    injects: "app_catalogue.message.inject_mcp_servers"
-  }
+/** What a reader is told installing puts into the platform at each point. */
+export const POINT_TEXTS: Readonly<Record<InjectionPoint, string>> = {
+  personas: "app_catalogue.message.inject_personas",
+  memory_packs: "app_catalogue.message.inject_memory_packs",
+  system_prompts: "app_catalogue.message.inject_system_prompts",
+  tools: "app_catalogue.message.inject_tools",
+  apps: "app_catalogue.message.inject_apps",
+  skills: "app_catalogue.message.inject_skills",
+  mcp_servers: "app_catalogue.message.inject_mcp_servers"
 };
 
-/** The point an item of each kind injects at where its manifest names none. */
+/** The point an item of each kind injects at. */
 export const KIND_POINTS: Readonly<Record<CatalogueKind, InjectionPoint>> = {
   app: "apps",
   skill: "skills",
@@ -175,121 +135,9 @@ export const KIND_POINTS: Readonly<Record<CatalogueKind, InjectionPoint>> = {
   "memory-pack": "memory_packs"
 };
 
-/** One value an item puts at a point: the name it stands under, what it is where that is told — the tool host's
- * reading of the item's own files, a lesson's text, or the item's own description for the one thing a shared bundle
- * carries — and, of a lesson, the situation that calls for it. */
-export interface InjectedValue {
-  name: string;
-  about: string | null;
-  when: string | null;
-}
-
-/** One point an item injects at, with the values it puts there: its bundle's paths or a built-in's names. */
-export interface Injection {
-  point: InjectionPoint;
-  values: InjectedValue[];
-}
-
-/** What an item injects into the platform: one entry per point its manifest names, in the order the list reads them,
- * a point naming nothing and one the console does not know left out. An item whose manifest names none injects at its
- * own kind's point under its own name; one carrying lessons injects them as a memory pack, and an MCP item its server,
- * whatever its manifest says. Each value is told by what the extension says of it, else by the lesson of its key,
- * else, at the item's own kind's point, by the item's own description, since a shared bundle carries one item. */
-export function injections(item: {
-  kind: PluginKind;
-  name: string;
-  extension: CatalogueExtension | null;
-  memories: CatalogueLesson[];
-  description?: string;
-  // What a plugin holds, which alone tells where one of several items injects.
-  parts?: readonly { kind: CatalogueKind; name: string }[];
-}): Injection[] {
-  const named = item.extension?.contributes ?? {};
-  const listed = POINT_ORDER.filter((point) => (named[point] ?? []).length > 0);
-  const own = item.kind === "plugin" ? null : KIND_POINTS[item.kind];
-  const held = (point: InjectionPoint) => (item.parts ?? []).filter((part) => KIND_POINTS[part.kind] === point).map((part) => part.name);
-  const points = listed.length > 0 ? listed : own === null ? POINT_ORDER.filter((point) => held(point).length > 0) : [own];
-  // Lessons are a memory pack's, and an MCP item's connection an MCP server's, whatever the manifest names.
-  const carried = [
-    ...points,
-    ...(item.memories.length > 0 && !points.includes("memory_packs") ? (["memory_packs"] as const) : []),
-    ...(item.kind === "mcp" && !points.includes("mcp_servers") ? (["mcp_servers"] as const) : [])
-  ];
-  const described = (item.description ?? "").trim();
-  const told = (point: InjectionPoint, name: string): InjectedValue => {
-    const lesson = point === "memory_packs" ? item.memories.find((one) => one.key === name) : undefined;
-    const about = item.extension?.about?.[point]?.[name]?.trim() || lesson?.text.trim() || (point === own && described !== "" ? described : "");
-
-    return { name, about: about === "" ? null : about, when: lesson?.recallCondition.trim() || null };
-  };
-
-  return POINT_ORDER.filter((point) => carried.includes(point)).map((point) => ({
-    point,
-    values: (listed.length > 0 ? (named[point] ?? []) : own === null ? held(point) : point === own ? [item.name] : []).map((name) => told(point, name))
-  }));
-}
-
-/** The lessons no value of the memory pack point is told by: a shared pack's, whose value is its file, read whole
- * under the values. */
-export function untoldLessons(list: readonly Injection[], lessons: readonly CatalogueLesson[]): CatalogueLesson[] {
-  const keys = new Set(list.filter((one) => one.point === "memory_packs").flatMap((one) => one.values.map((value) => value.name)));
-
-  return lessons.filter((lesson) => !keys.has(lesson.key));
-}
-
-/** Whether any value of a point is told: then the values read as a list of what each is, else as their names. */
-export function valuesTold(values: readonly InjectedValue[]): boolean {
-  return values.some((value) => value.about !== null);
-}
-
-/** A point's values as one markdown list, each name with what it is and, of a lesson, the situation that calls for
- * it: read as one text through the translator, as the lessons are. */
-export function valuesText(values: readonly InjectedValue[]): string {
-  const line = (text: string) => text.replace(/[ \t]+/g, " ").trim();
-  const indented = (text: string) =>
-    text
-      .split("\n")
-      .map(line)
-      .filter((one) => one !== "")
-      .join("  \n  ");
-
-  return values
-    .map((value) => {
-      const head = `- \`${value.name}\``;
-      const about = value.about === null ? "" : ` — ${indented(value.about)}`;
-      const when = value.when === null ? "" : `  \n  _${line(value.when)}_`;
-
-      return `${head}${about}${when}`;
-    })
-    .join("\n");
-}
-
-/** The injections as the question before an install says them: a point's word and its values on one line, or, where
- * its values are told, the word and then each value with what it is on a line of its own; a memory pack's lessons no
- * value tells each on a line of its own under it. */
-export function injectionLines(t: Translate, list: readonly Injection[], lessons: readonly CatalogueLesson[] = []): string[] {
-  const flat = (text: string) => text.replace(/\s+/g, " ").trim();
-  const untold = untoldLessons(list, lessons);
-
-  return list.flatMap((one) => [
-    ...(valuesTold(one.values)
-      ? [t(POINT_TEXTS[one.point].word), ...one.values.map((value) => `- ${[value.name, value.about === null ? "" : flat(value.about)].filter((part) => part !== "").join(": ")}`)]
-      : [[t(POINT_TEXTS[one.point].word), one.values.map((value) => value.name).join(", ")].filter((part) => part !== "").join(": ")]),
-    ...(one.point === "memory_packs" ? untold.map((lesson) => `- ${lesson.text}`) : [])
-  ]);
-}
-
-/** What a preview shows of an item not yet kept, wherever it was read from. */
-export type PreviewedItem = Pick<CataloguePreview, "kind" | "name" | "title" | "description" | "readme" | "permissions" | "memories" | "extension" | "listing" | "parts">;
-
 /** A previewed item's text for a reader of a locale: the one string, that locale's, else the first. */
 export function previewText(said: string | Record<string, string>, locale: string): string {
   return typeof said === "string" ? said : (said[locale] ?? Object.values(said)[0] ?? "");
-}
-
-/** What a previewed item injects, its description read in the reader's locale. */
-export function previewInjections(preview: PreviewedItem, locale: string): Injection[] {
-  return injections({ ...preview, description: previewText(preview.description, locale) });
 }
 
 /** The pack's word and the colour of each verdict a registry's scan gives. */
@@ -396,7 +244,7 @@ export function developerName(catalogue: Catalogue, app: CatalogueApp): string {
 }
 
 /** What a plugin holds, counted by kind, in the order the kinds are first held. */
-export function contentsLine(t: Translate, parts: readonly CataloguePart[]): string {
+export function contentsLine(t: Translate, parts: readonly Pick<CataloguePart, "kind">[]): string {
   const counts = new Map<CataloguePart["kind"], number>();
 
   for (const part of parts) counts.set(part.kind, (counts.get(part.kind) ?? 0) + 1);

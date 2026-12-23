@@ -1264,11 +1264,12 @@ for it, and no file or table of that unit is read meanwhile.
   item's own worker, an empty work folder of host work where the item names none.
 - **A room removal's counts.** The receiver answers a removal's preview and what it took in its own shape; the
   console's rows, settings and artifact copies are no part of that answer, so they stand empty.
-- **The store's kinds, skills and attachments.** The agency's catalogue, personal-apps, personal-skills and attachments
+- **The marketplace's plugins, skills and attachments.** The agency's catalogue, personal-apps, personal-skills and attachments
   routes are asked on the agency's address as every unit call is made, outside its published client, and their answers
   are read field by field (`docs/web.md`, 「App catalogue」, 「내 개인 앱」, 「내 스킬」 and 「내 에이전트」): a shared item's
-  `kind` (`app`, `skill` or `mcp`, an app where it names none), `language`, `titles`, `descriptions` and `machine` (none
-  where absent), `server` for an MCP item (`transport`, and `url`, `auth`, `header` and `secret` for a remote one or
+  `kind` (`app` where it names none, `plugin` where it holds several), `parts`, `leftOut` and `listing` (one part of the
+  item's own kind, nothing left out and an empty listing where absent), `language`, `titles`, `descriptions` and
+  `machine` (none where absent), `server` for an MCP item (`transport`, and `url`, `auth`, `header` and `secret` for a remote one or
   `command` for a local one; none where it is absent, names neither transport, or names a remote one with no `url`),
   and `may.translate` and `may.text` (off where absent); a personal app's `kind` (`mcp` or else an app);
   a skill's `name`, `description`, `title`, `summary`, `titles`, `summaries`, `language`, `version`, `origin`, `app` and

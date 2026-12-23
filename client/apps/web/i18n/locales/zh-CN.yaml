@@ -5306,6 +5306,12 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
+    no_items: "没有可共享的项目"
+    item_gone: "不在你的项目中"
+    plugin_name: "键名"
+    plugin_name_hint: "用于地址，仅在首次共享时设置。"
+    tab_contents: "所含内容"
+    tab_listing: "介绍"
     none: "没有共享的插件"
     scope: 共享范围
     scope_all: "所有共享对象"
@@ -5335,7 +5341,6 @@ app_catalogue:
     version: 版本
     installs: 安装
     targets: 共享对象
-    permissions: 所需权限
     review: 审查报告
     review_pending: 审查中
     review_failed: 未能写出审查报告。
@@ -5356,14 +5361,11 @@ app_catalogue:
     kind_persona: 角色设定
     kind_memory_pack: 记忆包
     kind_system_prompt: 系统提示
-    kind_tool: 工具
     built_in: 内置
     built_in_off: 内置（已关闭）
     repository: 仓库
     files: 文件
     git_ref: 引用
-    injections: "注入"
-    injected_values: "注入的值"
     tab_details: "详情"
     requires: 依赖要求
     dependencies: "依赖的插件"
@@ -5427,6 +5429,10 @@ app_catalogue:
     github_url: "github.com/用户/仓库 或 用户/仓库{'@'}版本"
     registry_search: "查找技能"
   action:
+    choose_icon: "选择图标"
+    share_plugin: "共享插件"
+    share_version: "共享新版本"
+    edit_listing: "修改介绍"
     install: 安装
     update: 更新
     clone: 复制
@@ -5450,35 +5456,34 @@ app_catalogue:
     registry_page: "在注册表中查看"
     attach: "附加到智能体"
   title:
+    edit_listing: "修改介绍"
+    share_version: "共享新版本"
     clone: 要复制为你的个人应用吗？
     uninstall: "要删除此插件吗？"
     withdraw: 要停止共享吗？
     promote: 要申请为平台应用吗？
     share: "共享插件"
     unit: 组织设置
-    install_skill: 要安装该技能吗?
-    share_skill: 共享技能
     install_from_github: 从 GitHub 仓库安装
-    install_github: "要安装此插件吗？"
     turn_off: "要禁用此插件吗？"
     turn_on: "要启用此插件吗？"
     install_from_registry: "从注册表安装"
     install_plugin: "要安装此插件吗？"
     update_plugin: "要更新此插件吗？"
   message:
-    inject_personas_what: "决定智能体性格和语气的文字。"
+    share_unreached: "电脑已关机，无法读取应用和 MCP 服务器。"
+    link_https: "链接只能填写 https:// 地址。"
+    plugin_name_shape: "请以小写字母开头，使用小写字母、数字、- 和 _，最多 64 个字符。"
+    plugin_name_taken: "该键名已被使用。请在该插件页面共享新版本。"
+    missing_parts: "请至少选择一个项目。"
+    missing_name: "请输入键名。"
+    icon_too_big: "图标只能上传不超过 64KB 的 SVG 文件。"
     inject_personas: "作为人设的一行进入此账号智能体的大脑。\n删除或关闭后移除。"
-    inject_memory_packs_what: "智能体遇到某种情况时想起的指令合集。"
     inject_memory_packs: "每条指令作为记忆进入此账号所有智能体的大脑。\n删除或关闭后移除。"
-    inject_system_prompts_what: "智能体接收的一段指令。"
     inject_system_prompts: "加入此账号的指令层，与其他指令一起交给智能体。\n删除或关闭后移除。"
-    inject_tools_what: "智能体工作时调用的功能。"
     inject_tools: "进入此账号智能体的工具列表。\n删除或关闭后移除。"
-    inject_apps_what: "可以带有控制台界面的应用。"
     inject_apps: "应用加入此账号，带界面的应用会在控制台中加入界面。\n共享的应用由你的电脑取得源码构建并运行，数据只留在那台电脑上。"
-    inject_skills_what: "智能体工作时阅读的指南文档。"
     inject_skills: "保存在平台上，只有你附加的智能体会读取。\n不要求任何权限。"
-    inject_mcp_servers_what: "为智能体开放外部工具的 MCP 服务器。"
     inject_mcp_servers: "此服务器被连接，你附加的智能体会使用此 MCP 服务器的工具。"
     update_effect: "插件包含的所有内容将一并更新到新版本。"
     update_grown: "新版本需要更多权限。"

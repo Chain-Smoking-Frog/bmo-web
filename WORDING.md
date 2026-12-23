@@ -205,6 +205,8 @@
   what it is used for → 카테고리 (파일 및 문서, 커뮤니케이션, 생산성, 데이터 및 분석, 개발, 디자인 및 미디어, 업무 운영,
   연구 및 학습, 유틸리티, 기타); its listing's fields → 이름, 한 줄 소개, 자세한 설명, 아이콘, 문서, 지원, 웹사이트,
   개인정보 처리방침, 개발자, 등록일.
+- how a plugin is presented, apart from what it holds → 소개: 소개 수정; the share dialog's tabs → 담긴 것, 소개, 공유 대상;
+  the name its address carries → 키, as an agent's; a later share under the same key → 새 버전 공유. Never 리스팅, 올리기.
 - the marketplace list's orders → 정렬: 인기순, 최신순, 이름순; its filters' every-value choices → 모든 카테고리,
   모든 종류, 모든 공유 대상; holding anything but an app, a skill or an MCP server → 그 밖. A plugin's page lists
   관련 플러그인; the question an update puts → 추가되는 것, 제거되는 것, 늘어나는 권한.

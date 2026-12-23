@@ -193,7 +193,7 @@ export async function unitApps(unit: number, signed: SignedIn): Promise<UnitApp[
         // An item with no screen of its own is named by its name or its title in the catalogue, in the console's
         // language where the item carries it.
         ...(named.title === null && item !== undefined ? { title: item.names[consoleLocale()] ?? item.titles[consoleLocale()] ?? item.title } : {}),
-        ...(item === undefined ? {} : { kind: item.kind }),
+        ...(item === undefined ? {} : { holds: item.parts.map(({ kind }) => ({ kind })) }),
         offered,
         on: said(on),
         own: on.from === link ? ownWord(on.value) : null,

@@ -1,6 +1,7 @@
 <template>
-  <!-- What an item not yet kept is, shown whole before an install (docs/web.md, 「App catalogue」): its mark and
-       publisher, where it was read from, what it asks for and injects, and its README. -->
+  <!-- What an item not yet kept is, shown whole before an install (docs/web.md, 「App catalogue」): its mark, category
+       and developer, where it was read from, its listing's links and description, what it holds with what each asks
+       for, what is left out, and its README. -->
   <div class="flex min-w-0 flex-col gap-3">
     <div class="flex min-w-0 items-center gap-3">
       <CatalogueItemMark :app="props.preview" :label="$t(KIND_WORDS[props.preview.kind])" />
@@ -10,43 +11,43 @@
       </span>
     </div>
 
+    <p v-if="description !== ''" class="break-keep break-words text-sm text-default">{{ description }}</p>
+
     <dl class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-sm">
       <slot />
     </dl>
 
-    <SettingsGroup :title="$t('app_catalogue.label.permissions')">
-      <p class="py-3 text-sm text-muted">{{ permissionsLine }}</p>
-    </SettingsGroup>
+    <div v-if="links.length > 0" class="flex flex-wrap gap-2" data-catalogue-links>
+      <UButton v-for="link in links" :key="link.key" :to="link.url" target="_blank" rel="noopener noreferrer" color="neutral" variant="outline" size="sm" trailing-icon="i-material-symbols-open-in-new" :label="$t(link.word)" :data-catalogue-link="link.key" />
+    </div>
 
-    <!-- What it injects, shown before anything is kept: each point with what it is and what an install puts
-         there, the list the reader confirms against. -->
-    <SettingsGroup :title="$t('app_catalogue.label.injections')">
-      <CatalogueInjections :injections="injected" :kind="props.preview.kind" :memories="props.preview.memories" class="py-3" />
-    </SettingsGroup>
+    <TranslatedText v-if="details !== ''" :text="details" kind="document" text-class="break-words text-sm" />
+
+    <CataloguePartList :parts="props.preview.parts" :reach="props.preview.reach" :language="props.preview.language" :memories="props.preview.memories" unread />
+
+    <CatalogueLeftOutList v-if="props.preview.leftOut.length > 0" :left-out="props.preview.leftOut" />
 
     <MarkdownText v-if="props.preview.readme !== null" :text="props.preview.readme" kind="document" data-catalogue-preview-readme />
   </div>
 </template>
 
 <script setup lang="ts">
-import { KIND_WORDS, previewInjections, previewText } from "~/domain/app-catalogue";
+import { CATEGORY_WORDS, KIND_WORDS, LINK_WORDS, localized, previewText } from "~/domain/app-catalogue";
 
-import type { PreviewedItem } from "~/domain/app-catalogue";
+import type { CatalogueLinks, CataloguePreview, CatalogueRegistryPreview } from "#shared/app-catalogue";
 
-interface Props {
-  preview: PreviewedItem;
-}
-
-const props = defineProps<Props>();
+const props = defineProps<{ preview: CataloguePreview | CatalogueRegistryPreview }>();
 const { t, locale } = useI18n();
 
 const title = computed(() => previewText(props.preview.title, locale.value) || props.preview.name);
-const line = computed(() => [t(KIND_WORDS[props.preview.kind]), props.preview.extension?.publisher ?? ""].filter((part) => part !== "").join(" · "));
-const injected = computed(() => previewInjections(props.preview, locale.value));
+const description = computed(() => previewText(props.preview.description, locale.value));
+const line = computed(() => [t(CATEGORY_WORDS[props.preview.listing.category ?? "other"]), props.preview.listing.developer ?? props.preview.extension?.publisher ?? ""].filter((part) => part !== "").join(" · "));
+const details = computed(() => localized(props.preview.listing.details, locale.value, props.preview.language).text);
+const links = computed(() =>
+  (Object.keys(LINK_WORDS) as (keyof CatalogueLinks)[]).flatMap((key) => {
+    const url = props.preview.listing.links[key];
 
-const permissionsLine = computed(() => {
-  const said = [...props.preview.permissions.network, ...props.preview.permissions.secrets];
-
-  return said.length === 0 ? t("app_catalogue.label.none") : said.join(", ");
-});
+    return url === null ? [] : [{ key, url, word: LINK_WORDS[key] }];
+  })
+);
 </script>

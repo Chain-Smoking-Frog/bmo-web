@@ -106,10 +106,8 @@
 
             <CataloguePartList :parts="app.parts" :reach="catalogue.reach" :language="app.language" :memories="app.memories" :built-in="app.builtIn" :tools="app.extension?.about.tools" />
 
-            <SettingsGroup v-if="app.leftOut.length > 0" :title="$t('app_catalogue.label.left_out')" data-catalogue-left-out>
-              <ul class="flex min-w-0 flex-col gap-1 py-3 text-sm">
-                <li v-for="one in app.leftOut" :key="`${one.kind}:${one.path}:${one.name}`" class="min-w-0 break-all">{{ leftOutLine(t, one) }}</li>
-              </ul>
+            <SettingsGroup v-if="app.leftOut.length > 0" :title="$t('app_catalogue.label.left_out')">
+              <CatalogueLeftOutList :left-out="app.leftOut" class="py-3" />
             </SettingsGroup>
 
             <!-- The other plugins it needs and the platform it needs, kept as its manifest wrote them. -->
@@ -176,6 +174,16 @@
           </div>
         </div>
       </div>
+
+      <CatalogueShareDialog
+        v-if="dialog !== null && app !== null"
+        :open="true"
+        :mode="dialog"
+        :app-id="app.id"
+        :company="catalogue?.company ?? null"
+        @update:open="(standing: boolean) => (standing ? undefined : (dialog = null))"
+        @shared="(next) => void changed(next)"
+      />
     </template>
   </UDashboardPanel>
 </template>
@@ -185,11 +193,10 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
-import { CatalogueAskDialog } from "#components";
-import { useOverlay } from "#imports";
-
+import { useCatalogueAsk } from "~/domain/catalogue-ask";
+import { mayShareAnew } from "~/domain/catalogue-listing";
 import { useConfirm } from "~/domain/confirm";
-import { ASKED_ACTS, CATEGORY_WORDS, KIND_WORDS, LINK_WORDS, LISTING_WORDS, VERDICT_WORDS, developerName, leftOutLine, localized, personName, relatedApps, reviewShown, shownText, sourceBlock, sourceShown, stateMarks } from "~/domain/app-catalogue";
+import { ASKED_ACTS, CATEGORY_WORDS, KIND_WORDS, LINK_WORDS, LISTING_WORDS, VERDICT_WORDS, developerName, localized, personName, relatedApps, reviewShown, shownText, sourceBlock, sourceShown, stateMarks } from "~/domain/app-catalogue";
 import { useAutoTranslate, useFollowedReading } from "~/domain/text-reading";
 
 import { linkUnit } from "#shared/app-catalogue";
@@ -203,7 +210,7 @@ const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const confirm = useConfirm();
-const overlay = useOverlay();
+const ask = useCatalogueAsk();
 
 const AGENTS_ADDRESS = { path: "/organization", query: { company: "me", tab: "agents" } };
 
@@ -213,6 +220,8 @@ const reading = ref(false);
 const busy = ref<string | null>(null);
 const refusal = ref("");
 const source = ref<CatalogueSource | null>(null);
+// Which of the share dialog's two ways stands open.
+const dialog = ref<"share" | "listing" | null>(null);
 const tab = ref("details");
 
 const id = computed(() => String(route.params.id ?? ""));
@@ -390,7 +399,11 @@ const menu = computed(() => {
   const may = held.may;
   const item = (offered: boolean, label: string, icon: string, run: () => void, color?: "error") => (offered ? [{ label, icon, color, onSelect: run }] : []);
 
+  const anew = catalogue.value !== null && mayShareAnew(catalogue.value, held);
+
   return [
+    ...item(anew, t("app_catalogue.action.share_version"), "i-material-symbols-upload", () => void (dialog.value = "share")),
+    ...item(may.text, t("app_catalogue.action.edit_listing"), "i-material-symbols-edit-outline", () => void (dialog.value = "listing")),
     ...item(may.approve, t("app_catalogue.action.approve"), "i-material-symbols-check-circle-outline", () => void act("approve", { version: held.version })),
     ...item(may.clone, t("app_catalogue.action.clone"), "i-material-symbols-content-copy-outline", () => void simple("clone")),
     ...item(may.translate, t("app_catalogue.action.translate"), "i-material-symbols-translate", () => void act("translate")),
@@ -447,7 +460,7 @@ async function act(kind: string, body: Record<string, unknown> = {}, path = kind
 type Offered = Pick<CatalogueApp, "parts" | "leftOut" | "memories">;
 
 async function asked(held: CatalogueApp, next: Offered, update: boolean): Promise<boolean> {
-  const props = {
+  return await ask({
     item: shownTitle.value,
     update,
     parts: next.parts,
@@ -457,9 +470,7 @@ async function asked(held: CatalogueApp, next: Offered, update: boolean): Promis
     language: held.language,
     memories: next.memories,
     grown: held.permissionsGrown
-  };
-
-  return (await overlay.create(CatalogueAskDialog, { props, destroyOnClose: true }).open()) === true;
+  });
 }
 
 async function install(): Promise<void> {

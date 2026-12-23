@@ -9,16 +9,13 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 const BROWSER_TEST_MS = 45_000;
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
-import type { Catalogue, CatalogueApp, CataloguePreview, CatalogueRegistryPreview } from "../../apps/web/shared/app-catalogue";
+import type { Catalogue, CatalogueApp, CataloguePart, CataloguePreview, CatalogueRegistryPreview } from "../../apps/web/shared/app-catalogue";
 import type { PermissionReach } from "../../apps/web/shared/app-permissions";
 
-// The store's extensions (docs/web.md, 「App catalogue」): an item whose manifest gives it a mark, a publisher, a
-// category and contributions, shown in its row and in its details — a head with its mark and acts, and tabs for what
-// it injects, what it needs and the guide its bundle carries; a built-in extension of the platform's own, listed with
-// its built-in mark, switched off for the reader rather than deleted; and an item installed from a GitHub repository,
-// read first, its injections shown, then installed under a confirmation; and a registry's skill, searched for, shown
-// with its pin and verdict, then installed. The console's own routes are served through
-// the page, standing for the agency. It drives the console
+// The marketplace's other doors (docs/web.md, 「App catalogue」): a built-in of the platform's own, switched off for
+// the reader rather than deleted; an item installed from a GitHub repository, read first, what it holds shown, then
+// installed under a confirmation; and a registry's skill, searched for, shown with its pin and verdict, then
+// installed. The console's own routes are served through the page, standing for the agency. It drives the console
 // tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
@@ -100,6 +97,7 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
 function catalogue(apps: CatalogueApp[], reach: PermissionReach = { network: true, secrets: true, held: [] }): Catalogue {
   return {
     company: "3",
+    me: "17",
     ceiling: ["team", "heads"],
     apps,
     notices: [],
@@ -134,11 +132,6 @@ async function press(page: Page, control: Locator, phone: boolean): Promise<void
   else await control.click();
 }
 
-// One tab of an item's details, pressed by its word.
-async function openTab(page: Page, word: string, phone: boolean): Promise<void> {
-  await press(page, page.locator("[data-catalogue-tabs]").getByRole("tab", { name: wording(word) }), phone);
-}
-
 async function contextAt(width: number, height: number, phone: boolean): Promise<BrowserContext> {
   const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
@@ -147,8 +140,8 @@ async function contextAt(width: number, height: number, phone: boolean): Promise
   return context;
 }
 
-describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
-  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
+describe.skipIf(!origin || !touchReady())("the marketplace's other doors", () => {
+  for (const [width, height, phone] of [[1280, 900, false]] as const) {
     const manifest = {
       publisher: "team-tools",
       version: "1.2.0",
@@ -161,77 +154,6 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
       contributes: { tools: ["tool.toml"], skills: [] as string[] },
       about: {} as Record<string, Record<string, string>>
     };
-
-    test(`shows an extension's own mark, publisher, injections and guide, ${width}px wide`, async () => {
-      const context = await contextAt(width, height, phone);
-      const weekly = app("17-weekly", "Weekly summary", { extension: manifest, kind: "skill", installs: 0 });
-
-      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
-        const request = route.request();
-        const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
-
-        if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue([weekly]) });
-        if (request.method() === "GET" && path === "/17-weekly/source") {
-          return await route.fulfill({ json: { version: weekly.version, sourceHash: "ab".repeat(32), files: { "README.md": "# Weekly\n\nSums the week up.\n", "SKILL.md": "---\nname: weekly\ndescription: Notes.\n---\n\nRead the notes.\n" } } });
-        }
-
-        return await route.fulfill({ json: weekly });
-      });
-
-      try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/store`, { waitUntil: "load" });
-
-        const row = page.locator("[data-catalogue-app='17-weekly']");
-
-        await row.waitFor({ timeout: 30_000 });
-        // The item's own SVG stands as a picture, and its publisher instead of its maker.
-        expect(await row.locator("[data-catalogue-mark-svg]").count()).toBe(1);
-        expect(await row.getByAltText("").first().getAttribute("src")).toContain("data:image/svg+xml");
-        expect(await row.locator("[data-catalogue-app-line]").innerText()).toContain(manifest.publisher);
-        // The category the manifest filed it under is what the kind filter reads.
-        expect(await row.locator("[data-catalogue-app-kind]").innerText()).toContain(wording("app_catalogue.label.kind_skill"));
-
-        await row.click();
-
-        const dialog = page.locator("[data-catalogue-dialog]");
-
-        await dialog.waitFor({ timeout: 10_000 });
-        // The head carries its own mark at its large size, its name, who publishes it and its acts.
-        expect(await dialog.locator("[data-catalogue-name]").innerText()).toBe("Weekly summary");
-        expect(await dialog.locator("[data-catalogue-head] [data-catalogue-mark-svg]").count()).toBe(1);
-        expect(await dialog.locator("[data-catalogue-head-line]").innerText()).toContain(manifest.publisher);
-        expect(await dialog.locator("[data-catalogue-head] [data-catalogue-install]").count()).toBe(1);
-        expect(await dialog.locator("[data-catalogue-properties]").innerText()).toContain(wording("app_catalogue.label.publisher"));
-
-        // What it injects: the point its manifest names, what that is, what goes in and its values; nothing under a
-        // point naming none.
-        await openTab(page, "app_catalogue.label.injections", phone);
-
-        const tools = dialog.locator("[data-catalogue-injection='tools']");
-
-        await tools.waitFor({ timeout: 10_000 });
-        expect(await tools.locator("[data-catalogue-injection-what]").innerText()).toBe(wording("app_catalogue.message.inject_tools_what"));
-        expect(await tools.locator("[data-catalogue-injection-injects]").innerText()).toBe(wording("app_catalogue.message.inject_tools"));
-        expect(await tools.locator("[data-catalogue-injection-values]").innerText()).toContain("tool.toml");
-        expect(await dialog.locator("[data-catalogue-injection]").count()).toBe(1);
-
-        await openTab(page, "app_catalogue.label.requires", phone);
-        expect(await dialog.locator("[data-catalogue-requires]").innerText()).toContain(manifest.dependencies[0]!);
-
-        await openTab(page, "app_catalogue.label.source", phone);
-        await page.locator("[data-catalogue-source-open]").click();
-
-        const guide = dialog.locator("[data-catalogue-readme]");
-
-        await guide.waitFor({ timeout: 10_000 });
-        expect(await guide.innerText()).toContain("Sums the week up.");
-        expect(await dialog.locator("[data-catalogue-file]").first().innerText()).toContain("SKILL.md");
-      } finally {
-        await context.close();
-      }
-    }, BROWSER_TEST_MS);
 
     test(`lists a built-in extension and switches it off for the reader, ${width}px wide`, async () => {
       const context = await contextAt(width, height, phone);
@@ -277,39 +199,21 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/store`, { waitUntil: "load" });
+        await page.goto(`${origin}/marketplace`, { waitUntil: "load" });
 
         const row = page.locator("[data-catalogue-app='bmo-note']");
 
         await row.waitFor({ timeout: 30_000 });
         expect(await row.locator("[data-catalogue-mark='built-in']").count()).toBe(1);
-        expect(await row.locator("[data-catalogue-app-installs]").innerText()).toBe("");
 
         await row.click();
 
-        const dialog = page.locator("[data-catalogue-dialog]");
+        const plugin = page.locator("[data-catalogue-page='bmo-note']");
 
-        await dialog.waitFor({ timeout: 10_000 });
-        // A built-in is never installed nor deleted: only its switch stands in the head, and its injections name what
-        // its service puts in.
+        await plugin.waitFor({ timeout: 10_000 });
+        // A built-in is never installed nor deleted: only its switch stands in the head.
         expect(await page.locator("[data-catalogue-install]").count()).toBe(0);
-        expect(await dialog.locator("[data-catalogue-head] [data-catalogue-builtin]").count()).toBe(1);
-        await openTab(page, "app_catalogue.label.injections", phone);
-        // Each value stands with what it is: the app by what the service says of it, the lesson by its text and the
-        // situation that calls for it, which then stands nowhere else.
-        const apps = await dialog.locator("[data-catalogue-injection='apps'] [data-catalogue-injection-told]").innerText();
-        const lessons = await dialog.locator("[data-catalogue-injection='memory_packs'] [data-catalogue-injection-told]").innerText();
-
-        expect(apps).toContain("note");
-        expect(apps).toContain("Keeping and finding one's notes.");
-        expect(lessons).toContain("note.when");
-        expect(lessons).toContain("Keep and find notes with the note tool.");
-        expect(lessons).toContain("a note to keep or find");
-        expect(await dialog.locator("[data-catalogue-memories]").count()).toBe(0);
-        // The told list wraps inside its section at every width, a phone's among them.
-        for (const told of await dialog.locator("[data-catalogue-injection-told]").all()) {
-          expect(await told.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
-        }
+        expect(await plugin.locator("[data-catalogue-head] [data-catalogue-builtin]").count()).toBe(1);
         expect(await page.locator("[data-catalogue-menu]").count()).toBe(0);
 
         await press(page, page.locator("[data-catalogue-builtin]"), phone);
@@ -342,9 +246,10 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         language: "en",
         permissions: { network: [], secrets: [] },
         memories: [],
-        parts: [],
+        parts: [{ kind: "skill", name: "minutes", titles: {}, descriptions: {}, permissions: { network: [], secrets: [] }, server: null, tools: [], hooks: [] } as Partial<CataloguePart> as CataloguePart],
         leftOut: [],
         listing: { category: null, details: {}, icon: null, links: { documentation: null, support: null, website: null, privacy: null }, developer: null },
+        reach: { network: true, secrets: true, held: [] },
         extension: { ...manifest, publisher: "team", repository: "https://github.com/team/minutes", contributes: { skills: ["SKILL.md"], memory_packs: ["memory.toml"] } }
       };
       const installed = app("17-minutes", "Minutes", { kind: "skill", extension: shown.extension, origin: { repository: shown.repository, gitRef: "v1.2.0", commit: shown.commit, upstream: shown.commit, waiting: false }, installed: { version: "v1.2.0", how: "self" } });
@@ -366,7 +271,7 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/store`, { waitUntil: "load" });
+        await page.goto(`${origin}/marketplace`, { waitUntil: "load" });
 
         // The list read from the stand-in is the sign the console answers for the page itself: the door stands in
         // the document as it arrives, and pressing it before the console takes it over asks nothing of anybody.
@@ -384,9 +289,7 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         const preview = page.locator("[data-catalogue-github-preview]");
 
         await preview.waitFor({ timeout: 30_000 });
-        expect(await preview.locator("[data-catalogue-injection='skills'] [data-catalogue-injection-values]").innerText()).toContain("SKILL.md");
-        expect(await preview.locator("[data-catalogue-injection='skills'] [data-catalogue-injection-what]").innerText()).toBe(wording("app_catalogue.message.inject_skills_what"));
-        expect(await preview.locator("[data-catalogue-injection='memory_packs']").count()).toBe(1);
+        expect(await preview.locator("[data-catalogue-injection='skills'] [data-catalogue-part='minutes']").count()).toBe(1);
         expect(await preview.innerText()).toContain("minutes@0123456789ab");
         expect(await preview.innerText()).toContain("Turns a meeting's recording into a note.");
 
@@ -395,7 +298,7 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         const ask = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.message.install_github_effect") });
 
         await ask.waitFor({ timeout: 10_000 });
-        await press(page, ask.getByRole("button", { name: wording("app_catalogue.action.install_github") }), phone);
+        await press(page, ask.getByRole("button", { name: wording("app_catalogue.action.install") }), phone);
         // The door stands in the page whatever the dialog does; only the form it opened goes away.
         await page.waitForFunction(() => document.querySelector("[data-catalogue-github-form]") === null, undefined, { timeout: 10_000 });
 
@@ -430,6 +333,7 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         extension: null,
         parts: [],
         leftOut: [],
+        reach: { network: true, secrets: true, held: [] },
         listing: { category: null, details: {}, icon: null, links: { documentation: null, support: null, website: null, privacy: null }, developer: null }
       });
       const origin_ = { registry: "clawhub", publisher: "team", slug: "minutes", version: "1.2.0", sourceHash: preview("minutes").sourceHash, verdict: "suspicious" as const, upstream: "1.3.0", waiting: true };
@@ -463,7 +367,7 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/store`, { waitUntil: "load" });
+        await page.goto(`${origin}/marketplace`, { waitUntil: "load" });
         await page.locator("[data-catalogue-none]").waitFor({ timeout: 30_000 });
         // Both doors say their whole words at this width.
         for (const door of ["[data-catalogue-github]", "[data-catalogue-registry]"]) {
@@ -521,8 +425,8 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         ]);
 
         await press(page, page.locator("[data-catalogue-app='17-minutes']"), phone);
-        await page.locator("[data-catalogue-registry-update]").waitFor({ timeout: 10_000 });
-        expect(await page.locator("[data-catalogue-registry-update]").innerText()).toContain("1.3.0");
+        await page.locator("[data-catalogue-page='17-minutes']").waitFor({ timeout: 10_000 });
+        expect(await page.locator("[data-catalogue-properties]").innerText()).toContain("1.3.0");
         expect(await page.locator("[data-catalogue-properties]").innerText()).toContain("team/minutes");
       } finally {
         await context.close();

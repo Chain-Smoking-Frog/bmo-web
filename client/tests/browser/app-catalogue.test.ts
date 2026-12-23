@@ -5,22 +5,18 @@ import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
-import type { Catalogue, CatalogueApp } from "../../apps/web/shared/app-catalogue";
+import type { Catalogue, CatalogueApp, CataloguePart } from "../../apps/web/shared/app-catalogue";
 import type { PermissionReach } from "../../apps/web/shared/app-permissions";
 import type { PersonalApps } from "../../apps/web/shared/personal-apps";
+import type { PersonalSkills } from "../../apps/web/shared/personal-skills";
 
-// The app catalogue (docs/web.md, 「App catalogue」) and the personal apps section's share (「Settings」), worked by hand at a
-// desk's width and a phone's: the notices and the apps listed, the filter by whom an app is shared with leaving the
-// apps shared that way, an app's details opened with what it asks for, its install asked first and then made, its
-// way to the apps tab of the unit the reader heads, and its source read in code blocks; the administrator's home
-// company's catalogue with no choice of another; and a
-// personal app shared with the team and the heads, the company left closed where the reader's organisation keeps it
-// so; the kind filter leaving the apps, the skills or the MCP servers, each row's kind, a skill's details saying it asks
-// for nothing and reaches its attached agents alone, an MCP server's how it connects, remote with the secret the reader
-// lacks or run on the reader's PC; and a Korean reader reading an English item in Korean, its stored Korean text marked as
-// a translation's, and putting the original back. Every press lands on the control it says, nothing standing over it. The console's own routes are served through
-// the page, standing for the agency. It drives the console tests/support/browser-console.ts stands up; the suite
-// stands up no console, so there it skips.
+// The marketplace (docs/web.md, 「App catalogue」) and the personal apps section's share (「Settings」), worked by hand at a
+// desk's width: a plugin installed from its page, asked first with what it asks for; what a plugin asks for, what the
+// reader lacks and what the organisation does not allow; an app and a skill shared as one plugin, then installed after
+// what it leaves out is told; a personal app shared with the team and the heads, the company left closed where the
+// reader's organisation keeps it so; and the administrator's home company with no choice of another. The console's own
+// routes are served through the page, standing for the agency. It drives the console
+// tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "app-catalogue", password: "fixture-password-4103" };
@@ -99,6 +95,7 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
 function catalogue(apps: CatalogueApp[], reach: PermissionReach = { network: true, secrets: true, held: [] }): Catalogue {
   return {
     company: "3",
+    me: "17",
     ceiling: ["team", "heads"],
     apps,
     notices: [{ kind: "shared", app: "17-weekly", at: 1_763_900_000_000 }],
@@ -133,478 +130,307 @@ async function press(page: Page, control: Locator, phone: boolean): Promise<void
   else await control.click();
 }
 
-// One tab of an item's details, pressed by its word.
+// One item a plugin holds.
+function part(kind: CataloguePart["kind"], name: string, permissions = { network: [] as string[], secrets: [] as string[] }): CataloguePart {
+  return { kind, name, titles: {}, descriptions: {}, permissions, server: null, tools: [], hooks: [] } as Partial<CataloguePart> as CataloguePart;
+}
+
+// One tab of a plugin's page, pressed by its word.
 async function openTab(page: Page, word: string, phone: boolean): Promise<void> {
   await press(page, page.locator("[data-catalogue-tabs]").getByRole("tab", { name: wording(word) }), phone);
 }
 
-// A Korean reader's browser; the text of an item in another language is read as written unless `translates` says this
-// browser reads it in the reader's own as it opens (docs/web.md, 「The original, and its translation in its place」).
-async function contextAt(width: number, height: number, phone: boolean, translates = false): Promise<BrowserContext> {
+// A Korean reader's browser, an item in another language read as written.
+async function contextAt(width: number, height: number, phone: boolean): Promise<BrowserContext> {
   const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
 
   await context.addCookies([
     { name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! },
-    { name: "console_auto_translate", value: String(translates), url: origin! }
+    { name: "console_auto_translate", value: "false", url: origin! }
   ]);
   return context;
 }
 
-describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
-  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
-    test(`lists, filters, installs, turns on for a unit and reads the source of an app, ${width}px wide`, async () => {
-      const context = await contextAt(width, height, phone);
-      const asked: string[] = [];
-      let weekly = app("17-weekly", "Weekly summary", {});
-      const rates = app("21-rates", "Rates", { maker: "21", targets: [{ company: true }], permissions: { network: ["rates.example.org"], secrets: [] } });
+const PERSONAL: PersonalApps = {
+  items: [{ name: "weekly", kind: "app", version: "1763900000000-b2c3d4", putAt: 1_763_900_000_000, entries: [{ name: "my/weekly", title: "Weekly summary", description: "Sums up the week." }], permissions: { network: [], secrets: [] }, kept: [] }],
+  reached: true,
+  reach: { network: false, secrets: false, held: [] }
+};
 
-      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
-        const request = route.request();
-        const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
+const SKILLS: PersonalSkills = {
+  skills: [{ name: "notes", description: "Keeps notes.", title: "Notes", summary: "Keeps notes.", titles: {}, summaries: {}, language: "en", version: "1763900000000-b2c3d4", origin: "own", app: null, attachedTo: [] }]
+};
 
-        if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue([weekly, rates]) });
-        if (request.method() === "GET" && path === "/17-weekly/source") {
-          return await route.fulfill({ json: { version: weekly.version, sourceHash: "ab".repeat(32), files: { "main.py": "print('{}')\n", "tool.toml": "[tool]\nname = \"weekly\"\n" } } });
-        }
+// The reader's own items as the share dialog reads them.
+async function ownItems(context: BrowserContext): Promise<void> {
+  await context.route(/\/api\/account\/personal-apps(?:\/|$|\?)/, async (route) => await route.fulfill({ json: PERSONAL }));
+  await context.route(/\/api\/account\/personal-skills(?:\/|$|\?)/, async (route) => await route.fulfill({ json: SKILLS }));
+}
 
-        asked.push(`${request.method()} ${path} ${request.postData() ?? ""}`.trim());
+const [WIDTH, HEIGHT, PHONE] = [1280, 900, false] as const;
 
-        if (path === "/17-weekly/install") weekly = { ...weekly, installed: { version: weekly.version, how: "self" }, installs: weekly.installs + 1, may: { ...weekly.may, install: false, uninstall: true, clone: true } };
+describe.skipIf(!origin || !touchReady())("the marketplace", () => {
+  test("installs a plugin from its page, leads to the unit's apps and reads its source", async () => {
+    const context = await contextAt(WIDTH, HEIGHT, PHONE);
+    const asked: string[] = [];
+    let weekly = app("17-weekly", "Weekly summary", { parts: [part("app", "weekly")] });
 
-        await route.fulfill({ json: weekly });
-      });
+    await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
 
-      try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/store`, { waitUntil: "load" });
-
-        const weeklyRow = page.locator("[data-catalogue-app='17-weekly']");
-        const ratesRow = page.locator("[data-catalogue-app='21-rates']");
-
-        await weeklyRow.waitFor({ timeout: 30_000 });
-
-        // The notice and each row: its title, who made it and what it does, and how many installed it, thousands parted.
-        await expect(page.locator("[data-catalogue-notice='shared']").textContent()).resolves.toContain(wording("app_catalogue.label.notice_shared", { app: "Weekly summary" }));
-        await expect(weeklyRow.locator("[data-catalogue-app-line]").textContent()).resolves.toBe(`${wording("app_catalogue.label.kind_app")} · Maker One · Weekly summary does its one thing.`);
-        await expect(weeklyRow.locator("[data-catalogue-app-installs]").textContent()).resolves.toBe("1,204");
-        await ratesRow.waitFor({ timeout: 5_000 });
-
-        // The filter leaves the apps shared with the whole company.
-        await press(page, page.locator("[data-catalogue-filter]"), phone);
-        await press(page, page.getByRole("option", { name: wording("app_catalogue.label.scope_company"), exact: true }), phone);
-        await weeklyRow.waitFor({ state: "detached", timeout: 10_000 });
-        await ratesRow.waitFor({ timeout: 5_000 });
-        await press(page, page.locator("[data-catalogue-filter]"), phone);
-        await press(page, page.getByRole("option", { name: wording("app_catalogue.label.scope_all"), exact: true }), phone);
-        await weeklyRow.waitFor({ timeout: 10_000 });
-
-        // The details: its review, what it injects and what it asks for, each under its tab.
-        await press(page, weeklyRow, phone);
-
-        const dialog = page.locator("[data-catalogue-dialog]");
-
-        await dialog.waitFor({ timeout: 10_000 });
-        await expect(dialog.locator("[data-catalogue-review-text]").textContent()).resolves.toContain("Nothing in it reaches beyond its own data.");
-        // An app whose manifest names nothing injects itself as an app, said with what that is and what goes in.
-        await openTab(page, "app_catalogue.label.injections", phone);
-
-        const injected = dialog.locator("[data-catalogue-injection='apps']");
-
-        await injected.waitFor({ timeout: 10_000 });
-        await expect(injected.locator("[data-catalogue-injection-what]").textContent()).resolves.toBe(wording("app_catalogue.message.inject_apps_what"));
-        await expect(injected.locator("[data-catalogue-injection-injects]").textContent()).resolves.toBe(wording("app_catalogue.message.inject_apps"));
-        // The one thing a shared bundle carries is told by the item's own description beside its name.
-        const value = (await injected.locator("[data-catalogue-injection-told]").textContent()) ?? "";
-
-        expect(value).toContain("weekly");
-        expect(value).toContain("Weekly summary does its one thing.");
-        await expect(dialog.locator("[data-catalogue-memories]").count()).resolves.toBe(0);
-        await openTab(page, "app_catalogue.label.tab_permissions", phone);
-        await expect(dialog.locator("[data-catalogue-permissions] [data-app-permission='own']").textContent()).resolves.toBe(wording("app_permissions.label.own_data"));
-
-        // The install is asked first, naming what it asks for, then made.
-        await press(page, page.locator("[data-catalogue-install]"), phone);
-
-        const installing = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.title.install") });
-
-        await installing.waitFor({ timeout: 10_000 });
-        await expect(installing.textContent()).resolves.toContain(wording("app_permissions.label.own_data"));
-        await press(page, installing.getByRole("button", { name: wording("app_catalogue.action.install") }), phone);
-        await weeklyRow.locator("[data-catalogue-mark='installed']").waitFor({ timeout: 10_000 });
-        expect(asked).toEqual(["POST /17-weekly/install {}"]);
-
-        // A head is led to the unit's apps tab, where the app is turned on and recalled like every app.
-        await openTab(page, "app_catalogue.label.tab_details", phone);
-        await expect(dialog.locator("[data-catalogue-units]").textContent()).resolves.toContain("Unit Forty");
-        await expect(dialog.locator("[data-catalogue-unit-door]").getAttribute("href")).resolves.toContain("/organization?company=3&unit=40&tab=apps");
-
-        // The source, each file under its path in a code block.
-        await openTab(page, "app_catalogue.label.source", phone);
-        await press(page, dialog.locator("[data-catalogue-source-open]"), phone);
-        await dialog.locator("[data-catalogue-file='main.py'] pre").waitFor({ timeout: 10_000 });
-        await expect(dialog.locator("[data-catalogue-file='main.py']").textContent()).resolves.toContain("print('{}')");
-      } finally {
-        await context.close();
+      if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue([weekly]) });
+      if (request.method() === "GET" && path === "/17-weekly/source") {
+        return await route.fulfill({ json: { version: weekly.version, sourceHash: "ab".repeat(32), files: { "main.py": "print('{}')\n" } } });
       }
-    }, 120_000);
 
-    test(`says plainly what an app asks for, what the reader lacks and what the organisation does not allow, ${width}px wide`, async () => {
-      const context = await contextAt(width, height, phone);
-      const asked: string[] = [];
-      const rates = app("21-rates", "Rates", {
-        maker: "21",
-        targets: [{ company: true }],
-        permissions: { network: ["rates.example.org", "*.example.net:8443"], secrets: ["rates-key", "team-key"] },
-        memories: [
-          { key: "when", type: "tip", text: "Read the day's rates with rates before any web search.", recallCondition: "an exchange rate asked", importance: null },
-          { key: "date", type: "check", text: "Check the rate's date against the day asked.", recallCondition: "a rate quoted", importance: 5 }
-        ]
-      });
+      asked.push(`${request.method()} ${path} ${request.postData() ?? ""}`.trim());
 
-      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
-        const request = route.request();
-        const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
+      if (path === "/17-weekly/install") weekly = { ...weekly, installed: { version: weekly.version, how: "self" }, may: { ...weekly.may, install: false, uninstall: true } };
 
-        if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue([rates], { network: true, secrets: false, held: ["team-key"] }) });
+      await route.fulfill({ json: weekly });
+    });
 
-        asked.push(`${request.method()} ${path}`);
-        await route.fulfill({ json: rates });
-      });
+    try {
+      const page = await context.newPage();
 
-      try {
-        const page = await context.newPage();
+      await page.goto(`${origin}/marketplace`, { waitUntil: "load" });
+      await page.locator("[data-catalogue-app='17-weekly']").waitFor({ timeout: 30_000 });
+      await press(page, page.locator("[data-catalogue-app='17-weekly']"), PHONE);
 
-        await page.goto(`${origin}/store`, { waitUntil: "load" });
+      const plugin = page.locator("[data-catalogue-page='17-weekly']");
 
-        const ratesRow = page.locator("[data-catalogue-app='21-rates']");
+      await plugin.waitFor({ timeout: 10_000 });
+      await press(page, plugin.locator("[data-catalogue-install]"), PHONE);
 
-        await ratesRow.waitFor({ timeout: 30_000 });
-        await press(page, ratesRow, phone);
-        await openTab(page, "app_catalogue.label.tab_permissions", phone);
+      const asking = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.title.install_plugin") });
 
-        const listed = page.locator("[data-catalogue-dialog] [data-catalogue-permissions]");
-        const line = (key: string) => listed.locator(`[data-app-permission='${key}']`);
-        const values = async (key: string) => await line(key).locator("[data-app-permission-value]").allTextContents();
+      await asking.waitFor({ timeout: 10_000 });
+      await expect(asking.textContent()).resolves.toContain(wording("app_permissions.label.own_data"));
+      await press(page, asking.getByRole("button", { name: wording("app_catalogue.action.install") }), PHONE);
+      await plugin.locator("[data-catalogue-mark='installed']").waitFor({ timeout: 10_000 });
+      expect(asked).toEqual(["POST /17-weekly/install {}"]);
 
-        await listed.waitFor({ timeout: 10_000 });
-        // The addresses, each in its own face, and that nothing else is reached.
-        await expect(line("network").textContent()).resolves.toContain(wording("app_permissions.label.network"));
-        await expect(values("network")).resolves.toEqual(["rates.example.org", "*.example.net:8443"]);
-        await expect(line("network-note").textContent()).resolves.toBe(wording("app_permissions.label.network_note"));
-        await expect(line("network-withheld").count()).resolves.toBe(0);
-        // The secrets, read only as it runs; the one the reader's space lacks, and the organisation's word against them.
-        await expect(values("secrets")).resolves.toEqual(["rates-key", "team-key"]);
-        await expect(line("secrets-note").textContent()).resolves.toBe(wording("app_permissions.label.secrets_note"));
-        await expect(values("secrets-missing")).resolves.toEqual(["rates-key"]);
-        await expect(line("secrets-withheld").textContent()).resolves.toBe(wording("app_permissions.label.secrets_withheld"));
+      await expect(plugin.locator("[data-catalogue-unit-door]").getAttribute("href")).resolves.toContain("/organization?company=3&unit=40&tab=apps");
 
-        // Every line within the screen's width, and the warnings drawn in the warning colour.
-        const widest = await listed.locator("[data-app-permission]").evaluateAll((items) => Math.max(...items.map((item) => item.getBoundingClientRect().right)));
+      await openTab(page, "app_catalogue.label.source", PHONE);
+      await press(page, plugin.locator("[data-catalogue-source-open]"), PHONE);
+      await plugin.locator("[data-catalogue-file='main.py'] pre").waitFor({ timeout: 10_000 });
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
 
-        expect(widest).toBeLessThanOrEqual(width);
-        await expect(line("secrets-missing").getAttribute("class")).resolves.toContain("text-warning");
+  test("says plainly what a plugin asks for, what the reader lacks and what the organisation does not allow", async () => {
+    const context = await contextAt(WIDTH, HEIGHT, PHONE);
+    const asked: string[] = [];
+    const permissions = { network: ["rates.example.org", "*.example.net:8443"], secrets: ["rates-key", "team-key"] };
+    const rates = app("21-rates", "Rates", {
+      maker: "21",
+      targets: [{ company: true }],
+      permissions,
+      parts: [part("app", "rates", permissions)],
+      memories: [{ key: "when", type: "tip", text: "Read the day's rates with rates before any web search.", recallCondition: "an exchange rate asked", importance: null }]
+    });
 
-        // The memory pack among its injections: each lesson with its situation, and where it stands once installed.
-        await openTab(page, "app_catalogue.label.injections", phone);
+    await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
 
-        const pack = page.locator("[data-catalogue-dialog] [data-catalogue-memories]");
-        const packText = (await pack.locator("[data-catalogue-memories-text]").textContent()) ?? "";
+      if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue([rates], { network: true, secrets: false, held: ["team-key"] }) });
 
-        expect(packText).toContain("Read the day's rates with rates before any web search.");
-        expect(packText).toContain("an exchange rate asked");
-        expect(packText).toContain("Check the rate's date against the day asked.");
-        expect(packText.indexOf("before any web search")).toBeLessThan(packText.indexOf("Check the rate's date"));
-        await expect(pack.locator("li").count()).resolves.toBe(2);
-        await expect(page.locator("[data-catalogue-injection='memory_packs'] [data-catalogue-injection-injects]").textContent()).resolves.toBe(wording("app_catalogue.message.inject_memory_packs"));
-        expect(await pack.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
+      asked.push(`${request.method()} ${path}`);
+      await route.fulfill({ json: rates });
+    });
 
-        // The install asks first, naming the same, and a cancel installs nothing.
-        await press(page, page.locator("[data-catalogue-install]"), phone);
+    try {
+      const page = await context.newPage();
 
-        const installing = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.title.install") });
+      await page.goto(`${origin}/marketplace/21-rates`, { waitUntil: "load" });
 
-        await installing.waitFor({ timeout: 10_000 });
+      const listed = page.locator("[data-catalogue-part='rates']");
+      const line = (key: string) => listed.locator(`[data-app-permission='${key}']`);
+      const values = async (key: string) => await line(key).locator("[data-app-permission-value]").allTextContents();
 
-        const question = (await installing.textContent()) ?? "";
+      await listed.waitFor({ timeout: 30_000 });
+      await expect(values("network")).resolves.toEqual(["rates.example.org", "*.example.net:8443"]);
+      await expect(values("secrets")).resolves.toEqual(["rates-key", "team-key"]);
+      await expect(values("secrets-missing")).resolves.toEqual(["rates-key"]);
+      await expect(line("secrets-withheld").textContent()).resolves.toBe(wording("app_permissions.label.secrets_withheld"));
+      await expect(page.locator("[data-catalogue-memories]").textContent()).resolves.toContain("an exchange rate asked");
 
-        expect(question).toContain(`${wording("app_permissions.label.network")} rates.example.org, *.example.net:8443`);
-        expect(question).toContain(`${wording("app_permissions.label.secrets_missing")} rates-key`);
-        expect(question).toContain(wording("app_permissions.label.secrets_withheld"));
-        expect(question).toContain(wording("app_catalogue.label.kind_memory_pack"));
-        expect(question).toContain("Read the day's rates with rates before any web search.");
-        expect(question.indexOf(wording("app_catalogue.label.kind_memory_pack"))).toBeLessThan(question.indexOf("Check the rate's date against the day asked."));
-        await press(page, installing.getByRole("button", { name: wording("common.action.cancel") }), phone);
-        await installing.waitFor({ state: "detached", timeout: 10_000 });
-        expect(asked).toEqual([]);
-      } finally {
-        await context.close();
+      // The install asks first, naming the same, and a cancel installs nothing.
+      await press(page, page.locator("[data-catalogue-install]"), PHONE);
+
+      const asking = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.title.install_plugin") });
+
+      await asking.waitFor({ timeout: 10_000 });
+
+      const question = (await asking.textContent()) ?? "";
+
+      expect(question).toContain("rates.example.org");
+      expect(question).toContain(wording("app_permissions.label.secrets_withheld"));
+      expect(question).toContain("Read the day's rates with rates before any web search.");
+      await press(page, asking.getByRole("button", { name: wording("common.action.cancel") }), PHONE);
+      await asking.waitFor({ state: "detached", timeout: 10_000 });
+      expect(asked).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
+  test("shares an app and a skill as one plugin, then installs it after telling what it leaves out", async () => {
+    const context = await contextAt(WIDTH, HEIGHT, PHONE);
+    const sent: unknown[] = [];
+    let kit: CatalogueApp | null = null;
+
+    await ownItems(context);
+    await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
+
+      if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue(kit === null ? [] : [kit]) });
+
+      if (path === "") {
+        sent.push(request.postDataJSON());
+        kit = app("17-kit", "Kit", { kind: "plugin", parts: [part("app", "weekly"), part("skill", "notes")], leftOut: [{ kind: "hook", name: "start", path: "hooks/start.sh" }] });
+      } else {
+        sent.push(path);
       }
-    }, 120_000);
 
-    test(`shares a personal app with the team and the heads, ${width}px wide`, async () => {
-      const context = await contextAt(width, height, phone);
-      const shared: unknown[] = [];
+      await route.fulfill({ json: kit });
+    });
 
-      await context.route(/\/api\/account\/personal-apps(?:\/|$|\?)/, async (route) => {
-        const listed: PersonalApps = {
-          items: [{ name: "weekly", kind: "app", version: "1763900000000-b2c3d4", putAt: 1_763_900_000_000, entries: [{ name: "my/weekly", title: "Weekly summary", description: "Sums up the week." }], permissions: { network: [], secrets: [] }, kept: [] }],
-          reached: true,
-          reach: { network: false, secrets: false, held: [] }
-        };
+    try {
+      const page = await context.newPage();
 
-        await route.fulfill({ json: listed });
-      });
-      await context.route(/\/api\/account\/app-catalogue$/, async (route) => {
-        const request = route.request();
+      await page.goto(`${origin}/marketplace`, { waitUntil: "load" });
+      await page.locator("[data-catalogue-none]").waitFor({ timeout: 30_000 });
+      await press(page, page.locator("[data-catalogue-share-new]"), PHONE);
 
-        if (request.method() === "GET") return await route.fulfill({ json: catalogue([]) });
+      const dialog = page.locator("[data-catalogue-share]");
+      const tab = (word: string) => dialog.getByRole("tab", { name: wording(`app_catalogue.label.${word}`) });
 
-        shared.push(request.postDataJSON());
-        await route.fulfill({ json: app("17-weekly", "Weekly summary", {}) });
-      });
+      await dialog.getByRole("checkbox", { name: "Weekly summary" }).waitFor({ timeout: 10_000 });
+      await press(page, dialog.getByRole("checkbox", { name: "Weekly summary" }), PHONE);
+      await press(page, dialog.getByRole("checkbox", { name: "Notes" }), PHONE);
+      await press(page, tab("tab_listing"), PHONE);
+      await dialog.locator("[data-catalogue-share-name]").fill("kit");
+      await dialog.locator("[data-catalogue-listing-title]").fill("Kit");
+      await press(page, page.locator("[data-catalogue-share-confirm]"), PHONE);
 
-      try {
-        const page = await context.newPage();
+      const plugin = page.locator("[data-catalogue-page='17-kit']");
 
-        await page.goto(`${origin}/siren?settings=personal-apps`, { waitUntil: "load" });
+      await plugin.locator("[data-catalogue-left-out]").waitFor({ timeout: 10_000 });
+      await press(page, plugin.locator("[data-catalogue-install]"), PHONE);
 
-        const row = page.locator("[data-personal-app='weekly']");
+      const asking = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.title.install_plugin") });
 
-        await row.waitFor({ timeout: 30_000 });
-        await press(page, row.locator("[data-personal-app-share]"), phone);
+      await asking.waitFor({ timeout: 10_000 });
+      await expect(asking.locator("[data-catalogue-hook-warning]").count()).resolves.toBe(1);
+      await press(page, asking.getByRole("button", { name: wording("app_catalogue.action.install") }), PHONE);
+      await asking.waitFor({ state: "detached", timeout: 10_000 });
 
-        const dialog = page.locator("[data-catalogue-share]");
+      expect(sent).toEqual([
+        { name: "kit", parts: [{ kind: "app", name: "weekly" }, { kind: "skill", name: "notes" }], targets: [{ team: true }, { heads: true }], listing: { language: "ko", title: "Kit" }, language: "ko" },
+        "/17-kit/install"
+      ]);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
 
-        const scope = (word: string) => dialog.getByRole("checkbox", { name: wording(`app_catalogue.label.scope_${word}`) });
+  test("shares a personal app with the team and the heads", async () => {
+    const context = await contextAt(WIDTH, HEIGHT, PHONE);
+    const shared: unknown[] = [];
 
-        await scope("team").waitFor({ timeout: 10_000 });
+    await ownItems(context);
+  await context.route(/\/api\/account\/app-catalogue$/, async (route) => {
+      const request = route.request();
 
-        // The company stays closed where the reader's organisation keeps it so; the team and the heads are chosen.
-        await expect(scope("company").isDisabled()).resolves.toBe(true);
-        await expect(scope("team").getAttribute("aria-checked")).resolves.toBe("true");
-        await expect(scope("heads").getAttribute("aria-checked")).resolves.toBe("true");
+      if (request.method() === "GET") return await route.fulfill({ json: catalogue([]) });
 
-        // With nothing ticked the share is off and a plain line beside it says what is missing; a tick takes both away.
-        const confirm = page.locator("[data-catalogue-share-confirm]");
-        const missing = page.locator("[data-missing-line]");
+      shared.push(request.postDataJSON());
+      await route.fulfill({ json: app("17-weekly", "Weekly summary", {}) });
+    });
 
-        await expect(missing.count()).resolves.toBe(0);
-        await press(page, scope("team"), phone);
-        await press(page, scope("heads"), phone);
-        await missing.waitFor({ timeout: 10_000 });
-        await expect(missing.innerText()).resolves.toBe(wording("app_catalogue.message.missing_targets"));
-        await expect(confirm.isDisabled()).resolves.toBe(true);
-        await expect(confirm.getAttribute("aria-describedby")).resolves.toBe(await missing.getAttribute("id"));
+    try {
+      const page = await context.newPage();
 
-        const line = await missing.boundingBox();
-        const button = await confirm.boundingBox();
+      await page.goto(`${origin}/siren?settings=personal-apps`, { waitUntil: "load" });
 
-        if (line === null || button === null) throw new Error("the missing line or the share button is not drawn");
-        const sameRow = Math.abs(line.y + line.height / 2 - (button.y + button.height / 2)) < button.height;
-        const rowOver = line.y + line.height <= button.y && button.y - (line.y + line.height) < 24;
+      const row = page.locator("[data-personal-app='weekly']");
 
-        expect(sameRow || rowOver).toBe(true);
-        expect(line.x + line.width).toBeLessThanOrEqual(width);
-        await press(page, scope("team"), phone);
-        await press(page, scope("heads"), phone);
-        await missing.waitFor({ state: "detached", timeout: 10_000 });
-        await expect(confirm.isDisabled()).resolves.toBe(false);
-        await expect(confirm.getAttribute("aria-describedby")).resolves.toBe(null);
-        await press(page, confirm, phone);
-        await page.locator("[data-personal-apps-shared]").waitFor({ timeout: 10_000 });
-        expect(shared).toEqual([{ name: "weekly", targets: [{ team: true }, { heads: true }], kind: "app", language: "ko" }]);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
+      await row.waitFor({ timeout: 30_000 });
+      await press(page, row.locator("[data-personal-app-share]"), PHONE);
 
-    test(`shows the administrator their home company's catalogue with no choice of another, ${width}px wide`, async () => {
-      const context = await contextAt(width, height, phone);
-      const asked: string[] = [];
+      const dialog = page.locator("[data-catalogue-share]");
 
-      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
-        const url = new URL(route.request().url());
+      const scope = (word: string) => dialog.getByRole("checkbox", { name: wording(`app_catalogue.label.scope_${word}`) });
 
-        asked.push(`${route.request().method()} ${url.pathname.replace(/^.*\/api\/account\/app-catalogue/, "")} company=${url.searchParams.get("company") ?? ""}`);
-        await route.fulfill({ json: { ...catalogue([app("17-weekly", "Weekly summary", {})]), company: "1", notices: [] } });
-      });
+      await press(page, dialog.getByRole("tab", { name: wording("app_catalogue.label.targets") }), PHONE);
+      await scope("team").waitFor({ timeout: 10_000 });
 
-      try {
-        const page = await context.newPage();
+      // The company stays closed where the reader's organisation keeps it so; the team and the heads are chosen.
+      await expect(scope("company").isDisabled()).resolves.toBe(true);
+      await expect(scope("team").getAttribute("aria-checked")).resolves.toBe("true");
+      await expect(scope("heads").getAttribute("aria-checked")).resolves.toBe("true");
 
-        await page.goto(`${origin}/store`, { waitUntil: "load" });
-        await page.locator("[data-catalogue-app='17-weekly']").waitFor({ timeout: 30_000 });
-        expect(asked[0]).toBe("GET  company=");
-        expect(await page.locator("[data-catalogue-company]").count()).toBe(0);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
+      // With nothing ticked the share is off and a plain line beside it says what is missing; a tick takes both away.
+      const confirm = page.locator("[data-catalogue-share-confirm]");
+      const missing = page.locator("[data-missing-line]");
 
-    test(`filters by kind and shows a skill's and an MCP server's details, ${width}px wide`, async () => {
-      const context = await contextAt(width, height, phone);
-      const asked: string[] = [];
-      const weekly = app("17-weekly", "Weekly summary", {});
-      const notes = app("17-notes", "Notes", { kind: "skill", name: "notes" });
-      const tickets = app("17-tickets", "Tickets", {
-        kind: "mcp",
-        name: "tickets",
-        permissions: { network: ["tickets.example.org"], secrets: ["tickets-token"] },
-        server: { transport: "remote", url: "https://tickets.example.org/mcp", auth: "bearer", header: null, secret: "tickets-token" }
-      });
-      const lint = app("21-lint", "Lint", { kind: "mcp", name: "lint", maker: "21", server: { transport: "local", command: ["node", "server.js"] } });
+      await expect(missing.count()).resolves.toBe(0);
+      await press(page, scope("team"), PHONE);
+      await press(page, scope("heads"), PHONE);
+      await missing.waitFor({ timeout: 10_000 });
+      await expect(missing.innerText()).resolves.toBe(wording("app_catalogue.message.missing_targets"));
+      await expect(confirm.isDisabled()).resolves.toBe(true);
+      await expect(confirm.getAttribute("aria-describedby")).resolves.toBe(await missing.getAttribute("id"));
 
-      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
-        const request = route.request();
-        const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
+      const line = await missing.boundingBox();
+      const button = await confirm.boundingBox();
 
-        if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue([weekly, notes, tickets, lint], { network: true, secrets: true, held: [] }) });
+      if (line === null || button === null) throw new Error("the missing line or the share button is not drawn");
+      const sameRow = Math.abs(line.y + line.height / 2 - (button.y + button.height / 2)) < button.height;
+      const rowOver = line.y + line.height <= button.y && button.y - (line.y + line.height) < 24;
 
-        asked.push(`${request.method()} ${path}`);
-        await route.fulfill({ json: notes });
-      });
+      expect(sameRow || rowOver).toBe(true);
+      expect(line.x + line.width).toBeLessThanOrEqual(WIDTH);
+      await press(page, scope("team"), PHONE);
+      await press(page, scope("heads"), PHONE);
+      await missing.waitFor({ state: "detached", timeout: 10_000 });
+      await expect(confirm.isDisabled()).resolves.toBe(false);
+      await expect(confirm.getAttribute("aria-describedby")).resolves.toBe(null);
+      await press(page, confirm, PHONE);
+      await page.locator("[data-personal-apps-shared]").waitFor({ timeout: 10_000 });
+      expect(shared).toEqual([{ name: "weekly", parts: [{ kind: "app", name: "weekly" }], targets: [{ team: true }, { heads: true }], language: "ko" }]);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
 
-      try {
-        const page = await context.newPage();
+  test("shows the administrator their home company's catalogue with no choice of another", async () => {
+    const context = await contextAt(WIDTH, HEIGHT, PHONE);
+    const asked: string[] = [];
 
-        await page.goto(`${origin}/store`, { waitUntil: "load" });
+    await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
+      const url = new URL(route.request().url());
 
-        const row = (id: string) => page.locator(`[data-catalogue-app='${id}']`);
+      asked.push(`${route.request().method()} ${url.pathname.replace(/^.*\/api\/account\/app-catalogue/, "")} company=${url.searchParams.get("company") ?? ""}`);
+      await route.fulfill({ json: { ...catalogue([app("17-weekly", "Weekly summary", {})]), company: "1", notices: [] } });
+    });
 
-        await row("17-notes").waitFor({ timeout: 30_000 });
+    try {
+      const page = await context.newPage();
 
-        // Each row says its kind, by its icon and its word.
-        await expect(row("17-weekly").locator("[data-catalogue-app-kind='app']").textContent()).resolves.toContain(wording("app_catalogue.label.kind_app"));
-        await expect(row("17-notes").locator("[data-catalogue-app-kind='skill']").textContent()).resolves.toContain(wording("app_catalogue.label.kind_skill"));
-        await expect(row("17-tickets").locator("[data-catalogue-mark-icon='mcp']").count()).resolves.toBe(1);
-
-        // The kind filter leaves the skills, then the MCP servers, then everything again.
-        const kindTo = async (word: string) => {
-          await press(page, page.locator("[data-catalogue-kind]"), phone);
-          await press(page, page.getByRole("option", { name: wording(word), exact: true }), phone);
-        };
-
-        await kindTo("app_catalogue.label.kind_skill");
-        await row("17-weekly").waitFor({ state: "detached", timeout: 10_000 });
-        await expect(page.locator("[data-catalogue-app]").count()).resolves.toBe(1);
-        await kindTo("app_catalogue.label.kind_mcp");
-        await row("17-tickets").waitFor({ timeout: 10_000 });
-        await expect(page.locator("[data-catalogue-app]").count()).resolves.toBe(2);
-        await kindTo("app_catalogue.label.kind_all");
-        await row("17-weekly").waitFor({ timeout: 10_000 });
-
-        // A skill asks for nothing and reaches its attached agents alone; its install says so first, and a cancel
-        // installs nothing.
-        await press(page, row("17-notes"), phone);
-
-        const skill = page.locator("[data-catalogue-dialog='skill']");
-
-        await skill.waitFor({ timeout: 10_000 });
-        await openTab(page, "app_catalogue.label.tab_permissions", phone);
-        await expect(skill.locator("[data-app-permission='none']").textContent()).resolves.toBe(wording("app_catalogue.label.skill_permissions"));
-        await expect(skill.locator("[data-app-permission='none-note']").textContent()).resolves.toBe(wording("app_catalogue.label.skill_permissions_note"));
-        await expect(skill.locator("[data-catalogue-connection]").count()).resolves.toBe(0);
-        await press(page, page.locator("[data-catalogue-install]"), phone);
-
-        const installing = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.title.install_skill") });
-
-        await installing.waitFor({ timeout: 10_000 });
-        await expect(installing.textContent()).resolves.toContain(wording("app_catalogue.message.install_skill_effect").split("\n")[0]!);
-        await press(page, installing.getByRole("button", { name: wording("common.action.cancel") }), phone);
-        await installing.waitFor({ state: "detached", timeout: 10_000 });
-        await page.keyboard.press("Escape");
-        await skill.waitFor({ state: "detached", timeout: 10_000 });
-
-        // A remote MCP server: its address in the monospace face, its auth, and the secret the reader's space lacks in
-        // the warning colour; what it asks for, as an app's.
-        await press(page, row("17-tickets"), phone);
-        await openTab(page, "app_catalogue.label.injections", phone);
-
-        const remote = page.locator("[data-catalogue-dialog='mcp'] [data-catalogue-connection]");
-
-        await remote.getByText("https://tickets.example.org/mcp").waitFor({ timeout: 10_000 });
-        await expect(remote.textContent()).resolves.toContain(wording("app_catalogue.label.transport_remote"));
-        await expect(remote.textContent()).resolves.toContain(wording("app_catalogue.label.auth_bearer"));
-        await expect(remote.getByText("https://tickets.example.org/mcp").getAttribute("class")).resolves.toContain("font-mono");
-        await expect(remote.locator("[data-catalogue-connection-missing]").textContent()).resolves.toContain("tickets-token");
-        await expect(remote.locator("[data-catalogue-connection-missing]").getAttribute("class")).resolves.toContain("text-warning");
-        await openTab(page, "app_catalogue.label.tab_permissions", phone);
-        await expect(page.locator("[data-catalogue-dialog='mcp'] [data-app-permission='network'] [data-app-permission-value]").allTextContents()).resolves.toEqual(["tickets.example.org"]);
-
-        const widest = await page.locator("[data-catalogue-dialog='mcp']").evaluate((element) => element.getBoundingClientRect().right);
-
-        expect(widest).toBeLessThanOrEqual(width);
-        await page.keyboard.press("Escape");
-        await page.locator("[data-catalogue-dialog='mcp']").waitFor({ state: "detached", timeout: 10_000 });
-
-        // One run on the reader's PC: its command.
-        await press(page, row("21-lint"), phone);
-        await openTab(page, "app_catalogue.label.injections", phone);
-
-        const local = page.locator("[data-catalogue-dialog='mcp'] [data-catalogue-connection]");
-
-        await local.getByText("node server.js").waitFor({ timeout: 10_000 });
-        await expect(local.textContent()).resolves.toContain(wording("app_catalogue.label.transport_local"));
-        await expect(local.locator("[data-catalogue-connection-missing]").count()).resolves.toBe(0);
-        expect(asked).toEqual([]);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-
-    test(`reads an item in the reader's language and puts the original back, ${width}px wide`, async () => {
-      const context = await contextAt(width, height, phone, true);
-      const translated: string[] = [];
-      const weekly = app("17-weekly", "Weekly summary", { description: "Sums up the week's notes." });
-      // An item carrying the reader's language, written by a translation, which is read as it stands.
-      const rates = app("21-rates", "Rates", { maker: "21", titles: { ko: "Rates in the reader's language" }, descriptions: { ko: "Today's rates, in the reader's language." }, machine: ["ko"] });
-
-      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => await route.fulfill({ json: catalogue([weekly, rates]) }));
-      // The translator reads each text with a mark before it, so its reading is told apart from the original.
-      await context.route(/\/api\/translations$/, async (route) => {
-        const asked = route.request().postDataJSON() as { originals: string[] };
-
-        translated.push(...asked.originals);
-        await route.fulfill({ json: { readings: asked.originals.map((text) => ({ text: `[read] ${text}`, whole: true })) } });
-      });
-
-      try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/store`, { waitUntil: "load" });
-
-        const weeklyRow = page.locator("[data-catalogue-app='17-weekly']");
-        const ratesRow = page.locator("[data-catalogue-app='21-rates']");
-
-        // The English item's row stands read in the reader's language; the item carrying it stands as it is, marked as a
-        // translation's.
-        await weeklyRow.locator("[data-catalogue-app-title]").getByText("[read] Weekly summary").waitFor({ timeout: 30_000 });
-        await expect(weeklyRow.locator("[data-catalogue-app-line]").textContent()).resolves.toContain("[read] Sums up the week's notes.");
-        await expect(ratesRow.locator("[data-catalogue-app-title]").textContent()).resolves.toBe("Rates in the reader's language");
-        await expect(ratesRow.locator("[data-catalogue-mark='machine']").count()).resolves.toBe(1);
-        expect(translated).not.toContain("Rates");
-
-        // Its details stand read the same, the title following the description; the original is put back by a press.
-        await press(page, weeklyRow, phone);
-
-        const dialog = page.locator("[data-catalogue-dialog]");
-
-        await dialog.locator("[data-catalogue-description]").getByText("[read] Sums up the week's notes.").waitFor({ timeout: 10_000 });
-        await page.getByRole("dialog").getByText("[read] Weekly summary").first().waitFor({ timeout: 10_000 });
-        await press(page, dialog.locator("[data-catalogue-description] [data-reading-original]"), phone);
-        await dialog.locator("[data-catalogue-description]").getByText("Sums up the week's notes.", { exact: true }).waitFor({ timeout: 10_000 });
-        await page.getByRole("dialog").getByText("Weekly summary", { exact: true }).first().waitFor({ timeout: 10_000 });
-        await expect(dialog.locator("[data-catalogue-description] [data-reading-translate]").count()).resolves.toBe(1);
-        await page.keyboard.press("Escape");
-
-        // The item carrying the reader's language says its text was written by a translation.
-        await press(page, ratesRow, phone);
-        await expect(page.locator("[data-catalogue-dialog] [data-catalogue-machine]").textContent()).resolves.toContain(wording("app_catalogue.label.machine"));
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-  }
+      await page.goto(`${origin}/marketplace`, { waitUntil: "load" });
+      await page.locator("[data-catalogue-app='17-weekly']").waitFor({ timeout: 30_000 });
+      expect(asked[0]).toBe("GET  company=");
+      expect(await page.locator("[data-catalogue-company]").count()).toBe(0);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
 });

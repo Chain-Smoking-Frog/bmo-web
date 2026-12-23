@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { filteredApps, injectionLines, injections, partChanges, relatedApps, reviewShown, shownText, sourceShown, untoldLessons, valuesText } from "../../../apps/web/app/domain/app-catalogue";
+import { filteredApps, partChanges, relatedApps, reviewShown, shownText, sourceShown } from "../../../apps/web/app/domain/app-catalogue";
 
 import { catalogueId } from "../../../apps/web/shared/app-catalogue";
 import { catalogueAppOf } from "../../../apps/web/server/utils/app-catalogue";
@@ -52,55 +52,6 @@ test("a source shows only where the catalogue keeps a version", () => {
   expect(sourceShown(item({ versions: [VERSION] }))).toBe(true);
 });
 
-// What each injected value is: a built-in's values told by what its service's files say of them, a lesson by its text
-// and situation, and a shared bundle's one thing by the item's own description.
-const BUILT: CatalogueExtension = {
-  publisher: "bmo",
-  version: null,
-  iconSvg: null,
-  iconName: null,
-  categories: [],
-  repository: null,
-  engines: {},
-  dependencies: [],
-  contributes: { apps: ["note"], tools: ["note", "other"], memory_packs: ["note.when"] },
-  about: { apps: { note: "Keeping one's notes." }, tools: { note: "Find notes: The notes that match.\nKeep a note: One note written." } }
-};
-const LESSON: CatalogueLesson = { key: "note.when", type: "tip", text: "Keep notes with the note tool.", recallCondition: "a note to keep", importance: null };
-
-test("each injected value is told by the extension, a lesson by its text, the rest by name alone", () => {
-  const list = injections({ kind: "app", name: "note", extension: BUILT, memories: [LESSON], description: "Notes." });
-  const value = (point: string, name: string) => list.find((one) => one.point === point)?.values.find((one) => one.name === name);
-
-  expect(value("apps", "note")).toEqual({ name: "note", about: "Keeping one's notes.", when: null });
-  expect(value("tools", "other")).toEqual({ name: "other", about: null, when: null });
-  expect(value("memory_packs", "note.when")).toEqual({ name: "note.when", about: "Keep notes with the note tool.", when: "a note to keep" });
-  expect(untoldLessons(list, [LESSON])).toEqual([]);
-
-  const tools = list.find((one) => one.point === "tools")?.values ?? [];
-
-  expect(valuesText(tools)).toBe("- `note` — Find notes: The notes that match.  \n  Keep a note: One note written.\n- `other`");
-  expect(injectionLines((key) => key, list, [LESSON])).toEqual([
-    "app_catalogue.label.kind_memory_pack",
-    "- note.when: Keep notes with the note tool.",
-    "app_catalogue.label.kind_tool",
-    "- note: Find notes: The notes that match. Keep a note: One note written.",
-    "- other",
-    "app_catalogue.label.kind_app",
-    "- note: Keeping one's notes."
-  ]);
-});
-
-test("a shared bundle's one thing is told by the item's own description, its lessons read under it", () => {
-  const list = injections({ kind: "skill", name: "minutes", extension: { ...BUILT, contributes: { skills: ["SKILL.md"] }, about: {} }, memories: [LESSON], description: "Turns a recording into a note." });
-
-  expect(list.map((one) => [one.point, one.values])).toEqual([
-    ["memory_packs", []],
-    ["skills", [{ name: "SKILL.md", about: "Turns a recording into a note.", when: null }]]
-  ]);
-  expect(untoldLessons(list, [LESSON])).toEqual([LESSON]);
-});
-
 test("a record naming no parts reads as a plugin holding the one item its old fields tell of", () => {
   const read = catalogueAppOf({
     name: "note-taking",
@@ -120,7 +71,6 @@ test("a plugin holding several items keeps each and is no app", () => {
 
   expect(read.kind).toBe("plugin");
   expect(read.parts.map((part) => [part.kind, part.name])).toEqual([["skill", "one"], ["mcp", "two"]]);
-  expect(injections({ ...read, description: "" }).map((one) => [one.point, one.values.map((value) => value.name)])).toEqual([["skills", ["one"]], ["mcp_servers", ["two"]]]);
 });
 
 test("a plugin's id carries a name with dashes", () => {

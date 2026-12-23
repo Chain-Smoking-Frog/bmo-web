@@ -9,16 +9,20 @@
 
     <template #body>
       <div ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" data-catalogue-body @scroll.passive="keepScroll">
-        <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6" data-catalogue-column>
+        <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6 max-sm:pb-20" data-catalogue-column>
           <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <UInput
-              v-model="query"
-              icon="i-material-symbols-search"
-              :placeholder="$t('app_catalogue.placeholder.search')"
-              :aria-label="$t('app_catalogue.placeholder.search')"
-              class="min-w-0 sm:flex-1"
-              data-catalogue-search
-            />
+            <div class="flex min-w-0 items-center gap-2 sm:basis-full">
+              <UInput
+                v-model="query"
+                icon="i-material-symbols-search"
+                :placeholder="$t('app_catalogue.placeholder.search')"
+                :aria-label="$t('app_catalogue.placeholder.search')"
+                class="min-w-0 flex-1"
+                data-catalogue-search
+              />
+              <!-- A share is the screen's one new thing, beside the search at a desk and floating on a phone. -->
+              <CreateButton v-if="!administrator && catalogue !== null" :label="$t('app_catalogue.action.share_plugin')" data-catalogue-share-new @click="sharing = true" />
+            </div>
             <!-- The doors to an install from outside: one row under the search on a phone, a row of their own at a desk. -->
             <div class="grid grid-cols-2 gap-2 sm:order-last sm:flex sm:w-full">
               <UButton
@@ -83,6 +87,7 @@
         </div>
       </div>
 
+      <CatalogueShareDialog v-if="sharing" :open="true" @update:open="(standing: boolean) => (sharing = standing)" @shared="shared" />
       <CatalogueGithubDialog v-model:open="githubOpen" :company="catalogue?.company ?? null" @installed="changed" />
       <CatalogueRegistryDialog v-model:open="registryOpen" :company="catalogue?.company ?? null" @installed="changed" />
     </template>
@@ -92,6 +97,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
+import { useAdministrator } from "~/domain/access";
 import { CATALOGUE_FILTERS, CATEGORY_FILTERS, CATEGORY_WORDS, CONTENT_FILTERS, CONTENT_WORDS, FILTER_WORDS, NOTICE_WORDS, SORTS, SORT_WORDS, filteredApps, shownText } from "~/domain/app-catalogue";
 
 import type { LocationQueryRaw } from "vue-router";
@@ -111,6 +117,8 @@ const reading = ref(false);
 const busy = ref<string | null>(null);
 const githubOpen = ref(false);
 const registryOpen = ref(false);
+const sharing = ref(false);
+const administrator = useAdministrator();
 
 // One choice the address keeps: a value it does not know, and the one standing when it names none, are left out of it.
 function kept<T extends string>(key: string, values: readonly T[], standing: T) {
@@ -175,6 +183,11 @@ onMounted(async () => {
 
   if (returning && body.value !== null) body.value.scrollTop = scrolled.value;
 });
+
+// A plugin just shared is opened on its own page.
+function shared(app: CatalogueApp): void {
+  void router.push(pageOf(app.id));
+}
 
 // A notice in words, naming its plugin by its title as the reader's locale reads it.
 function noticeLine(notice: CatalogueNotice): string {

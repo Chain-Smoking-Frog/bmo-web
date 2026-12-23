@@ -5286,6 +5286,12 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
+    no_items: "Nothing to share"
+    item_gone: "Not among your items"
+    plugin_name: "Key"
+    plugin_name_hint: "Used in the address. Set only on the first share."
+    tab_contents: "Contents"
+    tab_listing: "Listing"
     none: "No shared plugins"
     scope: Shared with
     scope_all: "All sharing"
@@ -5315,7 +5321,6 @@ app_catalogue:
     version: Version
     installs: Installs
     targets: Shared with
-    permissions: Permissions
     review: Review report
     review_pending: Being reviewed
     review_failed: The review report could not be written.
@@ -5336,14 +5341,11 @@ app_catalogue:
     kind_persona: Persona
     kind_memory_pack: Memory pack
     kind_system_prompt: System prompt
-    kind_tool: Tool
     built_in: Built-in
     built_in_off: Built-in (off)
     repository: Repository
     files: Files
     git_ref: Ref
-    injections: "Injections"
-    injected_values: "Injected values"
     tab_details: "Details"
     requires: Requires
     dependencies: "Required plugins"
@@ -5407,6 +5409,10 @@ app_catalogue:
     github_url: "github.com/owner/repo or owner/repo{'@'}ref"
     registry_search: "Find skills"
   action:
+    choose_icon: "Choose icon"
+    share_plugin: "Share a plugin"
+    share_version: "Share a new version"
+    edit_listing: "Edit listing"
     install: Install
     update: Update
     clone: Clone
@@ -5430,35 +5436,34 @@ app_catalogue:
     registry_page: "View on the registry"
     attach: "Attach to agents"
   title:
+    edit_listing: "Edit listing"
+    share_version: "Share a new version"
     clone: Clone it as your own personal app?
     uninstall: "Delete the plugin?"
     withdraw: Stop sharing it?
     promote: Request it as a platform app?
     share: "Share plugin"
     unit: Organisation
-    install_skill: Install the skill?
-    share_skill: Share skill
     install_from_github: Install from a GitHub repository
-    install_github: "Install this plugin?"
     turn_off: "Turn this plugin off?"
     turn_on: "Turn this plugin on?"
     install_from_registry: "Install from a registry"
     install_plugin: "Install the plugin?"
     update_plugin: "Update the plugin?"
   message:
-    inject_personas_what: "A text that sets an agent's character and tone."
+    share_unreached: "Your PC is off, so apps and MCP servers cannot be read."
+    link_https: "Links must be https:// addresses."
+    plugin_name_shape: "Start with a lower-case letter; use lower-case letters, digits, - and _, up to 64 characters."
+    plugin_name_taken: "You already use this key. Share a new version from that plugin's page."
+    missing_parts: "Pick at least one item."
+    missing_name: "Enter a key."
+    icon_too_big: "An icon must be an SVG file of 64 KB or less."
     inject_personas: "It stands as one line of the persona in your agents' brains.\nIt goes when deleted or turned off."
-    inject_memory_packs_what: "Instructions an agent recalls when it meets a situation."
     inject_memory_packs: "Each one stands as a memory in the brain of every agent this account owns.\nThey go when deleted or turned off."
-    inject_system_prompts_what: "A piece of the instructions an agent is given."
     inject_system_prompts: "It joins this account's instruction layer and is given to your agents with the rest.\nIt goes when deleted or turned off."
-    inject_tools_what: "A function an agent calls while it works."
     inject_tools: "It stands in your agents' tool list.\nIt goes when deleted or turned off."
-    inject_apps_what: "An app, which may bring a console screen of its own."
     inject_apps: "The app joins this account, and an app with a screen adds it to the console.\nA shared app is built and run on your PC from its source, and its data stays on that PC."
-    inject_skills_what: "A guide an agent reads as it works."
     inject_skills: "Kept on the platform and read only by the agents you attach it to.\nIt asks for no permissions."
-    inject_mcp_servers_what: "An MCP server that opens outside tools to an agent."
     inject_mcp_servers: "The server is connected, and the agents you attach it to use this MCP server's tools."
     update_effect: "Everything the plugin holds moves to the new version."
     update_grown: "The new version asks for more permissions."

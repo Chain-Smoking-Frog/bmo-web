@@ -458,6 +458,7 @@ export async function readCatalogue(signed: SignedIn, asked?: unknown): Promise<
 
   return {
     company: read.company,
+    me: accountOf(signed),
     ceiling: read.ceiling,
     apps: read.apps.map(catalogueAppOf),
     notices: read.notices,
@@ -563,6 +564,7 @@ export async function previewGithub(signed: SignedIn, url: string, asked?: unkno
   return {
     ...read,
     ...previewedOf(read),
+    reach: await readerReach(signed),
     gitRef: typeof read.gitRef === "string" && read.gitRef !== "" ? read.gitRef : null,
     fileCount: typeof read.fileCount === "number" ? read.fileCount : 0
   };
@@ -619,7 +621,7 @@ export async function previewRegistry(
   const path = await registryPath(signed, `/${registry}/preview`, asked);
   const read = await agencyRoute<CatalogueRegistryPreview>("POST", path, pick, REGISTRY_PREVIEW_CALL);
 
-  return { ...read, ...previewedOf(read), verdict: { ...read.verdict, state: verdictState(read.verdict.state) } };
+  return { ...read, ...previewedOf(read), reach: await readerReach(signed), verdict: { ...read.verdict, state: verdictState(read.verdict.state) } };
 }
 
 /** A registry's skill installed at the version and source hash its reader was shown, once it passes the gates. */

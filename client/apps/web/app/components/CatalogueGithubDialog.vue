@@ -61,8 +61,8 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { injectionLines, previewInjections, previewText } from "~/domain/app-catalogue";
-import { useConfirm } from "~/domain/confirm";
+import { previewText } from "~/domain/app-catalogue";
+import { useCatalogueAsk } from "~/domain/catalogue-ask";
 
 import type { CatalogueApp, CataloguePreview } from "#shared/app-catalogue";
 
@@ -76,7 +76,7 @@ const props = withDefaults(defineProps<Props>(), { company: null });
 const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ installed: [app: CatalogueApp] }>();
 const { t, locale } = useI18n();
-const confirm = useConfirm();
+const ask = useCatalogueAsk();
 
 const url = ref("");
 const preview = ref<CataloguePreview | null>(null);
@@ -116,13 +116,17 @@ async function install(): Promise<void> {
 
   if (one === null) return;
 
-  const lines = injectionLines(t, previewInjections(one, locale.value)).join("\n");
-
-  const agreed = await confirm({
-    title: t("app_catalogue.title.install_github"),
+  const agreed = await ask({
     item: previewText(one.title, locale.value) || one.name,
-    effect: `${t("app_catalogue.message.install_github_effect")}\n${lines}`,
-    confirm: t("app_catalogue.action.install_github")
+    update: false,
+    parts: one.parts,
+    before: null,
+    leftOut: one.leftOut,
+    reach: one.reach,
+    language: one.language,
+    memories: one.memories,
+    unread: true,
+    effect: "app_catalogue.message.install_github_effect"
   });
 
   if (!agreed) return;
