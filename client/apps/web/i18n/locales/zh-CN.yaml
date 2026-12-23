@@ -1409,7 +1409,7 @@ screens:
     no_tab_state: 没有标签页状态。
     nodes_failed: 节点列表获取失败
     rooms_failed: 房间列表获取失败
-    screen_unreachable: 此界面的服务无响应，无法加载界面。
+    screen_unreachable: 服务无响应。
     pc_off: 电脑已关机，无法打开。
     tab_state_too_large: 标签页状态过大。
   aria:

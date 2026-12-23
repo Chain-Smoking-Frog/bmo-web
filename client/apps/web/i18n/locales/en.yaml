@@ -1409,7 +1409,7 @@ screens:
     no_tab_state: No tab state.
     nodes_failed: "Couldn't load nodes"
     rooms_failed: "Couldn't load rooms"
-    screen_unreachable: "This screen's service isn't responding, so the screen couldn't be loaded."
+    screen_unreachable: "The service isn't responding."
     pc_off: "Your PC is off, so this app can't be opened."
     tab_state_too_large: The tab state is too large.
   aria:
