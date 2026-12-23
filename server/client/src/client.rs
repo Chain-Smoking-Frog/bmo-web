@@ -340,6 +340,11 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["relations", "designed"])).await
   }
 
+  /// `PUT /relations/designed/decisions`, for the administrator the call names.
+  pub async fn decide_request(&self, ask: &RequestDecision) -> Answer<()> {
+    Self::nothing(self.send(Method::PUT, &["relations", "designed", "decisions"], ask)).await
+  }
+
   /// `PUT /attachments`, as the unit its `with_caller_key` names.
   pub async fn put_attachment(&self, ask: &AttachmentWrite) -> Answer<()> {
     Self::nothing(self.send(Method::PUT, &["attachments"], ask)).await

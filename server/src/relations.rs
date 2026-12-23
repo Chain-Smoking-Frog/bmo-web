@@ -737,6 +737,10 @@ pub(crate) fn kind_wide_object(object: &str) -> bool {
 /// What a call may write at run time: no object standing for a whole kind, and no `user:*`, `service:*` or
 /// `public:anyone`, which a service's declaration alone gives.
 fn written_at_run_time(asked: &Asked, object: &str) -> Result<(), Refusal> {
+  if object.ends_with(":?") {
+    return Err(Refusal::bad("an object ending `:?` is a declaration's, which opens it to request"));
+  }
+
   if kind_wide_object(object)
     || matches!(asked.subject, Subject::SignedIn | Subject::Public | Subject::AnyService)
   {

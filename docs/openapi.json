@@ -452,6 +452,13 @@
           "address": {
             "type": "string"
           },
+          "fills": {
+            "description": "The slots the service fills.",
+            "items": {
+              "$ref": "#/components/schemas/Fill"
+            },
+            "type": "array"
+          },
           "icon": {
             "type": "string"
           },
@@ -467,8 +474,35 @@
             },
             "type": "object"
           },
+          "removal": {
+            "description": "The path called as an account or a unit is deleted for good.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Section"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "service": {
             "type": "string"
+          },
+          "words": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "description": "The fixed sentences the service shows people, by key and then language.",
+            "type": "object"
           }
         },
         "required": [
@@ -502,6 +536,13 @@
             "description": "Where the service answers.",
             "type": "string"
           },
+          "fills": {
+            "description": "The slots the service fills.",
+            "items": {
+              "$ref": "#/components/schemas/Fill"
+            },
+            "type": "array"
+          },
           "icon": {
             "type": "string"
           },
@@ -517,6 +558,33 @@
               "type": "string"
             },
             "description": "The service's name by language.",
+            "type": "object"
+          },
+          "removal": {
+            "description": "The path called as an account or a unit is deleted for good.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Section"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "words": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "description": "The fixed sentences the service shows people, by key and then language.",
             "type": "object"
           }
         },
@@ -1290,7 +1358,7 @@
         "properties": {
           "relations": {
             "items": {
-              "$ref": "#/components/schemas/DesignedRelation"
+              "$ref": "#/components/schemas/ListedRelation"
             },
             "type": "array"
           },
@@ -1724,6 +1792,24 @@
           "actor",
           "user",
           "act"
+        ],
+        "type": "object"
+      },
+      "Fill": {
+        "description": "A slot a service fills.",
+        "properties": {
+          "settings": {
+            "additionalProperties": true,
+            "description": "What the slot's user is told besides, read by the slot's own contract.",
+            "type": "object"
+          },
+          "slot": {
+            "description": "The slot's name, `<owner>/<name>`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot"
         ],
         "type": "object"
       },
@@ -2522,6 +2608,46 @@
         },
         "required": [
           "linkBase"
+        ],
+        "type": "object"
+      },
+      "ListedRelation": {
+        "description": "One declared line as it is listed.",
+        "properties": {
+          "actsForPeople": {
+            "description": "Whether it is the right to act in a person's name.",
+            "type": "boolean"
+          },
+          "object": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the line is a request."
+          },
+          "subject": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "relation",
+          "object",
+          "why",
+          "actsForPeople"
         ],
         "type": "object"
       },
@@ -4384,6 +4510,93 @@
         ],
         "type": "object"
       },
+      "RequestDecision": {
+        "description": "An administrator's decision on a request.",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "object": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "relation",
+          "object",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "RequestState": {
+        "description": "Where a request on another's object stands.",
+        "oneOf": [
+          {
+            "const": "closed",
+            "description": "Nothing opens what is asked, so it gives nothing.",
+            "type": "string"
+          },
+          {
+            "const": "waiting",
+            "description": "An administrator has yet to allow it.",
+            "type": "string"
+          },
+          {
+            "const": "given",
+            "description": "The right is given.",
+            "type": "string"
+          },
+          {
+            "const": "refused",
+            "description": "An administrator took it back.",
+            "type": "string"
+          }
+        ]
+      },
+      "RequestStatus": {
+        "description": "What became of a line asked on another service's object.",
+        "properties": {
+          "added": {
+            "description": "Whether it came after the service's first requests.",
+            "type": "boolean"
+          },
+          "approval": {
+            "description": "Whether it takes an administrator's leave.",
+            "type": "boolean"
+          },
+          "firstAt": {
+            "description": "When the service first asked it, in epoch milliseconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "named": {
+            "description": "Whether a line of the object's owner gives it anyway.",
+            "type": "boolean"
+          },
+          "open": {
+            "description": "Whether some service opens what is asked.",
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RequestState"
+          }
+        },
+        "required": [
+          "open",
+          "state",
+          "approval",
+          "firstAt",
+          "added",
+          "named"
+        ],
+        "type": "object"
+      },
       "ResetAsk": {
         "description": "A reset link asked from the login screen.",
         "properties": {
@@ -5175,6 +5388,43 @@
           "secrets"
         ],
         "type": "object"
+      },
+      "Section": {
+        "description": "The console section that opens a service's screen.",
+        "properties": {
+          "default": {
+            "$ref": "#/components/schemas/SectionDefault"
+          },
+          "id": {
+            "type": "string"
+          },
+          "open": {
+            "description": "The paths that do not ask the section.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "default": false,
+            "description": "Whether a call that changes something asks to write the section.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "default",
+          "writes"
+        ],
+        "type": "object"
+      },
+      "SectionDefault": {
+        "description": "What a person holds on a section until an administrator says otherwise.",
+        "enum": [
+          "read",
+          "none"
+        ],
+        "type": "string"
       },
       "SectionRow": {
         "description": "One console section's permission for a user: whether they may read it and whether they may write it.",
@@ -12563,7 +12813,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Every relation each service declares, services in name order, each with the why it gave.",
+        "summary": "Every relation each service declares, services in name order, each with the why it gave, whether it acts in a person's name, and for a request whether it is open and where it stands.",
         "tags": [
           "Relations"
         ],
@@ -12606,13 +12856,61 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Replaces the whole list of relations the service a Caller-Key names declares on its own objects: each new line is written as a tuple given by `designed` where none stands, and each line left out is taken away unless the tuple was given another way or another service declares it. The call must carry the key.",
+        "summary": "Replaces the whole list of relations the service a Caller-Key names declares: its lines on its own objects, among them openings to request, and its requests on others'. A tuple given by `designed` stands while a naming line or an open, allowed request grounds it. The call must carry the key.",
         "tags": [
           "Relations"
         ],
         "x-codes": [
           "bad-request",
           "unauthorized",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/relations/designed/decisions": {
+      "put": {
+        "operationId": "decideRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A platform administrator, named in Owner-Key by the console, allows a service's request or takes it back.",
+        "tags": [
+          "Relations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
           "not-found",
           "not-in-force",
           "database",

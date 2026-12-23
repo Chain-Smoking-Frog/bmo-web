@@ -8,10 +8,11 @@ use axum::extract::{Extension, Path, State};
 use axum::http::StatusCode;
 use axum::routing::{delete, get};
 use axum::{Json, Router};
-use bmo_web_client::{AttachedKind, Attachment, AttachmentList, AttachmentWrite};
+use bmo_web_client::{AttachedKind, Attachment, AttachmentList, AttachmentWrite, Extends};
 use reqwest::Url;
 
 use crate::callers::Caller;
+use crate::relations::named;
 use crate::routes::{Answer, Body};
 use crate::{Refusal, Service, all, run};
 
@@ -112,11 +113,46 @@ fn taken(ask: &AttachmentWrite) -> Result<(), Refusal> {
   let mut kinds = BTreeSet::new();
 
   for link in &ask.links {
-    if !crate::relations::named(&link.kind) || !kinds.insert(&link.kind) {
+    if !named(&link.kind) || !kinds.insert(&link.kind) {
       return Err(Refusal::bad(format!("`{}` is no kind named once", link.kind)));
     }
 
     named_by_language("a link kind", &link.name, &link.icon)?;
+  }
+
+  extends_taken(&ask.extends)
+}
+
+/// A slot's name, `<owner>/<name>`; who names it and what it means is its user's.
+fn slot(text: &str) -> bool {
+  text.split_once('/').is_some_and(|(owner, name)| named(owner) && named(name))
+}
+
+fn path(text: &str) -> bool {
+  text.starts_with('/') && !text.split('/').any(|part| part == "." || part == "..")
+}
+
+fn extends_taken(extends: &Extends) -> Result<(), Refusal> {
+  if let Some(fill) = extends.fills.iter().find(|fill| !slot(&fill.slot)) {
+    return Err(Refusal::bad(format!("`{}` is no slot, `<owner>/<name>`", fill.slot)));
+  }
+
+  if let Some(section) = &extends.section {
+    if !named(&section.id) {
+      return Err(Refusal::bad(format!("`{}` is no section", section.id)));
+    }
+
+    if let Some(open) = section.open.iter().find(|open| !path(open)) {
+      return Err(Refusal::bad(format!("`{open}` is no path")));
+    }
+  }
+
+  if let Some(removal) = extends.removal.as_deref().filter(|removal| !path(removal)) {
+    return Err(Refusal::bad(format!("`{removal}` is no path")));
+  }
+
+  if extends.words.values().any(|by_language| !by_language.contains_key("en")) {
+    return Err(Refusal::bad("each sentence is stated by language, `en` among them"));
   }
 
   Ok(())
@@ -128,6 +164,8 @@ struct Offered {
   name: BTreeMap<String, String>,
   icon: String,
   links: Vec<AttachedKind>,
+  #[serde(flatten)]
+  extends: Extends,
 }
 
 async fn put_route(
@@ -141,6 +179,7 @@ async fn put_route(
     name: ask.name,
     icon: ask.icon,
     links: ask.links,
+    extends: ask.extends,
   })
   .map_err(|why| Refusal::bad(why.to_string()))?;
 
@@ -168,7 +207,7 @@ async fn withdraw_route(
   take(&service, keyed(caller)?).await
 }
 
-/// A service's removal withdraws it on the server's token alone; a call under a key withdraws its own only.
+/// A service's removal withdraws it, and its requests, on the server's token alone; a call under a key withdraws its own only.
 async fn remove_route(
   State(service): State<Service>,
   Extension(caller): Extension<Caller>,
@@ -178,6 +217,7 @@ async fn remove_route(
     return Err(Refusal::forbidden("a key withdraws its own service's attachment alone"));
   }
 
+  crate::designed::withdraw_requests(&service, &namespace).await?;
   take(&service, namespace).await
 }
 
@@ -192,7 +232,12 @@ async fn list_route(State(service): State<Service>) -> Answer<AttachmentList> {
     .iter()
     .map(|row| {
       let offer: String = row.try_get("", "offer")?;
-      let Offered { name, icon, links } = serde_json::from_str(&offer)
+      let Offered {
+        name,
+        icon,
+        links,
+        extends,
+      } = serde_json::from_str(&offer)
         .map_err(|why| Refusal::new(StatusCode::INTERNAL_SERVER_ERROR, why.to_string()))?;
 
       Ok(Attachment {
@@ -201,6 +246,7 @@ async fn list_route(State(service): State<Service>) -> Answer<AttachmentList> {
         name,
         icon,
         links,
+        extends,
       })
     })
     .collect::<Result<_, Refusal>>()?;

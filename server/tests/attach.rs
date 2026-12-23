@@ -8,7 +8,7 @@ use axum::http::{Method, StatusCode};
 use bmo_web_server::routes::in_force;
 use serde_json::{Value, json};
 
-use crate::callers::{KEY_A, KEY_B, TOKEN, call, kept, standing};
+use crate::callers::{KEY_A, KEY_B, TOKEN, call, declared, holds, kept, line, standing};
 use crate::support::Scratch;
 
 fn attachment(address: &str) -> Value {
@@ -72,6 +72,47 @@ async fn a_service_states_and_withdraws_its_own_attachment_alone() {
   let (status, _) = call(&app, Method::DELETE, "/attachments/svc-b", None, Value::Null).await;
   assert_eq!(status, StatusCode::NO_CONTENT);
   assert!(listed(&app).await.is_empty());
+}
+
+#[tokio::test]
+async fn an_attachment_keeps_what_it_extends_and_its_removal_takes_its_requests() {
+  let scratch = Scratch::new().await;
+  let folder = tempfile::tempdir().unwrap();
+  kept(folder.path(), "svc-a", KEY_A);
+  kept(folder.path(), "svc-b", KEY_B);
+  let app = standing(&scratch, folder.path()).await;
+  let extends = json!({
+    "fills": [{ "slot": "receiver/road", "settings": { "key": "a" } }],
+    "section": { "id": "a", "default": "read", "writes": true, "open": ["/open"] },
+    "removal": "/accounts",
+    "words": { "a.refused": { "en": "No" } },
+  });
+  let mut stated = attachment("http://127.0.0.1:1");
+  stated.as_object_mut().unwrap().extend(extends.as_object().unwrap().clone());
+
+  let (status, said) = call(&app, Method::PUT, "/attachments", Some(KEY_A), stated.clone()).await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  let shown = listed(&app).await;
+  for part in ["fills", "section", "removal", "words"] {
+    assert_eq!(shown[0][part], extends[part], "{part}");
+  }
+  stated["fills"] = json!([{ "slot": "no slot" }]);
+  let (status, _) = call(&app, Method::PUT, "/attachments", Some(KEY_A), stated).await;
+  assert_eq!(status, StatusCode::BAD_REQUEST);
+
+  let (status, _) =
+    call(&app, Method::PUT, "/attachments", Some(KEY_B), attachment("http://127.0.0.1:2")).await;
+  assert_eq!(status, StatusCode::NO_CONTENT);
+  assert!(listed(&app).await[1].get("fills").is_none(), "nothing stated, nothing listed");
+
+  declared(&app, KEY_B, vec![line("service:?", "viewer", "svc-b/doc:*")]).await;
+  declared(&app, KEY_A, vec![line("service:svc-a", "viewer", "svc-b/doc:*")]).await;
+  let (status, _) = call(&app, Method::DELETE, "/attachments", Some(KEY_A), Value::Null).await;
+  assert_eq!(status, StatusCode::NO_CONTENT);
+  assert!(holds(&app, "service:svc-a", "viewer", "svc-b/doc:*").await, "a withdrawal keeps it");
+  let (status, _) = call(&app, Method::DELETE, "/attachments/svc-a", None, Value::Null).await;
+  assert_eq!(status, StatusCode::NO_CONTENT);
+  assert!(!holds(&app, "service:svc-a", "viewer", "svc-b/doc:*").await);
 }
 
 fn record(name: &str, people: Value) -> Value {

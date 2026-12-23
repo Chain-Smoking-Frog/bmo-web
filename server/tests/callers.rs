@@ -352,7 +352,10 @@ async fn a_declaration_is_written_replaced_and_listed_under_the_key_of_its_servi
     said,
     json!({ "services": [{
       "service": "svc-a",
-      "relations": [line("public:anyone", "viewer", "svc-a/page:home")],
+      "relations": [{
+        "subject": "public:anyone", "relation": "viewer", "object": "svc-a/page:home",
+        "why": "the design needs it", "actsForPeople": false,
+      }],
     }] })
   );
 }
@@ -385,6 +388,8 @@ async fn a_declaration_outside_its_namespace_or_its_shape_or_with_no_key_is_refu
 
   for (subject, relation, object) in [
     ("public:anyone", "viewer", "svc-b/page:home"),
+    ("service:svc-b", "viewer", "svc-b/page:home"),
+    ("service:svc-a", "owner", "svc-b/page:home"),
     ("public:anyone", "viewer", "platform:root"),
     ("public:anyone", "owner", "svc-a/page:home"),
     ("public:anyone", "editor", "svc-a/room:*"),
@@ -419,25 +424,12 @@ async fn a_declaration_outside_its_namespace_or_its_shape_or_with_no_key_is_refu
 }
 
 #[tokio::test]
-async fn a_tuple_two_declarations_hold_stays_and_one_given_at_run_time_is_never_taken_by_a_declaration() {
+async fn a_tuple_given_at_run_time_is_never_taken_by_a_declaration() {
   let scratch = Scratch::new().await;
   let folder = tempfile::tempdir().unwrap();
   kept(folder.path(), "svc-a", KEY_A);
   let app = standing(&scratch, folder.path()).await;
-  let page = "svc-a/page:home";
   let kind = "svc-a/doc:*";
-
-  // Another declaration holds the same line, as its row, so the tuple stays when svc-a drops it.
-  declared(&app, KEY_A, vec![line("public:anyone", "viewer", page)]).await;
-  scratch
-    .run(
-      r#"INSERT INTO "designed_relations" ("service", "subject", "relation", "object", "why")
-         VALUES ('svc-b', 'public:anyone', 'viewer', $1, 'the other design needs it')"#,
-      vec![page.into()],
-    )
-    .await;
-  declared(&app, KEY_A, vec![]).await;
-  assert!(holds(&app, "service:svc-c", "viewer", page).await);
 
   // The tuple a call wrote at run time keeps its giver when a declaration names it, and a later list without the
   // line leaves it.
@@ -505,4 +497,228 @@ async fn service_star_opens_to_every_registered_service_and_to_no_one_else() {
   )
   .await;
   assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+const KEY_WEB: &str = "key of web";
+const DOOR: &str = "web/account-service:root";
+
+async fn listed(app: &Router, service: &str, object: &str) -> Value {
+  let (status, said) = call(app, Method::GET, "/relations/designed", None, Value::Null).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  said["services"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .filter(|one| one["service"] == service)
+    .flat_map(|one| one["relations"].as_array().unwrap().clone())
+    .find(|line| line["object"] == object)
+    .unwrap_or_else(|| panic!("{service} lists no line on {object}: {said}"))
+}
+
+/// A call under a key alone, as the bearer, for the person `acting_for` where one is named.
+async fn keyed_call(
+  app: &Router,
+  method: Method,
+  path: &str,
+  key: &str,
+  acting_for: Option<i32>,
+  body: Value,
+) -> (StatusCode, Value) {
+  let mut request = Request::builder()
+    .method(method)
+    .uri(path)
+    .header("x-real-ip", "127.0.0.1")
+    .header(header::AUTHORIZATION, format!("Bearer {key}"))
+    .header(header::CONTENT_TYPE, "application/json");
+
+  if let Some(person) = acting_for {
+    request = request.header("owner-key", person.to_string());
+  }
+
+  let answer = app.clone().oneshot(request.body(Body::from(body.to_string())).unwrap()).await.unwrap();
+  let status = answer.status();
+  let bytes = answer.into_body().collect().await.unwrap().to_bytes();
+
+  (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+}
+
+#[tokio::test]
+async fn a_right_stands_on_a_named_line_or_an_open_request_and_an_unopened_one_gives_nothing() {
+  let scratch = Scratch::new().await;
+  let folder = tempfile::tempdir().unwrap();
+  kept(folder.path(), "svc-a", KEY_A);
+  kept(folder.path(), "svc-b", KEY_B);
+  let app = standing(&scratch, folder.path()).await;
+  let doc = "svc-a/doc:*";
+  let named = line("service:svc-b", "viewer", doc);
+  let open = line("service:?", "viewer", doc);
+  let asked = line("service:svc-b", "viewer", doc);
+  let held = || holds(&app, "service:svc-b", "viewer", doc);
+
+  declared(&app, KEY_A, vec![named.clone()]).await;
+  assert!(held().await);
+
+  declared(&app, KEY_A, vec![open.clone()]).await;
+  assert!(!held().await);
+  let own = line("public:anyone", "viewer", "svc-b/page:home");
+  let (status, said) =
+    declared(&app, KEY_B, vec![asked.clone(), line("service:svc-b", "editor", doc), own]).await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  assert!(held().await);
+  assert!(!holds(&app, "service:svc-b", "editor", doc).await, "not opened");
+  assert!(holds(&app, "service:svc-c", "viewer", "svc-b/page:home").await);
+  assert!(!holds(&app, "service:svc-c", "viewer", doc).await, "asked by nobody else");
+
+  declared(&app, KEY_A, vec![open.clone(), named.clone()]).await;
+  declared(&app, KEY_B, vec![]).await;
+  assert!(held().await, "the named line alone");
+  declared(&app, KEY_B, vec![asked.clone()]).await;
+  declared(&app, KEY_A, vec![open.clone()]).await;
+  assert!(held().await, "the request alone");
+  declared(&app, KEY_A, vec![]).await;
+  assert!(!held().await);
+  let shown = listed(&app, "svc-b", doc).await;
+  assert_eq!(shown["request"]["open"], false, "{shown}");
+  assert_eq!(shown["request"]["state"], "closed", "{shown}");
+
+  // Another's name, a relation no request takes and a right never opened are refused.
+  for (subject, relation, object) in [("service:svc-a", "viewer", doc), ("service:svc-b", "owner", doc)] {
+    let (status, said) = declared(&app, KEY_B, vec![line(subject, relation, object)]).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{said}");
+  }
+  let (status, said) = declared(&app, KEY_A, vec![line("service:?", "owner", "svc-a/doc:1")]).await;
+  assert_eq!(status, StatusCode::BAD_REQUEST, "{said}");
+  kept(folder.path(), "web", KEY_WEB);
+  let (status, said) =
+    declared(&app, KEY_WEB, vec![line("service:?", "editor", "web/right-decisions:root")]).await;
+  assert_eq!(status, StatusCode::BAD_REQUEST, "{said}");
+}
+
+#[tokio::test]
+async fn a_slot_s_right_takes_both_sides_and_a_name_s_own_object_is_all_it_reaches() {
+  let scratch = Scratch::new().await;
+  let folder = tempfile::tempdir().unwrap();
+  kept(folder.path(), "svc-a", KEY_A);
+  kept(folder.path(), "svc-b", KEY_B);
+  kept(folder.path(), "common", "key of common");
+  let app = standing(&scratch, folder.path()).await;
+  let slot = "common/agenda:source";
+
+  declared(&app, KEY_B, vec![line("service:svc-b", "editor", slot)]).await;
+  assert!(!holds(&app, "service:svc-b", "editor", "svc-a/source:svc-b").await);
+
+  declared(&app, KEY_A, vec![line(slot, "editor", "svc-a/source:?")]).await;
+  assert!(holds(&app, "service:svc-b", "editor", "svc-a/source:svc-b").await);
+  assert!(!holds(&app, "service:svc-b", "editor", "svc-a/source:svc-a").await);
+  assert!(!holds(&app, "service:svc-b", "viewer", "svc-a/source:svc-a").await);
+
+  declared(&app, KEY_A, vec![line(slot, "viewer", "svc-a/source:?")]).await;
+  assert!(!holds(&app, "service:svc-b", "editor", "svc-a/source:svc-b").await, "another relation");
+
+  let (status, _) = keyed_call(
+    &app,
+    Method::PUT,
+    "/relations/designed",
+    "key of common",
+    None,
+    json!({ "relations": [] }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn an_administrator_allows_a_strong_right_and_one_taken_back_stays_off() {
+  let scratch = Scratch::new().await;
+  let folder = tempfile::tempdir().unwrap();
+  kept(folder.path(), "svc-a", KEY_A);
+  kept(folder.path(), "svc-b", KEY_B);
+  kept(folder.path(), "svc-c", "key of svc-c");
+  let app = standing(&scratch, folder.path()).await;
+  let boss = set_sign_in(scratch.db(), "chief", "the password", true).await.unwrap().user;
+  let member = person(&scratch, "member-b").await;
+  let node = "svc-a/node:*";
+  let slot = "agency/machines:run";
+  let opening = line(&format!("approved:{slot}"), "editor", node);
+
+  // svc-c holds the right by a named line, and keeps it as that line gives way to an opening it asks.
+  declared(&app, KEY_A, vec![line("service:svc-c", "editor", node)]).await;
+  declared(&app, "key of svc-c", vec![line("service:svc-c", "editor", slot)]).await;
+  declared(&app, KEY_A, vec![opening.clone()]).await;
+  assert!(holds(&app, "service:svc-c", "editor", node).await);
+
+  declared(&app, KEY_B, vec![line("service:svc-b", "editor", slot)]).await;
+  assert!(!holds(&app, "service:svc-b", "editor", node).await);
+  assert_eq!(listed(&app, "svc-b", slot).await["request"]["state"], "waiting");
+
+  let decision =
+    |allowed| json!({ "service": "svc-b", "relation": "editor", "object": slot, "allowed": allowed });
+  let path = "/relations/designed/decisions";
+  let put = |key, person, body| keyed_call(&app, Method::PUT, path, key, person, body);
+
+  assert_eq!(put(TOKEN, Some(member), decision(true)).await.0, StatusCode::FORBIDDEN);
+  assert_eq!(put(TOKEN, None, decision(true)).await.0, StatusCode::FORBIDDEN);
+  assert_eq!(put(KEY_B, Some(boss), decision(true)).await.0, StatusCode::FORBIDDEN);
+  assert!(!holds(&app, "service:svc-b", "editor", node).await);
+  assert_eq!(put(TOKEN, Some(boss), decision(true)).await.0, StatusCode::NO_CONTENT);
+  assert!(holds(&app, "service:svc-b", "editor", node).await);
+
+  assert_eq!(put(TOKEN, Some(boss), decision(false)).await.0, StatusCode::NO_CONTENT);
+  assert!(!holds(&app, "service:svc-b", "editor", node).await);
+  declared(&app, KEY_B, vec![]).await;
+  declared(&app, KEY_B, vec![line("service:svc-b", "editor", slot)]).await;
+  assert!(!holds(&app, "service:svc-b", "editor", node).await);
+  assert_eq!(listed(&app, "svc-b", slot).await["request"]["state"], "refused");
+}
+
+#[tokio::test]
+async fn a_request_a_later_release_adds_is_listed_as_new() {
+  let scratch = Scratch::new().await;
+  let folder = tempfile::tempdir().unwrap();
+  kept(folder.path(), "svc-b", KEY_B);
+  let app = standing(&scratch, folder.path()).await;
+  let first = line("service:svc-b", "viewer", "svc-a/doc:*");
+  let later = line("service:svc-b", "act_for", "svc-a/user:*");
+
+  declared(&app, KEY_B, vec![first.clone()]).await;
+  scratch.run(r#"UPDATE "designed_requests" SET "first_at" = 1000"#, vec![]).await;
+  declared(&app, KEY_B, vec![first, later]).await;
+
+  let (old, new) =
+    (listed(&app, "svc-b", "svc-a/doc:*").await, listed(&app, "svc-b", "svc-a/user:*").await);
+  assert_eq!((&old["request"]["added"], &old["request"]["firstAt"]), (&json!(false), &json!(1000)));
+  assert_eq!(new["request"]["added"], true, "{new}");
+  assert_eq!(new["actsForPeople"], true);
+}
+
+#[tokio::test]
+async fn a_door_held_by_request_alone_opens_no_road_that_changes_accounts() {
+  let scratch = Scratch::new().await;
+  let folder = tempfile::tempdir().unwrap();
+  kept(folder.path(), "web", KEY_WEB);
+  kept(folder.path(), "svc-a", KEY_A);
+  let app = standing(&scratch, folder.path()).await;
+  let user = person(&scratch, "member-c").await;
+  let rename = format!("/users/{user}/name");
+  let open = line("service:?", "member", DOOR);
+  let ask = || {
+    keyed_call(
+      &app,
+      Method::POST,
+      "/relations/check",
+      KEY_A,
+      None,
+      json!({ "subject": "service:svc-a", "relation": "member", "object": DOOR }),
+    )
+  };
+  let renamed = || keyed_call(&app, Method::POST, &rename, KEY_A, None, json!({ "name": "other" }));
+
+  declared(&app, KEY_WEB, vec![open.clone()]).await;
+  declared(&app, KEY_A, vec![line("service:svc-a", "member", DOOR)]).await;
+  assert_eq!(ask().await.0, StatusCode::OK);
+  assert_eq!(renamed().await.0, StatusCode::FORBIDDEN);
+
+  declared(&app, KEY_WEB, vec![open, line("service:svc-a", "member", DOOR)]).await;
+  assert_eq!(renamed().await.0, StatusCode::NO_CONTENT);
 }

@@ -355,6 +355,12 @@ why = "the console serves the install, desktop pairing and machine routes"
 [[relation]]
 subject = "service:web"
 relation = "editor"
+object = "web/right-decisions:root"
+why = "the console puts an administrator's decision on a service's request"
+
+[[relation]]
+subject = "service:web"
+relation = "editor"
 object = "web/room-reads:root"
 why = "the console moves a room's read marks to its new number"
 

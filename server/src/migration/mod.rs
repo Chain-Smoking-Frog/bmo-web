@@ -29,6 +29,7 @@ pub mod m20261218_000020_own_photo_shown;
 pub mod m20261222_000021_profile_message;
 pub mod m20261223_000022_attach;
 pub mod m20261223_000023_room_thinking_hidden;
+pub mod m20261224_000024_designed_requests;
 mod secret_kind_seeds;
 
 /// The table the migrator keeps its record in, which is no part of the service's shape.
@@ -41,7 +42,7 @@ pub const BASELINE: &str = m20261201_000001_baseline::NAME;
 pub const FOLDED: [&str; 2] = ["m20261201_000002_no_room_grants", "m20261201_000003_no_object_kinds"];
 
 /// The migrations after the baseline, in the order they run, each with its way up as SQL.
-pub const LATER: [(&str, &str); 20] = [
+pub const LATER: [(&str, &str); 21] = [
   (m20261201_000004_user_nodes_many::NAME, m20261201_000004_user_nodes_many::UP),
   (m20261201_000005_user_nodes_co_owned::NAME, m20261201_000005_user_nodes_co_owned::UP),
   (m20261201_000006_item_talk::NAME, m20261201_000006_item_talk::UP),
@@ -62,6 +63,7 @@ pub const LATER: [(&str, &str); 20] = [
   (m20261222_000021_profile_message::NAME, m20261222_000021_profile_message::UP),
   (m20261223_000022_attach::NAME, m20261223_000022_attach::UP),
   (m20261223_000023_room_thinking_hidden::NAME, m20261223_000023_room_thinking_hidden::UP),
+  (m20261224_000024_designed_requests::NAME, m20261224_000024_designed_requests::UP),
 ];
 
 /// What the baseline no longer makes, taken from an install that still holds it.
@@ -131,6 +133,7 @@ impl MigratorTrait for Migrator {
       Box::new(m20261222_000021_profile_message::Migration),
       Box::new(m20261223_000022_attach::Migration),
       Box::new(m20261223_000023_room_thinking_hidden::Migration),
+      Box::new(m20261224_000024_designed_requests::Migration),
     ]
   }
 }

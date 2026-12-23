@@ -26,6 +26,8 @@ const SUPPLY_HOOK: &str = "web/supply-hook:root";
 const WATCHING: &str = "web/watching:root";
 const NODE_INSTALLS: &str = "web/node-installs:root";
 const ROOM_READS: &str = "web/room-reads:root";
+/// Where an administrator's decisions on services' requests are put.
+const DECISIONS: &str = "web/right-decisions:root";
 
 /// What admits a call: the service, and the server's bearer token, the old road, which an empty token never matches.
 #[derive(Clone)]
@@ -62,6 +64,11 @@ pub fn class_of(method: &Method, path: &str) -> Class {
       object: SUPPLY_HOOK,
       relation: "editor",
     }
+  } else if under("/relations/designed/decisions") {
+    Class {
+      object: DECISIONS,
+      relation: "editor",
+    }
   } else if under("/watching") {
     Class {
       object: WATCHING,
@@ -85,6 +92,23 @@ pub fn class_of(method: &Method, path: &str) -> Class {
       object: DOOR,
       relation: "member",
     }
+  }
+}
+
+/// Whether the door admits the call to a service that holds it by request alone: the roads about the service's own
+/// objects and records, and reads of the account model. Any other road of the door changes accounts, gives rights
+/// or reaches what is another's, and takes a line naming the service.
+pub fn open_to_request(method: &Method, path: &str) -> bool {
+  let parts: Vec<&str> = path.split('/').skip(1).collect();
+
+  match parts.as_slice() {
+    ["relations", ..] | ["callers", "check"] | ["attachments", ..] | ["owners", ..] => true,
+    ["words", "render"] | ["senders", "users"] | ["users", "senders"] | ["checks", _] => true,
+    ["accounts", "model"] | ["senders", _, "user"] | ["users", _] | ["users", _, "senders" | "unit"] => {
+      method == Method::GET
+    }
+    ["units"] | ["units", _] | ["units", _, "subtree"] => method == Method::GET,
+    _ => false,
   }
 }
 
@@ -136,8 +160,9 @@ fn service_holds(namespace: &str, relation: &'static str, object: &str) -> Asked
 pub async fn admit(State(gate): State<Gate>, mut request: Request, next: Next) -> Response {
   let caller = request.extensions().get::<Caller>().and_then(|caller| caller.0.clone());
   let class = class_of(request.method(), request.uri().path());
+  let requestable = open_to_request(request.method(), request.uri().path());
 
-  match judged(&gate, request.headers().clone(), caller, class).await {
+  match judged(&gate, request.headers().clone(), caller, class, requestable).await {
     Ok(own) => {
       request.extensions_mut().insert(OwnCall(own));
 
@@ -152,6 +177,7 @@ async fn judged(
   headers: HeaderMap,
   caller: Option<String>,
   class: Class,
+  requestable: bool,
 ) -> Result<bool, Refusal> {
   let db = &gate.service.db;
   let headers = &headers;
@@ -170,6 +196,17 @@ async fn judged(
     return Err(Refusal::forbidden(format!(
       "`{namespace}` holds no `{}` on `{}`",
       class.relation, class.object
+    )));
+  }
+
+  if !by_token
+    && class.object == DOOR
+    && !requestable
+    && crate::designed::only_requested(db, namespace, DOOR).await?
+  {
+    return Err(Refusal::forbidden(format!(
+      "`{namespace}` holds `{DOOR}` by its request, which opens no road that changes accounts, gives rights or \
+       reaches what is another's"
     )));
   }
 

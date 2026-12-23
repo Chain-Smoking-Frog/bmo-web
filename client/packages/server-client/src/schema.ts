@@ -1171,10 +1171,27 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every relation each service declares, services in name order, each with the why it gave. */
+        /** Every relation each service declares, services in name order, each with the why it gave, whether it acts in a person's name, and for a request whether it is open and where it stands. */
         get: operations["designedRelations"];
-        /** Replaces the whole list of relations the service a Caller-Key names declares on its own objects: each new line is written as a tuple given by `designed` where none stands, and each line left out is taken away unless the tuple was given another way or another service declares it. The call must carry the key. */
+        /** Replaces the whole list of relations the service a Caller-Key names declares: its lines on its own objects, among them openings to request, and its requests on others'. A tuple given by `designed` stands while a naming line or an open, allowed request grounds it. The call must carry the key. */
         put: operations["putDesignedRelations"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relations/designed/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** A platform administrator, named in Owner-Key by the console, allows a service's request or takes it back. */
+        put: operations["decideRequest"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2808,12 +2825,23 @@ export interface components {
         /** @description One attached service, under the namespace of its key. */
         Attachment: {
             address: string;
+            /** @description The slots the service fills. */
+            fills?: components["schemas"]["Fill"][];
             icon: string;
             links: components["schemas"]["AttachedKind"][];
             name: {
                 [key: string]: string;
             };
+            /** @description The path called as an account or a unit is deleted for good. */
+            removal?: string | null;
+            section?: components["schemas"]["Section"] | null;
             service: string;
+            /** @description The fixed sentences the service shows people, by key and then language. */
+            words?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
         };
         /** @description Every attached service, in name order. */
         AttachmentList: {
@@ -2823,12 +2851,23 @@ export interface components {
         AttachmentWrite: {
             /** @description Where the service answers. */
             address: string;
+            /** @description The slots the service fills. */
+            fills?: components["schemas"]["Fill"][];
             icon: string;
             /** @default [] */
             links: components["schemas"]["AttachedKind"][];
             /** @description The service's name by language. */
             name: {
                 [key: string]: string;
+            };
+            /** @description The path called as an account or a unit is deleted for good. */
+            removal?: string | null;
+            section?: components["schemas"]["Section"] | null;
+            /** @description The fixed sentences the service shows people, by key and then language. */
+            words?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
             };
         };
         /**
@@ -3070,7 +3109,7 @@ export interface components {
         };
         /** @description What one service declared. */
         DesignedService: {
-            relations: components["schemas"]["DesignedRelation"][];
+            relations: components["schemas"]["ListedRelation"][];
             service: string;
         };
         /**
@@ -3207,6 +3246,15 @@ export interface components {
             room: number;
             /** @description The user let in or taken out. */
             user: string;
+        };
+        /** @description A slot a service fills. */
+        Fill: {
+            /** @description What the slot's user is told besides, read by the slot's own contract. */
+            settings?: {
+                [key: string]: unknown;
+            };
+            /** @description The slot's name, `<owner>/<name>`. */
+            slot: string;
         };
         /** @description A fixed line asked for, with the fields its code carries. */
         FixedLineAsk: {
@@ -3420,6 +3468,17 @@ export interface components {
         /** @description A link to be made, opening under the console's public address. */
         LinkAsk: {
             linkBase: string;
+        };
+        /** @description One declared line as it is listed. */
+        ListedRelation: {
+            /** @description Whether it is the right to act in a person's name. */
+            actsForPeople: boolean;
+            object: string;
+            relation: string;
+            /** @description Where the line is a request. */
+            request?: components["schemas"]["RequestStatus"] | null;
+            subject: string;
+            why: string;
         };
         /**
          * @description How the agent the hub holds for a machine is connected: the desktop app's built-in agent, or one installed apart.
@@ -4093,6 +4152,32 @@ export interface components {
         Rendered: {
             text: string;
         };
+        /** @description An administrator's decision on a request. */
+        RequestDecision: {
+            allowed: boolean;
+            object: string;
+            relation: string;
+            service: string;
+        };
+        /** @description Where a request on another's object stands. */
+        RequestState: "closed" | "waiting" | "given" | "refused";
+        /** @description What became of a line asked on another service's object. */
+        RequestStatus: {
+            /** @description Whether it came after the service's first requests. */
+            added: boolean;
+            /** @description Whether it takes an administrator's leave. */
+            approval: boolean;
+            /**
+             * Format: int64
+             * @description When the service first asked it, in epoch milliseconds.
+             */
+            firstAt: number;
+            /** @description Whether a line of the object's owner gives it anyway. */
+            named: boolean;
+            /** @description Whether some service opens what is asked. */
+            open: boolean;
+            state: components["schemas"]["RequestState"];
+        };
         /** @description A reset link asked from the login screen. */
         ResetAsk: {
             /** @description The console's public address the link opens under. */
@@ -4374,6 +4459,23 @@ export interface components {
         Secrets: {
             secrets: components["schemas"]["Secret"][];
         };
+        /** @description The console section that opens a service's screen. */
+        Section: {
+            default: components["schemas"]["SectionDefault"];
+            id: string;
+            /** @description The paths that do not ask the section. */
+            open?: string[];
+            /**
+             * @description Whether a call that changes something asks to write the section.
+             * @default false
+             */
+            writes: boolean;
+        };
+        /**
+         * @description What a person holds on a section until an administrator says otherwise.
+         * @enum {string}
+         */
+        SectionDefault: "read" | "none";
         /** @description One console section's permission for a user: whether they may read it and whether they may write it. */
         SectionRow: {
             read: boolean;
@@ -8068,6 +8170,37 @@ export interface operations {
                 content?: never;
             };
             /** @description A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    decideRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestDecision"];
+            };
+        };
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

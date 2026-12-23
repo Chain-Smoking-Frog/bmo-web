@@ -53,8 +53,13 @@ flowchart TD
   where `service:<caller>` holds `member` on `web/account-service:root`, or the relation the route's class asks: the
   move `member` on `web/account-move:root`, the supply hook `editor` on `web/supply-hook:root`, the
   watching `viewer` or `editor` on `web/watching:root`, a room's moved marks `editor` on `web/room-reads:root`, and the
-  machine, install and pairing routes `viewer` or `editor` on `web/node-installs:root`. A key the service does not know
+  machine, install and pairing routes `viewer` or `editor` on `web/node-installs:root`, and an administrator's decision
+  on a service's request `editor` on `web/right-decisions:root`. A key the service does not know
   is refused 401, one it knows that holds no such relation 403, and a call carrying neither token nor key 401.
+- **A door held by request alone is narrow.** A service that holds `member` on `web/account-service:root` by its own
+  request, no line of this service naming it, reaches the relation and caller checks, its own declaration, attachment
+  and owner records, the fixed lines, and the reads of users, senders and units. Every other road of the door, which
+  changes accounts, gives rights or reaches what is another's, is refused 403.
 - **A key acts for a person only where it was given the right.** A call by a key that names a person in `Owner-Key`
   is refused 403 unless `service:<caller>` holds `act_for` on `web/user:*` or on that person.
 - **A call naming no person is a unit's own, and reads the account model,** the users, the units and the profiles to
@@ -214,12 +219,32 @@ route's request and answer; this section states what each does.
   for a person is no more than that person.
 - **`PUT /relations/designed` is a service's declaration** of the relations its own design needs and why, as
   `{relations: [{subject, relation, object, why}]}`; the whole list replaces what the service declared before.
-  It is made under the service's key and refused 401 without one. Each line's object is its own service's, in
-  `<namespace>/`, and its subject is `service:<namespace>`, `service:*`, `public:anyone`, `user:*`, `system:root` or an object,
-  never a person or a unit by number or a link; any other is 400, and so is a line with no why or one the rules
-  do not take. A new line is written as a tuple given by `designed` where none stands; a line the list leaves out is
-  taken away where its tuple was given by `designed` and no other service declares it, so a tuple a call wrote at
-  run time is never taken. **`GET /relations/designed`** lists every service's declaration, services in name order.
+  It is made under the service's key and refused 401 without one. A line with no why or one the rules do not take
+  is 400. No key is made under the name `common`.
+- **A line on the service's own objects**, in `<namespace>/`, names its holder, `service:<namespace>`, `service:*`,
+  `public:anyone`, `user:*`, `system:root` or an object, never a person or a unit by number or a link, or it opens
+  the line to request. An opening's relation is `viewer`, `editor`, `member` or `act_for`, and its subject is
+  `service:?`, any service that asks for the same object; a slot's facet `<slot>:<facet>`, any service that asks
+  for that facet; or `approved:<slot>:<facet>`, the same once an administrator allows it. A slot is
+  `common/<name>`, which services share, or one the platform names: `agency/machines`, `agency/cards`,
+  `receiver/speech`, `web/raster` and `web/link-preview`. An opening's object may end `:?`, where the asking
+  service's name stands. Nothing over `web/account-move`, `web/supply-hook`, `web/node-installs`, `web/room-reads`,
+  `web/watching`, `web/right-decisions` or `secret/space` opens to request.
+- **A line on another service's object is a request,** its subject `service:<namespace>` of the caller and its
+  relation one an opening gives; any other is 400. A request is kept whether or not anything opens it, and gives its
+  right only while an opening with the same relation answers it.
+- **What stands is read off every declaration at once.** A right holds on a line naming the holder or on an open
+  request, either alone, and its tuple, given by `designed`, is taken away when the last ground goes, never one a
+  call wrote at run time.
+- **An administrator decides on a request** (`PUT /relations/designed/decisions`
+  `{service, relation, object, allowed}`), put by the console for the person it names. A right taken back stays off
+  however often the service states it, and one under `approved:` waits for the allowing. A right already held when
+  its request first meets an `approved:` opening is recorded as allowed. A line naming the holder gives its right
+  whatever was decided.
+- **`GET /relations/designed`** lists every service's declaration, services in name order. Each line says whether it
+  is the right to act in a person's name; a request also says whether it is open, where it stands (`closed`,
+  `waiting`, `given`, `refused`), whether it takes leave, when it first came, whether that was after the service's
+  first requests, and whether a naming line gives it anyway.
 - **This service declares its own relations as it starts,** from `relations.toml` at the repository's root, compiled
   in: each `[[relation]]` has a `subject`, `relation`, `object` and `why`, every object in `web/`. It writes them into
   its own store by the code `PUT /relations/designed` runs, with no call, and the whole list replaces what it declared
@@ -238,7 +263,9 @@ route's request and answer; this section states what each does.
 The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what it states and judges who states it.
 
 - **An attachment is filed under the namespace of the key** that states it (`PUT /attachments`), and a key changes
-  no other's. `DELETE /attachments/{namespace}` on the server's token is a removal's.
+  no other's. It may also say the slots it fills, the console section that opens its screen, the path a deletion
+  calls and the sentences it shows; this service checks their shape alone. `DELETE /attachments/{namespace}` on the
+  server's token is a removal's and takes that service's requests with it.
 - **An owner record is stated under its label's namespace** (`PUT` and `DELETE /owners/{owner}`). Its revision is
   taken under a lock held to the commit, so a follower of `GET /owners?after=` passes no revision still to appear;
   an ask with nothing new is held a minute, and a stop of the service answers every one held.
@@ -2181,7 +2208,9 @@ Beside sumida's own, the schema holds:
 | `recovery_codes` | each account's recovery codes, hashed, and when each was used |
 | `remembered_devices` | each browser remembered for the second factor: the token hashed, the user and when it stands until |
 | `account_devices` | each session the sign-in made: its id hashed, the user, the address, the user agent, when it was made, last seen and ended |
-| `designed_relations` | each relation a service declared and why, kept so a later declaration takes away what it no longer holds and no more (「Relations」) |
+| `designed_relations` | each relation a service declared and why, the ground of the tuples a declaration gives (「Relations」) |
+| `designed_requests` | when each request first came |
+| `designed_decisions` | what an administrator decided on a request |
 | `attachments` | each attached service's address and what it offers, under its namespace (「What attaches」) |
 | `owner_records` | each owner record as it stands, its people among it, and the revision of its last change; a deleted one stays, marked (「What attaches」) |
 | `lent_pictures` | each company's picture once lent its people's BMOs, the bytes with their type, kept until the console has told them from the pictures set on BMOs and gone with the company (「A person's BMO profile」) |

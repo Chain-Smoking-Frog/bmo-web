@@ -78,7 +78,10 @@ fn read(folder: &std::path::Path) -> HashMap<[u8; 32], String> {
     .filter_map(Result::ok)
     .filter_map(|entry| {
       let name = entry.file_name().into_string().ok()?;
-      let namespace = name.strip_suffix(SUFFIX).filter(|namespace| named(namespace))?;
+      // `common` names the slots services share, so no key is one service's under it.
+      let namespace = name
+        .strip_suffix(SUFFIX)
+        .filter(|namespace| named(namespace) && *namespace != "common")?;
       let key = std::fs::read_to_string(entry.path()).ok()?;
       let key = key.trim();
 

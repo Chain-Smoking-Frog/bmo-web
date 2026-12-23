@@ -76,17 +76,119 @@ pub struct DesignedRelations {
   pub relations: Vec<DesignedRelation>,
 }
 
+/// Where a request on another's object stands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum RequestState {
+  /// Nothing opens what is asked, so it gives nothing.
+  Closed,
+  /// An administrator has yet to allow it.
+  Waiting,
+  /// The right is given.
+  Given,
+  /// An administrator took it back.
+  Refused,
+}
+
+/// What became of a line asked on another service's object.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RequestStatus {
+  /// Whether some service opens what is asked.
+  pub open: bool,
+  pub state: RequestState,
+  /// Whether it takes an administrator's leave.
+  pub approval: bool,
+  /// When the service first asked it, in epoch milliseconds.
+  pub first_at: i64,
+  /// Whether it came after the service's first requests.
+  pub added: bool,
+  /// Whether a line of the object's owner gives it anyway.
+  pub named: bool,
+}
+
+/// One declared line as it is listed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ListedRelation {
+  pub subject: String,
+  pub relation: String,
+  pub object: String,
+  pub why: String,
+  /// Whether it is the right to act in a person's name.
+  pub acts_for_people: bool,
+  /// Where the line is a request.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub request: Option<RequestStatus>,
+}
+
+/// An administrator's decision on a request.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RequestDecision {
+  pub service: String,
+  pub relation: String,
+  pub object: String,
+  pub allowed: bool,
+}
+
 /// What one service declared.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct DesignedService {
   pub service: String,
-  pub relations: Vec<DesignedRelation>,
+  pub relations: Vec<ListedRelation>,
 }
 
 /// What every service declared, services in name order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct DesignedList {
   pub services: Vec<DesignedService>,
+}
+
+/// A slot a service fills.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Fill {
+  /// The slot's name, `<owner>/<name>`.
+  pub slot: String,
+  /// What the slot's user is told besides, read by the slot's own contract.
+  #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]
+  pub settings: serde_json::Map<String, serde_json::Value>,
+}
+
+/// What a person holds on a section until an administrator says otherwise.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum SectionDefault {
+  Read,
+  None,
+}
+
+/// The console section that opens a service's screen.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Section {
+  pub id: String,
+  pub default: SectionDefault,
+  /// Whether a call that changes something asks to write the section.
+  #[serde(default)]
+  pub writes: bool,
+  /// The paths that do not ask the section.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub open: Vec<String>,
+}
+
+/// What an attachment says beside its address, name and links; every part may be left out.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Extends {
+  /// The slots the service fills.
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub fills: Vec<Fill>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub section: Option<Section>,
+  /// The path called as an account or a unit is deleted for good.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub removal: Option<String>,
+  /// The fixed sentences the service shows people, by key and then language.
+  #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+  pub words: BTreeMap<String, BTreeMap<String, String>>,
 }
 
 /// One kind a service lets others link to.
@@ -111,6 +213,8 @@ pub struct AttachmentWrite {
   pub icon: String,
   #[serde(default)]
   pub links: Vec<AttachedKind>,
+  #[serde(flatten)]
+  pub extends: Extends,
 }
 
 /// One attached service, under the namespace of its key.
@@ -121,6 +225,8 @@ pub struct Attachment {
   pub name: BTreeMap<String, String>,
   pub icon: String,
   pub links: Vec<AttachedKind>,
+  #[serde(flatten)]
+  pub extends: Extends,
 }
 
 /// Every attached service, in name order.

@@ -1520,7 +1520,7 @@ pub fn openapi() -> Value {
     "/relations/designed",
     "putDesignedRelations",
     "Relations",
-    "Replaces the whole list of relations the service a Caller-Key names declares on its own objects: each new line is written as a tuple given by `designed` where none stands, and each line left out is taken away unless the tuple was given another way or another service declares it. The call must carry the key.",
+    "Replaces the whole list of relations the service a Caller-Key names declares: its lines on its own objects, among them openings to request, and its requests on others'. A tuple given by `designed` stands while a naming line or an open, allowed request grounds it. The call must carry the key.",
     params: vec![],
     body: Some(json!(generator.subschema_for::<DesignedRelations>())),
     answers: vec![(204, no_answer())],
@@ -1533,11 +1533,24 @@ pub fn openapi() -> Value {
     "/relations/designed",
     "designedRelations",
     "Relations",
-    "Every relation each service declares, services in name order, each with the why it gave.",
+    "Every relation each service declares, services in name order, each with the why it gave, whether it acts in a person's name, and for a request whether it is open and where it stands.",
     params: vec![],
     body: None,
     answers: vec![(200, json_answer::<DesignedList>(&mut generator))],
     codes: vec!["unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "PUT",
+    "/relations/designed/decisions",
+    "decideRequest",
+    "Relations",
+    "A platform administrator, named in Owner-Key by the console, allows a service's request or takes it back.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<RequestDecision>())),
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-found", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );
