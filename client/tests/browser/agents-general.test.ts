@@ -845,12 +845,12 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
         // No row carries a select: the advisor and the account are changed in the edit form.
         expect(await section.locator("[data-agent-road-account]").count()).toBe(0);
         expect(await section.locator("[data-agent-road-advisor]").count()).toBe(0);
-        // The dialog's one provider field is the new road's, and the road in use is the one switch that is on.
+        // The dialog's one provider field open to use is the new road's, and the road in use is the one switch that is on.
         const provider = { name: wording("agents.label.agent_provider"), exact: true } as const;
         const useNow = (index: number) => section.locator(`[data-agent-road='${index}'] [data-agent-road-use-now][role='switch'], [data-agent-road='${index}'] [data-agent-road-use-now] [role='switch']`).first();
         const inUse = async (index: number) => ((await useNow(index).getAttribute("aria-checked")) === "true" ? 1 : 0);
 
-        expect(await page.getByRole("dialog").getByRole("button", provider).count()).toBe(1);
+        expect(await page.getByRole("dialog").getByRole("button", provider).and(page.locator(":enabled")).count()).toBe(1);
         expect(await section.locator("[data-agent-road-new]").getByRole("button", provider).count()).toBe(1);
         expect(await inUse(0)).toBe(1);
         expect(await inUse(1)).toBe(0);
