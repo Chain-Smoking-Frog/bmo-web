@@ -2993,6 +2993,7 @@ own_agents:
     add_withheld: "Your organisation does not allow adding or turning off agents."
     road_withheld: "Your organisation does not allow choosing provider · model."
     instructions_withheld: "Your organisation does not allow your own instructions."
+    prompts_withheld: "Your organisation does not allow your own prompts and bundles."
     not_supplied: "Your supply cannot run this model."
     role_off: "This role is blocked by your organisation."
     too_many: "No more agents can be added to this role."

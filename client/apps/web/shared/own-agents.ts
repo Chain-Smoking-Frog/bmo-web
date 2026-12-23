@@ -2,7 +2,7 @@
 // section; the agency's `docs/role-agents.md`, 「A person's own agents」): the set their organisation supplies, each
 // seat with where it came from, and the person's own changes over it, each allowed or decided by a unit above.
 
-import type { AgentRoadView } from "./axes";
+import type { AgentRoadView, RoleBundleView, RoleSessions } from "./axes";
 import type { DecidedBy } from "./organisation-agents";
 import type { DeclarationGroup } from "./organisation-supply";
 
@@ -17,6 +17,63 @@ export interface OwnRoad {
 export interface OwnPermission {
   allowed: boolean;
   decided: DecidedBy;
+}
+
+/** Where a setting comes from: the role it follows, the default an agent starts with, its organisation's
+ * declaration or the reader's own choice. */
+export type OwnOrigin = "role" | "default" | "supplied" | "own";
+
+/** What an agent lays over its role's preset, each null where it follows the role, and the settings it holds itself. */
+export interface OwnAgentSettings {
+  prompt: string | null;
+  // By provider, an empty text giving none; a provider it does not name follows the role.
+  providerPrompts: Record<string, string>;
+  bundles: string[] | null;
+  skills: string[] | null;
+  followsAsker: boolean | null;
+  // The built-in extensions whose MCP tools it is held off.
+  mcpOff: string[];
+  sessions: RoleSessions;
+  keepsCache: boolean;
+  // Its compaction threshold; null where the ratio its provider declares stands.
+  foldRatio: number | null;
+}
+
+/** Where each of an agent's settings comes from, the provider prompts by the providers it names. */
+export type OwnOrigins = Record<Exclude<keyof OwnAgentSettings, "providerPrompts">, OwnOrigin> & { providerPrompts: Record<string, OwnOrigin> };
+
+/** What an agent of a role follows where it lays nothing of its own, as it holds for the reader. */
+export interface OwnRolePreset {
+  prompt: string | null;
+  providerPrompts: Record<string, string>;
+  bundles: string[];
+  skills: string[];
+  followsAsker: boolean;
+}
+
+/** A change of an agent's settings as a screen sends it; a field left out stands, and one given as null follows the
+ * role again or takes its default. */
+export interface OwnSettingsChange {
+  prompt?: string | null;
+  providerPrompts?: Record<string, string | null>;
+  bundles?: string[] | null;
+  skills?: string[] | null;
+  followsAsker?: boolean | null;
+  mcpOff?: string[] | null;
+  sessions?: RoleSessions;
+  keepsCache?: boolean;
+  foldRatio?: number | null;
+}
+
+/** A change of one of the reader's agents. */
+export interface OwnAgentChange extends OwnSettingsChange {
+  // null follows the asker.
+  road?: OwnRoad | null;
+  enabled?: boolean;
+  projectUse?: boolean;
+  peakRest?: boolean;
+  // true works through the peak it rests for now.
+  peakWork?: boolean;
 }
 
 /** One agent of the reader's: a seat supplied to them or one of their own. */
@@ -43,6 +100,11 @@ export interface OwnAgentView {
   supplied: { road: OwnRoad | null; by: DecidedBy; fixed: DeclarationGroup[] } | null;
   // Whether the reader's own change stands over the seat supplied.
   changed: boolean;
+  // Its own settings; null for a seat supplied that no longer stands.
+  settings: OwnAgentSettings | null;
+  // The groups of its settings a declaration holds fixed, on a seat supplied or an agent of the reader's own.
+  fixed: DeclarationGroup[];
+  origins: OwnOrigins;
 }
 
 /** The most characters an agent's name holds, as the agency judges it. */
@@ -57,6 +119,7 @@ export interface OwnRoleView {
   // The unit that turned the role off, where one did.
   offBy: DecidedBy;
   most: number;
+  preset: OwnRolePreset;
   agents: OwnAgentView[];
 }
 
@@ -76,8 +139,15 @@ export interface OwnProvider {
 export interface OwnAgentsView {
   add: OwnPermission;
   road: OwnPermission;
+  // Whether they may write their agents' prompts, provider prompts and bundles.
+  ownRoles: OwnPermission;
+  // Whether they may change their agents' skills and MCP tools.
+  extensions: OwnPermission;
   roles: OwnRoleView[];
   providers: OwnProvider[];
+  // The bundles and the skills an agent may be given.
+  bundles: RoleBundleView[];
+  skills: string[];
 }
 
 /** A model a road may name, and whether the reader's supply carries it now. */

@@ -3011,6 +3011,7 @@ own_agents:
     add_withheld: "조직이 에이전트 추가·끄기를 막았습니다."
     road_withheld: "조직이 공급자 · 모델 선택을 막았습니다."
     instructions_withheld: "조직이 내 지침을 막았습니다."
+    prompts_withheld: "조직이 내 프롬프트와 도구 묶음을 막았습니다."
     not_supplied: "내 공급으로는 이 모델을 쓸 수 없습니다."
     role_off: "이 역할은 조직에서 막혀 있습니다."
     too_many: "이 역할의 에이전트를 더 둘 수 없습니다."

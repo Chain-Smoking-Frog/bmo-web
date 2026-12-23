@@ -4,18 +4,21 @@ import { wording } from "#shared/wording";
 
 import { setChainValue } from "./account-service";
 import { agencyRoute } from "./agency";
-import { agentRoadsOf } from "./axes";
+import { agentRoadsOf, bundleOf } from "./axes";
+import { changeIn, flagShape, namesShape, numberShape, orNullShape, textShape } from "./change-shapes";
 import { fail } from "./fail";
 import { unitNamed } from "./chain-names";
 
 import type { SignedIn } from "./accounts";
 import type { AgencyCall } from "./agency";
+import type { Shape } from "./change-shapes";
 
 // The kind a person's own instructions stand on, as the agency lists it (its `GET /setting-kinds`).
 const PERSONAL_TEXT_KIND = "agency.personal-instructions.text";
 import type { DecidedBy } from "#shared/organisation-agents";
 import type { DeclarationGroup } from "#shared/organisation-supply";
-import type { InstructedAgent, OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnModel, OwnPermission, OwnProvider, OwnRoad, OwnRoleView } from "#shared/own-agents";
+import type { RoleSessions } from "#shared/axes";
+import type { InstructedAgent, OwnAgentChange, OwnAgentSettings, OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnModel, OwnOrigin, OwnOrigins, OwnPermission, OwnProvider, OwnRoad, OwnRolePreset, OwnRoleView } from "#shared/own-agents";
 
 // The reader's own agents and instructions (docs/web.md, 「System and organisation」, the agents tab at the reader's own node;
 // the agency's `docs/api.md`, 「own-agents」): asked of the agency as `service:web` for the account the
@@ -28,6 +31,8 @@ const CALL: AgencyCall = {
   codes: {
     "own-agents-withheld": "own_agents.error.add_withheld",
     "road-choice-withheld": "own_agents.error.road_withheld",
+    "own-roles-withheld": "own_agents.error.prompts_withheld",
+    "agent-extensions-withheld": "attachments.error.withheld",
     "instructions-withheld": "own_agents.error.instructions_withheld",
     "road-not-supplied": "own_agents.error.not_supplied",
     "role-off": "own_agents.error.role_off",
@@ -63,10 +68,14 @@ interface AgencyRoad {
 
 interface AgencyAgent {
   name?: unknown;
-  agent?: { label?: unknown; provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; projectUse?: unknown; peakRest?: unknown; carries?: unknown; roads?: Parameters<typeof agentRoadsOf>[0] } | null;
+  agent?: (AgencySettings & { label?: unknown; provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; projectUse?: unknown; peakRest?: unknown; carries?: unknown; roads?: Parameters<typeof agentRoadsOf>[0] }) | null;
   supplied?: { road?: AgencyRoad | null; from?: unknown; editable?: unknown; fixed?: unknown } | null;
   changed?: unknown;
+  fixed?: unknown;
+  origins?: Partial<Record<keyof OwnOrigins, unknown>>;
 }
+
+type AgencySettings = Partial<Record<keyof OwnAgentSettings, unknown>>;
 
 interface AgencyRole {
   role?: unknown;
@@ -75,6 +84,7 @@ interface AgencyRole {
   off?: unknown;
   offFrom?: unknown;
   most?: unknown;
+  preset?: Partial<Record<keyof OwnRolePreset, unknown>>;
   agents?: AgencyAgent[];
 }
 
@@ -86,6 +96,10 @@ export interface AgencyPermission {
 interface AgencyOwnAgents {
   add?: AgencyPermission;
   road?: AgencyPermission;
+  ownRoles?: AgencyPermission;
+  extensions?: AgencyPermission;
+  bundles?: Parameters<typeof bundleOf>[0][];
+  skills?: unknown;
   roles?: AgencyRole[];
   providers?: { name?: unknown; label?: unknown; lines?: unknown; off?: unknown; from?: unknown }[];
 }
@@ -99,6 +113,65 @@ function roadOf(value: AgencyRoad | null | undefined): OwnRoad | null {
   const model = textOf(value?.model);
 
   return provider === null || model === null ? null : { provider, model, effort: textOf(value?.effort) };
+}
+
+// A list of names, null where none is given; an empty list is a choice of none.
+function namesOrNull(value: unknown): string[] | null {
+  return Array.isArray(value) ? value.filter((one): one is string => typeof one === "string") : null;
+}
+
+// Texts by provider, an empty one kept: it gives the provider's runs no text.
+function textsByProvider(value: unknown): Record<string, string> {
+  if (value === null || typeof value !== "object") return {};
+
+  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+}
+
+function settingsOf(agent: AgencySettings): OwnAgentSettings {
+  return {
+    prompt: textOf(agent.prompt),
+    providerPrompts: textsByProvider(agent.providerPrompts),
+    bundles: namesOrNull(agent.bundles),
+    skills: namesOrNull(agent.skills),
+    followsAsker: typeof agent.followsAsker === "boolean" ? agent.followsAsker : null,
+    mcpOff: namesOrNull(agent.mcpOff) ?? [],
+    sessions: agent.sessions === "fresh" ? "fresh" : "keep",
+    keepsCache: agent.keepsCache === true,
+    foldRatio: typeof agent.foldRatio === "number" ? agent.foldRatio : null
+  };
+}
+
+const ORIGINS: readonly unknown[] = ["role", "default", "supplied", "own"] satisfies OwnOrigin[];
+
+function originOf(value: unknown, otherwise: OwnOrigin): OwnOrigin {
+  return ORIGINS.includes(value) ? (value as OwnOrigin) : otherwise;
+}
+
+// Where the agency names no origin, a setting with a role's value follows the role and one without stands at default.
+function originsOf(value: AgencyAgent["origins"]): OwnOrigins {
+  const providers = value?.providerPrompts;
+
+  return {
+    prompt: originOf(value?.prompt, "role"),
+    providerPrompts: Object.fromEntries(Object.entries(typeof providers === "object" && providers !== null ? providers : {}).map(([provider, origin]) => [provider, originOf(origin, "own")])),
+    bundles: originOf(value?.bundles, "role"),
+    skills: originOf(value?.skills, "role"),
+    followsAsker: originOf(value?.followsAsker, "role"),
+    mcpOff: originOf(value?.mcpOff, "default"),
+    sessions: originOf(value?.sessions, "default"),
+    keepsCache: originOf(value?.keepsCache, "default"),
+    foldRatio: originOf(value?.foldRatio, "default")
+  };
+}
+
+function presetOf(value: AgencyRole["preset"]): OwnRolePreset {
+  return {
+    prompt: textOf(value?.prompt),
+    providerPrompts: textsByProvider(value?.providerPrompts),
+    bundles: namesOrNull(value?.bundles) ?? [],
+    skills: namesOrNull(value?.skills) ?? [],
+    followsAsker: value?.followsAsker === true
+  };
 }
 
 // Who a link is, each link named once however often it stands.
@@ -137,7 +210,10 @@ async function agentOf(value: AgencyAgent, name: (link: unknown) => Promise<Deci
     carries: agent?.carries === true,
     // A seat no link named is the platform's own rule.
     supplied: supplied === null ? null : { road: roadOf(supplied.road), by: (await name(supplied.from)) ?? { by: "platform" }, fixed: fixedGroups(supplied) },
-    changed: value.changed === true || (supplied !== null && agent === null)
+    changed: value.changed === true || (supplied !== null && agent === null),
+    settings: agent === null ? null : settingsOf(agent),
+    fixed: isDeclarationGroups(value.fixed) ? value.fixed : [],
+    origins: originsOf(value.origins)
   };
 }
 
@@ -154,6 +230,7 @@ export async function ownAgents(signed: SignedIn): Promise<OwnAgentsView> {
         off: role.off === true,
         offBy: role.off === true ? ((await name(role.offFrom)) ?? { by: "platform" }) : null,
         most: typeof role.most === "number" ? role.most : 0,
+        preset: presetOf(role.preset),
         agents: await Promise.all((role.agents ?? []).map(async (agent) => await agentOf(agent, name)))
       })
     )
@@ -173,7 +250,16 @@ export async function ownAgents(signed: SignedIn): Promise<OwnAgentsView> {
     })
   );
 
-  return { add: await permissionOf(read.add, name), road: await permissionOf(read.road, name), roles, providers };
+  return {
+    add: await permissionOf(read.add, name),
+    road: await permissionOf(read.road, name),
+    ownRoles: await permissionOf(read.ownRoles, name),
+    extensions: await permissionOf(read.extensions, name),
+    roles,
+    providers,
+    bundles: (read.bundles ?? []).map(bundleOf),
+    skills: namesOrNull(read.skills) ?? []
+  };
 }
 
 /** The models of a provider the reader may stand an agent on, each with whether their supply carries it now. */
@@ -211,16 +297,34 @@ export async function addOwnAgent(signed: SignedIn, role: string, label: string 
   return String(added.name ?? "");
 }
 
-/** One of the reader's agents laid on another road, switched on or off, set to use projects or not, set to rest at
- * peak hours or not, or told to work through the peak it rests for. */
-export async function changeOwnAgent(signed: SignedIn, agent: string, change: { road?: OwnRoad | null; enabled?: boolean; projectUse?: boolean; peakRest?: boolean; peakWork?: boolean }): Promise<void> {
-  const body = {
-    ...(change.road === undefined ? {} : roadBody(change.road)),
-    ...(change.enabled === undefined ? {} : { enabled: change.enabled }),
-    ...(change.projectUse === undefined ? {} : { projectUse: change.projectUse }),
-    ...(change.peakRest === undefined ? {} : { peakRest: change.peakRest }),
-    ...(change.peakWork === undefined ? {} : { peakWork: change.peakWork })
-  };
+const CHANGE_SHAPES: Readonly<Record<Exclude<keyof OwnAgentChange, "road">, Shape>> = {
+  enabled: flagShape,
+  projectUse: flagShape,
+  peakRest: flagShape,
+  peakWork: flagShape,
+  prompt: orNullShape(textShape),
+  providerPrompts: (value) => typeof value === "object" && value !== null && !Array.isArray(value) && Object.values(value).every(orNullShape(textShape)),
+  bundles: orNullShape(namesShape),
+  skills: orNullShape(namesShape),
+  followsAsker: orNullShape(flagShape),
+  mcpOff: orNullShape(namesShape),
+  sessions: (value) => value === ("keep" satisfies RoleSessions) || value === ("fresh" satisfies RoleSessions),
+  keepsCache: flagShape,
+  foldRatio: orNullShape(numberShape)
+};
+
+/** An agent's change as a request's body gives it. */
+export function agentChangeIn(body: unknown): OwnAgentChange {
+  const road = roadIn((body as { road?: unknown } | null | undefined)?.road);
+  const change = changeIn<Omit<OwnAgentChange, "road">>(body, CHANGE_SHAPES);
+
+  return road === undefined ? change : { road, ...change };
+}
+
+/** One of the reader's agents changed: its road, its switches and the settings it lays over its role's. */
+export async function changeOwnAgent(signed: SignedIn, agent: string, change: OwnAgentChange): Promise<void> {
+  const { road, ...fields } = change;
+  const body = { ...(road === undefined ? {} : roadBody(road)), ...fields };
 
   await agencyRoute("PATCH", `/own-agents/${accountOf(signed)}/${encodeURIComponent(agent)}`, body, CALL);
 }

@@ -3005,6 +3005,7 @@ own_agents:
     add_withheld: "组织不允许添加或关闭智能体。"
     road_withheld: "组织不允许选择提供商 · 模型。"
     instructions_withheld: "组织不允许我的指示。"
+    prompts_withheld: "组织不允许自定义提示词和工具包。"
     not_supplied: "我的供给无法运行此模型。"
     role_off: "此角色已被组织禁止。"
     too_many: "此角色不能再添加智能体。"

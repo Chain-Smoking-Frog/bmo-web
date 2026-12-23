@@ -1,13 +1,13 @@
-import { wording } from "#shared/wording";
 import { isDeclarationGroups } from "#shared/organisation-supply";
 
 import { agencyRoute } from "./agency";
 import { bundleOf } from "./axes";
-import { fail } from "./fail";
+import { changeIn, flagShape, namesShape, orNullShape, textShape } from "./change-shapes";
 import { accountOf, namer, permissionOf } from "./own-agents";
 
 import type { SignedIn } from "./accounts";
 import type { AgencyCall } from "./agency";
+import type { Shape } from "./change-shapes";
 import type { AgencyPermission } from "./own-agents";
 import type { MadeRoleView, OwnRoleChange, OwnRoleLayer, OwnRolesView, OwnRoleValues, SuppliedRoleView } from "#shared/own-roles";
 
@@ -120,35 +120,20 @@ export async function ownRoles(signed: SignedIn): Promise<OwnRolesView> {
   };
 }
 
-const text = (value: unknown): boolean => typeof value === "string";
-const names = (value: unknown): boolean => Array.isArray(value) && value.every(text);
-const flag = (value: unknown): boolean => typeof value === "boolean";
-const orNull = (shape: (value: unknown) => boolean) => (value: unknown): boolean => value === null || shape(value);
-
-const CHANGE_SHAPES: Readonly<Record<keyof OwnRoleChange, (value: unknown) => boolean>> = {
-  label: text,
-  line: text,
-  description: orNull(text),
-  prompt: orNull(text),
-  bundles: orNull(names),
-  skills: orNull(names),
-  followsAsker: flag,
-  off: flag
+const CHANGE_SHAPES: Readonly<Record<keyof OwnRoleChange, Shape>> = {
+  label: textShape,
+  line: textShape,
+  description: orNullShape(textShape),
+  prompt: orNullShape(textShape),
+  bundles: orNullShape(namesShape),
+  skills: orNullShape(namesShape),
+  followsAsker: flagShape,
+  off: flagShape
 };
 
-/** A role's change as a request's body gives it, each field of its shape and nothing else carried. */
+/** A role's change as a request's body gives it. */
 export function roleChangeIn(body: unknown): OwnRoleChange {
-  const held = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
-  const change: Record<string, unknown> = {};
-
-  for (const [field, shape] of Object.entries(CHANGE_SHAPES)) {
-    if (held[field] === undefined) continue;
-    if (!shape(held[field])) throw fail(400, wording("organization.error.bad_request"));
-
-    change[field] = held[field];
-  }
-
-  return change;
+  return changeIn<OwnRoleChange>(body, CHANGE_SHAPES);
 }
 
 /** A role of the reader's own added, with one agent of it; answered with the name the agency keys it by. */
