@@ -9,15 +9,17 @@ import { briefingSoundUrl, playAlone } from "./player";
 import { appUrl } from "./urls";
 
 import type { Playing } from "./player";
+import type { LiveVoicePhase } from "#shared/live-talk";
 import type { Tap } from "bmo-ui/app/domain/sound-tap";
 import type { BotEvent, ExactMessageId } from "#shared/types";
 import type { Translate } from "#shared/wording";
 import type { Ref } from "vue";
 
 // A voice briefing heard on the voice engine's stream and played in the console (docs/web.md, 「Messages」, the
-// briefing's player): a summary that ended done and is to play by itself. It stands as a small player of its own
+// briefing's player): a summary or a spoken line that is to play by itself. It stands as a small player of its own
 // while it plays, one tab of the browser plays it, and stop-listening ends it and every one waiting behind it here.
-// The engine stopping a room's briefings, or every room's, silences that room's here as well.
+// A line of the account's live talk plays with no player (「Live talk」). The engine stopping a room's briefings, or
+// every room's, silences that room's here as well.
 
 export interface HeardBriefing {
   id: number;
@@ -28,22 +30,23 @@ export interface HeardBriefing {
   at: number;
   // The title the engine gave it, none where it gave none.
   title: string | null;
+  // Whether it is a line the agent speaks, which is a talk's line while the account holds the room's live talk.
+  speech: boolean;
 }
 
-/** A briefing that plays by itself, as the engine says its first sound stands or that it ended done: a summary whose
- * `plays` holds. The one told sounding plays from its first sound; its end afterwards is the same briefing. */
+/** A briefing that plays by itself, as the engine says its first sound stands or that it ended done: any but a full
+ * reading whose `plays` holds. The one told sounding plays from its first sound; its end afterwards is the same
+ * briefing. */
 export function briefingOfEvent(event: BotEvent): HeardBriefing | null {
   if (event.type !== "voice-briefing" || (event.phase !== "ended" && event.phase !== "sounding")) return null;
 
   const voice = event.voice;
 
-  if (voice.kind === "full" || !voice.plays || !voice.spoken) return null;
+  if (voice.kind === "full" || !voice.plays || !voice.spoken || voice.state !== (event.phase === "sounding" ? "waiting" : "done")) return null;
 
-  if (event.phase === "sounding") {
-    return voice.state === "waiting" ? { id: voice.id, chatId: voice.chatId, messageId: voice.messageId, at: voice.soundAt ?? event.at, title: voice.title } : null;
-  }
+  const at = voice.soundAt ?? (event.phase === "ended" ? voice.finishedAt : null) ?? event.at;
 
-  return voice.state === "done" ? { id: voice.id, chatId: voice.chatId, messageId: voice.messageId, at: voice.soundAt ?? voice.finishedAt ?? event.at, title: voice.title } : null;
+  return { id: voice.id, chatId: voice.chatId, messageId: voice.messageId, at, title: voice.title, speech: voice.kind === "speech" };
 }
 
 // The engine's stop of a room's briefings, or of every room's where `chatId` is null, at the engine's own moment.
@@ -266,8 +269,12 @@ export interface DeskDeps {
   pagePlaying: () => boolean;
   // Whether this device's briefings are muted, which holds one that comes by itself until a press.
   muted: () => boolean;
-  // Whether a live talk is on, during which one that comes by itself plays without a sound.
+  // Whether a live talk is on in this tab, during which one that comes by itself plays without a sound.
   talking?: () => boolean;
+  // Whether the account holds the room's live talk, on any of its devices; it answers false rather than failing.
+  talkHeld: (chatId: number) => Promise<boolean>;
+  // How a talk's line stands on this device, told to the account's other tabs.
+  sounds: (chatId: number, briefingId: number, phase: LiveVoicePhase) => void;
   channel: (hear: (word: ClaimWord) => void) => ClaimChannel | null;
   log: HeardLog;
   tab: string;
@@ -287,6 +294,8 @@ interface Playable {
   src: string;
   to: string;
   title: string | null;
+  // The briefing's id where it is a talk's line, which plays with no player; null otherwise.
+  talkLine: number | null;
 }
 
 // The trial voice the settings play: its key, which no briefing can have.
@@ -299,6 +308,8 @@ interface Current {
   // Whether it waits for the page's own sound to stop before it starts.
   held: boolean;
   byItself: boolean;
+  // What was last told of a talk's line, none while it has not been heard.
+  told: LiveVoicePhase | null;
 }
 
 interface Waiting {
@@ -339,6 +350,8 @@ export class BriefingDesk {
   // or before the stop covering its room never comes to the player.
   private everyRoomStoppedAt = Number.NEGATIVE_INFINITY;
   private readonly roomStoppedAt = new Map<number, number>();
+  // The latest answer of whether a talk is held, which the next one comes after.
+  private heldAnswered: Promise<boolean> = Promise.resolve(false);
 
   constructor(private readonly deps: DeskDeps) {
     this.channel = deps.channel((word) => this.word(word));
@@ -359,6 +372,9 @@ export class BriefingDesk {
       return;
     }
 
+    // Asked beside the claim, so a line of a talk waits no longer than it has to.
+    const held = heard.speech ? this.askHeld(heard.chatId) : null;
+
     // A stop that came while the tabs agreed which of them plays it reaches it too.
     if (!(await this.claim(key)) || this.deps.log.has(key) || this.stopped(heard)) {
       return;
@@ -366,13 +382,20 @@ export class BriefingDesk {
 
     this.deps.log.add(key, this.deps.now());
     this.channel?.post({ kind: "taken", key, tab: this.deps.tab });
+
+    const talkLine = held !== null && (await held);
+
+    // The tab that talks plays its talk's lines itself; one taken here is not played again after the talk.
+    if (this.stopped(heard) || (talkLine && this.deps.talking?.() === true)) return;
+
     this.line(
       {
         key,
         chatId: heard.chatId,
         src: this.deps.src(heard.id),
         to: heard.messageId === null ? `/rooms/${heard.chatId}` : `/rooms/${heard.chatId}?at=${heard.messageId}`,
-        title: heard.title
+        title: heard.title,
+        talkLine: talkLine ? heard.id : null
       },
       true
     );
@@ -384,7 +407,7 @@ export class BriefingDesk {
   trial(src: string, to: string): void {
     if (this.current?.playable.key === BRIEFING_TRIAL_KEY || this.waiting.some((one) => one.playable.key === BRIEFING_TRIAL_KEY)) return;
 
-    this.line({ key: BRIEFING_TRIAL_KEY, chatId: null, src, to, title: null }, false);
+    this.line({ key: BRIEFING_TRIAL_KEY, chatId: null, src, to, title: null, talkLine: null }, false);
   }
 
   // The engine stopped a room's briefings, or every room's (docs/web.md, 「Messages」, the briefing's player): the one
@@ -406,6 +429,13 @@ export class BriefingDesk {
     if (this.current !== null && reaches(this.current.playable)) {
       this.finish(this.current.playable.key);
     }
+  }
+
+  // Answered in the order asked, so a later line's quicker answer never puts it ahead of an earlier one.
+  private askHeld(chatId: number): Promise<boolean> {
+    const asked = this.deps.talkHeld(chatId);
+
+    return (this.heldAnswered = this.heldAnswered.then(() => asked));
   }
 
   // Whether a stop of its room or of every room came at or after it ended.
@@ -465,6 +495,7 @@ export class BriefingDesk {
     const muted = this.silenced(current.byItself);
 
     current.sound.muted = muted;
+    this.tell(current);
 
     if (muted) {
       if (current.held) void this.play(current);
@@ -556,15 +587,33 @@ export class BriefingDesk {
         this.move(current, "playing");
 
         if (!current.sound.muted) playAlone(current.sound, this.deps.players());
+
+        this.tell(current);
       },
-      paused: () => this.move(current, "paused"),
-      ended: () => void this.settle(current),
+      paused: () => this.paused(current),
+      // A talk's line has no player to stay in, so it goes at once.
+      ended: () => (playable.talkLine === null ? void this.settle(current) : this.finish(key)),
       failed: () => this.fail(current, null)
     });
 
     sound.muted = silent;
-    current = { playable, sound, over: false, held, byItself };
+    current = { playable, sound, over: false, held, byItself, told: null };
     this.current = current;
+
+    if (playable.talkLine === null) this.show(current);
+
+    // The sound starts by itself as it comes (docs/web.md, 「Messages」, the briefing's player): a briefing is meant to
+    // be heard, not waited for, unless the page's own sound stands in the way; that one is played by `resume` once it
+    // stops. A browser that will not start a sound nobody pressed for moves it to `blocked`, where the player's own
+    // press starts it.
+    if (!held) {
+      void this.play(current);
+    }
+  }
+
+  private show(current: Current): void {
+    const { playable, sound, held } = current;
+    const { key } = playable;
 
     this.deps.shown.write({
       key,
@@ -578,14 +627,32 @@ export class BriefingDesk {
       position: () => current.sound.position(),
       heard: () => !current.sound.muted
     });
+  }
 
-    // The sound starts by itself as it comes (docs/web.md, 「Messages」, the briefing's player): a briefing is meant to
-    // be heard, not waited for, unless the page's own sound stands in the way; that one is played by `resume` once it
-    // stops. A browser that will not start a sound nobody pressed for moves it to `blocked`, where the player's own
-    // press starts it.
-    if (!held) {
-      void this.play(current);
-    }
+  // A talk's line paused by another player has no press to go on with: it waits out the page's sound, and goes where
+  // something else paused it.
+  private paused(current: Current): void {
+    if (current.over) return;
+
+    this.tell(current);
+
+    if (current.playable.talkLine === null) this.move(current, "paused");
+    else if (this.deps.pagePlaying()) current.held = true;
+    else this.finish(current.playable.key);
+  }
+
+  // A talk's line told as it changes, from when it is first heard until it ends.
+  private tell(current: Current, ended?: "ended"): void {
+    const { chatId, talkLine } = current.playable;
+
+    if (chatId === null || talkLine === null || current.told === "ended") return;
+
+    const phase = ended ?? (current.sound.muted || current.sound.paused ? "paused" : "playing");
+
+    if (phase === current.told || (current.told === null && phase !== "playing")) return;
+
+    current.told = phase;
+    this.deps.sounds(chatId, talkLine, phase);
   }
 
   // Played to its end: gone after a moment, whatever paused or moved it while it played, unless it was played again in
@@ -625,7 +692,9 @@ export class BriefingDesk {
       }
 
       if (refusedUnasked(error)) {
-        this.move(current, "blocked");
+        // A talk's line has no player to press.
+        if (current.playable.talkLine === null) this.move(current, "blocked");
+        else this.finish(current.playable.key);
       } else {
         this.fail(current, error);
       }
@@ -660,6 +729,7 @@ export class BriefingDesk {
 
     current.over = true;
     this.current = null;
+    this.tell(current, "ended");
     current.sound.pause();
     current.sound.release();
     this.deps.shown.write(null);
@@ -743,6 +813,28 @@ function elementSound(src: string, on: SoundHandlers): BriefingSound {
       element.load();
       element.remove();
     }
+  };
+}
+
+// How long the console's server is given to answer about a talk, and to take what one of its lines sounds.
+const TALK_ASK_MS = 2_000;
+
+function askTalkHeld(chatId: number): Promise<boolean> {
+  return $fetch<{ on: boolean }>(`/api/rooms/${chatId}/live-talk`, { timeout: TALK_ASK_MS, retry: 0 }).then(
+    (answer) => answer.on,
+    () => false
+  );
+}
+
+// What a talk's lines sound here, sent one after another so the other tabs hear it in order. A send that fails moves
+// nothing on this device, whose sound goes on.
+function talkVoiceSender(): DeskDeps["sounds"] {
+  let sent: Promise<unknown> = Promise.resolve();
+
+  return (chatId, briefingId, phase) => {
+    sent = sent
+      .then(() => $fetch(`/api/rooms/${chatId}/live-voice`, { method: "POST", body: { briefingId, phase }, timeout: TALK_ASK_MS }))
+      .catch(() => {});
   };
 }
 
@@ -831,10 +923,13 @@ export function useBriefings(t: Translate): void {
       pagePlaying: pageSoundPlaying,
       muted: () => mute.value,
       talking: () => talking.value,
+      talkHeld: askTalkHeld,
+      sounds: talkVoiceSender(),
       channel: browserChannel,
       log: storedLog(),
       tab: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
-      rank: tabRank,
+      // The tab that talks takes its talk's lines before any other tab of the browser plays them again.
+      rank: () => (talking.value ? -1 : tabRank()),
       now: Date.now,
       wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       failed: (error, fallback) => void island.fail(error, fallback)

@@ -5,12 +5,13 @@
        its title leads to the line it speaks over how far it has played, its mute keeps this device's briefings
        silent, and its close mark stops the listening. Its
        surface swells with the sound, and its words, marks and the library's buttons take the dark theme the frame
-       stands in, so a ghost button's hover and press read on it. -->
+       stands in, so a ghost button's hover and press read on it. It is hidden while this
+       tab holds a live talk. -->
   <Transition name="bmo-briefing" type="animation">
     <!-- It stands over every sheet, so a press on it is outside none of them (bmo-ui's overlays, what floats over every
          layer): on a phone its close mark's tap closes it alone, and the panel or dialog under it stays. -->
     <PipFrame
-      v-if="shown !== null"
+      v-if="shown !== null && !talking"
       ref="pip"
       data-briefing-popup
       data-over-layers
@@ -84,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { barsOf, BRIEFING_BARS, BRIEFING_FFT, briefingState, swayingBars, swellOf } from "~/domain/briefing";
+import { barsOf, BRIEFING_BARS, BRIEFING_FFT, briefingState, liveTalkingState, swayingBars, swellOf } from "~/domain/briefing";
 import { useBriefingMute } from "~/domain/briefing-mute";
 import { footClearance, SCREEN_FOOT, useBriefingPosition } from "~/domain/briefing-position";
 import { settledSide, useFloatingDrag } from "bmo-ui/app/domain/floating-drag";
@@ -98,6 +99,7 @@ const props = defineProps<{ area: HTMLElement | null }>();
 
 const { t } = useI18n();
 const shown = briefingState();
+const talking = liveTalkingState();
 
 // A sound that stopped short of playing — paused by another player, or refused by a browser that
 // will not start one nobody pressed for — waits for a press, and the visualiser's place says so.

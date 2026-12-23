@@ -4988,6 +4988,11 @@ Four bounds keep it from growing forever.
   sound of it (`voice-briefing`, `sounding`) off `/api/briefings/{id}/sound`, one line after another in the order
   told. A message the agent writes is not read aloud. The line plays on the chosen output device where the browser
   can send it there (Chromium's kind alone).
+- **The account's other devices play a talk's line with no player** (`app/domain/briefing.ts`). A `speech` briefing of
+  a room whose talk the account holds (`live-talk`, asked as the line comes) is left to the tab that talks, and every
+  other tab plays it as a briefing, one tab of a browser, silent on a device that muted the briefings and stopped by
+  the engine's stop. Such a line tells `live-voice` how it stands from when it is first heard. Paused by another sound
+  of the page's it waits that sound out, and paused otherwise, or refused by the browser, it goes, having no press.
 - **Speaking over the agent** holds the line where it stands. Where no part comes of it, or one that left nothing, the
   line goes on; where a part is kept, the line is let go and the receiver is told how far it was heard. A line not
   heard yet, and lines told meanwhile, wait for the quiet.
@@ -5005,7 +5010,8 @@ Four bounds keep it from growing forever.
   state, the last words on one line, an enlarge button and the end button. A press on the state or the words
   enlarges it again.
 - **A talk's lines in the room** stand as any message, a spoken one with its play chip (「소리 듣기」).
-- **A briefing that comes by itself** while a talk is on plays without a sound, and leaving the room ends the talk.
+- **A briefing that comes by itself** while a talk is on plays without a sound and the tab shows no player, and
+  leaving the room ends the talk.
 
 ### The live talk's socket
 
@@ -11382,9 +11388,10 @@ address is read with no share offered.
   - **Back stops it,** as Back puts away anything floating over the screen (「Floating things」): the press that
     would have left the page ends the briefing playing and every one waiting, as 그만듣기 does.
   - **A briefing plays as it comes.** What comes to the player is what the voice engine's stream says (its
-    `docs/boundary-api.md`, 「Events」, 「Briefings」): a `briefing.sounding` of a `summary` whose `plays` holds, at its
+    `docs/boundary-api.md`, 「Events」, 「Briefings」): a `briefing.sounding` of a `summary` or a `speech` whose `plays`
+    holds (a line of the account's live talk has no player, 「Live talk」), at its
     first sound, which plays from that sound while the rest is made and shows no length until the sound has one, or a
-    `briefing.ended` of a `summary`, `done`, whose `plays` holds, for one not told sounding; the same briefing told
+    `briefing.ended` of one of them, `done`, whose `plays` holds, for one not told sounding; the same briefing told
     twice plays once. A sound cut off after it began fails as any failed sound does. It starts by itself at the moment it comes — on opening, on a page loading, on a tab coming back from the
     background, and behind another that has ended, which follows its own end — with no press asked for, unless the
     page is playing a sound of its own, which it waits behind (「A briefing waits behind the page's own sound」); on a
