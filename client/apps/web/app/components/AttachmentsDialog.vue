@@ -1,9 +1,9 @@
 <template>
   <!-- What one of the reader's agents is given (docs/web.md, 「System and organisation」, the agents tab at the reader's own node): per
-       group, skills and MCP servers, the built-ins the system hands it marked as built-ins, then the reader's own and installed
-       items, each checked where the agent uses or holds it. A group the agent's line takes none of stands disabled with a
-       line saying so; where the delegation chain withholds the change or a declaration holds the built-ins, a line says
-       who decided and those checkboxes stand disabled. An item is installed from a GitHub repository or a registry in
+       group, skills and MCP servers, a supervisor's built-ins marked as built-ins, a role agent's being set in its
+       settings, then the reader's own and installed items, each checked where the agent uses or holds it. A group the
+       agent's line takes none of stands disabled with a line saying so; where the delegation chain withholds the change
+       or a declaration holds the built-ins, a line says who decided and those checkboxes stand disabled. An item is installed from a GitHub repository or a registry in
        place and attached to this agent. The save writes every group whole. -->
   <SettingsDialog v-model:open="open" :title="$t('attachments.title.dialog')" :description="props.label" :dirty="changes">
     <form id="attachments-form" class="flex flex-col gap-6" data-attachments-form @submit.prevent="void save()">
@@ -107,12 +107,15 @@ const changes = useOpenedWith(
   { open }
 );
 
+// A role agent's built-ins are its own settings', which a write here leaves as they stand.
+const builtInHeld = computed<Record<AttachedKind, BuiltInItem[]>>(() => (props.holder.kind === "supervisor" ? props.holder.builtIn : { skills: [], mcp: [] }));
+
 const builtInLocked = computed(() => !props.may.allowed || props.holder.builtInFixed);
 
 // Who keeps the reader from changing what this agent is handed: the delegation chain, else the declaration.
 const lockLine = computed(() => {
   if (!props.may.allowed) return t("attachments.label.withheld", { decided: decidedLine(t, props.may.decided) ?? "" });
-  if (props.holder.builtInFixed && (props.holder.builtIn.skills.length > 0 || props.holder.builtIn.mcp.length > 0)) return t("attachments.label.built_in_fixed");
+  if (props.holder.builtInFixed && (builtInHeld.value.skills.length > 0 || builtInHeld.value.mcp.length > 0)) return t("attachments.label.built_in_fixed");
 
   return null;
 });
@@ -124,8 +127,8 @@ watch(
 
     chosen.skills = [...props.holder.skills];
     chosen.mcp = [...props.holder.mcp];
-    used.skills = props.holder.builtIn.skills.filter((item) => item.on).map((item) => item.name);
-    used.mcp = props.holder.builtIn.mcp.filter((item) => item.on).map((item) => item.name);
+    used.skills = builtInHeld.value.skills.filter((item) => item.on).map((item) => item.name);
+    used.mcp = builtInHeld.value.mcp.filter((item) => item.on).map((item) => item.name);
     refusal.value = "";
     tab.value = "skills";
   },
@@ -144,7 +147,7 @@ const OWN = "own:";
 const choices = computed<Record<AttachedKind, PickItem[]>>(() => ({ skills: choicesOf("skills"), mcp: choicesOf("mcp") }));
 
 function choicesOf(group: AttachedKind): PickItem[] {
-  const builtIn = props.holder.builtIn[group].map((item) => ({
+  const builtIn = builtInHeld.value[group].map((item) => ({
     value: `${BUILT_IN}${item.name}`,
     label: itemTitle(item),
     description: item.description ?? undefined,
@@ -196,7 +199,7 @@ async function save(): Promise<void> {
 
   try {
     const path = `/api/account/attachments/${props.holder.kind}/${encodeURIComponent(props.holder.name)}`;
-    const body = { skills: chosen.skills, mcp: chosen.mcp, builtIn: { skills: used.skills, mcp: used.mcp } };
+    const body = { skills: chosen.skills, mcp: chosen.mcp, ...(props.holder.kind === "supervisor" ? { builtIn: { skills: used.skills, mcp: used.mcp } } : {}) };
     const saved = await $fetch<AttachmentHolder>(path, { method: "PUT", body });
 
     emit("saved", saved);

@@ -1544,6 +1544,33 @@ async function ownRolesAnswer(path: string, request: Request): Promise<Response 
   return Response.json({ name });
 }
 
+// What an agent lays over its role's preset and holds itself, as an added one starts.
+type OwnStandInSettings = { prompt: string | null; providerPrompts: Record<string, string>; bundles: string[] | null; skills: string[] | null; followsAsker: boolean | null; mcpOff: string[]; sessions: string; keepsCache: boolean; foldRatio: number | null };
+const OWN_START: OwnStandInSettings = { prompt: null, providerPrompts: {}, bundles: null, skills: null, followsAsker: null, mcpOff: [], sessions: "keep", keepsCache: false, foldRatio: null };
+// The groups of a declaration's settings each field of a change touches.
+const OWN_GROUPS: Readonly<Record<string, string>> = {
+  provider: "roads", followsAsker: "roads", enabled: "switch", projectUse: "switch", prompt: "instructions", providerPrompts: "instructions",
+  bundles: "extensions", skills: "extensions", mcpOff: "extensions", sessions: "settings", keepsCache: "settings", foldRatio: "settings"
+};
+const OWN_BUNDLES = [{ name: "web.read", code: "web-read", label: "Web reading" }, { name: "web.sites", code: "web-sites", label: "Site tools" }];
+const OWN_SKILLS = ["notes", "planning"];
+const OWN_MCP = [{ name: "mail", title: "Mail", description: "Reads and drafts mail." }, { name: "calendar", title: "Calendar", description: "Reads the calendar." }];
+
+function ownPreset(role: string): Record<string, unknown> {
+  return { prompt: `Carry out the ${role}'s work.`, providerPrompts: { "claude-code": "Plan before editing." }, bundles: ["web.read"], skills: ["notes"], followsAsker: false };
+}
+
+function ownOrigins(held: OwnStandInSettings, declared: Partial<OwnStandInSettings> | undefined): Record<string, unknown> {
+  const same = (field: keyof OwnStandInSettings) => declared !== undefined && JSON.stringify(declared[field]) === JSON.stringify(held[field]);
+  const origin = (field: keyof OwnStandInSettings, unset: string) => (JSON.stringify(held[field]) === JSON.stringify(OWN_START[field]) ? unset : same(field) ? "supplied" : "own");
+
+  return {
+    ...Object.fromEntries((["prompt", "bundles", "skills", "followsAsker"] as const).map((field) => [field, origin(field, "role")])),
+    ...Object.fromEntries((["mcpOff", "sessions", "keepsCache", "foldRatio"] as const).map((field) => [field, origin(field, "default")])),
+    providerPrompts: Object.fromEntries(Object.entries(held.providerPrompts).map(([provider, text]) => [provider, declared?.providerPrompts?.[provider] === text ? "supplied" : "own"]))
+  };
+}
+
 // A person's own agents as the agency's stand-in answers them (the agency's `docs/api.md`, 「own-agents」): a worker
 // seat their company declares, on a road its declaration names, a scout seat their company declares fixed, which the
 // agency refuses their changes of, and a seeker seat the platform declares; the
@@ -1552,11 +1579,11 @@ async function ownRolesAnswer(path: string, request: Request): Promise<Response 
 // An agent holds its road first and those after it, each with its advisor (the agency's `docs/api.md`, 「roles」).
 type OwnStandInRoad = { provider: string; model: string; effort: string | null; advisor?: string | null; subagentModel?: string | null };
 const OWN = {
-  agents: new Map<string, { role: string; label?: string; road: OwnStandInRoad | null; advisor?: string | null; subagentModel?: string | null; then?: OwnStandInRoad[]; enabled: boolean; projectUse: boolean; supplied: boolean }>(),
+  agents: new Map<string, { role: string; label?: string; road: OwnStandInRoad | null; advisor?: string | null; subagentModel?: string | null; then?: OwnStandInRoad[]; enabled: boolean; projectUse: boolean; supplied: boolean; settings: OwnStandInSettings }>(),
   all: "Answer in short lines." as string | null,
   made: 0
 };
-const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; then?: OwnStandInRoad[]; advisor?: string; from: string | null; fixed?: string[] }> = {};
+const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; then?: OwnStandInRoad[]; advisor?: string; from: string | null; fixed?: string[]; settings?: Partial<OwnStandInSettings> }> = {};
 
 function ownSeat(account: string, role: string): string {
   return `${role}-u${account}`;
@@ -1571,6 +1598,24 @@ function ownRoads(name: string): OwnStandInRoad[] {
 }
 
 async function ownAgentsAnswer(path: string, request: Request): Promise<Response | null> {
+  // What each of the person's agents is given: their BMO's and their role agents' built-ins beside the items they own.
+  const attached = /^\/attachments\/(\d+)(?:\/(supervisor|agent)\/([^/]+))?$/.exec(path);
+
+  if (attached !== null) {
+    const [, account, kind, named] = attached;
+    const builtIn = { skills: OWN_SKILLS.map((name) => ({ name, on: true })), mcp: OWN_MCP.map((set) => ({ ...set, on: true })) };
+    const holder = (holderKind: string, name: string) => ({ kind: holderKind, name, label: null, role: null, line: "worker", takes: { skills: true, mcp: true }, skills: [], mcp: [], builtIn, builtInFixed: false });
+
+    if (kind !== undefined) return Response.json(holder(kind, decodeURIComponent(named!)));
+
+    return Response.json({
+      holders: [holder("supervisor", `u${account}`), ...[...OWN.agents.keys()].map((name) => holder("agent", name))],
+      skills: [{ name: "meeting-notes", title: "Meeting notes", origin: "own" }],
+      mcp: [{ name: "tickets", title: "Tickets", origin: "installed" }],
+      may: { allowed: true, from: null }
+    });
+  }
+
   // One road of a person's agent added, given another advisor or subagent model, moved or removed, the changes of the settings' road list
   // the file makes. A list emptied leaves the agent following its asker.
   const road = /^\/role-agents\/([^/]+)\/roads(?:\/(\d+)(\/move)?)?$/.exec(path);
@@ -1613,18 +1658,23 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     OWN_SUPPLIED[`${ownSeat(account!, "scout")}-2`] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["switch"] };
     // The worker seat holds a second road, on a provider that takes no advisor.
     OWN_SUPPLIED[worker]!.then = [{ provider: "deepseek", model: "deepseek-flash", effort: null }];
-    for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, advisor: seat.advisor, then: seat.then, enabled: true, projectUse: true, supplied: true });
+    // The worker seat's declaration gives it a prompt and fresh sessions of its own.
+    OWN_SUPPLIED[worker]!.settings = { prompt: "Report in short sentences.", sessions: "fresh" };
+    for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, advisor: seat.advisor, then: seat.then, enabled: true, projectUse: true, supplied: true, settings: { ...OWN_START, ...seat.settings } });
   }
 
   const view = (name: string) => {
     const held = OWN.agents.get(name);
     const supplied = OWN_SUPPLIED[name];
-    const changed = held !== undefined && supplied !== undefined && (!held.enabled || !held.projectUse || JSON.stringify(held.road) !== JSON.stringify(supplied.road));
+    const changed =
+      held !== undefined && supplied !== undefined && (!held.enabled || !held.projectUse || JSON.stringify(held.road) !== JSON.stringify(supplied.road) || JSON.stringify(held.settings) !== JSON.stringify({ ...OWN_START, ...supplied.settings }));
 
     return {
       name,
-      agent: held === undefined ? null : { name, label: held.label ?? null, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, projectUse: held.projectUse, carries: false, roads: ownRoads(name) },
+      agent: held === undefined ? null : { name, label: held.label ?? null, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, projectUse: held.projectUse, carries: false, roads: ownRoads(name), ...held.settings },
       supplied: supplied === undefined ? null : { road: supplied.road, from: supplied.from, declaration: `${supplied.role}-n${company}`, editable: (supplied.fixed ?? []).length === 0, fixed: supplied.fixed ?? [] },
+      fixed: supplied?.fixed ?? [],
+      origins: ownOrigins(held?.settings ?? OWN_START, supplied?.settings),
       changed
     };
   };
@@ -1638,6 +1688,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
       off: role.name === "producer",
       offFrom: role.name === "producer" && company !== null ? `unit:${company}` : null,
       most: 8,
+      preset: ownPreset(role.name),
       agents: none ? [] : [...OWN.agents.entries()].filter(([, held]) => held.role === role.name).map(([name]) => view(name))
     }));
 
@@ -1645,6 +1696,10 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
       account: Number(account),
       add: { allowed: true, from: null },
       road: { allowed: true, from: null },
+      ownRoles: { allowed: true, from: null },
+      extensions: { allowed: true, from: null },
+      bundles: OWN_BUNDLES,
+      skills: OWN_SKILLS,
       roles,
       providers: [{ name: "claude-code", label: "Claude Code", lines: ["chat", "worker", "search"] }, { name: "deepseek", label: "DeepSeek", lines: ["chat", "worker"] }, { name: "openrouter", label: "OpenRouter", lines: ["chat", "worker"], off: "owner" }]
     });
@@ -1670,7 +1725,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
 
     const made = `${body.role}-u${account}-${OWN.made + 1}`;
 
-    OWN.agents.set(made, { role: body.role, ...(body.label === undefined ? {} : { label: body.label }), road: null, enabled: true, projectUse: true, supplied: false });
+    OWN.agents.set(made, { role: body.role, ...(body.label === undefined ? {} : { label: body.label }), road: null, enabled: true, projectUse: true, supplied: false, settings: { ...OWN_START } });
 
     return Response.json(view(made), { status: 201 });
   }
@@ -1682,7 +1737,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     const supplied = OWN_SUPPLIED[name];
 
     if (supplied === undefined) return Response.json({ code: "not-supplied", error: "no seat" }, { status: 404 });
-    OWN.agents.set(name, { role: supplied.role, road: supplied.road, then: supplied.then, enabled: true, projectUse: true, supplied: true });
+    OWN.agents.set(name, { role: supplied.role, road: supplied.road, then: supplied.then, enabled: true, projectUse: true, supplied: true, settings: { ...OWN_START, ...supplied.settings } });
 
     return Response.json(view(name));
   }
@@ -1694,7 +1749,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     const body = (await request.json()) as { provider?: string | null; model?: string | null; effort?: string | null; enabled?: boolean; projectUse?: boolean };
     const fixed = OWN_SUPPLIED[name]?.fixed ?? [];
 
-    if ((fixed.includes("roads") && "provider" in body) || (fixed.includes("switch") && ("enabled" in body || "projectUse" in body))) {
+    if (Object.keys(body).some((field) => fixed.includes(OWN_GROUPS[field] ?? ""))) {
       return Response.json({ code: "declared-fixed", error: `${name} is given of a declaration that holds this fixed` }, { status: 403 });
     }
 
@@ -1702,6 +1757,19 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     if ("provider" in body) held.road = body.provider === null || body.provider === undefined ? null : { provider: body.provider, model: body.model!, effort: body.effort ?? null };
     if (typeof body.enabled === "boolean") held.enabled = body.enabled;
     if (typeof body.projectUse === "boolean") held.projectUse = body.projectUse;
+
+    // A null follows the role or takes the default again, and a provider's prompt is laid by provider.
+    const { providerPrompts, ...laid } = body as Partial<Record<keyof OwnStandInSettings, unknown>>;
+
+    for (const field of Object.keys(OWN_START) as (keyof OwnStandInSettings)[]) {
+      if (field in laid) Object.assign(held.settings, { [field]: laid[field as keyof typeof laid] ?? OWN_START[field] });
+    }
+
+    for (const [provider, text] of Object.entries((providerPrompts ?? {}) as Record<string, string | null>)) {
+      const { [provider]: _, ...others } = held.settings.providerPrompts;
+
+      held.settings.providerPrompts = text === null ? others : { ...others, [provider]: text };
+    }
 
     return Response.json(view(name));
   }

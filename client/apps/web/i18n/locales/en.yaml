@@ -2962,6 +2962,18 @@ own_agents:
     provider_off: "Provider not available"
     add_decided: "Add and turn off agents: {decided}"
     road_decided: "Choose provider · model: {decided}"
+    set_own: "Set separately"
+    follows_role: "Follows the role"
+    from_organisation: "Given by your organisation"
+    prompts_decided: "Prompts · feature bundles: {decided}"
+    no_road: "With no road, it always follows the supervisor that asks."
+    prompt_blank: "Left empty, it follows the role."
+    provider_blank: "Left empty, nothing is added for this provider."
+    mcp_unread: "Couldn't load the built-in MCP."
+    agent_prompt: "Agent prompt"
+    builtin_mcp: "Built-in MCP"
+    sessions_keep: "Keep using"
+    sessions_fresh: "New every time"
     instructions_decided: "My instructions: {decided}"
     not_supplied: "No supply"
     effort_default: "Default"
@@ -3393,7 +3405,6 @@ agents:
     full_log: Full log
     stage_statistics: "Time statistics"
     use_model: Switch to this model
-    role_settings: Role settings
   aria:
     peak_delete: "Delete {time}"
     peak_edit: "Edit {time}"
@@ -3839,6 +3850,7 @@ agents:
     agent_prompt: System prompt
     agent_skills: Skills
     agent_tab_general: General
+    agent_tab_features: Features
     role_waiting: "{n} waiting"
     rules_folder: Rules folder
     rules_folder_help: "The folder holding this repository's working rules."
@@ -3950,7 +3962,6 @@ agents:
     pin_waits: "If the pinned model can't respond, this repository's work waits."
     advisor_only_on: "Advisors are available only on {providers}."
     advisor_follows: "Uses the requesting supervisor's advisor."
-    role_shared: These role settings are shared by every agent of this role.
     road_outside_owner: "This supervisor runs on this device as the owner's system user.\nIf it has no tool limit, or allows any of program.files, program.shell or room.tools, anything that user can read may be sent to {provider}.\nThat includes every unit's tokens and settings files under the data root and env/.\nUse a provider other than a registered model or Claude Code on the owner's account only when the owner chose it directly, or remove these three from the tool limit."
     repository_delete_confirm: Delete this repository?
     workspace_hint: "An organisation's key belongs to no one workspace, so every request names one. For a key made inside a workspace, choose the default."

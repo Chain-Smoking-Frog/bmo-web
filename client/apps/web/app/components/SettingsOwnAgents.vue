@@ -3,8 +3,8 @@
        supplies, each role's seats first with where they came from, and the reader's own changes over them — an agent
        added, a road chosen, a supplied agent switched off — each put back to what was supplied by its way back. Every
        value of a row is a cell that shows it, what the agent is doing now among them, whose press opens its log; the
-       row's settings button opens its settings — a supervisor's own dialog, an agent's road, switch and instruction in
-       one form — where they are changed. A change a unit above withholds stands disabled with who decided it. Each
+       row's settings button opens its settings — a supervisor's own dialog, an agent's settings dialog — where they are
+       changed. A change a unit above withholds stands disabled with who decided it. Each
        supervisor and each agent opens what it is given of the reader's skills and MCP servers through its skills and
        MCP button. The add stands on the page's tab row. -->
   <div class="flex flex-col gap-6" data-own-agents>
@@ -163,19 +163,14 @@
         @installed="void rereadAttachments()"
       />
 
-      <RoadDialog
+      <AgentSettingsDialog
         v-if="rowFor !== null"
         v-model:open="rowOpen"
         :title="ownAgentText(rowFor.agent.name)"
-        :providers="view.providers"
-        :line="rowFor.role.line"
-        :road="rowFor.agent.road"
-        :none-label="$t('agents.label.agent_follows')"
-        :models-url="(provider: string) => `/api/account/own-agents/models/${encodeURIComponent(provider)}`"
-        :road-disabled="!rowFor.agent.held || !view.road.allowed || holds(rowFor.agent, 'roads')"
-        :road-note="rowFor.agent.held ? roadLocked : null"
-        :road-list="rowFor.agent.held ? { url: `/api/role-agents/${encodeURIComponent(rowFor.agent.name)}/roads`, roads: rowFor.agent.roads } : null"
-        :switches="rowSwitches(rowFor.agent)"
+        :view="view"
+        :role="rowFor.role"
+        :agent="rowFor.agent"
+        :built-in-mcp="holderOf('agent', rowFor.agent.name)?.builtIn.mcp ?? null"
         :instruction="instructions === null ? null : { held: instructions.agents[rowFor.agent.name] ?? null, allowed: instructions.allowed.allowed, most: instructions.mostCharacters }"
         :save="saveRow"
         @roads-changed="void read()"
@@ -210,9 +205,7 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { SupervisorView } from "#shared/axes";
 import type { OwnBmoView } from "#shared/bmo-profile";
-import type { OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnRoad, OwnRoleView } from "#shared/own-agents";
-import type { RowChanges, RowSwitch } from "~/domain/own-agents";
-import type { DeclarationGroup } from "#shared/organisation-supply";
+import type { OwnAgentChange, OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnRoleView } from "#shared/own-agents";
 
 const { t } = useI18n();
 
@@ -412,12 +405,6 @@ async function readAdded(): Promise<void> {
 const addLine = computed(() => (view.value === null || view.value.add.allowed ? null : t("own_agents.label.add_decided", { decided: decidedLine(t, view.value.add.decided) ?? "" })));
 const roadLocked = computed(() => (view.value === null || view.value.road.allowed ? null : t("own_agents.label.road_decided", { decided: decidedLine(t, view.value.road.decided) ?? "" })));
 // Where an agent came from, and whether the reader's own change stands over it.
-// Whether the agent was given of a declaration that holds `group` of its settings fixed, which leaves the reader no
-// change of it.
-function holds(agent: OwnAgentView, group: DeclarationGroup): boolean {
-  return agent.supplied?.fixed.includes(group) === true;
-}
-
 // What the organisation fixed of the agent, said after where it came from: all of it, some of it, or nothing.
 function fixedLabel(agent: OwnAgentView): string | null {
   const fixed = agent.supplied?.fixed.length ?? 0;
@@ -469,7 +456,7 @@ async function act(key: string, call: () => Promise<unknown>): Promise<void> {
   actionFailure.value = refused;
 }
 
-async function change(agent: OwnAgentView, body: { enabled?: boolean; projectUse?: boolean; peakRest?: boolean; peakWork?: boolean; road?: OwnRoad | null }): Promise<void> {
+async function change(agent: OwnAgentView, body: OwnAgentChange): Promise<void> {
   await act(agent.name, () => $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(agent.name)}`, { method: "PATCH", body }));
 }
 
@@ -527,10 +514,9 @@ function saveHolder(saved: AttachmentHolder): void {
   attachments.value = { ...held, holders: held.holders.map((holder) => (holder.kind === saved.kind && holder.name === saved.name ? saved : holder)) };
 }
 
-// --- One agent's road ---
+// --- One agent's settings ---
 
-// The row whose settings stand open: a supervisor's in its own dialog, an agent's in the form of its road, its switch
-// and the reader's instruction to it.
+// The row whose settings stand open: a supervisor's in its own dialog, an agent's in its settings dialog.
 const rowAt = ref<string | null>(null);
 const rowFor = computed(() => agentRows.value.find((row) => row.agent.name === rowAt.value) ?? null);
 const rowOpen = ref(false);
@@ -547,44 +533,15 @@ function openSettings(row: Row): void {
   rowOpen.value = true;
 }
 
-// The switch an agent's row holds where the reader holds the agent: whether it is on, which a unit above may hold.
-function rowSwitches(agent: OwnAgentView): RowSwitch[] {
-  if (!agent.held) return [];
-
-  return [
-    {
-      key: "enabled",
-      label: t("agents.label.column_enabled"),
-      value: agent.enabled,
-      disabled: holds(agent, "switch") || (agent.supplied !== null && agent.enabled && view.value?.add.allowed === false)
-    },
-    {
-      key: "projectUse",
-      label: t("own_agents.label.project_use"),
-      value: agent.projectUse,
-      disabled: holds(agent, "switch")
-    },
-    { key: "peakRest", label: t("own_agents.label.peak_rest"), value: agent.peakRest }
-  ];
-}
-
-// What the row's form changed, written: the agent's road and switch in one change, then the reader's instruction to
-// it; a refusal stays in the form.
-async function saveRow(changes: RowChanges): Promise<void> {
+// The agent's change and the reader's instruction to it, each written where it moved; a refusal stays in the form.
+async function saveRow(changed: OwnAgentChange, instruction: string | undefined): Promise<void> {
   const target = rowFor.value;
 
   if (target === null) return;
 
-  const body: { road?: OwnRoad | null; enabled?: boolean; projectUse?: boolean; peakRest?: boolean } = {};
-
-  if (changes.road !== undefined) body.road = changes.road;
-  if (changes.switches.enabled !== undefined) body.enabled = changes.switches.enabled;
-  if (changes.switches.projectUse !== undefined) body.projectUse = changes.switches.projectUse;
-  if (changes.switches.peakRest !== undefined) body.peakRest = changes.switches.peakRest;
-
   try {
-    if (Object.keys(body).length > 0) await $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(target.agent.name)}`, { method: "PATCH", body });
-    if (changes.instruction !== undefined) await writeInstruction(target.agent.name, changes.instruction);
+    if (Object.keys(changed).length > 0) await $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(target.agent.name)}`, { method: "PATCH", body: changed });
+    if (instruction !== undefined) await writeInstruction(target.agent.name, instruction);
   } finally {
     await Promise.all([read(), doings.rereadPeakRest()]);
   }

@@ -116,8 +116,10 @@
   the setting by which an agent or a role follows its asker while naming a road of its own →
   요청한 감독관을 따름, its choices 켬 and 끔; what it lays over its role's preset → 역할 위에 덮어쓰기; one that carries a run → 실행 중. Never
   자리, 인스턴스, 워커 for the seat. Its own prompt, which stands in place of its role's → 에이전트 프롬프트; its dialog's
-  tabs → 일반, 세션, 시스템 프롬프트, 기능; what its role sets for every agent of it → 역할 설정, the way to the role's
-  dialog named the same. Never 공통 설정, 상위 설정.
+  tabs → 일반, 세션, 시스템 프롬프트, 기능. A setting of a person's own agent: the switch that sets it apart from its role
+  → 따로 설정, what it stands as → 역할을 따름, 조직이 준 값, 따로 설정함, 조직이 고정함; the press back to a default →
+  기본값으로 되돌리기; the built-in MCP it uses → 빌트인 MCP; its sessions → 이어서 사용, 매번 새 세션. Never 공통 설정,
+  상위 설정, 상속.
 - the name an agent or a registered model is shown by, apart from the key every reference names it by → 표시 이름, its
   key → 키, shown beside it in muted type; one another of the same owner already holds → `이미 다른 에이전트가 쓰는 표시
   이름입니다.`, for a registration `다른 등록 모델과 겹치거나 쓸 수 없는 표시 이름입니다.` Never 별칭, 라벨, 닉네임.

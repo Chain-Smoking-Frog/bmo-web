@@ -2980,6 +2980,18 @@ own_agents:
     provider_off: "쓸 수 없는 공급자"
     add_decided: "에이전트 추가·끄기: {decided}"
     road_decided: "공급자 · 모델 선택: {decided}"
+    set_own: "따로 설정"
+    follows_role: "역할을 따름"
+    from_organisation: "조직이 준 값"
+    prompts_decided: "프롬프트·기능 묶음: {decided}"
+    no_road: "경로가 없어 항상 요청한 감독관을 따릅니다."
+    prompt_blank: "비워 두면 역할을 따릅니다."
+    provider_blank: "비워 두면 이 공급자에는 덧붙이지 않습니다."
+    mcp_unread: "빌트인 MCP를 불러오지 못했습니다."
+    agent_prompt: "에이전트 프롬프트"
+    builtin_mcp: "빌트인 MCP"
+    sessions_keep: "이어서 사용"
+    sessions_fresh: "매번 새 세션"
     instructions_decided: "내 지침: {decided}"
     not_supplied: "공급 없음"
     effort_default: "기본"
@@ -3411,7 +3423,6 @@ agents:
     full_log: 전체 로그
     stage_statistics: "시간 통계"
     use_model: 이 모델로 변경
-    role_settings: 역할 설정
   aria:
     peak_delete: "{time} 삭제"
     peak_edit: "{time} 수정"
@@ -3855,6 +3866,7 @@ agents:
     agent_prompt: 시스템 프롬프트
     agent_skills: 스킬
     agent_tab_general: 일반
+    agent_tab_features: 기능
     role_waiting: "{n} 대기"
     rules_folder: 규칙 폴더
     rules_folder_help: "이 저장소의 작업 규칙 문서가 있는 폴더입니다."
@@ -3968,7 +3980,6 @@ agents:
     pin_waits: 고정 모델이 응답할 수 없으면 이 저장소의 작업이 기다립니다.
     advisor_only_on: "어드바이저는 {providers}에서만 쓸 수 있습니다."
     advisor_follows: 요청한 감독관의 어드바이저를 씁니다.
-    role_shared: 이 역할의 모든 에이전트가 함께 쓰는 역할 설정입니다.
     road_outside_owner: "이 감독관은 이 기기에서 소유자의 시스템 사용자로 실행됩니다.\n도구 제한이 없거나 program.files, program.shell, room.tools 중 하나라도 허용하면 그 사용자가 읽을 수 있는 모든 것이 {provider}에 전달될 수 있습니다.\n데이터 루트와 env/ 아래 모든 유닛의 토큰과 설정 파일도 포함됩니다.\n등록 모델이나 소유자 계정의 Claude Code가 아닌 공급자는 소유자가 직접 정한 경우에만 쓰거나, 도구 제한에서 이 세 가지를 빼 주세요."
     repository_delete_confirm: 이 저장소를 삭제할까요?
     workspace_hint: "조직 키는 어느 워크스페이스에도 묶이지 않아서 요청마다 워크스페이스를 정해야 합니다. 워크스페이스 안에서 만든 키라면 기본 워크스페이스를 고르세요."

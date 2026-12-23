@@ -10330,32 +10330,26 @@ by the agency for them; the console decides none of it.
   seat the reader changed (`· 꺼짐` where they switched it off), 받은 에이전트 · 지금 없음 for a seat that no longer stands,
   and 직접 추가 for an agent of their own. Its controls:
   - **되돌리기**, an icon button on a seat the reader changed or that no longer stands, which puts it back as supplied;
-  - **its settings button**, which opens one form of the agent's roads, its switch and the reader's instruction to it,
-    saved by one 저장 that sends what changed, a refusal said in the form. On an agent that stands the form holds
-    **경로** alone, the list a supervisor's settings hold (「Agent management screen」), of this agent's roads, with no
-    road field over it: each road's provider, model, effort, account and advisor, its edit button opening its model,
-    effort, thinking, answer ceiling, advisor and account in place with the provider fixed, each change sent to
-    `/api/role-agents/{name}/roads` at once without the dialog's save. On a provider that declares
-    `takesSubagentModel` the form carries, beside the advisor and under its own word 서브에이전트 모델, the select of
-    the model the road's subagents run on, sent in the form's one change: `지정 안 함 (기본값)`, then the provider's
-    `subagentModelWords`, then the models of its catalogue. It stands on an agent's list alone, and a road that names
-    one carries it in its words. An agent's list puts no road in use, so it
-    carries no 지금 사용 switch: a run goes out on the first road from the top that can answer, and the first is
-    the agent's road, which its row shows. A list emptied leaves the agent following its asker, said as 요청한 감독관을
-    따름. In the field that adds a road, a provider the owner switched off or the reader's chain closed stands
-    disabled with its 쓸 수 없는 공급자 mark naming who closed it, whose words follow 「A closed provider is read as
-    closed, not as absent」 (the agency's `docs/supply.md`), and a model the reader's supply does not carry stands
-    disabled with 공급 없음. A list whose roads the reader may not change stands disabled, with who decided it over it,
-    no drag handle and no road to add. A member changes the roads of an agent filed under their own account whatever
-    sections they hold, and another's answers them as if it did not stand. A seat that no longer stands holds no list
-    but the one road's fields, disabled: 공급자, 모델 and 강도. 사용, the switch turning the agent on and off; a supplied
-    agent switched off is the reader's own change, so its switch stands disabled while on where the organisation
-    withholds 에이전트 추가·끄기. 내 지침, its own text (below);
+  - **its settings button**, which opens the agent's settings: one dialog of four tabs with one 저장 that sends what
+    changed, a refusal said under the form and its tab marked where the agency names the field. **일반** holds 경로 —
+    the list a supervisor's settings hold (「Agent management screen」), of this agent's roads, each change sent to
+    `/api/role-agents/{name}/roads` at once without the dialog's save — 요청한 감독관을 따름, and the switches 사용,
+    프로젝트 사용 and 자동 휴식 시간에 쉬기; a supplied agent switched off is the reader's own change, so 사용 stands
+    disabled while on where the organisation withholds 에이전트 추가·끄기. **세션** holds 세션, 캐시 유지 and 압축 기준.
+    **시스템 프롬프트** holds 에이전트 프롬프트, a prompt for each provider whose program carries the role's line, and the
+    reader's 내 지침 to it. **기능** holds 기능 묶음, 스킬 and 빌트인 MCP.
+    A setting the role holds a value for (요청한 감독관을 따름, the prompts, 기능 묶음, 스킬) shows the role's value,
+    disabled, until its 따로 설정 switch is on, and switching it off follows the role again. One the role holds none for
+    (세션, 캐시 유지, 압축 기준, 빌트인 MCP) stands at its default, marked (기본값), and takes it back with 기본값으로
+    되돌리기. Each says what it stands as: 역할을 따름, 조직이 준 값, 따로 설정함, or 조직이 고정함. A setting a
+    declaration holds fixed, or whose change the delegation chain withholds (the prompts and 기능 묶음 by the reader's
+    own roles, 스킬 and 빌트인 MCP by 스킬·MCP, the roads by 공급자 · 모델 선택), stands disabled with why. A blank
+    agent prompt follows the role, and a blank provider prompt adds none. An agent that stands no longer shows its road
+    and 내 지침 alone.
   - **삭제**, on an agent of the reader's own alone, asked first and disabled while the agent carries a run.
   An agent given of a declaration that holds groups of its settings fixed (the agency's `docs/role-agents.md`, 「The
   agents an account is given」) adds · 조직이 고정함 to where it came from, or · 조직이 일부 고정함 where some groups stay
-  free; its 경로 stands disabled where the roads are fixed, its switch where the switch is, and its built-in
-  skills and MCP servers where its 스킬·MCP are; the agency
+  free; in its settings each fixed group stands disabled; the agency
   refuses a change of a fixed group 403 `declared-fixed`, said in the pack's sentence.
   **에이전트 추가** at the group's heading is the one add, a window where the reader first chooses what the agent stands
   as: 내 감독관 and 감독관 where they stand (below), then every role that does not stand off and holds fewer than
@@ -10395,15 +10389,16 @@ by the agency for them; the console decides none of it.
   line, read as the view opens through the console's `GET /api/account/attachments` (the agency's `docs/api.md`,
   「attachments」): a dialog of two groups of boxes, 스킬 and MCP 서버, each the reader's own and installed items by their
   title in the reader's locale, else the maker's, else the name, with 직접 만듦 or 마켓플레이스에서 설치 under each, checked where
-  the agent holds it. Each group opens on what the system hands the agent itself (`builtIn`), each box marked 빌트인
-  and checked where the agent uses it; these stand even where the line takes no attached item of the kind. A group
+  the agent holds it. On a supervisor each group opens on what the system hands it itself (`builtIn`), each box marked
+  빌트인 and checked where it uses it; these stand even where the line takes no attached item of the kind. A role
+  agent's built-ins are set in its settings, and its write names none. A group
   the agent's line takes none of (`takes`) holds its attachable items disabled with one line saying so, `이
   에이전트에는 스킬을 붙일 수 없습니다.` or its MCP 서버 sentence. 저장소에서 설치 opens the marketplace's GitHub install
   dialog, and the item it installs is read back checked in its group. Where the delegation chain's
   `agency.agent-extensions` withholds the change (`may`), every box and the install stand disabled under the line
   `스킬·MCP 변경: {decided}`; where the declaration the agent is given of holds its 스킬·MCP group fixed
-  (`builtInFixed`), the built-in boxes alone stand disabled under `빌트인: 조직이 고정함`. 저장 writes both groups and
-  the built-ins whole through `PUT /api/account/attachments/{kind}/{name}`, `kind` `supervisor` or `agent`, and closes
+  (`builtInFixed`), the built-in boxes alone stand disabled under `빌트인: 조직이 고정함`. 저장 writes both groups, and a
+  supervisor's built-ins, whole through `PUT /api/account/attachments/{kind}/{name}`, `kind` `supervisor` or `agent`, and closes
   the dialog; the agency's refusals — a line taking none of a kind, the chain withholding the change, a fixed
   declaration — are said in the form by their sentences, the choice kept. An agent the agency names no holder for
   carries no 스킬·MCP, and a read that failed leaves every agent without one.

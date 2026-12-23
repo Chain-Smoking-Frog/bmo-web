@@ -2974,6 +2974,18 @@ own_agents:
     provider_off: "使えないプロバイダー"
     add_decided: "エージェントの追加・オフ: {decided}"
     road_decided: "プロバイダー · モデルの選択: {decided}"
+    set_own: "個別に設定"
+    follows_role: "ロールに従う"
+    from_organisation: "組織から受けた値"
+    prompts_decided: "プロンプト · 機能バンドル: {decided}"
+    no_road: "経路がないため、常に依頼した監督に従います。"
+    prompt_blank: "空欄にするとロールに従います。"
+    provider_blank: "空欄にすると、このプロバイダーには何も追加しません。"
+    mcp_unread: "ビルトイン MCP を読み込めませんでした。"
+    agent_prompt: "エージェントプロンプト"
+    builtin_mcp: "ビルトイン MCP"
+    sessions_keep: "続けて使う"
+    sessions_fresh: "毎回新しいセッション"
     instructions_decided: "自分の指示: {decided}"
     not_supplied: "供給なし"
     effort_default: "既定"
@@ -3407,7 +3419,6 @@ agents:
     full_log: 全体のログ
     stage_statistics: "時間統計"
     use_model: このモデルに変更
-    role_settings: ロール設定
   aria:
     peak_delete: "{time}を削除"
     peak_edit: "{time}を編集"
@@ -3853,6 +3864,7 @@ agents:
     agent_prompt: システムプロンプト
     agent_skills: スキル
     agent_tab_general: 一般
+    agent_tab_features: 機能
     role_waiting: "{n} 待機"
     rules_folder: ルールフォルダー
     rules_folder_help: "このリポジトリの作業ルール文書があるフォルダーです。"
@@ -3966,7 +3978,6 @@ agents:
     pin_waits: 固定モデルが応答できないと、このリポジトリの作業は待機します。
     advisor_only_on: "アドバイザーは {providers} でのみ使えます。"
     advisor_follows: 依頼したスーパーバイザーのアドバイザーを使います。
-    role_shared: このロールのすべてのエージェントが共有するロール設定です。
     road_outside_owner: "このスーパーバイザーは、このデバイスでオーナーのシステムユーザーとして実行されます。\nツール制限がないか、program.files、program.shell、room.tools のいずれかを許可していると、そのユーザーが読めるものはすべて {provider} に渡る可能性があります。\nデータルートと env/ 以下にあるすべてのユニットのトークンや設定ファイルも含まれます。\n登録モデルやオーナーのアカウントの Claude Code 以外のプロバイダーは、オーナーが自分で決めた場合にだけ使うか、ツール制限からこの 3 つを外してください。"
     repository_delete_confirm: このリポジトリを削除しますか？
     workspace_hint: "組織のキーはどのワークスペースにも属さないため、要求ごとにワークスペースを指定します。ワークスペース内で作ったキーなら既定を選んでください。"

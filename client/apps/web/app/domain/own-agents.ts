@@ -36,7 +36,6 @@ export interface RowSwitch {
   label: string;
   description?: string;
   value: boolean;
-  disabled?: boolean;
   // The title of the group of switches it stands in, where it stands in one; the switches of a group follow each other.
   group?: string;
 }
@@ -56,10 +55,8 @@ export function switchSections(switches: readonly RowSwitch[]): { title: string 
   return sections;
 }
 
-// What one save changed: the road where it did, null for none; the switches that moved; the instruction's text where
-// it changed, empty for none.
+// What one save changed: the road where it did, null for none, and the switches that moved.
 export interface RowChanges {
   road?: OwnRoad | null;
   switches: Record<string, boolean>;
-  instruction?: string;
 }
