@@ -26,7 +26,7 @@ function item(over: Partial<CatalogueApp>): CatalogueApp {
   } as CatalogueApp;
 }
 
-const VERSION = { version: "v1" } as CatalogueVersion;
+const VERSION = { version: "v1" } as Partial<CatalogueVersion> as CatalogueVersion;
 
 test("a platform app's own name stands as its title, its description still the maker's to translate", () => {
   const shown = shownText(item({ names: { ja: "Notes in ja" } }), "ja");
@@ -107,8 +107,8 @@ test("a record naming no parts reads as a plugin holding the one item its old fi
     kind: "skill",
     descriptions: { en: "Takes notes." },
     permissions: { network: ["example.com"], secrets: [] },
-    versions: [{ version: "v1", sharedAt: 20, permissions: { network: [], secrets: ["key"] } } as CatalogueVersion, { version: "v0", sharedAt: 10 } as CatalogueVersion]
-  } as CatalogueApp);
+    versions: [{ version: "v1", sharedAt: 20, permissions: { network: [], secrets: ["key"] } } as Partial<CatalogueVersion> as CatalogueVersion, { version: "v0", sharedAt: 10 } as Partial<CatalogueVersion> as CatalogueVersion]
+  } as Partial<CatalogueApp> as CatalogueApp);
 
   expect(read.parts).toMatchObject([{ kind: "skill", name: "note-taking", descriptions: { en: "Takes notes." }, permissions: { network: ["example.com"] } }]);
   expect(read.versions[0]!.parts[0]!.permissions).toEqual({ network: [], secrets: ["key"] });
@@ -116,7 +116,7 @@ test("a record naming no parts reads as a plugin holding the one item its old fi
 });
 
 test("a plugin holding several items keeps each and is no app", () => {
-  const read = catalogueAppOf({ name: "kit", kind: "plugin", parts: [{ kind: "skill", name: "one" } as CataloguePart, { kind: "mcp", name: "two" } as CataloguePart] } as CatalogueApp);
+  const read = catalogueAppOf({ name: "kit", kind: "plugin", parts: [{ kind: "skill", name: "one" } as CataloguePart, { kind: "mcp", name: "two" } as CataloguePart] } as Partial<CatalogueApp> as CatalogueApp);
 
   expect(read.kind).toBe("plugin");
   expect(read.parts.map((part) => [part.kind, part.name])).toEqual([["skill", "one"], ["mcp", "two"]]);
