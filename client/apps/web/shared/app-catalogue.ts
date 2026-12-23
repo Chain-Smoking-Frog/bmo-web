@@ -409,6 +409,14 @@ export function linkUnit(link: string): number | null {
   return unit === undefined ? null : Number(unit);
 }
 
+// The names of the items a plugin's install put on the reader's PC, which are not theirs to share; what their own
+// plugin holds stays theirs.
+export function copiedItems(apps: CatalogueApp[], me: string): Set<string> {
+  const copied = apps.filter((app) => app.installed !== null && app.maker !== me && app.owner !== me);
+
+  return new Set(copied.flatMap((app) => app.parts.filter((part) => part.kind !== "skill").map((part) => part.name)));
+}
+
 /** An app's id in its catalogue: the maker's account, a dash and the app's name. */
 export function catalogueId(id: string): boolean {
   return /^[A-Za-z0-9_-]+-[a-z][a-z0-9_-]*$/.test(id);

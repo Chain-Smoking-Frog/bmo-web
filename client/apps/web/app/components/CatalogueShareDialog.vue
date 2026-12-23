@@ -83,7 +83,7 @@ import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { CATEGORY_WORDS, FILTER_WORDS, KIND_WORDS, LINK_WORDS, LISTING_WORDS } from "~/domain/app-catalogue";
 import { ICON_SVG_MOST, LINK_KEYS, badLinks, listingEdit, listingForm, mayShareAnew, openedScopes, ownPlugin, shareTargets } from "~/domain/catalogue-listing";
 
-import { CATALOGUE_CATEGORIES, SHARE_SCOPES, pluginName } from "#shared/app-catalogue";
+import { CATALOGUE_CATEGORIES, SHARE_SCOPES, copiedItems, pluginName } from "#shared/app-catalogue";
 
 import type { ListingForm } from "~/domain/catalogue-listing";
 import type { Catalogue, CatalogueApp, CataloguePartRef, ShareScope } from "#shared/app-catalogue";
@@ -150,8 +150,7 @@ const keyOf = (kind: string, one: string) => `${kind}:${one}`;
 
 // The reader's own items, and after them what was picked but is not among them, kept in view so it can be taken off.
 const items = computed<Item[]>(() => {
-  // A copy installed from a plugin on the reader's PC is not theirs to share.
-  const copies = new Set((catalogue.value?.apps ?? []).flatMap((app) => (app.installed === null ? [] : app.parts.filter((part) => part.kind !== "skill").map((part) => part.name))));
+  const copies = copiedItems(catalogue.value?.apps ?? [], catalogue.value?.me ?? "");
   const own: Item[] = [
     ...(apps.value?.items ?? []).filter((one) => !copies.has(one.name)).map((one) => ({
       key: keyOf(one.kind, one.name),

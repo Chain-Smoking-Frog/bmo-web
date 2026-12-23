@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { filteredApps, partChanges, relatedApps, reviewShown, shownText, sourceShown } from "../../../apps/web/app/domain/app-catalogue";
 
-import { catalogueId } from "../../../apps/web/shared/app-catalogue";
+import { catalogueId, copiedItems } from "../../../apps/web/shared/app-catalogue";
 import { catalogueAppOf } from "../../../apps/web/server/utils/app-catalogue";
 
 import type { CatalogueApp, CatalogueExtension, CatalogueLesson, CatalogueListing, CataloguePart, CatalogueVersion } from "../../../apps/web/shared/app-catalogue";
@@ -136,4 +136,10 @@ test("a publisher's link is kept only over https", () => {
   const listing = { links: { documentation: "javascript:alert(1)", support: "http://a.example", website: "https://a.example", privacy: "not an address" } };
 
   expect(catalogueAppOf({ id: "app-a", name: "a", listing } as Partial<CatalogueApp> as CatalogueApp).listing.links).toEqual({ documentation: null, support: null, website: "https://a.example", privacy: null });
+});
+
+test("a publisher who installed their own plugin can still share what it holds", () => {
+  const holding = (name: string, maker: string, owner: string) => item({ maker, owner, installed: { version: "v1", how: "self" }, parts: [{ kind: "app", name } as CataloguePart] });
+
+  expect([...copiedItems([holding("made", "1", "2"), holding("owned", "2", "1"), holding("theirs", "2", "2")], "1")]).toEqual(["theirs"]);
 });
