@@ -52,10 +52,26 @@
 <script setup lang="ts">
 import { KIND_WORDS, partChanges } from "~/domain/app-catalogue";
 
-import type { CatalogueAsked } from "~/domain/catalogue-ask";
-import type { CataloguePart } from "#shared/app-catalogue";
+import type { PermissionReach } from "#shared/app-permissions";
+import type { CatalogueLeftOut, CatalogueLesson, CataloguePart } from "#shared/app-catalogue";
 
-const props = withDefaults(defineProps<CatalogueAsked>(), { language: null, grown: false, builtIn: false, unread: false, effect: "" });
+// The fields of CatalogueAsked, declared here since the component's compiler reads its props off this file.
+interface Props {
+  item: string;
+  update: boolean;
+  parts: CataloguePart[];
+  before: CataloguePart[] | null;
+  leftOut: CatalogueLeftOut[];
+  reach: PermissionReach;
+  language: string | null;
+  memories: CatalogueLesson[];
+  grown?: boolean;
+  builtIn?: boolean;
+  unread?: boolean;
+  effect?: string;
+}
+
+const props = withDefaults(defineProps<Props>(), { language: null, grown: false, builtIn: false, unread: false, effect: "" });
 const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ close: [taken: boolean]; "after:leave": [] }>();
 const { t } = useI18n();

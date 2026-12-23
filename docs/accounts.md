@@ -1756,7 +1756,7 @@ Each is declared by the module that uses it, as the service stands, under the un
   keeps that for their unit whole, never for one person (「Resolution」). Where an app stands on only because its
   default says so and no link above them said anything, it is theirs to switch off, and what they said about it
   stands again the moment the links above let go.
-- **A person's own personal app shared with their company is an app of that company alone** (bmo-pocket's
+- **A personal app a person shares with their company, alone or in a plugin, is an app of that company alone** (bmo-pocket's
   `docs/catalogue.md`, 「The app on the delegation chain」): its key is `shared-<company>-…`, the company it was shared
   in, and the issuer offers it to that company by the platform's rule. Every list a person or a unit is shown — their
   own apps, a unit's — holds the platform's apps and their own company's shared apps and never another company's, not

@@ -184,7 +184,7 @@
   공유 중단 (공유 중단됨); a head turning it on for a unit → 조직에 켜기, off → 조직에서 끄기, taking it off every PC there →
   회수; the reviewer's text → 검토 보고서 (검토 중 while it is written); a head's consent → 승인 (승인 대기); the request to
   ship it for every company → 플랫폼 앱 요청; what it asks for → 요구 권한; the lessons a version leaves in its holders'
-  agents' brains → 기억 묶음, never 메모리 팩, 기억 꾸러미. Never 마켓플레이스, 마켓, 배포 for a share, 철회, 롤백.
+  agents' brains → 기억 묶음, never 메모리 팩, 기억 꾸러미. Never 마켓, 배포 for a share, 철회, 롤백.
 - the kinds of what the 마켓플레이스 shares → 종류: 앱, 스킬, MCP, 페르소나, 기억 묶음, 시스템 프롬프트 and 툴, every kind at once in its
   filter → 모든 종류 (MCP 서버 in a sentence and a heading, as 이 MCP 서버의 도구);
   a skill asking for nothing → 권한 없음, under it 붙인 에이전트에게만 지침으로 쓰입니다; how an MCP server connects → 연결,

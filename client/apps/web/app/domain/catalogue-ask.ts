@@ -5,7 +5,7 @@ import { CatalogueAskDialog } from "#components";
 import { useOverlay } from "#imports";
 
 import type { PermissionReach } from "#shared/app-permissions";
-import type { CatalogueApp, CatalogueLeftOut, CatalogueLesson, CataloguePart } from "#shared/app-catalogue";
+import type { CatalogueLeftOut, CatalogueLesson, CataloguePart } from "#shared/app-catalogue";
 
 export interface CatalogueAsked {
   item: string;
@@ -17,7 +17,7 @@ export interface CatalogueAsked {
   language: string | null;
   memories: CatalogueLesson[];
   grown?: boolean;
-  builtIn?: CatalogueApp["builtIn"];
+  builtIn?: boolean;
   // Nothing was read of how a server connects, as of an item not yet kept.
   unread?: boolean;
   // The pack's sentence for what this install does, where it is not the catalogue's own.

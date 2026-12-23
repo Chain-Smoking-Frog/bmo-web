@@ -469,7 +469,9 @@ async function asked(held: CatalogueApp, next: Offered, update: boolean): Promis
     reach: catalogue.value!.reach,
     language: held.language,
     memories: next.memories,
-    grown: held.permissionsGrown
+    grown: held.permissionsGrown,
+    // A newer one read from outside says nothing of how a server connects.
+    unread: held.origin?.waiting === true || held.registryOrigin?.waiting === true
   });
 }
 

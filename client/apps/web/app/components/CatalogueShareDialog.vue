@@ -166,8 +166,10 @@ const keyOf = (kind: string, one: string) => `${kind}:${one}`;
 
 // The reader's own items, and after them what was picked but is not among them, kept in view so it can be taken off.
 const items = computed<Item[]>(() => {
+  // A copy installed from a plugin on the reader's PC is not theirs to share.
+  const copies = new Set((catalogue.value?.apps ?? []).flatMap((app) => (app.installed === null ? [] : app.parts.filter((part) => part.kind !== "skill").map((part) => part.name))));
   const own: Item[] = [
-    ...(apps.value?.items ?? []).map((one) => ({
+    ...(apps.value?.items ?? []).filter((one) => !copies.has(one.name)).map((one) => ({
       key: keyOf(one.kind, one.name),
       kind: one.kind,
       name: one.name,
@@ -186,7 +188,8 @@ const items = computed<Item[]>(() => {
       const [kind, ...rest] = key.split(":");
       const one = rest.join(":");
 
-      return { key, kind: kind as Item["kind"], name: one, title: one, line: "", missing: true };
+      // Nothing is said of an item whose list was not read.
+      return { key, kind: kind as Item["kind"], name: one, title: one, line: "", missing: (kind === "skill" ? skills.value : apps.value) !== null };
     });
 
   return [...own, ...gone];

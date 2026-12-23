@@ -64,7 +64,7 @@
       :open="true"
       :preselect="{ kind: 'skill', name: sharing.name }"
       @update:open="(standing: boolean) => (standing ? undefined : (sharing = null))"
-      @shared="(shared) => (sharedNote = $t('app_catalogue.message.shared_skill', { app: shared.title }))"
+      @shared="(shared) => (sharedNote = $t('app_catalogue.message.shared', { app: shared.title }))"
     />
   </div>
 </template>

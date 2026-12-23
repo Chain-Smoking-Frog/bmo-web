@@ -5472,7 +5472,6 @@ app_catalogue:
     withdraw_effect: "Nobody can install it from now on.\nThose who installed it keep using it."
     promote_effect: "The administrator reviews it and ships it as a platform app."
     shared: "Shared the plugin {app}."
-    shared_skill: "{app} skill shared."
     github_scope: "Only repositories of github.com can be installed. What the plugin puts where is shown before it is installed."
     install_github_effect: "The plugin is installed for this account alone and pinned to this version."
     turn_off_effect: The service's tools are withheld from this account's agents and its screen is closed. It can be turned on again.

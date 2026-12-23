@@ -5492,7 +5492,6 @@ app_catalogue:
     withdraw_effect: "之后无法再安装。\n已安装的人可以继续使用。"
     promote_effect: "管理员审查后将作为平台应用发布。"
     shared: "已共享插件 {app}。"
-    shared_skill: "已共享 {app} 技能。"
     github_scope: "仅支持安装 github.com 的仓库。安装前会先显示此插件将内容添加到何处。"
     install_github_effect: "仅为此账户安装此插件，并固定在此版本。"
     turn_off_effect: 此服务提供的工具将从此账户的智能体处隐藏，界面也会关闭。您可以重新启用。
