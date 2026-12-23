@@ -3438,6 +3438,7 @@ agents:
     peak_days_refused: "请检查星期。自动休息时间数量达到上限后无法再添加。"
     peak_time_refused: "请检查时间。"
     peak_timezone_refused: "请重新选择时区。"
+    peak_providers_refused: "请重新选择适用的供应商。"
     provider_name_taken: "已有同名的提供方。"
     provider_built_in: "内置提供方只能开启或关闭。"
     provider_name_refused: "名称须以小写字母开头，只能包含小写字母、数字和连字符。"

@@ -17,3 +17,26 @@ export interface RestHoursView {
   windows: RestWindowView[];
   defaults: RestWindowView[];
 }
+
+// The providers a window is for, null for every provider, one added later included.
+export interface RestWindowAsk extends PeakHoursAsk {
+  providers: string[] | null;
+}
+
+export interface HeldRestWindow extends RestWindowView {
+  id: number;
+  providers: string[] | null;
+}
+
+export interface RestProviderView {
+  name: string;
+  label: string;
+}
+
+// A person's own windows, which add to the platform's, but for the providers they take none of those for.
+export interface OwnRestView {
+  windows: HeldRestWindow[];
+  defaults: HeldRestWindow[];
+  withoutDefaults: string[];
+  providers: RestProviderView[];
+}

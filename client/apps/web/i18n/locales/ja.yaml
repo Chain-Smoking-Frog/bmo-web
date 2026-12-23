@@ -3438,6 +3438,7 @@ agents:
     peak_days_refused: "曜日を確認してください。自動休憩時間の数が上限に達すると追加できません。"
     peak_time_refused: "時刻を確認してください。"
     peak_timezone_refused: "タイムゾーンを選び直してください。"
+    peak_providers_refused: "適用するプロバイダーを選び直してください。"
     provider_name_taken: "同じ名前のプロバイダーがすでにあります。"
     provider_built_in: "組み込みのプロバイダーはオン・オフの切り替えのみできます。"
     provider_name_refused: "名前は英小文字で始め、英小文字・数字・ハイフンのみ使えます。"

@@ -3424,6 +3424,7 @@ agents:
     peak_days_refused: "Check the days. A provider that holds as many automatic rest hours as it may takes no more."
     peak_time_refused: "Check the time."
     peak_timezone_refused: "Choose the time zone again."
+    peak_providers_refused: "Choose the providers again."
     provider_name_taken: "A provider with this name already exists."
     provider_built_in: "A built-in provider can only be switched on and off."
     provider_name_refused: "A name starts with a lowercase letter and holds only lowercase letters, digits and hyphens."

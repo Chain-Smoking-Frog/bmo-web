@@ -1,18 +1,18 @@
 import { providerWordOf } from "./agency-words";
 import { agencyRoute } from "./agency";
-import { PEAK_CALL, restWindowOf } from "./axes";
+import { heldRestWindowOf, PEAK_CALL, restWindowOf } from "./axes";
 import { fail } from "./fail";
 import { accountOf } from "./own-agents";
 import { wording } from "#shared/wording";
 
 import type { SignedIn } from "./accounts";
 import type { AgencyCall } from "./agency";
-import type { RestHoursView, RestWindowView } from "#shared/rest-hours";
+import type { HeldRestWindow, OwnRestView, RestHoursView, RestProviderView, RestWindowView } from "#shared/rest-hours";
 
 // The reader's own automatic rest hours (docs/web.md, 「Settings」, the own-agents section; the agency's
 // `docs/peak-hours.md`): asked of the agency for the account the signed-in login is.
 
-const CALL: AgencyCall = { fields: { ...PEAK_CALL.fields, windows: PEAK_CALL.fields.days }, passStatus: [404] };
+const CALL: AgencyCall = { fields: { ...PEAK_CALL.fields, withoutDefaults: PEAK_CALL.fields.providers }, passStatus: [404] };
 
 interface AgencyRestHours {
   name?: unknown;
@@ -38,7 +38,7 @@ function restHoursOf(value: AgencyRestHours): RestHoursView {
   };
 }
 
-const pathOf = (signed: SignedIn, provider?: string): string => `/own-agents/${accountOf(signed)}/rest-hours${provider === undefined ? "" : `/${encodeURIComponent(provider)}`}`;
+const pathOf = (signed: SignedIn, id?: string): string => `/own-agents/${accountOf(signed)}/rest-hours${id === undefined ? "" : `/${encodeURIComponent(id)}`}`;
 
 /** Every provider the reader has rest hours to read or set at. */
 export async function readRestHours(signed: SignedIn): Promise<RestHoursView[]> {
@@ -47,12 +47,62 @@ export async function readRestHours(signed: SignedIn): Promise<RestHoursView[]> 
   return (read.providers ?? []).map(restHoursOf);
 }
 
-/** The reader's whole list for one provider written, an empty one resting at no hour. */
-export async function setRestHours(signed: SignedIn, provider: string, windows: unknown[]): Promise<RestHoursView> {
-  return restHoursOf(await agencyRoute<AgencyRestHours>("PUT", pathOf(signed, provider), { windows }, CALL));
+interface AgencyOwnRest {
+  windows?: unknown;
+  defaults?: unknown;
+  withoutDefaults?: unknown;
+  providers?: unknown;
 }
 
-/** The reader's list for one provider taken away, the provider's own hours holding again. */
-export async function dropRestHours(signed: SignedIn, provider: string): Promise<RestHoursView> {
-  return restHoursOf(await agencyRoute<AgencyRestHours>("DELETE", pathOf(signed, provider), undefined, CALL));
+function listed(value: unknown): unknown[] {
+  if (!Array.isArray(value)) throw fail(502, wording("common.error.save_failed"));
+
+  return value;
+}
+
+const heldWindowsOf = (value: unknown): HeldRestWindow[] => listed(value).map(heldRestWindowOf).filter((one): one is HeldRestWindow => one !== null);
+
+function restProviderOf(value: unknown): RestProviderView {
+  const { name, label } = (value ?? {}) as { name?: unknown; label?: unknown };
+
+  if (typeof name !== "string" || name === "") throw fail(502, wording("common.error.save_failed"));
+
+  return { name, label: providerWordOf(name, typeof label === "string" && label !== "" ? label : name) };
+}
+
+function ownRestOf(value: AgencyOwnRest): OwnRestView {
+  return {
+    windows: heldWindowsOf(value.windows),
+    defaults: heldWindowsOf(value.defaults),
+    withoutDefaults: listed(value.withoutDefaults).filter((one): one is string => typeof one === "string"),
+    providers: listed(value.providers).map(restProviderOf)
+  };
+}
+
+function ownWindowAnswered(value: unknown): HeldRestWindow {
+  const held = heldRestWindowOf(value);
+
+  if (held === null) throw fail(502, wording("common.error.save_failed"));
+
+  return held;
+}
+
+/** A window added to the reader's own. */
+export async function addOwnRestWindow(signed: SignedIn, body: Record<string, unknown>): Promise<HeldRestWindow> {
+  return ownWindowAnswered(await agencyRoute<unknown>("POST", pathOf(signed), body, CALL));
+}
+
+/** The providers the reader takes none of the platform's windows for, written whole. */
+export async function writeRestWithoutDefaults(signed: SignedIn, withoutDefaults: unknown[]): Promise<OwnRestView> {
+  return ownRestOf(await agencyRoute<AgencyOwnRest>("PUT", pathOf(signed), { withoutDefaults }, CALL));
+}
+
+/** One of the reader's own windows written anew from its whole form. */
+export async function writeOwnRestWindow(signed: SignedIn, id: string, body: Record<string, unknown>): Promise<HeldRestWindow> {
+  return ownWindowAnswered(await agencyRoute<unknown>("PUT", pathOf(signed, id), body, CALL));
+}
+
+/** One of the reader's own windows removed. */
+export async function removeOwnRestWindow(signed: SignedIn, id: string): Promise<void> {
+  await agencyRoute<unknown>("DELETE", pathOf(signed, id), undefined, CALL);
 }

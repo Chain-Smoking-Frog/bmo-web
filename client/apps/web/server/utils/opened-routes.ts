@@ -180,6 +180,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "DELETE", path: /^\/api\/account\/own-roles\/[^/]+$/, scope: "user" },
   // The reader's own automatic rest hours, the agency holding each account's apart (docs/web.md, 「Settings」).
   { method: "GET", path: /^\/api\/account\/rest-hours$/, scope: "user" },
+  { method: "POST", path: /^\/api\/account\/rest-hours$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/account\/rest-hours$/, scope: "user" },
   { method: "PUT", path: /^\/api\/account\/rest-hours\/[^/]+$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/account\/rest-hours\/[^/]+$/, scope: "user" },
   { method: "GET", path: /^\/api\/account\/apps$/, scope: "user" },

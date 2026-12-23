@@ -1,5 +1,5 @@
 import { standsOnItsOwnRoad } from "#shared/axes";
-import type { RestWindowView } from "#shared/rest-hours";
+import type { HeldRestWindow, RestWindowView } from "#shared/rest-hours";
 import { wording } from "#shared/wording";
 
 import { agency, agencyAnswer, agencyCall, agencyRoute } from "./agency";
@@ -62,6 +62,22 @@ function peakHoursOf(value: unknown): PeakHoursView | null {
   const window = restWindowOf(value);
 
   return id === null || window === null ? null : { id, ...window };
+}
+
+// Only a null is every provider; a missing or empty list does not read.
+function windowProvidersOf(value: unknown): string[] | null | undefined {
+  if (value === null) return null;
+  if (!Array.isArray(value) || value.length === 0 || !value.every((one): one is string => typeof one === "string")) return undefined;
+
+  return value;
+}
+
+/** A kept window with the providers it is for, none where it does not read. */
+export function heldRestWindowOf(value: unknown): HeldRestWindow | null {
+  const window = peakHoursOf(value);
+  const providers = windowProvidersOf(record(value).providers);
+
+  return window === null || providers === undefined ? null : { ...window, providers };
 }
 
 /** One provider as the screen reads it: the pack's word for its code, its switch, its lines and its reason. */
@@ -159,6 +175,7 @@ export async function removeProvider(name: string): Promise<void> {
 // A refused window is said under the field the agency names; `days` also carries the refusal of one window too many.
 export const PEAK_CALL = {
   fields: {
+    providers: "agents.error.peak_providers_refused",
     days: "agents.error.peak_days_refused",
     starts: "agents.error.peak_time_refused",
     ends: "agents.error.peak_time_refused",
@@ -189,6 +206,33 @@ export async function changePeakHours(provider: string, id: string, body: Record
 /** One window of peak hours removed. */
 export async function removePeakHours(provider: string, id: string): Promise<void> {
   await agencyRoute<unknown>("DELETE", peakPath(provider, id));
+}
+
+const platformPeakPath = (id?: string): string => `/peak-hours${id === undefined ? "" : `/${encodeURIComponent(id)}`}`;
+
+const HELD_PEAK_CALL: AgencyCall = { ...PEAK_CALL, passStatus: [404] };
+
+function heldWindowAnswered(value: unknown): HeldRestWindow {
+  const held = heldRestWindowOf(value);
+
+  if (held === null) throw fail(502, wording("common.error.save_failed"));
+
+  return held;
+}
+
+/** A window added to the platform's peak hours, for the providers it names. */
+export async function addPlatformPeakHours(body: Record<string, unknown>): Promise<HeldRestWindow> {
+  return heldWindowAnswered(await agencyRoute<unknown>("POST", platformPeakPath(), body, PEAK_CALL));
+}
+
+/** One of the platform's windows written anew from its whole form. */
+export async function writePlatformPeakHours(id: string, body: Record<string, unknown>): Promise<HeldRestWindow> {
+  return heldWindowAnswered(await agencyRoute<unknown>("PUT", platformPeakPath(id), body, HELD_PEAK_CALL));
+}
+
+/** One of the platform's windows removed. */
+export async function removePlatformPeakHours(id: string): Promise<void> {
+  await agencyRoute<unknown>("DELETE", platformPeakPath(id), undefined, HELD_PEAK_CALL);
 }
 
 /** The owner's switch thrown on one provider; the last one on is refused by the agency. */

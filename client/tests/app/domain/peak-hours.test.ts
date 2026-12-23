@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { endsNextDay, koreanTimes, peakHoursFilled, peakHoursForm, timeZones } from "../../../apps/web/app/domain/peak-hours";
+import { appliedDefaults, endsNextDay, EVERY_PROVIDER, koreanTimes, peakHoursFilled, peakHoursForm, providersPicked, restWindowFilled, restWindowForm, timeZones } from "../../../apps/web/app/domain/peak-hours";
 
 import type { PeakHoursView } from "../../../apps/web/shared/axes";
 
@@ -47,5 +47,33 @@ describe("a window's form", () => {
   test("offers UTC and the zone it holds beside the zones the runtime knows", () => {
     expect(timeZones("")).toContain("UTC");
     expect(timeZones("Etc/GMT+9")).toContain("Etc/GMT+9");
+  });
+});
+
+describe("the providers a window is for", () => {
+  test("are every provider or named ones, each putting the other away, none chosen never every", () => {
+    expect(providersPicked(["provider-a"], ["provider-a", EVERY_PROVIDER])).toBeNull();
+    expect(providersPicked(null, [EVERY_PROVIDER, "provider-a"])).toEqual(["provider-a"]);
+    expect(providersPicked(null, [EVERY_PROVIDER])).toBeNull();
+    expect(providersPicked(null, [])).toEqual([]);
+    expect(providersPicked(["provider-a"], [])).toEqual([]);
+  });
+
+  test("open a new form on those chosen, which is unfilled with none", () => {
+    const held = { days: [1], starts: "09:00", ends: "11:00", timezone: "UTC" };
+
+    expect(restWindowForm(null, ["provider-a"]).providers).toEqual(["provider-a"]);
+    expect(restWindowForm(null).providers).toBeNull();
+    expect(restWindowFilled(restWindowForm({ ...held, providers: null }))).toBe(true);
+    expect(restWindowFilled(restWindowForm({ ...held, providers: [] }))).toBe(false);
+  });
+
+  test("of the platform's windows leave out those a person takes none for", () => {
+    const held = (id: number, providers: string[] | null) => ({ ...window({ id }), providers });
+
+    expect(appliedDefaults([held(1, null), held(2, ["provider-a", "provider-b"]), held(3, ["provider-a"])], ["provider-a"])).toEqual([
+      { ...held(1, null), except: ["provider-a"] },
+      { ...held(2, ["provider-b"]), except: [] }
+    ]);
   });
 });

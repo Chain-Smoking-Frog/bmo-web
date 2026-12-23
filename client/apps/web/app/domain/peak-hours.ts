@@ -1,5 +1,5 @@
 import type { PeakHoursAsk } from "#shared/axes";
-import type { RestWindowView } from "#shared/rest-hours";
+import type { HeldRestWindow, RestWindowAsk, RestWindowView } from "#shared/rest-hours";
 
 // A provider's windows of peak hours as its settings write and show them (docs/web.md, 「System and organisation」, the
 // providers tab).
@@ -66,6 +66,48 @@ export function peakHoursForm(window: PeakHoursAsk | null): PeakHoursAsk {
   return window === null
     ? { days: [], starts: "", ends: "", timezone: "" }
     : { days: [...window.days], starts: window.starts, ends: window.ends, timezone: window.timezone };
+}
+
+// The choice standing for every provider; no provider's name holds its character.
+export const EVERY_PROVIDER = "*";
+
+export const providerSelection = (held: string[] | null): string[] => held ?? [EVERY_PROVIDER];
+
+/** The providers a form holds after a pick: every provider and named ones each put the other away. */
+export function providersPicked(held: string[] | null, picked: string[]): string[] | null {
+  const named = picked.filter((one) => one !== EVERY_PROVIDER);
+
+  if (!picked.includes(EVERY_PROVIDER)) return named;
+
+  return held === null && named.length > 0 ? named : null;
+}
+
+/** A window's form with the providers it is for, a new one opening on those chosen. */
+export function restWindowForm(window: RestWindowAsk | null, chosen: string[] | null = null): RestWindowAsk {
+  const providers = window === null ? chosen : window.providers;
+
+  return { ...peakHoursForm(window), providers: providers === null ? null : [...providers] };
+}
+
+export function restWindowFilled(form: RestWindowAsk): boolean {
+  return peakHoursFilled(form) && (form.providers === null || form.providers.length > 0);
+}
+
+export interface AppliedDefault extends HeldRestWindow {
+  // The providers a window for every provider is not taken for.
+  except: string[];
+}
+
+/** The platform's windows as they apply past the providers a person takes none of them for; one left with no
+ * provider is not among them. */
+export function appliedDefaults(defaults: HeldRestWindow[], withoutDefaults: string[]): AppliedDefault[] {
+  return defaults.flatMap((window) => {
+    if (window.providers === null) return [{ ...window, except: [...withoutDefaults] }];
+
+    const providers = window.providers.filter((name) => !withoutDefaults.includes(name));
+
+    return providers.length === 0 ? [] : [{ ...window, providers, except: [] }];
+  });
 }
 
 /** Whether every field a window needs is filled. */
