@@ -76,6 +76,13 @@ const STATE_ICONS: Record<ServiceRequestState, string> = {
   given: "i-material-symbols-check-circle-outline"
 };
 
+const STATE_WORDS: Record<ServiceRequestState, string> = {
+  waiting: "service_requests.status.waiting",
+  closed: "service_requests.status.closed",
+  refused: "service_requests.status.refused",
+  given: "service_requests.status.given"
+};
+
 const { t } = useI18n();
 
 const rows = ref<ServiceRequest[] | null>(null);
@@ -91,7 +98,7 @@ function keyOf(row: ServiceRequest): string {
 
 function stateLine(row: ServiceRequest): string {
   const asked = t("service_requests.status.asked", { time: formatStamp(row.firstAt / 1000) });
-  const line = `${t(`service_requests.status.${row.state}`)} · ${asked}`;
+  const line = `${t(STATE_WORDS[row.state])} · ${asked}`;
 
   return row.named ? `${line} · ${t("service_requests.status.named")}` : line;
 }
