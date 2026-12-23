@@ -5,9 +5,9 @@ import type { ChatCompaction, GateRunRecord, LiveRun, RunnerRecord, StopTarget }
 
 // A machine's hardware as the monitor screen reads it, stated once in the module that holds it.
 export type {
-  BoardView, ChipView, ClusterView, CoreView, CpuView, DieView, FanView, GpuView, HardwareCpuLimitChanged, HardwareTrackingChanged,
-  HardwareView, HistoryBand, HistoryRange, HistorySpan, LiveRange, MachineHardware, MemoryView, MonitorNode, NodeOwnership,
-  NodeOwnershipChange, PartView, SensorView, ServicesView, StorageKind, StorageView, VolumeView
+  BoardView, ChipView, CoreView, CpuView, DieView, GpuView, HardwareCpuLimitChanged, HardwareTrackingChanged, HardwareView,
+  HistoryBand, HistoryRange, HistorySpan, LiveRange, MachineHardware, MemoryView, MonitorNode, NodeOwnership,
+  NodeOwnershipChange, StorageKind, StorageView
 } from "./hardware";
 
 export interface JobRecord {
@@ -122,10 +122,6 @@ export interface ProfileAsk {
 // words」), read from the shared policy Rust reads them from too. The web console reads this file as
 // herdr's labels do, so the lists cannot say a state differently. Nothing here touches the archive or
 // the machine.
-
-export const NODE_KINDS = ["ssh", "jake"] as const;
-
-export type NodeKind = (typeof NODE_KINDS)[number];
 
 export const NODE_STATES = ["connected", "disconnected", "auth", "hostkey", "unreachable", "error", "unknown"] as const;
 
