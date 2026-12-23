@@ -2,7 +2,7 @@ import type { Ref } from "vue";
 
 const ADDRESS = "/api/account/room-thinking";
 
-// Whether the signed-in account sees the thinking line on a room's screen (docs/web.md, 「대화방」).
+// Whether the signed-in account sees the thinking line on a room's screen (docs/web.md, 「Settings」).
 export function useRoomThinking(): Ref<boolean> {
   return useState<boolean>("room-thinking", () => true);
 }
