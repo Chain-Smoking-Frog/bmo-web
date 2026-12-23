@@ -54,9 +54,10 @@ export interface Attachments {
   may: OwnPermission;
 }
 
-/** What a holder is given, written whole: the items attached, and the built-ins it uses. */
+/** What a holder is given, written whole: the items attached, and the built-ins it uses where the write sets them,
+ * left as they stand where it names none. */
 export interface AttachmentChange {
   skills: string[];
   mcp: string[];
-  builtIn: Record<AttachedKind, string[]>;
+  builtIn?: Record<AttachedKind, string[]>;
 }
