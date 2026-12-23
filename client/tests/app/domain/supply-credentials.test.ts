@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { NO_UNIT, addKeyRequest, openedForm, removeRequest, saveRequests, supplyName, supplyNumbers, switchRequest } from "../../../apps/web/app/domain/supply-credentials";
+import { NO_UNIT, addKeyRequest, openedForm, removeRequest, saveRequests, signInCode, signInRoute, signInStart, supplyName, supplyNumbers, switchRequest } from "../../../apps/web/app/domain/supply-credentials";
 
 import type { SupplyForm } from "../../../apps/web/app/domain/supply-credentials";
 import type { SupplyRow } from "../../../apps/web/shared/supply-credentials";
@@ -138,5 +138,18 @@ describe("a row's name", () => {
     const platform = row({ reference: "p1", name: "claude-02", owner: "none", ownerAccount: null });
 
     expect(supplyName(t, unit, supplyNumbers([own, platform, unit]))).toBe(supplyName(t, unit, supplyNumbers([unit])));
+  });
+});
+
+describe("a sign-in's calls", () => {
+  test("start on the route of the row's via, a new login naming nothing, and finish with the code pasted", () => {
+    const own = row({});
+
+    expect([signInStart(null), signInStart(own), signInStart(row({ reference: "a3", via: "platform" }))]).toEqual([
+      { url: "/api/supply/signin", method: "POST", body: {} },
+      { url: "/api/supply/signin", method: "POST", body: { account: "a1" } },
+      { url: "/api/claude-logins", method: "POST", body: { account: "a3" } }
+    ]);
+    expect(signInCode(signInRoute(row({ via: "unit" })), "s 1", " abc#state ")).toEqual({ url: "/api/claude-logins/s%201/code", method: "POST", body: { code: "abc#state" } });
   });
 });

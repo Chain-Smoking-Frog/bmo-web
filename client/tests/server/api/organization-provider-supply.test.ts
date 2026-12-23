@@ -64,6 +64,8 @@ const service = standIn(
       return answer(held);
     }
 
+    if (call.method === "PUT" && call.path === `/units/${UNIT}/secrets/team-key`) return answer({ name: "team-key", bytes: 6, changedAt: 1 });
+
     const unit = /^\/units\/(\d+)$/.exec(call.path);
 
     if (call.method === "GET" && unit !== null) return answer({ id: Number(unit[1]), name: UNIT_NAMES[unit[1]!], heads: [], members: [], left: [], concurrent: [], acting: [] });
@@ -78,6 +80,7 @@ const agency = standIn(
   (call) => {
     if (call.method === "GET" && call.path === `/organisation-supply/${UNIT}`) return answer({ items: [] });
     if (call.method === "PATCH" && call.path === `/organisation-supply/${UNIT}/account-a`) return answer({ unit: UNIT, items: [] });
+    if (call.method === "POST" && call.path === `/organisation-supply/${UNIT}`) return answer({ id: "key-1" }, 201);
     if (call.method === "GET" && call.path === `/withheld-models?unit=${UNIT}`) {
       return answer({
         subject: LINK,
@@ -116,6 +119,7 @@ process.env.AGENCY_TOKEN = "token";
 
 const supply = await routeOf<UnitSupplyView>(import("../../../apps/web/server/api/organization/units/[unit]/supply.get"));
 const item = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/supply/keys/[item].patch"));
+const added = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/supply/keys.post"));
 const change = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/supply/providers/[provider].put"));
 
 const writes = () => service.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body, call.headers?.["owner-key"], call.headers?.["declared-by"]]);
@@ -179,6 +183,18 @@ describe("the supply tab's providers and models", () => {
     }
 
     expect(writes()).toEqual([]);
+  });
+
+  test("a key of the unit's added writes its value to the unit's secret space, and the agency is told the name alone", async () => {
+    service.asked.length = 0;
+    agency.asked.length = 0;
+
+    const add = (body: unknown) => ({ params: { unit: String(UNIT) }, body, context: { agencyOwner: { "owner-key": HEAD, "owner-role": "member" } } }) as RouteEvent;
+
+    expect(await added(add({ road: "codex", name: "team-key", value: "sk-new" }))).toEqual({ ok: true });
+    expect(writes().map(([path, body]) => [path, body])).toEqual([[`/units/${UNIT}/secrets/team-key`, { value: "sk-new", encoding: "text", replace: true, fields: false }]]);
+    expect(agency.asked.map((call) => [call.path, call.body])).toEqual([[`/organisation-supply/${UNIT}`, { road: "codex", secret: "team-key" }]]);
+    expect((await asked(added, add({ road: "codex", name: "team-key" }))).status).toBe(400);
   });
 
   test("an account of the unit's is renamed and switched in the head's name, only what was sent", async () => {

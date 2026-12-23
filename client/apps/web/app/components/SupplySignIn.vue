@@ -27,7 +27,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { startWhenReady } from "~/domain/sign-in-wait";
-import { supplyNumbers } from "~/domain/supply-credentials";
+import { signInCode, signInRoute, signInStart, supplyNumbers } from "~/domain/supply-credentials";
 
 import { loginText, nextLoginNumber } from "#shared/claude-logins";
 
@@ -68,7 +68,8 @@ const give = (route: string, id: string): Promise<unknown> => $fetch(`${route}/$
 async function start(row: Login | null): Promise<void> {
   if (busy.value) return;
 
-  const route = row === null || row.via === "own" ? "/api/supply/signin" : "/api/claude-logins";
+  const route = signInRoute(row);
+  const asked = signInStart(row);
   const numbers = supplyNumbers(props.rows);
   const opened = row === null ? "Claude" : loginText(t, row.name ?? row.reference, numbers.get(row.reference));
 
@@ -91,7 +92,7 @@ async function start(row: Login | null): Promise<void> {
   busy.value = true;
   try {
     const started = await startWhenReady(
-      () => $fetch<ClaudeLoginStarted>(route, { method: "POST", body: row === null ? {} : { account: row.reference } }),
+      () => $fetch<ClaudeLoginStarted>(asked.url, { method: asked.method, body: asked.body }),
       preparing,
       () => !closed()
     );
@@ -129,7 +130,9 @@ async function finish(): Promise<void> {
 
   busy.value = true;
   try {
-    await $fetch(`${base.value}/${encodeURIComponent(login.value)}/code`, { method: "POST", body: { code: code.value.trim() } });
+    const { url: to, method, body } = signInCode(base.value, login.value, code.value);
+
+    await $fetch(to, { method, body });
     login.value = "";
     open.value = false;
     emit("saved");

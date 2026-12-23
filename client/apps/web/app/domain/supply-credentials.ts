@@ -213,6 +213,22 @@ export function saveRequests(row: SupplyRow, opened: SupplyForm, form: SupplyFor
   return [accounts(row, "update-account", edit)];
 }
 
+/** The route a row's sign-in is asked on: the reader's own supply for their own login and a new one, the console's
+ * sign-in for a unit's and the platform's. */
+export function signInRoute(row: Pick<SupplyRow, "via"> | null): string {
+  return row === null || row.via === "own" ? "/api/supply/signin" : "/api/claude-logins";
+}
+
+/** A sign-in's start, of a standing login by its id, or of a new one naming nothing. */
+export function signInStart(row: Pick<SupplyRow, "reference" | "via"> | null): SupplyRequest {
+  return post(signInRoute(row), row === null ? {} : { account: row.reference });
+}
+
+/** The pasted code handed to the sign-in under way. */
+export function signInCode(route: string, login: string, code: string): SupplyRequest {
+  return post(`${route}/${encodeURIComponent(login)}/code`, { code: code.trim() });
+}
+
 /** What the add's key form holds: the road, and the secret picked, the name and value typed, or the provider's key
  * file, whichever the node asks for. */
 export interface SupplyKeyAsk {
