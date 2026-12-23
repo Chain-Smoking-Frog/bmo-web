@@ -360,7 +360,7 @@ describe.skipIf(!origin || !touchReady())("the marketplace", () => {
 
       await page.goto(`${origin}/siren?settings=personal-apps`, { waitUntil: "load" });
 
-      const row = page.locator("[data-personal-app='weekly']");
+      const row = page.locator("tr, li").filter({ has: page.locator("[data-personal-app='weekly']") });
 
       await row.waitFor({ timeout: 30_000 });
       await press(page, row.locator("[data-personal-app-share]"), PHONE);

@@ -11243,7 +11243,8 @@ plugin holds any mix of personal apps, skills, MCP servers, personas, system pro
 `/marketplace` for every person with a user of the account service; `/store` and `/app-catalogue` forward there with
 the query they carry. The console reads and changes it through its routes under `/api/account/app-catalogue`, which
 ask the agency for the reader's own account, so the agency's word (`may`) is what every control shows. The
-administrator reads their home company's marketplace like any member and shares nothing into it.
+administrator reads their home company's marketplace like any member and shares into it; a company they name by the
+address is read with no share offered.
 
 - **The list** is a grid of cards, one per plugin: its mark, title, state icons, description, what it holds counted
   by kind, who stands behind it and its install count. A search and the choices of 카테고리, 담긴 것, 공유 대상 and 정렬

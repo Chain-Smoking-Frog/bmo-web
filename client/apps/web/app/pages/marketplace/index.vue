@@ -20,8 +20,9 @@
                 class="min-w-0 flex-1"
                 data-catalogue-search
               />
-              <!-- A share is the screen's one new thing, beside the search at a desk and floating on a phone. -->
-              <CreateButton v-if="!administrator && catalogue !== null" :label="$t('app_catalogue.action.share_plugin')" data-catalogue-share-new @click="sharing = true" />
+              <!-- A share is the screen's one new thing, beside the search at a desk and floating on a phone; an administrator
+                   reading a company they named shares nothing into it. -->
+              <CreateButton v-if="ownCompany && catalogue !== null" :label="$t('app_catalogue.action.share_plugin')" data-catalogue-share-new @click="sharing = true" />
             </div>
             <!-- The doors to an install from outside: one row under the search on a phone, a row of their own at a desk. -->
             <div class="grid grid-cols-2 gap-2 sm:order-last sm:flex sm:w-full">
@@ -119,6 +120,8 @@ const githubOpen = ref(false);
 const registryOpen = ref(false);
 const sharing = ref(false);
 const administrator = useAdministrator();
+// A share goes into the reader's own company, which is the one shown unless an administrator named another.
+const ownCompany = computed(() => !administrator.value || route.query.company === undefined);
 
 // One choice the address keeps: a value it does not know, and the one standing when it names none, are left out of it.
 function kept<T extends string>(key: string, values: readonly T[], standing: T) {
