@@ -5306,7 +5306,6 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
-    no_items: "共有できる項目がありません"
     item_gone: "自分の項目にありません"
     plugin_name: "キー"
     plugin_name_hint: "アドレスに使われます。初回の共有でのみ決めます。"
@@ -6094,7 +6093,7 @@ removal:
       personal_tools: 個人ツール
       installs: インストール
       seen_marks: 確認済みマーク
-      catalogue_apps: カタログアプリ
+      catalogue_apps: マーケットプレイスのプラグイン
       other: その他の記録
       unit_tree_edits: "組織の編集許可"
     unit:

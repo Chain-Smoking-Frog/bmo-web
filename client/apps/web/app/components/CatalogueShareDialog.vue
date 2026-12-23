@@ -20,21 +20,7 @@
         <div v-show="tab === 'contents'" class="flex min-w-0 flex-col gap-2" data-catalogue-share-contents>
           <p v-for="one in readFailures" :key="one" role="alert" class="text-sm text-error">{{ one }}</p>
           <p v-if="unreached" class="break-keep text-sm text-warning" data-catalogue-share-unreached>{{ $t("app_catalogue.message.share_unreached") }}</p>
-          <UInput v-if="items.length > SEARCH_ABOVE" v-model="query" icon="i-material-symbols-search" :placeholder="$t('common.placeholder.search')" :aria-label="$t('common.placeholder.search')" />
-          <EmptyState v-if="shownItems.length === 0" class="py-3" :text="$t('app_catalogue.label.no_items')" />
-          <ul v-else class="flex min-w-0 flex-col divide-y divide-default">
-            <li v-for="item in shownItems" :key="item.key" class="flex min-w-0 items-start gap-2 py-2">
-              <UCheckbox
-                :model-value="picked.includes(item.key)"
-                :disabled="busy"
-                :label="item.title"
-                :description="[$t(KIND_WORDS[item.kind]), item.missing ? $t('app_catalogue.label.item_gone') : item.line].filter(Boolean).join(' · ')"
-                class="min-w-0"
-                :data-catalogue-share-item="item.key"
-                @update:model-value="(on: boolean | 'indeterminate') => pick(item.key, on === true)"
-              />
-            </li>
-          </ul>
+          <PickList :model-value="picked" :items="itemChoices" :label="$t('app_catalogue.label.tab_contents')" :disabled="busy" @update:model-value="(next) => (picked = next)" />
         </div>
 
         <div v-show="tab === 'listing'" class="flex min-w-0 flex-col gap-4" data-catalogue-share-listing>
@@ -91,7 +77,6 @@
 </template>
 
 <script setup lang="ts">
-import { SEARCH_ABOVE } from "bmo-ui/app/domain/choices";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
@@ -140,7 +125,6 @@ const busy = ref(false);
 const refusal = ref("");
 const iconRefusal = ref("");
 const tab = ref("contents");
-const query = ref("");
 const name = ref("");
 const picked = ref<string[]>([]);
 const scopes = ref<ShareScope[]>([]);
@@ -194,11 +178,7 @@ const items = computed<Item[]>(() => {
 
   return [...own, ...gone];
 });
-const shownItems = computed(() => {
-  const words = query.value.trim().toLowerCase();
-
-  return items.value.filter((one) => words === "" || [one.name, one.title, one.line].some((text) => text.toLowerCase().includes(words)));
-});
+const itemChoices = computed(() => items.value.map((one) => ({ value: one.key, label: one.title, description: [t(KIND_WORDS[one.kind]), one.missing ? t("app_catalogue.label.item_gone") : one.line].filter(Boolean).join(" · ") })));
 // An app and an MCP server are read off the reader's PC as they are shared.
 const unreached = computed(() => apps.value?.reached === false && picked.value.some((key) => !key.startsWith("skill:")));
 
@@ -258,7 +238,6 @@ async function read(): Promise<void> {
   opened.value = null;
   refusal.value = "";
   iconRefusal.value = "";
-  query.value = "";
 
   try {
     const read = await $fetch<Catalogue>("/api/account/app-catalogue", { query: scope() });
@@ -296,10 +275,6 @@ function fill(read: Catalogue): void {
 }
 
 watch(open, (now) => void (now ? read() : undefined), { immediate: true });
-
-function pick(key: string, on: boolean): void {
-  picked.value = on ? [...new Set([...picked.value, key])] : picked.value.filter((one) => one !== key);
-}
 
 function removeIcon(): void {
   form.value.svg = "";

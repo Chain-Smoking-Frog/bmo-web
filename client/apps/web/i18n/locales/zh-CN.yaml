@@ -5306,7 +5306,6 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
-    no_items: "没有可共享的项目"
     item_gone: "不在你的项目中"
     plugin_name: "键名"
     plugin_name_hint: "用于地址，仅在首次共享时设置。"
@@ -6094,7 +6093,7 @@ removal:
       personal_tools: 个人工具
       installs: 安装
       seen_marks: 已查看标记
-      catalogue_apps: 目录应用
+      catalogue_apps: 插件市场插件
       other: 其他记录
       unit_tree_edits: "组织编辑许可"
     unit:

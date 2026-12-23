@@ -5308,7 +5308,6 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
-    no_items: "공유할 항목이 없습니다."
     item_gone: "내 항목에 없음"
     plugin_name: "키"
     plugin_name_hint: "주소에 쓰이며 처음 공유할 때만 정합니다."
@@ -6097,7 +6096,7 @@ removal:
       personal_tools: 개인 도구
       installs: 설치
       seen_marks: 확인 표시
-      catalogue_apps: 카탈로그 앱
+      catalogue_apps: 마켓플레이스 플러그인
       other: 기타 기록
       unit_tree_edits: "조직 편집 허용"
     unit:

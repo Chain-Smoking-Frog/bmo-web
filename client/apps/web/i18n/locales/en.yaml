@@ -5286,7 +5286,6 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
-    no_items: "Nothing to share"
     item_gone: "Not among your items"
     plugin_name: "Key"
     plugin_name_hint: "Used in the address. Set only on the first share."
@@ -6072,7 +6071,7 @@ removal:
       personal_tools: Personal tools
       installs: Installs
       seen_marks: Seen marks
-      catalogue_apps: Catalogue apps
+      catalogue_apps: Marketplace plugins
       other: Other records
       unit_tree_edits: "Unit editing allowances"
     unit:
