@@ -6312,6 +6312,7 @@ service_requests:
     closed: "未开放"
     refused: "已收回"
     given: "已允许"
+    asked: "{time} 请求"
     named: "收回后仍保留"
   label:
     none: "没有请求"

@@ -6315,6 +6315,7 @@ service_requests:
     closed: "열려 있지 않음"
     refused: "회수됨"
     given: "허용됨"
+    asked: "{time} 요청"
     named: "회수해도 유지됨"
   label:
     none: "요청 없음"

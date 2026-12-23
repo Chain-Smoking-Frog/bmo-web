@@ -10546,7 +10546,7 @@ through routes of the same set naming the platform in the unit's place, the admi
   failed says its reason with 새로고침, as every tab of this screen does.
 
 With the platform chosen the tab also lists what services asked of one another (`docs/accounts.md`, 「Relations」):
-each request with its reason, where it stands, whether it is new since the service first asked and whether it acts
+each request with its reason, where it stands, when it first came, whether it is new since the service first asked and whether it acts
 in a person's name, those waiting first. The administrator allows one or takes it back on its row (`GET` and `PUT
 /api/organization/platform/service-requests`).
 

@@ -6312,6 +6312,7 @@ service_requests:
     closed: "開放されていません"
     refused: "取り消し済み"
     given: "許可済み"
+    asked: "{time} にリクエスト"
     named: "取り消しても維持"
   label:
     none: "リクエストはありません"

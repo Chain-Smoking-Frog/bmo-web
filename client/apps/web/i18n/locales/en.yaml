@@ -6290,6 +6290,7 @@ service_requests:
     closed: "Not open"
     refused: "Taken back"
     given: "Allowed"
+    asked: "Asked {time}"
     named: "Kept even if taken back"
   label:
     none: "No requests"

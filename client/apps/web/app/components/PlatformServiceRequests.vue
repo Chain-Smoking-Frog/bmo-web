@@ -65,6 +65,7 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
+import { formatStamp } from "bmo-ui/app/domain/time";
 
 import type { ServiceRequest, ServiceRequestState } from "#shared/service-requests";
 
@@ -89,9 +90,10 @@ function keyOf(row: ServiceRequest): string {
 }
 
 function stateLine(row: ServiceRequest): string {
-  const state = t(`service_requests.status.${row.state}`);
+  const asked = t("service_requests.status.asked", { time: formatStamp(row.firstAt / 1000) });
+  const line = `${t(`service_requests.status.${row.state}`)} · ${asked}`;
 
-  return row.named ? `${state} · ${t("service_requests.status.named")}` : state;
+  return row.named ? `${line} · ${t("service_requests.status.named")}` : line;
 }
 
 async function read(): Promise<void> {
