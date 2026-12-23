@@ -627,7 +627,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         if (route.request().url().includes("/github/preview")) return await route.fulfill({ json: preview });
 
         installed = true;
-        await route.fulfill({ json: { id: "17-minutes", key: "shared-3-17-minutes", kind: "skill", name: "minutes", title: "Minutes", extension } });
+        await route.fulfill({ json: { id: "17-minutes", key: "shared-3-17-minutes", kind: "skill", name: "minutes", title: "Minutes", extension, parts: [{ kind: "skill", name: "minutes" }] } });
       });
 
       try {

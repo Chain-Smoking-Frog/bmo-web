@@ -59,7 +59,7 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { decidedLine } from "~/domain/chain-decided";
 
-import type { CatalogueApp } from "#shared/app-catalogue";
+import type { CatalogueApp, CataloguePart } from "#shared/app-catalogue";
 import type { AttachableItem, AttachedKind, AttachmentHolder, BuiltInItem } from "#shared/attachments";
 import type { OwnPermission } from "#shared/own-agents";
 
@@ -83,7 +83,7 @@ const GROUP_WORDS: Readonly<Record<AttachedKind, { title: string; none: string; 
   mcp: { title: "attachments.label.mcp", none: "attachments.label.mcp_none", takesNone: "attachments.label.takes_no_mcp" }
 };
 // The catalogue kind an installed item is attached under.
-const KIND_GROUPS: Readonly<Partial<Record<CatalogueApp["kind"], AttachedKind>>> = { skill: "skills", mcp: "mcp" };
+const KIND_GROUPS: Readonly<Partial<Record<CataloguePart["kind"], AttachedKind>>> = { skill: "skills", mcp: "mcp" };
 
 interface PickItem {
   value: string;
@@ -176,14 +176,16 @@ function pick(group: AttachedKind, next: string[]): void {
   chosen[group] = [...namesOf(OWN), ...gone];
 }
 
-// An item installed from its repository is listed once the reader's items are read again, and checked for this agent
-// where its kind is one the agent's line takes.
+// A plugin installed from its repository has its items listed once the reader's are read again, each checked for this
+// agent where its kind is one the agent's line takes.
 function installed(app: CatalogueApp): void {
-  const group = KIND_GROUPS[app.kind];
-
   emit("installed");
 
-  if (group !== undefined && props.holder.takes[group]) chosen[group] = [...new Set([...chosen[group], app.name])];
+  for (const part of app.parts) {
+    const group = KIND_GROUPS[part.kind];
+
+    if (group !== undefined && props.holder.takes[group]) chosen[group] = [...new Set([...chosen[group], part.name])];
+  }
 }
 
 async function save(): Promise<void> {
