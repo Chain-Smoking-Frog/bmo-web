@@ -77,6 +77,7 @@ const agency = standIn(
   "AGENCY",
   (call) => {
     if (call.method === "GET" && call.path === `/organisation-supply/${UNIT}`) return answer({ items: [] });
+    if (call.method === "PATCH" && call.path === `/organisation-supply/${UNIT}/account-a`) return answer({ unit: UNIT, items: [] });
     if (call.method === "GET" && call.path === `/withheld-models?unit=${UNIT}`) {
       return answer({
         subject: LINK,
@@ -114,6 +115,7 @@ process.env.WEB_SERVER_TOKEN = "token";
 process.env.AGENCY_TOKEN = "token";
 
 const supply = await routeOf<UnitSupplyView>(import("../../../apps/web/server/api/organization/units/[unit]/supply.get"));
+const item = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/supply/keys/[item].patch"));
 const change = await routeOf(import("../../../apps/web/server/api/organization/units/[unit]/supply/providers/[provider].put"));
 
 const writes = () => service.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body, call.headers?.["owner-key"], call.headers?.["declared-by"]]);
@@ -177,5 +179,21 @@ describe("the supply tab's providers and models", () => {
     }
 
     expect(writes()).toEqual([]);
+  });
+
+  test("an account of the unit's is renamed and switched in the head's name, only what was sent", async () => {
+    agency.asked.length = 0;
+
+    const named = (body: unknown) => ({ params: { unit: String(UNIT), item: "account-a" }, body, context: { agencyOwner: { "owner-key": HEAD, "owner-role": "member" } } }) as RouteEvent;
+
+    await item(named({ name: " work " }));
+    await item(named({ enabled: false }));
+
+    expect((await asked(item, named({}))).status).toBe(400);
+    expect((await asked(item, named({ name: " " }))).status).toBe(400);
+    expect(agency.asked.map((call) => [call.body, call.headers?.["owner-key"]])).toEqual([
+      [{ name: "work" }, HEAD],
+      [{ enabled: false }, HEAD]
+    ]);
   });
 });

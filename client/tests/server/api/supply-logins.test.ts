@@ -9,7 +9,7 @@ import { answer, standIn } from "../../support/units";
 import type { RouteEvent } from "../../support/nitro";
 
 // A person's own Claude accounts through the supply relay (docs/web.md, 「System and organisation」, the supply tab at the
-// reader's own node): a switch, a rename and a removal each reach the agency naming the account, and an Anthropic API key of
+// reader's own node): a switch, an edit of a name, a secret or a workspace and a removal each reach the agency naming the account, and an Anthropic API key of
 // theirs is added as an `api-key` account handed the plain name of one of their own secrets and nothing else, whatever
 // else the page sent. A secret named by a path or an address of another space, or none, is refused before the agency
 // is asked.
@@ -20,7 +20,7 @@ standIn("WEB_SERVER", (one) =>
   /^\/users\/[^/]+\/sections/.test(one.path) ? answer({ sections: [{ section: "account", read: true, write: true }] }) : answer({ code: "not-found", error: "none" }, 404)
 );
 
-const agency = standIn("AGENCY", (one) => (one.method === "PATCH" && one.path === "/fallback" ? answer({ ok: true }) : answer({ code: "not-found", error: "none" }, 404)), {
+const agency = standIn("AGENCY", (one) => (one.method === "PATCH" && (one.path === "/fallback" || one.path === "/personal-supply/3") ? answer({ ok: true }) : answer({ code: "not-found", error: "none" }, 404)), {
   headers: true
 });
 
@@ -31,6 +31,7 @@ globals.requireUserSession = async () => ({ sid: "session-a", user: { id: MEMBER
 globals.useRuntimeConfig = () => ({ app: { baseURL: "/" } });
 
 const post = await routeOf<unknown>(import("../../../apps/web/server/api/supply/[...path].post"));
+const patch = await routeOf<unknown>(import("../../../apps/web/server/api/supply/[...path].patch"));
 
 const call = (body: unknown) => asked(post, { method: "POST", path: "/api/supply/logins", body } as RouteEvent);
 const changes = () => agency.asked.filter((one) => one.method === "PATCH" && one.path === "/fallback").map((one) => one.body);
@@ -56,13 +57,36 @@ describe("a person's own Claude accounts", () => {
     expect(changes()).toEqual([{ action: "update-account", account: ACCOUNT_ID, name: "work" }]);
   });
 
-  test("refuses a rename naming no account or no name, asking the agency nothing", async () => {
+  test("carries a key account's secret and workspace as the body names them, an empty workspace let go", async () => {
+    agency.asked.length = 0;
+
+    await call({ action: "update-account", account: ACCOUNT_ID, keyFile: "other-key" });
+    await call({ action: "update-account", account: ACCOUNT_ID, workspace: "" });
+
+    expect(changes()).toEqual([
+      { action: "update-account", account: ACCOUNT_ID, keyFile: "other-key" },
+      { action: "update-account", account: ACCOUNT_ID, workspace: null }
+    ]);
+  });
+
+  test("refuses an edit naming no account or nothing to change, asking the agency nothing", async () => {
     agency.asked.length = 0;
 
     expect(await call({ action: "update-account", name: "work" })).toMatchObject({ status: 400, message: wording("agents.error.pick_account") });
     expect(await call({ action: "update-account", account: ACCOUNT_ID, name: "  " })).toMatchObject({ status: 400, message: wording("supply.error.bad_request") });
     expect(await call({ action: "update-account", account: ACCOUNT_ID })).toMatchObject({ status: 400, message: wording("supply.error.bad_request") });
+    expect(await call({ action: "update-account", account: ACCOUNT_ID, keyFile: "unit:7/key" })).toMatchObject({ status: 400, message: wording("supply.error.secret_name") });
     expect(changes()).toEqual([]);
+  });
+
+  test("carries a gateway key's new secret by its plain name alone", async () => {
+    agency.asked.length = 0;
+
+    const change = (secret: string) => asked(patch, { method: "PATCH", path: "/api/supply/personal/3", body: { secret } } as RouteEvent);
+
+    expect((await change("new-key")).status).toBe(200);
+    expect(await change("../other/key")).toMatchObject({ status: 400, message: wording("supply.error.secret_name") });
+    expect(agency.asked.filter((one) => one.method === "PATCH").map((one) => one.body)).toEqual([{ secret: "new-key" }]);
   });
 
   test("adds an Anthropic API key as an api-key account by its secret's name alone", async () => {
