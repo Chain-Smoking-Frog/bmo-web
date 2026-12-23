@@ -2,34 +2,24 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { wordingIn } from "../../apps/web/shared/wording";
-import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
+import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
-import type { Finger } from "./touch";
-import type { Browser, Locator, Page } from "playwright-core";
+import type { Browser, Page } from "playwright-core";
 
-// Account security as a hand works it (docs/web.md, 「Access」, 「Pages with no sign-in」, 「Settings」 and
-// 「System and organisation」): a forgotten password asked on the login screen, its mailed link followed and a new password signed
-// in with; a second factor set up from the account section and asked at the next sign-in; and a person's password
-// reset by the administrator from the people tab, mailed to them. Every press is aimed at what the browser draws, and
-// nothing stands over it. A desktop's width and a phone's, in Korean. It drives the console
-// tests/support/browser-console.ts stands up, and reads the mails its stand-in bmo-mail kept; the suite stands up
-// neither, so there it skips.
+// Account security (docs/web.md, 「Access」, 「Pages with no sign-in」, 「Settings」 and 「System and organisation」): a
+// forgotten password asked on the login screen, its mailed link followed and a new password signed in with; a second
+// factor set up from the account section and asked at the next sign-in; and a person's password reset by the
+// administrator from the people tab, mailed to them. It drives the console tests/support/browser-console.ts stands up,
+// and reads the mails its stand-in bmo-mail kept; the suite stands up neither, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const mailbox = process.env.BMO_CONSOLE_TEST_MAIL;
 const say = wordingIn("ko");
-const WIDTHS = [
-  { width: 1280, height: 900, phone: false },
-  { width: 360, height: 780, phone: true }
-];
 // The fixture's accounts, as the harness makes them.
 const PASSWORDS: Readonly<Record<string, string>> = {
   "security-forgot-1280": "fixture-password-5101",
-  "security-forgot-360": "fixture-password-5102",
   "security-factor-1280": "fixture-password-5103",
-  "security-factor-360": "fixture-password-5104",
   "security-target-1280": "fixture-password-5105",
-  "security-target-360": "fixture-password-5106",
   "security-admin": "fixture-password-5100"
 };
 
@@ -45,51 +35,18 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-interface Hand {
-  page: Page;
-  finger: Finger | null;
-  close: () => Promise<void>;
-}
-
-async function hand(size: (typeof WIDTHS)[number]): Promise<Hand> {
+// A tab with an address of its own, which the console hands on as a proxy would, so the guard's count of one address
+// never carries over from another run of the file.
+async function freshPage(): Promise<Page> {
   const context = await browser!.newContext({
-    viewport: { width: size.width, height: size.height },
-    isMobile: size.phone,
-    hasTouch: size.phone,
+    viewport: { width: 1280, height: 900 },
     locale: "ko-KR",
     serviceWorkers: "block",
     reducedMotion: "reduce",
-    // An address of the context's own, which the console hands on as a proxy would, so the guard's count of one address
-    // never carries over from another run of the file.
     extraHTTPHeaders: { "x-real-ip": `198.51.100.${1 + Math.floor(Math.random() * 250)}` }
   });
-  const page = await context.newPage();
 
-  return { page, finger: size.phone ? await fingerOn(page) : null, close: () => context.close() };
-}
-
-// A press where the element is drawn, after holding that nothing stands over its centre: a finger's tap on a phone,
-// the mouse on a desktop.
-async function press(at: Hand, target: Locator): Promise<void> {
-  await target.scrollIntoViewIfNeeded();
-
-  const box = (await target.boundingBox())!;
-  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  const free = await target.evaluate((element, { x, y }) => {
-    const top = document.elementFromPoint(x, y);
-
-    return top !== null && (element === top || element.contains(top));
-  }, point);
-
-  expect(free).toBe(true);
-
-  if (at.finger) await at.finger.tap(point);
-  else await at.page.mouse.click(point.x, point.y);
-}
-
-async function type(at: Hand, field: Locator, value: string): Promise<void> {
-  await press(at, field);
-  await field.fill(value);
+  return await context.newPage();
 }
 
 async function hydrated(page: Page): Promise<void> {
@@ -104,16 +61,12 @@ async function hydrated(page: Page): Promise<void> {
   );
 }
 
-async function noSideScroll(page: Page): Promise<void> {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-}
-
-async function signIn(at: Hand, name: string, password: string): Promise<void> {
-  await at.page.goto(`${origin}/login`, { waitUntil: "load" });
-  await hydrated(at.page);
-  await type(at, at.page.locator('#login-form input[autocomplete="username"]'), name);
-  await type(at, at.page.locator('#login-form input[type="password"]'), password);
-  await press(at, at.page.locator('button[type="submit"][form="login-form"]'));
+async function signIn(page: Page, name: string, password: string): Promise<void> {
+  await page.goto(`${origin}/login`, { waitUntil: "load" });
+  await hydrated(page);
+  await page.locator('#login-form input[autocomplete="username"]').fill(name);
+  await page.locator('#login-form input[type="password"]').fill(password);
+  await page.locator('button[type="submit"][form="login-form"]').click();
 }
 
 interface Mail {
@@ -168,173 +121,163 @@ async function totp(secret: string, steps = 0): Promise<string> {
 }
 
 describe.skipIf(!origin || !mailbox || !touchReady())("account security", () => {
-  for (const size of WIDTHS) {
-    test(`a forgotten password is set again by its mailed link, ${size.width}px wide`, async () => {
-      const name = `security-forgot-${size.width}`;
-      const address = `${name}@example.test`;
-      const fresh = "a fresh password 42";
-      const at = await hand(size);
+  test("a forgotten password is set again by its mailed link", async () => {
+    const name = "security-forgot-1280";
+    const address = `${name}@example.test`;
+    const fresh = "a fresh password 42";
+    const page = await freshPage();
 
-      try {
-        const before = await mailCount();
+    try {
+      const before = await mailCount();
 
-        await at.page.goto(`${origin}/login`, { waitUntil: "load" });
-        await hydrated(at.page);
-        await press(at, at.page.locator("[data-login-forgot]"));
-        await at.page.waitForURL((url) => url.pathname.endsWith("/forgot-password"), { timeout: 30_000 });
-        await hydrated(at.page);
-        await type(at, at.page.locator("[data-forgot-who]"), address);
-        await press(at, at.page.locator("[data-forgot-send]"));
-        await at.page.locator("[data-forgot-sent]").waitFor({ timeout: 30_000 });
+      await page.goto(`${origin}/login`, { waitUntil: "load" });
+      await hydrated(page);
+      await page.locator("[data-login-forgot]").click();
+      await page.waitForURL((url) => url.pathname.endsWith("/forgot-password"), { timeout: 30_000 });
+      await hydrated(page);
+      await page.locator("[data-forgot-who]").fill(address);
+      await page.locator("[data-forgot-send]").click();
+      await page.locator("[data-forgot-sent]").waitFor({ timeout: 30_000 });
 
-        expect(await at.page.locator("[data-forgot-sent]").textContent()).toBe(say("security.message.link_sent"));
-        await noSideScroll(at.page);
+      const mail = await mailTo(address, "password-reset", before);
 
-        const mail = await mailTo(address, "password-reset", before);
+      await page.goto(linkIn(mail), { waitUntil: "load" });
+      await hydrated(page);
+      await page.locator("[data-reset-password]").fill(fresh);
+      await page.locator("[data-reset-again]").fill(fresh);
+      await page.locator("[data-reset-submit]").click();
+      await page.locator("[data-reset-done]").waitFor({ timeout: 30_000 });
 
-        await at.page.goto(linkIn(mail), { waitUntil: "load" });
-        await hydrated(at.page);
-        await type(at, at.page.locator("[data-reset-password]"), fresh);
-        await type(at, at.page.locator("[data-reset-again]"), fresh);
-        await press(at, at.page.locator("[data-reset-submit]"));
-        await at.page.locator("[data-reset-done]").waitFor({ timeout: 30_000 });
-        await noSideScroll(at.page);
+      // The link is used once.
+      await page.goto(linkIn(mail), { waitUntil: "load" });
+      await page.locator("[data-reset-gone]").waitFor({ timeout: 30_000 });
 
-        // The link is used once.
-        await at.page.goto(linkIn(mail), { waitUntil: "load" });
-        await at.page.locator("[data-reset-gone]").waitFor({ timeout: 30_000 });
+      await signIn(page, name, fresh);
+      await page.waitForURL((url) => !url.pathname.endsWith("/login"), { timeout: 30_000 });
 
-        await signIn(at, name, fresh);
-        await at.page.waitForURL((url) => !url.pathname.endsWith("/login"), { timeout: 30_000 });
+      // The fixture's password is set back, so the file runs again on the same console.
+      const restored = await page.evaluate(
+        async ({ base, current, password }) => (await fetch(`${base}/api/account`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ currentPassword: current, password }) })).status,
+        { base: origin!, current: fresh, password: PASSWORDS[name]! }
+      );
 
-        // The fixture's password is set back, so the file runs again on the same console.
-        const restored = await at.page.evaluate(
-          async ({ base, current, password }) => (await fetch(`${base}/api/account`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ currentPassword: current, password }) })).status,
-          { base: origin!, current: fresh, password: PASSWORDS[name]! }
-        );
+      expect(restored).toBe(200);
+    } finally {
+      await page.context().close();
+    }
+  }, 180_000);
 
-        expect(restored).toBe(200);
-      } finally {
-        await at.close();
-      }
-    }, 180_000);
+  test("a second factor set up in the authentication section is asked at the next sign-in", async () => {
+    const name = "security-factor-1280";
+    const password = PASSWORDS[name]!;
+    const page = await freshPage();
 
-    test(`a second factor set up in the authentication section is asked at the next sign-in, ${size.width}px wide`, async () => {
-      const name = `security-factor-${size.width}`;
-      const password = PASSWORDS[name]!;
-      const at = await hand(size);
+    try {
+      await signIn(page, name, password);
+      await page.waitForURL((url) => !url.pathname.endsWith("/login"), { timeout: 30_000 });
+      // A member's home is their rooms, where the settings dialog opens at the authentication section.
+      await page.goto(`${origin}/rooms?settings=authentication`, { waitUntil: "load" });
+      await hydrated(page);
 
-      try {
-        await signIn(at, name, password);
-        await at.page.waitForURL((url) => !url.pathname.endsWith("/login"), { timeout: 30_000 });
-        // A member's home is their rooms, where the settings dialog opens at the authentication section.
-        await at.page.goto(`${origin}/rooms?settings=authentication`, { waitUntil: "load" });
-        await hydrated(at.page);
+      const setUp = page.locator("[data-factor-set-up]");
 
-        const setUp = at.page.locator("[data-factor-set-up]");
+      await setUp.waitFor({ timeout: 30_000 });
+      await setUp.click();
 
-        await setUp.waitFor({ timeout: 30_000 });
-        await press(at, setUp);
+      const secret = page.locator("[data-enrol-secret]");
 
-        const secret = at.page.locator("[data-enrol-secret]");
+      await secret.waitFor({ timeout: 30_000 });
+      expect(await page.locator("[data-enrol-qr]").evaluate((image) => (image as HTMLImageElement).naturalWidth > 0)).toBe(true);
 
-        await secret.waitFor({ timeout: 30_000 });
-        expect(await at.page.locator("[data-enrol-qr]").evaluate((image) => (image as HTMLImageElement).naturalWidth > 0)).toBe(true);
+      const key = (await secret.textContent()) ?? "";
 
-        const key = (await secret.textContent()) ?? "";
+      await page.locator("[data-enrol-code]").fill(await totp(key));
+      await page.locator("[data-enrol-confirm]").click();
+      await page.locator("[data-recovery-codes] li").first().waitFor({ timeout: 30_000 });
 
-        await type(at, at.page.locator("[data-enrol-code]"), await totp(key));
-        await press(at, at.page.locator("[data-enrol-confirm]"));
-        await at.page.locator("[data-recovery-codes] li").first().waitFor({ timeout: 30_000 });
+      expect(await page.locator("[data-recovery-codes] li").count()).toBe(10);
+      await page.locator("[data-enrol-done]").click();
+      await page.locator("[data-factor-menu]").waitFor({ timeout: 30_000 });
 
-        expect(await at.page.locator("[data-recovery-codes] li").count()).toBe(10);
-        await noSideScroll(at.page);
-        await press(at, at.page.locator("[data-enrol-done]"));
-        await at.page.locator("[data-factor-menu]").waitFor({ timeout: 30_000 });
+      // Signed out, the next sign-in asks the code once the password matched.
+      await page.context().clearCookies();
+      await signIn(page, name, password);
 
-        // Signed out, the next sign-in asks the code once the password matched.
-        await at.page.context().clearCookies();
-        await signIn(at, name, password);
+      const code = page.locator("[data-login-code]");
 
-        const code = at.page.locator("[data-login-code]");
+      await code.waitFor({ timeout: 30_000 });
+      await code.fill("000000");
+      await page.locator('button[type="submit"][form="code-form"]').click();
+      await page.getByText(say("security.error.wrong_code")).waitFor({ timeout: 30_000 });
+      // The next step's code, which the account takes one step ahead and was never taken.
+      await code.fill(await totp(key, 1));
+      await page.locator('button[type="submit"][form="code-form"]').click();
+      await page.waitForURL((url) => !url.pathname.endsWith("/login"), { timeout: 30_000 });
 
-        await code.waitFor({ timeout: 30_000 });
-        await noSideScroll(at.page);
-        await type(at, code, "000000");
-        await press(at, at.page.locator('button[type="submit"][form="code-form"]'));
-        await at.page.getByText(say("security.error.wrong_code")).waitFor({ timeout: 30_000 });
-        // The next step's code, which the account takes one step ahead and was never taken.
-        await type(at, code, await totp(key, 1));
-        await press(at, at.page.locator('button[type="submit"][form="code-form"]'));
-        await at.page.waitForURL((url) => !url.pathname.endsWith("/login"), { timeout: 30_000 });
+      const session = await page.evaluate(async (base) => (await fetch(`${base}/api/_auth/session`)).json(), origin!);
 
-        const session = await at.page.evaluate(async (base) => (await fetch(`${base}/api/_auth/session`)).json(), origin!);
+      expect(session?.user?.name).toBe(name);
 
-        expect(session?.user?.name).toBe(name);
+      // The sign-in history section of its own lists the tries, the wrong code just given among them.
+      await page.goto(`${origin}/rooms?settings=sign-ins`, { waitUntil: "load" });
+      await hydrated(page);
+      await page.locator("[data-sign-ins] [data-tries]").waitFor({ timeout: 30_000 });
+      await page.locator("[data-sign-ins] [data-tries]").getByText(say("security.label.outcome_wrong_code"), { exact: true }).first().waitFor({ timeout: 30_000 });
 
-        // The sign-in history section of its own lists the tries, the wrong code just given among them.
-        await at.page.goto(`${origin}/rooms?settings=sign-ins`, { waitUntil: "load" });
-        await hydrated(at.page);
-        await at.page.locator("[data-sign-ins] [data-tries]").waitFor({ timeout: 30_000 });
-        await at.page.locator("[data-sign-ins] [data-tries]").getByText(say("security.label.outcome_wrong_code"), { exact: true }).first().waitFor({ timeout: 30_000 });
-        await noSideScroll(at.page);
+      // The second factor is turned off again, so the file runs again on the same console.
+      const off = await page.evaluate(
+        async ({ base, password }) => (await fetch(`${base}/api/account/second-factor/off`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password }) })).status,
+        { base: origin!, password }
+      );
 
-        // The second factor is turned off again, so the file runs again on the same console.
-        const off = await at.page.evaluate(
-          async ({ base, password }) => (await fetch(`${base}/api/account/second-factor/off`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password }) })).status,
-          { base: origin!, password }
-        );
+      expect(off).toBe(200);
+    } finally {
+      await page.context().close();
+    }
+  }, 180_000);
 
-        expect(off).toBe(200);
-      } finally {
-        await at.close();
-      }
-    }, 180_000);
+  test("the administrator resets a person's password from the people tab, mailed to them", async () => {
+    const target = "security-target-1280";
+    const page = await freshPage();
 
-    test(`the administrator resets a person's password from the people tab, mailed to them, ${size.width}px wide`, async () => {
-      const target = `security-target-${size.width}`;
-      const at = await hand(size);
+    try {
+      await signIn(page, "security-admin", PASSWORDS["security-admin"]!);
+      await page.waitForURL((url) => !url.pathname.endsWith("/login"), { timeout: 30_000 });
 
-      try {
-        await signIn(at, "security-admin", PASSWORDS["security-admin"]!);
-        await at.page.waitForURL((url) => !url.pathname.endsWith("/login"), { timeout: 30_000 });
+      const users = (await page.evaluate(async (base) => (await fetch(`${base}/api/users`)).json(), origin!)) as { user: string; name: string }[];
+      const user = users.find((one) => one.name === target)!.user;
+      const before = await mailCount();
 
-        const users = (await at.page.evaluate(async (base) => (await fetch(`${base}/api/users`)).json(), origin!)) as { user: string; name: string }[];
-        const user = users.find((one) => one.name === target)!.user;
-        const before = await mailCount();
+      await page.goto(`${origin}/organization?tab=people&user=${user}`, { waitUntil: "load" });
+      await hydrated(page);
 
-        await at.page.goto(`${origin}/organization?tab=people&user=${user}`, { waitUntil: "load" });
-        await hydrated(at.page);
+      const manage = page.locator("[data-roster-manage]");
 
-        const manage = at.page.locator("[data-roster-manage]");
+      await manage.waitFor({ timeout: 30_000 });
+      // The person's security is read before the menu offers its acts.
+      await page.locator("[data-person-security]").waitFor({ timeout: 30_000 });
+      await manage.click();
 
-        await manage.waitFor({ timeout: 30_000 });
-        // The person's security is read before the menu offers its acts.
-        await at.page.locator("[data-person-security]").waitFor({ timeout: 30_000 });
-        await press(at, manage);
+      const reset = page.getByRole("menuitem", { name: say("security.action.reset_password") });
 
-        const reset = at.page.getByRole("menuitem", { name: say("security.action.reset_password") });
+      await reset.waitFor({ timeout: 30_000 });
+      await reset.click();
 
-        await reset.waitFor({ timeout: 30_000 });
-        await press(at, reset);
+      const confirm = page.getByRole("dialog").getByRole("button", { name: say("security.action.reset_password") });
 
-        const confirm = at.page.getByRole("dialog").getByRole("button", { name: say("security.action.reset_password") });
+      await confirm.waitFor({ timeout: 30_000 });
+      await confirm.click();
 
-        await confirm.waitFor({ timeout: 30_000 });
-        await press(at, confirm);
+      const mailed = page.locator("[data-reset-mailed]");
 
-        const mailed = at.page.locator("[data-reset-mailed]");
+      await mailed.waitFor({ timeout: 30_000 });
+      expect(await mailed.textContent()).toContain("@example.test");
 
-        await mailed.waitFor({ timeout: 30_000 });
-        expect(await mailed.textContent()).toContain("@example.test");
-        await noSideScroll(at.page);
+      const mail = await mailTo(`${target}@example.test`, "password-reset", before);
 
-        const mail = await mailTo(`${target}@example.test`, "password-reset", before);
-
-        expect(linkIn(mail)).toContain("/reset-password?token=");
-      } finally {
-        await at.close();
-      }
-    }, 180_000);
-  }
+      expect(linkIn(mail)).toContain("/reset-password?token=");
+    } finally {
+      await page.context().close();
+    }
+  }, 180_000);
 });

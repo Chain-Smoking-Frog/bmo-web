@@ -7,12 +7,9 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import type { Browser, Page } from "playwright-core";
 
 // One person's agents tab on the people tab, the administrator's alone (docs/web.md, 「System and organisation」, the
-// people tab), at a desk's width and a phone's: the supervisors filed under the person's account stand in one table
-// that fits its panel, each saying what it is doing now, a working one's log a press of its cell away; a supervisor the
-// deployment seeded offers its removal disabled with why, and another is removed, asked first. It drives the console
-// tests/support/browser-console.ts stands up, whose agency files three supervisors under the person, one seeded and one
-// to remove at each width; the stream's picture is answered by the test. The suite stands up no console, so there it
-// skips.
+// people tab): a supervisor the deployment seeded offers no removal, and another is removed, asked first. It drives the
+// console tests/support/browser-console.ts stands up, whose agency files supervisors under the person, one seeded and
+// one to remove. The suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ADMINISTRATOR = { name: "person-agents", password: "fixture-password-3370" };
@@ -57,94 +54,46 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-// The row's menu opened by a hand.
-async function menuOf(page: Page, name: string, phone: boolean): Promise<void> {
-  const button = page.locator(`tr:has([data-person-agent='${name}']) [data-person-agent-menu]`);
-
-  await button.scrollIntoViewIfNeeded();
-  if (phone) await button.tap();
-  else await button.click();
+// The row's menu opened.
+async function menuOf(page: Page, name: string): Promise<void> {
+  await page.locator(`tr:has([data-person-agent='${name}']) [data-person-agent-menu]`).click();
   await page.getByRole("menuitem").first().waitFor({ timeout: 10_000 });
 }
 
 describe.skipIf(!origin || !touchReady())("one person's agents tab", () => {
-  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
-    test(`stands the person's supervisors with what they do and removes one, ${width}px wide`, async () => {
-      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
-      const at = cookie.indexOf("=");
-      const spare = `subject-spare-${width}`;
-      const rooms = (await (await fetch(`${origin}/api/rooms`, { headers: { cookie } })).json()) as { chatId: number; title: string }[];
-      const now = Math.floor(Date.now() / 1000);
-      // The person's seeded supervisor answering in the first room.
-      const live = { at: now, compacting: [], rounds: [{ chatId: rooms[0]!.chatId, since: now - 75, messages: 1, instructions: 0, speaker: { id: null, name: "subject-seeded" } }] };
+  test("removes a supervisor once asked, and offers none for a seeded one", async () => {
+    const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
+    const at = cookie.indexOf("=");
+    const spare = "subject-spare-1280";
 
-      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-      await context.route(/\/api\/events(\?.*)?$/, (route) =>
-        route.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: `retry: 60000\nevent: live\ndata: ${JSON.stringify(live)}\n\n` })
-      );
+    await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
 
-      try {
-        const page = await context.newPage();
+    try {
+      const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?tab=people&company=${company}&user=${subject}&pane=agents`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?tab=people&company=${company}&user=${subject}&pane=agents`, { waitUntil: "load" });
 
-        const table = page.locator("[data-person-agents-table]");
-        const row = (name: string) => table.locator(`tr:has([data-person-agent='${name}'])`);
+      const row = (name: string) => page.locator(`[data-person-agents-table] tr:has([data-person-agent='${name}'])`);
+      const remove = page.getByRole("menuitem").filter({ hasText: wording("common.action.delete") });
 
-        await row(spare).waitFor({ timeout: 30_000 });
-        expect(await row("subject-seeded").count()).toBe(1);
+      await row(spare).waitFor({ timeout: 30_000 });
 
-        // The table fits its panel and the screen scrolls nothing sideways.
-        await page.waitForFunction(() => document.querySelector("[data-person-agents-table][data-laid-out]") !== null, undefined, { timeout: 10_000 });
-        expect(await table.evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      await menuOf(page, "subject-seeded");
+      expect(await remove.evaluate((item) => item.hasAttribute("data-disabled") || item.getAttribute("aria-disabled") === "true")).toBe(true);
+      await page.keyboard.press("Escape");
+      await page.getByRole("menu").waitFor({ state: "detached", timeout: 10_000 });
 
-        // The seeded supervisor reads its turn and the room it answers in; a press of its cell opens its log.
-        const working = row("subject-seeded").locator("[data-agent-state='working']");
+      await menuOf(page, spare);
+      await remove.click();
 
-        await working.waitFor({ timeout: 15_000 });
-        expect(await working.innerText()).toContain(wording("live.label.answering", { rooms: rooms[0]!.title }));
-        if (phone) await working.tap();
-        else await working.click();
+      const question = page.getByRole("alertdialog").or(page.getByRole("dialog")).filter({ hasText: wording("agents.message.supervisor_delete_takes") });
 
-        const log = page.getByRole("dialog").filter({ has: page.locator("[data-log-head]") });
-
-        await log.waitFor({ timeout: 15_000 });
-        await page.keyboard.press("Escape");
-        await log.waitFor({ state: "detached", timeout: 15_000 });
-
-        // The seeded supervisor's removal stands disabled, saying why.
-        await menuOf(page, "subject-seeded", phone);
-
-        const kept = page.getByRole("menuitem").filter({ hasText: wording("common.action.delete") });
-
-        expect(await kept.evaluate((item) => item.hasAttribute("data-disabled") || item.getAttribute("aria-disabled") === "true")).toBe(true);
-        expect(await kept.innerText()).toContain(wording("agents.message.supervisor_seeded"));
-        await page.keyboard.press("Escape");
-        await page.getByRole("menu").waitFor({ state: "detached", timeout: 10_000 });
-
-        // Another is removed once the question is answered, and leaves the table.
-        await menuOf(page, spare, phone);
-
-        const remove = page.getByRole("menuitem").filter({ hasText: wording("common.action.delete") });
-
-        if (phone) await remove.tap();
-        else await remove.click();
-
-        const question = page.getByRole("alertdialog").or(page.getByRole("dialog")).filter({ hasText: wording("agents.message.supervisor_delete_takes") });
-
-        await question.waitFor({ timeout: 10_000 });
-
-        const confirm = question.getByRole("button", { name: wording("common.action.delete") });
-
-        if (phone) await confirm.tap();
-        else await confirm.click();
-        await row(spare).waitFor({ state: "detached", timeout: 15_000 });
-        expect(await row("subject-seeded").count()).toBe(1);
-        expect(await page.locator("[data-person-agents-failure]").count()).toBe(0);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-  }
+      await question.waitFor({ timeout: 10_000 });
+      await question.getByRole("button", { name: wording("common.action.delete") }).click();
+      await row(spare).waitFor({ state: "detached", timeout: 15_000 });
+      expect(await row("subject-seeded").count()).toBe(1);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
 });

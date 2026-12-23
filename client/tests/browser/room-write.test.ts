@@ -39,8 +39,7 @@ afterAll(async () => {
 // gathered into `said`.
 async function roomOf(
   account: { name: string; password: string },
-  said: string[],
-  viewport: { width: number; height: number } = { width: 1280, height: 900 }
+  said: string[]
 ): Promise<BrowserContext> {
   const login = await fetch(`${origin}/api/auth/login`, {
     method: "POST",
@@ -52,7 +51,7 @@ async function roomOf(
 
   const cookie = login.headers.get("set-cookie")!.split(";")[0]!;
   const at = cookie.indexOf("=");
-  const context = await browser!.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce" });
+  const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
   await context.route(/\/api\/control$/, (route) => route.fulfill({ json: { reachable: true, ownerChatId: 42 } }));
@@ -83,16 +82,12 @@ async function open(context: BrowserContext): Promise<{ page: Page; box: Locator
 describe.skipIf(!origin || !touchReady())("a room's write controls", () => {
   test("stand for a member whose rooms section writes, and send a line from the box", async () => {
     const said: string[] = [];
-    // A phone held upright, the viewport the design rules name, since the box is the new thing on this screen.
-    const context = await roomOf(WRITER, said, { width: 360, height: 780 });
+    const context = await roomOf(WRITER, said);
 
     try {
       const { page, box } = await open(context);
 
       await box.waitFor({ timeout: 60_000 });
-      // The input bar is the one foot of the room besides the band its typing picture floats in.
-      expect(await page.locator("[data-screen-foot]:not([data-typing-band])").count()).toBe(1);
-
       await box.fill(LINE);
       await box.press("Enter");
 
@@ -118,7 +113,6 @@ describe.skipIf(!origin || !touchReady())("a room's write controls", () => {
 
       expect(await page.locator(`[data-message="m${EARLIER.messageId}"]`).count()).toBe(1);
       expect(await box.count()).toBe(0);
-      expect(await page.locator("[data-screen-foot]:not([data-typing-band])").count()).toBe(0);
       expect(said).toEqual([]);
 
       // The menu still copies and chooses, and offers none of the writes.

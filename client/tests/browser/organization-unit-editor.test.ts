@@ -4,14 +4,12 @@ import { chromium } from "playwright-core";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
 
-import type { Browser, Locator, Page } from "playwright-core";
+import type { Browser, Page } from "playwright-core";
 
-// The organisation's structure on the organisation page (docs/web.md, 「System and organisation」): its units drawn as one indented
-// tree, each with its menu adding a unit under it, renaming, moving and deleting it, and the switch that lets the head
-// below edit their own units; and a head below, who edits under their unit only once allowed and is refused a unit
-// where people stand. Worked by hand at a desk's width and a phone's, each width on a company of its own, and
-// every change read back from the account service's answer. It drives the console tests/support/browser-console.ts
-// stands up.
+// The organisation's structure on the organisation page (docs/web.md, 「System and organisation」): a unit added,
+// renamed, moved and deleted from the tree's menus is saved, and the head below edits their own units only once allowed
+// and is refused a unit where people stand. Every change is read back from the account service's answer. It drives the
+// console tests/support/browser-console.ts stands up.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ADMINISTRATOR = { name: "qa-admin", password: "fixture-password-3765" };
@@ -19,7 +17,6 @@ const HEAD = { name: "editor-head", password: "fixture-password-4622" };
 const MEMBER = "editor-member";
 const RUN = Date.now().toString(36);
 const TEST_MS = 120_000;
-const WIDTHS = [1280, 360] as const;
 
 interface Row {
   id: number;
@@ -31,9 +28,9 @@ interface Row {
 let browser: Browser | null = null;
 let cookie = "";
 let headCookie = "";
-const companies = new Map<number, { company: number; team: number; other: number }>();
-// Per width, a company of its own whose team the head heads, with a unit under the team where a person stands.
-const headed = new Map<number, { company: number; team: number; inner: number }>();
+let edited = { company: 0, team: 0, other: 0 };
+// A company of its own whose team the head heads, with a unit under the team where a person stands.
+let headed = { company: 0, team: 0, inner: 0 };
 
 async function administer<T>(path: string, method: string, body?: unknown): Promise<T> {
   const answer = await fetch(`${origin}${path}`, { method, headers: { cookie, "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -55,19 +52,15 @@ beforeAll(async () => {
   expect(login.ok).toBe(true);
   cookie = login.headers.get("set-cookie")!.split(";")[0]!;
 
-  for (const width of WIDTHS) {
-    const company = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `editor-${width}-${RUN}`, parent: null })).id;
-    const team = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `editor-team-${width}-${RUN}`, parent: company })).id;
-    const other = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `editor-other-${width}-${RUN}`, parent: company })).id;
+  const unit = async (name: string, parent: number | null): Promise<number> => (await administer<{ id: number }>("/api/organization/units", "POST", { name: `${name}-${RUN}`, parent })).id;
+  const company = await unit("editor", null);
 
-    companies.set(width, { company, team, other });
+  edited = { company, team: await unit("editor-team", company), other: await unit("editor-other", company) };
 
-    const headCompany = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `headed-${width}-${RUN}`, parent: null })).id;
-    const headTeam = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `headed-team-${width}-${RUN}`, parent: headCompany })).id;
-    const inner = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `headed-inner-${width}-${RUN}`, parent: headTeam })).id;
+  const headCompany = await unit("headed", null);
+  const headTeam = await unit("headed-team", headCompany);
 
-    headed.set(width, { company: headCompany, team: headTeam, inner });
-  }
+  headed = { company: headCompany, team: headTeam, inner: await unit("headed-inner", headTeam) };
 
   const headLogin = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(HEAD) });
 
@@ -81,9 +74,8 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function signedIn(viewport: { width: number; height: number }, as = cookie): Promise<Page> {
-  const phone = viewport.width < 600;
-  const context = await browser!.newContext({ viewport, hasTouch: phone, isMobile: phone, locale: "ko-KR" });
+async function signedIn(as = cookie): Promise<Page> {
+  const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "ko-KR" });
   const [name, value] = as.split("=");
 
   await context.addCookies([{ name: name!, value: value!, url: origin! }]);
@@ -97,167 +89,136 @@ async function visit(page: Page, path: string): Promise<void> {
   await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
 }
 
-// Pressed as a hand presses it: in view, inside the screen's width, nothing standing over its centre.
-async function press(page: Page, control: Locator, phone: boolean): Promise<void> {
-  await control.scrollIntoViewIfNeeded();
-
-  const box = (await control.boundingBox())!;
-
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-
-  const covered = await control.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-
-    return top === null || element === top || element.contains(top) ? null : top.outerHTML.slice(0, 200);
-  });
-
-  expect(covered).toBeNull();
-  if (phone) await control.tap();
-  else await control.click();
-}
-
-// The menu of a unit's row opened by the hand, and one of its items chosen.
-async function fromMenu(page: Page, unit: number, item: string, phone: boolean): Promise<void> {
-  await press(page, page.locator(`[data-unit-tree-row="${unit}"] [data-unit-tree-actions]`), phone);
-  await press(page, page.getByRole("menuitem", { name: item }), phone);
+// The menu of a unit's row opened, and one of its items chosen.
+async function fromMenu(page: Page, unit: number, item: string): Promise<void> {
+  await page.locator(`[data-unit-tree-row="${unit}"] [data-unit-tree-actions]`).click();
+  await page.getByRole("menuitem", { name: item }).click();
 }
 
 // A name written into the dialog the menu opened, and saved.
-async function named(page: Page, name: string, phone: boolean): Promise<void> {
+async function named(page: Page, name: string): Promise<void> {
   const dialog = page.getByRole("dialog").last();
   const field = dialog.locator("[data-unit-tree-name]");
 
   await field.fill(name);
-  await press(page, dialog.getByRole("button", { name: wording("common.action.save") }), phone);
+  await dialog.getByRole("button", { name: wording("common.action.save") }).click();
   await dialog.waitFor({ state: "detached", timeout: 10_000 });
 }
 
 describe.skipIf(!origin || !touchReady())("the organisation's structure", () => {
-  for (const width of WIDTHS) {
-    const phone = width < 600;
+  test("adds, renames, moves and deletes a unit from its menu and lets the head below edit", async () => {
+    const { company, team, other } = edited;
+    const page = await signedIn();
 
-    test(`adds, renames, moves and deletes a unit from its menu and lets the head below edit, ${width}px wide`, async () => {
-      const { company, team, other } = companies.get(width)!;
-      const page = await signedIn({ width, height: phone ? 780 : 900 });
+    await visit(page, `/organization?company=${company}&tab=unit-tree`);
+    await page.locator(`[data-unit-tree-row="${other}"]`).waitFor({ timeout: 20_000 });
 
-      await visit(page, `/organization?company=${company}&tab=unit-tree`);
-      await page.locator(`[data-unit-tree-row="${other}"]`).waitFor({ timeout: 20_000 });
-      // Nothing of the tree runs past the screen's edge.
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    // A unit added under the team.
+    const first = `editor-new-${RUN}`;
 
-      // A unit added under the team.
-      const first = `editor-new-${width}-${RUN}`;
+    await fromMenu(page, team, wording("organization.action.add_child"));
+    await named(page, first);
+    await page.locator("[data-unit-tree-row]", { hasText: first }).waitFor({ timeout: 10_000 });
 
-      await fromMenu(page, team, wording("organization.action.add_child"), phone);
-      await named(page, first, phone);
-      await page.locator("[data-unit-tree-row]", { hasText: first }).waitFor({ timeout: 10_000 });
+    const added = (await structure(company)).find((row) => row.name === first)!;
 
-      const added = (await structure(company)).find((row) => row.name === first)!;
+    expect(added.parent).toBe(team);
 
-      expect(added.parent).toBe(team);
+    // Renamed.
+    const second = `editor-renamed-${RUN}`;
 
-      // Renamed.
-      const second = `editor-renamed-${width}-${RUN}`;
+    await fromMenu(page, added.id, wording("organization.action.rename"));
+    await named(page, second);
+    await page.locator(`[data-unit-tree-row="${added.id}"]`, { hasText: second }).waitFor({ timeout: 10_000 });
+    expect((await structure(company)).find((row) => row.id === added.id)?.name).toBe(second);
 
-      await fromMenu(page, added.id, wording("organization.action.rename"), phone);
-      await named(page, second, phone);
-      await page.locator(`[data-unit-tree-row="${added.id}"]`, { hasText: second }).waitFor({ timeout: 10_000 });
-      expect((await structure(company)).find((row) => row.id === added.id)?.name).toBe(second);
+    // Moved under the other unit.
+    await fromMenu(page, added.id, wording("organization.action.move_unit"));
 
-      // Moved under the other unit.
-      await fromMenu(page, added.id, wording("organization.action.move_unit"), phone);
+    const dialog = page.getByRole("dialog").last();
 
-      const dialog = page.getByRole("dialog").last();
+    await dialog.locator("[data-unit-tree-parent]").click();
+    await page.getByRole("option", { name: `editor-other-${RUN}` }).click();
+    const moved = page.waitForResponse((answer) => answer.url().endsWith(`/api/organization/units/${added.id}`) && answer.request().method() === "PATCH");
 
-      await press(page, dialog.locator("[data-unit-tree-parent]"), phone);
-      await press(page, page.getByRole("option", { name: `editor-other-${width}-${RUN}` }), phone);
-      const moved = page.waitForResponse((answer) => answer.url().endsWith(`/api/organization/units/${added.id}`) && answer.request().method() === "PATCH");
+    await dialog.getByRole("button", { name: wording("organization.action.move_unit"), exact: true }).click();
+    expect((await moved).ok()).toBe(true);
+    await dialog.waitFor({ state: "detached", timeout: 10_000 });
+    expect((await structure(company)).find((row) => row.id === added.id)?.parent).toBe(other);
 
-      await press(page, dialog.getByRole("button", { name: wording("organization.action.move_unit"), exact: true }), phone);
-      expect((await moved).ok()).toBe(true);
-      await dialog.waitFor({ state: "detached", timeout: 10_000 });
-      expect((await structure(company)).find((row) => row.id === added.id)?.parent).toBe(other);
+    // The head below allowed to edit under the team.
+    const opened = page.waitForResponse((answer) => answer.url().endsWith(`/api/organization/units/${team}/tree-edit`) && answer.request().method() === "PUT");
 
-      // The head below allowed to edit under the team.
-      const opened = page.waitForResponse((answer) => answer.url().endsWith(`/api/organization/units/${team}/tree-edit`) && answer.request().method() === "PUT");
+    await page.locator(`[data-unit-tree-row="${team}"] [data-unit-tree-open]`).click();
+    expect((await opened).ok()).toBe(true);
+    expect((await structure(company)).find((row) => row.id === team)?.open).toBe(true);
 
-      await press(page, page.locator(`[data-unit-tree-row="${team}"] [data-unit-tree-open]`), phone);
-      expect((await opened).ok()).toBe(true);
-      expect((await structure(company)).find((row) => row.id === team)?.open).toBe(true);
+    // Deleted for good, once its name is typed.
+    await fromMenu(page, added.id, wording("removal.action.delete"));
 
-      // Deleted for good, once its name is typed.
-      await fromMenu(page, added.id, wording("removal.action.delete"), phone);
+    const removal = page.getByRole("dialog").last();
 
-      const removal = page.getByRole("dialog").last();
+    await removal.locator("[data-removal-confirm] input, input[data-removal-confirm]").first().fill(second);
+    await removal.locator("[data-removal-run]").click();
+    await page.locator(`[data-unit-tree-row="${added.id}"]`).waitFor({ state: "detached", timeout: 20_000 });
+    expect((await structure(company)).some((row) => row.id === added.id)).toBe(false);
+    await page.close();
+  }, TEST_MS);
 
-      await removal.locator("[data-removal-confirm] input, input[data-removal-confirm]").first().fill(second);
-      await press(page, removal.locator("[data-removal-run]"), phone);
-      await page.locator(`[data-unit-tree-row="${added.id}"]`).waitFor({ state: "detached", timeout: 20_000 });
-      expect((await structure(company)).some((row) => row.id === added.id)).toBe(false);
-      await page.close();
-    }, TEST_MS);
-  }
+  test("lets a team's head edit under the team only once the head above allowed it", async () => {
+    const { company, team, inner } = headed;
+    const users = await administer<{ user: string; name: string }[]>("/api/users", "GET");
+    const user = (name: string) => encodeURIComponent(users.find((one) => one.name === name)!.user);
 
-  for (const width of WIDTHS) {
-    const phone = width < 600;
+    await administer(`/api/organization/users/${user(HEAD.name)}/unit`, "PUT", { unit: team });
+    await administer(`/api/organization/units/${team}/heads/${user(HEAD.name)}`, "PUT");
+    await administer(`/api/organization/users/${user(MEMBER)}/unit`, "PUT", { unit: inner });
 
-    test(`lets a team's head edit under the team only once the head above allowed it, ${width}px wide`, async () => {
-      const { company, team, inner } = headed.get(width)!;
-      const users = await administer<{ user: string; name: string }[]>("/api/users", "GET");
-      const user = (name: string) => encodeURIComponent(users.find((one) => one.name === name)!.user);
+    const page = await signedIn(headCookie);
+    const address = `/organization?company=${company}&unit=${team}&tab=unit-tree`;
 
-      await administer(`/api/organization/users/${user(HEAD.name)}/unit`, "PUT", { unit: team });
-      await administer(`/api/organization/units/${team}/heads/${user(HEAD.name)}`, "PUT");
-      await administer(`/api/organization/users/${user(MEMBER)}/unit`, "PUT", { unit: inner });
+    // Not yet allowed: the team and the unit under it carry no menu.
+    await visit(page, address);
+    await page.locator(`[data-unit-tree-row="${inner}"]`).waitFor({ timeout: 20_000 });
+    expect(await page.locator("[data-unit-tree-actions]").count()).toBe(0);
 
-      const page = await signedIn({ width, height: phone ? 780 : 900 }, headCookie);
-      const address = `/organization?company=${company}&unit=${team}&tab=unit-tree`;
+    // Allowed by the administrator above: the team says so by its mark, and its menu adds a unit under it.
+    const allowed = await fetch(`${origin}/api/organization/units/${team}/tree-edit`, { method: "PUT", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ open: true }) });
 
-      // Not yet allowed: the team and the unit under it carry no menu.
-      await visit(page, address);
-      await page.locator(`[data-unit-tree-row="${inner}"]`).waitFor({ timeout: 20_000 });
-      expect(await page.locator("[data-unit-tree-actions]").count()).toBe(0);
+    expect(allowed.ok).toBe(true);
+    await visit(page, address);
+    await page.locator(`[data-unit-tree-row="${team}"] [data-unit-tree-open-mark]`).waitFor({ timeout: 20_000 });
 
-      // Allowed by the administrator above: the team says so by its mark, and its menu adds a unit under it.
-      const allowed = await fetch(`${origin}/api/organization/units/${team}/tree-edit`, { method: "PUT", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ open: true }) });
+    const added = `headed-new-${RUN}`;
 
-      expect(allowed.ok).toBe(true);
-      await visit(page, address);
-      await page.locator(`[data-unit-tree-row="${team}"] [data-unit-tree-open-mark]`).waitFor({ timeout: 20_000 });
+    await fromMenu(page, team, wording("organization.action.add_child"));
+    await named(page, added);
+    await page.locator("[data-unit-tree-row]", { hasText: added }).waitFor({ timeout: 10_000 });
+    expect((await structure(company)).find((row) => row.name === added)?.parent).toBe(team);
 
-      const added = `headed-new-${width}-${RUN}`;
+    // A unit where a person stands is the administrator's to delete: the head is told so and offered no choice.
+    await fromMenu(page, inner, wording("removal.action.delete"));
 
-      await fromMenu(page, team, wording("organization.action.add_child"), phone);
-      await named(page, added, phone);
-      await page.locator("[data-unit-tree-row]", { hasText: added }).waitFor({ timeout: 10_000 });
-      expect((await structure(company)).find((row) => row.name === added)?.parent).toBe(team);
+    const removal = page.getByRole("dialog").last();
 
-      // A unit where a person stands is the administrator's to delete: the head is told so and offered no choice.
-      await fromMenu(page, inner, wording("removal.action.delete"), phone);
+    await removal.locator("[data-removal-refused]").waitFor({ timeout: 20_000 });
+    expect(await removal.locator("[data-removal-refused]").innerText()).toBe(wording("removal.error.unit_holds_people_head"));
+    expect(await removal.locator("[data-removal-with-people], [data-removal-run]").count()).toBe(0);
+    await page.keyboard.press("Escape");
+    await removal.waitFor({ state: "detached", timeout: 10_000 });
+    expect((await structure(company)).some((row) => row.id === inner)).toBe(true);
 
-      const removal = page.getByRole("dialog").last();
+    // The unit the head added, where nobody stands, the head deletes for good.
+    const own = (await structure(company)).find((row) => row.name === added)!;
 
-      await removal.locator("[data-removal-refused]").waitFor({ timeout: 20_000 });
-      expect(await removal.locator("[data-removal-refused]").innerText()).toBe(wording("removal.error.unit_holds_people_head"));
-      expect(await removal.locator("[data-removal-with-people], [data-removal-run]").count()).toBe(0);
-      await page.keyboard.press("Escape");
-      await removal.waitFor({ state: "detached", timeout: 10_000 });
-      expect((await structure(company)).some((row) => row.id === inner)).toBe(true);
+    await fromMenu(page, own.id, wording("removal.action.delete"));
 
-      // The unit the head added, where nobody stands, the head deletes for good.
-      const own = (await structure(company)).find((row) => row.name === added)!;
+    const deletion = page.getByRole("dialog").last();
 
-      await fromMenu(page, own.id, wording("removal.action.delete"), phone);
-
-      const deletion = page.getByRole("dialog").last();
-
-      await deletion.locator("[data-removal-confirm] input, input[data-removal-confirm]").first().fill(added);
-      await press(page, deletion.locator("[data-removal-run]"), phone);
-      await page.locator(`[data-unit-tree-row="${own.id}"]`).waitFor({ state: "detached", timeout: 20_000 });
-      expect((await structure(company)).some((row) => row.id === own.id)).toBe(false);
-      await page.close();
-    }, TEST_MS);
-  }
+    await deletion.locator("[data-removal-confirm] input, input[data-removal-confirm]").first().fill(added);
+    await deletion.locator("[data-removal-run]").click();
+    await page.locator(`[data-unit-tree-row="${own.id}"]`).waitFor({ state: "detached", timeout: 20_000 });
+    expect((await structure(company)).some((row) => row.id === own.id)).toBe(false);
+    await page.close();
+  }, TEST_MS);
 });

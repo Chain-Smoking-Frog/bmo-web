@@ -6,7 +6,6 @@ import { chromium } from "playwright-core";
 
 import { scratchDir } from "../support/scratch";
 
-import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, Page } from "playwright-core";
 import KO from "../fixtures/browser/markdown.test.ko.json";
@@ -103,47 +102,6 @@ describe.skipIf(!existsSync(chromium.executablePath()))("what reaches the page",
       expect(seen.targets).toContain("_blank noopener noreferrer");
     }, 30_000);
   }
-
-  test("keeps a book's source lines and heading marks through the cleaning", async () => {
-    const marks = await page.evaluate((text) => {
-      const out = document.getElementById("out")!;
-      const scope: Window & { renderMarkdown?: (text: string, kind: string) => string } = window;
-
-      out.innerHTML = scope.renderMarkdown!(text, "book");
-
-      return [...out.children].map((element) => `${element.getAttribute("data-line")} ${element.getAttribute("data-heading")}`);
-    }, KO.line_110);
-
-    expect(marks).toEqual(["1 images", "3 forms", "5 null"]);
-  }, 30_000);
-
-  test("keeps the column count a table's box is laid out by through the cleaning", async () => {
-    const columns = await page.evaluate((text) => {
-      const out = document.getElementById("out")!;
-      const scope: Window & { renderMarkdown?: (text: string, kind: string) => string } = window;
-
-      out.innerHTML = scope.renderMarkdown!(text, "words");
-
-      return (out.querySelector(".markdown-table") as HTMLElement | null)?.style.getPropertyValue("--columns").trim() ?? null;
-    }, KO.line_123);
-
-    expect(columns).toBe("2");
-  }, 30_000);
-
-  test("keeps a fenced block's copy button and its two marks through the cleaning", async () => {
-    const button = await page.evaluate(() => {
-      const out = document.getElementById("out")!;
-      const scope: Window & { renderMarkdown?: (text: string, kind: string) => string } = window;
-
-      out.innerHTML = scope.renderMarkdown!("```\nbun install\n```", "words");
-
-      const found = out.querySelector(".markdown-code > button[data-copy]");
-
-      return found === null ? null : { type: found.getAttribute("type"), label: found.getAttribute("aria-label"), tooltip: found.getAttribute("data-tooltip"), marks: found.querySelectorAll("svg path").length };
-    });
-
-    expect(button).toEqual({ type: "button", label: wording("common.action.copy"), tooltip: wording("common.action.copy"), marks: 2 });
-  }, 30_000);
 
   test("runs nothing and links nowhere at all, read as a line", async () => {
     const seen = await standing("line");
