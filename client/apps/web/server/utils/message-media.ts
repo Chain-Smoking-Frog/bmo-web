@@ -5,7 +5,7 @@ import { fileOut, messageFiles, playedKind } from "./media";
 import { receiver, receiverCall } from "./receiver";
 
 import type { ReceivedFile } from "./media";
-import type { MediaKind } from "#shared/text-marks";
+import type { Marked, MediaKind } from "#shared/text-marks";
 import type { ExactMessageId, MediaShape, MessageAttachment, TelegramButton, TelegramExpression, TelegramFormat, TelegramFormatKind } from "#shared/types";
 
 // What a message carried, as the room screen draws it: its files, each with its size and type and whether it can be
@@ -90,7 +90,7 @@ export interface MessageMedia {
 export async function messageMedia(
   chatId: number,
   messageId: ExactMessageId,
-  text: string,
+  said: Marked,
   listedFiles: boolean,
   fileState: string | null,
   pictured: boolean
@@ -116,9 +116,9 @@ export async function messageMedia(
     .map((asset) => (SHAPED.includes(asset.attachment.kind) && shape !== null ? { ...asset.attachment, shape } : asset.attachment));
 
   return {
-    attachments: assets.length > 0 ? attachments : unreceivedOf(text, described, fileState, pictured),
-    expressions: expressionsOf(text, described, assets),
-    formats: formatsOf(text, described),
+    attachments: assets.length > 0 ? attachments : unreceivedOf(said, described, fileState, pictured),
+    expressions: expressionsOf(said.text, described, assets),
+    formats: formatsOf(said.text, described),
     buttons: buttonsOf(described),
     stickerEmoji: stickerEmojiOf(described)
   };
@@ -127,8 +127,10 @@ export async function messageMedia(
 // The file a message's mark or metadata names while the receiver lists none, as its line stands it: awaited while
 // it is being gathered, and one that cannot be received otherwise. A kept picture and a sticker's emoji are drawn in
 // places of their own.
-function unreceivedOf(text: string, metadata: Record<string, unknown> | null, fileState: string | null, pictured: boolean): MessageAttachment[] {
-  const mark = mediaMark(text);
+function unreceivedOf(said: Marked, metadata: Record<string, unknown> | null, fileState: string | null, pictured: boolean): MessageAttachment[] {
+  if (said.literal === true) return [];
+
+  const mark = mediaMark(said);
   const described = typeof metadata?.attachment === "object" && metadata.attachment !== null ? metadata.attachment : null;
 
   if (stickerEmojiOf(metadata) !== null || (mark === null && (described === null || metadata?.sticker))) return [];

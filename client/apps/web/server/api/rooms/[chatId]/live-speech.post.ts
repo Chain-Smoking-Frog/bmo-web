@@ -1,6 +1,8 @@
 import { exactMessageIdOf } from "#shared/message-ids";
+import { withoutMark } from "#shared/text-marks";
 import { wording } from "#shared/wording";
 
+import { markedOf } from "../../../utils/archive";
 import { untilLetGo } from "../../../utils/live-request";
 import { liveAgent, ownRoomSupervisor, spokenMessage } from "../../../utils/live-talk";
 import { exactMessage } from "../../../utils/receiver";
@@ -28,5 +30,5 @@ export default defineEventHandler(async (event): Promise<Response> => {
   if (message.agentName !== agent.name) throw fail(404, wording("room.error.message_unknown"));
 
   // A voice note keeps what it said in its transcript.
-  return spokenMessage(agent, message.transcript?.trim() || message.text, untilLetGo(event));
+  return spokenMessage(agent, message.transcript?.trim() || withoutMark(markedOf(message)).words, untilLetGo(event));
 });

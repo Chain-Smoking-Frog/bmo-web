@@ -3,6 +3,7 @@ import { spokenWords } from "#shared/text-marks";
 import { wording } from "#shared/wording";
 import { clipBody } from "./push";
 
+import type { Marked } from "#shared/text-marks";
 import type { ExactMessageId, PushPayload } from "#shared/types";
 
 // What an agent said in a room, turned into the notification that tells the owner of it
@@ -29,12 +30,12 @@ export interface RoomLine {
 
 // The line a notification carries: the first one with words in it. A voice message carries none — it
 // speaks a line that rang by itself.
-export function firstLine(text: string): string | null {
-  if (spokenWords(text) !== null) {
+export function firstLine(said: Marked): string | null {
+  if (spokenWords(said) !== null) {
     return null;
   }
 
-  return text.split("\n").map((line) => line.trim()).find((line) => line !== "") ?? null;
+  return said.text.split("\n").map((line) => line.trim()).find((line) => line !== "") ?? null;
 }
 
 // The room it opens stands under the console's base path, the one its configuration names.

@@ -1,3 +1,5 @@
+import { withoutMark } from "#shared/text-marks";
+
 import { LiveLink } from "./live-link";
 import { LIVE_WAITS, SoundGate } from "./live-sound";
 
@@ -113,6 +115,7 @@ export interface TalkPlayer {
 export interface SaidMessage {
   messageId: ExactMessageId | null;
   text: string;
+  literal?: boolean;
 }
 
 /** The last words of each side of a talk, as a screen shows them. */
@@ -521,7 +524,8 @@ export class LiveTalk {
     if (this.line === null || !this.line.sounded) return;
 
     const messageId = this.named.get(this.line.id);
-    const words = messageId === undefined ? "" : (this.said.find((one) => one.messageId === messageId)?.text ?? "");
+    const said = messageId === undefined ? undefined : this.said.find((one) => one.messageId === messageId);
+    const words = said === undefined ? "" : withoutMark(said).words;
 
     if (words !== this.captions.agent) this.caption({ ...this.captions, agent: words });
   }

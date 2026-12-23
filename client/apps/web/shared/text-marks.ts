@@ -48,6 +48,12 @@ function escaped(text: string): string {
 /** What a mark at the head of a message says the message carried. */
 export type MediaKind = "file" | "picture" | "sticker" | "video" | "videoNote" | "gif" | "voice" | "audio";
 
+/** Words as their marks are read off them: `literal` where a mark at their head is only words somebody typed. */
+export interface Marked {
+  text: string;
+  literal?: boolean;
+}
+
 export interface MediaMark {
   kind: MediaKind;
   // The file's name, where a file's or a sound's mark carries one.
@@ -94,7 +100,9 @@ const MEDIA_WORDS = (
 const FORWARDED = new RegExp(`^\\[(?:${MARKS.forwarded.map(escaped).join("|")})(?:[:：] ?.*?)?\\] `);
 
 /** The mark a text opens with for what its message carried, or null where it opens with none. */
-export function mediaMark(text: string): MediaMark | null {
+export function mediaMark({ text, literal }: Marked): MediaMark | null {
+  if (literal === true) return null;
+
   const start = FORWARDED.exec(text)?.[0].length ?? 0;
 
   for (const { kind, opening } of MEDIA_WORDS) {
@@ -107,8 +115,9 @@ export function mediaMark(text: string): MediaMark | null {
 }
 
 /** A text without the mark of what its message carried, and where the stretch taken out ends in the text. */
-export function withoutMark(text: string): { words: string; start: number; end: number } {
-  const mark = mediaMark(text);
+export function withoutMark(said: Marked): { words: string; start: number; end: number } {
+  const { text } = said;
+  const mark = mediaMark(said);
 
   if (mark === null) return { words: text, start: 0, end: 0 };
 
@@ -127,8 +136,8 @@ export function noticeWords(text: string): string | null {
 }
 
 /** The words a voice message says, as its line holds them after the mark; null for a line that is not one. */
-export function spokenWords(text: string): string | null {
-  const mark = mediaMark(text);
+export function spokenWords(said: Marked): string | null {
+  const mark = mediaMark(said);
 
-  return mark?.kind === "voice" && mark.start === 0 ? text.slice(mark.length).trim() : null;
+  return mark?.kind === "voice" && mark.start === 0 ? said.text.slice(mark.length).trim() : null;
 }

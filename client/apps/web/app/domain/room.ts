@@ -8,6 +8,7 @@ import { whoKey } from "./presence";
 import { dayKey, formatDay } from "bmo-ui/app/domain/time";
 import { roomMissing } from "./room-move";
 
+import type { Marked } from "#shared/text-marks";
 import type {
   ArchivedMessage,
   ExactMessageId,
@@ -323,6 +324,8 @@ export interface FeedItem {
   sentAt: number;
   // The words as the archive holds them, which is what is copied.
   text: string;
+  // As `ArchivedMessage.literal`.
+  literal?: boolean;
   // The words as the bubble stands them: the archive's mark for a file that stands on its own line
   // below is not said twice.
   shownText: string;
@@ -488,10 +491,12 @@ function onlyLabel(text: string, media: CarriedMedia): boolean {
 // mark alone, and none of them is shown. Words that are only the label a chat client keeps for what
 // the message carried say no more than the mark would, and none of them is shown either.
 export function withoutMediaMark(
-  text: string,
+  said: Marked,
   media: CarriedMedia,
   words: TelegramWords
 ): { text: string; expressions: TelegramExpression[]; formats: TelegramFormat[] } {
+  const { text } = said;
+
   if (
     media.stickerEmoji === true ||
     media.attachments.some((attachment) => attachment.kind === "sticker" && attachment.available) ||
@@ -500,7 +505,7 @@ export function withoutMediaMark(
     return { text: "", expressions: [], formats: [] };
   }
 
-  const { words: kept, start, end } = withoutMark(text);
+  const { words: kept, start, end } = withoutMark(said);
 
   if (end === 0) {
     return { text, expressions: [...words.expressions], formats: [...words.formats] };
@@ -582,10 +587,10 @@ export function quoteText(t: Translate, quote: Quote): QuoteLook {
   const media = quoteMedia(quote);
   const carried: CarriedMedia = { attachments: quote.attachment ? [quote.attachment] : [], pictured: quote.pictured === true, sticker: quote.sticker === true };
   // A run of spaces or tabs within a line is one space; the line breaks the answered message carried stay.
-  const caption = withoutMediaMark(quote.text, carried, { expressions: [], formats: [] }).text.replaceAll(/[^\S\n]+/gu, " ").trim();
+  const caption = withoutMediaMark(quote, carried, { expressions: [], formats: [] }).text.replaceAll(/[^\S\n]+/gu, " ").trim();
 
   // A sticker drawn as its emoji keeps no file and no picture for a quote to preview.
-  const bare = mediaMark(quote.text)?.kind === "sticker" ? t("room.label.quote_sticker") : "";
+  const bare = mediaMark(quote)?.kind === "sticker" ? t("room.label.quote_sticker") : "";
 
   return { name: quote.senderName, words: caption !== "" ? caption : media === null ? bare : carriedWords(t, media, quote.text), media };
 }
@@ -1634,19 +1639,19 @@ function feedItemOf(
   const attachments = deleted ? [] : (message.attachments ?? []);
   const pictured = !deleted && message.imagePath !== null;
   // A message said aloud, by whatever made it; a sound sent as music or as a file is none.
-  const aloud = message.voiceSeconds != null || message.voiceState != null || message.live === true || mediaMark(message.text)?.kind === "voice";
+  const aloud = message.voiceSeconds != null || message.voiceState != null || message.live === true || mediaMark(message)?.kind === "voice";
   const voiceNote = aloud ? attachments.find((attachment) => attachment.kind === "audio" && playable(attachment)) : undefined;
   // A picture the message was sent as a sticker stands as a sticker, never as a photo.
   const sticker = pictured && message.sticker === true;
   // A sticker nothing of which is kept to draw stands as its emoji, in the sticker's box.
   const emoji = deleted ? null : stickerEmojiOf(message.stickerEmoji, sticker, attachments);
-  const shown = withoutMediaMark(message.text, { attachments, pictured, sticker, stickerEmoji: emoji !== null }, { expressions: message.expressions ?? [], formats: message.formats ?? [] });
+  const shown = withoutMediaMark(message, { attachments, pictured, sticker, stickerEmoji: emoji !== null }, { expressions: message.expressions ?? [], formats: message.formats ?? [] });
   // A message deleted on its messenger still holds what it carried in the record: its words read as they were sent,
   // the media mark taken off as for a live message, and its picture opened under them.
   const heldPicture = deleted && message.imagePath !== null;
   const held = deleted
     ? withoutMediaMark(
-        message.text,
+        message,
         { attachments: message.attachments ?? [], pictured: heldPicture, sticker: heldPicture && message.sticker === true },
         { expressions: [], formats: [] }
       )
@@ -1667,6 +1672,7 @@ function feedItemOf(
     ...(message.personKey === undefined ? {} : { personKey: message.personKey }),
     sentAt: message.sentAt,
     text: message.text,
+    ...(message.literal === true ? { literal: true } : {}),
     shownText: deleted ? "" : shown.text,
     ...(deleted || message.place === undefined ? {} : { place: message.place }),
     ...(deleted && held.text.trim() !== "" ? { deletedText: held.text } : {}),

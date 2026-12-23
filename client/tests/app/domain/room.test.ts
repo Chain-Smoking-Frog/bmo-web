@@ -772,47 +772,47 @@ describe("the mark a kept file or picture leaves in the words", () => {
   const filed = { attachments: [document], pictured: false };
 
   test("is not said again above the file's own line, and a caption after it stays", () => {
-    expect(withoutMediaMark(KO.line_542, filed, { expressions: [], formats: [] })).toEqual({ text: "", expressions: [], formats: [] });
-    expect(withoutMediaMark(KO.line_543, filed, { expressions: [], formats: [] }).text).toBe(KO.line_543_2);
+    expect(withoutMediaMark({ text: KO.line_542 }, filed, { expressions: [], formats: [] })).toEqual({ text: "", expressions: [], formats: [] });
+    expect(withoutMediaMark({ text: KO.line_543 }, filed, { expressions: [], formats: [] }).text).toBe(KO.line_543_2);
   });
 
   test("is not said again above a kept picture, and a caption after it stays", () => {
     const pictured = { attachments: [], pictured: true };
 
-    expect(withoutMediaMark(KO.line_549, pictured, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark(KO.line_550, pictured, { expressions: [], formats: [] }).text).toBe(KO.line_550_2);
+    expect(withoutMediaMark({ text: KO.line_549 }, pictured, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_550 }, pictured, { expressions: [], formats: [] }).text).toBe(KO.line_550_2);
   });
 
   test("is left out where no such file or picture stands", () => {
-    expect(withoutMediaMark(KO.line_554, filed, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark(KO.line_555, { attachments: [], pictured: false }, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_554 }, filed, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_555 }, { attachments: [], pictured: false }, { expressions: [], formats: [] }).text).toBe("");
   });
 
   test("is not said again above a kept sound, whose player shows its length and whose line its name", () => {
     const sound = { attachments: [{ ...document, kind: "audio" as const, name: "a.mp3" }], pictured: false };
 
-    expect(withoutMediaMark(KO.line_561, sound, { expressions: [], formats: [] }).text).toBe(KO.line_561_2);
-    expect(withoutMediaMark(KO.line_562, sound, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark(KO.line_563, sound, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark(KO.line_564, sound, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark(KO.line_565, sound, { expressions: [], formats: [] }).text).toBe(KO.line_565_2);
-    expect(withoutMediaMark(KO.line_566, filed, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_561 }, sound, { expressions: [], formats: [] }).text).toBe(KO.line_561_2);
+    expect(withoutMediaMark({ text: KO.line_562 }, sound, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_563 }, sound, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_564 }, sound, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_565 }, sound, { expressions: [], formats: [] }).text).toBe(KO.line_565_2);
+    expect(withoutMediaMark({ text: KO.line_566 }, filed, { expressions: [], formats: [] }).text).toBe("");
   });
 
   test("of a sound is left out where it names a performer and a title", () => {
     const sound = { attachments: [{ ...document, kind: "audio" as const, name: "a.mp3" }], pictured: false };
 
-    expect(withoutMediaMark(KO.line_572, sound, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_572 }, sound, { expressions: [], formats: [] }).text).toBe("");
   });
 
   test("is not said again above a kept video, whose player shows it and its length", () => {
     const video = { attachments: [{ ...document, kind: "video" as const, name: "video.mp4" }], pictured: false };
 
-    expect(withoutMediaMark(KO.line_578, video, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark(KO.line_579, video, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark(KO.line_580, video, { expressions: [], formats: [] }).text).toBe(KO.line_580_2);
-    expect(withoutMediaMark(KO.line_581, video, { expressions: [], formats: [] }).text).toBe(KO.line_581_2);
-    expect(withoutMediaMark(KO.line_582, filed, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_578 }, video, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_579 }, video, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_580 }, video, { expressions: [], formats: [] }).text).toBe(KO.line_580_2);
+    expect(withoutMediaMark({ text: KO.line_581 }, video, { expressions: [], formats: [] }).text).toBe(KO.line_581_2);
+    expect(withoutMediaMark({ text: KO.line_582 }, filed, { expressions: [], formats: [] }).text).toBe("");
   });
 
   test("is not shown where the words are only the label a chat client keeps for what the message carried", () => {
@@ -821,31 +821,31 @@ describe("the mark a kept file or picture leaves in the words", () => {
     const video = { attachments: [{ ...document, kind: "video" as const, name: "1-0.mp4" }], pictured: false };
     const clip = { attachments: [{ ...document, name: "20261118_071900.mp4" }], pictured: false };
 
-    expect(withoutMediaMark(KO.label_picture, pictured, none).text).toBe("");
-    expect(withoutMediaMark(KO.label_pictures, pictured, none).text).toBe("");
-    expect(withoutMediaMark("photo", pictured, none).text).toBe("");
-    expect(withoutMediaMark("Photo", pictured, none).text).toBe("");
-    expect(withoutMediaMark(KO.label_marked_picture, pictured, none).text).toBe("");
-    expect(withoutMediaMark(KO.label_video, video, none).text).toBe("");
-    expect(withoutMediaMark(KO.label_sticker, { attachments: [], pictured: true, sticker: true }, none).text).toBe("");
-    expect(withoutMediaMark("20261118_071900.mp4", clip, none).text).toBe("");
+    expect(withoutMediaMark({ text: KO.label_picture }, pictured, none).text).toBe("");
+    expect(withoutMediaMark({ text: KO.label_pictures }, pictured, none).text).toBe("");
+    expect(withoutMediaMark({ text: "photo" }, pictured, none).text).toBe("");
+    expect(withoutMediaMark({ text: "Photo" }, pictured, none).text).toBe("");
+    expect(withoutMediaMark({ text: KO.label_marked_picture }, pictured, none).text).toBe("");
+    expect(withoutMediaMark({ text: KO.label_video }, video, none).text).toBe("");
+    expect(withoutMediaMark({ text: KO.label_sticker }, { attachments: [], pictured: true, sticker: true }, none).text).toBe("");
+    expect(withoutMediaMark({ text: "20261118_071900.mp4" }, clip, none).text).toBe("");
   });
 
   test("of a chat client stays where the message carries no such thing, and a caption stays", () => {
     const none = { expressions: [], formats: [] };
     const pictured = { attachments: [], pictured: true };
 
-    expect(withoutMediaMark(KO.label_picture, { attachments: [], pictured: false }, none).text).toBe(KO.label_picture);
-    expect(withoutMediaMark(KO.label_video, pictured, none).text).toBe(KO.label_video);
-    expect(withoutMediaMark(KO.label_sticker, { attachments: [], pictured: false }, none).text).toBe(KO.label_sticker);
-    expect(withoutMediaMark(KO.label_caption, pictured, none).text).toBe(KO.label_caption);
-    expect(withoutMediaMark(KO.label_marked_caption, pictured, none).text).toBe(KO.label_caption);
-    expect(withoutMediaMark("plan.pdf", filed, none).text).toBe("plan.pdf");
+    expect(withoutMediaMark({ text: KO.label_picture }, { attachments: [], pictured: false }, none).text).toBe(KO.label_picture);
+    expect(withoutMediaMark({ text: KO.label_video }, pictured, none).text).toBe(KO.label_video);
+    expect(withoutMediaMark({ text: KO.label_sticker }, { attachments: [], pictured: false }, none).text).toBe(KO.label_sticker);
+    expect(withoutMediaMark({ text: KO.label_caption }, pictured, none).text).toBe(KO.label_caption);
+    expect(withoutMediaMark({ text: KO.label_marked_caption }, pictured, none).text).toBe(KO.label_caption);
+    expect(withoutMediaMark({ text: "plan.pdf" }, filed, none).text).toBe("plan.pdf");
   });
 
   test("moves the expressions back by what it took off", () => {
     const expression = { offset: 16, length: 2, attachment: { ...document, kind: "sticker" as const } };
-    const shown = withoutMediaMark(KO.line_587, filed, { expressions: [expression], formats: [] });
+    const shown = withoutMediaMark({ text: KO.line_587 }, filed, { expressions: [expression], formats: [] });
 
     expect(shown.text).toBe(KO.line_589);
     expect(shown.expressions.map((one) => one.offset)).toEqual([1]);
@@ -1330,6 +1330,14 @@ describe("a voice message", () => {
 
     expect(said.map((row) => row.voiceNote?.id)).toEqual([1, 1, 1]);
     expect(said[1]!.shownText).toBe("an answer");
+  });
+
+  test("is not a written line that only opens with a mark, which shows as it was typed, quoted or not", () => {
+    const written = { ...agent(1, "[Voice] typed"), attachments: [], literal: true };
+    const [row] = rows([written]);
+
+    expect([row!.shownText, row!.voiceNote]).toEqual(["[Voice] typed", undefined]);
+    expect(quoteText(wording, { messageId: "1", scope: "message", senderName: "agent-a", text: "[Photo] typed", literal: true }).words).toBe("[Photo] typed");
   });
 
   test("is no sound sent as a file, none the browser cannot play and no deleted one", () => {

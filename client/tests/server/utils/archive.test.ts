@@ -195,6 +195,18 @@ const unreceived = [
   { text: "[File attachment]", fileState: null, attachment: undefined },
   { text: "[Sticker]", fileState: null, attachment: undefined }
 ];
+// Lines opening with a mark: two the receiver wrote itself that kept nothing they could have carried, an agent's and a
+// person's, a spoken line whose sound is on its way and one whose sound cannot arrive, a chat service's voice line,
+// and a reply to the first.
+const fromAgent = { senderId: 22, senderName: "agent-a", agentName: "agent-a", via: "record", room: -36 };
+const marked = [
+  message(120, { ...fromAgent, text: "[Voice] started too" }),
+  message(121, { room: -36, via: "record", text: "[Photo] of mine" }),
+  message(122, { ...fromAgent, text: "[Voice] on its way", fileState: "gathering" }),
+  message(123, { ...fromAgent, text: "[Voice] never arrived", fileState: "failed" }),
+  message(124, { room: -36, via: "chat-a", text: "[Voice 0:05] theirs" }),
+  message(125, { room: -36, via: "record", replyToMessageId: 120 })
+];
 // The names the receiver says people last went by, by their numbers.
 const lastNames: Record<string, string> = { "5": "Person A", "11": "person-a", "56": "person-c", "64": "person-d" };
 const sharedVenue = { latitude: 37.5665, longitude: 126.978, live: false, title: "A venue", address: "1 Example Street" };
@@ -298,6 +310,7 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === "/rooms/-30/messages") return answer({ items: named, more: false });
   if (path === "/rooms/-30/members") return answer({ members: memberRoom });
   if (path === "/rooms/-31/messages") return answer({ items: unlisted, more: false });
+  if (path === "/rooms/-36/messages") return answer({ items: marked, more: false });
   if (path === "/rooms/-31/members") return answer({ code: "members-unlisted", error: "the chat service lists no members" }, 409);
   if (path === "/rooms/-26/messages") return answer({ items: quotedPage, more: false });
   if (path === "/rooms/-27/answerers" || path === "/rooms/-28/answerers") return answer({ default: "agent-a", voice: "agent-a", items: [{ agentName: "agent-a", defaultAnswerer: true }], more: false });
@@ -651,6 +664,14 @@ describe("a page of a room", () => {
 
     expect(unlinked.replyQuote?.senderName).toBe("person-a");
     expect(unlinked.personKey).toBeUndefined();
+  });
+
+  test("reads a mark on a line the receiver wrote and that carried nothing as words somebody typed", async () => {
+    const read = (await readMessagePage(-36, null, 100)).messages;
+
+    expect(read.map((one) => one.literal === true)).toEqual([true, true, false, false, false, false]);
+    expect(read.map((one) => one.attachments?.map((file) => file.awaiting))).toEqual([[], [], [true], [false], [false], []]);
+    expect(read[5]?.replyQuote).toMatchObject({ text: "[Voice] started too", literal: true, attachment: null });
   });
 
   test("stands a reply that chose a passage as a quote of that passage alone, and one that chose none as the whole message", async () => {

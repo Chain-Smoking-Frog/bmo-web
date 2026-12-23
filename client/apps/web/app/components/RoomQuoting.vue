@@ -636,6 +636,7 @@ function chosenQuotes(note: string): PassageQuote[] {
       scope: "message",
       senderName: item.senderName,
       text: item.text,
+      literal: item.literal,
       pictured: item.imageUrl !== null,
       ...(item.stickerPicture === true ? { sticker: true } : {}),
       attachment: item.attachments?.[0] ?? null

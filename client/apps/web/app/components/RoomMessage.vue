@@ -1007,7 +1007,7 @@ const quoted = computed(() => {
 
   return {
     ...read,
-    quotes: read.quotes.map((one) => (one.messageId === own.messageId && one.sourceText === undefined ? { ...one, sourceText: own.text } : one))
+    quotes: read.quotes.map((one) => (one.messageId === own.messageId && one.sourceText === undefined ? { ...one, sourceText: own.text, literal: own.literal } : one))
   };
 });
 // The passages read back, gathered under the message each came from so a source quoted twice stands once.

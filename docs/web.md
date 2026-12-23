@@ -5556,6 +5556,9 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   says the same; a caption after the mark stays. A photo goes
   out only through the message it is attached to, read from the receiver's picture of that message, which serves
   nothing outside the room's folder of its picture store.
+- **A mark on a line that carried nothing is words.** A line the receiver wrote itself (put in on the record road or
+  an agent's) with no file, picture, file or voice state, recording length or live talk behind it opens with a mark
+  only as somebody typed it: it shows as written, stands no file line and rings like any other line.
 - **The attachment mark is never shown.** A mark the archive wrote at the head of a message for what it carried — a
   file, a picture, a sticker, a video, a round video note, a GIF, a voice or a sound, in any language's word, read
   from the data file beside the language pack — is left out of the words whatever is kept behind it, a space, a line

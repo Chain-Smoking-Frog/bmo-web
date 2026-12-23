@@ -68,7 +68,7 @@ async function toFoot(): Promise<void> {
 function lineOf(message: ArchivedMessage): string {
   const carried = (message.attachments ?? []).map((attachment) => attachment.name).join(", ");
 
-  return withoutMark(message.text).words.trim() || carried || (message.imagePath === null ? "" : t("room.label.quote_picture"));
+  return withoutMark(message).words.trim() || carried || (message.imagePath === null ? "" : t("room.label.quote_picture"));
 }
 
 async function readMessages(): Promise<void> {

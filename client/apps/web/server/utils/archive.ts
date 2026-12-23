@@ -18,9 +18,10 @@ import { exactAnswer, exactHoldingMessages, exactMessage, exactMessages, receive
 import { exactIdsJson } from "./exact-json";
 
 import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessagePlace, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
+import type { Marked } from "#shared/text-marks";
 import type { KeptLine } from "./account-service";
 import type { MessageMedia } from "./message-media";
-import type { ExactMessage, ReceiverRoom } from "./receiver";
+import type { ExactMessage, ReceiverMessage, ReceiverRoom } from "./receiver";
 import type { JudgementSpan } from "./gate";
 
 // A room as the receiver keeps it (the receiver's `docs/boundary-api.md`, 「For the web unit's console: reading a
@@ -295,17 +296,33 @@ function attachmentsOf(message: ReceivedMessage): MessageAttachment[] {
   });
 }
 
+/** A message's words as their marks are read. A line the receiver wrote itself that kept nothing it could have carried
+ * opens with a mark only as words somebody typed (docs/web.md, the room screen's wordless messages). */
+export function markedOf(message: Pick<ReceiverMessage, "text" | "via" | "agentName" | "kind" | "files" | "imagePath" | "fileState" | "voiceState" | "voiceSeconds">): Marked {
+  const { text } = message;
+  const written = (message.via === "record" || message.agentName != null)
+    && message.files.length === 0
+    && message.imagePath == null
+    && message.fileState == null
+    && message.voiceState == null
+    && message.voiceSeconds == null
+    && !LIVE_KINDS.includes(message.kind ?? "");
+
+  return written && mediaMark({ text }) !== null ? { text, literal: true } : { text };
+}
+
 // What a message carried and what its words were sent with. Its metadata is asked for when its row may draw from
 // it — its page names a file, it says where a file not yet kept stands, or it is not an agent's answer and has words
 // of its own; an agent's answer without files is drawn as its markdown and asks nothing. A list that cannot be read
 // is no reason to fail the page, and the line names its files as unavailable instead.
 async function mediaOf(chatId: number, message: ReceivedMessage, wordsFromMetadata: boolean): Promise<MessageMedia> {
   const listed = carriesFiles(message.files);
+  const said = markedOf(message);
 
-  if (!listed && !wordsFromMetadata && !message.fileState && mediaMark(message.text) === null) return { attachments: [], expressions: [], formats: [], buttons: [], stickerEmoji: null };
+  if (!listed && !wordsFromMetadata && !message.fileState && mediaMark(said) === null) return { attachments: [], expressions: [], formats: [], buttons: [], stickerEmoji: null };
 
   try {
-    return await messageMedia(chatId, message.messageId, message.text, listed, message.fileState, message.imagePath !== null);
+    return await messageMedia(chatId, message.messageId, said, listed, message.fileState, message.imagePath !== null);
   } catch {
     return { attachments: attachmentsOf(message), expressions: [], formats: [], buttons: [], stickerEmoji: null };
   }
@@ -375,6 +392,7 @@ async function replyQuoteOf(
         scope: "message",
         senderName: nameFor(answered) ?? answered.senderName,
         text: await wordsOf(answered),
+        ...(markedOf(answered).literal === true ? { literal: true } : {}),
         pictured: answered.imagePath !== null,
         ...(answered.kind === STICKER ? { sticker: true } : {}),
         attachment: (await (held?.media ?? mediaOf(chatId, answered, false))).attachments[0] ?? null
@@ -472,6 +490,7 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         ...(keyed(message) === null ? {} : { personKey: keyed(message)! }),
         sentAt: message.sentAt,
         text,
+        ...(markedOf(message).literal === true ? { literal: true } : {}),
         imagePath: message.imagePath,
         ...(message.place === null ? {} : { place: message.place }),
         ...(message.pictures > 1 ? { pictureCount: message.pictures } : {}),

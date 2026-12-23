@@ -1,10 +1,11 @@
 import { createParser } from "eventsource-parser";
 
 import { exactJson } from "../utils/exact-json";
-import { agentOf } from "../utils/archive";
+import { agentOf, markedOf } from "../utils/archive";
 import { EVENT_IDS, exactMessage } from "../utils/receiver";
 import { roomHearers } from "../utils/room-hearers";
 
+import type { Marked } from "#shared/text-marks";
 import type { BotEvent, ExactMessageId } from "#shared/types";
 import { roadFetch } from "../utils/road";
 
@@ -26,11 +27,11 @@ const FIRST_OPEN_DELAY_MS = 2_000;
 
 // One message of a room where it is an agent's, and null for a person's or one the receiver does not hold: the agent
 // the receiver named on the line when it kept it (docs/web.md, 「Whose a line is」), never the number it stands under.
-async function agentMessage(chatId: number, messageId: ExactMessageId): Promise<{ senderName: string; text: string } | null> {
+async function agentMessage(chatId: number, messageId: ExactMessageId): Promise<{ senderName: string; said: Marked } | null> {
   try {
     const message = await exactMessage(chatId, messageId);
 
-    return agentOf({ agentName: message.agentName ?? null }) === undefined ? null : { senderName: message.senderName, text: message.text };
+    return agentOf({ agentName: message.agentName ?? null }) === undefined ? null : { senderName: message.senderName, said: markedOf(message) };
   } catch (error) {
     if ((error as { statusCode?: unknown }).statusCode === 404) return null;
 
@@ -73,7 +74,7 @@ export default defineNitroPlugin((nitro) => {
     base: useRuntimeConfig().app.baseURL,
     read: async (chatId, messageId) => {
       const row = await agentMessage(chatId, messageId);
-      const line = row === null ? null : firstLine(row.text);
+      const line = row === null ? null : firstLine(row.said);
 
       return row === null || line === null ? null : { sender: row.senderName, line };
     },

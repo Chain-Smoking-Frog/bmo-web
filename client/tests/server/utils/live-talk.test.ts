@@ -24,9 +24,10 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === `/rooms/${ROOM}`) return answer({ id: ROOM, title: null, privateOf: OWNER, sealed: false });
   if (path === `/rooms/${ROOM}/own-room`) return answer({ supervisor: null });
   if (path === `/rooms/${ROOM}/answerers`) return answer({ default: "agent-a", items: [], more: false, voice: "agent-a" });
-  if (path === `/rooms/${ROOM}/messages/51`) return answer({ id: 51, agentName: "agent-a", text: "The first one. The second one." });
-  if (path === `/rooms/${ROOM}/messages/53`) return answer({ id: 53, agentName: "agent-a", text: "[voice]", transcript: "The first one." });
-  if (path === `/rooms/${ROOM}/messages/52`) return answer({ id: 52, agentName: "agent-b", text: "The first one." });
+  if (path === `/rooms/${ROOM}/messages/51`) return answer({ id: 51, agentName: "agent-a", files: [], text: "The first one. The second one." });
+  if (path === `/rooms/${ROOM}/messages/53`) return answer({ id: 53, agentName: "agent-a", files: [], text: "[voice]", transcript: "The first one." });
+  if (path === `/rooms/${ROOM}/messages/52`) return answer({ id: 52, agentName: "agent-b", files: [], text: "The first one." });
+  if (path === `/rooms/${ROOM}/messages/54`) return answer({ id: 54, agentName: "agent-a", files: [], fileState: "gathering", text: "[Voice] The first one." });
 
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
@@ -141,6 +142,12 @@ describe("a handed turn's answer said", () => {
     expect(spoken(found)).toEqual(["The first one.", "The second one."]);
     expect(voice.asked.map((one) => one.body?.text)).toEqual(["The first one.", "The second one."]);
     expect(found.at(-1)).toEqual({ type: "ended", answerId: null, handed: false });
+  });
+
+  test("that was spoken is said without its mark", async () => {
+    sounds["The first one."] = [1, 0];
+
+    expect(spoken(await lines((await asked(speechRoute, message("54"))).answer))).toEqual(["The first one."]);
   });
 
   test("sent as a voice note is said from its transcript", async () => {

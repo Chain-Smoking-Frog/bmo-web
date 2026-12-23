@@ -352,6 +352,8 @@ export interface Quote {
   senderName: string | null;
   // The phrase the quote stands: a whole reply's message words, or the passage chosen from them.
   text: string;
+  // As on the quoted message (`ArchivedMessage.literal`).
+  literal?: boolean;
   // The whole text of the quoted message where the quote is a passage of it; absent on a whole reply.
   sourceText?: string;
   // The line naming the message a passage's send wrote, as its pack writes it; absent on a whole reply.
@@ -418,6 +420,8 @@ export interface ArchivedMessage {
   personKey?: string;
   sentAt: number;
   text: string;
+  // Whether a media mark at the head of the text is only words its writer typed, on a line that carried nothing.
+  literal?: boolean;
   // Whether the message was said aloud in a live talk.
   live?: boolean;
   imagePath: string | null;

@@ -271,7 +271,7 @@ describe("what the agent speaks", () => {
   test("is played in the order it is told, each once, and nothing else of the room is read", async () => {
     const t = await talk();
 
-    t.one.heard([{ messageId: "20", text: "the first" }, { messageId: "21", text: "written only" }]);
+    t.one.heard([{ messageId: "20", text: "[Voice] the first" }, { messageId: "21", text: "written only" }]);
     t.one.speech("sounding", speech(1, "20"));
     t.one.speech("sounding", speech(2, null));
     t.one.speech("ended", { ...speech(1, "20"), state: "done" });

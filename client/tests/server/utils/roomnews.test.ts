@@ -91,10 +91,11 @@ describe("a room's notification", () => {
   });
 
   test("the first line with words in it is the line, and a voice message has none", () => {
-    expect(firstLine("\n  first line\nsecond line")).toBe("first line");
-    expect(firstLine(KO.line_84)).toBeNull();
-    expect(firstLine("[Voice 1:02:03] spoken words")).toBeNull();
-    expect(firstLine("  \n ")).toBeNull();
+    expect(firstLine({ text: "\n  first line\nsecond line" })).toBe("first line");
+    expect(firstLine({ text: KO.line_84 })).toBeNull();
+    expect(firstLine({ text: "[Voice 1:02:03] spoken words" })).toBeNull();
+    expect(firstLine({ text: "  \n " })).toBeNull();
+    expect(firstLine({ text: "[Voice] typed", literal: true })).toBe("[Voice] typed");
   });
 });
 

@@ -1035,7 +1035,7 @@ const forwardingDescription = computed<string>(() => {
 
   if (item === null) return "";
 
-  const said = item.text.split("\n").find((line) => line.trim() !== "")?.trim() ?? "";
+  const said = item.shownText.split("\n").find((line) => line.trim() !== "")?.trim() ?? "";
 
   return said === "" ? item.senderName : `${item.senderName} · ${said}`;
 });
@@ -2037,6 +2037,7 @@ function replyOf(item: ArchivedItem): Quote {
     scope: "message",
     senderName: item.senderName,
     text: item.text,
+    ...(item.literal === true ? { literal: true } : {}),
     pictured: item.imageUrl !== null,
     ...(item.stickerPicture === true ? { sticker: true } : {}),
     attachment: item.attachments?.[0] ?? null
