@@ -271,7 +271,7 @@ function originWords(setting: LaidSetting): string {
 function defaultField(setting: DefaultSetting) {
   const origin = form.value === null || stored.value === null ? "default" : settingOrigin(setting, form.value, stored.value, props.agent.origins);
 
-  return { state: words(origin), revertLabel: t("own_agents.action.rest_back"), disabled: locked(setting) || origin === "default", fixed: heldLine(setting) };
+  return { state: words(origin), revertLabel: t("own_agents.action.default_back"), disabled: locked(setting) || origin === "default", fixed: heldLine(setting) };
 }
 
 const switchItems = (fallback: boolean) => [

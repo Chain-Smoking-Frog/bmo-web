@@ -2995,6 +2995,7 @@ own_agents:
     instructions_note: "在角色之后、人设之前遵循，组织指示先适用。"
     characters: "{count} / {most} 字"
   action:
+    default_back: "恢复默认值"
     add: "添加智能体"
     back: "还原"
     work_now: "立即工作"

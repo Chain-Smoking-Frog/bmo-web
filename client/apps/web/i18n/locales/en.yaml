@@ -2983,6 +2983,7 @@ own_agents:
     instructions_note: "Followed after the role and before the persona, with organisation instructions applying first."
     characters: "{count} / {most} characters"
   action:
+    default_back: "Back to default"
     add: "Add agent"
     back: "Revert"
     work_now: "Work now"

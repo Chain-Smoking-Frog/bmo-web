@@ -2995,6 +2995,7 @@ own_agents:
     instructions_note: "ロールの後、ペルソナの前で従い、組織の指示が先に適用されます。"
     characters: "{count} / {most} 文字"
   action:
+    default_back: "デフォルトに戻す"
     add: "エージェントを追加"
     back: "元に戻す"
     work_now: "今すぐ働く"

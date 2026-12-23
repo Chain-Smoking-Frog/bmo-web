@@ -3001,6 +3001,7 @@ own_agents:
     instructions_note: "역할 다음, 페르소나 앞에서 따르며 조직 지침이 먼저 적용됩니다."
     characters: "{count} / {most}자"
   action:
+    default_back: "기본값으로 되돌리기"
     add: "에이전트 추가"
     back: "되돌리기"
     work_now: "지금 일하기"
