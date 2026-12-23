@@ -3927,7 +3927,7 @@ agents:
     workspace_default: "기본 워크스페이스"
     workspace_id: "워크스페이스 ID"
   message:
-    output_language_precedence: "여기서 고른 언어는 상대의 언어나 계정의 언어보다 먼저 적용됩니다. 계정의 언어는 콘솔 화면, 알림, 메일에만 쓰입니다."
+    output_language_precedence: "여기서 고른 언어는 상대의 언어나 계정의 언어보다 먼저 적용됩니다.\n계정의 언어는 콘솔 화면, 알림, 메일에만 쓰입니다."
     provider_key_new_off: "새 키를 고르면 값을 입력합니다."
     sampling_registered: "등록 모델에 고정했을 때 적용합니다."
     pin_choose_provider: "공급자를 고르면 모델을 고를 수 있습니다."

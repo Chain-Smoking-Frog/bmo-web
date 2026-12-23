@@ -3,7 +3,7 @@
        (docs/web.md, 「Agent management screen」). The changes wait for the form's one save. -->
   <section class="flex min-w-0 flex-col gap-3" data-language-fields>
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.output_language") }}</h3>
-    <p class="text-sm text-muted">{{ $t("agents.message.output_language_precedence") }}</p>
+    <p class="whitespace-pre-line break-keep text-sm text-muted">{{ $t("agents.message.output_language_precedence") }}</p>
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.output_language_read_failed") }}</p>
     <ContentSkeleton v-else-if="draft === null" :rows="3" :label="$t('agents.status.output_language_loading')">
       <SkeletonBar class="h-8 w-full rounded-md" />

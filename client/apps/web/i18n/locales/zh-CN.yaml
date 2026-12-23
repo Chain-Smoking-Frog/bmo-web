@@ -3925,7 +3925,7 @@ agents:
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
   message:
-    output_language_precedence: "这里选择的语言优先于对方的语言和账户语言。账户语言仅用于控制台界面、通知和邮件。"
+    output_language_precedence: "这里选择的语言优先于对方的语言和账户语言。\n账户语言仅用于控制台界面、通知和邮件。"
     provider_key_new_off: "选择新密钥后即可输入其值。"
     sampling_registered: "固定为已登记的模型时生效。"
     pin_choose_provider: "选择提供商后即可选择模型。"

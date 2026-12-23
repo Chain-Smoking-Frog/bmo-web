@@ -3911,7 +3911,7 @@ agents:
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
   message:
-    output_language_precedence: "A language chosen here comes before the other person's language and the account language. The account language is used only for console screens, notifications and mail."
+    output_language_precedence: "A language chosen here comes before the other person's language and the account language.\nThe account language is used only for console screens, notifications and mail."
     provider_key_new_off: "Choose a new key to type its value."
     sampling_registered: "Applies when a registered model is pinned."
     pin_choose_provider: "Choose a provider to choose a model."

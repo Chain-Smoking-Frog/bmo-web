@@ -3560,7 +3560,7 @@ agents:
   label:
     output_message_language: "テキストメッセージ"
     output_voice_language: "音声メッセージ"
-    output_briefing_language: "音声ブリーフィング"
+    output_briefing_language: "ボイスブリーフィング"
     output_as_now: "これまで通り相手に合わせる"
     key_unread: "未確認"
     key_present: "キーあり"
@@ -3925,7 +3925,7 @@ agents:
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
   message:
-    output_language_precedence: "ここで選んだ言語は、相手の言語やアカウントの言語より優先されます。アカウントの言語はコンソール画面、通知、メールにのみ使われます。"
+    output_language_precedence: "ここで選んだ言語は、相手の言語やアカウントの言語より優先されます。\nアカウントの言語はコンソール画面、通知、メールにのみ使われます。"
     provider_key_new_off: "新しいキーを選ぶと値を入力できます。"
     sampling_registered: "登録モデルに固定したときに適用します。"
     pin_choose_provider: "プロバイダーを選ぶとモデルを選べます。"
@@ -5126,7 +5126,7 @@ documents:
     talk: 会話
 briefing:
   error:
-    untranslated: "音声ブリーフィングの言語に翻訳できなかったため、読み上げできません。"
+    untranslated: "ボイスブリーフィングの言語に翻訳できなかったため、読み上げできません。"
     bad_id: ボイスブリーフィングの番号が正しくありません。
     engine_unreachable: ボイスエンジンに接続できないため、読み上げできません。
     line_not_found: 読み上げる行が見つかりませんでした。
