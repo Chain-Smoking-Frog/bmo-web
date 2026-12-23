@@ -1598,24 +1598,6 @@ function ownRoads(name: string): OwnStandInRoad[] {
 }
 
 async function ownAgentsAnswer(path: string, request: Request): Promise<Response | null> {
-  // What each of the person's agents is given: their BMO's and their role agents' built-ins beside the items they own.
-  const attached = /^\/attachments\/(\d+)(?:\/(supervisor|agent)\/([^/]+))?$/.exec(path);
-
-  if (attached !== null) {
-    const [, account, kind, named] = attached;
-    const builtIn = { skills: OWN_SKILLS.map((name) => ({ name, on: true })), mcp: OWN_MCP.map((set) => ({ ...set, on: true })) };
-    const holder = (holderKind: string, name: string) => ({ kind: holderKind, name, label: null, role: null, line: "worker", takes: { skills: true, mcp: true }, skills: [], mcp: [], builtIn, builtInFixed: false });
-
-    if (kind !== undefined) return Response.json(holder(kind, decodeURIComponent(named!)));
-
-    return Response.json({
-      holders: [holder("supervisor", `u${account}`), ...[...OWN.agents.keys()].map((name) => holder("agent", name))],
-      skills: [{ name: "meeting-notes", title: "Meeting notes", origin: "own" }],
-      mcp: [{ name: "tickets", title: "Tickets", origin: "installed" }],
-      may: { allowed: true, from: null }
-    });
-  }
-
   // One road of a person's agent added, given another advisor or subagent model, moved or removed, the changes of the settings' road list
   // the file makes. A list emptied leaves the agent following its asker.
   const road = /^\/role-agents\/([^/]+)\/roads(?:\/(\d+)(\/move)?)?$/.exec(path);
@@ -1641,9 +1623,11 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
 
   const asked = /^\/own-(agents|instructions)\/(\d+)(?:\/(.*))?$/.exec(path);
 
-  if (asked === null) return null;
+  const attached = /^\/attachments\/(\d+)(?:\/(supervisor|agent)\/([^/]+))?$/.exec(path);
 
-  const [, kind, account, rest = ""] = asked;
+  if (asked === null && attached === null) return null;
+
+  const [, kind, account = attached![1]!, rest = ""] = asked ?? [];
   const none = account === ownNoneAccount;
   const worker = ownSeat(account!, "worker");
   const seeker = ownSeat(account!, ASKED_RUN.role);
@@ -1661,6 +1645,22 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     // The worker seat's declaration gives it a prompt and fresh sessions of its own.
     OWN_SUPPLIED[worker]!.settings = { prompt: "Report in short sentences.", sessions: "fresh" };
     for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, advisor: seat.advisor, then: seat.then, enabled: true, projectUse: true, supplied: true, settings: { ...OWN_START, ...seat.settings } });
+  }
+
+  // What each of the person's agents is given: their BMO's and their role agents' built-ins beside the items they own.
+  if (attached !== null) {
+    const [, , holderKind, named] = attached;
+    const builtIn = { skills: OWN_SKILLS.map((name) => ({ name, on: true })), mcp: OWN_MCP.map((set) => ({ ...set, on: true })) };
+    const holder = (kind: string, name: string) => ({ kind, name, label: null, role: null, line: "worker", takes: { skills: true, mcp: true }, skills: [], mcp: [], builtIn, builtInFixed: false });
+
+    if (holderKind !== undefined) return Response.json(holder(holderKind, decodeURIComponent(named!)));
+
+    return Response.json({
+      holders: [...["agent-a", "agent-c", `u${account}`].map((name) => holder("supervisor", name)), ...[...OWN.agents.keys()].map((name) => holder("agent", name))],
+      skills: [{ name: "meeting-notes", title: "Meeting notes", origin: "own" }],
+      mcp: [{ name: "tickets", title: "Tickets", origin: "installed" }],
+      may: { allowed: true, from: null }
+    });
   }
 
   const view = (name: string) => {

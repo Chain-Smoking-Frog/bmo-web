@@ -3,26 +3,27 @@
        section): its road and switches; its sessions; its prompts and the reader's instruction to it; and what it is
        given. A setting its role holds follows the role until it is set here, one with no role value stands at its
        default, and each says which. Its road list saves each change at once. -->
-  <SettingsDialog v-model:open="open" wide :title="props.title" :description="props.role.label" :dirty="dirty">
+  <SettingsDialog v-model:open="open" wide :title="props.title" :description="props.title === props.role.label ? undefined : props.role.label" :dirty="dirty">
     <form :id="formId" class="flex min-w-0 flex-col gap-4" data-agent-settings @submit.prevent="void save()">
       <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template #general>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="general">
-            <UFormField :label="$t('agents.label.column_road')" name="provider">
-              <template v-if="props.agent.held">
-                <p v-if="roadNote !== undefined" class="mb-2 text-sm text-muted">{{ roadNote }}</p>
-                <AgentRoads
-                  :url="`/api/role-agents/${encodeURIComponent(props.agent.name)}/roads`"
-                  :line="props.role.line"
-                  :roads="props.agent.roads"
-                  :disabled="!props.view.road.allowed || props.agent.fixed.includes('roads')"
-                  :empty-text="$t('agents.label.agent_follows')"
-                  :supply="{ providers: props.view.providers, modelsUrl }"
-                  @changed="emit('roadsChanged')"
-                  @unsaved="(held: boolean) => (roadUnsaved = held)"
-                />
-              </template>
-              <p v-else class="text-sm text-muted" data-agent-road>{{ roadLine(props.agent.road, props.view.providers, $t("agents.label.agent_follows")) }}</p>
+            <!-- The road list carries its own heading. -->
+            <div v-if="props.agent.held" class="flex min-w-0 flex-col gap-2">
+              <AgentRoads
+                :url="`/api/role-agents/${encodeURIComponent(props.agent.name)}/roads`"
+                :line="props.role.line"
+                :roads="props.agent.roads"
+                :disabled="!props.view.road.allowed || props.agent.fixed.includes('roads')"
+                :empty-text="$t('agents.label.agent_follows')"
+                :supply="{ providers: props.view.providers, modelsUrl }"
+                @changed="emit('roadsChanged')"
+                @unsaved="(held: boolean) => (roadUnsaved = held)"
+              />
+              <p v-if="roadNote !== undefined" class="text-sm text-muted">{{ roadNote }}</p>
+            </div>
+            <UFormField v-else :label="$t('agents.label.column_road')" name="provider">
+              <p class="text-sm text-muted" data-agent-road>{{ roadLine(props.agent.road, props.view.providers, $t("agents.label.agent_follows")) }}</p>
             </UFormField>
 
             <template v-if="form !== null && shown !== null">
@@ -49,10 +50,10 @@
               </LaidField>
 
               <div class="flex flex-col gap-3">
-                <p v-if="props.agent.fixed.includes('switch')" class="text-sm text-muted">{{ $t("own_agents.label.fixed") }}</p>
                 <USwitch v-model="switches.enabled" :label="$t('agents.label.column_enabled')" :disabled="busy || enabledHeld" data-agent-enabled />
                 <USwitch v-model="switches.projectUse" :label="$t('own_agents.label.project_use')" :disabled="busy || props.agent.fixed.includes('switch')" data-agent-project-use />
                 <USwitch v-model="switches.peakRest" :label="$t('own_agents.label.peak_rest')" :disabled="busy" data-agent-peak-rest />
+                <p v-if="props.agent.fixed.includes('switch')" class="text-sm text-muted">{{ $t("own_agents.label.fixed") }}</p>
               </div>
             </template>
           </div>
@@ -155,7 +156,7 @@
             <LaidField v-model:own="form.own.skills" :label="$t('agents.label.agent_skills')" name="skills" :error="errorAt('skills')" :switch-label="$t('own_agents.label.set_own')" :state="originWords('skills')" :disabled="locked('skills')" :fixed="heldLine('skills')">
               <RoleFieldControl :chosen="shown.skills" :items="skillItems" :label="$t('agents.label.agent_skills')" :disabled="!editable('skills') || !form.own.skills" data-agent-skills @update:chosen="(chosen: string[]) => form && (form.skills = chosen)" />
             </LaidField>
-            <LaidField v-bind="defaultField('mcpOff')" :label="$t('own_agents.label.builtin_mcp')" name="mcpOff" :error="errorAt('mcpOff')" @revert="form.mcpOff = []">
+            <LaidField v-bind="defaultField('mcpOff')" tall :label="$t('own_agents.label.builtin_mcp')" name="mcpOff" :error="errorAt('mcpOff')" @revert="form.mcpOff = []">
               <p v-if="props.builtInMcp === null" class="text-sm text-muted">{{ $t("own_agents.label.mcp_unread") }}</p>
               <RoleFieldControl v-else :chosen="mcpUsed" :items="mcpItems" :label="$t('own_agents.label.builtin_mcp')" :disabled="!editable('mcpOff')" data-agent-mcp @update:chosen="useMcp" />
             </LaidField>
@@ -228,7 +229,12 @@ const refused = computed(() => (typeof refusal.value?.field === "string" ? [refu
 const errorAt = (field: string): string | undefined => (refusal.value?.field === field ? refusal.value.text : undefined);
 
 const modelsUrl = (provider: string): string => `/api/account/own-agents/models/${encodeURIComponent(provider)}`;
-const roadNote = computed(() => (props.view.road.allowed ? undefined : t("own_agents.label.road_decided", { decided: decidedLine(t, props.view.road.decided) ?? "" })));
+// Why the road list is held, said under it; the list saves on its own, so the form being busy holds nothing of it.
+const roadNote = computed(() => {
+  if (props.agent.fixed.includes("roads")) return t("own_agents.label.fixed");
+
+  return props.view.road.allowed ? undefined : t("own_agents.label.road_decided", { decided: decidedLine(t, props.view.road.decided) ?? "" });
+});
 
 // A supplied agent switched off is a change the organisation may withhold.
 const enabledHeld = computed(() => props.agent.fixed.includes("switch") || (props.agent.supplied !== null && props.agent.enabled && !props.view.add.allowed));
@@ -279,7 +285,7 @@ const sessionItems = computed(() => [
 const thresholdPlaceholder = computed(() => {
   const fallback = defaultThreshold(providers.value, props.agent.road?.provider ?? null);
 
-  return fallback === null ? undefined : markedDefault(t, `${percentOf(fallback)}%`, true);
+  return fallback === null ? undefined : markedDefault(t, String(percentOf(fallback)), true);
 });
 
 const providerLabel = (provider: string): string => t("agents.aria.provider_prompt_of", { provider: providerWord(providers.value, provider) });
@@ -324,6 +330,14 @@ watch(
     tab.value = "general";
   },
   { immediate: true }
+);
+
+// The instructions are read beside the agents, so theirs may arrive after the dialog opened.
+watch(
+  () => props.instruction === null,
+  (unread) => {
+    if (!unread) text.value = props.instruction?.held ?? "";
+  }
 );
 
 async function save(): Promise<void> {

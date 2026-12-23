@@ -10333,15 +10333,19 @@ by the agency for them; the console decides none of it.
   - **its settings button**, which opens the agent's settings: one dialog of four tabs with one 저장 that sends what
     changed, a refusal said under the form and its tab marked where the agency names the field. **일반** holds 경로 —
     the list a supervisor's settings hold (「Agent management screen」), of this agent's roads, each change sent to
-    `/api/role-agents/{name}/roads` at once without the dialog's save — 요청한 감독관을 따름, and the switches 사용,
+    `/api/role-agents/{name}/roads` at once without the dialog's save. A road on a provider that declares
+    `takesSubagentModel` also takes its 서브에이전트 모델 (`지정 안 함 (기본값)`, the provider's `subagentModelWords`, then
+    its catalogue). The list puts no road in use: a run goes out on the first road from the top that can answer, and a
+    list emptied leaves the agent following its asker. A provider or model closed to the reader stands disabled with
+    why, and a list whose roads they may not change stands disabled with who decided it. 일반 holds too 요청한 감독관을 따름, and the switches 사용,
     프로젝트 사용 and 자동 휴식 시간에 쉬기; a supplied agent switched off is the reader's own change, so 사용 stands
     disabled while on where the organisation withholds 에이전트 추가·끄기. **세션** holds 세션, 캐시 유지 and 압축 기준.
     **시스템 프롬프트** holds 에이전트 프롬프트, a prompt for each provider whose program carries the role's line, and the
     reader's 내 지침 to it. **기능** holds 기능 묶음, 스킬 and 빌트인 MCP.
     A setting the role holds a value for (요청한 감독관을 따름, the prompts, 기능 묶음, 스킬) shows the role's value,
     disabled, until its 따로 설정 switch is on, and switching it off follows the role again. One the role holds none for
-    (세션, 캐시 유지, 압축 기준, 빌트인 MCP) stands at its default, marked (기본값), and takes it back with 기본값으로
-    되돌리기. Each says what it stands as: 역할을 따름, 조직이 준 값, 따로 설정함, or 조직이 고정함. A setting a
+    (세션, 캐시 유지, 압축 기준, 빌트인 MCP) stands at its default, its value marked (기본값) where one is shown, and takes
+    it back with 기본값으로 되돌리기. Each says what it stands as: 역할을 따름, 조직이 준 값, 따로 설정함, or 조직이 고정함. A setting a
     declaration holds fixed, or whose change the delegation chain withholds (the prompts and 기능 묶음 by the reader's
     own roles, 스킬 and 빌트인 MCP by 스킬·MCP, the roads by 공급자 · 모델 선택), stands disabled with why. A blank
     agent prompt follows the role, and a blank provider prompt adds none. An agent that stands no longer shows its road
