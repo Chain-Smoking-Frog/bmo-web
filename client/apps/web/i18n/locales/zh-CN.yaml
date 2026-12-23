@@ -5238,7 +5238,7 @@ apps:
     scope_heads: "团队和上级负责人"
     scope_company: "整个公司"
     tab: 应用·工具·技能
-    none: 无应用
+    none: 没有应用、工具或技能
     "on": 开启
     "off": 关闭
     follow_above: 使用上级设置
@@ -5265,6 +5265,12 @@ apps:
     used_by_agents: "代理：{names}"
     unused: 未在任何地方使用
     system_only: 仅系统使用
+    field_state: 状态
+    field_maker: 制作方
+    field_app: 所属应用
+    field_used: 使用处
+    field_contents: 工具和技能
+    no_description: 无说明
   action:
     lock: 锁定下级组织
     unlock: 解除锁定

@@ -10423,8 +10423,13 @@ reader's user is.
 
 #### 앱·도구·스킬
 
-Which apps stand on for the people under the node chosen (「Screens a unit brings」; `docs/accounts.md`, 「An app's two
-settings」). It is the one screen where an app is set for the platform, a company or a unit: the node is chosen in the
+Every app, tool and skill on the platform as the node chosen sees it, and which apps stand on for the people under it
+(「Screens a unit brings」; `docs/accounts.md`, 「An app's two settings」). The three nodes draw one list
+(`PlatformItemList`): a search over every text of a row, a choice of 모든 종류, 앱, 도구 or 스킬, and a row to each item with
+its icon, name, kind, who made it, the app it belongs to and one line of what it does, a text in another language read
+in the reader's own. A row pressed opens its details: kind, description with its original a press away, maker, app,
+where it is used, and for an app its state and the tools and skills it holds. The item opened stands in the address as `item`. An app's row carries the node's state
+line and controls below. It is the one screen where an app is set for the platform, a company or a unit: the node is chosen in the
 tree and the tab shows that node's link of each app, so an app's word is read one node at a time and no list names
 the companies or units an app is offered to. Every reader opens it: the administrator at 플랫폼 전체, anyone at the
 units they head, the administrator only as such a head, and at 나.
@@ -10433,7 +10438,7 @@ The console reads and writes a unit's links of each app's two kinds through its 
 the reader as the writer, so who may change a link, and a lock above it, are the service's word; the platform's link
 through routes of the same set naming the platform in the unit's place, the administrator's alone (below).
 
-- **One row per app the chain holds for the node's company,** in the order of their names — every platform app and
+- **One app row per app the chain holds for the node's company** — every platform app and
   the company's own shared apps, never another company's (`docs/accounts.md`, 「An app's two settings」): the app's
   icon and its name — the title its screen's bundle gives, else the app's key in the monospace face — with one muted
   line under it saying how it stands for the node, and its controls at the row's end, under the name where they do not fit beside it.
@@ -10463,7 +10468,7 @@ through routes of the same set naming the platform in the unit's place, the admi
   - The console finds the app in the agency's catalogue of the unit's company, read as the reader, and asks through
     `PUT /api/organization/units/{unit}/apps/{app}` with `on` true and `POST
     /api/organization/units/{unit}/apps/{app}/recall`; a refusal is said under the row.
-- **With 나 chosen, the rows are the apps offered to the reader,** each switched on or off for them alone, read and
+- **With 나 chosen, the app rows are the apps offered to the reader,** each switched on or off for them alone, read and
   written through the reader's own routes (`GET /api/account/apps`, `PUT /api/account/apps/{app}`), which hand the
   account service the reader as the writer, so a lock above refuses the write there. **The switch stands only where
   the reader's own word decides the app:** an app a platform or unit link above them switched on is on for them and
@@ -10480,7 +10485,7 @@ through routes of the same set naming the platform in the unit's place, the admi
     effect. What they said of such an app stays kept and stands again when the links above let go.
   - A change reaches the reader's screens as the list is next read, the next page or sign-in, and every relayed call
     at once.
-- **With 플랫폼 전체 chosen, the rows are every app the chain holds,** every company's shared apps among them, each the
+- **With 플랫폼 전체 chosen, the app rows are every app the chain holds,** every company's shared apps among them, each the
   platform's own link: what the app is where no company, unit or person says otherwise, and its recall. The row has
   the same shape, its controls at its end:
   - **The state line:** 따로 설정함 where the platform says its own word on either kind; 기본값 사용 where it says

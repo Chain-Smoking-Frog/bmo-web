@@ -5220,7 +5220,7 @@ apps:
     scope_heads: "Team and heads above"
     scope_company: "Whole company"
     tab: "Apps, tools & skills"
-    none: No apps
+    none: No apps, tools or skills
     "on": "On"
     "off": "Off"
     follow_above: Use parent setting
@@ -5247,6 +5247,12 @@ apps:
     used_by_agents: "Agents: {names}"
     unused: Not used anywhere
     system_only: System only
+    field_state: State
+    field_maker: Made by
+    field_app: App
+    field_used: Used by
+    field_contents: Tools and skills
+    no_description: No description
   action:
     lock: Lock for sub-organizations
     unlock: Unlock

@@ -162,6 +162,7 @@
 - what a row of 앱·도구·스킬 is → 앱, 도구 or 스킬, every kind at once in the filter → 모든 종류; who made one with no maker named
   → 직접 만듦 for the reader's own, 설치함, or 만든 곳 정보 없음; where it is used → `역할: {names}`, `감독관: {names}`,
   `에이전트: {names}`, none → 쓰는 곳 없음; a tool the system alone runs → 시스템 전용.
+  In the details: 종류, 설명, 만든 곳, 속한 앱, 쓰는 곳, an app's 담긴 도구·스킬, none written → 설명 없음; the app rows' state among them → 상태, and a list with no rows → 앱·도구·스킬 없음.
 - a screen and its tools switched on and off as one → 앱; where they are switched → 앱·도구·스킬 on 플랫폼, at every node
   of its tree 나 among them, a shared skill and MCP server switched there as an app is. Its state → 켬 or 끔; a unit's choice of it → 켬, 끔 or 상위 조직 설정 사용 (전역 설정 사용 on a company), a following
   row saying 상위 조직 설정 사용 · 켬 or 전역 설정 사용 · 끔; a person's row → 따로 설정함 or 조직 설정 사용, their own word taken

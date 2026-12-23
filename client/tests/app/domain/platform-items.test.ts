@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { belongsTo, filteredRows, itemOriginals, itemTexts, makerLine, platformRows, usedLines } from "../../../apps/web/app/domain/platform-items";
+import { belongsTo, filteredRows, heldBy, itemOriginals, itemTexts, makerLine, platformRows, rowFields, usedLines } from "../../../apps/web/app/domain/platform-items";
 
 import type { PlatformItem } from "../../../apps/web/shared/platform-items";
 
@@ -27,18 +27,26 @@ const APP = item({ kind: "app", name: "app-a", source: "app", title: "Planner", 
 const TOOL = item({ title: "Send", description: "Sends a letter.", app: APP.app });
 const SKILL = item({ kind: "skill", name: "writing", source: "own", titles: { ko: "Titled" } });
 const rows = platformRows([APP, TOOL, SKILL], [{ app: "app-a", title: "Planner", icon: null }]);
-const found = (kind: "all" | "app" | "tool" | "skill", query: string, readings = new Map<string, string>()) =>
-  filteredRows(rows, { kind, query }, "en", readings).map((row) => row.item.name);
+const found = (kind: "all" | "app" | "tool" | "skill", query: string, readings = new Map<string, string>(), states: string[] = []) =>
+  filteredRows(
+    rows,
+    { kind, query },
+    (row) => rowFields(t, row, "en", readings, row.item.kind === "app" ? states : []),
+    (row) => itemTexts(row.item, "en", readings).title,
+    "en"
+  ).map((row) => row.item.name);
 
-test("a row is named by kind, source and name, and only an app's carries the node's switch", () => {
+test("a row is named by kind, source and name, only an app's carries the node's switch, and a switch no item names still stands", () => {
   expect(rows.map((row) => [row.key, row.switch?.app ?? null])).toEqual([
     ["app:app:app-a", "app-a"],
     ["tool:tool-host:space/one", null],
     ["skill:own:writing", null]
   ]);
+  expect(platformRows([], [{ app: "app-a", title: "Planner", icon: null }]).map((row) => [row.key, row.switch?.app])).toEqual([["app:app:app-a", "app-a"]]);
+  expect(heldBy(rows, "app-a").map((row) => row.item.name)).toEqual(["space/one"]);
 });
 
-test("the list narrows to a kind and finds by name and description, as filed and as read", () => {
+test("the list narrows to a kind and finds by every text of a row, as filed and as read", () => {
   expect(found("all", "")).toEqual(["app-a", "space/one", "writing"]);
   expect(found("skill", "")).toEqual(["writing"]);
   expect(found("all", " LETTER ")).toEqual(["space/one"]);
@@ -46,6 +54,7 @@ test("the list narrows to a kind and finds by name and description, as filed and
   expect(found("all", "space/")).toEqual(["space/one"]);
   expect(found("all", "parcel")).toEqual([]);
   expect(found("all", "parcel", new Map([["Sends a letter.", "Sends a parcel."]]))).toEqual(["space/one"]);
+  expect(found("all", "switched on", new Map(), ["switched on"])).toEqual(["app-a"]);
 });
 
 test("a reading is asked of descriptions and of titles the locale lacks, never of an app's title", () => {

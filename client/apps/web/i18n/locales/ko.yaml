@@ -5241,7 +5241,7 @@ apps:
     scope_heads: "팀과 상위 조직장"
     scope_company: "회사 전체"
     tab: 앱·도구·스킬
-    none: 앱 없음
+    none: 앱·도구·스킬 없음
     "on": 켬
     "off": 끔
     follow_above: 상위 조직 설정 사용
@@ -5268,6 +5268,12 @@ apps:
     used_by_agents: "에이전트: {names}"
     unused: 쓰는 곳 없음
     system_only: 시스템 전용
+    field_state: 상태
+    field_maker: 만든 곳
+    field_app: 속한 앱
+    field_used: 쓰는 곳
+    field_contents: 담긴 도구·스킬
+    no_description: 설명 없음
   action:
     lock: 하위 조직 잠금
     unlock: 잠금 해제

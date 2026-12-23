@@ -5,91 +5,69 @@
        saved as it is made; what its people may do with personal apps is a rule and stands on the use policies page. A company's own shared app is turned on
        through the agency, so its people's PCs install it, and recalled there, asked first as a step the row grows; its
        contents, the apps, skills and MCP servers it holds, stand before its state. -->
-  <div class="flex flex-col gap-4">
-    <SettingsGroup>
-      <ContentSkeleton v-if="rows === null && failure === ''" :rows="3" listClass="flex flex-col divide-y divide-default" :label="$t('apps.status.loading')">
-        <div class="flex items-center gap-3 py-3">
-          <SkeletonBar class="size-5 shrink-0 rounded-md" />
-          <div class="flex min-w-0 flex-1 flex-col gap-1">
-            <SkeletonLine width="w-1/3" />
-            <SkeletonLine width="w-1/2" />
-          </div>
-          <SkeletonBar class="ms-auto h-8 w-36 shrink-0 rounded-md" />
-        </div>
-      </ContentSkeleton>
+  <PlatformItemList :path="`/api/organization/units/${node}/platform-items`" :switches="rows" :failure="failure" :reading="reading" :state-words="stateWords" :app-icon="iconOf" @retry="read()">
+    <template #state="{ row, query }">
+      <span class="text-sm text-muted" data-app-state>
+        <template v-if="row.holds !== undefined"><SearchText :text="contentsLine(t, row.holds)" :query="query" data-app-holds /> · </template><SearchText :text="unitAppLine(t, row, company)" :query="query" />
+      </span>
+    </template>
 
-      <div v-else-if="rows === null" class="flex flex-col items-end gap-3 py-3">
-        <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
-        <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read()" />
+    <template #controls="{ row }">
+      <USwitch
+        v-if="row.offer !== undefined"
+        :model-value="row.offered"
+        :label="$t('apps.label.offer')"
+        :disabled="saving !== null"
+        data-app-offer
+        @update:model-value="(offered: boolean) => change(row, { offer: offered })"
+      />
+      <ChoiceSelect
+        :model-value="unitAppChoice(row)"
+        :items="unitAppChoices(t, company)"
+        value-key="value"
+        size="sm"
+        class="w-36"
+        :aria-label="appTitle(row)"
+        :loading="saving === row.app"
+        :disabled="saving !== null || !row.writable || !row.offered"
+        data-app-choice
+        @update:model-value="(value: AppChoice) => change(row, { on: choiceWord(value) })"
+      />
+      <IconButton
+        size="sm"
+        :color="row.locks ? 'primary' : 'neutral'"
+        :icon="row.locks ? 'i-material-symbols-lock-outline' : 'i-material-symbols-lock-open-outline'"
+        :label="row.locks ? $t('apps.action.unlock') : $t('apps.action.lock')"
+        :aria-pressed="row.locks"
+        :disabled="saving !== null || !row.writable || !row.offered"
+        data-app-lock
+        @click="change(row, { locks: !row.locks })"
+      />
+      <IconButton
+        size="sm"
+        color="error"
+        icon="i-material-symbols-block"
+        :label="$t('apps.action.unit_recall')"
+        :disabled="saving !== null || !row.writable || row.shared !== true || asking === row.app"
+        data-app-unit-recall
+        @click="void ask(row)"
+      />
+    </template>
+
+    <template #below="{ row }">
+      <!-- The question names the app and what the recall does, the way out first and the way through last. -->
+      <div v-if="asking === row.app" role="group" :aria-label="$t('apps.title.unit_recall', { app: appTitle(row) })" class="mb-3 flex flex-col gap-2 border-s-2 border-error ps-3 text-sm" data-app-unit-recall-ask>
+        <p class="break-keep break-words text-highlighted">{{ $t("apps.title.unit_recall", { app: appTitle(row) }) }}</p>
+        <p class="whitespace-pre-line break-keep break-words text-toned">{{ $t("apps.message.unit_recall") }}</p>
+        <div class="flex flex-wrap justify-end gap-2">
+          <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="saving !== null" data-app-unit-recall-cancel @click="void cancel(row)" />
+          <UButton color="error" :label="$t('apps.action.recall_confirm')" :loading="saving === row.app" data-app-unit-recall-confirm @click="void recall(row)" />
+        </div>
       </div>
 
-      <EmptyState v-else-if="rows.length === 0" class="py-3" data-apps-none :text="$t('apps.label.none')" />
-
-      <template v-else>
-        <div v-for="row in rows" :key="row.app" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" :data-app-row="row.app">
-          <AppRowName :icon="row.icon ?? iconOf(row)" :row="row">
-            <span class="text-sm text-muted" data-app-state>
-              <template v-if="row.holds !== undefined"><span data-app-holds>{{ contentsLine(t, row.holds) }}</span> · </template>{{ unitAppLine(t, row, company) }}
-            </span>
-          </AppRowName>
-
-          <div class="ms-auto flex shrink-0 items-center gap-2">
-            <USwitch
-              v-if="row.offer !== undefined"
-              :model-value="row.offered"
-              :label="$t('apps.label.offer')"
-              :disabled="saving !== null"
-              data-app-offer
-              @update:model-value="(offered: boolean) => change(row, { offer: offered })"
-            />
-            <ChoiceSelect
-              :model-value="unitAppChoice(row)"
-              :items="unitAppChoices(t, company)"
-              value-key="value"
-              size="sm"
-              class="w-36"
-              :aria-label="appTitle(row)"
-              :loading="saving === row.app"
-              :disabled="saving !== null || !row.writable || !row.offered"
-              data-app-choice
-              @update:model-value="(value: AppChoice) => change(row, { on: choiceWord(value) })"
-            />
-            <IconButton
-              size="sm"
-              :color="row.locks ? 'primary' : 'neutral'"
-              :icon="row.locks ? 'i-material-symbols-lock-outline' : 'i-material-symbols-lock-open-outline'"
-              :label="row.locks ? $t('apps.action.unlock') : $t('apps.action.lock')"
-              :aria-pressed="row.locks"
-              :disabled="saving !== null || !row.writable || !row.offered"
-              data-app-lock
-              @click="change(row, { locks: !row.locks })"
-            />
-            <IconButton
-              size="sm"
-              color="error"
-              icon="i-material-symbols-block"
-              :label="$t('apps.action.unit_recall')"
-              :disabled="saving !== null || !row.writable || row.shared !== true || asking === row.app"
-              data-app-unit-recall
-              @click="void ask(row)"
-            />
-          </div>
-
-          <!-- The question names the app and what the recall does, the way out first and the way through last. -->
-          <div v-if="asking === row.app" role="group" :aria-label="$t('apps.title.unit_recall', { app: appTitle(row) })" class="flex basis-full flex-col gap-2 border-s-2 border-error ps-3 text-sm" data-app-unit-recall-ask>
-            <p class="break-keep break-words text-highlighted">{{ $t("apps.title.unit_recall", { app: appTitle(row) }) }}</p>
-            <p class="whitespace-pre-line break-keep break-words text-toned">{{ $t("apps.message.unit_recall") }}</p>
-            <div class="flex flex-wrap justify-end gap-2">
-              <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="saving !== null" data-app-unit-recall-cancel @click="void cancel(row)" />
-              <UButton color="error" :label="$t('apps.action.recall_confirm')" :loading="saving === row.app" data-app-unit-recall-confirm @click="void recall(row)" />
-            </div>
-          </div>
-
-          <p v-if="refusals[row.app]" role="alert" class="basis-full text-sm text-error">{{ refusals[row.app] }}</p>
-        </div>
-      </template>
-    </SettingsGroup>
-  </div>
+      <p v-if="refusals[row.app]" role="alert" class="pb-3 text-sm text-error">{{ refusals[row.app] }}</p>
+    </template>
+  </PlatformItemList>
 </template>
 
 <script setup lang="ts">
@@ -184,8 +162,12 @@ async function saved(row: UnitApp, act: () => Promise<unknown>): Promise<void> {
   }
 }
 
+// The state line's words for the search.
+const stateWords = (row: UnitApp): string[] => [...(row.holds === undefined ? [] : [contentsLine(t, row.holds)]), unitAppLine(t, row, company.value)];
+
 // A plugin of one item is marked by that item's kind.
 function iconOf(row: UnitApp): string {
+  if (row.icon !== null) return row.icon;
   if (row.holds === undefined) return APP_ICON;
 
   return KIND_ICONS[row.holds.length === 1 ? row.holds[0]!.kind : "plugin"];

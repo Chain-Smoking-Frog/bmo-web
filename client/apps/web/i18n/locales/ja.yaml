@@ -5238,7 +5238,7 @@ apps:
     scope_heads: "チームと上位組織長"
     scope_company: "会社全体"
     tab: アプリ・ツール・スキル
-    none: アプリなし
+    none: アプリ・ツール・スキルなし
     "on": オン
     "off": オフ
     follow_above: 上位組織の設定を使用
@@ -5265,6 +5265,12 @@ apps:
     used_by_agents: "エージェント: {names}"
     unused: 使用先なし
     system_only: システム専用
+    field_state: 状態
+    field_maker: 作成元
+    field_app: 所属アプリ
+    field_used: 使用先
+    field_contents: ツールとスキル
+    no_description: 説明なし
   action:
     lock: 下位組織をロック
     unlock: ロック解除

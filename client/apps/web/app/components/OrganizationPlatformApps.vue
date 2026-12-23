@@ -4,98 +4,79 @@
        it stands there, with whether it is offered where no rule says otherwise, whether it is on, its lock and its
        recall at the row's end, each saved as it is made; the recall asked first as a step the row grows. -->
   <div class="flex flex-col gap-4">
-    <SettingsGroup>
-      <ContentSkeleton v-if="rows === null && failure === ''" :rows="3" listClass="flex flex-col divide-y divide-default" :label="$t('apps.status.loading')">
-        <div class="flex items-center gap-3 py-3">
-          <SkeletonBar class="size-5 shrink-0 rounded-md" />
-          <div class="flex min-w-0 flex-1 flex-col gap-1">
-            <SkeletonLine width="w-1/3" />
-            <SkeletonLine width="w-1/2" />
-          </div>
-          <SkeletonBar class="ms-auto h-8 w-36 shrink-0 rounded-md" />
-        </div>
-      </ContentSkeleton>
+    <PlatformItemList path="/api/organization/platform/platform-items" :switches="rows" :failure="failure" :reading="reading" :state-words="stateWords" :app-icon="iconOf" @retry="void read()">
+      <template #state="{ row, query }">
+        <SearchText :class="['text-sm', row.recalled ? 'text-error' : 'text-muted']" :text="platformAppLine(t, row)" :query="query" data-app-state />
+        <SearchText v-if="platformOfferLine(t, row) !== null" class="break-words text-sm text-muted" :text="platformOfferLine(t, row)!" :query="query" data-app-offered-to />
+      </template>
 
-      <FailedRead v-else-if="rows === null" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
+      <template #controls="{ row }">
+        <USwitch
+          v-if="row.offered !== null"
+          :model-value="row.offered.value"
+          :label="$t('apps.label.offer')"
+          :disabled="busy !== null"
+          data-app-offer
+          @update:model-value="(offered: boolean) => void change(row, { offered: wordFor(offered, row.offered!.declared) })"
+        />
+        <ChoiceSelect
+          :model-value="row.on.value"
+          :items="flagChoices(t, ON_WORDS, row.on.declared)"
+          value-key="value"
+          size="sm"
+          class="w-36"
+          :aria-label="appTitle(row)"
+          :loading="busy === row.app"
+          :disabled="busy !== null || row.recalled"
+          data-app-choice
+          @update:model-value="(on: boolean) => void change(row, { on: wordFor(on, row.on.declared) })"
+        />
+        <IconButton
+          size="sm"
+          :color="row.locks ? 'primary' : 'neutral'"
+          :icon="row.locks ? 'i-material-symbols-lock-outline' : 'i-material-symbols-lock-open-outline'"
+          :label="row.locks ? $t('apps.action.unlock') : $t('apps.action.lock')"
+          :aria-pressed="row.locks"
+          :disabled="busy !== null || row.recalled"
+          data-app-lock
+          @click="void change(row, { locks: !row.locks })"
+        />
+        <IconButton
+          v-if="row.recalled"
+          size="sm"
+          icon="i-material-symbols-undo"
+          :label="$t('apps.action.lift')"
+          :loading="busy === `recall:${row.app}`"
+          :disabled="busy !== null"
+          data-app-lift
+          @click="void lift(row)"
+        />
+        <IconButton
+          v-else
+          size="sm"
+          color="error"
+          icon="i-material-symbols-block"
+          :label="$t('apps.action.recall')"
+          :disabled="busy !== null || asking === row.app"
+          data-app-recall
+          @click="void ask(row)"
+        />
+      </template>
 
-      <EmptyState v-else-if="rows.length === 0" class="py-3" data-apps-none :text="$t('apps.label.none')" />
+      <template #below="{ row }">
+        <p v-if="refusals[row.app]" role="alert" class="pb-3 text-sm text-error">{{ refusals[row.app] }}</p>
 
-      <template v-else>
-        <div v-for="row in rows" :key="row.app" class="flex flex-col" :data-app-row="row.app">
-          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-            <AppRowName :icon="row.icon ?? APP_ICON" :row="row">
-              <span :class="['text-sm', row.recalled ? 'text-error' : 'text-muted']" data-app-state>{{ platformAppLine(t, row) }}</span>
-              <span v-if="platformOfferLine(t, row) !== null" class="break-words text-sm text-muted" data-app-offered-to>{{ platformOfferLine(t, row) }}</span>
-            </AppRowName>
-
-            <div class="ms-auto flex shrink-0 items-center gap-2">
-              <USwitch
-                v-if="row.offered !== null"
-                :model-value="row.offered.value"
-                :label="$t('apps.label.offer')"
-                :disabled="busy !== null"
-                data-app-offer
-                @update:model-value="(offered: boolean) => void change(row, { offered: wordFor(offered, row.offered!.declared) })"
-              />
-              <ChoiceSelect
-                :model-value="row.on.value"
-                :items="flagChoices(t, ON_WORDS, row.on.declared)"
-                value-key="value"
-                size="sm"
-                class="w-36"
-                :aria-label="appTitle(row)"
-                :loading="busy === row.app"
-                :disabled="busy !== null || row.recalled"
-                data-app-choice
-                @update:model-value="(on: boolean) => void change(row, { on: wordFor(on, row.on.declared) })"
-              />
-              <IconButton
-                size="sm"
-                :color="row.locks ? 'primary' : 'neutral'"
-                :icon="row.locks ? 'i-material-symbols-lock-outline' : 'i-material-symbols-lock-open-outline'"
-                :label="row.locks ? $t('apps.action.unlock') : $t('apps.action.lock')"
-                :aria-pressed="row.locks"
-                :disabled="busy !== null || row.recalled"
-                data-app-lock
-                @click="void change(row, { locks: !row.locks })"
-              />
-              <IconButton
-                v-if="row.recalled"
-                size="sm"
-                icon="i-material-symbols-undo"
-                :label="$t('apps.action.lift')"
-                :loading="busy === `recall:${row.app}`"
-                :disabled="busy !== null"
-                data-app-lift
-                @click="void lift(row)"
-              />
-              <IconButton
-                v-else
-                size="sm"
-                color="error"
-                icon="i-material-symbols-block"
-                :label="$t('apps.action.recall')"
-                :disabled="busy !== null || asking === row.app"
-                data-app-recall
-                @click="void ask(row)"
-              />
-            </div>
-
-            <p v-if="refusals[row.app]" role="alert" class="basis-full text-sm text-error">{{ refusals[row.app] }}</p>
-          </div>
-
-          <!-- The question names the app and what the recall does, the way out first and the way through last. -->
-          <div v-if="asking === row.app" role="group" :aria-label="$t('apps.title.recall', { app: appTitle(row) })" class="mb-3 flex flex-col gap-2 border-s-2 border-error ps-3 text-sm" data-app-recall-ask>
-            <p class="break-keep break-words text-highlighted">{{ $t("apps.title.recall", { app: appTitle(row) }) }}</p>
-            <p class="whitespace-pre-line break-keep break-words text-toned">{{ $t("apps.message.recall") }}</p>
-            <div class="flex flex-wrap items-center justify-end gap-2">
-              <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy !== null" data-app-recall-cancel @click="void cancel(row)" />
-              <UButton color="error" :label="$t('apps.action.recall_confirm')" :loading="busy === `recall:${row.app}`" data-app-recall-confirm @click="void recall(row)" />
-            </div>
+        <!-- The question names the app and what the recall does, the way out first and the way through last. -->
+        <div v-if="asking === row.app" role="group" :aria-label="$t('apps.title.recall', { app: appTitle(row) })" class="mb-3 flex flex-col gap-2 border-s-2 border-error ps-3 text-sm" data-app-recall-ask>
+          <p class="break-keep break-words text-highlighted">{{ $t("apps.title.recall", { app: appTitle(row) }) }}</p>
+          <p class="whitespace-pre-line break-keep break-words text-toned">{{ $t("apps.message.recall") }}</p>
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy !== null" data-app-recall-cancel @click="void cancel(row)" />
+            <UButton color="error" :label="$t('apps.action.recall_confirm')" :loading="busy === `recall:${row.app}`" data-app-recall-confirm @click="void recall(row)" />
           </div>
         </div>
       </template>
-    </SettingsGroup>
+    </PlatformItemList>
 
     <PlatformServiceRequests />
   </div>
@@ -134,6 +115,9 @@ async function read(): Promise<void> {
 }
 
 onMounted(() => void read());
+
+const stateWords = (row: PlatformApp): string[] => [platformAppLine(t, row), platformOfferLine(t, row) ?? ""];
+const iconOf = (row: PlatformApp): string => row.icon ?? APP_ICON;
 
 // One write saved as it is made, its refusal said under the app's row, and the rows read again, which puts a refused
 // row back to what stood.

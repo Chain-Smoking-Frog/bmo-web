@@ -1,5 +1,8 @@
+import { filterRecords } from "bmo-ui/shared/search";
+
 import { appTitle } from "./apps";
 
+import type { SearchField } from "bmo-ui/shared/search";
 import type { AppName } from "#shared/apps";
 import type { PlatformItem, PlatformItemUser } from "#shared/platform-items";
 import type { Translate } from "#shared/wording";
@@ -31,11 +34,25 @@ export interface PlatformRow<S extends AppName> {
   switch: S | null;
 }
 
-/** The node's items as rows, each app's carrying its switch row. */
+const keyOf = (item: PlatformItem): string => `${item.kind}:${item.source}:${item.name}`;
+
+// An app the node switches that no read item names, as where the items were not read: its switch still stands.
+function switchItem(app: AppName): PlatformItem {
+  return { kind: "app", name: app.app, title: app.title, titles: {}, description: null, app, source: "app", maker: null, system: false, users: [] };
+}
+
+/** The node's items as rows, each app's carrying its switch row, and a row for every switch. */
 export function platformRows<S extends AppName>(items: readonly PlatformItem[], switches: readonly S[]): PlatformRow<S>[] {
   const byApp = new Map(switches.map((one) => [one.app, one]));
+  const read = new Set(items.filter((item) => item.kind === "app").map((item) => item.name));
+  const all = [...items, ...switches.filter((one) => !read.has(one.app)).map(switchItem)];
 
-  return items.map((item) => ({ key: `${item.kind}:${item.source}:${item.name}`, item, switch: item.kind === "app" ? (byApp.get(item.name) ?? null) : null }));
+  return all.map((item) => ({ key: keyOf(item), item, switch: item.kind === "app" ? (byApp.get(item.name) ?? null) : null }));
+}
+
+/** The items an app holds, in the order of their rows. */
+export function heldBy<S extends AppName>(rows: readonly PlatformRow<S>[], app: string): PlatformRow<S>[] {
+  return rows.filter((row) => row.item.kind !== "app" && row.item.app?.app === app);
 }
 
 /** The maker's texts of the items that a reader of a locale may want read in their language: each description, and each
@@ -58,24 +75,49 @@ export function itemTexts(item: PlatformItem, locale: string, readings: Readonly
   };
 }
 
-/** The rows of a kind whose name or description holds the query, as filed or as read, in the order of their names. */
+/** The line under a row's name: who made it, and the app it belongs to. */
+export function metaLine(t: Translate, item: PlatformItem): string {
+  const app = belongsTo(item);
+  // An app nothing names a maker of says nothing of one on its row.
+  const maker = item.kind === "app" && item.maker === null ? [] : [makerLine(t, item)];
+
+  return [...maker, ...(app === null ? [] : [app])].join(" · ");
+}
+
+/** Every text of a row for the search: those it shows, `states` among them, then its name and the maker's own texts. */
+export function rowFields<S extends AppName>(
+  t: Translate,
+  row: PlatformRow<S>,
+  locale: string,
+  readings: ReadonlyMap<string, string>,
+  states: readonly string[] = []
+): SearchField[] {
+  const { item } = row;
+  const shown = itemTexts(item, locale, readings);
+  const field = (label: string, text: string | null, standing: boolean): SearchField => ({ label: t(label), text, shown: standing });
+
+  return [
+    field("common.label.name", shown.title, true),
+    field("common.label.kind", t(ITEM_KIND_WORDS[item.kind]), true),
+    field("apps.label.field_maker", metaLine(t, item), true),
+    field("common.label.description", shown.description, true),
+    ...states.map((state) => field("apps.label.field_state", state, true)),
+    field("common.label.name", [item.name, item.title, ...Object.values(item.titles)].filter((one) => one !== null).join(" · "), false),
+    field("common.label.description", item.description, false)
+  ];
+}
+
+/** The rows of a kind the query finds, in the order of their names. */
 export function filteredRows<S extends AppName>(
   rows: readonly PlatformRow<S>[],
   view: { kind: KindFilter; query: string },
-  locale: string,
-  readings: ReadonlyMap<string, string>
+  fields: (row: PlatformRow<S>) => readonly SearchField[],
+  title: (row: PlatformRow<S>) => string,
+  locale: string | undefined
 ): PlatformRow<S>[] {
-  const words = view.query.trim().toLowerCase();
-  const title = (row: PlatformRow<S>): string => itemTexts(row.item, locale, readings).title;
-  const found = (item: PlatformItem): boolean => {
-    const shown = itemTexts(item, locale, readings);
+  const ofKind = rows.filter((row) => view.kind === "all" || row.item.kind === view.kind);
 
-    return [item.name, item.title, ...Object.values(item.titles), item.description, shown.title, shown.description].some((text) => text?.toLowerCase().includes(words) === true);
-  };
-
-  return rows
-    .filter((row) => (view.kind === "all" || row.item.kind === view.kind) && (words === "" || found(row.item)))
-    .toSorted((one, other) => title(one).localeCompare(title(other), locale) || one.key.localeCompare(other.key));
+  return filterRecords(ofKind, fields, view.query, locale).toSorted((one, other) => title(one).localeCompare(title(other), locale) || one.key.localeCompare(other.key));
 }
 
 /** Who made an item: the reader, the service or publisher named, or what is known where none is. */
