@@ -33,14 +33,16 @@ export function credentialNumbers(items: readonly CredentialView[], holder: Cred
   return loginNumbers(logins);
 }
 
-/** A credential's label: a Claude login by its number in the read, an API key account by its name, a gateway
- * key as its provider's key at its place — the provider left out where the screen already names it. */
+/** A credential's label: a key by its secret where the reader may learn it, a Claude login by its number in the read,
+ * an API key account by its name, any other gateway key as its provider's key at its place — the provider left out
+ * where the screen already names it. */
 export function credentialLabel(t: Translate, one: CredentialView, numbers: ReadonlyMap<string, number>, withProvider = true): string {
+  if (one.secret !== undefined) return one.secret;
   if (one.provider === CLAUDE_CODE) return loginText(t, one.name ?? one.reference, numbers.get(one.reference));
 
   const place = one.place === null ? "" : String(one.place);
 
-  return withProvider ? t("supply.label.credential_key", { provider: providerWord(t, one.provider), place }).trim() : t("supply.label.credential_key_short", { place }).trim();
+  return withProvider ? t("supply.label.api_key_numbered", { provider: providerWord(t, one.provider), place }).trim() : t("supply.label.credential_key_short", { place }).trim();
 }
 
 /** Whose it is: the reader's own, a unit's by its name, or no one's. */

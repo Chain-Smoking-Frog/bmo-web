@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { credentialNumbers, credentialState } from "../../../apps/web/app/domain/credentials";
+import { credentialLabel, credentialNumbers, credentialState } from "../../../apps/web/app/domain/credentials";
 
 import type { CredentialView } from "../../../apps/web/shared/credentials";
 
@@ -28,5 +28,15 @@ describe("what a login waiting on time can do", () => {
     expect(credentialState(t, { state: "resting" }).label).toBe("supply.label.usage_exhausted");
     expect(credentialState(t, { state: "ending", until: 7_300 }, 100).label).toBe("agents.label.login_expires");
     expect(credentialState(t, { state: "ending", until: 50 }, 100).label).toBe("supply.label.login_needed");
+  });
+});
+
+describe("a credential's name", () => {
+  const t = (key: string, values?: Record<string, unknown>) => `${key}${values ? JSON.stringify(values) : ""}`;
+  const key: CredentialView = { ...login("key:3", "", "person", 9), provider: "alpha", kind: "key", name: null, place: 2 };
+
+  test("is its secret where the reader may learn it, else its provider and place", () => {
+    expect(credentialLabel(t, { ...key, secret: "team-key" }, new Map())).toBe("team-key");
+    expect(credentialLabel(t, key, new Map())).toContain("supply.label.api_key_numbered");
   });
 });

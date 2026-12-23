@@ -284,16 +284,15 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   { value: "memory-inherited", label: "org_memory.label.inherited", page: "memory", icon: "i-material-symbols-account-tree-outline", opens: memoryReaderOpens, keys: [], wide: false, props: { part: "inherited" }, load: unitMemory },
   { value: "memory-layers", label: "org_memory.label.layers", page: "memory", icon: "i-material-symbols-layers-outline", opens: layersOpens, keys: [], wide: false, props: { part: "layers" }, load: unitMemory, links: { platform: platformMemory } },
   // The providers every run goes out on, beside the supply they carry.
-  { value: "providers", label: "settings.label.providers", page: "supply", icon: "i-material-symbols-hub-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationProviders.vue"), links: { platform: () => import("~/components/OrganizationProviders.vue") } },
   // The logins and keys runs go out on, one table at every node: the reader's own at their link, a unit's at a company
   // or a unit, the platform's at the platform's link.
   // They stand for whoever holds the supply's policy, as the supply page's own parts do.
   { value: "supply-credentials", label: "organization.label.supply_credentials", page: "supply", icon: "i-material-symbols-passkey-outline", opens: supplyPolicyOpens, keys: [], wide: true, load: supplyCredentials, links: { platform: supplyCredentials, me: supplyCredentials } },
-  { value: "provider-secrets", page: "supply", label: "agents.title.secret_settings", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/ProviderSecretSettings.vue"), links: { platform: () => import("~/components/ProviderSecretSettings.vue") } },
+  { value: "providers", label: "settings.label.providers", page: "supply", icon: "i-material-symbols-hub-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationProviders.vue"), links: { platform: () => import("~/components/OrganizationProviders.vue") } },
   // The reader's own supply, at their own node alone: their local AIs, the order their runs walk the sources in and
   // what they spent.
-  { value: "local-ai", page: "supply", label: "supply.title.local_ai", icon: "i-material-symbols-memory-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "local-ai" }, load: ownSupply, links: { me: ownSupply } },
   { value: "supply-sources", page: "supply", label: "organization.label.tab_supply_order", icon: "i-material-symbols-format-list-numbered", opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "sources" }, load: ownSupply, links: { me: ownSupply } },
+  { value: "local-ai", page: "supply", label: "supply.title.local_ai", icon: "i-material-symbols-memory-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "local-ai" }, load: ownSupply, links: { me: ownSupply } },
   {
     value: "models", page: "supply",
     label: agentWord("models"),
@@ -373,6 +372,8 @@ const MOVED_AWAY: Readonly<Record<string, { path: string; query: LocationQuery; 
   policies: { path: ORGANIZATION_PATH, query: { tab: "agent-policies" }, carries: [ORGANIZATION_KEY, UNIT_KEY] },
   "own-agents": { path: ORGANIZATION_PATH, query: { tab: "agents" }, carries: [ORGANIZATION_KEY, UNIT_KEY] },
   plans: { path: ORGANIZATION_PATH, query: { tab: "credits" }, carries: [ORGANIZATION_KEY, UNIT_KEY] },
+  // The provider tools' secrets stand in their provider's settings.
+  "provider-secrets": { path: ORGANIZATION_PATH, query: { tab: "providers" }, carries: [ORGANIZATION_KEY] },
   research: { path: "/research", query: { tab: "settings" } },
   briefing: { path: ORGANIZATION_PATH, query: { [SETTINGS_QUERY]: "briefing" } }
 };

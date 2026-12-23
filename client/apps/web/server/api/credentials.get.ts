@@ -8,5 +8,5 @@ export default defineEventHandler(async (event): Promise<CredentialsView> => {
 
   const query = getQuery(event);
 
-  return await readCredentials(event, credentialsIdOf(query.unit), credentialsIdOf(query.account));
+  return await nameCredentials(event, await readCredentials(event, credentialsIdOf(query.unit), credentialsIdOf(query.account)));
 });

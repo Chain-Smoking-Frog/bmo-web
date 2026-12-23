@@ -501,9 +501,9 @@
   `(기본값)` beside the provider, and putting their own list back to it → 기본값으로 되돌리기.
   Never 피크시간, 피크 타임, 혼잡 시간 or 성수기; 시간대 alone never names a window.
 - what a run goes out on and what pays for it → 공급: the section, tab and pane are 공급; a person's runs go out on
-  their 공급원, 개인 공급 and 조직 공급, the list of them read as 공급원 and an empty one as 공급원 없음. Never 조달,
+  their 공급원, 개인 공급 and 조직 공급, the list of them headed 공급 순서 and an empty one read as 공급원 없음. Never 조달,
   급전, 리소스 for the thing, and never 소스 for a member of the list.
-- a unit's own supply, which its people's runs may take → 조직 공급 (a unit's own keys, its 조직 공급 키); organisation
+- a unit's own supply, which its people's runs may take → 조직 공급 (a unit's own keys are API 키 whose 주인 is the unit); organisation
   supply the platform has not opened → 제공되지 않음, the administrator's opening of it → 이 회사에 조직 공급 제공; the
   monthly cap on organisation credits → 월 상한; the platform's record of credit movements →
   장부. What the units below may do with a setting → 하위 조직, its choice 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지,
@@ -538,7 +538,7 @@
   out on, the credits, the plans, the providers and the registered models among them → 모델·공급; the page of the mail
   servers and the system mail → 메일. Three pages stand side by side, each of one kind of list: how a person proves who
   they are, the second factor a node's people must hold → 인증, never 보안; the secrets a run may use, the secret
-  vault alone → 자격 증명 (the supply logins and keys, 공급 로그인·키, stand on 모델·공급); the rules on the agents — the sign-up supervisors, the declared agents, instructions and permissions and the roles → 에이전트 정책; every rule of who may use what, the models offered, the supply rules, 개인 앱 and 조직 기억 쓰기 권한 among them → 사용 정책. The platform's page of the deploy
+  vault alone → 자격 증명 (the supply logins and keys, 로그인·키, stand on 모델·공급); the rules on the agents — the sign-up supervisors, the declared agents, instructions and permissions and the roles → 에이전트 정책; every rule of who may use what, the models offered, the supply rules, 개인 앱 and 조직 기억 쓰기 권한 among them → 사용 정책. The platform's page of the deploy
   queue's pace and the queue's notices → 배포·알림, never a part of 모델·공급. A page never holds two lists of
   different kinds. The settings dialog keeps the same rule: the account's own settings → 계정; the email's
   verification, the second factor and the devices signed in → 인증; the sign-ins tried → 로그인 기록; the shared
@@ -601,7 +601,7 @@
 - whether supply limits answer at all → 공급 제한 적용: on and off as 켜짐 and 꺼짐 on the switch; the switch off
   records use but stops nothing. Never 강제, 활성화.
 - a person's own road to a provider → 공급자 (its product's own name, `Claude` and the rest, written as the
-  provider writes it), one key of it 공급 키, one sign-in of it 공급 로그인; what a row says of their standing is
+  provider writes it), one key of it API 키, one sign-in of it 구독 로그인; what a row says of their standing is
   사용 가능, 사용량 전부 소진됨, 로그인 필요, 키 거부됨 or 꺼짐 alone. The key's secret is chosen as a 이름 and the value
   never shows, as the secret store words it.
 - one Claude login, numbered within the account that owns it → `Claude {number}번 계정`: the label of its row, the
@@ -612,17 +612,18 @@
   (`claude-03`), which counts other accounts' logins among them; the stored name, its id and its credential path stand
   only where the account itself is edited by the administrator. A person gives their own login a name from its menu
   with 이름 변경.
-- every credential a road may name, read whole: the Claude logins and the 공급 키 → AI 계정·키, the list's title and
-  its empty state AI 계정·키 없음; a road's choice of one → 계정·키, its choices grouped under their owner 나, 조직 or
-  `조직 · {name}` and 주인 없음, a key reading `{provider} 공급 키 {place}`, or `공급 키 {place}` beside a road that names
-  its provider; one the person's supply order keeps them off → `{source} 꺼짐` (조직 공급 꺼짐).
+- the table of every subscription login and API key → 로그인·키, its add 로그인·키 추가 and its empty state 로그인·키
+  없음; its kinds 구독 로그인 and API 키; a road's choice of one → 계정·키, its choices grouped under their owner 나, 조직
+  or `조직 · {name}` and 주인 없음. A key reads by its secret's name, and one whose secret the reader is not told as
+  `{provider} API 키 {place}`, or `API 키 {place}` beside a road that names its provider; one the person's supply order
+  keeps them off → `{source} 꺼짐` (조직 공급 꺼짐). Never 공급 로그인, 공급 키 or AI 계정·키.
 - whom a Claude account belongs to → 소유: a person's, or a unit's reading 조직 · {name}; the edit box's unit choice is
   소속 조직 없음, which leaves it its person's own, or a unit's path. Something no person and no unit owns reads 주인
-  없음. A person's Anthropic API key is a 공급 키 under the provider Claude (Anthropic API 키). Never 공용, 대여, 공유
+  없음. A person's Anthropic API key is an API 키 under the provider Claude (Anthropic API 키). Never 공용, 대여, 공유
   or 할당 for either.
 - whether the people below may run on their own supply beside their organisation's → 개인 공급 사용, under the group
   개인 공급, its choices 허용, 금지 (the organisation's supply alone) and 개인 공급만, a unit's own choice to follow the links above
-  상위 조직 설정 사용 · {rule}. Never 개인 계정 for it: a person's own road is 공급자, its key 공급 키.
+  상위 조직 설정 사용 · {rule}. Never 개인 계정 for it: a person's own road is 공급자, its key API 키.
 - retire, take down → 보관; bringing one back → 복원. Switching a piece in or out of use → 켜기, 끄기.
   Never 내리기, 올리기.
 - fold (a work order) → 종료. 접기 is only ever a panel folding away, and is written as below.
@@ -1273,10 +1274,10 @@
 - 로그인 (a sign-in of one's own at a provider) → login / ログイン / 登录; one of them numbered within its own account →
   `Claude account {number}` / `Claude アカウント {number}` / `Claude 账号 {number}`; beside the provider's name
   `Account {number}` / `アカウント {number}` / `账号 {number}`.
-- AI 계정·키 → AI accounts and keys / AI アカウント・キー / AI 账号与密钥; 공급 키 → supply key / 供給キー / 供给密钥.
+- 구독 로그인 → Subscription login / サブスクリプションログイン / 订阅登录; API 키 → API key / APIキー / API 密钥.
 - 로그인 기록 → Sign-in history / ログイン履歴 / 登录记录.
-- 인증 → Authentication / 認証 / 身份验证; 자격 증명 → Credentials / 認証情報 / 凭据; 공급 로그인·키 → Supply logins and
-  keys / 供給ログイン・キー / 供给登录与密钥.
+- 인증 → Authentication / 認証 / 身份验证; 자격 증명 → Credentials / 認証情報 / 凭据; 로그인·키 → Logins and
+  keys / ログイン・キー / 登录与密钥.
 - 빌려주기, 빌려줌 (a platform Claude account) → lend, lent / 貸し出し, 貸出中 / 出借, 已出借.
 - 비밀 보관함 → Secret Vault / シークレット保管庫 / 密钥保管库.
 - 저장소 → repository / リポジトリ / 仓库.

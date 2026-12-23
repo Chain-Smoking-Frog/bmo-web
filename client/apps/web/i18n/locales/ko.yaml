@@ -2250,7 +2250,7 @@ organization:
     page_supply: 모델·공급
     page_mail: 메일
     page_credentials: 자격 증명
-    supply_credentials: 공급 로그인·키
+    supply_credentials: 로그인·키
     page_operations: 배포·알림
     settings_list: 설정 목록
     settings_no_match: 찾은 설정 없음
@@ -2937,7 +2937,7 @@ org_agents:
     locked: 상위 조직에서 잠가 바꿀 수 없습니다.
     forbidden: 이 조직의 에이전트를 설정할 권한이 없습니다.
     closed: 조직 공급이 제공되지 않아 키를 추가할 수 없습니다.
-    taken: 이미 같은 이름의 조직 공급 키가 있습니다.
+    taken: 이미 같은 이름의 API 키가 있습니다.
     unknown_road: 이 공급자는 지금 쓸 수 없습니다.
     unchecked: 권한을 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.
     repositories_withheld: 이 조직은 저장소를 추가하거나 바꿀 수 없습니다.
@@ -3578,6 +3578,7 @@ agents:
     account_workspace: "워크스페이스"
     roads: "경로"
     provider_key: "API 키"
+    provider_tab_rest: 휴식 시간
     provider_key_new: "새 키 입력"
     provider_key_value: "새 API 키"
     sleep_on: "매일 밤 수면"
@@ -3927,7 +3928,6 @@ agents:
     bot_account_delete: "{service} 봇 계정을 삭제할까요?"
     name_tag_hint: "내 계정으로 대신 답할 때 답 앞에 붙습니다. 비워 두면 기본값을 씁니다."
     provider_key_hint: "저장한 키는 다시 보여 주지 않습니다. 새로 저장하면 바뀝니다."
-    provider_key_saved: "키를 저장했습니다."
     provider_key_new_hint: "비밀 보관함에 {name}으로 저장하고 공급자에 그 이름을 적습니다."
     rest_end_confirm: "휴식을 끝낼까요?"
     rest_end_takes: "플랫폼의 Claude 로그인이 바로 다시 답하고, 한도가 아직 찬 로그인은 다음 사용량 확인 때 다시 쉽니다."
@@ -4518,7 +4518,7 @@ usage:
     source_secret: "비밀 이름이 올바르지 않습니다."
     source_incomplete: "이름과 주소를 넣어 주세요."
   label:
-    claude_accounts: Claude 계정
+    claude_accounts: 로그인·키
     figure: "{label} {text}"
     kind_cache_read: 캐시읽기
     kind_cache_write: 캐시쓰기
@@ -5634,7 +5634,7 @@ supply:
     tab_order: "순서"
     platform_settings: 크레딧 설정
     ledger: "장부"
-    sources: 공급원
+    sources: 공급 순서
     usage: 이번 달 사용량
     audit: 감사 기록
     credit_grant: 크레딧 부여
@@ -5691,9 +5691,8 @@ supply:
     secrets_none: 내 비밀 보관함에 아직 비밀이 없습니다.
     login_numbered: "Claude {number}번 계정"
     login_numbered_short: "{number}번 계정"
-    credentials_none: "AI 계정·키 없음"
-    credential_key: "{provider} 공급 키 {place}"
-    credential_key_short: "공급 키 {place}"
+    credentials_none: "로그인·키 없음"
+    credential_key_short: "API 키 {place}"
     owner_own: "나"
     credential_closed: "{source} 꺼짐"
     usable: 사용 가능
@@ -5772,9 +5771,9 @@ supply:
     audit_loading: 감사 기록 불러오는 중…
     space_preparing: 로그인을 실행할 서버 공간을 준비하는 중… 준비되면 바로 로그인을 시작합니다.
   message:
-    login_delete: "{name} 공급 로그인을 삭제할까요?"
+    login_delete: "{name} 구독 로그인을 삭제할까요?"
     login_delete_effect: 이 로그인을 쓰던 실행은 공급 순서의 다음을 따릅니다.
-    key_delete: "{name} 공급 키를 삭제할까요?"
+    key_delete: "{name} API 키를 삭제할까요?"
     key_delete_effect: 비밀 자체는 보관함에 남고, 이 키로 서던 공급만 사라집니다.
     local_ai_delete: "로컬 AI {name}을(를) 삭제할까요?"
     local_ai_delete_effect: "이 로컬 AI를 쓰던 내 에이전트는 다른 공급을 찾습니다. 키는 비밀 보관함에 남습니다."
@@ -5782,10 +5781,10 @@ supply:
     account_in_use: 에이전트의 경로에서 쓰고 있어 삭제할 수 없습니다.
     read_failed: 공급 정보를 불러오지 못했습니다.
     secrets_read_failed: 내 비밀을 불러오지 못했습니다.
-    logins_failed: 공급 로그인을 변경하지 못했습니다.
-    login_name_taken: "다른 공급 로그인이 이미 쓰는 이름입니다."
+    logins_failed: 구독 로그인을 변경하지 못했습니다.
+    login_name_taken: "다른 구독 로그인이 이미 쓰는 이름입니다."
     signin_failed: 로그인을 시작하지 못했습니다.
-    key_failed: 공급 키를 변경하지 못했습니다.
+    key_failed: API 키를 변경하지 못했습니다.
     grant_failed: 크레딧을 부여하지 못했습니다.
     platform_failed: 플랫폼 공급 설정을 저장하지 못했습니다.
     platform_read_failed: 플랫폼 공급 설정을 불러오지 못했습니다.
@@ -5800,7 +5799,7 @@ supply:
     bad_request: 공급 요청을 처리할 수 없습니다.
     unknown_road: "알 수 없는 공급자입니다."
     key_taken: "이 공급자에는 이미 키가 있습니다."
-    key_gone: 공급 키를 찾을 수 없습니다.
+    key_gone: API 키를 찾을 수 없습니다.
     node_off: 로그인을 실행할 서버 공간에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.
     node_setting_up: 로그인을 실행할 서버 공간을 아직 준비하고 있습니다. 몇 분 뒤에 다시 시도해 주세요.
     secret_name: 비밀 이름이 올바르지 않습니다.

@@ -8,7 +8,7 @@
        by the tab row's add. The deploy queue and the notices
        stand on a page of their own. The page names the section, so its first group carries no title of its own.
        Whether each provider's key stands is a column, read from the administrator's secret vault by the name of its
-       key file; the key itself is set in the provider's settings and never read back. The platform's Claude accounts
+       key file; the key itself is set on the supply table and never read back. The platform's Claude accounts
        stand on the organisation screen's supply tab with the platform chosen. Each stands as a group under its heading, keeping its place with a
        skeleton while it is first read. -->
   <div class="flex flex-col gap-4">
@@ -103,7 +103,6 @@
       :models-line="settingsFor === null ? '' : modelsLine(settingsFor)"
       @switch="(on: boolean) => settingsFor !== null && void throwSwitch(settingsFor, on)"
       @changed="(answered: ProviderView) => void replaced(answered)"
-      @key-saved="void keySaved()"
       @edit="editCustom()"
     />
 
@@ -146,7 +145,7 @@ const askFirst = useConfirm();
 // names under a key of their own.
 const { data: providers, refresh, status } = useFetch<ProviderFormView[]>("/api/provider-forms", { key: "agency-provider-forms", lazy: true, server: false });
 // Which key files the vault holds, to say whether each provider's key stands.
-const { secrets, keyOf, refresh: refreshKeys } = useProviderKeys();
+const { secrets, keyOf } = useProviderKeys();
 const dialog = ref<{ openAdd: () => void; openEdit: (provider: ProviderFormView) => void } | null>(null);
 
 // Whose each gateway road and each Claude account is, read off the gateway's members and the accounts' own owners, the
@@ -259,11 +258,6 @@ async function stood(saved: ProviderFormView): Promise<void> {
 
   providers.value = held.some((one) => one.name === saved.name) ? held.map((one) => (one.name === saved.name ? saved : one)) : [...held, saved];
   await refreshNuxtData(["agency-providers", "models:all"]);
-}
-
-// A key saved changes whether the provider can answer, so the keys and the providers are read again.
-async function keySaved(): Promise<void> {
-  await Promise.all([refreshKeys(), refresh(), refreshNuxtData(["agency-providers", "models:all"])]);
 }
 
 // A removal is asked first, naming the provider; what the agency refuses it for is said in a notice.

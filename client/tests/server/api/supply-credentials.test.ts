@@ -4,6 +4,8 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
+import { nameCredentials, readCredentials } from "../../../apps/web/server/utils/road-credentials";
+
 import type { SupplyRow, SupplyTable } from "../../../apps/web/shared/supply-credentials";
 import type { RouteEvent } from "../../support/nitro";
 
@@ -189,5 +191,19 @@ describe("the table of logins and keys", () => {
     expect(JSON.stringify(table)).not.toContain("never-shown");
     expect(JSON.stringify(table)).not.toContain("/root/env");
     expect(callers("/fallback")).toEqual([[String(ADMIN), "administrator"]]);
+  });
+});
+
+describe("the credentials a road may name", () => {
+  test("call each key by the secret the table shows, the reader's own and a headed unit's, and none to who is no head", async () => {
+    const named = async (as: number) => {
+      reader = as;
+      const event = { method: "GET", path: "/api/credentials", context: { agencyOwner: { "owner-key": String(as), "owner-role": "member" } } } as RouteEvent;
+
+      return Object.fromEntries((await nameCredentials(event as never, await readCredentials(event as never, null, as))).items.map((one) => [one.reference, one.secret]));
+    };
+
+    expect(await named(HEAD)).toEqual({ mine: undefined, "key:1": "codex-1", "key:2": "codex-2", "key:5": "team-key" });
+    expect((await named(MEMBER))["key:5"]).toBeUndefined();
   });
 });

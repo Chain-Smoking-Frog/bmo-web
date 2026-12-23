@@ -1,9 +1,9 @@
 <template>
-  <!-- The secrets the agency's provider tools read (docs/web.md, 「System and organisation」, the supply page): one row
-       to each setting naming a secret, its choices the reader's own secrets saved in the setting's kind and none, the
+  <!-- The secrets one provider's tools read, in its settings (docs/web.md, 「System and organisation」, the providers
+       tab): one row to each of its settings naming a secret, its choices the reader's own secrets saved in the setting's kind and none, the
        choice saved as it is made. A refusal is said under the row's label, and the row stays as the agency holds it. -->
   <SettingsGroup :title="$t('agents.title.secret_settings')">
-    <ContentSkeleton v-if="held === null && !failed" :rows="SECRET_SETTINGS.length" listClass="flex flex-col divide-y divide-default" :label="$t('agents.status.secret_settings_loading')">
+    <ContentSkeleton v-if="held === null && !failed" :rows="settings.length" listClass="flex flex-col divide-y divide-default" :label="$t('agents.status.secret_settings_loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col">
           <SkeletonLine width="w-1/3" />
@@ -19,7 +19,7 @@
     </div>
 
     <template v-else>
-    <SettingsRow v-for="setting in SECRET_SETTINGS" :key="setting.field" :data-secret-setting="setting.field" :label="$t(setting.label)">
+    <SettingsRow v-for="setting in settings" :key="setting.field" :data-secret-setting="setting.field" :label="$t(setting.label)">
       <template #description>
         <span v-if="refusals[setting.field]" class="text-sm text-error">{{ refusals[setting.field] }}</span>
         <span v-else class="text-sm text-muted">{{ $t("agents.label.secret_of_kind", { kind: kindName(setting.kind) }) }}</span>
@@ -48,7 +48,10 @@ import type { SecretSettingField, SecretSettingsView } from "#shared/secret-sett
 import type { SecretKindList } from "#shared/secret-kinds";
 import type { SecretList } from "#shared/types";
 
+const props = defineProps<{ provider: string }>();
+
 const { t } = useI18n();
+const settings = computed(() => SECRET_SETTINGS.filter((setting) => setting.provider === props.provider));
 
 // None stands as a value no secret's name can be: a name holds no slash.
 const NONE = "/";

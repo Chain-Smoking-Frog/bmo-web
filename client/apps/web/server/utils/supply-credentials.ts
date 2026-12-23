@@ -5,7 +5,10 @@ import { agencyRoute } from "./agency";
 import { readProviderForms } from "./axes";
 import { readCredentials } from "./road-credentials";
 import { secretFailure, secretSpaceOf } from "./secrets";
+import { headSupply } from "./head-supply";
 import { fallbackViewOf, supplyAgency } from "./supply";
+
+import type { UnitSupply } from "./head-supply";
 
 import type { SignedIn } from "./accounts";
 import type { CredentialView } from "#shared/credentials";
@@ -17,18 +20,6 @@ import type { H3Event } from "h3";
 // The one read behind the supply screens' table (docs/web.md, the supply sections): what stands in it, joined from the
 // agency's reads, and what the reader may do to each row. A head of a unit is whoever the agency answers that unit's
 // supply; the platform's rows are the administrator's, which the relay holds before this is asked.
-
-interface UnitItem {
-  id: string;
-  secret: string;
-  name?: string | null;
-  enabled: boolean;
-}
-
-interface UnitSupply {
-  open: boolean;
-  items: UnitItem[];
-}
 
 // What the reads besides the base say of a row, and who is reading it.
 interface Known {
@@ -47,17 +38,6 @@ const keyReference = (key: PersonalSupplyKey): string => `${KEY}${key.id}`;
 const secretName = (file: string | null | undefined): string | null => file?.split("/").pop() || null;
 
 const holdsOwnLogin = (kind: string): boolean => kind === "directory" || kind === "token";
-
-// A unit's supply as its head reads it, null to anyone the agency does not answer as one.
-async function headSupply(event: H3Event, unit: number): Promise<UnitSupply | null> {
-  try {
-    return await agencyRoute<UnitSupply>("GET", `/organisation-supply/${unit}`, undefined, {}, event);
-  } catch (error) {
-    if ((error as { statusCode?: number }).statusCode === 403) return null;
-
-    throw error;
-  }
-}
 
 async function headSupplies(event: H3Event, units: readonly number[]): Promise<Map<number, UnitSupply | null>> {
   return new Map(await Promise.all([...new Set(units)].map(async (unit) => [unit, await headSupply(event, unit)] as const)));

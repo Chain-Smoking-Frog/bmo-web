@@ -21,6 +21,8 @@ export interface CredentialView {
   kind: string;
   // A Claude account's stored name; none for a key.
   name: string | null;
+  // The secret a key is kept under, where the reader may learn it.
+  secret?: string;
   // Its place among its owner's credentials of its road.
   place: number | null;
   state: CredentialState;

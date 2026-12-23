@@ -1461,7 +1461,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   account. No tally of tokens by model, gate or user and no list of saved sessions stands in it.
 - **The panel keeps to the window and scrolls inside it,** since what stands past the bottom of a panel
   that does not scroll is drawn where nothing can reach it.
-- **It leads to the accounts.** The panel's own heading carries the way to the Claude 계정 list,
+- **It leads to the accounts.** The panel's own heading carries the way to the 로그인·키 table,
   where the logins and their switches are — what the figures are read against, and the
   only place any of it is changed. The way is the reader's own supply, `/organization?company=me&tab=supply-credentials`, where
   their own logins are, for every reader, since the figures are of their own logins alone.
@@ -2414,7 +2414,7 @@ Four groups.
 
 - **Where a list stands an order the reader changes, it is the layer's sortable list** (`SortableList`, bmo-ui's
   `docs/components.md`, 「Sortable lists」), carried by the drag handle at each row's left (`SortableHandle`): the
-  reader's own **공급 키**, a repository's **먼저 읽을 문서**, an organisation's
+  keys of one provider in an API key's settings, a repository's **먼저 읽을 문서**, an organisation's
   catalogue, a row's **경로**, and the queue lines of the TODO panel. What a row is
   stays at the row's end: its switch, its menu, its own controls. The reader's gateway keys are ordered within their
   provider alone, and a key is carried no other provider's place. The handle stands compact, its 16px mark in a 24px
@@ -4041,7 +4041,7 @@ table.
   select where the provider has credentials to name (`GET /api/credentials`, `?account=` for
   the supervisor's owner, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a
   credential」): 공급에 맡김, naming none, first, then
-  that provider's Claude accounts or 공급 키 grouped under 나, the unit and 주인 없음, each by its label, one that is
+  that provider's subscription logins and API keys grouped under 나, the unit and 주인 없음, each by its label, one that is
   not open or that the reader's supply keeps them off disabled with its reason in its words. A road names a
   Claude account by its id and a key as `key:<id>`; the agency's refusal `road-choice-withheld` stands in the pack's
   words. The form has 취소 and 저장; while
@@ -4281,8 +4281,8 @@ table.
 
 - **The providers,** their switches and the custom providers' forms with their addresses and their models, are the
   공급자 tab of the administrator's platform settings with 플랫폼 전체 chosen (「System and organisation」, 「공급자」), and
-  the Claude accounts 플랫폼's 공급 with
-  플랫폼 전체 chosen (「System and organisation」, 「공급」), since they are no supervisor's, role's or repository's.
+  the logins and keys its 로그인·키 table (「System and organisation」, 「공급」), since they are no supervisor's, role's or
+  repository's.
 - **The research unit's settings and the research supervisor** are the research screen's 설정 tab (「Research
   screen」).
 - The run prompt put into a job, search or gate has nothing to do with the length of one Telegram message. A web
@@ -8744,13 +8744,13 @@ the screen, the screen's whole width on a phone, opened to every signed-in perso
     reads its own key from a file (its `keyFile`); and 로컬 AI, an OpenAI-compatible address.
   - Where none stands, the step says so in one line and offers 나중에 alone.
 - **연결 does what the choice asks:**
-  - a member's Claude: the sign-in the agency runs on the person's isolation node, as 공급 로그인 runs it, naming no name
+  - a member's Claude: the sign-in the agency runs on the person's isolation node, as a sign-in on 로그인·키 runs it, naming no name
     and waiting for the person's server space as it waits, the line beside a spinner standing under 로그인 while it
     does (「공급」, 「나」);
   - a member's key: 키, typed once, written into the person's own space of the secret store under `{road}-key`, a name
-    standing there replaced, then added as their 공급 키 for the road under that name (`POST /api/supply/personal`); the
+    standing there replaced, then added as their API 키 for the road under that name (`POST /api/supply/personal`); the
     value goes to the secret store alone;
-  - the administrator's Claude: the platform's own 여기서 로그인, naming no name (「플랫폼 전체」, Claude 계정);
+  - the administrator's Claude: the platform's own 여기서 로그인, naming no name (「공급」, 로그인·키);
   - the administrator's key: written into their own space under the file name the provider reads, as the provider's
     settings on 공급자 write it;
   - 로컬 AI: 이름, the registration's name by the registry's rule; 주소, the OpenAI-compatible base address, to which
@@ -9402,10 +9402,9 @@ settings on the research screen (「Research screen」).
   its order, under its name (「Settings screens」); a page holding one section shows no tab. The pages and their sections: 조직도 — 조직 구성, 조직 정보, 구성원, 겸직, 조직 노드 and 구성원 기기; 사용자 — the people, a person's console sections being a tab of the person
   (「권한」); 직책·종류 — 직책 and 조직 종류; 초대 — 초대 링크 and 기기 공동 소유 요청; 에이전트 — 에이전트, 지침 and 자동 휴식 시간, the three at 나 alone, the reader's own agents in one table, whose
   supervisor's row menu opens the agent's own detail at `/agents/<name>` for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
-  the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억 — 기억, 제안 (검토 at 전체), 상위 조직의 기억 and 읽기 범위; 모델·공급 — 공급자, 공급 로그인·키, 공급자 비밀 at 전체, 등록 모델, 모델 파일 and 크레딧 (the credits and the plans), and at 나 공급 로그인·키, 로컬 AI, 공급 순서, 등록 모델 and 사용량;
+  the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억 — 기억, 제안 (검토 at 전체), 상위 조직의 기억 and 읽기 범위; 모델·공급 — 로그인·키, 공급자, 등록 모델, 모델 파일 and 크레딧 (the credits and the plans), and at 나 로그인·키, 공급 순서, 로컬 AI, 등록 모델 and 사용량;
   앱·도구·스킬 — 목록, and 플랫폼 앱 요청 at 전체; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
-  (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 공급 로그인·키 stands on 모델·공급 — a unit's own supply keys at a company or a
-  unit, the reader's own logins and keys at 나, and the platform's Claude accounts at 전체; 에이전트 정책 — 감독관 (those given at sign-up), 구성원 에이전트, 지침·권한, 감독관 설정 권한 at a company or a unit, 역할 and 기본 프롬프트, and at 나 받은 역할 and 내 역할; 사용 정책 — 모델 제공, 공급 규칙 (the organisation supply, the accounts' rule, the allowance and the platform's credit settings), 개인 앱, 조직 기억 쓰기 권한 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
+  (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 로그인·키 stands on 모델·공급; 에이전트 정책 — 감독관 (those given at sign-up), 구성원 에이전트, 지침·권한, 감독관 설정 권한 at a company or a unit, 역할 and 기본 프롬프트, and at 나 받은 역할 and 내 역할; 사용 정책 — 모델 제공, 공급 규칙 (the organisation supply, the accounts' rule, the allowance and the platform's credit settings), 개인 앱, 조직 기억 쓰기 권한 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
   carrying the page's name, a name cut short reading whole in its tooltip; then the page's tabs where it holds two or
   more, else its name; the agent tabs' search where the page holds one of them; and the add of the tab open, where it
@@ -10640,10 +10639,10 @@ alone: no route of the console or of the account service answers a value.
   list keeps its place with a skeleton while it is first read, and a read that failed says its reason with 새로고침.
 - **At 나** the space is the signed-in login's own, read and written through the console's `/api/secrets` routes and
   drawn the same for every reader. The administrator's stands there like anyone's, though the store keeps it in
-  `env/`, where every unit reads the deployment's secrets by file name; a provider's key, set in its settings on
-  모델·공급's providers tab (「공급자」), is written into this space under the file the provider reads.
+  `env/`, where every unit reads the deployment's secrets by file name; a provider's key, set on
+  모델·공급's 로그인·키 table (「공급」), is written into this space under the file the provider reads.
 - **At a company or a unit** the space is the unit's own, held by its heads and the administrator: the keys it
-  registers as its own supply among them (「에이전트」, 조직 공급 키), each read by its name. It is read and written through
+  registers as its own supply among them (「공급」, 로그인·키), each read by its name. It is read and written through
   `GET` and `POST /api/organization/units/{unit}/secrets`, the name travelling in the body with the value, and `DELETE
   /api/organization/units/{unit}/secrets/{name}`, each handing the account service the reader in `Owner-Key`, so the
   service judges who holds the space; a reader it refuses is told in one line that they may not set this unit's
@@ -10806,8 +10805,8 @@ does not hold the people list, the head of a unit below its company.
 The supply of the node chosen: what runs there go out on, and the credits that pay for them.
 Its parts stand on three pages by their kind, each reading the same routes below: the credits and the members' spend on
 모델·공급 as 크레딧; 조직 공급 and the accounts' rule on 사용 정책 as 공급 규칙, the platform's credit settings
-among them at 플랫폼 전체; and every login and key a road may name on 모델·공급 as 공급 로그인·키 — a unit's own supply
-keys, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at 플랫폼 전체. The
+among them at 플랫폼 전체; and every subscription login and API key on 모델·공급 as 로그인·키, one table at every node
+(below). The
 policy sections and the credentials section stand for a reader holding the unit's credits, and the administrator.
 The same settings stand at every link: a company's or a unit's view here, the platform's at 플랫폼 전체 and the reader's
 own at 나 (both below), the sidebar's 조직 entry being how a reader reaches their own (「Sidebar」). The account service holds every one of these and owns every refusal (`docs/accounts.md`); the tab
@@ -10889,12 +10888,6 @@ secret value stands on it.
   /api/organization/units/{unit}/supply/providers/{provider}`, stopping at a refusal, which stays in the form, and the
   table is read again; a provider of which the reader holds neither link, or one whose kinds the agency has not
   declared, stands on no row, and the table stands nowhere when none is left.
-- **조직 공급 키** stands for a head of the unit and the administrator: the unit's own keys and Claude accounts (the
-  agency's `docs/supply.md`, 「Organisation supply」), each by its secret's name with its 공급자 and 사용 가능, 키 거부됨
-  or 꺼짐, its switch and its delete, asked first. The add at the heading's end opens 조직 공급 키 추가: 공급자 — Claude
-  (Anthropic API 키), Codex, DeepSeek or OpenRouter — 이름, the name it is kept under in the unit's secret store, and
-  키, typed once; the value goes into the unit's space of the secret store and nowhere else, and the agency is handed
-  the name. While organisation supply stands closed for the unit the add is disabled and the group says why.
 - **크레딧** is the unit's wallet: the balance whole with its thousands, and 크레딧 부여 at the heading's end — an
   amount in credits, 한 줄 of words kept with the grant where the granter writes any, and 부여 at the dialog's foot.
   A grant that goes through reads the balance again; a refusal is said in the dialog. No top-up control stands:
@@ -10902,16 +10895,47 @@ secret value stands on it.
 - **이번 달 사용량** lists the unit's people's runs this month by source, one row each: the member as the service
   names them, by their user id, the source's word under it, the credits spent at its end in tabular figures;
   사용량 없음 where none went. A member spending on two sources stands on two rows.
-- **AI 계정·키** reads, for a head of the unit, every credential its declarations' roads may name (`GET
-  /api/credentials?unit=`; the agency's `docs/api.md`, 「The credentials a road may name」), one row each as on 나's
-  supply (「Settings」, AI 계정·키); it changes nothing and stands for nobody the read refuses.
 - The tab's groups read on their own, each keeping its place with a skeleton while it is first read and saying its
   reason with 새로고침 where its read failed, as every tab of this screen does (「System and organisation」).
+
+##### 로그인·키
+
+One table at 나, at a company or a unit and at 플랫폼 전체, holding the node's subscription logins and API keys under the
+same names. The console's server joins it from the agency's reads and answers, row by row, what the reader may change
+(`GET /api/supply/credentials?node=me|platform|<unit>`); a reader that read refuses sees no table. 나 holds the
+reader's own rows, their units' and the shared ones their runs may name; a unit, what its declarations' roads may name,
+its own logins and keys among them; 플랫폼 전체, the logins and keys no person owns, those given to a unit, and the key
+of each provider that reads a plain key file.
+
+- **A row** is its name, 종류 (구독 로그인 or API 키), 공급자, 주인, 상태, 남은 사용량, a settings button and a switch.
+  A login is named by the name its owner gave it, else by its number (「공급」 above); a key by the secret it is kept
+  under, and a unit key whose secret the reader may not learn as `{공급자} API 키 {순서}`. 상태 carries `{source} 꺼짐`
+  where the reader's supply order keeps them off it. 남은 사용량 is the row's own windows and balance as the title bar
+  panel draws them, or `-`. Where the settings region is too narrow for the columns the rows stand two-line.
+- **What a row takes is what the reader may change.** A row taking nothing keeps its button and switch disabled and
+  says who changes it; a provider's key has no switch, the provider being switched on 공급자. The switch saves at once,
+  and a refusal puts it back with its reason under the table.
+- **The add** is one button on the tab row, its form's first field the kind; a kind the node does not take stands
+  disabled with its reason. A subscription login is a person's own, added at 나 alone. An API key is, at 나, a provider
+  and one of the reader's secrets; at a unit, a provider, a name and the key, written into the unit's secret space; at
+  플랫폼 전체, a provider that has no key yet and the key, written into the platform's vault under the file the provider
+  reads. A value typed goes into a secret store and nowhere else, and the agency is handed the name.
+- **The settings dialog** holds the fields the row takes, saved by one button at its foot: the name, kept to 40
+  characters and refused where the owner already holds it, a key's secret or new value, the workspace, the owning unit,
+  the way an account is reached, a provider key's order among the reader's keys of that provider, 다시 로그인 and 삭제,
+  asked first.
+- **A sign-in needs no terminal.** The agency runs the Claude CLI's own sign-in: a box titled with the login's numbered
+  name opens the sign-in's address in the reader's browser, the code that page shows is pasted into 인증 코드 and handed
+  back with 로그인 완료, and closing the box gives it up. A reader's own login runs on their isolation node on the
+  server: while that space is being prepared the box waits and asks again every five seconds, and past ten minutes says
+  the space is not ready. A new login names no name, the agency naming it. Every refusal is said in the box in a
+  sentence of its own. The address and the code pass through the console's server to the agency and are kept by neither.
+- **No row, box or answer carries a secret value, a token or anything out of a credential file.**
 
 ##### 플랫폼 전체
 
 With 플랫폼 전체 chosen, the tab is the platform's own supply, the administrator's: the numbers credits run on, its ledger
-and audit, and its Claude accounts. Each group reads on its own.
+and audit. Each group reads on its own; its logins and keys stand on 로그인·키 (above).
 The providers themselves, switched on and off with what they have left, stand on this screen's 공급자 tab with 플랫폼 전체 chosen (「공급자」).
 
 - **The groups of the platform's supply** read and write `GET`/`PUT /api/supply/platform`,
@@ -10926,45 +10950,6 @@ The providers themselves, switched on and off with what they have left, stand on
   name.
 - **A grant is made at the wallet it fills:** an organisation's on its own node's 크레딧 (above).
 - No balance is shown for anyone here, and no top-up control stands: payments are off.
-- **Claude 계정** — the platform's own Claude accounts at the agency, those no person owns (`userId` of `null`), its
-  subscription logins and its API keys, a group under its heading with no add: a person adds their own logins on 나, and
-  what each person has left stands on 사용자. The address
-  `/organization?company=platform&tab=supply-credentials#accounts` names the group: the tab opens with it brought to the top of the
-  body once it stands, which is where the title bar's usage panel leads (「Usage in the title bar」). Its rows are
-  parted by hairlines with no box round them, one row each, in no order of their own — each road of an agent or a
-  supervisor names the account it goes out on (the agency's `docs/cache-fallback.md`, 「The accounts are registered,
-  never walked」): a mark saying whether that login is standing,
-  near its end, gone or never signed in on the agency's
-  machine — a login near its end also carrying how long is left, one that has ended carrying 로그인 필요, and one
-  the agency holds no login for there (its `login` of `none`) carrying 로그인 안 됨 — the login's name in its own
-  account's numbering (「공급」 above), where its credential is reached, a configuration directory or a token file
-  shown as that path, and an API key, marked API 키 and carrying no login, shown as the name of the secret it is saved
-  under with its 워크스페이스 under it where it names one; under them, how many roads name it; then the row's more-menu
-  and the enable switch. Under the name stands its 소유, 주인 없음 where no unit holds it. An account filed under a unit (its `unitId`) reads 조직 · and the
-  unit's path. No row is marked lent: another person's run goes out on an
-  account only through their organisation's. Under the
-  row, as wide as the row, stands what that account has left: its own group of the title bar panel,
-  its session and weekly windows with how long is left until each resets and its balance where it keeps one, a
-  skeleton line while the figures are first read, and 「읽은 사용량 없음」 where the agency states none. An account that is
-  off stands no figures, since it answers nothing. No row is marked as the one in use and no line names the account
-  runs go out on, since the chat agent and each of a role's agents run on roads of their own and one mark cannot say
-  whose run it means; an account at its limit reads as 0% with the time its window resets. A
-  row's more-menu edits the name the login is stored under, the way, the path and a key's secret and
-  workspace, or removes the account, which the agency refuses while a road names it. An edit box is titled by its login's numbered
-  name and carries under the title the id the account is addressed by; its name field holds the stored name, which is
-  what the agency keeps and what a new name is refused against. For a platform account the edit box also holds 소유,
-  a select of 소속 조직 없음 and the units by path; `POST /api/fallback` hands the agency the choice only where it
-  changed, as `unitId`, a unit's id or `null` for 소속 조직 없음, and nothing of lending.
-- **여기서 로그인 signs an account in with no terminal.** The agency runs the Claude CLI's own sign-in for it (the
-  agency's `docs/cache-fallback.md`, 「Signing an account in from the console」), and a box titled with the login's
-  numbered name says what to do: 로그인 페이지 열기 opens the sign-in's address in the administrator's own browser, where they
-  approve it signed in to that account, and the code the page then shows is pasted into 인증 코드 and handed back
-  with 로그인 완료. An account whose directory is its credential carries 다시 로그인 in its more-menu, for a
-  login that has ended or is about to. Closing the box gives the sign-in up, and a code the sign-in does not take ends
-  it, said in the box. The address and the code pass through the console's server to the agency and are kept by
-  neither, and only the administrator reaches the routes. Every refusal
-  of a sign-in is said so, as 「나」's 공급 로그인 says it. Turning off the last one on is refused by the agency. **No row, box or answer carries a token, a cookie or anything out of a credential file** —
-  the path is the whole of what is shown.
 - **장부** lists every credit movement the service answers, newest first, the console's shared list read a page at
   a time the way 사용자's list is (「사용자」): one row each, the owner as the ledger keeps them — 사용자 or 조직 and
   their number —, the kind, when, and the words kept with it or nothing under it, and the amount signed at its end.
@@ -10985,51 +10970,13 @@ The providers themselves, switched on and off with what they have left, stand on
 
 With 나 chosen, the tab is what the reader's own runs go out on: the credentials they bring, the order a run falls
 through every source standing for them, and what their supply has spent and has left. Every person with a user of the
-account service sees it.
+account service sees it. Their logins and keys stand on 로그인·키 (above).
 The account service holds the policy, the caps, the usage and the balances; the person's logins
 and keys stand at the agency (its `docs/api.md`, 「accounts, rest and usage」), and the section reads and changes
 them through the console's own relay of those routes (`GET`/`PUT /api/supply/me`, `/api/supply/logins`,
 `/api/supply/signin`, `/api/supply/personal`). No credential and no secret value reaches the screen from either unit: what
 a row shows of a key is the secret's name, and of a login the path it is reached by.
 
-- **공급 로그인** lists the reader's Claude logins, in no order of their own, one row each: the login named by its number
-  within the reader's own account (「공급」 above — the first of their own is 「Claude 01번 계정」, and the number the agency
-  put in its name is never what the reader is shown), its state in one word — 사용 가능, 사용량 전부 소진됨, 로그인 필요, 로그인 안 됨 — and its
-  switch, and every control of the row — its menu, its switch and the question that asks before 삭제 — names it by that
-  label. The row's menu holds 이름 변경: a box with the one name field, filled with the name the row shows and kept to
-  40 characters, which sends the account and the new name alone — never a path or a kind of credential — and so the
-  login reads by that name wherever it is shown (a name a person gave stands as written), the title bar and the panel
-  read again as it is saved. Saving is held while the name is empty or unchanged, and where another of the reader's
-  own accounts, an API key's among them, already holds the name the box says so and sends nothing; a refusal stands in
-  the box, which stays open. 로그인 추가 at the heading's end starts the sign-in the agency runs on the reader's isolation node on the server,
-  whatever PC of theirs is attached, naming no name: account names are one namespace across every owner and the reader
-  sees only their own, so the agency names the new login `u<account>-claude-NN`, their account in front, and the box's
-  title carries the number that name gives it among the reader's own logins, never the name. The box opens the sign-in's address in the reader's browser, the code that page shows is pasted
-  into 인증 코드 and handed back with 로그인 완료, and closing the box gives the sign-in up, each as the platform's Claude 계정
-  box does (「공급」). A reader whose server space, their isolation node, is still being prepared — stood up for the
-  first time, its Claude Code among it, or its link not up yet — is not sent away: the box opens saying so beside a
-  spinner, the start is asked again on its own every five seconds, and the sign-in goes on in the box as soon as the
-  space answers, so nobody presses again; closing the box ends the wait, and a start that answers after it is given
-  up. Past ten minutes the box says the space is not ready yet in that refusal's own words, naming the space on the
-  server rather than a 기기, since the node list's 연결됨 is their PC's, and nothing starts. Every refusal is said in the box in a
-  sentence of its own, never the one for a refused value: a sign-in the agency no longer holds — ended, past its time,
-  or lost to the agency's restart — as expired, to be started again; a code the sign-in did not take, a code missing,
-  a name another account holds and a sign-in that gave no address each as what it is; and for a login signed in again,
-  one that stands on another machine than the reader's now, one that keeps no login of its own and one no longer
-  there, each as what it is. A login that has ended carries its own 로그인 row-action, the same flow on the standing
-  account: the agency signs the reader's own login in again in its own directory on their node (its `docs/supply.md`,
-  「Signing a person's login in」). 삭제, asked first, takes one away.
-- **공급 키** lists the reader's Anthropic API keys first, then their gateway keys. An Anthropic API key is a Claude
-  account of the reader's own at the agency, kind `api-key`: its row carries the secret's name, Claude (Anthropic API
-  키) and 사용 가능, 사용량 전부 소진됨 or 꺼짐, its delete and its switch, each through `POST /api/supply/logins` naming the
-  account; it stands among the keys, never among the logins. A gateway key is one row each: the secret's name as the label, the provider's own name
-  and its state under it — 사용 가능, 키 거부됨 — and its switch; its handle moves it within its provider alone
-  (「Changing an order」) and its 삭제 asking first. 키 추가 opens a form of provider (Claude (Anthropic API 키), Codex, DeepSeek or OpenRouter) and secret, the secret chosen
-  from the names the reader's space holds and the choice standing empty with one line leading to 비밀 보관함 where
-  it holds none; the form hands the name alone — for Claude an `add-account` of kind `api-key` whose `keyFile` is the
-  plain secret name, a path or another space's address refused by the relay — and a provider the reader already carries a key for, or one the
-  gateways serve none of, is refused in the dialog. The names are read apart from the rest of the tab: where that read
-  fails its reason stands in the secret's place with 새로고침, and the form offers no name until it answers.
 - **A login signed in or a key added carries the reader's own BMO onto its provider where its road takes no send
   now.** Once 로그인 완료 is taken or a key added, the console's server asks the agency whether the reader's own BMO,
   their first own supervisor, can take a send on its road now (`GET /supervisors/{supervisorName}/road`). Where it
@@ -11051,31 +10998,23 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   the reader add one, the add stands disabled and one muted line under the group says their organisation does not
   allow it; their rows stand as they are. The rows and the add read `GET`, `PUT`, `PATCH` and `DELETE
   /api/supply/local-ai`, relayed to the agency's `/personal-models` in the reader's name.
-- **공급원** stands the sources a run of the reader's goes out on, in the order a run walks them: 개인 공급 first, then
+- **공급 순서** stands the sources a run of the reader's goes out on, in the order a run walks them: 개인 공급 first, then
   조직 공급 where it stands open for them, and under them, greyed, a source a layer closed with its reason in one line —
   조직에서 막힘 or 플랫폼 관리자가 막힘. 조직 공급 stands only where the platform offers it to the reader's company. Nothing
   here is switched or carried: whether the reader runs on their own supply is the personal-account rule's, and
   whether on their organisation's is the chain's (`docs/accounts.md`, 「How an order is resolved」).
 - **이번 달 사용량** lists what went out this month, one row per source with its credits and its cost. No top-up
   control stands anywhere: payments are off.
-- **AI 계정·키** stands last: every credential the reader's own rows' roads may name (`GET /api/credentials`), their
-  own, their units' and the platform's shared ones, one row each by its label — a key's naming its kind, a Claude
-  account's kind beside it — with its owner and its state, and `{source} 꺼짐` after it for an open one the reader's
-  supply keeps them off. It changes nothing; a road names one in the agent's settings (「Agent management
-  screen」).
 - A read that failed says its reason in the section with 새로고침; the groups read on their own, and one that came
   stands while another waits. The names of the reader's own secrets are read on their own too, and a failed read of
-  them is said only where the names would stand — in 키 추가's and 로컬 AI 추가's forms, each with 새로고침 — never over the
-  section: the tab opens and the reader adds a supply login while the list cannot be read.
+  them is said only where the names would stand — in the API key's add form and 로컬 AI 추가's, each with 새로고침 — never
+  over the section.
 
 #### 공급자
 
-- **A provider's key**, in its settings for every provider that names a plain key file, `keyFile`, whether it takes
-  a workspace or not, a custom one included: API 키, a password field with the line that a saved key is never shown
-  again and, beside the label, whether the file stands, 키 있음 with when it last changed or 키 없음. Its save writes
-  the key into the platform's secret vault under the file the provider reads, replacing what stood, and says
-  키를 저장했습니다; nothing is read back. The key is set here alone, and the providers table and the settings are read
-  again as it is saved. A provider that names no key file, the agency's Codex, has no key form.
+- **A provider's settings stand in tabs:** 일반, 휴식 시간 and, for a custom provider, 주소·모델.
+- **A provider's key** is named under 일반 for every provider that reads a plain key file: whether the file stands, 키
+  있음 with when it last changed or 키 없음, and a button to 로그인·키 at 플랫폼 전체, where the key is added and replaced.
 - **A provider's peak hours** (the agency's `docs/peak-hours.md`) stand in every provider's settings, 자동 휴식 시간 (기본값): each
   window's weekdays, start and end, the time zone it is written on, and under them the same on Korea's clock, read off
   the occurrence running or to come. 자동 휴식 시간 추가 and a window's edit open one form, saved by its own button through
@@ -11095,20 +11034,18 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   road's owner where every member of the road is owned by one account or one unit — 개인 with that person's name, or
   조직 with the unit's name, after a middle dot, read off the agency's `GET /gateway-members` — and nothing where
   the road is the platform's or its members' owners differ; 사용, 켬 or 끔, the owner's switch; and at its end its
-  settings button. The settings button opens the provider's settings: 사용, the owner's switch, taking effect as it is
-  thrown, with the reason it cannot answer now under it; the provider's key and, for a workspace provider, its workspace
-  (above); and a
-  custom provider's addresses with 편집, which opens its form. What it has left is the title bar panel's own figures, read under
+  settings button. The settings button opens the provider's settings: under 일반, 사용, the owner's switch, taking effect
+  as it is thrown, with the reason it cannot answer now under it, the provider's key, its workspace and its secrets
+  (above); its peak hours; and a custom provider's addresses with 편집, which opens its form. What it has left is the title bar panel's own figures, read under
   the same key so both stand the same numbers (「Usage in the title bar」), drawn as that panel draws a group: the
   slot the chat runs on where that slot is this provider with no login, its own road's balance with its request
-  allowance, and each of its accounts the Claude 계정 list on 공급 with 플랫폼 전체 chosen does not carry, under its numbered name
+  allowance, and each of its accounts the 로그인·키 table at 플랫폼 전체 does not carry, under its numbered name
   (「공급」). A provider whose
   figures are its accounts' — Claude Code — stands none of its own, since each account carries its own on its row,
   and a provider that is off or reports nothing stands none. A failed read of the figures is said once in the error
   band above the groups and keeps what was read last. Lowering a switch turns that provider off at once and every
   order passes it over; its row stands dimmed. Turning off the last one on is refused by the agency, its sentence said
-  in a notice. No key the agency holds is read here: the table says only whether each provider's key file stands, and the key is
-  typed in the provider's settings (above).
+  in a notice. No key the agency holds is read here: the table says only whether each provider's key file stands.
 - **A custom provider is the owner's own, and the tab holds its form.** Its settings carry each of its addresses as a name
   and value list of 노드 이름, URL and 동시 요청, the last its most requests at once or 제한 없음, and the line naming the
   models it lists by their labels, with 편집, which opens its form; it stands no figures of its own, since its runs go
@@ -11132,17 +11069,13 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   /api/providers` adds, `PATCH /api/providers/{name}` changes and `DELETE /api/providers/{name}` removes. Since a
   custom provider is reached on the road of the provider its models are registered under, `GET /api/providers`, which
   every road's chooser, the start guide's 공급자 step and the usage groups read, answers the built-in providers alone.
-- **공급자 비밀** — the secrets the agency's provider tools read, one row to each of the agency's settings naming a
-  secret of the platform administrator's space (its `docs/api.md`, 「settings」): the card the DeepSeek top-up pays
-  with, its setting `deepseekCardSecret` of the kind `card`, labelled DeepSeek 결제 카드, then the login it signs in
-  to DeepSeek's platform with, its setting `deepseekLoginSecret` of the kind `account-login`, labelled DeepSeek
-  로그인. A row's choices are the reader's own secrets whose file reads as the setting's kind (`docs/accounts.md`,
-  「The secret store」), by name, then 없음; a name the setting
-  holds that is none of them stands first, so the row always shows what the agency holds. Under the label stands
-  `{kind} 종류 비밀`, the kind's name, or the refusal of a choice in its place: the agency's 400 naming the field is
-  said by the pack's sentence for a refused value, and the row stays as the agency holds it. The console's
-  `GET`/`PUT /api/secret-settings`, the administrator's alone, read every such setting and change one, its field
-  and a secret's name or null; another setting of the same shape is one more entry in the console's list of them.
+- **공급자 비밀** — the secrets the agency's provider tools read, under 일반 in the settings of the provider whose tools
+  read them: one row to each of the agency's settings naming a secret of the platform administrator's space (its
+  `docs/api.md`, 「settings」), the card the DeepSeek top-up pays with (`deepseekCardSecret`, kind `card`) and the login it
+  signs in to DeepSeek's platform with (`deepseekLoginSecret`, kind `account-login`). A row's choices are the reader's
+  own secrets whose file reads as the setting's kind (`docs/accounts.md`, 「The secret store」), by name, then 없음; a
+  name the setting holds that is none of them stands first. A refused choice is said under the label and the row stays
+  as the agency holds it. The console's `GET`/`PUT /api/secret-settings` are the administrator's alone.
 
 #### 배포·알림
 

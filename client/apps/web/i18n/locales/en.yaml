@@ -2226,7 +2226,7 @@ organization:
     page_supply: Models & supply
     page_mail: Mail
     page_credentials: Credentials
-    supply_credentials: Supply logins and keys
+    supply_credentials: Logins and keys
     page_operations: "Deploys and notices"
     settings_list: Settings list
     settings_no_match: No settings found
@@ -2919,7 +2919,7 @@ org_agents:
     locked: "Locked by a parent organization and can't be changed."
     forbidden: "You don't have permission to set up this organization's agents."
     closed: "Organization supply isn't provided, so keys can't be added."
-    taken: An organization supply key with the same name already exists.
+    taken: An API key with the same name already exists.
     unknown_road: "This provider can't be used right now."
     unchecked: "Couldn't check permissions. Try again in a moment."
     repositories_withheld: "This organization can't add or change repositories."
@@ -3560,6 +3560,7 @@ agents:
     account_workspace: "Workspace"
     roads: "Roads"
     provider_key: "API key"
+    provider_tab_rest: Rest hours
     provider_key_new: "Enter a new key"
     provider_key_value: "New API key"
     sleep_on: "Sleep every night"
@@ -3911,7 +3912,6 @@ agents:
     bot_account_delete: "Delete the {service} bot account?"
     name_tag_hint: "Goes before its answers when it replies from your own account. Leave it empty to use the default."
     provider_key_hint: "A saved key is never shown again; saving a new one replaces it."
-    provider_key_saved: "The key is saved."
     provider_key_new_hint: "Saved in the secret vault as {name} and named on the provider."
     rest_end_confirm: "End the rest?"
     rest_end_takes: "The platform's Claude logins answer again at once, and a login still at its limit rests again at the next usage check."
@@ -4500,7 +4500,7 @@ usage:
     source_secret: "The secret name is not valid."
     source_incomplete: "Enter a name and an address."
   label:
-    claude_accounts: Claude accounts
+    claude_accounts: Logins and keys
     figure: "{label} {text}"
     kind_cache_read: Cache read
     kind_cache_write: Cache write
@@ -5609,7 +5609,7 @@ supply:
     tab_order: "Order"
     platform_settings: Credit settings
     ledger: "Ledger"
-    sources: Supply sources
+    sources: Supply order
     usage: Usage this month
     audit: Audit log
     credit_grant: Grant credits
@@ -5666,9 +5666,8 @@ supply:
     secrets_none: Your secret vault has no secrets yet.
     login_numbered: "Claude account {number}"
     login_numbered_short: "Account {number}"
-    credentials_none: "No AI accounts or keys"
-    credential_key: "{provider} supply key {place}"
-    credential_key_short: "Supply key {place}"
+    credentials_none: "No logins or keys"
+    credential_key_short: "API key {place}"
     owner_own: "Me"
     credential_closed: "{source} off"
     usable: Available
@@ -5747,9 +5746,9 @@ supply:
     audit_loading: Loading audit log…
     space_preparing: Preparing the server space your sign-in runs in… The sign-in starts as soon as it's ready.
   message:
-    login_delete: "Delete supply login {name}?"
+    login_delete: "Delete subscription login {name}?"
     login_delete_effect: Runs that used this login will move to the next in the supply order.
-    key_delete: "Delete supply key {name}?"
+    key_delete: "Delete API key {name}?"
     key_delete_effect: The secret itself stays in the store; only the supply this key provided goes away.
     local_ai_delete: "Delete local AI {name}?"
     local_ai_delete_effect: "Your agents that used it look for another supply. Its key stays in your secret vault."
@@ -5757,10 +5756,10 @@ supply:
     account_in_use: It cannot be deleted while a road names it.
     read_failed: "Couldn't load supply info."
     secrets_read_failed: "Couldn't load your secrets."
-    logins_failed: "Couldn't change the supply login."
-    login_name_taken: "Another supply login already uses this name."
+    logins_failed: "Couldn't change the subscription login."
+    login_name_taken: "Another subscription login already uses this name."
     signin_failed: "Couldn't start the login."
-    key_failed: "Couldn't change the supply key."
+    key_failed: "Couldn't change the API key."
     grant_failed: "Couldn't grant credits."
     platform_failed: "Couldn't save platform supply settings."
     platform_read_failed: "Couldn't load platform supply settings."
@@ -5775,7 +5774,7 @@ supply:
     bad_request: "The supply request can't be processed."
     unknown_road: Unknown provider.
     key_taken: This provider already has a key.
-    key_gone: Supply key not found.
+    key_gone: API key not found.
     node_off: "The space on the server where the login runs can't be reached. Try again shortly."
     node_setting_up: The space on the server where the login runs is still being set up. Try again in a few minutes.
     secret_name: "The secret name isn't valid."

@@ -2230,7 +2230,7 @@ organization:
     page_supply: 模型与供给
     page_mail: 邮件
     page_credentials: 凭据
-    supply_credentials: 供给登录与密钥
+    supply_credentials: 登录与密钥
     page_operations: 部署与通知
     settings_list: 设置列表
     settings_no_match: 未找到设置
@@ -2931,7 +2931,7 @@ org_agents:
     locked: 已被上级组织锁定，无法更改。
     forbidden: 你没有设置此组织智能体的权限。
     closed: 未提供组织供给，无法添加密钥。
-    taken: 已存在同名的组织供给密钥。
+    taken: 已存在同名的 API 密钥。
     unknown_road: 此提供商目前无法使用。
     unchecked: 无法确认权限。请稍后重试。
     repositories_withheld: 此组织无法添加或更改仓库。
@@ -3574,6 +3574,7 @@ agents:
     account_workspace: "工作区"
     roads: "路径"
     provider_key: "API 密钥"
+    provider_tab_rest: 休息时间
     provider_key_new: "输入新密钥"
     provider_key_value: "新的 API 密钥"
     sleep_on: "每晚睡眠"
@@ -3925,7 +3926,6 @@ agents:
     bot_account_delete: "要删除 {service} 机器人账号吗?"
     name_tag_hint: "用你的账号代为回答时加在回答前面。留空则使用默认值。"
     provider_key_hint: "已保存的密钥不再显示；保存新的会替换它。"
-    provider_key_saved: "密钥已保存。"
     provider_key_new_hint: "以 {name} 为名保存在密钥库中，并在提供商上指定该名称。"
     rest_end_confirm: "要结束休息吗？"
     rest_end_takes: "平台的 Claude 登录会立即重新应答，仍达上限的登录会在下次用量检查时再次休息。"
@@ -4516,7 +4516,7 @@ usage:
     source_secret: "密钥名称无效。"
     source_incomplete: "请输入名称和地址。"
   label:
-    claude_accounts: Claude 账号
+    claude_accounts: 登录与密钥
     figure: "{label} {text}"
     kind_cache_read: 缓存读取
     kind_cache_write: 缓存写入
@@ -5631,7 +5631,7 @@ supply:
     tab_order: "顺序"
     platform_settings: 积分设置
     ledger: "账本"
-    sources: 供给来源
+    sources: 供应顺序
     usage: 本月用量
     audit: 审计记录
     credit_grant: 发放积分
@@ -5688,9 +5688,8 @@ supply:
     secrets_none: 你的密钥库中还没有密钥。
     login_numbered: "Claude 账号 {number}"
     login_numbered_short: "账号 {number}"
-    credentials_none: "无 AI 账号与密钥"
-    credential_key: "{provider} 供给密钥 {place}"
-    credential_key_short: "供给密钥 {place}"
+    credentials_none: "无登录与密钥"
+    credential_key_short: "API 密钥 {place}"
     owner_own: "我"
     credential_closed: "{source} 已关闭"
     usable: 可用
@@ -5769,9 +5768,9 @@ supply:
     audit_loading: 正在加载审计记录…
     space_preparing: 正在准备运行登录的服务器空间… 准备好后将立即开始登录。
   message:
-    login_delete: "要删除 {name} 供给登录吗？"
+    login_delete: "要删除 {name} 订阅登录吗？"
     login_delete_effect: 使用此登录的运行将按供给顺序转到下一项。
-    key_delete: "要删除 {name} 供给密钥吗？"
+    key_delete: "要删除 {name} API 密钥吗？"
     key_delete_effect: 密钥本身仍保留在密钥库中，只移除由此密钥提供的供给。
     local_ai_delete: "要删除本地 AI {name} 吗?"
     local_ai_delete_effect: "使用它的智能体会寻找其他供给。密钥仍保留在机密保管库中。"
@@ -5779,10 +5778,10 @@ supply:
     account_in_use: 有路径正在使用它，无法删除。
     read_failed: 无法加载供给信息。
     secrets_read_failed: 无法加载你的密钥。
-    logins_failed: 无法更改供给登录。
-    login_name_taken: "另一个供给登录已使用此名称。"
+    logins_failed: 无法更改订阅登录。
+    login_name_taken: "另一个订阅登录已使用此名称。"
     signin_failed: 无法开始登录。
-    key_failed: 无法更改供给密钥。
+    key_failed: 无法更改 API 密钥。
     grant_failed: 无法发放积分。
     platform_failed: 无法保存平台供给设置。
     platform_read_failed: 无法加载平台供给设置。
@@ -5797,7 +5796,7 @@ supply:
     bad_request: 无法处理该供给请求。
     unknown_road: 未知的供给方。
     key_taken: 该供给方已有密钥。
-    key_gone: 找不到该供给密钥。
+    key_gone: 找不到该 API 密钥。
     node_off: 无法连接到服务器上用于运行登录的空间，请稍后再试。
     node_setting_up: 服务器上用于运行登录的空间仍在准备中，请几分钟后再试。
     secret_name: 密钥名称无效。

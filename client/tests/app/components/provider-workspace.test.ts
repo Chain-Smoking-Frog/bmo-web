@@ -8,8 +8,8 @@ import { createApp } from "../document-app";
 
 import type { App, Component } from "vue";
 
-// Saving a provider's key and workspace in its settings (docs/web.md, 「System and organisation」, the providers tab):
-// what each save sends, the key's field emptied, and what the component tells its holder. The library's controls are
+// Saving a provider's workspace in its settings (docs/web.md, 「System and organisation」, the providers tab):
+// what each save sends and what the component tells its holder. The library's controls are
 // stood in for.
 
 interface Sent {
@@ -23,7 +23,6 @@ const ANSWERED = { name: "engine-x" };
 
 const component = async (name: string): Promise<Component> => ((await import(new URL(`../../../apps/web/app/components/${name}.vue`, import.meta.url).pathname)) as { default: Component }).default;
 
-const ProviderKey = await component("ProviderKey");
 const ProviderWorkspace = await component("ProviderWorkspace");
 
 const field = defineComponent({ setup: (_, { slots }) => () => h("div", [slots.hint?.(), slots.default?.()]) });
@@ -43,7 +42,7 @@ const radios = defineComponent({
     h("div", (props.items as { value: string }[]).map((item) => h("button", { type: "button", "data-choice": item.value, onClick: () => emit("update:modelValue", item.value) })))
 });
 
-globalsRestoredAfter(["computed", "ref", "watch", "useI18n", "useFetch", "$fetch"]);
+globalsRestoredAfter(["computed", "ref", "watch", "useI18n", "$fetch"]);
 
 beforeAll(() => {
   GlobalRegistrator.register();
@@ -52,7 +51,6 @@ beforeAll(() => {
     ref,
     watch,
     useI18n: () => ({ t: (key: string) => key }),
-    useFetch: () => ({ data: ref({ secrets: [] }), refresh: async () => undefined }),
     $fetch: async (path: string, options?: { method?: string; body?: unknown }) => {
       sent.push({ path, method: options?.method, body: options?.body });
 
@@ -108,21 +106,6 @@ async function submitted(root: HTMLElement, save: string): Promise<void> {
   root.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
   await settled();
 }
-
-describe("a provider's key", () => {
-  test("is sent to the secret vault under the provider's key file, and the field empties", async () => {
-    let saved = 0;
-    const { app, root } = mounted(ProviderKey, { provider: { name: "engine-x", keyFile: "engine-x.key" }, onSaved: () => (saved += 1) });
-
-    await typed(root, "data-provider-key-input", "key-example");
-    await submitted(root, "data-provider-key-save");
-
-    expect(sent).toEqual([{ path: "/api/secrets", method: "POST", body: { name: "engine-x.key", value: "key-example", replace: true } }]);
-    expect(find(root, "data-provider-key-input").value).toBe("");
-    expect(saved).toBe(1);
-    app.unmount();
-  });
-});
 
 describe("a provider's workspace", () => {
   const view = (workspace: string | null) => ({ name: "engine-x", workspace });

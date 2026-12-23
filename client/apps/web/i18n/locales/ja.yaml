@@ -2230,7 +2230,7 @@ organization:
     page_supply: モデル・供給
     page_mail: メール
     page_credentials: 認証情報
-    supply_credentials: 供給ログイン・キー
+    supply_credentials: ログイン・キー
     page_operations: デプロイ・通知
     settings_list: 設定一覧
     settings_no_match: 該当する設定なし
@@ -2931,7 +2931,7 @@ org_agents:
     locked: 上位組織でロックされているため変更できません。
     forbidden: この組織のエージェントを設定する権限がありません。
     closed: 組織供給が提供されていないため、キーを追加できません。
-    taken: 同じ名前の組織の供給キーがすでにあります。
+    taken: 同じ名前のAPIキーがすでにあります。
     unknown_road: このプロバイダーは現在使用できません。
     unchecked: 権限を確認できませんでした。しばらくしてからもう一度お試しください。
     repositories_withheld: この組織はリポジトリを追加・変更できません。
@@ -3574,6 +3574,7 @@ agents:
     account_workspace: "ワークスペース"
     roads: "経路"
     provider_key: "API キー"
+    provider_tab_rest: 休憩時間
     provider_key_new: "新しいキーを入力"
     provider_key_value: "新しい API キー"
     sleep_on: "毎晩眠る"
@@ -3925,7 +3926,6 @@ agents:
     bot_account_delete: "{service} のボットアカウントを削除しますか?"
     name_tag_hint: "あなたのアカウントで代わりに答えるとき、答えの前に付きます。空にすると既定値を使います。"
     provider_key_hint: "保存したキーは再び表示しません。新しく保存すると置き換わります。"
-    provider_key_saved: "キーを保存しました。"
     provider_key_new_hint: "シークレット保管庫に {name} として保存し、プロバイダーにその名前を指定します。"
     rest_end_confirm: "休憩を終えますか？"
     rest_end_takes: "プラットフォームの Claude ログインはすぐにまた応答し、まだ上限に達しているログインは次の使用量確認でまた休憩します。"
@@ -4516,7 +4516,7 @@ usage:
     source_secret: "シークレット名が正しくありません。"
     source_incomplete: "名前とアドレスを入力してください。"
   label:
-    claude_accounts: Claude アカウント
+    claude_accounts: ログイン・キー
     figure: "{label} {text}"
     kind_cache_read: キャッシュ読み込み
     kind_cache_write: キャッシュ書き込み
@@ -5631,7 +5631,7 @@ supply:
     tab_order: "順序"
     platform_settings: クレジット設定
     ledger: "台帳"
-    sources: 供給元
+    sources: 供給順
     usage: 今月の利用量
     audit: 監査記録
     credit_grant: クレジット付与
@@ -5688,9 +5688,8 @@ supply:
     secrets_none: あなたのシークレット保管庫にはまだシークレットがありません。
     login_numbered: "Claude アカウント {number}"
     login_numbered_short: "アカウント {number}"
-    credentials_none: "AI アカウント・キーなし"
-    credential_key: "{provider} 供給キー {place}"
-    credential_key_short: "供給キー {place}"
+    credentials_none: "ログイン・キーなし"
+    credential_key_short: "APIキー {place}"
     owner_own: "自分"
     credential_closed: "{source} オフ"
     usable: 利用可能
@@ -5769,9 +5768,9 @@ supply:
     audit_loading: 監査記録を読み込み中…
     space_preparing: ログインを実行するサーバー領域を準備中… 準備ができ次第、ログインを開始します。
   message:
-    login_delete: "{name} の供給ログインを削除しますか？"
+    login_delete: "{name} のサブスクリプションログインを削除しますか？"
     login_delete_effect: このログインを使っていた実行は、供給順序の次に従います。
-    key_delete: "{name} の供給キーを削除しますか？"
+    key_delete: "{name} のAPIキーを削除しますか？"
     key_delete_effect: シークレット自体は保管庫に残り、このキーによる供給だけがなくなります。
     local_ai_delete: "ローカルAI {name} を削除しますか?"
     local_ai_delete_effect: "このローカルAIを使っていたエージェントは別の供給を探します。キーはシークレット保管庫に残ります。"
@@ -5779,10 +5778,10 @@ supply:
     account_in_use: エージェントの経路で使用中のため削除できません。
     read_failed: 供給情報を読み込めませんでした。
     secrets_read_failed: あなたのシークレットを読み込めませんでした。
-    logins_failed: 供給ログインを変更できませんでした。
-    login_name_taken: "別の供給ログインがすでにこの名前を使っています。"
+    logins_failed: サブスクリプションログインを変更できませんでした。
+    login_name_taken: "別のサブスクリプションログインがすでにこの名前を使っています。"
     signin_failed: ログインを開始できませんでした。
-    key_failed: 供給キーを変更できませんでした。
+    key_failed: APIキーを変更できませんでした。
     grant_failed: クレジットを付与できませんでした。
     platform_failed: プラットフォームの供給設定を保存できませんでした。
     platform_read_failed: プラットフォームの供給設定を読み込めませんでした。
@@ -5797,7 +5796,7 @@ supply:
     bad_request: 供給リクエストを処理できません。
     unknown_road: 不明なプロバイダーです。
     key_taken: このプロバイダーにはすでにキーがあります。
-    key_gone: 供給キーが見つかりません。
+    key_gone: APIキーが見つかりません。
     node_off: ログインを実行するサーバー上のスペースに接続できません。しばらくしてからもう一度お試しください。
     node_setting_up: ログインを実行するサーバー上のスペースはまだ準備中です。数分後にもう一度お試しください。
     secret_name: シークレット名が正しくありません。
