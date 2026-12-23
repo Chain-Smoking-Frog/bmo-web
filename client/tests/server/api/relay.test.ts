@@ -27,9 +27,10 @@ attachBundles([]);
 
 // The account service the relay asks whether a service's app stands on for the reader (docs/web.md, 「Screens a unit
 // brings」): it holds the kinds a test declares, and no app's kind but those.
+// Its member stands under a number no other file signs in: the console keeps what it read of an account by number.
 const accounts = standInAccountService({
-  users: [{ id: 7, name: "member" }],
-  sections: [{ user: 7, section: "files", read: true, write: false }]
+  users: [{ id: 73, name: "member" }],
+  sections: [{ user: 73, section: "files", read: true, write: false }]
 });
 
 process.env.WEB_SERVER_ADDRESS = accounts.address;
@@ -122,8 +123,8 @@ describe("the relay's path", () => {
     const signed = globals.signedInUser;
     const before = session;
 
-    session = { user: { id: 7, name: "member" } };
-    globals.signedInUser = async () => ({ id: 7, name: "member", administrator: false });
+    session = { user: { id: 73, name: "member" } };
+    globals.signedInUser = async () => ({ id: 73, name: "member", administrator: false });
 
     const status = async (id: string, path: string, method = "GET") => {
       attachBundles([{ manifest: manifestOf("relayed"), unit: { address: unit.address, token: null }, words: {}, section: { id, default: "none", writes: true, open: ["/open"] } }]);
