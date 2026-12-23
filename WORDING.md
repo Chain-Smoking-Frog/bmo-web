@@ -143,6 +143,9 @@
   partner off → 해제. Never 뇌 공유, 기억 연동, 페어링.
 - the road the researches a supervisor asks go out on → 리서치 모델, its choices 리서치 에이전트를 따름 (the default),
   감독관을 따름 and 따로 설정. Never 리서치 경로, 조사 모델.
+- the session that answers a live talk → 답하는 세션, its choices 별개 세션 (the default) and 지금 세션; the model of the
+  separate one left unset → 감독관과 같은 모델; whether the two pass words to each other → 두 세션 소통. Never 스피커,
+  띵커, 대화 에이전트, 핸드오프.
 - the supervisors a room names, which answer it → 부를 수 있는 감독관; the agents already answering in the room are never
   offered as choices. Never 호출할 수 있는 감독관; 호출 stays the mention's never-word.
 - a supervisor's own account on a chat service, one to a service → 봇 계정: 봇 계정, its 계정 번호 (the number a room's

@@ -72,6 +72,9 @@ describe("a supervisor's own settings as its form holds them", () => {
     personaFile: "",
     system: { text: "", characters: 0, hash: "" },
     liveOn: false,
+    liveAnswer: "separate",
+    liveRoad: null,
+    liveExchange: true,
     registrations: []
   };
   const saved = piecesDraft(view);

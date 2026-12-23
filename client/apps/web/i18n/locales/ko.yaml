@@ -3604,6 +3604,11 @@ agents:
     provider_key_value: "새 API 키"
     sleep_on: "매일 밤 수면"
     live_on: "실시간 대화 사용"
+    live_answer: "답하는 세션"
+    live_answer_separate: "별개 세션"
+    live_answer_working: "지금 세션"
+    live_road_supervisor: "감독관과 같은 모델"
+    live_exchange: "두 세션 소통"
     sleep_hour: "수면 시각"
     memory_share_with: "기억을 공유할 감독관"
     agency: 플랫폼
@@ -3987,6 +3992,7 @@ agents:
     advisor_only_on: "어드바이저는 {providers}에서만 쓸 수 있습니다."
     advisor_follows: 요청한 감독관의 어드바이저를 씁니다.
     road_outside_owner: "이 감독관은 이 기기에서 소유자의 시스템 사용자로 실행됩니다.\n도구 제한이 없거나 program.files, program.shell, room.tools 중 하나라도 허용하면 그 사용자가 읽을 수 있는 모든 것이 {provider}에 전달될 수 있습니다.\n데이터 루트와 env/ 아래 모든 유닛의 토큰과 설정 파일도 포함됩니다.\n등록 모델이나 소유자 계정의 Claude Code가 아닌 공급자는 소유자가 직접 정한 경우에만 쓰거나, 도구 제한에서 이 세 가지를 빼 주세요."
+    live_exchange_hint: "끄면 대화에서 부탁한 일을 넘기지 못합니다."
     repository_delete_confirm: 이 저장소를 삭제할까요?
     workspace_hint: "조직 키는 어느 워크스페이스에도 묶이지 않아서 요청마다 워크스페이스를 정해야 합니다. 워크스페이스 안에서 만든 키라면 기본 워크스페이스를 고르세요."
   placeholder:

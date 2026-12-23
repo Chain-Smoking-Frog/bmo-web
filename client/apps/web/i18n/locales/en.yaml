@@ -3586,6 +3586,11 @@ agents:
     provider_key_value: "New API key"
     sleep_on: "Sleep every night"
     live_on: "Use live talk"
+    live_answer: "Answering session"
+    live_answer_separate: "Separate session"
+    live_answer_working: "Current session"
+    live_road_supervisor: "Same model as the supervisor"
+    live_exchange: "Sessions talk to each other"
     sleep_hour: "Sleep hour"
     memory_share_with: "Supervisors to share memories with"
     agency: Platform
@@ -3969,6 +3974,7 @@ agents:
     advisor_only_on: "Advisors are available only on {providers}."
     advisor_follows: "Uses the requesting supervisor's advisor."
     road_outside_owner: "This supervisor runs on this device as the owner's system user.\nIf it has no tool limit, or allows any of program.files, program.shell or room.tools, anything that user can read may be sent to {provider}.\nThat includes every unit's tokens and settings files under the data root and env/.\nUse a provider other than a registered model or Claude Code on the owner's account only when the owner chose it directly, or remove these three from the tool limit."
+    live_exchange_hint: "When off, work asked in a talk is not handed over."
     repository_delete_confirm: Delete this repository?
     workspace_hint: "An organisation's key belongs to no one workspace, so every request names one. For a key made inside a workspace, choose the default."
   placeholder:

@@ -5,7 +5,7 @@ import { answer, standIn } from "../../support/units";
 
 import type { SupervisorSettingsView } from "../../../apps/web/shared/axes";
 
-// A supervisor's live talk settings saved from the console (docs/web.md, 「Live talk」): whether it is on travels to the agency, and the settings it then holds come back.
+// A supervisor's live talk settings saved from the console (docs/web.md, 「Live talk」): whether it is on and who answers it travel to the agency, and the settings it then holds come back.
 
 testerAdministers();
 
@@ -14,9 +14,16 @@ const agency = standIn("AGENCY", (one) => {
     return answer({ items: [{ name: "u1", label: "Agent A", ownerAccount: 1 }, { name: "u2", label: "Agent B", ownerAccount: 5 }], more: false });
   }
 
+  if ((one.body?.liveRoad as { provider?: string } | null | undefined)?.provider === "refused") return answer({ error: "That road cannot be used.", field: "liveRoad" }, 400);
+
   return answer({
     agent: "u1",
-    settings: { liveOn: one.body?.liveOn === true },
+    settings: {
+      liveOn: one.body?.liveOn === true,
+      liveAnswer: one.body?.liveAnswer ?? null,
+      liveRoad: one.body?.liveRoad ?? null,
+      liveExchange: one.body?.liveExchange ?? null
+    },
     registrations: [{ name: "model-a", label: "Model A" }]
   });
 });
@@ -36,6 +43,25 @@ describe("a supervisor's live talk settings", () => {
       expect(agency.asked.find((one) => one.method === "PATCH")!.body).toEqual({ by: "tester", ...change });
       expect(saved.answer).toMatchObject({ ...change, registrations: [{ name: "model-a", label: "Model A" }] });
     }
+  });
+
+  test("carry who answers it, its road and the exchange, null and absent read as the defaults", async () => {
+    const unset = { liveAnswer: "separate", liveRoad: null, liveExchange: true };
+    const chosen = { liveAnswer: "working", liveRoad: { provider: "provider-a", model: "model-a" }, liveExchange: false };
+
+    for (const [change, held] of [[chosen, chosen], [{ liveAnswer: null, liveRoad: null, liveExchange: null }, unset], [{}, unset]] as const) {
+      agency.asked.length = 0;
+
+      const saved = await asked(route, { params: { name: "u1" }, body: change });
+
+      expect(agency.asked.find((one) => one.method === "PATCH")!.body).toEqual({ by: "tester", ...change });
+      expect(saved.answer).toMatchObject(held);
+    }
+
+    const refused = await asked(route, { params: { name: "u1" }, body: { liveRoad: { provider: "refused", model: "model-a" } } });
+
+    expect(refused.status).toBe(400);
+    expect(refused.data).toMatchObject({ field: "liveRoad" });
   });
 
   test("name speech services the supervisor's owner may use, and waits, each cleared by null", async () => {

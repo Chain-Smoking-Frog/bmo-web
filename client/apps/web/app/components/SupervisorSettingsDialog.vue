@@ -37,7 +37,7 @@
 
           <SupervisorAccounts :name="props.name" />
 
-          <SupervisorLiveFields ref="liveBlock" :name="props.name" />
+          <SupervisorLiveFields ref="liveBlock" :name="props.name" :runs-as-owner="supervisor.runsAsOwner" />
 
           <SupervisorLanguageFields ref="languageBlock" :name="props.name" />
 

@@ -405,9 +405,17 @@ export type OutputLanguageField = (typeof OUTPUT_LANGUAGE_FIELDS)[number];
 // The settings a supervisor whose sends its settings' pieces make holds of its own: its generation settings with their
 // bounds and the values it holds, its reference switch, its persona — null where it keeps none and its file's text
 // stands — the system prompt its next send carries, and how many room sessions a change of its generation starts afresh;
-// and its live talk: whether it is on and its speech services and waits with their bounds; the language its messages,
+// and its live talk: whether it is on, which session answers it, that session's road (null for the supervisor's model),
+// whether the two sessions talk to each other, and its speech services and waits with their bounds; the language its messages,
 // voice messages and briefings are each held to, null for none, with the languages offered for each; and the
 // registrations offered.
+export type LiveAnswer = "separate" | "working";
+
+export interface LiveRoad {
+  provider: string;
+  model: string;
+}
+
 export interface SupervisorSettingsView {
   name: string;
   sessions: number;
@@ -418,6 +426,9 @@ export interface SupervisorSettingsView {
   personaFile: string;
   system: { text: string; characters: number; hash: string };
   liveOn: boolean;
+  liveAnswer: LiveAnswer;
+  liveRoad: LiveRoad | null;
+  liveExchange: boolean;
   // The registered speech services chosen and the waits set, each null for the default.
   liveHearing: number | null;
   liveVoice: number | null;

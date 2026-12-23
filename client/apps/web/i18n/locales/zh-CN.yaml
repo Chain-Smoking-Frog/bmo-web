@@ -3600,6 +3600,11 @@ agents:
     provider_key_value: "新的 API 密钥"
     sleep_on: "每晚睡眠"
     live_on: "使用实时对话"
+    live_answer: "应答会话"
+    live_answer_separate: "独立会话"
+    live_answer_working: "当前会话"
+    live_road_supervisor: "与监督者相同的模型"
+    live_exchange: "两个会话互通"
     sleep_hour: "睡眠时间"
     memory_share_with: "共享记忆的主管"
     agency: 平台
@@ -3985,6 +3990,7 @@ agents:
     advisor_only_on: "顾问仅可在 {providers} 上使用。"
     advisor_follows: 使用发起请求的主管的顾问。
     road_outside_owner: "此主管在本设备上以所有者的系统用户身份运行。\n如果没有工具限制，或允许了 program.files、program.shell、room.tools 中的任意一项，该用户能读取的所有内容都可能被发送给 {provider}。\n其中包括数据根目录和 env/ 下所有单元的令牌和设置文件。\n除注册模型或所有者账号的 Claude Code 之外的提供商，请仅在所有者亲自选择时使用，或从工具限制中去掉这三项。"
+    live_exchange_hint: "关闭后，对话中交代的工作不会转交。"
     repository_delete_confirm: 要删除此仓库吗？
     workspace_hint: "组织密钥不属于任何工作区，因此每个请求都要指定工作区。在工作区内创建的密钥请选择默认。"
   placeholder:

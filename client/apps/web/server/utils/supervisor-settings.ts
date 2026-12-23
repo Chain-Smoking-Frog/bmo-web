@@ -1,4 +1,4 @@
-import type { SupervisorSettingsView } from "#shared/axes";
+import type { LiveRoad, SupervisorSettingsView } from "#shared/axes";
 import type { H3Event } from "h3";
 
 const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
@@ -11,6 +11,14 @@ const models = (value: unknown): { name: string; label: string }[] =>
 
     return name === null ? [] : [{ name, label: text(one.label) ?? name }];
   });
+
+const liveRoadOf = (value: unknown): LiveRoad | null => {
+  const road = record(value);
+  const provider = text(road.provider);
+  const model = text(road.model);
+
+  return provider === null || model === null ? null : { provider, model };
+};
 
 /**
  * The settings a supervisor whose sends its settings' pieces make holds of its own (the agency's `docs/api.md`,
@@ -33,6 +41,9 @@ export function supervisorSettingsOf(answer: unknown): SupervisorSettingsView {
     personaFile: text(item.personaFile) ?? "",
     system: { text: text(system.text) ?? "", characters: typeof system.characters === "number" ? system.characters : 0, hash: text(system.hash) ?? "" },
     liveOn: settings.liveOn === true,
+    liveAnswer: settings.liveAnswer === "working" ? "working" : "separate",
+    liveRoad: liveRoadOf(settings.liveRoad),
+    liveExchange: settings.liveExchange !== false,
     liveHearing: whole(settings.liveHearing),
     liveVoice: whole(settings.liveVoice),
     liveSilenceMs: whole(settings.liveSilenceMs),

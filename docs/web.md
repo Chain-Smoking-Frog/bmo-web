@@ -4066,7 +4066,8 @@ table.
   「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); 기억 공유, the owner's other supervisors it shares
   memories with (the agency's `docs/supervisors.md`, 「Sharing memories」, `GET` and `PUT
   /supervisors/{supervisorName}/memory-shares`); 실시간 대화, whether its live talk is
-  on (「Live talk」); 출력 언어, the language its 글 메시지, its 음성 메시지 and its 보이스브리핑 are each held to, a select
+  on, which session answers it and, for a separate one, its model and whether the two sessions talk to each other
+  (「Live talk」); 출력 언어, the language its 글 메시지, its 음성 메시지 and its 보이스브리핑 are each held to, a select
   apiece offering 지금처럼 상대에 맞춤 and the languages the agency offers for that kind, under a line that always says a
   language chosen here comes before the other person's and the account's, the account's being for the console's
   screens, notices and mail alone (the agency's `docs/supervisors.md`, 「Its settings」);
@@ -4935,6 +4936,10 @@ Four bounds keep it from growing forever.
   its one member), and only where that supervisor has the talk on (`liveOn`) and a voice or a chosen speech service
   (`liveVoice`). The room's `session-agents` answer says whether it is (`live`), with the supervisor's waits
   (`liveWaits`).
+- **Which session answers** is the supervisor's setting (`liveAnswer`): `separate`, a talk session of its own and
+  the default, or `working`, the session that does its work. A separate one follows the supervisor's model unless
+  `liveRoad` names a provider and a model, and passes words to the working session unless `liveExchange` is off.
+  The settings dialog offers the last two only for a separate one; the agency judges all three.
 - **A supervisor's chosen speech services** hear the talk (`liveHearing`, sent as the hearing stream's `service`) and
   say what the agent speaks in it (`liveVoice`, which the receiver hands the voice engine), each with the reader as
   its owner. With none chosen the voice engine's own hearing and the supervisor's voice do. A `failed` carries

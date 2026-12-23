@@ -985,7 +985,7 @@ for it, and no file or table of that unit is read meanwhile.
 
 - **A live talk.** The receiver's and the agency's published clients name no live talk, so the console asks the
   receiver's live talk routes on its address as every unit call is made, and reads and saves a supervisor's `liveOn`,
-  `liveHearing`, `liveVoice`, `liveSilenceMs` and `livePatienceMs` on the agency's address the same way.
+  `liveAnswer`, `liveRoad`, `liveExchange`, `liveHearing`, `liveVoice`, `liveSilenceMs` and `livePatienceMs` on the agency's address the same way.
 - **A supervisor's output languages.** The agency's published client names no `messageLanguage`, `voiceLanguage` or
   `briefingLanguage`, so the console saves them on the agency's address as above and reads them, with the
   `outputLanguages` offered for each, field by field from the settings answer.

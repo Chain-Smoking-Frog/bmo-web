@@ -145,6 +145,8 @@ interface Props {
   runsAsOwner?: boolean;
   // Whether the road may name none and follow the supervisor that asks it, as a role's agent may.
   follows?: boolean;
+  // The words of the choice that names none, where they differ from a role agent's.
+  followsLabel?: string;
   // What the reader's supply allows, where the road is their own agent's.
   supply?: RoadSupply | null;
   // Whether the road is a role agent's, which may name the model its subagents run on.
@@ -153,7 +155,7 @@ interface Props {
   providerFixed?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { whole: true, refusal: null, disabled: false, runsAsOwner: false, follows: false, supply: null, subagentModel: false, providerFixed: false });
+const props = withDefaults(defineProps<Props>(), { whole: true, refusal: null, disabled: false, runsAsOwner: false, follows: false, followsLabel: "", supply: null, subagentModel: false, providerFixed: false });
 // A road whose provider is empty names none: not yet, or, where it may follow, none at all.
 const road = defineModel<RoadView>({ required: true });
 
@@ -177,7 +179,7 @@ function errorAt(field: string): string | undefined {
 
 // Every provider whose program carries the line; one that cannot answer now stands with its reason.
 const providerItems = computed(() => [
-  ...(props.follows ? [{ label: t("agents.label.agent_follows"), value: FOLLOWS }] : []),
+  ...(props.follows ? [{ label: props.followsLabel || t("agents.label.agent_follows"), value: FOLLOWS }] : []),
   ...(providers.value ?? [])
     .filter((one) => one.lines.length === 0 || one.lines.includes(props.line))
     .map((one) => ({

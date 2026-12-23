@@ -3600,6 +3600,11 @@ agents:
     provider_key_value: "新しい API キー"
     sleep_on: "毎晩眠る"
     live_on: "リアルタイム会話を使う"
+    live_answer: "応答するセッション"
+    live_answer_separate: "別のセッション"
+    live_answer_working: "現在のセッション"
+    live_road_supervisor: "監督者と同じモデル"
+    live_exchange: "2つのセッションの連携"
     sleep_hour: "睡眠の時刻"
     memory_share_with: "記憶を共有するスーパーバイザー"
     agency: プラットフォーム
@@ -3985,6 +3990,7 @@ agents:
     advisor_only_on: "アドバイザーは {providers} でのみ使えます。"
     advisor_follows: 依頼したスーパーバイザーのアドバイザーを使います。
     road_outside_owner: "このスーパーバイザーは、このデバイスでオーナーのシステムユーザーとして実行されます。\nツール制限がないか、program.files、program.shell、room.tools のいずれかを許可していると、そのユーザーが読めるものはすべて {provider} に渡る可能性があります。\nデータルートと env/ 以下にあるすべてのユニットのトークンや設定ファイルも含まれます。\n登録モデルやオーナーのアカウントの Claude Code 以外のプロバイダーは、オーナーが自分で決めた場合にだけ使うか、ツール制限からこの 3 つを外してください。"
+    live_exchange_hint: "オフにすると、会話で頼んだ作業は引き継がれません。"
     repository_delete_confirm: このリポジトリを削除しますか？
     workspace_hint: "組織のキーはどのワークスペースにも属さないため、要求ごとにワークスペースを指定します。ワークスペース内で作ったキーなら既定を選んでください。"
   placeholder:
