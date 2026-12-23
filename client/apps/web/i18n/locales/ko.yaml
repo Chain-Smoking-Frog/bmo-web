@@ -1729,8 +1729,13 @@ todo:
     job_wait_review_close: 감독관이 병합 단계로 넘기기를 기다리는 중
     job_wait_review_live: 감독관이 배포 확인 단계로 넘기기를 기다리는 중
     job_wait_review_parked: 체크아웃을 놓고 감독관 검토를 기다리는 중
+    job_wait_room: 기기 여유(메모리 등)를 기다리는 중
     job_wait_road: 모델이 답할 수 있기를 기다리는 중
     job_wait_seat: 에이전트 자리가 비기를 기다리는 중
+    job_wait_seat_answer: 감독관 답을 기다리는 중
+    job_wait_seat_asking: 빈 에이전트가 다른 작업의 답을 기다리는 중
+    job_wait_seat_assign: 에이전트 배정을 기다리는 중
+    job_wait_seat_condition: 감독관이 정한 조건을 기다리는 중
     job_wait_since: "{time}부터"
     job_wait_supply: 모델 공급을 기다리는 중
     job_wait_unknown: "{kind} · 기다리는 중"

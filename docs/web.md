@@ -8018,10 +8018,13 @@ functions of its own routes; the component asks none of the console's pipeline o
     colour alone, and the hourglass stays the wait the job marked for itself two lines down. The line is 「<그 기다림의 말> · <그 것의 이름> · <시작 시각>부터 · <기다린 시간>」. The first part is the
     console's own word for each of the ten kinds the agency names: its own background work left running, the shell
     commands its send holds open, an answer owed it (and, where it gave its checkout up while that answer waits, that
-    beside it), a seat, a road, a card, a supply, its work order, a checkout, and a review (a report standing before its
+    beside it), a seat, a road, a card, a supply, a checkout, room on the machine, and a review (a report standing before its
     supervisor for a check, said 감독관 검토를 기다리는 중 with the supervisor's name; the send a review owes where no check
-    stands, the merge or the live check; and, where the job gave its checkout up, that beside it). A job whose rejected
-    work waits for the seat of its rework says that seat and the moment it began, never 검토 중. The name is the one thing
+    stands, the merge or the live check; and, where the job gave its checkout up, that beside it). A seat wait is worded by
+    the `reason` the agency answers with it: that it waits for a seat to free only where the seats are taken or no reason
+    is told; the supervisor's answer or condition, a free agent holding another ask, or an agent still to be given; and
+    any other code in the queue's word for it (`#shared/queue-standing`). The words under `said` are never shown. A job
+    whose rejected work waits for the seat of its rework says that seat and the moment it began, never 검토 중. The name is the one thing
     that kind carries: the agent whose seat, the repository whose checkout, the card service, the supervisor whose review,
     or the words the program launched its work with, and where the wait stands on more than one thing the line says how
     many. The moment is the one the agency says the wait began, in the reader's own date and clock, and the time

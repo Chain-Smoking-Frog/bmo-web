@@ -60,6 +60,8 @@ describe("a role's agent at work", () => {
       check: null,
       orderer: null,
       owes: null,
+      reason: null,
+      said: null,
       waits: [{ id: "run-a", kind: "shell", description: "photo test of the album screen", command: "bun run shot", since: 4_000, lastWroteAt: null, passed: null, failed: null }]
     };
     const doing = runDoing(t, run({ job: 9, itemId: 12, since: 5_000, waiting }));

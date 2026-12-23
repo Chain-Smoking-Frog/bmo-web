@@ -1719,8 +1719,13 @@ todo:
     job_wait_review_close: 監督者がマージ段階へ進めるのを待っています
     job_wait_review_live: 監督者が本番確認の段階へ進めるのを待っています
     job_wait_review_parked: チェックアウトを手放して監督者の審査を待っています
+    job_wait_room: マシンの余裕（メモリなど）を待っています
     job_wait_road: 応答できるモデルを待っています
     job_wait_seat: エージェントの空きを待っています
+    job_wait_seat_answer: 監督者の回答を待っています
+    job_wait_seat_asking: 空いているエージェントは別の作業の回答を待っています
+    job_wait_seat_assign: エージェントの割り当てを待っています
+    job_wait_seat_condition: 監督者が決めた条件を待っています
     job_wait_since: "{time} から"
     job_wait_supply: モデルの供給を待っています
     job_wait_unknown: "{kind} を待っています"

@@ -1,3 +1,4 @@
+import { reasonWords } from "./queue-standing";
 import type { ItemPlace, JobWait, JobWaitItem } from "./types";
 import type { Translate } from "./wording";
 
@@ -17,6 +18,7 @@ const WAIT_HEADS: Record<JobWait["for"], string> = {
   card: "todo.label.job_wait_card",
   supply: "todo.label.job_wait_supply",
   checkout: "todo.label.job_wait_checkout",
+  room: "todo.label.job_wait_room",
   review: "todo.label.job_wait_review"
 };
 
@@ -32,6 +34,27 @@ function reviewHead(t: Translate, waiting: JobWait): string {
   if (waiting.check === null && waiting.owes !== null) return t(REVIEW_OWES[waiting.owes]);
 
   return waiting.parked === true ? t("todo.label.job_wait_review_parked") : t("todo.label.job_wait_review");
+}
+
+// The reasons of a seat wait that the wait line words for itself; any other code is said in the queue's words for it
+// (`#shared/queue-standing`).
+const SEAT_HEADS: Readonly<Record<string, string>> = {
+  "supervisor-answer": "todo.label.job_wait_seat_answer",
+  "seat-wait": "todo.label.job_wait_seat_condition",
+  agents_asking: "todo.label.job_wait_seat_asking",
+  could_start: "todo.label.job_wait_seat_assign"
+};
+
+// The head of a seat wait, by why it stands. Only every seat being taken, or no reason told, says a seat is waited to
+// free; a code with no words yet says only that an agent is still to be given.
+function seatHead(t: Translate, reason: string | null | undefined): string {
+  if (reason === null || reason === undefined || reason === "agents_busy") return t(WAIT_HEADS.seat);
+
+  const own = SEAT_HEADS[reason];
+
+  if (own !== undefined) return t(own);
+
+  return reasonWords(t, reason) ?? t("todo.label.job_wait_seat_assign");
 }
 
 /** What a wait says in one line's worth of short words: the kind's own word, the one thing the kind names beside it
@@ -76,6 +99,7 @@ export function jobWaitWords(t: Translate, waiting: JobWait | null | undefined):
     head:
       waiting.for === "answer" && waiting.parked === true ? t("todo.label.job_wait_answer_parked")
       : waiting.for === "review" ? reviewHead(t, waiting)
+      : waiting.for === "seat" ? seatHead(t, waiting.reason)
       : named,
     subject:
       waiting.for === "seat" ? waiting.seat

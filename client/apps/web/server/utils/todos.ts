@@ -325,20 +325,20 @@ async function readPlacePage(page: readonly number[]): Promise<ItemPlace[]> {
   }
 }
 
-// The keys of a review wait an agency predating the review's telling answers none for.
-const NO_REVIEW_WAIT = { check: null, orderer: null, owes: null };
+// The keys of a wait an agency predating their telling answers none for: a review wait's facts and why a wait stands.
+const LATER_WAIT_KEYS = { check: null, orderer: null, owes: null, reason: null, said: null };
 
 // Where one item stands, as the agency answered it, or its `unread` row where it answered none. An answer that names
 // no wait at all, because none was read or the agency predates the telling, is handed on as one waiting on nothing,
 // which is the shape every screen of the console reads; the same holds of the waiting reason, the stalled and looping
-// marks and a review wait's facts, which an agency predating their telling answers no key for.
+// marks and a wait's later keys, which an agency predating their telling answers no key for.
 function placeOfItem(places: Places, item: number): ItemPlace {
   const place = places.get(item);
 
   if (place !== undefined) {
     return {
       ...place,
-      jobWaiting: place.jobWaiting === null || place.jobWaiting === undefined ? null : { ...NO_REVIEW_WAIT, ...place.jobWaiting },
+      jobWaiting: place.jobWaiting === null || place.jobWaiting === undefined ? null : { ...LATER_WAIT_KEYS, ...place.jobWaiting },
       jobStalled: place.jobStalled ?? null,
       jobLooping: place.jobLooping ?? null,
       waitReason: place.waitReason ?? null

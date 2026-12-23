@@ -819,6 +819,7 @@ export type JobWaitKind =
   | "card"
   | "supply"
   | "checkout"
+  | "room"
   | "review";
 
 export interface JobWait {
@@ -831,7 +832,7 @@ export interface JobWait {
   checkout: string | null;
   // The card service a `card` wait waits on.
   service: string | null;
-  // The question an `answer` wait waits an answer to.
+  // The question an `answer` wait waits an answer to, or a `seat` wait whose stage's own ask is open.
   question: number | null;
   // Whether the job gave its checkout up while that question waits.
   parked: boolean | null;
@@ -840,6 +841,10 @@ export interface JobWait {
   orderer: string | null;
   // The send a `review` wait with no check owes of its own, `close` or `live`.
   owes: "close" | "live" | null;
+  // Why a `seat` wait of a stage still waits, as one code, and the words the agency keeps with a `seat-wait` code or a
+  // `room` wait, which no screen shows.
+  reason: string | null;
+  said: string | null;
   waits: JobWaitItem[];
 }
 

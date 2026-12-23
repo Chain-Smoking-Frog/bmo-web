@@ -23,6 +23,8 @@ const NO_FACTS = {
   check: null,
   orderer: null,
   owes: null,
+  reason: null,
+  said: null,
   waits: []
 };
 
@@ -66,13 +68,14 @@ describe("what a job under way waits for, in one line's words", () => {
     card: "todo.label.job_wait_card",
     supply: "todo.label.job_wait_supply",
     checkout: "todo.label.job_wait_checkout",
+    room: "todo.label.job_wait_room",
     review: "todo.label.job_wait_review"
   };
 
   test("words each kind the agency answers by the pack's own word for it, no two kinds sharing one word", () => {
     const kinds = Object.keys(HEADS) as JobWaitKind[];
 
-    expect(kinds.length).toBe(9);
+    expect(kinds.length).toBe(10);
 
     for (const kind of kinds) {
       expect(jobWaitWords(t, wait({ for: kind }))?.head).toBe(wording(HEADS[kind]));
@@ -96,6 +99,28 @@ describe("what a job under way waits for, in one line's words", () => {
     expect(jobWaitWords(t, wait({ for: "seat" }))?.subject).toBeNull();
     expect(jobWaitWords(t, wait({ for: "road" }))?.subject).toBeNull();
     expect(jobWaitWords(t, wait({ for: "supply", waits: [thing()] }))?.subject).toBeNull();
+  });
+
+  test("says a seat is waited to free only where the seats are taken or no reason is told", () => {
+    const head = (reason: string | null | undefined) => jobWaitWords(t, wait({ for: "seat", reason: reason as string | null }))?.head;
+    const heads: [string, string][] = [
+      ["supervisor-answer", "todo.label.job_wait_seat_answer"],
+      ["seat-wait", "todo.label.job_wait_seat_condition"],
+      ["agents_asking", "todo.label.job_wait_seat_asking"],
+      ["could_start", "todo.label.job_wait_seat_assign"],
+      ["launch-refused", "todo.label.standing_refused"],
+      ["take-failed", "todo.label.standing_take_failed"],
+      ["no-seat-of-place", "todo.label.standing_no_seat"],
+      ["server-concurrency", "todo.label.standing_server"],
+      ["agents_peak_resting", "todo.label.standing_agents_peak_resting"],
+      ["agents_resting", "todo.label.standing_agents_resting"],
+      ["agents_unusable", "todo.label.standing_agents_unusable"],
+      ["a-code-with-no-word-yet", "todo.label.job_wait_seat_assign"]
+    ];
+
+    for (const [reason, key] of heads) expect(head(reason)).toBe(wording(key));
+    for (const reason of ["agents_busy", null, undefined]) expect(head(reason)).toBe(wording("todo.label.job_wait_seat"));
+    expect(heads.map(([reason]) => head(reason))).not.toContain(wording("todo.label.job_wait_seat"));
   });
 
   test("says an answer the job gave its checkout up for by a word of its own", () => {

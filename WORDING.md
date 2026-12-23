@@ -333,9 +333,11 @@
 - what a job under way waits for, read off the kind the agency answers it by, said the same way on the row, the
   item's own page and the agent's row: `background-work` → 자신이 남긴 작업이 끝나기를 기다리는 중, `command` → 셸
   명령이 끝나기를 기다리는 중, `answer` → 답변을 기다리는 중, and where the job gave its checkout up while that answer
-  waits → 체크아웃을 놓고 답변을 기다리는 중, `seat` → 에이전트 자리가 비기를 기다리는 중, `road` → 모델이 답할 수
-  있기를 기다리는 중, `supply` → 모델 공급을 기다리는 중, `card` → 카드가 비기를 기다리는 중, `work-order` → 작업 지시가
-  준비되기를 기다리는 중, `checkout` → 체크아웃이 놓이기를 기다리는 중, `review` → 감독관 검토를 기다리는 중 (where the job gave its
+  waits → 체크아웃을 놓고 답변을 기다리는 중, `seat` → 에이전트 자리가 비기를 기다리는 중 (only where the seats are taken or no reason is told; by its reason: the
+  stage's ask open → 감독관 답을 기다리는 중, the supervisor's condition → 감독관이 정한 조건을 기다리는 중, every free
+  agent holding another ask → 빈 에이전트가 다른 작업의 답을 기다리는 중, ready to be given or a reason with no word →
+  에이전트 배정을 기다리는 중, any other reason → the queue's word for it), `room` → 기기 여유(메모리 등)를 기다리는 중, `road` → 모델이 답할 수
+  있기를 기다리는 중, `supply` → 모델 공급을 기다리는 중, `card` → 카드가 비기를 기다리는 중, `checkout` → 체크아웃이 놓이기를 기다리는 중, `review` → 감독관 검토를 기다리는 중 (where the job gave its
   checkout up → 체크아웃을 놓고 감독관 검토를 기다리는 중; the send a review owes where no check stands → 감독관이 병합 단계로
   넘기기를 기다리는 중 or 감독관이 배포 확인 단계로 넘기기를 기다리는 중). Beside the kind's own word the line carries what
   it stands on (the words the program launched the work with, or its command line where it was launched with none),

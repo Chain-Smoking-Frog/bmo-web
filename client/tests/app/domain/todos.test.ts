@@ -763,7 +763,7 @@ describe("where an item stands is the code the agency answers", () => {
   });
 
   test("a row whose job is at work stands above one whose job waits, whatever their places in the queue", () => {
-    const resting = { for: "background-work" as const, since: null, resting: true, seat: null, checkout: null, service: null, question: null, parked: null, check: null, orderer: null, owes: null, waits: [] };
+    const resting = { for: "background-work" as const, since: null, resting: true, seat: null, checkout: null, service: null, question: null, parked: null, check: null, orderer: null, owes: null, reason: null, said: null, waits: [] };
     const rows = [
       item(41, { place: place(41, "working", { job: 410, jobWaiting: resting }) }),
       item(42, { place: place(42, "reviewing", { job: 420 }) }),
@@ -2265,6 +2265,8 @@ describe("what the job under way waits for", () => {
     check: null,
     orderer: null,
     owes: null,
+    reason: null,
+    said: null,
     waits: [],
     ...over
   });

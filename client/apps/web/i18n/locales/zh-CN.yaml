@@ -1719,8 +1719,13 @@ todo:
     job_wait_review_close: 正在等待主管转入合并阶段
     job_wait_review_live: 正在等待主管转入上线确认阶段
     job_wait_review_parked: 已释放检出副本，正在等待主管审查
+    job_wait_room: 正在等待机器余量（内存等）
     job_wait_road: 正在等待可应答的模型
     job_wait_seat: 正在等待智能体空位
+    job_wait_seat_answer: 正在等待主管答复
+    job_wait_seat_asking: 空闲的智能体正在等待其他任务的答复
+    job_wait_seat_assign: 正在等待分配智能体
+    job_wait_seat_condition: 正在等待主管指定的条件
     job_wait_since: "自 {time} 起"
     job_wait_supply: 正在等待模型供应
     job_wait_unknown: "正在等待（{kind}）"

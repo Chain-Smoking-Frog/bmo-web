@@ -522,6 +522,8 @@ describe("the lists each item stands in", () => {
       check: null,
       orderer: null,
       owes: null,
+      reason: null,
+      said: null,
       waits: [{ id: "run-a", kind: "shell", description: "photo test of the album screen", command: "bun run shot", since: 1_790_000_000_000, lastWroteAt: 1_790_000_060_000, passed: 7, failed: 1 }]
     };
 
@@ -549,6 +551,8 @@ describe("the lists each item stands in", () => {
       check: "promises",
       orderer: "bmo",
       owes: null,
+      reason: null,
+      said: null,
       waits: []
     };
     const stalled = { since: 1_790_000_100_000 };
@@ -580,7 +584,7 @@ describe("the lists each item stands in", () => {
 
     expect(plain?.jobStalled).toBeNull();
     expect(plain?.jobLooping).toBeNull();
-    expect(plain?.jobWaiting).toMatchObject({ for: "seat", check: null, orderer: null, owes: null });
+    expect(plain?.jobWaiting).toMatchObject({ for: "seat", check: null, orderer: null, owes: null, reason: null, said: null });
   });
 
   test("an item the owner stopped stands in the queue until its run has ended, and among the holds after", async () => {

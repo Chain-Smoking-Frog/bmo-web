@@ -1719,8 +1719,13 @@ todo:
     job_wait_review_close: Waiting for the supervisor to hand over the merge
     job_wait_review_live: Waiting for the supervisor to hand over the live check
     job_wait_review_parked: "Waiting for the supervisor's review, its checkout let go"
+    job_wait_room: Waiting for room on the machine (memory and the like)
     job_wait_road: Waiting for a model that can answer
     job_wait_seat: Waiting for an agent to free
+    job_wait_seat_answer: "Waiting for the supervisor's answer"
+    job_wait_seat_asking: "A free agent is waiting on another job's answer"
+    job_wait_seat_assign: Waiting to be given an agent
+    job_wait_seat_condition: "Waiting for the supervisor's condition"
     job_wait_since: "since {time}"
     job_wait_supply: Waiting for model supply
     job_wait_unknown: "Waiting ({kind})"
