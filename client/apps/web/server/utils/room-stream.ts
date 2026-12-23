@@ -61,14 +61,14 @@ const CARRIED: readonly BotEventType[] = ["message", "run-started", "run-progres
 export const ROOMS_WORD = "rooms";
 
 /** Whether one of the console's own words is a login's own news, which goes to that account's tabs alone: a room it
- * read, named by its login, and a change of its rooms, named by its account. Null for every other word, which the
- * stream's own filter judges. */
+ * read, named by its login, and a change of its rooms or what a live talk of its sounds, named by its account. Null
+ * for every other word, which the stream's own filter judges. */
 export function ownConsoleWord(signed: Pick<SignedIn, "id" | "name">): (said: ConsoleEvent) => boolean | null {
   return (said) => {
     const data = said.data as { user?: unknown; account?: unknown } | null;
 
     if (said.name === "room-read") return data?.user === signed.name;
-    if (said.name === ROOMS_WORD) return signed.id !== null && data?.account === signed.id;
+    if (said.name === ROOMS_WORD || said.name === "live-voice") return signed.id !== null && data?.account === signed.id;
 
     return null;
   };

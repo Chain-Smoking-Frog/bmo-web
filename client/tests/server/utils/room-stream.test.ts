@@ -157,11 +157,14 @@ describe("the bot's stream cut to the rooms a user reads", () => {
 
     expect(own({ name: "rooms", data: { account: 12 } })).toBe(true);
     expect(own({ name: "rooms", data: { account: 13 } })).toBe(false);
+    expect(own({ name: "live-voice", data: { account: 12 } })).toBe(true);
+    expect(own({ name: "live-voice", data: { account: 13 } })).toBe(false);
     expect(own({ name: "room-read", data: { user: "account-a", chatId: ROOM_ID } })).toBe(true);
     expect(own({ name: "room-read", data: { user: "account-b", chatId: ROOM_ID } })).toBe(false);
     expect(own({ name: "deploy", data: {} })).toBeNull();
     // A login standing before the account model has no account, so no account's rooms are its news.
     expect(ownConsoleWord({ id: null, name: "console" })({ name: "rooms", data: { account: 12 } })).toBe(false);
+    expect(ownConsoleWord({ id: null, name: "console" })({ name: "live-voice", data: { account: 12 } })).toBe(false);
   });
 
   test("a message arriving and a room removed or cleared change the room list, and a round going does not", () => {

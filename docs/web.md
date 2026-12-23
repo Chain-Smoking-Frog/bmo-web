@@ -4947,6 +4947,11 @@ Four bounds keep it from growing forever.
 - **`GET /api/rooms/{chatId}/live?since=<ms>&language=<code>`** is the talk's socket (「The live talk's socket」).
   `since` is when the talk was switched on; with no `language` the console's language of the request is heard.
 - **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's in the talk's voice.
+- **`GET /api/rooms/{chatId}/live-talk`** answers `{on}`: whether the signed-in account holds a talk in the room, on
+  any device. A talk counts as held for five seconds after its last socket, while a broken one is opened again.
+- **`POST /api/rooms/{chatId}/live-voice`** takes `{briefingId, phase}` (`playing`, `paused`, `ended`), how a line of
+  the talk stands on the sending device. While the account holds the talk, its own open tabs alone hear it as the
+  console's `live-voice` event.
 - **A browser that lets a request go** ends the receiver's answer and the voice's with it.
 - **The button right of the clip** turns the talk on and off (`app/domain/live-talk.ts`). A talk has no turns: what
   is said goes as it is said, what the agent speaks is played as it is made, and neither waits for the other. Its

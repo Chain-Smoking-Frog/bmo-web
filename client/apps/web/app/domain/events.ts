@@ -1,4 +1,5 @@
 import { EVENT_FIRST_RETRY_MS, EVENT_RETRY_MS, RESTART_GRACE_MS, STREAM_KEEPALIVE_MS, STREAM_SILENCE_MS } from "#shared/config";
+import { LIVE_VOICE_PHASES } from "#shared/live-talk";
 import { ACCOUNT_PRESENCE_EVENT, ROUND_ENDED } from "#shared/types";
 import { otherAnswererOf, defaultAnswererName } from "./agents";
 import { askWhetherLoginEnded } from "./login-end";
@@ -8,6 +9,7 @@ import { TAB_OPENED } from "./room-removal";
 import { appUrl } from "./urls";
 import { agencyEvent, jobEvent, voiceEvent } from "./unit-events";
 
+import type { LiveVoicePhase } from "#shared/live-talk";
 import type { AccountPresenceEvent, BotEvent, BotEventType, ChatRound, ExactMessageId, Judgement, LiveSnapshot, LoopEvent, PresenceEvent, RunProgress, RoundReceived, RoundSpeaker, TypingEvent } from "#shared/types";
 import type { InjectionKey, Ref } from "vue";
 
@@ -604,6 +606,18 @@ function open(): void {
 
     if (typeof chatId === "number") {
       hand({ id: 0, at: Math.floor(Date.now() / 1000), type: "room-read", chatId, messageId: null });
+    }
+  });
+
+  // The console's word of what another device of the account is sounding in a live talk. It is this app's own, so no
+  // cursor counts it.
+  source.addEventListener("live-voice", (message) => {
+    heard = true;
+
+    const { chatId, briefingId, phase } = fieldsOf((message as MessageEvent<string>).data) ?? {};
+
+    if (typeof chatId === "number" && typeof briefingId === "number" && LIVE_VOICE_PHASES.includes(phase as LiveVoicePhase)) {
+      hand({ id: 0, at: Math.floor(Date.now() / 1000), type: "live-voice", chatId, messageId: null, briefingId, phase: phase as LiveVoicePhase });
     }
   });
 

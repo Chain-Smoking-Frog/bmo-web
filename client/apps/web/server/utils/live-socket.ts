@@ -47,6 +47,20 @@ const MESSAGE_ID: ReadonlySet<string> = new Set(["messageId"]);
 // The open sockets of each talk, by room, account and the moment it was switched on: a talk is let go with the last.
 const openTalks = new Map<string, number>();
 
+// How long a talk still counts as held after its last socket, so the gap before the browser opens it again is none.
+const HELD_AFTER_MS = 5_000;
+// When each room and account last let a talk go.
+const letGo = new Map<string, number>();
+
+/** Whether the account holds a live talk in the room, on any of its devices. */
+export function talkHeld(chatId: number, account: string, now = Date.now()): boolean {
+  const talk = `${chatId}:${account}`;
+
+  if ([...openTalks.keys()].some((key) => key.startsWith(`${talk}:`))) return true;
+
+  return now - (letGo.get(talk) ?? -Infinity) < HELD_AFTER_MS;
+}
+
 // One socket fewer on a talk; true where it was the last.
 function leave(key: string): boolean {
   const left = (openTalks.get(key) ?? 1) - 1;
@@ -449,6 +463,8 @@ export class LiveSocket {
     await this.posted;
 
     if (!leave(key)) return;
+
+    letGo.set(`${talk.chatId}:${talk.account}`, Date.now());
 
     try {
       await receiverAt(`/rooms/${talk.chatId}/live-talks`, "DELETE", JSON.stringify({ account: Number(talk.account), since: talk.since }));

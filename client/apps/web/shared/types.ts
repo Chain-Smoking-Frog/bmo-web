@@ -4,6 +4,7 @@
 
 import type { PushKind } from "./config";
 import type { DeployStage, DeployStep, DeployStepAhead, DeployStepUnderWay } from "./deploy-progress";
+import type { LiveVoicePhase } from "./live-talk";
 import type { NoteStrand } from "./raised-from";
 
 // bmo-job's shapes (bmo-job's `docs/api.md`).
@@ -1427,6 +1428,8 @@ export type BotEventType =
   | "agency-run"
   // The signed-in account read a room up to a message, in this tab or another, on the console's own word.
   | "room-read"
+  // Another device of the signed-in account is sounding a line of its live talk, on the console's own word.
+  | "live-voice"
   // One of the voice engine's briefings was taken in, ended, or named its line (its `docs/boundary-api.md`,
   // 「Events」).
   | "voice-briefing"
@@ -1631,6 +1634,13 @@ export type BotEvent = BotEventFields & ({
   document?: never;
   review?: never;
 } | {
+  type: "live-voice";
+  briefingId: number;
+  phase: LiveVoicePhase;
+  todoId?: never;
+  document?: never;
+  review?: never;
+} | {
   type: "agency-run";
   // The agent the run or the session is of, and the run where the event names one; null where it names none.
   agent: string | null;
@@ -1639,7 +1649,7 @@ export type BotEvent = BotEventFields & ({
   document?: never;
   review?: never;
 } | {
-  type: Exclude<BotEventType, "todo" | "worker-run" | "todo-talk" | "document-talk" | "document-translation" | "code-review-talk" | "code-review" | "agency-run" | "voice-briefing" | "voice-briefings-stopped">;
+  type: Exclude<BotEventType, "todo" | "worker-run" | "todo-talk" | "document-talk" | "document-translation" | "code-review-talk" | "code-review" | "agency-run" | "voice-briefing" | "voice-briefings-stopped" | "live-voice">;
   todoId?: never;
   document?: never;
   review?: never;

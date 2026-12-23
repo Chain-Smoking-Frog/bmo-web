@@ -100,3 +100,8 @@ export type LiveSocketEvent =
   | ({ type: "part"; text: string; to: number } & LiveHeard)
   // `to` as a part's, where a part was not kept.
   | { type: "failed"; code: string; reason?: string; to?: number };
+
+/** How a line of a live talk stands on the device that sounds it. */
+export const LIVE_VOICE_PHASES = ["playing", "paused", "ended"] as const;
+
+export type LiveVoicePhase = (typeof LIVE_VOICE_PHASES)[number];

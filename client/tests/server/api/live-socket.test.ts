@@ -113,6 +113,7 @@ interface Adapter {
 
 const adapterOf = (await import(Bun.resolveSync("crossws/adapters/bun", dirname(Bun.resolveSync("h3", import.meta.dir))))).default as (options: unknown) => Adapter;
 const route = (await import("../../../apps/web/server/api/rooms/[chatId]/live")).default;
+const { talkHeld } = await import("../../../apps/web/server/utils/live-socket");
 const { standSocketLookup } = await import("../../../apps/web/server/plugins/sockets");
 
 const app = createApp();
@@ -203,6 +204,24 @@ describe("a live talk's socket", () => {
 
     expect(talks).toEqual([]);
     expect(hearing.opened).toEqual([]);
+  });
+
+  test("holds the talk for its own account while a socket stands, and a moment after the last one", async () => {
+    expect(talkHeld(ROOM, "1")).toBe(false);
+
+    const { socket, heard } = opened(tester);
+
+    await until(() => heard.some((event) => event.type === "ready"));
+    expect([talkHeld(ROOM, "1"), talkHeld(ROOM, "7")]).toEqual([true, false]);
+
+    const before = talks.length;
+
+    socket.close();
+    await until(() => talks.length > before);
+    expect([talkHeld(ROOM, "1"), talkHeld(ROOM, "1", Date.now() + 5_000)]).toEqual([true, false]);
+
+    talks.length = 0;
+    hearing.opened.length = 0;
   });
 
   test("keeps each part's own sound in the order told, what was said over the agent with the part it was said in", async () => {
