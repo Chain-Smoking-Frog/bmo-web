@@ -11,52 +11,51 @@
 
       <FailedRead v-else-if="catalogue === null" :message="failure" :reading="reading" @retry="void read()" />
 
-      <template v-else>
-        <div v-if="props.mode === 'share'" :class="['sticky -top-4 z-10 -mx-4 h-10 shrink-0 bg-default px-2', TAB_ROW_LINE]">
-          <UTabs v-model="tab" :items="tabs" :content="false" color="neutral" variant="link" size="sm" :ui="TAB_ROW_UI" :aria-label="$t(title)" data-catalogue-share-tabs />
-        </div>
-
-        <!-- Every panel stays mounted, so what was typed is kept from tab to tab. -->
-        <div v-show="tab === 'contents'" class="flex min-w-0 flex-col gap-2" data-catalogue-share-contents>
-          <p v-for="one in readFailures" :key="one" role="alert" class="text-sm text-error">{{ one }}</p>
-          <p v-if="unreached" class="break-keep text-sm text-warning" data-catalogue-share-unreached>{{ $t("app_catalogue.message.share_unreached") }}</p>
-          <PickList :model-value="picked" :items="itemChoices" :label="$t('app_catalogue.label.tab_contents')" :disabled="busy" @update:model-value="(next) => (picked = next)" />
-        </div>
-
-        <div v-show="tab === 'listing'" class="flex min-w-0 flex-col gap-4" data-catalogue-share-listing>
-          <UFormField v-if="props.mode === 'share'" :label="$t('app_catalogue.label.plugin_name')" :help="target === null ? $t('app_catalogue.label.plugin_name_hint') : undefined" :error="nameFault">
-            <UInput v-model="name" class="w-full font-mono" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="target !== null || busy" data-catalogue-share-name />
-          </UFormField>
-          <UFormField :label="$t(LISTING_WORDS.name)">
-            <UInput v-model="form.title" class="w-full" :disabled="busy" data-catalogue-listing-title />
-          </UFormField>
-          <UFormField :label="$t(LISTING_WORDS.summary)">
-            <UInput v-model="form.description" class="w-full" :disabled="busy" data-catalogue-listing-description />
-          </UFormField>
-          <UFormField :label="$t(LISTING_WORDS.category)">
-            <ChoiceSelect v-model="form.category" :items="categoryItems" value-key="value" class="w-full" :disabled="busy" data-catalogue-listing-category />
-          </UFormField>
-          <UFormField :label="$t(LISTING_WORDS.details)">
-            <GrowingTextarea v-model="form.details" class="w-full" :rows="4" :disabled="busy" data-catalogue-listing-details />
-          </UFormField>
-          <UFormField :label="$t(LISTING_WORDS.icon)" :error="iconRefusal === '' ? undefined : iconRefusal">
-            <div class="flex min-w-0 items-center gap-2">
-              <CatalogueItemMark :app="iconPreview" :label="$t(LISTING_WORDS.icon)" />
-              <span class="flex-1" />
-              <UButton v-if="form.svg !== '' || form.iconName !== null" color="neutral" variant="ghost" :label="$t('common.action.delete')" :disabled="busy" data-catalogue-listing-icon-remove @click="removeIcon" />
-              <UButton color="neutral" variant="outline" icon="i-material-symbols-upload" :label="$t('app_catalogue.action.choose_icon')" :disabled="busy" @click="chooser?.click()" />
-              <input ref="chooser" type="file" accept=".svg,image/svg+xml" hidden :aria-label="$t('app_catalogue.action.choose_icon')" data-catalogue-listing-icon @change="chooseIcon" />
-            </div>
-          </UFormField>
-          <UFormField v-for="key in LINK_KEYS" :key="key" :label="$t(LINK_WORDS[key])" :error="broken.includes(key) ? $t('app_catalogue.message.link_https') : undefined">
-            <UInput v-model="form.links[key]" type="url" class="w-full" placeholder="https://" :disabled="busy" :data-catalogue-listing-link="key" />
-          </UFormField>
-        </div>
-
-        <div v-show="tab === 'targets'" class="flex flex-col gap-3">
-          <PickList :model-value="scopes" :items="scopeItems" :label="$t('app_catalogue.label.targets')" :disabled="busy" @update:model-value="(next) => (scopes = next)" />
-        </div>
-      </template>
+      <DialogTabs v-else v-model="tab" :tabs="tabs" :aria-label="$t(title)" data-catalogue-share-tabs>
+        <template #contents>
+          <div class="flex min-w-0 flex-col gap-2" data-catalogue-share-contents>
+            <p v-for="one in readFailures" :key="one" role="alert" class="text-sm text-error">{{ one }}</p>
+            <p v-if="unreached" class="break-keep text-sm text-warning" data-catalogue-share-unreached>{{ $t("app_catalogue.message.share_unreached") }}</p>
+            <PickList :model-value="picked" :items="itemChoices" :label="$t('app_catalogue.label.tab_contents')" :disabled="busy" @update:model-value="(next) => (picked = next)" />
+          </div>
+        </template>
+        <template #listing>
+          <div class="flex min-w-0 flex-col gap-4" data-catalogue-share-listing>
+            <UFormField v-if="props.mode === 'share'" :label="$t('app_catalogue.label.plugin_name')" :help="target === null ? $t('app_catalogue.label.plugin_name_hint') : undefined" :error="nameFault">
+              <UInput v-model="name" class="w-full font-mono" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="target !== null || busy" data-catalogue-share-name />
+            </UFormField>
+            <UFormField :label="$t(LISTING_WORDS.name)">
+              <UInput v-model="form.title" class="w-full" :disabled="busy" data-catalogue-listing-title />
+            </UFormField>
+            <UFormField :label="$t(LISTING_WORDS.summary)">
+              <UInput v-model="form.description" class="w-full" :disabled="busy" data-catalogue-listing-description />
+            </UFormField>
+            <UFormField :label="$t(LISTING_WORDS.category)">
+              <ChoiceSelect v-model="form.category" :items="categoryItems" value-key="value" class="w-full" :disabled="busy" data-catalogue-listing-category />
+            </UFormField>
+            <UFormField :label="$t(LISTING_WORDS.details)">
+              <GrowingTextarea v-model="form.details" class="w-full" :rows="4" :disabled="busy" data-catalogue-listing-details />
+            </UFormField>
+            <UFormField :label="$t(LISTING_WORDS.icon)" :error="iconRefusal === '' ? undefined : iconRefusal">
+              <div class="flex min-w-0 items-center gap-2">
+                <CatalogueItemMark :app="iconPreview" :label="$t(LISTING_WORDS.icon)" />
+                <span class="flex-1" />
+                <UButton v-if="form.svg !== '' || form.iconName !== null" color="neutral" variant="ghost" :label="$t('common.action.delete')" :disabled="busy" data-catalogue-listing-icon-remove @click="removeIcon" />
+                <UButton color="neutral" variant="outline" icon="i-material-symbols-upload" :label="$t('app_catalogue.action.choose_icon')" :disabled="busy" @click="chooser?.click()" />
+                <input ref="chooser" type="file" accept=".svg,image/svg+xml" hidden :aria-label="$t('app_catalogue.action.choose_icon')" data-catalogue-listing-icon @change="chooseIcon" />
+              </div>
+            </UFormField>
+            <UFormField v-for="key in LINK_KEYS" :key="key" :label="$t(LINK_WORDS[key])" :error="broken.includes(key) ? $t('app_catalogue.message.link_https') : undefined">
+              <UInput v-model="form.links[key]" type="url" class="w-full" placeholder="https://" :disabled="busy" :data-catalogue-listing-link="key" />
+            </UFormField>
+          </div>
+        </template>
+        <template #targets>
+          <div class="flex flex-col gap-3">
+            <PickList :model-value="scopes" :items="scopeItems" :label="$t('app_catalogue.label.targets')" :disabled="busy" @update:model-value="(next) => (scopes = next)" />
+          </div>
+        </template>
+      </DialogTabs>
 
       <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-catalogue-share-refusal>{{ refusal }}</p>
     </div>
@@ -78,7 +77,6 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
 import { CATEGORY_WORDS, FILTER_WORDS, KIND_WORDS, LINK_WORDS, LISTING_WORDS } from "~/domain/app-catalogue";
 import { ICON_SVG_MOST, LINK_KEYS, badLinks, listingEdit, listingForm, mayShareAnew, openedScopes, ownPlugin, shareTargets } from "~/domain/catalogue-listing";
@@ -138,11 +136,11 @@ const title = computed(() => {
 
   return target.value === null ? "app_catalogue.title.share" : "app_catalogue.title.share_version";
 });
-const tabs = computed(() => [
-  { label: t("app_catalogue.label.tab_contents"), value: "contents" },
-  { label: t("app_catalogue.label.tab_listing"), value: "listing" },
-  { label: t("app_catalogue.label.targets"), value: "targets" }
-]);
+const tabs = computed(() => {
+  const listing = { label: t("app_catalogue.label.tab_listing"), value: "listing" };
+
+  return props.mode === "listing" ? [listing] : [{ label: t("app_catalogue.label.tab_contents"), value: "contents" }, listing, { label: t("app_catalogue.label.targets"), value: "targets" }];
+});
 // A plugin's texts are edited in the language they were written in, a new one's in the reader's.
 const language = computed(() => target.value?.language ?? locale.value);
 
