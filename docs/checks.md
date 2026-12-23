@@ -147,6 +147,10 @@ The console listens on this machine's loopback address alone, so a file is run o
 testbed's declaration names `BMO_CONSOLE_TEST_URL` among the variables only this machine reaches, so a run that sets
 it is never placed on another machine, where it would skip every test.
 
+Stand the console once and leave it while the script that looks at it is mended: run the script against the address
+as often as it takes, and stop the console when the look is done. Only a change of the console's own code needs a
+new start, which takes minutes. Have the script print the page's heading first, so a wrong page shows at once.
+
 **The development server stands in a memory scope of its own.** The browser console and the dev console start it
 under `systemd-run --user --scope` with a memory ceiling, `BMO_WEB_DEV_MEMORY_MAX` where it is set and eight gigabytes
 otherwise, two more of swap, so its growth is counted against its own ceiling rather than the agents' unit it was
