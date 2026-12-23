@@ -11,9 +11,7 @@
         <UTooltip :text="$t('common.action.back')">
           <UButton :to="listAddress" size="sm" square color="neutral" variant="ghost" icon="i-material-symbols-arrow-back" :aria-label="$t('common.action.back')" data-way-back />
         </UTooltip>
-        <div v-if="app !== null && tabs.length > 1" class="h-full min-w-0 flex-1">
-          <UTabs v-model="tab" :items="tabs" :content="false" color="neutral" variant="link" size="sm" :ui="TAB_ROW_UI" :aria-label="$t('app_catalogue.aria.tabs')" data-catalogue-tabs />
-        </div>
+        <UTabs v-if="app !== null && tabs.length > 1" v-model="tab" :items="tabs" :content="false" color="neutral" variant="link" size="sm" class="min-w-0 flex-1 self-stretch" :ui="TAB_ROW_UI" :aria-label="$t('app_catalogue.aria.tabs')" data-catalogue-tabs />
       </div>
     </template>
 
@@ -197,7 +195,7 @@ import { useAutoTranslate, useFollowedReading } from "~/domain/text-reading";
 import { linkUnit } from "#shared/app-catalogue";
 
 import type { TabsItem } from "@nuxt/ui";
-import type { Catalogue, CatalogueApp, CatalogueLinks, CatalogueRegistryPreview, CatalogueSource, CatalogueTarget, CataloguePreview, CataloguePart, CatalogueLeftOut } from "#shared/app-catalogue";
+import type { Catalogue, CatalogueApp, CatalogueLinks, CatalogueRegistryPreview, CatalogueSource, CatalogueTarget, CataloguePreview } from "#shared/app-catalogue";
 
 definePageMeta({ member: true });
 
@@ -446,15 +444,18 @@ async function act(kind: string, body: Record<string, unknown> = {}, path = kind
   }
 }
 
-async function asked(held: CatalogueApp, next: { parts: CataloguePart[]; leftOut: CatalogueLeftOut[] }, before: CataloguePart[] | null): Promise<boolean> {
+type Offered = Pick<CatalogueApp, "parts" | "leftOut" | "memories">;
+
+async function asked(held: CatalogueApp, next: Offered, update: boolean): Promise<boolean> {
   const props = {
     item: shownTitle.value,
+    update,
     parts: next.parts,
-    before,
+    before: update ? (held.versions.find((one) => one.version === held.installed?.version)?.parts ?? null) : null,
     leftOut: next.leftOut,
     reach: catalogue.value!.reach,
     language: held.language,
-    memories: held.memories,
+    memories: next.memories,
     grown: held.permissionsGrown
   };
 
@@ -464,12 +465,12 @@ async function asked(held: CatalogueApp, next: { parts: CataloguePart[]; leftOut
 async function install(): Promise<void> {
   const held = app.value;
 
-  if (held !== null && (await asked(held, held, null))) await act("install");
+  if (held !== null && (await asked(held, held, false))) await act("install");
 }
 
 // What an update will put in place. A plugin from a repository or a registry is read from there again as it updates,
 // so what the question shows is read from there first.
-async function newest(held: CatalogueApp): Promise<{ parts: CataloguePart[]; leftOut: CatalogueLeftOut[] }> {
+async function newest(held: CatalogueApp): Promise<Offered> {
   if (held.origin?.waiting === true) {
     const repository = held.origin.repository.replace(/^https:\/\/github\.com\//, "");
     const url = held.origin.gitRef === "HEAD" ? repository : `${repository}@${held.origin.gitRef}`;
@@ -491,7 +492,7 @@ async function update(): Promise<void> {
 
   if (held === null) return;
 
-  let next: { parts: CataloguePart[]; leftOut: CatalogueLeftOut[] };
+  let next: Offered;
 
   busy.value = "update";
   refusal.value = "";
@@ -506,9 +507,7 @@ async function update(): Promise<void> {
     busy.value = null;
   }
 
-  const before = held.versions.find((one) => one.version === held.installed?.version)?.parts ?? null;
-
-  if (await asked(held, next, before)) await act("update");
+  if (await asked(held, next, true)) await act("update");
 }
 
 // A built-in stood off for the reader, or on again: its app's own setting on the delegation chain, which gates its

@@ -5,7 +5,7 @@ import { filteredApps, injectionLines, injections, partChanges, relatedApps, rev
 import { catalogueId } from "../../../apps/web/shared/app-catalogue";
 import { catalogueAppOf } from "../../../apps/web/server/utils/app-catalogue";
 
-import type { CatalogueApp, CatalogueExtension, CatalogueLesson, CataloguePart, CatalogueVersion } from "../../../apps/web/shared/app-catalogue";
+import type { CatalogueApp, CatalogueExtension, CatalogueLesson, CatalogueListing, CataloguePart, CatalogueVersion } from "../../../apps/web/shared/app-catalogue";
 
 // An item's text and its details as a reader meets them (docs/web.md, 「App catalogue」): a platform app's own name
 // stands as its title as it is while its description is read as any other's, and a review or a source with nothing to
@@ -134,7 +134,7 @@ function part(kind: CataloguePart["kind"], name: string, over: Partial<Catalogue
 }
 
 function listed(id: string, category: string | null, parts: CataloguePart[], installs = 0): CatalogueApp {
-  return { id, name: id, title: id, description: "", names: {}, titles: {}, descriptions: {}, machine: [], language: null, installs, sharedAt: null, withdrawn: null, parts, listing: { category, developer: null }, extension: null } as Partial<CatalogueApp> as CatalogueApp;
+  return { id, name: id, title: id, description: "", names: {}, titles: {}, descriptions: {}, machine: [], language: null, installs, sharedAt: null, withdrawn: null, parts, listing: { category, developer: null } as Partial<CatalogueListing> as CatalogueListing, extension: null } as Partial<CatalogueApp> as CatalogueApp;
 }
 
 test("the category and contents filters narrow the list together", () => {
@@ -180,4 +180,10 @@ test("an update tells what is added, removed and asked for beyond before", () =>
   expect(changes.added.map((one) => `${one.kind}:${one.name}`)).toEqual(["app:gone"]);
   expect(changes.removed.map((one) => `${one.kind}:${one.name}`)).toEqual(["mcp:gone"]);
   expect(changes.grown.map((one) => [one.part.name, one.network, one.secrets, one.hooks])).toEqual([["kept", ["a.example"], [], ["PreToolUse"]]]);
+});
+
+test("a publisher's link is kept only over https", () => {
+  const listing = { links: { documentation: "javascript:alert(1)", support: "http://a.example", website: "https://a.example", privacy: "not an address" } };
+
+  expect(catalogueAppOf({ id: "app-a", name: "a", listing } as Partial<CatalogueApp> as CatalogueApp).listing.links).toEqual({ documentation: null, support: null, website: "https://a.example", privacy: null });
 });

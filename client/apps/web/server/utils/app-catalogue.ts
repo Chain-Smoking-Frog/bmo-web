@@ -354,6 +354,13 @@ function iconOf(svg: unknown, name: unknown): CatalogueIcon | null {
   return icon.svg === null && icon.name === null ? null : icon;
 }
 
+// A publisher's link is opened from a plugin's page only over https.
+function linkOf(value: unknown): string | null {
+  const url = word(value);
+
+  return url !== null && URL.parse(url)?.protocol === "https:" ? url : null;
+}
+
 // A plugin's listing; an icon it does not carry is the one its extension manifest names.
 function listingOf(value: unknown, extension: CatalogueExtension | null): CatalogueListing {
   const raw = plain(value);
@@ -364,7 +371,7 @@ function listingOf(value: unknown, extension: CatalogueExtension | null): Catalo
     category: (CATALOGUE_CATEGORIES as readonly unknown[]).includes(raw.category) ? (raw.category as CatalogueCategory) : null,
     details: texts(raw.details),
     icon: iconOf(icon.svg, icon.name) ?? iconOf(extension?.iconSvg, extension?.iconName),
-    links: { documentation: word(links.documentation), support: word(links.support), website: word(links.website), privacy: word(links.privacy) },
+    links: { documentation: linkOf(links.documentation), support: linkOf(links.support), website: linkOf(links.website), privacy: linkOf(links.privacy) },
     developer: word(raw.developer)
   };
 }

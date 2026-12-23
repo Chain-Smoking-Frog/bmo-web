@@ -149,6 +149,8 @@ const body = useTemplateRef<HTMLElement>("body");
 const { back, forward } = router.options.history.state;
 const returning = [back, forward].some((path) => typeof path === "string" && path.startsWith("/marketplace/"));
 
+if (!returning) scrolled.value = 0;
+
 function keepScroll(): void {
   if (catalogue.value !== null && body.value !== null) scrolled.value = body.value.scrollTop;
 }

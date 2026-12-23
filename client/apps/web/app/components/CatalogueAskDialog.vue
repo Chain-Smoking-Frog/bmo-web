@@ -3,7 +3,7 @@
        away and asks more for, what is left out of the install, and every item it holds with what that asks for. -->
   <UModal
     v-model:open="open"
-    :title="$t(props.before === null ? 'app_catalogue.title.install_plugin' : 'app_catalogue.title.update_plugin')"
+    :title="$t(props.update ? 'app_catalogue.title.update_plugin' : 'app_catalogue.title.install_plugin')"
     :description="props.item"
     :ui="{ content: 'sm:max-w-xl', description: 'line-clamp-3 break-words' }"
     @after:leave="emit('after:leave')"
@@ -15,6 +15,9 @@
     <template #body>
       <div class="flex min-w-0 flex-col gap-4" data-catalogue-ask>
         <p class="whitespace-pre-line break-keep text-sm text-toned">{{ $t(effect) }}</p>
+
+        <!-- With the reader's version no longer listed nothing can be compared, and what it holds is all shown below. -->
+        <p v-if="props.update && changes === null && props.grown" class="whitespace-pre-line break-keep text-sm text-warning" data-catalogue-ask-grown>{{ $t("app_catalogue.message.update_grown") }}</p>
 
         <div v-if="changes !== null" class="flex min-w-0 flex-col gap-2 text-sm" data-catalogue-ask-changes>
           <p v-if="changes.added.length === 0 && changes.removed.length === 0 && changes.grown.length === 0" class="text-muted">
@@ -43,7 +46,7 @@
     <template #footer>
       <div class="flex w-full flex-wrap items-center justify-end gap-2">
         <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" @click="emit('close', false)" />
-        <UButton :label="$t(props.before === null ? 'app_catalogue.action.install' : 'app_catalogue.action.update')" color="error" data-catalogue-ask-confirm @click="emit('close', true)" />
+        <UButton :label="$t(props.update ? 'app_catalogue.action.update' : 'app_catalogue.action.install')" color="error" data-catalogue-ask-confirm @click="emit('close', true)" />
       </div>
     </template>
   </UModal>
@@ -57,6 +60,7 @@ import type { CatalogueLeftOut, CatalogueLesson, CataloguePart } from "#shared/a
 
 interface Props {
   item: string;
+  update: boolean;
   parts: CataloguePart[];
   // What the reader's copy holds, for an update; null for an install and where that version is no longer listed.
   before: CataloguePart[] | null;
@@ -74,7 +78,7 @@ const emit = defineEmits<{ close: [taken: boolean]; "after:leave": [] }>();
 const { t } = useI18n();
 
 const changes = computed(() => (props.before === null ? null : partChanges(props.before, props.parts)));
-const effect = computed(() => (props.before === null ? "app_catalogue.message.install_plugin_effect" : "app_catalogue.message.update_effect"));
+const effect = computed(() => (props.update ? "app_catalogue.message.update_effect" : "app_catalogue.message.install_plugin_effect"));
 
 const named = (part: CataloguePart) => `${t(KIND_WORDS[part.kind])} · ${part.name}`;
 

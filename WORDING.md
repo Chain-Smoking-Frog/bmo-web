@@ -198,7 +198,7 @@
   설치할까요?, 이 플러그인을 끌까요?), the platform's own services among them → 빌트인 (서 있는 대로 선 채 꺼지지 않음을
   빌트인, its switch pulled → 빌트인 (꺼짐)), other plugins it needs → 의존 플러그인; who published it → 게시자, where its
   source stands → 저장소, what it puts into the platform → 주입 (never 기여), the values an install puts there → 주입되는
-  값, its page's tabs → 세부 정보, 검토·버전 and 소스, what it needs → 요구, the version an install
+  값, its page's tabs → 세부 정보, 검토·버전 and 원본, what it needs → 요구, the version an install
   fixed it at → 고정된 판, the versions the shelf holds → 판 이력, the one the reader holds → 사용 중. Never 확장 기능 for it;
   확장 and 축소 stay the words of the control that opens and puts a thing away.
 - what a plugin holds → 담긴 것, what of its bundle is neither installed nor run → 설치하지 않는 것 (훅, 명령, 에이전트);

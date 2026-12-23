@@ -7,7 +7,7 @@
       <h3 class="flex min-w-0 items-center gap-2 text-base font-medium text-highlighted">
         <UIcon :name="KIND_ICONS[group.kind]" class="size-5 shrink-0 text-muted" />
         <span class="min-w-0 break-keep">{{ $t(KIND_WORDS[group.kind]) }}</span>
-        <UBadge color="neutral" variant="subtle" size="sm" class="tabular-nums" :label="group.parts.length.toLocaleString()" />
+        <UBadge v-if="group.parts.length > 0" color="neutral" variant="subtle" size="sm" class="tabular-nums" :label="group.parts.length.toLocaleString()" />
       </h3>
       <p v-if="!props.builtIn" class="whitespace-pre-line break-keep text-sm text-muted" data-catalogue-injection-injects>{{ $t(POINT_TEXTS[KIND_POINTS[group.kind]].injects) }}</p>
 
@@ -58,12 +58,13 @@
               <span class="ms-1 font-mono">{{ missingSecret(part) }}</span>
             </p>
           </div>
-
-          <div v-if="part.kind === 'memory-pack' && props.memories.length > 0" class="min-w-0" data-catalogue-memories>
-            <TranslatedText :text="lessonsText(props.memories)" kind="document" text-class="break-words text-sm" data-catalogue-memories-text />
-          </div>
         </li>
       </ul>
+
+      <!-- The lessons stand under the memory packs, once, whatever kind of item carries them. -->
+      <div v-if="group.kind === 'memory-pack' && props.memories.length > 0" class="min-w-0 rounded-lg bg-elevated/40 p-3" data-catalogue-memories>
+        <TranslatedText :text="lessonsText(props.memories)" kind="document" text-class="break-words text-sm" data-catalogue-memories-text />
+      </div>
     </section>
   </div>
 </template>
@@ -90,6 +91,8 @@ const { t, locale } = useI18n();
 
 const groups = computed(() => {
   const kinds = [...new Set(props.parts.map((part) => part.kind))];
+
+  if (props.memories.length > 0 && !kinds.includes("memory-pack")) kinds.push("memory-pack");
 
   return kinds.map((kind) => ({ kind, parts: props.parts.filter((part) => part.kind === kind) }));
 });
