@@ -85,7 +85,7 @@ const tabs = computed(() => [
   ...(props.provider?.builtIn === false ? [{ value: "addresses", label: t("common.label.tab_addresses") }] : [])
 ]);
 
-watch(() => [open.value, props.provider?.name], () => (tab.value = "general"));
+watch([open, () => props.provider?.name], () => (tab.value = "general"));
 
 const keyFile = computed(() => {
   const file = props.provider?.keyFile ?? null;

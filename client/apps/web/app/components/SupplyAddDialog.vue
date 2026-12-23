@@ -74,7 +74,7 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { useOwnSecretNames } from "~/domain/own-secret-names";
 import { PERSON_NODE, organizationLinkAddress } from "~/domain/organization";
-import { PROVIDER_KEYS_KEY } from "~/domain/provider-keys";
+import { PROVIDER_KEYS_KEY, PROVIDER_KEY_READS } from "~/domain/provider-keys";
 import { SUPPLY_ROADS } from "~/domain/supply";
 import { ADD_REFUSALS, addKeyRequest, providerWord } from "~/domain/supply-credentials";
 
@@ -193,7 +193,7 @@ async function submit(): Promise<void> {
     await $fetch(url, { method, body });
     value.value = "";
     open.value = false;
-    if (props.node === "platform") await refreshNuxtData(PROVIDER_KEYS_KEY);
+    if (props.node === "platform") await refreshNuxtData(PROVIDER_KEY_READS);
     emit("saved");
   } catch (error) {
     failed.value = failureText(error, t("supply.error.key_failed"));

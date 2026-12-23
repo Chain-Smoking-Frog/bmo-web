@@ -79,7 +79,7 @@ const agency = standIn(
     if (call.path === "/personal-supply") {
       return answer({ items: [1, 2].map((id) => ({ id: String(id), road: "codex", secret: `codex-${id}`, place: id, enabled: true, refusedAt: null, addedAt: 0 })) });
     }
-    if (call.path === "/fallback?owned=true") return answer({ accounts: [account("mine", { userId: HEAD })] });
+    if (call.path === "/fallback?owned=true") return answer({ accounts: [account("mine", { userId: HEAD }), account("own-api", { credentialKind: "api-key", keyFile: "/root/env/users/1/own-secret", userId: HEAD })] });
     if (call.path === "/fallback") {
       return answer({
         accounts: [
@@ -205,5 +205,28 @@ describe("the credentials a road may name", () => {
 
     expect(await named(HEAD)).toEqual({ mine: undefined, "key:1": "codex-1", "key:2": "codex-2", "key:5": "team-key" });
     expect((await named(MEMBER))["key:5"]).toBeUndefined();
+  });
+});
+
+describe("an Anthropic API key a road may name", () => {
+  test("is called by its secret, the reader's own and a headed unit's, and a login keeps its own name", async () => {
+    const rows = PERSON_ROWS.length;
+    const items = UNIT_ITEMS.length;
+
+    PERSON_ROWS.push(held("own-api", "person", { kind: "api-key" }), held("unit-api", "unit", { kind: "api-key" }));
+    UNIT_ITEMS.push({ id: "account-unit-api", road: "claude-code", secret: "unit-secret", enabled: true, refusedAt: null });
+
+    try {
+      reader = HEAD;
+
+      const event = { method: "GET", path: "/api/credentials", context: { agencyOwner: { "owner-key": String(HEAD), "owner-role": "member" } } } as RouteEvent;
+      const read = await nameCredentials(event as never, await readCredentials(event as never, null, HEAD));
+      const secrets = Object.fromEntries(read.items.map((one) => [one.reference, one.secret]));
+
+      expect([secrets.mine, secrets["own-api"], secrets["unit-api"]]).toEqual([undefined, "own-secret", "unit-secret"]);
+    } finally {
+      PERSON_ROWS.length = rows;
+      UNIT_ITEMS.length = items;
+    }
   });
 });

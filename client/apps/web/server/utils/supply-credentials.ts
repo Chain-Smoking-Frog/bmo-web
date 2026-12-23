@@ -3,7 +3,7 @@ import { secretNameIsPlain } from "#shared/secrets";
 import { listSecrets, unitView } from "./account-service";
 import { agencyRoute } from "./agency";
 import { readProviderForms } from "./axes";
-import { readCredentials } from "./road-credentials";
+import { readCredentials, secretName } from "./road-credentials";
 import { secretFailure, secretSpaceOf } from "./secrets";
 import { headSupply } from "./head-supply";
 import { fallbackViewOf, supplyAgency } from "./supply";
@@ -33,9 +33,6 @@ interface Known {
 const KEY = "key:";
 
 const keyReference = (key: PersonalSupplyKey): string => `${KEY}${key.id}`;
-
-// A secret by its name alone: the fallback answers an account's key as the file it stands in.
-const secretName = (file: string | null | undefined): string | null => file?.split("/").pop() || null;
 
 const holdsOwnLogin = (kind: string): boolean => kind === "directory" || kind === "token";
 

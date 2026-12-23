@@ -91,6 +91,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { ACCOUNT_KINDS } from "~/domain/accounts";
+import { PROVIDER_KEY_READS } from "~/domain/provider-keys";
 import { movedOrder } from "~/domain/agents";
 import { useConfirm } from "~/domain/confirm";
 import { ORGANIZATION_UNITS_KEY, chosenLead, unitLead, unitPath } from "~/domain/organization";
@@ -198,12 +199,14 @@ async function save(): Promise<void> {
   if (row.value === null || opened.value === null || busy.value !== "" || taken.value || nameEmptied.value || !changes.dirty.value) return;
 
   const renamed = form.name.trim() !== opened.value.name;
+  const providerKey = row.value.via === "provider";
 
   if (!(await send(saveRequests(row.value, opened.value, form), "save"))) return;
 
   form.value = "";
   open.value = false;
   if (renamed) await refreshNuxtData("usage");
+  if (providerKey) await refreshNuxtData(PROVIDER_KEY_READS);
 }
 
 function removal(of: SupplyRow): { title: string; effect?: string } {
