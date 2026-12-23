@@ -11,7 +11,7 @@ const { framedPicture } = await import("../../../apps/web/server/utils/sticker-p
 const frame = (colour: string) => sharp({ create: { width: 4, height: 4, channels: 3, background: colour } }).png().toBuffer();
 const LOOPING = await sharp([await frame("#36a"), await frame("#a63")], { join: { animated: true } }).webp({ loop: 0, delay: [100, 100] }).toBuffer();
 
-// An APNG of three frames that plays once, as the browser test's room keeps it.
+// An APNG of three frames that plays once, as a room keeps it.
 const APNG_ONCE = new Uint8Array(await Bun.file(new URL("../../support/room-sticker-once.png", import.meta.url)).arrayBuffer());
 
 const answered = (bytes: Uint8Array, type: string) => new Response(Uint8Array.from(bytes), { headers: { "content-type": type, "content-length": String(bytes.byteLength) } });

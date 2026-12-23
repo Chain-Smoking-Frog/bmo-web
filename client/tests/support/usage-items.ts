@@ -1,5 +1,5 @@
-// A person's own usage items as the agency keeps them (the agency's `docs/usage-sources.md`), for the browser check of
-// the usage popover (tests/browser/usage-items.test.ts): each reader keyed by the account its `Owner-Key` names starts
+// A person's own usage items as the agency keeps them (the agency's `docs/usage-sources.md`), for the
+// usage popover: each reader keyed by the account its `Owner-Key` names starts
 // with two items, one read and one whose last read failed, and adds, changes and removes theirs alone.
 
 export const USAGE_ITEMS = {

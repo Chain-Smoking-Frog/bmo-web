@@ -2189,13 +2189,7 @@ Four groups.
     set itself: a nested region whose item carries the set stands as it says and hands each move back to that
     item, where the menu would otherwise read its rows' openness once, as the region first stands. The agent
     branches carry it, so the console decides which agent rows stand open.
-  - No id stands twice anywhere on a console screen. `client/tests/browser/console-ids.test.ts` holds home,
-    every screen the sidebar lists and the first room and agent to that at a desktop width and at a
-    phone's with the drawer open, and holds each branch's button, its chevron and the keyboard to
-    opening and closing the list it names.
-  - It drives the console given in `BMO_CONSOLE_TEST_URL`, the one `client/tests/support/browser-console.ts`
-    stands up, with its fixture account made in that console's own database. The suite stands up no console,
-    so it skips it there (`docs/checks.md`, 「Running the console-driven browser files」).
+  - No id stands twice anywhere on a console screen.
 - The sidebar lists no nodes: the node list is the monitor's 노드 tab (「Monitor screen」).
 - Folded, only icons and the rooms' own photos remain — a screen is one of a kind and stands as its
   icon, a room is an identity and stands as its own picture or letter, and an agent branch stands as
@@ -3829,10 +3823,6 @@ it is handed and is lent to unit screens (「Lent editors」).
   changed.
 - **The default pipeline, AHAS Dev,** is drawn and changed here as any other: scout, the coder's parts each reviewed by the
   supervisor, the verifier, and the verifier's failure leading back to the coder.
-- **`client/tests/browser/pipeline-editor.test.ts`** works the screen at a phone's width by a finger, the pipeline routes
-  answered in the page: the default pipeline opened, a node added from the palette, wires drawn by pressing two ports, one
-  chosen and given its most and another deleted, a fork drawn into a join, and a save refused by the agency marking the node
-  its sentence names. **`client/tests/browser/pipeline-transfer.test.ts`** works the export and the import the same way.
 
 ### Agent management screen
 
@@ -7355,8 +7345,6 @@ functions of its own routes; the component asks none of the console's pipeline o
 - **A refused call** rejects with `code`, `message` and, for a pipeline, the node keys and edges at fault as `data.nodes`
   and `data.edges`. A code the console has a sentence for is read as that sentence, any other as `message`; a
   `pipeline-invalid` with no places has them read from `message`.
-- **`client/tests/browser/lent-editors.test.ts`** borrows both on the stand-in screen as a member with no account
-  section, at a phone's width and a desktop's.
 
 #### TODO 패널
 
@@ -11342,11 +11330,7 @@ address is read with no share offered.
     a thin bar over the page's top edge: the console's name at its left, the update the app keeps and the controls at
     its right, the controls where the console draws them,
     and the room left at its left where the system's stand, the whole bar the drag region.
-- `client/tests/browser/desktop-window.test.ts` stands the bridge in for the app and holds the 데스크탑 section,
-  its switches, its server and its update channel, the user menu's entry, the drag region, the controls and the room kept for
-  them to whether it answers, the update offered in the title bar and installed when pressed, and the button and the
-  keys that open another window to whether the app offers one, at a desk's width and a phone's.
-  `client/tests/app/domain/desktop-app.test.ts` holds those keys on each platform, the Korean input that does not
+- `client/tests/app/domain/desktop-app.test.ts` holds the keys that open another window on each platform, the Korean input that does not
   hide them, and the modifiers and the repeats that keep them off.
 
 ### Messages
@@ -12606,10 +12590,7 @@ the minutes it missed at once. The console stays light under that whatever a uni
   The times are the browser's own: its Long Tasks timing, and its Event Timing of an interaction from the input to the
   frame that shows its answer. The first holds for every task; the typing and the switch hold for the middle of a
   typed phrase and of several switches, since a frame the browser draws late for reasons of its own is no task the
-  console ran. The browser check `console-load` holds the console to it: it plays a stream of that
-  shape into a console holding about ninety rooms and a few hundred TODO lines, on a processor slowed to half its
-  speed against the development console, and fails where the stream's tasks, a typed character or a room switch go
-  past it.
+  console ran.
 - **A picture saying again what the last one said moves nothing.** The tab's record of every room's rounds (「Room
   screen」, the line belonging to the room) compares a round's new progress with what it holds and takes nothing from a
   repeat; a live picture that leaves a room's rounds as they were hands that room's screen nothing new.

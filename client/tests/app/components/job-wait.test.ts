@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 // Where what a job under way waits for stands, and how it is marked (docs/web.md, the TODO panel's section). A wait
 // is told from work going on by its mark: a pending mark that stands still where a run under way turns its own — and
 // never by colour alone, so what each screen stands beside the words is pinned here; the words themselves are the
-// shared reading's, and tests/browser/job-wait.test.ts works the screens a finger reaches.
+// shared reading's.
 
 const read = (name: string) => Bun.file(new URL(`../../../apps/web/app/components/${name}`, import.meta.url)).text();
 

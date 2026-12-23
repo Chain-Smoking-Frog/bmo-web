@@ -213,8 +213,7 @@ describe("a row's work", () => {
   });
 });
 
-// A list lent to a unit's screen is the panel's own list; how it stands and acts in a browser is read by
-// tests/browser/todo-lent-rows.test.ts.
+// A list lent to a unit's screen is the panel's own list.
 describe("a lent list", () => {
   test("draws none of the panel's head, and no section that holds nothing", () => {
     const opened = template.indexOf('<template v-if="!lent">');

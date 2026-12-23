@@ -1,5 +1,5 @@
-// A long job's log as the agency holds it (the agency's `docs/api.md`, 「log-lines」, 「assignments and jobs」), for the
-// browser check that opens it from the TODO panel (tests/browser/todo-job-log.test.ts).
+// A long job's log as the agency holds it (the agency's `docs/api.md`, 「log-lines」, 「assignments and jobs」), as the
+// TODO panel opens it.
 // The seat that ran the job holds a log of thousands of lines across two jobs, the running one's lines carrying the
 // job by number and a `runId` of nought, their results running to tens of thousands of characters. The run ledger
 // names the job's run for the checkout it ran in, one row per send of it, under a name no line stands under, and a
