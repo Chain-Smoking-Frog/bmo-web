@@ -1,7 +1,6 @@
 import { MEDIA_LABELS, mediaMark, withoutMark } from "#shared/text-marks";
-import { NAMED_MESSAGES_AT_ONCE, PAGING, POLL_INTERVAL_MS, ROUND_FIGURES_AGAIN_MS, ROUND_FIGURES_AT_ONCE, ROUND_FIGURES_UNTIL_MS } from "#shared/config";
+import { NAMED_MESSAGES_AT_ONCE, PAGING, POLL_INTERVAL_MS } from "#shared/config";
 import { chatAgent } from "#shared/agent-names";
-import { onScopeDispose } from "vue";
 import { agentNameLabel, agentRowName, bmoLabel, otherAnswererOf, defaultAnswererName } from "./agents";
 import { agentKey, avatarFor, hueOf, pictureMark } from "./avatars";
 import { failureText } from "bmo-ui/app/domain/errors";
@@ -23,15 +22,10 @@ import type {
   MessageReaction,
   NotCarried,
   Quote,
-  RoomRoundFigures,
-  RoundFiguresOf,
-  RoundSpend,
   TelegramExpression,
   TelegramFormat,
-  TelegramWords,
-  RunActionsRef
+  TelegramWords
 } from "#shared/types";
-import type { DraftSummary } from "#shared/drafting";
 import type { AvatarProps } from "@nuxt/ui";
 import type { ComputedRef, Ref } from "vue";
 import type { AvatarIndex } from "./avatars";
@@ -367,12 +361,6 @@ export interface FeedItem {
   // The chat components take the AI SDK part shape; a Telegram message is one text part.
   parts: TextPart[];
   judgements: JudgementMark[];
-  // What the round this message ended cost, on the last message a round of the chat agent's sent.
-  spend: RoundSpend | null;
-  // Where what that round did is kept, on that same message; null on every other row.
-  actions: RunActionsRef | null;
-  // How that round's instruction pipeline made the answer, on that same message; null on every other row.
-  drafts: DraftSummary | null;
   // Null for everything the archive holds; set while a message of the owner's own is still on
   // its way, or once it has failed to go.
   pending: PendingMark | null;
@@ -769,16 +757,14 @@ export function mergedMessages(
   const leading = following.get(null) ?? [];
 
   if (first === null) {
-    return lastSpends(placement === "older" ? [...leading, ...held] : [...held, ...leading]);
+    return placement === "older" ? [...leading, ...held] : [...held, ...leading];
   }
 
-  return lastSpends(
-    held.flatMap((message) => [
-      ...(message.messageId === first ? leading : []),
-      replacing.get(message.messageId) ?? message,
-      ...(following.get(message.messageId) ?? [])
-    ])
-  );
+  return held.flatMap((message) => [
+    ...(message.messageId === first ? leading : []),
+    replacing.get(message.messageId) ?? message,
+    ...(following.get(message.messageId) ?? [])
+  ]);
 }
 
 // Whether a page and the rows held share a row, which is what places the page among them.
@@ -786,54 +772,6 @@ function sharesRow(held: readonly { messageId: ExactMessageId }[], page: readonl
   const holding = new Set(held.map((message) => message.messageId));
 
   return page.some((message) => holding.has(message.messageId));
-}
-
-// A round's figure stands on the last message the round sent, and so does its draft. An answer sent in
-// parts arrives a part at a time, and each part was the round's last when it was read, so every earlier part of a
-// round gives its figure up to the part after it.
-function lastSpends(messages: ArchivedMessage[]): ArchivedMessage[] {
-  const carries = (message: ArchivedMessage): boolean => message.spend != null || message.actions != null || message.drafts != null;
-  const last = new Map<string, number>();
-
-  messages.forEach((message, index) => {
-    if (message.round != null && carries(message)) {
-      last.set(message.round, index);
-    }
-  });
-
-  return messages.map((message, index) =>
-    message.round != null && last.get(message.round) !== index && carries(message)
-      ? { ...message, spend: null, actions: null, drafts: null }
-      : message
-  );
-}
-
-// The last answer each round sent among the rows held, by round: the row a round's figures stand on.
-export function roundEnds(messages: readonly ArchivedMessage[]): Map<string, ExactMessageId> {
-  const ends = new Map<string, ExactMessageId>();
-
-  for (const message of messages) {
-    if (message.round != null && message.agent === true) ends.set(message.round, message.messageId);
-  }
-
-  return ends;
-}
-
-// The rows with each round's figures standing on its last answer and on no other row. A row that already stands as it
-// should is kept as it is.
-export function withRoundFigures(messages: ArchivedMessage[], figures: ReadonlyMap<string, RoundFiguresOf>): ArchivedMessage[] {
-  const ends = roundEnds(messages);
-
-  return messages.map((message) => {
-    if (message.round == null) return message;
-
-    const end = ends.get(message.round) === message.messageId;
-    const held = end ? figures.get(message.round) : undefined;
-    const spend = held?.spend ?? null;
-    const actions = held?.actions ?? null;
-
-    return (message.spend ?? null) === spend && (message.actions ?? null) === actions ? message : { ...message, spend, actions };
-  });
 }
 
 // One room's messages and the judgements made about them. The archive only ever gains rows,
@@ -862,105 +800,10 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   // steps aside the moment that row arrives.
   const live = ref<Judgement[]>([]);
 
-  // What each round spent and did, read once the page carrying its last answer has landed, and the answer each round
-  // was last asked about by. They outlive the rows, so a feed replaced by another stretch of the room asks again only
-  // about a round it has not.
-  const figures = new Map<string, RoundFiguresOf>();
-  const asked = new Map<string, ExactMessageId>();
-  // A round with a run still open is asked about again every ROUND_FIGURES_AGAIN_MS: the reads it has had so far, and
-  // the clocks waiting to ask.
-  const retries = new Map<string, number>();
-  const timers = new Set<ReturnType<typeof setTimeout>>();
-  let figuresDue = false;
-
-  function placeFigures(): void {
-    messages.value = withRoundFigures(messages.value, figures);
-  }
-
-  // The rounds whose last answer the room has not asked about yet, asked about together. Pages merged one after
-  // another in one go are asked about once, after the last of them.
-  function askFigures(): void {
-    if (figuresDue) return;
-
-    figuresDue = true;
-    queueMicrotask(() => {
-      figuresDue = false;
-
-      const wanted = [...roundEnds(messages.value)].filter(([round, messageId]) => asked.get(round) !== messageId);
-
-      if (wanted.length === 0) return;
-
-      for (const [round, messageId] of wanted) {
-        asked.set(round, messageId);
-        retries.delete(round);
-      }
-
-      for (let at = 0; at < wanted.length; at += ROUND_FIGURES_AT_ONCE) {
-        void readFigures(wanted.slice(at, at + ROUND_FIGURES_AT_ONCE));
-      }
-    });
-  }
-
-  async function readFigures(wanted: readonly [string, ExactMessageId][]): Promise<void> {
-    const again: [string, ExactMessageId][] = [];
-
-    try {
-      const answer = await $fetch<RoomRoundFigures>(`/api/rooms/${chatId}/round-figures`, {
-        query: { messages: wanted.map(([, messageId]) => messageId).join(",") }
-      });
-
-      // A round asked about again by a newer answer since is that read's to fill.
-      for (const one of answer.items) {
-        if (asked.get(one.round) !== one.messageId) continue;
-
-        figures.set(one.round, one);
-
-        // A round with a run still open has booked no usage yet, so it stays read and is asked about again.
-        const tries = (retries.get(one.round) ?? 0) + 1;
-
-        if (!one.settled && tries * ROUND_FIGURES_AGAIN_MS < ROUND_FIGURES_UNTIL_MS) {
-          retries.set(one.round, tries);
-          again.push([one.round, one.messageId]);
-        }
-      }
-    } catch {
-      // A round whose figures could not be read stands without them until a newer answer of it is asked about.
-    } finally {
-      const waiting = new Set(again.map(([round]) => round));
-
-      for (const [round, messageId] of wanted) {
-        if (asked.get(round) === messageId && !waiting.has(round)) {
-          retries.delete(round);
-        }
-      }
-
-      placeFigures();
-    }
-
-    if (again.length > 0) {
-      const timer = setTimeout(() => {
-        timers.delete(timer);
-
-        const due = again.filter(([round, messageId]) => asked.get(round) === messageId);
-
-        if (due.length > 0) void readFigures(due);
-      }, ROUND_FIGURES_AGAIN_MS);
-
-      timers.add(timer);
-    }
-  }
-
-  onScopeDispose(() => {
-    for (const timer of timers) clearTimeout(timer);
-
-    timers.clear();
-  }, true);
-
   function merge(page: MessagePage, placement: "older" | "newer" = "newer"): number {
     const before = messages.value.length;
 
-    messages.value = withRoundFigures(mergedMessages(messages.value, page.messages, placement), figures);
-    askFigures();
+    messages.value = mergedMessages(messages.value, page.messages, placement);
 
     const added = messages.value.length - before;
 
@@ -1507,9 +1350,6 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
     },
     parts: [{ type: "text", text: held.text }],
     judgements: [],
-    spend: null,
-    actions: null,
-    drafts: null,
     pending: { state: held.state, reason: held.reason, sent: held.messageId !== null },
     notice: false,
     thinking: false
@@ -1847,9 +1687,6 @@ function feedItemOf(
     look: lookOf(message, avatars, mine, bare),
     parts: [{ type: "text", text: message.text }],
     judgements: deleted ? [] : (judgements.get(message.messageId) ?? []),
-    spend: deleted ? null : (message.spend ?? null),
-    actions: deleted ? null : (message.actions ?? null),
-    drafts: deleted ? null : (message.drafts ?? null),
     deleted,
     ...(deleted || message.forwardedFrom == null ? {} : { forwarded: message.forwardedFrom }),
     ...(deleted || message.situation == null ? {} : { situation: message.situation }),

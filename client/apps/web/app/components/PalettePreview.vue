@@ -78,8 +78,7 @@ const messages = computed<ArchivedMessage[]>(() => {
     said(2, AGENT, t("account.message.preview_answer")),
     said(3, READER, t("account.message.preview_thanks")),
     {
-      ...said(4, AGENT, t("account.message.preview_code")),
-      spend: { inputTokens: 1_840, outputTokens: 212, cacheReadTokens: 0, cacheWriteTokens: 0, measured: 1, unmeasured: 0, roads: [], context: null }
+      ...said(4, AGENT, t("account.message.preview_code"))
     }
   ];
 });

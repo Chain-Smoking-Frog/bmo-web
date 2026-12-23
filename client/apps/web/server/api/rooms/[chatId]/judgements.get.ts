@@ -2,10 +2,10 @@ import { readWholeJudgements } from "../../../utils/archive";
 
 import type { Judgement } from "#shared/types";
 
-// The verdicts an answer's opened record stands, whole, read from the gate's own console API (docs/boundary.md,
-// 「Gaps the console meets」): the record names them by their numbers and the seconds they were written in, `from`
-// to `to`, since the gate finds a room's verdicts by their time. A room's page carries each verdict without what only
-// its card stands (docs/web.md, 「The first frame waits on the messages alone」).
+// A message's verdicts whole for a copy of it, read from the gate's own console API (docs/boundary.md,
+// 「Gaps the console meets」): they are named by their numbers and the seconds they were written in, `from` to `to`,
+// since the gate finds a room's verdicts by their time. A room's page carries their marks alone (docs/web.md,
+// 「The first frame waits on the messages alone」).
 export default defineEventHandler(async (event): Promise<{ judgements: Judgement[] }> => {
   await requireUserSession(event);
 

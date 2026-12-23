@@ -348,35 +348,10 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-// The agency holding the two runs of the room's one round: its own round, which called a tool, and a question its draft
-// process asked, each with what it spent.
-const usage = (inputTokens: number) => ({ inputTokens, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 });
+// The agency, answering what each supervisor is called.
 const agency = standIn("AGENCY", (one) => {
   const url = new URL(one.path, "http://agency");
 
-  if (url.pathname === "/runs" && url.searchParams.get("names") === "round:-7:1:1") {
-    return answer({
-      items: [
-        { id: 41, agentName: "agent-a", unitName: "chat:-7:1", state: "closed", usage: usage(10) },
-        { id: 42, agentName: "agent-a", unitName: "chat:-7:2", state: "closed", usage: usage(5) }
-      ],
-      more: false
-    });
-  }
-  if (url.pathname === "/runs" && url.searchParams.get("names") === "round:-7:2:1") {
-    return answer({
-      items: [
-        { id: 51, agentName: "agent-a", unitName: "chat:-7:3", state: "closed", usage: usage(10) },
-        { id: 52, agentName: "agent-a", unitName: "chat:-7:4", state: "open" }
-      ],
-      more: false
-    });
-  }
-  if (url.pathname === "/runs") return answer({ items: [], more: false });
-  if (url.pathname === "/log-lines" && url.searchParams.get("runId") === "41") {
-    return answer({ items: [{ id: 1, runId: 41, kind: "tool", text: "read a file", fields: { name: "read" }, at: 1 }], more: false });
-  }
-  if (url.pathname === "/log-lines") return answer({ items: [], more: false });
   // What each supervisor is called: one with a label, one the agency gives none, and two people's own BMOs, each
   // labelled with its person's name.
   if (url.pathname === "/supervisors") {
@@ -429,9 +404,8 @@ function profileNamed(name: Record<string, unknown>): Record<string, unknown> {
   return { personalize: false, name, callNames: { ...deployment, callNames: [] }, persona: deployment, picture: deployment, own: { callNames: [], picture: false } };
 }
 
-const { listRooms, readDayStart, readMessageHits, readMessagePage, readMessagesAfter, readOneMessage, readWholeJudgements, roundFigures, roomTitleOf } = await import("../../../apps/web/server/utils/archive");
+const { listRooms, readDayStart, readMessageHits, readMessagePage, readMessagesAfter, readOneMessage, readWholeJudgements, roomTitleOf } = await import("../../../apps/web/server/utils/archive");
 const { registerChatAgent } = await import("../../../apps/web/shared/agent-names");
-const { figuresOf } = await import("../../../apps/web/server/utils/runfigures");
 
 registerChatAgent({ name: "agent-a", label: "Agent A" });
 
@@ -586,9 +560,8 @@ describe("a page of a room", () => {
       ["4", false, false]
     ]);
     expect(read.messages[2]!.text).toBe("restarting");
-    expect(read.messages[1]).toMatchObject({ answerSeconds: 4, round: "round:-7:1:1", spend: null, actions: null });
-    // What the round spent and did is read apart from the page, so the page asks the agency for nothing but its agents'
-    // labels.
+    expect(read.messages[1]).toMatchObject({ answerSeconds: 4, round: "round:-7:1:1" });
+    // The page asks the agency for nothing but its agents' labels.
     expect(agency.asked.filter((one) => one.path !== "/supervisors")).toEqual([]);
     expect(read.messages.map((one) => one.voicedBy ?? null)).toEqual([null, "agent-a", "agent-a", null]);
     // Where a forwarded message came from, on the row the record marks and no other.
@@ -898,24 +871,5 @@ describe("a page of a room", () => {
 
     expect(await readMessageHits(-7, "a room?")).toEqual(["2", ...numberedHigh]);
     expect(receiver.asked.map((one) => new URL(one.path, "http://receiver").searchParams.get("q"))).toEqual(["a room?"]);
-  });
-});
-
-describe("a round's figures", () => {
-  test("are read for the rounds of the room's own answers, each round once with its runs side by side", async () => {
-    agency.asked.length = 0;
-
-    const read = await roundFigures(-7, ["2", "1", "99"]);
-
-    expect(read).toHaveLength(1);
-    expect(read[0]).toMatchObject({ messageId: "2", round: "round:-7:1:1", settled: true, spend: { inputTokens: 15, outputTokens: 4, measured: 2 } });
-    expect(read[0]!.actions).toMatchObject({ agent: "agent-a", runs: ["chat:-7:1", "chat:-7:2"], tools: 1 });
-    expect(agency.asked.filter((one) => one.path.startsWith("/runs?")).map((one) => one.path)).toEqual(["/runs?names=round%3A-7%3A1%3A1&limit=50"]);
-    expect(agency.asked.filter((one) => one.path.startsWith("/log-lines?")).map((one) => new URL(one.path, "http://agency").searchParams.get("runId")).sort()).toEqual(["41", "42"]);
-  });
-
-  test("stand settled once every run of the round has closed, and not while one is still open", async () => {
-    expect((await figuresOf("round:-7:1:1"))?.settled).toBe(true);
-    expect((await figuresOf("round:-7:2:1"))?.settled).toBe(false);
   });
 });

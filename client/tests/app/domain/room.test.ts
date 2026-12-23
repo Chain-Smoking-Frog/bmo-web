@@ -25,7 +25,6 @@ import {
   pendingItems,
   quoteGroups,
   quoteText,
-  roundEnds,
   rowWidth,
   RUN_JOIN_SECONDS,
   runPlace,
@@ -38,7 +37,6 @@ import {
   sideLayout,
   sideOf,
   withoutMediaMark,
-  withRoundFigures,
   atFoot,
   messageSenderName
 } from "../../../apps/web/app/domain/room";
@@ -660,39 +658,6 @@ describe("the feed the room walks", () => {
 // numbers say nothing about which was said first. The archive hands every page back in the room's
 // own order — by the moment each was said, and by the order it stored the two said in one second —
 // and the feed's job is to keep that order rather than to invent one.
-// What a round spent and did is read after the page and stands on the round's last answer alone.
-describe("a round's figures", () => {
-  const inRound = (messageId: number, senderName: string, round: string | null): ArchivedMessage => ({ ...archived(messageId, "words", senderName), round });
-  const rows = [inRound(1, "owner", null), inRound(2, "agent-a", "round-a"), inRound(3, "agent-a", "round-a"), inRound(4, "agent-a", "round-b")];
-  const spend = { inputTokens: 10, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0, measured: 1, unmeasured: 0, roads: [], context: null };
-  const actions = { agent: "agent-a", runs: ["run-a"], documents: 0, held: 0, tools: 1, brain: 0, records: [] };
-
-  test("are asked by each round's last answer", () => {
-    expect([...roundEnds(rows)]).toEqual([["round-a", "3"], ["round-b", "4"]]);
-  });
-
-  test("stand on the round's last answer and on no other row", () => {
-    const figures = new Map([["round-a", { messageId: "3", round: "round-a", settled: true, spend, actions }]]);
-    const placed = withRoundFigures(rows, figures);
-
-    expect(placed.map((one) => [one.messageId, one.spend ?? null, one.actions ?? null])).toEqual([
-      ["1", null, null],
-      ["2", null, null],
-      ["3", spend, actions],
-      ["4", null, null]
-    ]);
-    // A row already standing as it should is kept as it is.
-    expect(withRoundFigures(placed, figures)[3]).toBe(placed[3]);
-  });
-
-  test("move to a newer answer of the round when it arrives", () => {
-    const figures = new Map([["round-b", { messageId: "4", round: "round-b", settled: true, spend, actions }]]);
-    const placed = withRoundFigures([...withRoundFigures(rows, figures), inRound(5, "agent-a", "round-b")], figures);
-
-    expect(placed.filter((one) => one.spend != null).map((one) => one.messageId)).toEqual(["5"]);
-  });
-});
-
 describe("the order a page keeps", () => {
   const said = (messageId: number, sentAt: number, text: string): ArchivedMessage => ({
     ...archived(messageId, text),
@@ -710,21 +675,6 @@ describe("the order a page keeps", () => {
       "900058",
       "-998950458",
       "900059"
-    ]);
-  });
-
-  test("keeps a round's figure on the last message of the round it holds, however the parts arrived", () => {
-    const spend = { inputTokens: 1, outputTokens: 2, cacheReadTokens: 3, cacheWriteTokens: 4, measured: 1, unmeasured: 0, roads: [], context: null };
-    const first = { ...said(900_060, 1_788_000_900, KO.line_446), round: "round:a", spend };
-    const second = { ...said(900_061, 1_788_000_900, KO.line_447), round: "round:a", spend };
-    const other = { ...said(900_062, 1_788_000_901, KO.line_448), round: "round:b", spend };
-
-    const merged = mergedMessages([first], [second, other], "newer");
-
-    expect(merged.map((message) => [message.messageId, message.spend !== null])).toEqual([
-      ["900060", false],
-      ["900061", true],
-      ["900062", true]
     ]);
   });
 

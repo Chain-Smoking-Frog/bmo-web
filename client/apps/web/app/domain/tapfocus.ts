@@ -4,7 +4,7 @@
 // input box a phone raises its keyboard again on every tap. So the tap lets go of a focus held
 // outside the row, the way the browser's own press would have; blurring rather than focusing the
 // control keeps the focus ring and a tooltip's keyboard opening away, since a focus moved by a
-// script out of a text box counts as the keyboard's (docs/web.md, the room screen's chip line section).
+// script out of a text box counts as the keyboard's (docs/web.md, 「A press on a message never brings up the keyboard」).
 export function releaseFocusOutside(row: Element): void {
   const focused = row.ownerDocument.activeElement;
 

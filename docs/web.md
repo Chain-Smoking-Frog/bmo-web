@@ -5036,7 +5036,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   its sends (`docs/boundary.md`, 「Calls the console makes」). A message that carries files is read again for them
   and for the metadata it arrived with; a photo, a file's bytes, the room's pictures, its figures and the chat
   agent's window come from the receiver's routes for each; the verdicts a message was judged by come from the
-  gate, and what a round spent and did from the agency — these last two read for the copy (「What a copy holds」).
+  gate, read whole for a copy (「What a copy holds」).
   What no unit serves the console stands empty — a link's preview among them — and the sections below
   that draw them stand empty with them (`docs/boundary.md`, 「Gaps the console meets」).
 - **A room's name and write come from its own head.** `GET /api/rooms/{chatId}/head` answers, off that room's own
@@ -5370,14 +5370,13 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   conversation is unseen, and only then shown, so the room's skeleton gives way to the conversation
   already standing where it opens, and nothing is seen scrolling. A message the stretch cannot be
   read around opens the room at its end.
-  - **The first frame waits on the messages alone.** A page of the room carries its messages, their verdicts,
-    the draft counts of its rounds and its voice briefings, each read side by side, and nothing else. Each verdict
+  - **The first frame waits on the messages alone.** A page of the room carries its messages, their verdicts
+    and its voice briefings, each read side by side, and nothing else. Each verdict
     comes as what places it, its stage, its words, its time and its round, and nothing the record alone stands:
     what the gate wrote under it, its roads, its round's offers and a picker's lines are read for a copy
-    (「What a copy holds」), since a busy stretch holds thousands of verdicts and few are ever copied. What a
-    round spent and did — its token figures and its calls — is read once the page has landed, so a copy of the
-    round's answer can stand them, and the room's header, its pins, its answerers, its window and the work running
-    for it fill in beside the conversation as each arrives.
+    (「What a copy holds」), since a busy stretch holds thousands of verdicts and few are ever copied. The room's
+    header, its pins, its answerers, its window and the work running for it fill in beside the conversation as each
+    arrives.
   - **The first frame shown is the whole conversation.** The rows, the day marks heading them and
     the words an answer wrote in markdown are shown in one frame: the day marks are drawn from the
     same rows in the same update, never before them and never after them, and the markdown renderer
@@ -5944,17 +5943,13 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   spot. The three-dot menu beside the room's name also has start selecting and copy all.
 - **What a copy holds** — a copy is not a visible shape but a record to be read elsewhere. The first line has the room name
   and chat number, each message stands in one line with its time, sender, sender number, message number and body,
-  and below it the records the message holds, whether the screen shows them or not, in this
-  order: its verdicts (판정) in time order as stage name, time and verdict, a verdict's content following indented
-  where it differs from the verdict; 드래프트, the gate's rows of the round's pipeline and then each row of its round log
-  — its number, name, kind, outcome, characters and milliseconds; 툴 사용, each call by its
-  tool's name with the size of its result, or that it failed; 브레인, each piece the round's end names as read — its
-  group's word, its name and its path — or, where the end names none, each document the round was handed, and then
-  each call that read the brain; 사용 토큰, each road the round's runs took with its figure; and 전송 last. What the record
-  holds beyond the page — the verdicts whole, the round rows, the calls — is read for the copy, and a read that fails leaves
-  that record out rather than holding the copy, its verdicts then standing without what was written under them. Copying one message or several has the same shape.
+  and below it the verdicts the message holds, whether the screen shows them or not: its verdicts (판정) in time
+  order as stage name, time and verdict, a verdict's content following indented where it differs from the verdict,
+  and 전송 last. The gate's `draft` verdicts are not copied. The verdicts are read whole for the copy, and a read that
+  fails leaves them standing without what was written under them rather than holding the copy. Copying one message or
+  several has the same shape.
   - **A message's verdicts in a copy are the ones the room's read gives it** (「판정」): a person's message copies its
-    판정 and an answer copies its 드래프트 and its send, each in the record's own words.
+    판정 and an answer copies its send, each in the record's own words.
   - **A copy holds the chosen messages and their own verdicts, and nothing of any other message.** A verdict that
     is the answer the message drew — any supervisor's `REPLY`, a send's `SENT` — stands as that
     word alone: what the answer says is the answering message's own, which a copy takes only where that message
@@ -12633,7 +12628,7 @@ reader (bmo-ui's `docs/console-bundles.md`, 「A bundle that differs per reader�
     it exactly; nothing else of the event changes, and the event number stays a number.
   - **A message is named by its id wherever the console asks for one.** A room's paging past or before a
     message and its read of one message, a reply, a reaction, a pin, an edit, a delete, a forward, a message's
-    picture, files and links, a round's figures and a line's reading all name the message by its digits, and
+    picture, files and links and a line's reading all name the message by its digits, and
     a body sent to the receiver writes the id as the integer it is, digit for digit. A route of this app's that
     names a message takes the digits of a signed 64-bit integer as BigInt writes them and refuses anything else.
   - **The receiver is asked with the ids typed as their digits.** The receiver's published client types a

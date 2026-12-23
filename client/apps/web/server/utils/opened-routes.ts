@@ -364,7 +364,6 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "PUT", path: /^\/api\/rooms\/-?\d+\/supervisors$/, scope: "user", administrator: true },
   { method: "POST", path: /^\/api\/rooms\/-?\d+\/pin$/, scope: "user", administrator: true },
   { method: "POST", path: /^\/api\/rooms\/-?\d+\/messages\/-?\d+\/forward$/, scope: "user", administrator: true },
-  { method: "GET", path: /^\/api\/rooms\/-?\d+\/brain-piece$/, scope: "user", administrator: true },
   // A group room opened in the console; adding one from a chat service stays the administrator's, refused in the route.
   section(ROOM, "POST", /^\/api\/rooms$/),
   // A shared room made, or come into by an invite code, and the room two people talk in alone.

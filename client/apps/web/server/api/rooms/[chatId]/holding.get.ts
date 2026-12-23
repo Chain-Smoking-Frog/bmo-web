@@ -21,8 +21,5 @@ export default defineEventHandler(async (event): Promise<RoomHoldingPage> => {
 
   if (holding === null) throw createError({ statusCode: 400, statusMessage: `kind must be one of ${ROOM_HOLDINGS.join(", ")}` });
 
-  const page = await readHoldingPage(chatId, holding, readMessageCursor(query.before), readLimit(query.limit));
-
-  // A member reads the conversation; how its answers were drafted is the administrator's (docs/web.md, 「Access」).
-  return (await signedInUser(event)).administrator ? page : { ...page, messages: page.messages.map((message) => ({ ...message, drafts: null })) };
+  return await readHoldingPage(chatId, holding, readMessageCursor(query.before), readLimit(query.limit));
 });

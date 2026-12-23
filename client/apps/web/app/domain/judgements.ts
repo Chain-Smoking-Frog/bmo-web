@@ -502,7 +502,7 @@ export function wholeOf(mark: JudgementMark, read: Judgement | undefined): Judge
 
 /**
  * Verdicts read whole by their numbers, within the seconds they were written in, since the gate finds a room's verdicts
- * by their time (docs/web.md, the room screen's chip line). One the gate no longer holds comes back as none.
+ * by their time (docs/web.md, 「What a copy holds」). One the gate no longer holds comes back as none.
  */
 export async function readWholeJudgements(chatId: number, marks: readonly JudgementMark[]): Promise<Judgement[]> {
   if (marks.length === 0) return [];

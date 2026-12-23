@@ -132,8 +132,7 @@ The places in the shell that name a later group's file are cut here, and that gr
   words, which no route serves (`docs/boundary.md`, 「Gaps the console meets」).
 - **The receiver screens (build-11):** stand again — the rooms list in both layouts, the room jump group and
   `roomItems` of the screens, the palette preview, the opened room, image, link and picture routes, a sent
-  attachment in the launch box, the run actions' fold (`app/domain/run-actions-fold.ts`, out of the old settings
-  module) and the report copy (`app/domain/room-copy.ts`, out of the old copy module). `shared/briefings.ts` stays
+  attachment in the launch box and the report copy (`app/domain/room-copy.ts`, out of the old copy module). `shared/briefings.ts` stays
   out: the voice briefings it read are the voice unit's, and the voice mark is the data file's.
 - **The agency screens (build-9):** stand again — the sidebar's agent groups with their folds
   (`app/domain/agent-folds.ts`) and their live marks read from `/api/status`, the agents in the console search,
@@ -280,12 +279,12 @@ How the receiver screens stand here:
   receiver's console routes: a file's bytes and a photo handed on whole through `unitBytes` in
   `server/utils/units.ts`, under the types `server/utils/media.ts` holds each kind to.
 - **What no unit serves stands empty** (`docs/boundary.md`, 「Gaps the console meets」): the
-  judgements beside a page, a round's figures and actions, a line's voice briefing, and an agent's runs and tokens
+  judgements beside a page, a line's voice briefing, and an agent's runs and tokens
   in a room. A room is pinned and let go from its screen's menu, which the old console did not offer, through the
   receiver's routes for the pinned order.
 - **Written new:** `server/utils/receiver.ts`; `server/api/rooms/[chatId]/pin.post.ts`, the pin;
-  `app/domain/room-copy.ts` and `app/domain/run-actions-fold.ts`, the
-  parts of the old copy and settings modules the room screen reads; `shared/particles.ts`, the subject particle a
+  `app/domain/room-copy.ts`, the
+  part of the old copy module the room screen reads; `shared/particles.ts`, the subject particle a
   name from another unit takes, its two forms in the data file. `app/components/PalettePreview.vue` comes from the
   shell's list. The marks a message's text opens with for what it carried, the notice mark rows kept before the
   service's own lines were fixed lines open with, and the paste mark stand in the data file beside the pack, read in

@@ -4,7 +4,6 @@
 
 import type { PushKind } from "./config";
 import type { DeployStage, DeployStep, DeployStepAhead, DeployStepUnderWay } from "./deploy-progress";
-import type { DraftSummary } from "./drafting";
 import type { NoteStrand } from "./raised-from";
 
 // bmo-job's shapes (bmo-job's `docs/api.md`).
@@ -162,21 +161,6 @@ export interface TodoModelPlan {
 export const agentProviderNames = ["claude-code", "codex", "openrouter", "registered", "deepseek", "anthropic"] as const;
 
 export type AgentProviderName = (typeof agentProviderNames)[number];
-
-/** What a run's record says it wrote: a note, a memory, a rule, a TODO row or a watch. */
-export type RunRecordKind = "note" | "memory" | "rule" | "todo-add" | "todo-append" | "watch";
-
-export interface RunRecord {
-  kind: RunRecordKind;
-  // What was written, as the call handed it over. Empty where the call carried it some way the reading
-  // does not follow.
-  text: string;
-  // The note, the memory or the TODO row the record landed in, where the call's own answer named it.
-  id: number | null;
-  // Whether the call set something that wakes the agent: a watch, or a memory written with an event or with
-  // a check of its own.
-  wakes: boolean;
-}
 
 // The shapes of units not yet split, which no screen of this console reads while they are not.
 
@@ -500,14 +484,6 @@ export interface ArchivedMessage {
   // The album a picture went out in, named by the number of the album's first picture, on every
   // picture of a send of several; null on everything else.
   album?: ExactMessageId | null;
-  // What that round cost, on the last message the round sent and on no other.
-  spend?: RoundSpend | null;
-  // How the round's instruction pipeline made its answer, on that same last message: a summary of the round's log,
-  // read with the page.
-  drafts?: DraftSummary | null;
-  // Where what the round did is kept, on that same last message: the room opens it from here and
-  // the lines themselves are read out of the log when it does.
-  actions?: RunActionsRef | null;
   // The voice briefing that speaks this line, where one was asked for it.
   briefing?: MessageBriefing | null;
   // On a voice briefing that speaks a line standing in the room, that line: the room stands the
@@ -629,25 +605,6 @@ export interface BriefingReading {
   briefingId: number | null;
 }
 
-// A finished round's own actions, as a message points at them: the agent whose log holds the run,
-// the run its lines stand under, and how many documents it was handed and calls it made — enough for
-// the room to stand a chip for each without reading a single line of the log — beside what the
-// round wrote down, which is carried whole.
-export interface RunActionsRef {
-  agent: string;
-  // Every run of the round by the name its log lines are kept under: its own send, then each send its instruction
-  // pipeline asked the same session.
-  runs: string[];
-  documents: number;
-  // The reference documents the send went on holding from earlier in its session, which went as a
-  // one-line mark: listed with the rest, but not counted among what it was handed.
-  held: number;
-  tools: number;
-  // The calls among them that read from the brain.
-  brain: number;
-  records: RunRecord[];
-}
-
 // What a run, or a set of runs, reported spending: each kind added over the runs that reported
 // it, and how many runs did and did not report. A run that reported nothing adds nothing to the
 // kinds; it is counted as unmeasured instead, so its share is never read as nought.
@@ -658,18 +615,6 @@ export interface SpendFigure {
   cacheWriteTokens: number;
   measured: number;
   unmeasured: number;
-}
-
-// What one answer cost: every run of the round that produced it, added up, and the runs
-// themselves in the order they ran; and how full the answering session's context window stood once
-// the last of its runs that reported it ended, as a share of it, or null where none did.
-export interface RoundSpend extends SpendFigure {
-  roads: RunRoad[];
-  context: number | null;
-  // The tokens the session's context held as the last of the round's runs that reported it closed: what each
-  // request carried in again, so the cache read over it says how many requests the round made. Absent or null
-  // where no run reported it.
-  contextTokens?: number | null;
 }
 
 /**
@@ -3293,21 +3238,6 @@ export interface RoomHoldingPage {
 // could not say (docs/web.md, the room screen's 「Where a room's line begins」).
 export interface RoomPast {
   readers: string[] | null;
-}
-
-// What one round of a room spent and did, read once the page carrying its last answer has landed (docs/web.md, the
-// room screen's chip line): the answer the room asked about it by, and the round's figures. `settled` is true once
-// every run of the round has closed, since a round's usage is only booked as its runs close.
-export interface RoundFiguresOf {
-  messageId: ExactMessageId;
-  round: string;
-  settled: boolean;
-  spend: RoundSpend | null;
-  actions: RunActionsRef | null;
-}
-
-export interface RoomRoundFigures {
-  items: RoundFiguresOf[];
 }
 
 // One picture a room holds, as the picture viewer walks the room's pictures.

@@ -7,8 +7,8 @@ import { answer, standIn } from "../../support/units";
 // A page of a room with the verdicts the gate holds about it, as the gate answers them (the gate's `docs/api.md`,
 // 「Judgements」): newest first, its times in epoch milliseconds, some filed under the message they judged, some
 // under none and named by their round alone. The page reads them for the time it covers and stands each under the
-// message it belongs to as its mark alone; an opened record reads its verdicts whole by their numbers (docs/web.md,
-// the room screen's verdicts and its chip line).
+// message it belongs to as its mark alone; a copy reads its verdicts whole by their numbers (docs/web.md, 「What a copy
+// holds」).
 
 const ROOM = -9;
 // When the page's messages were sent, in epoch milliseconds.

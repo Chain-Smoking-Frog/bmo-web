@@ -5,9 +5,7 @@ import { spokenLanguage, wording } from "#shared/wording";
 
 import { renderedLine, senderLinks } from "./account-service";
 import { agentLabels } from "./agent-labels";
-import { draftSummaries } from "./drafting";
 import { roomBriefings } from "./voice";
-import { figuresOf } from "./runfigures";
 import { judgementsWithin, markOf } from "./gate";
 import { withOpenings } from "./openings";
 import { roomPrivacies } from "./room-privacy";
@@ -19,7 +17,7 @@ import { pictureShape } from "./picture-sizes";
 import { exactAnswer, exactHoldingMessages, exactMessage, exactMessages, receiver, receiverCall, receiverRooms } from "./receiver";
 import { exactIdsJson } from "./exact-json";
 
-import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessagePlace, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, RoundFiguresOf, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
+import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessagePlace, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
 import type { KeptLine } from "./account-service";
 import type { MessageMedia } from "./message-media";
 import type { ExactMessage, ReceiverRoom } from "./receiver";
@@ -500,9 +498,6 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         transcript: message.transcript,
         voiceSeconds: message.voiceSeconds,
         voiceState: message.voiceState,
-        spend: null,
-        actions: null,
-        drafts: null,
         editedAt: message.editedAt,
         deletedAt: message.deletedAt,
         pinnedAt: message.pinnedAt,
@@ -513,25 +508,12 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
     })
   );
 
-  // How the round's instruction pipeline made its answer stands on the round's last message (docs/web.md, the room screen's
-  // draft chip): the page's rounds are read from the receiver's round log at once. What the round cost and did is
-  // not read with the page; the room asks for it once the page has landed (roundFigures).
-  const last = new Map<string, number>();
-
-  built.forEach((message, index) => {
-    if (message.round != null && message.agent === true) last.set(message.round, index);
-  });
-
-  const [drafts, briefings] = await Promise.all([draftSummaries(chatId, [...last.keys()]), roomBriefings(chatId)]);
+  const briefings = await roomBriefings(chatId);
 
   // Each agent line but a thinking message carries its voice briefing chip, standing where the voice engine says the
   // line's full reading stands (docs/web.md, the room screen's voice briefing chip).
   for (const message of built) {
     if (message.agent === true && message.thinking !== true) message.briefing = lineBriefing(briefings, message.messageId);
-  }
-
-  for (const [round, index] of last) {
-    if (built[index] !== undefined) built[index]!.drafts = drafts.get(round) ?? null;
   }
 
   return built;
@@ -568,40 +550,9 @@ export function placedJudgements<J extends JudgementMark>(messages: readonly Arc
   });
 }
 
-/**
- * What the rounds of a room's answers spent and did, each answer read from the room so a round of another room is
- * never asked by this one, and each round read once, side by side (docs/web.md, the room screen's chip line). An
- * answer the room does not hold, one in no round, and a round the agency holds no run of are left out.
- */
-export async function roundFigures(chatId: number, messageIds: readonly ExactMessageId[]): Promise<RoundFiguresOf[]> {
-  const rounds = new Map<string, ExactMessageId>();
-
-  await Promise.all(
-    messageIds.map(async (messageId) => {
-      try {
-        const message = await exactMessage(chatId, messageId);
-
-        if (message.round != null && !rounds.has(message.round)) rounds.set(message.round, messageId);
-      } catch {
-        // An answer the receiver does not hand over has no round to ask about.
-      }
-    })
-  );
-
-  const read = await Promise.all(
-    [...rounds].map(async ([round, messageId]): Promise<RoundFiguresOf | null> => {
-      const figures = await figuresOf(round).catch(() => null);
-
-      return figures === null ? null : { messageId, round, settled: figures.settled, spend: figures.spend, actions: figures.actions };
-    })
-  );
-
-  return read.filter((one) => one !== null);
-}
-
 // A page with the judgements standing under its messages, read for the stretch of time the page covers: from a
 // little before its first message to now for the room's end, and to a while past its last message otherwise. Each
-// stands as its mark alone, since a busy stretch holds thousands and only an opened record reads them whole. The
+// stands as its mark alone, since a busy stretch holds thousands and only a copy reads them whole. The
 // room is the receiver's, so a gate that does not answer leaves the page without verdicts rather than unread.
 async function pageOf(chatId: number, page: { items: ExactMessage[]; more: boolean }, end: boolean): Promise<MessagePage> {
   const received = page.items.map(receivedOf);
@@ -690,7 +641,7 @@ export async function readMessageHits(chatId: number, q: string): Promise<ExactM
 
 /**
  * The judgements of a room that `ids` names, whole and each worn by what opened its round, read for the stretch of time
- * they were written in (docs/web.md, the room screen's chip line). One the gate does not hold within it is left out.
+ * they were written in (docs/web.md, 「What a copy holds」). One the gate does not hold within it is left out.
  */
 export async function readWholeJudgements(chatId: number, ids: readonly number[], span: JudgementSpan): Promise<Judgement[]> {
   const asked = new Set(ids);
