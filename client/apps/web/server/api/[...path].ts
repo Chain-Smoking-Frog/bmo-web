@@ -9,7 +9,7 @@ import { shareRead } from "bmo-ui/shared/console-manifest";
 
 import { APP_OFF, appGateOf } from "../utils/app-gate";
 import { relayedRest, socketRelay } from "../utils/bundle-relay";
-import { attachedService, bundleFile, bundleFiles, bundleOfPage, pageReaches, pageTranslates, readManifestAgain, readerMay, readerOf, relayedCall, translatorAsk } from "../utils/console-manifests";
+import { attachedService, bundleFile, bundleFiles, bundleOfPage, pageReaches, pageTranslates, readManifestAgain, readerMay, readerOf, relayedCall, sectionAllows, translatorAsk } from "../utils/console-manifests";
 import { ACTING_ACCOUNT_HEADER, actingAccountOf } from "../utils/job";
 import { bodyToReplay } from "../utils/old-token";
 import { ownerHeaders } from "../utils/owner-key";
@@ -148,6 +148,12 @@ async function relayed(event: H3Event): Promise<Response> {
 
   // A screen a reader may not open is one that does not stand for them, and so is its service.
   if (session.user !== undefined && attached !== null && !shared && !readerMay(readerOf(await signedInUser(event)), attached.manifest)) {
+    throw createError({ statusCode: 404, statusMessage: "Not Found" });
+  }
+
+  // A service whose attachment names a console section is absent for a reader who does not hold it; its share
+  // reads and the bundle's own files are not asked.
+  if (session.user !== undefined && attached !== null && !shared && !(reading && bundleFiles(attached.manifest, `/${rest}`)) && !(await sectionAllows(attached, await signedInUser(event), method, `/${rest}`))) {
     throw createError({ statusCode: 404, statusMessage: "Not Found" });
   }
 

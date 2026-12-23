@@ -96,6 +96,8 @@
         </div>
       </template>
     </SettingsGroup>
+
+    <PlatformServiceRequests />
   </div>
 </template>
 

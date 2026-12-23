@@ -6303,3 +6303,23 @@ hearing:
     read_failed: "无法读取纠正。"
     save_failed: "无法保存纠正。"
     delete_failed: "无法删除纠正。"
+service_requests:
+  title:
+    list: "服务权限请求"
+  status:
+    loading: "正在加载权限请求"
+    waiting: "等待批准"
+    closed: "未开放"
+    refused: "已收回"
+    given: "已允许"
+    named: "收回后仍保留"
+  label:
+    none: "没有请求"
+    added: "新增"
+    acts_for_people: "以个人名义执行"
+  action:
+    allow: "允许"
+    take_back: "收回"
+  error:
+    read_failed: "无法加载权限请求。"
+    failed: "无法保存。"

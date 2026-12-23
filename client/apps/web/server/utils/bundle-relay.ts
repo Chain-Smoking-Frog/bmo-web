@@ -2,7 +2,7 @@ import { defineWebSocket, unsealSession } from "h3";
 
 import { proxiedAddress, sealState, signedInOf } from "./accounts";
 import { AppGate } from "./app-gate";
-import { attachedService, readerMay, readerOf, relayedPath } from "./console-manifests";
+import { attachedService, readerMay, readerOf, relayedPath, sectionAllows } from "./console-manifests";
 import { openUpstream } from "./old-token";
 import { ownerHeaders, ownerKeyOf } from "./owner-key";
 import { unitHeaders } from "./units";
@@ -158,6 +158,16 @@ export const socketRelay = defineWebSocket({
     // reader of its socket (docs/web.md, 「Screens a unit brings」).
     if (signed === null || !readerMay(readerOf(signed), asked.bundle.manifest) || !(await new AppGate(ownerKeyOf(signed)).opens(asked.bundle.manifest))) {
       peer.close(1008, "unauthorized");
+
+      return;
+    }
+
+    // A socket may change what it reads of, so it asks what a change asks; an account service that does not say
+    // leaves it closed for now.
+    const allowed = await sectionAllows(asked.bundle, signed, "POST", `/${asked.rest}`).catch(() => null);
+
+    if (allowed !== true) {
+      peer.close(allowed === null ? TRY_AGAIN : 1008, allowed === null ? "the accounts do not answer" : "unauthorized");
 
       return;
     }

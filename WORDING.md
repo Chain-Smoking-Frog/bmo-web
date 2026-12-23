@@ -55,6 +55,8 @@
   replaces. The word stands in every inflection: where the glossary says 삭제, a past tense is
   삭제했습니다 and a failure 삭제하지 못했습니다.
 - what every owner shares, beside an owner's own pipelines and presets → 공용: 공용, 공용 기본값. Never 전역, 글로벌.
+- what one service asked of another's right, as the administrator lists it → 서비스 권한 요청: 허용 and 회수, its states
+  대기 중, 열려 있지 않음, 허용됨, 회수됨. Never 승인 요청, 거두기, 철회.
 - delete → 삭제: 삭제, 삭제했습니다, 삭제하지 못했습니다, 삭제된, 삭제할까요. Never 지우다, 지우기, 지운,
   지워진, 지움; taking one entry out of a list is 삭제 or 제거, never 빼기.
 - the picture a person, a room or a unit stands with → 사진: 프로필 사진, 방 사진, 조직 사진, 사진 고르기; a unit's,

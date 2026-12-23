@@ -6306,3 +6306,23 @@ hearing:
     read_failed: "교정을 불러오지 못했습니다."
     save_failed: "교정을 저장하지 못했습니다."
     delete_failed: "교정을 삭제하지 못했습니다."
+service_requests:
+  title:
+    list: "서비스 권한 요청"
+  status:
+    loading: "권한 요청을 불러오는 중"
+    waiting: "대기 중"
+    closed: "열려 있지 않음"
+    refused: "회수됨"
+    given: "허용됨"
+    named: "회수해도 유지됨"
+  label:
+    none: "요청 없음"
+    added: "새 요청"
+    acts_for_people: "사람 이름으로 실행"
+  action:
+    allow: "허용"
+    take_back: "회수"
+  error:
+    read_failed: "권한 요청을 불러오지 못했습니다."
+    failed: "저장하지 못했습니다."

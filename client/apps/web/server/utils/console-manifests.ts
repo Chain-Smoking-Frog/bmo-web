@@ -2,24 +2,43 @@ import { CONSOLE_MANIFEST_ROUTE, LAYER_BOUND, LAYER_VERSION, consoleManifest, mi
 
 import { ownerKeyOf, ownerRoleOf } from "./owner-key";
 import { personalName, personalPath } from "./personal-screens";
-import { bearerOf, unitHeaders } from "./units";
+import { ACCOUNT_SERVICE_UNIT, consoleKey } from "./console-key";
+import { sectionAccessOf } from "./section-access";
+import { bearerOf, unitAt, unitHeaders } from "./units";
 
 import type { SignedIn } from "./accounts";
 import type { UnitAddress } from "./units";
 import type { ConsoleScreen } from "#shared/console-bundles";
 import type { ConsoleManifest, ConsoleRole, ConsoleWords } from "bmo-ui/shared/console-manifest";
 import { roadFetch } from "./road";
+import { mayRead, mayWrite } from "#shared/sections";
+import type { components } from "@web/server-client";
 
 // The console bundles the units bring (docs/web.md, 「Screens a unit brings」; bmo-ui's `docs/console-bundles.md`):
-// every unit the settings name is asked for its manifest, and a unit whose manifest reads, on a release inside the
-// range of the layer the console runs, brings its bundle, its words and its relay. The list is the console's own and
-// names no unit; a unit is whatever its manifest says.
+// every unit the settings name or an attachment states is asked for its manifest, and a unit whose manifest reads,
+// on a release inside the range of the layer the console runs, brings its bundle, its words and its relay. The list
+// is the console's own and names no unit; a unit is whatever its manifest says.
+
+type Attachment = components["schemas"]["Attachment"];
+type Section = components["schemas"]["Section"];
 
 /** One bundle attached: the manifest as it reads, the unit that answered it, and the bundle's words. */
 export interface AttachedBundle {
   manifest: ConsoleManifest;
   unit: UnitAddress;
   words: ConsoleWords;
+  /** The console section its attachment opens its screen by, where it states one. */
+  section?: Section | null;
+  /** Whether it was found by its attachment alone, where no setting names it. */
+  found?: boolean;
+}
+
+/** A unit to ask for its manifest, and what its attachment says of it. */
+export interface NamedUnit {
+  name: string;
+  unit: UnitAddress;
+  section: Section | null;
+  found: boolean;
 }
 
 // Each unit's bundle as its last answer brought it, and each unit's ask still out. An ask waits for its unit's
@@ -76,6 +95,56 @@ export function namedUnits(environment: Record<string, string | undefined> = pro
   }
 
   return [...named.values()];
+}
+
+// One address however it is written: the local host's names are one, and a trailing slash is none.
+function sameAddress(address: string): string {
+  try {
+    const url = new URL(address);
+
+    if (url.hostname === "localhost" || url.hostname === "[::1]") url.hostname = "127.0.0.1";
+
+    return url.href.replace(/\/+$/, "");
+  } catch {
+    return address;
+  }
+}
+
+/** The units the settings name, each with the section of the attachment of its name or address, then each other
+ * attached service at the address it states, called with the console's key. */
+export function unitsOf(attachments: readonly Attachment[], environment: Record<string, string | undefined> = process.env): NamedUnit[] {
+  const units: NamedUnit[] = namedUnits(environment).map((named) => ({ ...named, section: null, found: false }));
+
+  for (const attachment of attachments) {
+    const name = attachment.service.toUpperCase().replaceAll("-", "_");
+    const address = sameAddress(attachment.address);
+    const known = units.find((unit) => unit.name === name) ?? units.find((unit) => sameAddress(unit.unit.address) === address);
+
+    if (known !== undefined) {
+      known.section ??= attachment.section ?? null;
+
+      continue;
+    }
+
+    units.push({ name, unit: { address: attachment.address.replace(/\/+$/, ""), token: consoleKey(environment) }, section: attachment.section ?? null, found: true });
+  }
+
+  return units;
+}
+
+// The attachments as the last answer that read listed them; an account service that does not answer leaves them.
+let listed: readonly Attachment[] = [];
+
+async function attachmentsRead(environment: Record<string, string | undefined>): Promise<readonly Attachment[]> {
+  const account = unitAt(ACCOUNT_SERVICE_UNIT, environment);
+
+  if (account === null) return (listed = []);
+
+  const value = (await answered(account, "/attachments")) as { attachments?: unknown } | undefined;
+
+  if (Array.isArray(value?.attachments)) listed = value.attachments as Attachment[];
+
+  return listed;
 }
 
 async function answered(unit: UnitAddress, path: string): Promise<unknown> {
@@ -160,6 +229,11 @@ export async function askedBundle(name: string, unit: UnitAddress): Promise<Atta
   return { manifest, unit, words: words as ConsoleWords };
 }
 
+// What the last reading said of each unit, and the service names the settings' own units answer under, which no
+// unit found by its attachment alone may take.
+let stated = new Map<string, Pick<AttachedBundle, "section" | "found">>();
+let reserved: ReadonlySet<string> = new Set();
+
 // Every screen path a manifest names: its own, and those its screens stood under before.
 function screenPaths(manifest: ConsoleManifest): string[] {
   return [manifest.screenPath, ...manifest.formerScreenPaths];
@@ -170,7 +244,9 @@ function screenPaths(manifest: ConsoleManifest): string[] {
 export const CONSOLE_PEOPLE_SERVICE = "people";
 
 // Why a bundle is left out by itself, or null where nothing of its own leaves it out.
-function ownClash(manifest: ConsoleManifest): string | null {
+function ownClash({ manifest, found }: AttachedBundle): string | null {
+  if (found === true && (reserved.has(manifest.name) || reserved.has(manifest.serviceName))) return "it takes the name of a unit the settings name";
+
   if (manifest.serviceName === CONSOLE_PEOPLE_SERVICE) return `its service is named ${CONSOLE_PEOPLE_SERVICE}, which the console answers itself`;
 
   // The namespace of the readers' own screens (docs/web.md, 「A reader's own screens」).
@@ -188,8 +264,9 @@ export function withoutConflicts(found: readonly AttachedBundle[]): AttachedBund
     one.name === other.name || one.serviceName === other.serviceName || screenPaths(one).some((path) => screenPaths(other).includes(path));
 
   return found.filter((bundle) => {
-    const others = found.filter((other) => other !== bundle && clash(bundle.manifest, other.manifest));
-    const reason = ownClash(bundle.manifest) ?? (others.length > 0 ? "it shares its name, screen or service with another, and both are left out" : null);
+    // A bundle of a unit the settings name stands against one found by its attachment alone.
+    const others = found.filter((other) => other !== bundle && !(bundle.found !== true && other.found === true) && clash(bundle.manifest, other.manifest));
+    const reason = ownClash(bundle) ?? (others.length > 0 ? "it shares its name, screen or service with another, and both are left out" : null);
 
     recordLeftOut(`the bundle ${bundle.manifest.name}`, reason);
 
@@ -211,7 +288,7 @@ function ask(name: string, unit: UnitAddress): Promise<void> {
 
   const asked = askedBundle(name, unit)
     .then((bundle) => {
-      brought.set(name, bundle);
+      brought.set(name, bundle === null ? null : { ...bundle, ...stated.get(name) });
     })
     .finally(() => {
       asking.delete(name);
@@ -224,15 +301,18 @@ function ask(name: string, unit: UnitAddress): Promise<void> {
 }
 
 /**
- * Asks every unit the settings name for its manifest, but one whose last ask is still out, and stands what reads
- * as the attached bundles each time a unit answers; settles once every ask it made has.
+ * Asks every unit the settings name and every attached service for its manifest, but one whose last ask is still
+ * out, and stands what reads as the attached bundles each time a unit answers; settles once every ask it made has.
  */
 export async function readManifests(environment: Record<string, string | undefined> = process.env): Promise<readonly AttachedBundle[]> {
-  const units = namedUnits(environment);
-  const named = new Set(units.map(({ name }) => name));
+  const units = unitsOf(await attachmentsRead(environment), environment);
 
-  for (const name of [...brought.keys()]) {
-    if (!named.has(name)) brought.delete(name);
+  stated = new Map(units.map(({ name, section, found }) => [name, { section, found }]));
+  reserved = new Set(units.filter(({ found }) => !found).map(({ name }) => name.toLowerCase().replaceAll("_", "-")));
+
+  for (const [name, bundle] of [...brought]) {
+    if (!stated.has(name)) brought.delete(name);
+    else if (bundle !== null) Object.assign(bundle, stated.get(name));
   }
 
   await Promise.all(units.filter(({ name }) => !asking.has(name)).map(({ name, unit }) => ask(name, unit)));
@@ -283,6 +363,8 @@ export function relayPath(baseURL: string, manifest: ConsoleManifest, path: stri
  */
 export function screenOf(bundle: AttachedBundle, baseURL: string, role: ConsoleRole | null): ConsoleScreen {
   const { manifest } = bundle;
+  // A panel with a role of its own is for a reader that holds it, any other for those of the screen.
+  const panels = role === null ? [] : manifest.panels.filter((panel) => roleAllows(role, panel.role ?? manifest.role)).map((panel) => ({ service: manifest.serviceName, ...panel }));
 
   return {
     name: manifest.name,
@@ -297,7 +379,7 @@ export function screenOf(bundle: AttachedBundle, baseURL: string, role: ConsoleR
     sidebarSection: role === null ? manifest.sidebarSection : sectionFor(manifest, role),
     ...(manifest.entry ? {} : { entry: false as const }),
     // A share page is handed nothing else of any manifest.
-    ...(role === null || manifest.panels.length === 0 ? {} : { panels: manifest.panels.map((panel) => ({ service: manifest.serviceName, ...panel })) })
+    ...(panels.length === 0 ? {} : { panels })
   };
 }
 
@@ -433,6 +515,33 @@ export function pageReaches(page: AttachedBundle | null, called: AttachedBundle,
   if (pageNames(page, called.manifest.serviceName) || called.manifest.panels.length > 0) return true;
 
   return reads(method) && bundleFiles(called.manifest, path);
+}
+
+/** What a call of an attached service asks of the section its attachment names: `read`, or `write` for a change
+ * where the section says changes write, and nothing for a path it leaves open. */
+export function sectionAsked(section: Section, method: string, path: string): "read" | "write" | null {
+  const open = (section.open ?? []).some((left) => path === left || path.startsWith(`${left.replace(/\/+$/, "")}/`));
+
+  if (open) return null;
+
+  return reads(method) || !section.writes ? "read" : "write";
+}
+
+/** Whether a signed-in reader holds what a call asks of the bundle's section: the administrator does, and anyone
+ * else by their grant. A bundle with no section asks nothing. */
+export async function sectionAllows(bundle: AttachedBundle, signed: SignedIn, method: string, path: string): Promise<boolean> {
+  const { section } = bundle;
+  const asked = section == null ? null : sectionAsked(section, method, path);
+
+  if (section == null || asked === null || signed.administrator) return true;
+
+  const key = ownerKeyOf(signed);
+
+  if (key === null) return false;
+
+  const access = await sectionAccessOf(key, { key });
+
+  return asked === "read" ? mayRead(access, section.id) : mayWrite(access, section.id);
 }
 
 /** Whether a path is a bundle's module or stylesheet, which the relay hands on to a reader not signed in as well. */

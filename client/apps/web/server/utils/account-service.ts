@@ -195,6 +195,21 @@ export async function reportWatching(rooms: number[], options: ServiceOptions = 
   );
 }
 
+/** Every service's declared lines, with what became of each it asked (docs/accounts.md, 「Relations」). */
+export async function designedRelations(options: ServiceOptions = {}): Promise<Wire["DesignedList"]> {
+  const client = clientOf(options);
+
+  return answered<Wire["DesignedList"]>(await sent(options, client.GET("/relations/designed")));
+}
+
+/** A platform administrator's decision on one request of a service: allowed, or taken back. */
+export async function decideRequest(decision: Wire["RequestDecision"], caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
+  const client = clientOf(options);
+  const reply = await sent(options, client.PUT("/relations/designed/decisions", { body: decision, headers: { "Owner-Key": caller.key } }));
+
+  if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
+}
+
 /** A fixed line as a unit keeps it: its code and the fields it carries. */
 export interface KeptLine {
   code: string;

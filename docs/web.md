@@ -10545,6 +10545,11 @@ through routes of the same set naming the platform in the unit's place, the admi
 - **None held says 앱 없음.** The rows keep their place with a skeleton while they are first read, and a read that
   failed says its reason with 새로고침, as every tab of this screen does.
 
+With the platform chosen the tab also lists what services asked of one another (`docs/accounts.md`, 「Relations」):
+each request with its reason, where it stands, whether it is new since the service first asked and whether it acts
+in a person's name, those waiting first. The administrator allows one or takes it back on its row (`GET` and `PUT
+/api/organization/platform/service-requests`).
+
 #### 아티팩트 저장
 
 - **It sets where the documents of the people under the node chosen are kept,** the company where none is chosen
@@ -12158,6 +12163,16 @@ title bar」), its people directory and the members of the reader's company.
   that name's token. A unit still answering keeps the screens its last answer brought, and is not asked again
   until it has answered. Which answers leave a unit out is the contract's (「How a console finds the services」), and a
   unit nothing answers, or that answers anything but a 200, is left out with nothing said on a screen.
+- **And every service whose attach notice names a manifest.** The server reads the account service's
+  `GET /attachments` with the same sweep, so a service no setting names is found by what it declared, and keeps the
+  last list where the read fails. Such a unit is sent the console's own key, and it takes no name a unit of the
+  settings holds. Where a setting and a notice name one unit, the setting's address and token stand and the notice
+  brings what it says of the screens.
+- **A section a notice brings guards its unit's calls.** Where the notice states a `section`, the relay answers a
+  signed-in reader who is not the platform administrator 404 unless their grants give the section: its read, and
+  its write for a call that changes something or opens a socket, where the section states `writes`. The manifest
+  and the bundle's files are read without it.
+- **A panel may state its own role,** which stands in place of the manifest's for that panel.
 - **A bundle's file its unit no longer serves has the unit asked again at once.** A bundle's files carry their
   content in their names, so a unit released between two asks serves new names while the console still hands out
   the old ones. Where a read of a bundle's own files through the relay — its module, its stylesheet or a file in

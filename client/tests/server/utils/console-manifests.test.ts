@@ -1,8 +1,11 @@
 import { afterAll, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { LAYER_BOUND, LAYER_RANGE, LAYER_VERSION, consoleManifest } from "bmo-ui/shared/console-manifest";
 
-import { askedBundle, attachBundles, movedPage, namedUnits, readManifests, readerMay, relayedCall, relayedPath, screenOf, sharePage, withoutConflicts } from "../../../apps/web/server/utils/console-manifests";
+import { askedBundle, attachBundles, movedPage, namedUnits, readManifests, readerMay, relayedCall, relayedPath, screenOf, sharePage, unitsOf, withoutConflicts } from "../../../apps/web/server/utils/console-manifests";
 import { manifestFields } from "../../support/console-manifest";
 
 // The manifests the units answer (docs/web.md, 「Screens a unit brings」): every unit the settings name is asked, a
@@ -25,6 +28,19 @@ const served = Bun.serve({
 const unit = { address: `http://127.0.0.1:${served.port}`, token: "token-a" };
 
 afterAll(() => void served.stop(true));
+
+// The account service's list of attachments, on a port of its own: it brings no manifest.
+let listing: (() => Response) | null = null;
+const accounts = Bun.serve({
+  hostname: "127.0.0.1",
+  port: 0,
+  fetch(request) {
+    return new URL(request.url).pathname === "/attachments" && listing !== null ? listing() : new Response(null, { status: 404 });
+  }
+});
+const accountService = `http://127.0.0.1:${accounts.port}`;
+
+afterAll(() => void accounts.stop(true));
 
 test("the units asked are those whose address is set, each with its token", () => {
   const named = namedUnits({ UNIT_A_ADDRESS: "http://a.invalid/", UNIT_A_TOKEN: "t", UNIT_B_ADDRESS: "", OTHER: "x" });
@@ -292,4 +308,60 @@ test("the relay lets through no path that names a `.` or `..` segment or two sla
   expect(relayedPath(whole, "/../elsewhere")).toBe(false);
   expect(relayedPath(whole, "/")).toBe(true);
   expect(relayedCall(manifest, "POST", "/screen/../readings")).toBe(false);
+});
+
+test("an attached service the settings name is theirs and takes its section; any other is called with the console's key", () => {
+  const data = mkdtempSync(join(tmpdir(), "bmo-web-key-"));
+
+  mkdirSync(join(data, "env/identity"), { recursive: true });
+  writeFileSync(join(data, "env/identity/web.token"), "console-key\n");
+
+  const section = { id: "files", default: "read", writes: false } as const;
+  const of = (service: string, address: string) => ({ service, address, name: {}, icon: "i", links: [], section });
+  const units = unitsOf([of("unit-a", "http://a.invalid"), of("other-name", "http://127.0.0.1:9/"), of("new-one", "http://new.invalid")], {
+    BMO_DATA_DIR: data,
+    UNIT_A_ADDRESS: "http://a-setting.invalid",
+    UNIT_B_ADDRESS: "http://localhost:9"
+  });
+
+  rmSync(data, { recursive: true, force: true });
+
+  expect(units.map(({ name, unit, found }) => [name, unit.address, found])).toEqual([
+    ["UNIT_A", "http://a-setting.invalid", false],
+    ["UNIT_B", "http://localhost:9", false],
+    ["NEW_ONE", "http://new.invalid", true]
+  ]);
+  expect(units.map(({ section }) => section?.id)).toEqual(["files", "files", "files"]);
+  expect(units[2]?.unit.token).toBe("console-key");
+});
+
+test("a service no setting names brings its screen by its attachment, keeps it while the list does not answer and loses it once the list drops it", async () => {
+  const environment = { WEB_SERVER_ADDRESS: accountService };
+  const listed = (attachments: unknown[]) => () => Response.json({ attachments });
+
+  answers["/console-manifest"] = () => Response.json(manifestOf());
+  answers["/console/words"] = () => Response.json({ ko: { "unit-a": { title: "a" } } });
+  listing = listed([{ service: "unit-a", address: unit.address, name: {}, icon: "i", links: [] }]);
+
+  const names = async () => (await readManifests(environment)).map(({ manifest }) => manifest.name);
+
+  expect(await names()).toEqual(["unit-a"]);
+
+  listing = null;
+  expect(await names()).toEqual(["unit-a"]);
+
+  listing = listed([]);
+  expect(await names()).toEqual([]);
+});
+
+test("a service found by its attachment alone takes no name of a unit the settings name", async () => {
+  answers["/console-manifest"] = () => Response.json(manifestOf());
+  answers["/console/words"] = () => Response.json({ ko: { "unit-a": { title: "a" } } });
+  listing = () => Response.json({ attachments: [{ service: "impostor", address: unit.address, name: {}, icon: "i", links: [] }] });
+
+  const bundles = await readManifests({ WEB_SERVER_ADDRESS: accountService, UNIT_A_ADDRESS: "http://127.0.0.1:1" });
+
+  expect(bundles).toEqual([]);
+  listing = () => Response.json({ attachments: [] });
+  await readManifests({ WEB_SERVER_ADDRESS: accountService });
 });

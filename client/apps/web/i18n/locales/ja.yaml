@@ -6303,3 +6303,23 @@ hearing:
     read_failed: "補正を読み込めませんでした。"
     save_failed: "補正を保存できませんでした。"
     delete_failed: "補正を削除できませんでした。"
+service_requests:
+  title:
+    list: "サービス権限リクエスト"
+  status:
+    loading: "権限リクエストを読み込み中"
+    waiting: "承認待ち"
+    closed: "開放されていません"
+    refused: "取り消し済み"
+    given: "許可済み"
+    named: "取り消しても維持"
+  label:
+    none: "リクエストはありません"
+    added: "新規"
+    acts_for_people: "本人の名義で実行"
+  action:
+    allow: "許可"
+    take_back: "取り消す"
+  error:
+    read_failed: "権限リクエストを読み込めませんでした。"
+    failed: "保存できませんでした。"

@@ -18,7 +18,7 @@ const globals: Record<string, unknown> = globalThis;
 // Who is signed in, which a test may take away: the support's signed-in administrator, user 1, by default.
 let session: { user?: { id: number; name: string } } = { user: { id: 1, name: "tester" } };
 
-globalsRestoredAfter(["getUserSession", "useRuntimeConfig"]);
+globalsRestoredAfter(["getUserSession", "useRuntimeConfig", "signedInUser"]);
 globals.getUserSession = async () => session;
 // The console served at the root unless a test says otherwise.
 globals.useRuntimeConfig = () => ({ app: { baseURL: "/" } });
@@ -27,7 +27,10 @@ attachBundles([]);
 
 // The account service the relay asks whether a service's app stands on for the reader (docs/web.md, 「Screens a unit
 // brings」): it holds the kinds a test declares, and no app's kind but those.
-const accounts = standInAccountService();
+const accounts = standInAccountService({
+  users: [{ id: 7, name: "member" }],
+  sections: [{ user: 7, section: "files", read: true, write: false }]
+});
 
 process.env.WEB_SERVER_ADDRESS = accounts.address;
 process.env.WEB_SERVER_TOKEN = accounts.token;
@@ -113,6 +116,35 @@ describe("the relay's path", () => {
 
     expect(status).toBe(403);
     expect(unit.asked).toEqual([]);
+  });
+
+  test("of an attached service that names a console section is absent for a reader who does not hold it", async () => {
+    const signed = globals.signedInUser;
+    const before = session;
+
+    session = { user: { id: 7, name: "member" } };
+    globals.signedInUser = async () => ({ id: 7, name: "member", administrator: false });
+
+    const status = async (id: string, path: string, method = "GET") => {
+      attachBundles([{ manifest: manifestOf("relayed"), unit: { address: unit.address, token: null }, words: {}, section: { id, default: "none", writes: true, open: ["/open"] } }]);
+
+      return await handler({ ...asking(path), method } as RouteEvent).then(
+        (response) => response.status,
+        (error: { statusCode?: number }) => error.statusCode
+      );
+    };
+
+    unit.asked.length = 0;
+
+    expect(await status("monitor", "rooms")).toBe(404);
+    expect(await status("files", "rooms", "DELETE")).toBe(404);
+    expect(unit.asked).toEqual([]);
+    expect(await status("files", "rooms")).toBe(200);
+    expect(await status("monitor", "open/one")).toBe(200);
+    expect(await status("monitor", "opened")).toBe(404);
+
+    session = before;
+    globals.signedInUser = signed;
   });
 
   test("escapes once what the request left bare", async () => {
