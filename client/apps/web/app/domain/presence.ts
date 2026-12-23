@@ -5,7 +5,7 @@ import { avatarFor } from "./avatars";
 import { countText } from "./numbers";
 
 import type { AvatarIndex } from "./avatars";
-import type { AccountPresenceEvent, LoopEvent, PresenceEvent, PresenceState, PresenceWho, RoomMember, RoundSpeaker, TypingEvent } from "#shared/types";
+import type { AccountPresenceEvent, LoopEvent, LoopState, LoopWork, PresenceEvent, PresenceState, PresenceWho, RoomMember, RoundSpeaker, TypingEvent } from "#shared/types";
 import type { AvatarProps } from "@nuxt/ui";
 import type { Translate } from "#shared/wording";
 import type { ComputedRef, Ref, ShallowRef } from "vue";
@@ -39,6 +39,13 @@ export interface LoopEntry extends TypingEntry {
   since: number;
   movedAt: number;
   here: boolean;
+  state?: LoopState;
+  work?: LoopWork;
+  /** The tokens of this loop and of those it followed within the linger. */
+  tokens: number;
+  /** The told loop's own beginning, and the tokens of those before it, which tell a following loop from the same one. */
+  toldSince: number;
+  tokensBefore: number;
 }
 
 /** How long a loop told off still stands, so loops that follow one another do not fold the line and unfold it. */
@@ -92,8 +99,9 @@ export function stepTyping(rooms: RoomHeld<TypingEntry>, event: TypingEvent, now
   return withEntry(rooms, event.chatId, whoKey(event.who, event.speaker), entry);
 }
 
-/** The rooms' loops with one told at `now`. A loop already standing keeps the moment it began, so one that follows
- * within the linger reads as the same stretch of work; one told off stands for the linger. */
+/** The rooms' loops with one told at `now`. A loop already standing keeps the moment it began and its tokens, so one
+ * that follows within the linger reads as the same stretch of work; one told off stands for the linger, with no word of
+ * the work. */
 export function stepLoop(rooms: RoomHeld<LoopEntry>, event: LoopEvent, now: number): RoomHeld<LoopEntry> {
   const who: PresenceWho = { kind: "answerer" };
   const key = whoKey(who, event.speaker);
@@ -103,8 +111,10 @@ export function stepLoop(rooms: RoomHeld<LoopEntry>, event: LoopEvent, now: numb
   if (!event.on) {
     return standing === undefined
       ? rooms
-      : withEntry(rooms, event.chatId, key, { ...standing, movedAt: event.movedAt, until: now + LOOP_LINGER_MS });
+      : withEntry(rooms, event.chatId, key, { ...standing, work: undefined, movedAt: event.movedAt, until: now + LOOP_LINGER_MS });
   }
+
+  const tokensBefore = standing === undefined ? 0 : standing.toldSince === event.since ? standing.tokensBefore : standing.tokens;
 
   return withEntry(rooms, event.chatId, key, {
     who,
@@ -112,6 +122,11 @@ export function stepLoop(rooms: RoomHeld<LoopEntry>, event: LoopEvent, now: numb
     since: standing?.since ?? event.since,
     movedAt: event.movedAt,
     here: event.here,
+    state: event.state,
+    work: event.work,
+    tokens: tokensBefore + (event.tokens ?? 0),
+    toldSince: event.since,
+    tokensBefore,
     until: null
   });
 }

@@ -1475,9 +1475,25 @@ export interface TypingEvent {
   lastsMs: number | null;
 }
 
+// What a supervisor's loop is doing now, as the receiver names it.
+export type LoopState = "thinking" | "writing" | "command" | "reading" | "editing" | "searching" | "web" | "tool" | "working";
+
+// The words and the calls of the work a loop is at, which the receiver sends only to a room that may see them.
+export interface LoopWork {
+  said: string | null;
+  tools: readonly LoopTool[];
+}
+
+export interface LoopTool {
+  name: string | null;
+  text: string;
+  state: "succeeded" | "failed" | null;
+}
+
 // A supervisor's loop as the stream tells it in each room the supervisor answers: on from `since` while its program
-// runs, `movedAt` the last time it was seen to move, `here` whether all it does is that room's own work. It carries no
-// word of the work. Like every event of the present it carries no id.
+// runs, `movedAt` the last time it was seen to move, `here` whether all it does is that room's own work, `alone`
+// whether the room holds only the supervisor and the person it serves, `tokens` what the loop has put out. Like every
+// event of the present it carries no id.
 export interface LoopEvent {
   id: null;
   type: "loop";
@@ -1487,6 +1503,10 @@ export interface LoopEvent {
   since: number;
   movedAt: number;
   here: boolean;
+  alone?: boolean;
+  state?: LoopState;
+  tokens?: number;
+  work?: LoopWork;
 }
 
 // A presence as the stream tells it in one room: the state, null where unknown or hidden, and the last moment seen,

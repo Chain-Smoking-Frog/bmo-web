@@ -211,6 +211,24 @@ describe("a supervisor's loop in a room", () => {
     expect(expireMarks(held, 22_000).size).toBe(0);
   });
 
+  test("carries its tokens into one that follows it, and keeps no work its last event did not hold", () => {
+    const work = { said: "Reading the plan.", tools: [] };
+    const told = (since: number, tokens: number, on = true): LoopEvent => ({ ...loop("agent-a", on, since), tokens });
+    const entry = (held: ReturnType<typeof stepLoop>) => held.get(ROOM)!.values().next().value!;
+    let held = stepLoop(new Map(), { ...told(100, 40), work }, 0);
+
+    held = stepLoop(held, told(100, 70), 500);
+    expect(entry(held).tokens).toBe(70);
+    expect(entry(held).work).toBeUndefined();
+
+    held = stepLoop(stepLoop(held, { ...told(100, 70), work }, 600), told(100, 70, false), 1_000);
+    expect(entry(held).work).toBeUndefined();
+
+    held = stepLoop(stepLoop(held, told(200, 5), 2_000), told(200, 9), 2_500);
+    expect(entry(held).tokens).toBe(79);
+    expect(entry(stepLoop(stepLoop(held, told(200, 9, false), 3_000), told(300, 3), 9_000)).tokens).toBe(3);
+  });
+
   test("is let go with everything else as the stream opens again", () => {
     globalsRestoredAfter(["readonly", "shallowRef"]);
     Object.assign(globalThis, { readonly, shallowRef });

@@ -5,9 +5,9 @@ import { DEPLOYED_CHAT_AGENT } from "../../support/chat-agent";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
-import { outcomeLine, subjectOf, speakerName, loopSaid, windowClockLines } from "../../../apps/web/app/domain/working";
+import { outcomeLine, subjectOf, speakerName, loopDoing, loopFigures, windowClockLines } from "../../../apps/web/app/domain/working";
 
-import type { AgentSummary, RunProgress, SaidLine } from "../../../apps/web/shared/types";
+import type { AgentSummary, LoopState } from "../../../apps/web/shared/types";
 
 import KO from "../../fixtures/app/domain/working.test.ko.json";
 
@@ -67,55 +67,44 @@ describe("what the room says the answering agent is doing", () => {
   });
 });
 
-// What the room's reasoning block reads off a round's picture: the one line the round says of the stage it is at
-// now, at whatever stage that is, with nothing of the answer's draft among it and no earlier line shown in its place.
+// What the thinking line says of one loop, read from its own event, with nothing of the answer's draft among it.
 describe("what the thinking line says of a loop", () => {
-  const progress = (over: Partial<RunProgress> = {}): RunProgress => ({
-    phase: "thinking",
-    tool: null,
-    thinkingTokens: null,
-    contextTokens: null,
-    cacheReadTokens: null,
-    requestId: null,
-    spent: null,
-    writtenTokens: null,
-    actions: [],
-    droppedActions: 0,
-    droppedContext: 0,
-    ...over
-  });
-
-  const said = (texts: string[]): SaidLine[] => texts.map((text, at) => ({ text, before: at }));
-
   const t = (key: string): string => key;
-  const saidHere = (over: Partial<RunProgress>): string => loopSaid(t, true, progress(over));
+  const doing = (over: Partial<Parameters<typeof loopDoing>[1]> = {}): ReturnType<typeof loopDoing> => loopDoing(t, { since: 900, tokens: 0, ...over });
 
-  test("is nothing of the round away from this room's work", () => {
-    const busy = progress({ thinking: "a thought of another room", said: said(["A line of another room."]) });
-
-    expect(loopSaid(t, false, busy)).toBe("room.label.thinking_elsewhere");
-    expect(loopSaid(t, false, null)).toBe("room.label.thinking_elsewhere");
+  test("names its state, reading one with none as thinking and an unknown one as working", () => {
+    expect(doing().word).toBe("room.label.thinking");
+    expect(doing({ state: "command" }).word).toBe("room.label.loop_command");
+    expect(doing({ state: "dreaming" as LoopState }).word).toBe("room.label.loop_working");
   });
 
-  test("is the thought while thinking, and the last line the round wrote otherwise", () => {
-    const lines = said(["Reading the plan first.", "Listing the folder."]);
+  test("says nothing of a blank text or a draft of the answer", () => {
+    const said = (text: string): string | null => doing({ work: { said: text, tools: [] } }).said;
 
-    expect(saidHere({ thinking: "Weighing the two.", said: lines })).toBe("Weighing the two.");
-    expect(saidHere({ said: lines })).toBe("Listing the folder.");
-    expect(saidHere({ phase: "writing", thinking: "Weighing the two.", said: lines })).toBe("Listing the folder.");
-    expect(saidHere({ said: said(["Reading with cat <<EOF is no mark."]) })).toBe("Reading with cat <<EOF is no mark.");
+    expect(said("Reading with cat <<EOF is no mark.")).toBe("Reading with cat <<EOF is no mark.");
+    expect(said("Now the answer. <<SKIP: still typing>>")).toBeNull();
+    expect(said("   ")).toBeNull();
+    expect(doing().said).toBeNull();
   });
 
-  test("drops a draft of the answer, and never shows an earlier line in a last one's place", () => {
-    expect(saidHere({ phase: "writing", said: said(["Reading the plan first.", "Now the answer. <<SKIP: still typing>>"]) })).toBe("agents.status.writing");
-    expect(saidHere({ phase: "writing", said: said(["Reading the plan first.", "   "]) })).toBe("agents.status.writing");
-    expect(saidHere({ thinking: "The answer is <<SEND>>", said: said(["<<WAIT>>"]) })).toBe("room.label.thinking");
-    expect(saidHere({ thinking: "The answer is <<SEND>>", said: said(["Listing the folder."]) })).toBe("Listing the folder.");
+  test("tells each call by its description, else what it did, else its own words", () => {
+    const tools = [
+      { name: "Bash", text: JSON.stringify({ command: "ls", description: "List the folder" }), state: null },
+      { name: "Read", text: JSON.stringify({ file_path: "plan.md" }), state: "succeeded" as const },
+      { name: "Read", text: "a line cut short", state: "failed" as const },
+      { name: null, text: "{}", state: null }
+    ];
+
+    expect(doing({ work: { said: null, tools } }).tools.map((tool) => [tool.suffix, tool.state])).toEqual([
+      ["List the folder", null],
+      ["plan.md", "succeeded"],
+      ["a line cut short", "failed"],
+      ["", null]
+    ]);
   });
 
-  test("is the stage's name where the round has said nothing", () => {
-    expect(saidHere({})).toBe("room.label.thinking");
-    expect(loopSaid(t, true, null)).toBe("room.label.thinking");
-    expect(saidHere({ phase: "waiting" })).toBe("agents.status.waiting_engine");
+  test("counts its tokens beside the time only once there are some", () => {
+    expect(loopFigures(t, 65, 0)).toBe("1:05");
+    expect(loopFigures(t, 65, 1_200)).toBe("room.label.loop_figures");
   });
 });

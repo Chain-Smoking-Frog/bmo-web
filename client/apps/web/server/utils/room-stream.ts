@@ -7,7 +7,7 @@ import { frameEvent } from "./sse-frames";
 import { UnitFrameRooms, unitRoomReads } from "./unit-frame-rooms";
 
 import type { SectionAccessMap } from "#shared/sections";
-import type { BotEventType, ChatRound, ExactMessageId, LiveSnapshot, PresenceWho, RunProgress, RoundReceived, RoundSpeaker } from "#shared/types";
+import type { BotEventType, ChatRound, ExactMessageId, LiveSnapshot, LoopWork, PresenceWho, RunProgress, RoundReceived, RoundSpeaker } from "#shared/types";
 import type { SignedIn } from "./accounts";
 import type { RelayFilter } from "./bot-relay";
 import type { ConsoleEvent } from "./console-events";
@@ -18,8 +18,9 @@ import type { UnitRoomReads } from "./unit-frame-rooms";
 // and who is writing and who is reachable (docs/web.md, 「Presence and typing」), in the rooms they read, and of the bot's
 // picture the rounds going there and the message queued there. Each is written afresh with only what their room screen reads of
 // it, so what a round is doing step by step, the verdicts, the work running anywhere, the queue, the
-// console's own events but the deployment's word and everything of another room never reach them. The word that the bot's run
-// changed and the word that it is stopping pass as they are, since the reader counts by them.
+// console's own events but the deployment's word and everything of another room never reach them. A supervisor's loop
+// carries the words of its work to them only in a room holding nobody but the supervisor and the person it serves. The
+// word that the bot's run changed and the word that it is stopping pass as they are, since the reader counts by them.
 
 interface RoomEvent {
   // Null for an event of the present, which no cursor counts.
@@ -35,11 +36,15 @@ interface RoomEvent {
   who?: PresenceWho;
   on?: boolean;
   lastsMs?: number | null;
+  // A presence's state, or what a loop is doing.
   state?: string | null;
   lastSeenAt?: number | null;
   since?: number;
   movedAt?: number;
   here?: boolean;
+  alone?: boolean;
+  tokens?: number;
+  work?: LoopWork;
   // The number a room that was given another one is under now.
   toRoomId?: number;
 }
@@ -270,6 +275,24 @@ function countedProgress(progress: RunProgress): RunProgress {
   };
 }
 
+// A loop as a member reads it: the words of its work only where the receiver says the room is the person's own with
+// the supervisor, and every other room none of them, the room's own work included.
+function memberLoop(event: RoomEvent): Partial<RoomEvent> {
+  return {
+    on: event.on,
+    since: event.since,
+    movedAt: event.movedAt,
+    here: event.here,
+    ...(event.state === undefined ? {} : { state: event.state }),
+    ...(event.tokens === undefined ? {} : { tokens: event.tokens }),
+    ...(event.alone === true && event.work !== undefined ? { work: memberWork(event.work) } : {})
+  };
+}
+
+function memberWork(work: LoopWork): LoopWork {
+  return { said: work.said, tools: work.tools.map(({ name, text, state }) => ({ name, text, state })) };
+}
+
 function roomEvent(event: RoomEvent, rooms: ReadRooms): RoomEvent | null {
   const head = { id: event.id, at: event.at, type: event.type, chatId: event.chatId, messageId: event.messageId };
 
@@ -287,7 +310,7 @@ function roomEvent(event: RoomEvent, rooms: ReadRooms): RoomEvent | null {
     ...(event.type === "run-progress" && event.progress !== undefined ? { progress: countedProgress(event.progress) } : {}),
     ...(event.type === "typing" ? { who: event.who, on: event.on, lastsMs: event.lastsMs ?? null } : {}),
     ...(event.type === "presence" ? { who: event.who, state: event.state ?? null, lastSeenAt: event.lastSeenAt ?? null } : {}),
-    ...(event.type === "loop" ? { on: event.on, since: event.since, movedAt: event.movedAt, here: event.here } : {}),
+    ...(event.type === "loop" ? memberLoop(event) : {}),
   };
 }
 

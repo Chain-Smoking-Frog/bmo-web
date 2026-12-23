@@ -793,9 +793,15 @@ room:
     typing_names: "{names} 입력 중…"
     typing_unnamed: 누군가
     thinking: "생각하는 중"
-    thinking_elsewhere: "다른 일을 하는 중"
-    thinking_quiet: "{time}째 움직임 없음"
-    thinking_moved: "마지막 움직임 {time} 전"
+    loop_writing: "답 쓰는 중"
+    loop_command: "명령 실행 중"
+    loop_reading: "파일 읽는 중"
+    loop_editing: "파일 고치는 중"
+    loop_searching: "파일 찾는 중"
+    loop_web: "웹 찾아보는 중"
+    loop_tool: "툴 사용 중"
+    loop_working: "일하는 중"
+    loop_figures: "{time} · {tokens} 토큰"
     room_open_title: 방 이름
     avatar_of: "{name} 프로필 사진"
     situation_updated: "{time}에 갱신"

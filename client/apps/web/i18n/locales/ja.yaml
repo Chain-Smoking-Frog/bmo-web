@@ -786,9 +786,15 @@ room:
     typing_names: "{names}が入力中…"
     typing_unnamed: 誰か
     thinking: "考え中"
-    thinking_elsewhere: "別の作業中"
-    thinking_quiet: "{time}の間、動きなし"
-    thinking_moved: "最後の動きは{time}前"
+    loop_writing: "回答を作成中"
+    loop_command: "コマンドを実行中"
+    loop_reading: "ファイルを確認中"
+    loop_editing: "ファイルを編集中"
+    loop_searching: "ファイルを検索中"
+    loop_web: "ウェブを検索中"
+    loop_tool: "ツールを使用中"
+    loop_working: "作業中"
+    loop_figures: "{time} · {tokens}トークン"
     room_open_title: ルーム名
     avatar_of: "{name}のプロフィール写真"
     situation_updated: "{time}に更新"

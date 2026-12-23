@@ -63,6 +63,27 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     expect(roomFrame(frame({ ...loop, chatId: -200 }), rooms)).toBeNull();
   });
 
+  test("a loop's work reaches a member only in the person's own room with the supervisor, and the administrator wherever it is sent", () => {
+    const work = { said: "Reading the plan.", tools: [{ name: "Bash", text: "cat plan.md", state: null }] };
+    const loop = { id: null, at: 1, type: "loop", chatId: ROOM_ID, messageId: null, speaker: { id: null, name: "agent-a" }, on: true, since: 900, movedAt: 950, here: true, state: "command", tokens: 40 };
+    const frame = (event: Record<string, unknown>): string => `event: bot\ndata: ${JSON.stringify(event)}\n\n`;
+
+    for (const group of [{ ...loop, work }, { ...loop, alone: false, work }]) {
+      const passed = roomFrame(frame(group), rooms);
+
+      expect(data(passed)).toEqual(loop);
+      expect(passed).not.toContain("plan");
+    }
+
+    const widened = { said: work.said, tools: [{ ...work.tools[0], detail: "more" }], detail: "more" };
+
+    expect(data(roomFrame(frame({ ...loop, here: false, alone: true, work: widened }), rooms))).toEqual({ ...loop, here: false, work });
+
+    const administrator = administratorStreamFilter(rooms, { id: 1, name: "account-a", talks: new Set() });
+
+    expect(administrator.frame!(frame({ ...loop, alone: false, work }))).toBe(true);
+  });
+
   test("a round's progress in a room read passes as its phase and counts alone, none of its steps", () => {
     const progress = {
       phase: "tool",

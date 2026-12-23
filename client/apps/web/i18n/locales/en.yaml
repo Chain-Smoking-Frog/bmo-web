@@ -786,9 +786,15 @@ room:
     typing_names: "{names} typing…"
     typing_unnamed: Someone
     thinking: "Thinking"
-    thinking_elsewhere: "Working on something else"
-    thinking_quiet: "No movement for {time}"
-    thinking_moved: "Last moved {time} ago"
+    loop_writing: "Writing an answer"
+    loop_command: "Running a command"
+    loop_reading: "Reading a file"
+    loop_editing: "Editing a file"
+    loop_searching: "Searching files"
+    loop_web: "Searching the web"
+    loop_tool: "Using a tool"
+    loop_working: "Working"
+    loop_figures: "{time} · {tokens} tokens"
     room_open_title: Room name
     avatar_of: "{name}'s profile photo"
     situation_updated: "Updated at {time}"

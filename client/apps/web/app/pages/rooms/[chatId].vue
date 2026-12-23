@@ -610,7 +610,7 @@ import { SCROLL_BOTTOM_THRESHOLD_PX, SCROLL_TOP_THRESHOLD_PX } from "~/domain/po
 import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/time";
 import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, useLoops, usePresence, useTyping, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
-import { loopSaid, outcomeLine } from "~/domain/working";
+import { loopDoing, outcomeLine } from "~/domain/working";
 import type { ThinkingAgent } from "~/domain/working";
 import { useRoomThinking } from "~/domain/room-thinking";
 import { useRoomWindow } from "~/domain/room-window";
@@ -861,7 +861,7 @@ const FLASH_MS = 1600;
 const focusedKey = ref<string | null>(null);
 
 // What the bot is doing in this room right now.
-const { runs, running, current, outcome } = useRoomRun(chatId, {
+const { runs, current, outcome } = useRoomRun(chatId, {
   onJudgement: (judgement: Judgement) => roomFeed.addLiveJudgement(judgement),
   onSettled: () => settle(),
   // A round that sent its answer stands its row until that answer is in the feed, found as its row finds it.
@@ -1534,8 +1534,8 @@ const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(()
 );
 
 // The supervisors whose loop runs as the room's one thinking line stands them, the earliest first, for a reader who
-// left the line on. While the stream cannot say its record is current none stands. What each is doing is its round's
-// here, matched by speaker, the default answerer's round naming none.
+// left the line on. While the stream cannot say its record is current none stands. What each is doing is what its
+// loop's event says.
 const loops = useLoops();
 const roomThinking = useRoomThinking();
 const thinkingOpen = ref(false);
@@ -1546,10 +1546,9 @@ const thinkingAgents = computed<ThinkingAgent[]>(() => {
   const typists = answererTypists(held, roomFeed.messages.value, avatars.value, t);
 
   return held.map((loop, at) => {
-    const run = running.value.find((one) => otherAnswererOf(one.speaker)?.name === otherAnswererOf(loop.speaker)?.name);
     const { key, name, face } = typists[at]!;
 
-    return { key, name: name!, face, since: loop.since, movedAt: loop.movedAt, said: loopSaid(t, loop.here, run?.progress ?? null) };
+    return { key, name: name!, face, ...loopDoing(t, loop) };
   });
 });
 
