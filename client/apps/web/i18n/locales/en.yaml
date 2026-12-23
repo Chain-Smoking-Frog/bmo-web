@@ -743,6 +743,10 @@ room:
     typing: Typing…
     typing_names: "{names} typing…"
     typing_unnamed: Someone
+    thinking: "Thinking"
+    thinking_elsewhere: "Working on something else"
+    thinking_quiet: "No movement for {time}"
+    thinking_moved: "Last moved {time} ago"
     room_open_title: Room name
     avatar_of: "{name}'s profile photo"
     situation_updated: "Updated at {time}"

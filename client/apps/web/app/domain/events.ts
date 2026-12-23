@@ -8,7 +8,7 @@ import { TAB_OPENED } from "./room-removal";
 import { appUrl } from "./urls";
 import { agencyEvent, jobEvent, voiceEvent } from "./unit-events";
 
-import type { AccountPresenceEvent, BotEvent, BotEventType, ChatRound, ExactMessageId, Judgement, LiveSnapshot, PresenceEvent, RunProgress, RoundReceived, RoundSpeaker, TypingEvent } from "#shared/types";
+import type { AccountPresenceEvent, BotEvent, BotEventType, ChatRound, ExactMessageId, Judgement, LiveSnapshot, LoopEvent, PresenceEvent, RunProgress, RoundReceived, RoundSpeaker, TypingEvent } from "#shared/types";
 import type { InjectionKey, Ref } from "vue";
 
 export interface RunState {
@@ -483,17 +483,17 @@ function open(): void {
   source.addEventListener("bot", (message) => {
     heard = true;
 
-    let event: BotEvent | TypingEvent | PresenceEvent;
+    let event: BotEvent | TypingEvent | PresenceEvent | LoopEvent;
 
     try {
-      event = JSON.parse((message as MessageEvent<string>).data) as BotEvent | TypingEvent | PresenceEvent;
+      event = JSON.parse((message as MessageEvent<string>).data) as BotEvent | TypingEvent | PresenceEvent | LoopEvent;
     } catch {
       return;
     }
 
     // An event of the present carries no id: it moves no cursor and is held apart from the numbered events.
-    if (event.type === "typing" || event.type === "presence") {
-      heardPresent(event as TypingEvent | PresenceEvent);
+    if (event.type === "typing" || event.type === "presence" || event.type === "loop") {
+      heardPresent(event as TypingEvent | PresenceEvent | LoopEvent);
 
       return;
     }

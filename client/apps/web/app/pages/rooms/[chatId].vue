@@ -354,18 +354,13 @@
             </RoomSenderRun>
           </template>
 
-          <!-- What a round at work says of itself while it works stands at the conversation's foot, under the
-               day's rows and above the passing word. It is no message row: it rises and folds with its round
-               alone, and nothing of the choosing, copying or answering that reaches a row reaches it
-               (docs/web.md, 「What it is doing right now」). The list stands whether a round has anything to say
-               or not, so a block whose round has nothing more to say folds to nothing where it stood rather than
-               the list vanishing with it and the screen jumping; the conversation's rows stand gapless and the
-               run keeps its own quarter step, so an empty list holds no room of its own. -->
+          <!-- The thinking line stands at the conversation's foot, under the day's rows and above the passing word.
+               It is no message row (docs/web.md, 「What it is doing right now」). The list stands whether a loop runs
+               or not, so the line unfolds where it lands and folds away where it stood without the screen jumping;
+               supervisors joining or leaving change the one line it holds. -->
           <MovingList tag="div" filling="unfolds" class="flex flex-col">
-            <div v-for="entry in reasoningRuns" :key="entry.key" data-reasoning-run>
-              <RoomSenderRun side="left" :sender-name="entry.speaker.name" :avatar="entry.avatar" :selecting="selecting">
-                <RoomReasoning :line="entry.line" :open="reasoningOpenOf(entry.key)" :selecting="selecting" @update:open="foldReasoning(entry.key, $event)" />
-              </RoomSenderRun>
+            <div v-if="thinkingAgents.length > 0" key="thinking">
+              <RoomThinkingLine :agents="thinkingAgents" :open="thinkingOpen" :selecting="selecting" @toggle="thinkingOpen = !thinkingOpen" />
             </div>
           </MovingList>
 
@@ -527,7 +522,7 @@ import { controlLine, useControlStatus } from "~/domain/control";
 import { actNotCarried, carryReason } from "#shared/not-carried";
 import { messageOfQuery, roomRoute } from "#shared/paths";
 import { screenKey } from "~/domain/route-key";
-import { agentLabel, agentNameLabel, bmoLabel, otherAnswererOf, roomTitle } from "~/domain/agents";
+import { agentNameLabel, bmoLabel, otherAnswererOf, roomTitle } from "~/domain/agents";
 import { chatAgent } from "#shared/agent-names";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { attachmentBody } from "~/domain/attachments";
@@ -593,7 +588,6 @@ import {
   archivedRows,
   atFoot,
   agentAvatar,
-  botAvatar,
   botSpeaker,
   bubbleLook,
   choosingMotion,
@@ -604,7 +598,6 @@ import {
   keptRows,
   ownSpeaker,
   pendingItems,
-  runFeedKey,
   runPlace,
   senderIdentity,
   senderRuns,
@@ -615,15 +608,17 @@ import {
 } from "~/domain/room";
 import { SCROLL_BOTTOM_THRESHOLD_PX, SCROLL_TOP_THRESHOLD_PX } from "~/domain/polling";
 import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/time";
-import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, usePresence, useTyping, useTypingTeller } from "~/domain/presence";
+import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, useLoops, usePresence, useTyping, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
-import { outcomeLine, roundSaid } from "~/domain/working";
+import { loopSaid, outcomeLine } from "~/domain/working";
+import type { ThinkingAgent } from "~/domain/working";
+import { useRoomThinking } from "~/domain/room-thinking";
 import { useRoomWindow } from "~/domain/room-window";
 import { clearFound, markFound, steppedHit } from "~/domain/room-find";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
 
 import type { ArchivedMessage, BotEvent, ExactMessageId, Judgement, OwnerChat, Quote, RoomDayStart, RoomHits, SendOutcomeRecord, SentAttachments, SentMessage } from "#shared/types";
-import type { AvatarProps, DropdownMenuItem } from "@nuxt/ui";
+import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
 import type { ComposedMessage, PickedFile } from "~/domain/attachments";
@@ -1447,24 +1442,12 @@ const speaker = computed<Speaker>(() => ownSpeaker(roomFeed.messages.value, owne
 // them stands does a press leave the room.
 useBackClose(selecting, () => stopSelecting());
 
-// What the row waiting on the chat agent wears: the picture the chat agent's own answer will wear in this room.
+// The chat agent's name as its own answer in this room wears it.
 const liveAgentName = computed(() => botSpeaker(roomFeed.messages.value).name);
-const botFace = computed(() => botAvatar(roomFeed.messages.value, avatars.value));
 
 // The agents the room's answerer typing marks say are writing, as the typing picture draws them among the people writing.
 const typingHeld = useTyping();
 const agentTypists = computed(() => answererTypists(typingAnswerers(typingHeld.value.get(chatId)), roomFeed.messages.value, avatars.value, t));
-
-// The name and face a round's block wears: the default answerer's are the ones its answer will wear
-// in this room; any other supervisor's are its own, the label the agents table gives it and the face its
-// answers wear, whatever number its words stand under here.
-function runShown(run: RunState): { speaker: Speaker; avatar: AvatarProps } {
-  const other = otherAnswererOf(run.speaker);
-
-  return other === undefined
-    ? { speaker: botSpeaker(roomFeed.messages.value), avatar: botFace.value }
-    : { speaker: { id: other.id, name: agentLabel(t, other.name) }, avatar: agentAvatar(avatars.value, other.name) };
-}
 
 // The key each message the owner sent stands under for its whole life: the key of the line that stood for it while
 // it went, taken the moment the message takes that line's place and kept after the line is let go, so the message is
@@ -1550,34 +1533,25 @@ const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(()
   days.value.map((day) => ({ key: day.key, day, runs: senderRuns(day.items, `day:${day.key}`) }))
 );
 
-// What each round at work says of itself while it works, one block to a round, standing at the conversation's
-// foot under the day's rows beside its speaker's photo (docs/web.md, 「What it is doing right now」). A round with
-// nothing to say stands no block, and the rounds standing their block through their ending are no longer at
-// work and say nothing. While the stream cannot say its record is the bot's current word — before the bot's
-// picture has come on it, and across a break — none stands either: what the record holds may be what was said
-// before the break, and a line shows only while it is known to be what the round is saying now.
-const reasoningRuns = computed<{ key: string; speaker: Speaker; avatar: AvatarProps; line: string }[]>(() =>
-  current.value
-    ? running.value.flatMap((run) => {
-        const line = roundSaid(run.progress);
+// The supervisors whose loop runs as the room's one thinking line stands them, the earliest first, for a reader who
+// left the line on. While the stream cannot say its record is current none stands. What each is doing is its round's
+// here, matched by speaker, the default answerer's round naming none.
+const loops = useLoops();
+const roomThinking = useRoomThinking();
+const thinkingOpen = ref(false);
+const thinkingAgents = computed<ThinkingAgent[]>(() => {
+  if (!roomThinking.value || !current.value) return [];
 
-        return line === null ? [] : [{ key: runFeedKey(run), ...runShown(run), line }];
-      })
-    : []
-);
+  const held = [...(loops.value.get(chatId)?.values() ?? [])].sort((one, other) => one.since - other.since);
+  const typists = answererTypists(held, roomFeed.messages.value, avatars.value, t);
 
-// Whether each round's block stands open, kept by the block's key rather than in the block: a reader who folds
-// one finds it folded when the round's next line comes and when the block stands again after its round fell
-// quiet, and a block a reader folded never opens itself on them again.
-const reasoningFolds = ref(new Map<string, boolean>());
+  return held.map((loop, at) => {
+    const run = running.value.find((one) => otherAnswererOf(one.speaker)?.name === otherAnswererOf(loop.speaker)?.name);
+    const { key, name, face } = typists[at]!;
 
-function reasoningOpenOf(key: string): boolean {
-  return reasoningFolds.value.get(key) ?? true;
-}
-
-function foldReasoning(key: string, open: boolean): void {
-  reasoningFolds.value.set(key, open);
-}
+    return { key, name: name!, face, since: loop.since, movedAt: loop.movedAt, said: loopSaid(t, loop.here, run?.progress ?? null) };
+  });
+});
 
 // Which rows arrive, read off the rows standing before and after each change (docs/web.md, 「What
 // arrives comes in at the end」). Only rows standing after the last row already there are new at the

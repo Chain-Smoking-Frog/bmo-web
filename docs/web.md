@@ -5169,7 +5169,7 @@ Four bounds keep it from growing forever.
   | --- | --- | --- |
   | Bubble corner | 8px, the large tier; 4px where two bubbles of a run meet; the tail's corner square, and between the two while the tail moves | 15–16px, 5px |
   | A run's join time | 10 minutes between one message and the next | |
-  | Bubble inner room | 8px top and foot, 12px sides; a reasoning block keeps the same room round its title line and words | 8px and 11px |
+  | Bubble inner room | 8px top and foot, 12px sides | 8px and 11px |
   | Step between messages | 4px between two messages of one run, whoever sent it — a person or any supervisor — so the run reads as one; 8px between runs: a quarter of the 8px is each row's own room round its box and a quarter each run's round its rows. Only a day mark and a passing word keep room of their own round them | 2px within a run, 6–8px between runs |
   | Day mark | centred, 32px from the bubble above it and 32px from the one below, the same on both sides wherever it stands | |
   | Photo | 32px, a circle | 33px |
@@ -6348,8 +6348,8 @@ Four bounds keep it from growing forever.
     words where it refused the send, and its own reason where it answered for that file. A photo, voice, audio or
     ordinary file stays as the message the receive update recorded in the archive. When the file's storage
     finishes, the same message's attachment mark is updated.
-- **지금 하는 일** — a round running in a room shows nothing of itself in the conversation but the lines it says of
-  itself while it works (the block below): no running row stands in its answer's place, and nothing of the round's
+- **지금 하는 일** — a round running in a room shows nothing of itself in the conversation: what works is said by the
+  thinking line below alone, no running row stands in its answer's place, and nothing of the round's
   receipt, state, last call or instruction pipeline stands as a line of the conversation. The agent putting its
   answer on its way stands in the room's typing picture
   (「Presence and typing」) as a writer among the people typing there, under the name and face its answer will wear
@@ -6358,40 +6358,32 @@ Four bounds keep it from growing forever.
   stalls or crashes leaves no mark standing. A room two agents answer at once stands both of them there, each with
   its own name and face, each mark going as its own send ends. The answer arrives and stands as an ordinary
   message in its bubble when it is sent.
-  - **What a round says while it works stands at the conversation's foot.** While a round is at work, the one line it
-    says of itself for the stage it is at now stands in one reasoning block at the conversation's foot, under the
-    day's rows and above the passing word, read off the round's picture as the stream brings it (the `said` line of
-    the receiver's `docs/api.md`, 「Events and the live board」, which carries the current stage's line alone and
-    stands empty once nothing is being said). The console reads the last line alone and never an earlier one in its
-    place: what a round said of itself a stage ago is not what it is doing now. A line holding nothing but spaces and
-    a line holding an answer mark say nothing (「Nothing of the answer stands before it is sent」), so no draft of the
-    answer shows, and a round with nothing to say stands no block. The block is Nuxt UI's own reasoning block
-    standing as it streams, its words wrapping inside its width, which leaves the choosing column clear on its far
-    side as a row's does. It wears its speaker's photo exactly as the answer's run does, the same face at the same
-    size on the same leading edge, its foot level with the block's, and the block and photo take the rows' slide
-    while messages are being chosen; its title line and words stand in from its edge by the bubble's inner room
-    (「The conversation's measures」), so they begin on the line an answer's words begin on. A room holds one round to
-    a speaker, so one speaker stands one block and one photo. It is no message: no name, time, bubble, meta line or
-    menu stands with it, and nothing of the choosing, copying or answering that reaches a row reaches it.
-  - **The line shows only while it is known to be said now, and moves without a jump.** The block stands only while
-    the stream can say its record is the bot's current word: before the bot's picture has come on a stream, and
-    across a break, what the record holds may be what was said before the break and stands nowhere. The list the
-    blocks stand in is mounted whether any block stands or not, so a block comes by unfolding from nothing where it
-    lands, changes its line by folding the old as it unfolds the new, and goes by folding to nothing where it stood;
-    the conversation jumps for none of these, and a reader standing at its end is kept there through them. The fold a
-    reader leaves on a block is kept against the round rather than the line: the round's next line finds the block as
-    the reader left it, and a block a reader folded never opens itself on them again. The round ending takes the
-    block away at once — it never stands saying it thought — and a round standing its block through its ending is no
-    longer at work and says nothing of itself. A room two agents answer stands one block to each, each beside its
-    own speaker's photo. A member's stream carries no such lines (`said` is cut with the round's steps,
-    `server/utils/room-stream.ts`), so the block stands on the administrator's screen alone.
+  - **One thinking line stands at the conversation's foot while a supervisor who answers the room works,** whoever
+    spoke to it and whatever room the work is for, under the day's rows and above the passing word. It reads the
+    stream's `loop` events (「Presence and typing」), not the round: it stays while the loop runs, after an answer has
+    gone and while nothing new is said, and goes two seconds after the loop is told off, a loop that follows within
+    them keeping the line and its time. Two or more supervisors share the one line: their faces as one series, their
+    names, 생각하는 중, a turning mark (still for a reader who asked for less motion), the time since the earliest
+    began and an arrow. Where the width is short the names alone are cut. Where none of them has been seen to move
+    for a minute the line also says how long.
+  - **A press opens what each is doing,** closed until then: each supervisor's name, its time, one text and how long
+    ago it last moved. In this room's own work the text is the round's thought while it is thinking, else the last
+    line it says of itself, else the name of the stage it is at; a new text takes the old one's place, and a long one
+    scrolls inside its own height. While the work is another room's, or holds another room's words, it says
+    다른 일을 하는 중 alone, with nothing of that room. A member's stream carries the round's stage and no words
+    (`server/utils/room-stream.ts`).
+  - **The line shows only while the stream can say its record is current, and moves without a jump.** Across a break
+    it stands nowhere. The list it stands in is always mounted, so it unfolds where it lands and folds where it
+    stood, and a reader at the conversation's end is kept there. It is no message: nothing of the choosing, copying
+    or answering that reaches a row reaches it, and it takes the rows' slide while messages are being chosen.
+  - **A reader turns it off for themselves** in the settings (「대화방」).
   - **The agent's name and face are the ones its answer wears.** The receiver names the speaker on every round,
     on the round its picture holds, and on the answerer's `typing` mark (the receiver's `docs/api.md`, 「Events and
     the live board」). A speaker whose name is the receiver's default answerer's — which the agent list carries
     beside its agents, read from the receiver's default answerer setting, the deployment's chat agent standing for
     it before the list has arrived — wears the name and face the chat agent's own answer in that room wears; a
     speaker of any other name wears its own. A round whose speaker is absent or null is the default answerer's. The
-    round's reasoning block wears that face too. The name is the agent's label in the `agents` table, never the registration name the event carries: each supervisor's from
+    thinking line wears that face and name too. The name is the agent's label in the `agents` table, never the registration name the event carries: each supervisor's from
     its own row, the default answerer's from the row of the session answering every room, falling back — the
     default answerer to the language pack's word for the chat agent, any other to its registration name — only
     before the catalogue has arrived.
@@ -12160,6 +12152,13 @@ in a table.
 - **Only a reader who may write in the room tells typing,** since only they stand a box there. The administrator's
   tab in a room that is not his own tells nothing, whatever box it stands, and a console login standing before the
   account model, which has no account, tells none.
+
+### A supervisor's loop
+
+- **The receiver tells it in each room the supervisor answers** as a `loop` event of the present: the room, the
+  supervisor, on or off, when it began, when it was last seen to move, and whether all it does is that room's work.
+  It carries no word of the work and no other room's number. The console's server hands it to the readers of that
+  room, and a tab holds it by room and supervisor for the thinking line (「지금 하는 일」 in the room screen).
 
 ### What each reader is handed
 

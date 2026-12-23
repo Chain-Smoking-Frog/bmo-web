@@ -1502,7 +1502,9 @@ export type BotEventType =
   // typing」). A tab holds it apart from the numbered events: `TypingEvent`.
   | "typing"
   // Somebody's presence in a room, told the same way: `PresenceEvent`.
-  | "presence";
+  | "presence"
+  // The loop of a supervisor who answers the room, a mark of the present like the two above.
+  | "loop";
 
 // Whether a person is reachable now (bmo-chat's docs/presence.md, 「Presence」).
 export type PresenceState = "online" | "away" | "offline";
@@ -1525,6 +1527,20 @@ export interface TypingEvent {
   speaker?: RoundSpeaker | null;
   on: boolean;
   lastsMs: number | null;
+}
+
+// A supervisor's loop as the stream tells it in each room the supervisor answers: on from `since` while its program
+// runs, `movedAt` the last time it was seen to move, `here` whether all it does is that room's own work. It carries no
+// word of the work. Like every event of the present it carries no id.
+export interface LoopEvent {
+  id: null;
+  type: "loop";
+  chatId: number;
+  speaker: RoundSpeaker;
+  on: boolean;
+  since: number;
+  movedAt: number;
+  here: boolean;
 }
 
 // A presence as the stream tells it in one room: the state, null where unknown or hidden, and the last moment seen,

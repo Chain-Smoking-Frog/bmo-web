@@ -53,6 +53,16 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     expect(roomFrame(present({ ...presence, chatId: -200 }), rooms)).toBeNull();
   });
 
+  test("a supervisor's loop passes in the rooms read with what it says of the loop and nothing more", () => {
+    const loop = { id: null, at: 1, type: "loop", chatId: ROOM_ID, messageId: null, speaker: { id: null, name: "agent-a" }, on: true, since: 900, movedAt: 950, here: false };
+    const frame = (event: Record<string, unknown>): string => `event: bot\ndata: ${JSON.stringify(event)}\n\n`;
+    const passed = roomFrame(frame({ ...loop, detail: "words of the work" }), rooms);
+
+    expect(passed).not.toMatch(/^id:/m);
+    expect(data(passed)).toEqual(loop);
+    expect(roomFrame(frame({ ...loop, chatId: -200 }), rooms)).toBeNull();
+  });
+
   test("a round's progress in a room read passes as its phase and counts alone, none of its steps", () => {
     const progress = {
       phase: "tool",

@@ -37,6 +37,9 @@ interface RoomEvent {
   lastsMs?: number | null;
   state?: string | null;
   lastSeenAt?: number | null;
+  since?: number;
+  movedAt?: number;
+  here?: boolean;
   // The number a room that was given another one is under now.
   toRoomId?: number;
 }
@@ -45,7 +48,7 @@ interface RoomEvent {
  * open (`LiveRooms`) is read as it stands now. */
 export type ReadRooms = Pick<ReadonlySet<number>, "has">;
 
-const CARRIED: readonly BotEventType[] = ["message", "run-started", "run-progress", ...ROUND_ENDED, "room-removed", "room-cleared", "typing", "presence"];
+const CARRIED: readonly BotEventType[] = ["message", "run-started", "run-progress", ...ROUND_ENDED, "room-removed", "room-cleared", "typing", "presence", "loop"];
 
 /** The console's word that an account's rooms changed, which that account's open tabs alone hear, carrying the
  * account it is said for and nothing of the room (docs/web.md, the room screen's section on opening a room and
@@ -284,6 +287,7 @@ function roomEvent(event: RoomEvent, rooms: ReadRooms): RoomEvent | null {
     ...(event.type === "run-progress" && event.progress !== undefined ? { progress: countedProgress(event.progress) } : {}),
     ...(event.type === "typing" ? { who: event.who, on: event.on, lastsMs: event.lastsMs ?? null } : {}),
     ...(event.type === "presence" ? { who: event.who, state: event.state ?? null, lastSeenAt: event.lastSeenAt ?? null } : {}),
+    ...(event.type === "loop" ? { on: event.on, since: event.since, movedAt: event.movedAt, here: event.here } : {}),
   };
 }
 

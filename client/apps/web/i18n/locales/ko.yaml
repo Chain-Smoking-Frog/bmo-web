@@ -750,6 +750,10 @@ room:
     typing: 입력 중…
     typing_names: "{names} 입력 중…"
     typing_unnamed: 누군가
+    thinking: "생각하는 중"
+    thinking_elsewhere: "다른 일을 하는 중"
+    thinking_quiet: "{time}째 움직임 없음"
+    thinking_moved: "마지막 움직임 {time} 전"
     room_open_title: 방 이름
     avatar_of: "{name} 프로필 사진"
     situation_updated: "{time}에 갱신"

@@ -5,7 +5,7 @@ import { DEPLOYED_CHAT_AGENT } from "../../support/chat-agent";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
-import { brainActions, outcomeLine, subjectOf, runActions, speakerName, roundSaid, windowClockLines } from "../../../apps/web/app/domain/working";
+import { brainActions, outcomeLine, subjectOf, runActions, speakerName, loopSaid, windowClockLines } from "../../../apps/web/app/domain/working";
 
 import type { AgentLogLine, AgentSummary, RunAction, RunProgress, SaidLine } from "../../../apps/web/shared/types";
 
@@ -128,7 +128,7 @@ describe("what a finished turn did, read back out of its run", () => {
 
 // What the room's reasoning block reads off a round's picture: the one line the round says of the stage it is at
 // now, at whatever stage that is, with nothing of the answer's draft among it and no earlier line shown in its place.
-describe("what a round says of itself while it works", () => {
+describe("what the thinking line says of a loop", () => {
   const progress = (over: Partial<RunProgress> = {}): RunProgress => ({
     phase: "thinking",
     tool: null,
@@ -146,34 +146,36 @@ describe("what a round says of itself while it works", () => {
 
   const said = (texts: string[]): SaidLine[] => texts.map((text, at) => ({ text, before: at }));
 
-  test("is the last line the round wrote, and never one before it", () => {
-    expect(roundSaid(progress({ said: said(["Reading the plan first.", "Checking the second step.", "Listing the folder."]) }))).toBe("Listing the folder.");
+  const t = (key: string): string => key;
+  const saidHere = (over: Partial<RunProgress>): string => loopSaid(t, true, progress(over));
+
+  test("is nothing of the round away from this room's work", () => {
+    const busy = progress({ thinking: "a thought of another room", said: said(["A line of another room."]) });
+
+    expect(loopSaid(t, false, busy)).toBe("room.label.thinking_elsewhere");
+    expect(loopSaid(t, false, null)).toBe("room.label.thinking_elsewhere");
   });
 
-  test("is nothing where the last line is blank or a draft of the answer, though earlier lines said something", () => {
-    expect(roundSaid(progress({ said: said(["Reading the plan first.", "   "]) }))).toBeNull();
-    expect(roundSaid(progress({ said: said(["Reading the plan first.", ""]) }))).toBeNull();
-    expect(roundSaid(progress({ said: said(["Reading the plan first.", "<<SEND>>"]) }))).toBeNull();
-    expect(roundSaid(progress({ said: said(["Reading the plan first.", "Now the answer. <<SKIP: the person is still typing>>"]) }))).toBeNull();
-    expect(roundSaid(progress({ said: said(["Reading the plan first.", "<<WAIT>>"]) }))).toBeNull();
+  test("is the thought while thinking, and the last line the round wrote otherwise", () => {
+    const lines = said(["Reading the plan first.", "Listing the folder."]);
+
+    expect(saidHere({ thinking: "Weighing the two.", said: lines })).toBe("Weighing the two.");
+    expect(saidHere({ said: lines })).toBe("Listing the folder.");
+    expect(saidHere({ phase: "writing", thinking: "Weighing the two.", said: lines })).toBe("Listing the folder.");
+    expect(saidHere({ said: said(["Reading with cat <<EOF is no mark."]) })).toBe("Reading with cat <<EOF is no mark.");
   });
 
-  test("is a here-document opening kept, which is no answer mark", () => {
-    expect(roundSaid(progress({ said: said(["Reading with cat <<EOF is no mark."]) }))).toBe("Reading with cat <<EOF is no mark.");
+  test("drops a draft of the answer, and never shows an earlier line in a last one's place", () => {
+    expect(saidHere({ phase: "writing", said: said(["Reading the plan first.", "Now the answer. <<SKIP: still typing>>"]) })).toBe("agents.status.writing");
+    expect(saidHere({ phase: "writing", said: said(["Reading the plan first.", "   "]) })).toBe("agents.status.writing");
+    expect(saidHere({ thinking: "The answer is <<SEND>>", said: said(["<<WAIT>>"]) })).toBe("room.label.thinking");
+    expect(saidHere({ thinking: "The answer is <<SEND>>", said: said(["Listing the folder."]) })).toBe("Listing the folder.");
   });
 
-  test("stands the same at a tool or writing, where the line comes from", () => {
-    const lines = said(["Reading the plan first."]);
-
-    expect(roundSaid(progress({ phase: "tool", tool: "Read", said: lines }))).toBe("Reading the plan first.");
-    expect(roundSaid(progress({ phase: "writing", said: lines }))).toBe("Reading the plan first.");
-  });
-
-  test("is nothing where the round has written none", () => {
-    expect(roundSaid(progress({ phase: "waiting" }))).toBeNull();
-    expect(roundSaid(progress())).toBeNull();
-    expect(roundSaid(progress({ said: [] }))).toBeNull();
-    expect(roundSaid(null)).toBeNull();
+  test("is the stage's name where the round has said nothing", () => {
+    expect(saidHere({})).toBe("room.label.thinking");
+    expect(loopSaid(t, true, null)).toBe("room.label.thinking");
+    expect(saidHere({ phase: "waiting" })).toBe("agents.status.waiting_engine");
   });
 });
 

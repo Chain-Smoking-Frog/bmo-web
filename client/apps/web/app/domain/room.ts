@@ -5,7 +5,6 @@ import { onScopeDispose } from "vue";
 import { agentNameLabel, agentRowName, bmoLabel, otherAnswererOf, defaultAnswererName } from "./agents";
 import { agentKey, avatarFor, hueOf, pictureMark } from "./avatars";
 import { failureText } from "bmo-ui/app/domain/errors";
-import { runKey } from "./events";
 import { whoKey } from "./presence";
 import { dayKey, formatDay } from "bmo-ui/app/domain/time";
 import { roomMissing } from "./room-move";
@@ -1571,12 +1570,6 @@ export function answererTypists(marks: readonly TypingEntry[], messages: readonl
       face: other === undefined ? botAvatar(messages, avatars) : agentAvatar(avatars, other.name)
     };
   });
-}
-
-// The key a room's row stands under for its whole life, one to a speaker: two supervisors' turns can
-// stand in the same room at once, and the default answerer's key is one whatever its turn.
-export function runFeedKey(run: RunState): string {
-  return `run:${otherAnswererOf(run.speaker) === undefined ? "bmo" : runKey(run.speaker)}`;
 }
 
 // The answer a round sent, or undefined while none is in the feed: the message the round's ending

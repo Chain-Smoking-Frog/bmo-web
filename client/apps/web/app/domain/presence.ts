@@ -5,7 +5,7 @@ import { avatarFor } from "./avatars";
 import { countText } from "./numbers";
 
 import type { AvatarIndex } from "./avatars";
-import type { AccountPresenceEvent, PresenceEvent, PresenceState, PresenceWho, RoomMember, RoundSpeaker, TypingEvent } from "#shared/types";
+import type { AccountPresenceEvent, LoopEvent, PresenceEvent, PresenceState, PresenceWho, RoomMember, RoundSpeaker, TypingEvent } from "#shared/types";
 import type { AvatarProps } from "@nuxt/ui";
 import type { Translate } from "#shared/wording";
 import type { ComputedRef, Ref, ShallowRef } from "vue";
@@ -31,6 +31,18 @@ export interface TypingEntry {
   speaker?: RoundSpeaker;
   until: number | null;
 }
+
+/** A supervisor's loop standing in a room, as an answerer's mark with what the stream says of the loop; `until` is
+ * set once it was told off, and it stands until then. */
+export interface LoopEntry extends TypingEntry {
+  speaker: RoundSpeaker;
+  since: number;
+  movedAt: number;
+  here: boolean;
+}
+
+/** How long a loop told off still stands, so loops that follow one another do not fold the line and unfold it. */
+export const LOOP_LINGER_MS = 2_000;
 
 export type RoomHeld<T> = ReadonlyMap<number, ReadonlyMap<string, T>>;
 
@@ -80,8 +92,32 @@ export function stepTyping(rooms: RoomHeld<TypingEntry>, event: TypingEvent, now
   return withEntry(rooms, event.chatId, whoKey(event.who, event.speaker), entry);
 }
 
+/** The rooms' loops with one told at `now`. A loop already standing keeps the moment it began, so one that follows
+ * within the linger reads as the same stretch of work; one told off stands for the linger. */
+export function stepLoop(rooms: RoomHeld<LoopEntry>, event: LoopEvent, now: number): RoomHeld<LoopEntry> {
+  const who: PresenceWho = { kind: "answerer" };
+  const key = whoKey(who, event.speaker);
+  const before = rooms.get(event.chatId)?.get(key);
+  const standing = before !== undefined && (before.until === null || before.until > now) ? before : undefined;
+
+  if (!event.on) {
+    return standing === undefined
+      ? rooms
+      : withEntry(rooms, event.chatId, key, { ...standing, movedAt: event.movedAt, until: now + LOOP_LINGER_MS });
+  }
+
+  return withEntry(rooms, event.chatId, key, {
+    who,
+    speaker: event.speaker,
+    since: standing?.since ?? event.since,
+    movedAt: event.movedAt,
+    here: event.here,
+    until: null
+  });
+}
+
 /** The rooms' marks without those whose life ended by `now`; the same map where none did. */
-export function expireTyping(rooms: RoomHeld<TypingEntry>, now: number): RoomHeld<TypingEntry> {
+export function expireMarks<T extends TypingEntry>(rooms: RoomHeld<T>, now: number): RoomHeld<T> {
   let next = rooms;
 
   for (const [chatId, room] of rooms) {
@@ -261,13 +297,14 @@ interface Held {
   presence: ShallowRef<RoomHeld<PresenceEntry>>;
   typing: ShallowRef<RoomHeld<TypingEntry>>;
   accounts: ShallowRef<ReadonlyMap<number, PresenceEntry>>;
+  loops: ShallowRef<RoomHeld<LoopEntry>>;
 }
 
 let held: Held | null = null;
 let expiry: ReturnType<typeof setTimeout> | null = null;
 
 function store(): Held {
-  held ??= { presence: shallowRef(new Map()), typing: shallowRef(new Map()), accounts: shallowRef(new Map()) };
+  held ??= { presence: shallowRef(new Map()), typing: shallowRef(new Map()), accounts: shallowRef(new Map()), loops: shallowRef(new Map()) };
 
   return held;
 }
@@ -278,21 +315,31 @@ function watchExpiry(): void {
 
   expiry = null;
 
-  const { typing } = store();
-  const soonest = nextExpiry(typing.value);
+  const { typing, loops } = store();
+  const ends = [nextExpiry(typing.value), nextExpiry(loops.value)].filter((end) => end !== null);
 
-  if (soonest === null) return;
+  if (ends.length === 0) return;
+
+  const soonest = Math.min(...ends);
 
   expiry = setTimeout(() => {
     expiry = null;
-    typing.value = expireTyping(typing.value, Date.now());
+    typing.value = expireMarks(typing.value, Date.now());
+    loops.value = expireMarks(loops.value, Date.now());
     watchExpiry();
   }, Math.max(0, soonest - Date.now()));
 }
 
-/** One typing mark or presence the stream told. */
-export function heardPresent(event: TypingEvent | PresenceEvent): void {
-  const { presence, typing } = store();
+/** One typing mark, presence or loop the stream told. */
+export function heardPresent(event: TypingEvent | PresenceEvent | LoopEvent): void {
+  const { presence, typing, loops } = store();
+
+  if (event.type === "loop") {
+    loops.value = stepLoop(loops.value, event, Date.now());
+    watchExpiry();
+
+    return;
+  }
 
   if (event.type === "presence") {
     presence.value = stepPresence(presence.value, event);
@@ -333,6 +380,7 @@ export function forgetPresent(): void {
   held.presence.value = new Map();
   held.typing.value = new Map();
   held.accounts.value = new Map();
+  held.loops.value = new Map();
   watchExpiry();
 }
 
@@ -349,6 +397,11 @@ export function useAccountsPresence(): Readonly<Ref<ReadonlyMap<number, Presence
 /** Every room's typing marks as the stream tells them. */
 export function useTyping(): Readonly<Ref<RoomHeld<TypingEntry>>> {
   return readonly(store().typing);
+}
+
+/** Every room's standing loops as the stream tells them. */
+export function useLoops(): Readonly<Ref<RoomHeld<LoopEntry>>> {
+  return readonly(store().loops);
 }
 
 /** Every room's presence and marks, with the reader they are drawn for, whose own are never drawn for them. */

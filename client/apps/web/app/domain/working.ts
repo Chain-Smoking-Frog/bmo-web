@@ -1,10 +1,12 @@
 import { isBrainCall } from "#shared/mcp-names";
 import { agentNameLabel, bmoLabel } from "./agents";
+import { workWord } from "./vitals";
 import { subjectOf as joinedSubject } from "#shared/particles";
 import { timerClock } from "bmo-ui/app/domain/time";
 
 import type { AgentLogLine, RunAction, RoundSpeaker, RunProgress } from "#shared/types";
 import type { RoomOutcome } from "./events";
+import type { AvatarProps } from "@nuxt/ui";
 import type { Translate } from "#shared/wording";
 
 // A name joined to the subject particle its last sound asks for, which the pack takes as {subject}: the name comes
@@ -95,12 +97,28 @@ function holdsAnswerMark(text: string): boolean {
   return ANSWER_MARK.test(text);
 }
 
-// What a round says of itself while it works, as the room's reasoning block stands it: the last line its stream
-// brought, which is the stage it is at now. A line holding nothing but spaces or an answer mark says nothing, and
-// an earlier line is never shown in its place — what a round said of itself a stage ago is not what it is doing
-// now (docs/web.md, the room screen's progress lines).
-export function roundSaid(progress: RunProgress | null): string | null {
-  const line = progress?.said?.at(-1)?.text;
+// One supervisor on the room's thinking line: its name and face, when its loop began and last moved, in epoch
+// milliseconds, and what it is doing now.
+export interface ThinkingAgent {
+  key: string;
+  name: string;
+  face: AvatarProps;
+  since: number;
+  movedAt: number;
+  said: string;
+}
 
-  return line === undefined || line.trim() === "" || holdsAnswerMark(line) ? null : line;
+// The one thing the room's thinking line says of a supervisor's loop when it is opened (docs/web.md, 「What it is
+// doing right now」). Away from this room's work nothing of the round is read. Here it is what the round is saying
+// now, else the name of the stage it is at: a text holding nothing or an answer mark says nothing, and an earlier line
+// is never shown in its place.
+export function loopSaid(t: Translate, here: boolean, progress: RunProgress | null): string {
+  if (!here) return t("room.label.thinking_elsewhere");
+
+  const thought = progress?.phase === "thinking" ? progress.thinking : undefined;
+  const said = [thought, progress?.said?.at(-1)?.text].find((text) => text != null && text.trim() !== "" && !holdsAnswerMark(text));
+
+  if (said != null) return said;
+
+  return progress === null || progress.phase === "thinking" ? t("room.label.thinking") : workWord(t, progress);
 }

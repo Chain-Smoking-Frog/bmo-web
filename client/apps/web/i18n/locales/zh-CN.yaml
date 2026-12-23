@@ -743,6 +743,10 @@ room:
     typing: 正在输入…
     typing_names: "{names}正在输入…"
     typing_unnamed: 有人
+    thinking: "正在思考"
+    thinking_elsewhere: "正在处理其他事情"
+    thinking_quiet: "{time}无动静"
+    thinking_moved: "上次活动：{time}前"
     room_open_title: 房间名称
     avatar_of: "{name}的头像"
     situation_updated: "更新于{time}"

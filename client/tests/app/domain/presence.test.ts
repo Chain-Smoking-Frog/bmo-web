@@ -1,9 +1,12 @@
 import { describe, expect, test } from "bun:test";
+import { readonly, shallowRef } from "vue";
+
+import { globalsRestoredAfter } from "../../support/globals";
 
 import { avatarKey } from "../../../apps/web/app/domain/avatars";
-import { accountEntry, expireTyping, memberPresence, nextExpiry, personChip, presenceChip, presenceWords, roomPresence, stepAccountPresence, stepPresence, stepTyping, typingAnswerers, typingPeople, typingWords, typistsOf } from "../../../apps/web/app/domain/presence";
+import { accountEntry, expireMarks, forgetPresent, heardPresent, memberPresence, nextExpiry, personChip, presenceChip, presenceWords, roomPresence, stepAccountPresence, stepLoop, stepPresence, stepTyping, typingAnswerers, typingPeople, typingWords, typistsOf, useLoops } from "../../../apps/web/app/domain/presence";
 
-import type { PresenceEvent, RoomMember, TypingEvent } from "../../../apps/web/shared/types";
+import type { LoopEvent, PresenceEvent, RoomMember, TypingEvent } from "../../../apps/web/shared/types";
 
 // Who writes in a room and who is here, as the stream hands them and the room draws them (docs/web.md, 「Presence and
 // typing」). Words are read by their keys, the figures beside them.
@@ -90,8 +93,8 @@ describe("who writes in a room", () => {
 
     expect(nextExpiry(held)).toBe(7_000);
     held = stepTyping(held, typing(2, true), 5_000);
-    expect(expireTyping(held, 7_000)).toBe(held);
-    expect(expireTyping(held, 11_000).size).toBe(0);
+    expect(expireMarks(held, 7_000)).toBe(held);
+    expect(expireMarks(held, 11_000).size).toBe(0);
     expect(stepTyping(held, typing(2, false), 6_000).size).toBe(0);
     expect(nextExpiry(stepTyping(new Map(), typing(2, true, null), 0))).toBeNull();
   });
@@ -174,8 +177,48 @@ describe("the room's typing picture", () => {
     held = stepTyping(held, typing(2, false), 1_000);
     expect(writersOf(held).map((writer) => writer.name)).toEqual(["agent-c"]);
 
-    held = expireTyping(held, 2_000);
+    held = expireMarks(held, 2_000);
     expect(writersOf(held)).toEqual([]);
     expect(typingWords(t, writersOf(held))).toBeNull();
+  });
+});
+
+const loop = (name: string, on: boolean, since: number): LoopEvent =>
+  ({ id: null, type: "loop", chatId: ROOM, speaker: { id: null, name }, on, since, movedAt: since + 1, here: true });
+const loopsOf = (held: ReturnType<typeof stepLoop>): [string, number][] => [...(held.get(ROOM)?.values() ?? [])].map((entry) => [entry.speaker.name, entry.since]);
+
+describe("a supervisor's loop in a room", () => {
+  test("goes on and off for each supervisor apart, and an off with nothing held makes nothing", () => {
+    let held = stepLoop(stepLoop(new Map(), loop("agent-a", true, 100), 0), loop("agent-b", true, 200), 0);
+
+    held = stepLoop(held, loop("agent-a", false, 100), 1_000);
+    expect(loopsOf(expireMarks(held, 3_000))).toEqual([["agent-b", 200]]);
+    expect(stepLoop(new Map(), loop("agent-a", false, 100), 0).size).toBe(0);
+  });
+
+  test("keeps the moment it began where the next follows within the linger, and starts over past it", () => {
+    let held = stepLoop(new Map(), loop("agent-a", true, 100), 0);
+
+    held = stepLoop(held, loop("agent-a", false, 100), 1_000);
+    expect(nextExpiry(held)).toBe(3_000);
+    held = stepLoop(held, loop("agent-a", true, 200), 2_000);
+    expect(nextExpiry(held)).toBeNull();
+    held = stepLoop(held, loop("agent-a", true, 200), 17_000);
+    expect(loopsOf(held)).toEqual([["agent-a", 100]]);
+
+    held = stepLoop(held, loop("agent-a", false, 200), 20_000);
+    expect(loopsOf(stepLoop(held, loop("agent-a", true, 300), 22_000))).toEqual([["agent-a", 300]]);
+    expect(expireMarks(held, 22_000).size).toBe(0);
+  });
+
+  test("is let go with everything else as the stream opens again", () => {
+    globalsRestoredAfter(["readonly", "shallowRef"]);
+    Object.assign(globalThis, { readonly, shallowRef });
+
+    heardPresent(loop("agent-a", true, 100));
+    expect(useLoops().value.size).toBe(1);
+
+    forgetPresent();
+    expect(useLoops().value.size).toBe(0);
   });
 });

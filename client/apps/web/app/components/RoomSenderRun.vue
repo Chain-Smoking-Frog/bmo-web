@@ -55,14 +55,14 @@ const ownPhoto = useOwnPhoto();
 
 const root = useTemplateRef<HTMLElement>("root");
 
-// How far the run reaches below its last bubble or reasoning block — that row's own padding and the chip
+// How far the run reaches below its last bubble — that row's own padding and the chip
 // line under it — so the photo's foot is level with that foot. It is read off the run as it lays out, and
 // again whenever the run changes size.
 const foot = ref(0);
 
 function measure(): void {
   const run = root.value;
-  const boxes = run?.querySelectorAll("[data-bubble], [data-reasoning]");
+  const boxes = run?.querySelectorAll("[data-bubble]");
   const last = boxes?.[boxes.length - 1];
 
   if (run === null || run === undefined || last === undefined) {
