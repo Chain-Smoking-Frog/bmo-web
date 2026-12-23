@@ -2930,7 +2930,6 @@ org_agents:
     repository_settings: "{name} 설정"
     withheld_models: "{name} 제외한 모델"
   message:
-    key_remove: 이 조직 공급 키를 삭제할까요?
     key_remove_effect: "이 키로 일하던 에이전트는 다음 실행부터 다른 공급원을 씁니다. 키 값은 조직 비밀 보관함에 남습니다."
   error:
     bad_declaration: "에이전트를 저장할 수 없습니다."

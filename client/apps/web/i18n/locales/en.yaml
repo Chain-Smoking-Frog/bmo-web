@@ -2912,7 +2912,6 @@ org_agents:
     repository_settings: "{name} settings"
     withheld_models: "{name} excluded models"
   message:
-    key_remove: Delete this organization supply key?
     key_remove_effect: "Agents working with this key will use another supply source from their next run. The key value stays in the organization's secrets."
   error:
     bad_declaration: "Couldn't save the agent."

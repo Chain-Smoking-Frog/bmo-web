@@ -2924,7 +2924,6 @@ org_agents:
     repository_settings: "{name} 設定"
     withheld_models: "{name}の除外したモデル"
   message:
-    key_remove: この組織の供給キーを削除しますか？
     key_remove_effect: このキーで動作していたエージェントは、次回の実行から別の供給元を使います。キーの値は組織のシークレット保管庫に残ります。
   error:
     bad_declaration: "エージェントを保存できませんでした。"

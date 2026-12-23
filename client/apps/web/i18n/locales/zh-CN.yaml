@@ -2924,7 +2924,6 @@ org_agents:
     repository_settings: "{name} 设置"
     withheld_models: "{name}已排除的模型"
   message:
-    key_remove: 要删除此组织供给密钥吗？
     key_remove_effect: 使用此密钥工作的智能体将从下次运行起改用其他供给来源。密钥值会保留在组织密钥保管库中。
   error:
     bad_declaration: "无法保存智能体。"

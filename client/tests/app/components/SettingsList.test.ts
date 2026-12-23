@@ -108,7 +108,7 @@ describe("a settings list", () => {
 
   test("unfolds a row's texts on its press, or hands the press to a screen that takes it", async () => {
     const list = opened({ rows: rowsOf(1) });
-    const text = () => list.root.querySelector("[data-column=name] div")!.className;
+    const text = () => list.root.querySelector("[data-column=name] .break-words")!.className;
 
     expect(text()).toContain("line-clamp-3");
     await press(list.root.querySelector("[data-row]"));
@@ -119,7 +119,7 @@ describe("a settings list", () => {
 
     await press(chosen.root.querySelector("[data-row]"));
     expect(taken).toEqual(["r0"]);
-    expect(chosen.root.querySelector("[data-column=name] div")!.className).toContain("line-clamp-3");
+    expect(chosen.root.querySelector("[data-column=name] .break-words")!.className).toContain("line-clamp-3");
   });
 
   test("draws two lines and the row's presses on a narrow screen, a press on an action leaving the row alone", async () => {
