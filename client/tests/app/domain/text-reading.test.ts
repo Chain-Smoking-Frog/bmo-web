@@ -42,7 +42,7 @@ globals.$fetch = async (url: string, options: { body: { language: string; origin
 
 mock.module("bmo-ui/app/domain/translation", () => ({ hasTranslator: () => named }));
 
-const { useAskedReading, wantsReading, readerLanguage } = await import("../../../apps/web/app/domain/text-reading");
+const { useAskedReading, wantsReading, readerLanguage, readingsOf } = await import("../../../apps/web/app/domain/text-reading");
 
 const settle = async (): Promise<void> => {
   for (let round = 0; round < 5; round += 1) await nextTick();
@@ -242,5 +242,25 @@ describe("a reading asked for by a press", () => {
     await settle();
 
     expect(asked.reading.value).toEqual({ kind: "none" });
+  });
+
+  test("many texts are asked a call's worth at a time, each once, a failed call leaving the next to go", async () => {
+    const texts = Array.from({ length: 20 }, (_, at) => `Listed ${at}.`);
+    let calls = 0;
+
+    answer = async (batch) => {
+      calls += 1;
+      if (calls === 1) throw new Refused(500);
+
+      return batch.map((text) => ({ text: `ko:${text}`, whole: true }));
+    };
+    asks.length = 0;
+
+    const first = readingsOf([...texts, texts[0]!], "ko");
+    const again = readingsOf([texts[19]!], "ko");
+    const came = await Promise.allSettled([...first, ...again]);
+
+    expect(asks.map((batch) => batch.length)).toEqual([16, 4]);
+    expect(came.map((one) => one.status === "fulfilled")).toEqual([...Array(16).fill(false), true, true, true, true, false, true]);
   });
 });

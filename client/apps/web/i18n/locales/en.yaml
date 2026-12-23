@@ -5235,6 +5235,18 @@ apps:
     not_offered: Not offered
     offer: Offer
     recalled: Emergency recalled
+    kind_all: All kinds
+    kind_app: App
+    kind_tool: Tool
+    kind_skill: Skill
+    source_own: Made by you
+    source_installed: Installed
+    maker_unknown: Maker unknown
+    used_by_roles: "Roles: {names}"
+    used_by_supervisors: "Supervisors: {names}"
+    used_by_agents: "Agents: {names}"
+    unused: Not used anywhere
+    system_only: System only
   action:
     lock: Lock for sub-organizations
     unlock: Unlock

@@ -1,4 +1,5 @@
 import { hasTranslator } from "bmo-ui/app/domain/translation";
+import { READINGS_PER_CALL } from "#shared/config";
 import { LANGUAGE_LOOKS, languageOfTag } from "#shared/languages";
 
 import type { Reading } from "bmo-ui/app/domain/translation";
@@ -29,44 +30,62 @@ const asked = new Map<string, Promise<Reading>>();
 // The busy answers waited out before a text is said to be untranslated, as bmo-ui's module waits them.
 const BUSY_WAITS_MS = [2_000, 4_000, 8_000];
 
-async function askedOnce(text: string, language: string): Promise<Reading> {
+async function askedOnce(texts: readonly string[], language: string): Promise<Reading[]> {
+  const untranslated = (text: string): Reading => ({ text, whole: false, untranslated: true });
+
   for (let tried = 0; ; tried += 1) {
     try {
-      const answer = await $fetch<{ readings: Reading[] }>("/api/translations", { method: "POST", body: { language, originals: [text] } });
+      const answer = await $fetch<{ readings: Reading[] }>("/api/translations", { method: "POST", body: { language, originals: [...texts] } });
 
-      return answer.readings[0] ?? { text, whole: false, untranslated: true };
+      return texts.map((text, at) => answer.readings[at] ?? untranslated(text));
     } catch (error) {
       const status = (error as { statusCode?: number; status?: number }).statusCode ?? (error as { status?: number }).status;
 
       if (status !== 503 && status !== 504) throw error;
-      if (tried === BUSY_WAITS_MS.length) return { text, whole: false, untranslated: true };
+      if (tried === BUSY_WAITS_MS.length) return texts.map(untranslated);
 
       await new Promise((done) => setTimeout(done, BUSY_WAITS_MS[tried]));
     }
   }
 }
 
-function readingOf(text: string, language: string): Promise<Reading> {
-  const key = `${language}\u0000${text}`;
-  const whole = kept.get(key);
+/** Each text's reading, in order. Those neither kept nor out are asked together, as many to a call as the route
+ * takes, one call after another so a long list does not crowd the translator. */
+export function readingsOf(texts: readonly string[], language: string): Promise<Reading>[] {
+  const keyOf = (text: string): string => `${language}\u0000${text}`;
+  const fresh = [...new Set(texts)].filter((text) => !kept.has(keyOf(text)) && !asked.has(keyOf(text)));
+  let before: Promise<unknown> = Promise.resolve();
 
-  if (whole !== undefined) return Promise.resolve(whole);
+  for (let from = 0; from < fresh.length; from += READINGS_PER_CALL) {
+    const batch = fresh.slice(from, from + READINGS_PER_CALL);
+    // A call that failed fails its own texts alone; the next still goes.
+    const call = from === 0 ? askedOnce(batch, language) : before.catch(() => undefined).then(() => askedOnce(batch, language));
 
-  const out = asked.get(key);
+    before = call;
 
-  if (out !== undefined) return out;
+    batch.forEach((text, at) => {
+      const key = keyOf(text);
 
-  const ask = askedOnce(text, language)
-    .then((read) => {
-      if (read.whole) kept.set(key, read);
+      asked.set(
+        key,
+        call
+          .then((reads) => {
+            const read = reads[at]!;
 
-      return read;
-    })
-    .finally(() => asked.delete(key));
+            if (read.whole) kept.set(key, read);
 
-  asked.set(key, ask);
+            return read;
+          })
+          .finally(() => asked.delete(key))
+      );
+    });
+  }
 
-  return ask;
+  return texts.map((text) => {
+    const whole = kept.get(keyOf(text));
+
+    return whole === undefined ? asked.get(keyOf(text))! : Promise.resolve(whole);
+  });
 }
 
 /** The language a reader reads, the console's locale as the translator is asked for it: one of the console's four,
@@ -118,7 +137,7 @@ export function useAskedReading(
     reading.value = { kind: "asking" };
 
     try {
-      const read = await readingOf(original, into);
+      const read = await readingsOf([original], into)[0]!;
 
       if (mine !== generation) return;
 
@@ -180,7 +199,7 @@ export function useFollowedReading(text: () => string, follow: () => boolean): C
 
 /** Short texts that stand where no line has room — names in a list — each read in the reader's language where it
  * takes a reading and this browser reads on opening, by its original; a text whose reading has not come, did not come
- * or is not wanted is absent, its original standing. Each reading is asked once, as every other reading is. */
+ * or is not wanted is absent, its original standing. They are asked together, and each once, as every reading is. */
 export function useOpenedReadings(texts: () => readonly string[]): ComputedRef<ReadonlyMap<string, string>> {
   const { locale } = useI18n();
   const language = computed(() => readerLanguage(locale.value));
@@ -193,18 +212,16 @@ export function useOpenedReadings(texts: () => readonly string[]): ComputedRef<R
     () => {
       if (!import.meta.client || !auto.value || !hasTranslator()) return;
 
-      for (const text of new Set(texts())) {
-        const into = language.value;
-        const key = `${into}\u0000${text}`;
+      const into = language.value;
+      const wanted = [...new Set(texts())].filter((text) => wantsReading(text, into) && !came.value.has(`${into}\u0000${text}`));
 
-        if (!wantsReading(text, into) || came.value.has(key)) continue;
-
-        readingOf(text, into)
+      readingsOf(wanted, into).forEach((reading, at) => {
+        reading
           .then((read) => {
-            if (read.untranslated !== true) came.value = new Map(came.value).set(key, read.text);
+            if (read.untranslated !== true) came.value = new Map(came.value).set(`${into}\u0000${wanted[at]}`, read.text);
           })
           .catch(() => undefined);
-      }
+      });
     },
     { immediate: true }
   );

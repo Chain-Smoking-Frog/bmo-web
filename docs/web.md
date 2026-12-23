@@ -7711,6 +7711,8 @@ functions of its own routes; the component asks none of the console's pipeline o
       language and answers a kept one without its translator, the tab keeps every whole reading for its life, and
       two places asking for the same text at once share the one ask. So pressing it again, reopening an item, or
       another item quoting the same words, asks the translator nothing again.
+      Short texts read on view together are asked together, as many to a call as one gate call takes, one call
+      after another.
     - **While it is asked,** the line says it is being translated and the original stands; the reading takes its
       place the moment it comes.
     - **What did not come says so,** on the same line with **다시 요청** at its right end, the original standing: a translator that

@@ -172,9 +172,6 @@ export interface GateReading {
   whole: boolean;
 }
 
-// The most originals one call to the translator carries, the gate's own bound.
-export const READINGS_PER_CALL = 16;
-
 /** The gate's readings of `originals` in `language`, one for each in order, asked for the reader the owner headers
  * name (`ownerHeaders`). The gate's own 503, a translator too busy, passes on as it is; any other refusal as the
  * console's. */

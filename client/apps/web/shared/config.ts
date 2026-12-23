@@ -453,3 +453,5 @@ export const REMOTE_DESKTOP_QUALITIES = ["fast", "balanced", "sharp"] as const;
 
 export type RemoteDesktopQuality = (typeof REMOTE_DESKTOP_QUALITIES)[number];
 
+// The most originals one call to the translator carries, the gate's own bound.
+export const READINGS_PER_CALL = 16;

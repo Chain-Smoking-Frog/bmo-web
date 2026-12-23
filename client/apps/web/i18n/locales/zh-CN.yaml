@@ -5253,6 +5253,18 @@ apps:
     not_offered: 未提供
     offer: 提供
     recalled: 已紧急收回
+    kind_all: 所有类型
+    kind_app: 应用
+    kind_tool: 工具
+    kind_skill: 技能
+    source_own: 自己制作
+    source_installed: 已安装
+    maker_unknown: 制作方未知
+    used_by_roles: "角色：{names}"
+    used_by_supervisors: "主管：{names}"
+    used_by_agents: "代理：{names}"
+    unused: 未在任何地方使用
+    system_only: 仅系统使用
   action:
     lock: 锁定下级组织
     unlock: 解除锁定

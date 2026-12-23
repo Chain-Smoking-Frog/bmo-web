@@ -1,6 +1,7 @@
+import { READINGS_PER_CALL } from "#shared/config";
 import { wording } from "#shared/wording";
 
-import { gateReadings, READINGS_PER_CALL } from "../utils/gate";
+import { gateReadings } from "../utils/gate";
 import { ownerHeaders } from "../utils/owner-key";
 
 // A text read in the reader's language, for the console's own screens (docs/web.md, 「The original, and its

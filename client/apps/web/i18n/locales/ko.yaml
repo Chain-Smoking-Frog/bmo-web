@@ -5256,6 +5256,18 @@ apps:
     not_offered: 제공되지 않음
     offer: 제공
     recalled: 긴급 회수됨
+    kind_all: 모든 종류
+    kind_app: 앱
+    kind_tool: 도구
+    kind_skill: 스킬
+    source_own: 직접 만듦
+    source_installed: 설치함
+    maker_unknown: 만든 곳 정보 없음
+    used_by_roles: "역할: {names}"
+    used_by_supervisors: "감독관: {names}"
+    used_by_agents: "에이전트: {names}"
+    unused: 쓰는 곳 없음
+    system_only: 시스템 전용
   action:
     lock: 하위 조직 잠금
     unlock: 잠금 해제

@@ -5253,6 +5253,18 @@ apps:
     not_offered: 提供されていません
     offer: 提供
     recalled: 緊急回収済み
+    kind_all: すべての種類
+    kind_app: アプリ
+    kind_tool: ツール
+    kind_skill: スキル
+    source_own: 自分で作成
+    source_installed: インストール済み
+    maker_unknown: 作成元の情報なし
+    used_by_roles: "役割: {names}"
+    used_by_supervisors: "監督者: {names}"
+    used_by_agents: "エージェント: {names}"
+    unused: 使用先なし
+    system_only: システム専用
   action:
     lock: 下位組織をロック
     unlock: ロック解除
