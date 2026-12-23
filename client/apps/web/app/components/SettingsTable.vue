@@ -104,6 +104,11 @@ function measure(root: HTMLElement): ColumnAsk[] | null {
 
   if (heads.length !== props.columns.length) return null;
 
+  // At its content's width the table stands shorter, and a scroller round it standing at its end would be cut back up:
+  // the box keeps its height meanwhile, and its own scrolling is put back.
+  const { scrollLeft, scrollTop } = root;
+
+  root.style.minHeight = `${root.getBoundingClientRect().height}px`;
   root.setAttribute("data-measuring", "");
 
   const asks = props.columns.map((column, at) => ({
@@ -113,6 +118,9 @@ function measure(root: HTMLElement): ColumnAsk[] | null {
   }));
 
   root.removeAttribute("data-measuring");
+  root.style.minHeight = "";
+  root.scrollLeft = scrollLeft;
+  root.scrollTop = scrollTop;
 
   return asks;
 }
