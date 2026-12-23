@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 import { wording } from "../../../apps/web/shared/wording";
@@ -20,6 +21,7 @@ const change = await routeOf<unknown>(import("../../../apps/web/server/api/accou
 
 const globals: Record<string, unknown> = globalThis;
 
+globalsRestoredAfter(["signedInUser"]);
 globals.signedInUser = async () => ({ id: 1, name: "tester", administrator: false });
 
 const send = async (name: string, body: Record<string, unknown>) => await asked(change, { params: { name }, body });
