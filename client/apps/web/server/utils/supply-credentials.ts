@@ -1,12 +1,12 @@
 import { secretNameIsPlain } from "#shared/secrets";
 
 import { listSecrets, unitView } from "./account-service";
-import { agencyRoute } from "./agency";
-import { readProviderForms } from "./axes";
+import { agency, agencyCall, agencyRoute } from "./agency";
 import { readCredentials, secretName } from "./road-credentials";
 import { secretFailure, secretSpaceOf } from "./secrets";
 import { headSupply } from "./head-supply";
 import { fallbackViewOf, supplyAgency } from "./supply";
+import { balanceOf } from "./usage";
 
 import type { UnitSupply } from "./head-supply";
 
@@ -53,6 +53,11 @@ function stateOf(enabled: boolean, kind: string, credential: string | null, acco
   }
 
   if (account !== undefined && account.restUntil !== null && account.restUntil * 1000 > Date.now()) return "resting";
+
+  // The agency closes an endpoint account out of balance to every model.
+  const balance = kind === "endpoint" ? balanceOf(account?.balance) : null;
+
+  if (balance !== null && balance.amount <= 0) return "spent";
 
   return holdsOwnLogin(kind) && account?.login === "ending" ? "ending" : "open";
 }
@@ -118,6 +123,7 @@ function credentialRow(one: CredentialView, known: Known): SupplyRow {
     enabled,
     state,
     until: untilOf(state, account),
+    openRequests: null,
     closed: one.closed,
     roads: account?.roads ?? 0,
     credentialKind: kind === "key" ? null : (kind as ClaudeAccountView["credentialKind"]),
@@ -178,6 +184,7 @@ async function platformRow(account: ClaudeAccountView): Promise<SupplyRow> {
     enabled: account.enabled,
     state,
     until: untilOf(state, account),
+    openRequests: null,
     closed: false,
     roads: account.roads ?? 0,
     credentialKind: account.credentialKind,
@@ -194,8 +201,8 @@ async function providerRows(signed: SignedIn): Promise<SupplyRow[]> {
 
   if (space === null) return [];
 
-  const [providers, secrets] = await Promise.all([
-    readProviderForms(),
+  const [{ items: providers }, secrets] = await Promise.all([
+    agencyCall(agency().GET("/providers")),
     listSecrets(space).catch((error: unknown) => {
       throw secretFailure(error, "secrets.error.read_failed");
     })
@@ -206,6 +213,11 @@ async function providerRows(signed: SignedIn): Promise<SupplyRow[]> {
     const file = provider.keyFile;
 
     if (file === null || !secretNameIsPlain(file) || !kept.has(file)) return [];
+
+    const { quota } = provider;
+    // Judged as the agency closes a road: a provider that keeps no balance answers none, whatever it has left.
+    const spent = quota.balance !== null && !quota.has;
+    const state: SupplyState = !provider.enabled ? "off" : spent ? "spent" : "open";
 
     return [
       {
@@ -220,8 +232,9 @@ async function providerRows(signed: SignedIn): Promise<SupplyRow[]> {
         ownerUnitName: null,
         place: null,
         enabled: provider.enabled,
-        state: provider.enabled ? "open" : "off",
+        state,
         until: null,
+        openRequests: state === "spent" && quota.requests !== null && quota.requests.left > 0 ? quota.requests.scope : null,
         closed: false,
         roads: 0,
         credentialKind: null,

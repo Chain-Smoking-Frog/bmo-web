@@ -26,6 +26,7 @@ describe("what a login waiting on time can do", () => {
   test("says one never signed in, one resting, and one about to end by whether its end has passed", () => {
     expect(credentialState(t, { state: "never-signed-in" }).label).toBe("supply.label.login_none");
     expect(credentialState(t, { state: "resting" }).label).toBe("supply.label.usage_exhausted");
+    expect(credentialState(t, { state: "spent" }).label).toBe("supply.label.balance_spent");
     expect(credentialState(t, { state: "ending", until: 7_300 }, 100).label).toBe("agents.label.login_expires");
     expect(credentialState(t, { state: "ending", until: 50 }, 100).label).toBe("supply.label.login_needed");
   });

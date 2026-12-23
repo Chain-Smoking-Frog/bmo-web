@@ -2486,6 +2486,8 @@ export interface ClaudeAccountView {
   workspace?: string | null;
   // How many roads of supervisors and agents name it; one named by any is not removed.
   roads?: number;
+  // What an account paid by the request has left in money; none on every other.
+  balance?: UsageBalance | null;
   // Until when, in seconds, a limit rest keeps this account out of the walk, or null where none does.
   restUntil: number | null;
   // The person the account belongs to, by their user id — a number as the agency writes it — or none for the

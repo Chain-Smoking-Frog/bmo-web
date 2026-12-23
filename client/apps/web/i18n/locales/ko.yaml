@@ -5740,6 +5740,8 @@ supply:
     login_off: 꺼짐
     login_needed: 로그인 필요
     login_none: 로그인 안 됨
+    balance_spent: 잔액 없음
+    free_models_open: 무료 모델은 사용 가능
     usage_exhausted: 사용량 전부 소진됨
     refused: 키 거부됨
     usage_none: 사용량 없음

@@ -7,7 +7,7 @@ import type { ClaudeCredentialKind } from "./types";
 export type SupplyKind = "login" | "key";
 
 /** What a row can do now. */
-export type SupplyState = "open" | "off" | "needs-login" | "never-signed-in" | "ending" | "resting" | "refused";
+export type SupplyState = "open" | "off" | "needs-login" | "never-signed-in" | "ending" | "resting" | "refused" | "spent";
 
 /** The route a change to a row is asked on: the reader's own supply, a unit's, the platform's accounts or a
  * provider's key file. */
@@ -39,6 +39,8 @@ export interface SupplyRow {
   state: SupplyState;
   // When a resting row opens again, or an ending login ends, in seconds.
   until: number | null;
+  // What a row out of balance still takes, by the agency's word for it (`free-models`); null where it takes nothing.
+  openRequests: string | null;
   // Whether the reader's own supply order keeps them off the source a run on it would take.
   closed: boolean;
   // How many roads of supervisors and agents name it.

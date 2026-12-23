@@ -18,7 +18,7 @@ const SECRET = "anthropic-a";
 
 const row = (more: Record<string, unknown>) => ({
   reference: "acct-1", kind: "login", provider: "claude-code", name: "claude-01", secret: null, owner: "person", ownerAccount: 7, ownerUnit: null,
-  ownerUnitName: null, place: 1, enabled: true, state: "open", until: null, closed: false, roads: 0, credentialKind: "directory",
+  ownerUnitName: null, place: 1, enabled: true, state: "open", until: null, openRequests: null, closed: false, roads: 0, credentialKind: "directory",
   credentialPath: null, workspace: null, via: "own", edits: ["switch", "name", "remove"], ...more
 });
 

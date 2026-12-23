@@ -51,13 +51,17 @@ const held = (reference: string, owner: "person" | "unit", more: Record<string, 
   ...more
 });
 
+const quota = (more: Record<string, unknown> = {}) => ({ has: true, balance: null, requests: null, ...more });
+const spentQuota = (left: number) => quota({ has: false, balance: -0.2, requests: { used: 0, limit: 1000, left, scope: "free-models" } });
+const provider = (name: string, more: Record<string, unknown>) => ({ name, enabled: true, keyFile: `${name}-key`, quota: quota(), ...more });
+
 const PERSON_ROWS = [held("mine", "person"), held("key:1", "person"), held("key:2", "person"), held("key:5", "unit")];
 const UNIT_ITEMS = [{ id: "key-5", road: "codex", secret: "team-key", enabled: true, refusedAt: null }];
 
 standIn("WEB_SERVER", (call) => {
   if (call.path === "/relations/check") return answer({ allowed: (call.body as { subject?: string } | null)?.subject === `user:${ADMIN}` });
   if (/^\/users\/\d+\/sections/.test(call.path)) return answer({ sections: [{ section: "account", read: true, write: !call.path.startsWith(`/users/${LOOKER}/`) }] });
-  if (/^\/users\/\d+\/secrets/.test(call.path)) return answer({ secrets: [{ name: "openrouter-key", bytes: 4, changedAt: 1 }] });
+  if (/^\/users\/\d+\/secrets/.test(call.path)) return answer({ secrets: ["openrouter-key", "deepseek-key", "anthropic-api-key"].map((name) => ({ name, bytes: 4, changedAt: 1 })) });
   if (/^\/units\/\d+$/.test(call.path)) return answer({ id: UNIT, name: "Team", heads: [], members: [], left: [], concurrent: [], acting: [] });
 
   return answer({ code: "not-found", error: "none" }, 404);
@@ -85,6 +89,7 @@ const agency = standIn(
         accounts: [
           account("shared", { credentialKind: "api-key", keyFile: "/root/env/anthropic-key", login: "gone" }),
           account("given", { unitId: UNIT }),
+          account("drained", { credentialKind: "endpoint", balance: { amount: 0, currency: "USD", seenAt: 1 } }),
           account("someones", { userId: HEAD })
         ]
       });
@@ -92,8 +97,9 @@ const agency = standIn(
     if (call.path === "/providers") {
       return answer({
         items: [
-          { name: "openrouter", label: "OpenRouter", enabled: true, builtIn: true, road: "openrouter", keyFile: "openrouter-key", protocol: null, addresses: null, models: null },
-          { name: "deepseek", label: "DeepSeek", enabled: true, builtIn: true, road: "deepseek", keyFile: "deepseek-key", protocol: null, addresses: null, models: null }
+          provider("openrouter", { quota: spentQuota(1000) }),
+          provider("deepseek", { quota: quota({ has: false, balance: -0.04 }) }),
+          provider("anthropic", { keyFile: "anthropic-api-key", quota: quota({ has: false }) })
         ]
       });
     }
@@ -181,12 +187,18 @@ describe("the table of logins and keys", () => {
     expect(may(table.rows)).toEqual({
       shared: ["platform", ["switch", "name", "credential", "workspace", "unit", "remove"]],
       given: ["platform", ["switch", "name", "unit", "remove", "sign-in"]],
-      "provider:openrouter": ["provider", ["value"]]
+      drained: ["platform", ["switch", "name", "unit", "remove"]],
+      "provider:openrouter": ["provider", ["value"]],
+      "provider:deepseek": ["provider", ["value"]],
+      "provider:anthropic": ["provider", ["value"]]
     });
-    expect(table.rows.map((row) => [row.secret, row.state])).toEqual([
-      ["anthropic-key", "refused"],
-      [null, "open"],
-      ["openrouter-key", "open"]
+    expect(table.rows.map((row) => [row.secret, row.state, row.openRequests])).toEqual([
+      ["anthropic-key", "refused", null],
+      [null, "open", null],
+      [null, "spent", null],
+      ["openrouter-key", "spent", "free-models"],
+      ["deepseek-key", "spent", null],
+      ["anthropic-api-key", "open", null]
     ]);
     expect(JSON.stringify(table)).not.toContain("never-shown");
     expect(JSON.stringify(table)).not.toContain("/root/env");

@@ -22,6 +22,7 @@ const row = (more: Partial<SupplyRow>): SupplyRow => ({
   enabled: true,
   state: "open",
   until: null,
+  openRequests: null,
   closed: false,
   roads: 0,
   credentialKind: "directory",

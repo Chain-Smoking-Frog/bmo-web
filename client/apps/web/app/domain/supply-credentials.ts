@@ -1,7 +1,7 @@
 import { loginNumbers, loginText } from "#shared/claude-logins";
 
 import { movedOrder } from "./agents";
-import { roadLabel } from "./supply";
+import { providerWord } from "./credentials";
 
 import type { SupplyAddRefusal, SupplyRow } from "#shared/supply-credentials";
 import type { ClaudeCredentialKind } from "#shared/types";
@@ -33,11 +33,6 @@ export interface SupplyForm {
   keyFile: string;
   // The gateway keys of the row's provider, by reference, in the order they are walked.
   order: string[];
-}
-
-/** The road a row or a choice of provider is said by: Claude for Claude Code. */
-export function providerWord(t: Translate, provider: string): string {
-  return roadLabel(t, provider === "claude-code" ? "claude" : provider);
 }
 
 /** Each login's number among its owner's, so no two read alike. A unit's login keeps its stored name, so it is called

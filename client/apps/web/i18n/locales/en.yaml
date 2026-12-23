@@ -5715,6 +5715,8 @@ supply:
     login_off: "Off"
     login_needed: Login required
     login_none: Not signed in
+    balance_spent: Out of balance
+    free_models_open: Free models available
     usage_exhausted: All usage exhausted
     refused: Key refused
     usage_none: No usage

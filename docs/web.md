@@ -10953,7 +10953,8 @@ of each provider that reads a plain key file.
   A login is named by the name its owner gave it, else by its number (「공급」 above); a key by the secret it is kept
   under, and a unit key whose secret the reader may not learn as `{공급자} API 키 {순서}`. 상태 carries `{source} 꺼짐`
   where the reader's supply order keeps them off it. 남은 사용량 is the row's own windows and balance as the title bar
-  panel draws them, or `-`. Where the settings region is too narrow for the columns the rows stand two-line.
+  panel draws them. A key or endpoint account out of balance reads 잔액 없음, with 무료 모델은 사용 가능 under it where
+  free-model requests are left. Where the settings region is too narrow for the columns the rows stand two-line.
 - **What a row takes is what the reader may change.** A row taking nothing keeps its button and switch disabled and
   says who changes it; a provider's key has no switch, the provider being switched on 공급자. The switch saves at once,
   and a refusal puts it back with its reason under the table.

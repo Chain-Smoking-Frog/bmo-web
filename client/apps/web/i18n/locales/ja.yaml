@@ -5737,6 +5737,8 @@ supply:
     login_off: オフ
     login_needed: ログインが必要
     login_none: 未ログイン
+    balance_spent: 残高なし
+    free_models_open: 無料モデルは利用可能
     usage_exhausted: 使用量をすべて消費
     refused: キー拒否
     usage_none: 利用量なし

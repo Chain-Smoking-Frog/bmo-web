@@ -23,9 +23,9 @@
           <span>{{ credentialOwner($t, row) }}</span>
           <span :class="stateOf(row).tone" data-supply-state>{{ stateOf(row).label }}</span>
           <span v-if="closedReason(row) !== ''" data-supply-closed>{{ closedReason(row) }}</span>
+          <span v-if="openRequestsOf(row) !== ''" data-supply-open-requests>{{ openRequestsOf(row) }}</span>
         </span>
         <UsageFigures v-for="group in groupsOf(row)" :key="group.id" class="mt-1" :group="group" :now="now" />
-        <span v-if="groupsOf(row).length === 0" class="block">-</span>
       </template>
 
       <template #name-cell="{ row }"><span class="break-words font-medium text-highlighted" :data-supply-row="row.original.reference">{{ nameOf(row.original) }}</span></template>
@@ -36,6 +36,7 @@
         <span class="flex flex-col">
           <span :class="stateOf(row.original).tone" data-supply-state>{{ stateOf(row.original).label }}</span>
           <span v-if="closedReason(row.original) !== ''" class="text-muted" data-supply-closed>{{ closedReason(row.original) }}</span>
+          <span v-if="openRequestsOf(row.original) !== ''" class="text-muted" data-supply-open-requests>{{ openRequestsOf(row.original) }}</span>
         </span>
       </template>
       <template #usage-cell="{ row }">
@@ -43,7 +44,6 @@
         <div v-if="groupsOf(row.original).length > 0" class="w-56">
           <UsageFigures v-for="group in groupsOf(row.original)" :key="group.id" :group="group" :now="now" />
         </div>
-        <span v-else class="text-muted">-</span>
       </template>
 
       <template #actions="{ row }">
@@ -76,8 +76,8 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { credentialOwner, credentialReason, credentialState } from "~/domain/credentials";
-import { ADD_REFUSALS, providerWord, supplyName, supplyNumbers, switchRequest } from "~/domain/supply-credentials";
+import { credentialOwner, credentialReason, credentialState, openRequestsText, providerWord } from "~/domain/credentials";
+import { ADD_REFUSALS, supplyName, supplyNumbers, switchRequest } from "~/domain/supply-credentials";
 import { accountGroup, platformGroups, providerGroups, usageGroups } from "~/domain/usage";
 import { useUsageRead } from "~/domain/usage-read";
 
@@ -151,6 +151,7 @@ const nameOf = (row: SupplyRow): string => supplyName(t, row, numbers.value);
 const kindOf = (row: SupplyRow): string => t(row.kind === "login" ? "supply.label.kind_login" : "supply.label.kind_api_key");
 const stateOf = (row: SupplyRow) => credentialState(t, row, now.value);
 const closedReason = (row: SupplyRow): string => (row.state === "open" && row.closed ? (credentialReason(t, row) ?? "") : "");
+const openRequestsOf = (row: SupplyRow): string => openRequestsText(t, row.openRequests);
 
 // What is left: an account row's own group, a provider's key the provider's groups no account row carries; a gateway
 // key is counted nowhere of its own.

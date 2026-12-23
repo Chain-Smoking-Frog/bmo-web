@@ -14,9 +14,10 @@ import type { Translate } from "#shared/wording";
 /** The provider a Claude account goes out on, the one road whose credentials are accounts rather than keys. */
 export const CLAUDE_CODE = "claude-code";
 
-// The provider's word: Claude for Claude Code, the supply's own word for a gateway road.
-function providerWord(t: Translate, provider: string): string {
-  return roadLabel(t, provider === CLAUDE_CODE ? "claude" : provider);
+/** The provider a row or a choice is said by: Claude for Claude Code and for an Anthropic API key, the supply's own
+ * word for a gateway road. */
+export function providerWord(t: Translate, provider: string): string {
+  return roadLabel(t, provider === CLAUDE_CODE || provider === "anthropic" ? "claude" : provider);
 }
 
 /** Each Claude login's number, counted once over the logins of the read that hold one, so no two read alike: a person's
@@ -67,6 +68,7 @@ export function credentialState(t: Translate, one: { state: SupplyState; until?:
   if (one.state === "refused") return { label: t("supply.label.refused"), tone: "text-error" };
   if (one.state === "needs-login") return { label: t("supply.label.login_needed"), tone: "text-error" };
   if (one.state === "never-signed-in") return { label: t("supply.label.login_none"), tone: "text-error" };
+  if (one.state === "spent") return { label: t("supply.label.balance_spent"), tone: "text-error" };
   if (one.state === "resting") return { label: t("supply.label.usage_exhausted"), tone: "text-warning" };
 
   if (one.state === "ending") {
@@ -76,6 +78,16 @@ export function credentialState(t: Translate, one: { state: SupplyState; until?:
   }
 
   return { label: t("supply.label.usable"), tone: "text-success" };
+}
+
+// The pack's words for what a row out of balance still takes, by the agency's word for it.
+const OPEN_REQUESTS: Readonly<Record<string, string>> = { "free-models": "supply.label.free_models_open" };
+
+/** What a row out of balance still takes, empty where it takes nothing the pack has words for. */
+export function openRequestsText(t: Translate, scope: string | null): string {
+  const key = scope === null ? undefined : OPEN_REQUESTS[scope];
+
+  return key === undefined ? "" : t(key);
 }
 
 /** Why a road may not go out on it, none where it may: its state, else the source the reader's supply order keeps
