@@ -2959,6 +2959,8 @@ own_agents:
     loading: "내 에이전트 불러오는 중…"
   label:
     rest_default: "(기본값)"
+    rest_without: "기본값을 쓰지 않을 공급자"
+    rest_without_none: "없음"
     kind_own_bmo: "내 감독관"
     name_empty_role: "비워 두면 역할 이름으로 보입니다."
     name_empty_bmo: "비워 두면 조직에서 정한 이름을 씁니다."
@@ -2987,12 +2989,10 @@ own_agents:
     instructions_note: "역할 다음, 페르소나 앞에서 따르며 조직 지침이 먼저 적용됩니다."
     characters: "{count} / {most}자"
   action:
-    rest_back: "기본값으로 되돌리기"
     add: "에이전트 추가"
     back: "되돌리기"
     work_now: "지금 일하기"
   aria:
-    rest_add: "{provider} 자동 휴식 시간 추가"
     remove: "{name} 삭제"
   message:
     added: "{name} 에이전트를 추가했습니다."
@@ -3439,7 +3439,7 @@ agents:
     vitals: 에이전트 지표
   error:
     output_language_read_failed: "출력 언어 설정을 읽지 못했습니다."
-    peak_days_refused: "요일을 확인하세요. 공급자의 자동 휴식 시간 수가 한도에 이르면 더 추가할 수 없습니다."
+    peak_days_refused: "요일을 확인하세요. 목록의 자동 휴식 시간 수가 한도에 이르면 더 추가할 수 없습니다."
     peak_time_refused: "시각을 확인하세요."
     peak_timezone_refused: "기준 시간대를 다시 고르세요."
     peak_providers_refused: "적용할 공급자를 다시 고르세요."
@@ -3555,6 +3555,8 @@ agents:
     key_present: "키 있음"
     peak_days: "요일"
     peak_ends: "끝"
+    peak_every_provider: "전체 공급자"
+    peak_providers: "적용할 공급자"
     peak_hours: "자동 휴식 시간 (기본값)"
     peak_starts: "시작"
     peak_timezone: "기준 시간대"
@@ -3913,7 +3915,7 @@ agents:
     sampling_registered: "등록 모델에 고정했을 때 적용합니다."
     pin_choose_provider: "공급자를 고르면 모델을 고를 수 있습니다."
     role_skills_default: "역할의 기본 스킬 묶음 전체를 씁니다."
-    peak_delete_confirm: "자동 휴식 시간을 삭제할까요?"
+    peak_delete_confirm: "{providers} 자동 휴식 시간을 삭제할까요?"
     peak_ends_hint: "시작보다 이르거나 같으면 다음 날"
     provider_key_line: "비밀 보관함에 저장한 키를 이름으로 고릅니다."
     provider_addresses_line: "동시 요청을 비워 두면 제한이 없습니다."
@@ -3979,6 +3981,7 @@ agents:
   status:
     output_language_loading: "출력 언어 설정을 읽는 중"
     peak_korean: "한국 시간 {time}"
+    peak_every_except: "전체 공급자 · {names} 제외"
     peak_none: "등록한 자동 휴식 시간 없음"
     peak_time: "{days} · {starts}~{ends}"
     peak_time_next_day: "{days} · {starts}~다음 날 {ends}"

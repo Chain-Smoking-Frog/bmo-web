@@ -1,42 +1,41 @@
 <template>
-  <!-- A provider's peak hours, in its settings (docs/web.md, 「System and organisation」, the providers tab; the agency's
-       docs/peak-hours.md): each window as its zone writes it and as Korea's clock reads it, added, changed, and removed
+  <!-- The platform's peak hours that apply to a provider, in its settings (docs/web.md, 「System and organisation」, the
+       providers tab; the agency's docs/peak-hours.md): each with the providers it is for, added, changed, and removed
        after asking, each taking effect by itself. -->
   <div class="flex min-w-0 flex-col gap-2" :data-peak-hours="props.provider.name">
     <span class="text-sm font-medium text-highlighted">{{ $t("agents.label.peak_hours") }}</span>
-    <RestWindowList :windows="props.provider.peakHours" :remove="remove" @edit="(at: number) => dialog?.openEdit(at, props.provider.peakHours[at]!)" />
+    <RestWindowList :windows="props.provider.peakHours" :providers="props.providers" :remove="remove" @edit="(window: HeldRestWindow) => dialog?.openEdit(window)" />
     <div class="flex justify-end">
-      <UButton color="neutral" variant="outline" icon="i-material-symbols-add" :label="$t('agents.action.peak_add')" data-peak-add @click="dialog?.openAdd()" />
+      <UButton color="neutral" variant="outline" icon="i-material-symbols-add" :label="$t('agents.action.peak_add')" data-peak-add @click="dialog?.openAdd([props.provider.name])" />
     </div>
 
-    <PeakHoursDialog ref="dialog" :provider-label="props.provider.label" :save="save" />
+    <PeakHoursDialog ref="dialog" :providers="props.providers" :save="save" />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { PeakHoursAsk, PeakHoursView, ProviderView } from "#shared/axes";
+import type { ProviderView } from "#shared/axes";
+import type { HeldRestWindow, RestProviderView, RestWindowAsk } from "#shared/rest-hours";
 
-const props = defineProps<{ provider: ProviderView }>();
-// The provider's windows as they stand after a change.
-const emit = defineEmits<{ changed: [peakHours: PeakHoursView[]] }>();
+// A write may change what other providers hold, so `reread` reads them all again.
+const props = defineProps<{ provider: ProviderView; providers: RestProviderView[]; reread: () => Promise<void> }>();
 
-const dialog = ref<{ openAdd: () => void; openEdit: (at: number, window: PeakHoursAsk) => void } | null>(null);
+const dialog = ref<{ openAdd: (chosen: string[] | null) => void; openEdit: (window: HeldRestWindow) => void } | null>(null);
 
-const path = (): string => `/api/providers/${encodeURIComponent(props.provider.name)}/peak-hours`;
-
-async function save(form: PeakHoursAsk, at: number | null): Promise<void> {
-  const held = props.provider.peakHours;
-  const saved = at === null
-    ? await $fetch<PeakHoursView>(path(), { method: "POST", body: form })
-    : await $fetch<PeakHoursView>(`${path()}/${held[at]!.id}`, { method: "PATCH", body: form });
-
-  emit("changed", at === null ? [...held, saved] : held.map((one) => (one.id === saved.id ? saved : one)));
+async function written(): Promise<void> {
+  void refreshNuxtData("peak-rest");
+  await props.reread();
 }
 
-async function remove(at: number): Promise<void> {
-  const window = props.provider.peakHours[at]!;
+async function save(form: RestWindowAsk, id: number | null): Promise<void> {
+  if (id === null) await $fetch<HeldRestWindow>("/api/peak-hours", { method: "POST", body: form });
+  else await $fetch<HeldRestWindow>(`/api/peak-hours/${id}`, { method: "PUT", body: form });
 
-  await $fetch(`${path()}/${window.id}`, { method: "DELETE" });
-  emit("changed", props.provider.peakHours.filter((one) => one.id !== window.id));
+  await written();
+}
+
+async function remove(window: HeldRestWindow): Promise<void> {
+  await $fetch(`/api/peak-hours/${window.id}`, { method: "DELETE" });
+  await written();
 }
 </script>

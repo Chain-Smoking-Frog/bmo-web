@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
-import { appliedDefaults, endsNextDay, EVERY_PROVIDER, koreanTimes, peakHoursFilled, peakHoursForm, providersPicked, restWindowFilled, restWindowForm, timeZones } from "../../../apps/web/app/domain/peak-hours";
+import { appliedDefaults, endsNextDay, EVERY_PROVIDER, koreanTimes, providersPicked, restWindowFilled, restWindowForm, timeZones } from "../../../apps/web/app/domain/peak-hours";
 
-import type { PeakHoursView } from "../../../apps/web/shared/axes";
+import type { HeldRestWindow } from "../../../apps/web/shared/rest-hours";
 
 // A provider's windows of peak hours as its settings write them and read them on Korea's clock.
 
 const at = (moment: string): number => Date.parse(moment) / 1000;
 
-function window(over: Partial<PeakHoursView>): PeakHoursView {
-  return { id: 1, days: [1, 2, 7], starts: "09:00", ends: "11:00", timezone: "America/Los_Angeles", startsAt: null, endsAt: null, ...over };
+function window(over: Partial<HeldRestWindow>): HeldRestWindow {
+  return { id: 1, providers: null, days: [1, 2, 7], starts: "09:00", ends: "11:00", timezone: "America/Los_Angeles", startsAt: null, endsAt: null, ...over };
 }
 
 describe("a window on Korea's clock", () => {
@@ -33,9 +33,9 @@ describe("a window on Korea's clock", () => {
 
 describe("a window's form", () => {
   test("opens blank or as the window stands, and is filled once every field is", () => {
-    expect(peakHoursFilled(peakHoursForm(null))).toBe(false);
-    expect(peakHoursForm(window({}))).toEqual({ days: [1, 2, 7], starts: "09:00", ends: "11:00", timezone: "America/Los_Angeles" });
-    expect(peakHoursFilled(peakHoursForm(window({})))).toBe(true);
+    expect(restWindowFilled(restWindowForm(null))).toBe(false);
+    expect(restWindowForm(window({}))).toEqual({ providers: null, days: [1, 2, 7], starts: "09:00", ends: "11:00", timezone: "America/Los_Angeles" });
+    expect(restWindowFilled(restWindowForm(window({})))).toBe(true);
   });
 
   test("ends on the next day where the end is not later than the start", () => {
@@ -56,6 +56,8 @@ describe("the providers a window is for", () => {
     expect(providersPicked(null, [EVERY_PROVIDER, "provider-a"])).toEqual(["provider-a"]);
     expect(providersPicked(null, [EVERY_PROVIDER])).toBeNull();
     expect(providersPicked(null, [])).toEqual([]);
+    // Held in one order, so a provider unpicked and picked again is no change.
+    expect(providersPicked(["provider-b"], ["provider-b", "provider-a"])).toEqual(["provider-a", "provider-b"]);
     expect(providersPicked(["provider-a"], [])).toEqual([]);
   });
 
@@ -69,7 +71,7 @@ describe("the providers a window is for", () => {
   });
 
   test("of the platform's windows leave out those a person takes none for", () => {
-    const held = (id: number, providers: string[] | null) => ({ ...window({ id }), providers });
+    const held = (id: number, providers: string[] | null) => window({ id, providers });
 
     expect(appliedDefaults([held(1, null), held(2, ["provider-a", "provider-b"]), held(3, ["provider-a"])], ["provider-a"])).toEqual([
       { ...held(1, null), except: ["provider-a"] },

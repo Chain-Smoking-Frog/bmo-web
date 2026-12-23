@@ -1,8 +1,8 @@
 import type { PeakHoursAsk } from "#shared/axes";
 import type { HeldRestWindow, RestWindowAsk, RestWindowView } from "#shared/rest-hours";
 
-// A provider's windows of peak hours as its settings write and show them (docs/web.md, 「System and organisation」, the
-// providers tab).
+// Windows of automatic rest hours as the settings write and show them (docs/web.md, 「Settings」, and 「System and
+// organisation」, the providers tab).
 
 export const KOREA = "Asia/Seoul";
 
@@ -62,12 +62,6 @@ export function timeZones(held: string): string[] {
   return held === "" || known.includes(held) ? known : [held, ...known];
 }
 
-export function peakHoursForm(window: PeakHoursAsk | null): PeakHoursAsk {
-  return window === null
-    ? { days: [], starts: "", ends: "", timezone: "" }
-    : { days: [...window.days], starts: window.starts, ends: window.ends, timezone: window.timezone };
-}
-
 // The choice standing for every provider; no provider's name holds its character.
 export const EVERY_PROVIDER = "*";
 
@@ -75,22 +69,31 @@ export const providerSelection = (held: string[] | null): string[] => held ?? [E
 
 /** The providers a form holds after a pick: every provider and named ones each put the other away. */
 export function providersPicked(held: string[] | null, picked: string[]): string[] | null {
-  const named = picked.filter((one) => one !== EVERY_PROVIDER);
+  const named = picked.filter((one) => one !== EVERY_PROVIDER).sort();
 
   if (!picked.includes(EVERY_PROVIDER)) return named;
 
   return held === null && named.length > 0 ? named : null;
 }
 
-/** A window's form with the providers it is for, a new one opening on those chosen. */
+/** A window's form with the providers it is for, a new one opening on those chosen. It holds the fields a write
+ * sends and no other. */
 export function restWindowForm(window: RestWindowAsk | null, chosen: string[] | null = null): RestWindowAsk {
   const providers = window === null ? chosen : window.providers;
 
-  return { ...peakHoursForm(window), providers: providers === null ? null : [...providers] };
+  const fields = window === null ? { days: [], starts: "", ends: "", timezone: "" } : { days: [...window.days], starts: window.starts, ends: window.ends, timezone: window.timezone };
+
+  return { providers: providers === null ? null : [...providers].sort(), ...fields };
 }
 
 export function restWindowFilled(form: RestWindowAsk): boolean {
-  return peakHoursFilled(form) && (form.providers === null || form.providers.length > 0);
+  return form.days.length > 0 && form.starts !== "" && form.ends !== "" && form.timezone !== "" && (form.providers === null || form.providers.length > 0);
+}
+
+// A window as a list shows it: a default one is read there and not written, and says whom it leaves out.
+export interface RestRow extends HeldRestWindow {
+  isDefault?: boolean;
+  except?: string[];
 }
 
 export interface AppliedDefault extends HeldRestWindow {
@@ -108,9 +111,4 @@ export function appliedDefaults(defaults: HeldRestWindow[], withoutDefaults: str
 
     return providers.length === 0 ? [] : [{ ...window, providers, except: [] }];
   });
-}
-
-/** Whether every field a window needs is filled. */
-export function peakHoursFilled(form: PeakHoursAsk): boolean {
-  return form.days.length > 0 && form.starts !== "" && form.ends !== "" && form.timezone !== "";
 }

@@ -4,17 +4,17 @@ import { wording } from "../../../apps/web/shared/wording";
 import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
-import type { PeakHoursView, ProviderView } from "../../../apps/web/shared/axes";
+import type { ProviderView } from "../../../apps/web/shared/axes";
 import type { HeldRestWindow } from "../../../apps/web/shared/rest-hours";
 
 testerAdministers();
 
 // A provider's peak hours as the console reads and writes them on the agency (the agency's docs/peak-hours.md).
 
-const WINDOW = { id: 3, days: [1, 5], starts: "09:00", ends: "11:00", timezone: "UTC", startsAt: 1_800_000_000, endsAt: 1_800_007_200 };
+const WINDOW = { id: 3, providers: null as string[] | null, days: [1, 5], starts: "09:00", ends: "11:00", timezone: "UTC", startsAt: 1_800_000_000, endsAt: 1_800_007_200 };
 const PROVIDER = {
   name: "provider-a", code: "provider-a", label: "Provider A", enabled: true, registered: false, lines: [], ownersEngine: true,
-  takesAdvisor: false, advisorWords: [], builtIn: false, road: "provider-a", peakHours: [WINDOW, { days: [1] }]
+  takesAdvisor: false, advisorWords: [], builtIn: false, road: "provider-a", peakHours: [WINDOW, { days: [1] }, { ...WINDOW, id: 4, providers: undefined }]
 };
 
 const agency = standIn("AGENCY", (call) => {
@@ -27,10 +27,6 @@ const agency = standIn("AGENCY", (call) => {
 });
 
 const providers = await routeOf<ProviderView[]>(import("../../../apps/web/server/api/providers.get"));
-const add = await routeOf<PeakHoursView>(import("../../../apps/web/server/api/providers/[name]/peak-hours.post"));
-const change = await routeOf<PeakHoursView>(import("../../../apps/web/server/api/providers/[name]/peak-hours/[id].patch"));
-const remove = await routeOf<null>(import("../../../apps/web/server/api/providers/[name]/peak-hours/[id].delete"));
-
 const addPlatform = await routeOf<HeldRestWindow>(import("../../../apps/web/server/api/peak-hours.post"));
 const writePlatform = await routeOf<HeldRestWindow>(import("../../../apps/web/server/api/peak-hours/[id].put"));
 const removePlatform = await routeOf<null>(import("../../../apps/web/server/api/peak-hours/[id].delete"));
@@ -38,35 +34,10 @@ const removePlatform = await routeOf<null>(import("../../../apps/web/server/api/
 const made = () => agency.asked.filter((one) => one.path.includes("peak-hours")).map(({ method, path, body }) => ({ method, path, body }));
 
 describe("a provider's peak hours", () => {
-  test("are read with its provider, one that does not read dropped", async () => {
+  test("are read with its provider, every provider kept and a window naming none dropped", async () => {
     const got = await asked(providers, {});
 
     expect(got.answer?.[0]?.peakHours).toEqual([WINDOW]);
-  });
-
-  test("are added, changed and removed on the agency's routes", async () => {
-    agency.asked.length = 0;
-
-    const body = { days: [1, 5], starts: "09:00", ends: "11:00", timezone: "UTC" };
-
-    expect((await asked(add, { params: { name: "provider-a" }, body })).answer).toEqual(WINDOW);
-    expect((await asked(change, { params: { name: "provider-a", id: "3" }, body: { ends: "12:00" } })).answer).toEqual(WINDOW);
-    expect((await asked(remove, { params: { name: "provider-a", id: "3" } })).status).toBe(200);
-    expect(made()).toEqual([
-      { method: "POST", path: "/providers/provider-a/peak-hours", body },
-      { method: "PATCH", path: "/providers/provider-a/peak-hours/3", body: { ends: "12:00" } },
-      { method: "DELETE", path: "/providers/provider-a/peak-hours/3", body: null }
-    ]);
-  });
-
-  test("say a refused field under it, and a body that is no object is not sent", async () => {
-    const refused = await asked(add, { params: { name: "provider-a" }, body: { days: [1], starts: "09:00", ends: "11:00", timezone: "Nowhere" } });
-
-    expect(refused).toMatchObject({ status: 400, message: wording("agents.error.peak_timezone_refused"), data: { field: "timezone" } });
-
-    agency.asked.length = 0;
-    expect((await asked(add, { params: { name: "provider-a" }, body: null })).status).toBe(400);
-    expect(made()).toEqual([]);
   });
 });
 
@@ -84,6 +55,14 @@ describe("the platform's peak hours", () => {
       { method: "PUT", path: "/peak-hours/3", body: { ...body, providers: null } },
       { method: "DELETE", path: "/peak-hours/3", body: null }
     ]);
+  });
+
+  test("say a refused field under it, and a body that is no object is not sent", async () => {
+    expect(await asked(addPlatform, { body: { ...body, timezone: "Nowhere" } })).toMatchObject({ status: 400, message: wording("agents.error.peak_timezone_refused"), data: { field: "timezone" } });
+
+    agency.asked.length = 0;
+    expect((await asked(addPlatform, { body: null })).status).toBe(400);
+    expect(made()).toEqual([]);
   });
 
   test("are written by the administrator alone", async () => {

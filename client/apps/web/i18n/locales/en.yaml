@@ -2941,6 +2941,8 @@ own_agents:
     loading: "Loading my agents…"
   label:
     rest_default: "(default)"
+    rest_without: "Providers without the default"
+    rest_without_none: "None"
     kind_own_bmo: "My supervisor"
     name_empty_role: "Left empty, it is shown by its role's name."
     name_empty_bmo: "Left empty, it takes the name your organization set."
@@ -2969,12 +2971,10 @@ own_agents:
     instructions_note: "Followed after the role and before the persona, with organisation instructions applying first."
     characters: "{count} / {most} characters"
   action:
-    rest_back: "Back to default"
     add: "Add agent"
     back: "Revert"
     work_now: "Work now"
   aria:
-    rest_add: "Add automatic rest hours for {provider}"
     remove: "Delete {name}"
   message:
     added: "Added the agent {name}."
@@ -3421,7 +3421,7 @@ agents:
     vitals: Agent metrics
   error:
     output_language_read_failed: "Couldn't load the output language settings."
-    peak_days_refused: "Check the days. A provider that holds as many automatic rest hours as it may takes no more."
+    peak_days_refused: "Check the days. A list that holds as many automatic rest hours as it may takes no more."
     peak_time_refused: "Check the time."
     peak_timezone_refused: "Choose the time zone again."
     peak_providers_refused: "Choose the providers again."
@@ -3537,6 +3537,8 @@ agents:
     key_present: "Key set"
     peak_days: "Days"
     peak_ends: "End"
+    peak_every_provider: "All providers"
+    peak_providers: "Providers"
     peak_hours: "Automatic rest hours (default)"
     peak_starts: "Start"
     peak_timezone: "Time zone"
@@ -3897,7 +3899,7 @@ agents:
     sampling_registered: "Applies when a registered model is pinned."
     pin_choose_provider: "Choose a provider to choose a model."
     role_skills_default: "The role’s default skill bundle is used whole."
-    peak_delete_confirm: "Delete these automatic rest hours?"
+    peak_delete_confirm: "Delete the automatic rest hours for {providers}?"
     peak_ends_hint: "Next day if not later than the start"
     provider_key_line: "Choose a key saved in the secret vault by its name."
     provider_addresses_line: "Leave the most requests at once empty for no limit."
@@ -3961,6 +3963,7 @@ agents:
   status:
     output_language_loading: "Loading the output language settings"
     peak_korean: "Korea time {time}"
+    peak_every_except: "All providers but {names}"
     peak_none: "No automatic rest hours"
     peak_time: "{days} · {starts}~{ends}"
     peak_time_next_day: "{days} · {starts}~{ends} next day"

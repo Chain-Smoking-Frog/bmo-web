@@ -101,6 +101,8 @@
       :provider="settingsFor"
       :switching="settingsFor !== null && switching === settingsFor.name"
       :models-line="settingsFor === null ? '' : modelsLine(settingsFor)"
+      :providers="providerChoices"
+      :reread="() => refresh()"
       @switch="(on: boolean) => settingsFor !== null && void throwSwitch(settingsFor, on)"
       @changed="(answered: ProviderView) => void replaced(answered)"
       @edit="editCustom()"
@@ -203,6 +205,8 @@ function markOf(provider: ProviderFormView): { icon: string; tone: string } {
 }
 
 const switching = ref("");
+
+const providerChoices = computed(() => (providers.value ?? []).map((one) => ({ name: one.name, label: one.label })));
 
 // The owner's switch thrown at once; the agency refuses turning off the last one on, which a notice says.
 // A provider the agency answered after a change of its own, standing in the list in place of the one read.

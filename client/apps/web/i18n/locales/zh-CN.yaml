@@ -2953,6 +2953,8 @@ own_agents:
     loading: "正在加载我的智能体…"
   label:
     rest_default: "（默认）"
+    rest_without: "不使用默认值的供应商"
+    rest_without_none: "无"
     kind_own_bmo: "我的主管"
     name_empty_role: "留空时以角色名称显示。"
     name_empty_bmo: "留空时使用组织设定的名称。"
@@ -2981,12 +2983,10 @@ own_agents:
     instructions_note: "在角色之后、人设之前遵循，组织指示先适用。"
     characters: "{count} / {most} 字"
   action:
-    rest_back: "恢复默认值"
     add: "添加智能体"
     back: "还原"
     work_now: "立即工作"
   aria:
-    rest_add: "添加{provider}的自动休息时间"
     remove: "删除 {name}"
   message:
     added: "已添加智能体 {name}。"
@@ -3435,7 +3435,7 @@ agents:
     vitals: 智能体指标
   error:
     output_language_read_failed: "无法读取输出语言设置。"
-    peak_days_refused: "请检查星期。自动休息时间数量达到上限后无法再添加。"
+    peak_days_refused: "请检查星期。列表中的自动休息时间达到上限后，无法继续添加。"
     peak_time_refused: "请检查时间。"
     peak_timezone_refused: "请重新选择时区。"
     peak_providers_refused: "请重新选择适用的供应商。"
@@ -3551,6 +3551,8 @@ agents:
     key_present: "已有密钥"
     peak_days: "星期"
     peak_ends: "结束"
+    peak_every_provider: "全部供应商"
+    peak_providers: "适用的供应商"
     peak_hours: "自动休息时间（默认）"
     peak_starts: "开始"
     peak_timezone: "时区"
@@ -3911,7 +3913,7 @@ agents:
     sampling_registered: "固定为已登记的模型时生效。"
     pin_choose_provider: "选择提供商后即可选择模型。"
     role_skills_default: "使用角色的全部默认技能包。"
-    peak_delete_confirm: "要删除这个自动休息时间吗？"
+    peak_delete_confirm: "要删除{providers}的自动休息时间吗？"
     peak_ends_hint: "不晚于开始时间则为次日"
     provider_key_line: "按名称选择保存在密钥库中的密钥。"
     provider_addresses_line: "并发请求留空表示不限制。"
@@ -3977,6 +3979,7 @@ agents:
   status:
     output_language_loading: "正在读取输出语言设置"
     peak_korean: "韩国时间 {time}"
+    peak_every_except: "全部供应商（{names} 除外）"
     peak_none: "没有自动休息时间"
     peak_time: "{days} · {starts}~{ends}"
     peak_time_next_day: "{days} · {starts}~次日{ends}"

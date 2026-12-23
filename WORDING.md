@@ -497,11 +497,12 @@
   `동시 요청 2`, and none → 동시 요청 제한 없음 (제한 없음 as a value under the 동시 요청 label). Never 커스텀,
   사용자 정의 or 엔드포인트.
 - the hours during which an agent may rest for its provider → 자동 휴식 시간, one window of them added by 자동 휴식 시간 추가
-  and shown as `{days} · {starts}~{ends}`, an end on the next day said `다음 날 {ends}`, with 요일, 시작, 끝 and 기준
-  시간대 (the IANA zone it is written on), and Korea's clock under it as `한국 시간 …`; none → 등록한 자동 휴식 시간 없음.
-  The provider's own list, which the administrator writes → 자동 휴식 시간 (기본값); a person holding it unchanged reads
-  `(기본값)` beside the provider, and putting their own list back to it → 기본값으로 되돌리기.
-  Never 피크시간, 피크 타임, 혼잡 시간 or 성수기; 시간대 alone never names a window.
+  and shown as `{days} · {starts}~{ends}`, an end on the next day said `다음 날 {ends}`, with 적용할 공급자, 요일, 시작, 끝
+  and 기준 시간대 (the IANA zone it is written on), and Korea's clock under it as `한국 시간 …`; none → 등록한 자동 휴식
+  시간 없음. A window for all providers → 전체 공급자, with those a person takes none of it for `전체 공급자 · {names}
+  제외`. The platform's own list, which the administrator writes → 자동 휴식 시간 (기본값); a person reads each as
+  `(기본값)`, and takes them away by provider under 기본값을 쓰지 않을 공급자, 없음 for none.
+  Never 피크시간, 피크 타임, 혼잡 시간 or 성수기, and never 공급사; 시간대 alone never names a window.
 - what a run goes out on and what pays for it → 공급: the section, tab and pane are 공급; a person's runs go out on
   their 공급원, 개인 공급 and 조직 공급, the list of them headed 공급 순서 and an empty one read as 공급원 없음. Never 조달,
   급전, 리소스 for the thing, and never 소스 for a member of the list.

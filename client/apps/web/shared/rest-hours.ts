@@ -1,5 +1,5 @@
-// The automatic rest hours a person keeps for their own agents, a list per provider over the provider's own (the
-// agency's `docs/peak-hours.md`).
+// Automatic rest hours, the platform's and those a person keeps for their own agents (the agency's
+// `docs/peak-hours.md`).
 
 import type { PeakHoursAsk } from "./axes";
 
@@ -7,15 +7,6 @@ import type { PeakHoursAsk } from "./axes";
 export interface RestWindowView extends PeakHoursAsk {
   startsAt: number | null;
   endsAt: number | null;
-}
-
-export interface RestHoursView {
-  name: string;
-  label: string;
-  // Whether the person's own list holds, the provider's hours otherwise.
-  own: boolean;
-  windows: RestWindowView[];
-  defaults: RestWindowView[];
 }
 
 // The providers a window is for, null for every provider, one added later included.

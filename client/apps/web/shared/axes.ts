@@ -1,5 +1,5 @@
 import type { GenerationSetting } from "./agency";
-import type { RestWindowView } from "./rest-hours";
+import type { HeldRestWindow } from "./rest-hours";
 
 // The agency's two axes and its places as the agent management screen reads them (the agency's `docs/agents.md`,
 // 「Two axes」; its `docs/api.md`, 「supervisors」, 「roles」, 「repositories, prefix-checks and room-holdings」 and
@@ -50,8 +50,8 @@ export interface ProviderView {
   // The same of the model a role agent's road names for its subagents.
   takesSubagentModel: boolean;
   subagentModelWords: string[];
-  // Its windows of peak hours, in the order they were added (the agency's `docs/peak-hours.md`).
-  peakHours: PeakHoursView[];
+  // The platform's windows of peak hours that apply to it, in the order they were added (the agency's `docs/peak-hours.md`).
+  peakHours: HeldRestWindow[];
 }
 
 // What a window of peak hours is written as: the ISO weekdays it starts on (1 Monday to 7 Sunday), its start and end as
@@ -61,11 +61,6 @@ export interface PeakHoursAsk {
   starts: string;
   ends: string;
   timezone: string;
-}
-
-// A window of a provider's own, kept under its id.
-export interface PeakHoursView extends RestWindowView {
-  id: number;
 }
 
 // The wire protocol a provider's addresses speak, as the agency's provider form names it (its `docs/providers.md`).

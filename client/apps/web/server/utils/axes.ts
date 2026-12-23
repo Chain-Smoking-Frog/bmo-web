@@ -13,7 +13,7 @@ import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { GenerationSetting } from "#shared/agency";
 import type { RefusalBody } from "./unit-answer";
-import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, PeakHoursView, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryRemovalView, RepositoryView, ResearchRoadView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "#shared/axes";
+import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryRemovalView, RepositoryView, ResearchRoadView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "#shared/axes";
 
 type Schemas = components["schemas"];
 
@@ -56,14 +56,6 @@ export function restWindowOf(value: unknown): RestWindowView | null {
   return { days, starts, ends, timezone, startsAt: number(held.startsAt), endsAt: number(held.endsAt) };
 }
 
-// A provider's own window, which holds an id besides.
-function peakHoursOf(value: unknown): PeakHoursView | null {
-  const id = number(record(value).id);
-  const window = restWindowOf(value);
-
-  return id === null || window === null ? null : { id, ...window };
-}
-
 // Only a null is every provider; a missing or empty list does not read.
 function windowProvidersOf(value: unknown): string[] | null | undefined {
   if (value === null) return null;
@@ -74,10 +66,11 @@ function windowProvidersOf(value: unknown): string[] | null | undefined {
 
 /** A kept window with the providers it is for, none where it does not read. */
 export function heldRestWindowOf(value: unknown): HeldRestWindow | null {
-  const window = peakHoursOf(value);
+  const id = number(record(value).id);
+  const window = restWindowOf(value);
   const providers = windowProvidersOf(record(value).providers);
 
-  return window === null || providers === undefined ? null : { ...window, providers };
+  return id === null || window === null || providers === undefined ? null : { id, ...window, providers };
 }
 
 /** One provider as the screen reads it: the pack's word for its code, its switch, its lines and its reason. */
@@ -103,7 +96,7 @@ export function providerViewOf(provider: Provider): ProviderView {
     advisorWords: provider.takesAdvisor ? provider.advisorWords : [],
     takesSubagentModel: held.takesSubagentModel === true,
     subagentModelWords: held.takesSubagentModel === true ? list(held.subagentModelWords).filter((one): one is string => typeof one === "string") : [],
-    peakHours: list(held.peakHours).map(peakHoursOf).filter((one): one is PeakHoursView => one !== null)
+    peakHours: list(held.peakHours).map(heldRestWindowOf).filter((one): one is HeldRestWindow => one !== null)
   };
 }
 
@@ -183,36 +176,12 @@ export const PEAK_CALL = {
   }
 };
 
-const peakPath = (provider: string, id?: string): string => `/providers/${encodeURIComponent(provider)}/peak-hours${id === undefined ? "" : `/${encodeURIComponent(id)}`}`;
-
-function peakAnswered(value: unknown): PeakHoursView {
-  const held = peakHoursOf(value);
-
-  if (held === null) throw fail(502, wording("common.error.save_failed"));
-
-  return held;
-}
-
-/** A window of peak hours added to a provider (the agency's `docs/peak-hours.md`). */
-export async function addPeakHours(provider: string, body: Record<string, unknown>): Promise<PeakHoursView> {
-  return peakAnswered(await agencyRoute<unknown>("POST", peakPath(provider), body, PEAK_CALL));
-}
-
-/** The fields the change names written over one window. */
-export async function changePeakHours(provider: string, id: string, body: Record<string, unknown>): Promise<PeakHoursView> {
-  return peakAnswered(await agencyRoute<unknown>("PATCH", peakPath(provider, id), body, PEAK_CALL));
-}
-
-/** One window of peak hours removed. */
-export async function removePeakHours(provider: string, id: string): Promise<void> {
-  await agencyRoute<unknown>("DELETE", peakPath(provider, id));
-}
-
 const platformPeakPath = (id?: string): string => `/peak-hours${id === undefined ? "" : `/${encodeURIComponent(id)}`}`;
 
 const HELD_PEAK_CALL: AgencyCall = { ...PEAK_CALL, passStatus: [404] };
 
-function heldWindowAnswered(value: unknown): HeldRestWindow {
+/** A window the agency answered a write with. */
+export function heldWindowAnswered(value: unknown): HeldRestWindow {
   const held = heldRestWindowOf(value);
 
   if (held === null) throw fail(502, wording("common.error.save_failed"));

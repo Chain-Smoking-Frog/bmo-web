@@ -25,7 +25,7 @@
 
         <template #rest>
           <div class="pt-4">
-            <ProviderPeakHours :key="props.provider.name" :provider="props.provider" @changed="(peakHours: PeakHoursView[]) => props.provider !== null && emit('changed', { ...props.provider, peakHours })" />
+            <ProviderPeakHours :key="props.provider.name" :provider="props.provider" :providers="props.providers" :reread="props.reread" />
           </div>
         </template>
 
@@ -59,7 +59,8 @@ import { mostRunsValue } from "~/domain/provider-forms";
 import { useProviderKeys } from "~/domain/provider-keys";
 import { ACCOUNTS_ADDRESS } from "#shared/paths";
 
-import type { PeakHoursView, ProviderFormView, ProviderView } from "#shared/axes";
+import type { ProviderFormView, ProviderView } from "#shared/axes";
+import type { RestProviderView } from "#shared/rest-hours";
 
 interface Props {
   provider: ProviderFormView | null;
@@ -67,12 +68,15 @@ interface Props {
   switching: boolean;
   // The models a custom provider lists, as one line.
   modelsLine: string;
+  // Every provider a window of peak hours may name, and the read of them all again.
+  providers: RestProviderView[];
+  reread: () => Promise<void>;
 }
 
 const props = defineProps<Props>();
 const open = defineModel<boolean>("open", { default: false });
 
-// The switch thrown, the provider as it stands after its workspace or its peak hours changed, and its own form asked for.
+// The switch thrown, the provider as it stands after its workspace changed, and its own form asked for.
 const emit = defineEmits<{ switch: [on: boolean]; changed: [provider: ProviderView]; edit: [] }>();
 
 const { t } = useI18n();

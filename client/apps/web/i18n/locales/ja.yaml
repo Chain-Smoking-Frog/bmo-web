@@ -2953,6 +2953,8 @@ own_agents:
     loading: "マイエージェントを読み込み中…"
   label:
     rest_default: "(デフォルト)"
+    rest_without: "デフォルトを使わないプロバイダー"
+    rest_without_none: "なし"
     kind_own_bmo: "自分のスーパーバイザー"
     name_empty_role: "空欄のままならロール名で表示されます。"
     name_empty_bmo: "空欄のままなら組織で決めた名前を使います。"
@@ -2981,12 +2983,10 @@ own_agents:
     instructions_note: "ロールの後、ペルソナの前で従い、組織の指示が先に適用されます。"
     characters: "{count} / {most} 文字"
   action:
-    rest_back: "デフォルトに戻す"
     add: "エージェントを追加"
     back: "元に戻す"
     work_now: "今すぐ働く"
   aria:
-    rest_add: "{provider}の自動休憩時間を追加"
     remove: "{name} を削除"
   message:
     added: "エージェント {name} を追加しました。"
@@ -3435,7 +3435,7 @@ agents:
     vitals: エージェントの指標
   error:
     output_language_read_failed: "出力言語の設定を読み込めませんでした。"
-    peak_days_refused: "曜日を確認してください。自動休憩時間の数が上限に達すると追加できません。"
+    peak_days_refused: "曜日を確認してください。一覧の自動休憩時間が上限に達すると、それ以上追加できません。"
     peak_time_refused: "時刻を確認してください。"
     peak_timezone_refused: "タイムゾーンを選び直してください。"
     peak_providers_refused: "適用するプロバイダーを選び直してください。"
@@ -3551,6 +3551,8 @@ agents:
     key_present: "キーあり"
     peak_days: "曜日"
     peak_ends: "終了"
+    peak_every_provider: "すべてのプロバイダー"
+    peak_providers: "適用するプロバイダー"
     peak_hours: "自動休憩時間 (デフォルト)"
     peak_starts: "開始"
     peak_timezone: "タイムゾーン"
@@ -3911,7 +3913,7 @@ agents:
     sampling_registered: "登録モデルに固定したときに適用します。"
     pin_choose_provider: "プロバイダーを選ぶとモデルを選べます。"
     role_skills_default: "ロールの既定のスキル一式をすべて使います。"
-    peak_delete_confirm: "自動休憩時間を削除しますか？"
+    peak_delete_confirm: "{providers}の自動休憩時間を削除しますか？"
     peak_ends_hint: "開始以前の時刻は翌日"
     provider_key_line: "シークレット保管庫に保存したキーを名前で選びます。"
     provider_addresses_line: "同時リクエストを空にすると制限はありません。"
@@ -3977,6 +3979,7 @@ agents:
   status:
     output_language_loading: "出力言語の設定を読み込み中"
     peak_korean: "韓国時間 {time}"
+    peak_every_except: "{names}を除くすべてのプロバイダー"
     peak_none: "自動休憩時間なし"
     peak_time: "{days} · {starts}~{ends}"
     peak_time_next_day: "{days} · {starts}~翌日{ends}"

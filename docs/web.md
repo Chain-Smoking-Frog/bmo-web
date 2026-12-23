@@ -10279,10 +10279,12 @@ and `POST /api/account/own-agents`, `PATCH` and `DELETE /api/account/own-agents/
 a reader reaches their own agents alone. Whether the reader may make each change is the delegation chain's word, read
 by the agency for them; the console decides none of it.
 
-- **자동 휴식 시간** is the page's third tab: at each provider the hours the reader's agents rest, the provider's own,
-  marked (기본값), until the reader writes a list of their own. An add, a change and a delete each save the whole list
-  (`PUT /api/account/rest-hours/{provider}`), an empty one resting at no hour; 기본값으로 되돌리기 drops it (`DELETE`).
-  `GET /api/account/rest-hours` reads them.
+- **자동 휴식 시간** is the page's third tab: one list of the reader's own windows and the platform's defaults that
+  apply to them, each with the providers it is for; a default is marked (기본값) and only read. The title bar's add
+  opens a new window on 전체 공급자, and each add, change and delete is saved by itself (`POST
+  /api/account/rest-hours`, `PUT` and `DELETE /api/account/rest-hours/{id}`). Above the list 기본값을 쓰지 않을 공급자
+  takes defaults away by provider, saved as its list closes (`PUT /api/account/rest-hours`); a default for every
+  provider stays and says whom it leaves out. `GET /api/account/rest-hours` reads them.
 - **자동 휴식 시간에 쉬기** is a switch of an agent's settings, off until the reader turns it on, sent as `peakRest`.
 
 - **One setting, rendered by the reader's reach.** The agent settings are the same items at every link of the
@@ -11020,10 +11022,12 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 - **A provider's settings stand in tabs:** 일반, 휴식 시간 and, for a custom provider, 주소·모델.
 - **A provider's key** is named under 일반 for every provider that reads a plain key file: whether the file stands, 키
   있음 with when it last changed or 키 없음, and a button to 로그인·키 at 플랫폼 전체, where the key is added and replaced.
-- **A provider's peak hours** (the agency's `docs/peak-hours.md`) stand in every provider's settings, 자동 휴식 시간 (기본값): each
-  window's weekdays, start and end, the time zone it is written on, and under them the same on Korea's clock, read off
-  the occurrence running or to come. 자동 휴식 시간 추가 and a window's edit open one form, saved by its own button through
-  `POST` and `PATCH /providers/{name}/peak-hours`; a delete asks again in the window's own row. The routes are the administrator's.
+- **A provider's peak hours** (the agency's `docs/peak-hours.md`) stand in every provider's settings, 자동 휴식 시간
+  (기본값): the platform's windows that apply to it, each with the providers it is for, its weekdays, start and end,
+  the time zone it is written on, and the same on Korea's clock, read off the occurrence running or to come. 자동 휴식
+  시간 추가 opens the form on that provider, to be changed to several or 전체 공급자; it and a window's edit are saved
+  by the form's own button through `POST /api/peak-hours` and `PUT /api/peak-hours/{id}`; a delete asks again in the
+  window's own row. A write reads every provider again. The routes are the administrator's.
 - **A provider that takes a workspace** (the agency's `docs/provider-presence.md`, 「A provider's workspace」), the
   Anthropic API, holds 워크스페이스 in its settings, saved on its own, with
   the line saying an organisation's key belongs to no one workspace and a key made inside one takes the default:
