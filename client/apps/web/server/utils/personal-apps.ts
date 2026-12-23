@@ -73,12 +73,19 @@ function appOf(value: AgencyApp): PersonalApp {
   };
 }
 
-/** The reader's personal apps, by name, and whether their PC was reached. */
-export async function ownPersonalApps(signed: SignedIn): Promise<PersonalApps> {
-  const [read, reach] = await Promise.all([agencyRoute<{ items?: AgencyApp[]; reached?: boolean }>("GET", `/personal-apps/${accountOf(signed)}`, undefined, CALL), readerReach(signed)]);
+/** The reader's personal apps as the agency lists them, by name, and whether their PC was reached. */
+export async function listedPersonalApps(signed: SignedIn): Promise<Omit<PersonalApps, "reach">> {
+  const read = await agencyRoute<{ items?: AgencyApp[]; reached?: boolean }>("GET", `/personal-apps/${accountOf(signed)}`, undefined, CALL);
   const items = (read.items ?? []).map(appOf).toSorted((one, other) => one.name.localeCompare(other.name));
 
-  return { items, reached: read.reached === true, reach };
+  return { items, reached: read.reached === true };
+}
+
+/** The reader's personal apps, by name, and whether their PC was reached. */
+export async function ownPersonalApps(signed: SignedIn): Promise<PersonalApps> {
+  const [listed, reach] = await Promise.all([listedPersonalApps(signed), readerReach(signed)]);
+
+  return { ...listed, reach };
 }
 
 /** The reader's app sent back to the version before the one in place. */

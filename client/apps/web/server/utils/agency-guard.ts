@@ -46,6 +46,11 @@ const PARTS: readonly Part[] = [
   { root: "/model-catalogue", section: "model-files", readUnder: ["model-files"], unitOwned: false, unitField: null, ownAdd: false }
 ];
 
+/** Whether a person reads any part of agent management, by their console sections. */
+export function readsAgentManagement(rows: readonly SectionRow[]): boolean {
+  return rows.some((row) => row.read && EVERY.includes(row.section as AgentSection));
+}
+
 /** The part a path stands under, none for a route of another kind. */
 function partOf(path: string): Part | null {
   return PARTS.find((part) => path === part.root || path.startsWith(`${part.root}/`)) ?? null;

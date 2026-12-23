@@ -5263,15 +5263,20 @@ apps:
     used_by_roles: "役割: {names}"
     used_by_supervisors: "監督者: {names}"
     used_by_agents: "エージェント: {names}"
+    used_by_a_role: "役割が使用"
+    used_by_a_supervisor: "監督者が使用"
+    used_by_admin_supervisors: "管理者の監督者のみが使用"
+    part_mcp: "MCPサーバー"
     unused: 使用先なし
     system_only: システム専用
     field_state: 状態
     field_maker: 作成元
     field_app: 所属アプリ
     field_used: 使用先
-    field_contents: ツールとスキル
+    field_contents: 含まれる項目
     no_description: 説明なし
   action:
+    open_marketplace: マーケットプレイスで見る
     lock: 下位組織をロック
     unlock: ロック解除
     follow: 元に戻す

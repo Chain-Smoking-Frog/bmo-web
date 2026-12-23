@@ -5245,15 +5245,20 @@ apps:
     used_by_roles: "Roles: {names}"
     used_by_supervisors: "Supervisors: {names}"
     used_by_agents: "Agents: {names}"
+    used_by_a_role: "Used by a role"
+    used_by_a_supervisor: "Used by supervisors"
+    used_by_admin_supervisors: "Used only by the administrator's supervisors"
+    part_mcp: "MCP server"
     unused: Not used anywhere
     system_only: System only
     field_state: State
     field_maker: Made by
     field_app: App
     field_used: Used by
-    field_contents: Tools and skills
+    field_contents: Contents
     no_description: No description
   action:
+    open_marketplace: Open in the marketplace
     lock: Lock for sub-organizations
     unlock: Unlock
     follow: Revert

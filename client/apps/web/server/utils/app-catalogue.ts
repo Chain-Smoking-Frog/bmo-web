@@ -678,16 +678,21 @@ async function catalogueIdOf(signed: SignedIn, key: string, company: number): Pr
   return id;
 }
 
-/** The company's shared items by their key on the delegation chain, each with its kind and its text, as the reader
- * reads the company's catalogue; none where the reader holds no user or the catalogue cannot be read. */
-export async function sharedItems(signed: SignedIn, company: number): Promise<Map<string, CatalogueApp>> {
+/** The company's shared items by their key on the delegation chain, as the reader reads the company's catalogue; none
+ * where the reader holds no user. A catalogue that cannot be read is thrown. */
+export async function companyPlugins(signed: SignedIn, company: number): Promise<Map<string, CatalogueApp>> {
   if (signed.id === null) return new Map();
 
-  try {
-    const path = withQuery(`/catalogue/${accountOf(signed)}`, await companyQuery(signed, String(company)));
-    const read = await agencyRoute<AgencyCatalogue>("GET", path, undefined, CALL);
+  const path = withQuery(`/catalogue/${accountOf(signed)}`, await companyQuery(signed, String(company)));
+  const read = await agencyRoute<AgencyCatalogue>("GET", path, undefined, CALL);
 
-    return new Map(read.apps.map(catalogueAppOf).map((app) => [app.key, app]));
+  return new Map(read.apps.map(catalogueAppOf).map((app) => [app.key, app]));
+}
+
+/** As `companyPlugins`, none where the catalogue cannot be read: for a row that stands without it. */
+export async function sharedItems(signed: SignedIn, company: number): Promise<Map<string, CatalogueApp>> {
+  try {
+    return await companyPlugins(signed, company);
   } catch {
     return new Map();
   }

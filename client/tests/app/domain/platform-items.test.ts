@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { belongsTo, filteredRows, heldBy, itemOriginals, itemTexts, makerLine, platformRows, rowFields, usedLines } from "../../../apps/web/app/domain/platform-items";
+import { belongsTo, filteredRows, heldBy, itemOriginals, itemTexts, makerLine, platformRows, pluginAddress, rowFields, unlistedParts, usedLines } from "../../../apps/web/app/domain/platform-items";
 
 import type { PlatformItem } from "../../../apps/web/shared/platform-items";
 
@@ -11,15 +11,21 @@ const t = (key: string, named?: Record<string, unknown>) => (named === undefined
 
 const item = (over: Partial<PlatformItem>): PlatformItem => ({
   kind: "tool",
+  kinds: [over.kind ?? "tool"],
   name: "space/one",
   title: null,
   titles: {},
   description: null,
+  descriptions: {},
   app: null,
   source: "tool-host",
   maker: null,
+  plugin: null,
+  holds: [],
   system: false,
   users: [],
+  usedByRole: false,
+  supervisors: null,
   ...over
 });
 
@@ -78,4 +84,19 @@ test("an item says who made it, the app it belongs to and who uses it", () => {
     'apps.label.used_by_roles {"names":"Writer"}',
     'apps.label.used_by_agents {"names":"agent-a"}'
   ]);
+});
+
+test("a plugin of an app and a skill stands under both kinds and is found by what it holds", () => {
+  const plugin = item({ kind: "app", kinds: ["app", "skill"], name: "shared-3-1-kit", source: "app", plugin: "plugin-1", holds: [{ kind: "skill", name: "kit-notes", titles: {} }] });
+  const [row] = platformRows([plugin], []);
+  const under = (kind: "app" | "tool" | "skill", query: string) => filteredRows([row!], { kind, query }, (one) => rowFields(t, one, "en", new Map()), () => "", "en").length;
+
+  expect([under("app", ""), under("skill", ""), under("tool", ""), under("skill", "kit-notes")]).toEqual([1, 1, 0, 1]);
+  expect(unlistedParts(plugin, [])).toHaveLength(1);
+  expect(pluginAddress(plugin)).toEqual({ path: "/marketplace/plugin-1", query: { company: "3" } });
+});
+
+test("a role or a supervisor the reader is not told of is still said to use an item", () => {
+  expect(usedLines(t, item({ usedByRole: true, supervisors: "administrator" }))).toEqual(["apps.label.used_by_a_role", "apps.label.used_by_admin_supervisors"]);
+  expect(usedLines(t, item({ supervisors: "all", users: [{ kind: "supervisor", name: "agent-a", label: null }] }))).toEqual(['apps.label.used_by_supervisors {"names":"agent-a"}']);
 });

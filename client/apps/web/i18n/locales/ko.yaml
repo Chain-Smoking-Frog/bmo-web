@@ -5266,15 +5266,20 @@ apps:
     used_by_roles: "역할: {names}"
     used_by_supervisors: "감독관: {names}"
     used_by_agents: "에이전트: {names}"
+    used_by_a_role: "역할이 씁니다"
+    used_by_a_supervisor: "감독관이 씁니다"
+    used_by_admin_supervisors: "관리자의 감독관만 씁니다"
+    part_mcp: "MCP 서버"
     unused: 쓰는 곳 없음
     system_only: 시스템 전용
     field_state: 상태
     field_maker: 만든 곳
     field_app: 속한 앱
     field_used: 쓰는 곳
-    field_contents: 담긴 도구·스킬
+    field_contents: 담긴 항목
     no_description: 설명 없음
   action:
+    open_marketplace: 마켓플레이스에서 보기
     lock: 하위 조직 잠금
     unlock: 잠금 해제
     follow: 되돌리기

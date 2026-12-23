@@ -10527,10 +10527,14 @@ through routes of the same set naming the platform in the unit's place, the admi
   source and, where it is to ship, puts it as a platform tool (bmo-pocket's `docs/catalogue.md`, 「A promotion」).
 - **The apps, tools and skills of a node are one read:** `GET /api/account/platform-items` for 나, `GET
   /api/organization/units/{unit}/platform-items` for a unit, its heads' and the administrator's, and `GET
-  /api/organization/platform/platform-items`, the administrator's. Each answers the node's apps and every tool and skill
-  the agency lists (its `docs/api.md`, 「platform items」), with who uses each as far as the reader reaches. Another
-  company's shared app and what it holds stand only at the platform, and at 나 an app not offered to the reader is
-  left out with its tools and skills. A source that does not answer fails the read whole.
+  /api/organization/platform/platform-items`, the administrator's. Each answers the node's apps, the built-in apps and
+  every tool and skill the agency lists (its `docs/api.md`, 「platform items」), with who uses each. Role names are told
+  to the administrator and to a reader of any part of agent management; anyone else is told that a role uses the item.
+  Another company's shared app and what it holds stand only at the platform, and at 나 an app not offered to the reader
+  is left out with its tools and skills. A source that does not answer fails the read whole.
+  - **A shared plugin is one row,** its texts, maker, marketplace page and contents read off its company's catalogue,
+    listed under every kind it holds, an MCP server among the tools.
+  - **나 holds the reader's personal apps** beside what the agency lists of theirs.
 - **The platform's routes** are the administrator's alone: `GET /api/organization/platform/apps` reads every app's
   platform link, the value standing, the platform's own word or none and the value its publisher declared for each
   kind, its lock and whether it is recalled; `PUT /api/organization/platform/apps/{app}` writes the platform's own

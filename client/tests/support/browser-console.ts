@@ -861,10 +861,11 @@ function repository(name: string, label: string, extra: Record<string, unknown> 
 }
 
 const platformItem = (kind: string, name: string, description: string, fields: Record<string, unknown>) =>
-  ({ kind, name, title: null, titles: {}, description, app: null, source: "agency", maker: "agency", system: false, users: [], ...fields });
+  ({ kind, name, title: null, titles: {}, description, descriptions: {}, app: null, source: "agency", maker: "agency", repository: null, plugin: null, holds: [], system: false, users: [], supervisors: null, ...fields });
 const platformItems = [
   platformItem("tool", `${HARNESS_SCREEN_UNITS[1]}/send`, "Sends a letter to the person named.", { title: "Send", app: HARNESS_SCREEN_UNITS[1], source: "tool-host", maker: HARNESS_SCREEN_UNITS[1], users: [{ kind: "role", name: "worker", label: null }] }),
   platformItem("tool", "system-clock", "Reads the clock.", { system: true }),
+  platformItem("app", HARNESS_SCREEN_UNITS[1], "Keeps letters and sends them.", { title: "Post", app: HARNESS_SCREEN_UNITS[1], source: "extension", maker: "publisher-a", plugin: "publisher-a-post", holds: [{ kind: "mcp", name: "post-files" }] }),
   platformItem("skill", "writing-plainly", "Read before writing any text a person reads: it lists the habits that make a text read as machine written, in every language the console speaks.", { title: "Writing plainly", users: [{ kind: "supervisor", name: "agent-a", label: "Agent A" }, { kind: "agent", name: "agent-b", label: null }] })
 ];
 
@@ -2380,6 +2381,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     // The tools and skills with who uses each (the agency's docs/api.md, 「platform items」): an app's tool, the system's
     // own and a skill, so the apps tab stands every kind (tests/browser/organization-apps.test.ts).
     if (path === "/platform-items") return Response.json({ items: platformItems });
+    if (/^\/personal-apps\/[^/]+$/.test(path) && request.method === "GET") return Response.json({ items: [], reached: false });
     if (path === "/jobs") return Response.json({ items: [], more: false });
     if (path === "/log-lines") return Response.json({ items: [], more: false });
     if (path === "/prompt-documents") return Response.json({ items: [], more: false });

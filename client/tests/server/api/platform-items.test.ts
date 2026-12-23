@@ -41,6 +41,9 @@ standIn("WEB_SERVER", (call) => {
 
   if (path === "/chain/kinds") return answer({ kinds: APPS.flatMap((app) => [kind(app, "offered"), kind(app, "on")]) });
   if (path === "/users/2/unit") return answer({ company: unit, unit });
+  if (path === "/users/2/sections") return answer({ sections: [] });
+  if (path === "/users/members") return answer({ members: [{ user: 7, name: "maker-a" }] });
+  if (path === "/users") return answer({ users: [{ user: "7", name: "maker-a" }] });
   if (path === "/units/3") return answer({ id: 3, name: "company", company: unit });
   if (path === "/units/3/subtree") return answer({ code: "forbidden", error: "no head" }, 403);
 
@@ -64,23 +67,50 @@ const item = (name: string, app: string | null, source = "tool-host", maker = "u
   title: null,
   titles: {},
   description: null,
+  descriptions: {},
   app,
   source,
   maker,
+  plugin: null,
+  holds: [],
   system: false,
-  users: [{ kind: "role", name: "role-a", label: null }]
+  users: [{ kind: "role", name: "role-a", label: null }],
+  supervisors: null
 });
+
+const builtIn = (name: string) => ({ ...item(name, name, "extension", "publisher-a"), kind: "app", title: name, plugin: `publisher-a-${name}`, holds: [{ kind: "mcp", name: "files" }], users: [] });
 
 let unread = false;
 
+// A shared plugin of the company's catalogue holding an app and a skill, installed by the reader.
+const PLUGIN = {
+  id: "plugin-1",
+  key: OURS,
+  kind: "plugin",
+  name: "kit",
+  title: "Kit",
+  description: "A kit.",
+  maker: "7",
+  parts: [
+    { kind: "app", name: "kit_app" },
+    { kind: "skill", name: "kit-notes" }
+  ],
+  installed: { version: "1", how: "self" },
+  may: { turnOn: [], recall: [] }
+};
+const personal = (name: string, kindOf = "app") => ({ name, kind: kindOf, version: "1", putAt: 1, entries: [{ name: `${name}_run`, title: null, description: "Runs." }], permissions: {}, kept: null });
+
 const agency = standIn(
   "AGENCY",
-  () =>
-    unread
-      ? answer({ code: "tool-host-unread", error: "unread" }, 503)
-      : answer({
-          items: [item("plain", null), item("on", "app-on"), item("withheld", "app-withheld"), item("ours", OURS), item("theirs", THEIRS), item("mine", null, "own", "2")]
-        }),
+  (call) => {
+    if (call.path.startsWith("/catalogue/")) return answer({ company: "3", ceiling: [], apps: [PLUGIN], notices: [] });
+    if (call.path.startsWith("/personal-apps/")) return answer({ items: [personal("weekly"), personal("kit_app"), personal("server", "mcp")], reached: false });
+    if (unread) return answer({ code: "tool-host-unread", error: "unread" }, 503);
+
+    return answer({
+      items: [item("plain", null), item("on", "app-on"), item("withheld", "app-withheld"), item("ours", OURS), item("theirs", THEIRS), item("mine", null, "own", "2"), builtIn("loose"), builtIn("app-withheld")]
+    });
+  },
   { headers: true }
 );
 
@@ -101,11 +131,23 @@ describe("a node's apps, tools and skills", () => {
 
     const read = (await own({ context: {} } as RouteEvent)) as PlatformItems;
 
-    expect(agency.asked.map((call) => [call.path, call.headers?.["owner-key"]])).toEqual([["/platform-items?ownerAccount=2", "2"]]);
+    expect(agency.asked.map((call) => [call.path, call.headers?.["owner-key"]])).toContainEqual(["/platform-items?ownerAccount=2", "2"]);
     expect(names(read, "tool")).toEqual(["plain", "on", "ours", "mine"]);
-    expect(names(read, "app").toSorted()).toEqual(["app-on", OURS]);
-    expect(read.items.find((one) => one.name === "app-on")).toMatchObject({ description: "What app-on does.", maker: "unit-a", users: [{ name: "role-a" }] });
+    // A built-in app the node switches nothing of is listed, one withheld from the reader is not, and of their own
+    // personal apps neither an MCP server nor the copy a shared plugin put.
+    expect(names(read, "app").toSorted()).toEqual(["app-on", "loose", OURS, "weekly"].toSorted());
+    expect(read.items.find((one) => one.name === "app-on")).toMatchObject({ description: "What app-on does.", maker: "unit-a" });
+    expect(read.items.find((one) => one.name === "loose")).toMatchObject({ plugin: "publisher-a-loose", holds: [{ kind: "mcp", name: "files" }] });
+    expect(read.items.find((one) => one.name === OURS)).toMatchObject({ kinds: ["app", "skill"], maker: "maker-a", plugin: "plugin-1", holds: [{ name: "kit_app" }, { name: "kit-notes" }] });
     expect(read.items.find((one) => one.name === "mine")?.maker).toBeNull();
+  });
+
+  test("tell a member that a role uses an item and no role's name", async () => {
+    const read = (await own({ context: {} } as RouteEvent)) as PlatformItems;
+
+    expect(JSON.stringify(read)).not.toContain("role-a");
+    expect(read.items.find((one) => one.name === "plain")?.usedByRole).toBe(true);
+    expect(read.items.find((one) => one.name === "app-on")?.usedByRole).toBe(true);
   });
 
   test("of a unit are refused to one who heads neither it nor a unit above, and nothing is asked of the agency", async () => {
@@ -129,6 +171,7 @@ describe("a node's apps, tools and skills", () => {
     };
 
     expect(read === null ? null : names(read, "tool")).toEqual(["plain", "on", "withheld", "ours", "theirs", "mine"]);
+    expect(read?.items.find((one) => one.name === "plain")?.users).toEqual([{ kind: "role", name: "role-a", label: null }]);
     expect((await asked(platform, {})).status).toBe(403);
   });
 

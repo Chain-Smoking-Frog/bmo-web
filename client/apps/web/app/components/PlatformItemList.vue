@@ -59,7 +59,7 @@
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <SearchText :class="['block truncate text-sm text-highlighted', named(row) ? '' : 'font-mono']" :text="textsOf(row).title" :query="query" data-app-title />
                 <div class="flex min-w-0 items-center gap-2">
-                  <UBadge color="neutral" variant="subtle" size="sm" class="shrink-0" data-item-kind><SearchText :text="$t(ITEM_KIND_WORDS[row.item.kind])" :query="query" /></UBadge>
+                  <UBadge v-for="one in row.item.kinds" :key="one" color="neutral" variant="subtle" size="sm" class="shrink-0" data-item-kind><SearchText :text="$t(ITEM_KIND_WORDS[one])" :query="query" /></UBadge>
                   <SearchText class="min-w-0 truncate text-sm text-muted" :text="metaLine(t, row.item)" :query="query" data-item-meta />
                 </div>
                 <SearchText v-if="textsOf(row).description !== null" class="block truncate text-sm text-muted" :text="textsOf(row).description!" :query="query" data-item-description />
@@ -168,7 +168,7 @@ const shown = computed(() => filteredRows(rows.value, { kind: kind.value, query:
 
 // Whether a row's title is words rather than the key or path it is filed under.
 const named = (row: PlatformRow<S>): boolean => row.item.title !== null || row.item.titles[chosen.value] !== undefined;
-const iconOf = (row: PlatformRow<S>): string => (row.switch === null ? ITEM_KIND_ICONS[row.item.kind] : props.appIcon(row.switch));
+const iconOf = (row: PlatformRow<S>): string => (row.switch === null ? ITEM_KIND_ICONS[row.item.kinds[0]!] : props.appIcon(row.switch));
 
 const detail = computed(() => rows.value.find((row) => row.key === openKey.value) ?? null);
 const detailOpen = computed({

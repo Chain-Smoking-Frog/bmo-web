@@ -5263,15 +5263,20 @@ apps:
     used_by_roles: "角色：{names}"
     used_by_supervisors: "主管：{names}"
     used_by_agents: "代理：{names}"
+    used_by_a_role: "角色在使用"
+    used_by_a_supervisor: "主管在使用"
+    used_by_admin_supervisors: "仅管理员的主管在使用"
+    part_mcp: "MCP 服务器"
     unused: 未在任何地方使用
     system_only: 仅系统使用
     field_state: 状态
     field_maker: 制作方
     field_app: 所属应用
     field_used: 使用处
-    field_contents: 工具和技能
+    field_contents: 包含内容
     no_description: 无说明
   action:
+    open_marketplace: 在市场中查看
     lock: 锁定下级组织
     unlock: 解除锁定
     follow: 恢复
