@@ -264,8 +264,8 @@ const PAGED_LINE = Array.from({ length: 70 }, (_, at) => String(at + 1));
 // naming an account it is not that account's is refused 403 `private-room`, as the receiver refuses it.
 const PRIVATE_CHAT = -9_003_000_000_001;
 const PRIVATE_ACCOUNT = 9_003_001;
-// A private room on the record alone with its own BMO, which no fixture account holds now; nor do the other accounts
-// below that stay null lead or read a room.
+// A private room on the record alone with its own BMO, which no fixture account holds; an account below that stays
+// null leads and reads no room.
 const OVERLAY_CHAT = -9_003_000_000_002;
 let overlayAccount: number | null = null;
 // The account that leads the record room, so the room information's picture setting stands for it.
@@ -356,8 +356,8 @@ const sharedRooms = Object.entries(FIXTURE_ROOMS).filter(([, id], at, all) => al
 if (sharedRooms.length > 0) {
   throw new Error(`fixture rooms share a number: ${sharedRooms.map(([name, id]) => `${name} on ${id}`).join(", ")}`);
 }
-// The seat whose run and session stand under an activity person's account (docs/web.md, 「System and organisation」, the
-// people tab), which no fixture account holds now.
+// The account of a person whose own gateway road and Claude account the supply pages show (docs/web.md, 「System and
+// organisation」, the supply tab), and the seat whose run and session stand under it.
 const ACTIVITY_AGENT = "scout-12";
 const activity = { account: 0 };
 
@@ -1191,7 +1191,7 @@ const notFound = () => Response.json({ code: "not-found", error: "not served by 
 // usage」): open for every unit, its items added, switched and removed as the agency keeps them.
 const unitSupply = new Map<number, { id: string; road: string; secret: string; enabled: boolean; refusedAt: number | null }[]>();
 let unitSupplyNext = 1;
-// The user who owns the BMO the deployment's own read of the supervisors holds; no fixture account does now.
+// The user who owns the BMO the deployment's own read of the supervisors holds; no fixture account does.
 let ownedBmo: number | null = null;
 // The repositories units own, by name, as the agency's stand-in keeps them.
 const unitRepositories = new Map<string, Record<string, unknown>>();
@@ -3317,8 +3317,11 @@ async function stop(keepScratch = false, code = 0): Promise<void> {
   process.exit(code);
 }
 
-process.on("SIGINT", () => void stop());
-process.on("SIGTERM", () => void stop());
+const [mode, ...files] = process.argv.slice(2);
+
+// A test run cut off is no pass, so `--run` ends a signal with the shell's code for it.
+process.on("SIGINT", () => void stop(false, mode === "--run" ? 130 : 0));
+process.on("SIGTERM", () => void stop(false, mode === "--run" ? 143 : 0));
 
 try {
   const units: Record<string, string> = {};
@@ -3824,6 +3827,8 @@ try {
 
   if (subjectRow === undefined) throw new Error("person-agents-subject stands in no users list");
   agentsSubject = Number(subjectRow.user);
+  // The supply pages' account of a person's own stands under the same person.
+  activity.account = agentsSubject;
   // The media room's reader and the session test's each have a sender of their own, linked as the administrator links
   // one, naming himself.
   for (const [name, sender] of [["pictures", PICTURES_SENDER], ["session-acts", SESSION_SENDER]] as const) {
@@ -3863,8 +3868,6 @@ try {
     if (!profiled.ok || !asked.ok || !verified.ok) throw new Error(`${name}'s email was not verified: ${profiled.status} ${asked.status} ${verified.status}`);
   }
 
-  const [mode, ...files] = process.argv.slice(2);
-
   if (mode !== "--run") {
   console.log(origin);
     // The stand-in bmo-mail, whose `GET /sent` the account security files read the mails from.
@@ -3882,6 +3885,9 @@ try {
     const seconds = (from: number, to: number) => Math.round((to - from) / 1000);
     const ended = performance.now();
 
+    const waited = built === null ? undefined : readFileSync(join(scratch, "build.log"), "utf8").split("\n").findLast((line) => /^testbed: (ok|FAILED)/.test(line));
+
+    if (waited !== undefined) console.log(`the build's run: ${waited}`);
     console.log(`browser tests: prepared in ${seconds(started, ready)}s, ran in ${seconds(ready, ended)}s, ${seconds(started, ended)}s in all`);
     await stop(code !== 0, code);
   }
