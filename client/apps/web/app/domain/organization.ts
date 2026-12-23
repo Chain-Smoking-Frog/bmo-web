@@ -288,7 +288,7 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // The logins and keys runs go out on, one table at every node: the reader's own at their link, a unit's at a company
   // or a unit, the platform's at the platform's link.
   // They stand for whoever holds the supply's policy, as the supply page's own parts do.
-  { value: "supply-credentials", label: "organization.label.supply_credentials", page: "supply", icon: "i-material-symbols-passkey-outline", opens: supplyPolicyOpens, keys: [], wide: false, load: supplyCredentials, links: { platform: supplyCredentials, me: supplyCredentials } },
+  { value: "supply-credentials", label: "organization.label.supply_credentials", page: "supply", icon: "i-material-symbols-passkey-outline", opens: supplyPolicyOpens, keys: [], wide: true, load: supplyCredentials, links: { platform: supplyCredentials, me: supplyCredentials } },
   { value: "provider-secrets", page: "supply", label: "agents.title.secret_settings", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/ProviderSecretSettings.vue"), links: { platform: () => import("~/components/ProviderSecretSettings.vue") } },
   // The reader's own supply, at their own node alone: their local AIs, the order their runs walk the sources in and
   // what they spent.

@@ -2,8 +2,9 @@
   <!-- The logins and keys runs go out on at one node (docs/web.md, the supply sections): the reader's own, a unit's or
        the platform's, one table of one read. A row's switch writes at once and its button opens its settings; a row the
        reader may not change keeps both, disabled, beside why. A read refused as forbidden draws nothing. -->
-  <div v-if="!withheld" class="flex min-w-0 flex-col gap-2" data-supply-credentials>
+  <div v-if="!withheld" ref="box" class="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto p-4" data-supply-credentials>
     <SettingsList
+      :stacked="stacked"
       :rows="table?.rows ?? null"
       :columns="columns"
       :row-key="(row: SupplyRow) => row.reference"
@@ -14,7 +15,7 @@
       :reading="reading"
       @retry="void read()"
     >
-      <template #title="{ row }"><span class="break-all" :data-supply-row="row.reference">{{ nameOf(row) }}</span></template>
+      <template #title="{ row }"><span class="break-words" :data-supply-row="row.reference">{{ nameOf(row) }}</span></template>
       <template #sub="{ row }">
         <span class="flex min-w-0 flex-wrap items-center gap-x-2">
           <span>{{ kindOf(row) }}</span>
@@ -26,7 +27,7 @@
         <UsageFigures v-for="group in groupsOf(row)" :key="group.id" class="mt-1" :group="group" :now="now" />
       </template>
 
-      <template #name-cell="{ row }"><span class="break-all font-medium text-highlighted" :data-supply-row="row.original.reference">{{ nameOf(row.original) }}</span></template>
+      <template #name-cell="{ row }"><span class="break-words font-medium text-highlighted" :data-supply-row="row.original.reference">{{ nameOf(row.original) }}</span></template>
       <template #kind-cell="{ row }">{{ kindOf(row.original) }}</template>
       <template #provider-cell="{ row }">{{ providerWord($t, row.original.provider) }}</template>
       <template #owner-cell="{ row }">{{ credentialOwner($t, row.original) }}</template>
@@ -38,16 +39,17 @@
       </template>
       <template #usage-cell="{ row }">
         <!-- The figures size themselves by their box, so the cell hands them a width of its own. -->
-        <div v-if="groupsOf(row.original).length > 0" class="w-44">
+        <div v-if="groupsOf(row.original).length > 0" class="w-56">
           <UsageFigures v-for="group in groupsOf(row.original)" :key="group.id" :group="group" :now="now" />
         </div>
         <span v-else class="text-muted">-</span>
       </template>
 
       <template #actions="{ row }">
-        <UTooltip :text="lockedWhy(row)" :disabled="lockedWhy(row) === ''">
+        <!-- One tooltip, on the wrapper, since a disabled button takes no pointer: a locked row's says why. -->
+        <UTooltip :text="lockedWhy(row) || $t('supply.aria.row_settings', { name: nameOf(row) })">
           <span class="inline-flex">
-            <IconButton icon="i-material-symbols-settings-outline" :label="$t('supply.aria.row_settings', { name: nameOf(row) })" :disabled="row.edits.length === 0 || signingIn" data-supply-settings @click="rowBox?.start(row)" />
+            <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-settings-outline" :aria-label="$t('supply.aria.row_settings', { name: nameOf(row) })" :disabled="row.edits.length === 0 || signingIn" data-supply-settings @click="rowBox?.start(row)" />
           </span>
         </UTooltip>
         <UTooltip :text="switchWhy(row)" :disabled="switchWhy(row) === ''">
@@ -100,6 +102,18 @@ const reading = ref(false);
 const withheld = ref(false);
 // The row whose switch is being written.
 const switching = ref("");
+
+// The six columns and a row's two presses need this much; a narrower box stands the rows two-line.
+const TABLE_ROOM = 900;
+const box = useTemplateRef<HTMLElement>("box");
+const stacked = ref(false);
+const sized = import.meta.client ? new ResizeObserver(([entry]) => (stacked.value = (entry?.contentRect.width ?? TABLE_ROOM) < TABLE_ROOM)) : null;
+
+watch(box, (element) => {
+  sized?.disconnect();
+  if (element) sized?.observe(element);
+});
+onBeforeUnmount(() => sized?.disconnect());
 
 const addBox = useTemplateRef<{ start: () => void }>("addBox");
 const rowBox = useTemplateRef<{ start: (row: SupplyRow) => void }>("rowBox");

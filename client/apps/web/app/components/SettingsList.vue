@@ -34,7 +34,7 @@
 
       <EmptyState v-if="shown.length === 0" class="py-3" :text="$t('common.status.no_match')" />
 
-      <ul v-else-if="narrow" class="flex flex-col divide-y divide-default">
+      <ul v-else-if="narrow || props.stacked" class="flex flex-col divide-y divide-default">
         <li v-for="row in shown" :key="props.rowKey(row)" class="flex min-w-0 items-center gap-2" :class="props.rowClass?.(row)" :data-list-row="props.rowKey(row)">
           <slot name="leading" :row="row" />
           <!-- The press area and the row's own presses stand side by side, one button never inside another. -->
@@ -58,15 +58,17 @@
       <SettingsTable v-else fit selectable :data="shown" :columns="tableColumns" :row-key="props.rowKey" :row-class="props.rowClass" @select="press">
         <template v-if="slots.leading" #leading-cell="{ row }"><slot name="leading" :row="row.original as T" /></template>
         <template v-for="(column, at) in wrapped" :key="column" #[`${column}-cell`]="scope">
-          <div class="min-w-0 whitespace-normal break-words" :class="cut(scope.row.original as T)">
-            <slot :name="`${column}-cell`" v-bind="scope" :query="query">
-              <SearchText :text="String(scope.getValue() ?? '')" :query="query" />
-            </slot>
+          <div :class="CELL_TEXT">
+            <div class="min-w-0 whitespace-normal break-words" :class="cut(scope.row.original as T)">
+              <slot :name="`${column}-cell`" v-bind="scope" :query="query">
+                <SearchText :text="String(scope.getValue() ?? '')" :query="query" />
+              </slot>
+            </div>
+            <SearchHit v-if="at === 0" :match="matchOf(scope.row.original as T)" :query="query" />
           </div>
-          <SearchHit v-if="at === 0" :match="matchOf(scope.row.original as T)" :query="query" />
         </template>
         <template v-if="slots.actions" #actions-cell="{ row }">
-          <div class="flex items-center justify-end gap-1"><slot name="actions" :row="row.original as T" /></div>
+          <div class="flex h-full min-h-12 items-center justify-end gap-1 px-2"><slot name="actions" :row="row.original as T" /></div>
         </template>
       </SettingsTable>
     </template>
@@ -80,6 +82,7 @@ import { useNarrow } from "bmo-ui/app/domain/screen";
 import { filterRecords, matchFields } from "bmo-ui/shared/search";
 
 import { countText } from "~/domain/numbers";
+import { CELL_TEXT } from "~/domain/settings-cells";
 
 import type { SearchField } from "bmo-ui/shared/search";
 import type { SettingsColumn } from "~/domain/settings-columns";
@@ -101,10 +104,12 @@ const props = withDefaults(
     selectable?: boolean;
     // Whether the rows are only the pages read so far, which are neither counted nor searched.
     paged?: boolean;
+    // Whether the rows stand two-line whatever the screen's width, for a box too narrow for the table.
+    stacked?: boolean;
     // A row's own classes, for a screen that marks the rows chosen.
     rowClass?: (row: T) => string;
   }>(),
-  { failure: "", reading: false, selectable: false, paged: false, rowClass: undefined }
+  { failure: "", reading: false, selectable: false, paged: false, stacked: false, rowClass: undefined }
 );
 const emit = defineEmits<{ retry: []; select: [row: T] }>();
 
