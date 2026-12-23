@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { ADVISOR_NONE, advisorChoices, advisorElsewhere, advisorPicked, advisorShown, ceilingDefault, defaultThreshold, markedDefault, roadText, SUBAGENT_MODEL_NONE, subagentModelChoices, subagentModelPicked, subagentModelShown, thinkingDefault, thresholdText } from "../../../apps/web/app/domain/axes";
-import { headOffset } from "../../../apps/web/app/domain/held-heads";
+import { headOffset, sticksToBox } from "../../../apps/web/app/domain/held-heads";
 import { wording } from "../../../apps/web/shared/wording";
 
 import type { RoadView, ProviderModelsView, ProviderView } from "../../../apps/web/shared/axes";
@@ -56,6 +56,17 @@ describe("a held head of names", () => {
     expect(headOffset(100, 60, 400, 40)).toBe(40);
     expect(headOffset(100, 59.6, 400, 40)).toBe(40);
     expect(headOffset(100, -500, 400, 40)).toBe(360);
+  });
+
+  test("is left alone where nothing between its table and the box scrolls, since it then sticks by itself", () => {
+    const box = { parentElement: null } as Element;
+    const own = { parentElement: box } as Element;
+    const table = { parentElement: own } as Element;
+    const drawn = (overflowX: string, overflowY: string) => () => ({ overflowX, overflowY });
+
+    expect(sticksToBox(table, box, drawn("clip", "visible"))).toBe(true);
+    expect(sticksToBox(table, box, drawn("auto", "auto"))).toBe(false);
+    expect(sticksToBox(table, box, drawn("hidden", "auto"))).toBe(false);
   });
 });
 
