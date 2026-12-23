@@ -5744,7 +5744,7 @@ supply:
     accounts_shared: 금지
     accounts_personal: 개인 공급만
     accounts_none: 쓸 수 있는 공급 없음
-    accounts_follow: "상위 조직 설정 사용 ({rule})"
+    accounts_follow: "상위 조직 설정 사용 · {rule}"
     accounts_both_line: 개인 공급과 조직 공급을 함께 씁니다.
     accounts_shared_line: 개인 공급을 쓰지 않고 조직 공급만 씁니다.
     accounts_personal_line: 개인 공급만 씁니다.
@@ -5752,7 +5752,7 @@ supply:
     credit_allowance: 월 크레딧 상한
     allowance_unlimited: 제한 없음
     allowance_amount: 크레딧 수로 제한
-    allowance_follow: "상위 조직 설정 사용 ({limit})"
+    allowance_follow: "상위 조직 설정 사용 · {limit}"
     allowance_line: "사람마다 한 달에 쓸 수 있는 양: {limit}"
   action:
     login_add: 공급 로그인 추가

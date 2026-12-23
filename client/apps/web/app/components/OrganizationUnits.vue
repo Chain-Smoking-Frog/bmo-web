@@ -117,7 +117,7 @@
             />
           </template>
           <div v-if="choosable.length > 0" class="flex min-h-12 items-center gap-2" data-unit-choice>
-            <ChooseAll :keys="choosable" :selected="selected" @choose="chooseAll" />
+            <ChooseAll :keys="choosable" :selected="new Set(chosenPeople)" @choose="chooseAll" />
             <span v-if="chosenPeople.length > 0" class="text-sm whitespace-nowrap text-muted tabular-nums" data-unit-chosen-count>{{ $t("organization.label.chosen", { count: countText(chosenPeople.length) }) }}</span>
             <UButton class="ms-auto shrink-0" color="neutral" variant="subtle" icon="i-material-symbols-move-item-outline" :label="$t('organization.action.move')" :disabled="chosenPeople.length === 0 || busy" data-unit-move @click="openMove" />
           </div>

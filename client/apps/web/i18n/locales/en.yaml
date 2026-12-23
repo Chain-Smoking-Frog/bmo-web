@@ -2890,7 +2890,7 @@ org_agents:
     own_repositories_none: "No repositories of your own"
     own_repositories_withheld: "Withheld by your organisation"
     personalize: "Own supervisor settings"
-    choice_default: "Follow the default"
+    choice_default: "Use default"
     person_change_extensions: "Skills · MCP"
     person_change_instructions: "My instructions"
     person_change_road: "Choose provider · model"
@@ -2901,13 +2901,13 @@ org_agents:
     instructions_note: The agents of people in this organization and the organizations under it follow these in every conversation.
     persona_own: Use the persona
     persona_none: No persona
-    persona_stands_own: "Following above: use the persona"
-    persona_stands_none: "Following above: no persona"
+    persona_stands_own: "Use parent setting · Use the persona"
+    persona_stands_none: "Use parent setting · No persona"
     persona_use: Use the persona
     repositories_manage: Manage repositories
     manage_allow: Allow
-    manage_stands_allow: "Following above: allowed"
-    manage_stands_deny: "Following above: blocked"
+    manage_stands_allow: "Use parent setting · Allowed"
+    manage_stands_deny: "Use parent setting · Blocked"
     repositories_none: No organization repositories
     repository_name: Name
     repository_name_note: "Lowercase letters, digits and hyphens only."
@@ -2923,8 +2923,8 @@ org_agents:
     below: Sub-organizations
     delegation_allow: "Sub-organizations may change"
     delegation_lock: "Sub-organizations may not change"
-    delegation_inherit: "Follow the parent's setting"
-    delegation_default: "Follow the default"
+    delegation_inherit: "Use parent setting"
+    delegation_default: "Use default"
     company_provided: Provide organization supply to this company
     keys_none: No organization supply keys
     keys_closed: "Organization supply isn't provided, so keys can't be added."
@@ -2936,7 +2936,7 @@ org_agents:
     status_ready: Available
     status_refused: Key rejected
     status_off: "Off"
-    choice_inherit: Follow parent
+    choice_inherit: Use parent setting
     choice_off: Blocked
     source_personal_local_ai: "Personal local AI"
     withheld_models: Excluded models
@@ -2992,7 +2992,7 @@ own_agents:
     project_use: Use in projects
     no_agents: "No agents"
     own: "Added by you"
-    changed: "Set by you"
+    changed: "Set here"
     gone: "Received agent · gone"
     from_unit: "Received agent · {name}"
     from_unit_unnamed: "Received agent · organisation"
@@ -3077,7 +3077,7 @@ org_storage:
   label:
     tab: Artifact storage
     place: Storage location
-    follows: "Following above: {place}"
+    follows: "Use parent setting · {place}"
     optional: Optional
     unset: None
     folder_help: "{'{login}'} becomes the user's login and {'{document}'} the document number."
@@ -3152,13 +3152,13 @@ own_roles:
     own: "My roles"
   label:
     standing: "Status"
-    written: "Write my own"
+    written: "Set here"
     fixed: "Fixed by the organisation"
     name_shape: "Lower-case letters, digits and hyphens, at most {most} characters"
     use: "Use"
     no_supplied: "No supplied roles"
     no_own: "No roles of my own"
-    overwritten: "Overwritten: {fields}"
+    overwritten: "Set here: {fields}"
     needed: "Jobs run on it, so it stays on"
     withheld: "Role changes blocked · {decided}"
     locked: "Locked · {decided}"
@@ -3171,7 +3171,7 @@ own_roles:
     remove: "Delete {name}"
   message:
     back_confirm: "Put this role back?"
-    back_effect: "What you wrote over it and your switch-off are removed."
+    back_effect: "What you set here and your switch-off are removed."
     remove_confirm: "Delete this role?"
     remove_effect: "Its agents are removed with it."
   error:
@@ -3837,7 +3837,7 @@ agents:
     research_road: "Research model"
     research_road_agent: "Follow the research agent"
     research_road_supervisor: "Follow the supervisor"
-    research_road_chosen: "Choose directly"
+    research_road_chosen: "Set here"
     bot_accounts: "Bot accounts"
     bot_account_number: "Account number"
     bot_account_value: "Secret value"
@@ -5194,11 +5194,11 @@ bmo_profile:
   title:
     signup_supervisors: "Supervisors given at sign-up"
   label:
-    from_above: "As set above"
+    from_above: "Use parent setting"
     platform_default: "Platform default supervisor"
-    inherit_platform: "Follow the platform setting"
-    follows_platform_allowed: "Allowed by the platform setting"
-    follows_platform_denied: "Blocked by the platform setting"
+    inherit_platform: "Use global setting"
+    follows_platform_allowed: "Use global setting · Allowed"
+    follows_platform_denied: "Use global setting · Blocked"
     company_default: Default supervisor
     name: Name
     call_names: Call names
@@ -5206,17 +5206,17 @@ bmo_profile:
     picture: Profile photo
     permission: Supervisor settings permission
     default_value: "{value} (default)"
-    from_own: Set by you
+    from_own: Set here
     from_company: Set by company
     allow: Allow
     deny: Block
-    inherit: Follow parent organization
-    follows_allowed: "Allowed, following parent organization"
-    follows_denied: "Blocked, following parent organization"
+    inherit: Use parent setting
+    follows_allowed: "Use parent setting · Allowed"
+    follows_denied: "Use parent setting · Blocked"
     no_call_names: No call names
     own_picture_note: "Once saved, this photo becomes your supervisor's photo."
     reset_title: Reset your supervisor?
-    reset_description: "Clears the name, call names, photo and persona you set, and follows the company settings."
+    reset_description: "Clears the name, call names, photo and persona you set here, and uses the company settings."
   aria:
     call_name_remove: "Remove {name}"
     tree: Supervisor settings permission org chart
@@ -5257,7 +5257,7 @@ apps:
     personal_share_review: "Approve shared versions"
     personal_install: "Install shared apps"
     personal_offered: "Offer {name} to this company"
-    personal_follows: "Follows above: {value}"
+    personal_follows: "Use parent setting · {value}"
     scope_team: "Team"
     scope_heads: "Team and heads above"
     scope_company: "Whole company"
@@ -5265,15 +5265,15 @@ apps:
     none: No apps
     "on": "On"
     "off": "Off"
-    follow_above: Follow parent organization
-    follow_platform: Follow global settings
-    follows_above_on: "On, following parent organization"
-    follows_above_off: "Off, following parent organization"
-    follows_platform_on: "On, following global settings"
-    follows_platform_off: "Off, following global settings"
-    follows_organization: Follows organization
-    own: Set by you
-    follows_declared: Follows the default
+    follow_above: Use parent setting
+    follow_platform: Use global setting
+    follows_above_on: "Use parent setting · On"
+    follows_above_off: "Use parent setting · Off"
+    follows_platform_on: "Use global setting · On"
+    follows_platform_off: "Use global setting · Off"
+    follows_organization: Use organization setting
+    own: Set here
+    follows_declared: Use default
     not_offered: Not offered
     offer: Offer
     recalled: Emergency recalled
@@ -5719,7 +5719,7 @@ supply:
     accounts_shared: Not allowed
     accounts_personal: Personal supply only
     accounts_none: No supply left
-    accounts_follow: "Follow above ({rule})"
+    accounts_follow: "Use parent setting · {rule}"
     accounts_both_line: Personal supply runs beside organization supply.
     accounts_shared_line: Only organization supply runs; personal supply does not.
     accounts_personal_line: Only personal supply runs.
@@ -5727,7 +5727,7 @@ supply:
     credit_allowance: Monthly credit allowance
     allowance_unlimited: No limit
     allowance_amount: Limit in credits
-    allowance_follow: "Follow above ({limit})"
+    allowance_follow: "Use parent setting · {limit}"
     allowance_line: "Per person, a month: {limit}"
   action:
     login_add: Add supply login
@@ -5846,8 +5846,8 @@ security:
     mail_tab: System mail
     security_tab: "Authentication"
     require_factor: "Require two-step verification"
-    follows_on: "Follows above · required"
-    follows_off: "Follows above · not required"
+    follows_on: "Use parent setting · Required"
+    follows_off: "Use parent setting · Not required"
     own_value: "Set here"
     require_on: "Required"
     require_off: "Not required"

@@ -613,7 +613,7 @@
   or 할당 for either.
 - whether the people below may run on their own supply beside their organisation's → 개인 공급 사용, under the group
   개인 공급, its choices 허용, 금지 (the organisation's supply alone) and 개인 공급만, a unit's own choice to follow the links above
-  상위 조직 설정 사용 ({rule}). Never 개인 계정 for it: a person's own road is 공급자, its key 공급 키.
+  상위 조직 설정 사용 · {rule}. Never 개인 계정 for it: a person's own road is 공급자, its key 공급 키.
 - retire, take down → 보관; bringing one back → 복원. Switching a piece in or out of use → 켜기, 끄기.
   Never 내리기, 올리기.
 - fold (a work order) → 종료. 접기 is only ever a panel folding away, and is written as below.

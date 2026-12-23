@@ -3924,7 +3924,7 @@ it is handed and is lent to unit screens (「Lent editors」).
   default.
 - **A supervisor's own settings hold its 리서치 모델** (the agency's `docs/supervisors.md`, 「The road its
   researches take」): the road the researches it asks go out on, one of 리서치 에이전트를 따름 (기본값), the research
-  role's agents on their own roads; 감독관을 따름, this supervisor's own roads in their order; or 따로 설정함, which
+  role's agents on their own roads; 감독관을 따름, this supervisor's own roads in their order; or 따로 설정, which
   opens a provider and a model under it as a road does. It waits for the form's one save with the rest, sent
   through `PATCH /supervisors/{name}` as `researchRoad`, and a refusal stands under it.
 - **A supervisor's own settings hold its 봇 계정** (the agency's `docs/supervisors.md`, 「Its accounts on chat
@@ -4176,7 +4176,8 @@ table.
 - **One table of the base prompts the agency holds,** read from its `GET /prompt-documents`: 기본 프롬프트, its label
   with its name under it, the title column; 글자 수; and 배포 버전, where its text stands against the release
   (「A prompt that follows the release」 above). The row's more-menu holds 열기 and, for a person's own text that
-  differs, 배포 버전으로 되돌리기, sent as the agency's `action: follow`; a refusal is told in the message pill.
+  differs, 배포 버전으로 되돌리기, sent as the agency's `action: follow`; a refusal is told in the message pill. The table
+  fits its panel and leaves out 배포 버전 first, whose mark the prompt's dialog still shows.
 - **Pressing a prompt opens its whole text** in a dialog, its name and length under the title, with the same mark
   and put-back above the text. The console changes a base prompt in no other way.
 
@@ -10421,7 +10422,7 @@ reading column, without the platform table's search. The console reads and chang
 reader's user is.
 
 - **받은 역할** is each supplied role with what stands over it. Its dialog shows the description, prompt, function bundles
-  and skills, each the value above until **따로 설정함** takes it as the reader's own; its switch 사용 안 함 turns the role
+  and skills, each the value above until **따로 설정** takes it as the reader's own; its switch 사용 안 함 turns the role
   off for the reader, and 되돌리기 drops everything they laid over it. A role a unit locks or turns off, a field a
   declaration holds fixed and a role the reader's jobs run on stand disabled with the reason.
 - **내 역할** is the roles the reader made, added by the tab row's 역할 추가, changed in the same dialog and deleted

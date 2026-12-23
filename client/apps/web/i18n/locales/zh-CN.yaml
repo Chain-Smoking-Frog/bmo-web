@@ -2902,7 +2902,7 @@ org_agents:
     own_repositories_none: "没有自己的仓库"
     own_repositories_withheld: "组织已禁止"
     personalize: "自己的主管设置"
-    choice_default: "遵循默认值"
+    choice_default: "使用默认值"
     person_change_extensions: "技能·MCP"
     person_change_instructions: "我的指示"
     person_change_road: "选择提供商 · 模型"
@@ -2913,13 +2913,13 @@ org_agents:
     instructions_note: 此组织及下级组织成员的智能体在所有对话中都会遵循。
     persona_own: 使用人设
     persona_none: 不使用人设
-    persona_stands_own: 沿用上级：使用人设
-    persona_stands_none: 沿用上级：不使用人设
+    persona_stands_own: 使用上级设置 · 使用人设
+    persona_stands_none: 使用上级设置 · 不使用人设
     persona_use: 使用人设
     repositories_manage: 管理仓库
     manage_allow: 允许
-    manage_stands_allow: 沿用上级：允许
-    manage_stands_deny: 沿用上级：禁止
+    manage_stands_allow: 使用上级设置 · 允许
+    manage_stands_deny: 使用上级设置 · 禁止
     repositories_none: 无组织仓库
     repository_name: 名称
     repository_name_note: 仅限小写英文字母、数字和连字符。
@@ -2935,8 +2935,8 @@ org_agents:
     below: 下级组织
     delegation_allow: "允许下级组织更改"
     delegation_lock: "禁止下级组织更改"
-    delegation_inherit: "沿用上级组织设置"
-    delegation_default: "沿用默认值"
+    delegation_inherit: "使用上级设置"
+    delegation_default: "使用默认值"
     company_provided: 向此公司提供组织供给
     keys_none: 无组织供给密钥
     keys_closed: 未提供组织供给，无法添加密钥。
@@ -2948,7 +2948,7 @@ org_agents:
     status_ready: 可用
     status_refused: 密钥被拒绝
     status_off: 已关闭
-    choice_inherit: 沿用上级
+    choice_inherit: 使用上级设置
     choice_off: 禁止
     source_personal_local_ai: "个人本地 AI"
     withheld_models: 已排除的模型
@@ -3004,7 +3004,7 @@ own_agents:
     project_use: 在项目中使用
     no_agents: "没有智能体"
     own: "自己添加"
-    changed: "自己设定"
+    changed: "单独设置"
     gone: "收到的智能体 · 当前没有"
     from_unit: "收到的智能体 · {name}"
     from_unit_unnamed: "收到的智能体 · 组织"
@@ -3089,7 +3089,7 @@ org_storage:
   label:
     tab: 制品存储
     place: 存储位置
-    follows: "沿用上级：{place}"
+    follows: "使用上级设置 · {place}"
     optional: 可选
     unset: 无
     folder_help: "{'{login}'} 会替换为用户的登录名，{'{document}'} 会替换为文档编号。"
@@ -3164,13 +3164,13 @@ own_roles:
     own: "我的角色"
   label:
     standing: "状态"
-    written: "自行设定"
+    written: "单独设置"
     fixed: "组织已固定"
     name_shape: "小写字母、数字和连字符，最多{most}个字符"
     use: "使用"
     no_supplied: "没有获得的角色"
     no_own: "没有我的角色"
-    overwritten: "自行设定：{fields}"
+    overwritten: "单独设置的项目：{fields}"
     needed: "任务在此角色上运行，无法关闭"
     withheld: "角色更改被阻止 · {decided}"
     locked: "已锁定 · {decided}"
@@ -3183,7 +3183,7 @@ own_roles:
     remove: "删除{name}"
   message:
     back_confirm: "要还原此角色吗？"
-    back_effect: "您自行设定的内容和“不使用”将被清除。"
+    back_effect: "单独设置的内容和“不使用”将被删除。"
     remove_confirm: "要删除此角色吗？"
     remove_effect: "该角色的智能体也会一并删除。"
   error:
@@ -3851,7 +3851,7 @@ agents:
     research_road: "研究模型"
     research_road_agent: "跟随研究代理"
     research_road_supervisor: "跟随监督者"
-    research_road_chosen: "直接指定"
+    research_road_chosen: "单独设置"
     bot_accounts: "机器人账号"
     bot_account_number: "账号编号"
     bot_account_value: "密钥值"
@@ -5212,11 +5212,11 @@ bmo_profile:
   title:
     signup_supervisors: "注册时的监督者"
   label:
-    from_above: "沿用上级设置"
+    from_above: "使用上级设置"
     platform_default: "全局默认主管"
-    inherit_platform: "遵循全局设置"
-    follows_platform_allowed: "遵循全局设置：允许"
-    follows_platform_denied: "遵循全局设置：阻止"
+    inherit_platform: "使用全局设置"
+    follows_platform_allowed: "使用全局设置 · 允许"
+    follows_platform_denied: "使用全局设置 · 禁止"
     company_default: 默认主管
     name: 名称
     call_names: 称呼
@@ -5224,17 +5224,17 @@ bmo_profile:
     picture: 头像
     permission: 主管设置权限
     default_value: "{value}（默认）"
-    from_own: 自行设定
+    from_own: 单独设置
     from_company: 公司设定
     allow: 允许
     deny: 禁止
-    inherit: 遵循上级组织
-    follows_allowed: 遵循上级组织：允许
-    follows_denied: 遵循上级组织：禁止
+    inherit: 使用上级设置
+    follows_allowed: 使用上级设置 · 允许
+    follows_denied: 使用上级设置 · 禁止
     no_call_names: 无称呼
     own_picture_note: 保存后，此照片将成为我的主管照片。
     reset_title: 要重置我的主管吗？
-    reset_description: 清除自行设定的名称、称呼、照片和人设，改为遵循公司设置。
+    reset_description: 删除单独设置的名称、称呼、照片和人设，改为使用公司设置。
   aria:
     call_name_remove: "删除 {name}"
     tree: 主管设置权限组织架构图
@@ -5275,7 +5275,7 @@ apps:
     personal_share_review: "审批共享版本"
     personal_install: "安装共享应用"
     personal_offered: "向此公司提供{name}"
-    personal_follows: "遵循上级：{value}"
+    personal_follows: "使用上级设置 · {value}"
     scope_team: "团队"
     scope_heads: "团队和上级负责人"
     scope_company: "整个公司"
@@ -5283,15 +5283,15 @@ apps:
     none: 无应用
     "on": 开启
     "off": 关闭
-    follow_above: 遵循上级组织
-    follow_platform: 遵循全局设置
-    follows_above_on: 遵循上级组织：开启
-    follows_above_off: 遵循上级组织：关闭
-    follows_platform_on: 遵循全局设置：开启
-    follows_platform_off: 遵循全局设置：关闭
-    follows_organization: 遵循组织
-    own: 自行设定
-    follows_declared: 遵循默认值
+    follow_above: 使用上级设置
+    follow_platform: 使用全局设置
+    follows_above_on: 使用上级设置 · 开启
+    follows_above_off: 使用上级设置 · 关闭
+    follows_platform_on: 使用全局设置 · 开启
+    follows_platform_off: 使用全局设置 · 关闭
+    follows_organization: 使用组织设置
+    own: 单独设置
+    follows_declared: 使用默认值
     not_offered: 未提供
     offer: 提供
     recalled: 已紧急收回
@@ -5741,7 +5741,7 @@ supply:
     accounts_shared: 禁止
     accounts_personal: 仅个人供给
     accounts_none: 无可用供给
-    accounts_follow: "跟随上级（{rule}）"
+    accounts_follow: "使用上级设置 · {rule}"
     accounts_both_line: 个人供给与组织供给一起使用。
     accounts_shared_line: 不使用个人供给，仅使用组织供给。
     accounts_personal_line: 仅使用个人供给。
@@ -5749,7 +5749,7 @@ supply:
     credit_allowance: 每月积分上限
     allowance_unlimited: 不限
     allowance_amount: 按积分数限制
-    allowance_follow: "跟随上级 ({limit})"
+    allowance_follow: "使用上级设置 · {limit}"
     allowance_line: "每人每月可用: {limit}"
   action:
     login_add: 添加供给登录
@@ -5868,9 +5868,9 @@ security:
     mail_tab: 系统邮件
     security_tab: "身份验证"
     require_factor: "要求两步验证"
-    follows_on: "沿用上级 · 要求"
-    follows_off: "沿用上级 · 不要求"
-    own_value: "在此设置"
+    follows_on: "使用上级设置 · 要求"
+    follows_off: "使用上级设置 · 不要求"
+    own_value: "单独设置"
     require_on: "要求"
     require_off: "不要求"
     outcome_signed_in: "已登录"

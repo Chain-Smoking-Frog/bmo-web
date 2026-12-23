@@ -2902,7 +2902,7 @@ org_agents:
     own_repositories_none: "自分のリポジトリはありません"
     own_repositories_withheld: "組織が制限しています"
     personalize: "自分のスーパーバイザーの設定"
-    choice_default: "既定値に従う"
+    choice_default: "既定値を使用"
     person_change_extensions: "スキル・MCP"
     person_change_instructions: "自分の指示"
     person_change_road: "プロバイダー · モデルの選択"
@@ -2913,13 +2913,13 @@ org_agents:
     instructions_note: この組織と下位組織の人のエージェントが、すべての会話で従います。
     persona_own: ペルソナを使う
     persona_none: ペルソナなし
-    persona_stands_own: 上位に従ってペルソナを使う
-    persona_stands_none: 上位に従ってペルソナなし
+    persona_stands_own: 上位組織の設定を使用 · ペルソナを使う
+    persona_stands_none: 上位組織の設定を使用 · ペルソナなし
     persona_use: ペルソナを使う
     repositories_manage: リポジトリの管理
     manage_allow: 許可
-    manage_stands_allow: 上位に従って許可
-    manage_stands_deny: 上位に従ってブロック
+    manage_stands_allow: 上位組織の設定を使用 · 許可
+    manage_stands_deny: 上位組織の設定を使用 · ブロック
     repositories_none: 組織のリポジトリなし
     repository_name: 名前
     repository_name_note: 英小文字、数字、ハイフンのみ使えます。
@@ -2935,8 +2935,8 @@ org_agents:
     below: 下位組織
     delegation_allow: "下位組織の変更を許可"
     delegation_lock: "下位組織の変更を禁止"
-    delegation_inherit: "上位組織の設定に従う"
-    delegation_default: "既定値に従う"
+    delegation_inherit: "上位組織の設定を使用"
+    delegation_default: "既定値を使用"
     company_provided: この会社に組織供給を提供
     keys_none: 組織の供給キーなし
     keys_closed: 組織供給が提供されていないため、キーを追加できません。
@@ -2948,7 +2948,7 @@ org_agents:
     status_ready: 利用可能
     status_refused: キーが拒否されました
     status_off: オフ
-    choice_inherit: 上位に従う
+    choice_inherit: 上位組織の設定を使用
     choice_off: ブロック
     source_personal_local_ai: "個人のローカルAI"
     withheld_models: 除外したモデル
@@ -3004,7 +3004,7 @@ own_agents:
     project_use: プロジェクトで使用
     no_agents: "エージェントなし"
     own: "自分で追加"
-    changed: "自分で設定"
+    changed: "個別に設定"
     gone: "受け取ったエージェント · 現在なし"
     from_unit: "受け取ったエージェント · {name}"
     from_unit_unnamed: "受け取ったエージェント · 組織"
@@ -3089,7 +3089,7 @@ org_storage:
   label:
     tab: アーティファクトの保存
     place: 保存先
-    follows: "上位に従って {place}"
+    follows: "上位組織の設定を使用 · {place}"
     optional: 任意
     unset: なし
     folder_help: "{'{login}'} はユーザーのログイン、{'{document}'} は文書番号に置き換わります。"
@@ -3164,13 +3164,13 @@ own_roles:
     own: "自分の役割"
   label:
     standing: "状態"
-    written: "自分で指定"
+    written: "個別に設定"
     fixed: "組織が固定"
     name_shape: "英小文字・数字・ハイフンで{most}文字以内"
     use: "使用する"
     no_supplied: "受け取った役割はありません"
     no_own: "自分の役割はありません"
-    overwritten: "自分で指定: {fields}"
+    overwritten: "個別に設定した項目: {fields}"
     needed: "ジョブが実行される役割のためオフにできません"
     withheld: "役割の変更は不可 · {decided}"
     locked: "ロック · {decided}"
@@ -3183,7 +3183,7 @@ own_roles:
     remove: "{name}を削除"
   message:
     back_confirm: "この役割を元に戻しますか？"
-    back_effect: "自分で指定した内容と使用しない設定が消えます。"
+    back_effect: "個別に設定した内容と使用しない設定が削除されます。"
     remove_confirm: "この役割を削除しますか？"
     remove_effect: "この役割のエージェントも削除されます。"
   error:
@@ -3851,7 +3851,7 @@ agents:
     research_road: "リサーチモデル"
     research_road_agent: "リサーチエージェントに従う"
     research_road_supervisor: "監督者に従う"
-    research_road_chosen: "直接指定"
+    research_road_chosen: "個別に設定"
     bot_accounts: "ボットアカウント"
     bot_account_number: "アカウント番号"
     bot_account_value: "シークレット値"
@@ -5212,11 +5212,11 @@ bmo_profile:
   title:
     signup_supervisors: "登録時の監督者"
   label:
-    from_above: "上位の設定に従う"
+    from_above: "上位組織の設定を使用"
     platform_default: "全体の既定スーパーバイザー"
-    inherit_platform: "全体設定に従う"
-    follows_platform_allowed: "全体設定に従い許可"
-    follows_platform_denied: "全体設定に従いブロック"
+    inherit_platform: "全体設定を使用"
+    follows_platform_allowed: "全体設定を使用 · 許可"
+    follows_platform_denied: "全体設定を使用 · ブロック"
     company_default: 標準スーパーバイザー
     name: 名前
     call_names: 呼び名
@@ -5224,17 +5224,17 @@ bmo_profile:
     picture: プロフィール写真
     permission: スーパーバイザー設定権限
     default_value: "{value}（デフォルト）"
-    from_own: 自分で設定
+    from_own: 個別に設定
     from_company: 会社で設定
     allow: 許可
     deny: ブロック
-    inherit: 上位組織に従う
-    follows_allowed: 上位組織に従い許可
-    follows_denied: 上位組織に従いブロック
+    inherit: 上位組織の設定を使用
+    follows_allowed: 上位組織の設定を使用 · 許可
+    follows_denied: 上位組織の設定を使用 · ブロック
     no_call_names: 呼び名なし
     own_picture_note: 保存すると、この写真があなたのスーパーバイザーの写真になります。
     reset_title: あなたのスーパーバイザーをリセットしますか？
-    reset_description: 自分で設定した名前、呼び名、写真、ペルソナを消去し、会社の設定に従います。
+    reset_description: 個別に設定した名前、呼び名、写真、ペルソナを削除し、会社の設定を使用します。
   aria:
     call_name_remove: "{name}を削除"
     tree: スーパーバイザー設定権限の組織図
@@ -5275,7 +5275,7 @@ apps:
     personal_share_review: "共有バージョンの承認"
     personal_install: "共有アプリのインストール"
     personal_offered: "この会社に{name}を提供"
-    personal_follows: "上位に従い{value}"
+    personal_follows: "上位組織の設定を使用 · {value}"
     scope_team: "チーム"
     scope_heads: "チームと上位組織長"
     scope_company: "会社全体"
@@ -5283,15 +5283,15 @@ apps:
     none: アプリなし
     "on": オン
     "off": オフ
-    follow_above: 上位組織に従う
-    follow_platform: 全体設定に従う
-    follows_above_on: 上位組織に従いオン
-    follows_above_off: 上位組織に従いオフ
-    follows_platform_on: 全体設定に従いオン
-    follows_platform_off: 全体設定に従いオフ
-    follows_organization: 組織に従う
-    own: 自分で設定
-    follows_declared: 既定値に従う
+    follow_above: 上位組織の設定を使用
+    follow_platform: 全体設定を使用
+    follows_above_on: 上位組織の設定を使用 · オン
+    follows_above_off: 上位組織の設定を使用 · オフ
+    follows_platform_on: 全体設定を使用 · オン
+    follows_platform_off: 全体設定を使用 · オフ
+    follows_organization: 組織の設定を使用
+    own: 個別に設定
+    follows_declared: 既定値を使用
     not_offered: 提供されていません
     offer: 提供
     recalled: 緊急回収済み
@@ -5741,7 +5741,7 @@ supply:
     accounts_shared: 禁止
     accounts_personal: 個人供給のみ
     accounts_none: 使える供給なし
-    accounts_follow: "上位に従う（{rule}）"
+    accounts_follow: "上位組織の設定を使用 · {rule}"
     accounts_both_line: 個人供給と組織の供給を併用します。
     accounts_shared_line: 個人供給は使わず、組織の供給のみ使います。
     accounts_personal_line: 個人供給のみ使います。
@@ -5749,7 +5749,7 @@ supply:
     credit_allowance: 月のクレジット上限
     allowance_unlimited: 制限なし
     allowance_amount: クレジット数で制限
-    allowance_follow: "上位に従う ({limit})"
+    allowance_follow: "上位組織の設定を使用 · {limit}"
     allowance_line: "1人あたり月に使える量: {limit}"
   action:
     login_add: 供給ログインを追加
@@ -5868,9 +5868,9 @@ security:
     mail_tab: システムメール
     security_tab: "認証"
     require_factor: "2段階認証を必須にする"
-    follows_on: "上位に従う · 必須"
-    follows_off: "上位に従う · 必須ではない"
-    own_value: "直接設定"
+    follows_on: "上位組織の設定を使用 · 必須"
+    follows_off: "上位組織の設定を使用 · 必須ではない"
+    own_value: "個別に設定"
     require_on: "必須"
     require_off: "必須ではない"
     outcome_signed_in: "ログイン"
