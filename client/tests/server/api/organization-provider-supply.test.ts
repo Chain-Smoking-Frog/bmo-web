@@ -21,7 +21,8 @@ const LINK = `unit:${UNIT}`;
 
 const globals: Record<string, unknown> = globalThis;
 
-globalsRestoredAfter(["signedInUser"]);
+globalsRestoredAfter(["signedInUser", "requireUserSession"]);
+globals.requireUserSession = async () => ({ user: { id: Number(HEAD), name: `member-${HEAD}` }, sid: "bmo.sid=head" });
 globals.signedInUser = async () => ({ id: Number(HEAD), name: `member-${HEAD}`, administrator: false });
 
 const entry = (kind: string, value: unknown, lockedBy: string | null = null) => ({ kind, link: LINK, value, delegation: "inherit", rules: [], writable: lockedBy === null, lockedBy });
@@ -192,7 +193,7 @@ describe("the supply tab's providers and models", () => {
     const add = (body: unknown) => ({ params: { unit: String(UNIT) }, body, context: { agencyOwner: { "owner-key": HEAD, "owner-role": "member" } } }) as RouteEvent;
 
     expect(await added(add({ road: "codex", name: "team-key", value: "sk-new" }))).toEqual({ ok: true });
-    expect(writes().map(([path, body]) => [path, body])).toEqual([[`/units/${UNIT}/secrets/team-key`, { value: "sk-new", encoding: "text", replace: true, fields: false }]]);
+    expect(writes()).toEqual([[`/units/${UNIT}/secrets/team-key`, { value: "sk-new", encoding: "text", replace: true, fields: false }, HEAD, undefined]]);
     expect(agency.asked.map((call) => [call.path, call.body])).toEqual([[`/organisation-supply/${UNIT}`, { road: "codex", secret: "team-key" }]]);
     expect((await asked(added, add({ road: "codex", name: "team-key" }))).status).toBe(400);
   });

@@ -25,6 +25,7 @@
           <span v-if="closedReason(row) !== ''" data-supply-closed>{{ closedReason(row) }}</span>
         </span>
         <UsageFigures v-for="group in groupsOf(row)" :key="group.id" class="mt-1" :group="group" :now="now" />
+        <span v-if="groupsOf(row).length === 0" class="block">-</span>
       </template>
 
       <template #name-cell="{ row }"><span class="break-words font-medium text-highlighted" :data-supply-row="row.original.reference">{{ nameOf(row.original) }}</span></template>
