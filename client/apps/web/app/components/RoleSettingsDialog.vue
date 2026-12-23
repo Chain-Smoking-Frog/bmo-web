@@ -39,7 +39,7 @@
           <template #abilities>
             <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="abilities">
               <UFormField :label="$t('agents.label.column_bundles')" name="bundles" :error="errorAt('bundles')">
-                <PickList v-model="form.bundles" :items="bundleChoices" :label="$t('agents.label.column_bundles')" :disabled="busy" data-role-bundles />
+                <RoleFieldControl v-model:chosen="form.bundles" :items="bundleChoices" :label="$t('agents.label.column_bundles')" :disabled="busy" data-role-bundles />
               </UFormField>
 
               <!-- The skills the role's runs carry: none named leaves them the whole plugin the release places for the
@@ -49,7 +49,7 @@
                   <SettingsRow class="py-0!" :label="$t('agents.label.role_skills_own')" :description="$t('agents.label.role_skills_hint')">
                     <USwitch :aria-label="$t('agents.label.role_skills_own')" :model-value="form.skills !== null" :disabled="busy" data-role-skills-own @update:model-value="(on: boolean) => (form.skills = on ? [] : null)" />
                   </SettingsRow>
-                  <PickList :model-value="form.skills ?? []" :items="skillItems" :label="$t('agents.label.agent_skills')" :disabled="busy || form.skills === null" data-role-skills @update:model-value="chooseSkills" />
+                  <RoleFieldControl :chosen="form.skills ?? []" :items="skillItems" :label="$t('agents.label.agent_skills')" :disabled="busy || form.skills === null" data-role-skills @update:chosen="chooseSkills" />
                 </div>
               </UFormField>
             </div>
@@ -59,7 +59,7 @@
               <!-- The prompt every run of the role opens with grows with what it holds, and the dialog's body scrolls. -->
               <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.role_prompt')" name="prompt" :error="errorAt('prompt')">
                 <div class="flex flex-col gap-2">
-                  <GrowingTextarea v-model="form.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('agents.label.role_prompt')" />
+                  <RoleFieldControl v-model:text="form.prompt" :label="$t('agents.label.role_prompt')" :disabled="busy" />
                   <!-- Whether the prompt follows the release, and the way back to it for a person's own text. -->
                   <ReleaseStanding
                     v-if="role !== null"
@@ -79,15 +79,13 @@
               <UFormField :hint="$t('common.label.optional')" v-if="promptProviders.length > 0" :label="$t('agents.label.provider_prompts')" name="providerPrompts" :error="errorAt('providerPrompts')">
                 <div class="flex flex-col gap-3" data-provider-prompts>
                   <UFormField v-for="provider in promptProviders" :key="provider" :label="providerWord(providers, provider)" :name="`providerPrompts.${provider}`">
-                    <GrowingTextarea
-                      :model-value="form.providerPrompts[provider] ?? ''"
+                    <RoleFieldControl
+                      :text="form.providerPrompts[provider] ?? ''"
                       :rows="2"
-                      class="font-mono"
-                      :ui="{ base: 'text-sm' }"
                       :disabled="busy"
-                      :aria-label="$t('agents.aria.provider_prompt_of', { provider: providerWord(providers, provider) })"
+                      :label="$t('agents.aria.provider_prompt_of', { provider: providerWord(providers, provider) })"
                       :data-provider-prompt="provider"
-                      @update:model-value="(text: string | undefined) => (form.providerPrompts = { ...form.providerPrompts, [provider]: text ?? '' })"
+                      @update:text="(text: string) => (form.providerPrompts = { ...form.providerPrompts, [provider]: text })"
                     />
                     <ReleaseStanding
                       v-if="role !== null && role.providerPrompts[provider] !== undefined"
