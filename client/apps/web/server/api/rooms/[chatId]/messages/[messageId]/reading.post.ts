@@ -29,7 +29,8 @@ export default defineEventHandler(async (event): Promise<BriefingReading> => {
         "switched-off": "briefing.error.switched_off",
         voiceless: "briefing.error.voiceless",
         "not-found": "briefing.error.line_not_found",
-        unreachable: "briefing.error.engine_unreachable"
+        unreachable: "briefing.error.engine_unreachable",
+        untranslated: "briefing.error.untranslated"
       }
     }
   );

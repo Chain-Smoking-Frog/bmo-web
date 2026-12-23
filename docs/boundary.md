@@ -986,6 +986,9 @@ for it, and no file or table of that unit is read meanwhile.
 - **A live talk.** The receiver's and the agency's published clients name no live talk, so the console asks the
   receiver's live talk routes on its address as every unit call is made, and reads and saves a supervisor's `liveOn`,
   `liveHearing`, `liveVoice`, `liveSilenceMs` and `livePatienceMs` on the agency's address the same way.
+- **A supervisor's output languages.** The agency's published client names no `messageLanguage`, `voiceLanguage` or
+  `briefingLanguage`, so the console saves them on the agency's address as above and reads them, with the
+  `outputLanguages` offered for each, field by field from the settings answer.
 - **A room's members.** The receiver's published client carries no route for a room's members, so the console asks
   `GET /rooms/{roomId}/members` on the receiver's address as every unit call is made, and reads its answer field by
   field: `members`, each `person` (the person number the room's lines carry, or null where none was given), `name`

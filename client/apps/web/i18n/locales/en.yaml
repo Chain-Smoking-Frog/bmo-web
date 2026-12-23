@@ -3435,6 +3435,7 @@ agents:
     switch_on: "Turn on {name}"
     vitals: Agent metrics
   error:
+    output_language_read_failed: "Couldn't load the output language settings."
     peak_days_refused: "Check the days. A provider that holds as many automatic rest hours as it may takes no more."
     peak_time_refused: "Check the time."
     peak_timezone_refused: "Choose the time zone again."
@@ -3543,6 +3544,10 @@ agents:
     notice_setting_refused: Enter a whole number at or above the minimum.
     workspace_failed: "The workspace could not be saved."
   label:
+    output_message_language: "Text messages"
+    output_voice_language: "Voice messages"
+    output_briefing_language: "Voice briefings"
+    output_as_now: "Follow the other person, as now"
     key_unread: "Not checked yet"
     key_present: "Key set"
     peak_days: "Days"
@@ -3906,6 +3911,7 @@ agents:
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
   message:
+    output_language_precedence: "A language chosen here comes before the other person's language and the account language. The account language is used only for console screens, notifications and mail."
     provider_key_new_off: "Choose a new key to type its value."
     sampling_registered: "Applies when a registered model is pinned."
     pin_choose_provider: "Choose a provider to choose a model."
@@ -3975,6 +3981,7 @@ agents:
     registry_name: "Lowercase letters, digits, hyphens"
     token_path: Absolute path of the token file
   status:
+    output_language_loading: "Loading the output language settings"
     account_off_usage: "An account that is off reads no usage."
     peak_korean: "Korea time {time}"
     peak_none: "No automatic rest hours"
@@ -4059,6 +4066,7 @@ agents:
     deploy_flush_loading: Loading batch deploy interval…
     notice_settings_loading: Loading job notice settings…
   title:
+    output_language: "Output language"
     peak_add: "Add automatic rest hours"
     peak_edit: "Edit automatic rest hours"
     provider_add: "Add provider"
@@ -5100,6 +5108,7 @@ documents:
     talk: Conversation
 briefing:
   error:
+    untranslated: "It couldn't be translated into the voice briefing language, so it can't be read aloud."
     bad_id: "The voice briefing number isn't valid."
     engine_unreachable: "Couldn't connect to the voice engine, so it can't be read aloud."
     line_not_found: "Couldn't find the line to read."

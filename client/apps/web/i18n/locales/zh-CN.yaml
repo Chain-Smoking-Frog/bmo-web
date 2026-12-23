@@ -3449,6 +3449,7 @@ agents:
     switch_on: "开启 {name}"
     vitals: 智能体指标
   error:
+    output_language_read_failed: "无法读取输出语言设置。"
     peak_days_refused: "请检查星期。自动休息时间数量达到上限后无法再添加。"
     peak_time_refused: "请检查时间。"
     peak_timezone_refused: "请重新选择时区。"
@@ -3557,6 +3558,10 @@ agents:
     notice_setting_refused: 请输入不小于最小值的整数。
     workspace_failed: "无法保存工作区。"
   label:
+    output_message_language: "文字消息"
+    output_voice_language: "语音消息"
+    output_briefing_language: "语音简报"
+    output_as_now: "照常跟随对方"
     key_unread: "尚未确认"
     key_present: "已有密钥"
     peak_days: "星期"
@@ -3920,6 +3925,7 @@ agents:
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
   message:
+    output_language_precedence: "这里选择的语言优先于对方的语言和账户语言。账户语言仅用于控制台界面、通知和邮件。"
     provider_key_new_off: "选择新密钥后即可输入其值。"
     sampling_registered: "固定为已登记的模型时生效。"
     pin_choose_provider: "选择提供商后即可选择模型。"
@@ -3991,6 +3997,7 @@ agents:
     registry_name: 小写字母、数字、连字符
     token_path: 令牌文件的绝对路径
   status:
+    output_language_loading: "正在读取输出语言设置"
     account_off_usage: "已关闭的账户不读取用量。"
     peak_korean: "韩国时间 {time}"
     peak_none: "没有自动休息时间"
@@ -4075,6 +4082,7 @@ agents:
     deploy_flush_loading: 正在加载批量部署间隔…
     notice_settings_loading: 正在加载 Job 通知设置…
   title:
+    output_language: "输出语言"
     peak_add: "添加自动休息时间"
     peak_edit: "编辑自动休息时间"
     provider_add: "添加提供方"
@@ -5118,6 +5126,7 @@ documents:
     talk: 对话
 briefing:
   error:
+    untranslated: "无法翻译成语音简报的语言，因此无法朗读。"
     bad_id: 语音简报编号无效。
     engine_unreachable: 无法连接语音引擎，无法朗读。
     line_not_found: 未找到要朗读的行。

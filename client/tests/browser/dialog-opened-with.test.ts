@@ -517,7 +517,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       await context.route(`**/api/supervisors/${SUPERVISOR.name}/settings`, (route) =>
         route.fulfill({
           json: {
-            name: SUPERVISOR.name, sessions: 0, generation: {}, generationSettings: [], referenceOn: true, persona: null, personaFile: PERSONA_FILE, liveOn: false, liveHearing: null, liveVoice: null, liveSilenceMs: null, livePatienceMs: null, liveWaits: null, registrations: [],
+            name: SUPERVISOR.name, sessions: 0, generation: {}, generationSettings: [], referenceOn: true, persona: null, personaFile: PERSONA_FILE, liveOn: false, liveHearing: null, liveVoice: null, liveSilenceMs: null, livePatienceMs: null, liveWaits: null, messageLanguage: null, voiceLanguage: null, briefingLanguage: null, outputLanguages: { messageLanguage: [], voiceLanguage: [], briefingLanguage: [] }, registrations: [],
             system: { text: PERSONA_FILE, characters: PERSONA_FILE.length, hash: "0".repeat(64) }
           }
         })

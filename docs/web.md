@@ -4076,7 +4076,10 @@ table.
   「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); 기억 공유, the owner's other supervisors it shares
   memories with (the agency's `docs/supervisors.md`, 「Sharing memories」, `GET` and `PUT
   /supervisors/{supervisorName}/memory-shares`); 실시간 대화, whether its live talk is
-  on (「Live talk」);
+  on (「Live talk」); 출력 언어, the language its 글 메시지, its 음성 메시지 and its 보이스브리핑 are each held to, a select
+  apiece offering 지금처럼 상대에 맞춤 and the languages the agency offers for that kind, under a line that always says a
+  language chosen here comes before the other person's and the account's, the account's being for the console's
+  screens, notices and mail alone (the agency's `docs/supervisors.md`, 「Its settings」);
   and, for a supervisor whose sends its settings'
   pieces make (its `promptShape`), its own
   settings as the agency holds them (its `docs/api.md`, 「supervisors」, a supervisor's settings): 생성 파라미터, each

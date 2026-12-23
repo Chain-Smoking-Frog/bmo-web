@@ -1,3 +1,4 @@
+import { OUTPUT_LANGUAGE_FIELDS } from "#shared/axes";
 import { wording } from "#shared/wording";
 
 import { supervisorOwner } from "../../../utils/agent-ownership";
@@ -6,9 +7,10 @@ import { requireUsableService } from "../../../utils/speech-services";
 
 import type { SupervisorSettingsView } from "#shared/axes";
 
-// One save of a supervisor's own settings — its reference switch, its persona, its live talk and its generation
-// settings — carried to the agency under the signed-in user, who the change is kept as made by (the agency's
-// `docs/api.md`, 「supervisors」, a supervisor's settings). A field the save leaves out is left as it stands.
+// One save of a supervisor's own settings — its reference switch, its persona, its live talk, its output languages
+// and its generation settings — carried to the agency under the signed-in user, who the change is kept as made by
+// (the agency's `docs/api.md`, 「supervisors」, a supervisor's settings). A field the save leaves out is left as it
+// stands.
 export default defineEventHandler(async (event): Promise<SupervisorSettingsView> => {
   const session = await signedInUser(event);
   const name = axisName(getRouterParam(event, "name"));
@@ -32,7 +34,7 @@ export default defineEventHandler(async (event): Promise<SupervisorSettingsView>
     for (const field of chosen) await requireUsableService(field, body[field] as number, field === "liveHearing" ? "hearing" : "speech", owner.id);
   }
 
-  // Asked by its path: the published client names no live talk field (docs/boundary.md, 「Gaps the console meets」).
+  // Asked by its path: the published client names no live talk or output language field (docs/boundary.md, 「Gaps the console meets」).
   const saved = await agencyRoute(
     "PATCH",
     `/supervisors/${encodeURIComponent(name)}/settings`,
@@ -42,6 +44,7 @@ export default defineEventHandler(async (event): Promise<SupervisorSettingsView>
       ...(typeof body.persona === "string" || body.persona === null ? { persona: body.persona } : {}),
       ...(typeof body.generation === "object" && body.generation !== null ? { generation: body.generation } : {}),
       ...(typeof body.liveOn === "boolean" ? { liveOn: body.liveOn } : {}),
+      ...Object.fromEntries(OUTPUT_LANGUAGE_FIELDS.flatMap((field) => (typeof body[field] === "string" || body[field] === null ? [[field, body[field]]] : []))),
       ...Object.fromEntries(
         (["liveHearing", "liveVoice", "liveSilenceMs", "livePatienceMs"] as const).flatMap((field) => (typeof body[field] === "number" || body[field] === null ? [[field, body[field]]] : []))
       )

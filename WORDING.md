@@ -1295,6 +1295,8 @@
 - 고객의 소리 → Customer voice / お客様の声 / 客户之声; 문의 → Contact / お問い合わせ / 联系我们; 출처 → Source / 提供元 / 来源.
 - 스토어 → Store / ストア / 应用商店; 회수 → recall / 回収 / 收回; 복제 → clone / 複製 / 复制.
 - 스킬 → skill / スキル / 技能; 붙이다 → attach / 付ける / 附加.
+- the settings block holding an agent's messages, voice messages and briefings each to a language → 출력 언어; its
+  three fields → 글 메시지, 음성 메시지, 보이스브리핑; none chosen → 지금처럼 상대에 맞춤. Never 응답 언어, 강제 언어.
 - the chip that plays one message's voice beside its time → its names 음성 메시지 재생, 음성 메시지 정지.
 - a talk held aloud with an agent, each side answering as the other stops → 실시간 대화: 실시간 대화, 실시간 대화 설정; its switch → 실시간 대화 사용; the model that answers it first → 답하는 모델, none of its own → 따로 두지 않음 (never 사용 안 함, which reads as the talk turned off), listed as 공급자 모델 and 로컬 모델. Never 음성 채팅, 통화, 라이브 토크.
 - the words the transcriber mishears kept with what was said, and its settings section → 받아쓰기 교정 (Hearing

@@ -402,10 +402,17 @@ export interface WorkNodeView {
   kind: string;
 }
 
+/** A supervisor's settings that each hold one kind of its outgoing words to a language. */
+export const OUTPUT_LANGUAGE_FIELDS = ["messageLanguage", "voiceLanguage", "briefingLanguage"] as const;
+
+export type OutputLanguageField = (typeof OUTPUT_LANGUAGE_FIELDS)[number];
+
 // The settings a supervisor whose sends its settings' pieces make holds of its own: its generation settings with their
 // bounds and the values it holds, its reference switch, its persona — null where it keeps none and its file's text
 // stands — the system prompt its next send carries, and how many room sessions a change of its generation starts afresh;
-// and its live talk: whether it is on and its speech services and waits with their bounds; and the registrations offered.
+// and its live talk: whether it is on and its speech services and waits with their bounds; the language its messages,
+// voice messages and briefings are each held to, null for none, with the languages offered for each; and the
+// registrations offered.
 export interface SupervisorSettingsView {
   name: string;
   sessions: number;
@@ -422,6 +429,10 @@ export interface SupervisorSettingsView {
   liveSilenceMs: number | null;
   livePatienceMs: number | null;
   liveWaits: Record<"liveSilenceMs" | "livePatienceMs", { min: number; max: number; default: number }> | null;
+  messageLanguage: string | null;
+  voiceLanguage: string | null;
+  briefingLanguage: string | null;
+  outputLanguages: Record<OutputLanguageField, string[]>;
   registrations: { name: string; label: string }[];
 }
 

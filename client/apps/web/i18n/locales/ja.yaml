@@ -3449,6 +3449,7 @@ agents:
     switch_on: "{name} をオン"
     vitals: エージェントの指標
   error:
+    output_language_read_failed: "出力言語の設定を読み込めませんでした。"
     peak_days_refused: "曜日を確認してください。自動休憩時間の数が上限に達すると追加できません。"
     peak_time_refused: "時刻を確認してください。"
     peak_timezone_refused: "タイムゾーンを選び直してください。"
@@ -3557,6 +3558,10 @@ agents:
     notice_setting_refused: 最小値以上の整数で入力してください。
     workspace_failed: "ワークスペースを保存できませんでした。"
   label:
+    output_message_language: "テキストメッセージ"
+    output_voice_language: "音声メッセージ"
+    output_briefing_language: "音声ブリーフィング"
+    output_as_now: "これまで通り相手に合わせる"
     key_unread: "未確認"
     key_present: "キーあり"
     peak_days: "曜日"
@@ -3920,6 +3925,7 @@ agents:
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
   message:
+    output_language_precedence: "ここで選んだ言語は、相手の言語やアカウントの言語より優先されます。アカウントの言語はコンソール画面、通知、メールにのみ使われます。"
     provider_key_new_off: "新しいキーを選ぶと値を入力できます。"
     sampling_registered: "登録モデルに固定したときに適用します。"
     pin_choose_provider: "プロバイダーを選ぶとモデルを選べます。"
@@ -3991,6 +3997,7 @@ agents:
     registry_name: 英小文字・数字・ハイフン
     token_path: トークンファイルの絶対パス
   status:
+    output_language_loading: "出力言語の設定を読み込み中"
     account_off_usage: "オフのアカウントは使用量を読み込みません。"
     peak_korean: "韓国時間 {time}"
     peak_none: "自動休憩時間なし"
@@ -4075,6 +4082,7 @@ agents:
     deploy_flush_loading: 一括デプロイの間隔を読み込み中…
     notice_settings_loading: Job 通知の設定を読み込み中…
   title:
+    output_language: "出力言語"
     peak_add: "自動休憩時間を追加"
     peak_edit: "自動休憩時間を編集"
     provider_add: "プロバイダーを追加"
@@ -5118,6 +5126,7 @@ documents:
     talk: 会話
 briefing:
   error:
+    untranslated: "音声ブリーフィングの言語に翻訳できなかったため、読み上げできません。"
     bad_id: ボイスブリーフィングの番号が正しくありません。
     engine_unreachable: ボイスエンジンに接続できないため、読み上げできません。
     line_not_found: 読み上げる行が見つかりませんでした。

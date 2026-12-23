@@ -21,6 +21,7 @@ export function supervisorSettingsOf(answer: unknown): SupervisorSettingsView {
   const item = record(answer);
   const settings = record(item.settings);
   const system = record(item.system);
+  const offered = record(item.outputLanguages);
 
   return {
     name: text(item.agent) ?? "",
@@ -37,6 +38,14 @@ export function supervisorSettingsOf(answer: unknown): SupervisorSettingsView {
     liveSilenceMs: whole(settings.liveSilenceMs),
     livePatienceMs: whole(settings.livePatienceMs),
     liveWaits: (item.liveWaits ?? null) as SupervisorSettingsView["liveWaits"],
+    messageLanguage: text(settings.messageLanguage),
+    voiceLanguage: text(settings.voiceLanguage),
+    briefingLanguage: text(settings.briefingLanguage),
+    outputLanguages: {
+      messageLanguage: list(offered.messageLanguage),
+      voiceLanguage: list(offered.voiceLanguage),
+      briefingLanguage: list(offered.briefingLanguage)
+    },
     registrations: models(item.registrations)
   };
 }
