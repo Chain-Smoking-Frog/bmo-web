@@ -11,9 +11,9 @@ import type { RouteEvent } from "../../support/nitro";
 // answers them the unit's supply, the platform's rows for the administrator alone, and no secret's value anywhere.
 
 const ADMIN = 1;
-const HEAD = 9;
-const MEMBER = 8;
-const LOOKER = 7;
+const HEAD = 7001;
+const MEMBER = 7002;
+const LOOKER = 7003;
 const UNIT = 21;
 const EMPTY_UNIT = 22;
 
@@ -105,7 +105,7 @@ const globals: Record<string, unknown> = globalThis;
 let reader = HEAD;
 
 globalsRestoredAfter(["requireUserSession", "useRuntimeConfig"]);
-globals.requireUserSession = async () => ({ sid: `session-${reader}`, user: { id: reader, name: `member-${reader}` } });
+globals.requireUserSession = async () => ({ sid: `supply-table-${reader}`, user: { id: reader, name: `member-${reader}` } });
 globals.useRuntimeConfig = () => ({ app: { baseURL: "/" } });
 
 const get = await routeOf<SupplyTable>(import("../../../apps/web/server/api/supply/[...path].get"));
