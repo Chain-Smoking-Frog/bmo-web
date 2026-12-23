@@ -5,7 +5,7 @@ import { rawNumber } from "../raw-number";
 import { SYSTEM_ROOM, systemRoom } from "../system-room";
 import { UNREAD_LINE } from "../unread-room";
 import { activity, AGENTS_SUBJECT_SUPERVISORS, supervisorsGone } from "./agency-answers";
-import { AGENT_FACE, ANSWERED_ROOMS, CHAT_B_FILE_BYTES, EMOTICON, EMOTICON_MESSAGES, FILE_LINES, formatEntities, GATHERING_EMOJI, GATHERING_STICKER, high, HIGH_SPEAKER, LINE_AT, LONE_CHAT, LONE_PICTURES, MEDIA_CHAT, numbered, NUMBERED_CHAT, OVERLAY_CHAT, overlayAccount, OWN_BMO, OWN_BMO_CHAT, OWN_BMO_PERSON, ownBmoAccount, OWNER_CHAT, OWNER_SENDER, PAGED_CHAT, pagedRoom, PAST_CHAT, PICTURES_SENDER, PIXEL, PLACE_CHAT, presence, privacyOf, PRIVATE_ACCOUNT, PRIVATE_CHAT, privateRefusal, QUIET_CHAT, RECORD_CHAT, roomInfoAccount, roomKeeping, serviceKeeping, SESSION_SENDER, sidebarAccount, SQUARE, SQUARE_PICTURES, STICKER, STICKER_CHAT, STICKER_FILES, STICKERS_SENDER, TALL, UNREAD_CHAT, VIDEOS } from "./rooms";
+import { AGENT_FACE, ANSWERED_ROOMS, CHAT_B_FILE_BYTES, EMOTICON, EMOTICON_MESSAGES, FILE_LINES, formatEntities, GATHERING_EMOJI, GATHERING_STICKER, high, HIGH_SPEAKER, LINE_AT, LONE_CHAT, LONE_PICTURES, MEDIA_CHAT, numbered, NUMBERED_CHAT, OVERLAY_CHAT, OWN_BMO, OWN_BMO_CHAT, OWN_BMO_PERSON, OWNER_CHAT, OWNER_SENDER, PAGED_CHAT, pagedRoom, PAST_CHAT, PICTURES_SENDER, PIXEL, PLACE_CHAT, presence, privacyOf, PRIVATE_ACCOUNT, PRIVATE_CHAT, privateRefusal, QUIET_CHAT, RECORD_CHAT, roomKeeping, serviceKeeping, SESSION_SENDER, SQUARE, SQUARE_PICTURES, STICKER, STICKER_CHAT, STICKER_FILES, STICKERS_SENDER, TALL, UNREAD_CHAT, VIDEOS } from "./rooms";
 import { silentStream, state, type UnitAnswer } from "./state";
 
 export const receiverUnit: UnitAnswer = async (path, request) => {
@@ -369,7 +369,7 @@ export const receiverUnit: UnitAnswer = async (path, request) => {
     .map((one) => ({ ...one, ...privacyOf(one.id) }));
 
   if (path === "/rooms") return Response.json({ items: every, more: false });
-  // No account and no unit leads a room the stand-in reads, but the record room, which the room-info account leads.
+  // No account and no unit leads a room the stand-in reads, but the pictures room, which its account leads.
   const led = /^\/rooms\/(-?\d+)\/leaders$/.exec(path);
 
   if (led !== null) {
@@ -377,7 +377,7 @@ export const receiverUnit: UnitAnswer = async (path, request) => {
 
     if (!every.some((one) => one.id === id)) return Response.json({ code: "not-found", error: `no room ${id}` }, { status: 404 });
 
-    const leader = id === RECORD_CHAT ? roomInfoAccount : id === LONE_CHAT ? state.sessionAccount : id === NUMBERED_CHAT ? sidebarAccount : null;
+    const leader = id === LONE_CHAT ? state.sessionAccount : null;
 
     return Response.json({ room: id, leaders: leader === null ? [] : [leader], units: [] });
   }
@@ -403,17 +403,8 @@ export const receiverUnit: UnitAnswer = async (path, request) => {
 
     return Response.json({
       rooms: [
-        ...(account === PRIVATE_ACCOUNT
-          ? [PRIVATE_CHAT]
-          : account === ownBmoAccount
-            ? [OWN_BMO_CHAT]
-            : account === activity.account
-              ? [UNREAD_CHAT]
-              : account === overlayAccount
-                ? [OVERLAY_CHAT]
-                : []),
+        ...(account === PRIVATE_ACCOUNT ? [PRIVATE_CHAT] : account === activity.account ? [UNREAD_CHAT] : []),
         ...(account === state.placesAccount ? [PLACE_CHAT] : []),
-        ...(account === sidebarAccount ? [UNREAD_CHAT, ...(numbered.added ? [NUMBERED_CHAT] : [])] : []),
         RECORD_CHAT,
         PAST_CHAT,
         PAGED_CHAT,

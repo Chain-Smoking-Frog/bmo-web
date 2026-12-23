@@ -4,22 +4,19 @@ import { ASKED_RUN, askedRunLogAnswer } from "../asked-run";
 import { jobLogAnswer } from "../job-log";
 import { roleLogAnswer } from "../role-log";
 import { usageItemsAnswer } from "../usage-items";
-import { activity, ACTIVITY_AGENT, activityRun, activitySession, adminUsers, agencyRepositories, agencySettings, catalogueEntry, catalogueView, changeSupervisor, coversProvider, CREDENTIAL_AGENT, credentialRoads, credentialsAnswer, customProvider, customProviders, customRefusal, declarationsAnswer, entries, FIGURE_SETTINGS, filedUnderAdministrator, gatewayMembers, guideAdministrator, heldRepositories, heldSupervisor, localAiAnswers, localAiOwners, localAis, models, organisationSupplyAnswer, ownAgentsAnswer, ownedBmo, ownerAsked, ownLogins, ownNoneAccount, ownRolesAnswer, ownSupplyOnly, peakWrite, personalKeys, personAsking, personNodes, platformItems, provider, reachPerson, removalConfirmations, repository, restHoursAnswer, ROLES, subjectSupervisors, supervisor, unitRepositories, unitSpan, usageAccounts, usageFallback, uses, withheldModelsAnswer } from "./agency-answers";
-import { namesAccount, personalAccount } from "./personal-screens";
-import { LINE_AT, overlayAccount, OWN_BMO, OWN_BMO_PERSON, ownBmoAccount, OWNER_CHAT, PRIVATE_ACCOUNT, UNREAD_CHAT } from "./rooms";
+import { activity, ACTIVITY_AGENT, activityRun, activitySession, adminUsers, agencyRepositories, agencySettings, catalogueEntry, catalogueView, changeSupervisor, coversProvider, CREDENTIAL_AGENT, credentialRoads, credentialsAnswer, customProvider, customProviders, customRefusal, declarationsAnswer, entries, FIGURE_SETTINGS, filedUnderAdministrator, gatewayMembers, heldRepositories, heldSupervisor, localAiAnswers, localAiOwners, localAis, models, organisationSupplyAnswer, ownAgentsAnswer, ownerAsked, ownRolesAnswer, ownSupplyOnly, peakWrite, personalKeys, personAsking, personNodes, platformItems, provider, removalConfirmations, repository, restHoursAnswer, ROLES, subjectSupervisors, supervisor, unitRepositories, unitSpan, usageAccounts, usageFallback, uses, withheldModelsAnswer } from "./agency-answers";
+import { LINE_AT, OWNER_CHAT, PRIVATE_ACCOUNT, UNREAD_CHAT } from "./rooms";
 import { notFound, silentStream, state, type UnitAnswer } from "./state";
 
 export const agencyUnit: UnitAnswer = async (path, request) => {
   if (path === "/person-nodes") return Response.json({ items: personNodes, more: false });
   // No pipeline stands, so the pipeline screen draws its empty editor.
   if (path === "/pipelines" && request.method === "GET") return Response.json({ default: "standard", pipelines: [] });
-  // A reader's own screens' session, issued for the personal-screens and personal-names accounts alone.
+  // No account has a PC its personal apps run on, so no screen session is issued.
   const screened = /^\/personal-apps\/([^/]+)\/screen-session$/.exec(path)?.[1];
 
   if (screened !== undefined && request.method === "POST") {
-    return screened === personalAccount || screened === namesAccount
-      ? Response.json({ token: `screen-${screened}`, expiresAt: Date.now() + 600_000 }, { status: 201 })
-      : Response.json({ code: "no-runner", error: "the account has no PC its personal apps run on" }, { status: 409 });
+    return Response.json({ code: "no-runner", error: "the account has no PC its personal apps run on" }, { status: 409 });
   }
 
   // A long job's log, read by the job from the TODO panel (tests/support/job-log.ts).
@@ -146,10 +143,8 @@ export const agencyUnit: UnitAnswer = async (path, request) => {
 
   // The two axes and the places: two supervisors, a handful of roles with runs going and waiting, and the
   // repositories.
-  // The deployment's own read, carrying no owner, holds as well the BMO a fixture person owns, so their own-BMO
-  // section stands; what a signed-in reader is answered holds the two supervisors alone. Each private room the
-  // receiver's stand-in names stands under the BMO of the account it is whose: the room-overlay fixture's own, and
-  // the other private room's account's, whose room the reader only reads (tests/browser/room-overlay.test.ts).
+  // The deployment's own read, carrying no owner, holds as well the BMO of the private room's account, whose room a
+  // reader only reads.
   if (path === "/supervisors") {
     const said = ownerAsked(request);
 
@@ -157,11 +152,7 @@ export const agencyUnit: UnitAnswer = async (path, request) => {
     // since no supervisor the stand-in holds is filed under one.
     if (said.account !== null || said.unit !== null) {
       const rows = [
-        ...(ownedBmo === null ? [] : [supervisor("agent-own", "Agent Own", { ownerAccount: ownedBmo })]),
-        ...(overlayAccount === null ? [] : [supervisor("overlay-bmo", "Overlay BMO", { ownerAccount: overlayAccount })]),
         supervisor("private-bmo", "Private BMO", { ownerAccount: PRIVATE_ACCOUNT }),
-        ...(ownBmoAccount === null ? [] : [supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount })]),
-        ...(reachPerson === null ? [] : [supervisor("reach-bmo", "Reach BMO", { ownerAccount: reachPerson })]),
         ...subjectSupervisors()
       ];
 
@@ -173,27 +164,16 @@ export const agencyUnit: UnitAnswer = async (path, request) => {
     const owned =
       request.headers.get("owner-key") === null
         ? [
-            ...(ownedBmo === null ? [] : [supervisor("agent-own", "Agent Own", { ownerAccount: ownedBmo })]),
-            ...(overlayAccount === null ? [] : [supervisor("overlay-bmo", "Overlay BMO", { ownerAccount: overlayAccount })]),
             supervisor("private-bmo", "Private BMO", { ownerAccount: PRIVATE_ACCOUNT })
           ]
         : [];
-    // A person's own BMO stands in the list asked for them as the agency answers a member their own rows.
     const asker = request.headers.get("owner-key");
-    const ownRoom = ownBmoAccount !== null && (asker === null || asker === String(ownBmoAccount)) ? [supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount })] : [];
-    // The reach file's person is answered their own BMO the same way, which their own agents table lists
-    // (tests/browser/organization-agent-reaches.test.ts).
-    const ownReach = reachPerson !== null && asker === String(reachPerson) ? [supervisor("reach-bmo", "Reach BMO", { ownerAccount: reachPerson })] : [];
-
-    // The account whose own node holds no agent is handed none of the deployment's either, though it administers, and
-    // the reach file's person, a member, is handed their own row alone, as the agency answers a member.
-    const deployment =
-      asker !== null && (asker === ownNoneAccount || (reachPerson !== null && asker === String(reachPerson))) ? [] : [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request)];
+    const deployment = [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request)];
 
     // The person-agents file's person's supervisors stand for the deployment's own read and an administrator's.
     const subjects = asker === null || adminUsers.has(asker) ? subjectSupervisors() : [];
 
-    return Response.json({ items: [...deployment, ...owned, ...ownRoom, ...ownReach, ...subjects], more: false });
+    return Response.json({ items: [...deployment, ...owned, ...subjects], more: false });
   }
   // One agent of a role changed as the agency changes it: a label another agent is shown by or keyed as, case
   // aside, refused 409 `label-taken` with no field, every other field laid over the seat (the agency's
@@ -359,9 +339,6 @@ export const agencyUnit: UnitAnswer = async (path, request) => {
   if (/^\/supervisors\/[^/]+$/.test(path)) {
     const name = decodeURIComponent(path.slice("/supervisors/".length));
 
-    if (request.method !== "PATCH" && name === OWN_BMO && ownBmoAccount !== null) {
-      return Response.json(supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount }));
-    }
 
     return request.method === "PATCH" ? await changeSupervisor(name, request) : Response.json(heldSupervisor(name, request));
   }
@@ -380,16 +357,6 @@ export const agencyUnit: UnitAnswer = async (path, request) => {
         { name: "node-a", label: "Node A", kind: "ssh", role: null, state: "connected", checkedAt: null, takesJobs: true, jobsRefusal: null },
         { name: "node-b", label: "Node B", kind: "ssh", role: null, state: "connected", checkedAt: null, takesJobs: true, jobsRefusal: null },
         { name: "node-c", label: "Node C", kind: "jake", role: null, state: "connected", checkedAt: null, takesJobs: false, jobsRefusal: "A node reached through a hub has no SSH route." }
-      ],
-      more: false
-    });
-  }
-  if (path === "/providers" && guideAdministrator !== null && request.headers.get("owner-key") === guideAdministrator) {
-    return Response.json({
-      items: [
-        provider("claude-code", "Claude Code"),
-        provider("deepseek", "DeepSeek", { gateway: true, ownersEngine: false, reason: "The key is not set.", reasonCode: "deepseek-key-unset", keyFile: "deepseek.key" }),
-        provider("registered", "Registered models", { registered: true, gateway: true, reason: "No registration is offered.", reasonCode: "registered-none" })
       ],
       more: false
     });
@@ -522,16 +489,13 @@ export const agencyUnit: UnitAnswer = async (path, request) => {
     return Response.json({ name: CREDENTIAL_AGENT, roads: credentialRoads });
   }
   if (path === "/fallback" && personAsking(request) !== null) {
-    const person = personAsking(request)!;
-
-    // A person reads no slot of the platform's, and their own logins alone.
+    // A person reads no slot of the platform's, and holds no login of their own.
     return Response.json({
       ...usageFallback(),
       active: null,
-      accounts: ownLogins(person).map((one, at) => ({ id: one.id, name: one.name, place: at + 1, enabled: true, credentialKind: "directory", credentialPath: `/srv/claude/${one.id}`, login: "standing", loginEndsAt: null, restUntil: null, userId: Number(person) }))
+      accounts: []
     });
   }
-  if (path === "/fallback" && guideAdministrator !== null && request.headers.get("owner-key") === guideAdministrator) return Response.json({ ...usageFallback(), accounts: [] });
   if (path === "/fallback") return Response.json(usageFallback());
   if (path === "/gateway-members") return Response.json(gatewayMembers());
   if (path === "/accounts") return Response.json(usageAccounts(personAsking(request)));

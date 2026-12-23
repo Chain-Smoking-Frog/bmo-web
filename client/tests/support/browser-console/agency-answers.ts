@@ -8,14 +8,8 @@ import { state, TOKEN } from "./state";
 // The nodes each account reaches, as the agency's `GET /person-nodes` answers them across every account (its
 // docs/api.md): no fixture account holds a record.
 export const personNodes: { ownerAccount: string; node: string; own: boolean; coOwned: boolean; default: boolean; setAt: number; linked: boolean }[] = [];
-// The account whose own node the agency's stand-in supplies no agent on, so its table stands empty.
-export let ownNoneAccount: string | null = null;
-
-// The fixture accounts that administer, by their users, and the member who would hold a Claude login of their own: the
-// agency answers a person their own logins alone (its `docs/api.md`, 「accounts」), and an administrator the platform's.
+// The fixture accounts that administer, by their users.
 export const adminUsers = new Set<string>();
-let usageMember: string | null = null;
-export let reachPerson: number | null = null;
 
 export const AGENTS_SUBJECT_SUPERVISORS = [
   { name: "subject-seeded", label: "Subject Seeded", seeded: true },
@@ -117,28 +111,12 @@ export function personAsking(request: Request): string | null {
   return asker !== null && (owned || !adminUsers.has(asker)) ? asker : null;
 }
 
-// A person's own Claude logins as the agency answers them, under the names it gives a person's: their account in front
-// and their own number after (the agency's docs/supply.md), one of them addressed by an id its name does not repeat, as
-// a login the agency named before it named a person's so. The usage member holds two, and anyone else none.
-export function ownLogins(person: string): { id: string; name: string; session: number; week: number }[] {
-  return person === usageMember
-    ? [
-        { id: `u${person}-claude-01`, name: `u${person}-claude-01`, session: 0.4, week: 0.7 },
-        { id: "claude-09", name: `u${person}-claude-02`, session: 0.1, week: 0.2 }
-      ]
-    : [];
-}
-
 export function usageAccounts(person: string | null = null): Record<string, unknown> {
   const now = Math.floor(LINE_AT / 1000);
   const window = (name: string, utilization: number, resetsIn: number) => ({ name, utilization, resetsAt: now + resetsIn, seenAt: now, durationMinutes: null, limitName: null });
 
-  if (person !== null) {
-    return {
-      items: ownLogins(person).map((one) => ({ id: one.id, provider: "claude-code", userId: Number(person), session: window("five_hour", one.session, 3_600), week: window("seven_day", one.week, 3 * 86_400) })),
-      more: false
-    };
-  }
+  // A person who does not administer holds no Claude login.
+  if (person !== null) return { items: [], more: false };
 
   return {
     items: [
@@ -424,7 +402,6 @@ export function credentialsAnswer(request: Request): Record<string, unknown> {
   }
 
   const own = { owner: "person", ownerAccount: person };
-  const logins = ownLogins(String(person)).map((one, at) => item(one.id, "claude-code", "directory", one.name, at + 1, "open", own));
   const added = (personalKeys.get(String(person)) ?? []).map((one, at) => item(`key:${String(one.id)}`, String(one.road), "key", null, at + 1, one.enabled === false ? "off" : "open", own));
 
   return {
@@ -434,7 +411,6 @@ export function credentialsAnswer(request: Request): Record<string, unknown> {
       item("key:41", "deepseek", "key", null, 1, "open", own),
       item("key:42", "deepseek", "key", null, 2, "off", own),
       item("key:43", "deepseek", "key", null, 1, "open", ofUnit, "the road names key:43, whose source organisation the person's supply order does not hold"),
-      ...logins,
       ...added
     ]
   };
@@ -508,8 +484,6 @@ export const catalogueView = () => ({ entries: [...entries.values()], uses });
 // usage」): open for every unit, its items added, switched and removed as the agency keeps them.
 const unitSupply = new Map<number, { id: string; road: string; secret: string; enabled: boolean; refusedAt: number | null }[]>();
 let unitSupplyNext = 1;
-// The user who owns the BMO the deployment's own read of the supervisors holds; no fixture account does.
-export let ownedBmo: number | null = null;
 // The repositories units own, by name, as the agency's stand-in keeps them.
 export const unitRepositories = new Map<string, Record<string, unknown>>();
 // The people the agency's stand-in answers as able to run on their own supply alone, holding none of their own.
@@ -534,9 +508,6 @@ export function localAiAnswers(url: unknown): boolean {
 // Each person's own gateway keys as the agency's stand-in keeps them, by their owner key: a person holding one holds
 // supply of their own that is on.
 export const personalKeys = new Map<string, Record<string, unknown>[]>();
-// The administrator the stand-in answers a platform with no working source: every provider but Claude Code unable to
-// answer, and no Claude account (docs/web.md, 「The start guide」).
-export let guideAdministrator: string | null = null;
 
 export async function organisationSupplyAnswer(path: string, request: Request): Promise<Response | null> {
   const named = /^\/organisation-supply\/(\d+)(?:\/([^/]+))?$/.exec(path);
@@ -903,7 +874,6 @@ export async function ownAgentsAnswer(path: string, request: Request): Promise<R
   if (asked === null && attached === null) return null;
 
   const [, kind, account = attached![1]!, rest = ""] = asked ?? [];
-  const none = account === ownNoneAccount;
   const worker = ownSeat(account!, "worker");
   const seeker = ownSeat(account!, ASKED_RUN.role);
   // A unit no account service holds, so the screen says it as an organisation it cannot name.
@@ -964,7 +934,7 @@ export async function ownAgentsAnswer(path: string, request: Request): Promise<R
       offFrom: role.name === "producer" && company !== null ? `unit:${company}` : null,
       most: 8,
       preset: ownPreset(role.name),
-      agents: none ? [] : [...OWN.agents.entries()].filter(([, held]) => held.role === role.name).map(([name]) => view(name))
+      agents: [...OWN.agents.entries()].filter(([, held]) => held.role === role.name).map(([name]) => view(name))
     }));
 
     return Response.json({

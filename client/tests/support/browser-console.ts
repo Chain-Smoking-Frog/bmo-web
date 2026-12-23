@@ -20,7 +20,6 @@ import { bringModelIntoForce, serverBinary } from "./account-model";
 import { ACCOUNTS, MEMBERS, SECURITY_MEMBERS } from "./browser-console/accounts";
 import { agencyUnit } from "./browser-console/agency";
 import { activity, adminUsers, ARCHIVE_PROVIDERS, OWN_ITEM_BASE, ownItem } from "./browser-console/agency-answers";
-import { personalFace } from "./browser-console/personal-screens";
 import { receiverUnit } from "./browser-console/receiver";
 import { LINK_PICTURE, LINK_PREVIEWS, PICTURES_SENDER, SESSION_SENDER } from "./browser-console/rooms";
 import { releasedUnit, screenUnit } from "./browser-console/screen-units";
@@ -325,10 +324,6 @@ try {
   servers.push(Bun.serve({
     unix: toolSocket,
     fetch: async (request) => {
-      const faced = await personalFace(new URL(request.url).pathname, request);
-
-      if (faced !== null) return faced;
-
       if (request.headers.get("authorization") !== `Bearer ${TOKEN}`) return Response.json({ code: "unauthorized", error: "no session" }, { status: 401 });
 
       const call = (await request.json()) as { namespace: string; name: string; input: { address: string } };

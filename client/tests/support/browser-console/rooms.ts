@@ -64,12 +64,7 @@ export const PRIVATE_ACCOUNT = 9_003_001;
 // A private room on the record alone with its own BMO, which no fixture account holds; an account below that stays
 // null leads and reads no room.
 export const OVERLAY_CHAT = -9_003_000_000_002;
-export let overlayAccount: number | null = null;
-// The account that leads the record room, so the room information's picture setting stands for it.
-export let roomInfoAccount: number | null = null;
 
-// An account reading the unread room, and the numbered room while that room is added.
-export let sidebarAccount: number | null = null;
 // A room no fixture account stands in.
 const PRESENCE_CHAT = -9_004_000_000_001;
 // A person's own BMO's private room, titled on the receiver by the person, its BMO labelled with the person's name and
@@ -77,7 +72,6 @@ const PRESENCE_CHAT = -9_004_000_000_001;
 export const OWN_BMO_CHAT = -9_006_000_000_001;
 export const OWN_BMO = "agent-room-bmo";
 export const OWN_BMO_PERSON = "agent-room-person";
-export let ownBmoAccount: number | null = null;
 
 export const presence = { frames: "" };
 
@@ -89,9 +83,7 @@ if (sharedRooms.length > 0) {
 }
 
 export function privacyOf(chat: number): { privateOf: number | null; sealed: boolean } {
-  if (chat === OVERLAY_CHAT) return { privateOf: overlayAccount, sealed: false };
-
-  return { privateOf: chat === PRIVATE_CHAT ? PRIVATE_ACCOUNT : chat === OWN_BMO_CHAT ? ownBmoAccount : null, sealed: false };
+  return { privateOf: chat === PRIVATE_CHAT ? PRIVATE_ACCOUNT : null, sealed: false };
 }
 
 // The rooms each supervisor answers, in the receiver's order, each answered alone for the people of its own room:
