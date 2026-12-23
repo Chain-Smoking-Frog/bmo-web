@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 import { DEPLOYED_CHAT_AGENT } from "../../support/chat-agent";
 
-import { liveChip, requestsText, roundChip, runEnds, spendChip, spendText, runLines } from "../../../apps/web/app/domain/run-figures";
+import { liveChip, requestsText, runEnds, spendChip, spendText, runLines } from "../../../apps/web/app/domain/run-figures";
 
 import type { AgentLogLine, RunProgress, SpendFigure, RunRoad } from "../../../apps/web/shared/types";
 import type { LogRow } from "../../../apps/web/app/domain/log";
@@ -58,7 +58,7 @@ describe("what a chip reads", () => {
   test("a round spreads into its runs, and a run with none of its own into its own reading", () => {
     const road: RunRoad = { id: 7, stage: "chat", provider: "claude-code", model: "m", outcome: "answered", ms: 1_000, tokens: null };
 
-    expect(roundChip(wording, { ...figure(), roads: [road], context: null }).lines.map((line) => line.key)).toEqual([7]);
+    expect(spendChip(wording, figure(), [road]).lines.map((line) => line.key)).toEqual([7]);
 
     const own = spendChip(wording, figure(), []);
 

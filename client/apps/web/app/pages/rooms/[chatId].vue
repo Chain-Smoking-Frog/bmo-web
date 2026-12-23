@@ -542,7 +542,7 @@ import { carriedBox, carryBox, movedRoom, roomMissing, roomMovedTo } from "~/dom
 import { removalOffered, removedRoom } from "~/domain/room-removal";
 import { ROOM_BACK_MESSAGE, asksBack, asksEmbedded } from "~/domain/room-embed";
 import { copyText } from "~/domain/copy";
-import { bodyOf, copyChipsOf, messageRef, reportOf } from "~/domain/room-copy";
+import { bodyOf, messageRef, reportOf } from "~/domain/room-copy";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { deleteMessage as deleteOwnMessage, editMessage as editOwnMessage, forwardMessage as forwardCopy, mineReaction, pinMessage, reactTo, readPins as loadPins, resendMessage } from "~/domain/message-acts";
 import { ROUND_ENDED, useBotEvents, useLiveRefresh, useRoomRun } from "~/domain/events";
@@ -550,7 +550,7 @@ import { firstOpening, handedLines, secretRequestsOf, useConsoleBases, useSecret
 import { useDragSelect } from "bmo-ui/app/domain/dragselect";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useConfirm } from "~/domain/confirm";
-import { homedJudgements, judgementsByMessage } from "~/domain/judgements";
+import { homedJudgements, judgementsByMessage, readWholeJudgements } from "~/domain/judgements";
 import { CHOOSE_GUTTER, chosenRuns } from "bmo-ui/app/domain/chooseall";
 import { NARROW_MAX_PX, STABLE_GUTTER, useNarrow, useScrollGutter } from "bmo-ui/app/domain/screen";
 import { useTitleBarShort } from "~/domain/title-bar";
@@ -2546,8 +2546,10 @@ async function copyReport(chosen: FeedItem[]): Promise<void> {
     return;
   }
 
-  // What a chip reads only when opened is read for the copy, every message at once.
-  const items = await Promise.all(chosen.map(async (item) => ({ ...copyItemOf(item), chips: await copyChipsOf(chatId, item) })));
+  // The verdicts are read whole for the copy, every message at once; a read that fails leaves their marks.
+  const items = await Promise.all(
+    chosen.map(async (item) => ({ ...copyItemOf(item), whole: await readWholeJudgements(chatId, item.judgements).catch((): Judgement[] => []) }))
+  );
   const done = await copyText(reportOf(t, title.value, chatId, items));
 
   island.say(

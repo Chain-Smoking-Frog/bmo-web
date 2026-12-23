@@ -1,6 +1,5 @@
-// The marks of what a round read, called, spent and drafted — as the work line and the usage panel
-// stand them, and as the copy of an answer names what it holds — and how each chip answers a
-// pointer. They stand side by side, and those that spread what is under them answer alike.
+// The marks of what a run read and spent, as the work line and the usage panel stand them, and how
+// each chip answers a pointer. They stand side by side, and those that spread what is under them answer alike.
 //
 // A chip standing open carries a background of its own, and that is what makes the open and the
 // closed states of this row differ at a glance. It also means the closed state's hover colour is
@@ -24,21 +23,15 @@ export function chipLook(open: boolean, over = false): string {
     : "px-1 text-dimmed hover:bg-current/10 hover:text-muted active:bg-current/20 active:text-highlighted";
 }
 
-export type ChipKind = "context" | "brain" | "tools" | "tokens" | "drafts";
+export type ChipKind = "context" | "tokens";
 
 // A chip says what it is with its mark alone, and its name with its tooltip.
 export const CHIP_ICONS: Record<ChipKind, string> = {
   context: "i-material-symbols-data-usage",
-  brain: "i-material-symbols-psychology-outline",
-  tools: "i-material-symbols-build-outline",
-  tokens: "i-material-symbols-token-outline",
-  drafts: "i-material-symbols-edit-note"
+  tokens: "i-material-symbols-token-outline"
 };
 
 export const CHIP_LABELS: Record<ChipKind, string> = {
   context: "room.label.chip_context",
-  brain: "room.label.chip_brain",
-  tools: "room.label.chip_tools",
-  tokens: "room.label.chip_tokens",
-  drafts: "room.label.chip_drafts"
+  tokens: "room.label.chip_tokens"
 };

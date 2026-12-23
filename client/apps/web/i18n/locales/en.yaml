@@ -792,38 +792,13 @@ room:
     room_open_title: Room name
     avatar_of: "{name}'s profile photo"
     situation_updated: "Updated at {time}"
-    brain_read_attached: Attached
-    brain_read_before: Read before
-    brain_read_due: Promises due in this room now
-    brain_read_held: "Read before: {n}"
-    brain_read_situation: "This room's current situation"
-    brain_read_read: Read directly
-    chip_brain: Brain
     chip_context: Context
-    chip_drafts: Drafts
     chip_tokens: New tokens
-    chip_tools: Tool use
     context: Context
-    copy_call_failed: Failed
-    copy_result_chars: "Result {n} characters"
-    copy_tokens: "{n} tokens"
     deleted_message: Deleted message
     deleted_message_hide: Deleted message · hide content
     deleted_message_show: Deleted message · tap to view
     deleted_picture: Photo from a deleted message
-    draft_chars: "{n} characters"
-    draft_end_message: Message sent
-    draft_end_skip: Not sent
-    draft_kind_end: End
-    draft_kind_other: "Other entry"
-    draft_kind_supervisor: Judgement
-    draft_kind_round: Answer
-    draft_outcome_answered: Answered
-    draft_outcome_failed: Failed
-    draft_outcome_send: Sent
-    draft_outcome_skip: Passed
-    draft_question_arrived: Arrival check
-    draft_reads: "Read: {names}"
     background: In progress
     background_count: "{n} in progress"
     background_reminder: Reminder
@@ -1003,15 +978,6 @@ room:
     voice_message: Voice message
     voice_note: Voice memo
     voice_failed: "Couldn't hear"
-    draft_kind_arrived: Arrival check
-    draft_kind_stage: Instruction stage
-    draft_outcome_pass: Passed
-    draft_outcome_revised: Revised
-    draft_outcome_other: "Other result"
-    draft_question_message: Writing a message
-    draft_kind_audit: Form of address check
-    draft_question_audit: Form of address check
-    draft_outcome_no_verdict: Passed without a reason
     quote_send_hint: Ctrl+Enter
     invite_code: "Invite code"
     shared_room: "Shared room"

@@ -792,38 +792,13 @@ room:
     room_open_title: ルーム名
     avatar_of: "{name}のプロフィール写真"
     situation_updated: "{time}に更新"
-    brain_read_attached: 添付
-    brain_read_before: 既読
-    brain_read_due: このルームで今果たす約束
-    brain_read_held: "既読 {n}件"
-    brain_read_situation: このルームの今の状況
-    brain_read_read: 直接読んだ
-    chip_brain: ブレイン
     chip_context: コンテキスト
-    chip_drafts: 下書き
     chip_tokens: 新規トークン
-    chip_tools: ツール使用
     context: コンテキスト
-    copy_call_failed: 失敗
-    copy_result_chars: "結果 {n}文字"
-    copy_tokens: "{n} トークン"
     deleted_message: 削除されたメッセージ
     deleted_message_hide: 削除されたメッセージ · 内容を隠す
     deleted_message_show: 削除されたメッセージ · タップして表示
     deleted_picture: 削除されたメッセージの写真
-    draft_chars: "{n}文字"
-    draft_end_message: メッセージ送信
-    draft_end_skip: 送信しない
-    draft_kind_end: 終了
-    draft_kind_other: "その他の記録"
-    draft_kind_supervisor: 判断
-    draft_kind_round: 回答
-    draft_outcome_answered: 返信済み
-    draft_outcome_failed: 失敗
-    draft_outcome_send: 送信
-    draft_outcome_skip: 見送り
-    draft_question_arrived: 到着確認
-    draft_reads: "既読: {names}"
     background: 進行中
     background_count: "進行中 {n}件"
     background_reminder: 通知
@@ -1003,15 +978,6 @@ room:
     voice_message: 音声メッセージ
     voice_note: ボイスメモ
     voice_failed: 聞き取れず
-    draft_kind_arrived: 到着確認
-    draft_kind_stage: 指示段階
-    draft_outcome_pass: 通過
-    draft_outcome_revised: 修正済み
-    draft_outcome_other: "その他の結果"
-    draft_question_message: メッセージ作成
-    draft_kind_audit: 呼び方の確認
-    draft_question_audit: 呼び方の確認
-    draft_outcome_no_verdict: 理由なしで見送り
     quote_send_hint: Ctrl+Enter
     invite_code: "招待コード"
     shared_room: "共有ルーム"

@@ -1,4 +1,3 @@
-import { isBrainCall } from "#shared/mcp-names";
 import { agentNameLabel, bmoLabel } from "./agents";
 import { workWord } from "./vitals";
 import { subjectOf as joinedSubject } from "#shared/particles";
@@ -44,44 +43,6 @@ export function outcomeLine(t: Translate, outcome: RoomOutcome): string {
   const name = speakerName(t, outcome.speaker);
 
   return t(outcome.key, { name, subject: subjectOf(t, name) });
-}
-
-// What a turn read from the brain: the documents the reference put in front of it, and its calls to the brain's
-// reading tools (docs/web.md, the room screen's brain chip).
-export function brainActions(actions: readonly RunAction[]): RunAction[] {
-  return actions.filter((action) => action.kind === "context" || (action.kind === "tool" && isBrainCall(action.tool?.name ?? action.name, action.text)));
-}
-
-export function runActions(lines: readonly AgentLogLine[]): RunAction[] {
-  const actions: RunAction[] = [];
-  const calls = new Map<string, RunAction>();
-
-  for (const line of lines) {
-    if (line.kind === "context" || line.kind === "tool") {
-      // A reference document keeps how it went in; a call's ending is written onto it below.
-      const state = line.kind === "context" && (line.state === "attached" || line.state === "held") ? line.state : null;
-      const action: RunAction = { kind: line.kind, name: line.name, tool: line.tool, text: line.text, state };
-
-      actions.push(action);
-
-      if (line.kind === "tool" && line.ref !== null) {
-        calls.set(line.ref, action);
-      }
-
-      continue;
-    }
-
-    // A result is not an action of its own: it is how the call it answers ended.
-    if (line.kind === "tool-result" && line.ref !== null) {
-      const called = calls.get(line.ref);
-
-      if (called !== undefined) {
-        called.state = line.state === "failed" ? "failed" : "succeeded";
-      }
-    }
-  }
-
-  return actions;
 }
 
 // The opening of one of the instruction pipeline's answer marks, as the receiver's `docs/instruction.md` writes them: doubled

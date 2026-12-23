@@ -1,6 +1,6 @@
 import { computed, ref, type ComputedRef, type Ref } from "vue";
 
-import { AGENT_LOG_OPENING_SIZE, AGENT_LOG_PAGE_SIZE, PAGING } from "#shared/config";
+import { AGENT_LOG_OPENING_SIZE, AGENT_LOG_PAGE_SIZE } from "#shared/config";
 import { clockFitsCall, clockKey, foldClock, newClock, settleClock } from "./tool-clock";
 import { valueText } from "./value-text";
 import { failureText } from "bmo-ui/app/domain/errors";
@@ -629,20 +629,6 @@ export function buildLog(lines: AgentLogLine[]): LogRow[] {
 // One agent's log. The archive only ever gains lines and their ids run forward, so a page
 // that comes back is merged in by id: the newest page on opening, older pages upward, and
 // whatever landed after the last id held on every poll.
-// The lines one finished run left, read once and whole enough for a reader to see what that run
-// did. It is the archive's own answer, so the same run read again reads the same — which is what
-// lets a room show a round's actions long after the round ended. A page begins at the run and runs
-// on into what followed it, so what is not this run's is dropped here; a run longer than one page
-// comes back short, and whoever shows it says so rather than passing it off as the whole. It is read from its start: the
-// lines after none.
-export async function readRunLines(agent: string, run: string): Promise<AgentLogLine[]> {
-  const page = await $fetch<AgentLogPage>(`/api/agents/${encodeURIComponent(agent)}/log`, {
-    query: { run, after: 0, limit: PAGING.maxSize }
-  });
-
-  return page.lines.filter((line) => line.run === run);
-}
-
 // A feed scoped to one run or to one job reads those lines alone, every page asked for them: it opens on their
 // newest lines as the whole log opens on its own, however long the run has gone, reads the older lines as the reader
 // scrolls up and the newer ones as they come (docs/web.md, the TODO panel's job log entry).

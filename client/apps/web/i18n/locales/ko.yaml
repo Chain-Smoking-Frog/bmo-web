@@ -799,38 +799,13 @@ room:
     room_open_title: 방 이름
     avatar_of: "{name} 프로필 사진"
     situation_updated: "{time}에 갱신"
-    brain_read_attached: 첨부
-    brain_read_before: 전에 읽음
-    brain_read_due: 이 방에서 지금 할 약속
-    brain_read_held: "전에 읽음 {n}개"
-    brain_read_situation: 이 방의 지금 상황
-    brain_read_read: 직접 읽음
-    chip_brain: 브레인
     chip_context: 컨텍스트
-    chip_drafts: 드래프트
     chip_tokens: 새 토큰
-    chip_tools: 툴 사용
     context: 컨텍스트
-    copy_call_failed: 실패
-    copy_result_chars: "결과 {n}자"
-    copy_tokens: "{n} 토큰"
     deleted_message: 삭제된 메시지
     deleted_message_hide: 삭제된 메시지 · 내용 접기
     deleted_message_show: 삭제된 메시지 · 눌러서 보기
     deleted_picture: 삭제된 메시지의 사진
-    draft_chars: "{n}자"
-    draft_end_message: 메시지 보냄
-    draft_end_skip: 보내지 않음
-    draft_kind_end: 끝
-    draft_kind_other: "기타 기록"
-    draft_kind_supervisor: 판단
-    draft_kind_round: 답변
-    draft_outcome_answered: 답함
-    draft_outcome_failed: 실패
-    draft_outcome_send: 보냄
-    draft_outcome_skip: 넘김
-    draft_question_arrived: 도착 확인
-    draft_reads: "읽음: {names}"
     background: 진행 중
     background_count: "진행 중 {n}개"
     background_reminder: 알림
@@ -1010,15 +985,6 @@ room:
     voice_message: 음성 메시지
     voice_note: 음성 메모
     voice_failed: 듣지 못함
-    draft_kind_arrived: 도착 확인
-    draft_kind_stage: 지시 단계
-    draft_outcome_pass: 통과
-    draft_outcome_revised: 수정함
-    draft_outcome_other: "기타 결과"
-    draft_question_message: 메시지 작성
-    draft_kind_audit: 호칭 확인
-    draft_question_audit: 호칭 확인
-    draft_outcome_no_verdict: 사유 없이 넘김
     quote_send_hint: Ctrl+Enter
     invite_code: "초대 코드"
     shared_room: "공유 방"

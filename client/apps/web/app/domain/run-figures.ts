@@ -6,7 +6,7 @@ import { countText } from "./numbers";
 import { newTokens, tokenText } from "./usage";
 import { shortModel } from "#shared/model-short";
 
-import type { RoundSpend, RunProgress, SpendFigure, TokenSplit, RunFigures, RunRoad } from "#shared/types";
+import type { RunProgress, SpendFigure, TokenSplit, RunFigures, RunRoad } from "#shared/types";
 import type { CountedSoFar } from "./events";
 import type { LogRow } from "./log";
 import type { Translate } from "#shared/wording";
@@ -142,10 +142,6 @@ export function spendChip(t: Translate, figure: SpendFigure & { contextTokens?: 
         ];
 
   return { text: spendText(figure), figure: spendCount(figure), estimated: false, lines };
-}
-
-export function roundChip(t: Translate, spend: RoundSpend): SpendChip {
-  return spendChip(t, spend, spend.roads);
 }
 
 // The chip of a round still running, from what its stream has said so far. What it wrote is its

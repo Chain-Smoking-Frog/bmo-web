@@ -792,38 +792,13 @@ room:
     room_open_title: 房间名称
     avatar_of: "{name}的头像"
     situation_updated: "更新于{time}"
-    brain_read_attached: 附件
-    brain_read_before: 之前读过
-    brain_read_due: 此房间当前要履行的约定
-    brain_read_held: "之前读过{n}条"
-    brain_read_situation: 此房间的当前情况
-    brain_read_read: 直接读取
-    chip_brain: Brain
     chip_context: 上下文
-    chip_drafts: 草稿
     chip_tokens: 新令牌
-    chip_tools: 工具使用
     context: 上下文
-    copy_call_failed: 失败
-    copy_result_chars: "结果 {n}个字符"
-    copy_tokens: "{n} 令牌"
     deleted_message: 已删除的消息
     deleted_message_hide: 已删除的消息 · 收起内容
     deleted_message_show: 已删除的消息 · 点按查看
     deleted_picture: 已删除消息中的照片
-    draft_chars: "{n}个字符"
-    draft_end_message: 已发送消息
-    draft_end_skip: 未发送
-    draft_kind_end: 结束
-    draft_kind_other: "其他记录"
-    draft_kind_supervisor: 判断
-    draft_kind_round: 回复
-    draft_outcome_answered: 已回复
-    draft_outcome_failed: 失败
-    draft_outcome_send: 已发送
-    draft_outcome_skip: 跳过
-    draft_question_arrived: 到达确认
-    draft_reads: "已读：{names}"
     background: 进行中
     background_count: "进行中{n}项"
     background_reminder: 提醒
@@ -1003,15 +978,6 @@ room:
     voice_message: 语音消息
     voice_note: 语音备忘
     voice_failed: 未能听取
-    draft_kind_arrived: 到达确认
-    draft_kind_stage: 指令阶段
-    draft_outcome_pass: 通过
-    draft_outcome_revised: 已修改
-    draft_outcome_other: "其他结果"
-    draft_question_message: 撰写消息
-    draft_kind_audit: 称呼检查
-    draft_question_audit: 称呼检查
-    draft_outcome_no_verdict: 无理由跳过
     quote_send_hint: Ctrl+Enter
     invite_code: "邀请码"
     shared_room: "共享房间"
