@@ -123,9 +123,9 @@ export const SCREENS: readonly Screen[] = [
   // The screen holds every reader's own link of the delegation chain, so its entry stands for every person with a
   // user of the account service.
   { label: "screens.label.organization", to: ORGANIZATION_PATH, icon: "i-material-symbols-settings", nested: false, tabs: ORGANIZATION_TABS, opensWhereLeft: true, everyone: true, administratorKeeps: true, feature: "organizations", section: "administration" },
-  // The store: the personal apps the reader's company shares, as the reader may see them: browsed, installed, turned on for a unit
-  // and recalled.
-  { label: "screens.label.catalogue", to: "/store", icon: "i-material-symbols-storefront-outline", nested: false, everyone: true, feature: "organizations", section: "administration" }
+  // The marketplace: the plugins the reader's company shares, as the reader may see them: browsed, installed, turned on
+  // for a unit and recalled, each with a page below the screen's address.
+  { label: "screens.label.catalogue", to: "/marketplace", icon: "i-material-symbols-storefront-outline", nested: true, everyone: true, feature: "organizations", section: "administration" }
 ];
 
 /** The console's own screens the deployment's features leave standing (docs/web.md, 「The console's features」):

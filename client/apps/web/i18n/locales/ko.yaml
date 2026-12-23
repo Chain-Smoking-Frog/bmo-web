@@ -1402,7 +1402,7 @@ screens:
     siren: 캐시 사이렌
     rooms: 방
     brain: 브레인
-    catalogue: 스토어
+    catalogue: "마켓플레이스"
     todo_description: 결재와 대기
   placeholder:
     find: 화면·방·에이전트 찾기
@@ -5308,7 +5308,7 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
-    none: 공유된 앱 없음
+    none: "공유된 플러그인 없음"
     scope: 공유 범위
     scope_all: 전체
     scope_team: 팀
@@ -5352,9 +5352,9 @@ app_catalogue:
     withdrawn: 공유 중단됨
     awaiting_approval: 승인 대기
     notices: 알림
-    notice_shared: "{app} 앱이 공유되었습니다."
+    notice_shared: "{app} 플러그인이 공유되었습니다."
     notice_update: "{app} 업데이트에 확인이 필요합니다."
-    notice_approval: "{app} 앱이 승인을 기다립니다."
+    notice_approval: "{app} 플러그인이 승인을 기다립니다."
     promotions: 플랫폼 앱 요청
     promotion_line: "{company} · {by} · {time}"
     no_promotions: 요청 없음
@@ -5374,7 +5374,7 @@ app_catalogue:
     tab_details: "세부 정보"
     tab_permissions: "권한"
     requires: 요구
-    dependencies: 의존 확장 기능
+    dependencies: "의존 플러그인"
     pinned: 고정된 판
     versions: 판 이력
     version_now: 사용 중
@@ -5388,10 +5388,39 @@ app_catalogue:
     registries_none: "연결된 레지스트리 없음"
     hits_none: "찾은 스킬 없음"
     registry_update: "업데이트 있음 · 버전 {version}"
+    kind_plugin: "플러그인"
+    category: "카테고리"
+    category_files_documents: "파일 및 문서"
+    category_communication: "커뮤니케이션"
+    category_productivity: "생산성"
+    category_data_analysis: "데이터 및 분석"
+    category_development: "개발"
+    category_design_media: "디자인 및 미디어"
+    category_business_operations: "업무 운영"
+    category_research_learning: "연구 및 학습"
+    category_utilities: "유틸리티"
+    category_other: "기타"
+    contents: "담긴 것"
+    left_out: "설치하지 않는 것"
+    left_out_hook: "훅"
+    left_out_command: "명령"
+    left_out_agent: "에이전트"
+    left_out_mcp: "MCP 서버 설정"
+    left_out_lsp: "LSP 서버 설정"
+    listing_name: "이름"
+    listing_summary: "한 줄 소개"
+    listing_details: "자세한 설명"
+    listing_icon: "아이콘"
+    link_documentation: "문서"
+    link_support: "지원"
+    link_website: "웹사이트"
+    link_privacy: "개인정보 처리방침"
+    developer: "개발자"
+    registered: "등록일"
   aria:
-    tabs: "확장 기능 탭"
+    tabs: "플러그인 탭"
   placeholder:
-    search: 앱 찾기
+    search: "플러그인 검색"
     github_url: "github.com/주인/저장소 또는 주인/저장소{'@'}판"
     registry_search: "스킬 찾기"
   action:
@@ -5417,14 +5446,14 @@ app_catalogue:
     back_to_list: "목록"
     registry_page: "레지스트리에서 보기"
   title:
-    details: "확장 기능"
+    details: "플러그인"
     install: 앱을 설치할까요?
     update: 앱을 업데이트할까요?
     clone: 내 개인 앱으로 복제할까요?
-    uninstall: 앱을 삭제할까요?
+    uninstall: "플러그인을 삭제할까요?"
     withdraw: 공유를 중단할까요?
     promote: 플랫폼 앱으로 요청할까요?
-    share: 앱 공유
+    share: "플러그인 공유"
     unit: 조직 설정
     install_skill: 스킬을 설치할까요?
     update_skill: 스킬을 업데이트할까요?
@@ -5432,16 +5461,18 @@ app_catalogue:
     update_mcp: MCP 서버를 업데이트할까요?
     share_skill: 스킬 공유
     install_from_github: GitHub 저장소에서 설치
-    install_github: 이 확장 기능을 설치할까요?
+    install_github: "이 플러그인을 설치할까요?"
     install_persona: 페르소나를 설치할까요?
     update_persona: 페르소나를 업데이트할까요?
     install_prompt: 시스템 프롬프트를 설치할까요?
     update_prompt: 시스템 프롬프트를 업데이트할까요?
     install_pack: 기억 묶음을 설치할까요?
     update_pack: 기억 묶음을 업데이트할까요?
-    turn_off: 이 확장 기능을 끌까요?
-    turn_on: 이 확장 기능을 켤까요?
+    turn_off: "이 플러그인을 끌까요?"
+    turn_on: "이 플러그인을 켤까요?"
     install_from_registry: "레지스트리에서 설치"
+    install_plugin: "플러그인을 설치할까요?"
+    update_plugin: "플러그인을 업데이트할까요?"
   message:
     inject_personas_what: "에이전트의 성격과 말투를 정하는 글입니다."
     inject_personas: "이 계정 에이전트의 브레인에 페르소나 한 줄로 들어갑니다.\n삭제하거나 끄면 빠집니다."
@@ -5461,47 +5492,48 @@ app_catalogue:
     update_effect: "새 버전을 받아 빌드합니다."
     update_grown: "새 버전이 더 많은 권한을 요구합니다."
     clone_effect: "내 개인 앱이 되어 감독관에게 고쳐 달라고 할 수 있습니다.\n원본과 연결이 끊겨, 만든 사람의 새 버전은 더 이상 받지 않습니다."
-    uninstall_effect: "내 PC에서 앱을 삭제합니다.\n데이터는 PC에 남습니다."
+    uninstall_effect: "플러그인에 담긴 것을 모두 삭제합니다.\n앱의 데이터는 내 PC에 남습니다."
     withdraw_effect: "새로 설치할 수 없습니다.\n이미 설치한 사람은 계속 씁니다."
     promote_effect: "플랫폼 관리자가 검토한 뒤 플랫폼 앱으로 배포합니다."
-    shared: "{app} 앱을 공유했습니다."
+    shared: "{app} 플러그인을 공유했습니다."
     install_skill_effect: "플랫폼에 보관됩니다.\n내가 붙인 에이전트만 이 스킬을 씁니다."
     install_mcp_effect: "내 PC에 설치합니다.\n내가 붙인 에이전트만 이 MCP 서버의 도구를 씁니다."
     shared_skill: "{app} 스킬을 공유했습니다."
-    github_scope: github.com 저장소만 설치할 수 있습니다. 설치하기 전에 이 확장 기능이 어디에 무엇을 넣는지 보여 드립니다.
-    install_github_effect: 확장 기능이 이 계정에만 설치되고 지금 이 판으로 고정됩니다.
+    github_scope: "github.com 저장소만 설치할 수 있습니다. 설치하기 전에 이 플러그인이 어디에 무엇을 넣는지 보여 드립니다."
+    install_github_effect: "플러그인이 이 계정에만 설치되고 지금 이 판으로 고정됩니다."
     install_persona_effect: 이 계정이 쓰는 에이전트의 페르소나에 추가되고, 이 항목을 삭제하면 사라집니다.
     install_prompt_effect: 이 계정의 지시 층에 추가되고, 이 항목을 삭제하면 사라집니다.
     install_pack_effect: 이 계정이 쓰는 에이전트의 브레인에 기억으로 남고, 이 항목을 삭제하면 사라집니다.
     turn_off_effect: 이 서비스가 내는 툴이 이 계정의 에이전트에게서 멀어지고 화면도 닫힙니다. 다시 켤 수 있습니다.
-    turn_on_effect: 이 확장 기능이 이 계정에 다시 섭니다.
+    turn_on_effect: "이 플러그인이 이 계정에 다시 섭니다."
     missing_targets: 공유 대상을 하나 이상 선택하세요.
     install_registry_effect: "검토를 통과해야 이 계정에만 설치되고 지금 이 판으로 고정됩니다.\n검토는 몇 분 걸릴 수 있습니다."
+    install_plugin_effect: "담긴 것을 모두 함께 설치합니다."
   status:
-    loading: 스토어 불러오는 중…
+    loading: "마켓플레이스 불러오는 중…"
     registry_loading: "레지스트리 불러오는 중…"
   error:
-    read_failed: 스토어를 불러오지 못했습니다.
+    read_failed: "마켓플레이스를 불러오지 못했습니다."
     github_failed: 저장소를 읽지 못했습니다.
     act_failed: 요청을 처리하지 못했습니다.
     source_failed: 원본을 불러오지 못했습니다.
-    share_failed: 공유하지 못했습니다.
-    no_runner: 앱을 실행할 PC가 없습니다.
+    share_failed: "공유하지 못했습니다."
+    no_runner: "플러그인을 설치할 PC가 없습니다."
     unreached: "PC에 연결할 수 없습니다.\nPC가 켜져 있는지 확인해 주세요."
-    refused: PC가 이 앱을 받지 않았습니다.
-    not_found: 앱을 찾을 수 없습니다.
+    refused: "플러그인이 받아들여지지 않았습니다."
+    not_found: "플러그인을 찾을 수 없습니다."
     scope_withheld: 조직 설정으로 이 범위에는 공유할 수 없습니다.
     other_company: 회사 밖으로는 공유할 수 없습니다.
     make_withheld: 조직 설정으로 개인 앱을 만들거나 공유할 수 없습니다.
-    permission_withheld: 조직 설정으로 이 앱이 요구하는 권한을 쓸 수 없습니다.
-    install_withheld: 조직 설정으로 공유받은 앱을 설치할 수 없습니다.
-    withdrawn: 공유가 중단된 앱입니다.
-    awaiting_approval: 조직장 승인을 기다리는 앱입니다.
-    not_offered: 조직 설정으로 꺼진 앱입니다.
+    permission_withheld: "조직 설정으로 이 플러그인이 요구하는 권한을 쓸 수 없습니다."
+    install_withheld: "조직 설정으로 공유받은 플러그인을 설치할 수 없습니다."
+    withdrawn: "공유가 중단된 플러그인입니다."
+    awaiting_approval: "조직장 승인을 기다리는 플러그인입니다."
+    not_offered: "조직 설정으로 꺼진 플러그인입니다."
     name_taken: 같은 이름의 개인 앱이 이미 있습니다.
     locked: 조직에서 잠가 바꿀 수 없습니다.
     forbidden: 이 작업을 할 권한이 없습니다.
-    no_user: 사용자 계정이 없어 스토어를 쓸 수 없습니다.
+    no_user: "사용자 계정이 없어 마켓플레이스를 쓸 수 없습니다."
     translator_unavailable: 번역기가 없어 다른 언어를 채우지 못했습니다.
     registry_failed: "레지스트리를 읽지 못했습니다."
     registry_unread: "스킬을 읽지 못했거나 파일 확인을 통과하지 못했습니다."
@@ -5510,6 +5542,7 @@ app_catalogue:
     registry_gate: "설치가 거부되었습니다. 검사를 통과하지 못했거나 설치 권한이 없습니다."
     registry_missing: "레지스트리에서 찾을 수 없습니다."
     registry_busy: "레지스트리 요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요."
+    listing_refused: "소개 정보를 저장하지 못했습니다. 링크는 https 주소여야 하고, 아이콘은 64KB까지입니다."
 
 # The personal apps section (docs/web.md, 「Settings」, the personal apps section): a reader's own tools, made and run on
 # their PC, each with its version, when it was put and what it may reach.
@@ -5540,12 +5573,12 @@ personal_apps:
     no_user: 사용자 계정이 없어 개인 앱을 쓸 수 없습니다.
 
 # The skills section (docs/web.md, 「Settings」, the skills section): a reader's skills kept at home, their own and
-# those installed from the store, and the form an own one is made and edited in.
+# those installed from the marketplace, and the form an own one is made and edited in.
 skills:
   label:
     none: 스킬 없음
     own: 직접 만듦
-    installed: 스토어에서 설치
+    installed: "마켓플레이스에서 설치"
     attached: "붙인 에이전트: {agents}"
     name: 이름
     name_hint: 영어 소문자, 숫자, -
@@ -5570,7 +5603,7 @@ skills:
     save_failed: 스킬을 저장하지 못했습니다.
     delete_failed: 스킬을 삭제하지 못했습니다.
     not_found: 스킬을 찾을 수 없습니다.
-    name_taken: 스토어에서 설치한 같은 이름의 스킬이 있습니다.
+    name_taken: "마켓플레이스에서 설치한 같은 이름의 스킬이 있습니다."
     make_withheld: 조직 설정으로 스킬을 만들 수 없습니다.
     refused: "스킬을 저장할 수 없습니다.\nSKILL.md와 파일을 확인해 주세요."
     too_large: 스킬 파일이 너무 큽니다.

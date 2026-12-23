@@ -49,11 +49,11 @@
 import { POINT_TEXTS, lessonsText, untoldLessons, valuesText, valuesTold } from "~/domain/app-catalogue";
 
 import type { Injection } from "~/domain/app-catalogue";
-import type { CatalogueKind, CatalogueLesson, CatalogueServer } from "#shared/app-catalogue";
+import type { CatalogueLesson, CatalogueServer, PluginKind } from "#shared/app-catalogue";
 
 interface Props {
   injections: Injection[];
-  kind: CatalogueKind;
+  kind: PluginKind;
   memories?: CatalogueLesson[];
   // How an MCP item connects, as the agency read it off its newest version; null where it could not be read, and left
   // out where nothing was read for it, as of an item not yet kept.

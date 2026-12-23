@@ -1,4 +1,4 @@
-import { CATALOGUE_KINDS, REGISTRY_VERDICTS, catalogueCompany, catalogueId, linkUnit } from "#shared/app-catalogue";
+import { CATALOGUE_CATEGORIES, CATALOGUE_KINDS, REGISTRY_VERDICTS, catalogueCompany, catalogueId, linkUnit } from "#shared/app-catalogue";
 import { wording } from "#shared/wording";
 
 import { companyMembers, homeUnit, listUnits, listUsers, unitView } from "./account-service";
@@ -13,11 +13,20 @@ import type { AgencyCall } from "./agency";
 import type {
   Catalogue,
   CatalogueApp,
+  CatalogueCategory,
   CatalogueExtension,
+  CatalogueIcon,
   CatalogueKind,
+  CatalogueLeftOut,
   CatalogueLesson,
+  CatalogueListing,
+  CatalogueListingEdit,
   CatalogueNotice,
   CatalogueOrigin,
+  CataloguePart,
+  CataloguePartRef,
+  CataloguePartTool,
+  CataloguePermissions,
   CataloguePreview,
   CataloguePromotion,
   CatalogueRegistry,
@@ -30,6 +39,7 @@ import type {
   CatalogueSource,
   CatalogueTarget,
   CatalogueVersion,
+  PluginKind,
   ShareScope
 } from "#shared/app-catalogue";
 
@@ -60,6 +70,9 @@ const CALL: AgencyCall = {
   },
   passStatus: [403, 404, 409, 422, 502]
 };
+
+// A listing is refused for what it says: a link that is no `https` address, an icon too large, an unknown category.
+const LISTING_CALL: AgencyCall = { ...CALL, codes: { ...CALL.codes, "bad-request": "app_catalogue.error.listing_refused", "app-refused": "app_catalogue.error.listing_refused" } };
 
 // A registry's refusals say what a repository's do not: a page read too often, a skill its gates turn away.
 const REGISTRY_CALL: AgencyCall = {
@@ -260,30 +273,146 @@ function registryOriginOf(value: unknown): CatalogueRegistryOrigin | null {
   };
 }
 
+function kindOf(value: unknown): CatalogueKind | null {
+  return (CATALOGUE_KINDS as readonly unknown[]).includes(value) ? (value as CatalogueKind) : null;
+}
+
+// A record naming no kind, or one the console does not know, is an app; `plugin` holds several.
+function pluginKindOf(value: unknown): PluginKind {
+  return value === "plugin" ? "plugin" : (kindOf(value) ?? "app");
+}
+
+function permissionsOf(value: unknown): CataloguePermissions {
+  const raw = plain(value) as Partial<CataloguePermissions>;
+
+  return { network: Array.isArray(raw.network) ? raw.network : [], secrets: Array.isArray(raw.secrets) ? raw.secrets : [] };
+}
+
+function toolsOf(value: unknown): CataloguePartTool[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((one) => {
+    const raw = plain(one);
+
+    return typeof raw.name === "string" ? [{ name: raw.name, title: word(raw.title), description: word(raw.description) ?? "" }] : [];
+  });
+}
+
+// What a plugin holds. A record from before plugins names no parts: it holds the one item its old fields tell of.
+function partsOf(value: unknown, sole: () => CataloguePart): CataloguePart[] {
+  const listed = (Array.isArray(value) ? value : []).flatMap((one): CataloguePart[] => {
+    const raw = plain(one);
+    const kind = kindOf(raw.kind);
+
+    if (kind === null || typeof raw.name !== "string") return [];
+
+    return [
+      {
+        kind,
+        name: raw.name,
+        path: word(raw.path) ?? "",
+        titles: texts(raw.titles),
+        descriptions: texts(raw.descriptions),
+        permissions: permissionsOf(raw.permissions),
+        tools: toolsOf(raw.tools),
+        hooks: Array.isArray(raw.hooks) ? raw.hooks.filter((hook): hook is string => typeof hook === "string") : [],
+        server: kind === "mcp" ? catalogueServerOf(raw.server) : null
+      }
+    ];
+  });
+
+  return listed.length > 0 ? listed : [sole()];
+}
+
+function solePart(
+  kind: PluginKind,
+  name: string,
+  titles: Record<string, string>,
+  descriptions: Record<string, string>,
+  permissions: unknown,
+  server: CatalogueServer | null
+): CataloguePart {
+  return { kind: kind === "plugin" ? "app" : kind, name, path: "", titles, descriptions, permissions: permissionsOf(permissions), tools: [], hooks: [], server };
+}
+
+function leftOutOf(value: unknown): CatalogueLeftOut[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((one) => {
+    const raw = plain(one);
+
+    return typeof raw.kind === "string" && typeof raw.name === "string" ? [{ kind: raw.kind, name: raw.name, path: word(raw.path) ?? "" }] : [];
+  });
+}
+
+function iconOf(svg: unknown, name: unknown): CatalogueIcon | null {
+  const icon = { svg: word(svg), name: word(name) };
+
+  return icon.svg === null && icon.name === null ? null : icon;
+}
+
+// A plugin's listing; an icon it does not carry is the one its extension manifest names.
+function listingOf(value: unknown, extension: CatalogueExtension | null): CatalogueListing {
+  const raw = plain(value);
+  const icon = plain(raw.icon);
+  const links = plain(raw.links);
+
+  return {
+    category: (CATALOGUE_CATEGORIES as readonly unknown[]).includes(raw.category) ? (raw.category as CatalogueCategory) : null,
+    details: texts(raw.details),
+    icon: iconOf(icon.svg, icon.name) ?? iconOf(extension?.iconSvg, extension?.iconName),
+    links: { documentation: word(links.documentation), support: word(links.support), website: word(links.website), privacy: word(links.privacy) },
+    developer: word(raw.developer)
+  };
+}
+
+// When a plugin was first shared: what the agency records, else its earliest version's time.
+function sharedAtOf(value: unknown, versions: CatalogueVersion[]): number | null {
+  if (typeof value === "number" && value > 0) return value;
+
+  const times = versions.map((version) => version.sharedAt).filter((time) => time > 0);
+
+  return times.length > 0 ? Math.min(...times) : null;
+}
+
 /** A shared item as the agency answers it, read with what a record written before the catalogue held kinds,
  * languages and memory packs lacks: an app, its maker's text alone, nothing the reader may translate, no server and
  * no lessons. */
 export function catalogueAppOf(value: CatalogueApp): CatalogueApp {
   const raw = value as Partial<CatalogueApp> & Record<string, unknown>;
-  const kind: CatalogueKind = (CATALOGUE_KINDS as readonly unknown[]).includes(raw.kind) ? (raw.kind as CatalogueKind) : "app";
+  const kind = pluginKindOf(raw.kind);
+  const titles = texts(raw.titles);
+  const descriptions = texts(raw.descriptions);
+  const server = kind === "mcp" ? catalogueServerOf(raw.server) : null;
+  const extension = extensionOf(raw.extension);
+  const sole = (permissions: unknown) => () => solePart(kind, value.name, titles, descriptions, permissions, server);
+  const versions = (Array.isArray(raw.versions) ? raw.versions : []).map((one) => {
+    const version = one as CatalogueVersion;
+
+    return { ...version, memories: lessonsOf(version.memories), parts: partsOf(version.parts, sole(version.permissions)), leftOut: leftOutOf(version.leftOut) };
+  });
   const may = (raw.may ?? {}) as Partial<CatalogueApp["may"]>;
 
   return {
     ...value,
     kind,
     language: typeof raw.language === "string" && raw.language !== "" ? raw.language : null,
-    titles: texts(raw.titles),
-    descriptions: texts(raw.descriptions),
+    titles,
+    descriptions,
     machine: Array.isArray(raw.machine) ? raw.machine.filter((one): one is string => typeof one === "string") : [],
     names: raw.builtIn === true ? platformAppNames(value.name) : {},
-    server: kind === "mcp" ? catalogueServerOf(raw.server) : null,
-    extension: extensionOf(raw.extension),
+    server,
+    parts: partsOf(raw.parts, sole(raw.permissions)),
+    leftOut: leftOutOf(raw.leftOut),
+    listing: listingOf(raw.listing, extension),
+    sharedAt: sharedAtOf(raw.sharedAt, versions),
+    extension,
     builtIn: raw.builtIn === true,
     on: typeof raw.on === "boolean" ? raw.on : null,
     origin: originOf(raw.origin),
     registryOrigin: registryOriginOf(raw.registryOrigin),
     memories: lessonsOf(raw.memories),
-    versions: (Array.isArray(raw.versions) ? raw.versions : []).map((one) => ({ ...one, memories: lessonsOf((one as Partial<CatalogueVersion>).memories) })),
+    versions,
     may: { ...value.may, translate: may.translate === true, text: may.text === true, turnOnOwn: may.turnOnOwn === true }
   };
 }
@@ -336,16 +465,24 @@ export async function catalogueSource(signed: SignedIn, id: string, version: str
   return await agencyRoute<CatalogueSource>("GET", path, undefined, CALL);
 }
 
-/** One of the reader's own items shared with the targets named: a personal app or an MCP item read from their PC, or a
- * skill of theirs kept at home, written in the language the reader reads the console in. */
-export async function shareApp(signed: SignedIn, name: string, targets: CatalogueTarget[], kind: "app" | "skill" = "app", language?: string): Promise<CatalogueApp> {
-  const body = { name, targets, kind, ...(language === undefined ? {} : { language }) };
+/** What a share names: the plugin, or with no `parts` the one item of that name and `kind` (`app` covering a personal
+ * app and an MCP server). */
+export interface CatalogueShare {
+  name: string;
+  targets: CatalogueTarget[];
+  kind?: "app" | "skill";
+  parts?: CataloguePartRef[];
+  listing?: CatalogueListingEdit;
+  language?: string;
+}
 
+/** A plugin of the reader's own items shared with the targets named. */
+export async function shareApp(signed: SignedIn, body: CatalogueShare): Promise<CatalogueApp> {
   return catalogueAppOf(await agencyRoute<CatalogueApp>("POST", `/catalogue/${accountOf(signed)}/apps`, body, CALL));
 }
 
 /** The acts on one app, each answered with the app as it then stands. */
-export type CatalogueAct = "install" | "update" | "uninstall" | "clone" | "withdraw" | "approve" | "promote" | "translate" | "recall" | "unit";
+export type CatalogueAct = "install" | "update" | "uninstall" | "clone" | "withdraw" | "approve" | "promote" | "translate" | "listing" | "recall" | "unit";
 
 /** One act on an app as the reader, its body where it takes one; for the administrator, in the company `asked` names,
  * else their home company. */
@@ -369,7 +506,7 @@ export async function actOnApp(
     return catalogueAppOf(await agencyRoute<CatalogueApp>("POST", withQuery(`${base}/units/${unit}`, company), { on: body.on === true, lock: body.lock === true }, CALL));
   }
 
-  return catalogueAppOf(await agencyRoute<CatalogueApp>("POST", withQuery(`${base}/${act}`, company), body, CALL));
+  return catalogueAppOf(await agencyRoute<CatalogueApp>("POST", withQuery(`${base}/${act}`, company), body, act === "listing" ? LISTING_CALL : CALL));
 }
 
 /** The handler of one act a route's path names on a shared app, its body handed on and the company its query names. */
@@ -380,6 +517,25 @@ export function appActHandler(act: Exclude<CatalogueAct, "uninstall" | "unit">) 
 
     return await actOnApp(await signedInUser(event), id, act, body, getQuery(event).company);
   });
+}
+
+// What both previews show of a plugin not yet kept.
+function previewedOf(read: CataloguePreview | CatalogueRegistryPreview) {
+  const kind = pluginKindOf(read.kind);
+  const extension = extensionOf(read.extension);
+  const permissions = permissionsOf(read.permissions);
+  const written = (said: unknown) => (typeof said === "string" ? {} : texts(said));
+
+  return {
+    kind,
+    readme: typeof read.readme === "string" ? read.readme : null,
+    memories: lessonsOf(read.memories),
+    extension,
+    permissions,
+    parts: partsOf(read.parts, () => solePart(kind, read.name, written(read.title), written(read.description), permissions, null)),
+    leftOut: leftOutOf(read.leftOut),
+    listing: listingOf(read.listing, extension)
+  };
 }
 
 /** What an item of a GitHub repository is, read and shown with nothing kept: the store's own reading of its manifest,
@@ -396,15 +552,9 @@ export async function previewGithub(signed: SignedIn, url: string, asked?: unkno
 
   return {
     ...read,
+    ...previewedOf(read),
     gitRef: typeof read.gitRef === "string" && read.gitRef !== "" ? read.gitRef : null,
-    readme: typeof read.readme === "string" ? read.readme : null,
-    fileCount: typeof read.fileCount === "number" ? read.fileCount : 0,
-    memories: lessonsOf(read.memories),
-    extension: extensionOf(read.extension),
-    permissions: {
-      network: Array.isArray(read.permissions?.network) ? read.permissions.network : [],
-      secrets: Array.isArray(read.permissions?.secrets) ? read.permissions.secrets : []
-    }
+    fileCount: typeof read.fileCount === "number" ? read.fileCount : 0
   };
 }
 
@@ -459,17 +609,7 @@ export async function previewRegistry(
   const path = await registryPath(signed, `/${registry}/preview`, asked);
   const read = await agencyRoute<CatalogueRegistryPreview>("POST", path, pick, REGISTRY_PREVIEW_CALL);
 
-  return {
-    ...read,
-    readme: typeof read.readme === "string" ? read.readme : null,
-    verdict: { ...read.verdict, state: verdictState(read.verdict.state) },
-    memories: lessonsOf(read.memories),
-    extension: extensionOf(read.extension),
-    permissions: {
-      network: Array.isArray(read.permissions?.network) ? read.permissions.network : [],
-      secrets: Array.isArray(read.permissions?.secrets) ? read.permissions.secrets : []
-    }
-  };
+  return { ...read, ...previewedOf(read), verdict: { ...read.verdict, state: verdictState(read.verdict.state) } };
 }
 
 /** A registry's skill installed at the version and source hash its reader was shown, once it passes the gates. */

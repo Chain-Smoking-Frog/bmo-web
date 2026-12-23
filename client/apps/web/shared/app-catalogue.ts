@@ -24,6 +24,96 @@ export const CATALOGUE_KINDS = ["app", "skill", "mcp", "persona", "system-prompt
 
 export type CatalogueKind = (typeof CATALOGUE_KINDS)[number];
 
+/** What a plugin's own `kind` says: the kind of the one item it holds, `plugin` where it holds several. */
+export type PluginKind = CatalogueKind | "plugin";
+
+/** What a plugin is used for, apart from what it holds; one naming none, or a word not listed, reads as none. */
+export const CATALOGUE_CATEGORIES = [
+  "files-documents",
+  "communication",
+  "productivity",
+  "data-analysis",
+  "development",
+  "design-media",
+  "business-operations",
+  "research-learning",
+  "utilities"
+] as const;
+
+export type CatalogueCategory = (typeof CATALOGUE_CATEGORIES)[number];
+
+/** One tool an item of a plugin serves. */
+export interface CataloguePartTool {
+  name: string;
+  title: string | null;
+  description: string;
+}
+
+/** One item a plugin holds: its folder in the bundle (empty where it is the whole bundle), its texts by locale, what
+ * it asks for, the tools it serves, the events a skill runs commands on and, for an MCP server, how it is reached. */
+export interface CataloguePart {
+  kind: CatalogueKind;
+  name: string;
+  path: string;
+  titles: Record<string, string>;
+  descriptions: Record<string, string>;
+  permissions: CataloguePermissions;
+  tools: CataloguePartTool[];
+  hooks: string[];
+  server: CatalogueServer | null;
+}
+
+/** Something a plugin's bundle holds that is neither installed nor run: a `hook`, a `command`, an `agent`, an `mcp`
+ * or an `lsp` server declaration. */
+export interface CatalogueLeftOut {
+  kind: string;
+  name: string;
+  path: string;
+}
+
+/** The `https` addresses a listing names. */
+export interface CatalogueLinks {
+  documentation: string | null;
+  support: string | null;
+  website: string | null;
+  privacy: string | null;
+}
+
+/** An SVG's text, or the name of an icon the screen draws. */
+export interface CatalogueIcon {
+  svg: string | null;
+  name: string | null;
+}
+
+/** How a plugin presents itself beside its name and one-line description. */
+export interface CatalogueListing {
+  category: CatalogueCategory | null;
+  // The long description by locale.
+  details: Record<string, string>;
+  icon: CatalogueIcon | null;
+  links: CatalogueLinks;
+  developer: string | null;
+}
+
+/** What a publisher sets of a listing, texts in one language: a key left out stays as it is, null takes away what may
+ * be empty, and `links` replaces the links whole. */
+export interface CatalogueListingEdit {
+  language?: string;
+  title?: string;
+  description?: string;
+  details?: string | null;
+  category?: CatalogueCategory | null;
+  icon?: { svg?: string; name?: string } | null;
+  links?: Partial<Record<keyof CatalogueLinks, string>>;
+  developer?: string | null;
+}
+
+/** One of the reader's own items a share names. */
+export interface CataloguePartRef {
+  kind: "app" | "skill" | "mcp";
+  name: string;
+}
+
 /** The locales an item's text may be written in, the console's own. */
 export const TEXT_LOCALES = ["ko", "en", "ja", "zh-CN"] as const;
 
@@ -132,6 +222,8 @@ export interface CatalogueVersion {
   permissions: CataloguePermissions;
   memories: CatalogueLesson[];
   review: CatalogueReview;
+  parts: CataloguePart[];
+  leftOut: CatalogueLeftOut[];
 }
 
 /** What the reader may do with an app; `recall` and `turnOn` name the links, `unit:<id>` or `platform`. */
@@ -157,7 +249,7 @@ export interface CatalogueMay {
 export interface CatalogueApp {
   id: string;
   key: string;
-  kind: CatalogueKind;
+  kind: PluginKind;
   name: string;
   // The maker's text, in the maker's language, and the text of each locale it carries, the locales a translation
   // wrote named in `machine`.
@@ -173,6 +265,12 @@ export interface CatalogueApp {
   // How an MCP item is reached, as the agency reads it off its newest version's `mcp.toml`; null for any other kind,
   // and for an MCP item whose manifest the agency could not read.
   server: CatalogueServer | null;
+  // What the newest version holds and what of its bundle is left out.
+  parts: CataloguePart[];
+  leftOut: CatalogueLeftOut[];
+  listing: CatalogueListing;
+  // When it was first shared or a built-in registered, null where that is not recorded.
+  sharedAt: number | null;
   // The newest version's extension manifest, null where it carries none.
   extension: CatalogueExtension | null;
   // Whether the platform's own service declared this entry as a built-in extension, which nobody installs.
@@ -234,7 +332,7 @@ export interface CataloguePreview {
   commit: string;
   fileCount: number;
   readme: string | null;
-  kind: CatalogueKind;
+  kind: PluginKind;
   name: string;
   title: string | Record<string, string>;
   description: string | Record<string, string>;
@@ -242,6 +340,9 @@ export interface CataloguePreview {
   permissions: CataloguePermissions;
   memories: CatalogueLesson[];
   extension: CatalogueExtension | null;
+  parts: CataloguePart[];
+  leftOut: CatalogueLeftOut[];
+  listing: CatalogueListing;
 }
 
 /** What the store shows of a registry's skill before it installs anything: the item as its own manifest gives it,
@@ -306,7 +407,12 @@ export function linkUnit(link: string): number | null {
 
 /** An app's id in its catalogue: the maker's account, a dash and the app's name. */
 export function catalogueId(id: string): boolean {
-  return /^[A-Za-z0-9_-]+-[a-z][a-z0-9_]*$/.test(id);
+  return /^[A-Za-z0-9_-]+-[a-z][a-z0-9_-]*$/.test(id);
+}
+
+/** A plugin's name, which its address carries. */
+export function pluginName(name: string): boolean {
+  return /^[a-z][a-z0-9_-]{0,63}$/.test(name);
 }
 
 /** The company an administrator's catalogue is read for: the one asked for where it reads as a unit's id, else their

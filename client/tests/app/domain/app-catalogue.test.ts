@@ -2,6 +2,9 @@ import { expect, test } from "bun:test";
 
 import { injectionLines, injections, reviewShown, shownText, sourceShown, untoldLessons, valuesText } from "../../../apps/web/app/domain/app-catalogue";
 
+import { catalogueId } from "../../../apps/web/shared/app-catalogue";
+import { catalogueAppOf } from "../../../apps/web/server/utils/app-catalogue";
+
 import type { CatalogueApp, CatalogueExtension, CatalogueLesson, CatalogueVersion } from "../../../apps/web/shared/app-catalogue";
 
 // An item's text and its details as a reader meets them (docs/web.md, 「App catalogue」): a platform app's own name
@@ -96,4 +99,32 @@ test("a shared bundle's one thing is told by the item's own description, its les
     ["skills", [{ name: "SKILL.md", about: "Turns a recording into a note.", when: null }]]
   ]);
   expect(untoldLessons(list, [LESSON])).toEqual([LESSON]);
+});
+
+test("a record naming no parts reads as a plugin holding the one item its old fields tell of", () => {
+  const read = catalogueAppOf({
+    name: "note-taking",
+    kind: "skill",
+    descriptions: { en: "Takes notes." },
+    permissions: { network: ["example.com"], secrets: [] },
+    versions: [{ version: "v1", sharedAt: 20, permissions: { network: [], secrets: ["key"] } }, { version: "v0", sharedAt: 10 }]
+  } as unknown as CatalogueApp);
+
+  expect(read.parts).toMatchObject([{ kind: "skill", name: "note-taking", descriptions: { en: "Takes notes." }, permissions: { network: ["example.com"] } }]);
+  expect(read.versions[0]!.parts[0]!.permissions).toEqual({ network: [], secrets: ["key"] });
+  expect(read).toMatchObject({ leftOut: [], sharedAt: 10, listing: { category: null, icon: null } });
+});
+
+test("a plugin holding several items keeps each and is no app", () => {
+  const read = catalogueAppOf({ name: "kit", kind: "plugin", parts: [{ kind: "skill", name: "one" }, { kind: "mcp", name: "two" }] } as unknown as CatalogueApp);
+
+  expect(read.kind).toBe("plugin");
+  expect(read.parts.map((part) => [part.kind, part.name])).toEqual([["skill", "one"], ["mcp", "two"]]);
+  expect(injections({ ...read, description: "" }).map((one) => [one.point, one.values.map((value) => value.name)])).toEqual([["skills", ["one"]], ["mcp_servers", ["two"]]]);
+});
+
+test("a plugin's id carries a name with dashes", () => {
+  expect(catalogueId("12-note-taking")).toBe(true);
+  expect(catalogueId("12-kit-2")).toBe(true);
+  for (const id of ["12", "12-2", "12-Kit", "12-kit/x"]) expect(catalogueId(id)).toBe(false);
 });

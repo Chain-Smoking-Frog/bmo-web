@@ -1392,7 +1392,7 @@ screens:
     siren: キャッシュサイレン
     rooms: ルーム
     brain: ブレイン
-    catalogue: ストア
+    catalogue: "マーケットプレイス"
     todo_description: 承認と待機
   placeholder:
     find: 画面・ルーム・エージェントを検索
@@ -5306,7 +5306,7 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
-    none: 共有されたアプリはありません
+    none: "共有されたプラグインはありません"
     scope: 共有範囲
     scope_all: すべて
     scope_team: チーム
@@ -5350,9 +5350,9 @@ app_catalogue:
     withdrawn: 共有停止
     awaiting_approval: 承認待ち
     notices: お知らせ
-    notice_shared: "{app} が共有されました。"
+    notice_shared: "プラグイン {app} が共有されました。"
     notice_update: "{app} のアップデートに確認が必要です。"
-    notice_approval: "{app} が承認を待っています。"
+    notice_approval: "プラグイン {app} が承認を待っています。"
     promotions: プラットフォームアプリの依頼
     promotion_line: "{company} · {by} · {time}"
     no_promotions: 依頼はありません
@@ -5372,7 +5372,7 @@ app_catalogue:
     tab_details: "詳細"
     tab_permissions: "権限"
     requires: 必要条件
-    dependencies: 依存する拡張機能
+    dependencies: "依存するプラグイン"
     pinned: 固定した版
     versions: バージョン履歴
     version_now: 使用中
@@ -5386,10 +5386,39 @@ app_catalogue:
     registries_none: "接続されたレジストリはありません"
     hits_none: "スキルが見つかりません"
     registry_update: "アップデートあり · バージョン {version}"
+    kind_plugin: "プラグイン"
+    category: "カテゴリー"
+    category_files_documents: "ファイルと文書"
+    category_communication: "コミュニケーション"
+    category_productivity: "生産性"
+    category_data_analysis: "データと分析"
+    category_development: "開発"
+    category_design_media: "デザインとメディア"
+    category_business_operations: "業務運営"
+    category_research_learning: "研究と学習"
+    category_utilities: "ユーティリティ"
+    category_other: "その他"
+    contents: "含まれるもの"
+    left_out: "インストールしないもの"
+    left_out_hook: "フック"
+    left_out_command: "コマンド"
+    left_out_agent: "エージェント"
+    left_out_mcp: "MCP サーバー設定"
+    left_out_lsp: "LSP サーバー設定"
+    listing_name: "名前"
+    listing_summary: "一行紹介"
+    listing_details: "詳しい説明"
+    listing_icon: "アイコン"
+    link_documentation: "ドキュメント"
+    link_support: "サポート"
+    link_website: "ウェブサイト"
+    link_privacy: "プライバシーポリシー"
+    developer: "開発者"
+    registered: "登録日"
   aria:
-    tabs: "拡張機能のタブ"
+    tabs: "プラグインのタブ"
   placeholder:
-    search: アプリを探す
+    search: "プラグインを探す"
     github_url: "github.com/ユーザー/リポジトリ または ユーザー/リポジトリ{'@'}タグ"
     registry_search: "スキルを検索"
   action:
@@ -5415,14 +5444,14 @@ app_catalogue:
     back_to_list: "一覧"
     registry_page: "レジストリで見る"
   title:
-    details: "拡張機能"
+    details: "プラグイン"
     install: アプリをインストールしますか?
     update: アプリをアップデートしますか?
     clone: 自分の個人アプリとして複製しますか?
-    uninstall: アプリを削除しますか?
+    uninstall: "プラグインを削除しますか?"
     withdraw: 共有を停止しますか?
     promote: プラットフォームアプリとして依頼しますか?
-    share: アプリを共有
+    share: "プラグインを共有"
     unit: 組織の設定
     install_skill: スキルをインストールしますか?
     update_skill: スキルをアップデートしますか?
@@ -5430,16 +5459,18 @@ app_catalogue:
     update_mcp: MCP サーバーをアップデートしますか?
     share_skill: スキルの共有
     install_from_github: GitHub リポジトリからインストール
-    install_github: この拡張機能をインストールしますか？
+    install_github: "このプラグインをインストールしますか？"
     install_persona: ペルソナをインストールしますか？
     update_persona: ペルソナを更新しますか？
     install_prompt: システムプロンプトをインストールしますか？
     update_prompt: システムプロンプトを更新しますか？
     install_pack: 記憶パックをインストールしますか？
     update_pack: 記憶パックを更新しますか？
-    turn_off: この拡張機能を無効にしますか？
-    turn_on: この拡張機能を有効にしますか？
+    turn_off: "このプラグインを無効にしますか？"
+    turn_on: "このプラグインを有効にしますか？"
     install_from_registry: "レジストリからインストール"
+    install_plugin: "プラグインをインストールしますか?"
+    update_plugin: "プラグインをアップデートしますか?"
   message:
     inject_personas_what: "エージェントの性格と口調を決める文章です。"
     inject_personas: "このアカウントのエージェントのブレインにペルソナの一行として入ります。\n削除するかオフにすると外れます。"
@@ -5459,47 +5490,48 @@ app_catalogue:
     update_effect: "新しいバージョンを受け取ってビルドします。"
     update_grown: "新しいバージョンはより多くの権限を要求します。"
     clone_effect: "自分の個人アプリになり、スーパーバイザーに修正を頼めます。\n元のアプリとのつながりが切れるため、作成者の新しいバージョンは届かなくなります。"
-    uninstall_effect: "自分の PC からアプリを削除します。\nデータは PC に残ります。"
+    uninstall_effect: "プラグインに含まれるものをすべて削除します。\nアプリのデータは自分の PC に残ります。"
     withdraw_effect: "新しくインストールできなくなります。\nインストール済みの人は使い続けます。"
     promote_effect: "管理者が確認してからプラットフォームアプリとして配布します。"
-    shared: "{app} を共有しました。"
+    shared: "プラグイン {app} を共有しました。"
     install_skill_effect: "プラットフォームに保管されます。\n付けたエージェントだけがこのスキルを使います。"
     install_mcp_effect: "自分の PC にインストールします。\n付けたエージェントだけがこの MCP サーバーのツールを使います。"
     shared_skill: "{app} スキルを共有しました。"
-    github_scope: インストールできるのは github.com のリポジトリだけです。インストールの前に、この拡張機能がどこに何を提供するかを表示します。
-    install_github_effect: この拡張機能はこのアカウント専用に表示され、この版に固定されます。
+    github_scope: "インストールできるのは github.com のリポジトリだけです。インストールの前に、このプラグインがどこに何を提供するかを表示します。"
+    install_github_effect: "このプラグインはこのアカウントにだけインストールされ、この版に固定されます。"
     install_persona_effect: このアカウントのエージェントのペルソナに追加され、この項目を削除すると消えます。
     install_prompt_effect: このアカウントの指示レイヤーに追加され、この項目を削除すると消えます。
     install_pack_effect: このアカウントのエージェントのブレインに記憶として残り、この項目を削除すると消えます。
     turn_off_effect: このサービスのツールはこのアカウントのエージェントから離れ、画面も閉じます。再度有効にできます。
-    turn_on_effect: この拡張機能がこのアカウントで再び有効になります。
+    turn_on_effect: "このプラグインがこのアカウントで再び有効になります。"
     missing_targets: 共有先を一つ以上選択してください。
     install_registry_effect: "レビューを通過すると、このアカウントにのみインストールされ、この版に固定されます。\nレビューには数分かかることがあります。"
+    install_plugin_effect: "含まれるものをすべてまとめてインストールします。"
   status:
-    loading: ストアを読み込み中…
+    loading: "マーケットプレイスを読み込み中…"
     registry_loading: "レジストリを読み込み中…"
   error:
-    read_failed: ストアを読み込めませんでした。
+    read_failed: "マーケットプレイスを読み込めませんでした。"
     github_failed: リポジトリを読み込めませんでした。
     act_failed: 依頼を処理できませんでした。
     source_failed: ソースを読み込めませんでした。
-    share_failed: 共有できませんでした。
-    no_runner: アプリを実行する PC がありません。
+    share_failed: "共有できませんでした。"
+    no_runner: "プラグインをインストールする PC がありません。"
     unreached: "PC に接続できません。\nPC の電源が入っているか確認してください。"
-    refused: PC がこのアプリを受け付けませんでした。
-    not_found: アプリが見つかりません。
+    refused: "プラグインは受け付けられませんでした。"
+    not_found: "プラグインが見つかりません。"
     scope_withheld: 組織の設定により、この範囲には共有できません。
     other_company: 会社の外には共有できません。
     make_withheld: 組織の設定により、個人アプリを作成・共有できません。
-    permission_withheld: 組織の設定により、このアプリが要求する権限を使えません。
-    install_withheld: 組織の設定により、共有されたアプリをインストールできません。
-    withdrawn: 共有が停止されたアプリです。
-    awaiting_approval: 組織長の承認を待っているアプリです。
-    not_offered: 組織の設定でオフになっているアプリです。
+    permission_withheld: "組織の設定により、このプラグインが要求する権限を使えません。"
+    install_withheld: "組織の設定により、共有されたプラグインをインストールできません。"
+    withdrawn: "共有が停止されたプラグインです。"
+    awaiting_approval: "組織長の承認を待っているプラグインです。"
+    not_offered: "組織の設定でオフになっているプラグインです。"
     name_taken: 同じ名前の個人アプリがすでにあります。
     locked: 組織がロックしているため変更できません。
     forbidden: この操作を行う権限がありません。
-    no_user: ユーザーアカウントがないため、ストアを使えません。
+    no_user: "ユーザーアカウントがないため、マーケットプレイスを使えません。"
     translator_unavailable: 翻訳機がないため、他の言語を補えませんでした。
     registry_failed: "レジストリを読み込めませんでした。"
     registry_unread: "スキルを読み込めなかったか、ファイルの確認を通過できませんでした。"
@@ -5508,6 +5540,7 @@ app_catalogue:
     registry_gate: "インストールが拒否されました。検査を通過していないか、インストールの権限がありません。"
     registry_missing: "レジストリに見つかりません。"
     registry_busy: "レジストリへのリクエストが多すぎます。しばらくしてからもう一度お試しください。"
+    listing_refused: "紹介情報を保存できませんでした。リンクは https のアドレス、アイコンは 64KB までです。"
 
 personal_apps:
   label:
@@ -5540,12 +5573,12 @@ personal_apps:
     no_user: ユーザーアカウントがないため、個人アプリを使えません。
 
 # The skills section (docs/web.md, 「Settings」, the skills section): a reader's skills kept at home, their own and
-# those installed from the store, and the form an own one is made and edited in.
+# those installed from the marketplace, and the form an own one is made and edited in.
 skills:
   label:
     none: スキルはありません
     own: 自分で作成
-    installed: ストアからインストール
+    installed: "マーケットプレイスからインストール"
     attached: "付けたエージェント: {agents}"
     name: 名前
     name_hint: 英小文字、数字、-
@@ -5570,7 +5603,7 @@ skills:
     save_failed: スキルを保存できませんでした。
     delete_failed: スキルを削除できませんでした。
     not_found: スキルが見つかりません。
-    name_taken: ストアからインストールした同じ名前のスキルがあります。
+    name_taken: "マーケットプレイスからインストールした同じ名前のスキルがあります。"
     make_withheld: 組織の設定によりスキルを作成できません。
     refused: "スキルを保存できません。\nSKILL.md とファイルを確認してください。"
     too_large: スキルのファイルが大きすぎます。

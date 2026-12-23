@@ -13,7 +13,7 @@ import type { ConsoleScreen } from "../../../apps/web/shared/console-bundles";
 // its section by the name the reader sees, lit on its own address and, where it is nested, on the pages below it.
 
 test("every screen of the console's own is listed, named from the pack, and stands always", () => {
-  expect(SCREENS.map((screen) => screen.to).sort()).toEqual(["/db", "/documents", "/monitor", "/organization", "/pipelines", "/research", "/siren", "/store"]);
+  expect(SCREENS.map((screen) => screen.to).sort()).toEqual(["/db", "/documents", "/marketplace", "/monitor", "/organization", "/pipelines", "/research", "/siren"]);
   expect(SCREENS.some((screen) => screen.brought === true)).toBe(false);
   expect(screensWithBundles([]).map((screen) => screen.to)).toEqual(SCREENS.map((screen) => screen.to));
   expect(screenItems(wording, "/").map((item) => item.label)).toEqual(SCREENS.map((screen) => wording(screen.label)));
@@ -23,13 +23,13 @@ test("every screen of the console's own is listed, named from the pack, and stan
 const ORGANIZATION = SCREENS.find((screen) => screen.to === "/organization")!;
 
 // Whom the member's shell lists each screen for (docs/web.md, 「Sidebar」, 「Access」).
-const STORE = SCREENS.find((screen) => screen.to === "/store")!;
+const STORE = SCREENS.find((screen) => screen.to === "/marketplace")!;
 const DOCUMENTS = SCREENS.find((screen) => screen.to === "/documents")!;
 const PIPELINES = SCREENS.find((screen) => screen.to === "/pipelines")!;
 const READS_DOCUMENTS: SectionAccessMap = { documents: { read: true, write: false } };
 const HOLDS_DOCUMENTS: SectionAccessMap = { documents: { read: false, write: false } };
 
-test("lists a member the organisation screen and the store for a reader with a user of the account service alone, whatever their sections", () => {
+test("lists a member the organisation screen and the marketplace for a reader with a user of the account service alone, whatever their sections", () => {
   expect(memberListsScreen(ORGANIZATION, {}, false, true)).toBe(true);
   expect(memberListsScreen(STORE, {}, false, true)).toBe(true);
   expect(memberListsScreen(ORGANIZATION, HOLDS_DOCUMENTS, true, false)).toBe(false);

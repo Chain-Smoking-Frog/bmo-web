@@ -1,9 +1,9 @@
-<!-- The store's other address, which forwards to the store at /store with the query it carries, so a link written to
-     it lands on the store (docs/web.md, 「App catalogue」). -->
+<!-- An older address of the marketplace, which forwards to /marketplace with the query it carries, so a link written to
+     it still opens (docs/web.md, 「App catalogue」). -->
 <template>
   <div />
 </template>
 
 <script setup lang="ts">
-definePageMeta({ redirect: (to) => ({ path: "/store", query: to.query }) });
+definePageMeta({ redirect: (to) => ({ path: "/marketplace", query: to.query }) });
 </script>

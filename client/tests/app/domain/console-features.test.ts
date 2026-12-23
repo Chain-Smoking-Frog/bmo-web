@@ -25,11 +25,11 @@ test("a personal install's console leaves out the organisation, research, cache 
   expect(screensWithBundles([], featuredScreens(PERSONAL, SCREENS, true)).map((screen) => screen.to).sort()).toEqual(["/db", "/documents", "/organization", "/pipelines"]);
 });
 
-test("an address under a screen left out is left out, the card board with the monitor; the administrator keeps the systems-and-organisation screen, not the store", () => {
+test("an address under a screen left out is left out, the card board with the monitor; the administrator keeps the systems-and-organisation screen, not the marketplace", () => {
   for (const path of ["/organization", "/research", "/siren", "/monitor", "/monitor/node-a", "/cards"]) expect(featureLeftOut(PERSONAL, path)).toBe(true);
   for (const path of ["/", "/db", "/rooms/1", "/organizer"]) expect(featureLeftOut(PERSONAL, path)).toBe(false);
   expect(featureLeftOut(PERSONAL, "/organization", true)).toBe(false);
-  expect(featureLeftOut(PERSONAL, "/store", true)).toBe(true);
+  for (const path of ["/marketplace", "/marketplace/1-notes"]) expect(featureLeftOut(PERSONAL, path, true)).toBe(true);
   expect(featureLeftOut(EVERY_FEATURE, "/organization")).toBe(false);
 });
 

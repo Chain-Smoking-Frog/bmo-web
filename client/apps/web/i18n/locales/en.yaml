@@ -1392,7 +1392,7 @@ screens:
     siren: Cache siren
     rooms: Rooms
     brain: Brain
-    catalogue: Store
+    catalogue: "Marketplace"
     todo_description: Approval and pending
   placeholder:
     find: "Find a screen, room or agent"
@@ -5286,7 +5286,7 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
-    none: No shared apps
+    none: "No shared plugins"
     scope: Shared with
     scope_all: All
     scope_team: Team
@@ -5330,9 +5330,9 @@ app_catalogue:
     withdrawn: Sharing stopped
     awaiting_approval: Awaiting approval
     notices: Notices
-    notice_shared: "{app} was shared with you."
+    notice_shared: "The plugin {app} was shared with you."
     notice_update: "{app}'s update needs your confirmation."
-    notice_approval: "{app} awaits your approval."
+    notice_approval: "The plugin {app} awaits your approval."
     promotions: Platform app requests
     promotion_line: "{company} · {by} · {time}"
     no_promotions: No requests
@@ -5352,7 +5352,7 @@ app_catalogue:
     tab_details: "Details"
     tab_permissions: "Permissions"
     requires: Requires
-    dependencies: Dependent extensions
+    dependencies: "Required plugins"
     pinned: Pinned version
     versions: Version history
     version_now: In use
@@ -5366,10 +5366,39 @@ app_catalogue:
     registries_none: "No registry attached"
     hits_none: "No skills found"
     registry_update: "Update available · version {version}"
+    kind_plugin: "Plugin"
+    category: "Category"
+    category_files_documents: "Files and documents"
+    category_communication: "Communication"
+    category_productivity: "Productivity"
+    category_data_analysis: "Data and analysis"
+    category_development: "Development"
+    category_design_media: "Design and media"
+    category_business_operations: "Business operations"
+    category_research_learning: "Research and learning"
+    category_utilities: "Utilities"
+    category_other: "Other"
+    contents: "Contents"
+    left_out: "Not installed"
+    left_out_hook: "Hook"
+    left_out_command: "Command"
+    left_out_agent: "Agent"
+    left_out_mcp: "MCP server declaration"
+    left_out_lsp: "LSP server declaration"
+    listing_name: "Name"
+    listing_summary: "One-line description"
+    listing_details: "Description"
+    listing_icon: "Icon"
+    link_documentation: "Documentation"
+    link_support: "Support"
+    link_website: "Website"
+    link_privacy: "Privacy policy"
+    developer: "Developer"
+    registered: "Added"
   aria:
-    tabs: "Extension tabs"
+    tabs: "Plugin tabs"
   placeholder:
-    search: Find an app
+    search: "Find a plugin"
     github_url: "github.com/owner/repo or owner/repo{'@'}ref"
     registry_search: "Find skills"
   action:
@@ -5395,14 +5424,14 @@ app_catalogue:
     back_to_list: "List"
     registry_page: "View on the registry"
   title:
-    details: "Extension"
+    details: "Plugin"
     install: Install the app?
     update: Update the app?
     clone: Clone it as your own personal app?
-    uninstall: Delete the app?
+    uninstall: "Delete the plugin?"
     withdraw: Stop sharing it?
     promote: Request it as a platform app?
-    share: Share the app
+    share: "Share plugin"
     unit: Organisation
     install_skill: Install the skill?
     update_skill: Update the skill?
@@ -5410,16 +5439,18 @@ app_catalogue:
     update_mcp: Update the MCP server?
     share_skill: Share skill
     install_from_github: Install from a GitHub repository
-    install_github: Install this extension?
+    install_github: "Install this plugin?"
     install_persona: Install this persona?
     update_persona: Update this persona?
     install_prompt: Install this system prompt?
     update_prompt: Update this system prompt?
     install_pack: Install this memory pack?
     update_pack: Update this memory pack?
-    turn_off: Turn this extension off?
-    turn_on: Turn this extension on?
+    turn_off: "Turn this plugin off?"
+    turn_on: "Turn this plugin on?"
     install_from_registry: "Install from a registry"
+    install_plugin: "Install the plugin?"
+    update_plugin: "Update the plugin?"
   message:
     inject_personas_what: "A text that sets an agent's character and tone."
     inject_personas: "It stands as one line of the persona in your agents' brains.\nIt goes when deleted or turned off."
@@ -5439,47 +5470,48 @@ app_catalogue:
     update_effect: "Your PC fetches the new version and builds it."
     update_grown: "The new version asks for more permissions."
     clone_effect: "It becomes your own personal app, which your supervisor can change for you.\nIt is cut off from the original, so it no longer receives its maker's new versions."
-    uninstall_effect: "The app is deleted from your PC.\nIts data stays on the PC."
+    uninstall_effect: "Everything the plugin holds is deleted.\nThe data of its apps stays on your PC."
     withdraw_effect: "Nobody can install it from now on.\nThose who installed it keep using it."
     promote_effect: "The administrator reviews it and ships it as a platform app."
-    shared: "Shared {app}."
+    shared: "Shared the plugin {app}."
     install_skill_effect: "It is kept on the platform.\nOnly the agents you attach it to use it."
     install_mcp_effect: "It is installed on your PC.\nOnly the agents you attach it to use its tools."
     shared_skill: "{app} skill shared."
-    github_scope: Only repositories of github.com can be installed. What the extension puts where is shown before it is installed.
-    install_github_effect: The extension is installed for this account alone and pinned to this version.
+    github_scope: "Only repositories of github.com can be installed. What the plugin puts where is shown before it is installed."
+    install_github_effect: "The plugin is installed for this account alone and pinned to this version."
     install_persona_effect: It is added to the persona of the agents this account uses, and goes when the item is removed.
     install_prompt_effect: It is added to this account's instruction layer, and goes when the item is removed.
     install_pack_effect: It is left in the brains of the agents this account uses, and goes when the item is removed.
     turn_off_effect: The service's tools are withheld from this account's agents and its screen is closed. It can be turned on again.
-    turn_on_effect: The extension stands for this account again.
+    turn_on_effect: "The plugin stands for this account again."
     missing_targets: Choose whom to share it with.
     install_registry_effect: "The skill is installed for this account alone and pinned to this version once it passes our review.\nThe review can take a few minutes."
+    install_plugin_effect: "Everything the plugin holds is installed together."
   status:
-    loading: Loading the store…
+    loading: "Loading the marketplace…"
     registry_loading: "Loading the registry…"
   error:
-    read_failed: The store could not be loaded.
+    read_failed: "The marketplace could not be loaded."
     github_failed: The repository could not be read.
     act_failed: The request could not be done.
     source_failed: The source could not be loaded.
-    share_failed: The app could not be shared.
-    no_runner: There is no PC to run the app on.
+    share_failed: "The plugin could not be shared."
+    no_runner: "There is no PC to install the plugin on."
     unreached: "The PC can't be reached.\nCheck that it's on."
-    refused: The PC did not take the app.
-    not_found: The app can't be found.
+    refused: "The plugin was not accepted."
+    not_found: "The plugin can't be found."
     scope_withheld: Your organisation does not let you share that widely.
     other_company: Apps can't be shared outside the company.
     make_withheld: Your organisation does not let you make or share personal apps.
-    permission_withheld: Your organisation does not allow what this app asks for.
-    install_withheld: Your organisation does not let you install shared apps.
-    withdrawn: Sharing of this app has stopped.
-    awaiting_approval: This app awaits a head's approval.
-    not_offered: This app is turned off by your organisation's settings.
+    permission_withheld: "Your organisation does not allow what this plugin asks for."
+    install_withheld: "Your organisation does not let you install shared plugins."
+    withdrawn: "Sharing of this plugin has stopped."
+    awaiting_approval: "This plugin awaits a head's approval."
+    not_offered: "This plugin is turned off by your organisation's settings."
     name_taken: You already have a personal app of that name.
     locked: Your organisation locked it.
     forbidden: You may not do this.
-    no_user: There is no user account, so the store can't be used.
+    no_user: "There is no user account, so the marketplace can't be used."
     translator_unavailable: There is no translator, so the other languages could not be filled.
     registry_failed: "The registry could not be read."
     registry_unread: "The skill could not be read, or its files did not pass the check."
@@ -5488,6 +5520,7 @@ app_catalogue:
     registry_gate: "The install was refused: the skill did not pass the check, or you may not install it."
     registry_missing: "It was not found in the registry."
     registry_busy: "The registry has had too many requests. Try again shortly."
+    listing_refused: "The listing could not be saved. A link must be an https address, and an icon at most 64 KB."
 
 personal_apps:
   label:
@@ -5518,12 +5551,12 @@ personal_apps:
     no_user: "There's no user account, so personal apps can't be used."
 
 # The skills section (docs/web.md, 「Settings」, the skills section): a reader's skills kept at home, their own and
-# those installed from the store, and the form an own one is made and edited in.
+# those installed from the marketplace, and the form an own one is made and edited in.
 skills:
   label:
     none: No skills
     own: Made by you
-    installed: Installed from the Store
+    installed: "Installed from the Marketplace"
     attached: "Attached to: {agents}"
     name: Name
     name_hint: Lower-case letters, digits, -
@@ -5548,7 +5581,7 @@ skills:
     save_failed: The skill could not be saved.
     delete_failed: The skill could not be deleted.
     not_found: The skill cannot be found.
-    name_taken: A skill of that name was installed from the Store.
+    name_taken: "A skill of that name was installed from the Marketplace."
     make_withheld: Your organisation's settings do not let you make skills.
     refused: "The skill cannot be saved.\nPlease check SKILL.md and its files."
     too_large: The skill's files are too large.

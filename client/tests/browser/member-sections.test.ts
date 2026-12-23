@@ -92,22 +92,24 @@ describe.skipIf(!origin || !touchReady())("a member's own console screens", () =
     }, 120_000);
   }
 
-  test("the store opens to a member at /store, its entry leading there and its other address forwarding there", async () => {
+  test("the marketplace opens to a member at /marketplace, its entry leading there and its older addresses forwarding there", async () => {
     const context = await contextFor(SECTION_READER.name, 1280, 800);
 
     try {
       const page = await context.newPage();
 
-      expect(await opened(page, "/store")).toEqual({ status: 200, path: "/store" });
+      expect(await opened(page, "/marketplace")).toEqual({ status: 200, path: "/marketplace" });
       expect(await page.locator(MEMBER_SHELL).count()).toBe(1);
 
       const entry = page.locator(`nav[aria-label="${wording("screens.label.section_administration")}"] a`, { hasText: wording("screens.label.catalogue") });
 
       await entry.waitFor({ timeout: 20_000 });
-      expect(new URL(await entry.evaluate((link) => (link as HTMLAnchorElement).href)).pathname.replace(/^\/console/, "")).toBe("/store");
+      expect(new URL(await entry.evaluate((link) => (link as HTMLAnchorElement).href)).pathname.replace(/^\/console/, "")).toBe("/marketplace");
 
-      expect((await opened(page, "/app-catalogue?from=link")).path).toBe("/store");
-      expect(new URL(page.url()).searchParams.get("from")).toBe("link");
+      for (const older of ["/store", "/app-catalogue"]) {
+        expect((await opened(page, `${older}?from=link`)).path).toBe("/marketplace");
+        expect(new URL(page.url()).searchParams.get("from")).toBe("link");
+      }
     } finally {
       await context.close();
     }
@@ -119,7 +121,7 @@ describe.skipIf(!origin || !touchReady())("a member's own console screens", () =
     try {
       const page = await context.newPage();
 
-      await opened(page, "/store");
+      await opened(page, "/marketplace");
       await page.locator(MEMBER_SHELL).getByRole("button", { name: SECTION_READER.name }).last().click();
       await page.getByRole("menuitem", { name: harnessNamedTitle("member") }).waitFor({ timeout: 20_000 });
       expect(await page.getByRole("menuitem", { name: harnessNamedTitle("administrator") }).count()).toBe(0);

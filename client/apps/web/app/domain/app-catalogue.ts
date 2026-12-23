@@ -1,6 +1,6 @@
 import { sharedWith } from "#shared/app-catalogue";
 
-import type { Catalogue, CatalogueApp, CatalogueExtension, CatalogueKind, CatalogueLesson, CataloguePreview, RegistryVerdictState, ShareScope } from "#shared/app-catalogue";
+import type { Catalogue, CatalogueApp, CatalogueCategory, CatalogueExtension, CatalogueKind, CatalogueLesson, CatalogueLinks, CataloguePreview, PluginKind, RegistryVerdictState, ShareScope } from "#shared/app-catalogue";
 import type { Translate } from "#shared/wording";
 
 // The app catalogue screen's reading of what it shows (docs/web.md, 「App catalogue」): the line under an app's name,
@@ -26,7 +26,8 @@ export const KIND_FILTERS = ["all", "persona", "memory-pack", "system-prompt", "
 export type KindFilter = (typeof KIND_FILTERS)[number];
 
 /** The pack's word for each kind, and for the whole list's filter. */
-export const KIND_WORDS: Readonly<Record<KindFilter, string>> = {
+export const KIND_WORDS: Readonly<Record<KindFilter | "plugin", string>> = {
+  plugin: "app_catalogue.label.kind_plugin",
   all: "app_catalogue.label.kind_all",
   persona: "app_catalogue.label.kind_persona",
   "memory-pack": "app_catalogue.label.kind_memory_pack",
@@ -36,6 +37,49 @@ export const KIND_WORDS: Readonly<Record<KindFilter, string>> = {
   skill: "app_catalogue.label.kind_skill",
   mcp: "app_catalogue.label.kind_mcp",
   "built-in": "app_catalogue.label.built_in"
+};
+
+/** The pack's word for each category, `other` standing for none. */
+export const CATEGORY_WORDS: Readonly<Record<CatalogueCategory | "other", string>> = {
+  "files-documents": "app_catalogue.label.category_files_documents",
+  communication: "app_catalogue.label.category_communication",
+  productivity: "app_catalogue.label.category_productivity",
+  "data-analysis": "app_catalogue.label.category_data_analysis",
+  development: "app_catalogue.label.category_development",
+  "design-media": "app_catalogue.label.category_design_media",
+  "business-operations": "app_catalogue.label.category_business_operations",
+  "research-learning": "app_catalogue.label.category_research_learning",
+  utilities: "app_catalogue.label.category_utilities",
+  other: "app_catalogue.label.category_other"
+};
+
+/** The pack's word for each thing a bundle holds that is neither installed nor run. */
+export const LEFT_OUT_WORDS: Readonly<Record<"hook" | "command" | "agent" | "mcp" | "lsp", string>> = {
+  hook: "app_catalogue.label.left_out_hook",
+  command: "app_catalogue.label.left_out_command",
+  agent: "app_catalogue.label.left_out_agent",
+  mcp: "app_catalogue.label.left_out_mcp",
+  lsp: "app_catalogue.label.left_out_lsp"
+};
+
+/** The pack's word for each thing a plugin's page and its listing's form name. */
+export const LISTING_WORDS = {
+  name: "app_catalogue.label.listing_name",
+  summary: "app_catalogue.label.listing_summary",
+  details: "app_catalogue.label.listing_details",
+  icon: "app_catalogue.label.listing_icon",
+  category: "app_catalogue.label.category",
+  developer: "app_catalogue.label.developer",
+  registered: "app_catalogue.label.registered",
+  contents: "app_catalogue.label.contents",
+  leftOut: "app_catalogue.label.left_out"
+} as const;
+
+export const LINK_WORDS: Readonly<Record<keyof CatalogueLinks, string>> = {
+  documentation: "app_catalogue.label.link_documentation",
+  support: "app_catalogue.label.link_support",
+  website: "app_catalogue.label.link_website",
+  privacy: "app_catalogue.label.link_privacy"
 };
 
 /** The points an item injects into the platform at, in the order an injection list reads them: the kinds an item
@@ -122,32 +166,36 @@ export interface Injection {
  * whatever its manifest says. Each value is told by what the extension says of it, else by the lesson of its key,
  * else, at the item's own kind's point, by the item's own description, since a shared bundle carries one item. */
 export function injections(item: {
-  kind: CatalogueKind;
+  kind: PluginKind;
   name: string;
   extension: CatalogueExtension | null;
   memories: CatalogueLesson[];
   description?: string;
+  // What a plugin holds, which alone tells where one of several items injects.
+  parts?: readonly { kind: CatalogueKind; name: string }[];
 }): Injection[] {
   const named = item.extension?.contributes ?? {};
   const listed = POINT_ORDER.filter((point) => (named[point] ?? []).length > 0);
-  const points = listed.length > 0 ? listed : [KIND_POINTS[item.kind]];
+  const own = item.kind === "plugin" ? null : KIND_POINTS[item.kind];
+  const held = (point: InjectionPoint) => (item.parts ?? []).filter((part) => KIND_POINTS[part.kind] === point).map((part) => part.name);
+  const points = listed.length > 0 ? listed : own === null ? POINT_ORDER.filter((point) => held(point).length > 0) : [own];
   // Lessons are a memory pack's, and an MCP item's connection an MCP server's, whatever the manifest names.
   const carried = [
     ...points,
     ...(item.memories.length > 0 && !points.includes("memory_packs") ? (["memory_packs"] as const) : []),
     ...(item.kind === "mcp" && !points.includes("mcp_servers") ? (["mcp_servers"] as const) : [])
   ];
-  const own = (item.description ?? "").trim();
+  const described = (item.description ?? "").trim();
   const told = (point: InjectionPoint, name: string): InjectedValue => {
     const lesson = point === "memory_packs" ? item.memories.find((one) => one.key === name) : undefined;
-    const about = item.extension?.about?.[point]?.[name]?.trim() || lesson?.text.trim() || (point === KIND_POINTS[item.kind] && own !== "" ? own : "");
+    const about = item.extension?.about?.[point]?.[name]?.trim() || lesson?.text.trim() || (point === own && described !== "" ? described : "");
 
     return { name, about: about === "" ? null : about, when: lesson?.recallCondition.trim() || null };
   };
 
   return POINT_ORDER.filter((point) => carried.includes(point)).map((point) => ({
     point,
-    values: (listed.length > 0 ? (named[point] ?? []) : point === KIND_POINTS[item.kind] ? [item.name] : []).map((name) => told(point, name))
+    values: (listed.length > 0 ? (named[point] ?? []) : own === null ? held(point) : point === own ? [item.name] : []).map((name) => told(point, name))
   }));
 }
 
@@ -202,7 +250,7 @@ export function injectionLines(t: Translate, list: readonly Injection[], lessons
 }
 
 /** What a preview shows of an item not yet kept, wherever it was read from. */
-export type PreviewedItem = Pick<CataloguePreview, "kind" | "name" | "title" | "description" | "readme" | "permissions" | "memories" | "extension">;
+export type PreviewedItem = Pick<CataloguePreview, "kind" | "name" | "title" | "description" | "readme" | "permissions" | "memories" | "extension" | "parts">;
 
 /** A previewed item's text for a reader of a locale: the one string, that locale's, else the first. */
 export function previewText(said: string | Record<string, string>, locale: string): string {
@@ -230,7 +278,8 @@ export const VERDICT_COLOURS: Readonly<Record<RegistryVerdictState, "success" | 
 };
 
 /** The icon each kind is marked by, wherever an item of it stands. */
-export const KIND_ICONS: Readonly<Record<CatalogueKind, string>> = {
+export const KIND_ICONS: Readonly<Record<PluginKind, string>> = {
+  plugin: "i-material-symbols-extension-outline",
   app: "i-material-symbols-widgets-outline",
   skill: "i-material-symbols-menu-book-outline",
   mcp: "i-material-symbols-hub-outline",
@@ -241,7 +290,7 @@ export const KIND_ICONS: Readonly<Record<CatalogueKind, string>> = {
 
 /** The icon an item is shown by: its own mark where its manifest carries SVG text, else the icon it names, else the
  * one every item of its kind is marked by. */
-export function itemIcon(app: { kind: CatalogueKind; extension: CatalogueExtension | null }): {
+export function itemIcon(app: { kind: PluginKind; extension: CatalogueExtension | null }): {
   name: string;
   svg: string | null;
 } {
@@ -298,7 +347,8 @@ export const NOTICE_WORDS: Readonly<Record<"shared" | "update" | "approval", str
 };
 
 /** The question an install and an update put, by the item's kind, and what each does. */
-export const KIND_ASKS: Readonly<Record<CatalogueKind, { install: string; update: string; installEffect: string }>> = {
+export const KIND_ASKS: Readonly<Record<PluginKind, { install: string; update: string; installEffect: string }>> = {
+  plugin: { install: "app_catalogue.title.install_plugin", update: "app_catalogue.title.update_plugin", installEffect: "app_catalogue.message.install_plugin_effect" },
   app: { install: "app_catalogue.title.install", update: "app_catalogue.title.update", installEffect: "app_catalogue.message.install_effect" },
   skill: { install: "app_catalogue.title.install_skill", update: "app_catalogue.title.update_skill", installEffect: "app_catalogue.message.install_skill_effect" },
   mcp: { install: "app_catalogue.title.install_mcp", update: "app_catalogue.title.update_mcp", installEffect: "app_catalogue.message.install_mcp_effect" },

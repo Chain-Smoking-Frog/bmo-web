@@ -57,6 +57,10 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     machine: [],
     names: {},
     server: null,
+    parts: [],
+    leftOut: [],
+    listing: { category: null, details: {}, icon: null, links: { documentation: null, support: null, website: null, privacy: null }, developer: null },
+    sharedAt: null,
     extension: null,
     builtIn: false,
     on: null,
@@ -73,6 +77,8 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
         sourceHash: "ab".repeat(32),
         permissions: { network: [], secrets: [] },
         memories: [],
+        parts: [],
+        leftOut: [],
         review: { state: "written", report: "It reads nothing beyond its own data.", at: 1_763_900_100_000 }
       }
     ],
@@ -336,6 +342,9 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         language: "en",
         permissions: { network: [], secrets: [] },
         memories: [],
+        parts: [],
+        leftOut: [],
+        listing: { category: null, details: {}, icon: null, links: { documentation: null, support: null, website: null, privacy: null }, developer: null },
         extension: { ...manifest, publisher: "team", repository: "https://github.com/team/minutes", contributes: { skills: ["SKILL.md"], memory_packs: ["memory.toml"] } }
       };
       const installed = app("17-minutes", "Minutes", { kind: "skill", extension: shown.extension, origin: { repository: shown.repository, gitRef: "v1.2.0", commit: shown.commit, upstream: shown.commit, waiting: false }, installed: { version: "v1.2.0", how: "self" } });
@@ -418,7 +427,10 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         language: "en",
         permissions: { network: [], secrets: [] },
         memories: [],
-        extension: null
+        extension: null,
+        parts: [],
+        leftOut: [],
+        listing: { category: null, details: {}, icon: null, links: { documentation: null, support: null, website: null, privacy: null }, developer: null }
       });
       const origin_ = { registry: "clawhub", publisher: "team", slug: "minutes", version: "1.2.0", sourceHash: preview("minutes").sourceHash, verdict: "suspicious" as const, upstream: "1.3.0", waiting: true };
       const installed = app("17-minutes", "Minutes", { kind: "skill", registryOrigin: origin_, installed: { version: "1.2.0", how: "self" } });

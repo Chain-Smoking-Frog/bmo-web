@@ -56,6 +56,10 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     machine: [],
     names: {},
     server: null,
+    parts: [],
+    leftOut: [],
+    listing: { category: null, details: {}, icon: null, links: { documentation: null, support: null, website: null, privacy: null }, developer: null },
+    sharedAt: null,
     extension: null,
     builtIn: false,
     on: null,
@@ -72,6 +76,8 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
         sourceHash: "ab".repeat(32),
         permissions: { network: [], secrets: [] },
         memories: [],
+        parts: [],
+        leftOut: [],
         review: { state: "written", report: "Sums up the week's notes.\nNothing in it reaches beyond its own data.", at: 1_763_900_100_000 }
       }
     ],

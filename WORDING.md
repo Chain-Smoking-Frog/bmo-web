@@ -178,47 +178,51 @@
   롤백, 복원, 인터넷 권한.
 - the screens of a person's own apps, as the sidebar groups them → 내 앱; a screen of one that cannot open because the
   person's PC does not answer → `PC가 꺼져 있어 열 수 없습니다.` Never 오프라인, 연결 끊김 for it.
-- the company's shelf of shared personal apps → 스토어, never 앱 카탈로그; sharing one → 공유, whom with → 공유 대상, the three scopes →
+- the company's shelf of shared plugins → 마켓플레이스 (BMO Marketplace as the brand), never 스토어, 앱 카탈로그, 마켓; sharing one → 공유, whom with → 공유 대상, the three scopes →
   팀, 상위 조직장, 회사 전체, and one named by hand → 직접 지정; putting a copy on one's PC → 설치 (설치됨, 조직에서 설치 where a
   head's turning on did), moving it to the newest → 업데이트, making it one's own → 복제; the owner ending a share →
   공유 중단 (공유 중단됨); a head turning it on for a unit → 조직에 켜기, off → 조직에서 끄기, taking it off every PC there →
   회수; the reviewer's text → 검토 보고서 (검토 중 while it is written); a head's consent → 승인 (승인 대기); the request to
   ship it for every company → 플랫폼 앱 요청; what it asks for → 요구 권한; the lessons a version leaves in its holders'
-  agents' brains → 기억 묶음, never 메모리 팩, 기억 꾸러미. Never 스토어, 마켓, 배포 for a share, 철회, 롤백.
-- the kinds the 스토어 shares → 종류: 앱, 스킬, MCP, 페르소나, 기억 묶음, 시스템 프롬프트 and 툴, every kind at once in its
+  agents' brains → 기억 묶음, never 메모리 팩, 기억 꾸러미. Never 마켓플레이스, 마켓, 배포 for a share, 철회, 롤백.
+- the kinds of what the 마켓플레이스 shares → 종류: 앱, 스킬, MCP, 페르소나, 기억 묶음, 시스템 프롬프트 and 툴, every kind at once in its
   filter → 모든 종류 (MCP 서버 in a sentence and a heading, as 이 MCP 서버의 도구);
   a skill asking for nothing → 권한 없음, under it 붙인 에이전트에게만 지침으로 쓰입니다; how an MCP server connects → 연결,
   its 방식 원격 or 내 PC에서 실행, its 주소, 인증 (없음, Bearer 토큰, `{header} 헤더`), 비밀 and 명령; an item's text filled in
   the other languages by the translator → 다른 언어 채우기, and text a translation wrote → 번역기로 번역됨. Never 기계 번역
-  (기계 is a machine, 「기기」), 자동 번역 for the stored text (that is the browser's own reading on view), 플러그인.
+  (기계 is a machine, 「기기」), 자동 번역 for the stored text (that is the browser's own reading on view).
   A name read in the reader's language where no line has room for 원문 보기 — a 내 앱 row of the sidebar — keeps the
   maker's in its tooltip as `원문: {name}`.
-- what the 스토어 lists as one published thing, whoever published it → 확장 기능 (its install and switch ask as
-  이 확장 기능을 설치할까요?, 이 확장 기능을 끌까요?), the platform's own services among them → 빌트인 (서 있는 대로 선 채
-  꺼지지 않음을 빌트인, its switch pulled → 빌트인 (꺼짐)), other extensions it needs → 의존 확장 기능; who published it →
-  게시자, where its source stands → 저장소, what it puts into the platform → 주입 (never 기여), the values an install
-  puts there → 주입되는 값, its other facts' tab → 세부 정보, its details dialog's title → 확장 기능, what it
-  needs → 요구, the version an install fixed it at → 고정된 판, the versions the shelf holds → 판 이력, the one the
-  reader holds → 사용 중. 확장 기능 is what a shelf item is, and never 플러그인; 확장 and 축소 stay the words of the control that opens and puts
-  a thing away, so a store line never says 확장 alone.
+- what the 마켓플레이스 lists as one published thing, whoever published it → 플러그인, which holds any mix of apps,
+  skills, MCP servers and the other kinds, each named as what it holds (its install and switch ask as 이 플러그인을
+  설치할까요?, 이 플러그인을 끌까요?), the platform's own services among them → 빌트인 (서 있는 대로 선 채 꺼지지 않음을
+  빌트인, its switch pulled → 빌트인 (꺼짐)), other plugins it needs → 의존 플러그인; who published it → 게시자, where its
+  source stands → 저장소, what it puts into the platform → 주입 (never 기여), the values an install puts there → 주입되는
+  값, its other facts' tab → 세부 정보, its details dialog's title → 플러그인, what it needs → 요구, the version an install
+  fixed it at → 고정된 판, the versions the shelf holds → 판 이력, the one the reader holds → 사용 중. Never 확장 기능 for it;
+  확장 and 축소 stay the words of the control that opens and puts a thing away.
+- what a plugin holds → 담긴 것, what of its bundle is neither installed nor run → 설치하지 않는 것 (훅, 명령, 에이전트);
+  what it is used for → 카테고리 (파일 및 문서, 커뮤니케이션, 생산성, 데이터 및 분석, 개발, 디자인 및 미디어, 업무 운영,
+  연구 및 학습, 유틸리티, 기타); its listing's fields → 이름, 한 줄 소개, 자세한 설명, 아이콘, 문서, 지원, 웹사이트,
+  개인정보 처리방침, 개발자, 등록일.
 - an item installed by its address → 저장소에서 설치 (its dialog → GitHub 저장소에서 설치), reading it before anything is
   kept → 저장소 읽기, what it files under → 종류, how many hold it → {count}명 설치, its own mark beside its name → its
   icon, shown without a name of its own; a repository that has moved past the pinned commit → 업데이트 있음, the same word
   a newer shared version earns.
-- an outside skill registry the 스토어 installs from → 레지스트리 (설치 door and dialog → 레지스트리에서 설치), its list's
+- an outside skill registry the 마켓플레이스 installs from → 레지스트리 (설치 door and dialog → 레지스트리에서 설치), its list's
   next page → 더 보기, back to it → 목록; what its own scan says of a version → 레지스트리 검사: 이상 없음, 주의, 악성,
   검사 안 됨; the source hash shown → 해시; our reviewer's pass before an install stays 검토. Never 저장소 for it, which is
   a repository.
 - the language the console speaks to an account → 언어: 언어, 화면과 알림에 쓰는 언어, 언어를 저장하지 못했습니다, 없는 언어입니다.
   Never 말 for it.
 - a person's skills kept at home → 내 스킬 (its settings section), 스킬 없음, 새 스킬, 스킬 편집; its parts → 이름, 설명 (what
-  the agent reads to know when to use it), 본문, 참조 파일; where it came from → 직접 만듦 or 스토어에서 설치.
+  the agent reads to know when to use it), 본문, 참조 파일; where it came from → 직접 만듦 or 마켓플레이스에서 설치.
 - giving an agent a skill or an MCP server → 붙이다: 붙인 에이전트, `붙인 에이전트: {agents}`, the agent's control and its
   form → 스킬·MCP; an agent whose line takes none → `이 에이전트에는 스킬을 붙일 수 없습니다.` Never 연결, 장착, 할당 or 활성화
   for attaching. The skills and MCP tools the system hands an agent of its own, listed first in that form → 빌트인, each
   checked where the agent uses it; the organisation withholding the change → `스킬·MCP 변경: {decided}` with the lock line's
   words (below), its refusal 조직 설정으로 스킬·MCP를 바꿀 수 없습니다.; a declaration holding them → 빌트인: 조직이 고정함;
-  an item installed there from its address → 저장소에서 설치, as the 스토어 says it.
+  an item installed there from its address → 저장소에서 설치, as the 마켓플레이스 says it.
 - the platform's word on an app at 전체 → 전역 설정, its choices 제공 or 제공 안 함 and 켬 or 끔; the platform's word for
   one company or unit → 회사별 제공; a row's line → 모든 회사에 제공 (`{n}곳 제외` after it), `{n}곳에 제공` or 제공하지
   않음, a company or a unit counted by 곳. Turning an app off everywhere at once → 긴급 회수, its question
@@ -1293,7 +1297,7 @@
 - 인물 (the person an org memory is about) → person / 人物 / 人员.
 - 전역 기억 → platform memory / 全体の記憶 / 全局记忆.
 - 고객의 소리 → Customer voice / お客様の声 / 客户之声; 문의 → Contact / お問い合わせ / 联系我们; 출처 → Source / 提供元 / 来源.
-- 스토어 → Store / ストア / 应用商店; 회수 → recall / 回収 / 收回; 복제 → clone / 複製 / 复制.
+- 마켓플레이스 → Marketplace / マーケットプレイス / 插件市场; 플러그인 → plugin / プラグイン / 插件; 회수 → recall / 回収 / 收回; 복제 → clone / 複製 / 复制.
 - 스킬 → skill / スキル / 技能; 붙이다 → attach / 付ける / 附加.
 - the settings block holding an agent's messages, voice messages and briefings each to a language → 출력 언어; its
   three fields → 글 메시지, 음성 메시지, 보이스브리핑; none chosen → 지금처럼 상대에 맞춤. Never 응답 언어, 강제 언어.

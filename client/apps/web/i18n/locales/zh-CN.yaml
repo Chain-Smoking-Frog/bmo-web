@@ -1392,7 +1392,7 @@ screens:
     siren: 缓存警报
     rooms: 房间
     brain: Brain
-    catalogue: 应用商店
+    catalogue: "插件市场"
     todo_description: 审批与等待
   placeholder:
     find: 查找界面·房间·智能体
@@ -5306,7 +5306,7 @@ apps:
 # the personal apps section and the administrator's platform app requests.
 app_catalogue:
   label:
-    none: 没有共享的应用
+    none: "没有共享的插件"
     scope: 共享范围
     scope_all: 全部
     scope_team: 团队
@@ -5350,9 +5350,9 @@ app_catalogue:
     withdrawn: 已停止共享
     awaiting_approval: 等待批准
     notices: 通知
-    notice_shared: "{app} 已共享给你。"
+    notice_shared: "插件 {app} 已共享给你。"
     notice_update: "{app} 的更新需要你确认。"
-    notice_approval: "{app} 正在等待批准。"
+    notice_approval: "插件 {app} 正在等待批准。"
     promotions: 平台应用申请
     promotion_line: "{company} · {by} · {time}"
     no_promotions: 没有申请
@@ -5372,7 +5372,7 @@ app_catalogue:
     tab_details: "详情"
     tab_permissions: "权限"
     requires: 依赖要求
-    dependencies: 依赖的扩展
+    dependencies: "依赖的插件"
     pinned: 固定的版本
     versions: 版本历史
     version_now: 使用中
@@ -5386,10 +5386,39 @@ app_catalogue:
     registries_none: "没有已连接的注册表"
     hits_none: "未找到技能"
     registry_update: "有更新 · 版本 {version}"
+    kind_plugin: "插件"
+    category: "类别"
+    category_files_documents: "文件和文档"
+    category_communication: "沟通"
+    category_productivity: "效率"
+    category_data_analysis: "数据与分析"
+    category_development: "开发"
+    category_design_media: "设计与媒体"
+    category_business_operations: "业务运营"
+    category_research_learning: "研究与学习"
+    category_utilities: "实用工具"
+    category_other: "其他"
+    contents: "包含内容"
+    left_out: "不安装的内容"
+    left_out_hook: "钩子"
+    left_out_command: "命令"
+    left_out_agent: "智能体"
+    left_out_mcp: "MCP 服务器配置"
+    left_out_lsp: "LSP 服务器配置"
+    listing_name: "名称"
+    listing_summary: "一句话简介"
+    listing_details: "详细说明"
+    listing_icon: "图标"
+    link_documentation: "文档"
+    link_support: "支持"
+    link_website: "网站"
+    link_privacy: "隐私政策"
+    developer: "开发者"
+    registered: "上架日期"
   aria:
-    tabs: "扩展标签页"
+    tabs: "插件标签页"
   placeholder:
-    search: 查找应用
+    search: "查找插件"
     github_url: "github.com/用户/仓库 或 用户/仓库{'@'}版本"
     registry_search: "查找技能"
   action:
@@ -5415,14 +5444,14 @@ app_catalogue:
     back_to_list: "列表"
     registry_page: "在注册表中查看"
   title:
-    details: "扩展"
+    details: "插件"
     install: 要安装此应用吗？
     update: 要更新此应用吗？
     clone: 要复制为你的个人应用吗？
-    uninstall: 要删除此应用吗？
+    uninstall: "要删除此插件吗？"
     withdraw: 要停止共享吗？
     promote: 要申请为平台应用吗？
-    share: 共享应用
+    share: "共享插件"
     unit: 组织设置
     install_skill: 要安装该技能吗?
     update_skill: 要更新该技能吗?
@@ -5430,16 +5459,18 @@ app_catalogue:
     update_mcp: 要更新该 MCP 服务器吗?
     share_skill: 共享技能
     install_from_github: 从 GitHub 仓库安装
-    install_github: 要安装此扩展吗？
+    install_github: "要安装此插件吗？"
     install_persona: 要安装此角色设定吗？
     update_persona: 要更新此角色设定吗？
     install_prompt: 要安装此系统提示吗？
     update_prompt: 要更新此系统提示吗？
     install_pack: 要安装此记忆包吗？
     update_pack: 要更新此记忆包吗？
-    turn_off: 要禁用此扩展吗？
-    turn_on: 要启用此扩展吗？
+    turn_off: "要禁用此插件吗？"
+    turn_on: "要启用此插件吗？"
     install_from_registry: "从注册表安装"
+    install_plugin: "要安装此插件吗？"
+    update_plugin: "要更新此插件吗？"
   message:
     inject_personas_what: "决定智能体性格和语气的文字。"
     inject_personas: "作为人设的一行进入此账号智能体的大脑。\n删除或关闭后移除。"
@@ -5459,47 +5490,48 @@ app_catalogue:
     update_effect: "会获取新版本并构建。"
     update_grown: "新版本需要更多权限。"
     clone_effect: "它会成为你自己的个人应用，可以让主管帮你修改。\n它与原应用断开联系，因此不再接收作者的新版本。"
-    uninstall_effect: "将从你的 PC 删除此应用。\n数据会保留在 PC 上。"
+    uninstall_effect: "将删除插件包含的所有内容。\n应用的数据会保留在你的 PC 上。"
     withdraw_effect: "之后无法再安装。\n已安装的人可以继续使用。"
     promote_effect: "管理员审查后将作为平台应用发布。"
-    shared: "已共享 {app}。"
+    shared: "已共享插件 {app}。"
     install_skill_effect: "它保存在平台中。\n只有你附加的智能体会使用此技能。"
     install_mcp_effect: "将安装到你的电脑上。\n只有你附加的智能体会使用此 MCP 服务器的工具。"
     shared_skill: "已共享 {app} 技能。"
-    github_scope: 仅支持安装 github.com 的仓库。安装前会先显示此扩展将内容添加到何处。
-    install_github_effect: 仅为此账户安装此扩展，并固定在此版本。
+    github_scope: "仅支持安装 github.com 的仓库。安装前会先显示此插件将内容添加到何处。"
+    install_github_effect: "仅为此账户安装此插件，并固定在此版本。"
     install_persona_effect: 将添加到此账户所用智能体的角色设定，删除此项目后消失。
     install_prompt_effect: 将添加到此账户的指令层，删除此项目后消失。
     install_pack_effect: 将作为记忆写入此账户所用智能体的大脑，删除此项目后消失。
     turn_off_effect: 此服务提供的工具将从此账户的智能体处隐藏，界面也会关闭。您可以重新启用。
-    turn_on_effect: 此扩展将在此账户重新启用。
+    turn_on_effect: "此插件将在此账户重新启用。"
     missing_targets: 请至少选择一个共享对象。
     install_registry_effect: "通过审查后，仅安装到此账户并固定在此版本。\n审查可能需要几分钟。"
+    install_plugin_effect: "将一并安装插件包含的所有内容。"
   status:
-    loading: 正在加载应用商店…
+    loading: "正在加载插件市场…"
     registry_loading: "正在加载注册表…"
   error:
-    read_failed: 无法加载应用商店。
+    read_failed: "无法加载插件市场。"
     github_failed: 无法读取仓库。
     act_failed: 无法处理请求。
     source_failed: 无法加载源代码。
-    share_failed: 无法共享。
-    no_runner: 没有可运行应用的 PC。
+    share_failed: "无法共享。"
+    no_runner: "没有可安装插件的 PC。"
     unreached: "无法连接到 PC。\n请确认 PC 已开启。"
-    refused: PC 未接受此应用。
-    not_found: 找不到此应用。
+    refused: "插件未被接受。"
+    not_found: "找不到此插件。"
     scope_withheld: 根据组织设置，无法共享到此范围。
     other_company: 无法共享到公司以外。
     make_withheld: 根据组织设置，无法创建或共享个人应用。
-    permission_withheld: 根据组织设置，无法使用此应用所需的权限。
-    install_withheld: 根据组织设置，无法安装共享的应用。
-    withdrawn: 此应用已停止共享。
-    awaiting_approval: 此应用正在等待负责人批准。
-    not_offered: 此应用已按组织设置关闭。
+    permission_withheld: "根据组织设置，无法使用此插件所需的权限。"
+    install_withheld: "根据组织设置，无法安装共享的插件。"
+    withdrawn: "此插件已停止共享。"
+    awaiting_approval: "此插件正在等待负责人批准。"
+    not_offered: "此插件已按组织设置关闭。"
     name_taken: 已有同名的个人应用。
     locked: 组织已锁定，无法更改。
     forbidden: 你无权执行此操作。
-    no_user: 没有用户账户，无法使用应用商店。
+    no_user: "没有用户账户，无法使用插件市场。"
     translator_unavailable: 没有翻译器,未能补全其他语言。
     registry_failed: "无法读取注册表。"
     registry_unread: "无法读取该技能，或其文件未通过校验。"
@@ -5508,6 +5540,7 @@ app_catalogue:
     registry_gate: "安装被拒绝：未通过检查，或您没有安装权限。"
     registry_missing: "注册表中找不到。"
     registry_busy: "对注册表的请求过多。请稍后重试。"
+    listing_refused: "无法保存简介信息。链接必须是 https 地址，图标最大 64KB。"
 
 personal_apps:
   label:
@@ -5540,12 +5573,12 @@ personal_apps:
     no_user: 没有用户账号，无法使用个人应用。
 
 # The skills section (docs/web.md, 「Settings」, the skills section): a reader's skills kept at home, their own and
-# those installed from the store, and the form an own one is made and edited in.
+# those installed from the marketplace, and the form an own one is made and edited in.
 skills:
   label:
     none: 没有技能
     own: 自己创建
-    installed: 从应用商店安装
+    installed: "从插件市场安装"
     attached: "已附加的智能体: {agents}"
     name: 名称
     name_hint: 小写英文字母、数字、-
@@ -5570,7 +5603,7 @@ skills:
     save_failed: 未能保存技能。
     delete_failed: 未能删除技能。
     not_found: 找不到该技能。
-    name_taken: 已有从应用商店安装的同名技能。
+    name_taken: "已有从插件市场安装的同名技能。"
     make_withheld: 组织设置不允许你创建技能。
     refused: "无法保存该技能。\n请检查 SKILL.md 及其文件。"
     too_large: 技能文件过大。

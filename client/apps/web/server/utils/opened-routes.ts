@@ -194,7 +194,7 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "GET", path: /^\/api\/account\/app-catalogue$/, scope: "user" },
   { method: "POST", path: /^\/api\/account\/app-catalogue(?:\/seen)?$/, scope: "user" },
   { method: "GET", path: /^\/api\/account\/app-catalogue\/[^/]+\/source$/, scope: "user" },
-  { method: "POST", path: /^\/api\/account\/app-catalogue\/[^/]+\/(?:install|update|clone|withdraw|approve|promote|translate)$/, scope: "user" },
+  { method: "POST", path: /^\/api\/account\/app-catalogue\/[^/]+\/(?:install|update|clone|withdraw|approve|promote|translate|listing)$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/account\/app-catalogue\/[^/]+\/install$/, scope: "user" },
   { method: "POST", path: /^\/api\/account\/app-catalogue\/github\/preview$/, scope: "user" },
   { method: "GET", path: /^\/api\/account\/app-catalogue\/registries(?:\/[^/]+\/search)?$/, scope: "user" },
