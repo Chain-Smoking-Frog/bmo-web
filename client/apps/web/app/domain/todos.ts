@@ -312,12 +312,11 @@ export const PANEL_DEFAULT_WIDTH = 320;
 //
 // Whether a row stands under the queue's own rest chip, which is the panel's own cut: nothing is being worked on it,
 // whether because no job has taken it, because its job is held before its first send for want of a model, because
-// it waits on an earlier item or a check, because its change waits for its deployment, or because the console read
-// nothing that decides it. A job waiting for its seat stands under that chip too but is left out here: it has been
+// it waits on an earlier item or a check, or because the console read nothing that decides it. A job waiting for its seat stands under that chip too but is left out here: it has been
 // launched, so no order moves it. A hold standing in the queue is one the owner did not set: his own stand in the
 // held list.
 function inQueueRest(code: ItemPlaceState): boolean {
-  return code === "waiting" || code === "waiting-model" || code === "unread" || code === "held" || code === "awaiting-deploy";
+  return code === "waiting" || code === "waiting-model" || code === "unread" || code === "held";
 }
 
 // The agent a row names (docs/web.md, the TODO panel's section): while a job of it is under way, the agent that job runs
@@ -735,7 +734,8 @@ export function conditionQuery(conditions: TodoConditions): Record<string, strin
 // sections whose state it does not name, so what is left is only what he asked to see.
 //
 // The queue's own order is the pin and then the owner's numbering: a row a job is going on for
-// stands at the head, and under it the rest by priority and then by item number.
+// stands at the head, and under it the rest by priority and then by item number. The deploying section stands the rows
+// being put live above those still awaiting their deployment, each in the queue's order.
 //
 // An item that is reporting is done, so the archive hands it over among the finished; here it
 // is lifted back into the queue. Its run is still going and the row must not move out from
@@ -793,11 +793,12 @@ export function todoSections(
   searching: boolean = false
 ): TodoSection[] {
   const queue = queueWith(board.queue, reportingOf(board));
+  const onWayLive = queue.filter((item) => queueSectionOf(item.place.state) === "deploying");
   const held: Record<TodoSection["key"], TodoItem[]> = {
     pending: board.pending,
     waiting: queue.filter((item) => queueSectionOf(item.place.state) === "waiting"),
     running: queue.filter((item) => queueSectionOf(item.place.state) === "running"),
-    deploying: queue.filter((item) => queueSectionOf(item.place.state) === "deploying"),
+    deploying: [...onWayLive.filter((item) => item.place.state === "deploying"), ...onWayLive.filter((item) => item.place.state !== "deploying")],
     held: board.held,
     merged: board.merged,
     dropped: board.dropped,
@@ -1247,13 +1248,13 @@ export function busyBlocks(busy: ReadonlySet<string>, id: number, action: TodoAc
 // row or one waiting on the owner is not in the queue at all, an unapproved request having no
 // place in the order until he approves it.
 export function canDrag(item: TodoItem, view: TodoView = DEFAULT_VIEW, searching: boolean = false): boolean {
-  return !dragBlocked(view, searching) && inQueueRest(item.place.state) && !setAside(item) && !waitsForDeploy(item.place.state);
+  return !dragBlocked(view, searching) && inQueueRest(item.place.state) && !setAside(item);
 }
 
 // Whether the handles are taken away. Dragging saves the whole queue in the order its rows stand
 // in, so it is offered only where every row an order could move is on the screen. The waiting tab
-// hides only rows no order moves — those a job runs on now and one that is only reporting — so it drags like the
-// whole list, a job waiting for its seat standing in it, pinned at the front with no handle; any other tab, a condition or
+// hides only rows no order moves — those a job runs on now, those on their way live and one that is only reporting — so
+// it drags like the whole list, a job waiting for its seat standing in it, pinned at the front with no handle; any other tab, a condition or
 // a search hides waiting rows in between, and a saved order would move rows nobody could see.
 export function dragBlocked(view: TodoView, searching: boolean = false): boolean {
   return (view.filter !== "all" && view.filter !== "waiting") || conditionCount(view.conditions) > 0 || searching;
@@ -1370,7 +1371,7 @@ export function sameItemsKept(before: TodoBoard, answer: TodoBoard): TodoBoard {
 // only the whole board says how.
 export function patchedBoard(board: TodoBoard, rows: readonly TodoBoardRow[]): TodoBoard | null {
   const lists = { queue: board.queue, pending: board.pending, held: board.held, merged: board.merged, dropped: board.dropped, done: board.done };
-  let { running, deploy, deploying } = board.standing;
+  let { running, deploy } = board.standing;
 
   for (const row of rows) {
     const list = lists[row.list];
@@ -1392,7 +1393,6 @@ export function patchedBoard(board: TodoBoard, rows: readonly TodoBoardRow[]): T
 
       running += Number(jobRunsNow(now)) - Number(jobRunsNow(was));
       deploy += Number(waitsForDeploy(now)) - Number(waitsForDeploy(was));
-      deploying += Number(now === "deploying") - Number(was === "deploying");
     }
 
     lists[row.list] = list.map((item, index) => (index === at ? after : item));
@@ -1400,7 +1400,7 @@ export function patchedBoard(board: TodoBoard, rows: readonly TodoBoardRow[]): T
 
   const moved = (Object.keys(lists) as (keyof typeof lists)[]).some((name) => lists[name] !== board[name]);
 
-  return moved ? { ...board, ...lists, standing: { ...board.standing, running, deploy, deploying } } : board;
+  return moved ? { ...board, ...lists, standing: { ...board.standing, running, deploy } } : board;
 }
 
 // What the folded panel's strip says at a glance. It counts what the queue section is showing, so
@@ -1409,14 +1409,14 @@ export function patchedBoard(board: TodoBoard, rows: readonly TodoBoardRow[]): T
 // how the queue stands.
 export function todoSummary(t: Translate, board: TodoBoard): string {
   const waiting = board.standing.pending;
-  const queue = board.standing.queue - board.standing.deploying + reportingOf(board).length;
+  const queue = board.standing.queue - board.standing.deploy + reportingOf(board).length;
   // What is set aside is counted in the header even though its rows are not shown. Out of the
   // way is the point of it; forgotten is not, and a number he can see is what keeps the two
   // apart.
   const parts = [t("todo.label.summary_queue", { n: queue })];
 
-  if (board.standing.deploying > 0) {
-    parts.push(t("todo.label.summary_deploying", { n: board.standing.deploying }));
+  if (board.standing.deploy > 0) {
+    parts.push(t("todo.label.summary_deploying", { n: board.standing.deploy }));
   }
 
   if (waiting > 0) {
@@ -1436,18 +1436,18 @@ export function todoSummary(t: Translate, board: TodoBoard): string {
 
 // The count a state tab carries as its badge, out of the whole table rather than what a search or
 // a condition left on the screen, or null for a tab that carries none: all is the sum of the
-// rest and done only ever grows. The queue splits between waiting and running, and a row that is
+// rest and done only ever grows. The queue splits between waiting, running and deploying, and a row that is
 // reporting is counted under running as the tab shows it.
 export function filterCount(board: TodoBoard, filter: TodoFilter): number | null {
   const standing = board.standing;
 
   switch (filter) {
     case "waiting":
-      return standing.queue - standing.running - standing.deploying;
+      return standing.queue - standing.running - standing.deploy;
     case "running":
       return standing.running + reportingOf(board).length;
     case "deploying":
-      return standing.deploying;
+      return standing.deploy;
     case "pending":
       return standing.pending;
     case "held":
@@ -1529,11 +1529,11 @@ function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boo
   return (filter === "all" && key !== "dropped") || key === filter || searching;
 }
 
-// The section a row of the queue stands in: the deploying one for a row whose change is being deployed, the running one
-// for every other row a job runs on now, whatever word it wears, and the waiting one for the rest, which no job is
+// The section a row of the queue stands in: the deploying one for a row awaiting its deployment or being put live, the
+// running one for every other row a job runs on now, whatever word it wears, and the waiting one for the rest, which no job is
 // working, a job waiting for its seat among them.
 function queueSectionOf(code: ItemPlaceState): "waiting" | "running" | "deploying" {
-  if (code === "deploying") return "deploying";
+  if (waitsForDeploy(code)) return "deploying";
 
   return jobRunsNow(code) ? "running" : "waiting";
 }

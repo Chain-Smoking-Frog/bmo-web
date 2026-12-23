@@ -91,7 +91,7 @@
     </template>
 
     <template #chips>
-      <!-- Where the item's work stands on its way live is what its state chips say in the deploying and awaiting-deploy tabs, and stands beside the state chip elsewhere: a chip for each
+      <!-- Where the item's work stands on its way live is what its state chips say while the item is awaiting its deployment or being put live, and stands beside the state chip elsewhere: a chip for each
            commit it waits on, waiting for its batch, waiting its turn in the deployment line, being put live, or its
            deployment failed, in the colour of that phase, with the unit whose deployment it stands in, as the title bar
            names it, else its repository, and the commit. -->
@@ -236,7 +236,7 @@ const props = defineProps<{
 const SortableHandle = resolveComponent("SortableHandle");
 const RowHandle = () => h(SortableHandle, { index: props.place, "data-drag-handle": props.carried ? "" : undefined });
 
-// Whether the way live replaces the state chip: the item stands in the awaiting-deploy or the deploying tab.
+// Whether the way live replaces the state chip: the item is awaiting its deployment or being put live.
 const deployStands = computed(() => props.waysLive.length > 0 && (props.item.place.state === "awaiting-deploy" || props.item.place.state === "deploying"));
 
 // Every press is the panel's to act on, which knows the board and the menu.

@@ -312,7 +312,7 @@ describe("the lists each item stands in", () => {
     expect(ids(board.dropped)).toEqual([5]);
     expect(board.dropped[0]).toMatchObject({ done: true, status: "dropped", dropReason: "carried elsewhere" });
     expect(board.droppedTotal).toBe(1);
-    expect(board.standing).toEqual({ queue: 2, running: 0, deploy: 0, deploying: 0, pending: 1, held: 1, merged: 2 });
+    expect(board.standing).toEqual({ queue: 2, running: 0, deploy: 0, pending: 1, held: 1, merged: 2 });
     expect(board.queue.find((one) => one.id === 7)).toMatchObject({ approved: false, awaitingApproval: false });
   });
 
@@ -385,8 +385,8 @@ describe("the lists each item stands in", () => {
 
     expect(ids(board.queue)).toEqual([34, 35, 36, 37, 38]);
     // The close still checking its change is the item's own job at work, so its line counts as running; the three
-    // whose commits wait count as waiting on their deployments, and none is being put live.
-    expect(board.standing).toMatchObject({ queue: 5, running: 1, deploy: 3, deploying: 0 });
+    // whose commits wait count as waiting on their deployments.
+    expect(board.standing).toMatchObject({ queue: 5, running: 1, deploy: 3 });
   });
 
   test("an item whose close merged counts as waiting for its deployment while its job still goes, never as running", async () => {
@@ -415,7 +415,7 @@ describe("the lists each item stands in", () => {
 
     const board = await readTodoBoard();
 
-    expect(board.standing).toMatchObject({ queue: 6, running: 2, deploy: 2, deploying: 1 });
+    expect(board.standing).toMatchObject({ queue: 6, running: 2, deploy: 2 });
   });
 
   test("an item its job held only until its commit goes live stands in the queue as waiting, never set aside", async () => {

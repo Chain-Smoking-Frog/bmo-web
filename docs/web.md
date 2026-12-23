@@ -7845,12 +7845,13 @@ functions of its own routes; the component asks none of the console's pipeline o
   makes」), and here is where the owner handles those lines. On the 전체 tab seven groups stand top to bottom, one for each of the tabs
     after it but 폐기, in the tabs' order, named as the tabs are and holding the rows the tab holds, so the rows a tab shows and
     the rows of the same group on 전체 are the same rows: 결재, 대기, 진행 중, 배포 중, 보류, 병합됨, 완료. The 폐기 group stands only on
-    its own tab and under a search. A tab stands only its own group. The queue's rows are cut into the 대기, 진행 중 and 배포 중 groups, each row in the queue's own order.
+    its own tab and under a search. A tab stands only its own group. The queue's rows are cut into the 대기, 진행 중 and 배포 중 groups, each row in the queue's own order, save that the 배포 중
+    group stands the lines being put live above those awaiting their deployment.
   - **결재** — the items in the `draft` state, requests another room's chat agent received from a room's person and filed,
     gather at the top. The only group asking the owner something, so first. Who asked in which room stands, and it does not enter the queue before approval.
   - **대기** — approved unfinished items not yet started stand, those whose job waits for its agent's seat (에이전트 대기), and with them every wait that starts by itself, each marked by a chip: an
-    item held while an item it waits for has not ended (**후속 대기**), one held by a supervisor or the agency and left to
-    a check (**확인 대기**), and one whose commit waits for its repository's deployment (**배포 대기**); none of them is
+    item held while an item it waits for has not ended (**후속 대기**) and one held by a supervisor or the agency and left to
+    a check (**확인 대기**); neither is
     a 보류, which only the owner's own hold is. With several workers this one line splits into per-worker lines to run, but
     what stands on screen is one list and each line's worker tag says which line it belongs to. **Every line a job is still going on for stands at the top** — 시작 중,
     진행 중, 중단 대기 중, 중지 중, 마무리 중 and 결과 보고 중 alike — the lines whose job is at work this moment first, waiting on
@@ -7901,9 +7902,9 @@ functions of its own routes; the component asks none of the console's pipeline o
     진행 중 is answered by the place the agency gave the row, not by a reading of the job: every place whose job has not
     ended but the wait for the seat it runs on (its work, the examination of its report, its close, its work read off the
     running system, its report going out, its way into a hold) stands under 진행 중, and every other place that waits
-    (대기, 에이전트 대기, 모델 대기, 배포 대기, a hold that is not the owner's, the row the console could not read) stands under 대기, whatever word its row wears; only a place a deployment is putting live has a tab of its own, 배포 중. The letters on the item and its lease are not asked. The 진행 중 tab's badge counts the same lines, and the
+    (대기, 에이전트 대기, 모델 대기, a hold that is not the owner's, the row the console could not read) stands under 대기, whatever word its row wears; the places the deployment speaks of, awaiting it and being put live, stand under a tab of their own, 배포 중. The letters on the item and its lease are not asked. The 진행 중 tab's badge counts the same lines, and the
     대기 tab's badge the rest of the queue. The queue's own figures — how many lines a job works on, how many wait on
-    a deployment, how many are being put live — are read off the same codes the rows wear their words and their tabs
+    a deployment or are being put live — are read off the same codes the rows wear their words and their tabs
     off, at the console's server as on the screen, so a badge, the strip and a row can never say three things of one
     item. The number a person sees is the item number alone, so no job number stands anywhere. **A line whose job works a plan of more than one stage says which stage it stands in**, named as
     the job's stage lines and the item window name it: its kind, with its place among the parts only where there are
@@ -7921,7 +7922,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     that takes; the agency keeps the job's lease through the close (its `docs/role-slots.md`, 「The line」), so the line
     never falls back to 대기 on its way out. **배포 중** is a state of its own, with its own
     filter chip, count and colour, apart from 대기: an item whose close merged its commit has its work done, and no
-    queue would take it again. **배포 대기** is no tab but a chip on the 대기 tab, since such an item starts nothing by itself
+    queue would take it again. **배포 대기** is no tab but a chip on the 배포 중 tab, since such an item starts nothing by itself
     and leaves once its deployment runs; it (the console's info colour) stands for such an item, whether or not its job still goes on past
     its close: a row says one state, so one whose close merged is never 진행 중, and neither the 진행 중 chip nor its
     count takes it; and
@@ -7930,7 +7931,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     being put live while a run of the repository taking one of them stands under way. What one code cannot say — whose
     run carries which commit, and which place in the line a deployment waiting for its turn stands at — the panel reads
     from the deploy view the title bar stands on (「Deployment in the title bar」), and says on the chip of each
-    commit. The strip counts them apart from the queue's own; the 배포 중 tab counts the ones being put live, and the 대기 tab the ones waiting for a deployment. **배포 실패** is the chip's
+    commit. The strip and the 배포 중 tab count the ones awaiting a deployment and the ones being put live together, apart from the queue's own, and the 대기 tab counts neither. **배포 실패** is the chip's
     word, in the error colour, on a row still waiting on its commit whose deployment failed. The chip says each with the rocket
     mark. Where an item stands, its close among the rest of it, is read from the one answer the agency gives for an
     item's place (its `docs/api.md`, 「item states」, reached as `GET /item-states`), which the agency reads from the
@@ -7960,10 +7961,10 @@ functions of its own routes; the component asks none of the console's pipeline o
     way live, as the rest of this paragraph says of one. An item held until that
     commit goes live, its last check needing the commit live, is not set
     aside: the agency answers where its change stands rather than the hold, so the row stands in the queue as
-    waiting, never as held, and carries the same words, until its hold is let go once the commit is live and a job of
-    it runs again. The chips follow the tab the item stands in, which its place's code says, never the deployment
-    reading alone, so a chip and its tab never disagree, and the reading reaches the chips only through the tab's code.
-    An item in the 배포 중 tab always carries 배포 중: where a run under way, read from every unit deploying at once
+    awaiting its deployment, never as held, and carries the same words, until its hold is let go once the commit is live and a job of
+    it runs again. The chips follow the item's place, which its code says, never the deployment
+    reading alone, so a chip and the item's place never disagree, and the reading reaches the chips only through that code.
+    An item being put live always carries 배포 중: where a run under way, read from every unit deploying at once
     (「Deployment in the title bar」), carries a commit the item waits on — by the commit, and for the one commit of an
     item read from the pair with no repository also by a commit it brings naming the item by its number — that commit's
     chip says 배포 중 and the run's unit as the title bar names it in place of the repository, 「배포 중 · bmo-drive ·
@@ -7971,10 +7972,10 @@ functions of its own routes; the component asks none of the console's pipeline o
     reading is empty or not read, as it is for a person who may not read the deployment, or does not say which commit
     is being put live, the one commit the item waits on says 배포 중, and of several commits a 배포 중 chip naming no
     repository stands first, ahead of each commit's own chip, since which of them is being put live is not known. An
-    item in the 대기 tab as 배포 대기 never says 배포 중, whatever the reading shows: its chips say only 배포 대기, 배포
+    item awaiting its deployment never says 배포 중, whatever the reading shows: its chips say only 배포 대기, 배포
     순서 대기 or 배포 실패. An item still in its close says only the commits a run under way or the line already
     carries. A run that brings a commit naming the item by its number but none the item waits on gives the item no chip
-    of its own: the tabs do not count such a deployment. The board is read again when the set of running deployments changes, so a row moves to the 배포 중 tab as its run starts and leaves it as the run ends, after a row in the air or an order on its way lets go. An item in the 배포 중 tab counts under the 배포 중 chip while any of its commits is being put live. The
+    of its own: the tabs do not count such a deployment. The board is read again when the set of running deployments changes, so a row rises to the top of the 배포 중 tab as its run starts and, as the run ends, leaves the tab once live or drops back among those awaiting, after a row in the air or an order on its way lets go. An item counts as being put live while any of its commits is. The
     commits a run brings live are those since the last deploy its root's deployed log wrote before the run began, its
     own commit last, as its popover lists them: an item whose commit an earlier deploy
     put live is not carried again, a run of the commit already live brings nothing, and the unit named is the repository the item's commit goes live in, which need not be
@@ -7982,7 +7983,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     line brings it — the commits from the release its root has live to the commit the waiting deployment's command
     names, read from the same build tree — its chip says 「배포 순서 대기 3번 · bmo-job」 in the info colour, the number the place that
     deployment stands at in the line, the first to go being 1, and an item
-    stands in the 대기 tab as 배포 대기; a waiting deployment whose commit
+    so waiting stands in the 배포 중 tab, awaiting its deployment; a waiting deployment whose commit
     that tree does not hold yet brings nothing, and the chip stays 배포 대기. Where the run the title bar reads brought
     a commit the item still waits on and ended 「배포 실패」 or 「배포 실패 · 롤백」 — a gate that did not pass among
     them — that commit's chip says 배포 실패 and that run's unit, until a job of the item runs again or another run
@@ -8154,8 +8155,8 @@ functions of its own routes; the component asks none of the console's pipeline o
   brightness as others**, a record of what was done, not to be dimmed.
 - **The state tabs and the filter narrow the groups together.** The tabs under the search pick a state, in the order work is taken up — 전체, 결재,
   대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료; each but 폐기 is the group of the same name on 전체. 보류 holds only what the owner set aside himself, the items that wait
-  to be told again; every wait that starts by itself, an earlier item's end or a deployment's turn, stands in 대기 under its
-  chip, so the two are told apart at a glance. Beside them a filter button opens a popover at every width, the panel being a
+  to be told again; every wait that starts by itself, such as an earlier item's end, stands in 대기 under its
+  chip, a wait for a deployment in 배포 중, so the two are told apart at a glance. Beside them a filter button opens a popover at every width, the panel being a
   narrow column wherever it stands, and it sets conditions on the table's own columns:
   - **저장소** — the repository whose worker does the line. A line with no assignment is the Built-in worker's, so
     picking that worker finds those lines too. The names come from the agents table, with any other name a line
@@ -8529,7 +8530,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   in place is not a drag — a line lifts only once the press travels, or a finger holds, so tapping the handle saves nothing.
 - **When there is no drag at all.** A handle stands only under the 전체 or the 대기 tab, with no condition and no search.
   The 대기 tab hides only the lines that are not waiting — a running line, which the order pins to the front whatever is
-  saved, and a 결과 보고 중 line, which the order leaves out — so every line an order could move is on screen, and what is
+  saved, a line on its way live, which takes no handle, and a 결과 보고 중 line, which the order leaves out — so every line an order could move is on screen, and what is
   saved is still the whole queue, the hidden lines included. Under any other tab, a condition or a search the lines between
   are hidden, so a line nobody saw would be quietly moved; then no handle stands, and nothing says why.
 - **What is saved is the whole queue.** On dropping the screen turns to the new order, and to the bot goes not "moved to nth" but the whole story

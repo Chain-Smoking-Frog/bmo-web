@@ -502,7 +502,7 @@ const EMPTY: TodoBoard = {
   dropped: [],
   droppedTotal: 0,
   choices: { workers: [], chats: [], requesters: [] },
-  standing: { queue: 0, running: 0, deploy: 0, deploying: 0, pending: 0, held: 0, merged: 0 },
+  standing: { queue: 0, running: 0, deploy: 0, pending: 0, held: 0, merged: 0 },
   paused: false,
   deployHold: null
 };
@@ -1438,8 +1438,8 @@ useLiveRefresh(
   }
 );
 
-// A deployment starting or ending moves its items between the waiting and deploying tabs before any word of theirs
-// says so, so the board is read again when the set of running deployments changes: not at each of their stages, and
+// A deployment starting or ending moves its items within the deploying tab, or out of it once live, before any word of
+// theirs says so, so the board is read again when the set of running deployments changes: not at each of their stages, and
 // after a row in the air or an order on its way lets go.
 const runningDeploys = computed(() => {
   const view = deployView.value;

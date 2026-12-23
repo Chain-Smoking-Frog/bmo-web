@@ -323,8 +323,8 @@
   done and which only waits for its close, standing in the 대기 all the same. 결재 names an item awaiting the owner's
   approval, 대기 the items that start by
   themselves once what they wait for is there: a place waiting for an agent or a model, a hold waiting for an earlier
-  item (후속 대기), a hold left for a check (확인 대기) and a merged commit waiting to go live (배포 대기), each a chip on
-  the row. The TODO tabs follow the order work is taken up: 전체, 결재, 대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료;
+  item (후속 대기) and a hold left for a check (확인 대기), each a chip on
+  the row. A merged commit waiting to go live (배포 대기) is a chip on a row of the 배포 중 tab. The TODO tabs follow the order work is taken up: 전체, 결재, 대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료;
   there is no 배포 대기 tab. A place is never
   written as the code itself and never as a second word for a state the row already wears: `병합 중` is the close
   taking its commit in, `배포 확인 중` is work read off the running system, `멈추는 중` is the way into a hold the

@@ -597,9 +597,6 @@ export interface TodoStanding {
   // The rows of the queue whose close merged their commit and that wait, no run going, for its deployment, those a
   // deployment under way carries among them.
   deploy: number;
-  // Of those, the rows a deployment under way carries: counted by the panel from the deploy view, 0 as the server
-  // answers it.
-  deploying: number;
   pending: number;
   held: number;
   merged: number;

@@ -386,10 +386,10 @@ const NO_WAYS: readonly ItemWayLive[] = Object.freeze([]);
 const NO_COMMITS: readonly WaitingCommit[] = Object.freeze([]);
 
 /**
- * Where an item's work stands on its way live (docs/web.md, the TODO panel's section), following the tab the item
- * stands in: one way for each commit its close left waiting, in name order of the repository. An item in the
- * deploying tab always says being put live, the commit a run under way brings where the reading names it, else the
- * one commit it waits on or, of several, a chip naming no repository ahead of them; an item in the awaiting-deploy tab
+ * Where an item's work stands on its way live (docs/web.md, the TODO panel's section), following the place the item
+ * stands at: one way for each commit its close left waiting, in name order of the repository. An item being put live
+ * always says so, the commit a run under way brings where the reading names it, else the
+ * one commit it waits on or, of several, a chip naming no repository ahead of them; an item awaiting its deployment
  * says only waiting for its batch, waiting its turn in the deployment line, or its deployment failed; an item in its
  * close says only the commits a run or the line already carries. None for a finished item. The unit is the deploy
  * root the deployment is of, which need not be the repository the item is assigned to.
@@ -399,8 +399,8 @@ export function itemWaysLive(view: DeployView | null | undefined, item: ItemOnIt
 
   const run = view?.run ?? null;
   const state = item.place.state;
-  // A run under way is read only where the item stands in the deploying tab or in its close: an item still waiting for
-  // its batch says so whatever the deployment reading shows, so its chip never disagrees with its tab.
+  // A run under way is read only where the item is being put live or in its close: an item still waiting for its batch
+  // says so whatever the deployment reading shows, so its chip never disagrees with its place.
   const reading = state === "deploying" || state === "closing";
   // Several units deploy at once: any run under way says so, not only the one the bar stands.
   const under = reading ? [...(view?.runs ?? []), ...(run !== null ? [run] : [])].filter((one) => one.phase === "running") : [];

@@ -165,7 +165,7 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
 }
 
 const CHOICES: TodoBoard["choices"] = { workers: [], chats: [], requesters: [] };
-const NO_STANDING: TodoBoard["standing"] = { queue: 0, running: 0, deploy: 0, deploying: 0, pending: 0, held: 0, merged: 0 };
+const NO_STANDING: TodoBoard["standing"] = { queue: 0, running: 0, deploy: 0, pending: 0, held: 0, merged: 0 };
 
 const board: TodoBoard = {
   queue: [item(1), item(2, { place: place(2, "working"), status: "running (Job #91)" }), item(3)],
@@ -174,7 +174,7 @@ const board: TodoBoard = {
   done: [item(4, { done: true, doneAt: 1_756_900_000, status: "done" })],
   doneTotal: 1, dropped: [], droppedTotal: 0,
   choices: CHOICES,
-  standing: { queue: 3, running: 1, deploy: 0, deploying: 0, pending: 1, held: 0, merged: 0 },
+  standing: { queue: 3, running: 1, deploy: 0, pending: 1, held: 0, merged: 0 },
   paused: false, deployHold: null
 };
 
@@ -221,7 +221,7 @@ describe("the panel's sections", () => {
       merged: [item(161, { place: place(161, "merged") })],
       dropped: [item(162, { place: place(162, "dropped") })],
       done: [reporting, ...board.done],
-      standing: { queue: rowsOf.length, running: 6, deploy: 2, deploying: 1, pending: 1, held: 1, merged: 1 }
+      standing: { queue: rowsOf.length, running: 6, deploy: 2, pending: 1, held: 1, merged: 1 }
     };
     const whole = todoSections(wording, full, { ...DEFAULT_VIEW, filter: "all" });
     const tabs = todoFilters().filter((filter) => filter !== "all") as TodoSection["key"][];
@@ -242,8 +242,8 @@ describe("the panel's sections", () => {
       if (count !== null) expect(group.items.length).toBe(count);
     }
 
-    expect(whole.find((section) => section.key === "deploying")?.items.map((one) => one.id)).toEqual([111]);
-    expect(whole.find((section) => section.key === "waiting")?.items.map((one) => one.id)).toEqual([106, 100, 101, 102, 103]);
+    expect(whole.find((section) => section.key === "deploying")?.items.map((one) => one.id)).toEqual([111, 103]);
+    expect(whole.find((section) => section.key === "waiting")?.items.map((one) => one.id)).toEqual([106, 100, 101, 102]);
     expect(whole.find((section) => section.key === "running")?.items.map((one) => one.id).sort()).toEqual([104, 105, 107, 108, 109, 110, 150]);
   });
 
@@ -468,28 +468,28 @@ describe("an item whose close merged its commit", () => {
     expect(stateColour(item(35))).toBe("neutral");
   });
 
-  test("a wait for its deployment stands in the queue tab with its chip, and one being put live under its own tab", () => {
+  test("a wait for its deployment stands in the deploying tab, under the one being put live", () => {
     const deployBoard: TodoBoard = {
       ...board,
       queue: [...board.queue, merged(31), merged(32, "deploying")],
-      standing: { ...board.standing, queue: 5, deploy: 2, deploying: 1 }
+      standing: { ...board.standing, queue: 5, deploy: 2 }
     };
 
-    expect(filterCount(deployBoard, "waiting")).toBe(3);
-    expect(filterCount(deployBoard, "deploying")).toBe(1);
+    expect(filterCount(deployBoard, "waiting")).toBe(2);
+    expect(filterCount(deployBoard, "deploying")).toBe(2);
     expect(todoFilters()).not.toContain("deploy");
     expect(todoFilters()).toContain("deploying");
 
     const rows = (filter: TodoFilter) =>
       todoSections(wording, deployBoard, { filter, conditions: NO_CONDITIONS }).flatMap((section) => section.items.map((one) => one.id));
 
-    expect(rows("deploying")).toEqual([32]);
-    expect(rows("waiting")).toEqual([1, 3, 31]);
+    expect(rows("deploying")).toEqual([32, 31]);
+    expect(rows("waiting")).toEqual([1, 3]);
     expect(rows("running")).not.toContain(31);
     expect(todoSummary(wording, deployBoard)).toBe(
       [
-        wording("todo.label.summary_queue", { n: "4" }),
-        wording("todo.label.summary_deploying", { n: "1" }),
+        wording("todo.label.summary_queue", { n: "3" }),
+        wording("todo.label.summary_deploying", { n: "2" }),
         wording("todo.label.summary_pending", { n: "1" })
       ].join(" · ")
     );
@@ -630,7 +630,7 @@ describe("where an item stands is the code the agency answers", () => {
       ["waiting", "waiting"],
       ["waiting-model", "waiting"],
       ["unread", "waiting"],
-      ["awaiting-deploy", "waiting"],
+      ["awaiting-deploy", "deploying"],
       ["deploying", "deploying"],
       ["held", "held"],
       ["stopping", "running"],
@@ -722,7 +722,7 @@ describe("where an item stands is the code the agency answers", () => {
     expect(ids("held")).toEqual([24]);
   });
 
-  test("the queue tab counts the waits of the queue, the holds and the deployment's among them", () => {
+  test("the queue tab counts the waits of the queue, the holds among them and no wait for a deployment", () => {
     const mixed: TodoBoard = {
       ...board,
       queue: [
@@ -732,18 +732,18 @@ describe("where an item stands is the code the agency answers", () => {
         item(31, { place: place(31, "awaiting-deploy", { waitingCommits: [{ repository: null, commit: "abc" }] }) }),
         item(32, { place: place(32, "deploying", { waitingCommits: [{ repository: null, commit: "abc" }] }) })
       ],
-      standing: { ...board.standing, queue: 7, running: 1, deploy: 2, deploying: 1, held: 1 }
+      standing: { ...board.standing, queue: 7, running: 1, deploy: 2, held: 1 }
     };
 
-    expect(filterCount(mixed, "waiting")).toBe(5);
+    expect(filterCount(mixed, "waiting")).toBe(4);
     expect(filterCount(mixed, "held")).toBe(1);
     expect(filterCount(mixed, "pending")).toBe(1);
-    expect(filterCount(mixed, "deploying")).toBe(1);
+    expect(filterCount(mixed, "deploying")).toBe(2);
     expect(filterCount(mixed, "all")).toBeNull();
     expect(todoSummary(wording, mixed)).toBe(
       [
-        wording("todo.label.summary_queue", { n: "6" }),
-        wording("todo.label.summary_deploying", { n: "1" }),
+        wording("todo.label.summary_queue", { n: "5" }),
+        wording("todo.label.summary_deploying", { n: "2" }),
         wording("todo.label.summary_pending", { n: "1" }),
         wording("todo.label.summary_held", { n: "1" })
       ].join(" · ")
@@ -1363,6 +1363,15 @@ describe("a line read again on a word naming its item", () => {
     expect(under(working, "running")).toEqual([1]);
   });
 
+  test("a close that merged moves the line from the running count to the deploying one, never to the waiting one", () => {
+    const closing: TodoBoard = { ...board, queue: [item(1, { place: place(1, "closing") })], standing: { ...NO_STANDING, queue: 1, running: 1 } };
+    const patched = patchedBoard(closing, [{ list: "queue", item: item(1, { place: place(1, "awaiting-deploy") }) }])!;
+    const counts = (at: TodoBoard) => (["running", "deploying", "waiting"] as const).map((tab) => filterCount(at, tab));
+
+    expect(counts(closing)).toEqual([1, 0, 0]);
+    expect(counts(patched)).toEqual([0, 1, 0]);
+  });
+
   test("a line that came back as it was hands the very board back", () => {
     expect(patchedBoard(board, [{ list: "queue", item: structuredClone(board.queue[0]!) }])).toBe(board);
   });
@@ -1596,7 +1605,7 @@ describe("what a search found", () => {
 // its own section below the queue, where it can be read without being in the way of the work.
 describe("an item set aside", () => {
   const aside = item(7, { status: "held", heldAt: 1_756_900_000, heldReason: "not now" });
-  const board: TodoBoard = { queue: [item(1)], pending: [item(9, { approved: false, awaitingApproval: true })], held: [aside], merged: [], done: [], doneTotal: 0, dropped: [], droppedTotal: 0, choices: CHOICES, standing: { queue: 1, running: 0, deploy: 0, deploying: 0, pending: 1, held: 1, merged: 0 }, paused: false, deployHold: null };
+  const board: TodoBoard = { queue: [item(1)], pending: [item(9, { approved: false, awaitingApproval: true })], held: [aside], merged: [], done: [], doneTotal: 0, dropped: [], droppedTotal: 0, choices: CHOICES, standing: { queue: 1, running: 0, deploy: 0, pending: 1, held: 1, merged: 0 }, paused: false, deployHold: null };
 
   test("is neither waiting nor waiting on him: it waits on nothing", () => {
     expect(aside.place.state).toBe("held");
@@ -1650,7 +1659,7 @@ describe("an item merged into another", () => {
     done: [],
     doneTotal: 0, dropped: [], droppedTotal: 0,
     choices: CHOICES,
-    standing: { queue: 1, running: 0, deploy: 0, deploying: 0, pending: 0, held: 0, merged: 1 },
+    standing: { queue: 1, running: 0, deploy: 0, pending: 0, held: 0, merged: 1 },
     paused: false, deployHold: null
   };
 

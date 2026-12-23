@@ -927,9 +927,8 @@ function rowList(item: Item, items: Items, places: Places, stops: Stops): List {
 }
 
 // The queue's counts, read off the very codes the rows wear their words, their chips and their tab off: a line counts
-// as running while a job of it works on it, neither waiting for its seat nor with its change on its way live, as waiting on a deployment while
-// its place is one the deployment speaks of, and as being put live while a deployment under way carries its change
-// (docs/web.md, the TODO panel's section).
+// as running while a job of it works on it, neither waiting for its seat nor with its change on its way live, and as
+// waiting on a deployment while its place is one the deployment speaks of (docs/web.md, the TODO panel's section).
 function standingOf(items: readonly Item[], all: Items, places: Places, stops: Stops): TodoStanding {
   const inList = (item: Item, list: List) => rowList(item, all, places, stops) === list;
   const code = (item: Item) => placeOfItem(places, item.id).state;
@@ -938,7 +937,6 @@ function standingOf(items: readonly Item[], all: Items, places: Places, stops: S
     queue: items.filter((item) => inList(item, "queue")).length,
     running: items.filter((item) => inList(item, "queue") && jobRunsNow(code(item))).length,
     deploy: items.filter((item) => inList(item, "queue") && waitsForDeploy(code(item))).length,
-    deploying: items.filter((item) => inList(item, "queue") && code(item) === "deploying").length,
     pending: items.filter((item) => inList(item, "pending")).length,
     held: items.filter((item) => inList(item, "held")).length,
     merged: items.filter((item) => inList(item, "merged")).length
