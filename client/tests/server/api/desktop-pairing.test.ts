@@ -6,7 +6,7 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { standInAccountService } from "../../support/account-service";
 import { asked, routeOf } from "../../support/nitro";
 import { signInWith } from "../../../apps/web/server/utils/account-security";
-import { settleDesktopMachines } from "../../../apps/web/server/utils/desktop-machines";
+import { desktopWatch, settleDesktopMachines } from "../../../apps/web/server/utils/desktop-machines";
 import { sealSignIn } from "../../../apps/web/server/utils/sign-in";
 import { answer, standIn } from "../../support/units";
 
@@ -34,6 +34,8 @@ process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;
 
 afterAll(() => {
+  // An approval here starts a watch that would go on asking the next file's account service.
+  desktopWatch.now = () => Number.POSITIVE_INFINITY;
   service.stop();
   delete process.env.WEB_SERVER_ADDRESS;
 });
