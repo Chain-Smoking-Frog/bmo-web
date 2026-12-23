@@ -15,7 +15,7 @@
         :autoOpen="false"
         :open="hasContent && props.open"
         :disabled="!hasContent"
-        :shimmer="{ as: Title, text: word }"
+        :shimmer="shimmer"
         :ui="ui"
         @update:open="toggled"
       >
@@ -88,6 +88,10 @@ const Title: FunctionalComponent = (_props, { attrs, slots }) =>
   ]);
 
 Title.inheritAttrs = false;
+
+// The block binds these after its own title text, so this word is the one drawn and the one the light is sized to; its
+// declared type leaves the text out, which an object built here may still carry.
+const shimmer = computed(() => ({ as: Title, text: word.value }));
 
 function toggled(open: boolean): void {
   if (hasContent.value) emit("update:open", open);
