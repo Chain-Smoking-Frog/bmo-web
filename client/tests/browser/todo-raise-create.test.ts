@@ -196,6 +196,8 @@ describe.skipIf(!origin || !touchReady())("raising a row from an item's note", (
         sources: [{ item: 5, strand: 2 }, { item: 6, strand: null }]
       });
     } finally {
+      // The board may still be reading through its route as the test ends.
+      await context.unrouteAll({ behavior: "ignoreErrors" });
       await context.close();
     }
   }, 120_000);

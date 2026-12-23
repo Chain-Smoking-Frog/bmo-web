@@ -173,6 +173,8 @@ describe.skipIf(!origin || !touchReady())("an item's workspace", () => {
       expect(sent.length).toBe(2);
       expect(sent[1]!.path).toBe(`/api/todos/${ITEM}/workspace/clean`);
     } finally {
+      // The board may still be reading through its route as the test ends.
+      await context.unrouteAll({ behavior: "ignoreErrors" });
       await context.close();
     }
   }, 60_000);
