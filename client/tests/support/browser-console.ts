@@ -6,7 +6,9 @@
 // and stands until it is told to stop, then stops everything it started and drops the database.
 //
 // Usage, from `client/`: `bun tests/support/browser-console.ts`, on the checkout's own server build, or on the
-// binary `BMO_WEB_SERVER_BIN` names.
+// binary `BMO_WEB_SERVER_BIN` names. With `--run [file…]` it runs the browser tests (all of `tests/browser`, or the
+// files named) against the console, prints what preparing and running took, stops everything and ends with the tests'
+// exit code.
 
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,7 +33,6 @@ import { rawNumber } from "./raw-number";
 import { roleLogAnswer } from "./role-log";
 import { HIGH_ALBUM, HIGH_ANSWERED, HIGH_FILE, HIGH_FILE_NAME, HIGH_FILE_WORDS, HIGH_LINE, HIGH_PICTURE, HIGH_ROOM, highSent, highWords } from "./high-room";
 import { UNREAD_LINE, UNREAD_ROOM } from "./unread-room";
-import { INVITE_ACCOUNTS, INVITE_ROOM, LEAVER_SENDER, inviteRoom, inviteRoomListed, inviteRoomMade, inviteRoomsOf } from "./invite-room";
 import { SYSTEM_ROOM, systemRoom } from "./system-room";
 import { ASKED_RUN, askedRunLogAnswer } from "./asked-run";
 import { addressOf, BROWSER_CONSOLE_PREFIX, dropScratchDatabase, ScratchDatabase, sweepScratchDatabases } from "./web-database";
@@ -39,6 +40,7 @@ import { LABELS } from "./media-labels";
 import { removalAnswer } from "./removal-units";
 import { usageItemsAnswer } from "./usage-items";
 
+const started = performance.now();
 const CLIENT = new URL("../..", import.meta.url).pathname;
 const CONSOLE_DIR = join(CLIENT, "apps/web");
 const SERVER_DIR = join(CLIENT, "../server");
@@ -50,213 +52,26 @@ const TOKEN = "browser-console-token-0123456789";
 // the reader's own signs in with it (docs/accounts.md, 「The owner's account」).
 const ACCOUNTS: readonly [string, string][] = [
   ["agent-topbar", "fixture-password-1558"],
-  ["home-repository", "fixture-password-3052"],
-  ["agents-general", "fixture-password-2301"],
-  ["agents-repo-removal", "fixture-password-4618"],
-  ["agents-state", "fixture-password-3049"],
-  ["agents-rest", "fixture-password-4417"],
-  ["agents-labels", "fixture-password-5126"],
-  ["prompt-release", "fixture-password-4592"],
-  ["agent-credentials", "fixture-password-4731"],
-  ["todo-job-wait", "fixture-password-6127"],
-  ["todo-wait-reason", "fixture-password-4791"],
-  ["todo-queue-chips", "fixture-password-5185"],
-  ["bubble-wrap", "fixture-password-1477"],
-  ["composer-view", "fixture-password-2170"],
-  ["live-talk", "fixture-password-5239"],
-  ["console-ids", "fixture-password-789"],
-  ["item-reports", "fixture-password-2251"],
-  ["room-unread", "fixture-password-2252"],
-  ["room-unread-tabs", "fixture-password-2253"],
-  ["room-read-desk", "fixture-password-2953"],
-  ["room-read-phone", "fixture-password-2954"],
-  ["room-copy", "fixture-password-2254"],
-  ["room-members", "fixture-password-2995"],
-  ["room-info", "fixture-password-3755"],
-  ["agent-room", "fixture-password-3961"],
-  // The reader whose own BMO's private room the stand-in names, for the room screen's overlay entry
-  // (tests/browser/room-overlay.test.ts).
-  ["room-overlay", "fixture-password-5317"],
-  ["agents-listed", "fixture-password-2255"],
-  ["briefing-chip", "fixture-password-2256"],
-  ["bundle-bar", "fixture-password-2258"],
-  ["draft-close", "fixture-password-2259"],
-  ["prompt-wrap", "fixture-password-1575"],
-  ["room-feed", "fixture-password-1457"],
-  // The reader who hides their own photo and shows it again (tests/browser/own-photo.test.ts).
-  ["own-photo", "fixture-password-5146"],
-  ["room-find", "fixture-password-2261"],
-  ["room-past", "fixture-password-2943"],
-  ["system-lines", "fixture-password-4127"],
   ["pictures", "fixture-password-2262"],
-  ["messenger-nodes", "fixture-password-4010"],
-  // The reader whose own messenger accounts on both chat services keep their rooms never added or not
-  // (tests/browser/settings-messenger-keeping.test.ts), and one who reaches a single node (tests/browser/settings-messengers.test.ts).
-  ["messenger-keeping", "fixture-password-4406"],
-  ["messenger-one-node", "fixture-password-4407"],
-  // One whose accounts on both chat services name a node they no longer reach (tests/browser/settings-messengers.test.ts).
-  ["messenger-gone-node", "fixture-password-4408"],
-  ["stickers", "fixture-password-3303"],
-  ["skeleton259", "fixture-password-259"],
-  ["stepper", "fixture-password-2206"],
-  ["title-bar", "fixture-password-2318"],
-  ["todo-hold", "fixture-password-3236"],
-  ["todo-item-head", "fixture-password-3767"],
-  ["todo-tabs-line", "fixture-password-3849"],
-  ["todo-order-handle", "fixture-password-3961"],
-  ["todo-order-tab", "fixture-password-4835"],
-  ["topbar-square", "fixture-password-1444"],
-  ["desktop-window", "fixture-password-3811"],
-  // One signed in on the desktop app's window who asks the login for another account (tests/browser/login-desktop.test.ts).
-  ["login-other", "fixture-password-4712"],
-  ["briefing-autoplay", "fixture-password-2331"],
-  ["mention-agents", "fixture-password-2346"],
-  ["brain-translation", "fixture-password-2355"],
-  ["voice-transcript", "fixture-password-2361"],
-  ["voice-print", "fixture-password-5290"],
-  ["high-room", "fixture-password-2963"],
-  ["room-moved", "fixture-password-4498"],
-  ["room-attach", "fixture-password-2364"],
-  ["agent-names", "fixture-password-2371"],
-  ["sidebar-sections", "fixture-password-3051"],
-  ["personal-apps", "fixture-password-4101"],
-  ["personal-screens", "fixture-password-4102"],
-  ["app-catalogue", "fixture-password-4103"],
-  ["personal-names", "fixture-password-4104"],
-  ["monitor-polling", "fixture-password-2372"],
-  ["monitor-nodes", "fixture-password-3688"],
-  ["monitor-logs", "fixture-password-3689"],
-  ["todo-models", "fixture-password-2298"],
-  ["todo-assign", "fixture-password-2765"],
-  ["todo-testbed", "fixture-password-2771"],
-  ["todo-row-unfold", "fixture-password-2784"],
-  ["todo-stage-chip", "fixture-password-4578"],
-  ["org-settings", "fixture-password-2666"],
-  ["settings-hearing", "fixture-password-6128"],
-  // The head of a company whose units keep pictures, who reads its BMO permission rows
-  // (tests/browser/organization-unit-picture-lists.test.ts).
-  ["picture-head", "fixture-password-4505"],
-  ["org-agents", "fixture-password-3901"],
-  // The administrator of a platform with no working source, whom the start guide leads through its flow
-  // (tests/browser/start-guide.test.ts).
-  ["guide-admin", "fixture-password-4201"],
-  ["org-group", "fixture-password-3903"],
-  ["org-storage", "fixture-password-3921"],
-  ["org-mail", "fixture-password-3931"],
-  ["org-groups", "fixture-password-3905"],
-  ["org-kept-view", "fixture-password-4845"],
-  ["copy-marks", "fixture-password-3291"],
-  ["machine-unbind", "fixture-password-3583"],
   ["permanent-delete", "fixture-password-3611"],
-  ["todo-run-figures", "fixture-password-2826"],
-  ["todo-stage-figures", "fixture-password-4591"],
-  ["todo-job-record", "fixture-password-4240"],
   ["todo-workspace", "fixture-password-4246"],
-  ["todo-unknown-words", "fixture-password-4261"],
-  ["todo-state-spin", "fixture-password-3877"],
-  ["state-word-board", "fixture-password-4601"],
-  ["todo-title-reading", "fixture-password-4315"],
-  ["todo-sticky-tabs", "fixture-password-4317"],
-  ["todo-queue-chips", "fixture-password-5185"],
-  ["work-view", "fixture-password-2311"],
-  ["tool-clock", "fixture-password-3071"],
-  ["record-verdicts", "fixture-password-3145"],
-  ["screen-stands", "fixture-password-2411"],
-  ["hidden-inputs", "fixture-password-2412"],
   ["secret-request", "fixture-password-2649"],
-  ["agent-log-open", "fixture-password-2809"],
-  ["agent-log-job-lines", "fixture-password-3055"],
-  ["row-add", "fixture-password-2885"],
-  ["custom-providers", "fixture-password-4303"],
-  ["provider-secrets", "fixture-password-3037"],
-  ["deploy-flush", "fixture-password-3842"],
-  ["notice-settings", "fixture-password-4519"],
-  ["provider-usage", "fixture-password-3768"],
   ["todo-raise", "fixture-password-2871"],
-  ["todo-words", "fixture-password-4419"],
-  ["todo-unfinished", "fixture-password-3832"],
-  ["supervisor-road", "fixture-password-2921"],
-  ["builder-model", "fixture-password-2926"],
-  ["sidebar-rooms", "fixture-password-2941"],
-  ["room-head", "fixture-password-3051"],
-  ["person-name", "fixture-password-3096"],
-  ["supply-signin", "fixture-password-4411"],
-  // The administrator whose Claude logins the screen numbers within their own account, at each width
-  // (tests/browser/supply-login-numbers.test.ts).
-  ["supply-numbers", "fixture-password-4412"],
-  // The reader whose own supply screen must open while their secret list cannot be read
-  // (tests/browser/supply-secret-list-failing.test.ts).
-  ["supply-store", "fixture-password-4496"],
-  // The administrator who adds their own Anthropic API key and gives the platform's Claude accounts to a unit and lends
-  // them (tests/browser/supply-api-keys.test.ts).
   ["supply-keys", "fixture-password-4414"],
-  ["console-load", "fixture-password-3127"],
-  ["deploy-truth", "fixture-password-3187"],
-  ["room-presence", "fixture-password-3124"],
-  ["room-bottom", "fixture-password-3188"],
-  ["people-presence", "fixture-password-3293"],
-  ["sidebar-agent-rows", "fixture-password-3165"],
-  ["person-tabs", "fixture-password-3363"],
-  ["date-escape", "fixture-password-3374"],
-  ["opened-with", "fixture-password-3376"],
-  // The administrator who reads what lies over what with a sheet open (tests/browser/layers.test.ts).
-  ["layers", "fixture-password-3377"],
-  // The administrator whose phone opens the side drawers (tests/browser/side-drawer-press.test.ts).
-  ["side-drawer-press", "fixture-password-4738"],
-  ["side-drawer-kept", "fixture-password-4739"],
-  // The administrator who reads a supervisor's settings in their tabs (tests/browser/supervisor-settings-tabs.test.ts).
-  ["supervisor-tabs", "fixture-password-3378"],
-  // The administrator who reads a person's agents and removes one (tests/browser/person-agents.test.ts).
   ["person-agents", "fixture-password-3370"],
-  ["choice-select", "fixture-password-3413"],
-  ["input-menu-name", "fixture-password-3562"],
   ["qa-admin", "fixture-password-3765"],
-  ["app-screens", "fixture-password-3901"],
-  ["apps-admin", "fixture-password-3911"],
-  ["todo-awaiting", "fixture-password-3826"],
-  ["notice-checks", "fixture-password-5172"],
-  ["notice-held", "fixture-password-5173"],
-  ["four-languages", "fixture-password-4401"],
-  ["browser-language", "fixture-password-4402"],
-  ["shared-info", "fixture-password-4113"],
-  ["own-agents", "fixture-password-4114"],
-  // The administrator whose own node holds no agent at all (tests/browser/own-agents-empty.test.ts).
-  ["own-agents-none", "fixture-password-4116"],
   ["session-acts", "fixture-password-4115"],
-  ["axis-admin", "fixture-password-4121"],
   ["tree-admin", "fixture-password-4611"],
-  ["join-signed-in", "fixture-password-4131"],
-  // The administrator whose tab signs out and hands over to a member's login (tests/browser/sign-in-sidebar.test.ts).
   ["sign-in-admin", "fixture-password-5201"],
-  // The administrator who resets a person's password on the people tab (tests/browser/account-security.test.ts).
-  ["security-admin", "fixture-password-5100"],
-  // The administrator who opens an address no page answers (tests/browser/error-page.test.ts).
-  ["error-page", "fixture-password-4404"],
-  // The administrator who sets a supervisor's research model (tests/browser/supervisor-research-road.test.ts).
-  ["research-road", "fixture-password-4532"],
-  // The administrator who edits a job pipeline's node graph with a finger (tests/browser/pipeline-editor.test.ts).
-  ["pipeline-editor", "fixture-password-5388"],
-  // The administrator who works the pipeline screen's checks tab (tests/browser/work-checks.test.ts).
-  ["work-checks", "fixture-password-5234"],
-  // The administrator who reads their own usage items under the accounts (tests/browser/usage-items.test.ts).
-  ["usage-items", "fixture-password-4662"],
-  // The administrator who reads the platform's second factor requirement (tests/browser/organization-security.test.ts).
-  ["second-factor-follow", "fixture-password-4711"],
-  // The administrator who saves a pipeline to a file and imports one (tests/browser/pipeline-transfer.test.ts).
-  ["pipeline-transfer", "fixture-password-5139"],
-  // The administrator who saves a node preset to a file and imports one (tests/browser/research-preset-transfer.test.ts).
-  ["preset-transfer", "fixture-password-5140"]
+  ["security-admin", "fixture-password-5100"]
 ];
 
 // The account security files' members, by the name and password each signs in with; each keeps the email
 // `<name>@example.test`, verified through the mail the stand-in bmo-mail keeps.
 const SECURITY_MEMBERS: readonly [string, string][] = [
   ["security-forgot-1280", "fixture-password-5101"],
-  ["security-forgot-360", "fixture-password-5102"],
   ["security-factor-1280", "fixture-password-5103"],
-  ["security-factor-360", "fixture-password-5104"],
-  ["security-target-1280", "fixture-password-5105"],
-  ["security-target-360", "fixture-password-5106"]
+  ["security-target-1280", "fixture-password-5105"]
 ];
 
 // The member accounts a test signs in with to read a section by its permission rather than as the administrator,
@@ -272,12 +87,11 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "account", read: true, write: true }
     ]
   },
-  // A member who keeps usage items of their own (tests/browser/usage-items.test.ts).
   {
-    name: "usage-items-member",
-    password: "fixture-password-4663",
+    name: "room-reader",
+    password: "fixture-password-2402",
     sections: [
-      { section: "rooms", read: true, write: true },
+      { section: "rooms", read: true, write: false },
       { section: "account", read: true, write: true }
     ]
   },
@@ -289,38 +103,10 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "account", read: true, write: true }
     ]
   },
-  // A person with a BMO of their own and its private room, whose profile names the BMO (tests/browser/agent-room.test.ts).
+  // The person the permanent delete's file deletes for good (tests/browser/permanent-delete.test.ts).
   {
-    name: "agent-room-person",
-    password: "fixture-password-3962",
-    sections: [
-      { section: "rooms", read: true, write: true },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // A member whose login is an email address, as an invitation takes one (docs/accounts.md, 「Users and senders」).
-  {
-    name: "email-member@example.com",
-    password: "fixture-password-4501",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // The people the permanent delete's file deletes for good, one at each width (tests/browser/permanent-delete.test.ts).
-  ...["removal-target-1280", "removal-target-360"].map((name, index) => ({
-    name,
-    password: `fixture-password-36${20 + index}`,
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  })),
-  // The member who adds a repository of their own, for whom no repositories table stands at their own node
-  // (tests/browser/own-repositories.test.ts).
-  {
-    name: "own-repositories",
-    password: "fixture-password-4139",
+    name: "removal-target-1280",
+    password: "fixture-password-3620",
     sections: [
       { section: "rooms", read: true, write: false },
       { section: "account", read: true, write: true }
@@ -334,151 +120,23 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "account", read: true, write: true }
     ]
   },
-  // A head of a unit under a company that locks its mail servers, who reads the lock and may change nothing
-  // (tests/browser/organization-mail-servers.test.ts).
+  // The member a tab signs in as once another login has signed out of it (tests/browser/sign-in-sidebar.test.ts).
   {
-    name: "mail-head",
-    password: "fixture-password-3932",
+    name: "sign-in-member",
+    password: "fixture-password-5202",
     sections: [
       { section: "rooms", read: true, write: false },
       { section: "account", read: true, write: true }
     ]
   },
-  // A person under a company whose heads decide their agents' settings, who owns a BMO of their own (docs/web.md,
-  // 「Settings」, the supply and own-BMO sections).
-  {
-    name: "org-group-person",
-    password: "fixture-password-3904",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // The person whose runs only their own supply can carry, who sets up a login of their own before they start
-  // (docs/web.md, 「The join page」).
-  {
-    name: "agent-login",
-    password: "fixture-password-3902",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // The member a tab signs in as once another login has signed out of it, and the new members whose first sign-in
-  // the start guide holds, one for each width, whose runs only their own supply can carry
-  // (tests/browser/sign-in-sidebar.test.ts).
-  ...["sign-in-member", "first-sign-in-1280", "first-sign-in-360"].map((name, at) => ({
-    name,
-    password: `fixture-password-${5202 + at}`,
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  })),
-  // The person who brings a local AI of their own, whose own supply is all that carries their runs and whose PC the
-  // agency reaches (docs/web.md, 「The start guide」 and 「System and organisation」, the supply tab's local AIs at the
-  // reader's own node).
-  {
-    name: "local-ai-member",
-    password: "fixture-password-4203",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // The person whose organisation supplies their runs, who may add their own beside it or put it off in the start
-  // guide (docs/web.md, 「The start guide」).
-  {
-    name: "guide-member",
-    password: "fixture-password-4202",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // The invite room's people (tests/support/invite-room.ts): its opener and a member who write there, a member whose
-  // rooms section only reads, the guests let in and the members who leave it.
-  ...[INVITE_ACCOUNTS.opener, INVITE_ACCOUNTS.writer, ...INVITE_ACCOUNTS.guests, ...INVITE_ACCOUNTS.leavers].map(({ name, password }) => ({
-    name,
-    password,
-    sections: [
-      { section: "rooms", read: true, write: true },
-      { section: "account", read: true, write: true }
-    ]
-  })),
-  {
-    ...INVITE_ACCOUNTS.reader,
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  {
-    name: "room-reader",
-    password: "fixture-password-2402",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // The person who gives their own name on their account's profile.
-  {
-    name: "name-member",
-    password: "fixture-password-3097",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // The person whose settings' machine section is read, who holds no section but their account.
-  {
-    name: "pair-member",
-    password: "fixture-password-3080",
-    sections: [{ section: "account", read: true, write: true }]
-  },
-  // The people the organisation chart moves into another unit together, who never sign in.
-  ...["org-move-a", "org-move-b", "org-move-c"].map((name, at) => ({
-    name,
-    password: `fixture-password-286${at}`,
-    sections: [{ section: "account", read: true, write: true }]
-  })),
-  // The head of a company who reads one of its people's tabs, and that person, who never signs in.
   // The person whose agents an administrator reads and removes one of, who never signs in.
   {
     name: "person-agents-subject",
     password: "fixture-password-3371",
-    sections: [{ section: "account", read: true, write: true }]
-  },
-  ...["person-tabs-head", "person-tabs-subject"].map((name, at) => ({
-    name,
-    password: `fixture-password-336${at + 4}`,
-    sections: [{ section: "account", read: true, write: true }]
-  })),
-  // The members of the company, read by a member who reads their account section.
-  {
-    name: "people-reader",
-    password: "fixture-password-2801",
     sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: false }
-    ]
-  },
-  // The people whose presence the receiver's stand-in tells in a room nobody else stands in: one of the fixture's
-  // company, one of it who turned their presence off, and one moved into a company of their own.
-  ...["presence-here", "presence-hidden", "presence-other"].map((name, at) => ({
-    name,
-    password: `fixture-password-329${at}`,
-    sections: [{ section: "account", read: true, write: true }]
-  })),
-  // The person an app is turned off for by their organisation, and the head of their company who turns it off.
-  ...["app-member", "app-head"].map((name, at) => ({
-    name,
-    password: `fixture-password-390${at + 2}`,
-    sections: [
-      { section: "rooms", read: true, write: false },
       { section: "account", read: true, write: true }
     ]
-  })),
+  },
   // A head of a unit, who gives its people only the sections they hold, and a person of that unit, on the organisation
   // screen's secrets and permissions tabs.
   {
@@ -498,30 +156,6 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "account", read: true, write: true }
     ]
   },
-  // The head of a unit and a person under it, for the agent tabs' reach at the nodes of one organisation
-  // (tests/browser/organization-agent-reaches.test.ts): the head reads the supervisors, the repositories and the
-  // models of its unit and the units under it, and adds a repository there; the person reads supervisors alone, of
-  // their own; no head grant and no part of a company stands for either until a test gives one.
-  {
-    name: "reach-head",
-    password: "fixture-password-4620",
-    sections: [
-      { section: "rooms", read: true, write: true },
-      { section: "account", read: true, write: true },
-      { section: "supervisors", read: true, write: false },
-      { section: "repositories", read: true, write: true },
-      { section: "models", read: true, write: false }
-    ]
-  },
-  {
-    name: "reach-person",
-    password: "fixture-password-4621",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true },
-      { section: "supervisors", read: true, write: false }
-    ]
-  },
   // The head of a team who edits the units under it once the head above allowed it, and a person standing in a unit
   // under that team, which the head is refused deleting (tests/browser/organization-unit-editor.test.ts).
   {
@@ -539,62 +173,6 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "rooms", read: true, write: false },
       { section: "account", read: true, write: true }
     ]
-  },
-  // The heads the administrator names on the companies the organisation files make for their run, who keep each
-  // company's settings, so the administrator heads no unit of another company the file made
-  // (docs/accounts.md, 「Who names a unit's heads」).
-  {
-    name: "group-head",
-    password: "fixture-password-3906",
-    sections: [
-      { section: "rooms", read: true, write: true },
-      { section: "account", read: true, write: true },
-      { section: "supervisors", read: true, write: true },
-      { section: "repositories", read: true, write: true }
-    ]
-  },
-  {
-    name: "axis-head",
-    password: "fixture-password-4123",
-    sections: [
-      { section: "rooms", read: true, write: true },
-      { section: "account", read: true, write: true },
-      { section: "supervisors", read: true, write: true }
-    ]
-  },
-  {
-    name: "agents-head",
-    password: "fixture-password-3907",
-    sections: [
-      { section: "rooms", read: true, write: true },
-      { section: "account", read: true, write: true },
-      { section: "supervisors", read: true, write: true },
-      { section: "models", read: true, write: true }
-    ]
-  },
-  // The person an app is offered to, recalled from and switched for themselves on the organisation screen's apps tab.
-  {
-    name: "apps-reader",
-    password: "fixture-password-3912",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // The person whose own agents and supply stand at their own node on the organisation screen, reached through the settings' doors.
-  {
-    name: "axis-reader",
-    password: "fixture-password-4122",
-    sections: [
-      { section: "rooms", read: true, write: false },
-      { section: "account", read: true, write: true }
-    ]
-  },
-  // A member with no account section, who borrows the editors on a unit's screen (tests/browser/lent-editors.test.ts).
-  {
-    name: "lent-editors",
-    password: "fixture-password-5358",
-    sections: [{ section: "rooms", read: true, write: false }]
   },
   // The research screen opened to a member, research the first section they read.
   {
@@ -621,8 +199,8 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "account", read: true, write: false }
     ]
   },
-  // The account security files' members, each with a verified email: one who forgets their password, one who sets up a
-  // second factor and one whose password the administrator resets, at each width (tests/browser/account-security.test.ts).
+  // The account security file's members, each with a verified email: one who forgets their password, one who sets up a
+  // second factor and one whose password the administrator resets (tests/browser/account-security.test.ts).
   ...SECURITY_MEMBERS.map(([name, password]) => ({
     name,
     password,
@@ -682,14 +260,12 @@ const PAGED_CHAT = -9_002_000_000_003;
 const CHAT_B_FILE_BYTES = 1_000_000;
 const PAGED_LINE = Array.from({ length: 70 }, (_, at) => String(at + 1));
 // Whose private room each room is, as the receiver keeps it (its `docs/api.md`, 「Rooms」): another account's private room
-// with its own BMO, which the fixture administrator reads and changes nothing of, and the owner's private chat, sealed
-// where the console is stood up with `BROWSER_CONSOLE_SEALED_OWNER=1`, as it stands while his sender is linked to no
-// account. Every other room is no one's. A write naming an account it is not that account's, or any account in a sealed
-// room, is refused 403 `private-room`, as the receiver refuses it.
+// with its own BMO, which the fixture administrator reads and changes nothing of. Every other room is no one's. A write
+// naming an account it is not that account's is refused 403 `private-room`, as the receiver refuses it.
 const PRIVATE_CHAT = -9_003_000_000_001;
 const PRIVATE_ACCOUNT = 9_003_001;
-// The private room of the fixture account `room-overlay` itself, with its own BMO: on the record alone, and the
-// reader's own (tests/browser/room-overlay.test.ts). Its account's number stands only once the users are made.
+// A private room on the record alone with its own BMO, which no fixture account holds now; nor do the other accounts
+// below that stay null lead or read a room.
 const OVERLAY_CHAT = -9_003_000_000_002;
 let overlayAccount: number | null = null;
 // The account that leads the record room, so the room information's picture setting stands for it.
@@ -698,22 +274,20 @@ let roomInfoAccount: number | null = null;
 let sessionAccount: number | null = null;
 // The account that reads the room of shared places, by its membership.
 let placesAccount: number | null = null;
-// The account of the sidebar rooms test: it reads the unread room, and the numbered room while that room is added.
+// An account reading the unread room, and the numbered room while that room is added.
 let sidebarAccount: number | null = null;
-// A room only the presence fixture's people stand in, whose presence the receiver's stand-in tells as its stream opens:
-// each of the three online, written once their accounts stand. No fixture account shares the room with them.
+// A room no fixture account stands in.
 const PRESENCE_CHAT = -9_004_000_000_001;
 // A person's own BMO's private room, titled on the receiver by the person, its BMO labelled with the person's name and
-// its profile naming it `Dear`; the person's account is known once the accounts stand.
+// its profile naming it `Dear`.
 const OWN_BMO_CHAT = -9_006_000_000_001;
 const OWN_BMO = "agent-room-bmo";
 const OWN_BMO_PERSON = "agent-room-person";
 let ownBmoAccount: number | null = null;
 // The nodes each account reaches, as the agency's `GET /person-nodes` answers them across every account (its
-// docs/api.md): the messengers section's readers' records, written once the accounts stand.
+// docs/api.md): no fixture account holds a record.
 const personNodes: { ownerAccount: string; node: string; own: boolean; coOwned: boolean; default: boolean; setAt: number; linked: boolean }[] = [];
 // The account whose own node the agency's stand-in supplies no agent on, so its table stands empty.
-const OWN_NONE_PERSON = "own-agents-none";
 let ownNoneAccount: string | null = null;
 
 // The account service's address and the platform administrator, kept once the harness stands, so the agency's
@@ -721,18 +295,17 @@ let ownNoneAccount: string | null = null;
 // whose own BMO one of the agent lists' scoped reads answers at their node.
 let accountService = "";
 let adminUser: number | null = null;
-// The fixture accounts that administer, by their users, and the member who holds a Claude login of their own: the
+// The fixture accounts that administer, by their users, and the member who would hold a Claude login of their own: the
 // agency answers a person their own logins alone (its `docs/api.md`, 「accounts」), and an administrator the platform's.
 const adminUsers = new Set<string>();
 let usageMember: string | null = null;
 let reachPerson: number | null = null;
 // The person the person-agents file reads, who never signs in and holds supervisors: one the deployment seeded, and
-// one the administrator removes at each width the file reads (tests/browser/person-agents.test.ts).
+// one the administrator removes (tests/browser/person-agents.test.ts).
 let agentsSubject: number | null = null;
 const AGENTS_SUBJECT_SUPERVISORS = [
   { name: "subject-seeded", label: "Subject Seeded", seeded: true },
-  { name: "subject-spare-1280", label: "Subject Spare 1280", seeded: false },
-  { name: "subject-spare-360", label: "Subject Spare 360", seeded: false }
+  { name: "subject-spare-1280", label: "Subject Spare 1280", seeded: false }
 ] as const;
 const supervisorsGone = new Set<string>();
 
@@ -741,7 +314,6 @@ function subjectSupervisors(): Record<string, unknown>[] {
 
   return AGENTS_SUBJECT_SUPERVISORS.filter((one) => !supervisorsGone.has(one.name)).map((one) => supervisor(one.name, one.label, { ownerAccount: agentsSubject, seeded: one.seeded }));
 }
-const PRESENCE_PEOPLE = ["presence-here", "presence-hidden", "presence-other"] as const;
 const presence = { frames: "" };
 // Every fixture room stands under a number of its own: the receiver's stand-in answers a room's reads by its number, so
 // two rooms on one number would hand one of them the other's line. The harness refuses to stand where two share one.
@@ -778,101 +350,14 @@ function ownItem(account: number): Record<string, unknown> {
   };
 }
 
-// Where an item stands, answered by the agency's one route and read by the console's server for the board's rows
-// and the item's page (docs/web.md, the TODO panel's section). These few items and answers stand only while the
-// environment names a mode file (BMO_STATE_WORD_MODE_FILE, tests/browser/todo-state-word.test.ts): with it absent
-// the job stand-in boards nothing and the agency serves no such route, as every other test knows it. With it set,
-// the file holds one word — `answered`, `refused` or `late` — read again at every call, and the agency answers the
-// board's question that way: `answered` answers every item it has a row for (and none for the one item left
-// answerless, which the console wears as unread), `refused` answers the call 503, and `late` answers after a wait
-// long enough for the rows to have drawn without it.
-const STATE_WORD_BASE = 460_100;
-const MODE_FILE = process.env.BMO_STATE_WORD_MODE_FILE ?? null;
-
-function stateWordMode(): string {
-  return MODE_FILE === null ? "off" : readFileSync(MODE_FILE, "utf8").trim() || "answered";
-}
-
-const STATE_WORD_AT = Date.now();
-
-// One board fixture as bmo-job holds it. Its state is the queue's own; where it stands comes from the agency alone.
-function stateWordItem(suffix: number, state: string, over: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
-    id: STATE_WORD_BASE + suffix,
-    title: `State word ${suffix}`,
-    brief: "A board row read with the agency's one answer.",
-    goal: null,
-    background: null,
-    conversation: [],
-    state,
-    queueName: "todo",
-    position: 1,
-    priority: 0,
-    assigneeName: "agent-a",
-    requesterName: null,
-    scope: null,
-    labels: {},
-    approvals: [],
-    mergedInto: null,
-    leaseId: state === "leased" ? 9_100 + suffix : null,
-    hold: null,
-    noticesOff: null,
-    raisedBy: null,
-    rejections: 0,
-    createdAt: STATE_WORD_AT - 7_200_000,
-    changedAt: STATE_WORD_AT,
-    endedAt: null,
-    ...over
-  };
-}
-
-const STATE_WORD_ITEMS = [
-  // A close merged its commit and the change waits for its repository's batch.
-  stateWordItem(101, "leased"),
-  // Set aside by a hand, and its place says nothing but the hold.
-  stateWordItem(102, "held"),
-  // Set aside by its job only until its close's commit goes live.
-  stateWordItem(103, "held"),
-  // A job at work on its plan's second stage, its live stage standing at three.
-  stateWordItem(104, "leased"),
-  // An item the agency has no row for: the console must say what it can of it all the same.
-  stateWordItem(108, "leased")
-];
-
-const PLACE_BASE = {
-  job: null, stage: null, stages: null, liveStage: null, reviewWaits: null,
-  repository: null, commit: null, waitingCommits: [], wait: null, waitReason: null, jobWaiting: null, jobStalled: null, jobLooping: null, heldBy: null, at: null
-};
-
-const STATE_WORD_PLACES: Record<number, Record<string, unknown>> = {
-  [STATE_WORD_BASE + 101]: {
-    item: STATE_WORD_BASE + 101, state: "awaiting-deploy", ...PLACE_BASE,
-    repository: "repo-a", commit: "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
-    waitingCommits: [{ repository: "repo-a", commit: "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f" }]
-  },
-  [STATE_WORD_BASE + 102]: { item: STATE_WORD_BASE + 102, state: "held", ...PLACE_BASE, heldBy: "chat" },
-  [STATE_WORD_BASE + 103]: {
-    item: STATE_WORD_BASE + 103, state: "awaiting-deploy", ...PLACE_BASE,
-    repository: "repo-a", commit: "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e",
-    waitingCommits: [{ repository: "repo-a", commit: "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e" }]
-  },
-  [STATE_WORD_BASE + 104]: {
-    item: STATE_WORD_BASE + 104, state: "reviewing", ...PLACE_BASE,
-    job: 900_104, stage: 2, stages: 3, liveStage: 3, reviewWaits: "close"
-  }
-  // Item 108 keeps no row on purpose: the agency answering none for an item is one of the readings here.
-};
-
-const FIXTURE_ROOMS: Record<string, number> = { OWNER_CHAT, UNREAD_CHAT, RECORD_CHAT, MEDIA_CHAT, STICKER_CHAT, LONE_CHAT, PLACE_CHAT, NUMBERED_CHAT, PAST_CHAT, PAGED_CHAT, PRIVATE_CHAT, OVERLAY_CHAT, PRESENCE_CHAT, HIGH_ROOM, SYSTEM_ROOM, INVITE_ROOM, OWN_BMO_CHAT };
+const FIXTURE_ROOMS: Record<string, number> = { OWNER_CHAT, UNREAD_CHAT, RECORD_CHAT, MEDIA_CHAT, STICKER_CHAT, LONE_CHAT, PLACE_CHAT, NUMBERED_CHAT, PAST_CHAT, PAGED_CHAT, PRIVATE_CHAT, OVERLAY_CHAT, PRESENCE_CHAT, HIGH_ROOM, SYSTEM_ROOM, OWN_BMO_CHAT };
 const sharedRooms = Object.entries(FIXTURE_ROOMS).filter(([, id], at, all) => all.findIndex(([, other]) => other === id) !== at);
 
 if (sharedRooms.length > 0) {
   throw new Error(`fixture rooms share a number: ${sharedRooms.map(([name, id]) => `${name} on ${id}`).join(", ")}`);
 }
-// The person whose activity a person's tabs show (docs/web.md, 「System and organisation」, the people tab): one room they read, the
-// last scout seat filed under their account, and one run and one session of that seat, written once their account
-// stands. No other account reads the room by membership, and the seat's other agents keep their rows as they were.
-const ACTIVITY_PERSON = "person-tabs-subject";
+// The seat whose run and session stand under an activity person's account (docs/web.md, 「System and organisation」, the
+// people tab), which no fixture account holds now.
 const ACTIVITY_AGENT = "scout-12";
 const activity = { account: 0 };
 
@@ -957,8 +442,6 @@ function usageAccounts(person: string | null = null): Record<string, unknown> {
     more: false
   };
 }
-const SEALED_OWNER = process.env.BROWSER_CONSOLE_SEALED_OWNER === "1";
-
 // The activity person's run, ended an hour after it began, and its seat's session in the room they read.
 function activityRun(): Record<string, unknown> {
   return { id: 9_005_001, name: "scheduled-check", agentName: ACTIVITY_AGENT, startedAt: LINE_AT - 3_600_000, endedAt: LINE_AT - 3_540_000, roomId: UNREAD_CHAT, state: "closed", outcome: "ok" };
@@ -971,7 +454,7 @@ function activitySession(): Record<string, unknown> {
 function privacyOf(chat: number): { privateOf: number | null; sealed: boolean } {
   if (chat === OVERLAY_CHAT) return { privateOf: overlayAccount, sealed: false };
 
-  return { privateOf: chat === PRIVATE_CHAT ? PRIVATE_ACCOUNT : chat === OWN_BMO_CHAT ? ownBmoAccount : null, sealed: chat === OWNER_CHAT && SEALED_OWNER };
+  return { privateOf: chat === PRIVATE_CHAT ? PRIVATE_ACCOUNT : chat === OWN_BMO_CHAT ? ownBmoAccount : null, sealed: false };
 }
 
 // The rooms each supervisor answers, in the receiver's order, each answered alone for the people of its own room:
@@ -1708,7 +1191,7 @@ const notFound = () => Response.json({ code: "not-found", error: "not served by 
 // usage」): open for every unit, its items added, switched and removed as the agency keeps them.
 const unitSupply = new Map<number, { id: string; road: string; secret: string; enabled: boolean; refusedAt: number | null }[]>();
 let unitSupplyNext = 1;
-// The user who owns the BMO the deployment's own read of the supervisors holds, once the users are made.
+// The user who owns the BMO the deployment's own read of the supervisors holds; no fixture account does now.
 let ownedBmo: number | null = null;
 // The repositories units own, by name, as the agency's stand-in keeps them.
 const unitRepositories = new Map<string, Record<string, unknown>>();
@@ -2366,19 +1849,6 @@ async function personalFace(path: string, request: Request): Promise<Response | 
 const UNITS: Record<string, (path: string, request: Request) => Response | null | Promise<Response | null>> = {
   AGENCY: async (path, request) => {
     if (path === "/person-nodes") return Response.json({ items: personNodes, more: false });
-    // Where the state-word fixtures stand, as one reading of the mode file says (tests/browser/todo-state-word.test.ts).
-    if (MODE_FILE !== null && path === "/item-states") {
-      const mode = stateWordMode();
-
-      if (mode === "refused") return Response.json({ code: "unavailable", error: "stood in as refused" }, { status: 503 });
-
-      const ids = (new URL(request.url).searchParams.get("itemIds") ?? "").split(",").map(Number).filter(Number.isSafeInteger);
-
-      if (mode === "late") await Bun.sleep(1_500);
-
-      return Response.json({ items: ids.map((id) => STATE_WORD_PLACES[id]).filter((place) => place !== undefined), readAt: Date.now() });
-    }
-
     // A reader's own screens' session, issued for the personal-screens and personal-names accounts alone.
     const screened = /^\/personal-apps\/([^/]+)\/screen-session$/.exec(path)?.[1];
 
@@ -3045,24 +2515,6 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
     if (ownNumber !== undefined && Number(ownNumber) > OWN_ITEM_BASE) return Response.json(ownItem(Number(ownNumber) - OWN_ITEM_BASE));
 
-    // The state-word fixtures stand on the board and open on the item's page only while a run names its mode file
-    // (tests/browser/todo-state-word.test.ts); every other run of the console sees the empty queue it knows.
-    if (MODE_FILE !== null) {
-      const stateWord = /^\/items\/(\d+)$/.exec(path)?.[1];
-      const stateWordNote = /^\/items\/(\d+)\/(notes|reports|reviews)$/.exec(path);
-
-      if (stateWord !== undefined && stateWordNote === null) {
-        const found = STATE_WORD_ITEMS.find((one) => one.id === Number(stateWord));
-
-        if (found !== undefined) return Response.json(found);
-      } else if (stateWordNote !== null) {
-        // The board reads each row's notes, reports and review; the fixtures have nothing written on them.
-        return Response.json({ items: [], more: false });
-      } else if (path === "/items" && new URL(request.url).searchParams.get("label") === null && new URL(request.url).searchParams.get("ids") === null) {
-        return Response.json({ items: STATE_WORD_ITEMS, more: false });
-      }
-    }
-
     if (path === "/items" || path === "/questions" || path === "/queues") return Response.json({ items: [], more: false });
     if (path === "/queue/holds") return Response.json({ paused: false });
 
@@ -3425,7 +2877,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
     // Every room the receiver reads carries whose private room it is.
     const ownBmoRoom = { ...room, id: OWN_BMO_CHAT, title: OWN_BMO_PERSON, ownerRoom: false, workRoom: OWN_BMO_CHAT, supervisors: [OWN_BMO], lastMessageAt: LINE_AT - 400 };
-    const every = [room, listed, behind, recorded, media, stickerRoom, loneRoom, placeRoom, { ...room, id: HIGH_ROOM, title: "high-room", ownerRoom: false, workRoom: HIGH_ROOM, lastMessageAt: LINE_AT - 200 }, privateRoom, overlayRoom, inviteRoomListed(room), ownBmoRoom]
+    const every = [room, listed, behind, recorded, media, stickerRoom, loneRoom, placeRoom, { ...room, id: HIGH_ROOM, title: "high-room", ownerRoom: false, workRoom: HIGH_ROOM, lastMessageAt: LINE_AT - 200 }, privateRoom, overlayRoom, ownBmoRoom]
       .map((one) => ({ ...one, ...privacyOf(one.id) }));
 
     if (path === "/rooms") return Response.json({ items: every, more: false });
@@ -3441,11 +2893,10 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
       return Response.json({ room: id, leaders: leader === null ? [] : [leader], units: [] });
     }
-    // Nor has any account been let into one in the console, so the account service's let-in check reads no members; the
-    // invite room keeps its own members, which its own stand-in answers below.
+    // Nor has any account been let into one in the console, so the account service's let-in check reads no members.
     const membered = /^\/rooms\/(-?\d+)\/accounts$/.exec(path);
 
-    if (membered !== null && request.method === "GET" && Number(membered[1]) !== INVITE_ROOM) {
+    if (membered !== null && request.method === "GET") {
       const id = Number(membered[1]);
 
       if (!every.some((one) => one.id === id)) return Response.json({ code: "not-found", error: `no room ${id}` }, { status: 404 });
@@ -3475,7 +2926,6 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
                   : []),
           ...(account === placesAccount ? [PLACE_CHAT] : []),
           ...(account === sidebarAccount ? [UNREAD_CHAT, ...(numbered.added ? [NUMBERED_CHAT] : [])] : []),
-          ...inviteRoomsOf(account),
           RECORD_CHAT,
           PAST_CHAT,
           PAGED_CHAT,
@@ -3701,10 +3151,6 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       return Response.json({ items: ids.filter((id) => id === "8").map((id) => ({ id: Number(id), name: "person-c" })), more: false });
     }
 
-    const invited = await inviteRoom(path, request);
-
-    if (invited !== null) return invited;
-
     const paged = pagedRoom(path, new URL(request.url).searchParams) ?? systemRoom(path, LINE_AT);
 
     if (paged !== null) return paged;
@@ -3844,6 +3290,8 @@ function pagedRoom(path: string, query: URLSearchParams): Response | null {
 }
 
 let stopping = false;
+// The test run `--run` started, while it runs.
+let tests: ReturnType<typeof Bun.spawn> | null = null;
 
 // Stops everything it started; the scratch folder goes with it unless a failure named the logs kept there. It ends
 // with `code`, or with a failure where the database cannot be dropped.
@@ -3854,6 +3302,7 @@ async function stop(keepScratch = false, code = 0): Promise<void> {
 
   stopping = true;
 
+  tests?.kill();
   for (const server of servers) server.stop(true);
   await children.stop();
 
@@ -4073,14 +3522,8 @@ try {
     BMO_WEB_SERVER_MAIL__TOKEN: TOKEN
   };
 
-  const binary = await serverBinary(scratch);
-
-  await run(binary, ["migrate"], serverEnv, SERVER_DIR);
-  start(binary, ["serve"], serverEnv, SERVER_DIR, "server");
-  await answering("the account service", `http://127.0.0.1:${serverPort}/health`, 30);
-
   const consolePort = freePort();
-  const consoleEnv = {
+  const buildEnv = {
     ...units,
     // The public address a mailed link is written under, the console's own.
     NUXT_PUBLIC_CONSOLE_ADDRESS: `http://127.0.0.1:${consolePort}${BASE.replace(/\/$/, "")}`,
@@ -4089,8 +3532,7 @@ try {
     WEB_SERVER_ADDRESS: `http://127.0.0.1:${serverPort}`,
     WEB_SERVER_TOKEN: TOKEN,
     WEB_DATA_DIR: join(scratch, "data"),
-    // The features file stands nowhere until a test writes it, so every feature stands for the other tests
-    // (docs/web.md, 「The console's features」).
+    // The features file stands nowhere, so every feature stands (docs/web.md, 「The console's features」).
     WEB_FEATURES_FILE: join(scratch, "console-features.toml"),
     NUXT_PUBLIC_CHAT_AGENT_NAME: "agent-a",
     NUXT_PUBLIC_CHAT_AGENT_LABEL: "Agent A",
@@ -4109,10 +3551,42 @@ try {
     // generated modules still resolve the console's packages.
     BMO_WEB_BUILD_DIR: ".nuxt-browser-tests",
     BMO_WEB_BASE_URL: BASE,
-    // The user script runs the account command once the model is in force, so it is told the service to run.
-    BMO_WEB_SERVER_BIN: binary,
     BMO_WEB_SERVER_DIR: SERVER_DIR
   };
+
+  // The app's tsconfig.json refers to the project configs Nuxt generates into `.nuxt`, and the dev server's transform
+  // reads them for every file it compiles: a tree holding none yet, as a new worktree does after its install, answers
+  // every page with a 500 until one is prepared (docs/checks.md, 「The console's production build」).
+  if (!existsSync(join(CONSOLE_DIR, ".nuxt", "tsconfig.app.json"))) {
+    await run("bun", ["--bun", "nuxi", "prepare"], { ...buildEnv, BMO_WEB_BUILD_DIR: ".nuxt" }, CONSOLE_DIR);
+  }
+
+  // The production build runs beside the rest of the preparation and is waited for before the console starts. Its build
+  // folders are its own, so the change check's build and a development console keep theirs.
+  const output = ".check-build/browser/output";
+  const built =
+    process.env.BMO_CONSOLE_TEST_BUILT === "1"
+      ? children.complete({
+          command: "bmo-testbed",
+          args: ["run", "--", "bun", "run", "build"],
+          env: { ...buildEnv, BMO_WEB_BUILD_DIR: ".check-build/browser/nuxt", BMO_WEB_OUTPUT_DIR: output },
+          cwd: CONSOLE_DIR,
+          name: "build",
+          log: join(scratch, "build.log")
+        })
+      : null;
+
+  // Its failure is read where it is waited for, so one that fails early still ends through `stop`.
+  built?.catch(() => null);
+
+  const binary = await serverBinary(scratch);
+
+  await run(binary, ["migrate"], serverEnv, SERVER_DIR);
+  start(binary, ["serve"], serverEnv, SERVER_DIR, "server");
+  await answering("the account service", `http://127.0.0.1:${serverPort}/health`, 30);
+
+  // The user script runs the account command once the model is in force, so it is told the service to run.
+  const consoleEnv = { ...buildEnv, BMO_WEB_SERVER_BIN: binary };
 
   accountService = `http://127.0.0.1:${serverPort}`;
 
@@ -4143,30 +3617,13 @@ try {
     await run("bun", ["scripts/user.ts", "set", name, password], userEnv, CONSOLE_DIR);
   }
 
-  // The app's tsconfig.json refers to the project configs Nuxt generates into `.nuxt`, and the dev server's transform
-  // reads them for every file it compiles: a tree holding none yet, as a new worktree does after its install, answers
-  // every page with a 500 until one is prepared (docs/checks.md, 「The console's production build」).
-  if (!existsSync(join(CONSOLE_DIR, ".nuxt", "tsconfig.app.json"))) {
-    await run("bun", ["--bun", "nuxi", "prepare"], { ...consoleEnv, BMO_WEB_BUILD_DIR: ".nuxt" }, CONSOLE_DIR);
-  }
-
-  if (process.env.BMO_CONSOLE_TEST_BUILT === "1") {
-    // Build folders of their own, so the change check's build and a development console keep theirs.
-    const output = ".check-build/browser/output";
-
-    await children.complete({
-      command: "bmo-testbed",
-      args: ["run", "--", "bun", "run", "build"],
-      env: { ...consoleEnv, BMO_WEB_BUILD_DIR: ".check-build/browser/nuxt", BMO_WEB_OUTPUT_DIR: output },
-      cwd: CONSOLE_DIR,
-      name: "build",
-      log: join(scratch, "build.log")
-    });
-    start("bun", [`${output}/server/index.mjs`], { ...consoleEnv, PORT: String(consolePort), HOST: "127.0.0.1", BMO_SOCKET_DIR: join(scratch, "sockets") }, CONSOLE_DIR, "console");
-  } else {
+  if (built === null) {
     const scoped = inMemoryScope("bun", ["--bun", "nuxi", "dev", "--port", String(consolePort), "--host", "127.0.0.1"]);
 
     start(scoped.command, scoped.args, consoleEnv, CONSOLE_DIR, "console");
+  } else {
+    await built;
+    start("bun", [`${output}/server/index.mjs`], { ...consoleEnv, PORT: String(consolePort), HOST: "127.0.0.1", BMO_SOCKET_DIR: join(scratch, "sockets") }, CONSOLE_DIR, "console");
   }
 
   const origin = `http://127.0.0.1:${consolePort}${BASE.replace(/\/$/, "")}`;
@@ -4182,23 +3639,9 @@ try {
 
   const users = (await listed.json()) as { user: string; name: string }[];
 
-  personalAccount = users.find((user) => user.name === "personal-screens")?.user ?? null;
-  namesAccount = users.find((user) => user.name === "personal-names")?.user ?? null;
-
-  // The account whose own BMO's private room the receiver's stand-in names, for the room screen's overlay entry.
-  const overlayPerson = users.find((user) => user.name === "room-overlay");
-
-  if (overlayPerson === undefined) throw new Error("room-overlay stands in no users list");
-  overlayAccount = Number(overlayPerson.user);
   sessionAccount = Number(users.find((user) => user.name === "session-acts")?.user ?? Number.NaN);
   placesAccount = Number(users.find((user) => user.name === "pictures")?.user ?? Number.NaN);
-  sidebarAccount = Number(users.find((user) => user.name === "sidebar-rooms")?.user ?? Number.NaN);
   if (!Number.isSafeInteger(sessionAccount)) throw new Error("session-acts stands in no users list");
-
-  const roomInfoPerson = users.find((user) => user.name === "room-info");
-
-  if (roomInfoPerson === undefined) throw new Error("room-info stands in no users list");
-  roomInfoAccount = Number(roomInfoPerson.user);
 
   for (const member of MEMBERS) {
     const one = users.find((user) => user.name === member.name);
@@ -4214,24 +3657,7 @@ try {
     if (!written.ok) throw new Error(`${member.name}'s sections were refused: ${written.status}`);
   }
 
-  // The invite room made once its people's accounts stand.
-  inviteRoomMade(users, LINE_AT);
-
-  // The activity person's seat filed under their account.
-  const activityPerson = users.find((user) => user.name === ACTIVITY_PERSON);
-
-  if (activityPerson === undefined) throw new Error(`${ACTIVITY_PERSON} stands in no users list`);
-
-  activity.account = Number(activityPerson.user);
-
-  const seat = ROLES.flatMap((one) => (one.agents as Record<string, unknown>[] | undefined) ?? []).find((agent) => agent.name === ACTIVITY_AGENT);
-
-  if (seat === undefined) throw new Error(`${ACTIVITY_AGENT} stands in no role`);
-
-  seat.ownerAccount = activity.account;
-
-  // The presence fixture: one of its people moved into a company of their own, one who turned their presence off, and
-  // the receiver's stand-in telling all three online in a room no fixture account shares.
+  // The account service asked in the first account's name.
   const service = (path: string, init: RequestInit = {}): Promise<Response> =>
     fetch(`http://127.0.0.1:${serverPort}${path}`, {
       ...init,
@@ -4241,84 +3667,6 @@ try {
         "content-type": "application/json"
       }
     });
-  const presenceIds = PRESENCE_PEOPLE.map((name) => {
-    const one = users.find((user) => user.name === name);
-
-    if (one === undefined) throw new Error(`${name} stands in no users list`);
-
-    return Number(one.user);
-  });
-  ownNoneAccount = users.find((user) => user.name === OWN_NONE_PERSON)?.user ?? null;
-
-  if (ownNoneAccount === null) throw new Error(`${OWN_NONE_PERSON} stands in no users list`);
-
-  // The person with a BMO of their own: allowed to personalise it, and naming it themselves, as their own-BMO section
-  // saves it.
-  const ownBmoPerson = users.find((user) => user.name === OWN_BMO_PERSON);
-
-  if (ownBmoPerson === undefined) throw new Error(`${OWN_BMO_PERSON} stands in no users list`);
-
-  // A person's permission is set by a head of their unit, the administrator only where he heads it, so he is made a
-  // head of it for the one write and the grant is taken back after it, leaving every other file the fixture it reads.
-  const ownBmoUnitAnswer = await service(`/users/${ownBmoPerson.user}/unit`);
-
-  if (!ownBmoUnitAnswer.ok) throw new Error(`${OWN_BMO_PERSON}'s unit was refused: ${ownBmoUnitAnswer.status} ${await ownBmoUnitAnswer.text()}`);
-
-  const ownBmoUnit = ((await ownBmoUnitAnswer.json()) as { unit: { id: number } }).unit.id;
-  const administratorUser = users.find((user) => user.name === ACCOUNTS[0]![0])!.user;
-  const unitRead = await service(`/units/${ownBmoUnit}`);
-
-  if (!unitRead.ok) throw new Error(`${OWN_BMO_PERSON}'s unit could not be read: ${unitRead.status} ${await unitRead.text()}`);
-
-  const headedBefore = ((await unitRead.json()) as { heads: (number | string)[] }).heads.some((head) => String(head) === administratorUser);
-  const headed = headedBefore ? null : await service(`/units/${ownBmoUnit}/heads/${administratorUser}`, { method: "PUT" });
-
-  if (headed !== null && !headed.ok) throw new Error(`the head grant for the BMO setting permission was refused: ${headed.status} ${await headed.text()}`);
-
-  const allowed = await service(`/users/${ownBmoPerson.user}/agent-permission`, { method: "PUT", body: JSON.stringify({ setting: "allow" }) });
-
-  if (!allowed.ok) throw new Error(`the BMO setting permission was refused: ${allowed.status} ${await allowed.text()}`);
-
-  const unheaded = headedBefore ? null : await service(`/units/${ownBmoUnit}/heads/${administratorUser}`, { method: "DELETE" });
-
-  if (unheaded !== null && !unheaded.ok) throw new Error(`the head grant could not be taken back: ${unheaded.status} ${await unheaded.text()}`);
-
-  const named = await fetch(`http://127.0.0.1:${serverPort}/users/${ownBmoPerson.user}/agent`, {
-    method: "PUT",
-    headers: { authorization: `Bearer ${TOKEN}`, "owner-key": ownBmoPerson.user, "content-type": "application/json" },
-    body: JSON.stringify({ name: "Dear", callNames: [], persona: null })
-  });
-
-  if (!named.ok) throw new Error(`the BMO's own name was refused: ${named.status} ${await named.text()}`);
-  ownBmoAccount = Number(ownBmoPerson.user);
-
-  const company = await service("/units", { method: "POST", body: JSON.stringify({ name: "presence-company" }) });
-
-  if (!company.ok) throw new Error(`the other company was refused: ${company.status} ${await company.text()}`);
-
-  const moved = await service(`/users/${presenceIds[2]}/unit`, { method: "PUT", body: JSON.stringify({ unit: ((await company.json()) as { id: number }).id }) });
-
-  if (!moved.ok) throw new Error(`the move into the other company was refused: ${moved.status} ${await moved.text()}`);
-
-  const hidden = await fetch(`${origin}/api/account/presence`, {
-    method: "PUT",
-    headers: { cookie: await signIn("presence-hidden", "fixture-password-3291", origin), "content-type": "application/json" },
-    body: JSON.stringify({ shown: false })
-  });
-
-  if (!hidden.ok) throw new Error(`the presence switch was refused: ${hidden.status}`);
-
-  // Told last, the fixture's own person comes after the other two, so a reader who sees them has been handed whatever
-  // the stream was to hand of the others.
-  presence.frames = [...presenceIds]
-    .reverse()
-    .map((account) => {
-      const told = { id: null, at: LINE_AT, type: "presence", chatId: PRESENCE_CHAT, messageId: null, who: { kind: "account", account }, state: "online", lastSeenAt: LINE_AT };
-
-      return `event: bot\ndata: ${JSON.stringify(told)}\n\n`;
-    })
-    .join("");
-
   // The second stand-in screen is an app (docs/accounts.md, 「An app's two settings」): its two kinds declared as the
   // unit publishing it would declare them — its `on` kind raising at a person's own link alone — offered and on
   // wherever nobody says otherwise, so every reader holds it as they always have until a test switches it on or off
@@ -4461,11 +3809,6 @@ try {
 
   if (!mailServers.ok) throw new Error(`the mail servers kind was refused: ${mailServers.status} ${await mailServers.text()}`);
 
-  const bmoOwner = users.find((user) => user.name === "org-group-person");
-
-  if (bmoOwner === undefined) throw new Error("org-group-person stands in no users list");
-  ownedBmo = Number(bmoOwner.user);
-
   const adminRow = users.find((user) => user.name === ACCOUNTS[0]![0]);
 
   if (adminRow === undefined) throw new Error("the first fixture account stands in no users list");
@@ -4477,42 +3820,13 @@ try {
     if (row !== undefined) adminUsers.add(String(row.user));
   }
 
-  usageMember = users.find((user) => user.name === "usage-items-member")?.user ?? null;
-
-  const reach = users.find((user) => user.name === "reach-person");
-
-  if (reach === undefined) throw new Error("reach-person stands in no users list");
-  reachPerson = Number(reach.user);
-
   const subjectRow = users.find((user) => user.name === "person-agents-subject");
 
   if (subjectRow === undefined) throw new Error("person-agents-subject stands in no users list");
   agentsSubject = Number(subjectRow.user);
-  const ownOnly = users.find((user) => user.name === "agent-login");
-
-  if (ownOnly === undefined) throw new Error("agent-login stands in no users list");
-
-  ownSupplyOnly.add(ownOnly.user);
-
-  const localMember = users.find((user) => user.name === "local-ai-member");
-
-  if (localMember === undefined) throw new Error("local-ai-member stands in no users list");
-
-  ownSupplyOnly.add(localMember.user);
-  localAiOwners.add(localMember.user);
-
-  for (const name of ["first-sign-in-1280", "first-sign-in-360"]) {
-    const first = users.find((user) => user.name === name);
-
-    if (first === undefined) throw new Error(`${name} stands in no users list`);
-    ownSupplyOnly.add(first.user);
-  }
-  guideAdministrator = users.find((user) => user.name === "guide-admin")?.user ?? null;
-
-  // The media room's reader and the sticker room's each have a sender of their own, linked as the administrator links
+  // The media room's reader and the session test's each have a sender of their own, linked as the administrator links
   // one, naming himself.
-  // The invite room's leaver at the desk's width has one too, which said something in that room.
-  for (const [name, sender] of [["pictures", PICTURES_SENDER], ["stickers", STICKERS_SENDER], ["session-acts", SESSION_SENDER], [INVITE_ACCOUNTS.leavers[0].name, LEAVER_SENDER]] as const) {
+  for (const [name, sender] of [["pictures", PICTURES_SENDER], ["session-acts", SESSION_SENDER]] as const) {
     const reader = users.find((user) => user.name === name);
 
     if (reader === undefined) throw new Error(`${name} stands in no users list`);
@@ -4522,53 +3836,10 @@ try {
     if (!linked.ok) throw new Error(`the ${name} sender link was refused: ${linked.status} ${await linked.text()}`);
   }
 
-  // The messengers section's readers' nodes, as the agency's records hold them (docs/accounts.md, 「A person's messenger
-  // accounts」): one stands on a node of their own and is designated onto a second, their default; one reaches a single
-  // node, which the agency's node list labels; one reaches a node their accounts were set on while it was theirs, then
-  // no longer does.
-  const accountOf = (name: string): string => {
-    const reader = users.find((user) => user.name === name);
-
-    if (reader === undefined) throw new Error(`${name} stands in no users list`);
-
-    return reader.user;
-  };
-  const record = (ownerAccount: string, node: string, own: boolean, coOwned: boolean, isDefault: boolean) =>
-    ({ ownerAccount, node, own, coOwned, default: isDefault, setAt: 1, linked: false });
-  const goneReader = accountOf("messenger-gone-node");
-
-  personNodes.push(
-    record(accountOf("messenger-nodes"), "node-own", true, false, false),
-    record(accountOf("messenger-nodes"), "node-shared", false, false, true),
-    record(accountOf("messenger-one-node"), "node-a", true, false, true),
-    record(goneReader, "node-retired", true, false, true),
-    record(goneReader, "node-b", false, true, false)
-  );
-
-  for (const chat of ["chat-a", "chat-b"]) {
-    const set = await service(`/users/${goneReader}/messengers/${chat}`, { method: "PUT", body: JSON.stringify({ mode: "node", node: "node-retired" }) });
-
-    if (!set.ok) throw new Error(`the ${chat} account of messenger-gone-node was refused: ${set.status} ${await set.text()}`);
-  }
-
-  personNodes.splice(personNodes.findIndex((one) => one.node === "node-retired"), 1);
-
   // A node service a unit declares, read on a node alone and shown by its own name (docs/accounts.md, 「Node services」).
   const declared = await service("/node-services/desk-mail", { method: "PUT", body: JSON.stringify({ key: "desk-mail", label: "Desk Mail" }) });
 
   if (!declared.ok) throw new Error(`the node service desk-mail was refused: ${declared.status} ${await declared.text()}`);
-
-  // The conversation history's reader holds their own messenger account on both chat services, which the rows of the
-  // group are.
-  const keepingReader = users.find((user) => user.name === "messenger-keeping");
-
-  if (keepingReader === undefined) throw new Error("messenger-keeping stands in no users list");
-
-  for (const chat of ["chat-a", "chat-b"]) {
-    const set = await service(`/users/${keepingReader.user}/messengers/${chat}`, { method: "PUT", body: JSON.stringify({ mode: "own" }) });
-
-    if (!set.ok) throw new Error(`the ${chat} account of messenger-keeping was refused: ${set.status} ${await set.text()}`);
-  }
 
   // The system mail set to the stand-in's server, and each account security member's email kept and verified through
   // the link it was mailed.
@@ -4592,11 +3863,28 @@ try {
     if (!profiled.ok || !asked.ok || !verified.ok) throw new Error(`${name}'s email was not verified: ${profiled.status} ${asked.status} ${verified.status}`);
   }
 
+  const [mode, ...files] = process.argv.slice(2);
+
+  if (mode !== "--run") {
   console.log(origin);
-  // The stand-in bmo-mail, whose `GET /sent` the account security files read the mails from.
-  console.log(`BMO_CONSOLE_TEST_MAIL=${mailAddress}`);
-  // The features file a test writes and takes back, which the console reads at each page (tests/browser/sidebar-features.test.ts).
-  console.log(`BMO_CONSOLE_TEST_FEATURES=${join(scratch, "console-features.toml")}`);
+    // The stand-in bmo-mail, whose `GET /sent` the account security files read the mails from.
+    console.log(`BMO_CONSOLE_TEST_MAIL=${mailAddress}`);
+  } else {
+    const ready = performance.now();
+
+    tests = Bun.spawn(["bun", "test", ...(files.length > 0 ? files : ["tests/browser"])], {
+      cwd: CLIENT,
+      env: { ...process.env, BMO_CONSOLE_TEST_URL: origin, BMO_CONSOLE_TEST_MAIL: mailAddress },
+      stdio: ["ignore", "inherit", "inherit"]
+    });
+
+    const code = await tests.exited;
+    const seconds = (from: number, to: number) => Math.round((to - from) / 1000);
+    const ended = performance.now();
+
+    console.log(`browser tests: prepared in ${seconds(started, ready)}s, ran in ${seconds(ready, ended)}s, ${seconds(started, ended)}s in all`);
+    await stop(code !== 0, code);
+  }
 } catch (error) {
   console.error(error);
   await stop(true, 1);

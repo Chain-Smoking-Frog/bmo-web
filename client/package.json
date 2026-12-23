@@ -7,7 +7,8 @@
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "typecheck": "bun run --cwd apps/web typecheck && tsc -p packages/server-client",
-    "check": "bun run typecheck && bun test"
+    "check": "bun run typecheck && bun test",
+    "browser": "bun tests/support/browser-console.ts --run"
   },
   "dependencies": {
     "bmo-ui": "file:./vendor/bmo-ui-1.1.0-0.nightly.20261223.tgz"
