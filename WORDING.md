@@ -198,13 +198,16 @@
   설치할까요?, 이 플러그인을 끌까요?), the platform's own services among them → 빌트인 (서 있는 대로 선 채 꺼지지 않음을
   빌트인, its switch pulled → 빌트인 (꺼짐)), other plugins it needs → 의존 플러그인; who published it → 게시자, where its
   source stands → 저장소, what it puts into the platform → 주입 (never 기여), the values an install puts there → 주입되는
-  값, its other facts' tab → 세부 정보, its details dialog's title → 플러그인, what it needs → 요구, the version an install
+  값, its page's tabs → 세부 정보, 검토·버전 and 소스, what it needs → 요구, the version an install
   fixed it at → 고정된 판, the versions the shelf holds → 판 이력, the one the reader holds → 사용 중. Never 확장 기능 for it;
   확장 and 축소 stay the words of the control that opens and puts a thing away.
 - what a plugin holds → 담긴 것, what of its bundle is neither installed nor run → 설치하지 않는 것 (훅, 명령, 에이전트);
   what it is used for → 카테고리 (파일 및 문서, 커뮤니케이션, 생산성, 데이터 및 분석, 개발, 디자인 및 미디어, 업무 운영,
   연구 및 학습, 유틸리티, 기타); its listing's fields → 이름, 한 줄 소개, 자세한 설명, 아이콘, 문서, 지원, 웹사이트,
   개인정보 처리방침, 개발자, 등록일.
+- the marketplace list's orders → 정렬: 인기순, 최신순, 이름순; its filters' every-value choices → 모든 카테고리,
+  모든 종류, 모든 공유 대상; holding anything but an app, a skill or an MCP server → 그 밖. A plugin's page lists
+  관련 플러그인; the question an update puts → 추가되는 것, 제거되는 것, 늘어나는 권한.
 - an item installed by its address → 저장소에서 설치 (its dialog → GitHub 저장소에서 설치), reading it before anything is
   kept → 저장소 읽기, what it files under → 종류, how many hold it → {count}명 설치, its own mark beside its name → its
   icon, shown without a name of its own; a repository that has moved past the pinned commit → 업데이트 있음, the same word

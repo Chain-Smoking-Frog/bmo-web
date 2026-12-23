@@ -5308,12 +5308,11 @@ app_catalogue:
   label:
     none: "没有共享的插件"
     scope: 共享范围
-    scope_all: 全部
+    scope_all: "所有共享对象"
     scope_team: 团队
     scope_heads: 上级负责人
     scope_company: 全公司
     scope_direct: 直接指定
-    kind: 类型
     kind_all: 所有类型
     kind_app: 应用
     kind_skill: 技能
@@ -5333,11 +5332,8 @@ app_catalogue:
     secret: 密钥
     skill_permissions: 无权限
     skill_permissions_note: 仅作为指令供所附加的智能体使用。
-    maker: 创建者
     version: 版本
-    shared: 共享时间
     installs: 安装
-    installs_count: "{count} 人已安装"
     targets: 共享对象
     permissions: 所需权限
     review: 审查报告
@@ -5363,14 +5359,12 @@ app_catalogue:
     kind_tool: 工具
     built_in: 内置
     built_in_off: 内置（已关闭）
-    publisher: 发布者
     repository: 仓库
     files: 文件
     git_ref: 引用
     injections: "注入"
     injected_values: "注入的值"
     tab_details: "详情"
-    tab_permissions: "权限"
     requires: 依赖要求
     dependencies: "依赖的插件"
     pinned: 固定的版本
@@ -5385,7 +5379,6 @@ app_catalogue:
     verdict_unscanned: "未检查"
     registries_none: "没有已连接的注册表"
     hits_none: "未找到技能"
-    registry_update: "有更新 · 版本 {version}"
     kind_plugin: "插件"
     category: "类别"
     category_files_documents: "文件和文档"
@@ -5415,6 +5408,18 @@ app_catalogue:
     link_privacy: "隐私政策"
     developer: "开发者"
     registered: "上架日期"
+    category_all: "所有类别"
+    content_other: "其他内容"
+    sort: "排序"
+    sort_popular: "按热度"
+    sort_newest: "按最新"
+    sort_name: "按名称"
+    part_tools: "工具"
+    related: "相关插件"
+    added: "新增内容"
+    removed: "移除内容"
+    grown: "新增权限"
+    tab_history: "审查与版本"
   aria:
     tabs: "插件标签页"
   placeholder:
@@ -5443,10 +5448,8 @@ app_catalogue:
     more: "显示更多"
     back_to_list: "列表"
     registry_page: "在注册表中查看"
+    attach: "附加到智能体"
   title:
-    details: "插件"
-    install: 要安装此应用吗？
-    update: 要更新此应用吗？
     clone: 要复制为你的个人应用吗？
     uninstall: "要删除此插件吗？"
     withdraw: 要停止共享吗？
@@ -5454,18 +5457,9 @@ app_catalogue:
     share: "共享插件"
     unit: 组织设置
     install_skill: 要安装该技能吗?
-    update_skill: 要更新该技能吗?
-    install_mcp: 要安装该 MCP 服务器吗?
-    update_mcp: 要更新该 MCP 服务器吗?
     share_skill: 共享技能
     install_from_github: 从 GitHub 仓库安装
     install_github: "要安装此插件吗？"
-    install_persona: 要安装此角色设定吗？
-    update_persona: 要更新此角色设定吗？
-    install_prompt: 要安装此系统提示吗？
-    update_prompt: 要更新此系统提示吗？
-    install_pack: 要安装此记忆包吗？
-    update_pack: 要更新此记忆包吗？
     turn_off: "要禁用此插件吗？"
     turn_on: "要启用此插件吗？"
     install_from_registry: "从注册表安装"
@@ -5486,27 +5480,26 @@ app_catalogue:
     inject_skills: "保存在平台上，只有你附加的智能体会读取。\n不要求任何权限。"
     inject_mcp_servers_what: "为智能体开放外部工具的 MCP 服务器。"
     inject_mcp_servers: "此服务器被连接，你附加的智能体会使用此 MCP 服务器的工具。"
-    install_effect: "你的 PC 会获取源代码并构建。\n数据只保存在你的 PC 上。"
-    update_effect: "会获取新版本并构建。"
+    update_effect: "插件包含的所有内容将一并更新到新版本。"
     update_grown: "新版本需要更多权限。"
     clone_effect: "它会成为你自己的个人应用，可以让主管帮你修改。\n它与原应用断开联系，因此不再接收作者的新版本。"
     uninstall_effect: "将删除插件包含的所有内容。\n应用的数据会保留在你的 PC 上。"
     withdraw_effect: "之后无法再安装。\n已安装的人可以继续使用。"
     promote_effect: "管理员审查后将作为平台应用发布。"
     shared: "已共享插件 {app}。"
-    install_skill_effect: "它保存在平台中。\n只有你附加的智能体会使用此技能。"
-    install_mcp_effect: "将安装到你的电脑上。\n只有你附加的智能体会使用此 MCP 服务器的工具。"
     shared_skill: "已共享 {app} 技能。"
     github_scope: "仅支持安装 github.com 的仓库。安装前会先显示此插件将内容添加到何处。"
     install_github_effect: "仅为此账户安装此插件，并固定在此版本。"
-    install_persona_effect: 将添加到此账户所用智能体的角色设定，删除此项目后消失。
-    install_prompt_effect: 将添加到此账户的指令层，删除此项目后消失。
-    install_pack_effect: 将作为记忆写入此账户所用智能体的大脑，删除此项目后消失。
     turn_off_effect: 此服务提供的工具将从此账户的智能体处隐藏，界面也会关闭。您可以重新启用。
     turn_on_effect: "此插件将在此账户重新启用。"
     missing_targets: 请至少选择一个共享对象。
     install_registry_effect: "通过审查后，仅安装到此账户并固定在此版本。\n审查可能需要几分钟。"
     install_plugin_effect: "将一并安装插件包含的所有内容。"
+    skill_hooks: "使用此技能期间会运行命令。"
+    hook_warning: "钩子是每次会话开始时运行命令的部分。\nBMO 既不安装也不运行它，因此插件的表现可能与原版不同。"
+    no_changes: "包含的内容和权限保持不变。"
+    attach_guide: "将技能和 MCP 服务器附加到智能体后即可使用。"
+    attach_together: "技能之间可能相互引用，请一起附加。"
   status:
     loading: "正在加载插件市场…"
     registry_loading: "正在加载注册表…"

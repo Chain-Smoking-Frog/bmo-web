@@ -35,7 +35,7 @@
       <div v-if="one.point === 'mcp_servers' && props.kind === 'mcp' && props.server !== undefined" class="flex min-w-0 flex-col gap-1" data-catalogue-connection>
         <span class="text-sm text-muted">{{ $t("app_catalogue.label.connection") }}</span>
         <p v-if="props.server === null" class="text-sm text-muted" data-catalogue-connection-none>{{ $t("app_catalogue.label.connection_unread") }}</p>
-        <PropertyList v-else :rows="connectionRows" />
+        <PropertyList v-else :rows="rows" />
         <p v-if="props.missingSecret !== null" class="text-sm text-warning" data-catalogue-connection-missing>
           {{ $t("app_permissions.label.secrets_missing") }}
           <span class="ms-1 font-mono">{{ props.missingSecret }}</span>
@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { POINT_TEXTS, lessonsText, untoldLessons, valuesText, valuesTold } from "~/domain/app-catalogue";
+import { POINT_TEXTS, connectionRows, lessonsText, untoldLessons, valuesText, valuesTold } from "~/domain/app-catalogue";
 
 import type { Injection } from "~/domain/app-catalogue";
 import type { CatalogueLesson, CatalogueServer, PluginKind } from "#shared/app-catalogue";
@@ -66,28 +66,5 @@ const props = withDefaults(defineProps<Props>(), { memories: () => [], server: u
 const { t } = useI18n();
 const untold = computed(() => untoldLessons(props.injections, props.memories));
 
-const AUTH_WORDS: Readonly<Record<"none" | "bearer" | "header", string>> = {
-  none: "app_catalogue.label.auth_none",
-  bearer: "app_catalogue.label.auth_bearer",
-  header: "app_catalogue.label.auth_header"
-};
-
-const connectionRows = computed(() => {
-  const held = props.server;
-
-  if (held === null || held === undefined) return [];
-  if (held.transport === "local") {
-    return [
-      { label: t("app_catalogue.label.transport"), value: t("app_catalogue.label.transport_local") },
-      { label: t("app_catalogue.label.command"), value: held.command.join(" "), mono: true }
-    ];
-  }
-
-  return [
-    { label: t("app_catalogue.label.transport"), value: t("app_catalogue.label.transport_remote") },
-    { label: t("app_catalogue.label.address"), value: held.url, mono: true },
-    { label: t("app_catalogue.label.auth"), value: t(AUTH_WORDS[held.auth], { header: held.header ?? "" }) },
-    ...(held.secret === null ? [] : [{ label: t("app_catalogue.label.secret"), value: held.secret, mono: true }])
-  ];
-});
+const rows = computed(() => (props.server === null || props.server === undefined ? [] : connectionRows(t, props.server)));
 </script>

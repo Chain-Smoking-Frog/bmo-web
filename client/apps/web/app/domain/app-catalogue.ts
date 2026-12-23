@@ -1,6 +1,6 @@
-import { sharedWith } from "#shared/app-catalogue";
+import { CATALOGUE_CATEGORIES, sharedWith } from "#shared/app-catalogue";
 
-import type { Catalogue, CatalogueApp, CatalogueCategory, CatalogueExtension, CatalogueKind, CatalogueLesson, CatalogueLinks, CataloguePreview, PluginKind, RegistryVerdictState, ShareScope } from "#shared/app-catalogue";
+import type { Catalogue, CatalogueApp, CatalogueCategory, CatalogueExtension, CatalogueKind, CatalogueLeftOut, CatalogueLesson, CatalogueLinks, CataloguePart, CataloguePreview, CatalogueServer, PluginKind, RegistryVerdictState, ShareScope } from "#shared/app-catalogue";
 import type { Translate } from "#shared/wording";
 
 // The app catalogue screen's reading of what it shows (docs/web.md, 「App catalogue」): the line under an app's name,
@@ -20,27 +20,50 @@ export const FILTER_WORDS: Readonly<Record<CatalogueFilter, string>> = {
   direct: "app_catalogue.label.scope_direct"
 };
 
-/** The filters of the catalogue's list by kind: every item, those of one kind, or the platform's own built-ins. */
-export const KIND_FILTERS = ["all", "persona", "memory-pack", "system-prompt", "tool", "app", "skill", "mcp", "built-in"] as const;
+/** What the list can be narrowed to by what a plugin holds: every plugin, or those holding an app, a skill, an MCP server
+ * or anything else. */
+export const CONTENT_FILTERS = ["all", "app", "skill", "mcp", "other"] as const;
 
-export type KindFilter = (typeof KIND_FILTERS)[number];
+export type ContentFilter = (typeof CONTENT_FILTERS)[number];
 
-/** The pack's word for each kind, and for the whole list's filter. */
-export const KIND_WORDS: Readonly<Record<KindFilter | "plugin", string>> = {
-  plugin: "app_catalogue.label.kind_plugin",
+export const CONTENT_WORDS: Readonly<Record<ContentFilter, string>> = {
   all: "app_catalogue.label.kind_all",
-  persona: "app_catalogue.label.kind_persona",
-  "memory-pack": "app_catalogue.label.kind_memory_pack",
-  "system-prompt": "app_catalogue.label.kind_system_prompt",
-  tool: "app_catalogue.label.kind_tool",
   app: "app_catalogue.label.kind_app",
   skill: "app_catalogue.label.kind_skill",
   mcp: "app_catalogue.label.kind_mcp",
-  "built-in": "app_catalogue.label.built_in"
+  other: "app_catalogue.label.content_other"
+};
+
+/** The pack's word for each kind of item a plugin holds, and for a plugin of several. */
+export const KIND_WORDS: Readonly<Record<PluginKind, string>> = {
+  plugin: "app_catalogue.label.kind_plugin",
+  persona: "app_catalogue.label.kind_persona",
+  "memory-pack": "app_catalogue.label.kind_memory_pack",
+  "system-prompt": "app_catalogue.label.kind_system_prompt",
+  app: "app_catalogue.label.kind_app",
+  skill: "app_catalogue.label.kind_skill",
+  mcp: "app_catalogue.label.kind_mcp"
+};
+
+/** The categories the list can be narrowed to, `other` standing for a plugin naming none. */
+export const CATEGORY_FILTERS = ["all", ...CATALOGUE_CATEGORIES, "other"] as const;
+
+export type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
+
+/** The orders the list stands in. */
+export const SORTS = ["popular", "newest", "name"] as const;
+
+export type CatalogueSort = (typeof SORTS)[number];
+
+export const SORT_WORDS: Readonly<Record<CatalogueSort, string>> = {
+  popular: "app_catalogue.label.sort_popular",
+  newest: "app_catalogue.label.sort_newest",
+  name: "app_catalogue.label.sort_name"
 };
 
 /** The pack's word for each category, `other` standing for none. */
-export const CATEGORY_WORDS: Readonly<Record<CatalogueCategory | "other", string>> = {
+export const CATEGORY_WORDS: Readonly<Record<CatalogueCategory | "other" | "all", string>> = {
+  all: "app_catalogue.label.category_all",
   "files-documents": "app_catalogue.label.category_files_documents",
   communication: "app_catalogue.label.category_communication",
   productivity: "app_catalogue.label.category_productivity",
@@ -61,6 +84,13 @@ export const LEFT_OUT_WORDS: Readonly<Record<"hook" | "command" | "agent" | "mcp
   mcp: "app_catalogue.label.left_out_mcp",
   lsp: "app_catalogue.label.left_out_lsp"
 };
+
+/** One thing left out, as a line: its kind's word where the console knows it, and its name. */
+export function leftOutLine(t: Translate, one: CatalogueLeftOut): string {
+  const word = (LEFT_OUT_WORDS as Readonly<Record<string, string>>)[one.kind];
+
+  return `${word === undefined ? one.kind : t(word)} · ${one.name}`;
+}
 
 /** The pack's word for each thing a plugin's page and its listing's form name. */
 export const LISTING_WORDS = {
@@ -250,7 +280,7 @@ export function injectionLines(t: Translate, list: readonly Injection[], lessons
 }
 
 /** What a preview shows of an item not yet kept, wherever it was read from. */
-export type PreviewedItem = Pick<CataloguePreview, "kind" | "name" | "title" | "description" | "readme" | "permissions" | "memories" | "extension" | "parts">;
+export type PreviewedItem = Pick<CataloguePreview, "kind" | "name" | "title" | "description" | "readme" | "permissions" | "memories" | "extension" | "listing" | "parts">;
 
 /** A previewed item's text for a reader of a locale: the one string, that locale's, else the first. */
 export function previewText(said: string | Record<string, string>, locale: string): string {
@@ -288,16 +318,15 @@ export const KIND_ICONS: Readonly<Record<PluginKind, string>> = {
   "memory-pack": "i-material-symbols-psychology-outline"
 };
 
-/** The icon an item is shown by: its own mark where its manifest carries SVG text, else the icon it names, else the
- * one every item of its kind is marked by. */
-export function itemIcon(app: { kind: PluginKind; extension: CatalogueExtension | null }): {
+/** The icon an item is shown by: its listing's own, else its manifest's, SVG text or the name of one the screen draws,
+ * else the one every item of its kind is marked by. */
+export function itemIcon(app: { kind: PluginKind; extension: CatalogueExtension | null; listing?: { icon: { svg: string | null; name: string | null } | null } }): {
   name: string;
   svg: string | null;
 } {
-  return {
-    name: app.extension?.iconName ?? KIND_ICONS[app.kind],
-    svg: app.extension?.iconSvg ?? null
-  };
+  const own = app.listing?.icon ?? { svg: app.extension?.iconSvg ?? null, name: app.extension?.iconName ?? null };
+
+  return { name: own.name ?? KIND_ICONS[app.kind], svg: own.svg };
 }
 
 /** An item's text as a reader of a locale reads it: the locale's own where the item carries it, else the maker's, and
@@ -346,17 +375,6 @@ export const NOTICE_WORDS: Readonly<Record<"shared" | "update" | "approval", str
   approval: "app_catalogue.label.notice_approval"
 };
 
-/** The question an install and an update put, by the item's kind, and what each does. */
-export const KIND_ASKS: Readonly<Record<PluginKind, { install: string; update: string; installEffect: string }>> = {
-  plugin: { install: "app_catalogue.title.install_plugin", update: "app_catalogue.title.update_plugin", installEffect: "app_catalogue.message.install_plugin_effect" },
-  app: { install: "app_catalogue.title.install", update: "app_catalogue.title.update", installEffect: "app_catalogue.message.install_effect" },
-  skill: { install: "app_catalogue.title.install_skill", update: "app_catalogue.title.update_skill", installEffect: "app_catalogue.message.install_skill_effect" },
-  mcp: { install: "app_catalogue.title.install_mcp", update: "app_catalogue.title.update_mcp", installEffect: "app_catalogue.message.install_mcp_effect" },
-  persona: { install: "app_catalogue.title.install_persona", update: "app_catalogue.title.update_persona", installEffect: "app_catalogue.message.install_persona_effect" },
-  "system-prompt": { install: "app_catalogue.title.install_prompt", update: "app_catalogue.title.update_prompt", installEffect: "app_catalogue.message.install_prompt_effect" },
-  "memory-pack": { install: "app_catalogue.title.install_pack", update: "app_catalogue.title.update_pack", installEffect: "app_catalogue.message.install_pack_effect" }
-};
-
 /** The question each asked act on an app puts: its title, what it does, and the word that goes through. */
 export const ASKED_ACTS: Readonly<Record<"clone" | "uninstall" | "withdraw" | "promote", { title: string; effect: string; confirm: string }>> = {
   clone: { title: "app_catalogue.title.clone", effect: "app_catalogue.message.clone_effect", confirm: "app_catalogue.action.clone" },
@@ -371,12 +389,83 @@ export function personName(catalogue: Catalogue, account: string): string {
   return catalogue.people[account] ?? account;
 }
 
-/** The line under an item's name before its description: its kind's word and who stands behind it — the publisher its
- * manifest names, the platform's own built-in its service, else the person who made it. */
-export function appLine(t: Translate, catalogue: Catalogue, app: CatalogueApp): string {
-  const behind = app.extension?.publisher ?? (app.builtIn ? app.maker : personName(catalogue, app.maker));
+/** Who stands behind a plugin: the developer its listing names, else the publisher of its manifest, else the
+ * platform's own built-in service or the person who made it. */
+export function developerName(catalogue: Catalogue, app: CatalogueApp): string {
+  return app.listing.developer ?? app.extension?.publisher ?? (app.builtIn ? app.maker : personName(catalogue, app.maker));
+}
 
-  return [t(KIND_WORDS[app.kind]), behind].join(" · ");
+/** What a plugin holds, counted by kind, in the order the kinds are first held. */
+export function contentsLine(t: Translate, parts: readonly CataloguePart[]): string {
+  const counts = new Map<CataloguePart["kind"], number>();
+
+  for (const part of parts) counts.set(part.kind, (counts.get(part.kind) ?? 0) + 1);
+
+  return [...counts].map(([kind, count]) => `${t(KIND_WORDS[kind])} ${count.toLocaleString()}`).join(" · ");
+}
+
+/** A text kept by locale as a reader meets it: the reader's own locale's, else the language it was written in, else
+ * the first; `own` says whether it is the reader's locale's, so another is read through the translator on view. */
+export function localized(texts: Record<string, string>, locale: string, language: string | null): { text: string; own: boolean } {
+  const held = texts[locale];
+
+  if (held !== undefined) return { text: held, own: true };
+
+  return { text: (language === null ? undefined : texts[language]) ?? Object.values(texts)[0] ?? "", own: language === locale };
+}
+
+/** How an MCP server connects, as rows of a list of properties. */
+export function connectionRows(t: Translate, server: CatalogueServer): { label: string; value: string; mono?: boolean }[] {
+  if (server.transport === "local") {
+    return [
+      { label: t("app_catalogue.label.transport"), value: t("app_catalogue.label.transport_local") },
+      { label: t("app_catalogue.label.command"), value: server.command.join(" "), mono: true }
+    ];
+  }
+
+  const auth = { none: "app_catalogue.label.auth_none", bearer: "app_catalogue.label.auth_bearer", header: "app_catalogue.label.auth_header" }[server.auth];
+
+  return [
+    { label: t("app_catalogue.label.transport"), value: t("app_catalogue.label.transport_remote") },
+    { label: t("app_catalogue.label.address"), value: server.url, mono: true },
+    { label: t("app_catalogue.label.auth"), value: t(auth, { header: server.header ?? "" }) },
+    ...(server.secret === null ? [] : [{ label: t("app_catalogue.label.secret"), value: server.secret, mono: true }])
+  ];
+}
+
+/** One item a newer version asks more for: the addresses, secrets and hook events it did not ask before. */
+export interface GrownPart {
+  part: CataloguePart;
+  network: string[];
+  secrets: string[];
+  hooks: string[];
+}
+
+/** What a newer version changes of what a plugin holds, its items told apart by kind and name. */
+export function partChanges(before: readonly CataloguePart[], after: readonly CataloguePart[]): { added: CataloguePart[]; removed: CataloguePart[]; grown: GrownPart[] } {
+  const keyed = (parts: readonly CataloguePart[]) => new Map(parts.map((part) => [`${part.kind}:${part.name}`, part]));
+  const held = keyed(before);
+  const next = keyed(after);
+  const more = (now: readonly string[], was: readonly string[]) => now.filter((one) => !was.includes(one));
+
+  return {
+    added: after.filter((part) => !held.has(`${part.kind}:${part.name}`)),
+    removed: before.filter((part) => !next.has(`${part.kind}:${part.name}`)),
+    grown: after.flatMap((part) => {
+      const was = held.get(`${part.kind}:${part.name}`);
+
+      if (was === undefined) return [];
+
+      const grown = {
+        part,
+        network: more(part.permissions.network, was.permissions.network),
+        secrets: more(part.permissions.secrets, was.permissions.secrets),
+        hooks: more(part.hooks, was.hooks)
+      };
+
+      return grown.network.length + grown.secrets.length + grown.hooks.length > 0 ? [grown] : [];
+    })
+  };
 }
 
 /** A state an app's row marks by an icon, its words its tooltip. */
@@ -421,29 +510,59 @@ export function stateMarks(t: Translate, app: CatalogueApp, locale: string): Sta
   return marks;
 }
 
-/** What an item is filed under: the categories its manifest gives it, else its kind. The store's filter by kind reads
- * these, so a personal app that contributes tools is met under both. */
-export function filed(app: CatalogueApp): string[] {
-  const categories = app.extension?.categories ?? [];
-
-  return categories.length > 0 ? categories : [app.kind];
+/** What the list is narrowed to and the order it stands in. */
+export interface CatalogueView {
+  scope: CatalogueFilter;
+  category: CategoryFilter;
+  content: ContentFilter;
+  query: string;
+  sort: CatalogueSort;
 }
 
-/** The items a filter by scope, a filter by kind and a search leave, in the order of their titles as the reader's
- * locale reads them; the search matches the maker's text and the locale's alike. */
-export function filteredApps(apps: readonly CatalogueApp[], filter: CatalogueFilter, query: string, kind: KindFilter = "all", locale = ""): CatalogueApp[] {
-  const words = query.trim().toLowerCase();
+function holds(app: CatalogueApp, content: ContentFilter): boolean {
+  if (content === "all") return true;
+  if (content === "other") return app.parts.some((part) => part.kind !== "app" && part.kind !== "skill" && part.kind !== "mcp");
+
+  return app.parts.some((part) => part.kind === content);
+}
+
+/** The plugins a view leaves, in its order, ties by their titles as the reader's locale reads them; the search matches
+ * the maker's text and the locale's alike. */
+export function filteredApps(apps: readonly CatalogueApp[], view: CatalogueView, locale = ""): CatalogueApp[] {
+  const words = view.query.trim().toLowerCase();
   const titled = (app: CatalogueApp) => shownText(app, locale).title;
+  const ordered: Record<CatalogueSort, (one: CatalogueApp, other: CatalogueApp) => number> = {
+    popular: (one, other) => other.installs - one.installs,
+    // One whose first sharing is not recorded stands last.
+    newest: (one, other) => (other.sharedAt ?? 0) - (one.sharedAt ?? 0),
+    name: () => 0
+  };
 
   return apps
-    .filter((app) => filter === "all" || sharedWith(app, filter as ShareScope | "direct"))
-    .filter((app) => kind === "all" || (kind === "built-in" ? app.builtIn : filed(app).includes(kind)))
+    .filter((app) => view.scope === "all" || sharedWith(app, view.scope as ShareScope | "direct"))
+    .filter((app) => view.category === "all" || (app.listing.category ?? "other") === view.category)
+    .filter((app) => holds(app, view.content))
     .filter((app) => {
       const shown = shownText(app, locale);
 
-      return words === "" || [app.title, app.description, app.name, shown.title, shown.description].some((text) => text.toLowerCase().includes(words));
+      const developer = [app.listing.developer ?? "", app.extension?.publisher ?? ""];
+
+      return words === "" || [app.title, app.description, app.name, shown.title, shown.description, ...developer].some((text) => text.toLowerCase().includes(words));
     })
-    .toSorted((one, other) => titled(one).localeCompare(titled(other)));
+    .toSorted((one, other) => ordered[view.sort](one, other) || titled(one).localeCompare(titled(other)));
+}
+
+/** Up to four plugins related to one: those of its category first, then those holding a kind it holds, then by
+ * installs. A plugin naming no category shares none, and one sharing neither is not related. */
+export function relatedApps(apps: readonly CatalogueApp[], app: CatalogueApp): CatalogueApp[] {
+  const kinds = new Set(app.parts.map((part) => part.kind));
+  const category = (other: CatalogueApp) => Number(app.listing.category !== null && other.listing.category === app.listing.category);
+  const kind = (other: CatalogueApp) => Number(other.parts.some((part) => kinds.has(part.kind)));
+
+  return apps
+    .filter((other) => other.id !== app.id && other.withdrawn === null && (category(other) > 0 || kind(other) > 0))
+    .toSorted((one, other) => category(other) - category(one) || kind(other) - kind(one) || other.installs - one.installs)
+    .slice(0, 4);
 }
 
 // The language a code block of a file is coloured as, by its extension.

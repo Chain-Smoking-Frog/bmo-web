@@ -5310,12 +5310,11 @@ app_catalogue:
   label:
     none: "공유된 플러그인 없음"
     scope: 공유 범위
-    scope_all: 전체
+    scope_all: "모든 공유 대상"
     scope_team: 팀
     scope_heads: 상위 조직장
     scope_company: 회사 전체
     scope_direct: 직접 지정
-    kind: 종류
     kind_all: 모든 종류
     kind_app: 앱
     kind_skill: 스킬
@@ -5335,11 +5334,8 @@ app_catalogue:
     secret: 비밀
     skill_permissions: 권한 없음
     skill_permissions_note: 붙인 에이전트에게만 지침으로 쓰입니다.
-    maker: 만든 사람
     version: 버전
-    shared: 공유 시각
     installs: 설치
-    installs_count: "{count}명 설치"
     targets: 공유 대상
     permissions: 요구 권한
     review: 검토 보고서
@@ -5365,14 +5361,12 @@ app_catalogue:
     kind_tool: 툴
     built_in: 빌트인
     built_in_off: 빌트인 (꺼짐)
-    publisher: 게시자
     repository: 저장소
     files: 파일
     git_ref: 참조
     injections: "주입"
     injected_values: "주입되는 값"
     tab_details: "세부 정보"
-    tab_permissions: "권한"
     requires: 요구
     dependencies: "의존 플러그인"
     pinned: 고정된 판
@@ -5387,7 +5381,6 @@ app_catalogue:
     verdict_unscanned: "검사 안 됨"
     registries_none: "연결된 레지스트리 없음"
     hits_none: "찾은 스킬 없음"
-    registry_update: "업데이트 있음 · 버전 {version}"
     kind_plugin: "플러그인"
     category: "카테고리"
     category_files_documents: "파일 및 문서"
@@ -5417,6 +5410,18 @@ app_catalogue:
     link_privacy: "개인정보 처리방침"
     developer: "개발자"
     registered: "등록일"
+    category_all: "모든 카테고리"
+    content_other: "그 밖"
+    sort: "정렬"
+    sort_popular: "인기순"
+    sort_newest: "최신순"
+    sort_name: "이름순"
+    part_tools: "도구"
+    related: "관련 플러그인"
+    added: "추가되는 것"
+    removed: "제거되는 것"
+    grown: "늘어나는 권한"
+    tab_history: "검토·버전"
   aria:
     tabs: "플러그인 탭"
   placeholder:
@@ -5445,10 +5450,8 @@ app_catalogue:
     more: "더 보기"
     back_to_list: "목록"
     registry_page: "레지스트리에서 보기"
+    attach: "에이전트에 붙이기"
   title:
-    details: "플러그인"
-    install: 앱을 설치할까요?
-    update: 앱을 업데이트할까요?
     clone: 내 개인 앱으로 복제할까요?
     uninstall: "플러그인을 삭제할까요?"
     withdraw: 공유를 중단할까요?
@@ -5456,18 +5459,9 @@ app_catalogue:
     share: "플러그인 공유"
     unit: 조직 설정
     install_skill: 스킬을 설치할까요?
-    update_skill: 스킬을 업데이트할까요?
-    install_mcp: MCP 서버를 설치할까요?
-    update_mcp: MCP 서버를 업데이트할까요?
     share_skill: 스킬 공유
     install_from_github: GitHub 저장소에서 설치
     install_github: "이 플러그인을 설치할까요?"
-    install_persona: 페르소나를 설치할까요?
-    update_persona: 페르소나를 업데이트할까요?
-    install_prompt: 시스템 프롬프트를 설치할까요?
-    update_prompt: 시스템 프롬프트를 업데이트할까요?
-    install_pack: 기억 묶음을 설치할까요?
-    update_pack: 기억 묶음을 업데이트할까요?
     turn_off: "이 플러그인을 끌까요?"
     turn_on: "이 플러그인을 켤까요?"
     install_from_registry: "레지스트리에서 설치"
@@ -5488,27 +5482,26 @@ app_catalogue:
     inject_skills: "플랫폼에 보관되고, 내가 붙인 에이전트만 읽습니다.\n권한은 요구하지 않습니다."
     inject_mcp_servers_what: "에이전트에게 외부 도구를 열어 주는 MCP 서버입니다."
     inject_mcp_servers: "이 서버가 연결되어, 내가 붙인 에이전트가 이 MCP 서버의 도구를 씁니다."
-    install_effect: "내 PC가 원본을 받아 빌드합니다.\n데이터는 내 PC에만 쌓입니다."
-    update_effect: "새 버전을 받아 빌드합니다."
+    update_effect: "담긴 것을 모두 새 버전으로 바꿉니다."
     update_grown: "새 버전이 더 많은 권한을 요구합니다."
     clone_effect: "내 개인 앱이 되어 감독관에게 고쳐 달라고 할 수 있습니다.\n원본과 연결이 끊겨, 만든 사람의 새 버전은 더 이상 받지 않습니다."
     uninstall_effect: "플러그인에 담긴 것을 모두 삭제합니다.\n앱의 데이터는 내 PC에 남습니다."
     withdraw_effect: "새로 설치할 수 없습니다.\n이미 설치한 사람은 계속 씁니다."
     promote_effect: "플랫폼 관리자가 검토한 뒤 플랫폼 앱으로 배포합니다."
     shared: "{app} 플러그인을 공유했습니다."
-    install_skill_effect: "플랫폼에 보관됩니다.\n내가 붙인 에이전트만 이 스킬을 씁니다."
-    install_mcp_effect: "내 PC에 설치합니다.\n내가 붙인 에이전트만 이 MCP 서버의 도구를 씁니다."
     shared_skill: "{app} 스킬을 공유했습니다."
     github_scope: "github.com 저장소만 설치할 수 있습니다. 설치하기 전에 이 플러그인이 어디에 무엇을 넣는지 보여 드립니다."
     install_github_effect: "플러그인이 이 계정에만 설치되고 지금 이 판으로 고정됩니다."
-    install_persona_effect: 이 계정이 쓰는 에이전트의 페르소나에 추가되고, 이 항목을 삭제하면 사라집니다.
-    install_prompt_effect: 이 계정의 지시 층에 추가되고, 이 항목을 삭제하면 사라집니다.
-    install_pack_effect: 이 계정이 쓰는 에이전트의 브레인에 기억으로 남고, 이 항목을 삭제하면 사라집니다.
     turn_off_effect: 이 서비스가 내는 툴이 이 계정의 에이전트에게서 멀어지고 화면도 닫힙니다. 다시 켤 수 있습니다.
     turn_on_effect: "이 플러그인이 이 계정에 다시 섭니다."
     missing_targets: 공유 대상을 하나 이상 선택하세요.
     install_registry_effect: "검토를 통과해야 이 계정에만 설치되고 지금 이 판으로 고정됩니다.\n검토는 몇 분 걸릴 수 있습니다."
     install_plugin_effect: "담긴 것을 모두 함께 설치합니다."
+    skill_hooks: "이 스킬을 쓰는 동안 명령을 실행합니다."
+    hook_warning: "훅은 세션이 시작될 때마다 명령을 실행하는 부분입니다.\nBMO는 설치하지도 실행하지도 않아 원래와 다르게 동작할 수 있습니다."
+    no_changes: "담긴 것과 권한은 그대로입니다."
+    attach_guide: "담긴 스킬과 MCP 서버는 에이전트에 붙여야 씁니다."
+    attach_together: "스킬끼리 서로 가리킬 수 있으니 함께 붙이세요."
   status:
     loading: "마켓플레이스 불러오는 중…"
     registry_loading: "레지스트리 불러오는 중…"

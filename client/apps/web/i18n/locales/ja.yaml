@@ -5308,12 +5308,11 @@ app_catalogue:
   label:
     none: "共有されたプラグインはありません"
     scope: 共有範囲
-    scope_all: すべて
+    scope_all: "すべての共有先"
     scope_team: チーム
     scope_heads: 上位の組織長
     scope_company: 会社全体
     scope_direct: 個別指定
-    kind: 種類
     kind_all: すべての種類
     kind_app: アプリ
     kind_skill: スキル
@@ -5333,11 +5332,8 @@ app_catalogue:
     secret: シークレット
     skill_permissions: 権限なし
     skill_permissions_note: 付けたエージェントだけが指示として使います。
-    maker: 作成者
     version: バージョン
-    shared: 共有日時
     installs: インストール
-    installs_count: "{count}人がインストール"
     targets: 共有先
     permissions: 要求する権限
     review: レビュー報告
@@ -5363,14 +5359,12 @@ app_catalogue:
     kind_tool: ツール
     built_in: 組み込み
     built_in_off: 組み込み（無効）
-    publisher: 投稿者
     repository: リポジトリ
     files: ファイル
     git_ref: 参照
     injections: "注入"
     injected_values: "注入される値"
     tab_details: "詳細"
-    tab_permissions: "権限"
     requires: 必要条件
     dependencies: "依存するプラグイン"
     pinned: 固定した版
@@ -5385,7 +5379,6 @@ app_catalogue:
     verdict_unscanned: "未検査"
     registries_none: "接続されたレジストリはありません"
     hits_none: "スキルが見つかりません"
-    registry_update: "アップデートあり · バージョン {version}"
     kind_plugin: "プラグイン"
     category: "カテゴリー"
     category_files_documents: "ファイルと文書"
@@ -5415,6 +5408,18 @@ app_catalogue:
     link_privacy: "プライバシーポリシー"
     developer: "開発者"
     registered: "登録日"
+    category_all: "すべてのカテゴリー"
+    content_other: "そのほか"
+    sort: "並び替え"
+    sort_popular: "人気順"
+    sort_newest: "新しい順"
+    sort_name: "名前順"
+    part_tools: "ツール"
+    related: "関連するプラグイン"
+    added: "追加されるもの"
+    removed: "削除されるもの"
+    grown: "増える権限"
+    tab_history: "レビュー・バージョン"
   aria:
     tabs: "プラグインのタブ"
   placeholder:
@@ -5443,10 +5448,8 @@ app_catalogue:
     more: "さらに表示"
     back_to_list: "一覧"
     registry_page: "レジストリで見る"
+    attach: "エージェントに付ける"
   title:
-    details: "プラグイン"
-    install: アプリをインストールしますか?
-    update: アプリをアップデートしますか?
     clone: 自分の個人アプリとして複製しますか?
     uninstall: "プラグインを削除しますか?"
     withdraw: 共有を停止しますか?
@@ -5454,18 +5457,9 @@ app_catalogue:
     share: "プラグインを共有"
     unit: 組織の設定
     install_skill: スキルをインストールしますか?
-    update_skill: スキルをアップデートしますか?
-    install_mcp: MCP サーバーをインストールしますか?
-    update_mcp: MCP サーバーをアップデートしますか?
     share_skill: スキルの共有
     install_from_github: GitHub リポジトリからインストール
     install_github: "このプラグインをインストールしますか？"
-    install_persona: ペルソナをインストールしますか？
-    update_persona: ペルソナを更新しますか？
-    install_prompt: システムプロンプトをインストールしますか？
-    update_prompt: システムプロンプトを更新しますか？
-    install_pack: 記憶パックをインストールしますか？
-    update_pack: 記憶パックを更新しますか？
     turn_off: "このプラグインを無効にしますか？"
     turn_on: "このプラグインを有効にしますか？"
     install_from_registry: "レジストリからインストール"
@@ -5486,27 +5480,26 @@ app_catalogue:
     inject_skills: "プラットフォームに保管され、自分が付けたエージェントだけが読みます。\n権限は求めません。"
     inject_mcp_servers_what: "エージェントに外部のツールを開くMCPサーバーです。"
     inject_mcp_servers: "このサーバーが接続され、自分が付けたエージェントがこのMCPサーバーのツールを使います。"
-    install_effect: "自分の PC がソースを受け取ってビルドします。\nデータは自分の PC にだけ保存されます。"
-    update_effect: "新しいバージョンを受け取ってビルドします。"
+    update_effect: "含まれるものをすべて新しいバージョンにします。"
     update_grown: "新しいバージョンはより多くの権限を要求します。"
     clone_effect: "自分の個人アプリになり、スーパーバイザーに修正を頼めます。\n元のアプリとのつながりが切れるため、作成者の新しいバージョンは届かなくなります。"
     uninstall_effect: "プラグインに含まれるものをすべて削除します。\nアプリのデータは自分の PC に残ります。"
     withdraw_effect: "新しくインストールできなくなります。\nインストール済みの人は使い続けます。"
     promote_effect: "管理者が確認してからプラットフォームアプリとして配布します。"
     shared: "プラグイン {app} を共有しました。"
-    install_skill_effect: "プラットフォームに保管されます。\n付けたエージェントだけがこのスキルを使います。"
-    install_mcp_effect: "自分の PC にインストールします。\n付けたエージェントだけがこの MCP サーバーのツールを使います。"
     shared_skill: "{app} スキルを共有しました。"
     github_scope: "インストールできるのは github.com のリポジトリだけです。インストールの前に、このプラグインがどこに何を提供するかを表示します。"
     install_github_effect: "このプラグインはこのアカウントにだけインストールされ、この版に固定されます。"
-    install_persona_effect: このアカウントのエージェントのペルソナに追加され、この項目を削除すると消えます。
-    install_prompt_effect: このアカウントの指示レイヤーに追加され、この項目を削除すると消えます。
-    install_pack_effect: このアカウントのエージェントのブレインに記憶として残り、この項目を削除すると消えます。
     turn_off_effect: このサービスのツールはこのアカウントのエージェントから離れ、画面も閉じます。再度有効にできます。
     turn_on_effect: "このプラグインがこのアカウントで再び有効になります。"
     missing_targets: 共有先を一つ以上選択してください。
     install_registry_effect: "レビューを通過すると、このアカウントにのみインストールされ、この版に固定されます。\nレビューには数分かかることがあります。"
     install_plugin_effect: "含まれるものをすべてまとめてインストールします。"
+    skill_hooks: "このスキルを使っている間、コマンドを実行します。"
+    hook_warning: "フックはセッションが始まるたびにコマンドを実行する部分です。\nBMO はインストールも実行もしないため、本来と違う動きになることがあります。"
+    no_changes: "含まれるものと権限は変わりません。"
+    attach_guide: "スキルと MCP サーバーは、エージェントに付けると使えます。"
+    attach_together: "スキル同士が参照し合うことがあるので、まとめて付けてください。"
   status:
     loading: "マーケットプレイスを読み込み中…"
     registry_loading: "レジストリを読み込み中…"

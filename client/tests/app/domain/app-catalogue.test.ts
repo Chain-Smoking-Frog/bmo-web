@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { injectionLines, injections, reviewShown, shownText, sourceShown, untoldLessons, valuesText } from "../../../apps/web/app/domain/app-catalogue";
+import { filteredApps, injectionLines, injections, partChanges, relatedApps, reviewShown, shownText, sourceShown, untoldLessons, valuesText } from "../../../apps/web/app/domain/app-catalogue";
 
 import { catalogueId } from "../../../apps/web/shared/app-catalogue";
 import { catalogueAppOf } from "../../../apps/web/server/utils/app-catalogue";
@@ -127,4 +127,57 @@ test("a plugin's id carries a name with dashes", () => {
   expect(catalogueId("12-note-taking")).toBe(true);
   expect(catalogueId("12-kit-2")).toBe(true);
   for (const id of ["12", "12-2", "12-Kit", "12-kit/x"]) expect(catalogueId(id)).toBe(false);
+});
+
+function part(kind: CataloguePart["kind"], name: string, over: Partial<CataloguePart> = {}): CataloguePart {
+  return { kind, name, permissions: { network: [], secrets: [] }, hooks: [], ...over } as Partial<CataloguePart> as CataloguePart;
+}
+
+function listed(id: string, category: string | null, parts: CataloguePart[], installs = 0): CatalogueApp {
+  return { id, name: id, title: id, description: "", names: {}, titles: {}, descriptions: {}, machine: [], language: null, installs, sharedAt: null, withdrawn: null, parts, listing: { category, developer: null }, extension: null } as Partial<CatalogueApp> as CatalogueApp;
+}
+
+test("the category and contents filters narrow the list together", () => {
+  const apps = [
+    listed("both", "development", [part("skill", "a"), part("mcp", "b")]),
+    listed("skill-elsewhere", null, [part("skill", "a")]),
+    listed("app-same", "development", [part("app", "a")])
+  ];
+  const shown = (category: "development" | "other", content: "skill" | "other") =>
+    filteredApps(apps, { scope: "all", category, content, query: "", sort: "name" }).map((one) => one.id);
+
+  expect(shown("development", "skill")).toEqual(["both"]);
+  expect(shown("other", "skill")).toEqual(["skill-elsewhere"]);
+  expect(shown("development", "other")).toEqual([]);
+});
+
+test("related plugins are those of the category first, then of a kind, by installs, at most four", () => {
+  const self = listed("self", "development", [part("skill", "a")]);
+  const apps = [
+    self,
+    listed("kind-popular", null, [part("skill", "a")], 90),
+    listed("category-only", "development", [part("app", "a")], 1),
+    listed("both", "development", [part("skill", "a")], 2),
+    listed("unrelated", "design-media", [part("app", "a")], 99),
+    listed("kind-second", null, [part("skill", "a")], 50),
+    listed("kind-third", null, [part("skill", "a")], 40),
+    { ...listed("withdrawn", "development", [part("skill", "a")], 99), withdrawn: 1 } as Partial<CatalogueApp> as CatalogueApp
+  ];
+
+  expect(relatedApps(apps, self).map((one) => one.id)).toEqual(["both", "category-only", "kind-popular", "kind-second"]);
+  // Naming no category is no category shared.
+  expect(relatedApps(apps, listed("none", null, [part("persona", "a")]))).toEqual([]);
+});
+
+test("an update tells what is added, removed and asked for beyond before", () => {
+  const before = [part("skill", "kept", { hooks: ["Stop"] }), part("mcp", "gone")];
+  const after = [
+    part("skill", "kept", { hooks: ["Stop", "PreToolUse"], permissions: { network: ["a.example"], secrets: [] } }),
+    part("app", "gone")
+  ];
+  const changes = partChanges(before, after);
+
+  expect(changes.added.map((one) => `${one.kind}:${one.name}`)).toEqual(["app:gone"]);
+  expect(changes.removed.map((one) => `${one.kind}:${one.name}`)).toEqual(["mcp:gone"]);
+  expect(changes.grown.map((one) => [one.part.name, one.network, one.secrets, one.hooks])).toEqual([["kept", ["a.example"], [], ["PreToolUse"]]]);
 });

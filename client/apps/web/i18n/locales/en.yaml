@@ -5288,12 +5288,11 @@ app_catalogue:
   label:
     none: "No shared plugins"
     scope: Shared with
-    scope_all: All
+    scope_all: "All sharing"
     scope_team: Team
     scope_heads: Heads above
     scope_company: Whole company
     scope_direct: Named directly
-    kind: Kind
     kind_all: All kinds
     kind_app: App
     kind_skill: Skill
@@ -5313,11 +5312,8 @@ app_catalogue:
     secret: Secret
     skill_permissions: No permissions
     skill_permissions_note: Used as instructions by the agents it is attached to alone.
-    maker: Made by
     version: Version
-    shared: Shared
     installs: Installs
-    installs_count: "{count} installed"
     targets: Shared with
     permissions: Permissions
     review: Review report
@@ -5343,14 +5339,12 @@ app_catalogue:
     kind_tool: Tool
     built_in: Built-in
     built_in_off: Built-in (off)
-    publisher: Publisher
     repository: Repository
     files: Files
     git_ref: Ref
     injections: "Injections"
     injected_values: "Injected values"
     tab_details: "Details"
-    tab_permissions: "Permissions"
     requires: Requires
     dependencies: "Required plugins"
     pinned: Pinned version
@@ -5365,7 +5359,6 @@ app_catalogue:
     verdict_unscanned: "Not scanned"
     registries_none: "No registry attached"
     hits_none: "No skills found"
-    registry_update: "Update available · version {version}"
     kind_plugin: "Plugin"
     category: "Category"
     category_files_documents: "Files and documents"
@@ -5395,6 +5388,18 @@ app_catalogue:
     link_privacy: "Privacy policy"
     developer: "Developer"
     registered: "Added"
+    category_all: "All categories"
+    content_other: "Other items"
+    sort: "Sort"
+    sort_popular: "Most installed"
+    sort_newest: "Newest"
+    sort_name: "By name"
+    part_tools: "Tools"
+    related: "Related plugins"
+    added: "Added"
+    removed: "Removed"
+    grown: "More access asked"
+    tab_history: "Review and versions"
   aria:
     tabs: "Plugin tabs"
   placeholder:
@@ -5423,10 +5428,8 @@ app_catalogue:
     more: "Show more"
     back_to_list: "List"
     registry_page: "View on the registry"
+    attach: "Attach to agents"
   title:
-    details: "Plugin"
-    install: Install the app?
-    update: Update the app?
     clone: Clone it as your own personal app?
     uninstall: "Delete the plugin?"
     withdraw: Stop sharing it?
@@ -5434,18 +5437,9 @@ app_catalogue:
     share: "Share plugin"
     unit: Organisation
     install_skill: Install the skill?
-    update_skill: Update the skill?
-    install_mcp: Install the MCP server?
-    update_mcp: Update the MCP server?
     share_skill: Share skill
     install_from_github: Install from a GitHub repository
     install_github: "Install this plugin?"
-    install_persona: Install this persona?
-    update_persona: Update this persona?
-    install_prompt: Install this system prompt?
-    update_prompt: Update this system prompt?
-    install_pack: Install this memory pack?
-    update_pack: Update this memory pack?
     turn_off: "Turn this plugin off?"
     turn_on: "Turn this plugin on?"
     install_from_registry: "Install from a registry"
@@ -5466,27 +5460,26 @@ app_catalogue:
     inject_skills: "Kept on the platform and read only by the agents you attach it to.\nIt asks for no permissions."
     inject_mcp_servers_what: "An MCP server that opens outside tools to an agent."
     inject_mcp_servers: "The server is connected, and the agents you attach it to use this MCP server's tools."
-    install_effect: "Your PC fetches the source and builds it.\nIts data stays on your PC."
-    update_effect: "Your PC fetches the new version and builds it."
+    update_effect: "Everything the plugin holds moves to the new version."
     update_grown: "The new version asks for more permissions."
     clone_effect: "It becomes your own personal app, which your supervisor can change for you.\nIt is cut off from the original, so it no longer receives its maker's new versions."
     uninstall_effect: "Everything the plugin holds is deleted.\nThe data of its apps stays on your PC."
     withdraw_effect: "Nobody can install it from now on.\nThose who installed it keep using it."
     promote_effect: "The administrator reviews it and ships it as a platform app."
     shared: "Shared the plugin {app}."
-    install_skill_effect: "It is kept on the platform.\nOnly the agents you attach it to use it."
-    install_mcp_effect: "It is installed on your PC.\nOnly the agents you attach it to use its tools."
     shared_skill: "{app} skill shared."
     github_scope: "Only repositories of github.com can be installed. What the plugin puts where is shown before it is installed."
     install_github_effect: "The plugin is installed for this account alone and pinned to this version."
-    install_persona_effect: It is added to the persona of the agents this account uses, and goes when the item is removed.
-    install_prompt_effect: It is added to this account's instruction layer, and goes when the item is removed.
-    install_pack_effect: It is left in the brains of the agents this account uses, and goes when the item is removed.
     turn_off_effect: The service's tools are withheld from this account's agents and its screen is closed. It can be turned on again.
     turn_on_effect: "The plugin stands for this account again."
     missing_targets: Choose whom to share it with.
     install_registry_effect: "The skill is installed for this account alone and pinned to this version once it passes our review.\nThe review can take a few minutes."
     install_plugin_effect: "Everything the plugin holds is installed together."
+    skill_hooks: "Commands run while this skill is in use."
+    hook_warning: "A hook runs a command every time a session starts.\nBMO neither installs nor runs it, so the plugin may behave differently from its original."
+    no_changes: "What the plugin holds and asks for stays as it is."
+    attach_guide: "Attach the skills and MCP servers to an agent to use them."
+    attach_together: "Skills may refer to one another, so attach them together."
   status:
     loading: "Loading the marketplace…"
     registry_loading: "Loading the registry…"

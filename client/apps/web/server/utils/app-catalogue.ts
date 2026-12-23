@@ -321,7 +321,10 @@ function partsOf(value: unknown, sole: () => CataloguePart): CataloguePart[] {
     ];
   });
 
-  return listed.length > 0 ? listed : [sole()];
+  // A built-in's app stands at the apps point and the tools point alike, and is one item.
+  const single = listed.filter((part, at) => listed.findIndex((other) => other.kind === part.kind && other.name === part.name) === at);
+
+  return single.length > 0 ? single : [sole()];
 }
 
 function solePart(
