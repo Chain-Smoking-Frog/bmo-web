@@ -3924,7 +3924,7 @@ it is handed and is lent to unit screens (「Lent editors」).
   default.
 - **A supervisor's own settings hold its 리서치 모델** (the agency's `docs/supervisors.md`, 「The road its
   researches take」): the road the researches it asks go out on, one of 리서치 에이전트를 따름 (기본값), the research
-  role's agents on their own roads; 감독관을 따름, this supervisor's own roads in their order; or 직접 정함, which
+  role's agents on their own roads; 감독관을 따름, this supervisor's own roads in their order; or 따로 설정함, which
   opens a provider and a model under it as a road does. It waits for the form's one save with the rest, sent
   through `PATCH /supervisors/{name}` as `researchRoad`, and a refusal stands under it.
 - **A supervisor's own settings hold its 봇 계정** (the agency's `docs/supervisors.md`, 「Its accounts on chat
@@ -9350,8 +9350,8 @@ does (「공급자」, 「비밀 종류」, 「메일」, 「Agent management sc
 **One setting stands on one screen, drawn by the reader's reach.** A setting kept on the delegation chain is read and
 written here, at one link of the chain at a time: the tree at the screen's left holds exactly the links the reader
 may write — 전체 for the administrator, the companies and units they head, and 나, their own link, for every
-reader with a user — and the tab at its right shows the link chosen: each value, where it comes from (상위 조직 따름 or
-직접 정함), and a lock above it, which leaves the value standing and its control disabled. The same tab draws the same
+reader with a user — and the tab at its right shows the link chosen: each value, where it comes from (상위 조직 설정 사용 or
+따로 설정함), and a lock above it, which leaves the value standing and its control disabled. The same tab draws the same
 setting for every reader, one node at a time, and no list names the companies or units a value is set for; where
 another screen reaches the same setting it is a door to this one (「App catalogue」), and the settings dialog holds none
 (「Settings」). What this browser
@@ -9809,7 +9809,7 @@ account's rooms or agents (「Access」).
     had then — and under it when and by whom, muted; a change nobody stands behind names no one. 이력 없음 where
     nothing is kept.
 - **BMO:** the person's own BMO as its profile stands for them (「A person's BMO profile on the agency and the
-  receiver」): 이름, 부르는 이름, 프로필 사진 and 페르소나, each with where it came from, 직접 정함 or 회사에서 정함, the
+  receiver」): 이름, 부르는 이름, 프로필 사진 and 페르소나, each with where it came from, 따로 설정함 or 회사에서 정함, the
   deployment's wearing its `(기본값)` mark; 페르소나 reads its length in characters, and 보기 opens the text in a
   dialog that only reads; BMO 설정 권한, 허용 or 막음 as it resolves for them, with what it follows; and 공급자 · 모델,
   the road of their supervisor as the agency answers it, in the words of agent management's cell. A person with no BMO
@@ -10132,17 +10132,17 @@ routes, the account service's or the agency's, so who may change the node's link
 it, are the account service's word.
 
 - **The unit is the node chosen in the tree,** the company where none is; the tab chooses none of its own.
-- **Every setting offers what the units below may do with it:** the choice of 상위 조직 설정을 따름, 하위 조직 변경 허용 and 하위 조직 변경 금지, on a row 하위 조직 of its own or beside the setting's own control, written on the chain beside the unit's own
+- **Every setting offers what the units below may do with it:** the choice of 상위 조직 설정 사용, 하위 조직 변경 허용 and 하위 조직 변경 금지, on a row 하위 조직 of its own or beside the setting's own control, written on the chain beside the unit's own
   value. Under a lock above, a setting's controls stand disabled with 조직이 정함 · and the locking unit's name under its
   row (「System and organisation」), and a control the reader may not change stands disabled.
 - **가입하면 받는 감독관** is a settings table of the supervisors a person under the node is given as they sign up, a row
   a supervisor, every value of it a cell that shows it, so no setting of a supervisor stands in a group of its own: 감독관, its picture
   and 이름, the name its people's BMOs stand with, `BMO (기본값)` where none is set; 부르는 이름, the names that call one
-  in a room, or —; 페르소나, the persona's choice (`agency.persona`), 상위 조직 따름, 페르소나 사용 or 페르소나 없음, a row
+  in a room, or —; 페르소나, the persona's choice (`agency.persona`), 상위 조직 설정 사용, 페르소나 사용 or 페르소나 없음, a row
   following above saying under the choice what it comes to, 페르소나 없음 leaving the agents their name and picture
   alone; 하위 조직, what the units below may do with that choice; and at the row's end its settings button. The name and the call
   names are the company's default (`docs/accounts.md`, 「A person's BMO profile」), set for the administrator and the
-  company's own heads at the company; a unit below shows them as 위 조직 설정을 따름 and sets its persona alone. The
+  company's own heads at the company; a unit below shows them as 상위 조직 설정 사용 and sets its persona alone. The
   table may stand empty: the row's 가입 시 감독관 주지 않기 takes it out, the link's `agent-profile.given` written false
   (`docs/accounts.md`, 「A person's BMO profile」), so a person here signs up with no BMO, and the table says 여기
   사람들은 가입할 때 감독관을 받지 않습니다 with 감독관 추가 at its head, which writes it true again; each is open to
@@ -10153,9 +10153,9 @@ it, are the account service's word.
   persona's choice with what the units below may do with it; 저장 at the form's foot, open only while one differs,
   writes the name and the call names first and then the choices.
 - **BMO 설정 권한** is who under the node may personalise their BMO, for a reader the account service's relation rules let set it (the platform administrator and a head of the node): the unit's own row
-  first, then one row for each person standing in it, every row a choice of 허용, 막음 and 상위 조직 따름 — 전역 설정 따름
-  on a company, which follows the platform's word — a row that follows saying under its name what it comes to, 상위
-  조직을 따라 허용 or 상위 조직을 따라 막음, 전역 설정을 따라 허용 or 막음 on a company. A unit below is set at its own node.
+  first, then one row for each person standing in it, every row a choice of 허용, 막음 and 상위 조직 설정 사용 — 전역 설정 사용
+  on a company, which follows the platform's word — a row that follows saying under its name what it comes to, 상위 조직 설정 사용
+  · 허용 or 상위 조직 설정 사용 · 막음, 전역 설정 사용 · 허용 or 막음 on a company. A unit below is set at its own node.
   A choice is saved as it is made and the rows read again; a refusal is said under the row, which goes back to what
   stood. A saved default, picture or choice is applied at once to the BMO of every person it reaches (「A person's
   BMO profile on the agency and the receiver」).
@@ -10193,15 +10193,15 @@ it, are the account service's word.
   person's instructions」), one row each: 에이전트 추가·끄기 (`agency.own-agents`), adding agents of their own and switching a
   supplied one off; 공급자 · 모델 선택 (`agency.road-choice`); 내 지침 (`agency.personal-instructions`); and 스킬·MCP
   (`agency.agent-extensions`), which skills and MCP servers their agents use, built-ins among them. Each row holds
-  two choices side by side, its own — 상위 조직 따름, 허용 or 막음, a row following above saying under its name 상위 조직을 따라 허용 or
-  상위 조직을 따라 막음 — and what the units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지, both disabled with
+  two choices side by side, its own — 상위 조직 설정 사용, 허용 or 막음, a row following above saying under its name 상위 조직 설정 사용 · 허용 or
+  상위 조직 설정 사용 · 막음 — and what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지, both disabled with
   조직이 정함 · and the locking unit's name under a lock above. Nothing set anywhere allows them all.
 - **조직 저장소** is whether the unit's people add and change the repositories it owns, whose people's agents alone
   work on them (the agency's `docs/repositories.md`, 「An organisation's repository」). The rows themselves are a list
   and stand apart from this rule, as their own section of the 저장소 page, keyed `unit-repositories`, its add on its
   heading:
-  - **저장소 관리** (`repositories.manage`) is the unit's choice of 상위 조직 따름, 허용 and 막음, a row following above saying
-    under its name 상위 조직을 따라 허용 or 상위 조직을 따라 막음, and its 하위 조직 row under it.
+  - **저장소 관리** (`repositories.manage`) is the unit's choice of 상위 조직 설정 사용, 허용 and 막음, a row following above saying
+    under its name 상위 조직 설정 사용 · 허용 or 상위 조직 설정 사용 · 막음, and its 하위 조직 row under it.
   - **One row per repository the unit owns,** by its 표시 이름, its name where it has none, with its path in the
     monospace face under it, its 설정 and — to the platform administrator alone, the agency letting no one else remove a
     repository — its 삭제, which goes through the same confirmed step the 저장소 tab's 삭제 takes (「Agent management
@@ -10216,7 +10216,7 @@ it, are the account service's word.
     pinned model's models, so a head needs no part of agent management; the agency judges the change in the reader's
     name, by whether they head the unit (its `docs/repositories.md`, 「An organisation's repository」). The console reads the agency's list as the deployment's own and shows the
     unit's rows to a reader the chain answers the unit's link of 저장소 관리 to, its heads and the administrator.
-  - **조직 저장소 추가** at the section's heading, open while 저장소 관리 stands allowed for the unit, opens a form of 이름 —
+  - **조직 저장소 추가**, the tab's add (「The title bar」), open while 저장소 관리 stands allowed for the unit, opens a form of 이름 —
     lowercase letters, digits and hyphens —, 표시 이름 and 경로, the base checkout's directory, whose 추가 asks the
     agency in the reader's name to add it under the unit; the agency judges whether they head it and may, its
     refusal said in the form. A repository's other fields are set by its row's 설정, as on the 저장소 tab (「Agent management
@@ -10236,10 +10236,10 @@ it, are the account service's word.
   - **가입하면 받는 감독관**: its row's 이름 and 부르는 이름, changed in the same form as a company's, and its 페르소나; no
     picture stands at the platform, since a picture's bytes are kept under a unit. A saved default is applied at once to
     every person's BMO.
-  - **BMO 설정 권한**: one row, 자기 BMO 설정, a choice of 기본값을 따름, 허용 and 막음, nothing set withholding it, with its
+  - **BMO 설정 권한**: one row, 자기 BMO 설정, a choice of 기본값 사용, 허용 and 막음, nothing set withholding it, with its
     하위 조직 row.
-  - **조직 지침, 개인 설정 허용 and 저장소 관리** as a unit's groups stand, each choice's first word 기본값을 따름 in
-    place of 상위 조직 따름, and no row saying what following comes to; the platform holds no repositories of its own.
+  - **조직 지침, 개인 설정 허용 and 저장소 관리** as a unit's groups stand, each choice's first word 기본값 사용 in
+    place of 상위 조직 설정 사용, and no row saying what following comes to; the platform holds no repositories of its own.
   - **구성원에게 주는 에이전트** as a unit's group stands, its declarations the platform's own: what a person is given of a
     role no unit of their path declares, or of every role it locks, read and changed on
     `/api/organization/platform/declarations`.
@@ -10264,14 +10264,14 @@ it, are the account service's word.
   owns one, read as the dialog opens; for anyone else it stands not at all, and the console's routes behind it refuse
   with the pack's sentence for `personalize-withheld`.
 - **이름, 부르는 이름 and 페르소나** each stand as a row with what stands now and, muted under it, where it came from:
-  직접 정함 or 회사에서 정함, nothing for the deployment's own, whose name wears its `(기본값)` mark. 변경 on the name's
+  따로 설정함 or 회사에서 정함, nothing for the deployment's own, whose name wears its `(기본값)` mark. 변경 on the name's
   row opens one form of the three (「Forms」), the call names as on 기본 BMO and 페르소나 a text of several lines held to
   the agency's ceiling, its count shown as it nears it; 저장 is open only while one differs.
 - **페르소나 사용** follows them: whether the reader's BMO keeps its persona, the delegation chain's `agency.persona`
   at the reader's own link, read and written through the console's own routes (`GET` and `PUT
   /api/account/agent-persona`), which hand the account service the reader as the writer. Its switch is written as it
-  is turned; the line under it says 직접 정함, with 되돌리기 before the switch taking the reader's word away, or 조직을
-  따름 where they set nothing; where a unit above locks it, 조직이 정함 · and the locking unit's name, the switch
+  is turned; the line under it says 따로 설정함, with 되돌리기 before the switch taking the reader's word away, or 조직 설정
+  사용 where they set nothing; where a unit above locks it, 조직이 정함 · and the locking unit's name, the switch
   disabled showing what the lock holds. Off, the BMO keeps its name and picture and is given no tone or character
   instruction, the persona above it standing kept and unread.
 - **프로필 사진** is set in the picture shape, its way back 사진 삭제, offered only while a picture stands, which
@@ -10319,7 +10319,7 @@ by the agency for them; the console decides none of it.
   dialog (「내 BMO」), its road there as on the agent management screen and the reader's own instruction to it under
   its fields, and its more-menu holds 스킬·MCP (below), 세션 넘기기 and 세션 초기화 (「A supervisor's session handed over or
   reset」). An
-  agent's 출처 says where it came from: 받은 에이전트 · and the unit that supplied it, 받은 에이전트 · 기본 for the platform's own rule, 직접 정함 for a
+  agent's 출처 says where it came from: 받은 에이전트 · and the unit that supplied it, 받은 에이전트 · 기본 for the platform's own rule, 따로 설정함 for a
   seat the reader changed (`· 꺼짐` where they switched it off), 받은 에이전트 · 지금 없음 for a seat that no longer stands,
   and 직접 추가 for an agent of their own. Its controls:
   - **되돌리기**, an icon button on a seat the reader changed or that no longer stands, which puts it back as supplied;
@@ -10421,7 +10421,7 @@ reading column, without the platform table's search. The console reads and chang
 reader's user is.
 
 - **받은 역할** is each supplied role with what stands over it. Its dialog shows the description, prompt, function bundles
-  and skills, each the value above until **직접 정함** takes it as the reader's own; its switch 사용 안 함 turns the role
+  and skills, each the value above until **따로 설정함** takes it as the reader's own; its switch 사용 안 함 turns the role
   off for the reader, and 되돌리기 drops everything they laid over it. A role a unit locks or turns off, a field a
   declaration holds fixed and a role the reader's jobs run on stand disabled with the reason.
 - **내 역할** is the roles the reader made, added by the tab row's 역할 추가, changed in the same dialog and deleted
@@ -10444,11 +10444,11 @@ through routes of the same set naming the platform in the unit's place, the admi
   the company's own shared apps, never another company's (`docs/accounts.md`, 「An app's two settings」): the app's
   icon and its name — the title its screen's bundle gives, else the app's key in the monospace face — with one muted
   line under it saying how it stands for the node, and its controls at the row's end, under the name where they do not fit beside it.
-  - **The state line:** 직접 정함 where the node sets it; 상위 조직을 따라 켬 or 끔 where it follows the unit above, and
-    전역 설정을 따라 켬 or 끔 on a company's own row; 조직이 정함 · and the locking unit's name where a link above locks
+  - **The state line:** 따로 설정함 where the node sets it; 상위 조직 설정 사용 · 켬 or 끔 where it follows the unit above, and
+    전역 설정 사용 · 켬 or 끔 on a company's own row; 조직이 정함 · and the locking unit's name where a link above locks
     it (「System and organisation」); 제공되지 않음
     where the app is not offered to the node, its controls disabled.
-  - **켬, 끔 or 상위 조직 따름** (전역 설정 따름 on a company) is the node's own word, a choice saved as it is made.
+  - **켬, 끔 or 상위 조직 설정 사용** (전역 설정 사용 on a company) is the node's own word, a choice saved as it is made.
   - **하위 조직 잠금** is an icon button beside it, pressed while the node locks the app for every unit and person under
     it, its tooltip saying 하위 조직 잠금 or 잠금 해제; a person under a lock cannot turn the app the other way.
   - **제공**, a switch the administrator alone is shown, offers the app to the node or withholds it: the platform's
@@ -10460,7 +10460,7 @@ through routes of the same set naming the platform in the unit's place, the admi
   catalogue does not hold for the reader stands as an app with no screen. What a head does there reaches its people's
   PCs and, for a skill, their skill stores (the agency's `docs/person-nodes.md`, 「Shared apps」):
   - **켬** asks the agency to turn the app on for the unit, with the row's lock, so every member's PC under it installs
-    a copy, at once or as it is next heard; 끔, 상위 조직 따름 and the lock alone are written on the chain as for every
+    a copy, at once or as it is next heard; 끔, 상위 조직 설정 사용 and the lock alone are written on the chain as for every
     app, the copies staying where the chain withholds them.
   - **회수**, an icon button in the error colour after the lock, asks the agency to recall the app at the unit: its
     offer off and locked there, and every copy under it taken off its PC. It is asked first as a step the row grows
@@ -10478,8 +10478,8 @@ through routes of the same set naming the platform in the unit's place, the admi
   answer about the reader's link that says which rows are theirs. An app not offered to them, and another company's
   shared app, stands nowhere in it. A row is the app's icon and name with one muted line saying where its state comes
   from, and its switch at the row's end:
-  - **직접 정함** where the reader's own word is what stands, with 되돌리기, an icon button before the switch, that takes
-    the reader's own word away so what stands above them stands again; **조직을 따름** where they set nothing and the
+  - **따로 설정함** where the reader's own word is what stands, with 되돌리기, an icon button before the switch, that takes
+    the reader's own word away so what stands above them stands again; **조직 설정 사용** where they set nothing and the
     row is still theirs — an organisation's word for off, or nothing said and the app's own default standing on;
     **조직이 정함 ·** and the deciding unit's name, or 전역 설정으로 정함 where the platform's own link decided, where a
     link above them decided the app — an app a unit or the platform switched on, or what a lock above holds — the
@@ -10490,7 +10490,7 @@ through routes of the same set naming the platform in the unit's place, the admi
 - **With 플랫폼 전체 chosen, the rows are every app the chain holds,** every company's shared apps among them, each the
   platform's own link: what the app is where no company, unit or person says otherwise, and its recall. The row has
   the same shape, its controls at its end:
-  - **The state line:** 직접 정함 where the platform says its own word on either kind; 기본값을 따름 where it says
+  - **The state line:** 따로 설정함 where the platform says its own word on either kind; 기본값 사용 where it says
     none and the values its publisher declared stand; 긴급 회수됨, in the error colour, while the app is recalled.
   - **제공**, a switch, whether the app is offered where no rule says otherwise. Its publisher's declaration is the
     value standing with no word: turning the switch to that value takes the platform's own word away, so the
@@ -10540,11 +10540,11 @@ through routes of the same set naming the platform in the unit's place, the admi
   link) as the reader, so who may change a link and a lock above it are the account service's word:
   - 개인 앱 만들기 (`personal-apps.make`), 네트워크 사용 요청 (`personal-apps.network`), 비밀 사용 요청
     (`personal-apps.secrets`), 공유 버전 승인 (`personal-apps.share-review`) and 공유 앱 설치 (`personal-apps.install`):
-    each a choice of 상위 조직 따름 — 기본값을 따름 at the platform —, 허용 and 막음;
-  - 공유 대상 (`personal-apps.share-scope`): a choice of 상위 조직 따름 or 기본값을 따름, 팀, 팀과 상위 조직장 and 회사 전체, each
+    each a choice of 상위 조직 설정 사용 — 기본값 사용 at the platform —, 허용 and 막음;
+  - 공유 대상 (`personal-apps.share-scope`): a choice of 상위 조직 설정 사용 or 기본값 사용, 팀, 팀과 상위 조직장 and 회사 전체, each
     naming whom an app may be shared with, the widest last;
-  - beside each, what the links below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지; under it 조직이 정함 · and
-    the locking unit's name where a lock above holds it, else what following comes to, 상위 조직을 따라 허용 or 막음;
+  - beside each, what the links below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지; under it 조직이 정함 · and
+    the locking unit's name where a lock above holds it, else what following comes to, 상위 조직 설정 사용 · 허용 or 막음;
   - 네트워크 사용 요청 and 비밀 사용 요청 stay off until the platform opens them for a company, by a rule naming it at the
     platform's link: on a company's row the administrator finds a switch, `이 회사에 {setting} 제공`, before the choice.
     On a company that has not made him a head, these two rows stand for him all the same, each with that switch and
@@ -10562,18 +10562,18 @@ through routes of the same set naming the platform in the unit's place, the admi
   (bmo-artifact's `docs/artifact.md`, 「Places」): the delegation chain's setting `artifact.storage`, bmo-artifact's
   kind. The administrator opens it, and so does every member who heads a unit; a head reads and writes their own
   units', the administrator only those he heads, and anyone else is told they may not set it.
-- **저장 위치** says the place standing for the unit: its own, or 상위 조직을 따라 `{place}` where it follows above, 이 서버 being
+- **저장 위치** says the place standing for the unit: its own, or 상위 조직 설정 사용 · `{place}` where it follows above, 이 서버 being
   what nothing set runs on. A place is shown by its word, 이 서버 for the local place and SharePoint for a SharePoint
   library, and by the name bmo-artifact gives it where the pack has no word. The settings of the place shown stand
   under it, one row each — for SharePoint 폴더 and 토큰 계정, 문서 주인 where no account is named; 사이트 ID and
   드라이브 ID stand in the form alone.
-- **변경 on its row opens the form** (「Forms」): 저장 위치, 상위 조직 따름 or one of the places bmo-artifact offers, and a field
+- **변경 on its row opens the form** (「Forms」): 저장 위치, 상위 조직 설정 사용 or one of the places bmo-artifact offers, and a field
   for each setting the place takes, marked 선택 where it may stay empty; 폴더 says under it that `{login}` becomes the
   person's login and `{document}` the document's number. 저장 at its foot is open only while a field differs and
   every setting the place needs is given, and writes the value through bmo-artifact, which judges it and writes it
   on the chain in the reader's name; a refusal is said under the form. 변경 stands disabled where the reader may not
   write the unit's link now.
-- **하위 조직** is what the units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
+- **하위 조직** is what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
   delegation chain; under a lock above both stand disabled with 조직이 정함 · and the locking unit's name.
 - **A saved place reaches the documents filed after it;** a document already filed stays where it was kept.
 
@@ -10606,7 +10606,7 @@ through routes of the same set naming the platform in the unit's place, the admi
 - **Every change goes through bmo-mail,** which writes the node's list of servers on the delegation chain in the
   reader's name, so who may change it and a lock above are the account service's word: 수정, 삭제 and 서버 추가 stand
   disabled where the reader may not write the node's link now.
-- **하위 조직** is what the units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
+- **하위 조직** is what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
   delegation chain: a unit that locks it holds its servers for everyone under it, and the servers the units below
   hold are offered to nobody while the lock stands. Under a lock above both stand disabled with 조직이 정함 · and the
   locking unit's name, 전역 설정으로 정함 where the platform holds it.
@@ -10748,7 +10748,7 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
   layers a reading takes」). Each row's switch says whether the layer stands read there and turns it off at the node,
   or on again to follow above; both narrow down the chain, so a layer a link above turns off stands off and disabled,
   its line naming who turned it off as a lock is named (「System and organisation」), and nothing set reads both. Its select is
-  what the units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지; under a lock above both stand disabled,
+  what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지; under a lock above both stand disabled,
   the line naming who holds the lock. Each choice is written on the
   chain as the reader and the group read again, through `GET` and `PUT /api/organization/units/{unit}/brain-layers`,
   `layer` `global` or `organisation` with `value`, false or null, and `delegation`; where the chain answers the reader
@@ -10851,7 +10851,7 @@ secret value stands on it.
   allowance on the delegation chain, `supply.credit-allowance` (`docs/accounts.md`, 「How an order is resolved」). It
   stands in its own group, 월 크레딧 상한, beside 개인 공급 below the groups above, not inside them: it is a credit
   manager's, so a credit manager who heads none of the unit's sources reads and writes it all the same, while the
-  groups above stand for whoever heads them. One row, its select 상위 조직 따름, 제한 없음 or 크레딧 수로 제한, beside its
+  groups above stand for whoever heads them. One row, its select 상위 조직 설정 사용, 제한 없음 or 크레딧 수로 제한, beside its
   select of what the units below may do with it; choosing 크레딧 수로 제한 opens a second row with a whole number of
   크레딧 and a save button, and a limit is only ever narrowed by the links below. One muted line says what stands, or
   under a lock above 조직이 정함 and the locking unit's name, both selects disabled. It reads and writes `GET`/`PUT
@@ -10860,7 +10860,7 @@ secret value stands on it.
 - **조직 공급** is whether the people under the unit may run on their organisation's own supply (`docs/accounts.md`,
   「Organisation supply」), for the unit's heads and the administrator: one row, 조직 공급, its switch saying whether it
   stands open there and closing it at the unit, or opening it again to follow above, beside its select of what the
-  units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지; where the platform has not opened it the row says
+  units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지; where the platform has not opened it the row says
   제공되지 않음 and its switch stands disabled, and under a lock above both stand disabled with 조직이 정함 · and the
   locking unit's name. A unit only closes it: opening it where the links above close it is theirs. For the
   administrator on a company, a first row, 이 회사에 조직 공급 제공, opens organisation supply to the company or closes it
@@ -10877,7 +10877,7 @@ secret value stands on it.
   tab alone.
 - **개인 공급** is whether the people under the unit may run on their own supply beside the shared one, the delegation
   chain's `supply.accounts` (`docs/accounts.md`, 「The personal-account rule」): one row, 개인 공급 사용, its select
-  상위 조직 따름, 허용, 금지 or 개인 공급만, offering only the choices that narrow what the links above leave, beside its
+  상위 조직 설정 사용, 허용, 금지 or 개인 공급만, offering only the choices that narrow what the links above leave, beside its
   select of what the units below may do with it; one muted line says what stands, or under a lock above 조직이 정함
   and the locking unit's name, both selects disabled. It stands in a group of its own beneath the groups above, not
   inside them: it is a credit manager's, read from the chain whoever heads the unit's sources, and a reader the chain
@@ -10928,8 +10928,8 @@ The providers themselves, switched on and off with what they have left, stand on
   `/api/supply/credits/ledger` and `/api/supply/credits/audit`.
 - **크레딧 설정** stands first, its rows taking effect as they are changed: 전환율, the fixed 크레딧 one US
   dollar of cost converts to, and 예약 크레딧, the size every reservation opens at and grows by.
-- **개인 공급** stands under it, the platform's own personal-account rule as a unit's row stands (above), without 상위 조직 따름, read and written at `GET`/`PUT /api/organization/platform/accounts`.
-- **월 크레딧 상한** stands under it, the platform's own credit allowance as a unit's row stands (above), without 상위 조직 따름, read and written at `GET`/`PUT /api/organization/platform/allowance`; with nothing chosen there is no limit.
+- **개인 공급** stands under it, the platform's own personal-account rule as a unit's row stands (above), without 상위 조직 설정 사용, read and written at `GET`/`PUT /api/organization/platform/accounts`.
+- **월 크레딧 상한** stands under it, the platform's own credit allowance as a unit's row stands (above), without 상위 조직 설정 사용, read and written at `GET`/`PUT /api/organization/platform/allowance`; with nothing chosen there is no limit.
 - **공급 제한 적용** is the enforcement switch, on its own row with one muted line saying what it does: while it is
   off nothing is refused and every cost is only recorded, so no run is ever stopped by its supply. Turning it on
   makes every limit real. The row carries it as a switch, refused at once if it is refused, its reason under the
@@ -11221,13 +11221,13 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 
 The section of the 인증 page, its one section.
 
-- **2단계 인증 요구** — one row with its choice, 상위 조직 따름, 요구함 or 요구 안 함, at every link (at the platform's own link 상위 조직 따름 is
+- **2단계 인증 요구** — one row with its choice, 상위 조직 설정 사용, 요구함 or 요구 안 함, at every link (at the platform's own link 상위 조직 설정 사용 is
   the default the chain resolves with none set):
   whether the people under the node chosen must hold a second factor,
   the chain's kind `account.second-factor-required` (`docs/accounts.md`, 「The second factor」). It stands at a
   company or a unit for the administrator and its heads, and at 플랫폼 전체 for the administrator alone — the tab
-  declares that link's view and no view of 나, so it stands nowhere at 나. The row's line says 상위 조직 따름 with what the
-  links above come to, or 직접 정함,
+  declares that link's view and no view of 나, so it stands nowhere at 나. The row's line says 상위 조직 설정 사용 with what the
+  links above come to, or 따로 설정함,
   and a lock above it as every tab says one, its choice disabled. A second row, 하위 조직, sets the link's delegation
   as 아티팩트 저장's does. A change is saved as it is made, through `GET`/`PUT /api/organization/security`, the node in
   `unit=` or `link=platform`.

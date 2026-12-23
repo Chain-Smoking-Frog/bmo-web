@@ -118,8 +118,8 @@
           </template>
           <div v-if="choosable.length > 0" class="flex min-h-12 items-center gap-2" data-unit-choice>
             <ChooseAll :keys="choosable" :selected="selected" @choose="chooseAll" />
-            <span v-if="selected.size > 0" class="text-sm whitespace-nowrap text-muted tabular-nums" data-unit-chosen-count>{{ $t("organization.label.chosen", { count: countText(selected.size) }) }}</span>
-            <UButton class="ms-auto shrink-0" color="neutral" variant="subtle" icon="i-material-symbols-move-item-outline" :label="$t('organization.action.move')" :disabled="selected.size === 0 || busy" data-unit-move @click="openMove" />
+            <span v-if="chosenPeople.length > 0" class="text-sm whitespace-nowrap text-muted tabular-nums" data-unit-chosen-count>{{ $t("organization.label.chosen", { count: countText(chosenPeople.length) }) }}</span>
+            <UButton class="ms-auto shrink-0" color="neutral" variant="subtle" icon="i-material-symbols-move-item-outline" :label="$t('organization.action.move')" :disabled="chosenPeople.length === 0 || busy" data-unit-move @click="openMove" />
           </div>
           <SettingsList
             ref="members"
@@ -575,7 +575,7 @@ const memberList = ref<HTMLElement | null>(null);
 // render the two without end.
 const memberKey = (member: string): string => member;
 const memberFields = (member: string): SearchField[] => [{ label: "", text: nameOf(member), shown: true }];
-const memberRowClass = (member: string): string => (selected.value.has(member) ? "bg-primary/10" : "");
+const memberRowClass = (member: string): string => (selected.value.has(member) && !gone(member) ? "bg-primary/10" : "");
 
 // The people who may be chosen, in the order they stand: everyone the list shows who has not left.
 const members = useTemplateRef<{ shown: string[] }>("members");
@@ -649,11 +649,11 @@ useDragSelect({
 const moving = ref(false);
 const moveDialog = useTemplateRef<{ start: (people: readonly string[], to?: number | null) => void }>("moveDialog");
 
-// Everyone chosen moves, one a search has since put out of sight among them.
-const chosenPeople = (): string[] => (chosen.value?.members ?? []).filter((member) => selected.value.has(member));
+// Everyone chosen moves, one a search has since put out of sight among them; one marked as left since does not.
+const chosenPeople = computed(() => (chosen.value?.members ?? []).filter((member) => selected.value.has(member) && !gone(member)));
 
 function openMove(): void {
-  moveDialog.value?.start(chosenPeople());
+  moveDialog.value?.start(chosenPeople.value);
 }
 
 // --- People carried by the pointer onto a unit of the tree ---
@@ -676,7 +676,7 @@ function carryPeople(event: DragEvent, member: string): void {
 const treeDrop: TreeDrop = {
   types: [PEOPLE_DRAG],
   takes: (unit) => unit !== chosen.value?.id && unitOf(unit) !== null,
-  onto: (unit) => moveDialog.value?.start(chosenPeople(), unit)
+  onto: (unit) => moveDialog.value?.start(chosenPeople.value, unit)
 };
 
 // A person picker's words name its action rather than hint at a value, so they read at the words' own colour.

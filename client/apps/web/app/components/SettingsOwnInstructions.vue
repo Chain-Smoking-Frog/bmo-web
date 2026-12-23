@@ -99,7 +99,7 @@ async function save(): Promise<void> {
     instructions.value = await $fetch<OwnInstructionsView>("/api/account/own-instructions", { method: "PUT", body: { all: text === "" ? null : text, agents: held.agents } });
     editing.value = false;
   } catch (error) {
-    saveFailure.value = failureText(error, t("own_agents.error.read_failed"));
+    saveFailure.value = failureText(error, t("own_agents.error.failed"));
   } finally {
     saving.value = false;
   }

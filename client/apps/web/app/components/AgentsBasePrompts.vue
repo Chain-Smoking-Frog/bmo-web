@@ -15,7 +15,7 @@
     />
     <EmptyState v-else-if="view && view.prompts.length === 0" class="px-4 py-3" :text="$t('agents.status.no_base_prompts')" />
 
-    <SettingsTable v-if="view && view.prompts.length > 0" layout="fill" :data="view.prompts" :columns="columns" :row-key="(row: BasePromptView) => row.name">
+    <SettingsTable v-if="view && view.prompts.length > 0" layout="fill" :data="view.prompts" fit :columns="columns" :row-key="(row: BasePromptView) => row.name">
       <template #prompt-cell="{ row }">
         <button
           :id="settingsAnchor(`base-prompt-${row.original.name}`)"
@@ -106,9 +106,9 @@ const { data: view, error, refresh, status } = useFetch<BasePromptsView>("/api/b
 const readFailure = useReadFailure({ failed: () => !!error.value && !view.value, reading: () => status.value === "pending", reread: () => void refresh() });
 
 const columns = computed<SettingsColumn<BasePromptView>[]>(() => [
-  { id: "prompt", header: t("agents.label.tab_base_prompts") },
+  { id: "prompt", header: t("agents.label.tab_base_prompts"), ceiling: 320 },
   { id: "characters", header: t("agents.label.characters") },
-  { id: "release", header: t("agents.label.release_column") },
+  { id: "release", header: t("agents.label.release_column"), fold: 1 },
   { id: "actions", header: "" }
 ]);
 
