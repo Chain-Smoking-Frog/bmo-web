@@ -1,5 +1,6 @@
 import { withoutBase } from "ufo";
 
+import { supplyCredentials } from "./supply-credentials";
 import { fallbackViewOf, sourceOwner, sourceScope, supplyAgency, supplyService, textValue, wholeValue } from "./supply";
 import { signedInUser } from "./accounts";
 import { carryOwnOnto } from "./own-road";
@@ -27,18 +28,19 @@ import type { H3Event } from "h3";
 // a unit it does not hold stands as none in the answer, and the screen says so rather than guessing.
 //
 // The paths under `/api/supply/`, by method:
+//   GET  credentials?node=          the table of logins and keys at `me`, `platform` or a unit's id
 //   GET  me                         the reader's own view; units answers the units a supply tab may stand for alone
 //   GET  personal                   the reader's own gateway keys
 //   POST personal                   a key added: a road and the name of one of the reader's own secrets
-//   PATCH personal/{key}            one key's place or switch
+//   PATCH personal/{key}            one key's place, secret or switch
 //   DELETE personal/{key}           one key taken away; the secret itself stays in the store
 //   GET  local-ai                   the reader's own local AIs, and whether their organisation lets them add one
 //   POST local-ai/test              a local AI tried from the reader's PC before it is kept
 //   PUT  local-ai/{name}            a local AI tried from the reader's PC and kept once it answers
 //   PATCH local-ai/{name}           one local AI's switch;  DELETE local-ai/{name} takes it away
 //   GET  logins                     the reader's own Claude logins, in their order
-//   POST logins                     the reader's own change: a switch, a row renamed, a row removed, or an Anthropic
-//                                   API key added as a Claude account of theirs by the name of one of their own secrets
+//   POST logins                     the reader's own change: a switch, a row's name, secret or workspace, a row removed,
+//                                   or an Anthropic API key added as a Claude account of theirs by the name of one of their own secrets
 //   POST signin                     a sign-in started on the reader's node: a new one, named by the agency where
 //                                   the body names none, or a standing login by its id
 //   POST signin/{login}/code        the code the sign-in page showed, handed back
@@ -72,9 +74,13 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
 
   const signed = await signedInUser(event);
 
-  if (head === "platform" || head === "credits") {
+  // Whether the reader's account section, which holds their own supply, is theirs to change.
+  let writable = true;
+  const node = head === "credentials" ? nodeOf(event) : null;
+
+  if (head === "platform" || head === "credits" || node === "platform") {
     if (!signed.administrator) throw absent();
-  } else if (head === "me" || head === "logins" || head === "signin" || head === "personal" || head === "local-ai") {
+  } else if (node === "me" || head === "me" || head === "logins" || head === "signin" || head === "personal" || head === "local-ai") {
     if (!signed.administrator) {
       if (signed.id === null) throw absent();
 
@@ -82,7 +88,15 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
       const access = await sectionAccessOf(key, { key });
 
       if (!(method === "GET" ? mayRead(access, "account") : mayWrite(access, "account"))) throw absent();
+
+      writable = mayWrite(access, "account");
     }
+  }
+
+  if (node !== null) {
+    if (method !== "GET" || parts.length !== 0 || (node === "me" && signed.id === null)) throw absent();
+
+    return await supplyCredentials(event, node, signed, writable);
   }
 
   const body = method === "GET" || method === "DELETE" ? {} : ((await readBody<Record<string, unknown>>(event).catch(() => ({}))) ?? {});
@@ -120,6 +134,19 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
 
 function absent(): Error {
   return createError({ statusCode: 404, statusMessage: "Not Found" });
+}
+
+// The node a table is read at: the reader's own, the platform's or a unit's.
+function nodeOf(event: H3Event): "me" | "platform" | number {
+  const node = getQuery(event).node;
+
+  if (node === "me" || node === "platform") return node;
+
+  const unit = wholeValue(node);
+
+  if (unit === null) throw bad();
+
+  return unit;
 }
 
 function bad(): Error {
@@ -176,6 +203,8 @@ async function keys(event: H3Event, method: string, parts: string[], body: Recor
       if (typeof body.enabled !== "boolean") throw bad();
       asked.enabled = body.enabled;
     }
+
+    if (body.secret !== undefined) asked.secret = plainSecret(body.secret);
 
     if (Object.keys(asked).length === 0) throw bad();
 
@@ -238,14 +267,46 @@ async function localAi(event: H3Event, method: string, parts: string[], body: Re
   throw absent();
 }
 
-// The Claude accounts as the signed-in person walks them. Only the person's own actions pass: a switch, a new name
-// for a row, a row taken away, and an Anthropic API key of theirs added as an `api-key` account; every other action
+// The Claude accounts as the signed-in person walks them. Only the person's own actions pass: a switch, a row's new
+// name, secret or workspace, a row taken away, and an Anthropic API key of theirs added as an `api-key` account; every other action
 // of the fallback's change belongs to the platform's list.
 const PERSON_ACTIONS = ["set-account-enabled", "update-account", "remove-account", "add-account"];
 
 // A secret of the person's own space, by its plain name alone: the agency reads it in its owner's space, so no
 // address and no path naming another space passes.
 const PLAIN_SECRET = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+function plainSecret(value: unknown): string {
+  const secret = textValue(value);
+
+  if (secret === null || !PLAIN_SECRET.test(secret)) throw fail(400, wording("supply.error.secret_name"));
+
+  return secret;
+}
+
+// What an account's edit may change of it, each sent only where the body names it: the path, the kind and the unit of a
+// credential stay the agency's. A workspace left empty is let go.
+function accountEdit(body: Record<string, unknown>): Record<string, unknown> {
+  const edit: Record<string, unknown> = {};
+
+  if (body.name !== undefined) {
+    const name = textValue(body.name);
+
+    if (name === null) throw bad();
+    edit.name = name;
+  }
+
+  if (body.keyFile !== undefined) edit.keyFile = plainSecret(body.keyFile);
+
+  if (body.workspace !== undefined) {
+    if (body.workspace !== null && typeof body.workspace !== "string") throw bad();
+    edit.workspace = textValue(body.workspace);
+  }
+
+  if (Object.keys(edit).length === 0) throw bad();
+
+  return edit;
+}
 
 async function logins(event: H3Event, method: string, body: Record<string, unknown>): Promise<FallbackView | FallbackChanged> {
   if (method === "GET") {
@@ -268,14 +329,10 @@ async function logins(event: H3Event, method: string, body: Record<string, unkno
     asked.enabled = body.enabled;
   }
 
-  // A rename sends the account and its new name alone: the path and the kind of a credential stay the agency's.
   if (action === "update-account") {
-    const name = textValue(body.name);
-
     if (account === null) throw fail(400, wording("agents.error.pick_account"));
-    if (name === null) throw bad();
     asked.account = account;
-    asked.name = name;
+    Object.assign(asked, accountEdit(body));
   }
 
   if (action === "remove-account") {
@@ -288,11 +345,8 @@ async function logins(event: H3Event, method: string, body: Record<string, unkno
   // none: account names are one namespace across every owner, and the person sees only their own. The key's value
   // never passes.
   if (action === "add-account") {
-    const secret = textValue(body.keyFile);
-
-    if (secret === null || !PLAIN_SECRET.test(secret)) throw fail(400, wording("supply.error.secret_name"));
     asked.kind = "api-key";
-    asked.keyFile = secret;
+    asked.keyFile = plainSecret(body.keyFile);
   }
 
   await supplyAgency<void>(event, "PATCH", "/fallback", asked);

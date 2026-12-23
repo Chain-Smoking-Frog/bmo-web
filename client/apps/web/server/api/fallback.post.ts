@@ -102,7 +102,7 @@ async function toAgency(event: H3Event, sent: Record<string, unknown>): Promise<
     ...(sent.unitId === undefined ? {} : { unitId: isUnitId(sent.unitId) ? sent.unitId : null })
   };
 
-  await agencyCall(agency(event).PATCH("/fallback", { body: change }));
+  await agencyCall(agency(event).PATCH("/fallback", { body: change }), { codes: { "account-in-use": "supply.error.account_in_use" } });
 
   return { ok: true };
 }

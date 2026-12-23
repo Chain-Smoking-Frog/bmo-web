@@ -5791,6 +5791,7 @@ supply:
     local_ai_delete: "要删除本地 AI {name} 吗?"
     local_ai_delete_effect: "使用它的智能体会寻找其他供给。密钥仍保留在机密保管库中。"
   error:
+    account_in_use: 有路径正在使用它，无法删除。
     read_failed: 无法加载供给信息。
     secrets_read_failed: 无法加载你的密钥。
     logins_failed: 无法更改供给登录。

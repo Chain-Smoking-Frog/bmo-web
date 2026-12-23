@@ -62,6 +62,7 @@ const CODES: Readonly<Record<string, string>> = {
   forbidden: "org_agents.error.forbidden",
   "organisation-supply-closed": "org_agents.error.closed",
   conflict: "org_agents.error.taken",
+  "account-in-use": "supply.error.account_in_use",
   "unknown-road": "org_agents.error.unknown_road",
   "unprocessable-entity": "org_agents.error.bad_declaration",
   "unknown-role": "org_agents.error.bad_declaration",
@@ -206,9 +207,11 @@ export async function addKey(event: H3Event, unit: number, road: string, name: s
   await agencyCall(agency(event).POST("/organisation-supply/{unit}", { params: { path: { unit } }, body: { road, secret: name } }), { codes: CODES });
 }
 
-/** One of the unit's keys or accounts turned on or off. */
-export async function switchKey(event: H3Event, unit: number, item: string, enabled: boolean): Promise<void> {
-  await agencyCall(agency(event).PATCH("/organisation-supply/{unit}/{supplyId}", { params: { path: { unit, supplyId: item } }, body: { enabled } }), { codes: CODES });
+/** One of the unit's keys or accounts turned on or off, or an account renamed. */
+export async function switchKey(event: H3Event, unit: number, item: string, change: { enabled?: boolean; name?: string }): Promise<void> {
+  const path = `/organisation-supply/${unit}/${encodeURIComponent(item)}`;
+
+  await agencyRoute("PATCH", path, change, { codes: CODES, fields: { name: "agents.error.login_name_refused" } }, event);
 }
 
 /** One of the unit's keys or accounts taken away; the secret stays in the unit's space. */

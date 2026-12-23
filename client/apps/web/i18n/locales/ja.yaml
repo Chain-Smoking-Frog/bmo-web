@@ -5791,6 +5791,7 @@ supply:
     local_ai_delete: "ローカルAI {name} を削除しますか?"
     local_ai_delete_effect: "このローカルAIを使っていたエージェントは別の供給を探します。キーはシークレット保管庫に残ります。"
   error:
+    account_in_use: エージェントの経路で使用中のため削除できません。
     read_failed: 供給情報を読み込めませんでした。
     secrets_read_failed: あなたのシークレットを読み込めませんでした。
     logins_failed: 供給ログインを変更できませんでした。

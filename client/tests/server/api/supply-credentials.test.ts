@@ -1,0 +1,182 @@
+import { describe, expect, test } from "bun:test";
+
+import { globalsRestoredAfter } from "../../support/globals";
+import { asked, routeOf } from "../../support/nitro";
+import { answer, standIn } from "../../support/units";
+
+import type { SupplyRow, SupplyTable } from "../../../apps/web/shared/supply-credentials";
+import type { RouteEvent } from "../../support/nitro";
+
+// The supply screens' one table (docs/web.md, the supply sections): what each reader may do to each row, as the agency
+// answers them the unit's supply, the platform's rows for the administrator alone, and no secret's value anywhere.
+
+const ADMIN = 1;
+const HEAD = 9;
+const MEMBER = 8;
+const LOOKER = 7;
+const UNIT = 21;
+const EMPTY_UNIT = 22;
+
+const account = (id: string, more: Record<string, unknown>) => ({
+  id,
+  name: id,
+  place: 1,
+  enabled: true,
+  credentialKind: "directory",
+  credentialPath: `/homes/${id}`,
+  login: "standing",
+  loginEndsAt: null,
+  restUntil: null,
+  keyFile: null,
+  userId: null,
+  unitId: null,
+  roads: 0,
+  value: "never-shown",
+  ...more
+});
+
+const held = (reference: string, owner: "person" | "unit", more: Record<string, unknown> = {}) => ({
+  reference,
+  provider: reference.startsWith("key:") ? "codex" : "claude-code",
+  kind: reference.startsWith("key:") ? "key" : "directory",
+  name: reference.startsWith("key:") ? null : reference,
+  place: 1,
+  state: "open",
+  owner,
+  ownerAccount: owner === "person" ? HEAD : null,
+  ownerUnit: owner === "unit" ? UNIT : null,
+  closed: null,
+  ...more
+});
+
+const PERSON_ROWS = [held("mine", "person"), held("key:1", "person"), held("key:2", "person"), held("key:5", "unit")];
+const UNIT_ITEMS = [{ id: "key-5", road: "codex", secret: "team-key", enabled: true, refusedAt: null }];
+
+standIn("WEB_SERVER", (call) => {
+  if (call.path === "/relations/check") return answer({ allowed: (call.body as { subject?: string } | null)?.subject === `user:${ADMIN}` });
+  if (/^\/users\/\d+\/sections/.test(call.path)) return answer({ sections: [{ section: "account", read: true, write: !call.path.startsWith(`/users/${LOOKER}/`) }] });
+  if (/^\/users\/\d+\/secrets/.test(call.path)) return answer({ secrets: [{ name: "openrouter-key", bytes: 4, changedAt: 1 }] });
+  if (/^\/units\/\d+$/.test(call.path)) return answer({ id: UNIT, name: "Team", heads: [], members: [], left: [], concurrent: [], acting: [] });
+
+  return answer({ code: "not-found", error: "none" }, 404);
+});
+
+const agency = standIn(
+  "AGENCY",
+  (call) => {
+    const caller = Number(call.headers?.["owner-key"]);
+    const supply = /^\/organisation-supply\/(\d+)$/.exec(call.path);
+
+    if (supply !== null) {
+      if (caller !== HEAD) return answer({ code: "forbidden", error: "not a head" }, 403);
+
+      return Number(supply[1]) === UNIT ? answer({ unit: UNIT, open: true, items: UNIT_ITEMS }) : answer({ unit: EMPTY_UNIT, open: false, items: [] });
+    }
+    if (call.path === `/credentials?unit=${EMPTY_UNIT}`) return answer({ holder: "unit", items: [] });
+    if (call.path.startsWith("/credentials?account=")) return answer({ holder: "person", items: PERSON_ROWS });
+    if (call.path === "/personal-supply") {
+      return answer({ items: [1, 2].map((id) => ({ id: String(id), road: "codex", secret: `codex-${id}`, place: id, enabled: true, refusedAt: null, addedAt: 0 })) });
+    }
+    if (call.path === "/fallback?owned=true") return answer({ accounts: [account("mine", { userId: HEAD })] });
+    if (call.path === "/fallback") {
+      return answer({
+        accounts: [
+          account("shared", { credentialKind: "api-key", keyFile: "/root/env/anthropic-key", login: "gone" }),
+          account("given", { unitId: UNIT }),
+          account("someones", { userId: HEAD })
+        ]
+      });
+    }
+    if (call.path === "/providers") {
+      return answer({
+        items: [
+          { name: "openrouter", label: "OpenRouter", enabled: true, builtIn: true, road: "openrouter", keyFile: "openrouter-key", protocol: null, addresses: null, models: null },
+          { name: "deepseek", label: "DeepSeek", enabled: true, builtIn: true, road: "deepseek", keyFile: "deepseek-key", protocol: null, addresses: null, models: null }
+        ]
+      });
+    }
+
+    return answer({ code: "not-found", error: "none" }, 404);
+  },
+  { headers: true }
+);
+
+const globals: Record<string, unknown> = globalThis;
+let reader = HEAD;
+
+globalsRestoredAfter(["requireUserSession", "useRuntimeConfig"]);
+globals.requireUserSession = async () => ({ sid: `session-${reader}`, user: { id: reader, name: `member-${reader}` } });
+globals.useRuntimeConfig = () => ({ app: { baseURL: "/" } });
+
+const get = await routeOf<SupplyTable>(import("../../../apps/web/server/api/supply/[...path].get"));
+
+function read(as: number, node: string | number) {
+  reader = as;
+  agency.asked.length = 0;
+
+  return asked(get, { method: "GET", path: `/api/supply/credentials?node=${node}`, query: { node: String(node) }, context: {} } as RouteEvent);
+}
+
+const may = (rows: SupplyRow[]) => Object.fromEntries(rows.map((row) => [row.reference, [row.via, row.edits]]));
+const callers = (path: string) => agency.asked.filter((call) => call.path.startsWith(path)).map((call) => [call.headers?.["owner-key"], call.headers?.["owner-role"]]);
+
+describe("the table of logins and keys", () => {
+  test("lets a head change their own rows and the unit's", async () => {
+    const table = (await read(HEAD, "me")).answer!;
+
+    expect(may(table.rows)).toEqual({
+      mine: ["own", ["switch", "name", "remove", "sign-in"]],
+      "key:1": ["own", ["switch", "secret", "remove", "order"]],
+      "key:2": ["own", ["switch", "secret", "remove", "order"]],
+      "key:5": ["unit", ["switch", "value", "remove"]]
+    });
+    expect(table.rows.map((row) => row.secret)).toEqual([null, "codex-1", "codex-2", "team-key"]);
+    expect(table.adds).toEqual({ login: null, key: null });
+    expect(callers("/personal-supply")).toEqual([[String(HEAD), "member"]]);
+    expect(callers("/organisation-supply/")).toEqual([[String(HEAD), "member"]]);
+  });
+
+  test("leaves a unit's rows unchangeable to a member, and their own to a reader whose account is read only", async () => {
+    const member = (await read(MEMBER, "me")).answer!;
+
+    expect(may(member.rows)["key:5"]).toEqual([null, []]);
+    expect(member.rows.find((row) => row.reference === "key:5")?.secret).toBeNull();
+
+    const looker = (await read(LOOKER, "me")).answer!;
+
+    expect(looker.rows.map((row) => row.edits)).toEqual([[], [], [], []]);
+    expect(looker.adds).toEqual({ login: "read-only", key: "read-only" });
+  });
+
+  test("reads an administrator's own node as theirs, asked naming them", async () => {
+    await read(ADMIN, "me");
+
+    expect(agency.asked.map((call) => call.path)).toContain(`/credentials?account=${ADMIN}`);
+    expect(callers("/fallback")).toEqual([[String(ADMIN), "member"]]);
+  });
+
+  test("says why a unit holding nothing takes no key", async () => {
+    expect((await read(HEAD, EMPTY_UNIT)).answer).toEqual({ rows: [], adds: { login: "unit-login", key: "organisation-closed" } });
+  });
+
+  test("answers the platform's rows to the administrator alone, naming secrets and carrying no value", async () => {
+    expect((await read(HEAD, "platform")).status).toBe(404);
+    expect(agency.asked).toEqual([]);
+
+    const table = (await read(ADMIN, "platform")).answer!;
+
+    expect(may(table.rows)).toEqual({
+      shared: ["platform", ["switch", "name", "credential", "workspace", "unit", "remove"]],
+      given: ["platform", ["switch", "name", "unit", "remove", "sign-in"]],
+      "provider:openrouter": ["provider", ["value"]]
+    });
+    expect(table.rows.map((row) => [row.secret, row.state])).toEqual([
+      ["anthropic-key", "refused"],
+      [null, "open"],
+      ["openrouter-key", "open"]
+    ]);
+    expect(JSON.stringify(table)).not.toContain("never-shown");
+    expect(JSON.stringify(table)).not.toContain("/root/env");
+    expect(callers("/fallback")).toEqual([[String(ADMIN), "administrator"]]);
+  });
+});

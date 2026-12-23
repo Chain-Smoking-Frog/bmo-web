@@ -5769,6 +5769,7 @@ supply:
     local_ai_delete: "Delete local AI {name}?"
     local_ai_delete_effect: "Your agents that used it look for another supply. Its key stays in your secret vault."
   error:
+    account_in_use: It cannot be deleted while a road names it.
     read_failed: "Couldn't load supply info."
     secrets_read_failed: "Couldn't load your secrets."
     logins_failed: "Couldn't change the supply login."

@@ -41,6 +41,7 @@ export const SUPPLY_CALL: UnitCall = {
 export const PERSONAL_SUPPLY_CALL: AgencyCall = {
   codes: {
     conflict: "supply.error.key_taken",
+    "account-in-use": "supply.error.account_in_use",
     "unknown-road": "supply.error.unknown_road",
     "unknown-supply": "supply.error.key_gone",
     forbidden: "supply.error.forbidden",
