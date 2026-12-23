@@ -17,10 +17,10 @@
         <template #basic>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
             <div class="grid gap-4 sm:grid-cols-2">
-              <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
+              <UFormField required :label="$t('common.label.name')" name="name" :error="errorAt('name')">
                 <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding || busy" :aria-label="$t('common.label.name')" />
               </UFormField>
-              <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
+              <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
                 <UInput v-model="form.label" class="w-full" :disabled="busy" :aria-label="$t('agents.label.display_name')" />
               </UFormField>
             </div>
@@ -107,7 +107,7 @@
               </div>
             </UFormField>
 
-            <UFormField :label="$t('agents.label.dev_server')" name="devCommand" :error="errorAt('devCommand')">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.dev_server')" :help="$t('agents.label.dev_server_help')" name="devCommand" :error="errorAt('devCommand')">
               <UInput v-model="form.devCommand" class="w-full font-mono" :maxlength="DEV_COMMAND_MOST" :disabled="busy" :aria-label="$t('agents.label.dev_server')" />
             </UFormField>
           </div>
@@ -115,7 +115,7 @@
         <template #documents>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="documents">
             <!-- The documents a run's prefix carries in this repository, in order, sent whole. -->
-            <UFormField :label="$t('agents.label.prefix_documents')" name="prefixDocuments" :error="errorAt('prefixDocuments')">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.prefix_documents')" name="prefixDocuments" :error="errorAt('prefixDocuments')">
               <!-- The documents stand in the layer's sortable list: a document is carried by its handle, lifted and
                    following the pointer while the others slide to make room, or with the handle focused Space or Enter
                    picks it up and sets it down, the arrows move it a place and Escape puts it back. Where it lands is a
@@ -151,11 +151,11 @@
               </div>
             </UFormField>
 
-            <UFormField :label="$t('agents.label.preamble')" name="preamble" :error="errorAt('preamble')">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.preamble')" :help="$t('agents.label.preamble_help')" name="preamble" :error="errorAt('preamble')">
               <GrowingTextarea v-model="form.preamble" :rows="4" :maxlength="PREAMBLE_MOST" :disabled="busy" :aria-label="$t('agents.label.preamble')" />
             </UFormField>
 
-            <UFormField :label="$t('agents.label.rules_folder')" name="rules" :error="errorAt('rules')">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.rules_folder')" :help="$t('agents.label.rules_folder_help')" name="rules" :error="errorAt('rules')">
               <UInput v-model="form.rules" class="w-full font-mono" :disabled="busy" :aria-label="$t('agents.label.rules_folder')" />
             </UFormField>
           </div>
@@ -192,7 +192,7 @@
             </div>
 
             <UFormField name="downgradeHeal" :error="errorAt('downgradeHeal')">
-              <SettingsRow class="py-0!" :label="markedDefault($t, $t('agents.label.restore'), form.downgradeHeal === DEFAULT_DOWNGRADE_HEAL)">
+              <SettingsRow class="py-0!" :label="markedDefault($t, $t('agents.label.restore'), form.downgradeHeal === DEFAULT_DOWNGRADE_HEAL)" :description="$t('agents.label.restore_help')">
                 <USwitch :aria-label="markedDefault($t, $t('agents.label.restore'), form.downgradeHeal === DEFAULT_DOWNGRADE_HEAL)" v-model="form.downgradeHeal" :disabled="busy" />
               </SettingsRow>
             </UFormField>

@@ -13,7 +13,7 @@
               <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :placeholder="$t('agents.placeholder.provider_name')" :aria-label="$t('common.label.name')" />
             </UFormField>
 
-            <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
               <UInput v-model="form.label" class="w-full" :placeholder="form.name.trim() === '' ? undefined : form.name.trim()" :aria-label="$t('agents.label.display_name')" />
             </UFormField>
 

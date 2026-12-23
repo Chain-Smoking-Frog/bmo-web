@@ -9,7 +9,7 @@
       <UFormField :label="$t('org_memory.label.topic')" name="topic">
         <ChoiceSelect v-model="draft.topic" :items="topicItems" create-item class="w-full" :aria-label="$t('org_memory.label.topic')" data-org-memory-topic />
       </UFormField>
-      <UFormField v-if="!props.platform" :label="$t('org_memory.label.person')" :help="$t('org_memory.label.person_help')" name="about">
+      <UFormField :hint="$t('common.label.optional')" v-if="!props.platform" :label="$t('org_memory.label.person')" :help="$t('org_memory.label.person_help')" name="about">
         <ChoiceSelect v-model="draft.about" :items="personItems" value-key="value" class="w-full" :aria-label="$t('org_memory.label.person')" data-org-memory-person />
       </UFormField>
       <UFormField name="locked">

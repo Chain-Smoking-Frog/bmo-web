@@ -29,7 +29,9 @@
 
     <UAlert v-else-if="push.notice.value" color="warning" variant="subtle" :description="push.notice.value" />
 
-    <template v-else>
+    <DialogTabs v-else v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')" reading flush>
+      <template #here>
+        <div class="flex flex-col gap-6">
       <SettingsGroup v-if="push.here.value === null">
         <SettingsRow :label="$t('account.status.not_subscribed')">
           <UButton icon="i-material-symbols-notifications-outline" :label="$t('account.action.subscribe')" :loading="push.busy.value" @click="push.subscribe" />
@@ -72,7 +74,11 @@
         </div>
       </template>
 
-      <SettingsGroup v-if="push.others.value.length > 0" :title="$t('account.label.other_devices', { n: countText(push.others.value.length) })">
+        </div>
+      </template>
+      <template #others>
+      <EmptyState v-if="push.others.value.length === 0" class="py-3" :text="$t('account.label.no_other_devices')" />
+      <SettingsGroup v-else :title="$t('account.label.other_devices', { n: countText(push.others.value.length) })">
         <SettingsRow
           v-for="device in push.others.value"
           :key="device.endpoint"
@@ -88,7 +94,8 @@
           />
         </SettingsRow>
       </SettingsGroup>
-    </template>
+      </template>
+    </DialogTabs>
 
     <UAlert v-if="push.failure.value" color="error" variant="subtle" :description="push.failure.value" />
   </div>
@@ -105,6 +112,12 @@ import type { PushKind } from "#shared/config";
 
 const { t } = useI18n();
 const push = usePush(t, { immediate: true });
+
+const tab = ref("here");
+const tabs = computed(() => [
+  { value: "here", label: t("settings.label.tab_this_device") },
+  { value: "others", label: t("settings.label.tab_other_devices") }
+]);
 
 // A switch says what this device wants now, and the whole list is what is sent: the server keeps
 // the kinds left out as the ones this device refused.

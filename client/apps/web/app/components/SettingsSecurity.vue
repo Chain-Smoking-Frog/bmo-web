@@ -2,7 +2,9 @@
   <!-- The authentication section (docs/web.md, 「Settings」, the authentication section): the email's verification and
        the second factor, and the devices signed in with this one marked. The sign-ins tried are a record and stand in
        a section of their own. -->
-  <div class="flex flex-col gap-6" data-security>
+  <div class="flex flex-col gap-4" data-security>
+    <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')" reading flush>
+      <template #protection>
     <SettingsGroup>
       <SkeletonStatus v-if="view === null && failure === ''" class="py-3" :label="$t('security.message.loading')">
         <div class="flex flex-col gap-4">
@@ -48,20 +50,24 @@
 
       <p v-if="actFailure !== ''" role="alert" class="whitespace-pre-line break-words py-3 text-sm text-error" data-security-failure>{{ actFailure }}</p>
     </SettingsGroup>
-
-    <SettingsGroup v-if="view !== null" :title="$t('security.label.devices')" data-devices>
-      <SettingsRow v-for="device in view.devices" :key="device.id" :label="browserLine(device.userAgent)" :data-device="device.id">
-        <template #description>
-          <span class="text-sm text-muted tabular-nums">{{ coarseAddress(device.address) }} · {{ $t("security.label.last_active", { time: stamp(device.seenAt) }) }}</span>
+      </template>
+      <template #devices>
+    <SettingsGroup v-if="view !== null" data-devices>
+      <SettingsList :rows="view.devices" :columns="deviceColumns" :row-key="(one: DeviceView) => String(one.id)" :fields="deviceFields" :empty="$t('security.message.no_devices')" :loading-label="$t('security.message.loading')">
+        <template #title="{ row }"><span :data-device="row.id">{{ browserLine(row.userAgent) }}</span></template>
+        <template #sub="{ row }"><span class="tabular-nums">{{ coarseAddress(row.address) }} · {{ $t("security.label.last_active", { time: stamp(row.seenAt) }) }}</span></template>
+        <template #browser-cell="{ row }"><span :data-device="row.original.id">{{ browserLine(row.original.userAgent) }}</span></template>
+        <template #actions="{ row }">
+          <UBadge v-if="row.current" color="primary" variant="subtle" size="sm" :label="$t('security.label.this_device')" data-device-current />
+          <UButton v-else color="neutral" variant="outline" size="sm" :label="$t('security.action.sign_out')" :loading="ending === row.id" :disabled="ending !== null" data-device-end @click="void endDevice(row.id)" />
         </template>
-        <UBadge v-if="device.current" color="primary" variant="subtle" size="sm" :label="$t('security.label.this_device')" data-device-current />
-        <UButton v-else color="neutral" variant="outline" :label="$t('security.action.sign_out')" :loading="ending === device.id" :disabled="ending !== null" data-device-end @click="void endDevice(device.id)" />
-      </SettingsRow>
+      </SettingsList>
       <div v-if="view.devices.some((one) => !one.current)" class="flex justify-end py-3">
         <UButton color="error" variant="ghost" :label="$t('security.action.sign_out_others')" :loading="ending === 'others'" :disabled="ending !== null" data-devices-others @click="void endOthers()" />
       </div>
-      <EmptyState v-if="view.devices.length === 0" class="py-3" :text="$t('security.message.no_devices')" />
     </SettingsGroup>
+      </template>
+    </DialogTabs>
 
     <SecondFactorDialog v-model:open="enrolling" :required="enrolAsked" @done="void read()" />
 
@@ -88,6 +94,9 @@
 </template>
 
 <script setup lang="ts">
+import type { SearchField } from "bmo-ui/shared/search";
+import type { SettingsColumn } from "~/domain/settings-columns";
+import type { DeviceView } from "#shared/account-security";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 
@@ -113,6 +122,12 @@ const busy = ref(false);
 const showingCodes = ref(false);
 const freshCodes = ref<string[] | null>(null);
 const ending = ref<number | "others" | null>(null);
+
+const tab = ref("protection");
+const tabs = computed(() => [
+  { value: "protection", label: t("settings.label.tab_protection") },
+  { value: "devices", label: t("settings.label.tab_signed_devices") }
+]);
 
 function stamp(at: number): string {
   return formatStamp(toUnixSeconds(at));
@@ -224,4 +239,11 @@ onMounted(async () => {
 
   asked.value = false;
 });
+
+const deviceColumns = computed<SettingsColumn<DeviceView>[]>(() => [
+  { id: "browser", header: t("settings.label.col_browser"), ceiling: 240 },
+  { id: "address", header: t("settings.label.col_address"), accessorFn: (one: DeviceView) => coarseAddress(one.address) },
+  { id: "seen", header: t("settings.label.col_last_active"), accessorFn: (one: DeviceView) => stamp(one.seenAt) }
+]);
+const deviceFields = (one: DeviceView): SearchField[] => [browserLine(one.userAgent), coarseAddress(one.address)].map((text) => ({ label: "", text, shown: true }));
 </script>

@@ -12,7 +12,7 @@
           <ContentSkeleton v-if="loaded === null" :rows="1" :label="$t('org_mail.status.loading')">
             <SkeletonBar class="h-8 w-40 rounded-md" />
           </ContentSkeleton>
-          <DelegationSelect
+          <DelegationSelect :top="props.link === 'platform'"
             v-else
             :model-value="loaded.delegation"
             :loading="delegating"

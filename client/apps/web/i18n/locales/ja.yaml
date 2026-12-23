@@ -1975,6 +1975,7 @@ account:
     login: ログイン情報
     profile: プロフィール
   label:
+    no_other_devices: "他の端末なし"
     presence_shown: オンライン状態を公開
     presence_shown_description: オフにすると、誰も自分のオンライン状態と最終アクセスを見られなくなります。
     current_password: 現在のパスワード
@@ -2060,6 +2061,30 @@ settings:
   title:
     settings: 設定
   label:
+    col_facts: "仕様"
+    col_written: "作成"
+    col_permissions: "権限"
+    col_version: "バージョン"
+    col_kind: "種類"
+    col_hits: "適用"
+    col_attached: "付けたエージェント"
+    col_origin: "出所"
+    col_last_active: "最終使用"
+    col_address: "アドレス"
+    col_browser: "ブラウザ"
+    col_time: "時刻"
+    col_outcome: "結果"
+    group_screen: "画面と通知"
+    group_mine: "自分の情報とアプリ"
+    group_account: "アカウント"
+    tab_other_devices: "他の端末"
+    tab_this_device: "この端末"
+    tab_history: "会話履歴"
+    tab_accounts: "アカウント"
+    tab_voices: "保存した声"
+    tab_audio: "オーディオ機器"
+    tab_signed_devices: "ログイン中の端末"
+    tab_protection: "ログイン保護"
     messengers: "メッセンジャーアカウント"
     account: アカウント
     authentication: 認証
@@ -2279,6 +2304,7 @@ organization:
     kind: 種類
     no_kind: なし
     short_name: 略称
+    short_name_help: "組織の文書番号に使う名前です。一つの会社内で重複できません。"
     short_name_line: "略称 {name}"
     reports_to: 決裁上位組織
     reports_to_line: "決裁上位組織 {path}"
@@ -2301,6 +2327,7 @@ organization:
     post_person: 対象者
     post_unit: 組織
     post_head: 組織長を兼任
+    post_head_help: "オンにすると、兼務先の組織長の権限も持ちます。"
     page_policies: ポリシー
     page_agent_policies: エージェントポリシー
     page_use_policies: 利用ポリシー
@@ -2906,9 +2933,10 @@ org_agents:
     source_organisation: 組織供給
     not_provided: 提供されていません
     below: 下位組織
-    delegation_allow: 下位組織に許可
-    delegation_lock: 下位組織をロック
-    delegation_inherit: 下位組織は上位に従う
+    delegation_allow: "下位組織の変更を許可"
+    delegation_lock: "下位組織の変更を禁止"
+    delegation_inherit: "上位組織の設定に従う"
+    delegation_default: "既定値に従う"
     company_provided: この会社に組織供給を提供
     keys_none: 組織の供給キーなし
     keys_closed: 組織供給が提供されていないため、キーを追加できません。
@@ -2924,6 +2952,7 @@ org_agents:
     choice_off: ブロック
     source_personal_local_ai: "個人のローカルAI"
     withheld_models: 除外したモデル
+    withheld_models_help: "選んだモデルは、この組織のメンバーは使えません。"
     withheld_none: なし
   aria:
     declaration_remove: "{name} を削除"
@@ -2965,7 +2994,7 @@ own_agents:
     loading: "マイエージェントを読み込み中…"
   label:
     rest_default: "(デフォルト)"
-    kind_own_bmo: "スーパーバイザー · 自分のBMO"
+    kind_own_bmo: "自分のスーパーバイザー"
     name_empty_role: "空欄のままならロール名で表示されます。"
     name_empty_bmo: "空欄のままなら組織で決めた名前を使います。"
     fixed: "組織が固定"
@@ -3195,7 +3224,6 @@ machines:
     install_windows: "Windows"
     node_name: "ノード名"
     node_name_placeholder: "例: オフィスのPC"
-    machine_list: "デバイス一覧"
   title:
     unbind: "{name} の接続を解除しますか？"
     add_node: "ノード追加"
@@ -3411,7 +3439,7 @@ agents:
     reset_document: ファイルの内容に戻す
     line_details: 詳細
     log: ログ
-    prefix_document_add: プレフィックス文書を追加
+    prefix_document_add: "先に読む文書を追加"
     persona_to_file: ファイルの内容に戻す
     settings: 設定
     follow_release: "リリース版に戻す"
@@ -3442,7 +3470,7 @@ agents:
     supervisor_rooms: "{name} が回答したルーム"
     warming_of: "{name} の {provider} キャッシュ維持"
     choose_model: モデルを選択
-    prefix_document_path: プレフィックス文書のパス
+    prefix_document_path: "先に読む文書のパス"
     prefix_document_remove: "{path} を外す"
     provider_of: "{name} のプロバイダー"
     search_depth: 検索の深さ
@@ -3649,6 +3677,7 @@ agents:
     context_tokens: "コンテキスト {tokens}"
     credential: 認証情報
     dev_server: 開発サーバーのコマンド
+    dev_server_help: "作業スペースの開発サーバーを実行するコマンドです。"
     diff_added: "{added} 行追加"
     diff_added_removed: "{added} 行追加、{removed} 行削除"
     diff_more_files: "ほかに {n} ファイル変更"
@@ -3710,7 +3739,8 @@ agents:
     piece_persona: ペルソナ
     pinned_provider: プロバイダー
     preamble: 前書き
-    prefix_documents: プレフィックス文書
+    preamble_help: "このリポジトリで実行する Job の指示の先頭に付く文章です。"
+    prefix_documents: "先に読む文書"
     provider_anthropic: "Anthropic API"
     provider_claude_code: Claude Code
     provider_codex: Codex
@@ -3725,7 +3755,8 @@ agents:
     registry_state: 状態
     registry_unhealthy: 応答なし
     registry_last_answered: "最終応答 {time}"
-    restore: 降格を解除
+    restore: "元のモデルに戻す"
+    restore_help: "下位のモデルで回答したセッションを元のモデルに戻します。"
     result_less: 折りたたむ
     result_more: "さらに {n} 行表示"
     review_actor_owner: オーナー
@@ -3791,6 +3822,7 @@ agents:
     role_prompt: ロールプロンプト
     provider_prompts: プロバイダー別プロンプト
     card_service: カードサービス
+    card_service_help: "このモデルを実行するカードサービスの名前です。指定すると個別の住所は持ちません。"
     checkouts_value: "{held}/{all} 使用中"
     checkouts_value_umbrella: "アンブレラリポジトリ · {held}/{all} 使用中"
     column_checkouts: チェックアウト
@@ -3799,7 +3831,7 @@ agents:
     checkout_kind_base: メインのチェックアウト
     checkout_kind_support: サポートチェックアウト
     checkout_kind_node: ノードチェックアウト
-    column_heal: 降格の解除
+    column_heal: "元のモデルに戻す"
     column_model_defaults: 生成パラメーター
     column_model_file: モデルファイル
     column_nodes: ノード
@@ -3837,6 +3869,7 @@ agents:
     subagent_model_none: 指定なし
     pinned_model: 固定モデル
     role_files: ロールファイルの保管
+    role_files_help: "カードサービスのインスタンスが役割ファイルを保管する場合はオンにします。"
     role_order: ロールエージェント
     role_running: "{running}/{cap} 実行"
     role_reserved: "{n} 予約"
@@ -3861,6 +3894,7 @@ agents:
     agent_tab_general: 一般
     role_waiting: "{n} 待機"
     rules_folder: ルールフォルダー
+    rules_folder_help: "このリポジトリの作業ルール文書があるフォルダーです。"
     run_line: 実行ライン
     session_answered: "最終応答 {time}"
     session_context: "コンテキスト {tokens}"
@@ -5811,7 +5845,6 @@ security:
     factor_off: "未使用"
     codes_left: "リカバリーコード残り {count} 個"
     required_by_org: "組織が必須にしています"
-    devices: "ログイン中の端末"
     this_device: "この端末"
     last_active: "最終利用 {time}"
     no_tries: "履歴なし"
@@ -6125,6 +6158,7 @@ messengers:
     node_gone: "{node}（使用不可）"
     node_summary_gone: "{node}でログイン中のアカウント · 使用できないノード"
   message:
+    keeping_none: "会話履歴を残すメッセンジャーなし"
     sign_in_ask: "このサービスにはBMOがあなたのアカウントで直接サインインします。\nサインイン情報を入力してください。\nあなたのシークレットにのみ保存され、再表示されません。"
     sign_in_kept: "サインイン情報はシークレットに保存されています。\n変更する項目だけ入力すれば、ほかの項目はそのまま残ります。"
     discord_ask: "BMO があなたの Discord アカウントで直接サインインします。\nログインアカウントとパスワードを入力してください。二段階認証を使っている場合は、認証アプリのログインコードも入力してください。\nDiscord から新しい場所でのサインインを確認するメールが届いたら、メールで承認してください。しばらくすると再びサインインします。\nDiscord の利用規約はユーザーアカウントの自動操作を禁止しており、違反するとアカウントが終了される場合があります。\n自分のアカウントを接続するかどうかはご自身の判断です。\n入力した情報はあなたのシークレットにのみ保存され、再表示されません。"
@@ -6228,8 +6262,6 @@ side:
     address_copy_failed: "アドレスをコピーできませんでした。"
     mark_failed: "重要マークを保存できませんでした。"
 voiceprint:
-  label:
-    saved: "保存した声"
   action:
     delete: "削除"
   message:

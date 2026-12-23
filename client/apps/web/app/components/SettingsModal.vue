@@ -61,7 +61,7 @@ import { useAdministrator, useSignedUser } from "~/domain/access";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useOpenings } from "bmo-ui/app/domain/openings";
 import { organizationMovedAway, pageKeyOf } from "~/domain/organization";
-import { SETTINGS_SECTIONS, openSettings, sectionOf, sectionsFor, settingsAsked, useSettings } from "~/domain/settings-dialog";
+import { SETTINGS_GROUPS, SETTINGS_SECTIONS, openSettings, sectionOf, sectionsFor, settingsAsked, useSettings } from "~/domain/settings-dialog";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { ORGANIZATION_PATH } from "#shared/paths";
 
@@ -138,16 +138,21 @@ const sectionComponent = computed(() => {
   return components.get(key)!;
 });
 
-const listItems = computed<NavigationMenuItem[]>(() =>
-  sections.value.map((one) => ({
-    label: t(one.label),
-    icon: one.icon,
-    active: !narrow.value && one.key === section.value.key,
-    trailingIcon: narrow.value ? "i-material-symbols-chevron-right" : undefined,
-    onSelect: () => {
-      state.value = { ...state.value, section: one.key, entered: true };
-    }
-  }))
+const listItems = computed<NavigationMenuItem[][]>(() =>
+  SETTINGS_GROUPS.map((group) => [
+    { type: "label" as const, label: t(group.label) },
+    ...sections.value
+      .filter((one) => one.group === group.key)
+      .map((one) => ({
+        label: t(one.label),
+        icon: one.icon,
+        active: !narrow.value && one.key === section.value.key,
+        trailingIcon: narrow.value ? "i-material-symbols-chevron-right" : undefined,
+        onSelect: () => {
+          state.value = { ...state.value, section: one.key, entered: true };
+        }
+      }))
+  ])
 );
 
 // An address carrying `?settings=<section>` opens the dialog there, and is given back without it as

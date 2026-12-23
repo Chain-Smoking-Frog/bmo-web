@@ -3,7 +3,7 @@
        person cannot pass — another server. Signing in here connects the PC itself. -->
   <div v-if="app !== null" class="flex flex-col gap-3 border-t border-default pt-4" data-login-desktop>
     <form v-if="changing" class="flex flex-col gap-2" data-login-server-form @submit.prevent="void changeServer()">
-      <UFormField :label="$t('desktop.label.server_address')" name="server" :help="$t('desktop.message.server_change')">
+      <UFormField required :label="$t('desktop.label.server_address')" name="server" :help="$t('desktop.message.server_change')">
         <UInput v-model="address" class="w-full font-mono" autocomplete="url" spellcheck="false" data-login-server-address />
       </UFormField>
       <div class="flex justify-end gap-2">

@@ -18,7 +18,7 @@
     <SettingsRow v-else :label="$t('supply.label.accounts_rule')" :description="line" data-supply-accounts-row>
       <!-- The two choices stand one above the other: side by side they run past the narrow column the group shares. -->
       <div class="flex flex-col items-end gap-2">
-        <DelegationSelect
+        <DelegationSelect :top="props.top"
           :model-value="view.delegation"
           :disabled="busy || !view.writable || view.lockedBy !== null"
           :aria-label="$t('org_agents.aria.delegation', { name: $t('supply.label.accounts_rule') })"

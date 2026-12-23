@@ -94,13 +94,13 @@
          secrets by name where it asks a key; tried from their PC, and kept only once it answers. -->
     <SettingsDialog v-model:open="addingLocal" :title="$t('supply.title.local_ai_add')" :dirty="localChanges">
       <form id="supply-local-ai-form" class="flex flex-col gap-4" @submit.prevent="void addLocal()">
-        <UFormField :label="$t('guide.label.name')" name="name" :error="localField === 'name' ? localFailed : undefined">
+        <UFormField required :label="$t('guide.label.name')" name="name" :error="localField === 'name' ? localFailed : undefined">
           <UInput v-model="localForm.name" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="ollama" data-supply-local-ai-name />
         </UFormField>
-        <UFormField :label="$t('guide.label.address')" name="url" :help="$t('supply.label.local_ai_address_note')" :error="localField === 'url' ? localFailed : undefined">
+        <UFormField required :label="$t('guide.label.address')" name="url" :help="$t('supply.label.local_ai_address_note')" :error="localField === 'url' ? localFailed : undefined">
           <UInput v-model="localForm.url" class="w-full font-mono" type="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:11434/v1" data-supply-local-ai-url />
         </UFormField>
-        <UFormField :label="$t('guide.label.model')" name="modelName" :error="localField === 'modelName' ? localFailed : undefined">
+        <UFormField required :label="$t('guide.label.model')" name="modelName" :error="localField === 'modelName' ? localFailed : undefined">
           <UInput v-model="localForm.modelName" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="qwen3" data-supply-local-ai-model />
         </UFormField>
         <UFormField :label="$t('guide.label.key')" :hint="$t('common.label.optional')" name="keyName">

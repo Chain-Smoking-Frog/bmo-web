@@ -35,7 +35,7 @@
           />
         </SettingsRow>
         <SettingsRow :label="$t('org_agents.label.below')" :description="view.lockedBy !== null ? (decidedLine($t, view.locker) ?? $t('org_agents.label.decided_unit')) : ''">
-          <DelegationSelect
+          <DelegationSelect :top="props.platform"
             :model-value="view.delegation"
             :loading="busy"
             :disabled="busy || !view.writable"

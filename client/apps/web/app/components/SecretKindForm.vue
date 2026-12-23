@@ -12,7 +12,7 @@
         <UInput v-model="form.name" class="w-full" autocomplete="off" data-kind-name />
       </UFormField>
 
-      <UFormField :label="$t('secrets.label.kind_description')" name="description" :error="faultOf('description')">
+      <UFormField :hint="$t('common.label.optional')" :label="$t('secrets.label.kind_description')" name="description" :error="faultOf('description')">
         <GrowingTextarea v-model="form.description" class="w-full" :rows="2" autocomplete="off" data-kind-description />
       </UFormField>
 

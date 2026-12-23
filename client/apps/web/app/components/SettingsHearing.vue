@@ -23,26 +23,22 @@
 
         <EmptyState v-if="rows.length === 0" class="py-3" data-hearing-none :text="$t('hearing.message.none')" />
 
-        <SettingsRow v-for="row in rows" :key="row.heard" label="" data-hearing-row>
-          <template #description>
-            <span class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-highlighted">
+        <SettingsList v-if="rows.length > 0" :rows="rows" :columns="columns" :row-key="(one: HearingCorrection) => one.heard" :fields="fields" :empty="$t('hearing.message.none')" :loading-label="$t('hearing.status.loading')">
+          <template #title="{ row }">
+            <span class="flex min-w-0 flex-wrap items-center gap-x-2" data-hearing-row>
               <span class="min-w-0 break-words [overflow-wrap:anywhere]" data-hearing-heard>{{ row.heard }}</span>
               <UIcon name="i-material-symbols-arrow-forward" class="size-4 shrink-0 text-muted" />
               <span class="min-w-0 break-words [overflow-wrap:anywhere]" data-hearing-meant>{{ row.meant }}</span>
             </span>
-            <span class="text-sm tabular-nums text-muted" data-hearing-hits>{{ $t("hearing.label.hits", { count: row.hitCount.toLocaleString(locale) }) }}</span>
           </template>
-
-          <IconButton
-            icon="i-material-symbols-delete-outline"
-            color="error"
-            :label="$t('common.action.delete')"
-            :loading="dropping === row.heard"
-            :disabled="dropping !== ''"
-            data-hearing-delete
-            @click="void remove(row)"
-          />
-        </SettingsRow>
+          <template #sub="{ row }"><span class="tabular-nums" data-hearing-hits>{{ $t("hearing.label.hits", { count: row.hitCount.toLocaleString(locale) }) }}</span></template>
+          <template #heard-cell="{ row }"><span data-hearing-row><span data-hearing-heard>{{ row.original.heard }}</span></span></template>
+          <template #meant-cell="{ row }"><span data-hearing-meant>{{ row.original.meant }}</span></template>
+          <template #hits-cell="{ row }"><span class="tabular-nums" data-hearing-hits>{{ $t("hearing.label.hits", { count: row.original.hitCount.toLocaleString(locale) }) }}</span></template>
+          <template #actions="{ row }">
+            <IconButton size="sm" icon="i-material-symbols-delete-outline" color="error" :label="$t('common.action.delete')" :loading="dropping === row.heard" :disabled="dropping !== ''" data-hearing-delete @click="void remove(row)" />
+          </template>
+        </SettingsList>
       </SettingsGroup>
 
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-hearing-failure>{{ failure }}</p>
@@ -70,6 +66,8 @@
 </template>
 
 <script setup lang="ts">
+import type { SearchField } from "bmo-ui/shared/search";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
@@ -158,4 +156,11 @@ async function remove(row: HearingCorrection): Promise<void> {
 }
 
 onMounted(() => void read());
+
+const columns = computed<SettingsColumn<HearingCorrection>[]>(() => [
+  { id: "heard", header: t("hearing.label.heard"), ceiling: 220 },
+  { id: "meant", header: t("hearing.label.meant"), ceiling: 220 },
+  { id: "hits", header: t("settings.label.col_hits") }
+]);
+const fields = (row: HearingCorrection): SearchField[] => [row.heard, row.meant].map((text) => ({ label: "", text, shown: true }));
 </script>

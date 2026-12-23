@@ -46,7 +46,7 @@
         <p class="break-all font-mono text-sm text-highlighted" data-removal-name>{{ view.name }}</p>
         <!-- A person's sign-in and the unit they stand in, so two people of one name are told apart. -->
         <p v-if="identity !== ''" class="break-words text-sm text-muted" data-removal-identity>{{ identity }}</p>
-        <UFormField :label="$t('removal.label.confirm')" :help="$t('removal.label.confirm_help')" name="confirm" data-removal-confirm-field>
+        <UFormField required :label="$t('removal.label.confirm')" :help="$t('removal.label.confirm_help')" name="confirm" data-removal-confirm-field>
           <UInput v-model="typed" class="w-full" autocomplete="off" spellcheck="false" :disabled="busy" data-removal-confirm />
         </UFormField>
         <!-- Deleting the members takes other people's accounts too, so the choice stands with the name and the button

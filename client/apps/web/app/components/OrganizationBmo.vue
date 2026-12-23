@@ -17,6 +17,7 @@
         :given="props.given"
         :save-profile="saveDefault"
         :whose="$t('bmo_profile.label.platform_default')"
+        top
         @persona="(value: unknown) => emit('persona', value)"
         @persona-below="(value: unknown) => emit('personaBelow', value)"
         @given="(value: boolean) => emit('given', value)"

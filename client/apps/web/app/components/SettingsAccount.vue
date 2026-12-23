@@ -29,6 +29,10 @@
 
       <SettingsLanguageRow />
 
+      <SettingsRow :label="$t('app.label.auto_translate')" :description="$t('app.label.auto_translate_description')">
+        <USwitch v-model="autoTranslate" :aria-label="$t('app.label.auto_translate')" data-auto-translate />
+      </SettingsRow>
+
       <SettingsRow v-if="account !== undefined" data-presence-row :label="$t('account.label.presence_shown')">
         <template #description>
           <span v-if="presenceFailed !== ''" class="text-sm text-error">{{ presenceFailed }}</span>
@@ -83,6 +87,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAutoTranslate } from "~/domain/text-reading";
 import { avatarFor, useAvatars } from "~/domain/avatars";
 import { ownSenderOf } from "~/domain/picture-setting";
 
@@ -90,6 +95,8 @@ import type { AccountUser, OwnerChat, UserProfile } from "#shared/types";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
+// Whether a text in another language opens already read in the reader's own, kept by this browser.
+const autoTranslate = useAutoTranslate();
 const { t } = useI18n();
 const { user, fetch: refreshSession } = useUserSession();
 

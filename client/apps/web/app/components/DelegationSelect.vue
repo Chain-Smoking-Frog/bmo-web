@@ -30,14 +30,16 @@ import { delegationChoices } from "~/domain/chain-decided";
 interface Props {
   // What the links below may do with the setting the row stands for.
   modelValue: string;
+  // Whether the row stands at the top, the platform, with no parent to follow.
+  top?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { top: false });
 const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 
 const { t } = useI18n();
 
-const choices = computed(() => delegationChoices(t));
+const choices = computed(() => delegationChoices(t, props.top));
 // The words of the choice standing, none where the value names none of them.
 const shown = computed(() => choices.value.find((one) => one.value === props.modelValue)?.label);
 // Every choice's words on a line of its own, the lines the invisible one holds.

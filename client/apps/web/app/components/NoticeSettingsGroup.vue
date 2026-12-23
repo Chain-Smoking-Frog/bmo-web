@@ -20,14 +20,14 @@
       <SettingsRow v-for="setting in NOTICE_SETTINGS.filter((one) => one.part === part)" :key="setting.field" :label="$t(setting.label)" :data-notice-setting="setting.field">
         <template #description>
           <span v-if="boxes[setting.field].refusal !== ''" class="text-sm text-error" data-notice-setting-refusal>{{ boxes[setting.field].refusal }}</span>
-          <span v-else-if="setting.note !== null" class="text-sm text-muted">{{ $t(setting.note) }}</span>
+          <span v-else class="text-sm text-muted">{{ [setting.note === null ? "" : $t(setting.note), spanOf(setting.unit, held[setting.field])].filter((part) => part !== "").join(" · ") }}</span>
         </template>
         <UInput
           v-model="boxes[setting.field].written"
           class="w-32"
           :ui="{ base: 'text-end tabular-nums' }"
           inputmode="numeric"
-          :placeholder="setting.field === 'standingMostItems' ? $t('agents.label.notice_no_limit') : undefined"
+          :placeholder="setting.field === 'standingMostItems' ? $t('agents.label.notice_no_limit') : $t('agents.label.default_only')"
           :loading="boxes[setting.field].saving"
           :aria-label="$t(setting.label)"
           data-notice-setting-box
@@ -47,9 +47,10 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 
 import { figureWords, figureWritten } from "~/domain/figure-box";
+import { countText } from "~/domain/numbers";
 
 import { NOTICE_SETTINGS, NOTICE_UNITS } from "#shared/notice-settings";
-import type { NoticeSettingAsk, NoticeSettingField, NoticeSettingsView } from "#shared/notice-settings";
+import type { NoticeSettingAsk, NoticeSettingField, NoticeSettingsView, NoticeUnit } from "#shared/notice-settings";
 
 /** One row's box: the words in it, whether it is being saved, the refusal said under its label, and the words the
  * agency last refused, so leaving the box after Enter does not ask the same again. */
@@ -124,6 +125,21 @@ async function save(field: NoticeSettingField): Promise<void> {
   } finally {
     box.saving = false;
   }
+}
+
+// A figure of seconds or minutes past a minute or an hour, said again in the larger units a reader thinks in.
+function spanOf(unit: NoticeUnit, figure: number | null): string {
+  if (figure === null || (unit !== "seconds" && unit !== "minutes")) return "";
+
+  const seconds = unit === "seconds" ? figure : figure * 60;
+
+  if (seconds < (unit === "seconds" ? 60 : 3600)) return "";
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const rest = seconds % 60;
+
+  return [hours > 0 ? t("common.label.hours", { h: countText(hours) }) : "", minutes > 0 ? t("common.label.minutes", { m: minutes }) : "", rest > 0 ? t("common.label.seconds", { n: rest }) : ""].filter((part) => part !== "").join(" ");
 }
 
 function statusOf(error: unknown): number | undefined {

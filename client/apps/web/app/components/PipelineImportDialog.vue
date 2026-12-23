@@ -11,7 +11,7 @@
       <form v-else-if="file !== null" id="pipeline-import-form" class="flex min-w-0 flex-col gap-4" novalidate @submit.prevent="void save()">
         <p class="text-sm text-muted" data-import-counts>{{ $t("pipelines.label.file_counts", { nodes: file.node.length, edges: file.edge.length }) }}</p>
 
-        <UFormField :label="$t('common.label.name')" name="name" :error="nameError">
+        <UFormField required :label="$t('common.label.name')" name="name" :error="nameError">
           <UInput v-model="name" class="w-full" :disabled="busy" :aria-label="$t('common.label.name')" data-import-name />
         </UFormField>
 

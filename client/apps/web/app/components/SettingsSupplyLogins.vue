@@ -122,7 +122,7 @@
         <span>{{ $t("supply.status.space_preparing") }}</span>
       </p>
       <UButton v-if="signInUrl !== ''" :to="signInUrl" target="_blank" rel="noopener noreferrer" external color="neutral" variant="outline" icon="i-material-symbols-open-in-new" class="self-start" :label="$t('agents.action.open_sign_in')" data-sign-in-open />
-      <UFormField v-if="signInId !== ''" :label="$t('agents.label.sign_in_code')" name="code">
+      <UFormField required v-if="signInId !== ''" :label="$t('agents.label.sign_in_code')" name="code">
         <UInput v-model="signInCode" class="w-full font-mono" autocomplete="off" spellcheck="false" :placeholder="$t('agents.placeholder.sign_in_code')" :aria-label="$t('agents.label.sign_in_code')" data-sign-in-code />
       </UFormField>
       <p v-if="signInFailed !== ''" role="alert" class="break-words text-sm text-error">{{ signInFailed }}</p>
@@ -158,7 +158,7 @@
           <ChoiceSelect v-model="keyRoad" :items="roadItems" value-key="value" class="w-full" :aria-label="$t('supply.label.road')" />
         </UFormField>
 
-        <UFormField v-if="secretChoices.length > 0" :label="$t('supply.label.secret')" name="secret">
+        <UFormField required v-if="secretChoices.length > 0" :label="$t('supply.label.secret')" name="secret">
           <ChoiceSelect v-model="keySecret" :items="secretChoices" value-key="value" class="w-full" :aria-label="$t('supply.label.secret')" />
         </UFormField>
         <SecretListFailure v-else-if="secretsFailure !== ''" :reason="secretsFailure" :reading="secretsReading" @retry="void loadSecrets()" />

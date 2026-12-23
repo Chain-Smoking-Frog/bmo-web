@@ -58,6 +58,7 @@ describe.skipIf(!origin || !touchReady())("the settings' rooms not added", () =>
     const page = await context.newPage();
 
     await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+    await page.getByRole("tab", { name: wording("settings.label.tab_history") }).click();
 
     return { context, page };
   }
@@ -85,6 +86,7 @@ describe.skipIf(!origin || !touchReady())("the settings' rooms not added", () =>
         await route.continue();
       });
       await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+      await page.getByRole("tab", { name: wording("settings.label.tab_history") }).click();
       await group.locator("[data-keeping-loading]").waitFor({ timeout: 30_000 });
       expect(await group.getByText(wording("messengers.label.keeping_title"), { exact: true }).count()).toBe(1);
 
@@ -104,6 +106,7 @@ describe.skipIf(!origin || !touchReady())("the settings' rooms not added", () =>
         route.fulfill({ status: 502, contentType: "application/json", body: "{}" })
       );
       await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+      await page.getByRole("tab", { name: wording("settings.label.tab_history") }).click();
       await group.locator("[data-keeping-failed]").getByText(wording("messengers.error.keeping_read_failed"), { exact: true }).waitFor({ timeout: 30_000 });
       expect(await group.locator("[data-keeping-loading]").count()).toBe(0);
       expect(await group.locator("[data-keeping-service]").count()).toBe(0);
@@ -113,6 +116,7 @@ describe.skipIf(!origin || !touchReady())("the settings' rooms not added", () =>
       await page.route("**/api/account/messengers/keeping", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
       await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
       await page.locator("[data-messenger='chat-a']").waitFor({ timeout: 30_000 });
+      await page.getByRole("tab", { name: wording("settings.label.tab_history") }).click();
       await group.waitFor({ state: "detached", timeout: 15_000 });
     } finally {
       await context.close();
@@ -137,6 +141,7 @@ describe.skipIf(!origin || !touchReady())("the settings' rooms not added", () =>
 
         // Read back on a fresh open, as the receiver holds it.
         await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+        await page.getByRole("tab", { name: wording("settings.label.tab_history") }).click();
         await page.locator(row).getByText(wording("messengers.label.keeping_off"), { exact: true }).waitFor({ timeout: 30_000 });
         expect(await page.locator(toggle).getAttribute("aria-checked")).toBe("false");
 

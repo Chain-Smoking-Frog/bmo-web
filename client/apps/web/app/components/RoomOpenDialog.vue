@@ -7,7 +7,7 @@
        made, and the people the room could not let in are named with why in a notice that stands until it is read. -->
   <SettingsDialog :key="openings" v-model:open="open" :title="$t('room.title.room_open')" :dirty="changes">
     <form id="room-open-form" class="flex min-w-0 flex-col gap-3" @submit.prevent="void make()">
-      <UFormField :label="$t('room.label.room_open_title')" name="title">
+      <UFormField required :label="$t('room.label.room_open_title')" name="title">
         <UInput v-model="title" class="w-full" :maxlength="ROOM_TITLE_LIMIT" autofocus />
       </UFormField>
       <UFormField :label="$t('members.label.choice')" name="choice">

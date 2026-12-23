@@ -19,7 +19,7 @@
       <template v-for="layer in BRAIN_LAYERS" :key="layer">
         <SettingsRow v-if="view[layer] !== null" :label="$t(LABELS[layer])" :description="lineOf(view[layer]!)" :data-brain-layer="layer">
           <div class="flex flex-wrap items-center justify-end gap-2">
-            <DelegationSelect
+            <DelegationSelect :top="props.unit === null"
               :model-value="view[layer]!.delegation"
               :disabled="busy !== '' || !view[layer]!.writable || view[layer]!.lockedBy !== null"
               :aria-label="$t('org_agents.aria.delegation', { name: $t(LABELS[layer]) })"

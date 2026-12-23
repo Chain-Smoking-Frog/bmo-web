@@ -4,7 +4,7 @@
 <template>
   <SettingsDialog v-model:open="open" :title="$t('pipelines.title.clone')" :dirty="opened">
     <form id="pipeline-clone-form" class="flex min-w-0 flex-col gap-4" novalidate @submit.prevent="void clone()">
-      <UFormField :label="$t('common.label.name')" name="name" :error="nameError">
+      <UFormField required :label="$t('common.label.name')" name="name" :error="nameError">
         <UInput v-model="name" class="w-full" :disabled="busy" :aria-label="$t('common.label.name')" data-clone-name />
       </UFormField>
 

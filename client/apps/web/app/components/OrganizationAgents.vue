@@ -47,7 +47,7 @@
           <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="busy !== '' || !view.instructions.writable" data-org-instructions-change @click="openInstructions" />
         </SettingsRow>
         <SettingsRow :label="$t('org_agents.label.below')">
-          <DelegationSelect
+          <DelegationSelect :top="props.platform"
             :model-value="view.instructions.delegation"
             :loading="busy === 'instructions'"
             :disabled="busy !== '' || !view.instructions.writable"
@@ -75,7 +75,7 @@
           />
         </SettingsRow>
         <SettingsRow :label="$t('org_agents.label.below')">
-          <DelegationSelect
+          <DelegationSelect :top="props.platform"
             :model-value="view.personalize.delegation"
             :disabled="busy !== '' || !view.personalize.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.label.personalize') })"
@@ -109,7 +109,7 @@
             data-org-person-change-choice
             @update:model-value="(value: unknown) => void choose(change.key, value === 'inherit' ? 'inherit' : value === 'allow')"
           />
-          <DelegationSelect
+          <DelegationSelect :top="props.platform"
             :model-value="change.setting.delegation"
             :disabled="busy !== '' || !change.setting.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t(change.label) })"
@@ -136,7 +136,7 @@
         />
       </SettingsRow>
       <SettingsRow :label="$t('org_agents.label.below')">
-        <DelegationSelect
+        <DelegationSelect :top="props.platform"
           :model-value="view.repositories.delegation"
           :disabled="busy !== '' || !view.repositories.writable"
           :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.label.repositories_manage') })"
@@ -200,7 +200,7 @@ const failure = ref("");
 const reading = ref(false);
 const busy = ref("");
 
-const delegations = computed(() => delegationChoices(t));
+const delegations = computed(() => delegationChoices(t, props.platform));
 // The choice that writes no word of the link's own: following the link above, or at the platform the kind's default.
 const inheritLabel = computed(() => (props.platform ? t("org_agents.label.choice_default") : t("org_agents.label.choice_inherit")));
 const personaChoices = computed(() => [

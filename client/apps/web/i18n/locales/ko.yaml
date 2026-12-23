@@ -902,8 +902,8 @@ room:
     removal_warning_private: "{user} 사용자의 개인 채팅입니다."
     removal_warning_other: "확인할 점이 하나 더 있습니다."
     removal_left_outside: "{path}: 데이터 폴더 밖에 있어 남겨 두었습니다."
-    removal_left_not_removed: "{path}: 지우지 못했습니다."
-    removal_left_other: "지우지 못한 것이 있습니다."
+    removal_left_not_removed: "{path}: 삭제하지 못했습니다."
+    removal_left_other: "삭제하지 못한 것이 있습니다."
     removal_copy_failed: "읽지 못함"
     road_answered: 응답함
     road_busy_skip: 혼잡으로 건너뜀
@@ -1276,7 +1276,7 @@ hardware:
     memory: 메모리
     memory_clock: 메모리 클럭
     mount: 마운트
-    node_leave: 이 PC에서 jake를 지우고 연결 끊기
+    node_leave: "이 PC에서 jake를 삭제하고 연결 끊기"
     node_name: 노드 이름
     no_account: 계정 없음
     no_nodes: 노드 없음
@@ -1990,6 +1990,7 @@ account:
     login: 로그인 정보
     profile: 프로필
   label:
+    no_other_devices: "다른 기기 없음"
     presence_shown: 접속 상태 공개
     presence_shown_description: 끄면 아무도 내 접속 상태와 최근 접속을 볼 수 없습니다.
     current_password: 현재 비밀번호
@@ -2080,6 +2081,30 @@ settings:
   title:
     settings: 설정
   label:
+    col_facts: "사양"
+    col_written: "작성"
+    col_permissions: "권한"
+    col_version: "버전"
+    col_kind: "종류"
+    col_hits: "적용"
+    col_attached: "붙인 에이전트"
+    col_origin: "출처"
+    col_last_active: "마지막 사용"
+    col_address: "주소"
+    col_browser: "브라우저"
+    col_time: "시각"
+    col_outcome: "결과"
+    group_screen: "화면과 알림"
+    group_mine: "내 정보와 앱"
+    group_account: "계정"
+    tab_other_devices: "다른 기기"
+    tab_this_device: "이 기기"
+    tab_history: "대화 기록"
+    tab_accounts: "계정"
+    tab_voices: "저장한 목소리"
+    tab_audio: "오디오 장치"
+    tab_signed_devices: "로그인한 기기"
+    tab_protection: "로그인 보호"
     messengers: "메신저 계정"
     account: 계정
     authentication: 인증
@@ -2299,6 +2324,7 @@ organization:
     kind: 종류
     no_kind: 없음
     short_name: 약칭
+    short_name_help: "조직의 문서 번호에 쓰는 이름입니다. 한 회사에서 중복될 수 없습니다."
     short_name_line: "약칭 {name}"
     reports_to: 결재 상위 조직
     reports_to_line: "결재 상위 조직 {path}"
@@ -2321,6 +2347,7 @@ organization:
     post_person: 대상자
     post_unit: 조직
     post_head: 조직장 겸임
+    post_head_help: "켜면 겸직하는 조직의 조직장 권한을 함께 갖습니다."
     page_policies: 정책
     page_agent_policies: 에이전트 정책
     page_use_policies: 사용 정책
@@ -2485,10 +2512,10 @@ org_memory:
     source_work_pattern: 근무 패턴에서 가져온 기억입니다.
     source_other: 다른 서비스가 관리하는 기억입니다.
     layers: "읽기 범위"
-    layer_global: "전역 베이스 읽기"
+    layer_global: "전역 기억 읽기"
     layer_organisation: "조직 기억 읽기"
-    base: "전역 베이스"
-    base_none: "전역 베이스 없음"
+    base: "전역 기억"
+    base_none: "전역 기억 없음"
     review_none: "검토할 후보 없음"
     review_source: "{brain} · 기억 {id}"
     type_tip: "요령"
@@ -2520,8 +2547,8 @@ org_memory:
     delete: 이 기억을 삭제할까요?
     delete_effect: 이 조직과 하위 조직의 감독관이 더 이상 이 기억을 받지 않습니다.
     decline: 이 제안을 거절할까요?
-    keep_effect: "전역 베이스에 올리지 않고 {brain}에만 남깁니다."
-    drop_effect: "전역 베이스에 올리지 않고 {brain}에서도 무효로 해, 어디에서도 읽지 않습니다."
+    keep_effect: "전역 기억에 올리지 않고 {brain}에만 남깁니다."
+    drop_effect: "전역 기억에 올리지 않고 {brain}에서도 무효로 해, 어디에서도 읽지 않습니다."
   status:
     loading: 조직 기억 불러오는 중…
   error:
@@ -2880,7 +2907,7 @@ org_agents:
     declaration_lock_note: "하위 조직은 이 역할의 에이전트를 따로 정하거나 바꿀 수 없습니다."
     own_repositories_none: "내 저장소 없음"
     own_repositories_withheld: "조직이 막음"
-    personalize: "자기 감독관 설정"
+    personalize: "내 감독관 설정"
     choice_default: "기본값을 따름"
     person_change_extensions: "스킬·MCP"
     person_change_instructions: "내 지침"
@@ -2912,37 +2939,39 @@ org_agents:
     source_organisation: 조직 공급
     not_provided: 제공되지 않음
     below: 하위 조직
-    delegation_allow: 하위 조직 허용
-    delegation_lock: 하위 조직 잠금
-    delegation_inherit: 하위 조직은 위를 따름
+    delegation_allow: "하위 조직 변경 허용"
+    delegation_lock: "하위 조직 변경 금지"
+    delegation_inherit: "상위 조직 설정을 따름"
+    delegation_default: "기본값을 따름"
     company_provided: 이 회사에 조직 공급 제공
     keys_none: 조직 공급 키 없음
     keys_closed: 조직 공급이 제공되지 않아 키를 추가할 수 없습니다.
     road: 공급자
     road_claude: Claude (Anthropic API 키)
     name: 이름
-    name_note: 조직 비밀 저장소에 이 이름으로 보관합니다.
+    name_note: "조직 비밀 보관함에 이 이름으로 보관합니다."
     value: 키
     status_ready: 사용 가능
     status_refused: 키 거부됨
     status_off: 꺼짐
-    choice_inherit: 위를 따름
+    choice_inherit: "상위 조직 따름"
     choice_off: 막음
     source_personal_local_ai: "개인 로컬 AI"
     withheld_models: 제외한 모델
+    withheld_models_help: "선택한 모델은 이 조직 구성원이 쓸 수 없습니다."
     withheld_none: 없음
   aria:
     declaration_remove: "{name} 삭제"
     source_switch: "{name} 켬"
     delegation: "{name} 하위 조직 위임"
     key_switch: "{name} 켬"
-    key_remove: "{name} 지우기"
+    key_remove: "{name} 삭제"
     repository_remove: "{name} 삭제"
     repository_settings: "{name} 설정"
     withheld_models: "{name} 제외한 모델"
   message:
     key_remove: 이 조직 공급 키를 지울까요?
-    key_remove_effect: 이 키로 일하던 에이전트는 다음 실행부터 다른 공급원을 씁니다. 키 값은 조직 비밀 저장소에 남습니다.
+    key_remove_effect: "이 키로 일하던 에이전트는 다음 실행부터 다른 공급원을 씁니다. 키 값은 조직 비밀 보관함에 남습니다."
   error:
     bad_declaration: "에이전트를 저장할 수 없습니다."
     declaration_locked: "상위 조직에서 이 역할을 잠가 정하거나 바꿀 수 없습니다."
@@ -2971,7 +3000,7 @@ own_agents:
     loading: "내 에이전트 불러오는 중…"
   label:
     rest_default: "(기본값)"
-    kind_own_bmo: "감독관 · 내 BMO"
+    kind_own_bmo: "내 감독관"
     name_empty_role: "비워 두면 역할 이름으로 보입니다."
     name_empty_bmo: "비워 두면 조직에서 정한 이름을 씁니다."
     fixed: "조직이 고정함"
@@ -3066,7 +3095,7 @@ org_storage:
   label:
     tab: 아티팩트 저장
     place: 저장 위치
-    follows: "위를 따라 {place}"
+    follows: "상위 조직을 따라 {place}"
     optional: 선택
     unset: 없음
     folder_help: "{'{login}'}은 사용자 로그인, {'{document}'}는 문서 번호로 바뀝니다."
@@ -3201,7 +3230,6 @@ machines:
     install_windows: "Windows"
     node_name: "노드 이름"
     node_name_placeholder: "예: 사무실 PC"
-    machine_list: "기기 목록"
   title:
     unbind: "{name} 연결을 해제할까요?"
     add_node: "노드 추가"
@@ -3415,7 +3443,7 @@ agents:
     reset_document: 파일 내용으로 되돌리기
     line_details: 자세히
     log: 로그
-    prefix_document_add: 프리픽스 문서 추가
+    prefix_document_add: "먼저 읽을 문서 추가"
     persona_to_file: 파일 내용으로 되돌리기
     settings: 설정
     follow_release: "배포 버전으로 되돌리기"
@@ -3428,7 +3456,7 @@ agents:
   aria:
     peak_delete: "{time} 삭제"
     peak_edit: "{time} 수정"
-    road_remove: "{road} 경로 빼기"
+    road_remove: "{road} 경로 삭제"
     road_edit: "{road} 경로 편집"
     road_use_now: "{road} 지금 사용"
     bot_account_change: "{service} 봇 계정 변경"
@@ -3446,8 +3474,8 @@ agents:
     supervisor_rooms: "{name}이(가) 답한 방"
     warming_of: "{name} {provider} 캐시 유지"
     choose_model: 모델 선택
-    prefix_document_path: 프리픽스 문서 경로
-    prefix_document_remove: "{path} 빼기"
+    prefix_document_path: "먼저 읽을 문서 경로"
+    prefix_document_remove: "{path} 삭제"
     provider_of: "{name} 공급자"
     search_depth: 검색 깊이
     switch_on: "{name} 켜기"
@@ -3466,9 +3494,9 @@ agents:
     road_failed: "경로를 바꾸지 못했습니다."
     provider_key_failed: "키를 저장하지 못했습니다."
     provider_key_exists: "비밀 보관함에 {name} 키가 이미 있습니다. 목록에서 고르거나 공급자 설정에서 바꿔 주세요."
-    sleep_read_failed: "수면 설정을 읽지 못했어요."
-    memory_share_read_failed: "기억 공유 설정을 읽지 못했어요."
-    live_read_failed: "실시간 대화 설정을 읽지 못했어요."
+    sleep_read_failed: "수면 설정을 읽지 못했습니다."
+    memory_share_read_failed: "기억 공유 설정을 읽지 못했습니다."
+    live_read_failed: "실시간 대화 설정을 읽지 못했습니다."
     login_which: 다시 로그인할 계정이나 새 계정의 이름 중 하나만 정해 주세요.
     login_not_directory: 설정 디렉터리 계정만 여기서 로그인할 수 있습니다.
     login_directory_taken: 이 이름의 설정 디렉터리가 이미 있습니다. 다른 이름을 정해 주세요.
@@ -3653,6 +3681,7 @@ agents:
     context_tokens: "컨텍스트 {tokens}"
     credential: 자격 증명
     dev_server: 개발 서버 명령
+    dev_server_help: "작업 공간의 개발 서버를 실행하는 명령입니다."
     diff_added: "{added}줄 추가"
     diff_added_removed: "{added}줄 추가, {removed}줄 삭제"
     diff_more_files: "파일 {n}개 더 변경됨"
@@ -3714,7 +3743,8 @@ agents:
     piece_persona: 페르소나
     pinned_provider: 공급자
     preamble: 머리말
-    prefix_documents: 프리픽스 문서
+    preamble_help: "이 저장소에서 실행하는 Job의 지시 맨 앞에 붙는 글입니다."
+    prefix_documents: "먼저 읽을 문서"
     provider_anthropic: "Anthropic API"
     provider_claude_code: Claude Code
     provider_codex: Codex
@@ -3729,7 +3759,8 @@ agents:
     registry_state: 상태
     registry_unhealthy: 응답 안 함
     registry_last_answered: "마지막 응답 {time}"
-    restore: 강등 복원
+    restore: "원래 모델로 되돌리기"
+    restore_help: "더 낮은 모델로 답한 세션을 원래 모델로 되돌립니다."
     result_less: 축소
     result_more: "{n}줄 더 보기"
     review_actor_owner: 소유자
@@ -3795,6 +3826,7 @@ agents:
     role_prompt: 역할 프롬프트
     provider_prompts: 공급자별 프롬프트
     card_service: 카드 서비스
+    card_service_help: "이 모델을 실행하는 카드 서비스 이름입니다. 지정하면 주소를 따로 두지 않습니다."
     checkouts_value: "{held}/{all} 사용 중"
     checkouts_value_umbrella: "우산 저장소 · {held}/{all} 사용 중"
     column_checkouts: 체크아웃
@@ -3803,7 +3835,7 @@ agents:
     checkout_kind_base: 기본 체크아웃
     checkout_kind_support: 추가지원 체크아웃
     checkout_kind_node: 노드 체크아웃
-    column_heal: 강등 복원
+    column_heal: "원래 모델로 되돌리기"
     column_model_defaults: 생성 파라미터
     column_model_file: 모델 파일
     column_nodes: 노드
@@ -3841,6 +3873,7 @@ agents:
     subagent_model_none: 지정 안 함
     pinned_model: 고정 모델
     role_files: 역할 파일 보관
+    role_files_help: "카드 서비스의 인스턴스가 역할 파일을 보관하면 켭니다."
     role_order: 역할 에이전트
     role_running: "{running}/{cap} 실행"
     role_reserved: "{n} 예약"
@@ -3863,6 +3896,7 @@ agents:
     agent_tab_general: 일반
     role_waiting: "{n} 대기"
     rules_folder: 규칙 폴더
+    rules_folder_help: "이 저장소의 작업 규칙 문서가 있는 폴더입니다."
     run_line: 실행 라인
     session_answered: "마지막 응답 {time}"
     session_context: "컨텍스트 {tokens}"
@@ -3927,21 +3961,21 @@ agents:
     provider_delete_confirm: "이 공급자를 삭제할까요?"
     roads_hint: "지금 사용 중인 경로로 먼저 실행하고, 그 경로가 막히면 나머지를 위에서부터 씁니다.\n지금 사용을 눌러도 순서는 바뀌지 않습니다."
     agent_roads_hint: "위에서부터 쓸 수 있는 첫 경로로 실행합니다."
-    account_secret_hint: "비밀 저장소에 키를 저장한 이름입니다. 키 자체는 여기에 입력하지 않습니다."
+    account_secret_hint: "비밀 보관함에 키를 저장한 이름입니다. 키 자체는 여기에 입력하지 않습니다."
     account_workspace_hint: "비워 두면 키의 기본 워크스페이스에서 씁니다."
     account_owner_hint: 고른 조직의 계정이 됩니다.
     roads_none: "경로가 없습니다."
     bot_accounts_none: "봇 계정을 둘 채팅 서비스가 없습니다."
     bot_account_number_help: "방 대화상대 목록에 보이는 번호"
     bot_account_delete: "{service} 봇 계정을 삭제할까요?"
-    name_tag_hint: "내 계정으로 대신 답할 때 답 앞에 붙어요. 비워 두면 기본값을 써요."
+    name_tag_hint: "내 계정으로 대신 답할 때 답 앞에 붙습니다. 비워 두면 기본값을 씁니다."
     provider_key_hint: "저장한 키는 다시 보여 주지 않습니다. 새로 저장하면 바뀝니다."
     provider_key_saved: "키를 저장했습니다."
     provider_key_new_hint: "비밀 보관함에 {name}으로 저장하고 공급자에 그 이름을 적습니다."
     rest_end_confirm: "휴식을 끝낼까요?"
     rest_end_takes: "플랫폼의 Claude 로그인이 바로 다시 답하고, 한도가 아직 찬 로그인은 다음 사용량 확인 때 다시 쉽니다."
     rest_still: "한도가 다시 가득 찬 로그인이 있어 휴식이 이어집니다."
-    sleep_never: "아직 잔 적이 없어요."
+    sleep_never: "아직 잔 적이 없습니다."
     sleep_last: "지난 수면: {date} 밤"
     memory_share_help: "고른 감독관과 서로 배운 것을 떠올려요.\n해제하면 두 감독관 모두 새 세션으로 시작해요."
     sign_in_steps: 로그인 페이지를 열어 이 계정으로 승인한 뒤, 페이지에 나온 코드를 붙여 넣어 주세요.
@@ -4953,7 +4987,7 @@ job:
     support_follows_base: 지원 워커는 기본 워커와 떨어져 둘 수 없습니다.
     support_has_no_settings: 지원 워커에는 지원 설정을 따로 줄 수 없습니다.
     support_name_long: 기본 워커의 이름이 너무 길어 마지막 지원 워커의 이름이 규칙을 어깁니다.
-    support_removed_by_count: 지원 워커는 지우지 말고 기본 워커의 수로 줄여야 합니다.
+    support_removed_by_count: "지원 워커는 삭제하지 말고 기본 워커의 수로 줄여야 합니다."
     takes_no_files: 이 요청은 파일을 받지 않습니다.
     talk_busy: 앞선 말에 아직 답하는 중입니다.
     talk_item_absent: 대화할 항목이 없습니다.
@@ -5101,7 +5135,7 @@ documents:
     translation_unavailable: 번역기가 아직 이 콘솔에 번역을 주지 않아 번역해서 읽을 수 없습니다.
     unanswered_limit: 사용 한도에 닿아 이번 말에는 답하지 못했습니다.
     unanswered_other: 이번 말에는 답을 받지 못했습니다.
-    unanswered_outage: 모델 제공처가 응답하지 않아 이번 말에는 답하지 못했습니다.
+    unanswered_outage: "모델 공급자가 응답하지 않아 이번 말에는 답하지 못했습니다."
     unanswered_resting: 채팅 에이전트가 휴식 상태라 이번 말에는 답하지 못했습니다.
     unanswered_silent: 채팅 에이전트가 이번 말에 아무 답도 하지 않았습니다.
   placeholder:
@@ -5176,7 +5210,7 @@ picture:
     removed: "사진을 삭제했습니다."
 bmo_profile:
   title:
-    signup_supervisors: "가입 구성 · 감독관"
+    signup_supervisors: "가입하면 받는 감독관"
   label:
     from_above: "위 조직 설정을 따름"
     platform_default: "전역 기본 감독관"
@@ -5200,9 +5234,9 @@ bmo_profile:
     no_call_names: 부르는 이름 없음
     own_picture_note: 저장하면 이 사진이 내 감독관 사진이 됩니다.
     reset_title: 내 감독관을 초기화할까요?
-    reset_description: 직접 정한 이름, 부르는 이름, 사진, 페르소나를 지우고 회사 설정을 따릅니다.
+    reset_description: "직접 정한 이름, 부르는 이름, 사진, 페르소나를 삭제하고 회사 설정을 따릅니다."
   aria:
-    call_name_remove: "{name} 지우기"
+    call_name_remove: "{name} 삭제"
     tree: 감독관 설정 권한 조직도
   action:
     signup_supervisor_remove: "가입 시 감독관 주지 않기"
@@ -5244,7 +5278,7 @@ apps:
     personal_share_review: "공유 버전 승인"
     personal_install: "공유 앱 설치"
     personal_offered: "이 회사에 {name} 제공"
-    personal_follows: "위를 따라 {value}"
+    personal_follows: "상위 조직을 따라 {value}"
     scope_team: "팀"
     scope_heads: "팀과 상위 조직장"
     scope_company: "회사 전체"
@@ -5278,7 +5312,7 @@ apps:
     unit_recall: "{app} 앱을 이 조직에서 회수할까요?"
   message:
     recall: "모든 회사와 사람에게서 바로 꺼지고, 회수를 풀 때까지 아무도 켤 수 없습니다.\n회사와 조직, 사람이 정한 값은 남아 있다가 회수를 풀면 다시 적용됩니다."
-    unit_recall: "이 조직과 하위 조직의 모든 PC에서 앱을 지우고, 이 조직에서 꺼진 채로 잠급니다."
+    unit_recall: "이 조직과 하위 조직의 모든 PC에서 앱을 삭제하고, 이 조직에서 꺼진 채로 잠급니다."
   status:
     loading: 앱 불러오는 중…
   error:
@@ -5699,7 +5733,7 @@ supply:
     audit_none: 감사 기록 없음
     personal: 개인 공급
     personal_none: 개인 공급 없음
-    providers: 개인 공급 제공처
+    providers: "개인 공급의 공급자"
     resolved_order: 공급 순서
     local_ai_none: "로컬 AI 없음"
     local_ai_withheld: "조직에서 로컬 AI 추가를 허용하지 않습니다."
@@ -5710,7 +5744,7 @@ supply:
     accounts_shared: 금지
     accounts_personal: 개인 공급만
     accounts_none: 쓸 수 있는 공급 없음
-    accounts_follow: "위를 따름 ({rule})"
+    accounts_follow: "상위 조직 따름 ({rule})"
     accounts_both_line: 개인 공급과 조직 공급을 함께 씁니다.
     accounts_shared_line: 개인 공급을 쓰지 않고 조직 공급만 씁니다.
     accounts_personal_line: 개인 공급만 씁니다.
@@ -5718,7 +5752,7 @@ supply:
     credit_allowance: 월 크레딧 상한
     allowance_unlimited: 제한 없음
     allowance_amount: 크레딧 수로 제한
-    allowance_follow: "위를 따름 ({limit})"
+    allowance_follow: "상위 조직 따름 ({limit})"
     allowance_line: "사람마다 한 달에 쓸 수 있는 양: {limit}"
   action:
     login_add: 공급 로그인 추가
@@ -5768,8 +5802,8 @@ supply:
     no_agency: 이 배포에는 플랫폼이 지정되어 있지 않아 개인 공급을 알 수 없습니다.
     upstream_failed: 다른 단위가 답하지 않아 공급 정보를 불러오지 못했습니다.
     bad_request: 공급 요청을 처리할 수 없습니다.
-    unknown_road: 알 수 없는 공급처입니다.
-    key_taken: 이 공급처에는 이미 키가 있습니다.
+    unknown_road: "알 수 없는 공급자입니다."
+    key_taken: "이 공급자에는 이미 키가 있습니다."
     key_gone: 공급 키를 찾을 수 없습니다.
     node_off: 로그인을 실행할 서버 공간에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.
     node_setting_up: 로그인을 실행할 서버 공간을 아직 준비하고 있습니다. 몇 분 뒤에 다시 시도해 주세요.
@@ -5814,7 +5848,6 @@ security:
     factor_off: "사용 안 함"
     codes_left: "복구 코드 {count}개 남음"
     required_by_org: "조직에서 요구"
-    devices: "로그인한 기기"
     this_device: "이 기기"
     last_active: "마지막 활동 {time}"
     no_tries: "기록 없음"
@@ -5826,7 +5859,7 @@ security:
     secret_key: "직접 입력용 키"
     recovery_codes: "복구 코드"
     system_mail: "시스템 메일"
-    mail_server: "발송 서버"
+    mail_server: "보내는 서버"
     from: "보내는 주소"
     from_name: "보내는 이름"
     login_secret: "로그인 비밀"
@@ -5838,8 +5871,8 @@ security:
     mail_tab: 시스템 메일
     security_tab: "인증"
     require_factor: "2단계 인증 요구"
-    follows_on: "위를 따름 · 요구함"
-    follows_off: "위를 따름 · 요구 안 함"
+    follows_on: "상위 조직 따름 · 요구함"
+    follows_off: "상위 조직 따름 · 요구 안 함"
     own_value: "직접 정함"
     require_on: "요구함"
     require_off: "요구 안 함"
@@ -5904,7 +5937,7 @@ security:
     disable_detail: "로그인할 수 없게 되고 로그인한 모든 기기에서 로그아웃됩니다."
     enable_ask: "계정을 다시 활성화할까요?"
     enable_detail: "다시 로그인할 수 있게 됩니다."
-    mail_no_service: "bmo-mail에 연결할 수 없어 발송 서버를 고를 수 없습니다."
+    mail_no_service: "bmo-mail에 연결할 수 없어 보내는 서버를 고를 수 없습니다."
     secret_missing: "고른 비밀이 비밀 보관함에 없습니다."
     test_sent: "테스트 메일을 보냈습니다."
     require_detail: "설정하지 않은 사람은 다음 로그인 때 2단계 인증 설정으로 안내됩니다."
@@ -6128,6 +6161,7 @@ messengers:
     node_gone: "{node} (사용할 수 없음)"
     node_summary_gone: "{node}에 로그인된 계정 · 사용할 수 없는 노드"
   message:
+    keeping_none: "대화 기록을 둘 메신저 없음"
     sign_in_ask: "이 서비스는 BMO가 내 계정으로 직접 로그인합니다.\n로그인에 쓰는 정보를 입력해 주세요.\n내 비밀 보관함에만 저장되고 다시 보이지 않습니다."
     sign_in_kept: "로그인 정보가 내 비밀 보관함에 저장돼 있습니다.\n바꿀 칸만 입력하면 나머지 칸은 그대로 남습니다."
     discord_ask: "BMO가 내 디스코드 계정으로 직접 로그인합니다.\n로그인 계정과 비밀번호를 입력해 주세요. 2단계 인증을 쓰면 인증 앱의 로그인 코드도 함께 입력해 주세요.\n디스코드가 새 위치 로그인 확인 메일을 보내면 메일에서 승인해 주세요. 잠시 뒤 다시 로그인합니다.\n디스코드 약관은 사용자 계정을 프로그램으로 조작하는 것을 금지하고, 위반하면 계정이 종료될 수 있습니다.\n내 계정을 연결할지는 내가 정하는 일입니다.\n입력한 정보는 내 비밀 보관함에만 저장되고 다시 보이지 않습니다."
@@ -6231,8 +6265,6 @@ side:
     address_copy_failed: "주소를 복사하지 못했습니다."
     mark_failed: "중요 표시를 저장하지 못했습니다."
 voiceprint:
-  label:
-    saved: "저장한 목소리"
   action:
     delete: "삭제"
   message:

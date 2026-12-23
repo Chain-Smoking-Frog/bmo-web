@@ -9,11 +9,11 @@
         <template v-for="group in FIELD_TABS" :key="group.value" #[group.value]>
           <div class="flex min-w-0 flex-col gap-4" :data-dialog-tab="group.value">
             <template v-if="group.value === 'basic' && supplied === null">
-              <UFormField v-if="role === null" :label="$t('common.label.name')" name="name" :description="$t('own_roles.label.name_shape', { most: view.nameMost })" :error="errorAt('name')">
+              <UFormField required v-if="role === null" :label="$t('common.label.name')" name="name" :description="$t('own_roles.label.name_shape', { most: view.nameMost })" :error="errorAt('name')">
                 <UInput v-model="form.name" class="w-full font-mono sm:w-64" :maxlength="view.nameMost" :disabled="busy" :aria-label="$t('common.label.name')" data-own-role-name />
               </UFormField>
 
-              <UFormField :label="$t('agents.label.run_line')" name="line" :error="errorAt('line')">
+              <UFormField required :label="$t('agents.label.run_line')" name="line" :error="errorAt('line')">
                 <ChoiceSelect v-model="form.line" :items="lineItems" value-key="value" class="w-full sm:w-64" :disabled="closed" :aria-label="$t('agents.label.run_line')" />
               </UFormField>
 

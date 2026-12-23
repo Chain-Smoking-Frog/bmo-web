@@ -21,7 +21,7 @@
         <p class="break-keep text-sm text-toned">{{ $t("agents.message.sign_in_steps") }}</p>
         <UButton :to="signIn.url" target="_blank" rel="noopener noreferrer" external color="neutral" variant="outline" icon="i-material-symbols-open-in-new" class="self-start" :label="$t('agents.action.open_sign_in')" data-sign-in-open />
         <form class="flex items-end gap-2" @submit.prevent="void finishSignIn()">
-          <UFormField :label="$t('agents.label.sign_in_code')" name="code" class="min-w-0 flex-1">
+          <UFormField required :label="$t('agents.label.sign_in_code')" name="code" class="min-w-0 flex-1">
             <UInput v-model="code" class="w-full font-mono" autocomplete="off" spellcheck="false" :placeholder="$t('agents.placeholder.sign_in_code')" data-sign-in-code />
           </UFormField>
           <UButton type="submit" :label="$t('agents.action.sign_in_finish')" :loading="busy" :disabled="busy || code.trim() === ''" data-guide-sign-in-finish />
@@ -32,7 +32,7 @@
     <template v-else-if="road.kind === 'key'">
       <UAlert v-if="done" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.key_saved')" data-guide-connected />
       <form v-else class="flex items-end gap-2" @submit.prevent="void saveKey()">
-        <UFormField :label="$t('guide.label.key')" name="key" class="min-w-0 flex-1">
+        <UFormField required :label="$t('guide.label.key')" name="key" class="min-w-0 flex-1">
           <UInput v-model="key" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" data-guide-key />
         </UFormField>
         <UButton type="submit" :label="$t('common.action.save')" :loading="busy" :disabled="busy || key.trim() === ''" data-guide-key-save />
@@ -42,13 +42,13 @@
     <template v-else>
       <UAlert v-if="done" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.local_saved', { name: local.name })" data-guide-connected />
       <form v-else class="flex flex-col gap-4" @submit.prevent="void saveLocal()">
-        <UFormField :label="$t('guide.label.name')" name="name" :error="fieldError('name')">
+        <UFormField required :label="$t('guide.label.name')" name="name" :error="fieldError('name')">
           <UInput v-model="local.name" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="local-model" data-guide-local-name />
         </UFormField>
-        <UFormField :label="$t('guide.label.address')" name="url" :help="platform ? undefined : $t('supply.label.local_ai_address_note')" :error="fieldError('url')">
+        <UFormField required :label="$t('guide.label.address')" name="url" :help="platform ? undefined : $t('supply.label.local_ai_address_note')" :error="fieldError('url')">
           <UInput v-model="local.url" class="w-full font-mono" type="url" autocomplete="off" spellcheck="false" :placeholder="platform ? 'http://localhost:8000/v1' : 'http://localhost:11434/v1'" data-guide-local-url />
         </UFormField>
-        <UFormField :label="$t('guide.label.model')" name="model" :error="fieldError('model')">
+        <UFormField required :label="$t('guide.label.model')" name="model" :error="fieldError('model')">
           <UInput v-model="local.model" class="w-full font-mono" autocomplete="off" spellcheck="false" data-guide-local-model />
         </UFormField>
         <UFormField :label="$t('guide.label.key')" :hint="$t('common.label.optional')" name="key" :error="fieldError('keyFile')">

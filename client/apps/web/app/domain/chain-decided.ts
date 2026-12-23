@@ -6,9 +6,9 @@ import type { Translate } from "#shared/wording";
 // stands.
 
 /** What a level of the chain says of the levels below it: follow the one above, let them change it, or hold it. */
-export function delegationChoices(t: Translate): { value: string; label: string }[] {
+export function delegationChoices(t: Translate, top = false): { value: string; label: string }[] {
   return [
-    { value: "inherit", label: t("org_agents.label.delegation_inherit") },
+    { value: "inherit", label: top ? t("org_agents.label.delegation_default") : t("org_agents.label.delegation_inherit") },
     { value: "allow", label: t("org_agents.label.delegation_allow") },
     { value: "lock", label: t("org_agents.label.delegation_lock") }
   ];

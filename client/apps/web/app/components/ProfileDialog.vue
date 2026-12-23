@@ -7,38 +7,38 @@
       <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
         <template #profile>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="profile">
-            <UFormField :label="$t('account.label.full_name')" name="fullName">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.full_name')" name="fullName">
               <UInput v-model="form.fullName" class="w-full" autocomplete="name" />
             </UFormField>
 
-            <UFormField :label="$t('account.label.message')" name="message">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.message')" name="message">
               <UInput v-model="form.message" class="w-full" :maxlength="PROFILE_MESSAGE_LIMIT" data-profile-message />
             </UFormField>
 
-            <UFormField :label="$t('account.label.job_title')" name="jobTitle">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.job_title')" name="jobTitle">
               <UInput v-model="form.jobTitle" class="w-full" autocomplete="organization-title" />
             </UFormField>
 
-            <UFormField :label="$t('account.label.rank')" name="rank">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.rank')" name="rank">
               <UInput v-model="form.rank" class="w-full" data-profile-rank />
             </UFormField>
 
-            <UFormField :label="$t('account.label.duty')" name="duty">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.duty')" name="duty">
               <UTextarea v-model="form.duty" :rows="2" autoresize class="w-full" data-profile-duty />
             </UFormField>
           </div>
         </template>
         <template #contact>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="contact">
-            <UFormField :label="$t('account.label.landline')" name="landline">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.landline')" name="landline">
               <UInput v-model="form.landline" class="w-full" type="tel" autocomplete="tel" />
             </UFormField>
 
-            <UFormField :label="$t('account.label.mobile')" name="mobile">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.mobile')" name="mobile">
               <UInput v-model="form.mobile" class="w-full" type="tel" autocomplete="tel" />
             </UFormField>
 
-            <UFormField :label="$t('account.label.email')" name="email">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.email')" name="email">
               <UInput v-model="form.email" class="w-full" inputmode="email" autocomplete="email" />
             </UFormField>
           </div>

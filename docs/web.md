@@ -2418,7 +2418,7 @@ Four groups.
 
 - **Where a list stands an order the reader changes, it is the layer's sortable list** (`SortableList`, bmo-ui's
   `docs/components.md`, 「Sortable lists」), carried by the drag handle at each row's left (`SortableHandle`): the
-  reader's own **공급 키**, a repository's **프리픽스 문서**, an organisation's
+  reader's own **공급 키**, a repository's **먼저 읽을 문서**, an organisation's
   catalogue, a row's **경로**, and the queue lines of the TODO panel. What a row is
   stays at the row's end: its switch, its menu, its own controls. The reader's gateway keys are ordered within their
   provider alone, and a key is carried no other provider's place. The handle stands compact, its 16px mark in a 24px
@@ -4187,15 +4187,15 @@ table.
   them: 저장소, its mark, its label and its name, the title column; 경로, its base checkout, with the node it stands on
   where it stands on one; 체크아웃, how many of all its checkouts a job holds now, of the base, the support checkouts
   the agency makes beside it, one for each job at work at once, and the checkouts on the work nodes (the agency's
-  `docs/worker-slots.md`, 「A checkout for every launch」); 프리픽스 문서, how many; 고정 모델, the provider and model it
-  pins, named short, or 역할 에이전트 where it pins none; and 강등 복원, a switch. An umbrella repository (the agency's
+  `docs/worker-slots.md`, 「A checkout for every launch」); 먼저 읽을 문서, how many; 고정 모델, the provider and model it
+  pins, named short, or 역할 에이전트 where it pins none; and 원래 모델로 되돌리기, a switch. An umbrella repository (the agency's
   `umbrella`, a folder holding other repositories' checkouts whose own tree its jobs never write, its jobs standing in
   the folder, any number at once) stands under the umbrella mark where it names no mark of its own, and its 체크아웃
   says 우산 저장소 before its counts. Under a repository whose checkout a job holds stands the job's item and role.
   Pressing a row's name opens the repository's dialog; its more-menu holds 편집, 로그 and 삭제.
 - **The repository's dialog** is one form with one 저장 at its foot: 이름 (fixed once made), 표시 이름, 경로, 우산
-  저장소, 실행 노드 — 이 기계 or a node that takes jobs — 노드 체크아웃, 프리픽스 문서, 머리말, 규칙 폴더, 개발 서버
-  명령, 고정 모델 and 강등 복원. It sets no count of checkouts: the agency holds none, making a support checkout for
+  저장소, 실행 노드 — 이 기계 or a node that takes jobs — 노드 체크아웃, 먼저 읽을 문서, 머리말, 규칙 폴더, 개발 서버
+  명령, 고정 모델 and 원래 모델로 되돌리기. It sets no count of checkouts: the agency holds none, making a support checkout for
   each launch.
   - **우산 저장소** is a switch, sent as `umbrella`, with a line under it saying what an umbrella is. While it stands
     on, 노드 체크아웃 offers no add, saying an umbrella takes none, and keeps the checkouts already standing, each with
@@ -4215,7 +4215,7 @@ table.
     with no path so it keeps its own (the agency's `docs/worker-slots.md`, 「Checkouts on the nodes」). It stands only
     for a repository already made, and only while its base stands on this machine; a removal the agency refuses
     while a job holds the checkout says the pack's sentence under the field.
-  - **프리픽스 문서** lists the documents a run's prefix carries in this repository, in order, each a path relative to
+  - **먼저 읽을 문서** lists the documents a run's prefix carries in this repository, in order, each a path relative to
     the checkout or absolute under the umbrella, each carried by its handle to another place (「Changing an order」) or taken out; a path field and an add button
     under them put one at the end. The list is sent whole; an empty list is none.
   - **머리말** is multi-line text standing before every job's prompt in this repository, up to 8,000 characters; **개발
@@ -4227,7 +4227,7 @@ table.
     the engine's own, which the agency names no value for. A box emptied is sent as none, which gives the setting
     back to the engine. A pinned model that cannot answer makes the repository's work wait, which the field says under it while a pin is
     chosen.
-  - **강등 복원** is a switch whose label carries `(기본값)` while it stands on, the agency's default.
+  - **원래 모델로 되돌리기** is a switch whose label carries `(기본값)` while it stands on, the agency's default.
   - A refused save keeps every field as written with the pack's sentence for the agency's code under the field it
     names.
 - **추가** in the tab row opens the same dialog for a new repository, sent through `POST /repositories`; the agency
@@ -7679,7 +7679,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     note and the note each call waiting in a room's 진행 중 was set
     with. A question card waiting for the owner is not among them: the supervisor puts it to him in his language and
     its own words, so its question, reason and options stand as written, and so does a talk on it. A text in another language
-    than the reader's carries one line above it. Where 자동 번역 is on (「테마」 under the settings), the default, the reading is asked as the text
+    than the reader's carries one line above it. Where 자동 번역 is on (「계정」 under the settings), the default, the reading is asked as the text
     opens and takes its place the moment it comes; where it is off the text opens as it was written, the line
     offering **번역 보기** at its right end, which, pressed, asks the reading, and the reading takes the original's place whole; the line then says the language it was translated from — 영어에서 번역됨 — and
     offers **원문 보기** at the same right end, which puts the original back. The line's one button stands at its
@@ -8825,23 +8825,25 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   the dialog's left under the title 설정, each section one line of an icon and its name; the open one
   is marked. The section's own name heads the right, with the dialog's close mark at its right end,
   and its content scrolls under it.
-  - The sections are 계정, 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 데스크탑, 내 개인 앱, 메신저 계정, 음성, 내 스킬, 테마,
-    대화방, 알림, 보이스브리핑 and 받아쓰기 교정, keyed `account`, `authentication`, `sign-ins`, `shared-info` and so on. A section holds
-    one kind of list: the devices signed in, the record of sign-ins tried and the shared memories each stand apart from
-    the account's own settings. A member is shown 계정, 인증, 로그인 기록, 조직에 공유한 내 정보,
-    기기, 내 개인 앱, 메신저 계정, 음성, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
+  - The list stands in three groups: 계정 holds 계정, 인증, 로그인 기록 and 메신저 계정; 내 정보와 앱 holds 조직에 공유한 내
+    정보, 기기, 데스크탑, 내 개인 앱, 음성, 내 스킬 and 받아쓰기 교정; 화면과 알림 holds 테마, 대화방, 알림 and 보이스브리핑. Each
+    section is keyed (`account`, `authentication`, `sign-ins` and so on) and holds one kind of list; a section of two
+    kinds parts them into tabs: 인증 into 로그인 보호 and 로그인한 기기, 음성 into 오디오 장치 and 저장한 목소리, 메신저 계정 into 계정
+    and 대화 기록, 알림 into 이 기기 and 다른 기기. Records stand in the settings list (「Settings screens」).
+  - A member is shown 계정, 인증, 로그인 기록, 메신저 계정, 조직에 공유한 내 정보,
+    기기, 내 개인 앱, 음성, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
     app's window (「데스크탑」); 알림 and 보이스브리핑 are the administrator's, since the console rings and plays
     briefings for the administrator alone, and so is 받아쓰기 교정, which holds for every transcription. A login with no
     user of the account service, which holds no machine and made
     nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱, 음성 or 내 스킬, what they set
     standing against that user. A sign-in that asks the reader to enrol a second factor opens the dialog at 인증.
   - **음성 sets this browser's audio and lists the reader's saved voices** (keyed `voice`, shown to a
-    reader with a user of the account service, between 메신저 계정 and 내 스킬). 입력 장치, 출력 장치 and 입력 감도 are
+    reader with a user of the account service, between 내 개인 앱 and 내 스킬). 입력 장치, 출력 장치 and 입력 감도 are
     kept in this browser alone, never on the account, and take effect as the next talk opens; 출력 장치 is
     disabled where the browser cannot send sound to a chosen speaker, and 테스트 shows the chosen microphone's speech
-    probability against where a voice begins. Below them 저장한 목소리 shows each voice claimed in the reader's live talks
+    probability against where a voice begins. The 저장한 목소리 tab shows each voice claimed in the reader's live talks
     and the print under their own number: its name, the seconds of speech it was learnt from and when consent was
-    given, with a delete that the row itself confirms. Nothing is recorded here. The console's server routes `GET` and
+    given, with a delete asked first. Nothing is recorded here. The console's server routes `GET` and
     `DELETE /api/account/voiceprint` call the receiver's `/accounts/{account}/voices` and
     `/accounts/{account}/voices/{key}` (its `docs/api.md`) with the account set to the signed-in account's number and
     to nothing the request carries; `DELETE` takes the voice's `key` in its query, and no answer holds a print.
@@ -8964,6 +8966,9 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   account opens the console on. A choice takes effect on the whole console at once, a bundle's screens with it, and
   is kept against the account as it is made; a refusal puts back what stood and says why under the row's name in the
   error colour, in place of its muted line.
+- **자동 번역**, a switch for this browser, on unless it is turned off: whether a text a worker or a job wrote in
+  another language than the reader's opens already read in the reader's (「The original, and its translation in
+  its place」).
 - **접속 상태 공개** is the account's presence switch (「Presence and typing」, 「The switch」): one row with its switch,
   on unless the account turned it off, and one muted line saying what turning it off hides. It takes effect as it
   is switched. A console login standing before the account model, which has no account, is shown no such row.
@@ -9028,11 +9033,10 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
 - **A line's buttons** stand at its end, as the organisation's machine dialog draws them. 기본 노드로 지정 marks the
   node the default at once, agency clearing the mark on the others (`PUT /api/me/machine/nodes/<node>/default`), and
   stands on a line that is not the default. 이름 변경 stands on the reader's own PCs, the nodes the node service holds as
-  personal to their account, never on a shared node or another account's PC: the name turns into a field with 저장
-  and 취소, one line of at most 48 UTF-16 units, and sets the node service's label of the node at once
+  personal to their account, never on a shared node or another account's PC: a dialog opens with the name in a field, one line of at most 48 UTF-16 units, and sets the node service's label of the node at once
   (`PUT /api/me/machine/nodes/<node>/label`), so the node is shown by it on every screen, the messengers' node choice
-  among them; a name another node holds is refused under the list. 연결 해제 stands on every line, 추가 연결 해제 on a node
-  that is not the reader's own, and is asked first as a step the line grows (below).
+  among them; a name another node holds is refused in the dialog. 연결 해제 stands on every line, 추가 연결 해제 on a node
+  that is not the reader's own, and is asked first (below).
 - **공동 소유** stands under the list once agency's record names the bound machine, a switch with the line that other accounts can
   connect to the machine too and that each account has its own workspace, declaring the reader's own machine co-owned
   or no longer at once, spinning while it goes (`PUT /api/me/machine/co-owned`). Each change is made in agency alone, in
@@ -9049,17 +9053,14 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   it stays open. Each opening asks the name again and makes a new install, and the section is read again once the node is
   added; the node is shown by the name from then on, and the reader may change it as any of their own PCs. The lines
   carry the install's code alone, never a credential.
-- **연결 해제 takes a line away,** asked first as a step the line grows (「Messages」, what is not the pill), marked on its
-  leading edge in the error colour: `<name> 연결을 해제할까요?`; that the account's BMO and agents will no longer run
-  there; and, where the machine is sent a leave, that the desktop app will need connecting again or that the installed
-  program is removed from it. 취소 and then 연결 해제, the way through in the error colour, stand at its trailing
-  edge, the keyboard's place handed to 취소 as it opens and back to the line's button as it closes. The bound machine goes
+- **연결 해제 takes a line away,** asked first: `<name> 연결을 해제할까요?`; that the account's BMO and agents will no
+  longer run there; and, where the machine is sent a leave, that the desktop app will need connecting again or that the
+  installed program is removed from it. The bound machine goes
   by `DELETE /api/me/machine` (the reader's own machine alone; `docs/accounts.md`, 「Invitations and a person's
   machine」), and once taken away the section says 연결된 기기 없음 where no node stands beside it. Another node goes by
   `DELETE /api/me/machine/nodes/<node>`: agency's record of the reader goes, and where the node is the reader's own PC
   and no other account stands on it, its hub agent is revoked as the bound machine's is, so the PC is told to leave; the
-  default passes to the bound machine, else another record, where the node was the default. A refusal is said in the
-  question in the error colour.
+  default passes to the bound machine, else another record, where the node was the default. A refusal is said under the list in the error colour.
 - A person connects their machine through the desktop app; connecting an account to another machine and taking
   another person's machine away are the administrator's, on 플랫폼 (「System and organisation」).
 - A read that fails says so in the section with 새로고침.
@@ -9269,9 +9270,6 @@ their own skills alone; whether they may make one is the delegation chain's `per
 #### 테마
 
 - **화면 모드** chooses 시스템, 밝게 or 어둡게 for this browser, the same choice the user menu offers.
-- **자동 번역**, a switch for this browser, on unless it is turned off: whether a text a worker or a job wrote in
-  another language than the reader's opens already read in the reader's (「The original, and its translation in
-  its place」).
 - **테마** is the account's theme (「Themes」), chosen from a list, each item its name after two dots of
   its colours in the screen mode being read: the accent and the raised grey. A choice takes effect on
   the whole console at once and is kept against the account as it is made.
@@ -9304,8 +9302,8 @@ their own skills alone; whether they may make one is the delegation chain's `per
 
 - The device's push notifications (「Notifications」): while this device is not subscribed, one row
   says so with 알림 받기. Once it is, each kind is a row with its name, its note and a switch, taking
-  effect as it is switched, and 테스트 발송 and 알림 끄기 stand under them. The account's other devices
-  follow, each a row with when it subscribed and what it hears, and 알림 끄기 for that device.
+  effect as it is switched, and 테스트 발송 and 알림 끄기 stand under them. These are the 이 기기 tab; the 다른 기기 tab lists the
+  account's other devices, each a row with when it subscribed and what it hears, and 알림 끄기 for that device.
 
 #### 보이스브리핑
 
@@ -9352,7 +9350,7 @@ does (「공급자」, 「비밀 종류」, 「메일」, 「Agent management sc
 **One setting stands on one screen, drawn by the reader's reach.** A setting kept on the delegation chain is read and
 written here, at one link of the chain at a time: the tree at the screen's left holds exactly the links the reader
 may write — 전체 for the administrator, the companies and units they head, and 나, their own link, for every
-reader with a user — and the tab at its right shows the link chosen: each value, where it comes from (위를 따름 or
+reader with a user — and the tab at its right shows the link chosen: each value, where it comes from (상위 조직 따름 or
 직접 정함), and a lock above it, which leaves the value standing and its control disabled. The same tab draws the same
 setting for every reader, one node at a time, and no list names the companies or units a value is set for; where
 another screen reaches the same setting it is a door to this one (「App catalogue」), and the settings dialog holds none
@@ -10134,14 +10132,13 @@ routes, the account service's or the agency's, so who may change the node's link
 it, are the account service's word.
 
 - **The unit is the node chosen in the tree,** the company where none is; the tab chooses none of its own.
-- **Every setting offers what the units below may do with it:** the choice of 하위 조직은 위를 따름, 하위 조직 허용 and 하위 조직
-  잠금, on a row 하위 조직 of its own or beside the setting's own control, written on the chain beside the unit's own
+- **Every setting offers what the units below may do with it:** the choice of 상위 조직 설정을 따름, 하위 조직 변경 허용 and 하위 조직 변경 금지, on a row 하위 조직 of its own or beside the setting's own control, written on the chain beside the unit's own
   value. Under a lock above, a setting's controls stand disabled with 조직이 정함 · and the locking unit's name under its
   row (「System and organisation」), and a control the reader may not change stands disabled.
-- **가입 구성 · 감독관** is a settings table of the supervisors a person under the node is given as they sign up, a row
+- **가입하면 받는 감독관** is a settings table of the supervisors a person under the node is given as they sign up, a row
   a supervisor, every value of it a cell that shows it, so no setting of a supervisor stands in a group of its own: 감독관, its picture
   and 이름, the name its people's BMOs stand with, `BMO (기본값)` where none is set; 부르는 이름, the names that call one
-  in a room, or —; 페르소나, the persona's choice (`agency.persona`), 위를 따름, 페르소나 사용 or 페르소나 없음, a row
+  in a room, or —; 페르소나, the persona's choice (`agency.persona`), 상위 조직 따름, 페르소나 사용 or 페르소나 없음, a row
   following above saying under the choice what it comes to, 페르소나 없음 leaving the agents their name and picture
   alone; 하위 조직, what the units below may do with that choice; and at the row's end its settings button. The name and the call
   names are the company's default (`docs/accounts.md`, 「A person's BMO profile」), set for the administrator and the
@@ -10196,15 +10193,15 @@ it, are the account service's word.
   person's instructions」), one row each: 에이전트 추가·끄기 (`agency.own-agents`), adding agents of their own and switching a
   supplied one off; 공급자 · 모델 선택 (`agency.road-choice`); 내 지침 (`agency.personal-instructions`); and 스킬·MCP
   (`agency.agent-extensions`), which skills and MCP servers their agents use, built-ins among them. Each row holds
-  two choices side by side, its own — 위를 따름, 허용 or 막음, a row following above saying under its name 위를 따라 허용 or
-  위를 따라 막음 — and what the units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금, both disabled with
+  two choices side by side, its own — 상위 조직 따름, 허용 or 막음, a row following above saying under its name 상위 조직을 따라 허용 or
+  상위 조직을 따라 막음 — and what the units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지, both disabled with
   조직이 정함 · and the locking unit's name under a lock above. Nothing set anywhere allows them all.
 - **조직 저장소** is whether the unit's people add and change the repositories it owns, whose people's agents alone
   work on them (the agency's `docs/repositories.md`, 「An organisation's repository」). The rows themselves are a list
   and stand apart from this rule, as their own section of the 저장소 page, keyed `unit-repositories`, its add on its
   heading:
-  - **저장소 관리** (`repositories.manage`) is the unit's choice of 위를 따름, 허용 and 막음, a row following above saying
-    under its name 위를 따라 허용 or 위를 따라 막음, and its 하위 조직 row under it.
+  - **저장소 관리** (`repositories.manage`) is the unit's choice of 상위 조직 따름, 허용 and 막음, a row following above saying
+    under its name 상위 조직을 따라 허용 or 상위 조직을 따라 막음, and its 하위 조직 row under it.
   - **One row per repository the unit owns,** by its 표시 이름, its name where it has none, with its path in the
     monospace face under it, its 설정 and — to the platform administrator alone, the agency letting no one else remove a
     repository — its 삭제, which goes through the same confirmed step the 저장소 tab's 삭제 takes (「Agent management
@@ -10236,13 +10233,13 @@ it, are the account service's word.
 - **With 플랫폼 전체 chosen, the groups are the platform's own link,** the administrator's: what every company stands on
   where it sets none, read and written on the console's platform routes (`GET` and `PUT
   /api/organization/platform/agent-settings`, `GET` and `PUT /api/organization/platform/agent`).
-  - **가입 구성 · 감독관**: its row's 이름 and 부르는 이름, changed in the same form as a company's, and its 페르소나; no
+  - **가입하면 받는 감독관**: its row's 이름 and 부르는 이름, changed in the same form as a company's, and its 페르소나; no
     picture stands at the platform, since a picture's bytes are kept under a unit. A saved default is applied at once to
     every person's BMO.
   - **BMO 설정 권한**: one row, 자기 BMO 설정, a choice of 기본값을 따름, 허용 and 막음, nothing set withholding it, with its
     하위 조직 row.
   - **조직 지침, 개인 설정 허용 and 저장소 관리** as a unit's groups stand, each choice's first word 기본값을 따름 in
-    place of 위를 따름, and no row saying what following comes to; the platform holds no repositories of its own.
+    place of 상위 조직 따름, and no row saying what following comes to; the platform holds no repositories of its own.
   - **구성원에게 주는 에이전트** as a unit's group stands, its declarations the platform's own: what a person is given of a
     role no unit of their path declares, or of every role it locks, read and changed on
     `/api/organization/platform/declarations`.
@@ -10354,7 +10351,7 @@ by the agency for them; the console decides none of it.
   skills and MCP servers where its 스킬·MCP are; the agency
   refuses a change of a fixed group 403 `declared-fixed`, said in the pack's sentence.
   **에이전트 추가** at the group's heading is the one add, a window where the reader first chooses what the agent stands
-  as: 감독관 · 내 BMO and 감독관 where they stand (below), then every role that does not stand off and holds fewer than
+  as: 내 감독관 and 감독관 where they stand (below), then every role that does not stand off and holds fewer than
   the most agents of one role where the organisation lets the reader add agents. It stands disabled while none stands. A
   role's agent takes 이름, the name it is shown by, at most 64 characters and left empty for its role's name, sent with
   the role to the agency's add, which refuses a name another of the reader's agents is shown by; it stands on the road
@@ -10370,7 +10367,7 @@ by the agency for them; the console decides none of it.
   set it, and a line saying they apply before the reader's own; 조직 지침 없음 where none stands.
 - **The reader's own BMO is taken away and made again by the reader** where their organisation lets them personalise
   it (`agent-profile.personalize`, `docs/accounts.md`, 「A person's BMO profile」): its row's more-menu holds 삭제,
-  asked first, and with none standing 에이전트 추가's window offers 감독관 · 내 BMO, which makes `u<user>` as their
+  asked first, and with none standing 에이전트 추가's window offers 내 감독관, which makes `u<user>` as their
   sign-up makes one and stands its profile on it, then saves the name typed as the BMO's own name. The console's own routes do it (`POST` and `DELETE /api/account/own-bmo`), each
   refused 403 where the account service's `personalize` answer for the reader's own BMO is false. The routes make no
   exception for the administrator: that answer is the relation rules' word for the BMO's owner, and the platform
@@ -10543,11 +10540,11 @@ through routes of the same set naming the platform in the unit's place, the admi
   link) as the reader, so who may change a link and a lock above it are the account service's word:
   - 개인 앱 만들기 (`personal-apps.make`), 네트워크 사용 요청 (`personal-apps.network`), 비밀 사용 요청
     (`personal-apps.secrets`), 공유 버전 승인 (`personal-apps.share-review`) and 공유 앱 설치 (`personal-apps.install`):
-    each a choice of 위를 따름 — 기본값을 따름 at the platform —, 허용 and 막음;
-  - 공유 대상 (`personal-apps.share-scope`): a choice of 위를 따름 or 기본값을 따름, 팀, 팀과 상위 조직장 and 회사 전체, each
+    each a choice of 상위 조직 따름 — 기본값을 따름 at the platform —, 허용 and 막음;
+  - 공유 대상 (`personal-apps.share-scope`): a choice of 상위 조직 따름 or 기본값을 따름, 팀, 팀과 상위 조직장 and 회사 전체, each
     naming whom an app may be shared with, the widest last;
-  - beside each, what the links below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금; under it 조직이 정함 · and
-    the locking unit's name where a lock above holds it, else what following comes to, 위를 따라 허용 or 막음;
+  - beside each, what the links below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지; under it 조직이 정함 · and
+    the locking unit's name where a lock above holds it, else what following comes to, 상위 조직을 따라 허용 or 막음;
   - 네트워크 사용 요청 and 비밀 사용 요청 stay off until the platform opens them for a company, by a rule naming it at the
     platform's link: on a company's row the administrator finds a switch, `이 회사에 {setting} 제공`, before the choice.
     On a company that has not made him a head, these two rows stand for him all the same, each with that switch and
@@ -10565,18 +10562,18 @@ through routes of the same set naming the platform in the unit's place, the admi
   (bmo-artifact's `docs/artifact.md`, 「Places」): the delegation chain's setting `artifact.storage`, bmo-artifact's
   kind. The administrator opens it, and so does every member who heads a unit; a head reads and writes their own
   units', the administrator only those he heads, and anyone else is told they may not set it.
-- **저장 위치** says the place standing for the unit: its own, or 위를 따라 `{place}` where it follows above, 이 서버 being
+- **저장 위치** says the place standing for the unit: its own, or 상위 조직을 따라 `{place}` where it follows above, 이 서버 being
   what nothing set runs on. A place is shown by its word, 이 서버 for the local place and SharePoint for a SharePoint
   library, and by the name bmo-artifact gives it where the pack has no word. The settings of the place shown stand
   under it, one row each — for SharePoint 폴더 and 토큰 계정, 문서 주인 where no account is named; 사이트 ID and
   드라이브 ID stand in the form alone.
-- **변경 on its row opens the form** (「Forms」): 저장 위치, 위를 따름 or one of the places bmo-artifact offers, and a field
+- **변경 on its row opens the form** (「Forms」): 저장 위치, 상위 조직 따름 or one of the places bmo-artifact offers, and a field
   for each setting the place takes, marked 선택 where it may stay empty; 폴더 says under it that `{login}` becomes the
   person's login and `{document}` the document's number. 저장 at its foot is open only while a field differs and
   every setting the place needs is given, and writes the value through bmo-artifact, which judges it and writes it
   on the chain in the reader's name; a refusal is said under the form. 변경 stands disabled where the reader may not
   write the unit's link now.
-- **하위 조직** is what the units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금, saved as it is chosen on the
+- **하위 조직** is what the units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
   delegation chain; under a lock above both stand disabled with 조직이 정함 · and the locking unit's name.
 - **A saved place reaches the documents filed after it;** a document already filed stays where it was kept.
 
@@ -10609,7 +10606,7 @@ through routes of the same set naming the platform in the unit's place, the admi
 - **Every change goes through bmo-mail,** which writes the node's list of servers on the delegation chain in the
   reader's name, so who may change it and a lock above are the account service's word: 수정, 삭제 and 서버 추가 stand
   disabled where the reader may not write the node's link now.
-- **하위 조직** is what the units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금, saved as it is chosen on the
+- **하위 조직** is what the units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
   delegation chain: a unit that locks it holds its servers for everyone under it, and the servers the units below
   hold are offered to nobody while the lock stands. Under a lock above both stand disabled with 조직이 정함 · and the
   locking unit's name, 전역 설정으로 정함 where the platform holds it.
@@ -10621,11 +10618,11 @@ The system mail the platform sends its own mail through (`docs/accounts.md`, 「
 written through `GET`/`PUT /api/admin/mail`.
 
 - **시스템 메일** — one row in the tab, the server's name with the sender under it and 변경, which opens the form in a
-  dialog: 발송 서버, a choice of bmo-mail's outgoing servers by name with the host muted beside it, then 없음; 보내는
+  dialog: 보내는 서버, a choice of bmo-mail's outgoing servers by name with the host muted beside it, then 없음; 보내는
   주소; 보내는 이름; and 로그인 비밀, a choice of the administrator's own secrets of the kind `account-login` by name,
   then 없음 for a server that asks for no sign-in. The secret's value is never read here: 비밀 보관함 keeps it, and a
   name chosen that no longer stands is said in the row and under the choice. Where bmo-mail is not named or does not
-  answer, the dialog says so in one line and 발송 서버 offers none. 저장 is open while a field differs from what was
+  answer, the dialog says so in one line and 보내는 서버 offers none. 저장 is open while a field differs from what was
   read; a refusal is said under the form.
 - **상태** — 설정됨 or 설정 안 됨 as a chip at the group's heading.
 - **테스트 메일 보내기** — one row with 받는 주소, the reader's own email filled in where they keep one, and 보내기, which
@@ -10746,12 +10743,12 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
   in the unit or under it, searched by name, a person chosen granted as they are chosen; a head writes without it.
   With nobody granted it says 권한을 받은 사람 없음. A refusal is said under the list.
 - **읽기 범위** stands for the administrator at every company and unit and for a head at the units they head: whether
-  the people under the node have the base read, 전역 베이스 읽기 (`brain.global`), and the org brains read, 조직 기억 읽기
+  the people under the node have the base read, 전역 기억 읽기 (`brain.global`), and the org brains read, 조직 기억 읽기
   (`brain.organisation`), each a kind the brain declares on the delegation chain (the brain's `docs/design.md`, 「The
   layers a reading takes」). Each row's switch says whether the layer stands read there and turns it off at the node,
   or on again to follow above; both narrow down the chain, so a layer a link above turns off stands off and disabled,
   its line naming who turned it off as a lock is named (「System and organisation」), and nothing set reads both. Its select is
-  what the units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금; under a lock above both stand disabled,
+  what the units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지; under a lock above both stand disabled,
   the line naming who holds the lock. Each choice is written on the
   chain as the reader and the group read again, through `GET` and `PUT /api/organization/units/{unit}/brain-layers`,
   `layer` `global` or `organisation` with `value`, false or null, and `delegation`; where the chain answers the reader
@@ -10760,10 +10757,10 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
 - **With 플랫폼 전체 chosen, the tab is the base** (the brain's `docs/design.md`, 「The base」): the org brain keyed
   `platform` for both its keys, what holds for any agent anywhere, which the administrator alone writes, every write
   carrying the standing `head`. The base is found as a unit's org brain is, and made with its first memory.
-  - **전역 베이스** lists the base's standing memories as 이 조직의 기억 lists a unit's, each row with the same marks, 덮어쓰기
+  - **전역 기억** lists the base's standing memories as 이 조직의 기억 lists a unit's, each row with the same marks, 덮어쓰기
     금지 and 덮어쓰기 허용 among them;
     기억 추가 as the section's add opens the same memory form, less 인물 and 사내 한정, since the base holds no
-    memory about a person and none of its memories is kept from a room. 전역 베이스 없음 where it holds none.
+    memory about a person and none of its memories is kept from a room. 전역 기억 없음 where it holds none.
   - **검토** lists the base's candidates (the brain's `docs/design.md`, 「Raising a memory to the base」), oldest first,
     its tab carrying how many: each the candidate's words, and under them, muted, its type, the model's reason and
     its source, the source brain's name and the memory's number, a link opening that memory on the brain's screen.
@@ -10854,7 +10851,7 @@ secret value stands on it.
   allowance on the delegation chain, `supply.credit-allowance` (`docs/accounts.md`, 「How an order is resolved」). It
   stands in its own group, 월 크레딧 상한, beside 개인 공급 below the groups above, not inside them: it is a credit
   manager's, so a credit manager who heads none of the unit's sources reads and writes it all the same, while the
-  groups above stand for whoever heads them. One row, its select 위를 따름, 제한 없음 or 크레딧 수로 제한, beside its
+  groups above stand for whoever heads them. One row, its select 상위 조직 따름, 제한 없음 or 크레딧 수로 제한, beside its
   select of what the units below may do with it; choosing 크레딧 수로 제한 opens a second row with a whole number of
   크레딧 and a save button, and a limit is only ever narrowed by the links below. One muted line says what stands, or
   under a lock above 조직이 정함 and the locking unit's name, both selects disabled. It reads and writes `GET`/`PUT
@@ -10863,7 +10860,7 @@ secret value stands on it.
 - **조직 공급** is whether the people under the unit may run on their organisation's own supply (`docs/accounts.md`,
   「Organisation supply」), for the unit's heads and the administrator: one row, 조직 공급, its switch saying whether it
   stands open there and closing it at the unit, or opening it again to follow above, beside its select of what the
-  units below may do with it, 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금; where the platform has not opened it the row says
+  units below may do with it, 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지; where the platform has not opened it the row says
   제공되지 않음 and its switch stands disabled, and under a lock above both stand disabled with 조직이 정함 · and the
   locking unit's name. A unit only closes it: opening it where the links above close it is theirs. For the
   administrator on a company, a first row, 이 회사에 조직 공급 제공, opens organisation supply to the company or closes it
@@ -10880,7 +10877,7 @@ secret value stands on it.
   tab alone.
 - **개인 공급** is whether the people under the unit may run on their own supply beside the shared one, the delegation
   chain's `supply.accounts` (`docs/accounts.md`, 「The personal-account rule」): one row, 개인 공급 사용, its select
-  위를 따름, 허용, 금지 or 개인 공급만, offering only the choices that narrow what the links above leave, beside its
+  상위 조직 따름, 허용, 금지 or 개인 공급만, offering only the choices that narrow what the links above leave, beside its
   select of what the units below may do with it; one muted line says what stands, or under a lock above 조직이 정함
   and the locking unit's name, both selects disabled. It stands in a group of its own beneath the groups above, not
   inside them: it is a credit manager's, read from the chain whoever heads the unit's sources, and a reader the chain
@@ -10931,10 +10928,8 @@ The providers themselves, switched on and off with what they have left, stand on
   `/api/supply/credits/ledger` and `/api/supply/credits/audit`.
 - **크레딧 설정** stands first, its rows taking effect as they are changed: 전환율, the fixed 크레딧 one US
   dollar of cost converts to, and 예약 크레딧, the size every reservation opens at and grows by.
-- **개인 공급** stands under it, the platform's own personal-account rule as a unit's row stands (above), without 위를
-  따름, read and written at `GET`/`PUT /api/organization/platform/accounts`.
-- **월 크레딧 상한** stands under it, the platform's own credit allowance as a unit's row stands (above), without 위를
-  따름, read and written at `GET`/`PUT /api/organization/platform/allowance`; with nothing chosen there is no limit.
+- **개인 공급** stands under it, the platform's own personal-account rule as a unit's row stands (above), without 상위 조직 따름, read and written at `GET`/`PUT /api/organization/platform/accounts`.
+- **월 크레딧 상한** stands under it, the platform's own credit allowance as a unit's row stands (above), without 상위 조직 따름, read and written at `GET`/`PUT /api/organization/platform/allowance`; with nothing chosen there is no limit.
 - **공급 제한 적용** is the enforcement switch, on its own row with one muted line saying what it does: while it is
   off nothing is refused and every cost is only recorded, so no run is ever stopped by its supply. Turning it on
   makes every limit real. The row carries it as a switch, refused at once if it is refused, its reason under the
@@ -11226,12 +11221,12 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 
 The section of the 인증 page, its one section.
 
-- **2단계 인증 요구** — one row with its choice, 위를 따름, 요구함 or 요구 안 함, at every link (at the platform's own link 위를 따름 is
+- **2단계 인증 요구** — one row with its choice, 상위 조직 따름, 요구함 or 요구 안 함, at every link (at the platform's own link 상위 조직 따름 is
   the default the chain resolves with none set):
   whether the people under the node chosen must hold a second factor,
   the chain's kind `account.second-factor-required` (`docs/accounts.md`, 「The second factor」). It stands at a
   company or a unit for the administrator and its heads, and at 플랫폼 전체 for the administrator alone — the tab
-  declares that link's view and no view of 나, so it stands nowhere at 나. The row's line says 위를 따름 with what the
+  declares that link's view and no view of 나, so it stands nowhere at 나. The row's line says 상위 조직 따름 with what the
   links above come to, or 직접 정함,
   and a lock above it as every tab says one, its choice disabled. A second row, 하위 조직, sets the link's delegation
   as 아티팩트 저장's does. A change is saved as it is made, through `GET`/`PUT /api/organization/security`, the node in

@@ -82,7 +82,7 @@ describe.skipIf(!origin || !touchReady())("the settings' machine section", () =>
         await page.goto(`${origin}/rooms?settings=machine`, { waitUntil: "load" });
         await standing(page);
         const section = page.locator("[data-machines]");
-        const rows = section.locator("[data-machine-row]");
+        const rows = section.locator("tr, li").filter({ has: page.locator("[data-machine-row]") });
 
         // The reader's PC is My PC, never the code the system named it by; the bound one first, the rest numbered after.
         await rows.first().locator("[data-machine-name]").getByText(wording("machines.label.own_pc"), { exact: true }).waitFor({ timeout: 30_000 });
@@ -93,7 +93,7 @@ describe.skipIf(!origin || !touchReady())("the settings' machine section", () =>
         expect(await section.getByRole("combobox").count()).toBe(0);
 
         // Each line says its host and what its PC is, where a reading says it, and the memory in its own unit.
-        const bound = section.locator("[data-machine-bound]");
+        const bound = rows.filter({ has: page.locator("[data-machine-bound]") });
         const line = (await bound.locator("[data-machine-facts]").textContent())!;
 
         expect(line).toContain(`desk-host · Ubuntu 24.04 · Chip 9 · ${wording("hardware.label.threads", { n: "16" })} · 32.0 GB`);
@@ -167,7 +167,9 @@ describe.skipIf(!origin || !touchReady())("the settings' machine section", () =>
 
         await state.getByText(wording("machines.status.settling"), { exact: true }).waitFor({ timeout: 30_000 });
         // Not yet a node of agency's, it can be neither marked the default nor renamed.
-        expect(await page.locator("[data-machine-bound] [data-machine-make-default], [data-machine-bound] [data-machine-rename]").count()).toBe(0);
+        const boundLine = page.locator("tr, li").filter({ has: page.locator("[data-machine-bound]") });
+
+        expect(await boundLine.locator("[data-machine-make-default], [data-machine-rename]").count()).toBe(0);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
         // Read again on its own while it is being checked, it says connected once agency's record names it.
         await state.getByText(wording("machines.status.attached"), { exact: true }).waitFor({ timeout: 20_000 });
@@ -210,7 +212,8 @@ describe.skipIf(!origin || !touchReady())("the settings' machine section", () =>
         await page.goto(`${origin}/rooms?settings=machine`, { waitUntil: "load" });
         await standing(page);
         const section = page.locator("[data-machines]");
-        const second = section.locator('[data-machine-row="node-b"]');
+        const lineOf = (node: string) => section.locator("tr, li").filter({ has: page.locator(`[data-machine-row="${node}"]`) });
+        const second = lineOf("node-b");
 
         await second.waitFor({ timeout: 30_000 });
 
@@ -218,32 +221,31 @@ describe.skipIf(!origin || !touchReady())("the settings' machine section", () =>
         await second.locator("[data-machine-make-default]").click();
         await second.locator("[data-machine-default-state]").waitFor({ timeout: 10_000 });
         expect(await second.locator("[data-machine-make-default]").count()).toBe(0);
-        expect(await section.locator('[data-machine-row="node-a"] [data-machine-make-default]').count()).toBe(1);
+        expect(await lineOf("node-a").locator("[data-machine-make-default]").count()).toBe(1);
 
-        // Renamed in the line, the name it has now ready to change; a name another node holds is refused under the list.
+        // Renamed in a dialog, the name it has now ready to change; a name another node holds is refused in it.
         await second.locator("[data-machine-rename]").click();
-        const input = second.locator("[data-machine-rename-input]");
+        const input = page.locator("[data-machine-rename-input]");
 
         expect(await input.inputValue()).toBe("node-b");
         await input.fill("Taken");
-        await second.locator("[data-machine-rename-save]").click();
-        await section.locator("[data-machine-change-failure]").getByText(wording("machines.error.node_name_taken"), { exact: true }).waitFor({ timeout: 10_000 });
+        await page.locator("[data-machine-rename-save]").click();
+        await page.locator("[data-machine-rename-failure]").getByText(wording("machines.error.node_name_taken"), { exact: true }).waitFor({ timeout: 10_000 });
         await input.fill("Laptop");
-        await second.locator("[data-machine-rename-save]").click();
+        await page.locator("[data-machine-rename-save]").click();
+        await input.waitFor({ state: "detached", timeout: 10_000 });
         await second.locator("[data-machine-name]").getByText("Laptop", { exact: true }).waitFor({ timeout: 10_000 });
-        expect(await section.locator("[data-machine-change-failure]").count()).toBe(0);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
         // A node that is not the reader's own has no rename.
-        expect(await section.locator('[data-machine-row="salaryman"] [data-machine-rename]').count()).toBe(0);
+        expect(await lineOf("salaryman").locator("[data-machine-rename]").count()).toBe(0);
 
         // Taken away once the question naming it is answered; the way out closes it and takes nothing.
-        const away = section.locator('[data-machine-row="salaryman"]');
+        const away = lineOf("salaryman");
+        const question = page.getByRole("dialog").filter({ hasText: wording("machines.title.unbind", { name: "salaryman" }) });
 
         await away.locator("[data-machine-disconnect]").click();
-        const question = away.locator("[data-machine-disconnect-ask]");
-
-        await question.getByText(wording("machines.title.unbind", { name: "salaryman" }), { exact: true }).waitFor();
+        await question.waitFor();
         expect(await question.textContent()).toContain(wording("machines.message.disconnect_other").split("\n")[0]!);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
         await question.getByRole("button", { name: wording("common.action.cancel"), exact: true }).click();
@@ -251,15 +253,13 @@ describe.skipIf(!origin || !touchReady())("the settings' machine section", () =>
         expect(calls.some((one) => one.startsWith("DELETE"))).toBe(false);
 
         await away.locator("[data-machine-disconnect]").click();
-        await question.locator("[data-machine-disconnect-confirm]").click();
+        await question.getByRole("button", { name: wording("organization.action.undesignate"), exact: true }).click();
         await away.waitFor({ state: "detached", timeout: 10_000 });
         expect(calls.filter((one) => one.startsWith("DELETE"))).toEqual(["DELETE salaryman"]);
 
         // A PC of the reader's own is asked about with the PC told to leave.
-        const own = section.locator('[data-machine-row="node-b"]');
-
-        await own.locator("[data-machine-disconnect]").click();
-        expect(await own.locator("[data-machine-disconnect-ask]").textContent()).toContain(wording("machines.message.disconnect_own").split("\n")[0]!);
+        await second.locator("[data-machine-disconnect]").click();
+        await page.getByRole("dialog").filter({ hasText: wording("machines.message.disconnect_own").split("\n")[0]! }).waitFor();
       } finally {
         await context.close();
       }
@@ -286,18 +286,17 @@ describe.skipIf(!origin || !touchReady())("the settings' machine section", () =>
 
         await page.goto(`${origin}/rooms?settings=machine`, { waitUntil: "load" });
         await standing(page);
-        const row = page.locator("[data-machine-bound]");
+        const row = page.locator("tr, li").filter({ has: page.locator("[data-machine-bound]") });
 
         await row.locator("[data-machine-name]").getByText(wording("machines.label.own_pc"), { exact: true }).waitFor({ timeout: 30_000 });
         const press = row.locator("[data-machine-disconnect]");
+        const title = wording("machines.title.unbind", { name: wording("machines.label.own_pc") });
+        const question = page.getByRole("dialog").filter({ hasText: title });
 
-        // Asked on the row, the question names the machine and the app; the way out closes it and takes nothing.
+        // The question names the machine and the app; the way out closes it and takes nothing.
         await press.click();
-        const question = row.locator("[data-machine-disconnect-ask]");
-
-        await question.getByText(wording("machines.title.unbind", { name: wording("machines.label.own_pc") }), { exact: true }).waitFor();
+        await question.waitFor();
         expect(await row.innerText()).not.toMatch(/\bu9\b/);
-        expect(await question.getAttribute("aria-label")).toBe(wording("machines.title.unbind", { name: wording("machines.label.own_pc") }));
         expect(await question.textContent()).toContain(wording("machines.message.unbind_desktop"));
         expect(await overflow(page)).toBeLessThanOrEqual(0);
         await question.getByRole("button", { name: wording("common.action.cancel"), exact: true }).click();
@@ -305,7 +304,7 @@ describe.skipIf(!origin || !touchReady())("the settings' machine section", () =>
         expect(removals).toBe(0);
 
         await press.click();
-        await question.locator("[data-machine-disconnect-confirm]").click();
+        await question.getByRole("button", { name: wording("machines.action.unbind_confirm"), exact: true }).click();
 
         await page.locator("[data-machines-none]").getByText(wording("machines.label.none"), { exact: true }).waitFor({ timeout: 20_000 });
         expect(removals).toBe(1);

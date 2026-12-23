@@ -18,12 +18,16 @@
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
     </div>
     <template v-else>
-      <EmptyState v-if="view.memories.length === 0" :text="$t('org_memory.label.no_shared_mine')" />
-      <SettingsRow v-for="memory in view.memories" :key="memory.id" :label="memory.text" :description="formatDateClock(Math.floor(memory.writtenAt / 1000))" data-shared-info-row>
-        <!-- One a writer forbade overwriting stays until a writer allows it again. -->
-        <UBadge v-if="memory.fixed" :label="$t('org_memory.label.fixed')" color="neutral" variant="subtle" size="sm" data-shared-info-fixed />
-        <IconButton v-else icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete_info')" :loading="working === `drop:${memory.id}`" :disabled="working !== ''" data-shared-info-delete @click="drop(memory)" />
-      </SettingsRow>
+      <SettingsList :rows="view.memories" :columns="columns" :row-key="(one: Memory) => String(one.id)" :fields="fields" :empty="$t('org_memory.label.no_shared_mine')" :loading-label="$t('org_memory.status.loading')">
+        <template #title="{ row }"><span data-shared-info-row>{{ row.text }}</span></template>
+        <template #sub="{ row }">{{ written(row) }}</template>
+        <template #text-cell="{ row, query }"><SearchText data-shared-info-row class="wrap-anywhere" :text="row.original.text" :query="query" /></template>
+        <template #actions="{ row }">
+          <!-- One a writer forbade overwriting stays until a writer allows it again. -->
+          <UBadge v-if="row.fixed" :label="$t('org_memory.label.fixed')" color="neutral" variant="subtle" size="sm" data-shared-info-fixed />
+          <IconButton v-else size="sm" icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete_info')" :loading="working === `drop:${row.id}`" :disabled="working !== ''" data-shared-info-delete @click="drop(row)" />
+        </template>
+      </SettingsList>
       <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
     </template>
 
@@ -44,6 +48,8 @@
 </template>
 
 <script setup lang="ts">
+import type { SearchField } from "bmo-ui/shared/search";
+import type { SettingsColumn } from "~/domain/settings-columns";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { formatDateClock } from "bmo-ui/app/domain/time";
@@ -125,4 +131,13 @@ async function drop(memory: OwnMemoryView["memories"][number]): Promise<void> {
     working.value = "";
   }
 }
+
+type Memory = OwnMemoryView["memories"][number];
+
+const written = (memory: Memory): string => formatDateClock(Math.floor(memory.writtenAt / 1000));
+const columns = computed<SettingsColumn<Memory>[]>(() => [
+  { id: "text", header: t("org_memory.label.text"), ceiling: 420 },
+  { id: "written", header: t("settings.label.col_written"), accessorFn: written }
+]);
+const fields = (memory: Memory): SearchField[] => [{ label: "", text: memory.text, shown: true }];
 </script>

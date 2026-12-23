@@ -9,18 +9,20 @@
       </div>
     </SkeletonStatus>
     <FailedRead v-else-if="view === null" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
-    <SettingsGroup v-else data-tries>
-      <SettingsRow v-for="(one, index) in view.tries" :key="index" :label="$t(outcomeKey(one.outcome))">
-        <template #description>
-          <span class="text-sm tabular-nums" :class="failedTry(one.outcome) ? 'text-error' : 'text-muted'">{{ stamp(one.at) }} · {{ browserLine(t, one.userAgent) }} · {{ coarseAddress(one.address) }}</span>
-        </template>
-      </SettingsRow>
-      <EmptyState v-if="view.tries.length === 0" class="py-3" :text="$t('security.label.no_tries')" />
-    </SettingsGroup>
+    <div v-else data-tries>
+      <SettingsList :rows="view.tries" :columns="columns" :row-key="(one: TryView) => `${one.at} ${one.userAgent} ${one.address}`" :fields="fields" :empty="$t('security.label.no_tries')" :loading-label="$t('security.message.loading')">
+        <template #title="{ row }"><span :class="failedTry(row.outcome) ? 'text-error' : ''">{{ $t(outcomeKey(row.outcome)) }}</span></template>
+        <template #sub="{ row }"><span class="tabular-nums">{{ stamp(row.at) }} · {{ browserLine(t, row.userAgent) }} · {{ coarseAddress(row.address) }}</span></template>
+        <template #outcome-cell="{ row }"><span :class="failedTry(row.original.outcome) ? 'text-error' : ''">{{ $t(outcomeKey(row.original.outcome)) }}</span></template>
+      </SettingsList>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import type { SearchField } from "bmo-ui/shared/search";
+import type { SettingsColumn } from "~/domain/settings-columns";
+import type { TryView } from "#shared/account-security";
 import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 
 import { coarseAddress, failedTry, outcomeKey } from "#shared/account-security";
@@ -35,4 +37,12 @@ function stamp(at: number): string {
 }
 
 onMounted(() => void read());
+
+const columns = computed<SettingsColumn<TryView>[]>(() => [
+  { id: "outcome", header: t("settings.label.col_outcome"), ceiling: 200 },
+  { id: "when", header: t("settings.label.col_time"), accessorFn: (one: TryView) => stamp(one.at) },
+  { id: "browser", header: t("settings.label.col_browser"), accessorFn: (one: TryView) => browserLine(t, one.userAgent), ceiling: 200 },
+  { id: "address", header: t("settings.label.col_address"), accessorFn: (one: TryView) => coarseAddress(one.address) }
+]);
+const fields = (one: TryView): SearchField[] => [t(outcomeKey(one.outcome)), browserLine(t, one.userAgent), coarseAddress(one.address)].map((text) => ({ label: "", text, shown: true }));
 </script>

@@ -6,26 +6,26 @@
       <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template #basic>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
-            <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
+            <UFormField required :label="$t('common.label.name')" name="name" :error="errorAt('name')">
               <UInput v-model="form.name" class="w-full font-mono sm:w-64" :disabled="!adding || busy" :aria-label="$t('common.label.name')" data-work-check-name />
             </UFormField>
 
-            <UFormField :label="$t('pipelines.label.check_label')" name="label" :error="errorAt('label')">
+            <UFormField required :label="$t('pipelines.label.check_label')" name="label" :error="errorAt('label')">
               <UInput v-model="form.label" class="w-full" :disabled="busy" :aria-label="$t('pipelines.label.check_label')" data-work-check-label-field />
             </UFormField>
 
-            <UFormField :label="$t('pipelines.label.check_command')" name="command" :error="errorAt('command')">
+            <UFormField required :label="$t('pipelines.label.check_command')" name="command" :error="errorAt('command')">
               <GrowingTextarea v-model="form.command" :rows="4" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('pipelines.label.check_command')" data-work-check-command />
             </UFormField>
 
-            <UFormField :label="$t('pipelines.label.check_words')" name="words" :error="errorAt('words')">
+            <UFormField required :label="$t('pipelines.label.check_words')" name="words" :error="errorAt('words')">
               <GrowingTextarea v-model="form.words" :rows="4" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('pipelines.label.check_words')" data-work-check-words />
             </UFormField>
           </div>
         </template>
         <template #run>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="run">
-            <UFormField :label="$t('pipelines.label.check_repositories')" name="repositories" :error="errorAt('repositories')">
+            <UFormField :hint="$t('common.label.optional')" :label="$t('pipelines.label.check_repositories')" name="repositories" :error="errorAt('repositories')">
               <UInputTags v-model="form.repositories" class="w-full" :disabled="busy" :placeholder="$t('pipelines.label.check_every_repository')" :aria-label="$t('pipelines.label.check_repositories')" data-work-check-repositories />
             </UFormField>
 

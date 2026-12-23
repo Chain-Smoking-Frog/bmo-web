@@ -65,7 +65,7 @@ async function open(width: number, height: number, kept: { voices: typeof VOICES
 
 describe.skipIf(!origin || !touchReady())("the saved voices and the speaker chip", () => {
   for (const [width, height] of [[1280, 900], [360, 780]] as const) {
-    test(`lists the saved voices and deletes one after its row's own step at ${width}`, async () => {
+    test(`lists the saved voices and deletes one once asked at ${width}`, async () => {
       const kept = { voices: VOICES };
       const context = await open(width, height, kept);
       const page = await context.newPage();
@@ -73,29 +73,25 @@ describe.skipIf(!origin || !touchReady())("the saved voices and the speaker chip
       try {
         await page.goto(`${origin}/?settings=voice`, { waitUntil: "domcontentloaded" });
 
-        const rows = page.locator("[data-voice-row]");
+        await page.getByRole("tab", { name: wording("settings.label.tab_voices") }).click();
+
+        const rows = page.locator("tr, li").filter({ has: page.locator("[data-voice-row]") });
+        const question = page.getByRole("dialog").filter({ hasText: wording("voiceprint.message.delete_ask") });
 
         await rows.first().waitFor({ timeout: 30_000 });
         expect(await rows.count()).toBe(2);
-        const focused = (mark: string): Promise<boolean> => rows.last().locator(mark).evaluate((button) => button === document.activeElement);
-
         await rows.last().locator("[data-voice-delete]").click();
-        expect(await focused("[data-voice-keep]")).toBe(true);
-        await rows.last().locator("[data-voice-keep]").click();
-        expect(await focused("[data-voice-delete]")).toBe(true);
+        await question.getByRole("button", { name: wording("common.action.cancel"), exact: true }).click();
+        await question.waitFor({ state: "detached" });
         expect(kept.voices.length).toBe(2);
         await rows.last().locator("[data-voice-delete]").click();
-
-        const fits = await rows.last().locator("button").evaluateAll((buttons) => buttons.every((button) => button.getBoundingClientRect().right <= window.innerWidth));
-
-        expect(fits).toBe(true);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
-        await rows.last().locator("[data-voice-confirm]").click();
+        await question.getByRole("button", { name: wording("common.action.delete"), exact: true }).click();
         await page.waitForFunction(() => document.querySelectorAll("[data-voice-row]").length === 1, undefined, { timeout: 10_000 });
         expect(kept.voices.map((voice) => voice.key)).toEqual(["7"]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 
         await rows.first().locator("[data-voice-delete]").click();
-        await rows.first().locator("[data-voice-confirm]").click();
+        await question.getByRole("button", { name: wording("common.action.delete"), exact: true }).click();
         await page.locator("[data-voice-list]").getByText(wording("voiceprint.message.none")).waitFor({ timeout: 10_000 });
       } finally {
         await context.close();

@@ -12,23 +12,30 @@
        signs the reader's own account in with, each masked where its name says a credential and never read back. Under
        them, the reader is shown whether the rooms their own accounts read that were never added are kept. -->
   <div class="flex flex-col gap-4" data-settings-messengers :aria-busy="saving">
-    <p class="text-sm whitespace-pre-line text-toned">{{ $t("messengers.message.intro") }}</p>
+    <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')" reading flush>
+      <template #accounts>
+        <div class="flex flex-col gap-4">
+          <p class="text-sm whitespace-pre-line text-toned">{{ $t("messengers.message.intro") }}</p>
 
-    <ContentSkeleton v-if="items === null && failed === ''" :rows="2" :label="$t('messengers.status.loading')">
-      <SkeletonLine width="w-1/2" />
-    </ContentSkeleton>
+          <ContentSkeleton v-if="items === null && failed === ''" :rows="2" :label="$t('messengers.status.loading')">
+            <SkeletonLine width="w-1/2" />
+          </ContentSkeleton>
 
-    <SettingsGroup v-else-if="items !== null" data-messenger-rows>
-      <SettingsRow v-for="item in items" :key="item.service" :label="nameOf(item)" :description="summary(item)" :data-messenger="item.service">
-        <UTooltip v-if="item.offered" :text="$t('messengers.action.change')">
-          <UButton color="neutral" variant="ghost" icon="i-material-symbols-edit-outline" :aria-label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
-        </UTooltip>
-      </SettingsRow>
-    </SettingsGroup>
+          <SettingsGroup v-else-if="items !== null" data-messenger-rows>
+            <SettingsRow v-for="item in items" :key="item.service" :label="nameOf(item)" :description="summary(item)" :data-messenger="item.service">
+              <UTooltip v-if="item.offered" :text="$t('messengers.action.change')">
+                <UButton color="neutral" variant="ghost" icon="i-material-symbols-edit-outline" :aria-label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
+              </UTooltip>
+            </SettingsRow>
+          </SettingsGroup>
 
-    <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
-
-    <SettingsMessengerKeeping ref="keeping" />
+          <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
+        </div>
+      </template>
+      <template #history>
+        <SettingsMessengerKeeping ref="keeping" />
+      </template>
+    </DialogTabs>
 
     <SettingsDialog v-model:open="editing" :title="editingItem === null ? '' : nameOf(editingItem)" :dirty="changes">
       <UForm id="messenger-form" :state="draft" class="flex flex-col gap-4" data-messenger-form @submit="save">
@@ -146,6 +153,12 @@ const draft = reactive<{ mode: Mode; handle: string; node: string; signIn: Recor
 const saving = ref(false);
 const refused = ref("");
 // The conversation history group, whose rows are the services the reader set an account on, read again after a save.
+const tab = ref("accounts");
+const tabs = computed(() => [
+  { value: "accounts", label: t("settings.label.tab_accounts") },
+  { value: "history", label: t("settings.label.tab_history") }
+]);
+
 const keeping = useTemplateRef<{ read: () => Promise<void> }>("keeping");
 
 // Closing the dialog with a change in it asks first (docs/web.md, 「Forms」).

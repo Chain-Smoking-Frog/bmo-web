@@ -118,12 +118,12 @@
                 <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
                   <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :aria-label="$t('common.label.name')" />
                 </UFormField>
-                <UFormField :label="$t('agents.label.worker_label')" name="label" :error="errorAt('label')">
+                <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.worker_label')" name="label" :error="errorAt('label')">
                   <UInput v-model="form.label" class="w-full" :placeholder="form.name" :aria-label="$t('agents.label.worker_label')" />
                 </UFormField>
               </div>
 
-              <UFormField :label="$t('agents.title.registry')" name="registration" :error="errorAt('registration')">
+              <UFormField :hint="$t('common.label.optional')" :label="$t('agents.title.registry')" name="registration" :error="errorAt('registration')">
                 <UInput v-model="form.registration" class="w-full font-mono" :aria-label="$t('agents.title.registry')" />
               </UFormField>
 
@@ -147,14 +147,14 @@
                 </UFormField>
               </div>
 
-              <UFormField :label="$t('agents.label.model_source')" name="source" :error="errorAt('source')">
+              <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.model_source')" name="source" :error="errorAt('source')">
                 <UInput v-model="form.source" class="w-full font-mono" placeholder="https://… | train-a/run" :aria-label="$t('agents.label.model_source')" />
               </UFormField>
             </div>
           </template>
           <template #generation>
             <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="generation">
-              <UFormField :label="$t('agents.label.engine')" name="engine" :error="errorAt('engine')">
+              <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.engine')" name="engine" :error="errorAt('engine')">
                 <UInput v-model="form.engine" class="w-full font-mono" placeholder="engine-a" :aria-label="$t('agents.label.engine')" />
               </UFormField>
 

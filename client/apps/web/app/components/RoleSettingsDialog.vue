@@ -16,15 +16,15 @@
         <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
           <template #basic>
             <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
-              <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
+              <UFormField required :label="$t('common.label.name')" name="name" :error="errorAt('name')">
                 <UInput v-model="form.name" class="w-full font-mono sm:w-64" :disabled="!adding || busy" :aria-label="$t('common.label.name')" />
               </UFormField>
 
-              <UFormField :label="$t('agents.label.description')" name="description" :error="errorAt('description')">
+              <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.description')" name="description" :error="errorAt('description')">
                 <UInput v-model="form.description" class="w-full" :disabled="busy" :aria-label="$t('agents.label.description')" />
               </UFormField>
 
-              <UFormField :label="$t('agents.label.run_line')" name="line" :error="errorAt('line')">
+              <UFormField required :label="$t('agents.label.run_line')" name="line" :error="errorAt('line')">
                 <ChoiceSelect v-model="form.line" :items="lineItems" value-key="value" class="w-full sm:w-64" :disabled="busy" :aria-label="$t('agents.label.run_line')" />
               </UFormField>
 
@@ -44,7 +44,7 @@
 
               <!-- The skills the role's runs carry: none named leaves them the whole plugin the release places for the
                    role, and a list names them one by one. -->
-              <UFormField :label="$t('agents.label.agent_skills')" name="skills" :error="errorAt('skills')">
+              <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.agent_skills')" name="skills" :error="errorAt('skills')">
                 <div class="flex flex-col gap-3">
                   <SettingsRow class="py-0!" :label="$t('agents.label.role_skills_own')" :description="$t('agents.label.role_skills_hint')">
                     <USwitch :aria-label="$t('agents.label.role_skills_own')" :model-value="form.skills !== null" :disabled="busy" data-role-skills-own @update:model-value="(on: boolean) => (form.skills = on ? [] : null)" />
@@ -57,7 +57,7 @@
           <template #prompt>
             <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="prompt">
               <!-- The prompt every run of the role opens with grows with what it holds, and the dialog's body scrolls. -->
-              <UFormField :label="$t('agents.label.role_prompt')" name="prompt" :error="errorAt('prompt')">
+              <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.role_prompt')" name="prompt" :error="errorAt('prompt')">
                 <div class="flex flex-col gap-2">
                   <GrowingTextarea v-model="form.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('agents.label.role_prompt')" />
                   <!-- Whether the prompt follows the release, and the way back to it for a person's own text. -->
@@ -76,7 +76,7 @@
 
               <!-- What a run of the role carries after the prompt, by the provider its program stands on: a box for every
                    provider whose program carries the role's line, and for any other the role still holds a text for. -->
-              <UFormField v-if="promptProviders.length > 0" :label="$t('agents.label.provider_prompts')" name="providerPrompts" :error="errorAt('providerPrompts')">
+              <UFormField :hint="$t('common.label.optional')" v-if="promptProviders.length > 0" :label="$t('agents.label.provider_prompts')" name="providerPrompts" :error="errorAt('providerPrompts')">
                 <div class="flex flex-col gap-3" data-provider-prompts>
                   <UFormField v-for="provider in promptProviders" :key="provider" :label="providerWord(providers, provider)" :name="`providerPrompts.${provider}`">
                     <GrowingTextarea

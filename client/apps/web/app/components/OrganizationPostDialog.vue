@@ -20,7 +20,7 @@
         <ChoiceSelect v-model="draft.role" :items="roleItems" value-key="value" class="w-full" data-post-role />
       </UFormField>
       <UFormField name="head">
-        <SettingsRow class="py-0!" :label="$t('organization.label.post_head')">
+        <SettingsRow class="py-0!" :label="$t('organization.label.post_head')" :description="$t('organization.label.post_head_help')">
           <USwitch :aria-label="$t('organization.label.post_head')" v-model="draft.head" data-post-head />
         </SettingsRow>
       </UFormField>

@@ -91,7 +91,7 @@ describe.skipIf(!origin || !touchReady())("the platform's second factor requirem
             await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
             await page.locator("[data-require-delegation]").waitFor({ timeout: 20_000 });
 
-            await wordsStandWhole(page, { selector: "[data-org-security] [data-delegation-select]", phone, language });
+            await wordsStandWhole(page, { selector: "[data-org-security] [data-delegation-select]", phone, language, top: true });
           } finally {
             // The platform's own link stands shared: the row is left as it was found.
             expect((await fetch(`${origin}/api/organization/security`, {

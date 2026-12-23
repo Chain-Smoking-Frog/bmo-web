@@ -153,7 +153,7 @@
   워드, 별칭; 호출 stays the mention's never-word.
 - a company's default for its people's supervisors → 기본 감독관, the platform's → 전역 기본 감독관; who may set their own
   supervisor → 감독관 설정 권한, each row 허용, 막음 or 상위 조직 따름 (전역 설정 따름 on a company), a following row saying 상위 조직을 따라 허용 or
-  상위 조직을 따라 막음 (전역 설정을 따라 허용 or 막음 on a company); the platform's own row → 자기 감독관 설정, its choices
+  상위 조직을 따라 막음 (전역 설정을 따라 허용 or 막음 on a company); the platform's own row → 내 감독관 설정, its choices
   기본값을 따름, 허용 and 막음. Never 개인화 권한, 커스터마이즈.
 - a program on a person's PC a service other than a messenger reads through, such as Outlook → 프로그램: 내 PC에 이 프로그램이
   설치돼 있고 로그인돼 있어야 합니다. Never 앱 for it, which is the console's own.
@@ -359,6 +359,8 @@
 - a value equal to the default a service states → `<value> (기본값)`, after the value and never in its place; a
   setting a service leaves to its own default without naming the value stands empty with `(기본값)` as its
   placeholder; a setting whose default no service states stands empty, with no word.
+- the documents a repository's runs carry ahead of their work → 먼저 읽을 문서. Never 프리픽스 문서.
+- returning a session that answered on a lower model to its own → 원래 모델로 되돌리기. Never 강등 복원.
 - a role → its name alone, the kebab-case key the agency holds it under (`worker`, `scout`, `voyager`,
   `seeker`, `producer` …): never translated and never the row's label, on every screen that names one.
 - a supervisor whose road cannot take a run now → 답할 수 없음.
@@ -495,7 +497,7 @@
 - a unit's own supply, which its people's runs may take → 조직 공급 (a unit's own keys, its 조직 공급 키); organisation
   supply the platform has not opened → 제공되지 않음, the administrator's opening of it → 이 회사에 조직 공급 제공; the
   monthly cap on organisation credits → 월 상한; the platform's record of credit movements →
-  장부. What the units below may do with a setting → 하위 조직, its choice 하위 조직은 위를 따름, 하위 조직 허용 or 하위 조직 잠금,
+  장부. What the units below may do with a setting → 하위 조직, its choice 상위 조직 설정을 따름, 하위 조직 변경 허용 or 하위 조직 변경 금지,
   the delegation chain's own words; the platform's own choice of no word → 기본값을 따름. Never 소스, 차단.
 - which providers and which of their models a unit's people may use → 모델 제공, each provider's row under its own
   label; the models a unit holds back from its people → 제외한 모델, none 없음, one a link above holds back standing
@@ -504,7 +506,7 @@
   공유 대상 (팀, 팀과 상위 조직장, 회사 전체), 공유 버전 승인, 공유 앱 설치; the administrator opening one for a company →
   `이 회사에 {setting} 제공`.
 - where a company's artifact documents are kept → 아티팩트 저장: its tab and form; the place → 저장 위치, the local place 이 서버
-  and a SharePoint library SharePoint, a following unit's 위를 따라 `{place}`; SharePoint's settings 사이트 ID, 드라이브 ID, 폴더
+  and a SharePoint library SharePoint, a following unit's 상위 조직을 따라 `{place}`; SharePoint's settings 사이트 ID, 드라이브 ID, 폴더
   and 토큰 계정, an unnamed account 문서 주인. Never 스토리지, 보관소.
 - the mail servers a node offers its people → 메일 서버: one list, each server's 종류 받는 서버 or 보내는 서버, none 메일 서버
   없음, the add 서버 추가, a row's 수정 and 삭제, the form's title 서버 수정; the form's fields 프로토콜, 호스트, 포트, 보안 (TLS,
@@ -540,7 +542,7 @@
 - the organisation's instructions every agent of its people follows → 조직 지침, a unit's own text → 지침, none → 지침
   없음, the links above → 상위 조직 지침 `{n}`개가 먼저 적용됩니다. Never 시스템 프롬프트, 규칙, 정책 for them.
 - whether an agent keeps its persona, as a unit or a person chooses it → its row 적용 on 플랫폼 and 페르소나 사용 in 설정,
-  its choices 페르소나 사용 and 페르소나 없음, a following row saying 위를 따라 페르소나 사용 or 위를 따라 페르소나 없음.
+  its choices 페르소나 사용 and 페르소나 없음, a following row saying 상위 조직을 따라 페르소나 사용 or 상위 조직을 따라 페르소나 없음.
   Never 페르소나 끄기, 성격 없음.
 - a person's own agents, the set their organisation supplies with their own changes over it → 내 에이전트: a seat
   supplied → 받은 에이전트 · `{unit}`, 받은 에이전트 · 기본 for the platform's own rule, 받은 에이전트 · 지금 없음 for one that
@@ -555,8 +557,8 @@
   only some groups of its settings are fixed; its refusal
   조직이 고정한 에이전트라 바꿀 수 없습니다. Never 잠김, 읽기 전용.
 - what a unit's people may change of the agents it supplies → 개인 설정 허용, its rows 에이전트 추가·끄기, 공급자 · 모델 선택,
-  내 지침 and 스킬·MCP, each 위를 따름, 허용 or 막음. Never 권한 위임, 사용자 설정 허용.
-- whether a unit's people add and change repositories → 저장소 관리, its choices 위를 따름, 허용, 막음; the repositories
+  내 지침 and 스킬·MCP, each 상위 조직 따름, 허용 or 막음. Never 권한 위임, 사용자 설정 허용.
+- whether a unit's people add and change repositories → 저장소 관리, its choices 상위 조직 따름, 허용, 막음; the repositories
   a unit owns → 조직 저장소, 조직 저장소 추가, 조직 저장소 없음. Never 레포 권한.
 - a setting a unit above or the platform decided or locks, wherever a lock or a decision shows — a person's own row, a
   unit's, a company's — → 조직이 정함 · `{unit}`, 조직이 정함 where no unit is named, 전역 설정으로 정함 for the platform;
@@ -608,7 +610,7 @@
   or 할당 for either.
 - whether the people below may run on their own supply beside their organisation's → 개인 공급 사용, under the group
   개인 공급, its choices 허용, 금지 (the organisation's supply alone) and 개인 공급만, a unit's own choice to follow the links above
-  위를 따름 ({rule}). Never 개인 계정 for it: a person's own road is 공급자, its key 공급 키.
+  상위 조직 따름 ({rule}). Never 개인 계정 for it: a person's own road is 공급자, its key 공급 키.
 - retire, take down → 보관; bringing one back → 복원. Switching a piece in or out of use → 켜기, 끄기.
   Never 내리기, 올리기.
 - fold (a work order) → 종료. 접기 is only ever a panel folding away, and is written as below.
@@ -1119,10 +1121,10 @@
   공통 기억, 잠금 for 고정, 대외비 for 사내 한정, nor 승인 or 반려 for a proposal, which stay an approval's words.
 - a memory of the organisation about one person, what it may know of them → its field and mark 인물; the person's own
   such memories on 계정 → 조직에 공유한 내 정보: 정보 추가, 정보 삭제, 공유한 정보 없음. Never 신상, 개인 정보 for it.
-- what every agent may read, above every company → 전역 베이스 in Korean text; on 조직 기억 with 전체 chosen, its
+- what every agent may read, above every company → 전역 기억 in Korean text; on 조직 기억 with 전체 chosen, its
   candidates' review → 검토, each decided 전역으로, `{brain}에 남김` or 버림; a tip kept by an agent → 요령, a check worth
-  running each time → 점검, reference knowledge → 지식. Whether a unit's people have a layer read → 읽기 범위: 전역 베이스
-  읽기, 조직 기억 읽기. Never 공용 기억 or 글로벌 for the base.
+  running each time → 점검, reference knowledge → 지식. Whether a unit's people have a layer read → 읽기 범위: 전역 기억
+  읽기, 조직 기억 읽기. Never 전역 베이스, 공용 기억 or 글로벌 for the base.
 - the record of changes to a person's place → 이력: 이력 없음. Never 히스토리, 로그, 발령 내역.
 - the one screen of the organisation's works, its menu and its title → 일정 관리. 업무 is never a menu's or a screen's
   name.
@@ -1286,7 +1288,7 @@
 - 위임 사슬 → delegation chain / 委任チェーン / 委托链.
 - 아티팩트 → artifact / アーティファクト / 制品.
 - 인물 (the person an org memory is about) → person / 人物 / 人员.
-- 전역 베이스 → global base / グローバルベース / 全局库.
+- 전역 기억 → platform memory / 全体の記憶 / 全局记忆.
 - 고객의 소리 → Customer voice / お客様の声 / 客户之声; 문의 → Contact / お問い合わせ / 联系我们; 출처 → Source / 提供元 / 来源.
 - 스토어 → Store / ストア / 应用商店; 회수 → recall / 回収 / 收回; 복제 → clone / 複製 / 复制.
 - 스킬 → skill / スキル / 技能; 붙이다 → attach / 付ける / 附加.

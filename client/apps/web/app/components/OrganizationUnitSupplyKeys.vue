@@ -47,10 +47,10 @@
         <UFormField :label="$t('org_agents.label.road')" name="road">
           <ChoiceSelect v-model="road" :items="roads" value-key="value" class="w-full" :aria-label="$t('org_agents.label.road')" />
         </UFormField>
-        <UFormField :label="$t('org_agents.label.name')" name="name" :help="$t('org_agents.label.name_note')">
+        <UFormField required :label="$t('org_agents.label.name')" name="name" :help="$t('org_agents.label.name_note')">
           <UInput v-model="name" class="w-full" autocomplete="off" data-agent-key-name />
         </UFormField>
-        <UFormField :label="$t('org_agents.label.value')" name="value">
+        <UFormField required :label="$t('org_agents.label.value')" name="value">
           <UInput v-model="value" class="w-full" type="password" autocomplete="off" data-agent-key-value />
         </UFormField>
         <p v-if="addFailure !== ''" role="alert" class="break-words text-sm text-error">{{ addFailure }}</p>

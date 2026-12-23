@@ -19,7 +19,7 @@
       <SettingsRow :label="$t('supply.label.credit_allowance')" :description="line" data-supply-allowance-row>
         <!-- The two choices stand one above the other: side by side they run past the narrow column the group shares. -->
         <div class="flex flex-col items-end gap-2">
-          <DelegationSelect
+          <DelegationSelect :top="props.top"
             :model-value="view.delegation"
             :disabled="locked"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('supply.label.credit_allowance') })"

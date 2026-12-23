@@ -9,12 +9,21 @@ import type { LocationQuery, RouteLocationRaw } from "vue-router";
 // order they are listed in and what the list shows of each. What is set for the whole deployment, for other people, or for the reader's own link of the delegation chain,
 // their agents, secrets, supply and apps among them, is the organisation screen's (domain/organization).
 
+export const SETTINGS_GROUPS = [
+  { key: "account", label: "settings.label.group_account" },
+  { key: "mine", label: "settings.label.group_mine" },
+  { key: "screen", label: "settings.label.group_screen" }
+] as const;
+export type SettingsGroupKey = (typeof SETTINGS_GROUPS)[number]["key"];
+
 export interface SettingsSection {
   // Its key in an address, `?settings=<key>`.
   key: string;
   // Its name in the language pack.
   label: string;
   icon: string;
+  // The group of the list it stands in.
+  group: SettingsGroupKey;
   // Whether only the administrator is shown it.
   administrator: boolean;
   // Whether only a reader with a user of the account service is shown it, what it sets standing against that user.
@@ -27,21 +36,21 @@ export interface SettingsSection {
 }
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
-  { key: "account", label: "settings.label.account", icon: "i-material-symbols-person-outline", administrator: false, user: false, load: () => import("~/components/SettingsAccount.vue") },
-  { key: "authentication", label: "settings.label.authentication", icon: "i-material-symbols-shield-lock-outline", administrator: false, user: true, load: () => import("~/components/SettingsSecurity.vue") },
-  { key: "sign-ins", label: "settings.label.sign_ins", icon: "i-material-symbols-history", administrator: false, user: true, load: () => import("~/components/SettingsSignIns.vue") },
-  { key: "shared-info", label: "org_memory.label.shared_mine", icon: "i-material-symbols-share-outline", administrator: false, user: true, load: () => import("~/components/SettingsSharedInfo.vue") },
-  { key: "machine", label: "settings.label.machine", icon: "i-material-symbols-computer-outline", administrator: false, user: true, load: () => import("~/components/SettingsMachine.vue") },
-  { key: "desktop", label: "settings.label.desktop", icon: "i-material-symbols-desktop-windows-outline", administrator: false, user: false, app: true, load: () => import("~/components/SettingsDesktop.vue") },
-  { key: "personal-apps", label: "settings.label.personal_apps", icon: "i-material-symbols-widgets-outline", administrator: false, user: true, load: () => import("~/components/SettingsPersonalApps.vue") },
-  { key: "messengers", label: "settings.label.messengers", icon: "i-material-symbols-forum-outline", administrator: false, user: true, load: () => import("~/components/SettingsMessengers.vue") },
-  { key: "voice", label: "settings.label.voice", icon: "i-material-symbols-mic-outline", administrator: false, user: true, load: () => import("~/components/SettingsVoice.vue") },
-  { key: "skills", label: "settings.label.skills", icon: "i-material-symbols-menu-book-outline", administrator: false, user: true, load: () => import("~/components/SettingsSkills.vue") },
-  { key: "theme", label: "settings.label.theme", icon: "i-material-symbols-contrast", administrator: false, user: false, load: () => import("~/components/SettingsTheme.vue") },
-  { key: "palette", label: "settings.label.palette", icon: "i-material-symbols-chat-bubble-outline", administrator: false, user: false, load: () => import("~/components/SettingsPalette.vue") },
-  { key: "notifications", label: "settings.label.notifications", icon: "i-material-symbols-notifications-outline", administrator: true, user: false, load: () => import("~/components/SettingsNotifications.vue") },
-  { key: "briefing", label: "settings.label.briefing", icon: "i-material-symbols-record-voice-over-outline", administrator: true, user: false, load: () => import("~/components/SettingsBriefing.vue") },
-  { key: "hearing", label: "settings.label.hearing", icon: "i-material-symbols-spellcheck", administrator: true, user: false, load: () => import("~/components/SettingsHearing.vue") }
+  { key: "account", label: "settings.label.account", icon: "i-material-symbols-person-outline", group: "account", administrator: false, user: false, load: () => import("~/components/SettingsAccount.vue") },
+  { key: "authentication", label: "settings.label.authentication", icon: "i-material-symbols-shield-lock-outline", group: "account", administrator: false, user: true, load: () => import("~/components/SettingsSecurity.vue") },
+  { key: "sign-ins", label: "settings.label.sign_ins", icon: "i-material-symbols-history", group: "account", administrator: false, user: true, load: () => import("~/components/SettingsSignIns.vue") },
+  { key: "messengers", label: "settings.label.messengers", icon: "i-material-symbols-forum-outline", group: "account", administrator: false, user: true, load: () => import("~/components/SettingsMessengers.vue") },
+  { key: "shared-info", label: "org_memory.label.shared_mine", icon: "i-material-symbols-share-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsSharedInfo.vue") },
+  { key: "machine", label: "settings.label.machine", icon: "i-material-symbols-computer-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsMachine.vue") },
+  { key: "desktop", label: "settings.label.desktop", icon: "i-material-symbols-desktop-windows-outline", group: "mine", administrator: false, user: false, app: true, load: () => import("~/components/SettingsDesktop.vue") },
+  { key: "personal-apps", label: "settings.label.personal_apps", icon: "i-material-symbols-widgets-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsPersonalApps.vue") },
+  { key: "voice", label: "settings.label.voice", icon: "i-material-symbols-mic-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsVoice.vue") },
+  { key: "skills", label: "settings.label.skills", icon: "i-material-symbols-menu-book-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsSkills.vue") },
+  { key: "hearing", label: "settings.label.hearing", icon: "i-material-symbols-spellcheck", group: "mine", administrator: true, user: false, load: () => import("~/components/SettingsHearing.vue") },
+  { key: "theme", label: "settings.label.theme", icon: "i-material-symbols-contrast", group: "screen", administrator: false, user: false, load: () => import("~/components/SettingsTheme.vue") },
+  { key: "palette", label: "settings.label.palette", icon: "i-material-symbols-chat-bubble-outline", group: "screen", administrator: false, user: false, load: () => import("~/components/SettingsPalette.vue") },
+  { key: "notifications", label: "settings.label.notifications", icon: "i-material-symbols-notifications-outline", group: "screen", administrator: true, user: false, load: () => import("~/components/SettingsNotifications.vue") },
+  { key: "briefing", label: "settings.label.briefing", icon: "i-material-symbols-record-voice-over-outline", group: "screen", administrator: true, user: false, load: () => import("~/components/SettingsBriefing.vue") }
 ];
 
 // The key an address opens the dialog by.

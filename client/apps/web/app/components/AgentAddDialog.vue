@@ -15,26 +15,26 @@
 
             <template v-if="chosen?.kind === 'supervisor'">
               <div class="grid gap-4 sm:grid-cols-2">
-                <UFormField :label="$t('common.label.name')" name="name" :error="addErrorAt('name')">
+                <UFormField required :label="$t('common.label.name')" name="name" :error="addErrorAt('name')">
                   <UInput v-model="draft.name" class="w-full font-mono" :aria-label="$t('common.label.name')" data-agent-add-key />
                 </UFormField>
-                <UFormField :label="$t('agents.label.display_name')" name="label" :error="addErrorAt('label')">
+                <UFormField required :label="$t('agents.label.display_name')" name="label" :error="addErrorAt('label')">
                   <UInput v-model="draft.label" class="w-full" :aria-label="$t('agents.label.display_name')" data-agent-add-name />
                 </UFormField>
               </div>
 
-              <UFormField :label="$t('agents.label.room_title')" name="room" :error="addErrorAt('room')">
+              <UFormField required :label="$t('agents.label.room_title')" name="room" :error="addErrorAt('room')">
                 <UInput v-model="draft.room" class="w-full" :aria-label="$t('agents.label.room_title')" />
               </UFormField>
 
               <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false" :refusal="addRefusal" :disabled="addBusy" />
 
-              <UFormField :label="$t('agents.label.work_repository')" name="repository" :error="addErrorAt('repository')">
+              <UFormField required :label="$t('agents.label.work_repository')" name="repository" :error="addErrorAt('repository')">
                 <ChoiceSelect v-model="draft.repository" :items="repositoryItems" value-key="value" class="w-full sm:w-1/2" :aria-label="$t('agents.label.work_repository')" />
               </UFormField>
             </template>
 
-            <UFormField v-else-if="chosen !== null" :label="$t('common.label.name')" name="label" :help="nameHelp" :error="addErrorAt('label') ?? addErrorAt('name')">
+            <UFormField :hint="$t('common.label.optional')" v-else-if="chosen !== null" :label="$t('common.label.name')" name="label" :help="nameHelp" :error="addErrorAt('label') ?? addErrorAt('name')">
               <UInput v-model="draft.label" class="w-full sm:w-1/2" :maxlength="AGENT_LABEL_MOST" :placeholder="namePlaceholder" :aria-label="$t('common.label.name')" data-agent-add-name />
             </UFormField>
           </div>

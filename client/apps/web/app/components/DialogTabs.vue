@@ -6,7 +6,7 @@
        read draws a panel once its tab is first opened and gives each its own height. A refused save opens the tab
        holding what was refused and marks it, and one the browser finds invalid opens the tab holding the first such
        control. The row is left out where there is one tab. -->
-  <div v-if="props.tabs.length > 1" ref="row" :class="['sticky -top-4 z-10 -mx-4 h-10 shrink-0 bg-default px-2 first:-mt-4', TAB_ROW_LINE]">
+  <div v-if="props.tabs.length > 1" ref="row" :class="['sticky z-10 -mx-4 h-10 shrink-0 bg-default px-2', props.flush ? 'top-0' : '-top-4 first:-mt-4', TAB_ROW_LINE]">
     <UTabs v-bind="$attrs" v-model="tab" :items="[...props.tabs]" :content="false" color="neutral" variant="link" size="sm" :ui="TAB_ROW_UI">
       <template #trailing="{ item }">
         <UBadge v-if="item.badge !== undefined" color="neutral" variant="outline" size="sm" :label="item.badge" />
@@ -44,9 +44,11 @@ interface DialogTab {
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<{ tabs: readonly DialogTab[]; refused?: readonly string[]; reading?: boolean }>(), {
+const props = withDefaults(defineProps<{ tabs: readonly DialogTab[]; refused?: readonly string[]; reading?: boolean; flush?: boolean }>(), {
   refused: () => [],
-  reading: false
+  reading: false,
+  // Whether the body around it pads no top, as a settings section's does.
+  flush: false
 });
 const tab = defineModel<string>({ required: true });
 

@@ -1,3 +1,4 @@
+import type { MachineKind } from "@web/server-client";
 import type { PersonNodes } from "#shared/person-machine";
 import type { UserNode } from "@web/server-client";
 
@@ -10,4 +11,21 @@ export function leaveEffectKey(machine: (UserNode & Partial<PersonNodes>) | null
   if (machine.kind === "installed") return "machines.message.unbind_installed";
 
   return null;
+}
+
+// One line of the list: the machine the account is bound to, or a node its records name beside it.
+export interface MachineItem {
+  key: string;
+  // The node service's name of the node, none for a bound machine agency holds no record of yet.
+  node: string | null;
+  bound: boolean;
+  name: string;
+  mine: boolean;
+  coOwned: boolean;
+  default: boolean;
+  state: { key: string; color: "success" | "warning" | "neutral"; label: string };
+  // How the bound machine is connected, while the hub holds it.
+  kind: MachineKind | null;
+  // The host, the system, the processor and the memory its last reading names, with when it was bound on the bound line.
+  line: string;
 }

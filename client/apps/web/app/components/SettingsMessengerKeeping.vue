@@ -6,8 +6,9 @@
        were never added, each with its own choice over theirs. Every choice takes effect as it is made; nothing kept
        before is removed. While the first read goes the group keeps its rows' place with a skeleton, and a first read
        that failed says so there; a reader answered no service is shown nothing. -->
-  <div v-if="services === null || services.length > 0" class="flex flex-col gap-2" data-messenger-keeping>
-    <SettingsGroup :title="$t('messengers.label.keeping_title')">
+  <EmptyState v-if="services !== null && services.length === 0" class="py-3" :text="$t('messengers.message.keeping_none')" />
+  <div v-else class="flex flex-col gap-2" data-messenger-keeping>
+    <SettingsGroup>
       <p class="pb-2 text-sm whitespace-pre-line text-toned">{{ $t("messengers.message.keeping_intro") }}</p>
       <ContentSkeleton
         v-if="services === null && failed === ''"

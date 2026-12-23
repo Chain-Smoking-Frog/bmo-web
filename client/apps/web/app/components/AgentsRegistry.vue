@@ -94,7 +94,7 @@
           <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :placeholder="$t('agents.placeholder.registry_name')" :aria-label="$t('common.label.name')" />
         </UFormField>
 
-        <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
+        <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
           <UInput v-model="form.label" class="w-full" :placeholder="form.name.trim() === '' ? undefined : form.name.trim()" :aria-label="$t('agents.label.display_name')" data-registration-label />
         </UFormField>
 
@@ -102,12 +102,12 @@
           <UInput v-model="form.model" class="w-full font-mono" :aria-label="$t('common.label.model')" />
         </UFormField>
 
-        <UFormField :label="$t('agents.label.card_service')" name="cardService" :error="errorAt('cardService')">
+        <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.card_service')" :help="$t('agents.label.card_service_help')" name="cardService" :error="errorAt('cardService')">
           <UInput v-model="form.cardService" class="w-full font-mono" :aria-label="$t('agents.label.card_service')" />
         </UFormField>
 
         <UFormField name="roleFiles" :error="errorAt('roleFiles')">
-          <SettingsRow class="py-0!" :label="$t('agents.label.role_files')">
+          <SettingsRow class="py-0!" :label="$t('agents.label.role_files')" :description="$t('agents.label.role_files_help')">
             <USwitch :aria-label="$t('agents.label.role_files')" v-model="form.roleFiles" :disabled="form.cardService.trim() === ''" />
           </SettingsRow>
         </UFormField>

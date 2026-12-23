@@ -9,7 +9,7 @@
         <template #basic>
           <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
             <div class="grid gap-4 sm:grid-cols-2">
-              <UFormField :label="$t('common.label.name')" name="name" :error="nameError">
+              <UFormField required :label="$t('common.label.name')" name="name" :error="nameError">
                 <UInput v-model="draft.name" class="w-full font-mono" :disabled="props.preset !== null || busy" :aria-label="$t('common.label.name')" data-preset-name />
               </UFormField>
 
@@ -42,16 +42,16 @@
 
               <div ref="panel" class="flex min-w-0 flex-col gap-4" data-preset-panel>
                 <template v-if="node !== null">
-                  <UFormField :label="$t('research.label.node_key')" name="key" :error="keyError" :help="$t('research.message.node_key_help')">
+                  <UFormField required :label="$t('research.label.node_key')" name="key" :error="keyError" :help="$t('research.message.node_key_help')">
                     <UInput v-model="node.key" class="w-full font-mono" :disabled="busy" :aria-label="$t('research.label.node_key')" data-node-key />
                   </UFormField>
-                  <UFormField :label="$t('research.label.node_ko')" name="ko">
+                  <UFormField required :label="$t('research.label.node_ko')" name="ko">
                     <UInput v-model="node.ko" class="w-full" :disabled="busy" :aria-label="$t('research.label.node_ko')" data-node-ko />
                   </UFormField>
-                  <UFormField :label="$t('research.label.node_en')" name="en">
+                  <UFormField required :label="$t('research.label.node_en')" name="en">
                     <UInput v-model="node.en" class="w-full" :disabled="busy" :aria-label="$t('research.label.node_en')" data-node-en />
                   </UFormField>
-                  <UFormField :label="$t('research.label.node_holds')" name="holds">
+                  <UFormField required :label="$t('research.label.node_holds')" name="holds">
                     <GrowingTextarea v-model="node.holds" :rows="3" :disabled="busy" :aria-label="$t('research.label.node_holds')" data-node-holds />
                   </UFormField>
                   <SettingsRow class="py-0!" :label="$t('research.label.node_optional')" :description="$t('research.message.node_optional_help')">
@@ -80,7 +80,7 @@
 
                 <template v-else-if="link !== null">
                   <p class="break-words text-sm text-highlighted">{{ endsText(link) }}</p>
-                  <UFormField :label="$t('research.label.link_label')" name="label">
+                  <UFormField :hint="$t('common.label.optional')" :label="$t('research.label.link_label')" name="label">
                     <UInput v-model="link.label" class="w-full" :disabled="busy" :aria-label="$t('research.label.link_label')" data-link-label />
                   </UFormField>
                   <div class="flex justify-end">

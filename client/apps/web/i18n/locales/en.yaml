@@ -1971,6 +1971,7 @@ account:
     login: Sign-in details
     profile: Profile
   label:
+    no_other_devices: "No other devices"
     presence_shown: Show my presence
     presence_shown_description: "When off, no one can see whether you are online or when you were last seen."
     current_password: Current password
@@ -2056,6 +2057,30 @@ settings:
   title:
     settings: Settings
   label:
+    col_facts: "Specs"
+    col_written: "Written"
+    col_permissions: "Permissions"
+    col_version: "Version"
+    col_kind: "Kind"
+    col_hits: "Applied"
+    col_attached: "Attached agents"
+    col_origin: "Source"
+    col_last_active: "Last active"
+    col_address: "Address"
+    col_browser: "Browser"
+    col_time: "Time"
+    col_outcome: "Outcome"
+    group_screen: "Display and notifications"
+    group_mine: "My data and apps"
+    group_account: "Account"
+    tab_other_devices: "Other devices"
+    tab_this_device: "This device"
+    tab_history: "History"
+    tab_accounts: "Accounts"
+    tab_voices: "Saved voices"
+    tab_audio: "Audio devices"
+    tab_signed_devices: "Signed-in devices"
+    tab_protection: "Sign-in protection"
     messengers: "Messenger accounts"
     account: Account
     authentication: Authentication
@@ -2275,6 +2300,7 @@ organization:
     kind: Type
     no_kind: None
     short_name: Short name
+    short_name_help: "The name the unit's document numbers use, unique within a company."
     short_name_line: "Short name {name}"
     reports_to: Approval parent
     reports_to_line: "Approval parent {path}"
@@ -2297,6 +2323,7 @@ organization:
     post_person: Person
     post_unit: Organization
     post_head: Also head
+    post_head_help: "On, the post also makes them a head of that unit."
     page_policies: Policies
     page_agent_policies: Agent policies
     page_use_policies: Use policies
@@ -2894,9 +2921,10 @@ org_agents:
     source_organisation: Organization supply
     not_provided: Not provided
     below: Sub-organizations
-    delegation_allow: Allow sub-organizations
-    delegation_lock: Lock sub-organizations
-    delegation_inherit: Sub-organizations follow parent
+    delegation_allow: "Sub-organizations may change"
+    delegation_lock: "Sub-organizations may not change"
+    delegation_inherit: "Follow the parent's setting"
+    delegation_default: "Follow the default"
     company_provided: Provide organization supply to this company
     keys_none: No organization supply keys
     keys_closed: "Organization supply isn't provided, so keys can't be added."
@@ -2912,6 +2940,7 @@ org_agents:
     choice_off: Blocked
     source_personal_local_ai: "Personal local AI"
     withheld_models: Excluded models
+    withheld_models_help: "The unit's people cannot use the models chosen."
     withheld_none: None
   aria:
     declaration_remove: "Delete {name}"
@@ -2953,7 +2982,7 @@ own_agents:
     loading: "Loading my agents…"
   label:
     rest_default: "(default)"
-    kind_own_bmo: "Supervisor · My BMO"
+    kind_own_bmo: "My supervisor"
     name_empty_role: "Left empty, it is shown by its role's name."
     name_empty_bmo: "Left empty, it takes the name your organization set."
     fixed: "Fixed by the organization"
@@ -3183,7 +3212,6 @@ machines:
     install_windows: "Windows"
     node_name: "Node name"
     node_name_placeholder: "e.g. Office PC"
-    machine_list: "Machines"
   title:
     unbind: "Disconnect {name}?"
     add_node: "Add node"
@@ -3397,7 +3425,7 @@ agents:
     reset_document: Revert to file contents
     line_details: Details
     log: Log
-    prefix_document_add: Add prefix document
+    prefix_document_add: "Add a document to read first"
     persona_to_file: Revert to file contents
     settings: Settings
     follow_release: "Revert to the release"
@@ -3428,7 +3456,7 @@ agents:
     supervisor_rooms: "Rooms {name} answered"
     warming_of: "Keep {name} {provider} cache warm"
     choose_model: Choose model
-    prefix_document_path: Prefix document path
+    prefix_document_path: "Path of a document read first"
     prefix_document_remove: "Remove {path}"
     provider_of: "{name} provider"
     search_depth: Search depth
@@ -3635,6 +3663,7 @@ agents:
     context_tokens: "Context {tokens}"
     credential: Credential
     dev_server: Dev server command
+    dev_server_help: "The command that runs a workspace's development server."
     diff_added: "{added} lines added"
     diff_added_removed: "{added} lines added, {removed} lines removed"
     diff_more_files: "{n} more files changed"
@@ -3696,7 +3725,8 @@ agents:
     piece_persona: Persona
     pinned_provider: Provider
     preamble: Preamble
-    prefix_documents: Prefix documents
+    preamble_help: "Text put at the head of the instructions of every Job run in this repository."
+    prefix_documents: "Documents read first"
     provider_anthropic: "Anthropic API"
     provider_claude_code: Claude Code
     provider_codex: Codex
@@ -3711,7 +3741,8 @@ agents:
     registry_state: Status
     registry_unhealthy: Not responding
     registry_last_answered: "Last responded {time}"
-    restore: Restore from demotion
+    restore: "Return to the original model"
+    restore_help: "Returns a session that answered on a lower model to its original model."
     result_less: Show less
     result_more: "Show {n} more lines"
     review_actor_owner: Owner
@@ -3777,6 +3808,7 @@ agents:
     role_prompt: Role prompt
     provider_prompts: Per-provider prompts
     card_service: Card service
+    card_service_help: "The card service that runs this model. Naming one leaves it no address of its own."
     checkouts_value: "{held}/{all} in use"
     checkouts_value_umbrella: "Umbrella repository · {held}/{all} in use"
     column_checkouts: Checkouts
@@ -3785,7 +3817,7 @@ agents:
     checkout_kind_base: Main checkout
     checkout_kind_support: Support checkout
     checkout_kind_node: Node checkout
-    column_heal: Restore from demotion
+    column_heal: "Return to the original model"
     column_model_defaults: Generation parameters
     column_model_file: Model file
     column_nodes: Nodes
@@ -3823,6 +3855,7 @@ agents:
     subagent_model_none: Not set
     pinned_model: Pinned model
     role_files: Keep role files
+    role_files_help: "On where the card service's instances keep role files."
     role_order: Role agents
     role_running: "{running}/{cap} running"
     role_reserved: "{n} reserved"
@@ -3847,6 +3880,7 @@ agents:
     agent_tab_general: General
     role_waiting: "{n} waiting"
     rules_folder: Rules folder
+    rules_folder_help: "The folder holding this repository's working rules."
     run_line: Run line
     session_answered: "Last answered {time}"
     session_context: "Context {tokens}"
@@ -5789,7 +5823,6 @@ security:
     factor_off: "Off"
     codes_left: "{count} recovery codes left"
     required_by_org: "Required by your organisation"
-    devices: "Signed-in devices"
     this_device: "This device"
     last_active: "Last active {time}"
     no_tries: "No history"
@@ -6103,6 +6136,7 @@ messengers:
     node_gone: "{node} (unavailable)"
     node_summary_gone: "Signed in on {node} · node unavailable"
   message:
+    keeping_none: "No messenger keeps a history"
     sign_in_ask: "BMO signs in to this service as you.\nEnter what you sign in with.\nIt is kept in your own secrets alone and never shown again."
     sign_in_kept: "Your sign-in is kept in your secrets.\nEnter only a field you change; the others keep what they hold."
     discord_ask: "BMO signs in to your own Discord account itself.\nEnter the account's login and password, and with two-factor sign-in on, the login code from your authenticator app as well.\nWhere Discord mails you to confirm a sign-in from a new place, approve it in the mail; BMO signs in again shortly after.\nDiscord's terms forbid automating a user account and can end an account for it, so connecting one is your own decision about your own account.\nWhat you enter is kept in your own secrets alone and never shown again."
@@ -6206,8 +6240,6 @@ side:
     address_copy_failed: "Couldn't copy the address."
     mark_failed: "Couldn't save the important mark."
 voiceprint:
-  label:
-    saved: "Saved voices"
   action:
     delete: "Delete"
   message:

@@ -12,7 +12,7 @@
         <p v-if="file.purpose !== ''" class="break-words text-sm text-highlighted" data-import-purpose>{{ file.purpose }}</p>
         <p class="text-sm tabular-nums text-muted" data-import-counts>{{ $t("research.label.preset_file_counts", { nodes: countText(file.map.nodes.length), links: countText(file.map.links.length) }) }}</p>
 
-        <UFormField :label="$t('common.label.name')" name="name" :error="nameError">
+        <UFormField required :label="$t('common.label.name')" name="name" :error="nameError">
           <UInput v-model="name" class="w-full font-mono" :disabled="busy" :aria-label="$t('common.label.name')" data-import-name />
         </UFormField>
 

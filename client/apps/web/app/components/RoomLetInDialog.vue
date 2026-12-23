@@ -13,7 +13,7 @@
        stands disabled and one line under the field says why. -->
   <SettingsDialog :key="openings" v-model:open="open" :title="$t('members.title.let_in')" :description="props.title" :dirty="changes">
     <form id="room-let-in-form" class="flex min-w-0 flex-col gap-3" @submit.prevent="void letIn()">
-      <UFormField :label="$t('members.label.choice')" name="choice">
+      <UFormField required :label="$t('members.label.choice')" name="choice">
         <RoomChoicePicker
           v-model="picked"
           :items="listed"

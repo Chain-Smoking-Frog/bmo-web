@@ -27,7 +27,7 @@
         <GrowingTextarea v-model="form.description" class="w-full" :rows="2" autocomplete="off" data-skill-description />
       </UFormField>
 
-      <UFormField :label="$t('skills.label.body')" name="body">
+      <UFormField :hint="$t('common.label.optional')" :label="$t('skills.label.body')" name="body">
         <GrowingTextarea v-model="form.body" class="w-full font-mono" :rows="8" autocomplete="off" spellcheck="false" data-skill-body />
       </UFormField>
 

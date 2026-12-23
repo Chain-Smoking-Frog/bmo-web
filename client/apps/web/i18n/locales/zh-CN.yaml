@@ -1975,6 +1975,7 @@ account:
     login: 登录信息
     profile: 个人资料
   label:
+    no_other_devices: "没有其他设备"
     presence_shown: 公开在线状态
     presence_shown_description: 关闭后，任何人都无法看到你的在线状态和最近上线时间。
     current_password: 当前密码
@@ -2060,6 +2061,30 @@ settings:
   title:
     settings: 设置
   label:
+    col_facts: "配置"
+    col_written: "写入时间"
+    col_permissions: "权限"
+    col_version: "版本"
+    col_kind: "类型"
+    col_hits: "应用次数"
+    col_attached: "已附加的智能体"
+    col_origin: "来源"
+    col_last_active: "最近使用"
+    col_address: "地址"
+    col_browser: "浏览器"
+    col_time: "时间"
+    col_outcome: "结果"
+    group_screen: "界面与通知"
+    group_mine: "我的信息与应用"
+    group_account: "账户"
+    tab_other_devices: "其他设备"
+    tab_this_device: "本设备"
+    tab_history: "对话记录"
+    tab_accounts: "账户"
+    tab_voices: "已保存的声音"
+    tab_audio: "音频设备"
+    tab_signed_devices: "已登录设备"
+    tab_protection: "登录保护"
     messengers: "通讯账号"
     account: 账号
     authentication: 身份验证
@@ -2279,6 +2304,7 @@ organization:
     kind: 类型
     no_kind: 无
     short_name: 简称
+    short_name_help: "用于组织文档编号的名称，同一公司内不可重复。"
     short_name_line: "简称 {name}"
     reports_to: 审批上级组织
     reports_to_line: "审批上级组织 {path}"
@@ -2301,6 +2327,7 @@ organization:
     post_person: 对象
     post_unit: 组织
     post_head: 兼任负责人
+    post_head_help: "开启后，同时拥有兼职组织的负责人权限。"
     page_policies: 策略
     page_agent_policies: 代理策略
     page_use_policies: 使用策略
@@ -2906,9 +2933,10 @@ org_agents:
     source_organisation: 组织供给
     not_provided: 未提供
     below: 下级组织
-    delegation_allow: 允许下级组织
-    delegation_lock: 锁定下级组织
-    delegation_inherit: 下级组织沿用上级
+    delegation_allow: "允许下级组织更改"
+    delegation_lock: "禁止下级组织更改"
+    delegation_inherit: "沿用上级组织设置"
+    delegation_default: "沿用默认值"
     company_provided: 向此公司提供组织供给
     keys_none: 无组织供给密钥
     keys_closed: 未提供组织供给，无法添加密钥。
@@ -2924,6 +2952,7 @@ org_agents:
     choice_off: 禁止
     source_personal_local_ai: "个人本地 AI"
     withheld_models: 已排除的模型
+    withheld_models_help: "所选模型本组织成员无法使用。"
     withheld_none: 无
   aria:
     declaration_remove: "删除 {name}"
@@ -2965,7 +2994,7 @@ own_agents:
     loading: "正在加载我的智能体…"
   label:
     rest_default: "（默认）"
-    kind_own_bmo: "主管 · 我的 BMO"
+    kind_own_bmo: "我的主管"
     name_empty_role: "留空时以角色名称显示。"
     name_empty_bmo: "留空时使用组织设定的名称。"
     fixed: "由组织固定"
@@ -3195,7 +3224,6 @@ machines:
     install_windows: "Windows"
     node_name: "节点名称"
     node_name_placeholder: "例如：办公室电脑"
-    machine_list: "设备列表"
   title:
     unbind: "要断开设备 {name} 的连接吗？"
     add_node: "添加节点"
@@ -3411,7 +3439,7 @@ agents:
     reset_document: 恢复为文件内容
     line_details: 详情
     log: 日志
-    prefix_document_add: 添加前缀文档
+    prefix_document_add: "添加优先读取的文档"
     persona_to_file: 恢复为文件内容
     settings: 设置
     follow_release: "恢复为发布版本"
@@ -3442,7 +3470,7 @@ agents:
     supervisor_rooms: "{name} 回复过的房间"
     warming_of: "保持 {name} 的 {provider} 缓存"
     choose_model: 选择模型
-    prefix_document_path: 前缀文档路径
+    prefix_document_path: "优先读取文档的路径"
     prefix_document_remove: "移除 {path}"
     provider_of: "{name} 提供商"
     search_depth: 搜索深度
@@ -3649,6 +3677,7 @@ agents:
     context_tokens: "上下文 {tokens}"
     credential: 凭据
     dev_server: 开发服务器命令
+    dev_server_help: "运行工作空间开发服务器的命令。"
     diff_added: "新增 {added} 行"
     diff_added_removed: "新增 {added} 行，删除 {removed} 行"
     diff_more_files: "另有 {n} 个文件更改"
@@ -3710,7 +3739,8 @@ agents:
     piece_persona: 人设
     pinned_provider: 提供商
     preamble: 前言
-    prefix_documents: 前缀文档
+    preamble_help: "加在此仓库中执行的每个 Job 指示开头的文字。"
+    prefix_documents: "优先读取的文档"
     provider_anthropic: "Anthropic API"
     provider_claude_code: Claude Code
     provider_codex: Codex
@@ -3725,7 +3755,8 @@ agents:
     registry_state: 状态
     registry_unhealthy: 无响应
     registry_last_answered: "上次响应 {time}"
-    restore: 解除降级
+    restore: "恢复原模型"
+    restore_help: "将使用较低模型回答的会话恢复为原模型。"
     result_less: 收起
     result_more: "再显示 {n} 行"
     review_actor_owner: 所有者
@@ -3791,6 +3822,7 @@ agents:
     role_prompt: 角色提示词
     provider_prompts: 各提供商提示词
     card_service: 显卡服务
+    card_service_help: "运行此模型的计算卡服务名称。指定后不再单独设置地址。"
     checkouts_value: "{held}/{all} 使用中"
     checkouts_value_umbrella: "伞形仓库 · {held}/{all} 使用中"
     column_checkouts: 检出
@@ -3799,7 +3831,7 @@ agents:
     checkout_kind_base: 主检出
     checkout_kind_support: 辅助检出
     checkout_kind_node: 节点检出
-    column_heal: 解除降级
+    column_heal: "恢复原模型"
     column_model_defaults: 生成参数
     column_model_file: 模型文件
     column_nodes: 节点
@@ -3837,6 +3869,7 @@ agents:
     subagent_model_none: 未指定
     pinned_model: 固定模型
     role_files: 保留角色文件
+    role_files_help: "当计算卡服务的实例保存角色文件时开启。"
     role_order: 角色智能体
     role_running: "{running}/{cap} 运行"
     role_reserved: "{n} 预留"
@@ -3861,6 +3894,7 @@ agents:
     agent_tab_general: 常规
     role_waiting: "{n} 等待"
     rules_folder: 规则文件夹
+    rules_folder_help: "存放此仓库工作规则文档的文件夹。"
     run_line: 运行线路
     session_answered: "上次回复 {time}"
     session_context: "上下文 {tokens}"
@@ -5811,7 +5845,6 @@ security:
     factor_off: "未开启"
     codes_left: "剩余 {count} 个恢复码"
     required_by_org: "组织要求"
-    devices: "已登录设备"
     this_device: "此设备"
     last_active: "最后活动 {time}"
     no_tries: "无记录"
@@ -6125,6 +6158,7 @@ messengers:
     node_gone: "{node}（不可用）"
     node_summary_gone: "在 {node} 上登录的账号 · 不可用的节点"
   message:
+    keeping_none: "没有可保留记录的即时通讯"
     sign_in_ask: "BMO 会用你的账号直接登录此服务。\n请输入登录信息。\n仅保存在你的密钥中，不会再显示。"
     sign_in_kept: "登录信息已保存在你的密钥中。\n只需填写要更改的字段，其他字段保持不变。"
     discord_ask: "BMO 会直接用你自己的 Discord 账户登录。\n请输入账户的登录名和密码；如果开启了两步验证，也请一并输入验证器应用中的登录验证码。\n如果 Discord 发来确认新位置登录的邮件，请在邮件中批准，稍后会再次登录。\nDiscord 条款禁止自动化用户账户，违规可能被终止账户，所以是否连接你自己的账户由你自己决定。\n你输入的信息仅保存在你的密钥中，不会再显示。"
@@ -6228,8 +6262,6 @@ side:
     address_copy_failed: "复制地址失败。"
     mark_failed: "未能保存重要标记。"
 voiceprint:
-  label:
-    saved: "已保存的声音"
   action:
     delete: "删除"
   message:

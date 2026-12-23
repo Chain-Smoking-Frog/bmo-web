@@ -96,7 +96,7 @@ describe.skipIf(!origin || !touchReady())("the settings' hearing corrections", (
         await row.nth(1).waitFor({ timeout: 15_000 });
         await page.locator("[data-hearing-input='heard']").waitFor({ state: "detached" });
 
-        await press(page, "[data-hearing-row]:nth-of-type(2) [data-hearing-delete]");
+        await press(page, ":is(tr, li):nth-of-type(2) [data-hearing-delete]");
         await page.getByText(wording("hearing.message.delete_confirm"), { exact: true }).waitFor();
         await page.getByRole("button", { name: wording("common.action.delete"), exact: true }).last().click();
         await row.nth(1).waitFor({ state: "detached", timeout: 15_000 });

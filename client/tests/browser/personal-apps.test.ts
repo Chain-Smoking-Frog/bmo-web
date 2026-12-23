@@ -125,8 +125,8 @@ describe.skipIf(!origin || !touchReady())("the personal apps section", () => {
 
         await page.goto(`${origin}/siren?settings=personal-apps`, { waitUntil: "load" });
 
-        const weekly = page.locator("[data-personal-app='weekly_summary']");
-        const rates = page.locator("[data-personal-app='fetch_rates']");
+        const weekly = page.locator("tr, li").filter({ has: page.locator("[data-personal-app='weekly_summary']") });
+        const rates = page.locator("tr, li").filter({ has: page.locator("[data-personal-app='fetch_rates']") });
 
         await weekly.waitFor({ timeout: 30_000 });
 
@@ -218,8 +218,8 @@ describe.skipIf(!origin || !touchReady())("the personal apps section", () => {
 
         await page.goto(`${origin}/siren?settings=skills`, { waitUntil: "load" });
 
-        const own = page.locator("[data-skill='notes']");
-        const installed = page.locator("[data-skill='review-steps']");
+        const own = page.locator("tr, li").filter({ has: page.locator("[data-skill='notes']") });
+        const installed = page.locator("tr, li").filter({ has: page.locator("[data-skill='review-steps']") });
 
         await own.waitFor({ timeout: 30_000 });
 

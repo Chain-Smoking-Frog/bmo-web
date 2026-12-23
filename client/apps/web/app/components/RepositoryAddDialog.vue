@@ -3,13 +3,13 @@
        writes the add and says what was refused. -->
   <SettingsDialog v-model:open="open" :title="props.title" :dirty="changes">
     <form :id="props.formId" class="flex flex-col gap-4" @submit.prevent="emit('add', { ...draft })">
-      <UFormField :label="$t('org_agents.label.repository_name')" name="name" :help="$t('org_agents.label.repository_name_note')">
+      <UFormField required :label="$t('org_agents.label.repository_name')" name="name" :help="$t('org_agents.label.repository_name_note')">
         <UInput v-model="draft.name" class="w-full font-mono" autocomplete="off" spellcheck="false" v-bind="{ [`data-${props.mark}-repository-name`]: '' }" />
       </UFormField>
-      <UFormField :label="$t('org_agents.label.repository_label')" name="label">
+      <UFormField :hint="$t('common.label.optional')" :label="$t('org_agents.label.repository_label')" name="label">
         <UInput v-model="draft.label" class="w-full" autocomplete="off" />
       </UFormField>
-      <UFormField :label="$t('org_agents.label.repository_path')" name="path" :help="$t('org_agents.label.repository_path_note')">
+      <UFormField required :label="$t('org_agents.label.repository_path')" name="path" :help="$t('org_agents.label.repository_path_note')">
         <UInput v-model="draft.path" class="w-full font-mono" autocomplete="off" spellcheck="false" v-bind="{ [`data-${props.mark}-repository-path`]: '' }" />
       </UFormField>
       <p v-if="props.failure !== ''" role="alert" class="break-words text-sm text-error">{{ props.failure }}</p>

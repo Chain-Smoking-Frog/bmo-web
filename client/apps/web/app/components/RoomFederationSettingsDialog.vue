@@ -3,7 +3,7 @@
        and earlier history stand for the owner alone. -->
   <SettingsDialog :key="openings" v-model:open="open" :title="$t('room_federation.title.settings')" :dirty="changes">
     <form id="room-federation-settings" class="flex min-w-0 flex-col gap-3" data-room-federation-settings @submit.prevent="void save()">
-      <UFormField :label="$t('room.label.room_open_title')" name="title">
+      <UFormField required :label="$t('room.label.room_open_title')" name="title">
         <UInput v-model="form.title" class="w-full" :maxlength="ROOM_TITLE_LIMIT" />
       </UFormField>
       <SettingsRow class="py-0!" :label="$t('room_federation.label.supervisors_allowed')">

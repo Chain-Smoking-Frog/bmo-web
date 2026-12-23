@@ -99,6 +99,7 @@
           <UFormField
             v-if="providerFor.withheld !== null && providerFor.models.length > 0"
             :label="$t('org_agents.label.withheld_models')"
+            :help="$t('org_agents.label.withheld_models_help')"
             :description="providerFor.withheld.lockedBy === null ? undefined : (decidedLine(t, providerFor.withheld.locker) ?? t('org_agents.label.decided_unit'))"
             name="withheld"
           >

@@ -3,7 +3,7 @@
        organisation」, the providers tab): the owner's switch, taking effect as it is thrown, with why the provider cannot
        answer now under it; for a provider naming a plain key file its key, set in place; for a provider that takes a
        workspace its workspace; its peak hours; and for a custom provider its addresses and the models it lists, with the way to its own form. -->
-  <SettingsDialog v-model:open="open" :title="props.provider?.label ?? ''" :description="props.provider === null || props.provider.label === props.provider.name ? undefined : props.provider.name">
+  <SettingsDialog v-model:open="open" :title="props.provider?.label ?? ''">
     <div v-if="props.provider !== null" class="flex min-w-0 flex-col gap-4" :data-provider-settings="props.provider.name">
       <SettingsRow class="py-0!" :label="$t('agents.label.column_enabled')" :description="props.provider.reason ?? undefined">
         <USwitch :aria-label="$t('agents.label.column_enabled')" :model-value="props.provider.enabled" :loading="props.switching" :disabled="props.switching" data-provider-switch @update:model-value="(on: boolean) => emit('switch', on)" />

@@ -5,15 +5,15 @@
        stands under the form. -->
   <SettingsDialog v-model:open="open" wide :title="title" :dirty="changes">
     <form id="research-topic-form" class="flex flex-col gap-4" novalidate @submit.prevent="void save()">
-      <UFormField :label="$t('common.label.name')" name="name" :error="(props.topic === null && draft.name !== '' && nameFault) || undefined" :help="props.topic === null ? $t('research.message.topic_name_help') : undefined">
+      <UFormField required :label="$t('common.label.name')" name="name" :error="(props.topic === null && draft.name !== '' && nameFault) || undefined" :help="props.topic === null ? $t('research.message.topic_name_help') : undefined">
         <UInput v-model="draft.name" class="w-full font-mono sm:w-64" :disabled="props.topic !== null || busy" :aria-label="$t('common.label.name')" />
       </UFormField>
 
-      <UFormField :label="$t('research.label.topic_purpose')" name="purpose">
+      <UFormField required :label="$t('research.label.topic_purpose')" name="purpose">
         <UInput v-model="draft.purpose" class="w-full" :disabled="busy" :aria-label="$t('research.label.topic_purpose')" />
       </UFormField>
 
-      <UFormField :label="$t('research.label.topic_instruction')" name="instruction" :help="$t('research.message.topic_instruction_help')">
+      <UFormField required :label="$t('research.label.topic_instruction')" name="instruction" :help="$t('research.message.topic_instruction_help')">
         <GrowingTextarea v-model="draft.instruction" :rows="5" :disabled="busy" :aria-label="$t('research.label.topic_instruction')" />
       </UFormField>
 
@@ -21,14 +21,14 @@
         <ChoiceSelect v-model="presetChoice" :items="presetItems" value-key="value" class="w-full sm:w-64" :disabled="busy" :aria-label="$t('research.label.topic_preset')" data-topic-preset />
       </UFormField>
 
-      <UFormField :label="$t('research.label.topic_period')" name="gatherMinutes">
+      <UFormField required :label="$t('research.label.topic_period')" name="gatherMinutes">
         <div class="flex flex-wrap items-center gap-2">
           <NumberInput v-model="draft.count" :min="1" :digits="4" :disabled="busy" :aria-label="$t('research.label.topic_period')" />
           <ChoiceSelect v-model="draft.unit" :items="unitItems" value-key="value" class="w-28" :disabled="busy" :aria-label="$t('research.label.period_unit')" />
         </div>
       </UFormField>
 
-      <UFormField :label="$t('research.label.topic_calendar')" name="calendar">
+      <UFormField required :label="$t('research.label.topic_calendar')" name="calendar">
         <div class="flex flex-col gap-3">
           <SettingsRow class="py-0!" :label="$t('research.label.calendar_writes')" :description="$t('research.message.calendar_help')">
             <USwitch :aria-label="$t('research.label.calendar_writes')" v-model="draft.writes" :disabled="busy" data-topic-calendar />

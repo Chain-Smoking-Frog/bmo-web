@@ -19,4 +19,5 @@ test("a level of the chain follows the one above, allows or locks, in that order
     { value: "allow", label: wording("org_agents.label.delegation_allow") },
     { value: "lock", label: wording("org_agents.label.delegation_lock") }
   ]);
+  expect(delegationChoices(wording, true)[0]).toEqual({ value: "inherit", label: wording("org_agents.label.delegation_default") });
 });

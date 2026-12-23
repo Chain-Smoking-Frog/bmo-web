@@ -54,7 +54,7 @@
               @update:model-value="(value: unknown) => void write(one.setting, { setting: one.setting, value: value === 'inherit' ? null : value === 'allow' })"
             />
           </div>
-          <DelegationSelect
+          <DelegationSelect :top="props.platform"
             v-if="one.delegation !== null"
             :model-value="one.delegation"
             :disabled="busy !== '' || !one.writable"

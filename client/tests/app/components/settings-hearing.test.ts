@@ -14,10 +14,10 @@ const routes = await Promise.all(["get", "put", "delete"].map((method) => read(`
 const between = (from: string, to: string) => section.slice(section.indexOf(from), section.indexOf(to, section.indexOf(from)));
 
 describe("the hearing corrections' list", () => {
-  const row = between("<SettingsRow", "</SettingsRow>");
+  const row = between("<SettingsList", "</SettingsList>");
 
   test("shows each misheard word, then what was said, then how many hearings the row corrected", () => {
-    expect(row).toContain('v-for="row in rows"');
+    expect(row).toContain(':rows="rows"');
     expect(row.indexOf("{{ row.heard }}")).toBeGreaterThan(-1);
     expect(row.indexOf("{{ row.heard }}")).toBeLessThan(row.indexOf("i-material-symbols-arrow-forward"));
     expect(row.indexOf("i-material-symbols-arrow-forward")).toBeLessThan(row.indexOf("{{ row.meant }}"));
@@ -42,7 +42,7 @@ describe("deleting a hearing correction", () => {
   });
 
   test("stands on each row, held while a delete is under way", () => {
-    const row = between("<SettingsRow", "</SettingsRow>");
+    const row = between("<SettingsList", "</SettingsList>");
 
     expect(row).toContain("data-hearing-delete");
     expect(row).toContain('@click="void remove(row)"');

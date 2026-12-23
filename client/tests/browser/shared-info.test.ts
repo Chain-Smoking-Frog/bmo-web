@@ -117,7 +117,7 @@ describe.skipIf(!origin || !touchReady())("what the organisation may know of a p
         expect(await reachable(save)).toBe(true);
         await save.click();
 
-        const row = group.locator("[data-shared-info-row]", { hasText: text });
+        const row = group.locator("tr, li").filter({ has: page.locator("[data-shared-info-row]", { hasText: text }) });
 
         await row.waitFor({ timeout: 20_000 });
         await page.locator("[data-shared-info-text]").waitFor({ state: "detached", timeout: 20_000 });
@@ -220,7 +220,7 @@ describe.skipIf(!origin || !touchReady())("what the organisation may know of a p
         await page.goto(`${origin}/rooms?settings=shared-info`, { waitUntil: "load" });
         await standing(page);
 
-        const shared = page.locator("[data-shared-info-row]", { hasText: about });
+        const shared = page.locator("[data-shared-info] tr, [data-shared-info] li").filter({ hasText: about });
 
         await shared.locator("[data-shared-info-fixed]").waitFor({ timeout: 20_000 });
         expect(await shared.locator("[data-shared-info-delete]").count()).toBe(0);

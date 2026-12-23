@@ -214,7 +214,7 @@
         <UFormField :label="$t('organization.label.kind')" name="kind">
           <ChoiceSelect v-model="edit.kind" :items="editKindItems" value-key="value" class="w-full" data-unit-edit-kind />
         </UFormField>
-        <UFormField :label="$t('organization.label.short_name')" name="shortName">
+        <UFormField :label="$t('organization.label.short_name')" :help="$t('organization.label.short_name_help')" name="shortName">
           <UInput v-model="edit.shortName" class="w-full" :maxlength="20" data-unit-edit-short-name />
         </UFormField>
         <UFormField v-if="editOf !== null && !isCompany(editOf)" :label="$t('organization.label.reports_to')" name="reportsTo">

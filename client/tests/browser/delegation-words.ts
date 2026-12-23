@@ -15,11 +15,11 @@ import type { Page } from "playwright-core";
 export const CONSOLE_LANGUAGE_TAGS: { language: ConsoleLanguage; locale: string }[] =
   CONSOLE_LANGUAGES.map((language) => ({ language, locale: LANGUAGE_LOOKS[language].tag }));
 
-// The three words every delegation select offers, in the language the screen speaks.
-export function delegationWords(language: ConsoleLanguage): string[] {
+// The three words every delegation select offers, in the language the screen speaks; the top node follows the default.
+export function delegationWords(language: ConsoleLanguage, top = false): string[] {
   const t = wordingIn(language);
 
-  return [t("org_agents.label.delegation_inherit"), t("org_agents.label.delegation_allow"), t("org_agents.label.delegation_lock")];
+  return [t(top ? "org_agents.label.delegation_default" : "org_agents.label.delegation_inherit"), t("org_agents.label.delegation_allow"), t("org_agents.label.delegation_lock")];
 }
 
 export interface DelegationStanding {
@@ -29,6 +29,8 @@ export interface DelegationStanding {
   phone: boolean;
   // The language the screen speaks, whose three words the lists are read in.
   language: ConsoleLanguage;
+  // Whether the screen is the platform's node.
+  top?: boolean;
   // Where the section is read by parts that each answer at their own time, how many selects all of them together
   // owe: the read waits for that many to stand before it counts, so a part that never answers fails here instead of
   // leaving its selects unmeasured. Where none is given, the first select's standing is what the read waits on.
@@ -55,7 +57,7 @@ export async function wordsStandWhole(page: Page, given: DelegationStanding): Pr
 
     if (await select.isDisabled()) continue;
 
-    for (const word of delegationWords(given.language)) {
+    for (const word of delegationWords(given.language, given.top)) {
       await chooseWord(page, given, at, word);
       await closedStands(page, given, at);
     }
@@ -127,7 +129,7 @@ async function chooseWord(page: Page, given: DelegationStanding, at: number, wor
   const where = `${given.selector} #${at}`;
   const seen = rows.map((row) => row.word);
 
-  if (seen.join("\n") !== delegationWords(given.language).join("\n")) {
+  if (seen.join("\n") !== delegationWords(given.language, given.top).join("\n")) {
     throw new Error(`the list opened at ${where} holds ${JSON.stringify(seen)}, not the three words of the language`);
   }
 
