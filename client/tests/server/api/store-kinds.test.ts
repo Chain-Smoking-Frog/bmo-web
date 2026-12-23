@@ -204,6 +204,12 @@ describe("what the reader's agents are given", () => {
 
     expect(got.answer?.skills).toEqual(["notes"]);
     expect(agency.asked.at(-1)).toMatchObject({ method: "PUT", path: "/attachments/1/agent/agent-a", body });
+
+    // A write that names no built-ins sends none, which leaves them as they stand.
+    const attached = { skills: ["notes"], mcp: [] };
+
+    await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: attached });
+    expect(agency.asked.at(-1)!.body).toEqual(attached);
   });
 
   test("a change the chain withholds is said by its own sentence", async () => {
@@ -227,7 +233,7 @@ describe("what the reader's agents are given", () => {
 
     expect((await asked(writeAttachments, { params: { kind: "room", name: "agent-a" }, body: { ...none, builtIn: none } })).status).toBe(404);
     expect((await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: { skills: "notes", mcp: [], builtIn: none } })).status).toBe(400);
-    expect((await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: none })).status).toBe(400);
+    expect((await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: { ...none, builtIn: { skills: [] } } })).status).toBe(400);
     expect(agency.asked.length).toBe(before);
   });
 });

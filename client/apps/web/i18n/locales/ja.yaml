@@ -3005,7 +3005,7 @@ own_agents:
     add_withheld: "組織がエージェントの追加・オフを許可していません。"
     road_withheld: "組織がプロバイダー · モデルの選択を許可していません。"
     instructions_withheld: "組織が自分の指示を許可していません。"
-    prompts_withheld: "組織が自分のプロンプトとツールバンドルを許可していません。"
+    prompts_withheld: "組織が自分のプロンプトと機能バンドルを許可していません。"
     not_supplied: "自分の供給ではこのモデルを使えません。"
     role_off: "このロールは組織で禁止されています。"
     too_many: "このロールにはこれ以上エージェントを置けません。"
