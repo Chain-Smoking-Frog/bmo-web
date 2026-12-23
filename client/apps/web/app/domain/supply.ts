@@ -42,57 +42,6 @@ export function sourceReasonText(t: Translate, reason: SupplyReason): string {
   return t(keys[reason]);
 }
 
-// What one's own Claude login can do now, in the pack's word: a login never signed in says so, a login that has
-// ended needs a person, one whose usage is all used up needs waiting, an off one is only switched back on, and the
-// rest go out.
-export function loginStatus(t: Translate, account: ClaudeAccountView, nowSeconds: number): { label: string; tone: string; icon: string } {
-  if (!account.enabled) {
-    return { label: t("supply.label.login_off"), tone: "text-muted", icon: "i-material-symbols-block-outline" };
-  }
-
-  if (account.login === "none") {
-    return { label: t("supply.label.login_none"), tone: "text-error", icon: "i-material-symbols-error-outline" };
-  }
-
-  if (account.login === "gone") {
-    return { label: t("supply.label.login_needed"), tone: "text-error", icon: "i-material-symbols-error-outline" };
-  }
-
-  if (account.restUntil !== null && account.restUntil > nowSeconds) {
-    return { label: t("supply.label.usage_exhausted"), tone: "text-warning", icon: "i-material-symbols-hourglass-top" };
-  }
-
-  return { label: t("supply.label.usable"), tone: "text-success", icon: "i-material-symbols-check-circle-outline" };
-}
-
-// What one's own gateway key can do now: a key the road refused says so until it is switched back on, and a key
-// that is off is only waiting to be thrown.
-export function keyStatus(t: Translate, key: PersonalSupplyKey): { label: string; tone: string; icon: string } {
-  if (!key.enabled) {
-    return { label: t("supply.label.login_off"), tone: "text-muted", icon: "i-material-symbols-block-outline" };
-  }
-
-  if (key.refusedAt !== null) {
-    return { label: t("supply.label.refused"), tone: "text-error", icon: "i-material-symbols-error-outline" };
-  }
-
-  return { label: t("supply.label.usable"), tone: "text-success", icon: "i-material-symbols-check-circle-outline" };
-}
-
-// What one's own Anthropic API key, a Claude account of theirs with no login, can do now: it holds no login to need
-// or lose, so it is off, resting under its window's reset, or usable.
-export function accountKeyStatus(t: Translate, account: ClaudeAccountView, nowSeconds: number): { label: string; tone: string; icon: string } {
-  if (!account.enabled) {
-    return { label: t("supply.label.login_off"), tone: "text-muted", icon: "i-material-symbols-block-outline" };
-  }
-
-  if (account.restUntil !== null && account.restUntil > nowSeconds) {
-    return { label: t("supply.label.usage_exhausted"), tone: "text-warning", icon: "i-material-symbols-hourglass-top" };
-  }
-
-  return { label: t("supply.label.usable"), tone: "text-success", icon: "i-material-symbols-check-circle-outline" };
-}
-
 /** The provider a key stands under, in its own words; a road the console names none for stands as the agency wrote
  * it — a name of a thing, shown as it is kept, as a role key is. */
 export function roadLabel(t: Translate, road: string): string {
@@ -211,18 +160,6 @@ export function ownerText(t: Translate, owner: string | number | null | undefine
   const name = accountName(t, names, owner === null || owner === undefined ? null : String(owner));
 
   return name === null ? t("supply.label.owner_none") : t("supply.label.owner_personal", { name });
-}
-
-/** A Claude account's owner as its row says it: the unit's name where a platform account is given to one, the bare
- * word where no read named that unit, and otherwise whose it is by its person. */
-export function accountOwnerLine(t: Translate, account: Pick<ClaudeAccountView, "userId" | "unitId">, names: ReadonlyMap<string, string>, unitName: (unit: number) => string | null): string {
-  if (account.unitId !== null && account.unitId !== undefined) {
-    const name = unitName(account.unitId);
-
-    return name === null ? t("supply.label.owner_unit") : t("supply.label.owner_unit_named", { name });
-  }
-
-  return ownerText(t, account.userId, names);
 }
 
 /** A gateway road's owner as its row says it: no one's where none owns it whole, one person's, or the unit's

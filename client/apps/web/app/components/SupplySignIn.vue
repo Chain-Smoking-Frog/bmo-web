@@ -34,7 +34,7 @@ import { loginText, nextLoginNumber } from "#shared/claude-logins";
 import type { SupplyRow } from "#shared/supply-credentials";
 import type { ClaudeLoginStarted } from "#shared/types";
 
-type Login = Pick<SupplyRow, "reference" | "kind" | "name" | "ownerAccount" | "via">;
+type Login = Pick<SupplyRow, "reference" | "kind" | "name" | "ownerAccount" | "ownerUnit" | "via">;
 
 interface Props {
   // The rows a login is numbered among, the reader's own logins at least.

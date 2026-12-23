@@ -2,16 +2,13 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { accountCellText, accountChoices, accountKindLabel, accountLoginText, accountMark, platformAccounts } from "../../../apps/web/app/domain/accounts";
+import { accountCellText, accountChoices, accountKindLabel } from "../../../apps/web/app/domain/accounts";
 
 import type { ClaudeAccountView } from "../../../apps/web/shared/types";
 import { ACCOUNT_ID } from "../../support/ids";
 import KO from "../../fixtures/app/domain/accounts.test.ko.json";
 
-// What the screen makes of an account: one mark, one line about its login, and the choices a work
-// key is offered. Nothing here has a credential to render, because none reaches the browser.
-
-const now = 1_700_000_000;
+// What the screen makes of an account: the choices a work key is offered. Nothing here has a credential to render, because none reaches the browser.
 
 function account(over: Partial<ClaudeAccountView> = {}): ClaudeAccountView {
   return {
@@ -27,60 +24,12 @@ function account(over: Partial<ClaudeAccountView> = {}): ClaudeAccountView {
     nodeToken: null,
     nodeTokenCommand: null,
     nodeTokenEndsAt: null,
-    loginEndsAt: now + 30 * 24 * 3600,
+    loginEndsAt: 1_702_592_000,
     roads: 0,
     restUntil: null,
     ...over
   };
 }
-
-describe("the platform's accounts", () => {
-  test("are those no person owns, whether the owner reads null or is left out", () => {
-    const rows = [account({ id: "a", userId: null }), account({ id: "b", userId: 7 }), account({ id: "c" })];
-
-    expect(platformAccounts(rows).map((one) => one.id)).toEqual(["a", "c"]);
-  });
-});
-
-describe("the mark a row carries", () => {
-  test("says a standing login, one near its end and one that waits for a person", () => {
-    expect(accountMark(account()).tone).toBe("text-success");
-    expect(accountMark(account({ login: "ending" })).tone).toBe("text-warning");
-    expect(accountMark(account({ login: "gone" })).tone).toBe("text-error");
-  });
-
-  test("says a login never signed in on the agency's machine as one that cannot answer", () => {
-    expect(accountMark(account({ login: "none", loginEndsAt: null }))).toMatchObject({ icon: "i-material-symbols-error-outline", tone: "text-error" });
-  });
-
-  test("says a login the owner turned off before anything about the login itself", () => {
-    expect(accountMark(account({ enabled: false, login: "gone" }))).toMatchObject({ icon: "i-material-symbols-block", tone: "text-muted" });
-  });
-});
-
-describe("what a row says about a login in words", () => {
-  test("a standing login says nothing at all", () => {
-    expect(accountLoginText(wording, account(), now)).toBe("");
-  });
-
-  test("one near its end says how long is left", () => {
-    expect(accountLoginText(wording, account({ login: "ending", loginEndsAt: now + 3 * 3600 }), now)).toBe(KO.line_78);
-    expect(accountLoginText(wording, account({ login: "ending", loginEndsAt: now + 20 * 60 }), now)).toBe(KO.line_79);
-  });
-
-  test("one that has ended, or whose end has passed, asks for a login", () => {
-    expect(accountLoginText(wording, account({ login: "gone" }), now)).toBe(wording("agents.label.login_needed"));
-    expect(accountLoginText(wording, account({ login: "ending", loginEndsAt: now - 60 }), now)).toBe(wording("agents.label.login_needed"));
-  });
-
-  test("one never signed in on the agency's machine says it is not signed in", () => {
-    expect(accountLoginText(wording, account({ login: "none", loginEndsAt: null }), now)).toBe(wording("agents.label.login_none"));
-  });
-
-  test("one near its end whose end nothing can read says nothing rather than guessing", () => {
-    expect(accountLoginText(wording, account({ login: "ending", loginEndsAt: null }), now)).toBe("");
-  });
-});
 
 describe("the logins a work key is offered", () => {
   test(KO.line_93, () => {

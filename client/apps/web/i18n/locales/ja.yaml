@@ -48,7 +48,6 @@ common:
     no_permission: 権限がありません
     unreachable: 接続できません
     page_failed: エラーが発生しました
-    delete_named: "{name}を削除"
     discard_changes: 保存していない変更を破棄しますか？
     share: 共有
   label:
@@ -2847,8 +2846,6 @@ org_agents:
     own_repositories: "自分のリポジトリ"
     own_repository_add: "リポジトリを追加"
     person_changes: "個人設定の許可"
-    keys: 組織の供給キー
-    key_add: 組織の供給キーを追加
     instructions: 組織の指針
     persona: ペルソナ
     repositories: 組織のリポジトリ
@@ -2910,16 +2907,9 @@ org_agents:
     delegation_inherit: "上位組織の設定を使用"
     delegation_default: "既定値を使用"
     company_provided: この会社に組織供給を提供
-    keys_none: 組織の供給キーなし
-    keys_closed: 組織供給が提供されていないため、キーを追加できません。
-    road: プロバイダー
-    road_claude: Claude（Anthropic APIキー）
     name: 名前
     name_note: 組織のシークレット保管庫にこの名前で保管します。
     value: キー
-    status_ready: 利用可能
-    status_refused: キーが拒否されました
-    status_off: オフ
     choice_inherit: 上位組織の設定を使用
     choice_off: ブロック
     source_personal_local_ai: "個人のローカルAI"
@@ -2930,8 +2920,6 @@ org_agents:
     declaration_remove: "{name} を削除"
     source_switch: "{name}をオン"
     delegation: "{name}の下位組織への委任"
-    key_switch: "{name}をオン"
-    key_remove: "{name}を削除"
     repository_remove: "{name} を削除"
     repository_settings: "{name} 設定"
     withheld_models: "{name}の除外したモデル"
@@ -3403,7 +3391,6 @@ agents:
     provider_address_remove: "アドレス {number} を削除"
     road_add: "経路を追加"
     rest_end: "休憩を終える"
-    sign_in_again: 再ログイン
     open_sign_in: ログインページを開く
     sign_in_finish: ログインを完了
     expand: 拡大表示
@@ -3446,7 +3433,6 @@ agents:
     prefix_document_remove: "{path} を外す"
     provider_of: "{name} のプロバイダー"
     search_depth: 検索の深さ
-    switch_on: "{name} をオン"
     vitals: エージェントの指標
   error:
     output_language_read_failed: "出力言語の設定を読み込めませんでした。"
@@ -3533,7 +3519,6 @@ agents:
     registration_label_refused: 別の登録モデルと重なるか、使えない表示名です。
     roles_read_failed: ロールを読み込めませんでした。
     base_prompts_read_failed: "ベースプロンプトを読み込めませんでした。"
-    accounts_read_failed: Claude アカウントを読み込めませんでした。
     provider_models_read_failed: プロバイダーのモデル一覧を読み込めませんでした。
     providers_read_failed: プロバイダーを読み込めませんでした。
     repositories_read_failed: リポジトリを読み込めませんでした。
@@ -3586,11 +3571,8 @@ agents:
     road_advisor: "アドバイザー {advisor}"
     road_subagent_model: "サブエージェントモデル {model}"
     account_kind_api_key: "API キー"
-    account_owner: 所有
     account_secret: "保存したシークレット"
     account_workspace: "ワークスペース"
-    account_workspace_named: "ワークスペース {workspace}"
-    account_roads: "{count} 件の経路が使用中"
     roads: "経路"
     provider_key: "API キー"
     provider_key_new: "新しいキーを入力"
@@ -3704,8 +3686,6 @@ agents:
     line_unknown: その他
     line_word: 送信したメッセージ
     login_expires: "{time} に期限切れ"
-    login_needed: ログインが必要
-    login_none: 未ログイン
     model_bytes: バイト数
     model_file: ファイル名
     model_source: ダウンロード URL
@@ -3955,7 +3935,6 @@ agents:
     sleep_last: "前回の睡眠: {date}の夜"
     memory_share_help: "選んだスーパーバイザーとは、互いに学んだことを思い出します。\n解除すると両方が新しいセッションで始まります。"
     sign_in_steps: ログインページを開いてこのアカウントで承認し、ページに表示されたコードを貼り付けてください。
-    account_delete_confirm: このアカウントを削除しますか？
     catalogue_delete_confirm: このモデルファイルを一覧から削除しますか？
     supervisor_delete_confirm: "{name} を削除しますか？"
     supervisor_delete_takes: 'スーパーバイザーの設定、セッション、人物の記録を削除します。
@@ -3991,14 +3970,12 @@ agents:
   placeholder:
     provider_name: "my-engine"
     sign_in_code: コードを貼り付け
-    account_name: claude-01
     directory_path: 設定ディレクトリの絶対パス
     find_settings: 設定を検索
     registry_name: 英小文字・数字・ハイフン
     token_path: トークンファイルの絶対パス
   status:
     output_language_loading: "出力言語の設定を読み込み中"
-    account_off_usage: "オフのアカウントは使用量を読み込みません。"
     peak_korean: "韓国時間 {time}"
     peak_none: "自動休憩時間なし"
     peak_time: "{days} · {starts}~{ends}"
@@ -4025,7 +4002,6 @@ agents:
     log_loading: ログを読み込み中…
     log_unavailable: リンク先の実行が見つからないため、その実行のログを開けません。
     newer_loading: 次の行を読み込み中…
-    no_accounts: 登録されたアカウントなし
     no_catalogue: 登録されたモデルファイルなし
     no_log: 記録されたログなし
     no_registrations: 登録されたモデルなし
@@ -4066,7 +4042,6 @@ agents:
     no_repositories: リポジトリなし
     no_role_sessions: セッションなし
     providers_loading: プロバイダーを読み込み中…
-    accounts_loading: Claude アカウントを読み込み中…
     registration_in_use: "{names} で使用中のため削除できません。"
     repositories_loading: リポジトリを読み込み中…
     repository_removal_reading: 削除する内容を確認中…
@@ -4093,7 +4068,6 @@ agents:
     sign_in: "{name} にログイン"
     repository_add: リポジトリを追加
     session_history: セッション履歴
-    accounts: Claude アカウント
     catalogue_add: モデルファイルを追加
     catalogue_uses: モデル変更履歴
     registry: 登録モデル
@@ -5658,20 +5632,21 @@ supply:
     tab_order: "順序"
     platform_settings: クレジット設定
     ledger: "台帳"
-    logins: 供給ログイン
-    keys: 供給キー
     sources: 供給元
     usage: 今月の利用量
     audit: 監査記録
-    key_add: 供給キーを追加
-    login_rename: "供給ログインの名前を変更"
     credit_grant: クレジット付与
     local_ai: "ローカルAI"
     local_ai_add: "ローカルAIを追加"
     accounts_rule: 個人供給
     credit_allowance: 月のクレジット上限
-    credentials: "AI アカウント・キー"
   label:
+    owner: "所有者"
+    state: "状態"
+    remaining: "残りの使用量"
+    locked_platform: "プラットフォーム管理者が変更します。"
+    locked_unit: "その組織の責任者が変更します。"
+    switch_provider: "供給元タブで切り替えます。"
     kind: "種類"
     kind_login: "サブスクリプションログイン"
     kind_api_key: "APIキー"
@@ -5691,7 +5666,6 @@ supply:
     by: "実行者"
     sources_none: 供給元なし
     source_none: 所有者なし
-    note: ログインとキーの値はこの画面に表示されません。名前と状態のみ表示されます。
     tab: 供給
     credits: クレジット
     source_personal: 個人供給
@@ -5713,17 +5687,13 @@ supply:
     secret: シークレット
     secret_note: 値はシークレット保管庫にあり、ここには名前だけを渡します。
     secrets_none: あなたのシークレット保管庫にはまだシークレットがありません。
-    logins_none: 供給ログインなし
     login_numbered: "Claude アカウント {number}"
     login_numbered_short: "アカウント {number}"
     credentials_none: "AI アカウント・キーなし"
     credential_key: "{provider} 供給キー {place}"
     credential_key_short: "供給キー {place}"
-    credential_login: "供給ログイン"
-    credential_api_key: "供給キー"
     owner_own: "自分"
     credential_closed: "{source} オフ"
-    keys_none: 供給キーなし
     usable: 利用可能
     login_off: オフ
     login_needed: ログインが必要
@@ -5780,19 +5750,17 @@ supply:
     allowance_follow: "上位組織の設定を使用 · {limit}"
     allowance_line: "1人あたり月に使える量: {limit}"
   action:
-    login_add: 供給ログインを追加
-    login_rename: "名前を変更"
+    credential_add: "ログイン・キーを追加"
     login_again: ログイン
-    key_add: 供給キーを追加
     open_store: シークレット保管庫へ
     credit_grant: クレジット付与
     grant: 付与
     local_ai_add: "ローカルAIを追加"
     local_ai_save: "試して保存"
   aria:
+    row_settings: "{name} の設定"
+    row_switch: "{name} をオン"
     records: "クレジット記録"
-    login_switch: "{name} の供給ログインをオン"
-    key_switch: "{name} の供給キーをオン"
     local_ai_switch: "{name}をオン"
     local_ai_remove: "{name}を削除"
   status:

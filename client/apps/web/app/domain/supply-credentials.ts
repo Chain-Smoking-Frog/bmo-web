@@ -3,7 +3,7 @@ import { loginNumbers, loginText } from "#shared/claude-logins";
 import { movedOrder } from "./agents";
 import { roadLabel } from "./supply";
 
-import type { SupplyRow } from "#shared/supply-credentials";
+import type { SupplyAddRefusal, SupplyRow } from "#shared/supply-credentials";
 import type { ClaudeCredentialKind } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
@@ -40,10 +40,19 @@ export function providerWord(t: Translate, provider: string): string {
   return roadLabel(t, provider === "claude-code" ? "claude" : provider);
 }
 
-/** Each login's number among its owner's, so no two read alike. */
-export function supplyNumbers(rows: readonly Pick<SupplyRow, "reference" | "kind" | "name" | "ownerAccount">[]): Map<string, number> {
-  return loginNumbers(rows.flatMap((row) => (row.kind === "login" && row.name !== null ? [{ id: row.reference, name: row.name, userId: row.ownerAccount }] : [])));
+/** Each login's number among its owner's, so no two read alike. A unit's login keeps its stored name, so it is called
+ * the same wherever a table holds it. */
+export function supplyNumbers(rows: readonly Pick<SupplyRow, "reference" | "kind" | "name" | "ownerAccount" | "ownerUnit">[]): Map<string, number> {
+  return loginNumbers(rows.flatMap((row) => (row.kind === "login" && row.name !== null && row.ownerUnit === null ? [{ id: row.reference, name: row.name, userId: row.ownerAccount }] : [])));
 }
+
+/** Why a kind cannot be added, as the pack says it. */
+export const ADD_REFUSALS: Readonly<Record<SupplyAddRefusal, string>> = {
+  "unit-login": "supply.label.add_own_login",
+  "platform-login": "supply.label.add_own_login",
+  "organisation-closed": "supply.label.add_closed",
+  "read-only": "supply.label.add_read_only"
+};
 
 /** A row's name: a login by its owner's name for it or its number, a key by its secret, one whose secret the reader
  * may not learn by its provider and place. */

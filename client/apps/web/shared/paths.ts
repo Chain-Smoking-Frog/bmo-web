@@ -12,8 +12,7 @@ export const PLATFORM_NODE = "platform";
 
 // The name the accounts group answers to in an address: the organisation screen's supply page with the platform chosen,
 // at that group (docs/web.md, 「System and organisation」, the supply page).
-export const ACCOUNTS_GROUP = "accounts";
-export const ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PLATFORM_NODE}&tab=supply-credentials#${ACCOUNTS_GROUP}`;
+export const ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PLATFORM_NODE}&tab=supply-credentials`;
 
 // Where a notification goes when it is pressed. The server writes these into a push and the
 // browser opens them, so both sides read the one set of rules rather than each spelling out

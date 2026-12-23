@@ -955,11 +955,16 @@ function credentialsAnswer(request: Request): Record<string, unknown> {
   });
   const ofUnit = { owner: "unit", ownerUnit: CREDENTIAL_UNIT };
 
+  // A unit's read answers the keys its own supply holds; a person's, their logins and keys beside the sample rows.
   if (Number.isInteger(unit) && unit > 0) {
-    return { holder: "unit", account: null, unit, units: [unit], order: null, items: [item("key:44", "deepseek", "key", null, 1, "open", { owner: "unit", ownerUnit: unit })] };
+    const keys = (unitSupply.get(unit) ?? []).map((one, at) => item(one.id.replace("-", ":"), one.road, "key", null, at + 1, one.enabled ? "open" : "off", { owner: "unit", ownerUnit: unit }));
+
+    return { holder: "unit", account: null, unit, units: [unit], order: null, items: keys };
   }
 
   const own = { owner: "person", ownerAccount: person };
+  const logins = ownLogins(String(person)).map((one, at) => item(one.id, "claude-code", "directory", one.name, at + 1, "open", own));
+  const added = (personalKeys.get(String(person)) ?? []).map((one, at) => item(`key:${String(one.id)}`, String(one.road), "key", null, at + 1, one.enabled === false ? "off" : "open", own));
 
   return {
     holder: "person", account: person, unit: null, units: [CREDENTIAL_UNIT], order: ["personal"],
@@ -967,7 +972,9 @@ function credentialsAnswer(request: Request): Record<string, unknown> {
       item("acct-cred-a", "claude-code", "directory", "claude-01", 1, "open", own),
       item("key:41", "deepseek", "key", null, 1, "open", own),
       item("key:42", "deepseek", "key", null, 2, "off", own),
-      item("key:43", "deepseek", "key", null, 1, "open", ofUnit, "the road names key:43, whose source organisation the person's supply order does not hold")
+      item("key:43", "deepseek", "key", null, 1, "open", ofUnit, "the road names key:43, whose source organisation the person's supply order does not hold"),
+      ...logins,
+      ...added
     ]
   };
 }

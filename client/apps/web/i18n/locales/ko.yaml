@@ -49,7 +49,6 @@ common:
     no_permission: 권한이 없습니다
     unreachable: 연결할 수 없습니다
     page_failed: 오류가 발생했습니다
-    delete_named: "{name} 삭제"
     discard_changes: 저장하지 않은 변경을 버릴까요?
     share: 공유
   label:
@@ -2853,8 +2852,6 @@ org_agents:
     own_repositories: "내 저장소"
     own_repository_add: "저장소 추가"
     person_changes: "개인 설정 허용"
-    keys: 조직 공급 키
-    key_add: 조직 공급 키 추가
     instructions: 조직 지침
     persona: 페르소나
     repositories: 조직 저장소
@@ -2916,16 +2913,9 @@ org_agents:
     delegation_inherit: "상위 조직 설정 사용"
     delegation_default: "기본값 사용"
     company_provided: 이 회사에 조직 공급 제공
-    keys_none: 조직 공급 키 없음
-    keys_closed: 조직 공급이 제공되지 않아 키를 추가할 수 없습니다.
-    road: 공급자
-    road_claude: Claude (Anthropic API 키)
     name: 이름
     name_note: "조직 비밀 보관함에 이 이름으로 보관합니다."
     value: 키
-    status_ready: 사용 가능
-    status_refused: 키 거부됨
-    status_off: 꺼짐
     choice_inherit: "상위 조직 설정 사용"
     choice_off: 막음
     source_personal_local_ai: "개인 로컬 AI"
@@ -2936,8 +2926,6 @@ org_agents:
     declaration_remove: "{name} 삭제"
     source_switch: "{name} 켬"
     delegation: "{name} 하위 조직 위임"
-    key_switch: "{name} 켬"
-    key_remove: "{name} 삭제"
     repository_remove: "{name} 삭제"
     repository_settings: "{name} 설정"
     withheld_models: "{name} 제외한 모델"
@@ -3407,7 +3395,6 @@ agents:
     provider_address_remove: "{number}번 주소 삭제"
     road_add: "경로 추가"
     rest_end: "휴식 끝내기"
-    sign_in_again: 다시 로그인
     open_sign_in: 로그인 페이지 열기
     sign_in_finish: 로그인 완료
     expand: 크게 보기
@@ -3450,7 +3437,6 @@ agents:
     prefix_document_remove: "{path} 삭제"
     provider_of: "{name} 공급자"
     search_depth: 검색 깊이
-    switch_on: "{name} 켜기"
     vitals: 에이전트 지표
   error:
     output_language_read_failed: "출력 언어 설정을 읽지 못했습니다."
@@ -3537,7 +3523,6 @@ agents:
     registration_label_refused: 다른 등록 모델과 겹치거나 쓸 수 없는 표시 이름입니다.
     roles_read_failed: 역할을 불러오지 못했습니다.
     base_prompts_read_failed: "기본 프롬프트를 불러오지 못했습니다."
-    accounts_read_failed: Claude 계정을 불러오지 못했습니다.
     provider_models_read_failed: 공급자의 모델 목록을 불러오지 못했습니다.
     providers_read_failed: 공급자를 불러오지 못했습니다.
     repositories_read_failed: 저장소를 불러오지 못했습니다.
@@ -3590,11 +3575,8 @@ agents:
     road_advisor: "어드바이저 {advisor}"
     road_subagent_model: "서브에이전트 모델 {model}"
     account_kind_api_key: "API 키"
-    account_owner: 소유
     account_secret: "저장한 비밀"
     account_workspace: "워크스페이스"
-    account_workspace_named: "워크스페이스 {workspace}"
-    account_roads: "경로 {count}개가 사용 중"
     roads: "경로"
     provider_key: "API 키"
     provider_key_new: "새 키 입력"
@@ -3708,8 +3690,6 @@ agents:
     line_unknown: 기타
     line_word: 보낸 메시지
     login_expires: "{time} 만료"
-    login_needed: 로그인 필요
-    login_none: 로그인 안 됨
     model_bytes: 바이트 수
     model_file: 파일 이름
     model_source: 다운로드 주소
@@ -3957,7 +3937,6 @@ agents:
     sleep_last: "지난 수면: {date} 밤"
     memory_share_help: "고른 감독관과 서로 배운 것을 떠올립니다.\n해제하면 두 감독관 모두 새 세션으로 시작합니다."
     sign_in_steps: 로그인 페이지를 열어 이 계정으로 승인한 뒤, 페이지에 나온 코드를 붙여 넣어 주세요.
-    account_delete_confirm: 계정을 삭제할까요?
     catalogue_delete_confirm: 모델 파일을 목록에서 삭제할까요?
     supervisor_delete_confirm: "{name}을(를) 삭제할까요?"
     supervisor_delete_takes: "감독관의 설정과 세션, 인물 기록을 삭제합니다.
@@ -3993,14 +3972,12 @@ agents:
   placeholder:
     provider_name: "my-engine"
     sign_in_code: 코드 붙여 넣기
-    account_name: claude-01
     directory_path: 설정 디렉터리의 절대 경로
     find_settings: 설정 찾기
     registry_name: 영문 소문자·숫자·하이픈
     token_path: 토큰 파일의 절대 경로
   status:
     output_language_loading: "출력 언어 설정을 읽는 중"
-    account_off_usage: "꺼진 계정은 사용량을 읽지 않습니다."
     peak_korean: "한국 시간 {time}"
     peak_none: "등록한 자동 휴식 시간 없음"
     peak_time: "{days} · {starts}~{ends}"
@@ -4027,7 +4004,6 @@ agents:
     log_loading: 로그 불러오는 중…
     log_unavailable: 링크가 가리키는 실행을 찾지 못해 그 실행의 로그를 열 수 없습니다.
     newer_loading: 다음 줄 불러오는 중…
-    no_accounts: 등록된 계정 없음
     no_catalogue: 등록된 모델 파일 없음
     no_log: 기록된 로그 없음
     no_registrations: 등록된 모델 없음
@@ -4068,7 +4044,6 @@ agents:
     no_repositories: 저장소 없음
     no_role_sessions: 세션 없음
     providers_loading: 공급자 불러오는 중…
-    accounts_loading: Claude 계정 불러오는 중…
     registration_in_use: "{names}에서 쓰는 중이라 삭제할 수 없습니다."
     repositories_loading: 저장소 불러오는 중…
     repository_removal_reading: 삭제할 내용을 확인하는 중…
@@ -4095,7 +4070,6 @@ agents:
     sign_in: "{name} 로그인"
     repository_add: 저장소 추가
     session_history: 세션 기록
-    accounts: Claude 계정
     catalogue_add: 모델 파일 추가
     catalogue_uses: 모델 변경 기록
     registry: 등록 모델
@@ -5661,20 +5635,21 @@ supply:
     tab_order: "순서"
     platform_settings: 크레딧 설정
     ledger: "장부"
-    logins: 공급 로그인
-    keys: 공급 키
     sources: 공급원
     usage: 이번 달 사용량
     audit: 감사 기록
-    key_add: 공급 키 추가
-    login_rename: "공급 로그인 이름 변경"
     credit_grant: 크레딧 부여
     local_ai: "로컬 AI"
     local_ai_add: "로컬 AI 추가"
     accounts_rule: 개인 공급
     credit_allowance: 월 크레딧 상한
-    credentials: "AI 계정·키"
   label:
+    owner: "주인"
+    state: "상태"
+    remaining: "남은 사용량"
+    locked_platform: "플랫폼 관리자가 바꿉니다."
+    locked_unit: "그 조직의 책임자가 바꿉니다."
+    switch_provider: "공급자 탭에서 켜고 끕니다."
     kind: "종류"
     kind_login: "구독 로그인"
     kind_api_key: "API 키"
@@ -5694,7 +5669,6 @@ supply:
     by: "처리한 사람"
     sources_none: 공급원 없음
     source_none: 주인 없음
-    note: 로그인과 키의 값은 이 화면에 나타나지 않습니다. 이름과 상태만 보입니다.
     tab: 공급
     credits: 크레딧
     source_personal: 개인 공급
@@ -5716,17 +5690,13 @@ supply:
     secret: 비밀
     secret_note: 값은 비밀 보관함에 있고, 여기에는 이름만 전합니다.
     secrets_none: 내 비밀 보관함에 아직 비밀이 없습니다.
-    logins_none: 공급 로그인 없음
     login_numbered: "Claude {number}번 계정"
     login_numbered_short: "{number}번 계정"
     credentials_none: "AI 계정·키 없음"
     credential_key: "{provider} 공급 키 {place}"
     credential_key_short: "공급 키 {place}"
-    credential_login: "공급 로그인"
-    credential_api_key: "공급 키"
     owner_own: "나"
     credential_closed: "{source} 꺼짐"
-    keys_none: 공급 키 없음
     usable: 사용 가능
     login_off: 꺼짐
     login_needed: 로그인 필요
@@ -5783,19 +5753,17 @@ supply:
     allowance_follow: "상위 조직 설정 사용 · {limit}"
     allowance_line: "사람마다 한 달에 쓸 수 있는 양: {limit}"
   action:
-    login_add: 공급 로그인 추가
-    login_rename: "이름 변경"
+    credential_add: "로그인·키 추가"
     login_again: 로그인
-    key_add: 공급 키 추가
     open_store: 비밀 보관함으로
     credit_grant: 크레딧 부여
     grant: 부여
     local_ai_add: "로컬 AI 추가"
     local_ai_save: "시험 후 저장"
   aria:
+    row_settings: "{name} 설정"
+    row_switch: "{name} 켜기"
     records: "크레딧 기록"
-    login_switch: "{name} 공급 로그인 켜기"
-    key_switch: "{name} 공급 키 켜기"
     local_ai_switch: "{name} 켜기"
     local_ai_remove: "{name} 삭제"
   status:

@@ -2,7 +2,6 @@ import { loginNumbers, loginText } from "#shared/claude-logins";
 import { PERSON_NODE } from "./organization";
 import { ORGANIZATION_PATH } from "#shared/paths";
 import { AUTO_LABEL } from "./agent-settings";
-import { untilText } from "./usage";
 
 import type { CellChoice } from "./agent-settings";
 import type { ClaudeAccountView } from "#shared/types";
@@ -21,11 +20,6 @@ export const ACCOUNT_KINDS = [
   { value: "api-key", label: "agents.label.account_kind_api_key" }
 ] as const;
 
-// The accounts no person owns, which alone stand on the platform's supply.
-export function platformAccounts(accounts: readonly ClaudeAccountView[]): ClaudeAccountView[] {
-  return accounts.filter((one) => (one.userId ?? null) === null);
-}
-
 export function accountKindLabel(t: Translate, kind: ClaudeAccountView["credentialKind"]): string {
   const key = ACCOUNT_KINDS.find((one) => one.value === kind)?.label;
 
@@ -36,52 +30,6 @@ export function accountKindLabel(t: Translate, kind: ClaudeAccountView["credenti
 // theirs is ever missing.
 export function holdsLogin(account: ClaudeAccountView): boolean {
   return account.credentialKind === "directory" || account.credentialKind === "token";
-}
-
-// The mark a row carries: a standing login, one near its end, one that waits for a person or was never
-// signed in here — and a login the owner turned off, which answers nothing whatever its own standing.
-export function accountMark(account: ClaudeAccountView): { icon: string; tone: string } {
-  if (!account.enabled) {
-    return { icon: "i-material-symbols-block", tone: "text-muted" };
-  }
-
-  if (!holdsLogin(account)) {
-    return { icon: "i-material-symbols-key-outline", tone: "text-success" };
-  }
-
-  if (account.login === "gone" || account.login === "none") {
-    return { icon: "i-material-symbols-error-outline", tone: "text-error" };
-  }
-
-  if (account.login === "ending") {
-    return { icon: "i-material-symbols-schedule-outline", tone: "text-warning" };
-  }
-
-  return { icon: "i-material-symbols-check-circle-outline", tone: "text-success" };
-}
-
-// What a row says about its login in words: a login never signed in here says so, one that needs a person
-// says so, one near its end says how long is left, and one that simply stands says nothing at all.
-export function accountLoginText(t: Translate, account: ClaudeAccountView, now: number): string {
-  if (!holdsLogin(account)) {
-    return "";
-  }
-
-  if (account.login === "none") {
-    return t("agents.label.login_none");
-  }
-
-  if (account.login === "gone") {
-    return t("agents.label.login_needed");
-  }
-
-  if (account.login !== "ending" || account.loginEndsAt === null) {
-    return "";
-  }
-
-  const left = account.loginEndsAt - now;
-
-  return left <= 0 ? t("agents.label.login_needed") : t("agents.label.login_expires", { time: untilText(t, left) });
 }
 
 // The logins a work key may be put on: the automatic choice, which walks the account order, then every account

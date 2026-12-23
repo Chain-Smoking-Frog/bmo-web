@@ -1,8 +1,10 @@
 import { loginNumbers, loginText } from "#shared/claude-logins";
 
 import { roadLabel } from "./supply";
+import { untilText } from "./usage";
 
 import type { CredentialHolder, CredentialOwner, CredentialView } from "#shared/credentials";
+import type { SupplyState } from "#shared/supply-credentials";
 import type { Translate } from "#shared/wording";
 
 // The credentials a road may name as a person reads them (docs/web.md, 「Agent management screen」, an agent's roads,
@@ -41,13 +43,6 @@ export function credentialLabel(t: Translate, one: CredentialView, numbers: Read
   return withProvider ? t("supply.label.credential_key", { provider: providerWord(t, one.provider), place }).trim() : t("supply.label.credential_key_short", { place }).trim();
 }
 
-/** What kind of credential it is: a sign-in, or a key, an Anthropic API key among them. */
-export function credentialKind(t: Translate, one: CredentialView): string {
-  const word = one.provider === CLAUDE_CODE && one.kind !== "api-key" ? t("supply.label.credential_login") : t("supply.label.credential_api_key");
-
-  return `${providerWord(t, one.provider)} ${word}`;
-}
-
 /** Whose it is: the reader's own, a unit's by its name, or no one's. */
 export function credentialOwner(t: Translate, one: Pick<CredentialView, "owner" | "ownerUnitName">): string {
   if (one.owner === "person") return t("supply.label.owner_own");
@@ -63,18 +58,27 @@ const OWNER_SOURCES: Readonly<Record<CredentialOwner, string>> = {
   none: "supply.label.source_none"
 };
 
-/** What it can do now, with the tone its words stand in. */
-export function credentialState(t: Translate, one: CredentialView): { label: string; tone: string } {
+/** What it can do now, with the tone its words stand in; a login about to end says how long it has, counted from
+ * `nowSeconds`. */
+export function credentialState(t: Translate, one: { state: SupplyState; until?: number | null }, nowSeconds = 0): { label: string; tone: string } {
   if (one.state === "off") return { label: t("supply.label.login_off"), tone: "text-muted" };
   if (one.state === "refused") return { label: t("supply.label.refused"), tone: "text-error" };
   if (one.state === "needs-login") return { label: t("supply.label.login_needed"), tone: "text-error" };
+  if (one.state === "never-signed-in") return { label: t("supply.label.login_none"), tone: "text-error" };
+  if (one.state === "resting") return { label: t("supply.label.usage_exhausted"), tone: "text-warning" };
+
+  if (one.state === "ending") {
+    const left = (one.until ?? nowSeconds) - nowSeconds;
+
+    return { label: left > 0 ? t("agents.label.login_expires", { time: untilText(t, left) }) : t("supply.label.login_needed"), tone: "text-warning" };
+  }
 
   return { label: t("supply.label.usable"), tone: "text-success" };
 }
 
 /** Why a road may not go out on it, none where it may: its state, else the source the reader's supply order keeps
  * them off. */
-export function credentialReason(t: Translate, one: CredentialView): string | null {
+export function credentialReason(t: Translate, one: { state: SupplyState; closed: boolean; owner: CredentialOwner }): string | null {
   if (one.state !== "open") return credentialState(t, one).label;
   if (one.closed) return t("supply.label.credential_closed", { source: t(OWNER_SOURCES[one.owner]) });
 

@@ -285,10 +285,10 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   { value: "memory-layers", label: "org_memory.label.layers", page: "memory", icon: "i-material-symbols-layers-outline", opens: layersOpens, keys: [], wide: false, props: { part: "layers" }, load: unitMemory, links: { platform: platformMemory } },
   // The providers every run goes out on, beside the supply they carry.
   { value: "providers", label: "settings.label.providers", page: "supply", icon: "i-material-symbols-hub-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationProviders.vue"), links: { platform: () => import("~/components/OrganizationProviders.vue") } },
-  // The logins and keys runs go out on, with every credential the roads may name: the reader's own at their link, a
-  // unit's own keys at a company or a unit, the platform's keys, accounts and provider secrets at the platform's link.
+  // The logins and keys runs go out on, one table at every node: the reader's own at their link, a unit's at a company
+  // or a unit, the platform's at the platform's link.
   // They stand for whoever holds the supply's policy, as the supply page's own parts do.
-  { value: "supply-credentials", label: "organization.label.supply_credentials", page: "supply", icon: "i-material-symbols-passkey-outline", opens: supplyPolicyOpens, keys: [], wide: false, load: supplyCredentials, links: { platform: () => import("~/components/OrganizationPlatformAccounts.vue"), me: () => import("~/components/OrganizationPersonSupplyCredentials.vue") } },
+  { value: "supply-credentials", label: "organization.label.supply_credentials", page: "supply", icon: "i-material-symbols-passkey-outline", opens: supplyPolicyOpens, keys: [], wide: false, load: supplyCredentials, links: { platform: supplyCredentials, me: supplyCredentials } },
   { value: "provider-secrets", page: "supply", label: "agents.title.secret_settings", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/ProviderSecretSettings.vue"), links: { platform: () => import("~/components/ProviderSecretSettings.vue") } },
   // The reader's own supply, at their own node alone: their local AIs, the order their runs walk the sources in and
   // what they spent.

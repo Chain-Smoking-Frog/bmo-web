@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { NO_UNIT, addKeyRequest, openedForm, removeRequest, saveRequests, switchRequest } from "../../../apps/web/app/domain/supply-credentials";
+import { NO_UNIT, addKeyRequest, openedForm, removeRequest, saveRequests, supplyName, supplyNumbers, switchRequest } from "../../../apps/web/app/domain/supply-credentials";
 
 import type { SupplyForm } from "../../../apps/web/app/domain/supply-credentials";
 import type { SupplyRow } from "../../../apps/web/shared/supply-credentials";
@@ -127,5 +127,16 @@ describe("an added key", () => {
       { url: "/api/organization/units/21/supply/keys", method: "POST", body: { road: "claude-code", name: "team-key", value: "sk-new" } },
       { url: "/api/secrets", method: "POST", body: { name: "openrouter-key", value: "sk-new", replace: true } }
     ]);
+  });
+});
+
+describe("a row's name", () => {
+  test("calls a unit's login the same beside a person's logins as among the unit's own", () => {
+    const t = (key: string, values?: Record<string, unknown>) => `${key}${JSON.stringify(values ?? {})}`;
+    const unit = row({ reference: "u1", name: "claude-03", owner: "unit", ownerAccount: null, ownerUnit: 21 });
+    const own = row({ reference: "a1", name: "claude-01" });
+    const platform = row({ reference: "p1", name: "claude-02", owner: "none", ownerAccount: null });
+
+    expect(supplyName(t, unit, supplyNumbers([own, platform, unit]))).toBe(supplyName(t, unit, supplyNumbers([unit])));
   });
 });

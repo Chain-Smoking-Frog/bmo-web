@@ -1,10 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import { accountKeyStatus, accountOwnerLine, loginStatus, ownerText, roadOwner, sourceRows } from "../../../apps/web/app/domain/supply";
+import { ownerText, roadOwner, sourceRows } from "../../../apps/web/app/domain/supply";
 
 import { globalsRestoredAfter } from "../../support/globals";
 
-import type { ClaudeAccountView } from "../../../apps/web/shared/types";
 import type { GatewayMember, SupplySourceState } from "../../../apps/web/shared/supply";
 
 // Supply as the console's screens read it (docs/web.md, 「System and organisation」, the supply tab at the reader's own
@@ -78,53 +77,5 @@ describe("whose supply is", () => {
     // The agency writes an account's owner as a number.
     expect(ownerText(t, 7, names)).toBe('supply.label.owner_personal{"name":"Tester"}');
     expect(ownerText(t, "8", names)).toBe('supply.label.owner_personal{"name":"hardware.label.unknown_account{\\"id\\":\\"8\\"}"}');
-  });
-
-  test("says a platform account given to a unit by the unit's name, the bare word where none was read", () => {
-    const names = new Map([["7", "Tester"]]);
-    const unitName = (unit: number) => (unit === 12 ? "Company A › Team B" : null);
-
-    expect(accountOwnerLine(t, { userId: null, unitId: 12 }, names, unitName)).toBe('supply.label.owner_unit_named{"name":"Company A › Team B"}');
-    expect(accountOwnerLine(t, { userId: null, unitId: 13 }, names, unitName)).toBe("supply.label.owner_unit");
-    expect(accountOwnerLine(t, { userId: null, unitId: null }, names, unitName)).toBe("supply.label.owner_none");
-    expect(accountOwnerLine(t, { userId: 7 }, names, unitName)).toBe('supply.label.owner_personal{"name":"Tester"}');
-  });
-
-  test("says a Claude account's key off, at a full window until it resets, else usable", () => {
-    const key = { enabled: true, restUntil: null } as ClaudeAccountView;
-
-    expect(accountKeyStatus(t, key, 100).label).toBe("supply.label.usable");
-    expect(accountKeyStatus(t, { ...key, restUntil: 200 }, 100).label).toBe("supply.label.usage_exhausted");
-    expect(accountKeyStatus(t, { ...key, restUntil: 50 }, 100).label).toBe("supply.label.usable");
-    expect(accountKeyStatus(t, { ...key, enabled: false, restUntil: 200 }, 100).label).toBe("supply.label.login_off");
-  });
-});
-
-describe("what one's own Claude login can do now", () => {
-  const login = (over: Partial<ClaudeAccountView>): ClaudeAccountView => ({
-    id: "mine",
-    name: "mine",
-    place: 1,
-    enabled: true,
-    credentialKind: "directory",
-    credentialPath: "/home/user/.claude",
-    login: "standing",
-    loginCommand: null,
-    onToken: false,
-    nodeToken: null,
-    nodeTokenCommand: null,
-    nodeTokenEndsAt: null,
-    loginEndsAt: null,
-    roads: 0,
-    restUntil: null,
-    ...over
-  });
-
-  test("a login never signed in on the agency's machine says it is not signed in", () => {
-    expect(loginStatus(t, login({ login: "none" }), 0)).toMatchObject({ label: "supply.label.login_none", tone: "text-error" });
-  });
-
-  test("a standing login goes out", () => {
-    expect(loginStatus(t, login({}), 0).label).toBe("supply.label.usable");
   });
 });

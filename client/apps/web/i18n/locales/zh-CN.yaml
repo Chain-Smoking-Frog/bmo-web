@@ -48,7 +48,6 @@ common:
     no_permission: 没有权限
     unreachable: 无法连接
     page_failed: 出错了
-    delete_named: "删除{name}"
     discard_changes: 要放弃未保存的更改吗？
     share: 共享
   label:
@@ -2847,8 +2846,6 @@ org_agents:
     own_repositories: "我的仓库"
     own_repository_add: "添加仓库"
     person_changes: "个人设置许可"
-    keys: 组织供给密钥
-    key_add: 添加组织供给密钥
     instructions: 组织指引
     persona: 人设
     repositories: 组织仓库
@@ -2910,16 +2907,9 @@ org_agents:
     delegation_inherit: "使用上级设置"
     delegation_default: "使用默认值"
     company_provided: 向此公司提供组织供给
-    keys_none: 无组织供给密钥
-    keys_closed: 未提供组织供给，无法添加密钥。
-    road: 提供商
-    road_claude: Claude（Anthropic API 密钥）
     name: 名称
     name_note: 以此名称保存在组织密钥保管库中。
     value: 密钥
-    status_ready: 可用
-    status_refused: 密钥被拒绝
-    status_off: 已关闭
     choice_inherit: 使用上级设置
     choice_off: 禁止
     source_personal_local_ai: "个人本地 AI"
@@ -2930,8 +2920,6 @@ org_agents:
     declaration_remove: "删除 {name}"
     source_switch: "开启{name}"
     delegation: "{name}下级组织委托"
-    key_switch: "开启{name}"
-    key_remove: "删除{name}"
     repository_remove: "删除 {name}"
     repository_settings: "{name} 设置"
     withheld_models: "{name}已排除的模型"
@@ -3403,7 +3391,6 @@ agents:
     provider_address_remove: "删除地址 {number}"
     road_add: "添加路径"
     rest_end: "结束休息"
-    sign_in_again: 重新登录
     open_sign_in: 打开登录页面
     sign_in_finish: 完成登录
     expand: 放大查看
@@ -3446,7 +3433,6 @@ agents:
     prefix_document_remove: "移除 {path}"
     provider_of: "{name} 提供商"
     search_depth: 搜索深度
-    switch_on: "开启 {name}"
     vitals: 智能体指标
   error:
     output_language_read_failed: "无法读取输出语言设置。"
@@ -3533,7 +3519,6 @@ agents:
     registration_label_refused: 该显示名称与其他已注册模型重复，或无法使用。
     roles_read_failed: 无法加载角色。
     base_prompts_read_failed: "无法加载基础提示词。"
-    accounts_read_failed: 无法加载 Claude 账号。
     provider_models_read_failed: 无法加载提供商的模型列表。
     providers_read_failed: 无法加载提供商。
     repositories_read_failed: 无法加载仓库。
@@ -3586,11 +3571,8 @@ agents:
     road_advisor: "顾问 {advisor}"
     road_subagent_model: "子代理模型 {model}"
     account_kind_api_key: "API 密钥"
-    account_owner: 所有
     account_secret: "已保存的密钥"
     account_workspace: "工作区"
-    account_workspace_named: "工作区 {workspace}"
-    account_roads: "有 {count} 条路径在使用"
     roads: "路径"
     provider_key: "API 密钥"
     provider_key_new: "输入新密钥"
@@ -3704,8 +3686,6 @@ agents:
     line_unknown: 其他
     line_word: 已发送的消息
     login_expires: "{time} 过期"
-    login_needed: 需要登录
-    login_none: 未登录
     model_bytes: 字节数
     model_file: 文件名
     model_source: 下载地址
@@ -3955,7 +3935,6 @@ agents:
     sleep_last: "上次睡眠：{date}夜"
     memory_share_help: "与所选主管互相记起对方学到的内容。\n解除后，双方都会以新会话开始。"
     sign_in_steps: 请打开登录页面，用此账号批准后，粘贴页面上显示的代码。
-    account_delete_confirm: 要删除此账号吗？
     catalogue_delete_confirm: 要从列表中删除此模型文件吗？
     supervisor_delete_confirm: "要删除 {name} 吗？"
     supervisor_delete_takes: '将删除主管的设置、会话和人物记录。
@@ -3991,14 +3970,12 @@ agents:
   placeholder:
     provider_name: "my-engine"
     sign_in_code: 粘贴代码
-    account_name: claude-01
     directory_path: 配置目录的绝对路径
     find_settings: 查找设置
     registry_name: 小写字母、数字、连字符
     token_path: 令牌文件的绝对路径
   status:
     output_language_loading: "正在读取输出语言设置"
-    account_off_usage: "已关闭的账户不读取用量。"
     peak_korean: "韩国时间 {time}"
     peak_none: "没有自动休息时间"
     peak_time: "{days} · {starts}~{ends}"
@@ -4025,7 +4002,6 @@ agents:
     log_loading: 正在加载日志…
     log_unavailable: 找不到链接指向的运行，无法打开该运行的日志。
     newer_loading: 正在加载后续行…
-    no_accounts: 没有已注册的账号
     no_catalogue: 没有已注册的模型文件
     no_log: 没有记录的日志
     no_registrations: 没有已注册的模型
@@ -4066,7 +4042,6 @@ agents:
     no_repositories: 没有仓库
     no_role_sessions: 没有会话
     providers_loading: 正在加载提供商…
-    accounts_loading: 正在加载 Claude 账号…
     registration_in_use: "{names} 正在使用，无法删除。"
     repositories_loading: 正在加载仓库…
     repository_removal_reading: 正在确认要删除的内容…
@@ -4093,7 +4068,6 @@ agents:
     sign_in: "登录 {name}"
     repository_add: 添加仓库
     session_history: 会话记录
-    accounts: Claude 账号
     catalogue_add: 添加模型文件
     catalogue_uses: 模型更改记录
     registry: 注册模型
@@ -5658,20 +5632,21 @@ supply:
     tab_order: "顺序"
     platform_settings: 积分设置
     ledger: "账本"
-    logins: 供给登录
-    keys: 供给密钥
     sources: 供给来源
     usage: 本月用量
     audit: 审计记录
-    key_add: 添加供给密钥
-    login_rename: "重命名供给登录"
     credit_grant: 发放积分
     local_ai: "本地 AI"
     local_ai_add: "添加本地 AI"
     accounts_rule: 个人供给
     credit_allowance: 每月积分上限
-    credentials: "AI 账号与密钥"
   label:
+    owner: "所有者"
+    state: "状态"
+    remaining: "剩余用量"
+    locked_platform: "由平台管理员更改。"
+    locked_unit: "由该组织的负责人更改。"
+    switch_provider: "在供应商标签页中开关。"
     kind: "类型"
     kind_login: "订阅登录"
     kind_api_key: "API 密钥"
@@ -5691,7 +5666,6 @@ supply:
     by: "操作人"
     sources_none: 无供给来源
     source_none: 无所有者
-    note: 登录和密钥的值不会显示在此页面，只显示名称和状态。
     tab: 供给
     credits: 积分
     source_personal: 个人供给
@@ -5713,17 +5687,13 @@ supply:
     secret: 密钥
     secret_note: 值保存在密钥库中，这里只传递名称。
     secrets_none: 你的密钥库中还没有密钥。
-    logins_none: 无供给登录
     login_numbered: "Claude 账号 {number}"
     login_numbered_short: "账号 {number}"
     credentials_none: "无 AI 账号与密钥"
     credential_key: "{provider} 供给密钥 {place}"
     credential_key_short: "供给密钥 {place}"
-    credential_login: "供给登录"
-    credential_api_key: "供给密钥"
     owner_own: "我"
     credential_closed: "{source} 已关闭"
-    keys_none: 无供给密钥
     usable: 可用
     login_off: 已关闭
     login_needed: 需要登录
@@ -5780,19 +5750,17 @@ supply:
     allowance_follow: "使用上级设置 · {limit}"
     allowance_line: "每人每月可用: {limit}"
   action:
-    login_add: 添加供给登录
-    login_rename: "重命名"
+    credential_add: "添加登录或密钥"
     login_again: 登录
-    key_add: 添加供给密钥
     open_store: 前往密钥库
     credit_grant: 发放积分
     grant: 发放
     local_ai_add: "添加本地 AI"
     local_ai_save: "测试后保存"
   aria:
+    row_settings: "{name} 设置"
+    row_switch: "启用 {name}"
     records: "积分记录"
-    login_switch: "开启 {name} 供给登录"
-    key_switch: "开启 {name} 供给密钥"
     local_ai_switch: "开启 {name}"
     local_ai_remove: "删除 {name}"
   status:

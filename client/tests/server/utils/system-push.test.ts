@@ -28,7 +28,7 @@ describe("the notification of a login's end", () => {
         name: wording("supply.label.login_numbered", { number: "01" }),
         time: wording("usage.label.until_days", { d: 1 })
       }),
-      url: "/console/organization?company=platform&tab=supply-credentials#accounts",
+      url: "/console/organization?company=platform&tab=supply-credentials",
       tag: "system:4:here"
     });
   });

@@ -48,7 +48,6 @@ common:
     no_permission: No permission
     unreachable: Can't connect
     page_failed: Something went wrong
-    delete_named: "Delete {name}"
     discard_changes: Discard unsaved changes?
     share: Share
   label:
@@ -2835,8 +2834,6 @@ org_agents:
     own_repositories: "My repositories"
     own_repository_add: "Add repository"
     person_changes: "Personal changes"
-    keys: Organization supply keys
-    key_add: Add organization supply key
     instructions: Organization instructions
     persona: Persona
     repositories: Organization repositories
@@ -2898,16 +2895,9 @@ org_agents:
     delegation_inherit: "Use parent setting"
     delegation_default: "Use default"
     company_provided: Provide organization supply to this company
-    keys_none: No organization supply keys
-    keys_closed: "Organization supply isn't provided, so keys can't be added."
-    road: Provider
-    road_claude: Claude (Anthropic API key)
     name: Name
     name_note: "Stored under this name in the organization's secrets."
     value: Key
-    status_ready: Available
-    status_refused: Key rejected
-    status_off: "Off"
     choice_inherit: Use parent setting
     choice_off: Blocked
     source_personal_local_ai: "Personal local AI"
@@ -2918,8 +2908,6 @@ org_agents:
     declaration_remove: "Delete {name}"
     source_switch: "Turn on {name}"
     delegation: "{name} delegation to sub-organizations"
-    key_switch: "Turn on {name}"
-    key_remove: "Delete {name}"
     repository_remove: "Delete {name}"
     repository_settings: "{name} settings"
     withheld_models: "{name} excluded models"
@@ -3389,7 +3377,6 @@ agents:
     provider_address_remove: "Remove address {number}"
     road_add: "Add road"
     rest_end: "End rest"
-    sign_in_again: Sign in again
     open_sign_in: Open sign-in page
     sign_in_finish: Finish sign-in
     expand: Expand
@@ -3432,7 +3419,6 @@ agents:
     prefix_document_remove: "Remove {path}"
     provider_of: "{name} provider"
     search_depth: Search depth
-    switch_on: "Turn on {name}"
     vitals: Agent metrics
   error:
     output_language_read_failed: "Couldn't load the output language settings."
@@ -3519,7 +3505,6 @@ agents:
     registration_label_refused: "This display name is taken by another registered model, or can't be used."
     roles_read_failed: "Couldn't load roles."
     base_prompts_read_failed: "Couldn't load base prompts."
-    accounts_read_failed: "Couldn't load Claude accounts."
     provider_models_read_failed: "Couldn't load the provider's model list."
     providers_read_failed: "Couldn't load providers."
     repositories_read_failed: "Couldn't load repositories."
@@ -3572,11 +3557,8 @@ agents:
     road_advisor: "advisor {advisor}"
     road_subagent_model: "subagent model {model}"
     account_kind_api_key: "API key"
-    account_owner: Owner
     account_secret: "Saved secret"
     account_workspace: "Workspace"
-    account_workspace_named: "Workspace {workspace}"
-    account_roads: "Named by {count} roads"
     roads: "Roads"
     provider_key: "API key"
     provider_key_new: "Enter a new key"
@@ -3690,8 +3672,6 @@ agents:
     line_unknown: Other
     line_word: Sent message
     login_expires: "Expires {time}"
-    login_needed: Sign-in required
-    login_none: Not signed in
     model_bytes: Bytes
     model_file: File name
     model_source: Download URL
@@ -3941,7 +3921,6 @@ agents:
     sleep_last: "Last slept: the night of {date}"
     memory_share_help: "Each chosen supervisor and this one recall what the other learned.\nRemoving one starts both on new sessions."
     sign_in_steps: "Open the sign-in page, approve with this account, then paste the code shown on the page."
-    account_delete_confirm: Delete this account?
     catalogue_delete_confirm: Remove this model file from the list?
     supervisor_delete_confirm: "Delete {name}?"
     supervisor_delete_takes: "Deletes the supervisor's settings, sessions and people records.\nRooms the supervisor answered stay as they are, messages and documents included."
@@ -3975,14 +3954,12 @@ agents:
   placeholder:
     provider_name: "my-engine"
     sign_in_code: Paste code
-    account_name: claude-01
     directory_path: Absolute path of the config directory
     find_settings: Find settings
     registry_name: "Lowercase letters, digits, hyphens"
     token_path: Absolute path of the token file
   status:
     output_language_loading: "Loading the output language settings"
-    account_off_usage: "An account that is off reads no usage."
     peak_korean: "Korea time {time}"
     peak_none: "No automatic rest hours"
     peak_time: "{days} · {starts}~{ends}"
@@ -4009,7 +3986,6 @@ agents:
     log_loading: Loading log…
     log_unavailable: "The run this link points to wasn't found, so its log can't be opened."
     newer_loading: Loading newer lines…
-    no_accounts: No registered accounts
     no_catalogue: No registered model files
     no_log: No log recorded
     no_registrations: No registered models
@@ -4050,7 +4026,6 @@ agents:
     no_repositories: No repositories
     no_role_sessions: No sessions
     providers_loading: Loading providers…
-    accounts_loading: Loading Claude accounts…
     registration_in_use: "In use by {names}, so it can't be deleted."
     repositories_loading: Loading repositories…
     repository_removal_reading: Checking what the removal takes…
@@ -4077,7 +4052,6 @@ agents:
     sign_in: "Sign in to {name}"
     repository_add: Add repository
     session_history: Session history
-    accounts: Claude accounts
     catalogue_add: Add model file
     catalogue_uses: Model change history
     registry: Registered models
@@ -5636,20 +5610,21 @@ supply:
     tab_order: "Order"
     platform_settings: Credit settings
     ledger: "Ledger"
-    logins: Supply logins
-    keys: Supply keys
     sources: Supply sources
     usage: Usage this month
     audit: Audit log
-    key_add: Add supply key
-    login_rename: "Rename supply login"
     credit_grant: Grant credits
     local_ai: "Local AI"
     local_ai_add: "Add local AI"
     accounts_rule: Personal supply
     credit_allowance: Monthly credit allowance
-    credentials: "AI accounts and keys"
   label:
+    owner: "Owner"
+    state: "State"
+    remaining: "Remaining"
+    locked_platform: "The platform administrator changes this."
+    locked_unit: "That organisation's head changes this."
+    switch_provider: "Switched on the providers tab."
     kind: "Kind"
     kind_login: "Subscription login"
     kind_api_key: "API key"
@@ -5669,7 +5644,6 @@ supply:
     by: "By"
     sources_none: No source
     source_none: No owner
-    note: Login and key values never appear on this screen. Only names and statuses are shown.
     tab: Supply
     credits: Credits
     source_personal: Personal supply
@@ -5691,17 +5665,13 @@ supply:
     secret: Secret
     secret_note: The value stays in the secret vault; only its name is passed here.
     secrets_none: Your secret vault has no secrets yet.
-    logins_none: No supply logins
     login_numbered: "Claude account {number}"
     login_numbered_short: "Account {number}"
     credentials_none: "No AI accounts or keys"
     credential_key: "{provider} supply key {place}"
     credential_key_short: "Supply key {place}"
-    credential_login: "Supply login"
-    credential_api_key: "Supply key"
     owner_own: "Me"
     credential_closed: "{source} off"
-    keys_none: No supply keys
     usable: Available
     login_off: "Off"
     login_needed: Login required
@@ -5758,19 +5728,17 @@ supply:
     allowance_follow: "Use parent setting · {limit}"
     allowance_line: "Per person, a month: {limit}"
   action:
-    login_add: Add supply login
-    login_rename: "Rename"
+    credential_add: "Add a login or key"
     login_again: Log in
-    key_add: Add supply key
     open_store: Go to secret vault
     credit_grant: Grant credits
     grant: Grant
     local_ai_add: "Add local AI"
     local_ai_save: "Test and save"
   aria:
+    row_settings: "{name} settings"
+    row_switch: "Turn on {name}"
     records: "Credit records"
-    login_switch: "Turn on supply login {name}"
-    key_switch: "Turn on supply key {name}"
     local_ai_switch: "Turn {name} on"
     local_ai_remove: "Delete {name}"
   status:

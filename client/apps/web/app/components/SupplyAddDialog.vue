@@ -76,12 +76,12 @@ import { useOwnSecretNames } from "~/domain/own-secret-names";
 import { PERSON_NODE, organizationLinkAddress } from "~/domain/organization";
 import { PROVIDER_KEYS_KEY } from "~/domain/provider-keys";
 import { SUPPLY_ROADS } from "~/domain/supply";
-import { addKeyRequest, providerWord } from "~/domain/supply-credentials";
+import { ADD_REFUSALS, addKeyRequest, providerWord } from "~/domain/supply-credentials";
 
 import { secretNameIsPlain } from "#shared/secrets";
 
 import type { ProviderFormView } from "#shared/axes";
-import type { SupplyAddRefusal, SupplyKind, SupplyTable } from "#shared/supply-credentials";
+import type { SupplyKind, SupplyTable } from "#shared/supply-credentials";
 
 interface Props {
   // Where the table stands: the reader's own node, the platform's or a unit's.
@@ -111,13 +111,6 @@ const providersFailure = ref("");
 // The kind picked loses nothing when thrown away, so the question is asked over what was typed or picked under it.
 const changes = useOpenedWith(() => ({ road: road.value, secret: secret.value, name: name.value, value: value.value, provider: provider.value }), { open });
 
-const REFUSALS: Readonly<Record<SupplyAddRefusal, string>> = {
-  "unit-login": "supply.label.add_own_login",
-  "platform-login": "supply.label.add_own_login",
-  "organisation-closed": "supply.label.add_closed",
-  "read-only": "supply.label.add_read_only"
-};
-
 const kinds = computed(() =>
   (["login", "key"] as const).map((one) => {
     const refusal = props.table.adds[one];
@@ -125,7 +118,7 @@ const kinds = computed(() =>
     return {
       value: one,
       label: t(one === "login" ? "supply.label.kind_login" : "supply.label.kind_api_key"),
-      description: refusal === null ? undefined : t(REFUSALS[refusal]),
+      description: refusal === null ? undefined : t(ADD_REFUSALS[refusal]),
       disabled: refusal !== null
     };
   })
