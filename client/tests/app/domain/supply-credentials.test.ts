@@ -99,6 +99,11 @@ describe("a row's calls", () => {
     expect(saved(of, { unit: "21" })).toEqual(edit({ unitId: 21 }));
     expect(saved({ ...of, ownerUnit: 21 }, { unit: NO_UNIT })).toEqual(edit({ unitId: null }));
     expect(saved(of, { kind: "directory", workspace: "wrkspc_a" })).toEqual(edit({ kind: "directory" }));
+    // A workspace given with the change into an API key follows it, since the agency takes it on an API key alone.
+    expect(saved({ ...of, credentialKind: "directory", secret: null }, { kind: "api-key", keyFile: "anthropic", workspace: "wrkspc_a" })).toEqual([
+      ...edit({ kind: "api-key", keyFile: "anthropic" }),
+      ...edit({ kind: "api-key", workspace: "wrkspc_a" })
+    ]);
   });
 
   test("a new order asks each key's place front to back, as the list moves under it", () => {

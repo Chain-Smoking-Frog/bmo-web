@@ -210,9 +210,9 @@ function removal(of: SupplyRow): { title: string; effect?: string } {
   const title = t(of.kind === "login" ? "supply.message.login_delete" : "supply.message.key_delete", { name: label.value });
 
   if (of.via === "platform") return { title };
-  if (of.via === "unit") return { title, effect: t("org_agents.message.key_remove_effect") };
+  if (of.kind === "login") return { title, effect: t("supply.message.login_delete_effect") };
 
-  return { title, effect: t(of.kind === "login" ? "supply.message.login_delete_effect" : "supply.message.key_delete_effect") };
+  return { title, effect: t(of.via === "unit" ? "org_agents.message.key_remove_effect" : "supply.message.key_delete_effect") };
 }
 
 async function remove(): Promise<void> {

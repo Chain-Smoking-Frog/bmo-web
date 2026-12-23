@@ -324,7 +324,7 @@ function loginMenu(account: ClaudeAccountView): DropdownMenuItem[] {
   const items: DropdownMenuItem[] = [{ label: t("supply.action.login_rename"), icon: "i-material-symbols-edit-outline", disabled: busy.value !== "", onSelect: () => openRename(account) }];
 
   if (account.credentialKind === "directory") {
-    items.push({ label: t("supply.action.login_again"), icon: "i-material-symbols-login", disabled: busy.value !== "", onSelect: () => openSignIn(account) });
+    items.push({ label: t("supply.action.login_again"), icon: "i-material-symbols-login", disabled: busy.value !== "" || signInBox.value?.busy === true, onSelect: () => openSignIn(account) });
   }
 
   items.push({ label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => void removeLogin(account) });
@@ -342,7 +342,7 @@ async function removeLogin(account: ClaudeAccountView): Promise<void> {
 // --- The sign-in, in its own box ---
 
 const signInBox = useTemplateRef("signInBox");
-const signInRow = (one: ClaudeAccountView) => ({ reference: one.id, kind: "login" as const, name: one.name, ownerAccount: null, via: "own" as const });
+const signInRow = (one: ClaudeAccountView) => ({ reference: one.id, kind: "login" as const, name: one.name, ownerAccount: typeof one.userId === "number" ? one.userId : null, via: "own" as const });
 const signInRows = computed(() => shownLogins.value.map(signInRow));
 
 function openSignIn(account: ClaudeAccountView | null): void {

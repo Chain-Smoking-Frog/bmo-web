@@ -191,7 +191,17 @@ export function saveRequests(row: SupplyRow, opened: SupplyForm, form: SupplyFor
 
   const edit = row.via === "own" ? ownEdit(opened, form) : platformEdit(opened, form);
 
-  return Object.keys(edit).length === 0 ? [] : [accounts(row, "update-account", edit)];
+  if (Object.keys(edit).length === 0) return [];
+
+  // The agency writes a workspace before the credential, and only on an API-key account, so one given with the change
+  // into an API key follows that change in a call of its own.
+  if (opened.kind !== "api-key" && edit.kind === "api-key" && edit.workspace !== undefined) {
+    const { workspace, ...first } = edit;
+
+    return [accounts(row, "update-account", first), accounts(row, "update-account", { kind: edit.kind, workspace })];
+  }
+
+  return [accounts(row, "update-account", edit)];
 }
 
 /** What the add's key form holds: the road, and the secret picked, the name and value typed, or the provider's key
