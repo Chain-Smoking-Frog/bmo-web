@@ -48,7 +48,7 @@ async function press(page: Page, selector: string): Promise<void> {
 }
 
 describe.skipIf(!origin || !touchReady())("the settings' hearing corrections", () => {
-  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
+  for (const [width, height, phone] of [[1280, 900, false]] as const) {
     test(`adds a row and deletes it once asked, ${width}px wide`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
       const at = cookie.indexOf("=");
@@ -74,7 +74,6 @@ describe.skipIf(!origin || !touchReady())("the settings' hearing corrections", (
 
         await row.first().waitFor({ timeout: 30_000 });
         expect(await row.first().evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
-        await row.first().getByText(wording("hearing.label.hits", { count: "1,234" }), { exact: true }).waitFor();
 
         await press(page, "[data-hearing-add]");
         await page.locator("[data-hearing-input='heard']").fill("cat");

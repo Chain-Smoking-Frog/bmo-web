@@ -162,8 +162,8 @@ async function remove(app: PersonalApp): Promise<void> {
 
 const columns = computed<SettingsColumn<PersonalApp>[]>(() => [
   { id: "name", header: t("common.label.name"), ceiling: 260 },
-  { id: "kind", header: t("settings.label.col_kind"), fold: 2 },
-  { id: "version", header: t("settings.label.col_version"), ceiling: 180, fold: 1 },
+  { id: "kind", header: t("settings.label.col_kind"), fold: 1 },
+  { id: "version", header: t("settings.label.col_version"), ceiling: 180 },
   { id: "permissions", header: t("settings.label.col_permissions"), ceiling: 220 }
 ]);
 const fields = (app: PersonalApp): SearchField[] => [appLabel(app), app.entries[0]?.description].map((text) => ({ label: "", text, shown: true }));

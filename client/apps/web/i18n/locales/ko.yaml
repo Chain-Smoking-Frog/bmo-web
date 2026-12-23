@@ -5671,7 +5671,7 @@ supply:
     credits: 크레딧
     source_personal: 개인 공급
     source_organisation: 조직 공급
-    source_stop: 중단
+    source_stop: 꺼짐
     reason_blocked_by_organisation: 조직에서 막음
     reason_blocked_by_administrator: 플랫폼 관리자가 막힘
     owner_none: 주인 없음

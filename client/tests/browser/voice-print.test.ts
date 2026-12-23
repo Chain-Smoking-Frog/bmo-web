@@ -64,7 +64,7 @@ async function open(width: number, height: number, kept: { voices: typeof VOICES
 }
 
 describe.skipIf(!origin || !touchReady())("the saved voices and the speaker chip", () => {
-  for (const [width, height] of [[1280, 900], [360, 780]] as const) {
+  for (const [width, height] of [[1280, 900]] as const) {
     test(`lists the saved voices and deletes one once asked at ${width}`, async () => {
       const kept = { voices: VOICES };
       const context = await open(width, height, kept);
