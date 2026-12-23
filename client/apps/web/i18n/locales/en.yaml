@@ -5629,6 +5629,11 @@ app_permissions:
 
 supply:
   title:
+    credential_add: "Add a login or key"
+    credential_settings: "{name} settings"
+    tab_general: "General"
+    tab_connection: "Connection"
+    tab_order: "Order"
     platform_settings: Credit settings
     ledger: "Ledger"
     logins: Supply logins
@@ -5645,6 +5650,19 @@ supply:
     credit_allowance: Monthly credit allowance
     credentials: "AI accounts and keys"
   label:
+    kind: "Kind"
+    kind_login: "Subscription login"
+    kind_api_key: "API key"
+    api_key_numbered: "{provider} API key {place}"
+    new_value: "New key value"
+    new_value_note: "A saved value is never shown again."
+    unit: "Organisation"
+    sign_in_again: "Sign in again"
+    sign_in_save_first: "Save your changes before signing in again."
+    add_own_login: "Each person adds a subscription login under Me."
+    add_closed: "Organisation supply is closed here."
+    add_read_only: "Your account settings are read-only."
+    providers_keyed: "No provider is waiting for a key."
     allowance_amount_help: "Used when the limit is a number of credits."
     source: "Source"
     cost: "Cost"

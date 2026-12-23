@@ -5651,6 +5651,11 @@ app_permissions:
 
 supply:
   title:
+    credential_add: "添加登录或密钥"
+    credential_settings: "{name} 设置"
+    tab_general: "常规"
+    tab_connection: "连接"
+    tab_order: "顺序"
     platform_settings: 积分设置
     ledger: "账本"
     logins: 供给登录
@@ -5667,6 +5672,19 @@ supply:
     credit_allowance: 每月积分上限
     credentials: "AI 账号与密钥"
   label:
+    kind: "类型"
+    kind_login: "订阅登录"
+    kind_api_key: "API 密钥"
+    api_key_numbered: "{provider} API 密钥 {place}"
+    new_value: "新的密钥值"
+    new_value_note: "保存的值不会再次显示。"
+    unit: "所属组织"
+    sign_in_again: "重新登录"
+    sign_in_save_first: "保存更改后才能重新登录。"
+    add_own_login: "订阅登录由各人在「我」中添加。"
+    add_closed: "此组织未开放组织供给。"
+    add_read_only: "账号设置为只读。"
+    providers_keyed: "没有需要填写密钥的供应商了。"
     allowance_amount_help: "按积分数量限制时使用。"
     source: "供给来源"
     cost: "费用"

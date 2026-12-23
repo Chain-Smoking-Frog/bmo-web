@@ -1,0 +1,113 @@
+import { describe, expect, test } from "bun:test";
+
+import { NO_UNIT, openedForm, removeRequest, saveRequests, switchRequest } from "../../../apps/web/app/domain/supply-credentials";
+
+import type { SupplyForm } from "../../../apps/web/app/domain/supply-credentials";
+import type { SupplyRow } from "../../../apps/web/shared/supply-credentials";
+
+// The calls a row of the logins-and-keys table is changed by (docs/web.md, the supply sections): each `via` reaches
+// its own route, and a save carries only what was changed.
+
+const row = (more: Partial<SupplyRow>): SupplyRow => ({
+  reference: "a1",
+  kind: "login",
+  provider: "claude-code",
+  name: "work",
+  secret: null,
+  owner: "person",
+  ownerAccount: 9,
+  ownerUnit: null,
+  ownerUnitName: null,
+  place: 1,
+  enabled: true,
+  state: "open",
+  until: null,
+  closed: false,
+  roads: 0,
+  credentialKind: "directory",
+  credentialPath: null,
+  workspace: null,
+  via: "own",
+  edits: [],
+  ...more
+});
+
+const key = (id: number, more: Partial<SupplyRow> = {}): SupplyRow =>
+  row({ reference: `key:${id}`, kind: "key", provider: "codex", name: null, secret: `codex-${id}`, place: id, credentialKind: null, ...more });
+
+const saved = (of: SupplyRow, change: Partial<SupplyForm>, rows: SupplyRow[] = [of]) => {
+  const opened = openedForm(of, of.name ?? "", rows);
+
+  return saveRequests(of, opened, { ...opened, ...change }).map((one) => [one.method, one.url, one.body]);
+};
+
+describe("a row's calls", () => {
+  test("switch and removal go to the route of the row's via", () => {
+    const rows = [
+      row({}),
+      key(3),
+      // A unit's row goes to the unit that owns it, whatever node the table stands at.
+      key(5, { via: "unit", ownerUnit: 21 }),
+      row({ reference: "a2", via: "unit", ownerUnit: 21 }),
+      row({ reference: "a3", via: "platform" })
+    ];
+
+    expect(rows.map((one) => switchRequest(one, false))).toEqual([
+      { url: "/api/supply/logins", method: "POST", body: { action: "set-account-enabled", account: "a1", enabled: false } },
+      { url: "/api/supply/personal/3", method: "PATCH", body: { enabled: false } },
+      { url: "/api/organization/units/21/supply/keys/key-5", method: "PATCH", body: { enabled: false } },
+      { url: "/api/organization/units/21/supply/keys/account-a2", method: "PATCH", body: { enabled: false } },
+      { url: "/api/fallback", method: "POST", body: { action: "set-account-enabled", account: "a3", enabled: false } }
+    ]);
+    expect(rows.map(removeRequest)).toEqual([
+      { url: "/api/supply/logins", method: "POST", body: { action: "remove-account", account: "a1" } },
+      { url: "/api/supply/personal/3", method: "DELETE" },
+      { url: "/api/organization/units/21/supply/keys/key-5", method: "DELETE" },
+      { url: "/api/organization/units/21/supply/keys/account-a2", method: "DELETE" },
+      { url: "/api/fallback", method: "POST", body: { action: "remove-account", account: "a3" } }
+    ]);
+    expect(switchRequest(row({ via: "provider" }), false)).toBeNull();
+  });
+
+  test("an untouched save asks nothing, and a changed field travels alone", () => {
+    expect(saved(row({}), {})).toEqual([]);
+    expect(saved(row({}), { name: "home" })).toEqual([["POST", "/api/supply/logins", { action: "update-account", account: "a1", name: "home" }]]);
+    expect(saved(row({ kind: "key", credentialKind: "api-key", secret: "old" }), { secret: "new" })).toEqual([
+      ["POST", "/api/supply/logins", { action: "update-account", account: "a1", keyFile: "new" }]
+    ]);
+    expect(saved(key(3), { secret: "other" })).toEqual([["PATCH", "/api/supply/personal/3", { secret: "other" }]]);
+    expect(saved(row({ via: "unit", ownerUnit: 21 }), { name: "team" })).toEqual([["PATCH", "/api/organization/units/21/supply/keys/account-a1", { name: "team" }]]);
+  });
+
+  test("a unit's new value is written to its secret, then lifts the refusal of a key that is on", () => {
+    const of = key(5, { via: "unit", ownerUnit: 21, secret: "team-key" });
+    const written = ["POST", "/api/organization/units/21/secrets", { name: "team-key", value: "sk-new", replace: true }];
+
+    expect(saved(of, { value: " sk-new " })).toEqual([written, ["PATCH", "/api/organization/units/21/supply/keys/key-5", { enabled: true }]]);
+    expect(saved({ ...of, enabled: false }, { value: "sk-new" })).toEqual([written]);
+    expect(saved(row({ via: "provider", kind: "key", secret: "openrouter-key" }), { value: "sk-new" })).toEqual([
+      ["POST", "/api/secrets", { name: "openrouter-key", value: "sk-new", replace: true }]
+    ]);
+  });
+
+  test("a platform account's secret and workspace travel beside the API key kind, the rest only where changed", () => {
+    const of = row({ via: "platform", kind: "key", credentialKind: "api-key", secret: "anthropic", credentialPath: "/homes/a1" });
+    const edit = (body: Record<string, unknown>) => [["POST", "/api/fallback", { action: "update-account", account: "a1", ...body }]];
+
+    expect(saved(of, { workspace: "wrkspc_a" })).toEqual(edit({ workspace: "wrkspc_a", kind: "api-key" }));
+    expect(saved(of, { path: "/homes/b" })).toEqual(edit({ path: "/homes/b" }));
+    expect(saved(of, { unit: "21" })).toEqual(edit({ unitId: 21 }));
+    expect(saved({ ...of, ownerUnit: 21 }, { unit: NO_UNIT })).toEqual(edit({ unitId: null }));
+    expect(saved(of, { kind: "directory", workspace: "wrkspc_a" })).toEqual(edit({ kind: "directory" }));
+  });
+
+  test("a new order asks each key's place front to back, as the list moves under it", () => {
+    const rows = [1, 2, 3, 4].map((id) => key(id));
+
+    expect(saved(rows[0]!, { order: ["key:3", "key:2", "key:4", "key:1"] }, rows)).toEqual([
+      ["PATCH", "/api/supply/personal/3", { place: 1 }],
+      ["PATCH", "/api/supply/personal/2", { place: 2 }],
+      ["PATCH", "/api/supply/personal/4", { place: 3 }]
+    ]);
+  });
+});

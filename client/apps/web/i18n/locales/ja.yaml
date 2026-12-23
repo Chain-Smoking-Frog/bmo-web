@@ -5651,6 +5651,11 @@ app_permissions:
 
 supply:
   title:
+    credential_add: "ログイン・キーを追加"
+    credential_settings: "{name} の設定"
+    tab_general: "一般"
+    tab_connection: "接続"
+    tab_order: "順序"
     platform_settings: クレジット設定
     ledger: "台帳"
     logins: 供給ログイン
@@ -5667,6 +5672,19 @@ supply:
     credit_allowance: 月のクレジット上限
     credentials: "AI アカウント・キー"
   label:
+    kind: "種類"
+    kind_login: "サブスクリプションログイン"
+    kind_api_key: "APIキー"
+    api_key_numbered: "{provider} APIキー {place}"
+    new_value: "新しいキーの値"
+    new_value_note: "保存した値は二度と表示されません。"
+    unit: "所属組織"
+    sign_in_again: "再ログイン"
+    sign_in_save_first: "変更を保存してから再ログインできます。"
+    add_own_login: "サブスクリプションログインは各自「自分」で追加します。"
+    add_closed: "この組織では組織の供給が閉じられています。"
+    add_read_only: "アカウント設定は読み取り専用です。"
+    providers_keyed: "キーを入力する供給元はもうありません。"
     allowance_amount_help: "クレジット数で制限するときに使います。"
     source: "供給元"
     cost: "費用"

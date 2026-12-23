@@ -5654,6 +5654,11 @@ app_permissions:
 # credential stands in, and the sentences every refusal and question is said in.
 supply:
   title:
+    credential_add: "로그인·키 추가"
+    credential_settings: "{name} 설정"
+    tab_general: "일반"
+    tab_connection: "연결"
+    tab_order: "순서"
     platform_settings: 크레딧 설정
     ledger: "장부"
     logins: 공급 로그인
@@ -5670,6 +5675,19 @@ supply:
     credit_allowance: 월 크레딧 상한
     credentials: "AI 계정·키"
   label:
+    kind: "종류"
+    kind_login: "구독 로그인"
+    kind_api_key: "API 키"
+    api_key_numbered: "{provider} API 키 {place}"
+    new_value: "새 키 값"
+    new_value_note: "저장한 값은 다시 보여 주지 않습니다."
+    unit: "소속 조직"
+    sign_in_again: "다시 로그인"
+    sign_in_save_first: "변경을 저장한 뒤에 다시 로그인할 수 있습니다."
+    add_own_login: "구독 로그인은 각자 「나」에서 추가합니다."
+    add_closed: "이 조직은 조직 공급이 닫혀 있습니다."
+    add_read_only: "계정 설정이 읽기 전용입니다."
+    providers_keyed: "키를 넣을 공급자가 더 없습니다."
     allowance_amount_help: "크레딧 수로 제한할 때 씁니다."
     source: "공급원"
     cost: "비용"

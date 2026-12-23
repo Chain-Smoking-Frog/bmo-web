@@ -26,7 +26,7 @@
       <SettingsGroup :title="$t('supply.title.logins')">
         <template #aside>
           <UTooltip :text="$t('supply.action.login_add')">
-            <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :aria-label="$t('supply.action.login_add')" :disabled="busy !== ''" @click="openSignIn(null)" />
+            <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :aria-label="$t('supply.action.login_add')" :disabled="busy !== '' || signInBox?.busy === true" @click="openSignIn(null)" />
           </UTooltip>
         </template>
 
@@ -112,26 +112,7 @@
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-supply-failure>{{ failure }}</p>
     </template>
 
-    <!-- The sign-in the agency runs on the reader's own node (docs/web.md, 「Settings」, the supply section): the
-         address opens in the reader's browser, the code that page shows comes back, and closing gives it up. -->
-    <SettingsDialog v-model:open="signingIn" :title="$t('agents.title.sign_in', { name: signInName })" :dirty="signInChanges" @update:open="(standing: boolean) => { if (!standing) void giveUpSignIn(); }">
-      <p class="text-sm text-toned">{{ $t("agents.message.sign_in_steps") }}</p>
-      <!-- The reader's server space still being prepared: the start is asked again on its own, and goes on once it answers. -->
-      <p v-if="signInPreparing" role="status" class="flex items-center gap-2 break-keep text-sm text-toned" data-sign-in-space-preparing>
-        <UIcon name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
-        <span>{{ $t("supply.status.space_preparing") }}</span>
-      </p>
-      <UButton v-if="signInUrl !== ''" :to="signInUrl" target="_blank" rel="noopener noreferrer" external color="neutral" variant="outline" icon="i-material-symbols-open-in-new" class="self-start" :label="$t('agents.action.open_sign_in')" data-sign-in-open />
-      <UFormField required v-if="signInId !== ''" :label="$t('agents.label.sign_in_code')" name="code">
-        <UInput v-model="signInCode" class="w-full font-mono" autocomplete="off" spellcheck="false" :placeholder="$t('agents.placeholder.sign_in_code')" :aria-label="$t('agents.label.sign_in_code')" data-sign-in-code />
-      </UFormField>
-      <p v-if="signInFailed !== ''" role="alert" class="break-words text-sm text-error">{{ signInFailed }}</p>
-
-      <template #footer="{ close }">
-        <UButton :label="$t('common.action.close')" color="neutral" variant="ghost" @click="close()" />
-        <UButton v-if="signInId !== ''" :label="$t('agents.action.sign_in_finish')" :loading="busy === 'sign-in'" :disabled="busy !== '' || signInCode.trim() === ''" @click="finishSignIn" />
-      </template>
-    </SettingsDialog>
+    <SupplySignIn ref="signInBox" :rows="signInRows" @saved="void reread()" />
 
     <!-- A login's name: the one the screens call it by, which the reader chooses. -->
     <SettingsDialog v-model:open="renaming" :title="$t('supply.title.login_rename')" :dirty="renameChanges">
@@ -192,16 +173,15 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { useConfirm } from "~/domain/confirm";
-import { startWhenReady } from "~/domain/sign-in-wait";
 import { movedOrder } from "~/domain/agents";
 import { PERSON_NODE, organizationLinkAddress } from "~/domain/organization";
 import { useOwnSecretNames } from "~/domain/own-secret-names";
 import { accountKeyStatus, keyStatus, loginStatus, roadLabel, SUPPLY_ROADS } from "~/domain/supply";
 
-import { loginNumbers, loginText, nextLoginNumber } from "#shared/claude-logins";
+import { loginNumbers, loginText } from "#shared/claude-logins";
 
 import type { PersonalSupplyKey } from "#shared/supply";
-import type { ClaudeAccountView, ClaudeLoginStarted, FallbackView } from "#shared/types";
+import type { ClaudeAccountView, FallbackView } from "#shared/types";
 import type { DropdownMenuItem } from "@nuxt/ui";
 
 // The reader's own logins and keys, read as the section opens and written one at a time (docs/web.md,
@@ -344,7 +324,7 @@ function loginMenu(account: ClaudeAccountView): DropdownMenuItem[] {
   const items: DropdownMenuItem[] = [{ label: t("supply.action.login_rename"), icon: "i-material-symbols-edit-outline", disabled: busy.value !== "", onSelect: () => openRename(account) }];
 
   if (account.credentialKind === "directory") {
-    items.push({ label: t("supply.action.login_again"), icon: "i-material-symbols-login", disabled: busy.value !== "", onSelect: () => void openSignIn(account) });
+    items.push({ label: t("supply.action.login_again"), icon: "i-material-symbols-login", disabled: busy.value !== "", onSelect: () => openSignIn(account) });
   }
 
   items.push({ label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => void removeLogin(account) });
@@ -359,94 +339,22 @@ async function removeLogin(account: ClaudeAccountView): Promise<void> {
   await askLogins({ action: "remove-account", account: account.id }, "login-remove");
 }
 
-// The sign-in under way: the agency's identifier for it, the address to approve it at, and the code pasted back;
-// closing the box while it runs gives it up, as the administrator's box does.
-const signingIn = ref(false);
-const signInId = ref("");
-const signInName = ref("");
-const signInUrl = ref("");
-const signInCode = ref("");
-const signInFailed = ref("");
-const signInChanges = useOpenedWith(() => signInCode.value, { open: signingIn });
+// --- The sign-in, in its own box ---
 
-// A new login is named by the agency, which holds every account's name where the reader sees only their own; the box
-// is titled by the number that name gives the login among the reader's own, and by the name itself where it numbers
-// nothing — and by "Claude" until it has answered.
-// Whether the start waits for the reader's server space; the box stands open while it does, and closing it stops the wait.
-const signInPreparing = ref(false);
+const signInBox = useTemplateRef("signInBox");
+const signInRow = (one: ClaudeAccountView) => ({ reference: one.id, kind: "login" as const, name: one.name, ownerAccount: null, via: "own" as const });
+const signInRows = computed(() => shownLogins.value.map(signInRow));
 
-async function openSignIn(account: ClaudeAccountView | null): Promise<void> {
-  signInFailed.value = "";
-  // The last sign-in's code is gone before the box can open on the wait, so the box opens holding none.
-  signInCode.value = "";
-  const name = account === null ? "Claude" : labelOf(account);
-  // Whether the box was opened on the wait, so a box closed meanwhile ends it and takes nothing the start answers.
-  let waited = false;
-  const opening = watch(signInPreparing, (waiting) => {
-    if (!waiting) return;
-    waited = true;
-    signInName.value = name;
-    signingIn.value = true;
-  });
-  const closed = () => waited && !signingIn.value;
-
-  busy.value = "sign-in";
-  try {
-    // A start refused while the reader's server space is still being prepared is asked again on its own until it
-    // answers, the box open and saying so.
-    const started = await startWhenReady(
-      () => $fetch<ClaudeLoginStarted>("/api/supply/signin", { method: "POST", body: account === null ? {} : { account: account.id } }),
-      signInPreparing,
-      () => !closed()
-    );
-
-    // A start that answered once its box was closed is given up at once.
-    if (closed()) {
-      void $fetch(`/api/supply/signin/${encodeURIComponent(started.login)}`, { method: "DELETE" }).catch(() => undefined);
-
-      return;
-    }
-
-    signInId.value = started.login;
-    signInUrl.value = started.url;
-    signInName.value = started.name === "" ? name : loginText(t, started.name, account === null ? nextLoginNumber(shownLogins.value, started.name) : ownNumbers.value.get(account.id));
-    signingIn.value = true;
-  } catch (error) {
-    if (closed()) return;
-
-    signInFailed.value = failureText(error, t("supply.error.signin_failed"));
-    signInName.value = name;
-    signingIn.value = true;
-  } finally {
-    opening();
-    busy.value = "";
-  }
+function openSignIn(account: ClaudeAccountView | null): void {
+  void signInBox.value?.start(account === null ? null : signInRow(account));
 }
 
-async function finishSignIn(): Promise<void> {
-  if (signInCode.value.trim() === "" || busy.value !== "") return;
-
-  busy.value = "sign-in";
+async function reread(): Promise<void> {
   try {
-    await $fetch(`/api/supply/signin/${encodeURIComponent(signInId.value)}/code`, { method: "POST", body: { code: signInCode.value.trim() } });
-    signInId.value = "";
-    signingIn.value = false;
     logins.value = (await $fetch<FallbackView>("/api/supply/logins")).accounts;
   } catch (error) {
-    signInId.value = "";
-    signInFailed.value = failureText(error, t("supply.error.signin_failed"));
-  } finally {
-    busy.value = "";
+    failure.value = failureText(error, t("supply.error.read_failed"));
   }
-}
-
-async function giveUpSignIn(): Promise<void> {
-  const login = signInId.value;
-
-  signInId.value = "";
-  signInCode.value = "";
-  if (login === "") return;
-  await $fetch(`/api/supply/signin/${encodeURIComponent(login)}`, { method: "DELETE" }).catch(() => undefined);
 }
 
 // --- The reader's own gateway keys, at the agency ---
