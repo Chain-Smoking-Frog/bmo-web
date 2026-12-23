@@ -9275,6 +9275,8 @@ their own skills alone; whether they may make one is the delegation chain's `per
 - **내 프로필 사진** is a switch, off until the account turns it on, for the account's own photo beside its
   messages (「One photo to a run」). The preview and the room change at once, it is kept against the account as
   it is switched, and a refusal puts the switch back and says why under the preview.
+- **생각하는 중 표시** is a switch, on until the account turns it off, for the line a room's screen shows while a
+  supervisor works. It is kept and refused as 내 프로필 사진 is.
 - **초기화** goes back to 청록.
 
 #### 알림

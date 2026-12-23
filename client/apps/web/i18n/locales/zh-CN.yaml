@@ -1949,6 +1949,8 @@ account:
     own_bmo_room: "{name}"
     own_photo: 我的头像
     own_photo_description: 显示在我的消息旁
+    room_thinking: “正在思考”提示
+    room_thinking_description: 主管工作时显示
     palette: 调色板
     palette_description: 房间颜色
     preview: 预览
@@ -1991,12 +1993,14 @@ account:
     user_service_failed: "无法在账号服务中创建用户：{reason}"
     bad_palette: 该调色板不存在。
     bad_own_photo: 我的头像显示设置的值无效。
+    bad_room_thinking: “正在思考”提示设置的值无效。
     bad_theme: 该主题不存在。
     bad_language: 该语言不存在。
     bad_user_id: 用户名只能使用英文字母、数字、点、下划线和连字符。
     current_password_empty: 请输入当前密码。
     current_password_wrong: 当前密码不正确。
     own_photo_failed: 无法保存头像设置。
+    room_thinking_failed: 无法保存“正在思考”提示设置。
     palette_failed: 无法保存调色板。
     save_failed: 无法更改账号信息。
     theme_failed: 无法保存主题。

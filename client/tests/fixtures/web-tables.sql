@@ -72,6 +72,12 @@ CREATE TABLE public.web_own_photo_shown (
     shown_at bigint NOT NULL
 );
 
+CREATE TABLE public.web_room_thinking_hidden (
+    user_name text PRIMARY KEY,
+    user_id bigint,
+    hidden_at bigint NOT NULL
+);
+
 CREATE TABLE public.web_palettes (
     user_name text NOT NULL,
     palette text NOT NULL,

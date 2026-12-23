@@ -153,7 +153,7 @@ impl World {
   }
 
   /// Rows of several kinds for `user`: a profile, a sender, a presence switch, an own photo switch,
-  /// a sign-in, a post in `unit` and a grant.
+  /// a thinking line switch, a sign-in, a post in `unit` and a grant.
   async fn rows_of(&self, user: i32, unit: i32, sender: i64) {
     let db = &self.scratch;
 
@@ -175,6 +175,12 @@ impl World {
     .await;
     db.run(
       r#"INSERT INTO "web_own_photo_shown" ("user_name", "user_id", "shown_at")
+         SELECT "username", "id", 1 FROM "users" WHERE "id" = $1"#,
+      vec![user.into()],
+    )
+    .await;
+    db.run(
+      r#"INSERT INTO "web_room_thinking_hidden" ("user_name", "user_id", "hidden_at")
          SELECT "username", "id", 1 FROM "users" WHERE "id" = $1"#,
       vec![user.into()],
     )
@@ -220,7 +226,7 @@ async fn an_account_is_counted_refused_until_it_left_then_deleted_whole_and_reco
   assert_eq!(read["refusal"], "not-left");
   assert_eq!(read["counts"]["profiles"], 1);
   assert_eq!(read["counts"]["senders"], 1);
-  assert_eq!(read["counts"]["console-settings"], 2);
+  assert_eq!(read["counts"]["console-settings"], 3);
   assert_eq!(read["counts"]["posts"], 1);
   assert_eq!(read["counts"]["users"], 1);
   assert_eq!(read["counts"]["secrets"], 2);
@@ -259,6 +265,9 @@ async fn an_account_is_counted_refused_until_it_left_then_deleted_whole_and_reco
   let own_photo = r#"SELECT count(*) FROM "web_own_photo_shown" WHERE "user_id" = $1"#;
   assert_eq!(world.count(own_photo, member).await, 0);
   assert_eq!(world.count(own_photo, bystander).await, 1);
+  let room_thinking = r#"SELECT count(*) FROM "web_room_thinking_hidden" WHERE "user_id" = $1"#;
+  assert_eq!(world.count(room_thinking, member).await, 0);
+  assert_eq!(world.count(room_thinking, bystander).await, 1);
   assert!(!world.secrets.stands(&format!("users/{member}")));
 
   // Another account's rows and space stand as they stood, and so does the platform's.

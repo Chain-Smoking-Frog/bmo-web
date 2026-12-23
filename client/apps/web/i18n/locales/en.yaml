@@ -1945,6 +1945,8 @@ account:
     own_bmo_room: "{name}"
     own_photo: My profile photo
     own_photo_description: Shown beside my messages
+    room_thinking: Thinking line
+    room_thinking_description: Shown while a supervisor is working
     palette: Palette
     palette_description: Room colors
     preview: Preview
@@ -1987,12 +1989,14 @@ account:
     user_service_failed: "Couldn't create the user in the account service: {reason}"
     bad_palette: "That palette doesn't exist."
     bad_own_photo: The own photo setting is not valid.
+    bad_room_thinking: The thinking line setting is not valid.
     bad_theme: "That theme doesn't exist."
     bad_language: "That language isn't available."
     bad_user_id: "User IDs can only use letters, digits, dots, underscores and hyphens."
     current_password_empty: Enter your current password.
     current_password_wrong: The current password is incorrect.
     own_photo_failed: "Couldn't save the profile photo setting."
+    room_thinking_failed: "Couldn't save the thinking line setting."
     palette_failed: "Couldn't save the palette."
     save_failed: "Couldn't update the account details."
     theme_failed: "Couldn't save the theme."

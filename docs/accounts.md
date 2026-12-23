@@ -420,6 +420,13 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
 - **The console keeps it,** in its own table `web_own_photo_shown`, one row for each account that turned it on,
   by its login, with the user where the sign-in has one. No route of the service carries it.
 
+### Showing the thinking line
+
+- **Each account has one switch, to show the thinking line on a room's screen,** on unless the account turns it off
+  (`docs/web.md`, 「대화방」).
+- **The console keeps it,** in its own table `web_room_thinking_hidden`, one row for each account that turned it
+  off, by its login, with the user where the sign-in has one. No route of the service carries it.
+
 ### Whose BMO a supervisor is
 
 - **A supervisor is the BMO of the account the agency files it under** (its `ownerAccount`). An organisation holds
@@ -1183,7 +1190,7 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
   - `profiles` and `own-agents`: the person's profile and their own BMO profile;
   - `user-pictures`: the picture the person registered (「A person's picture」);
   - `console-settings`: the console's own rows of the account — its guide, language, palette, theme, presence switch,
-    own photo switch, push devices, open tabs, how far it read each room and the rooms it left, and the console login
+    own photo switch, thinking line switch, push devices, open tabs, how far it read each room and the rooms it left, and the console login
     standing under its login;
   - `sign-ins`: when it last signed in, every sign-in tried naming it and a lock on its login;
   - `supply`: its supply reservations, its settled costs and the supply audit's entries about it;
@@ -2143,6 +2150,7 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   `m20261218_000020_own_photo_shown` adds `web_own_photo_shown` and drops `web_own_photo_hidden`; its way down does
   the reverse.
   `m20261222_000021_profile_message` adds `user_profiles.message`; its way down drops it.
+  `m20261223_000023_room_thinking_hidden` adds `web_room_thinking_hidden`; its way down drops it.
 
 Beside sumida's own, the schema holds:
 
@@ -2192,6 +2200,7 @@ Beside sumida's own, the schema holds:
 | `web_languages` | the language each user reads the console in, where they chose one (`docs/web.md`, 「Wording and the language pack」) |
 | `web_presence_hidden` | each account that turned its presence off, by its user, and when; an account showing its presence has no row (「Showing one's presence」) |
 | `web_own_photo_shown` | each account that turned its own photo on, by its login, with the user where the sign-in has one, and when; an account not showing it has no row (「Showing one's own photo」) |
+| `web_room_thinking_hidden` | each account that turned the thinking line off, by its login, with the user where the sign-in has one, and when; an account seeing it has no row (「Showing the thinking line」) |
 | `web_room_reads` | how far each user has read each room (`docs/boundary.md`, 「A room given another number」) |
 | `web_room_leaves` | each room an account left or was taken out of on the console, when, and whether the receiver still owes taking the membership away; the row goes once the account is let in again (`docs/web.md`, 「Access」). With `web_room_reads` the only tables here that name a room |
 | `web_guides` | each account's progress through the start guide, by its user: the flow, the step reached, the supply's need as read when the flow began, whether that supply was put off, the road chosen, and when it was finished or put aside (`docs/web.md`, 「The start guide」) |

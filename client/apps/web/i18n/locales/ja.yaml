@@ -1949,6 +1949,8 @@ account:
     own_bmo_room: "{name}"
     own_photo: 自分のプロフィール写真
     own_photo_description: 自分のメッセージの横に表示
+    room_thinking: 「考え中」の表示
+    room_thinking_description: スーパーバイザーが作業している間に表示
     palette: パレット
     palette_description: ルームの色
     preview: プレビュー
@@ -1991,12 +1993,14 @@ account:
     user_service_failed: "アカウントサービスのユーザーを作成できませんでした: {reason}"
     bad_palette: 存在しないパレットです。
     bad_own_photo: 自分のプロフィール写真の表示設定の値が正しくありません。
+    bad_room_thinking: 「考え中」の表示設定の値が正しくありません。
     bad_theme: 存在しないテーマです。
     bad_language: 存在しない言語です。
     bad_user_id: ユーザーIDには英字、数字、ピリオド、アンダースコア、ハイフンのみ使用できます。
     current_password_empty: 現在のパスワードを入力してください。
     current_password_wrong: 現在のパスワードが正しくありません。
     own_photo_failed: 自分のプロフィール写真の設定を保存できませんでした。
+    room_thinking_failed: 「考え中」の表示設定を保存できませんでした。
     palette_failed: パレットを保存できませんでした。
     save_failed: アカウント情報を変更できませんでした。
     theme_failed: テーマを保存できませんでした。

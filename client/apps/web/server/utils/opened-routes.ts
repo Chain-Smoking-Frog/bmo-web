@@ -304,8 +304,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // The language the account reads the console in, which every signed-in login reads and chooses, whatever it may open.
   { method: "GET", path: /^\/api\/account\/language$/, scope: "user" },
   { method: "PUT", path: /^\/api\/account\/language$/, scope: "user" },
-  section(ACCOUNT, "GET", /^\/api\/account\/(palette|theme|presence|own-photo)$/),
-  section(ACCOUNT, "PUT", /^\/api\/account\/(palette|theme|presence|own-photo)$/),
+  section(ACCOUNT, "GET", /^\/api\/account\/(palette|theme|presence|own-photo|room-thinking)$/),
+  section(ACCOUNT, "PUT", /^\/api\/account\/(palette|theme|presence|own-photo|room-thinking)$/),
   // One's own picture, which the account service keeps and lets its person and an administrator change
   // (docs/web.md, 「Profile photos」).
   section(ACCOUNT, "PUT", /^\/api\/account\/picture$/),

@@ -121,6 +121,7 @@
   이름입니다.`, for a registration `다른 등록 모델과 겹치거나 쓸 수 없는 표시 이름입니다.` Never 별칭, 라벨, 닉네임.
 - an item assigned by a model and a role, taken at its launch by whichever agent of the role running the model is
   free → 빈 에이전트: `<role> 빈 에이전트` on its line, `<role> · <model>` as the choice. Never 아무 에이전트, 자동 배정.
+- the line a room shows while a supervisor works → 생각하는 중, its setting 생각하는 중 표시.
 - supervisor → 감독관: 감독관, 감독관 추가, 감독관의 설정, 감독관 없음, 감독관 중단. Every agent that answers in rooms
   is a supervisor, and every sentence names it 감독관 alone; a screen never calls one 채팅 에이전트 or by a word for a
   partner in a chat.
