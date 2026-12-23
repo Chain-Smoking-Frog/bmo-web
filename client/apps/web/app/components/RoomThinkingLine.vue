@@ -6,7 +6,7 @@
   <div class="my-[calc(var(--chat-message-gap)/4)] flex max-w-[calc(100%-var(--chat-choose-room))] flex-col items-start gap-2" :class="asideSlide(props.selecting)" data-thinking-line>
     <button
       type="button"
-      class="flex min-h-7 max-w-full min-w-0 cursor-pointer flex-wrap items-center gap-x-2 rounded-sm text-start text-sm transition-colors"
+      class="flex min-h-7 max-w-full min-w-0 cursor-pointer items-center rounded-sm text-start text-sm transition-colors"
       :class="chipLook(props.open)"
       :aria-expanded="props.open"
       :aria-label="saidAria"
@@ -16,9 +16,10 @@
       <span class="flex max-w-full min-w-0 items-center gap-2">
         <AvatarGroup :faces="faces" :max="TYPING_FACES_MOST" size="2xs" data-thinking-faces />
         <span class="min-w-0 truncate" data-thinking-names>{{ names }}</span>
-        <span class="shrink-0">{{ $t("room.label.thinking") }}</span>
+        <span class="shrink-0" :class="stalled ? 'max-sm:hidden' : ''">{{ $t("room.label.thinking") }}</span>
         <UIcon name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-        <span class="shrink-0 tabular-nums" data-thinking-time>{{ timerClock(now - since / 1000) }}</span>
+        <span class="shrink-0 tabular-nums" :class="stalled ? 'max-sm:hidden' : ''" data-thinking-time>{{ timerClock(now - since / 1000) }}</span>
+        <span v-if="stalled" class="shrink-0 text-muted tabular-nums" data-thinking-quiet>{{ $t("room.label.thinking_quiet", { time: timerClock(quiet) }) }}</span>
         <UIcon
           name="i-material-symbols-expand-more-rounded"
           class="size-4 shrink-0 transition-transform duration-(--bmo-motion-quick) ease-(--bmo-ease-move) motion-reduce:transition-none"
@@ -26,7 +27,6 @@
           aria-hidden="true"
         />
       </span>
-      <span v-if="quiet >= QUIET_AFTER_SECONDS" class="shrink-0 text-muted tabular-nums" data-thinking-quiet>{{ $t("room.label.thinking_quiet", { time: timerClock(quiet) }) }}</span>
     </button>
 
     <!-- What each is doing now, the new word taking the old one's place; a long one scrolls inside its own height. -->
@@ -68,6 +68,7 @@ const names = computed<string>(() => props.agents.map((agent) => agent.name).joi
 const faces = computed<readonly AvatarFace[]>(() => props.agents.map((agent) => ({ id: agent.key, avatar: agent.face })));
 const since = computed<number>(() => Math.min(...props.agents.map((agent) => agent.since)));
 const quiet = computed<number>(() => Math.floor(now.value - Math.max(...props.agents.map((agent) => agent.movedAt)) / 1000));
+const stalled = computed<boolean>(() => quiet.value >= QUIET_AFTER_SECONDS);
 // The ticking times stay out of the name, so a screen reader is not told them each second.
 const saidAria = computed<string>(() => `${names.value} ${t("room.label.thinking")} ${t(props.open ? "common.action.collapse" : "common.action.expand")}`);
 </script>

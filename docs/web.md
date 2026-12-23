@@ -6365,7 +6365,7 @@ Four bounds keep it from growing forever.
     them keeping the line and its time. Two or more supervisors share the one line: their faces as one series, their
     names, 생각하는 중, a turning mark (still for a reader who asked for less motion), the time since the earliest
     began and an arrow. Where the width is short the names alone are cut. Where none of them has been seen to move
-    for a minute the line also says how long.
+    for a minute the line also says how long, still one row: under 640px in place of 생각하는 중 and the time.
   - **A press opens what each is doing,** closed until then: each supervisor's name, its time, one text and how long
     ago it last moved. In this room's own work the text is the round's thought while it is thinking, else the last
     line it says of itself, else the name of the stage it is at; a new text takes the old one's place, and a long one
