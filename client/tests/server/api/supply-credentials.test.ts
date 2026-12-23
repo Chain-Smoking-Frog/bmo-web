@@ -136,6 +136,17 @@ describe("the table of logins and keys", () => {
     expect(callers("/organisation-supply/")).toEqual([[String(HEAD), "member"]]);
   });
 
+  test("offers no new value for a unit's key whose secret it cannot name", async () => {
+    const item = UNIT_ITEMS[0]!;
+    const named = item.secret;
+    item.secret = "";
+    try {
+      expect(may((await read(HEAD, "me")).answer!.rows)["key:5"]).toEqual(["unit", ["switch", "remove"]]);
+    } finally {
+      item.secret = named;
+    }
+  });
+
   test("leaves a unit's rows unchangeable to a member, and their own to a reader whose account is read only", async () => {
     const member = (await read(MEMBER, "me")).answer!;
 

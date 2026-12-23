@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { NO_UNIT, openedForm, removeRequest, saveRequests, switchRequest } from "../../../apps/web/app/domain/supply-credentials";
+import { NO_UNIT, addKeyRequest, openedForm, removeRequest, saveRequests, switchRequest } from "../../../apps/web/app/domain/supply-credentials";
 
 import type { SupplyForm } from "../../../apps/web/app/domain/supply-credentials";
 import type { SupplyRow } from "../../../apps/web/shared/supply-credentials";
@@ -113,6 +113,19 @@ describe("a row's calls", () => {
       ["PATCH", "/api/supply/personal/3", { place: 1 }],
       ["PATCH", "/api/supply/personal/2", { place: 2 }],
       ["PATCH", "/api/supply/personal/4", { place: 3 }]
+    ]);
+  });
+});
+
+describe("an added key", () => {
+  test("goes to the route of the node it is added at", () => {
+    const ask = { road: "claude", secret: "my-key", name: " team-key ", value: "sk-new", keyFile: "openrouter-key" };
+
+    expect([addKeyRequest("me", ask), addKeyRequest("me", { ...ask, road: "codex" }), addKeyRequest(21, ask), addKeyRequest("platform", ask)]).toEqual([
+      { url: "/api/supply/logins", method: "POST", body: { action: "add-account", keyFile: "my-key" } },
+      { url: "/api/supply/personal", method: "POST", body: { road: "codex", secret: "my-key" } },
+      { url: "/api/organization/units/21/supply/keys", method: "POST", body: { road: "claude-code", name: "team-key", value: "sk-new" } },
+      { url: "/api/secrets", method: "POST", body: { name: "openrouter-key", value: "sk-new", replace: true } }
     ]);
   });
 });

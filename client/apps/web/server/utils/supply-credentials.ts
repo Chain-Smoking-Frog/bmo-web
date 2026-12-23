@@ -93,8 +93,9 @@ function ownEdits(kind: string, orderable: boolean): SupplyEdit[] {
   return ["switch", "name", "remove", ...(kind === "directory" ? (["sign-in"] as const) : [])];
 }
 
-function unitEdits(kind: string, signed: SignedIn): SupplyEdit[] {
-  if (kind === "key" || kind === "api-key") return ["switch", "value", "remove"];
+function unitEdits(kind: string, signed: SignedIn, secret: string | null): SupplyEdit[] {
+  // A new value is written under the key's secret name, so a key whose name is not told takes none.
+  if (kind === "key" || kind === "api-key") return secret === null ? ["switch", "remove"] : ["switch", "value", "remove"];
 
   return ["switch", "name", "remove", ...(signed.administrator && kind === "directory" ? (["sign-in"] as const) : [])];
 }
@@ -124,12 +125,14 @@ function credentialRow(one: CredentialView, known: Known): SupplyRow {
   const via = head !== null ? "unit" : ownRow && known.writable ? "own" : null;
   const orderable = key !== undefined && [...known.keys.values()].filter((other) => other.road === key.road).length > 1;
 
+  const secret = secretName(account?.keyFile) ?? key?.secret ?? (item?.secret || null);
+
   return {
     reference: one.reference,
     kind: holdsOwnLogin(kind) ? "login" : "key",
     provider: one.provider,
     name: account?.name ?? item?.name ?? one.name,
-    secret: secretName(account?.keyFile) ?? key?.secret ?? (item?.secret || null),
+    secret,
     owner: one.owner,
     ownerAccount: one.ownerAccount,
     ownerUnit: one.ownerUnit,
@@ -144,7 +147,7 @@ function credentialRow(one: CredentialView, known: Known): SupplyRow {
     credentialPath: null,
     workspace: account?.workspace ?? null,
     via,
-    edits: via === "unit" ? unitEdits(kind, known.signed) : via === "own" ? ownEdits(kind, orderable) : []
+    edits: via === "unit" ? unitEdits(kind, known.signed, secret) : via === "own" ? ownEdits(kind, orderable) : []
   };
 }
 
