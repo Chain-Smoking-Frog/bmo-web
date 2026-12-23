@@ -727,6 +727,8 @@ nothing.
     counted before it and never falls back while the round goes on; the round's end lets that go. Beside
     the rooms, it carries the presence of the people of their own company, by account and with no room (「Presence
     and typing」).
+  - A supervisor's loop carries the text and the calls of its work only in the member's own room with the
+    supervisor (「A supervisor's loop」).
   - What a round is doing step by step — its tool, its actions, its thinking and what it said —, the verdicts, the other work running anywhere, the queue, the
     console's own events, bmo-job's and the agency's events, and anything of a room they do not read never reach
     them. The console words that do are `deploy`, which carries nothing but
@@ -6387,16 +6389,20 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     spoke to it and whatever room the work is for, under the day's rows and above the passing word. It reads the
     stream's `loop` events (「Presence and typing」), not the round: it stays while the loop runs, after an answer has
     gone and while nothing new is said, and goes two seconds after the loop is told off, a loop that follows within
-    them keeping the line and its time. Two or more supervisors share the one line: their faces as one series, their
-    names, 생각하는 중, a turning mark (still for a reader who asked for less motion), the time since the earliest
-    began and an arrow. Where the width is short the names alone are cut. Where none of them has been seen to move
-    for a minute the line also says how long, still one row: under 640px in place of 생각하는 중 and the time.
-  - **A press opens what each is doing,** closed until then: each supervisor's name, its time, one text and how long
-    ago it last moved. In this room's own work the text is the round's thought while it is thinking, else the last
-    line it says of itself, else the name of the stage it is at; a new text takes the old one's place, and a long one
-    scrolls inside its own height. While the work is another room's, or holds another room's words, it says
-    다른 일을 하는 중 alone, with nothing of that room. A member's stream carries the round's stage and no words
-    (`server/utils/room-stream.ts`).
+    them keeping the line, its time and its tokens.
+  - **It is Nuxt UI's reasoning block standing as a sender's run:** the supervisor's photo where a message's photo
+    stands, and the bubble's inner room, so its words start where an answer's do. Its title is what the supervisor
+    is doing now, with a light passing over that word, and faint after it the time since the loop began and the
+    tokens put out. Two or more supervisors share the one line: two faces in the photo's place, their names before
+    the word, 일하는 중 where they do different things, the time since the earliest began and their tokens summed.
+  - **Its body is what is being done now,** open until the reader folds it and then folded until they open it: the
+    progress text the work says, and each tool it calls as Nuxt UI's tool row, with a passing light while it runs.
+    A new text or call takes the old one's place, and nothing earlier stands. A line with neither has no arrow and
+    does not open.
+  - **Who reads the text and the calls:** a room holding nobody but the supervisor and the person it serves reads
+    them whatever the work is for. In any other room the administrator reads them while the work is that room's own,
+    and a member never does. The receiver sends them only to a room that may see them, and the console's server takes
+    them off a member's stream in every room but the person's own with the supervisor (`server/utils/room-stream.ts`).
   - **The line shows only while the stream can say its record is current, and moves without a jump.** Across a break
     it stands nowhere. The list it stands in is always mounted, so it unfolds where it lands and folds where it
     stood, and a reader at the conversation's end is kept there. It is no message: nothing of the choosing, copying
@@ -12204,9 +12210,11 @@ in a table.
 ### A supervisor's loop
 
 - **The receiver tells it in each room the supervisor answers** as a `loop` event of the present: the room, the
-  supervisor, on or off, when it began, when it was last seen to move, and whether all it does is that room's work.
-  It carries no word of the work and no other room's number. The console's server hands it to the readers of that
-  room, and a tab holds it by room and supervisor for the thinking line (「지금 하는 일」 in the room screen).
+  supervisor, on or off, when it began, when it was last seen to move, whether all it does is that room's work,
+  whether the room holds only the supervisor and the person it serves, what it is doing, the tokens it has put out,
+  and for a room that may see them the text and the calls of the work. It carries no other room's number. The
+  console's server hands it to the readers of that room, a member getting the text and the calls only where the room
+  is that pair's, and a tab holds it by room and supervisor for the thinking line (「지금 하는 일」 in the room screen).
 
 ### What each reader is handed
 

@@ -28,7 +28,9 @@
            which the tail's arc is drawn round. -->
       <!-- The face, and the press that opens its picture whole, stand in the one profile-photo component. -->
       <div class="pointer-events-auto sticky bottom-(--chat-face-gap)">
-        <ProfilePhoto :face="props.avatar" :name="props.senderName" size="md" class="size-(--chat-face)" />
+        <slot name="photo">
+          <ProfilePhoto :face="props.avatar" :name="props.senderName" size="md" class="size-(--chat-face)" />
+        </slot>
       </div>
     </div>
   </div>
@@ -62,7 +64,7 @@ const foot = ref(0);
 
 function measure(): void {
   const run = root.value;
-  const boxes = run?.querySelectorAll("[data-bubble]");
+  const boxes = run?.querySelectorAll("[data-bubble], [data-reasoning]");
   const last = boxes?.[boxes.length - 1];
 
   if (run === null || run === undefined || last === undefined) {

@@ -360,7 +360,7 @@
                supervisors joining or leaving change the one line it holds. -->
           <MovingList tag="div" filling="unfolds" class="flex flex-col">
             <div v-if="thinkingAgents.length > 0" key="thinking">
-              <RoomThinkingLine :agents="thinkingAgents" :open="thinkingOpen" :selecting="selecting" @toggle="thinkingOpen = !thinkingOpen" />
+              <RoomReasoning v-model:open="thinkingOpen" :agents="thinkingAgents" :selecting="selecting" />
             </div>
           </MovingList>
 
@@ -1538,7 +1538,7 @@ const dayRuns = computed<{ key: string; day: DayGroup; runs: SenderRun[] }[]>(()
 // loop's event says.
 const loops = useLoops();
 const roomThinking = useRoomThinking();
-const thinkingOpen = ref(false);
+const thinkingOpen = useState("room-thinking-open", () => true);
 const thinkingAgents = computed<ThinkingAgent[]>(() => {
   if (!roomThinking.value || !current.value) return [];
 
