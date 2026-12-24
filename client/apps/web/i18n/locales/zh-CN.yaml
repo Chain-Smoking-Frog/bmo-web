@@ -2575,6 +2575,7 @@ members:
   title:
     let_in: 添加成员
   label:
+    avatar_mode_unanswered: "没有主管回复此房间。\n请选择要添加的主管。"
     console_user: 控制台用户
     none: 无成员
     no_service: 此房间没有聊天服务。
@@ -2619,7 +2620,8 @@ room_info:
   title:
     sheet: 房间信息
   label:
-    avatar_mode_hint: "开启后，主管会用你自己的账号在此房间回复。\n关闭后只通过机器人账号回复。"
+    avatar_mode_unanswered: "没有主管回复此房间。"
+    avatar_mode_hint: "开启后，主管会以账号所有者本人的名义在此房间回复。\n如果没有主管回复此房间，添加此房间的账号的主管会加入。\n关闭后只通过机器人账号回复。"
     avatar_mode: "分身模式"
     members: 成员
     media: 媒体

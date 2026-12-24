@@ -174,6 +174,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { memberMuteKey } from "#shared/member-mute";
 
 import { useReadFailure } from "~/domain/events";
+import { useRoomAvatarMode } from "~/domain/room-avatar-mode";
 import { agentAvatar } from "~/domain/room";
 import { useSignedUser } from "~/domain/access";
 import { memberPresence, memberPresenceLook, useAccountsPresence, usePresence } from "~/domain/presence";
@@ -224,6 +225,13 @@ const mayMute = ref(false);
 const chatMembers = ref<RoomChatMembers>("listed");
 // The supervisors standing in the room, listed after its people.
 const supervisors = ref<RoomSupervisorStanding[]>([]);
+
+// Whether anyone answers the room is said beside its avatar switch, so a change of who stands reads it again.
+const avatarMode = useRoomAvatarMode(props.chatId);
+
+function rereadAvatarMode(): void {
+  if (avatarMode.held.value !== null) void avatarMode.read();
+}
 
 // The add stands where the dialog would hold something for this reader: people where the room's check lets them in,
 // supervisors where the reader is the administrator in a room he may change, which stands also in a messenger's
@@ -297,6 +305,7 @@ async function readMembers(): Promise<void> {
     chatMembers.value = answer.chatMembers;
     supervisors.value = answer.supervisors;
     loaded.value = true;
+    rereadAvatarMode();
   } catch (error) {
     if (mine !== generation) return;
     failed.value = failureText(error, t("members.error.load_failed"));
@@ -370,6 +379,7 @@ async function setAnswering(supervisor: RoomSupervisorStanding, on: boolean): Pr
     });
 
     supervisor.on = answered.on;
+    rereadAvatarMode();
   } catch (error) {
     supervisor.on = stood;
     actFailure.value = failureText(error, t("room.error.supervisor_answering_failed"));

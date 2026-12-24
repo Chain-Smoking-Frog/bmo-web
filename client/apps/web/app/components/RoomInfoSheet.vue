@@ -13,7 +13,7 @@
     @update:open="(standing: boolean) => (open = standing)"
   >
     <template #title>
-      <span class="flex min-w-0 items-center gap-3">
+      <span class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
         <ProfilePhoto :face="props.avatar" :name="props.title" size="md" />
         <span class="min-w-0 truncate">{{ props.title }}</span>
@@ -64,8 +64,9 @@
       />
       <div class="min-h-0 flex-1 overflow-y-auto p-4">
         <RoomAvatarModeSwitch
-          v-if="props.governs && shown.has('members')"
+          v-if="shown.has('members')"
           v-show="tab === 'members'"
+          class="mb-2"
           :chat-id="props.chatId"
           @turned="void membersPanel?.read()"
         />
@@ -135,8 +136,6 @@ interface Props {
   // Whether the room's own picture is the reader's to set here: a room they govern and write in that stands as no
   // agent, since an agent's private room wears its agent's picture, set on the agent's page.
   pictureSettable: boolean;
-  // Whether the reader governs the room, who sets its avatar mode.
-  governs: boolean;
   // Whether the room is shared with other servers, which its members may invite others into.
   federated?: boolean;
 }

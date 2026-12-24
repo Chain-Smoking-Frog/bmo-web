@@ -6736,11 +6736,13 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 
 - **방 정보 carries 대화상대, for everyone signed in,** as its first tab, which the view opens on the first time
   (「방 정보」); the presence dot on the room's picture opens the view on it.
-- **아바타 모드 stands at the head of 대화상대, for whoever governs the room, where a chat service carries it:** on,
-  supervisors may answer the room in a person's own messenger account; off, only in a bot account, and nothing is
-  said in a person's account there (the receiver's `docs/receiver.md`, 「A room's avatar switch」). It is set as it is
-  pressed (`PUT /rooms/{roomId}/avatar-mode`), stands as the receiver answers, and a refusal springs it back with its
-  reason under it.
+- **아바타 모드 stands at the head of 대화상대, for whoever holds `admin` on the room, where a chat service carries it
+  and the owner's account can answer there once it is on:** on, supervisors may answer the room in a person's own
+  messenger account; off, only in a bot account, and nothing is said in a person's account there (the receiver's
+  `docs/receiver.md`, 「A room's avatar switch」). It is set as it is pressed (`PUT /rooms/{roomId}/avatar-mode`),
+  stands as the receiver answers, and a refusal springs it back with its reason under it. On with nobody standing
+  to answer, one line under it says so. The add dialog shows the same switch where the mode being off is why no
+  supervisor can be called.
 - **Membership is the call right.** Every member of a room — a console member, and a chat service's member whose
   sender is linked to an account — calls their own BMO into the room by its name, though the room does not name it
   (the receiver's `docs/wake.md`, 「Who reaches the session」; the account service's `docs/accounts.md`, 「A room's

@@ -7,45 +7,58 @@ import { answer, standIn } from "../../support/units";
 import type { RouteEvent } from "../../support/nitro";
 import type { RoomAvatarMode } from "../../../apps/web/shared/types";
 
-// The tester signed in is a platform administrator, as the relation store answers it.
-testerAdministers();
-
-// A room's avatar mode (docs/web.md, the room information's avatar mode): read as the receiver keeps it, with whether a
-// chat service carries the room beside the record, and set only by whoever governs the room, as their account, the
-// receiver judging the same again.
+// A room's avatar mode (docs/web.md, the room information's avatar mode): offered to and set by whoever the relation
+// store answers `admin` on the room, as their account, in a room a chat service carries where the owner's account can
+// answer once it is on.
 
 const globals: Record<string, unknown> = globalThis;
 
-// A room a messenger carries beside the record, and one the console made, on the record alone.
+// A room a messenger carries, which no account leads, and one the console made, on the record alone.
 const CHAT = -7;
 const RECORD_ONLY = -9;
-// The account leading the chat room, and a member of it who does not.
-const LEADER = 7;
+// Rooms the owner's account cannot answer for another reason than the switch.
+const INACTIVE = -11;
+const READ_ONLY = -13;
+// The account the store answers `admin` for on every room here, and a member it does not.
+const ADMIN = 7;
 const MEMBER = 8;
 
-// The switch as the receiver keeps it, and whether it refuses the next write as the room's leader would not.
+// The switch as the receiver keeps it, who stands in the room, and whether the store can be read.
 let kept = false;
-let refusing = false;
+let standing: { on: boolean; voice: string }[] = [];
+let storeDown = false;
+
+standIn("WEB_SERVER", async (one) => {
+  if (one.path !== "/relations/check") return answer({ code: "not-found", error: "no route" }, 404);
+  if (storeDown) return answer({ code: "failed", error: "down" }, 500);
+
+  return answer({
+    allowed: one.body?.subject === `user:${ADMIN}` && one.body.relation === "admin" && String(one.body.object).startsWith("receiver/room:")
+  });
+});
 
 const receiver = standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
   const room = Number(/^\/rooms\/(-?\d+)/.exec(path)?.[1]);
+  const blocked = { [CHAT]: "avatar-off", [INACTIVE]: "owner-voice-inactive", [READ_ONLY]: "room-read-only" }[room];
 
   if (one.method === "PUT" && path === `/rooms/${CHAT}/avatar-mode`) {
-    if (refusing) return answer({ code: "not-room-leader", error: "a room's avatar switch is set by whoever governs it" }, 403);
-
     kept = one.body?.avatarMode === true;
 
     return answer({ avatarMode: kept });
   }
   if (path === `/rooms/${room}`) return answer({ id: room, privateOf: null, sealed: false, supervisors: [], avatarMode: room === CHAT && kept });
-  if (path === `/rooms/${room}/leaders`) return answer({ room, leaders: [LEADER], units: [] });
-  if (path === `/rooms/${room}/providers`) return answer({ providers: room === CHAT ? ["record", "talk"] : ["record"], chosen: true });
+  if (path === `/rooms/${room}/providers`) return answer({ providers: room === RECORD_ONLY ? ["record"] : ["record", "talk"], chosen: true });
+  if (path === `/rooms/${room}/answerers`) {
+    const ownerVoice = blocked === undefined || (room === CHAT && kept) ? null : { code: blocked, provider: "talk" };
+
+    return answer({ default: "agent-a", voice: "", items: standing, ownerVoice });
+  }
 
   return answer({ code: "not-found", error: "no route" }, 404);
 });
 
-const READ = [CHAT, RECORD_ONLY];
+const READ = [CHAT, RECORD_ONLY, INACTIVE, READ_ONLY];
 const read = readingIn(READ, await routeOf<RoomAvatarMode>(import("../../../apps/web/server/api/rooms/[chatId]/avatar-mode.get")));
 const set = readingIn(READ, await routeOf<Pick<RoomAvatarMode, "on">>(import("../../../apps/web/server/api/rooms/[chatId]/avatar-mode.put")));
 
@@ -63,48 +76,48 @@ async function asMember<T>(account: number, handler: (event: RouteEvent) => Prom
 }
 
 const writes = () => receiver.asked.filter((one) => one.method === "PUT");
+const readAs = async (account: number, room: number) => (await asMember(account, read, { params: { chatId: String(room) } })).answer;
+const turn = (account: number, on: unknown) => asMember(account, set, { params: { chatId: String(CHAT) }, body: { on } });
 
 describe("a room's avatar mode", () => {
-  test("reads off in a messenger's room until it is turned on, and stands nowhere in a room on the record alone", async () => {
+  test("is offered to an admin of a room nobody leads, turned on and off as his account, and says whether anyone answers", async () => {
     kept = false;
-
-    expect((await asMember(MEMBER, read, { params: { chatId: String(CHAT) } })).answer).toEqual({ on: false, chatService: true });
-    expect((await asMember(MEMBER, read, { params: { chatId: String(RECORD_ONLY) } })).answer).toEqual({ on: false, chatService: false });
-  });
-
-  test("is turned on and off by the room's leader, as his account, and read back as the receiver keeps it", async () => {
-    kept = false;
-    refusing = false;
+    standing = [];
     receiver.asked.length = 0;
 
-    expect((await asMember(LEADER, set, { params: { chatId: String(CHAT) }, body: { on: true } })).answer).toEqual({ on: true });
-    expect(writes().map((one) => [one.path, one.body])).toEqual([[`/rooms/${CHAT}/avatar-mode?by=${LEADER}&account=${LEADER}`, { avatarMode: true }]]);
-    expect((await asMember(MEMBER, read, { params: { chatId: String(CHAT) } })).answer).toEqual({ on: true, chatService: true });
+    expect(await readAs(ADMIN, CHAT)).toEqual({ on: false, offered: true, answered: false });
+    expect((await turn(ADMIN, true)).answer).toEqual({ on: true });
+    expect(writes().map((one) => [one.path, one.body])).toEqual([[`/rooms/${CHAT}/avatar-mode?by=${ADMIN}&account=${ADMIN}`, { avatarMode: true }]]);
+    expect(await readAs(ADMIN, CHAT)).toEqual({ on: true, offered: true, answered: false });
 
-    expect((await asMember(LEADER, set, { params: { chatId: String(CHAT) }, body: { on: false } })).answer).toEqual({ on: false });
+    standing = [{ on: true, voice: "owner-account" }];
+    expect(await readAs(ADMIN, CHAT)).toEqual({ on: true, offered: true, answered: true });
+
+    expect((await turn(ADMIN, false)).answer).toEqual({ on: false });
     expect(kept).toBe(false);
   });
 
-  test("is refused to a member who does not govern the room, and to a body that is no switch, before the receiver is asked", async () => {
-    refusing = false;
+  test("is neither offered to nor set by one without admin on the room, or where the store cannot be read", async () => {
+    kept = false;
     receiver.asked.length = 0;
 
-    const member = await asMember(MEMBER, set, { params: { chatId: String(CHAT) }, body: { on: true } });
+    const member = await turn(MEMBER, true);
 
     expect([member.status, member.message]).toEqual([403, wording("room.error.not_room_leader")]);
+    expect(await readAs(MEMBER, CHAT)).toMatchObject({ offered: false });
 
-    const shapeless = await asMember(LEADER, set, { params: { chatId: String(CHAT) }, body: { on: "yes" } });
+    storeDown = true;
+    expect((await turn(ADMIN, true)).status).toBe(403);
+    expect(await readAs(ADMIN, CHAT)).toMatchObject({ offered: false });
+    storeDown = false;
+
+    const shapeless = await turn(ADMIN, "yes");
 
     expect([shapeless.status, shapeless.message]).toEqual([400, wording("room_info.error.avatar_mode_failed")]);
     expect(writes()).toEqual([]);
   });
 
-  test("passes on the receiver's own refusal as it said it", async () => {
-    refusing = true;
-
-    const refused = await asMember(LEADER, set, { params: { chatId: String(CHAT) }, body: { on: true } });
-
-    expect(refused.status).toBe(403);
-    refusing = false;
+  test("is not offered where turning it on would not let the owner's account answer", async () => {
+    for (const room of [INACTIVE, READ_ONLY, RECORD_ONLY]) expect(await readAs(ADMIN, room)).toMatchObject({ offered: false });
   });
 });

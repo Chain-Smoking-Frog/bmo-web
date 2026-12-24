@@ -1119,11 +1119,12 @@ export interface RoomGovernance {
 }
 
 // A room's avatar mode (docs/web.md, the room information's avatar mode): whether a supervisor's words may go out in a
-// person's own messenger account in the room, and whether a chat service carries the room at all, which a room on the
-// record alone has none of.
+// person's own messenger account in the room, whether this reader is offered the switch, and whether anyone answers
+// the room.
 export interface RoomAvatarMode {
   on: boolean;
-  chatService: boolean;
+  offered: boolean;
+  answered: boolean;
 }
 
 // A room's members, what its chat service gave of them, what the reader may do to them, whether the reader may

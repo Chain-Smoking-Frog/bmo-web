@@ -345,14 +345,26 @@ export async function roomPastReaders(roomId: number): Promise<string[]> {
   });
 }
 
-/** A room's avatar switch as the receiver keeps it, and whether a chat service carries the room beside the record. */
-export async function roomAvatarMode(roomId: number): Promise<RoomAvatarMode> {
-  const [room, roads] = await Promise.all([
-    receiverCall(receiver().GET("/rooms/{roomId}", { params: { path: { roomId } } })) as Promise<ReceiverRoom>,
-    roomRoads(roomId)
+/** A room's avatar switch as the receiver keeps it. It is offered to a reader `allowed` to set it in a room a chat
+ * service carries, where it is on or where turning it on is what would let the owner's account answer. A one-to-one
+ * with nobody standing in it is answered by the default answerer; any other room by those standing in it alone. */
+export async function roomAvatarMode(roomId: number, allowed: boolean): Promise<RoomAvatarMode> {
+  const params = { params: { path: { roomId } } };
+  const [room, roads, answerers] = await Promise.all([
+    receiverCall(receiver().GET("/rooms/{roomId}", params)) as Promise<ReceiverRoom>,
+    roomRoads(roomId),
+    receiverCall(receiver().GET("/rooms/{roomId}/answerers", params))
   ]);
+  const on = room.avatarMode === true;
+  const carried = roads.some((road) => road !== RECORD_ROAD && road !== FEDERATION_ROAD);
+  const blocked = answerers.ownerVoice?.code;
+  const oneToOne = (room.privateOf ?? null) !== null || room.sealed === true;
 
-  return { on: room.avatarMode === true, chatService: roads.some((road) => road !== RECORD_ROAD && road !== FEDERATION_ROAD) };
+  return {
+    on,
+    offered: allowed && carried && (on || blocked === undefined || blocked === "avatar-off"),
+    answered: answerers.items.length === 0 ? oneToOne : answerers.items.some((one) => one.on && one.voice !== "none")
+  };
 }
 
 /** The keys of the chat roads a room stands on, in the receiver's order (its `docs/api.md`, 「Rooms」): the record the

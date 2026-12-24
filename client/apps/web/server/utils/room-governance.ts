@@ -1,4 +1,4 @@
-import { checkUnit, homeUnit } from "./account-service";
+import { checkUnit, homeUnit, relationHolds } from "./account-service";
 import { roomLeadership } from "./room-leadership";
 
 import type { SignedIn } from "./accounts";
@@ -37,4 +37,12 @@ export async function governsRoom(signed: SignedIn, roomId: number, changes: boo
   if (leadership.accounts.includes(reader)) return true;
 
   return await headsAny([...leadership.units, ...(await leadersUnits(leadership.accounts))], reader);
+}
+
+/** Whether `signed` sets the room's avatar mode: `admin` on the room, as the relation store the receiver asks answers
+ * it, so a room nobody leads yet is not left without anyone to turn it on. A store that cannot be read answers no. */
+export async function setsAvatarMode(signed: SignedIn, roomId: number, changes: boolean): Promise<boolean> {
+  if (!changes || signed.id === null) return false;
+
+  return await relationHolds(`user:${signed.id}`, "admin", `receiver/room:${roomId}`).catch(() => false);
 }

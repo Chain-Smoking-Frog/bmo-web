@@ -2563,6 +2563,7 @@ members:
   title:
     let_in: Add members
   label:
+    avatar_mode_unanswered: "No supervisor answers this room.\nChoose one to add."
     console_user: Console user
     none: No members
     no_service: This room has no chat service.
@@ -2607,7 +2608,8 @@ room_info:
   title:
     sheet: Room info
   label:
-    avatar_mode_hint: "When on, supervisors answer this room in your own account.\nWhen off, they answer only through a bot account."
+    avatar_mode_unanswered: "No supervisor answers this room."
+    avatar_mode_hint: "When on, supervisors answer this room under the account owner's own name.\nIf none answers here, one belonging to the account that added the room joins.\nWhen off, they answer only through a bot account."
     avatar_mode: "Avatar mode"
     members: Members
     media: Media
