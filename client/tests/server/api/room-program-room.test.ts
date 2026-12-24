@@ -1,13 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, readingIn, routeOf, testerAdministers } from "../../support/nitro";
+import { asked, readingIn, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { RouteEvent } from "../../support/nitro";
 import type { RoomProgramRoom } from "../../../apps/web/shared/types";
-
-testerAdministers();
 
 // A room linked to another room's session (docs/web.md, the room information's linked session): the other room's
 // title is told only to its readers, and only whoever holds `admin` on the linked room unlinks it.
