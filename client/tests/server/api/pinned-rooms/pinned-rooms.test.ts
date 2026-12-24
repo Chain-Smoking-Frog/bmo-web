@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 
 import { useWebSql } from "../../../../apps/web/server/utils/db";
-import { ownPinnedRooms } from "../../../../apps/web/server/utils/pinned-rooms";
+import { changeOwnPinnedRooms, ownPinnedRooms, readOwnPinnedRooms } from "../../../../apps/web/server/utils/pinned-rooms";
 import { receiverRooms } from "../../../../apps/web/server/utils/receiver";
 import { forgetLinkedRooms } from "../../../../apps/web/server/utils/room-reach";
 import { PINNED_ROOMS_MOST } from "../../../../apps/web/shared/pinned-rooms";
@@ -12,6 +12,7 @@ import { answer, standIn } from "../../../support/units";
 import { scratchWebDatabase } from "../../../support/web-database";
 
 import type { PinnedRooms } from "../../../../apps/web/shared/types";
+import type { H3Event } from "h3";
 
 // The rooms an account pinned for itself, read and changed by that account alone, each under the number it has now
 // (docs/accounts.md, 「A person's own pinned rooms」).
@@ -367,6 +368,49 @@ describe("a pinned room given another number", () => {
 
     expect(await change({ room: 5, pinned: true })).toMatchObject({ status: 200, answer: { rooms: [3, 5] } });
     expect(await ownPinnedRooms("account-a")).toEqual([3, 5]);
+  });
+
+  // A receiver that takes the call and never answers it, from the nth ask for the list on, under a bound of `BOUND_MS`.
+  const BOUND_MS = 50;
+
+  async function silentFrom(silent: number, ask: () => Promise<void>): Promise<void> {
+    const held = Promise.withResolvers<Response>();
+
+    onList = (nth) => (nth >= silent ? held.promise : undefined);
+
+    try {
+      await ask();
+    } finally {
+      held.resolve(answer({ items: [] }));
+    }
+  }
+
+  const reader = () => ({ context: { readableRooms: new Set(readable) } }) as unknown as H3Event;
+
+  test("leaves a change kept and answered where the receiver never answers once it was written", async () => {
+    await kept([3, OLD]);
+    moves = { [OLD]: NEW };
+    untold = [OLD];
+    readable = [NEW];
+
+    await silentFrom(2, async () => {
+      expect(await changeOwnPinnedRooms(reader(), { ...accountA, administrator: false }, { room: 5, pinned: true }, BOUND_MS)).toEqual([3, NEW, 5]);
+      expect(await ownPinnedRooms("account-a")).toEqual([3, OLD, 5]);
+    });
+
+    onList = () => {};
+    expect((await change({ room: 6, pinned: true })).answer).toEqual({ rooms: [3, NEW, 5, 6] });
+    expect((await read()).answer).toEqual({ rooms: [3, NEW, 5, 6] });
+  });
+
+  test("is a refusal where the receiver never answers, the stored rooms left as they stand", async () => {
+    await kept([OLD]);
+
+    await silentFrom(1, async () => {
+      await expect(readOwnPinnedRooms(reader(), "account-a", BOUND_MS)).rejects.toMatchObject({ statusCode: 503 });
+      await expect(changeOwnPinnedRooms(reader(), { ...accountA, administrator: false }, { room: 5, pinned: true }, BOUND_MS)).rejects.toMatchObject({ statusCode: 503 });
+      expect(await ownPinnedRooms("account-a")).toEqual([OLD]);
+    });
   });
 
   test("is a number that never moved where the receiver serves no list of moves", async () => {

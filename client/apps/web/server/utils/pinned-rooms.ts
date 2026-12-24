@@ -1,3 +1,4 @@
+import { CONTROL_UNREACHABLE } from "#shared/config";
 import { changedPins, PINNED_ROOMS_MOST, readPinnedRooms } from "#shared/pinned-rooms";
 import { wording } from "#shared/wording";
 
@@ -18,6 +19,9 @@ import type { H3Event } from "h3";
 
 /** The account service as the receiver names it among the units a move is `owed` to. */
 const ACCOUNT_SERVICE = "web";
+
+/** How long one ask for the rooms' new numbers is waited on before it is refused. */
+const NUMBERS_WAIT_MS = 5_000;
 
 /** One of the receiver's moves (its `docs/api.md`, 「Rooms given another number」). */
 interface RoomMove {
@@ -40,25 +44,27 @@ export async function ownPinnedRooms(user: string): Promise<number[]> {
   return storedRooms(await useWebSql().get("SELECT rooms FROM web_pinned_rooms WHERE user_name = $1", user));
 }
 
-/** The account's own order, each room under the number it has now. */
-export async function readOwnPinnedRooms(event: H3Event, user: string): Promise<number[]> {
+/** The account's own order, each room under the number it has now, refused where the receiver has not said the numbers
+ * within `waitMs`. */
+export async function readOwnPinnedRooms(event: H3Event, user: string, waitMs: number = NUMBERS_WAIT_MS): Promise<number[]> {
   const stored = await ownPinnedRooms(user);
 
-  return renumbered(stored, (await newNumbers(event, stored)).now);
+  return renumbered(stored, (await newNumbers(event, stored, waitMs)).now);
 }
 
 /**
  * One change made to the account's own order, answering the order it leaves; a new pin past the ceiling is refused
  * and changes nothing. The receiver is asked outside the write, so a room may be given another number between the
- * two: it is asked once more after, and what moved meanwhile is put right.
+ * two: it is asked once more after, and what moved meanwhile is put right. Each ask is waited on for `waitMs`: the
+ * first refuses the change then, and the second leaves it as it was written.
  */
-export async function changeOwnPinnedRooms(event: H3Event, signed: SignedIn, change: PinChange): Promise<number[]> {
-  const numbers = await newNumbers(event, [...(await ownPinnedRooms(signed.name)), ...roomsNamed(change)]);
+export async function changeOwnPinnedRooms(event: H3Event, signed: SignedIn, change: PinChange, waitMs: number = NUMBERS_WAIT_MS): Promise<number[]> {
+  const numbers = await newNumbers(event, [...(await ownPinnedRooms(signed.name)), ...roomsNamed(change)], waitMs);
   const stored = await writePins(signed, numbers, change);
   let later: NewNumbers;
 
   try {
-    later = await newNumbers(event, [...stored, ...roomsNamed(change)]);
+    later = await newNumbers(event, [...stored, ...roomsNamed(change)], waitMs);
   } catch (error) {
     // The change is kept, and the next read asks for the numbers again.
     console.warn(`the pinned rooms of ${signed.name} were kept without asking again which rooms moved: ${String(error)}`);
@@ -121,22 +127,33 @@ function storedRooms(row: unknown): number[] {
   }
 }
 
+/** The rooms' new numbers as `numbersFound` finds them, or a refusal once `waitMs` has passed, whatever call is still
+ * unanswered. */
+async function newNumbers(event: H3Event, rooms: readonly number[], waitMs: number): Promise<NewNumbers> {
+  const signal = AbortSignal.timeout(waitMs);
+  const passed = new Promise<never>((_, reject) => {
+    signal.addEventListener("abort", () => reject(fail(503, wording(CONTROL_UNREACHABLE))), { once: true });
+  });
+
+  return await Promise.race([passed, numbersFound(event, rooms, signal)]);
+}
+
 /**
  * The rooms among these given another number, each with the number it has now, and those named by a new number the
  * account service has yet to be told of. The receiver judges where a number leads, one moved twice and one registered
  * again among them. A room whose new number the reader does not read is left out and keeps its old one until
  * `POST /room-moves` moves every row. A receiver that lists no moves has moved none.
  */
-async function newNumbers(event: H3Event, rooms: readonly number[]): Promise<NewNumbers> {
+async function numbersFound(event: H3Event, rooms: readonly number[], signal: AbortSignal): Promise<NewNumbers> {
   if (rooms.length === 0) return { now: new Map(), untold: new Map() };
 
   const named = new Set(rooms);
-  const listed = await foundOr(receiverRoute<{ items: RoomMove[] }>("/room-moves"), { items: [] });
+  const listed = await foundOr(receiverRoute<{ items: RoomMove[] }>("/room-moves", { signal }), { items: [] });
   const standing = listed.items.filter((move) => move.movedAt !== null && move.undoneAt === null);
   const reached = reachedFrom(named, standing);
   const asked = standing.filter((move) => named.has(move.fromRoomId) || (isUntold(move) && reached.has(move.toRoomId)));
 
-  const led = await Promise.all(asked.map(async (move) => ({ move, to: (await roomMovedTo(move.fromRoomId, null))?.chatId })));
+  const led = await Promise.all(asked.map(async (move) => ({ move, to: (await roomMovedTo(move.fromRoomId, null, signal))?.chatId })));
   const found = led.flatMap(({ move, to }) => (to === undefined ? [] : [{ move, to }]));
 
   if (found.length === 0) return { now: new Map(), untold: new Map() };

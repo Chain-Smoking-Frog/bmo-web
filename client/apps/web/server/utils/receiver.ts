@@ -304,13 +304,13 @@ export async function exactMessage(roomId: number, messageId: ExactMessageId): P
 /**
  * Where a room's old number leads, and where the message named stands there, or null where the number leads nowhere,
  * as it does while the receiver serves no such route. The published client carries no route for it, so it is asked on
- * the receiver's address (docs/boundary.md, 「Gaps the console meets」).
+ * the receiver's address (docs/boundary.md, 「Gaps the console meets」). The call is let go of where `signal` ends.
  */
-export async function roomMovedTo(roomId: number, messageId: ExactMessageId | null): Promise<MovedRoom | null> {
+export async function roomMovedTo(roomId: number, messageId: ExactMessageId | null, signal?: AbortSignal): Promise<MovedRoom | null> {
   const asked = messageId === null ? "" : `?messageId=${messageId}`;
 
   try {
-    const said = await receiverRoute<{ toRoomId: number; messageId: ExactMessageId | null }>(`/room-moves/${roomId}${asked}`, {}, { exactIds: MESSAGE_IDS });
+    const said = await receiverRoute<{ toRoomId: number; messageId: ExactMessageId | null }>(`/room-moves/${roomId}${asked}`, { signal }, { exactIds: MESSAGE_IDS });
 
     return { chatId: said.toRoomId, messageId: said.messageId };
   } catch (error) {
