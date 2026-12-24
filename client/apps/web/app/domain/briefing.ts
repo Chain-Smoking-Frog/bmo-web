@@ -1200,7 +1200,26 @@ function elementSound(src: string, on: SoundHandlers): BriefingSound {
   element.addEventListener("canplaythrough", () => on.ready?.(), options);
   element.addEventListener("ended", () => on.ended(), options);
   element.addEventListener("error", () => on.failed(), options);
+  // Heard as they are caught, so its place stands before anything plays it on.
+  document.addEventListener("resume", keepPlace, { ...options, capture: true });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) keepPlace();
+  }, { ...options, capture: true });
   document.body.append(element);
+
+  // A browser that froze the page before the sound's length was known, its data still coming, plays it from its start
+  // and never tells its end. Loaded again, it stands where it was.
+  function keepPlace(): void {
+    const place = element.currentTime;
+
+    if (place === 0 || Number.isFinite(element.duration)) return;
+
+    tap?.release();
+    tap = null;
+    tapped = false;
+    element.load();
+    element.currentTime = place;
+  }
 
   return {
     get paused() {
