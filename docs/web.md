@@ -2126,7 +2126,7 @@ Four groups.
     the message — its `agentName` — wherever that name is, whichever voice the words went out in, and an agent's words
     the record names no agent on by the agent whose own number they went out under, where that number is no person's
     own account (「An answer sent in a person's own account wears the agent's face」). That agent's row stands under its
-    label as the agency holds it (the agency's `GET /supervisors`, `label`), which the server reads and hands on with the
+    label as the agency holds it (the agency's `GET /supervisors?bound=all`, `label`), which the server reads and hands on with the
     row, so every reader sees the same name whatever console sections they hold: a person's own BMO answers in its room
     under its label, not its registration name. An agent the agency gives no label stands under its own name, the
     default answerer under the chat agent's label. A person's message keeps the person's own label, and a row the
@@ -6897,8 +6897,10 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     mark; pressing a chosen one again lets it go.
     A person already a member is not offered. The supervisors offered are the ones the agency registers less the ones
     standing in the room, as the receiver's answerers say who stands
-    (「대화상대」), its bot among them. Where a messenger carries the room the dialog holds no people and no
-    organisations at all, and the choice is supervisors alone.
+    (「대화상대」), its bot among them, and less those of one room (the agency's `boundRoom`). Where a messenger carries
+    the room the dialog holds no people and no organisations at all, and the choice is supervisors alone. A supervisor
+    of one room that stands there is still named with its face, sessions and runs, read from the agency's list under
+    `bound=all`; the lists a supervisor is chosen or changed from leave it out.
   - **Every candidate would answer in the owner's own account;** where that account cannot answer the room, the
     receiver's `ownerVoice` says why (its `docs/api.md`, 「Rooms」), every candidate stands disabled, and the reason
     stands as one line in the dialog; where the cause is the room's avatar mode being off, the reason is that one.

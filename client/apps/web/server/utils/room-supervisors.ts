@@ -1,4 +1,4 @@
-import { agency, agencyCall } from "./agency";
+import { agency, agencyCall, everySupervisor } from "./agency";
 import { filedAccount } from "./agent-ownership";
 import { acting } from "./console-rooms";
 import { ADMINISTRATOR_ONLY, SUPERVISOR_CODES, chatRoadName, receiver, receiverCall, receiverRoute } from "./receiver";
@@ -18,7 +18,7 @@ type Registered = { name: string; label?: string | null };
 // The supervisors a room names and the ones it may still be told to call (docs/web.md, the room screen's members tab):
 // the list the room stands on, the supervisors standing in it as the receiver answers them, and the candidates, the
 // supervisors the agency registers less the ones standing there, since one answering there already is no choice to
-// make. Beside them, why a supervisor whose own account is not in the room cannot answer it in the owner's account,
+// make, and less those of one room, which the list is never told to call. Beside them, why a supervisor whose own account is not in the room cannot answer it in the owner's account,
 // where it cannot (the receiver's `ownerVoice`). An agency that does not answer is a failure the row says, not an
 // empty choice.
 
@@ -82,7 +82,7 @@ export async function roomStandingSupervisors(roomId: number, reader: SignedIn |
   const [writer, answerers, supervisors] = await Promise.all([
     reader === null ? null : orElse(async () => (writableBy(await privacyOf(roomId), reader.id) ? reader : null), null),
     orElse(async () => (await receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId } } }))).items, [] as ReceiverAnswerer[]),
-    orElse(async () => (await agencyCall(agency().GET("/supervisors"))).items, [] as Registered[])
+    orElse(async () => await everySupervisor(), [] as { name: string; label?: string | null }[])
   ]);
 
   return standingOf(answerers, supervisors, writer);
@@ -119,18 +119,18 @@ export async function supervisorBotNumbers(standing: readonly RoomSupervisorStan
 export async function roomSupervisors(reader: SignedIn, roomId: number): Promise<RoomSupervisorsView> {
   const [room, supervisors, answerers] = await Promise.all([
     receiverCall(receiver().GET("/rooms/{roomId}", { params: { path: { roomId } } })),
-    agencyCall(agency().GET("/supervisors")),
+    everySupervisor(),
     receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId } } }))
   ]);
   const writer = writableBy(privacyIn(room), reader.id) ? reader : null;
-  const standingSupervisors = standingOf(answerers.items, supervisors.items, writer);
+  const standingSupervisors = standingOf(answerers.items, supervisors, writer);
   const standing = new Set(standingSupervisors.map((one) => one.name));
   const candidates: RoomSupervisorOption[] = [];
 
-  for (const supervisor of supervisors.items) {
+  for (const supervisor of supervisors) {
     const name = supervisor.name.trim();
 
-    if (name === "" || standing.has(name) || candidates.some((one) => one.name === name)) continue;
+    if (name === "" || (supervisor.boundRoom ?? null) !== null || standing.has(name) || candidates.some((one) => one.name === name)) continue;
 
     candidates.push({ name, label: supervisor.label?.trim() || name });
   }

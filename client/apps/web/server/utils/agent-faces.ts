@@ -1,5 +1,5 @@
 import { checkUnit, homeUnit } from "./account-service";
-import { agency, agencyCall } from "./agency";
+import { everySupervisor } from "./agency";
 import { supervisorOwner } from "./agent-ownership";
 import { agentNumbers, type AgentNumbers } from "./agent-numbers";
 import { agentPictures } from "./avatar-faces";
@@ -36,7 +36,7 @@ export async function agentsSeenBy(
   rooms: ReadonlySet<number>,
   numbers: readonly AgentNumbers[]
 ): Promise<ReadonlySet<string>> {
-  const held = await agencyCall(agency().GET("/supervisors")).then((answer) => answer.items, () => []);
+  const held = await everySupervisor().catch(() => []);
   const filed = held.flatMap((supervisor) => {
     const owner = supervisorOwner(supervisor);
 

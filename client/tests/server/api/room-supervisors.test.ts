@@ -28,13 +28,14 @@ let namedVoiceless: string | undefined;
 let ownerVoice: { code: string; provider: string; label: string; reason: string | null } | null = null;
 
 const agency = standIn("AGENCY", (one) =>
-  one.path === "/supervisors"
+  one.path === "/supervisors?bound=all"
     ? answer({
         items: [
           { name: "agent-a", label: "Agent A", ownerAccount: 1 },
           { name: "agent-b", label: null, ownerAccount: 2 },
           { name: "agent-c", label: "Agent C", ownerAccount: null },
-          { name: "agent-d", label: "Agent D", ownerAccount: null }
+          { name: "agent-d", label: "Agent D", ownerAccount: null },
+          { name: "agent-e", label: "Agent E", ownerAccount: 1, boundRoom: -7 }
         ],
         more: false
       })
@@ -104,7 +105,7 @@ describe("a room's supervisors", () => {
       { name: "agent-b", label: "agent-b" },
       { name: "agent-c", label: "Agent C" }
     ]);
-    expect(agency.asked.map((one) => one.path)).toEqual(["/supervisors"]);
+    expect(agency.asked.map((one) => one.path)).toEqual(["/supervisors?bound=all"]);
   });
 
   test("says why the owner's account cannot answer the room, by the chat service's name, and nothing where it can", async () => {
@@ -203,6 +204,18 @@ describe("a room's supervisors", () => {
     receiver.asked.length = 0;
     expect((await asked(write, { params: { chatId: "-7" }, body: { supervisors: ["agent-a"], ownSessions: { "agent-a": "yes" } } })).status).toBe(400);
     expect(receiver.asked).toEqual([]);
+  });
+
+  test("names a supervisor of one room where it stands and offers it nowhere", async () => {
+    named = ["agent-e"];
+
+    const view = (await asked(read, { params: { chatId: "-7" } })).answer;
+
+    expect(view?.standing[0]).toMatchObject({ name: "agent-e", label: "Agent E" });
+    expect(view?.candidates.map((one) => one.name)).not.toContain("agent-e");
+
+    named = [];
+    expect((await asked(read, { params: { chatId: "-7" } })).answer?.candidates.map((one) => one.name)).not.toContain("agent-e");
     named = ["agent-a"];
   });
 
