@@ -79,6 +79,7 @@
 </template>
 
 <script setup lang="ts">
+import { provideConsoleAgentFaces } from "~/domain/agent-face-offer";
 import { provideConsolePeople } from "~/domain/people-offer";
 import { provideConsoleRoomUnread } from "~/domain/room-unread-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
@@ -171,6 +172,7 @@ onMounted(() => nextTick(openAskedTodo));
 provideConsoleTitleBar();
 provideConsolePeople();
 provideConsoleRoomUnread();
+provideConsoleAgentFaces();
 provideConsoleTodoRows();
 provideConsoleEditors();
 provideConsolePanels(bundles, loadBundle);

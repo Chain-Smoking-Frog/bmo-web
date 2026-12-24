@@ -7356,6 +7356,14 @@ functions of its own routes; the component asks none of the console's pipeline o
   and `data.edges`. A code the console has a sentence for is read as that sentence, any other as `message`; a
   `pipeline-invalid` with no places has them read from `message`.
 
+#### Agent faces
+
+A screen a unit brings may borrow the supervisors' pictures under the key `bmo-console-agent-faces`. Both shells
+offer `{ face(name, label) }`, where `name` is a supervisor's registration name and `label` the picture's words. It
+answers the avatar of the picture set for that supervisor, or `null` where none is set or the reader may not see
+the supervisor; the screen then draws its own mark. Only supervisors the reader may see are answered. A picture
+that arrives or changes later is followed by a screen that asks as it draws.
+
 #### TODO 패널
 
 - **An address naming an item opens it, and an item the reader closed is not opened again by going back.** The

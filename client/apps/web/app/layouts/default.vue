@@ -166,6 +166,7 @@
 </template>
 
 <script setup lang="ts">
+import { provideConsoleAgentFaces } from "~/domain/agent-face-offer";
 import { provideConsolePeople } from "~/domain/people-offer";
 import { provideConsoleRoomUnread } from "~/domain/room-unread-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
@@ -228,6 +229,7 @@ const bundles = useConsoleScreens();
 provideConsoleTitleBar();
 provideConsolePeople();
 provideConsoleRoomUnread();
+provideConsoleAgentFaces();
 
 // The shell of the console fills what is on the screen rather than what the window says it is.
 // The two are the same until something is laid over the page — a virtual keyboard is, on a phone
