@@ -1,5 +1,3 @@
-import { createParser } from "eventsource-parser";
-
 import { noticeReaders } from "bmo-ui/shared/console-manifest";
 
 import { memberOf, noticeOf } from "../utils/bundle-notices";
@@ -9,12 +7,12 @@ import { onBundlesRead } from "../utils/console-manifests";
 import { noticeHearers } from "../utils/notice-hearers";
 import { ring } from "../utils/push";
 import { ringsFromThisServer } from "../utils/pushnews";
+import { followUnitStream } from "../utils/unit-stream";
 
 import type { NoticeWords } from "../utils/bundle-notices";
 import type { StreamDuty } from "../utils/bundle-streams";
 import type { AttachedBundle } from "../utils/console-manifests";
 import type { NoticeHearers } from "../utils/notice-hearers";
-import { roadFetch } from "../utils/road";
 
 // A console bundle's event stream, followed by the console's server (docs/web.md, 「Notifications」 and 「Sidebar」;
 // bmo-ui's `docs/console-bundles.md`, 「Notices」 and the sidebar count): every event whose kind the manifest names
@@ -24,79 +22,35 @@ import { roadFetch } from "../utils/road";
 // count, and the bundle's words name the words. A stream is followed while its manifest stands as it was read, and
 // let go when the manifest goes or changes.
 
-// How long to wait before opening a stream again after it dropped, and the ceiling that wait grows to.
-const RETRY_MS = 5_000;
-const RETRY_CAP_MS = 30_000;
-
-// The receiver and the mail service may still be starting when this server does, so the first open
-// waits a moment rather than counting as a failure.
-const FIRST_OPEN_DELAY_MS = 2_000;
-
-async function follow(attached: AttachedBundle, duty: StreamDuty, words: NoticeWords, hearers: NoticeHearers, letGo: AbortSignal, closing: () => boolean): Promise<void> {
-  const stopping = () => closing() || letGo.aborted;
+function follow(attached: AttachedBundle, duty: StreamDuty, words: NoticeWords, hearers: NoticeHearers, letGo: AbortSignal): Promise<void> {
   const { manifest: bundle, unit } = attached;
 
-  let attempts = 0;
+  return followUnitStream({
+    signal: letGo,
+    // Nobody is signed in to this read: it is the console's own, on the unit's credential, naming no account and so
+    // carrying no `Owner-Key` and no `Owner-Role`: the unit reads it as `system:root` and sends every event where the
+    // account service says that subject views its stream; the notices it raises are each the reader's own to see,
+    // each reader's standing asked of the relation check (`NoticeHearers`).
+    asked: () => streamRequest(unit, bundle),
+    failed: (error) => console.error(`bundle events: could not read ${bundle.name}'s events:`, error),
+    heard: async (events) => {
+      // Which change moves a count is the unit's own, so any event of it has the tabs read their counts again.
+      if (duty.counts && events.length > 0) publishConsoleEvent(SIDEBAR_COUNTS_WORD, {});
 
-  await new Promise((resolve) => setTimeout(resolve, FIRST_OPEN_DELAY_MS));
+      for (const event of events) {
+        if (!duty.rings.has(event.name)) continue;
 
-  while (!stopping()) {
-    try {
-      // Nobody is signed in to this read: it is the console's own, on the unit's credential, naming no account and so
-      // carrying no `Owner-Key` and no `Owner-Role`: the unit reads it as `system:root` and sends every event where the
-      // account service says that subject views its stream; the notices it raises are each the reader's own to see,
-      // each reader's standing asked of the relation check (`NoticeHearers`).
-      const request = streamRequest(unit, bundle);
-      const response = await roadFetch(request.url, { headers: request.headers, signal: letGo });
+        const readers = noticeReaders(bundle, event.name, memberOf(event.data));
 
-      if (!response.ok || response.body === null) throw new Error(String(response.status));
-
-      attempts = 0;
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      const arrived: { name: string; data: string }[] = [];
-      const parser = createParser({
-        onEvent(event) {
-          arrived.push({ name: event.event ?? "", data: event.data });
-        }
-      });
-
-      for (;;) {
-        const chunk = await reader.read();
-
-        if (chunk.done || stopping()) break;
-
-        parser.feed(decoder.decode(chunk.value, { stream: true }));
-
-        const heard = arrived.splice(0);
-
-        // Which change moves a count is the unit's own, so any event of it has the tabs read their counts again.
-        if (duty.counts && heard.length > 0) publishConsoleEvent(SIDEBAR_COUNTS_WORD, {});
-
-        for (const event of heard) {
-          if (!duty.rings.has(event.name)) continue;
-
-          const readers = noticeReaders(bundle, event.name, memberOf(event.data));
-
-          // A reader whose organisation turned the service's app off for them is rung nothing of it.
-          await ring(
-            noticeOf(bundle, event.name, event.data, words, useRuntimeConfig().app.baseURL),
-            new Set(),
-            async (login) => (await hearers.hears(login, readers)) && (await hearers.opens(login, bundle))
-          );
-        }
+        // A reader whose organisation turned the service's app off for them is rung nothing of it.
+        await ring(
+          noticeOf(bundle, event.name, event.data, words, useRuntimeConfig().app.baseURL),
+          new Set(),
+          async (login) => (await hearers.hears(login, readers)) && (await hearers.opens(login, bundle))
+        );
       }
-    } catch (error) {
-      if (stopping()) break;
-
-      console.error(`bundle events: could not read ${bundle.name}'s events:`, error);
     }
-
-    attempts += 1;
-
-    await new Promise((resolve) => setTimeout(resolve, Math.min(RETRY_MS * attempts, RETRY_CAP_MS)));
-  }
+  });
 }
 
 export default defineNitroPlugin((nitro) => {
@@ -108,7 +62,6 @@ export default defineNitroPlugin((nitro) => {
   const hearers = noticeHearers();
   // Each stream followed, by the manifest it was read under, with the switch that lets it go.
   const followed = new Map<string, AbortController>();
-  let closing = false;
 
   const follows = (bundles: readonly AttachedBundle[]) => {
     const standing = new Set<string>();
@@ -128,7 +81,7 @@ export default defineNitroPlugin((nitro) => {
       const held = new AbortController();
 
       followed.set(key, held);
-      void follow(bundle, duty, words ?? {}, hearers, held.signal, () => closing);
+      void follow(bundle, duty, words ?? {}, hearers, held.signal);
     }
 
     for (const [key, held] of followed) {
@@ -142,7 +95,8 @@ export default defineNitroPlugin((nitro) => {
   const stopHearing = onBundlesRead(follows);
 
   nitro.hooks.hook("close", () => {
-    closing = true;
     stopHearing();
+
+    for (const held of followed.values()) held.abort();
   });
 });

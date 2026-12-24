@@ -1,5 +1,3 @@
-import { createParser } from "eventsource-parser";
-
 import { exactJson } from "../utils/exact-json";
 import { agentOf, markedOf } from "../utils/archive";
 import { EVENT_IDS, exactMessage } from "../utils/receiver";
@@ -7,7 +5,7 @@ import { roomHearers } from "../utils/room-hearers";
 
 import type { Marked } from "#shared/text-marks";
 import type { BotEvent, ExactMessageId } from "#shared/types";
-import { roadFetch } from "../utils/road";
+import { followUnitStream } from "../utils/unit-stream";
 
 // The console's own ear on the receiver, held open for as long as this server runs. Every screen
 // reads the receiver's stream to keep itself current; this reads the same stream to ring the
@@ -15,15 +13,6 @@ import { roadFetch } from "../utils/road";
 //
 // It stands on that one stream rather than on a path of its own: the receiver already says when an
 // agent answered, and a second way of learning the same thing would be a second thing to keep true.
-
-// How long to wait before opening the stream again after it dropped, and the ceiling that wait
-// grows to. A try costs one request.
-const RETRY_MS = 5_000;
-const RETRY_CAP_MS = 30_000;
-
-// The receiver may still be starting when this server does — a redeploy restarts both — so the
-// first open waits a moment rather than counting as a failure.
-const FIRST_OPEN_DELAY_MS = 2_000;
 
 // One message of a room where it is an agent's, and null for a person's or one the receiver does not hold: the agent
 // the receiver named on the line when it kept it (docs/web.md, 「Whose a line is」), never the number it stands under.
@@ -58,8 +47,7 @@ export default defineNitroPlugin((nitro) => {
   // from its first event on. A job's end rings nothing of its own: its report reaches the owner as
   // the chat agent's answer in their room, which rings as that room's message (docs/web.md,
   // 「Notifications」).
-  let stop = false;
-  let attempts = 0;
+  const aborted = new AbortController();
   // Where the stream resumes from and which run of the receiver that number counts. The receiver's
   // ids start again from the first one every time it starts, so a cursor is only readable against
   // the run it was taken in.
@@ -97,50 +85,6 @@ export default defineNitroPlugin((nitro) => {
     }
 
     await rooms.heard(event.chatId, event.messageId, event.at);
-  }
-
-  async function listen(): Promise<void> {
-    const unit = unitAt("RECEIVER");
-
-    if (unit === null) {
-      throw new Error("the receiver's address is not set");
-    }
-
-    const asked = `/events?after=${lastId}${run === null ? "" : `&run=${encodeURIComponent(run)}`}`;
-    const response = await roadFetch(`${unit.address}${asked}`, {
-      headers: { ...unitHeaders(unit), accept: "text/event-stream" }
-    });
-
-    if (!response.ok || response.body === null) {
-      throw new Error(String(response.status));
-    }
-
-    attempts = 0;
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    // The events each chunk completes, taken one after another; the start of an event still
-    // arriving waits in the parser for the rest of itself.
-    const arrived: { name: string; data: string }[] = [];
-    const parser = createParser({
-      onEvent(event) {
-        arrived.push({ name: event.event ?? "", data: event.data });
-      }
-    });
-
-    for (;;) {
-      const chunk = await reader.read();
-
-      if (chunk.done || stop) {
-        break;
-      }
-
-      parser.feed(decoder.decode(chunk.value, { stream: true }));
-
-      for (const event of arrived.splice(0)) {
-        await took(event.name, event.data);
-      }
-    }
   }
 
   async function took(name: string, data: string): Promise<void> {
@@ -186,35 +130,24 @@ export default defineNitroPlugin((nitro) => {
     }
   }
 
-  async function hold(): Promise<void> {
-    await wait(FIRST_OPEN_DELAY_MS);
-
-    while (!stop) {
-      try {
-        await listen();
-      } catch {
-        // The bot is not there, or it let go. Either way the console keeps its own screens and
-        // this simply waits and asks again.
-      }
-
-      if (stop) {
-        return;
-      }
-
-      attempts += 1;
-      await wait(Math.min(RETRY_MS * attempts, RETRY_CAP_MS));
-    }
-  }
-
   nitro.hooks.hook("close", () => {
-    stop = true;
+    aborted.abort();
     rooms.stop();
   });
 
-  void hold();
-});
+  void followUnitStream({
+    signal: aborted.signal,
+    asked: () => {
+      const unit = unitAt("RECEIVER");
 
-// A wait that needs nothing of the runtime beyond a timer.
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+      if (unit === null) throw new Error("the receiver's address is not set");
+
+      const from = `after=${lastId}${run === null ? "" : `&run=${encodeURIComponent(run)}`}`;
+
+      return { url: `${unit.address}/events?${from}`, headers: { ...unitHeaders(unit), accept: "text/event-stream" } };
+    },
+    heard: async (events) => {
+      for (const event of events) await took(event.name, event.data);
+    }
+  });
+});
