@@ -13,7 +13,7 @@
 |---|---|
 | `server/` | 서버: sumida 기반 계정 서비스(`src/`. 배포의 규칙 파일, 라우트, 검사, 권한, 데이터 이전, 휴대폰 키, receiver 포트, 설정, 정해진 문구의 렌더러, 문서 문구 파일, `src/migration/` 아래의 마이그레이션, `src/lang/` 아래의 언어 팩 구성 요소를 포함), `src/bin/` 아래의 바이너리, `client/` 아래의 서비스 자체 계약과 클라이언트 크레이트, 언어별로 한 폴더씩 둔 `lang/` 아래의 언어 팩 파일, 서버와 sumida의 설정, 그리고 `tests/` 아래의 테스트와 `tests/fixtures/` 아래의 픽스처 |
 | `client/` | 콘솔. 자체 lockfile을 가진 독립 Bun 워크스페이스로, `apps/web/` 아래의 Nuxt 앱, 서버의 OpenAPI 문서에서 생성한 `packages/server-client/` 아래의 TypeScript 패키지, `tests/` 아래의 콘솔 테스트와 `tests/support/` 아래의 보조 코드, `vendor/` 아래의 bmo-ui 릴리스 파일, 패키징된 bmo-text, 콘솔이 호출하는 유닛들의 패키징된 클라이언트, 그리고 설치 시 적용하는 `patches/` 아래의 패치 |
-| `tests/` | 저장소 전체에 걸친 검사: 의존성, 한국어, 구성, 이름, 개인정보 패턴(`docs/checks.md`). 서버 크레이트가 테스트 하네스의 `repository` 모듈로 실행 |
+| `tests/` | `testbed.toml`이 선언한 배포 단계의 검사. 서버 크레이트가 테스트 하네스의 모듈로 실행 |
 | `deploy/` | 배포가 연결하는 사용자 유닛: 서버의 `bmo-web-server.service`와 콘솔의 `bmo-web.service` |
 | `tools/` | 에이전트 동사를 툴 호스트가 실행하는 호스티드 도구 `accounts/`: 매니페스트, 입력 스키마, 설명서 |
 | `.cargo/` | 이 체크아웃의 Cargo 설정: git 의존성인 sumida를 git 프로그램으로 가져옴 |
@@ -49,8 +49,8 @@
 
 ## 검사
 
-`bmo-testbed check quick`은 무언가를 실행하기 전에 트리를 읽는 점검을 실행합니다. 코드 속 한국어, README의 폴더
-표, 매니페스트가 지정한 의존성, Cargo 프로필, 공유 버전입니다. 다른 저장소에서 가져오는 의존성은 기반 라이브러리
+`bmo-testbed check quick`은 무언가를 실행하기 전에 트리를 읽는 점검을 실행합니다. 코드 속 한국어, 폴더 구성,
+의존성, Cargo 프로필, 공유 버전, 개인정보, 금지 이름, 그리고 `testbed.toml`에 적은 이 저장소의 규칙입니다. 다른 저장소에서 가져오는 의존성은 기반 라이브러리
 `bmo-chat`, `bmo-chat-client`, `bmo-ui`, `bmo-text`, 그리고 콘솔이 호출하는 유닛들이 공개한 클라이언트
 `@agency/client`, `bmo-job-client`, `@bmo/receiver-client`뿐이며, `testbed.toml`에 선언되어 있습니다. 콘솔은
 설치하는 것들을 `client/vendor/` 아래의 파일에서 가져오고, bmo-ui는 릴리스 명령이 쓴 그대로 가져옵니다.

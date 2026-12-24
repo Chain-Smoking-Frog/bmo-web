@@ -320,38 +320,38 @@ prepare one first with `nuxi prepare`; a tree that already holds one keeps it un
 ## The repository-wide checks
 
 What must hold across the whole tree is swept by the testbed's quick checks, which the repository's
-declaration enables (`bmo-testbed check quick`), and by `tests/repository.rs`, a module of the account service's
-test harness, which holds what the quick checks do not:
-
-```
-bmo-testbed cargo test -p bmo-web-server --test main repository::
-```
+declaration enables and which read the tree before anything is compiled or run (`bmo-testbed check quick`).
+The rules this repository alone holds are its `[[check.rule]]` entries in `testbed.toml`.
 
 - **Dependencies.** The `dependencies` quick check reads every manifest in the tree and admits only registry
   crates and packages, entries inside the repository, and the base libraries `testbed.toml` names
-  (`base_libraries`). Another unit is reached over HTTP alone (`docs/boundary.md`).
-- **Korean.** The `korean` quick check reads every code file against the ledger `korean-ledger.json`, a file the
-  ledger does not name being allowed no Korean. The words a person reads stand in the language packs
-  (`server/lang/`, `client/apps/web/i18n/`), and a test's recorded input in its fixtures.
+  (`base_libraries`). A package under `guarded_packages`, named by a manifest or by the code, is one of those or
+  the repository's own. Another unit is reached over HTTP alone (`docs/boundary.md`).
+- **Korean.** The `korean` quick check reads every code file against the ledger `korean-ledger.json`. The rule
+  `korean-elsewhere` covers TOML files, service units, fixtures and locale files, the language packs
+  (`server/lang/`, `client/apps/web/i18n/`) and the tests' fixtures aside, and `korean-ledger-empty` keeps the
+  ledger empty.
 - **Layout.** The `layout` quick check holds the README's folder table to the tree's top-level folders, no
-  folder of the top two levels named for a language outside its own project, and every folder holding a
-  manifest a member of its workspace or a project of its own. `repository` refuses a directory named after its
-  parent and any build tool's manifest but Cargo's at the root.
+  folder of the top two levels named for a language outside its own project, no folder named after its parent,
+  and every folder holding a manifest a member of its workspace or a project of its own. The rule
+  `root-manifest` refuses any build tool's manifest but Cargo's at the root.
 - **Cargo profiles and shared versions.** The `cargo-profile` and `shared-versions` quick checks are the
   testbed's; `testbed.toml` names the repository whose shared versions the manifests and the lock hold to.
-- **Test places.** `repository` refuses a test standing inside a `src/` folder or anywhere but a `tests/`
-  folder, in any part of the tree: no Rust test module in a crate's source, and no `.test.` or `.spec.` file
-  beside the code it tests.
-- **Personal data.** As `PERSONAL-DATA.md` states it, `repository` reads every file git tracks or would track, `client/vendor/` aside, for a mail
-  address outside the reserved example domains, a person's home path, a telephone number, a token or a private
-  network address, and names the file and the finding. A neutral form is not a finding: a mailbox at
-  `example.com`, `example.net` or `example.org`, a home path naming `user`, `tester` or an agent such as
-  `agent-a`, a loopback address.
-- **Names.** The list of agent, person and machine names no tracked file may hold is read from outside every
-  repository, from the file the variable `BMO_NAMES_LIST` names: a TOML file with `words` (matched as whole
-  words, ignoring case), `exact_words` (whole words, case kept), `anywhere` (matched anywhere, as a Korean name
-  takes its particles with no space) and `allowed` (terms of others that hold a name, such as a dependency's
-  address, set aside first). Where the variable names no file, the names are not checked and the run says so.
+- **Assertions.** The rule `assertion-through-unknown` refuses a console file that asserts a value through
+  `unknown` into another type (`as unknown as`), the packs under `client/vendor/` aside: a value takes its type
+  from a type guard, a narrowing function, a generic parameter, an annotation or `satisfies`; where a library's
+  typing leaves no other way, from a single `as` with a line saying why.
+- **Test places.** The rules `test-place` and `test-in-source` refuse a `.test.`, `.spec.` or `_test.rs` file
+  outside a `tests/` folder, and a Rust test module or test inside a `src/` folder.
+- **Personal data.** The `personal-data` quick check reads the tree's text files for the forms the testbed's
+  policy names, as `PERSONAL-DATA.md` states them, and names the file, the line and the kind of finding. A
+  neutral form is not a finding.
+- **Names.** The `names` quick check reads the list of agent, person and machine names no file may hold from
+  outside every repository, from the file the variable `BMO_NAMES_LIST` names: a TOML file with `words` (matched
+  as whole words, ignoring case), `exact_words` (whole words, case kept), `anywhere` (matched anywhere, as a
+  Korean name takes its particles with no space) and `allowed` (terms of others that hold a name, such as a
+  dependency's address, set aside first). Where the variable names no file, the names are not checked and the
+  check says so.
 
 What a name is replaced by: an agent by its registration, which the deployment's settings carry (the chat agent's
 name and label among them); a person by their role; a test's people and agents by neutral names such as `agent-a`.

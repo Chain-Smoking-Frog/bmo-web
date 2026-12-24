@@ -25,15 +25,57 @@ local_variables = ["BMO_CONSOLE_TEST_URL", "BMO_CONSOLE_TEST_MAIL", "BMO_CONSOLE
 dir = "tools"
 
 [check]
-# The sweeps that read the tree before anything runs: Korean in the code, the README's folder table, the
-# dependencies the manifests name, and the shared versions the manifests and the lock hold to. The ledger is the
-# debt of Korean left in a code file, a file it does not name being allowed none; no code file of this
-# repository holds any.
-quick = ["korean", "layout", "dependencies", "cargo-profile", "shared-versions"]
+# The sweeps that read the tree before anything runs: Korean in the code, the README's folder table and no folder
+# named after its parent, the dependencies the manifests and the code name, the shared versions the manifests and
+# the lock hold to, personal data, the rules below and the names no file may hold. The ledger is the debt of
+# Korean left in a code file, a file it does not name being allowed none; no code file of this repository holds
+# any.
+quick = ["korean", "layout", "dependencies", "cargo-profile", "shared-versions", "personal-data", "rules", "names"]
 korean_ledger = "korean-ledger.json"
 # The base libraries, the published clients of the units the console calls (docs/boundary.md), and sumida,
 # the server's base, a git dependency.
 base_libraries = ["bmo-app-transport", "bmo-chat", "bmo-chat-client", "bmo-ui", "bmo-text", "@agency/client", "bmo-job-client", "@bmo/receiver-client", "sumida"]
+# A package under these beginnings is another unit's unless it is named above or is this repository's own.
+guarded_packages = ["bmo-", "@bmo/"]
+
+# This repository's own rules (docs/checks.md, 「The repository-wide checks」).
+[[check.rule]]
+id = "assertion-through-unknown"
+files = ["client/**/*.ts", "client/**/*.tsx", "client/**/*.vue", "client/**/*.js", "client/**/*.mjs"]
+except = ["client/vendor/**"]
+line = '(^|\s)as\s+unknown\s+as(\s|$)'
+why = "Give the value its type by a type guard, a narrowing function, a generic parameter, an annotation or satisfies; where a library's typing leaves no other way, by one `as` with a line saying why."
+
+[[check.rule]]
+id = "root-manifest"
+files = ["package.json", "bun.lock", "bun.lockb", "package-lock.json", "pnpm-workspace.yaml", "yarn.lock", "deno.json", "pyproject.toml", "setup.py", "go.mod", "pom.xml", "build.gradle"]
+why = "The root holds the Cargo workspace's manifest alone: move this one into the project it declares."
+
+[[check.rule]]
+id = "test-place"
+files = ["**/*.test.*", "**/*.spec.*", "**/*_test.rs"]
+except = ["**/tests/**"]
+why = "Move the test into a tests/ folder."
+
+[[check.rule]]
+id = "test-in-source"
+files = ["**/src/**/*.rs"]
+line = '#\[cfg\(test\)\]|#\[test\]'
+why = "Move the test out of src/ into the crate's tests/ folder."
+
+# Korean in the files the `korean` sweep does not read; the language packs and the tests' fixtures hold it as data.
+[[check.rule]]
+id = "korean-elsewhere"
+files = ["**/*.toml", "**/*.service", "**/i18n/**", "**/locales/**", "**/i18n.*", "**/fixtures/**"]
+except = ["server/lang/**", "client/apps/web/i18n/**", "client/tests/fixtures/**", "server/tests/fixtures/**"]
+line = '\p{Hangul}'
+why = "Write it in English, or move the sentence into a language pack."
+
+[[check.rule]]
+id = "korean-ledger-empty"
+files = ["korean-ledger.json"]
+line = '"'
+why = "The ledger allows no file any Korean: take the entry out and the Korean out of the file it names."
 
 # The repository whose root holds the shared versions the manifests and the lock hold to. The hyper 0.14 line the
 # lock holds besides hyper 1 is sumida's S3 client's own, on a semver line the shared versions do not name.

@@ -14,7 +14,6 @@ document, a test fixture or a commit message.
 - **A test's fixtures carry no real person, agent, room or message.** A conversation line a test reads is
   written for the test.
 
-The repository's checks hold it (`docs/checks.md`): a pattern check over every tracked file for mail addresses,
+The repository's quick checks hold it (`docs/checks.md`): a pattern check over its text files for mail addresses,
 home paths, telephone numbers, tokens and private network addresses, and a names check against the list kept
-outside the checkout. The third-party packs under `client/vendor/` stand as their publishers shipped them, their
-own metadata included, and the pattern check passes over them.
+outside the checkout. The third-party packs under `client/vendor/` are archives, which neither check reads.

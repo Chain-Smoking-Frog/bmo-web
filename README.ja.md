@@ -14,7 +14,7 @@ Web コンソール `bmo-web` です。言語パックを備えた sumida ベー
 |---|---|
 | `server/` | サーバー: sumida ベースのアカウントサービス(`src/`。デプロイのルールファイル、ルート、チェック、権限、データ移行、電話のキー、receiver ポート、設定、定型文のレンダラー、ドキュメントの文言ファイル、`src/migration/` 配下のマイグレーション、`src/lang/` 配下の言語パックの部品を含む)、`src/bin/` 配下のバイナリ、`client/` 配下のサービス自身の契約とクライアントクレート、言語ごとに一フォルダの `lang/` 配下の言語パックファイル、サーバーと sumida の設定、そして `tests/` 配下のテストと `tests/fixtures/` 配下のフィクスチャ |
 | `client/` | コンソール。独自のロックファイルを持つ独立した Bun ワークスペースで、`apps/web/` 配下の Nuxt アプリ、サーバーの OpenAPI ドキュメントから生成した `packages/server-client/` 配下の TypeScript パッケージ、`tests/` 配下のコンソールのテストと `tests/support/` 配下の補助コード、`vendor/` 配下の bmo-ui のリリースファイル、パッケージ化した bmo-text、コンソールが呼び出すユニットのパッケージ化したクライアント、そしてインストール時に当てる `patches/` 配下のパッチ |
-| `tests/` | リポジトリ全体にわたるチェック: 依存関係、韓国語、構成、名前、個人データのパターン(`docs/checks.md`)。サーバーのクレートがテストハーネスの `repository` モジュールとして実行する |
+| `tests/` | `testbed.toml` が宣言するデプロイ手順のチェック。サーバーのクレートがテストハーネスのモジュールとして実行する |
 | `deploy/` | デプロイがリンクするユーザーユニット: サーバーの `bmo-web-server.service` とコンソールの `bmo-web.service` |
 | `tools/` | エージェント動詞のためにツールホストが実行するホステッドツール `accounts/`: マニフェスト、入力スキーマ、マニュアル |
 | `.cargo/` | このチェックアウトの Cargo 設定: git 依存である sumida を git プログラム経由で取得する |
@@ -51,8 +51,8 @@ Web コンソール `bmo-web` です。言語パックを備えた sumida ベー
 
 ## チェック
 
-`bmo-testbed check quick` は、何かを実行する前にツリーを読むスイープを実行します。コード中の韓国語、README の
-フォルダ表、マニフェストが挙げる依存関係、Cargo プロファイル、共有バージョンです。他のリポジトリからの依存は、
+`bmo-testbed check quick` は、何かを実行する前にツリーを読むスイープを実行します。コード中の韓国語、フォルダ構成、
+依存関係、Cargo プロファイル、共有バージョン、個人データ、禁止された名前、そして `testbed.toml` に書いたこのリポジトリ独自のルールです。他のリポジトリからの依存は、
 基盤ライブラリの `bmo-chat`、`bmo-chat-client`、`bmo-ui`、`bmo-text` と、コンソールが呼び出すユニットが公開
 しているクライアント `@agency/client`、`bmo-job-client`、`@bmo/receiver-client` だけで、`testbed.toml` に宣言
 されています。コンソールはインストールするものを `client/vendor/` 配下のファイルから取り込み、bmo-ui はリリース

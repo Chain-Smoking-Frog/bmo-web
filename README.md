@@ -14,7 +14,7 @@ answers in English messages and codes, which these packs render.
 |---|---|
 | `server/` | the server: the account service on sumida (`src/`, with the deployment's rule file, the routes, the checks, the grants, the data move, the phone keys, the receiver port, the settings, the fixed lines' renderer, the document wording file, the migrations under `src/migration/` and the language pack's parts under `src/lang/`), its binary under `src/bin/`, the service's own contract and client crate under `client/`, the language pack's files under `lang/`, one folder to a language, its settings and sumida's, and its tests under `tests/` with their fixtures under `tests/fixtures/` |
 | `client/` | the console, a Bun workspace of its own with its lockfile: the Nuxt app under `apps/web/`, the TypeScript package generated from the server's OpenAPI document under `packages/server-client/`, the console's tests under `tests/` with their support under `tests/support/`, bmo-ui's release file, the packed bmo-text and the packed clients of the units the console calls under `vendor/`, and the patches the install applies under `patches/` |
-| `tests/` | the checks that span the repository: its dependencies, Korean, layout, names and personal-data patterns (`docs/checks.md`), run by the server's crate as the module `repository` of its test harness |
+| `tests/` | the checks on the deploy steps `testbed.toml` declares, run by the server's crate as a module of its test harness |
 | `deploy/` | the user units a deployment links: the server's, `bmo-web-server.service`, and the console's, `bmo-web.service` |
 | `tools/` | the hosted tool the tool host runs for the agent verbs, `accounts/`: its manifest, its input schema and its manual |
 | `.cargo/` | Cargo's configuration for this checkout: sumida, a git dependency, fetched through the git program |
@@ -53,7 +53,8 @@ the testbed's Korean sweep holds every file to; no code file of this repository 
 ## Checks
 
 `bmo-testbed check quick` runs the sweeps that read the tree before anything runs: Korean in the code, the
-README's folder table, the dependencies the manifests name, the Cargo profile and the shared versions. The only dependencies from another
+layout, the dependencies, the Cargo profile, the shared versions, personal data, listed names and the
+repository's own rules in `testbed.toml`. The only dependencies from another
 repository are the base libraries `bmo-chat`, `bmo-chat-client`, `bmo-ui` and `bmo-text`, and the published
 clients of the units the console calls, `@agency/client`, `bmo-job-client` and `@bmo/receiver-client`, as
 `testbed.toml` declares; the console takes those it installs from their files under `client/vendor/`, bmo-ui as

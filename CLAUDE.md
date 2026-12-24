@@ -35,7 +35,7 @@ is a placeholder.
   and `agent-b`. No list of forbidden names is kept in the repository; the names check reads one from outside
   it, the file `BMO_NAMES_LIST` names (`docs/checks.md`).
 - **Tests live in `tests/`:** the server's in `server/tests/`, the client's in `client/tests/`, and the checks
-  that span the repository in the root `tests/`. No test sits beside the code it tests.
+  on the declared deploy steps in the root `tests/`. No test sits beside the code it tests.
 - **A screen gets no browser test of its own.** A browser test is written only for a flow whose breaking does
   serious harm: sign-in, permissions, secrets, sending, saving or deleting. It runs once, at one width, in that
   flow's existing file where there is one. Widths are read by `client/tests/browser/screens.test.ts` alone, and a

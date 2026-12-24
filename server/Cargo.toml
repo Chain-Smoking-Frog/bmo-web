@@ -51,8 +51,7 @@ sea-orm = { version = "1.1.17", default-features = false, features = ["macros", 
 sea-orm-migration = { version = "1.1.17", default-features = false, features = ["runtime-tokio-rustls", "sqlx-postgres"] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.145"
-# The service's own relations, `relations.toml`, which it reads as it starts, and the names list the repository's guard
-# reads from outside the checkout.
+# The service's own relations, `relations.toml`, which it reads as it starts.
 toml = "0.8.23"
 # Every token, code and session id kept hashed (docs/accounts.md, 「Account security」).
 sha2 = "0.10.9"
@@ -82,7 +81,7 @@ tempfile = "3.20.0"
 tower = { version = "0.5.2", features = ["util"] }
 # A scratch database's address, the test server's with another database in it.
 url = "2.5.8"
-# The patterns the repository's guard reads its tracked files for.
+# The patterns a test reads text for.
 regex = "1.13.1"
 
 [[test]]
@@ -94,7 +93,6 @@ path = "tests/main.rs"
 name = "sign_in"
 path = "tests/sign_in/main.rs"
 
-# The repository's documents, which only this crate's sweep of the whole tree reads (`tests/repository.rs`), so a
-# document changed beside the console runs neither its tests nor the tools'.
+# The root's test of the declared deploy steps and the declaration it reads, outside this crate's folder.
 [package.metadata.bmo]
-reads = ["docs/**", "*.md"]
+reads = ["tests/**", "testbed.toml"]

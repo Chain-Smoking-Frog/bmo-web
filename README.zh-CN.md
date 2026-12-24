@@ -12,7 +12,7 @@ Web 控制台 `bmo-web`。它由两部分组成：服务器，即基于 sumida�
 |---|---|
 | `server/` | 服务器：基于 sumida 的账户服务(`src/`，包括部署的规则文件、路由、检查、授权、数据迁移、手机密钥、receiver 端口、设置、固定话术渲染器、文档措辞文件、`src/migration/` 下的数据库迁移以及 `src/lang/` 下的语言包组件)，`src/bin/` 下的可执行文件，`client/` 下服务自身的契约和客户端 crate，`lang/` 下每种语言一个文件夹的语言包文件，服务器和 sumida 的设置，以及 `tests/` 下的测试和 `tests/fixtures/` 下的测试夹具 |
 | `client/` | 控制台，一个带有自己锁文件的独立 Bun 工作区：`apps/web/` 下的 Nuxt 应用，`packages/server-client/` 下由服务器 OpenAPI 文档生成的 TypeScript 包，`tests/` 下的控制台测试及 `tests/support/` 下的辅助代码，`vendor/` 下的 bmo-ui 发行文件、打包的 bmo-text 和控制台所调用单元的打包客户端，以及安装时应用的 `patches/` 下的补丁 |
-| `tests/` | 覆盖整个仓库的检查：依赖、韩语、目录结构、名称和个人数据模式(`docs/checks.md`)，由服务器 crate 作为其测试 harness 的 `repository` 模块运行 |
+| `tests/` | 对 `testbed.toml` 所声明部署步骤的检查，由服务器 crate 作为其测试 harness 的模块运行 |
 | `deploy/` | 部署时链接的用户单元：服务器的 `bmo-web-server.service` 和控制台的 `bmo-web.service` |
 | `tools/` | 工具主机为代理动词运行的托管工具 `accounts/`：清单、输入模式和手册 |
 | `.cargo/` | 本检出目录的 Cargo 配置：通过 git 程序拉取 git 依赖 sumida |
@@ -47,8 +47,8 @@ Web 控制台 `bmo-web`。它由两部分组成：服务器，即基于 sumida�
 
 ## 检查
 
-`bmo-testbed check quick` 在运行任何东西之前先对目录树进行扫描：代码中的韩语、README 的文件夹表、清单列出的依赖、
-Cargo profile 以及共享版本。来自其他仓库的依赖只有基础库 `bmo-chat`、`bmo-chat-client`、`bmo-ui` 和 `bmo-text`，
+`bmo-testbed check quick` 在运行任何东西之前先对目录树进行扫描：代码中的韩语、目录结构、依赖、
+Cargo profile、共享版本、个人数据、禁用名称，以及 `testbed.toml` 中本仓库自己的规则。来自其他仓库的依赖只有基础库 `bmo-chat`、`bmo-chat-client`、`bmo-ui` 和 `bmo-text`，
 以及控制台所调用单元发布的客户端 `@agency/client`、`bmo-job-client` 和 `@bmo/receiver-client`，均在
 `testbed.toml` 中声明；控制台从 `client/vendor/` 下的文件安装这些依赖，其中 bmo-ui 即发行命令写出的原样。
 `shared-versions` 扫描确保该文件与 bmo-chat 共享版本所锁定的发行版一致。服务自身的客户端 crate
