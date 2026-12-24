@@ -6122,7 +6122,8 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   - **Ctrl (Meta on a Mac) multi-select** adds a dragged passage to the ones waiting instead of replacing them, and
     clears the browser selection once the range is kept; all waiting ranges stay marked through the `CHOSEN`
     highlight. While a Ctrl drag is under way and while more than one passage waits, `QUOTE_SELECTING`
-    (`domain/quote-selecting.ts`) lets each message row suppress its context menu and the browser's own menu. Esc,
+    (`domain/quote-selecting.ts`) lets each message row suppress its context menu and the browser's own menu; a
+    modified press on a link stays the browser's. Esc,
     Back, a press outside the menu, copying, and opening the quote box all clear the waiting passages and end the
     multi-selection; a press on the menu is treated as inside the quoting flow by `onQuotePress` and keeps both
     the selection and the asking.

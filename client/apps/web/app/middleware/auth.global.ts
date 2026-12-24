@@ -31,16 +31,19 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (import.meta.client && screen !== null && !screenOpened(screen)) {
     const router = useRouter();
+    // A step through the history, and a page's first load, stand at the address already, so asking it again takes
+    // that entry's place; a navigation on its way elsewhere keeps the page it leaves.
+    const replace = router.options.history.location === to.fullPath;
     const reader = useScreensReader();
     const loaded = await openScreen(router, screen, () => reader(to.path)).then(() => true, () => false);
 
-    if (loaded) return navigateTo(to.fullPath, { replace: true });
+    if (loaded) return navigateTo(to.fullPath, { replace });
 
     // A module that would not load leaves the console's own page at the address, never nothing.
     if (!router.hasRoute(unavailableRoute(screen))) {
       standUnavailable(router, screen);
 
-      return navigateTo(to.fullPath, { replace: true });
+      return navigateTo(to.fullPath, { replace });
     }
   }
 
