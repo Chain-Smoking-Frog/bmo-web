@@ -2610,6 +2610,9 @@ room_info:
   label:
     avatar_mode_unanswered: "No supervisor answers this room."
     avatar_mode_hint: "When on, supervisors answer this room under the account owner's own name.\nIf none answers here, one belonging to the account that added the room joins.\nWhen off, they answer only through a bot account."
+    program_room: Linked session
+    program_room_of: "Linked to the session of {room}"
+    program_room_other: Linked to another room's session
     avatar_mode: "Avatar mode"
     members: Members
     media: Media
@@ -2626,6 +2629,7 @@ room_info:
     voice_none: No voice messages
     sent_by: "{name} · {time}"
   action:
+    unlink: Unlink
     picture: Room picture
     invite_code: "Invite code"
   status:
@@ -2635,6 +2639,7 @@ room_info:
     music_loading: Loading music…
     voice_loading: Loading voice messages…
   error:
+    unlink_failed: "Couldn't unlink the room."
     avatar_mode_failed: "Could not turn avatar mode on or off."
     media_failed: "Couldn't load media."
     files_failed: "Couldn't load files."

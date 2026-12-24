@@ -2622,6 +2622,9 @@ room_info:
   label:
     avatar_mode_unanswered: "没有主管回复此房间。"
     avatar_mode_hint: "开启后，主管会以账号所有者本人的名义在此房间回复。\n如果没有主管回复此房间，添加此房间的账号的主管会加入。\n关闭后只通过机器人账号回复。"
+    program_room: 会话连接
+    program_room_of: "已连接到{room}的会话"
+    program_room_other: 已连接到其他房间的会话
     avatar_mode: "分身模式"
     members: 成员
     media: 媒体
@@ -2638,6 +2641,7 @@ room_info:
     voice_none: 无语音消息
     sent_by: "{name} · {time}"
   action:
+    unlink: 解除连接
     picture: 房间图片
     invite_code: "邀请码"
   status:
@@ -2647,6 +2651,7 @@ room_info:
     music_loading: 正在加载音乐…
     voice_loading: 正在加载语音消息…
   error:
+    unlink_failed: "无法解除连接。"
     avatar_mode_failed: "无法开启或关闭分身模式。"
     media_failed: 无法加载媒体。
     files_failed: 无法加载文件。

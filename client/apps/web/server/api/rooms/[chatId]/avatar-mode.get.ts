@@ -1,6 +1,6 @@
 import { signedInUser } from "../../../utils/accounts";
 import { roomAvatarMode } from "../../../utils/receiver";
-import { setsAvatarMode } from "../../../utils/room-governance";
+import { administersRoom } from "../../../utils/room-governance";
 import { mayChangeRoom, requireReadableRoom } from "../../../utils/room-reach";
 
 import type { RoomAvatarMode } from "#shared/types";
@@ -15,5 +15,5 @@ export default defineEventHandler(async (event): Promise<RoomAvatarMode> => {
 
   await requireReadableRoom(event, chatId);
 
-  return await roomAvatarMode(chatId, await setsAvatarMode(signed, chatId, await mayChangeRoom(event, chatId)));
+  return await roomAvatarMode(chatId, await administersRoom(signed, chatId, await mayChangeRoom(event, chatId)));
 });

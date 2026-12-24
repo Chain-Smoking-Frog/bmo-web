@@ -3,7 +3,7 @@ import { wording } from "#shared/wording";
 import { signedInUser } from "../../../utils/accounts";
 import { acting, administratorBy } from "../../../utils/console-rooms";
 import { receiverRoute } from "../../../utils/receiver";
-import { setsAvatarMode } from "../../../utils/room-governance";
+import { administersRoom } from "../../../utils/room-governance";
 import { mayChangeRoom, requireReadableRoom } from "../../../utils/room-reach";
 
 import type { RoomAvatarMode } from "#shared/types";
@@ -21,7 +21,7 @@ export default defineEventHandler(async (event): Promise<Pick<RoomAvatarMode, "o
   if (typeof body?.on !== "boolean") throw fail(400, wording("room_info.error.avatar_mode_failed"));
 
   await requireReadableRoom(event, chatId);
-  if (!(await setsAvatarMode(signed, chatId, await mayChangeRoom(event, chatId)))) throw fail(403, wording("room.error.not_room_leader"));
+  if (!(await administersRoom(signed, chatId, await mayChangeRoom(event, chatId)))) throw fail(403, wording("room.error.not_room_leader"));
 
   const query = new URLSearchParams({ by: administratorBy(signed) });
   const account = acting(signed).account;

@@ -39,9 +39,10 @@ export async function governsRoom(signed: SignedIn, roomId: number, changes: boo
   return await headsAny([...leadership.units, ...(await leadersUnits(leadership.accounts))], reader);
 }
 
-/** Whether `signed` sets the room's avatar mode: `admin` on the room, as the relation store the receiver asks answers
- * it, so a room nobody leads yet is not left without anyone to turn it on. A store that cannot be read answers no. */
-export async function setsAvatarMode(signed: SignedIn, roomId: number, changes: boolean): Promise<boolean> {
+/** Whether `signed` holds `admin` on the room, as the relation store the receiver asks answers it, so a room nobody
+ * leads yet is not left without anyone to act on it: it sets the room's avatar mode and unlinks the room. A store
+ * that cannot be read answers no. */
+export async function administersRoom(signed: SignedIn, roomId: number, changes: boolean): Promise<boolean> {
   if (!changes || signed.id === null) return false;
 
   return await relationHolds(`user:${signed.id}`, "admin", `receiver/room:${roomId}`).catch(() => false);

@@ -1127,6 +1127,14 @@ export interface RoomAvatarMode {
   answered: boolean;
 }
 
+// Whether a room is linked to another room's session, that room's title where the reader reads it, and whether the
+// reader may take the link away (docs/web.md, the room information's linked session).
+export interface RoomProgramRoom {
+  linked: boolean;
+  title: string | null;
+  unlinks: boolean;
+}
+
 // A room's members, what its chat service gave of them, what the reader may do to them, whether the reader may
 // change the members' do-not-wake setting in the room, and the supervisors standing in the room as the receiver
 // answers them, none where it does not, less the ones whose bot is among the members, which the tab lists after the

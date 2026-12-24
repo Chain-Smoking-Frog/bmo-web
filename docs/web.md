@@ -6743,6 +6743,9 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   stands as the receiver answers, and a refusal springs it back with its reason under it. On with nobody standing
   to answer, one line under it says so. The add dialog shows the same switch where the mode being off is why no
   supervisor can be called.
+- **세션 연결 stands at the head of 대화상대 in a room linked to another room's session, for every reader:** it names
+  that room by its own title only to a reader of it (`GET /rooms/{roomId}/program-room`), and whoever holds `admin` on the
+  linked room takes the link away (`DELETE`).
 - **Membership is the call right.** Every member of a room — a console member, and a chat service's member whose
   sender is linked to an account — calls their own BMO into the room by its name, though the room does not name it
   (the receiver's `docs/wake.md`, 「Who reaches the session」; the account service's `docs/accounts.md`, 「A room's

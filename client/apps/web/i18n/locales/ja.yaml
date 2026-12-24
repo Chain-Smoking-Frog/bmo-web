@@ -2622,6 +2622,9 @@ room_info:
   label:
     avatar_mode_unanswered: "このルームに返信するスーパーバイザーがいません。"
     avatar_mode_hint: "オンにすると、スーパーバイザーがアカウント所有者の名前でこのルームに返信します。\n返信するスーパーバイザーがいない場合は、ルームを追加したアカウントのスーパーバイザーが参加します。\nオフにするとボットアカウントでのみ返信します。"
+    program_room: セッションの接続
+    program_room_of: "{room}のセッションに接続中"
+    program_room_other: 別のルームのセッションに接続中
     avatar_mode: "アバターモード"
     members: メンバー
     media: メディア
@@ -2638,6 +2641,7 @@ room_info:
     voice_none: 音声メッセージなし
     sent_by: "{name} · {time}"
   action:
+    unlink: 接続を解除
     picture: ルームの写真
     invite_code: "招待コード"
   status:
@@ -2647,6 +2651,7 @@ room_info:
     music_loading: 音楽を読み込み中…
     voice_loading: 音声メッセージを読み込み中…
   error:
+    unlink_failed: "接続を解除できませんでした。"
     avatar_mode_failed: "アバターモードを切り替えられませんでした。"
     media_failed: メディアを読み込めませんでした。
     files_failed: ファイルを読み込めませんでした。

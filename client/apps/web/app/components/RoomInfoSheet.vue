@@ -72,6 +72,13 @@
           :chat-id="props.chatId"
           @turned="void membersPanel?.read()"
         />
+        <RoomProgramRoom
+          v-if="shown.has('members')"
+          v-show="tab === 'members'"
+          class="mb-2"
+          :chat-id="props.chatId"
+          @unlinked="void membersPanel?.read()"
+        />
         <RoomMembersPanel
           v-if="shown.has('members')"
           ref="membersPanel"
@@ -172,7 +179,7 @@ const tab = defineModel<RoomInfoTab>("tab", { required: true });
 // The members tab's dialog that lets people in, which the room's menu opens over the tab.
 const letIn = defineModel<boolean>("letIn", { default: false });
 
-// The members tab, read again where the avatar mode switch is turned, since the reason a supervisor cannot answer follows it.
+// The members tab, read again where the avatar mode switch is turned or the room is unlinked, since who answers follows both.
 const membersPanel = useTemplateRef<{ read: () => Promise<void> }>("membersPanel");
 const emit = defineEmits<{ left: []; show: [messageId: ExactMessageId]; remove: [] }>();
 
