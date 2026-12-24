@@ -38,6 +38,8 @@ const CLIENT = new URL("../..", import.meta.url).pathname;
 const CONSOLE_DIR = join(CLIENT, "apps/web");
 const SERVER_DIR = join(CLIENT, "../server");
 
+// Held low for the database server the accounts are written to, which other work shares.
+const ACCOUNTS_AT_ONCE = 8;
 const SCRATCH_PREFIX = "bmo-web-browser-console-";
 // How long a scratch folder that names no console is left before a sweep takes it: past any console's run.
 const UNNAMED_SCRATCH_MS = 24 * 3_600_000;
@@ -116,6 +118,23 @@ async function run(command: string, args: string[], env: Record<string, string>,
   if ((await ran.exited) !== 0) {
     throw new Error(`${command} ${args.join(" ")} ended ${ran.exitCode}: ${await new Response(ran.stderr).text()}`);
   }
+}
+
+// Runs `one` over every item, no more than `atOnce` at a time; once one fails or the harness stops, none further starts.
+async function eachAtOnce<T>(items: readonly T[], atOnce: number, one: (item: T) => Promise<void>): Promise<void> {
+  const left = [...items];
+  const worker = async (): Promise<void> => {
+    for (let item = left.shift(); item !== undefined && !stopping; item = left.shift()) {
+      try {
+        await one(item);
+      } catch (error) {
+        left.length = 0;
+        throw error;
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: atOnce }, worker));
 }
 
 // A login's cookie as a browser would hold it, taken from the console's own sign-in.
@@ -545,7 +564,9 @@ try {
   // Its failure is read where it is waited for, so one that fails early still ends through `stop`.
   built?.catch(() => null);
 
+  const binaryAsked = performance.now();
   const binary = await serverBinary(scratch);
+  const binaryMs = performance.now() - binaryAsked;
 
   await run(binary, ["migrate"], serverEnv, SERVER_DIR);
   start(binary, ["serve"], serverEnv, SERVER_DIR, "server");
@@ -575,26 +596,29 @@ try {
   // stand as that account's.
   if (moveAdministrator !== null) await linkSender(moveAdministrator, 1, moveAdministrator, serviceOptions);
 
-  for (const [name, password] of ACCOUNTS) {
-    await run("bun", ["scripts/user.ts", "set", name, password, "--administrator"], userEnv, CONSOLE_DIR);
-  }
-
-  for (const { name, password } of MEMBERS) {
-    await run("bun", ["scripts/user.ts", "set", name, password], userEnv, CONSOLE_DIR);
-  }
-
-  if (built === null) {
-    const scoped = inMemoryScope("bun", ["--bun", "nuxi", "dev", "--port", String(consolePort), "--host", "127.0.0.1"]);
-
-    start(scoped.command, scoped.args, consoleEnv, CONSOLE_DIR, "console");
-  } else {
-    await built;
-    start("bun", [`${output}/server/index.mjs`], { ...consoleEnv, PORT: String(consolePort), HOST: "127.0.0.1", BMO_SOCKET_DIR: join(scratch, "sockets") }, CONSOLE_DIR, "console");
-  }
-
+  const userSets = [
+    ...ACCOUNTS.map(([name, password]) => [name, password, "--administrator"]),
+    ...MEMBERS.map(({ name, password }) => [name, password])
+  ];
   const origin = `http://127.0.0.1:${consolePort}${BASE.replace(/\/$/, "")}`;
+  const standConsole = async (): Promise<void> => {
+    if (built === null) {
+      const scoped = inMemoryScope("bun", ["--bun", "nuxi", "dev", "--port", String(consolePort), "--host", "127.0.0.1"]);
 
-  await answering("the console", `${origin}/login`, 240);
+      start(scoped.command, scoped.args, consoleEnv, CONSOLE_DIR, "console");
+    } else {
+      await built;
+      start("bun", [`${output}/server/index.mjs`], { ...consoleEnv, PORT: String(consolePort), HOST: "127.0.0.1", BMO_SOCKET_DIR: join(scratch, "sockets") }, CONSOLE_DIR, "console");
+    }
+
+    await answering("the console", `${origin}/login`, 240);
+  };
+
+  // The accounts are made while the console starts, whose sign-in page needs none of them.
+  await Promise.all([
+    eachAtOnce(userSets, ACCOUNTS_AT_ONCE, (set) => run("bun", ["scripts/user.ts", "set", ...set], userEnv, CONSOLE_DIR)),
+    standConsole()
+  ]);
 
   // Each member's sections written whole as the administrator's screen writes them, so a test's login reads a
   // rooms section that writes or one that only reads.
@@ -831,8 +855,12 @@ try {
     if (!profiled.ok || !asked.ok || !verified.ok) throw new Error(`${name}'s email was not verified: ${profiled.status} ${asked.status} ${verified.status}`);
   }
 
+  const took = (ms: number) => Math.round(ms / 1000);
+
+  console.error(`the console was prepared in ${took(performance.now() - started)}s, ${took(binaryMs)}s of it for the server binary`);
+
   if (mode !== "--run") {
-  console.log(origin);
+    console.log(origin);
     // The stand-in bmo-mail, whose `GET /sent` the account security files read the mails from.
     console.log(`BMO_CONSOLE_TEST_MAIL=${mailAddress}`);
   } else {

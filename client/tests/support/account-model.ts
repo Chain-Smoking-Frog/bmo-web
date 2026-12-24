@@ -1,5 +1,5 @@
 // What a console stood for checking needs of its account service before anything reads it (docs/checks.md,
-// 「The account model on a scratch console」): the service's binary, the checkout's own build unless one is named,
+// 「The account model on a scratch console」): the service's binary, built of the checkout's source unless one is named,
 // the console's own accounts cleared off the scratch database it stands on, and the account model brought into
 // force, so no organisation read answers `not-in-force`.
 
@@ -10,12 +10,10 @@ import { SQL } from "bun";
 
 import { modelState, runMove, type ServiceOptions } from "../../apps/web/server/utils/account-service";
 import { connectionOf } from "../../apps/web/server/utils/db";
+import { keepServer, SERVER, serverCache, serverKey, takeServer } from "./server-build";
 import type { ScratchDatabase } from "./web-database";
 
 const REPOSITORY = new URL("../../..", import.meta.url).pathname;
-
-// The binary's name, as the server crate names it.
-const SERVER = "bmo-web-server";
 
 // One line of Cargo's JSON messages, as far as the built binary is read off it.
 interface CargoMessage {
@@ -25,14 +23,20 @@ interface CargoMessage {
 }
 
 /**
- * The account service's binary a console stands on: the one `BMO_WEB_SERVER_BIN` names, else the checkout's own
- * server, built through the testbed's Cargo verb and copied into `folder`, so a later build of the checkout leaves
- * the running one alone.
+ * The account service's binary a console stands on: the one `BMO_WEB_SERVER_BIN` names, else a copy in `folder`
+ * of the build kept for the checkout's server source, else the checkout's server built through the testbed's Cargo
+ * verb. A later build of the checkout leaves the running copy alone.
  */
 export async function serverBinary(folder: string): Promise<string> {
   const named = process.env.BMO_WEB_SERVER_BIN?.trim() ?? "";
 
   if (named !== "") return named;
+
+  const kept = join(folder, SERVER);
+  const cache = serverCache();
+  const key = serverKey(REPOSITORY);
+
+  if (takeServer(cache, key, kept)) return kept;
 
   const build = Bun.spawn(
     ["bmo-testbed", "cargo", "build", "-p", SERVER, "--bin", SERVER, "--message-format=json-render-diagnostics"],
@@ -50,9 +54,9 @@ export async function serverBinary(folder: string): Promise<string> {
 
   if (built?.executable == null) throw new Error(`the build named no ${SERVER} binary`);
 
-  const kept = join(folder, SERVER);
-
   copyFileSync(built.executable, kept);
+  // A source changed while it compiled leaves a binary of neither key.
+  if (serverKey(REPOSITORY) === key) keepServer(cache, key, kept);
 
   return kept;
 }

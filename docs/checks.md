@@ -179,9 +179,14 @@ A console stood for checking, the browser harness above and the standing dev con
 account service whose data move it writes itself, so no organisation read it answers is refused `not-in-force`
 and no job writes the move or the logins by hand (`docs/accounts.md`, 「The data move」).
 
-- **The server is the checkout's own.** Where `BMO_WEB_SERVER_BIN` names no binary, the script builds the server
-  crate through the testbed's Cargo verb and runs a copy of the binary it built, kept in its own folder, so a server
-  change is checked on the console that stands on it and a later build leaves the running one alone.
+- **The server is the checkout's own.** Where `BMO_WEB_SERVER_BIN` names no binary, the script runs a copy, in its
+  own folder, of a binary built from the checkout's server source, so a server change is checked on the console that
+  stands on it and a later build leaves the running one alone. Built binaries are kept for every checkout under
+  `${XDG_CACHE_HOME:-~/.cache}/bmo-web/servers/<key>/`, the three used last. The key is a SHA-256 of the names and
+  contents of the tracked and untracked, unignored files of `server` (its two `tests` folders aside), `Cargo.toml`,
+  `Cargo.lock` and `relations.toml`, and of each workspace dependency taken by a path outside the repository, with
+  its repository's root `Cargo.toml`. Where no binary is kept under the key, the server crate is built through the
+  testbed's Cargo verb, and the binary is kept if the key is the same after the build.
 - **The console's own accounts are cleared before the first account is made.** Where the service answers that the
   move has not been written, the script first empties the console's own account table (`web_users`), because a
   database that outlives a run keeps a row there for every login an earlier run made, and the move carries one
