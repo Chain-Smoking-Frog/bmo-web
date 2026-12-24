@@ -185,8 +185,7 @@ pub async fn backfill<C: ConnectionTrait + TransactionTrait>(db: &C) -> Result<(
   )
   .await?;
 
-  // A database with no user yet keeps no mark: the users made after it are given the defaults as they are made,
-  // and a store still empty of them is one an import may write.
+  // A database with no user yet keeps no mark: the users made after it are given the defaults as they are made.
   if users.is_empty() {
     txn.rollback().await?;
 
@@ -551,7 +550,7 @@ pub async fn backfill_rooms_write<C: ConnectionTrait + TransactionTrait>(db: &C)
   .await?;
 
   // A database with no user yet keeps no mark, as the defaults' own seeding keeps none: the users made after it
-  // are given the write as they are made, and a store still empty of them is one an import may write.
+  // are given the write as they are made.
   if one(&txn, r#"SELECT 1 AS "held" FROM "users" LIMIT 1"#, vec![]).await?.is_none() {
     txn.rollback().await?;
 

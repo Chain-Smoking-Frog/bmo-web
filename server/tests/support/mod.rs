@@ -321,7 +321,8 @@ impl Scratch {
     }
   }
 
-  /// The database's address, as a reader handed one opens it.
+  /// The database's address, as a reader handed one opens it; only the sign-in test's binary hands one on.
+  #[allow(dead_code)]
   pub fn address(&self) -> String {
     address_of(&self.database)
   }

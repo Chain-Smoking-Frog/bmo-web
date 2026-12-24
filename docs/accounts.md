@@ -2144,8 +2144,8 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   secret kinds (「Secret kinds」). Its way down drops all of it. sumida's boards and files stay unmade, and its rules
   over them read as absent. Every later change to the schema is a migration after the baseline; sumida runs no
   migrations of its own on this database. Migrations are run by sea-orm's migrator, which keeps the ones it ran in
-  its own table, `seaql_migrations`, through the one entry point the `migrate` command, the import and the tests
-  all call.
+  its own table, `seaql_migrations`, through the one entry point the `migrate` command and the tests
+  both call.
 - **An install from the last release before 1.0.0 is taken as it stands.** A database whose record names every
   migration of that release, sumida's among them, and nothing else, holds the baseline's schema with what the
   baseline no longer makes: the table of a grant's words, `grant_words`, and the relation tuples and the rules'

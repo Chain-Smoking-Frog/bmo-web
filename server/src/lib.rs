@@ -19,7 +19,6 @@ pub mod desktop_machines;
 pub mod entry;
 pub mod history;
 pub mod ids;
-pub mod import;
 pub mod invites;
 pub mod issued;
 pub mod keyed;

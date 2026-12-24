@@ -54,8 +54,7 @@ serde_json = "1.0.145"
 # The service's own relations, `relations.toml`, which it reads as it starts, and the names list the repository's guard
 # reads from outside the checkout.
 toml = "0.8.23"
-# The stable sample the import's compare picks by hashing a row's key, and every token, code and session id kept
-# hashed (docs/accounts.md, 「Account security」).
+# Every token, code and session id kept hashed (docs/accounts.md, 「Account security」).
 sha2 = "0.10.9"
 # The second factor's time-based codes (RFC 6238) and their otpauth address.
 totp-rs = { version = "6.0.0", default-features = false, features = ["std", "otpauth"] }
@@ -78,7 +77,7 @@ tokio.workspace = true
 # A password hash of the form the console's own account command makes.
 argon2 = "0.5.3"
 http-body-util = "0.1.3"
-# A temporary folder the import's tests write their export into.
+# A temporary folder a test writes its files into.
 tempfile = "3.20.0"
 tower = { version = "0.5.2", features = ["util"] }
 # A scratch database's address, the test server's with another database in it.
