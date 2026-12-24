@@ -1430,6 +1430,19 @@ describe("a tab that closes", () => {
     expect(second.sounds).toHaveLength(1);
   });
 
+  test("starts nothing it had claimed while it still asked about the live talk", async () => {
+    const browser = standInBrowser();
+    const tab = browser.open();
+
+    tab.at.answersIn = 1_000;
+    sayLine(tab, 7);
+    await browser.pass(CLAIM_MS + 100);
+    tab.leave();
+    await browser.pass(1_000);
+
+    expect(tab.sounds).toEqual([]);
+  });
+
   test("hands on what nobody has heard, once and in order, and not the one it was playing", async () => {
     const { browser, first, second } = await twoTabs();
 

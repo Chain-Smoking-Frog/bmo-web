@@ -507,8 +507,9 @@ export class BriefingDesk {
 
     const talkLine = (await held) && heard.speech;
 
-    // The tab that talks plays its talk's lines itself; one taken here is not played again after the talk.
-    if (this.stopped(heard) || (talkLine && this.deps.talking?.() === true)) return null;
+    // The tab may have closed, or the briefing been stopped, while the talk was asked about. The tab that talks plays
+    // its talk's lines itself; one taken here is not played again after the talk.
+    if (this.closed || this.stopped(heard) || (talkLine && this.deps.talking?.() === true)) return null;
 
     return {
       key,
