@@ -163,6 +163,26 @@ export async function answererNames(questions: readonly JobQuestionRow[]): Promi
 /** One of bmo-job's replies to a question, as its fixed API reads it. */
 type JobReplyRow = components["schemas"]["Reply"];
 
+/**
+ * The number of the instruction a question's asker handed the agent to tell of it, read off `toldAs` as bmo-job's ask
+ * verb writes it (bmo-job's `docs/cli.md`), or null where it holds none this console can read.
+ */
+export function askedNotice(toldAs: string | null): number | null {
+  if (toldAs === null) return null;
+
+  let told: unknown;
+
+  try {
+    told = JSON.parse(toldAs);
+  } catch {
+    return null;
+  }
+
+  if (typeof told !== "object" || told === null || !("notice" in told)) return null;
+
+  return typeof told.notice === "number" && Number.isSafeInteger(told.notice) ? told.notice : null;
+}
+
 // The most bmo-job hands in one page of a question's replies.
 const REPLY_PAGE = 500;
 

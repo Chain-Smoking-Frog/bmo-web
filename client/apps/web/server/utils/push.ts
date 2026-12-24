@@ -331,7 +331,8 @@ async function noted(write: Promise<unknown>): Promise<void> {
   }
 }
 
-async function within<T>(limitMs: number, work: Promise<T>): Promise<T> {
+/** Waits for `work`, and fails where it takes longer than the limit. */
+export async function within<T>(limitMs: number, work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   try {
