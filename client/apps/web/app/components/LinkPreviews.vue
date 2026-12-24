@@ -1,7 +1,7 @@
 <template>
   <!-- The pages a message's addresses lead to, a card each under the words (docs/web.md, the link previews rule): the
        site, the title and what the page says of itself, and the page's picture as a square at the trailing edge.
-       A card is a link out of this console and opens in a tab of its own. It stands inside the bubble as a reply's
+       A card is a link, one out of this console opening in a tab of its own. It stands inside the bubble as a reply's
        quote does, told apart by a step of ground and its leading rule, with no border. Its width and height are
        fixed before the page is read, so nothing moves when it fills: it asks the bubble for its least width, and
        stands as wide as the bubble, whether the bubble's words made it wider or its room keeps it narrower; the
@@ -45,7 +45,7 @@
           class="me-3 size-20 shrink-0 self-center rounded-md object-cover"
           @error="broken = new Set([...broken, card.index])"
         >
-        <span class="sr-only">{{ $t("common.aria.opens_new_tab") }}</span>
+        <span v-if="leavesConsole(card.url)" class="sr-only">{{ $t("common.aria.opens_new_tab") }}</span>
       </a>
     </li>
   </ul>
@@ -55,6 +55,7 @@
 import { previewLinks } from "#shared/links";
 import { secretRequestOfLink } from "#shared/secret-kinds";
 
+import { useLeavesConsole } from "~/domain/console-links";
 import { useConsoleBases } from "~/domain/secret-form";
 import { appUrl } from "~/domain/urls";
 
@@ -69,6 +70,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const bases = useConsoleBases();
+const leavesConsole = useLeavesConsole();
 const previews = ref<LinkPreview[] | null>(null);
 const reading = ref(false);
 const broken = ref<Set<number>>(new Set());

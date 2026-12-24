@@ -63,6 +63,26 @@ export type LinkDecision = { way: "leave" } | ({ way: "side" | "go" | "up" } & C
 
 const LEAVE: LinkDecision = { way: "leave" };
 
+// The base path of the console's own address an address stands under, the longest where one stands below another.
+function consoleRoot(url: URL, bases: readonly string[]): string | null {
+  return (
+    bases
+      .filter((base) => URL.canParse(base))
+      .map((base) => new URL(base))
+      .filter((own) => own.origin === url.origin)
+      .map((own) => own.pathname.replace(/\/*$/, "/"))
+      .filter((path) => `${url.pathname}/`.startsWith(path))
+      .sort((one, other) => other.length - one.length)[0] ?? null
+  );
+}
+
+/** Whether an address leads outside the console, as a link that opens in a new tab is read out. */
+export function useLeavesConsole(): (href: string) => boolean {
+  const bases = useConsoleBases();
+
+  return (href) => !URL.canParse(href) || consoleRoot(new URL(href), bases.value) === null;
+}
+
 /** An address read as one of the console's own, null where it stands under none of them. */
 export function consoleAddress(href: string, bases: readonly string[], origin: string, baseURL: string): ConsoleAddress | null {
   let url: URL;
@@ -73,16 +93,9 @@ export function consoleAddress(href: string, bases: readonly string[], origin: s
     return null;
   }
 
-  // The longest base path holding the address, where one base stands below another.
-  const root = bases
-    .filter((base) => URL.canParse(base))
-    .map((base) => new URL(base))
-    .filter((own) => own.origin === url.origin)
-    .map((own) => own.pathname.replace(/\/*$/, "/"))
-    .filter((path) => `${url.pathname}/`.startsWith(path))
-    .sort((one, other) => other.length - one.length)[0];
+  const root = consoleRoot(url, bases);
 
-  if (root === undefined) return null;
+  if (root === null) return null;
 
   const path = `/${url.pathname.slice(root.length)}`;
   const to = `${path}${url.search}${url.hash}`;

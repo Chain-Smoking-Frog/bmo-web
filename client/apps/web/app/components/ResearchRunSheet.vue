@@ -28,7 +28,7 @@
               <dt class="text-muted">{{ $t("research.label.document") }}</dt>
               <dd class="min-w-0">
                 <a :href="documentLink" target="_blank" rel="noopener noreferrer" class="break-all text-primary underline-offset-2 hover:underline">
-                  {{ documentLink }}<span class="sr-only"> {{ $t("common.aria.opens_new_tab") }}</span>
+                  {{ documentLink }}<span v-if="leavesConsole(documentLink)" class="sr-only"> {{ $t("common.aria.opens_new_tab") }}</span>
                 </a>
               </dd>
             </template>
@@ -69,6 +69,7 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { countText } from "bmo-ui/app/domain/numbers";
 import { formatStamp, formatTime, toUnixSeconds } from "bmo-ui/app/domain/time";
+import { useLeavesConsole } from "~/domain/console-links";
 import { useReadFailure } from "~/domain/events";
 import { usePolling } from "~/domain/polling";
 import { logKindLook, openableAddress, outcomeLabel, profileLabel, runOpen, runStateLabel } from "~/domain/research";
@@ -87,6 +88,7 @@ const props = defineProps<{
 const open = defineModel<boolean>("open", { required: true });
 
 const { t } = useI18n();
+const leavesConsole = useLeavesConsole();
 
 // How often an open run and its log are read again while the run has not closed.
 const POLL_MS = 3_000;

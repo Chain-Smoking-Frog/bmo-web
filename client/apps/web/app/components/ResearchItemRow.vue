@@ -88,7 +88,7 @@
 
     <p class="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
       <a v-if="maker !== null && link !== null" :href="link" target="_blank" rel="noopener noreferrer" class="min-w-0 break-all text-primary underline-offset-2 hover:underline">
-        {{ maker }}<span class="sr-only"> {{ $t("common.aria.opens_new_tab") }}</span>
+        {{ maker }}<span v-if="leavesConsole(link)" class="sr-only"> {{ $t("common.aria.opens_new_tab") }}</span>
       </a>
       <span v-else-if="maker !== null" class="min-w-0 break-all">{{ maker }}</span>
       <span>{{ shapeLabel($t, props.item.shape) }}</span>
@@ -118,7 +118,7 @@
       <a v-if="documentLink !== null" :href="documentLink" target="_blank" rel="noopener noreferrer" class="flex min-w-0 items-center gap-1 text-primary underline-offset-2 hover:underline">
         <UIcon name="i-material-symbols-description-outline" class="size-4 shrink-0" />
         <span class="line-clamp-2 min-w-0 break-words">{{ props.item.title ?? $t("research.label.document") }}</span>
-        <span class="sr-only">{{ $t("common.aria.opens_new_tab") }}</span>
+        <span v-if="leavesConsole(documentLink)" class="sr-only">{{ $t("common.aria.opens_new_tab") }}</span>
       </a>
       <UBadge v-for="language in props.item.languages" :key="`language-${language}`" color="neutral" variant="subtle" size="sm" icon="i-material-symbols-translate" :label="languageLabel($t, language)" />
       <UBadge
@@ -137,6 +137,7 @@
 <script setup lang="ts">
 import { countText } from "bmo-ui/app/domain/numbers";
 import { formatDayClock, toUnixSeconds } from "bmo-ui/app/domain/time";
+import { useLeavesConsole } from "~/domain/console-links";
 import { dismissible, isStuck, itemStateLook, languageLabel, makerText, openableAddress, retryDue, shapeLabel } from "~/domain/research";
 
 import type { ResearchItem } from "#shared/research";
@@ -152,6 +153,7 @@ const emit = defineEmits<{ "open-run": []; "follow-up": []; dismiss: []; reask: 
 
 const { t } = useI18n();
 const route = useRoute();
+const leavesConsole = useLeavesConsole();
 
 const stateLook = computed(() => itemStateLook(t, props.item.state));
 const maker = computed(() => makerText(props.item));
