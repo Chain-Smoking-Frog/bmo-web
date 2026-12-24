@@ -753,10 +753,13 @@ room:
     new_chat_join: "Join with an invite code"
     room_join: "Join"
   label:
-    live_silence: "Silence {seconds}s"
-    live_judge: "Judge {seconds}s"
-    live_hear: "Hearing {seconds}s"
-    live_sentence: "First sentence {seconds}s"
+    live_quiet: "Silence {seconds}s"
+    live_hearing: "Transcribe {seconds}s"
+    live_kept: "Save {seconds}s"
+    live_entered: "Delivery {seconds}s"
+    live_recall: "Memory {seconds}s"
+    live_thinking: "Thinking {seconds}s"
+    live_speak: "Send {seconds}s"
     live_voice: "Voice {seconds}s"
     live_play: "Playback {seconds}s"
     live_total: "Total {seconds}s"
@@ -2560,6 +2563,7 @@ members:
   title:
     let_in: Add members
   label:
+    avatar_mode_unanswered: "No supervisor answers this room.\nChoose one to add."
     console_user: Console user
     none: No members
     no_service: This room has no chat service.
@@ -2602,9 +2606,14 @@ members:
     own_session: "{name}: room's own session"
 room_info:
   title:
+    unlink: "Unlink this room's session?"
     sheet: Room info
   label:
-    avatar_mode_hint: "When on, supervisors answer this room in your own account.\nWhen off, they answer only through a bot account."
+    avatar_mode_unanswered: "No supervisor answers this room."
+    avatar_mode_hint: "When on, supervisors answer this room under the account owner's own name.\nIf none answers here, one belonging to the account that added the room joins.\nWhen off, they answer only through a bot account."
+    program_room: Linked session
+    program_room_of: "Linked to the session of {room}"
+    program_room_other: Linked to another room's session
     avatar_mode: "Avatar mode"
     members: Members
     media: Media
@@ -2621,6 +2630,7 @@ room_info:
     voice_none: No voice messages
     sent_by: "{name} · {time}"
   action:
+    unlink: Unlink
     picture: Room picture
     invite_code: "Invite code"
   status:
@@ -2630,6 +2640,7 @@ room_info:
     music_loading: Loading music…
     voice_loading: Loading voice messages…
   error:
+    unlink_failed: "Couldn't unlink the room."
     avatar_mode_failed: "Could not turn avatar mode on or off."
     media_failed: "Couldn't load media."
     files_failed: "Couldn't load files."

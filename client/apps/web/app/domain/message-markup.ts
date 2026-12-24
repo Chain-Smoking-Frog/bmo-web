@@ -1,6 +1,6 @@
 import { convertMarkdown } from "bmo-text/markdown";
 
-import { itemNumberParts, linkParts } from "../../shared/links";
+import { itemNumberParts, linkParts } from "#shared/links";
 
 // A message's markdown as the chat it went out to shows it (docs/web.md, 「A bubble reads as its message does in
 // the chat」): the base library's reading of the markdown into the chat's markup, which is the reading the words

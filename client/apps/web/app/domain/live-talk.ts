@@ -5,7 +5,7 @@ import { LIVE_WAITS, MicFeed, PER_MS } from "./live-sound";
 
 import type { TalkSocket } from "./live-link";
 import type { TalkWaits } from "./live-sound";
-import type { LiveSocketEvent, LiveTalkLine, LiveVoice, LiveVoicePhase } from "#shared/live-talk";
+import type { LiveSocketEvent, LiveStages, LiveTalkLine, LiveVoice, LiveVoicePhase } from "#shared/live-talk";
 import type { Translate } from "#shared/wording";
 import type { BotEvent, ExactMessageId, VoiceBriefing } from "#shared/types";
 
@@ -119,6 +119,7 @@ export interface SaidMessage {
   messageId: ExactMessageId | null;
   text: string;
   literal?: boolean;
+  deletedAt?: number | null;
 }
 
 /** The last words of each side of a talk, as a screen shows them. */
@@ -159,19 +160,8 @@ export interface TalkDeps {
   failed: (what: TalkFailure, error: unknown, reason?: string) => void;
 }
 
-/** What it took from the end of what was said to the first sound of what was spoken next, part by part. */
-export interface LiveTimes {
-  silenceMs: number;
-  // None: the hearing side judges within the silence.
-  judgeMs: number | null;
-  hearMs: number;
-  sentenceMs: number;
-  voiceMs: number;
-  playMs: number;
-  totalMs: number;
-  // The words last said.
-  messageId: ExactMessageId | null;
-}
+/** The stages of the answer last heard, and the words it answered. */
+export type LiveTimes = LiveStages & { messageId: ExactMessageId | null };
 
 // One spoken line of the agent's, waiting or playing.
 interface Line {
@@ -179,14 +169,15 @@ interface Line {
   // When it was told of.
   at: number;
   sounded: boolean;
+  // The words last kept when it was told of.
+  answers: ExactMessageId | null;
 }
 
-interface LastPart {
-  messageId: ExactMessageId;
-  endedAt: number;
-  keptAt: number;
-  hearMs: number;
-  timed: boolean;
+// A line that began to sound at `at`, its first sound held `playMs` before it, which the server is yet to be told.
+interface Sounding {
+  at: number;
+  playMs: number;
+  answers: ExactMessageId | null;
 }
 
 // What an open talk holds.
@@ -225,8 +216,13 @@ export class LiveTalk {
   private readonly lines = new Map<ExactMessageId, number>();
   // The voice numbers a part told as settled.
   private readonly settledVoices = new Set<number>();
-  private endedAt = 0;
-  private part: LastPart | null = null;
+  // The message the last part was kept as.
+  private part: ExactMessageId | null = null;
+  // The lines taken back or deleted, by their messages.
+  private readonly gone = new Set<ExactMessageId>();
+  private readonly unreported = new Map<number, Sounding>();
+  // What each line told as sounded answered, until the server tells its stages.
+  private readonly awaiting = new Map<ExactMessageId, ExactMessageId | null>();
   // `heard` once the engine was hearing a part of what the closing talk said.
   private closing: { link: LiveLink; heard: boolean; calledOff: () => void } | null = null;
   // Moves as the talk is turned off, so that what was under way for it is dropped.
@@ -331,6 +327,9 @@ export class LiveTalk {
     this.told.clear();
     this.named.clear();
     this.part = null;
+    this.gone.clear();
+    this.unreported.clear();
+    this.awaiting.clear();
     this.kept = { person: "" };
     this.voices.clear();
     this.lines.clear();
@@ -343,7 +342,15 @@ export class LiveTalk {
   /** The room's messages as they stand, among which the words of a spoken line are. */
   heard(messages: SaidMessage[]): void {
     this.said = messages;
+    this.withdraw(messages.flatMap((one) => (one.messageId !== null && one.deletedAt != null ? [one.messageId] : [])));
     this.showSpoken();
+  }
+
+  /** The voice engine stopped these briefings: those not heard yet are not played. */
+  stopped(briefingIds: readonly number[]): void {
+    for (const id of briefingIds) this.told.add(id);
+
+    this.discard((line) => !line.sounded && briefingIds.includes(line.id));
   }
 
   /** What the voice engine told of one of this room's briefings. */
@@ -354,15 +361,49 @@ export class LiveTalk {
 
     if (voice.messageId !== null) {
       this.named.set(voice.id, voice.messageId);
+      this.report(voice.id);
+      this.discard(this.taken);
       this.showSpoken();
     }
+
+    if (voice.state === "stopped") return this.stopped([voice.id]);
 
     const stands = phase === "sounding" || (phase === "ended" && voice.state === "done" && (voice.soundAt ?? 0) >= on.since - SINCE_MARGIN_MS);
 
     if (!stands || this.told.has(voice.id)) return;
 
     this.told.add(voice.id);
-    this.queued.push({ id: voice.id, at: this.deps.now(), sounded: false });
+    this.queued.push({ id: voice.id, at: this.deps.now(), sounded: false, answers: this.part });
+    this.discard(this.taken);
+    this.next();
+  }
+
+  private withdraw(messageIds: readonly ExactMessageId[]): void {
+    for (const messageId of messageIds) this.gone.add(messageId);
+
+    this.discard(this.taken);
+  }
+
+  private readonly taken = (line: Line): boolean => {
+    const messageId = this.named.get(line.id);
+
+    return messageId !== undefined && this.gone.has(messageId);
+  };
+
+  // Lets the lines go, the one sounding or held among them.
+  private discard(goes: (line: Line) => boolean): void {
+    const on = this.on;
+
+    if (on === null) return;
+
+    this.queued = this.queued.filter((line) => !goes(line));
+
+    if (this.line === null || !goes(this.line)) return;
+
+    on.speaker.stop();
+    this.line = null;
+    this.hushed = false;
+    this.move("listening");
     this.next();
   }
 
@@ -434,7 +475,12 @@ export class LiveTalk {
       if (event.text !== "") this.caption({ agent: this.captions.agent, person: event.text, voice: event.voice?.number });
     } else if (event.type === "part") {
       this.meetPart(event.voice, event.messageId);
+      this.withdraw(event.withdrawn);
       this.answered(on, event);
+    } else if (event.type === "stages") {
+      const answers = this.awaiting.get(event.messageId);
+
+      if (answers !== undefined) this.deps.timed({ ...event.stages, messageId: answers });
     } else if (event.type === "failed") {
       // A talk whose pauses cannot be judged still cuts its parts at the patience.
       if (event.code === "turn-unjudged") return;
@@ -493,11 +539,10 @@ export class LiveTalk {
   // A part was told. The engine tells that nothing more is being said only after it.
   private answered(on: Open, event: Extract<LiveSocketEvent, { type: "part" }>): void {
     const kept = event.messageId !== null;
-    const now = this.deps.now();
 
     if (event.messageId !== null) {
       this.kept = { person: event.text, voice: event.voice?.number, messageId: event.messageId };
-      this.part = { messageId: event.messageId, endedAt: now - event.quietMs, keptAt: now, hearMs: event.hearMs ?? 0, timed: false };
+      this.part = event.messageId;
     }
 
     this.caption({ agent: this.captions.agent, ...this.kept });
@@ -570,7 +615,10 @@ export class LiveTalk {
         if (!line.sounded) {
           line.sounded = true;
           this.showSpoken();
-          this.time(on, line);
+          const now = this.deps.now();
+
+          this.unreported.set(line.id, { at: now, playMs: now - line.at, answers: line.answers });
+          this.report(line.id);
         }
 
         this.move("speaking");
@@ -584,26 +632,16 @@ export class LiveTalk {
     });
   }
 
-  // The first sound of the first line told after a part is that part's answer.
-  private time({ link }: Open, line: Line): void {
-    const part = this.part;
+  // Told once the line's message is named, however long after it began to sound.
+  private report(briefingId: number): void {
+    const sounding = this.unreported.get(briefingId);
+    const messageId = this.named.get(briefingId);
 
-    if (part === null || part.timed || line.at < part.keptAt) return;
+    if (this.on === null || sounding === undefined || messageId === undefined) return;
 
-    part.timed = true;
-
-    const now = this.deps.now();
-    const figures = {
-      silenceMs: Math.max(0, part.keptAt - part.endedAt - part.hearMs),
-      hearMs: part.hearMs,
-      sentenceMs: line.at - part.keptAt,
-      voiceMs: now - line.at,
-      playMs: 0,
-      totalMs: now - part.endedAt
-    };
-
-    this.deps.timed({ ...figures, judgeMs: null, messageId: part.messageId });
-    link.word({ type: "timed", ...figures });
+    this.unreported.delete(briefingId);
+    this.awaiting.set(messageId, sounding.answers);
+    this.on.link.word({ type: "sounded", messageId, agoMs: this.deps.now() - sounding.at, playMs: sounding.playMs });
   }
 
   private showSpoken(): void {

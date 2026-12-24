@@ -42,6 +42,9 @@ const parts: FormData[] = [];
 const sounds: FormData[] = [];
 const talks: { method: string; body: unknown }[] = [];
 let nextMessage = 40;
+// What the receiver was told, in the order it arrived.
+const told: string[][] = [];
+let slow = false;
 
 const receiver = Bun.serve({
   hostname: "127.0.0.1",
@@ -59,6 +62,14 @@ const receiver = Bun.serve({
       return answer(request.method === "POST" ? { talk: `${ROOM}-1000`, voices: [{ key: "key-1", name: "tester" }], names: ["Agent A", "tester"] } : {});
     }
 
+    const beside = /\/(live-hearing|live-rests|live-lines\/\d+\/sounded)$/.exec(path)?.[1];
+
+    if (beside !== undefined) {
+      told.push([request.method, beside, await request.text()]);
+
+      return answer(beside.endsWith("sounded") ? { stages: { totalMs: 900 } } : {});
+    }
+
     if (path === `/rooms/${ROOM}/live-sounds`) {
       sounds.push(await request.formData());
 
@@ -74,9 +85,10 @@ const receiver = Bun.serve({
         return answer({ code: "no-talk", error: "No such talk." }, 404);
       }
 
+      told.push([request.method, "live-parts", ""]);
       parts.push(form);
       // The first is answered late, so the order kept is the socket's own.
-      if (parts.length === 1) await Bun.sleep(30);
+      if (parts.length === 1 || slow) await Bun.sleep(30);
 
       return answer({ messageId: nextMessage++, speaker: parts.length === 1 ? "tester" : "guest", unknown: null });
     }
@@ -255,8 +267,8 @@ describe("a live talk's socket", () => {
 
     // What follows the parts is told after them, however long they took to keep.
     expect(heard.map((event) => event.type)).toEqual(["ready", "part", "part", "speaking", "quiet"]);
-    expect(heard[1]).toMatchObject({ messageId: "40", text: "part 1", to: 3, hearMs: 9, voice: { number: 1, speaker: "tester", unknown: null, settled: true } });
-    expect(heard[1]!.quietMs as number).toBeGreaterThanOrEqual(700);
+    expect(heard[1]).toMatchObject({ messageId: "40", text: "part 1", to: 3, withdrawn: [], voice: { number: 1, speaker: "tester", unknown: null, settled: true } });
+    expect(Number(parts[0]!.get("lag"))).toBeGreaterThanOrEqual(0);
     expect(await Promise.all(parts.map(soundOf))).toEqual([[1, 2, 3], [4, 5, 6]]);
     expect(await Promise.all(sounds.map(soundOf))).toEqual([[5, 6, 7, 8]]);
     expect(parts.map((form) => [form.get("passing"), form.get("cut")])).toEqual([
@@ -285,5 +297,58 @@ describe("a live talk's socket", () => {
     socket.close();
     await until(() => talks.length === 3);
     expect(talks[2]).toEqual({ method: "DELETE", body: { account: 1, since: 1000 } });
+  });
+
+  test("tells the receiver of the hearing after the parts before its end, of a rested part and of a line heard", async () => {
+    const { socket, heard } = opened(tester);
+    const words = (type: string): number => heard.filter((event) => event.type === type).length;
+
+    told.length = 0;
+    talks.length = 0;
+    await until(() => words("ready") === 1);
+
+    const frames = hearing.frames.length;
+
+    socket.send(samples(1, 2, 3, 4));
+    await until(() => hearing.frames.length > frames);
+    hearing.socket!.send(JSON.stringify({ type: "speaking", on: true }));
+    slow = true;
+    hearing.socket!.send(JSON.stringify({ type: "part", id: 5, text: "and", from: 0, to: 3, more: true, speaksOn: false }));
+    hearing.socket!.send(JSON.stringify({ type: "speaking", on: false }));
+    hearing.socket!.send(JSON.stringify({ type: "quiet", to: 3 }));
+    hearing.socket!.send(JSON.stringify({ type: "rested", part: 5 }));
+    await until(() => told.length === 4);
+
+    const message = nextMessage - 1;
+    const talk = `${ROOM}-1000`;
+
+    expect(told).toEqual([
+      ["PUT", "live-hearing", `{"account":1,"talk":"${talk}","on":true}`],
+      ["POST", "live-parts", ""],
+      ["PUT", "live-hearing", `{"account":1,"talk":"${talk}","on":false}`],
+      ["POST", "live-rests", `{"account":1,"talk":"${talk}","messageId":${message}}`]
+    ]);
+    expect(talks[0]).toMatchObject({ body: { tellsSounded: true } });
+
+    // A part whose speaker goes on, still being kept as the next one and the end of speech are told.
+    told.length = 0;
+    hearing.socket!.send(JSON.stringify({ type: "speaking", on: true }));
+    hearing.socket!.send(JSON.stringify({ type: "part", id: 6, text: "and", from: 0, to: 3, speaksOn: true, quietMs: 400 }));
+    hearing.socket!.send(JSON.stringify({ type: "part", id: 7, text: "so", from: 3, to: 4 }));
+    hearing.socket!.send(JSON.stringify({ type: "speaking", on: false }));
+    await until(() => told.filter(([, path]) => path === "live-hearing").length === 3);
+
+    const hearings = told.filter(([, path]) => path === "live-hearing").map(([, , body]) => JSON.parse(body!) as { on: boolean; agoMs?: number });
+
+    expect(hearings.map((said) => said.on)).toEqual([true, true, false]);
+    expect(hearings[1]!.agoMs).toBeGreaterThanOrEqual(400);
+
+    told.length = 0;
+    socket.send(JSON.stringify({ type: "sounded", messageId: "9007199254740993", agoMs: 4.6, playMs: 120 }));
+    await until(() => words("stages") === 1);
+    expect(told[0]).toEqual(["PUT", "live-lines/9007199254740993/sounded", `{"account":1,"talk":"${talk}","agoMs":5,"playMs":120}`]);
+    expect(heard.at(-1)).toEqual({ type: "stages", messageId: "9007199254740993", stages: { totalMs: 900 } });
+
+    socket.close();
   });
 });

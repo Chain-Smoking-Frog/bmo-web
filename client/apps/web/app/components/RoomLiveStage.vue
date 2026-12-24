@@ -84,11 +84,13 @@
 <script setup lang="ts">
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { BMO_MINT } from "#shared/bmo-controls";
+import { LIVE_STAGES } from "#shared/live-talk";
 
 import { stageBars, stateFace, STAGE_BINS } from "~/domain/live-stage";
 
 import type { Captions, LiveState, LiveTimes } from "~/domain/live-talk";
 import type { TalkTaps } from "~/domain/live-talk-device";
+import type { LiveStage } from "#shared/live-talk";
 import type { ExactMessageId } from "#shared/types";
 
 const props = defineProps<{
@@ -115,24 +117,25 @@ const latest = computed(() =>
 
 const seconds = (ms: number): string => (ms / 1000).toFixed(1);
 
-const parts = computed(() => {
-  const times = props.times;
+const STAGE_WORDS: Record<LiveStage, string> = {
+  quietMs: "room.label.live_quiet",
+  hearingMs: "room.label.live_hearing",
+  keptMs: "room.label.live_kept",
+  enteredMs: "room.label.live_entered",
+  recallMs: "room.label.live_recall",
+  thinkingMs: "room.label.live_thinking",
+  speakMs: "room.label.live_speak",
+  voiceMs: "room.label.live_voice",
+  playMs: "room.label.live_play"
+};
 
-  if (times === null) return [];
+const parts = computed(() =>
+  LIVE_STAGES.flatMap((name) => {
+    const ms = props.times?.[name];
 
-  // The judging stands within the silence, so each is shown apart and the total counts it once.
-  const silenceMs = times.silenceMs - (times.judgeMs ?? 0);
-  const judged = times.judgeMs === null ? [] : [{ name: "judge", ms: times.judgeMs, words: t("room.label.live_judge", { seconds: seconds(times.judgeMs) }) }];
-
-  return [
-    { name: "silence", ms: silenceMs, words: t("room.label.live_silence", { seconds: seconds(silenceMs) }) },
-    ...judged,
-    { name: "hear", ms: times.hearMs, words: t("room.label.live_hear", { seconds: seconds(times.hearMs) }) },
-    { name: "sentence", ms: times.sentenceMs, words: t("room.label.live_sentence", { seconds: seconds(times.sentenceMs) }) },
-    { name: "voice", ms: times.voiceMs, words: t("room.label.live_voice", { seconds: seconds(times.voiceMs) }) },
-    { name: "play", ms: times.playMs, words: t("room.label.live_play", { seconds: seconds(times.playMs) }) }
-  ];
-});
+    return ms === undefined ? [] : [{ name, ms, words: t(STAGE_WORDS[name], { seconds: seconds(ms) }) }];
+  })
+);
 
 // The words are kept at their end unless the reader scrolled up.
 const listed = ref(false);

@@ -13,10 +13,12 @@
     @update:open="(standing: boolean) => (open = standing)"
   >
     <template #title>
-      <span class="flex min-w-0 items-center gap-3">
-        <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
-        <ProfilePhoto :face="props.avatar" :name="props.title" size="md" />
-        <span class="min-w-0 truncate">{{ props.title }}</span>
+      <span class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="flex max-w-full min-w-0 items-center gap-3">
+          <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
+          <ProfilePhoto :face="props.avatar" :name="props.title" size="md" />
+          <span class="min-w-0 truncate">{{ props.title }}</span>
+        </span>
         <UBadge v-if="props.federated" :label="$t('room.label.shared_room')" color="neutral" variant="subtle" class="shrink-0" data-room-shared />
         <!-- The chat services carrying the room, for the owner, each one small label by the road's word. -->
         <UBadge v-for="road in roads.filter((road) => road.key !== FEDERATION_ROAD)" :key="road.key" :label="road.label" color="neutral" variant="subtle" class="shrink-0" />
@@ -64,10 +66,18 @@
       />
       <div class="min-h-0 flex-1 overflow-y-auto p-4">
         <RoomAvatarModeSwitch
-          v-if="props.governs && shown.has('members')"
+          v-if="shown.has('members')"
           v-show="tab === 'members'"
+          class="mb-2"
           :chat-id="props.chatId"
           @turned="void membersPanel?.read()"
+        />
+        <RoomProgramRoom
+          v-if="shown.has('members')"
+          v-show="tab === 'members'"
+          class="mb-2"
+          :chat-id="props.chatId"
+          @unlinked="void membersPanel?.read()"
         />
         <RoomMembersPanel
           v-if="shown.has('members')"
@@ -135,8 +145,6 @@ interface Props {
   // Whether the room's own picture is the reader's to set here: a room they govern and write in that stands as no
   // agent, since an agent's private room wears its agent's picture, set on the agent's page.
   pictureSettable: boolean;
-  // Whether the reader governs the room, who sets its avatar mode.
-  governs: boolean;
   // Whether the room is shared with other servers, which its members may invite others into.
   federated?: boolean;
 }
@@ -171,7 +179,7 @@ const tab = defineModel<RoomInfoTab>("tab", { required: true });
 // The members tab's dialog that lets people in, which the room's menu opens over the tab.
 const letIn = defineModel<boolean>("letIn", { default: false });
 
-// The members tab, read again where the avatar mode switch is turned, since the reason a supervisor cannot answer follows it.
+// The members tab, read again where the avatar mode switch is turned or the room is unlinked, since who answers follows both.
 const membersPanel = useTemplateRef<{ read: () => Promise<void> }>("membersPanel");
 const emit = defineEmits<{ left: []; show: [messageId: ExactMessageId]; remove: [] }>();
 

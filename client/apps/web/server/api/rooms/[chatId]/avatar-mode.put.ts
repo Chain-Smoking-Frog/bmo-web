@@ -3,12 +3,12 @@ import { wording } from "#shared/wording";
 import { signedInUser } from "../../../utils/accounts";
 import { acting, administratorBy } from "../../../utils/console-rooms";
 import { receiverRoute } from "../../../utils/receiver";
-import { governsRoom } from "../../../utils/room-governance";
+import { administersRoom } from "../../../utils/room-governance";
 import { mayChangeRoom, requireReadableRoom } from "../../../utils/room-reach";
 
 import type { RoomAvatarMode } from "#shared/types";
 
-// A room's avatar mode turned on or off by whoever governs the room, as their account (docs/web.md, the room
+// A room's avatar mode turned on or off by whoever holds `admin` on the room, as their account (docs/web.md, the room
 // information's avatar mode): the console judges it first and the receiver again, refusing anyone else 403
 // `not-room-leader`, said in the pack's sentence (docs/web.md, 「Access」).
 export default defineEventHandler(async (event): Promise<Pick<RoomAvatarMode, "on">> => {
@@ -21,7 +21,7 @@ export default defineEventHandler(async (event): Promise<Pick<RoomAvatarMode, "o
   if (typeof body?.on !== "boolean") throw fail(400, wording("room_info.error.avatar_mode_failed"));
 
   await requireReadableRoom(event, chatId);
-  if (!(await governsRoom(signed, chatId, await mayChangeRoom(event, chatId)))) throw fail(403, wording("room.error.not_room_leader"));
+  if (!(await administersRoom(signed, chatId, await mayChangeRoom(event, chatId)))) throw fail(403, wording("room.error.not_room_leader"));
 
   const query = new URLSearchParams({ by: administratorBy(signed) });
   const account = acting(signed).account;

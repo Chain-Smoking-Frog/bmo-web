@@ -753,10 +753,13 @@ room:
     new_chat_join: "招待コードで参加"
     room_join: "参加"
   label:
-    live_silence: "無音 {seconds}秒"
-    live_judge: "判定 {seconds}秒"
-    live_hear: "聞き取り {seconds}秒"
-    live_sentence: "最初の文 {seconds}秒"
+    live_quiet: "無音 {seconds}秒"
+    live_hearing: "文字起こし {seconds}秒"
+    live_kept: "保存 {seconds}秒"
+    live_entered: "受け渡し {seconds}秒"
+    live_recall: "記憶 {seconds}秒"
+    live_thinking: "思考 {seconds}秒"
+    live_speak: "送信 {seconds}秒"
     live_voice: "音声 {seconds}秒"
     live_play: "再生 {seconds}秒"
     live_total: "合計 {seconds}秒"
@@ -2572,6 +2575,7 @@ members:
   title:
     let_in: メンバーを追加
   label:
+    avatar_mode_unanswered: "このルームに返信するスーパーバイザーがいません。\n追加するスーパーバイザーを選んでください。"
     console_user: コンソールユーザー
     none: メンバーなし
     no_service: チャットサービスのないルームです。
@@ -2614,9 +2618,14 @@ members:
     own_session: "{name}のルーム専用セッション"
 room_info:
   title:
+    unlink: "セッションの接続を解除しますか？"
     sheet: ルーム情報
   label:
-    avatar_mode_hint: "オンにすると、スーパーバイザーが自分のアカウントでこのルームに返信します。\nオフにするとボットアカウントでのみ返信します。"
+    avatar_mode_unanswered: "このルームに返信するスーパーバイザーがいません。"
+    avatar_mode_hint: "オンにすると、スーパーバイザーがアカウント所有者の名前でこのルームに返信します。\n返信するスーパーバイザーがいない場合は、ルームを追加したアカウントのスーパーバイザーが参加します。\nオフにするとボットアカウントでのみ返信します。"
+    program_room: セッションの接続
+    program_room_of: "{room}のセッションに接続中"
+    program_room_other: 別のルームのセッションに接続中
     avatar_mode: "アバターモード"
     members: メンバー
     media: メディア
@@ -2633,6 +2642,7 @@ room_info:
     voice_none: 音声メッセージなし
     sent_by: "{name} · {time}"
   action:
+    unlink: 接続を解除
     picture: ルームの写真
     invite_code: "招待コード"
   status:
@@ -2642,6 +2652,7 @@ room_info:
     music_loading: 音楽を読み込み中…
     voice_loading: 音声メッセージを読み込み中…
   error:
+    unlink_failed: "接続を解除できませんでした。"
     avatar_mode_failed: "アバターモードを切り替えられませんでした。"
     media_failed: メディアを読み込めませんでした。
     files_failed: ファイルを読み込めませんでした。

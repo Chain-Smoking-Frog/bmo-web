@@ -63,7 +63,8 @@ or to the harness, runs them whole once; any other change runs none (「Running 
 ### The scratch databases
 
 Every test that needs PostgreSQL makes a database of its own on the server `BMO_TEST_POSTGRES` names, else the
-machine's own socket's `bmo_test`, and every name carries the process that made it:
+testbed's test server, on the socket under `$HOME/.local/state/bmo-test-postgres/socket`; where that socket is
+missing the test stops and says so. Every name carries the process that made it:
 
 - **The server's tests:** the first test of a binary migrates a template, `bmo_web_tmpl_` followed by the
   binary's process id; each test gets a copy of it, `bmo_web_copy_` followed by the process id and a count; and
@@ -104,7 +105,7 @@ its interrupt, which alone takes its own folder and scratch database away, leave
 - **What it starts:**
   - the account service, the checkout's own server build or the binary `BMO_WEB_SERVER_BIN` names
     (「The account model on a scratch console」), on a scratch database of the test server (`BMO_TEST_POSTGRES`, or
-    the machine's own socket where it names none), its account model brought into force before any other account
+    the testbed's test server where it names none), its account model brought into force before any other account
     is made;
   - a stand-in for bmo-secret, the store the account service's secret routes front, and one for bmo-mail, the road
     the platform's own mail goes through, which keeps every mail handed to it and reads them back at `GET /sent`;
@@ -212,7 +213,7 @@ and no job writes the move or the logins by hand (`docs/accounts.md`, 「The dat
   accounts whoever runs a check. The move keeps its own rule over a console holding more than one account
   (`docs/accounts.md`, 「The data move」): a move the service refuses stops the script with the service's words.
 - **The declaration keeps the live console's own database out.** Standing on this machine is no warrant, since the
-  machine's own server holds the live console's database beside the scratch ones. So an address naming a database
+  services' server on this machine holds the live console's database, and a harness can be handed its address. So an address naming a database
   the deployment's own web settings name cannot be declared either, whether it names that database in its path or in
   a `dbname` parameter, which a connection reads off the address where the address carries no `host` of its own.
   Those settings are the console's environment and the server's settings, both under the data root's `env/`, and the
@@ -233,12 +234,13 @@ declaration, including the database a deployment's settings name, held for the t
 ### A standing dev console
 
 `client/tests/support/dev-console.ts` stands a console a job checks its screens on by hand or with a browser, on a
-database and a folder that outlive it, so its logins and what was pressed there stay between runs:
+database and a folder that outlive it, so its logins and what was pressed there stay between runs. The database
+stands on the testbed's test server and lasts as long as that server does:
 
 - **What it is told:** `BMO_DEV_CONSOLE_DIR`, the folder holding its keys, its logs, the service's secret store and
-  the console's data; `WEB_DATABASE_URL`, the scratch database it stands its console on, made where it does not
-  stand yet; `BMO_DEV_CONSOLE_PORT` and `BMO_DEV_CONSOLE_SERVER_PORT`, the loopback ports of the console and of the
-  account service; and, where wanted, `BMO_DEV_CONSOLE_LOGIN`, the first account's login, `tester` where none is
+  the console's data; `WEB_DATABASE_URL`, the scratch database of the test server it stands its console on, made where
+  it does not stand yet; `BMO_DEV_CONSOLE_PORT` and `BMO_DEV_CONSOLE_SERVER_PORT`, the loopback ports of the console
+  and of the account service; and, where wanted, `BMO_DEV_CONSOLE_LOGIN`, the first account's login, `tester` where none is
   named.
   Every other variable it is started with reaches both processes as it stands: the server's settings as
   `BMO_WEB_SERVER_` variables, the chat agent's name among them, which the server does not stand without, and the
@@ -270,7 +272,8 @@ database and a folder that outlive it, so its logins and what was pressed there 
 
 ```
 cd client
-BMO_DEV_CONSOLE_DIR=<folder> WEB_DATABASE_URL=<database> BMO_DEV_CONSOLE_PORT=<port> \
+BMO_DEV_CONSOLE_DIR=<folder> BMO_DEV_CONSOLE_PORT=<port> \
+  WEB_DATABASE_URL="postgres:///bmo_web_dev?host=$HOME/.local/state/bmo-test-postgres/socket" \
   BMO_DEV_CONSOLE_SERVER_PORT=<port> bun tests/support/dev-console.ts
 ```
 
@@ -343,6 +346,9 @@ The rules this repository alone holds are its `[[check.rule]]` entries in `testb
   typing leaves no other way, from a single `as` with a line saying why.
 - **Test places.** The rules `test-place` and `test-in-source` refuse a `.test.`, `.spec.` or `_test.rs` file
   outside a `tests/` folder, and a Rust test module or test inside a `src/` folder.
+- **Shared imports.** The rule `shared-by-path` refuses an app file that imports a value from `shared/` by its
+  relative path: the production build can leave it unresolved in the server's bundle. It is imported as
+  `#shared/<file>`; a type may keep the path.
 - **Personal data.** The `personal-data` quick check reads the tree's text files for the forms the testbed's
   policy names, as `PERSONAL-DATA.md` states them, and names the file, the line and the kind of finding. A
   neutral form is not a finding.

@@ -146,6 +146,7 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
 
   useBotEvents((event) => {
     if (event.type === "voice-briefing" && event.voice.chatId === chatId) talk.speech(event.phase, event.voice);
+    else if (event.type === "voice-briefings-stopped") talk.stopped(event.briefingIds);
     else if (event.type === "live-voice" && event.chatId === chatId && state.value !== "off") follow?.(event.briefingId, event.phase);
   });
 

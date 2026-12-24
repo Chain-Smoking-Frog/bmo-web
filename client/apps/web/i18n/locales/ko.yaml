@@ -760,10 +760,13 @@ room:
     new_chat_join: "초대 코드로 참여"
     room_join: "참여"
   label:
-    live_silence: "침묵 {seconds}초"
-    live_judge: "판단 {seconds}초"
-    live_hear: "듣기 {seconds}초"
-    live_sentence: "첫 문장 {seconds}초"
+    live_quiet: "침묵 {seconds}초"
+    live_hearing: "글자 변환 {seconds}초"
+    live_kept: "저장 {seconds}초"
+    live_entered: "전달 {seconds}초"
+    live_recall: "기억 {seconds}초"
+    live_thinking: "생각 {seconds}초"
+    live_speak: "전송 {seconds}초"
     live_voice: "목소리 {seconds}초"
     live_play: "재생 {seconds}초"
     live_total: "합계 {seconds}초"
@@ -2574,6 +2577,7 @@ members:
   title:
     let_in: 대화상대 추가
   label:
+    avatar_mode_unanswered: "이 방에 답하는 감독관이 없습니다.\n추가할 감독관을 고르세요."
     console_user: 콘솔 사용자
     none: 대화상대 없음
     no_service: 채팅 서비스가 없는 방입니다.
@@ -2616,9 +2620,14 @@ members:
     own_session: "{name} 방 전용 세션"
 room_info:
   title:
+    unlink: "세션 연결을 해제할까요?"
     sheet: 방 정보
   label:
-    avatar_mode_hint: "켜면 감독관이 내 계정으로 이 방에 답합니다.\n끄면 봇 계정으로만 답합니다."
+    avatar_mode_unanswered: "이 방에 답하는 감독관이 없습니다."
+    avatar_mode_hint: "켜면 감독관이 계정 주인의 이름으로 이 방에 답합니다.\n답하는 감독관이 없으면 방을 추가한 계정의 감독관이 들어옵니다.\n끄면 봇 계정으로만 답합니다."
+    program_room: 세션 연결
+    program_room_of: "{room}의 세션에 연결됨"
+    program_room_other: 다른 방의 세션에 연결됨
     avatar_mode: "아바타 모드"
     members: 대화상대
     media: 미디어
@@ -2635,6 +2644,7 @@ room_info:
     voice_none: 음성 메시지 없음
     sent_by: "{name} · {time}"
   action:
+    unlink: 연결 해제
     picture: 방 사진
     invite_code: "초대 코드"
   status:
@@ -2644,6 +2654,7 @@ room_info:
     music_loading: 음악 불러오는 중…
     voice_loading: 음성 메시지 불러오는 중…
   error:
+    unlink_failed: "연결을 해제하지 못했습니다."
     avatar_mode_failed: "아바타 모드를 켜거나 끄지 못했습니다."
     media_failed: 미디어를 불러오지 못했습니다.
     files_failed: 파일을 불러오지 못했습니다.

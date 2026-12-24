@@ -29,6 +29,8 @@ export interface AttachedBundle {
   words: ConsoleWords;
   /** The console section its attachment opens its screen by, where it states one. */
   section?: Section | null;
+  /** Whether its attachment states a kind that asks for a tab of its own. */
+  tabbed?: boolean;
   /** Whether it was found by its attachment alone, where no setting names it. */
   found?: boolean;
 }
@@ -38,6 +40,7 @@ export interface NamedUnit {
   name: string;
   unit: UnitAddress;
   section: Section | null;
+  tabbed: boolean;
   found: boolean;
 }
 
@@ -110,23 +113,26 @@ function sameAddress(address: string): string {
   }
 }
 
-/** The units the settings name, each with the section of the attachment of its name or address, then each other
+/** The units the settings name, each with what the attachment of its name or address says of it, then each other
  * attached service at the address it states, called with the console's key. */
 export function unitsOf(attachments: readonly Attachment[], environment: Record<string, string | undefined> = process.env): NamedUnit[] {
-  const units: NamedUnit[] = namedUnits(environment).map((named) => ({ ...named, section: null, found: false }));
+  const units: NamedUnit[] = namedUnits(environment).map((named) => ({ ...named, section: null, tabbed: false, found: false }));
 
   for (const attachment of attachments) {
     const name = attachment.service.toUpperCase().replaceAll("-", "_");
     const address = sameAddress(attachment.address);
     const known = units.find((unit) => unit.name === name) ?? units.find((unit) => sameAddress(unit.unit.address) === address);
 
+    const tabbed = attachment.links.some((link) => link.tab);
+
     if (known !== undefined) {
       known.section ??= attachment.section ?? null;
+      known.tabbed ||= tabbed;
 
       continue;
     }
 
-    units.push({ name, unit: { address: attachment.address.replace(/\/+$/, ""), token: consoleKey(environment) }, section: attachment.section ?? null, found: true });
+    units.push({ name, unit: { address: attachment.address.replace(/\/+$/, ""), token: consoleKey(environment) }, section: attachment.section ?? null, tabbed, found: true });
   }
 
   return units;
@@ -237,7 +243,7 @@ export async function askedBundle(name: string, unit: UnitAddress): Promise<Atta
 
 // What the last reading said of each unit, and the service names the settings' own units answer under, which no
 // unit found by its attachment alone may take.
-let stated = new Map<string, Pick<AttachedBundle, "section" | "found">>();
+let stated = new Map<string, Pick<AttachedBundle, "section" | "tabbed" | "found">>();
 let reserved: ReadonlySet<string> = new Set();
 
 // Every screen path a manifest names: its own, and those its screens stood under before.
@@ -313,7 +319,7 @@ function ask(name: string, unit: UnitAddress): Promise<void> {
 export async function readManifests(environment: Record<string, string | undefined> = process.env): Promise<readonly AttachedBundle[]> {
   const units = unitsOf(await attachmentsRead(environment), environment);
 
-  stated = new Map(units.map(({ name, section, found }) => [name, { section, found }]));
+  stated = new Map(units.map(({ name, section, tabbed, found }) => [name, { section, tabbed, found }]));
   reserved = new Set(units.filter(({ found }) => !found).map(({ name }) => name.toLowerCase().replaceAll("_", "-")));
 
   for (const [name, bundle] of [...brought]) {
@@ -382,6 +388,7 @@ export function screenOf(bundle: AttachedBundle, baseURL: string, role: ConsoleR
     stylesheet: manifest.stylesheet === undefined ? null : relayPath(baseURL, manifest, manifest.stylesheet),
     words: bundle.words,
     counted: manifest.sidebarUnread !== undefined,
+    ...(bundle.tabbed === true ? { tabbed: true as const } : {}),
     sidebarSection: role === null ? manifest.sidebarSection : sectionFor(manifest, role),
     ...(manifest.entry ? {} : { entry: false as const }),
     // A share page is handed nothing else of any manifest.

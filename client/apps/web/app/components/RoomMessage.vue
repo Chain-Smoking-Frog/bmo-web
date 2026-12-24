@@ -1228,8 +1228,9 @@ function onClick(event: MouseEvent): void {
   }
 
   // A mac sends a context menu of its own for this and has opened the menu already; nowhere
-  // else does, so the same click opens it here. A Ctrl drag choosing several passages opens none.
-  if ((event.ctrlKey || event.metaKey) && quoteSelecting?.value === true) {
+  // else does, so the same click opens it here. A Ctrl drag choosing several passages opens none, and a
+  // modified press on a link stays the browser's.
+  if ((event.ctrlKey || event.metaKey) && quoteSelecting?.value === true && !(event.target as HTMLElement).closest("a")) {
     event.preventDefault();
     event.stopPropagation();
 

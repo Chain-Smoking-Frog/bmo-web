@@ -27,6 +27,8 @@
       <!-- Why no supervisor whose own account is not in the room can be called in: the owner's account, which each
            of them would answer in, cannot answer this room. -->
       <p v-if="ownerVoiceText !== ''" class="text-sm text-toned">{{ ownerVoiceText }}</p>
+      <RoomAvatarModeSwitch v-if="roomSupervisorsView?.ownerVoice?.why === 'avatar-off'" :chat-id="props.chatId" @turned="void onAvatarTurned()" />
+      <p v-if="unanswered" role="status" class="whitespace-pre-line text-sm text-warning">{{ $t("members.label.avatar_mode_unanswered") }}</p>
       <div v-if="called.length > 0" class="flex min-w-0 flex-col gap-2">
         <RoomSupervisorOwnSession
           v-for="(name, place) in called"
@@ -82,6 +84,8 @@ const { t } = useI18n();
 const picked = ref<string[]>([]);
 const busy = ref(false);
 const failure = ref("");
+// Whether avatar mode was turned on here and still nobody stands to answer.
+const unanswered = ref(false);
 
 // Mounted afresh at each opening, so it stands over the members sheet it is opened from, which a narrow screen draws as
 // a drawer mounted after it (docs/web.md, 「Floating things」).
@@ -206,6 +210,36 @@ async function findChoices(words: string): Promise<(RoomChoice | RoomChoiceHeadi
   return headedChoices(groups);
 }
 
+// The room's supervisors as the reader who may name them reads them, kept only while the opening that asked stands.
+async function readSupervisors(at: number): Promise<RoomSupervisorsView | null> {
+  const said = await $fetch<RoomSupervisorsView>(`/api/rooms/${props.chatId}/supervisors`).catch(() => null);
+
+  if (at !== openings.value || !open.value) return null;
+
+  if (said === null) {
+    failure.value = failure.value === "" ? t("room.error.supervisors_read_failed") : failure.value;
+    roomSupervisorsView.value = { supervisors: [], candidates: [], standing: [], ownSession: false, ownerVoice: null };
+  } else {
+    roomSupervisorsView.value = said;
+
+    for (const one of offeredSupervisors("")) seen.set(one.value, one);
+  }
+
+  return said;
+}
+
+// Avatar mode turned on from here may have brought a supervisor in: the dialog closes on one that can answer, and
+// otherwise stays for one to be chosen.
+async function onAvatarTurned(): Promise<void> {
+  emit("added");
+
+  const said = await readSupervisors(openings.value);
+
+  if (said === null) return;
+  if (said.standing.some((one) => one.on && one.voice !== "none")) open.value = false;
+  else unanswered.value = true;
+}
+
 // Each opening starts empty and stands the room's people: the whole set this reader may let in, read afresh
 // each time, so an empty list says the reader may let nobody in — and, for the reader who may name them, the
 // supervisors the room may still call in. The dialog mounted standing open, as the room's menu opens it over the
@@ -218,6 +252,7 @@ watch(open, (standing) => {
   ownSessions.clear();
   seen.clear();
   failure.value = "";
+  unanswered.value = false;
   // Null until the road answers, so the list waits under the select's own skeleton instead of saying nobody is there.
   opening.value = props.messenger ? [] : null;
   roomSupervisorsView.value = props.canCallIn && !props.messenger ? { supervisors: [], candidates: [], standing: [], ownSession: false, ownerVoice: null } : null;
@@ -226,8 +261,9 @@ watch(open, (standing) => {
 
   void (async () => {
     const people = props.messenger ? Promise.resolve(null) : $fetch<PersonView[]>(`/api/rooms/${props.chatId}/let-in`, { query: { q: "" } }).catch(() => null);
-    const supervisors = props.canCallIn ? $fetch<RoomSupervisorsView>(`/api/rooms/${props.chatId}/supervisors`).catch(() => null) : Promise.resolve(null);
-    const [found, said] = await Promise.all([people, supervisors]);
+    if (props.canCallIn) void readSupervisors(at);
+
+    const found = await people;
 
     // What the roads answered stands only while this same opening still stands.
     if (at !== openings.value || !open.value) return;
@@ -239,17 +275,6 @@ watch(open, (standing) => {
         const one = offerPerson(person, "");
 
         seen.set(one.value, one);
-      }
-    }
-
-    if (props.canCallIn) {
-      if (said === null) {
-        failure.value = failure.value === "" ? t("room.error.supervisors_read_failed") : failure.value;
-        roomSupervisorsView.value = { supervisors: [], candidates: [], standing: [], ownSession: false, ownerVoice: null };
-      } else {
-        roomSupervisorsView.value = said;
-
-        for (const one of offeredSupervisors("")) seen.set(one.value, one);
       }
     }
   })();

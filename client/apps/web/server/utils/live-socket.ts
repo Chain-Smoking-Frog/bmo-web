@@ -16,7 +16,7 @@ import { accountReads } from "./room-reach";
 import { sectionAccessOf } from "./section-access";
 import { unitAt, unitHeaders } from "./units";
 
-import type { LiveHeard, LiveSocketEvent, LiveSocketWord, LiveVoice } from "#shared/live-talk";
+import type { LiveHeard, LiveSocketEvent, LiveSocketWord, LiveStages, LiveVoice } from "#shared/live-talk";
 import type { ExactMessageId } from "#shared/types";
 import type { SignedIn } from "./accounts";
 import type { LiveAgent } from "./live-talk";
@@ -170,9 +170,12 @@ interface Span {
 }
 
 interface Part extends Span {
+  id?: number;
   text: string;
+  // How long before the event its speaker stopped.
   quietMs?: number;
-  timings?: { settledMs?: unknown };
+  // Whether its speaker speaks on already.
+  speaksOn?: boolean;
   speaker?: Speaker;
 }
 
@@ -183,6 +186,8 @@ type Hearing =
   | ({ type: "part" } & Part)
   | ({ type: "sound" } & Span)
   | { type: "quiet"; to: number }
+  // Nobody has spoken since the part `part`, told with more to come.
+  | { type: "rested"; part: number }
   | { type: "failed"; code?: string; reason?: string };
 
 // A voice the account knows: the key the hearing stream tells it by, and its name.
@@ -216,7 +221,7 @@ function receiverAt(path: string, method: string, body: FormData | string): Prom
 
 // The talk opened at the receiver, under its name there; null where the receiver refuses it.
 async function openTalk(chatId: number, account: string, name: string, since: number): Promise<Opened | null> {
-  const answer = await receiverAt(`/rooms/${chatId}/live-talks`, "POST", JSON.stringify({ account: Number(account), name, since }));
+  const answer = await receiverAt(`/rooms/${chatId}/live-talks`, "POST", JSON.stringify({ account: Number(account), name, since, tellsSounded: true }));
 
   if (!answer.ok) {
     console.warn(`room ${chatId}: a live talk was not opened: ${answer.status} ${await answer.text().catch(() => "")}`);
@@ -255,6 +260,13 @@ export class LiveSocket {
   // The parts and sounds are posted one at a time, in the order they were told, and what follows them waits its turn.
   private posted: Promise<void> = Promise.resolve();
   private over = false;
+  // The part last kept, by the hearing stream's number for it.
+  private lastKept: { part: number; messageId: ExactMessageId } | null = null;
+  // Whether the receiver was told that words are being heard, and how often it was told so.
+  private hearingOn = false;
+  private hearings = 0;
+  // What was told of the hearing, in the order it changed.
+  private toldHearing: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly peer: LivePeer) {}
 
@@ -386,21 +398,33 @@ export class LiveSocket {
         // What was said since the last `over`; an earlier part still to come keeps its own.
         this.notes.splice(Math.max(this.notes.findLastIndex((note) => note.over === true), 0));
         break;
-      case "timed":
-        this.timed(word);
+      case "sounded": {
+        const messageId = exactMessageIdOf(word.messageId);
+
+        if (messageId !== null && Number.isFinite(word.agoMs) && Number.isFinite(word.playMs)) void this.sounded(messageId, word.agoMs, word.playMs);
         break;
+      }
     }
   }
 
-  // The browser's own figures of one answer, numbers alone, as one line of the log.
-  private timed(word: Record<string, unknown>): void {
+  // Told at once, so that newer words no longer take the line back.
+  private async sounded(messageId: ExactMessageId, agoMs: number, playMs: number): Promise<void> {
     if (this.talk === null) return;
 
-    const figures = Object.entries(word)
-      .filter(([name, value]) => /^[a-zA-Z]{1,32}$/.test(name) && typeof value === "number" && Number.isFinite(value))
-      .slice(0, 16);
+    const whole = (ms: number): number => Math.max(0, Math.round(ms));
+    const answer = await this.say(this.talk, `live-lines/${messageId}/sounded`, "PUT", { agoMs: whole(agoMs), playMs: whole(playMs) });
+    const stages = ((await answer?.json().catch(() => null)) as { stages?: LiveStages | null } | null | undefined)?.stages;
 
-    console.info(`room ${this.talk.chatId}: a live talk's times: ${JSON.stringify(Object.fromEntries(figures))}`);
+    if (stages) this.tell({ type: "stages", messageId, stages });
+  }
+
+  // Words are being heard, begun `ago` ms back where given, or all that was heard has been told: a send of the
+  // agent's waits for them.
+  private hearingIs(talk: Talk, on: boolean, ago?: () => number): Promise<unknown> {
+    this.hearingOn = on;
+    this.toldHearing = this.toldHearing.then(() => this.say(talk, "live-hearing", "PUT", { on, ...(ago && { agoMs: ago() }) }));
+
+    return this.toldHearing;
   }
 
   private forward(frame: Frame): void {
@@ -425,7 +449,21 @@ export class LiveSocket {
       case "speaking": {
         const { on } = event;
 
-        this.queue(() => this.tell({ type: "speaking", on }));
+        if (on) {
+          this.hearings++;
+          void this.hearingIs(this.talk!, true);
+          this.queue(() => this.tell({ type: "speaking", on }));
+
+          break;
+        }
+
+        const heard = this.hearings;
+
+        this.queue(async () => {
+          this.tell({ type: "speaking", on });
+          // Told once every part was, so after the parts before it, and not where words began since.
+          if (this.hearingOn && heard === this.hearings) await this.hearingIs(this.talk!, false);
+        });
         break;
       }
       case "partial": {
@@ -448,6 +486,14 @@ export class LiveSocket {
         this.queue(() => this.tell({ type: "quiet", to }));
         break;
       }
+      case "rested": {
+        const { part } = event;
+
+        this.queue(async () => {
+          if (this.lastKept?.part === part) await this.say(this.talk!, "live-rests", "POST", { messageId: this.lastKept.messageId });
+        });
+        break;
+      }
       case "failed":
         this.tell({ type: "failed", code: event.code ?? "failed", ...(event.reason === undefined ? {} : { reason: event.reason }) });
         break;
@@ -468,15 +514,22 @@ export class LiveSocket {
     const taken = this.notes.filter((note) => note.at < part.to);
 
     this.notes = this.notes.filter((note) => note.at >= part.to);
+    // Counted as it is told, so that an end told after it ends this too.
+    if (part.speaksOn === true) this.hearings++;
 
     const over = taken.some((note) => note.over === true);
     const cut = taken.findLast((note) => note.cut !== undefined)?.cut;
 
     this.queue(async () => {
       try {
-        const kept = await this.keepPart(talk, raw, part, sound, over, cut);
+        const kept = await this.keepPart(talk, raw, part, told, sound, over, cut);
 
-        this.tell({ type: "part", ...kept, text: part.text, to: part.to, quietMs: (part.quietMs ?? 0) + Date.now() - told });
+        if (kept.messageId !== null && part.id !== undefined) this.lastKept = { part: part.id, messageId: kept.messageId };
+        // The kept part ended the hearing told before it, and no other is told while the speaker goes on.
+        // Begun where this part ended, so that the next part's end is past it.
+        if (part.speaksOn === true) void this.hearingIs(talk, true, () => Date.now() - told + (part.quietMs ?? 0));
+
+        this.tell({ type: "part", ...kept, text: part.text, to: part.to });
       } catch (error) {
         console.warn(`room ${talk.chatId}: a part of a live talk was not kept: ${String(error)}`);
         this.tell({ type: "failed", code: "unkept", to: part.to });
@@ -488,10 +541,11 @@ export class LiveSocket {
   private noise(raw: string, { from, to }: Span): void {
     const talk = this.talk!;
     const sound = wav(this.sound.slice(from, to));
+    const told = Date.now();
 
     this.queue(async () => {
       try {
-        await this.send(talk, "live-sounds", "sound.wav", sound, (form) => form.set("sound", raw));
+        await this.send(talk, "live-sounds", "sound.wav", sound, told, (form) => form.set("sound", raw));
         forgetRoomList();
       } catch (error) {
         console.warn(`room ${talk.chatId}: a sound of a live talk was not kept: ${String(error)}`);
@@ -499,21 +553,12 @@ export class LiveSocket {
     });
   }
 
-  // A form of the talk and its sound posted to the receiver, the talk opened again once where it is held no longer.
-  private async send(talk: Talk, path: string, name: string, sound: Buffer, fill: (form: FormData) => void): Promise<string> {
-    const post = (): Promise<Response> => {
-      const form = new FormData();
-
-      form.set("talk", talk.talk);
-      fill(form);
-      form.set("file", new File([new Uint8Array(sound)], name, { type: "audio/wav" }));
-
-      return receiverAt(`/rooms/${talk.chatId}/${path}`, "POST", form);
-    };
-
+  // A write of the talk's to the receiver, the talk opened again once where it is held no longer.
+  private async call(talk: Talk, path: string, method: "POST" | "PUT", body: () => FormData | string, reopens = true): Promise<Response> {
+    const post = (): Promise<Response> => receiverAt(`/rooms/${talk.chatId}/${path}`, method, body());
     let answer = await post();
 
-    if (answer.status === 404 && ((await answer.clone().json().catch(() => null)) as { code?: unknown } | null)?.code === "no-talk") {
+    if (reopens && answer.status === 404 && ((await answer.clone().json().catch(() => null)) as { code?: unknown } | null)?.code === "no-talk") {
       const opened = await openTalk(talk.chatId, talk.account, talk.name, talk.since);
 
       if (opened !== null) {
@@ -526,23 +571,54 @@ export class LiveSocket {
 
     if (!answer.ok) throw new Error(`the receiver answered ${answer.status} ${await answer.text().catch(() => "")}`);
 
+    return answer;
+  }
+
+  // A form of the talk and its sound, `told` the moment the hearing stream told of it.
+  private async send(talk: Talk, path: string, name: string, sound: Buffer, told: number, fill: (form: FormData) => void): Promise<string> {
+    const answer = await this.call(talk, path, "POST", () => {
+      const form = new FormData();
+
+      form.set("talk", talk.talk);
+      form.set("lag", String(Date.now() - told));
+      fill(form);
+      form.set("file", new File([new Uint8Array(sound)], name, { type: "audio/wav" }));
+
+      return form;
+    });
+
     return answer.text();
   }
 
-  private async keepPart(talk: Talk, raw: string, part: Part, sound: Buffer, over: boolean, cut: Note["cut"]): Promise<Omit<LiveHeard, "quietMs">> {
-    const answer = await this.send(talk, "live-parts", "part.wav", sound, (form) => {
+  // What the receiver is told beside the talk's sound; a failure is logged and the talk goes on.
+  private async say(talk: Talk, path: string, method: "POST" | "PUT", said: Record<string, unknown>): Promise<Response | null> {
+    try {
+      // Nothing is waited for of a closed socket's, so it opens no talk again that nobody would let go.
+      return await this.call(talk, path, method, () => exactJsonText({ account: Number(talk.account), talk: talk.talk, ...said }, MESSAGE_ID), !this.over);
+    } catch (error) {
+      console.warn(`room ${talk.chatId}: the receiver was not told of a live talk's ${path}: ${String(error)}`);
+
+      return null;
+    }
+  }
+
+  private async keepPart(talk: Talk, raw: string, part: Part, told: number, sound: Buffer, over: boolean, cut: Note["cut"]): Promise<LiveHeard> {
+    const answer = await this.send(talk, "live-parts", "part.wav", sound, told, (form) => {
       form.set("part", raw);
       if (over) form.set("passing", this.passing);
       if (cut !== undefined) form.set("cut", exactJsonText(cut, MESSAGE_ID));
     });
-    const { messageId, speaker, unknown } = exactJson(answer, MESSAGE_ID) as { messageId: ExactMessageId | null; speaker: string | null; unknown: number | null };
+    const { messageId, speaker, unknown, withdrawn } = exactJson(answer, MESSAGE_ID) as {
+      messageId: ExactMessageId | null;
+      speaker: string | null;
+      unknown: number | null;
+      withdrawn?: { messageId: ExactMessageId }[];
+    };
 
     if (messageId !== null) forgetRoomList();
     if (speaker !== null && typeof part.speaker?.key === "string") this.names.set(part.speaker.key, speaker);
 
-    const hearMs = typeof part.timings?.settledMs === "number" ? part.timings.settledMs : null;
-
-    return { messageId, voice: voiceOf(part.speaker, speaker, unknown), hearMs };
+    return { messageId, voice: voiceOf(part.speaker, speaker, unknown), withdrawn: (withdrawn ?? []).map((line) => line.messageId) };
   }
 
   private tell(event: LiveSocketEvent): void {

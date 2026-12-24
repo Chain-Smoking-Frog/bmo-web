@@ -451,8 +451,9 @@ console page. No answer says which framework drew it. Strict transport is the re
   `sky`, `violet` or `pink`, the head's letter face stands on that face tone rather than the one the room's number
   draws; a picture and an agent's face stand as they do.
 - **What it leads elsewhere opens in the console's own window.** A press on a link to another console page inside
-  an embedded page opens that page in the window the frame stands in, never inside the frame; a link to a share
-  page is handed to that window, which opens it in its side panel (「The side panel」).
+  an embedded page is handed to the top window as `{ kind: "bmo-link-open", href, title }`, from the console's own
+  origin, and opened there, in its side panel or in the window itself (「The side panel」); a link with no target
+  to the page's own address stays in the frame.
 - **An item link pressed in an embedded page is handed to the framing window** as `{ kind: "bmo-todo-open", item }`,
   and the console there opens the item through `?todo=`. A press with a modifier key stays the browser's.
 
@@ -3602,13 +3603,13 @@ archive and this week's tokens remain. That is all that can actually be known th
     error sentence, in the muted colour, since it says what that try ended with and not how the item stands now
     (its state chip says that); the repair job filed for it while it was stuck, as 수리 with the job item's number,
     which opens that item on the TODO panel, the screen standing as it was; and once a document is filed, the
-    document's title linked to its share link in a new tab, with the languages its page holds and the languages
+    document's title linked to its share link, with the languages its page holds and the languages
     its narration plays as chips — 한국어, 영어, and any other as the code the unit gave.
   - **Where an item came from** stands as one line under its name, read off the origin the unit answers it with: a
     scanned item's 출처 and the source that found it, as the unit names it, or 출처 with a word that the source no
     longer stands; an ask's 요청 with the words it was asked with, and nothing beyond the 요청 chip where it was asked
     with none; a follow-up as the follow-up of its parent, named by the parent document's title, else by its
-    number, linked to the parent's share link in a new tab, with the words it was asked with after it. The same
+    number, linked to the parent's share link, with the words it was asked with after it. The same
     line stands in the item's run sheet.
   - **A finishing item** is one whose run has filed its document while its page is not yet whole, so nobody has
     been told of it yet. Its state chip is 마무리 중 in the colour 실행 중 wears, since the unit is still at work on it.
@@ -5028,10 +5029,11 @@ Four bounds keep it from growing forever.
   is asked for. The words are the person's last, shown as they are heard, and the
   agent's line that sounds, each under their name, or, at the head's button, every line of this talk; either is kept
   at its end unless the reader scrolled up.
-- **The times** run from the end of what was last said to the first sound of the first line spoken after it: silence,
-  hearing, first sentence (until that line's sound stands), voice (until it sounds), playback and their total. The
-  browser also sends them as `timed`, which the console's server logs. A press on them shrinks the view and goes to
-  the words they were measured on.
+- **The times** are the receiver's stages of the last answer, from the end of what was said to the first sound heard
+  of it: silence, transcription, saving, delivery, memory, thinking, sending, voice, playback and their total, a stage
+  it does not know left out. A press on them shrinks the view and goes to the words they were measured on.
+- **A line is told as it first sounds** (`sounded`), so the room times it by when it was heard. A line taken back by
+  newer words or deleted is not played, or stops; one the engine stops before it sounded is not played.
 - **The small bar over the input box** is the full view shrunk by its button, Esc or Back, the talk going on: the
   state, the last words on one line, an enlarge button and the end button. A press on the state or the words
   enlarges it again.
@@ -5047,21 +5049,25 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 
 - **The browser sends** its sound as binary frames (16 kHz mono 16-bit little-endian) and one JSON object to a text
   frame (`LiveSocketWord` of `shared/live-talk.ts`): `over` and `cut {messageId, seconds}` as speech begins over the
-  agent's voice, in that order, `uncut` where no part is to take them; `timed`, its figures of an answer, logged.
+  agent's voice, in that order, `uncut` where no part is to take them; `sounded {messageId, agoMs, playMs}` as a line
+  first sounds, which the console's server tells the receiver at once (`live-lines/{messageId}/sounded`).
 - **`over` and `cut` belong to the first part whose sound ends past where they were said.** `over` sends the pack's
   short words of agreement as `passing`, so a part of nothing else is not kept.
 - **The hearing stream is asked for** the keys of the voices the receiver says the account knows (`expected`), and
   their names are put on what the engine says of those voices. It is told the receiver's `names` too, in their order,
   as the words to hear.
 - **The server sends** `ready`, `speaking {on}`, `partial {text, voice}`,
-  `part {messageId, text, voice, hearMs, quietMs, to}`, `quiet {to}` and `failed {code, reason?, to?}`
+  `part {messageId, text, voice, withdrawn, to}`, `stages {messageId, stages}`, `quiet {to}` and
+  `failed {code, reason?, to?}`
   (`LiveSocketEvent`). `voice` is `{number, speaker, unknown, settled}`. `speaking` and `quiet` follow the parts told
   before them. A `failed` ends the talk only where the socket then closes.
 - **A part** is cut from the socket's sound at the stream's `from` and `to` and posted to the receiver's `live-parts`,
   and **a sound** that is no speech likewise to `live-sounds`, one at a time in the order told, the talk opened again
   once on `no-talk`. A sound may begin before a part told earlier ends, so sound is let go at `quiet`, and otherwise
   only well behind a part's end. `to` counts the samples sent over this socket. `messageId` is null where the part
-  left nothing.
+  left nothing. `lag` says how long the server held the event.
+- **The receiver is told of the hearing**: `live-hearing` on as `speaking` begins and again after a part whose speaker
+  speaks on, from where that part ended, and off at `speaking` false once the parts before it are posted; `live-rests` for a part the hearing says `rested`.
 - **A closed socket** ends the talk's hearing, and speech no `part` has covered is dropped.
 
 
@@ -5578,6 +5584,8 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     screen then reads past its newest row, up to the most one read may carry, and the end joins on after it;
     where even that does not reach the end, the room's end replaces what was held, as opening the room at its
     end does. No stretch of the room is ever missing between two rows shown.
+    A message may land earlier than the newest row, or be timed anew, as a live talk's lines are: where the read past
+    the newest row leaves a told message out, or a held row's time has changed, the end is read and places it.
 - **사진** — a message with a photo shows the photo in place. Pressing opens it in the picture viewer. The
   archive's mark for it — `[사진]` at the head of the message — is not shown above the picture, since the picture
   says the same; a caption after the mark stays. A photo goes
@@ -5713,8 +5721,9 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   screen and a sheet from the bottom on a phone, as every properties list does.
 - **프로필 사진** — pressing the face beside a message that has a picture opens that picture in the same viewer. A face
   that is only an initial or an icon is not pressable.
-- **링크** — a web address in a message's words is a link that opens in a new tab, whether the message is plain words or
-  markdown. A markdown link `[글](주소)` goes to the address its parentheses hold and to nothing after them. A bare
+- **링크** — a web address in a message's words is a link, whether the message is plain words or markdown; one to
+  another site opens in a new tab, one to the console stays in it (「The side panel」). A markdown link `[글](주소)`
+  goes to the address its parentheses hold and to nothing after them. A bare
   address ends where the sentence takes over: at a space, at a Korean letter written straight after it — 「주소에」 — at a
   closing bracket the address did not open, and before the sentence's punctuation after it — a full stop, a comma. A pair of
   brackets inside the address, as a wiki page's name carries, stays in it. The link previews and every screen that draws
@@ -5722,7 +5731,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   its entity names, and an address standing inside a message's code or pre is something to copy, not a page to
   visit, and is made no link. The rule reaches the words inside a quoted block as it reaches those outside one. The
   inline URL buttons Telegram attached under a message's words are links too: each stands under the message's
-  content as its label, opening its address in a new tab.
+  content as its label, opening its address as a link does.
 - **Telegram formatting** — the words of a message that is not drawn as markdown stand with the formatting the chat
   service sent them with. The receiver keeps each message's metadata as it arrived, the Telegram words and their
   entities among them; for every message whose bubble may draw its words this way — a person's message with words,
@@ -5740,7 +5749,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     and closing again on the next, as wide as the words either way and taking no room for the lines it holds
     back; a closed one shows a soft fade over its foot, fading into the quote's own ground, so it reads apart
     from an open one, which has none; a spoiler held under cover until pressed, and covered again by the next; a text
-    link opening the address its entity carries in a new tab, the address read by the server for the row and taken
+    link opening the address its entity carries, the address read by the server for the row and taken
     only when it is a web address.
   - A block entity standing inside another stands as a block within the one holding it: a pre inside a quote
     keeps its own block there, and a nested quote its own rule one step in.
@@ -5752,11 +5761,11 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     has no `buttons`. Any other button stands on no row.
   - The room screen draws a row's buttons in their order under the message's content, inside its bubble and below
     its words and files, each as a link in the link formatting above, its label the button's words, opening its
-    address in a new tab. A message carrying buttons stands in a bubble, is not one that says it is empty, and keeps
+    address as a link does. A message carrying buttons stands in a bubble, is not one that says it is empty, and keeps
     the meta line below a picture it carries; its buttons set the bubble's width beside its words.
 - **링크 미리보기** — under the words, each distinct address of a message stands a card, up to three a message, the same
-  for a message from any chat service and for either side of the room. A card is a link to the page and opens in a
-  new tab. A card is asked for only once its message comes near the screen.
+  for a message from any chat service and for either side of the room. A card is a link to the page and opens as a
+  link does. A card is asked for only once its message comes near the screen.
   - **What it shows** is what the page's head declares for sharing: the site's name, the page's title, what the page
     says of itself and the page's picture, each its Open Graph tag. A page that declares no title has its document
     title instead, and one that declares no description its meta description; a page naming no site stands its
@@ -6118,7 +6127,8 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   - **Ctrl (Meta on a Mac) multi-select** adds a dragged passage to the ones waiting instead of replacing them, and
     clears the browser selection once the range is kept; all waiting ranges stay marked through the `CHOSEN`
     highlight. While a Ctrl drag is under way and while more than one passage waits, `QUOTE_SELECTING`
-    (`domain/quote-selecting.ts`) lets each message row suppress its context menu and the browser's own menu. Esc,
+    (`domain/quote-selecting.ts`) lets each message row suppress its context menu and the browser's own menu; a
+    modified press on a link stays the browser's. Esc,
     Back, a press outside the menu, copying, and opening the quote box all clear the waiting passages and end the
     multi-selection; a press on the menu is treated as inside the quoting flow by `onQuotePress` and keeps both
     the selection and the asking.
@@ -6731,11 +6741,16 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 
 - **방 정보 carries 대화상대, for everyone signed in,** as its first tab, which the view opens on the first time
   (「방 정보」); the presence dot on the room's picture opens the view on it.
-- **아바타 모드 stands at the head of 대화상대, for whoever governs the room, where a chat service carries it:** on,
-  supervisors may answer the room in a person's own messenger account; off, only in a bot account, and nothing is
-  said in a person's account there (the receiver's `docs/receiver.md`, 「A room's avatar switch」). It is set as it is
-  pressed (`PUT /rooms/{roomId}/avatar-mode`), stands as the receiver answers, and a refusal springs it back with its
-  reason under it.
+- **아바타 모드 stands at the head of 대화상대, for whoever holds `admin` on the room, where a chat service carries it
+  and the owner's account can answer there once it is on:** on, supervisors may answer the room in a person's own
+  messenger account; off, only in a bot account, and nothing is said in a person's account there (the receiver's
+  `docs/receiver.md`, 「A room's avatar switch」). It is set as it is pressed (`PUT /rooms/{roomId}/avatar-mode`),
+  stands as the receiver answers, and a refusal springs it back with its reason under it. On with nobody standing
+  to answer, one line under it says so. The add dialog shows the same switch where the mode being off is why no
+  supervisor can be called.
+- **세션 연결 stands at the head of 대화상대 in a room linked to another room's session, for every reader:** it names
+  that room by its own title only to a reader of it (`GET /rooms/{roomId}/program-room`), and whoever holds `admin` on the
+  linked room takes the link away (`DELETE`).
 - **Membership is the call right.** Every member of a room — a console member, and a chat service's member whose
   sender is linked to an account — calls their own BMO into the room by its name, though the room does not name it
   (the receiver's `docs/wake.md`, 「Who reaches the session」; the account service's `docs/accounts.md`, 「A room's
@@ -7359,13 +7374,22 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   dots and the count go at once, the notices stay in the list, and a notice says how many were marked.
   The marks are kept per account in the tab state `notice-reads`, read once for the page, so another tab or
   device shows a press made there once it is reloaded.
-- **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
-  the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A
-  share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded page does. Its head loads
-  that page again, leaving the rest of the console as it stands, copies the page's address and opens the page in a
-  new tab; a link marked `data-leaves-side` is left to the browser.
+- **A pressed link to the console stays in the console:** one handler hears every press and opens a link to an
+  address under the console's own, in the side panel or in the window it stands in, so no new tab or installed-app
+  window is made. A link to another site or to a console address with no page, such as a file under `/api/`, a
+  press with another button or a modifier key, a download and a link marked `data-leaves-side` are the browser's,
+  as is a press on a page with no sign-in outside a frame. A secret request in a message is the message's to
+  answer.
+- **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`,
+  opens it in this tab, the folded panel unfolded and the drawer opened for it on a narrow screen. A share page lets
+  the console alone frame it (`frame-ancestors 'self'`), as an embedded page does. Its head loads that page again,
+  leaving the rest of the console as it stands, copies the page's address and opens the page in a new tab.
 - **A link marked `data-opens-side` to an address of the console opens in this tab the same way,** its page framed
-  bare with `embed=1` (「A room embedded」), while the head copies and opens the plain address.
+  bare with `embed=1` (「A room embedded」), while the head copies and opens the plain address; the mark's value,
+  where it has one, is the panel's title. So does an address
+  below the screen of a unit with a kind that has a tab of its own, while a screen lends a tab that reads shares.
+- **Any other console link that asks for a new tab goes there in this window,** the drawer closed. Where lent tabs
+  none of which reads shares stand, the side panel takes no page and the link does the same.
 - **The artifacts tab keeps a width of its own:** half the window until it is dragged, then as dragged, kept in the
   browser apart from the width the notices and TODO share, from 360 pixels to all of the window but 360.
 - **A screen a unit brings may lend the panel tabs of its own** under the key `bmo-console-side-panel` (bmo-ui's

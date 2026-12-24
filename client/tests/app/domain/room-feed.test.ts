@@ -155,6 +155,46 @@ describe("a read of the room's end past a gap", () => {
   });
 });
 
+describe("a line that lands earlier than the newest row", () => {
+  const timed = (messageId: number, sentAt: number): ArchivedMessage => ({ ...said(messageId), sentAt: said(sentAt).sentAt });
+  const shown = (feed: ReturnType<typeof useRoomFeed>): string[] => feed.messages.value.slice(-3).map((message) => message.messageId);
+  const end = (rows: ArchivedMessage[]): MessagePage => ({ messages: rows, judgements: [], hasMore: true });
+
+  test("is read with the room's end where the read past the newest row leaves it out", async () => {
+    const feed = await feedAtEnd();
+    const catching = feed.catchUp("101");
+
+    takeAsked((query) => query.after === "100").answer(page([]));
+    await settled();
+    takeAsked(endPage).answer(end([said(99), timed(101, 99), said(100)]));
+    await catching;
+
+    expect(shown(feed)).toEqual(["99", "101", "100"]);
+  });
+
+  test("stands in the end's order where the whole second it was sent in tells no change", async () => {
+    const feed = await feedAtEnd();
+    const reading = feed.refresh();
+
+    takeAsked(endPage).answer(end([said(98), said(100), said(99)]));
+    await reading;
+
+    expect(shown(feed)).toEqual(["98", "100", "99"]);
+  });
+
+  test("moves where the end has it once its time is told anew", async () => {
+    const feed = await feedAtEnd();
+    const catching = feed.catchUp("99");
+
+    takeAsked((query) => query.after === undefined && !endPage(query)).answer(end([timed(99, 101)]));
+    await settled();
+    takeAsked(endPage).answer(end([said(98), said(100), timed(99, 101)]));
+    await catching;
+
+    expect(shown(feed)).toEqual(["98", "100", "99"]);
+  });
+});
+
 describe("news of several messages at once", () => {
   const ids = (messages: ArchivedMessage[]) => messages.map((message) => message.messageId);
   const read = (id: number): ArchivedMessage => ({ ...said(id), text: "read" });

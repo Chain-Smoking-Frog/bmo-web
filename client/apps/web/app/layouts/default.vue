@@ -185,7 +185,7 @@ import { PERSON_NODE, organizationLinkAddress, organizationTabNamed, useOrganiza
 import { peopleGroup, rosterGroup } from "~/domain/people";
 import { ROSTER_TAB } from "~/domain/roster";
 import { useModelNames } from "~/domain/model-names";
-import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
+import { useSideOpener, useSideTab } from "~/domain/side-panel";
 import { useKeptDrawer } from "~/domain/kept-drawer";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
 import { provideConsoleEditors } from "~/domain/editor-lend";
@@ -264,11 +264,6 @@ function openAskedTodo(): void {
   if (!asideShown.value) todoOpen.value = true;
 }
 
-// A link to a share page opens in the side panel's artifacts tab, the drawer opened for it on a narrow screen.
-useShareLinksInSide(() => {
-  if (!asideShown.value) todoOpen.value = true;
-});
-
 // The side panel lent to a screen a unit brings: a tab it chooses is shown unfolded beside the page or in the drawer,
 // and the questions it lists are answered where the panel's own are, in the owner's room.
 provideConsoleTodoRows();
@@ -278,11 +273,16 @@ const sideLayout = useTodoPanelLayout();
 const { where: questionsWhere } = useOpenQuestions(t);
 const questionsUnfolded = useQuestionsUnfolded();
 
+// Shows the panel wherever it stands: unfolded beside the page, or in the drawer on a narrow screen.
+function revealSide(): void {
+  sideLayout.setCollapsed(false);
+  if (!asideShown.value) todoOpen.value = true;
+}
+
+useSideOpener(revealSide);
+
 provideConsoleSidePanel(
-  () => {
-    sideLayout.setCollapsed(false);
-    if (!asideShown.value) todoOpen.value = true;
-  },
+  revealSide,
   () => {
     const room = questionsWhere.value;
 

@@ -77,8 +77,8 @@ export type LiveSocketWord =
   | { type: "cut"; messageId: ExactMessageId; seconds: number }
   // What the last `over` and `cut` were said of was no speech.
   | { type: "uncut" }
-  // The browser's figures of an answer, which are logged.
-  | ({ type: "timed" } & Record<string, unknown>);
+  // A line began to sound `agoMs` ago, its first sound having been held `playMs` before it played.
+  | { type: "sounded"; messageId: ExactMessageId; agoMs: number; playMs: number };
 
 /** A voice of the talk as far as it is told apart. `number` stays while the talk does, `speaker` is the name it is
  * known by and `unknown` the number of a voice nobody registered; `settled` once nothing more is to be told of it. */
@@ -93,10 +93,17 @@ export interface LiveVoice {
 export interface LiveHeard {
   messageId: ExactMessageId | null;
   voice: LiveVoice | null;
-  hearMs: number | null;
-  // How long ago its speaker stopped speaking.
-  quietMs: number;
+  // The lines of the agent's this part took back before they sounded.
+  withdrawn: ExactMessageId[];
 }
+
+/** The stages of an answer's way from the end of what was said to its first sound, in the order they pass. */
+export const LIVE_STAGES = ["quietMs", "hearingMs", "keptMs", "enteredMs", "recallMs", "thinkingMs", "speakMs", "voiceMs", "playMs"] as const;
+
+export type LiveStage = (typeof LIVE_STAGES)[number];
+
+/** One answer's time by stage in milliseconds, as the receiver measured it; a stage it does not know is left out. */
+export type LiveStages = Partial<Record<LiveStage, number>> & { totalMs: number };
 
 /** What the console's server says on a talk's socket, one JSON object to a text frame. */
 export type LiveSocketEvent =
@@ -107,6 +114,8 @@ export type LiveSocketEvent =
   | { type: "partial"; text: string; voice: LiveVoice | null }
   // A part the speaker finished; `to` is the sample, of all this socket was sent, the next part begins with.
   | ({ type: "part"; text: string; to: number } & LiveHeard)
+  // The stages of the answer a line told as sounded gave.
+  | { type: "stages"; messageId: ExactMessageId; stages: LiveStages }
   // No part still to be told holds any sound before the sample `to`.
   | { type: "quiet"; to: number }
   // `to` as a part's, where a part was not kept.

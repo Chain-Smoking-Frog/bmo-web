@@ -753,10 +753,13 @@ room:
     new_chat_join: "使用邀请码加入"
     room_join: "加入"
   label:
-    live_silence: "静音 {seconds}秒"
-    live_judge: "判断 {seconds}秒"
-    live_hear: "听写 {seconds}秒"
-    live_sentence: "首句 {seconds}秒"
+    live_quiet: "静音 {seconds}秒"
+    live_hearing: "转写 {seconds}秒"
+    live_kept: "保存 {seconds}秒"
+    live_entered: "传递 {seconds}秒"
+    live_recall: "记忆 {seconds}秒"
+    live_thinking: "思考 {seconds}秒"
+    live_speak: "发送 {seconds}秒"
     live_voice: "语音 {seconds}秒"
     live_play: "播放 {seconds}秒"
     live_total: "合计 {seconds}秒"
@@ -2572,6 +2575,7 @@ members:
   title:
     let_in: 添加成员
   label:
+    avatar_mode_unanswered: "没有主管回复此房间。\n请选择要添加的主管。"
     console_user: 控制台用户
     none: 无成员
     no_service: 此房间没有聊天服务。
@@ -2614,9 +2618,14 @@ members:
     own_session: "{name}的房间专用会话"
 room_info:
   title:
+    unlink: "要解除会话连接吗？"
     sheet: 房间信息
   label:
-    avatar_mode_hint: "开启后，主管会用你自己的账号在此房间回复。\n关闭后只通过机器人账号回复。"
+    avatar_mode_unanswered: "没有主管回复此房间。"
+    avatar_mode_hint: "开启后，主管会以账号所有者本人的名义在此房间回复。\n如果没有主管回复此房间，添加此房间的账号的主管会加入。\n关闭后只通过机器人账号回复。"
+    program_room: 会话连接
+    program_room_of: "已连接到{room}的会话"
+    program_room_other: 已连接到其他房间的会话
     avatar_mode: "分身模式"
     members: 成员
     media: 媒体
@@ -2633,6 +2642,7 @@ room_info:
     voice_none: 无语音消息
     sent_by: "{name} · {time}"
   action:
+    unlink: 解除连接
     picture: 房间图片
     invite_code: "邀请码"
   status:
@@ -2642,6 +2652,7 @@ room_info:
     music_loading: 正在加载音乐…
     voice_loading: 正在加载语音消息…
   error:
+    unlink_failed: "无法解除连接。"
     avatar_mode_failed: "无法开启或关闭分身模式。"
     media_failed: 无法加载媒体。
     files_failed: 无法加载文件。
