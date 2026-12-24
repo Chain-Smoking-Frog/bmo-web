@@ -1,5 +1,6 @@
 import { afterAll } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { SQL } from "bun";
@@ -15,11 +16,24 @@ import { CONSOLE_ENVIRONMENT_FILE, dataRoot, environmentValues } from "./data-ro
 
 const TABLES = readFileSync(new URL("../fixtures/web-tables.sql", import.meta.url), "utf8");
 
-/** The test server, as the suite names it, and the machine's own socket where nothing does. */
+/** The suite's PostgreSQL server: the one the run names, and the testbed's own test server where it names none.
+ * Throws where neither is there. */
 export function testServer(): string {
   const named = process.env.BMO_TEST_POSTGRES?.trim() ?? "";
 
-  return named === "" ? "postgres:///bmo_test?host=/var/run/postgresql" : named;
+  if (named !== "") return named;
+
+  const directory = join(homedir(), ".local/state/bmo-test-postgres/socket");
+  const socket = join(directory, ".s.PGSQL.5432");
+
+  if (!existsSync(socket)) {
+    throw new Error(
+      `no test PostgreSQL server: ${socket} is missing. Running the tests through bmo-testbed stands the server up, ` +
+        "or BMO_TEST_POSTGRES names another one."
+    );
+  }
+
+  return `postgres:///bmo_test?host=${directory}`;
 }
 
 /** The test server's address with another database in place of its own. */
