@@ -124,8 +124,24 @@ const ROOMS: Readonly<Record<string, number | null>> = { "account-a": 101, "acco
 // The account whose items alone a login sees; the others see every item.
 const BOARDS: Readonly<Record<string, number>> = { "account-b": 2 };
 
-// A reading that is an error fails with it. Each wait the ringer asked for is kept in `waits`, run by the test alone.
-function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS, item: AskedItem | null = null) {
+// What a reading answers: a value, its failure, or no answer ever.
+const HANGS = "hangs";
+type Reading<T> = T | Error | typeof HANGS;
+
+async function answer<T>(reading: Reading<T>): Promise<T> {
+  if (reading === HANGS) return await new Promise<never>(() => {});
+  if (reading instanceof Error) throw reading;
+
+  return reading;
+}
+
+// Each wait the ringer asked for is kept in `waits`, run by the test alone.
+function ringer(
+  readings: Reading<AskedQuestion[]>[],
+  looking: Readonly<Record<number, string>> = {},
+  rooms = ROOMS,
+  item: Reading<AskedItem> = new Error("the item could not be read")
+) {
   const rung: { login: string; payload: PushPayload; ttl: number }[] = [];
   const failures: unknown[] = [];
   // Every line is one said in the round the question's own instruction alone opened, which has ended.
@@ -136,34 +152,23 @@ function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<
     failed: (error) => failures.push(error)
   });
   const waits: { ms: number; run: () => void; cancelled: boolean }[] = [];
-  const loginReads: Error[] = [];
+  const loginReads: Reading<never>[] = [];
   let reading = 0;
   const questions = new QuestionRinger({
     base: "/bmo/",
-    read: async () => {
-      const read = readings[reading++] ?? [];
+    read: async () => await answer(readings[reading++] ?? []),
+    item: async () => await answer(item),
+    logins: async () => await answer(loginReads.shift() ?? ["account-a", "account-b", "account-c"]),
+    hearer: async (login, addressee) => {
+      if (addressee === HANGS) return await answer<never>(HANGS);
 
-      if (read instanceof Error) throw read;
-
-      return read;
+      return login in rooms ? { room: rooms[login] ?? null, board: BOARDS[login] ?? null } : null;
     },
-    item: async () => {
-      if (item === null) throw new Error("the item could not be read");
-
-      return item;
-    },
-    logins: async () => {
-      const failure = loginReads.shift();
-
-      if (failure !== undefined) throw failure;
-
-      return ["account-a", "account-b", "account-c"];
-    },
-    hearer: async (login) => (login in rooms ? { room: rooms[login] ?? null, board: BOARDS[login] ?? null } : null),
     lookingAt: (room) => new Set(looking[room] === undefined ? [] : [looking[room]]),
     ring: async (payloadFor, login, ttl) => {
       const payload = payloadFor(`${login}-phone`);
 
+      if (payload.tag === "question:11") return await answer<never>(HANGS);
       if (login === "account-b" && payload.tag === "question:9") throw new Error("the device could not be read");
 
       rung.push({ login, payload, ttl });
@@ -181,7 +186,8 @@ function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<
         wait.cancelled = true;
       };
     },
-    failed: (error) => failures.push(error)
+    failed: (error) => failures.push(error),
+    limitMs: 5
   });
 
   return { questions, rung, failures, waits, loginReads, ties };
@@ -189,15 +195,20 @@ function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<
 
 const asked = (over: Partial<JobQuestion> = {}): AskedQuestion => ({ question: question(over), addressee: null, putAt: ASKED_AT_MS - 1, told: { room: 101, notice: 40, createdAt: ASKED_AT_MS - 1 } });
 
+// Lets what a reading or a wait started, on answers already at hand, run to its end.
+const settled = async (): Promise<void> => await new Promise((done) => setImmediate(done));
+
 describe("ringing the questions put to a person", () => {
   test("rings each once, at the room of each login that answers it, and nothing that already waited", async () => {
     const { questions, rung } = ringer([[asked()], [asked(), asked({ id: 8 })], [asked(), asked({ id: 8 })]]);
 
     await questions.heard();
+    await settled();
     expect(rung).toEqual([]);
 
     await questions.heard();
     await questions.heard();
+    await settled();
     expect(rung.map((one) => [one.login, one.payload.url])).toEqual([
       ["account-a", "/bmo/rooms/101?question=8"],
       ["account-b", "/bmo/rooms/102?question=8"]
@@ -211,6 +222,7 @@ describe("ringing the questions put to a person", () => {
 
     await questions.heard();
     await questions.heard();
+    await settled();
     expect(rung.map((one) => one.login)).toEqual(["account-b"]);
   });
 
@@ -219,6 +231,7 @@ describe("ringing the questions put to a person", () => {
 
     await questions.heard();
     await questions.heard();
+    await settled();
     expect(rung.map((one) => one.payload.url)).toEqual(["/bmo/?todo=90"]);
   });
 
@@ -228,6 +241,7 @@ describe("ringing the questions put to a person", () => {
 
       await questions.heard();
       await questions.heard();
+      await settled();
 
       return rung.map((one) => one.payload.title);
     };
@@ -241,6 +255,7 @@ describe("ringing the questions put to a person", () => {
     const { questions, rung } = ringer([[], [asked()], [], [asked()]], {}, { "account-a": 101 });
 
     for (let at = 0; at < 4; at += 1) await questions.heard();
+    await settled();
     expect(rung).toHaveLength(2);
   });
 
@@ -249,6 +264,7 @@ describe("ringing the questions put to a person", () => {
 
     await questions.heard();
     await questions.heard();
+    await settled();
     expect(failures).toHaveLength(1);
     expect(rung.map((one) => `${one.login} ${one.payload.tag}`)).toEqual([
       "account-a question:9",
@@ -258,14 +274,43 @@ describe("ringing the questions put to a person", () => {
   });
 });
 
-describe("a question and the agent's line about it", () => {
-  const line: SaidLine = {
-    chatId: 101,
-    messageId: "1",
-    whole: true,
-    rounds: Promise.resolve([{ room: 101, agent: "agent-a", messages: 0, instructions: 1, since: ASKED_AT_MS / 1000 + 5 }])
-  };
+// A line said in the round the test question's instruction opened.
+const line: SaidLine = {
+  chatId: 101,
+  messageId: "1",
+  whole: true,
+  rounds: Promise.resolve([{ room: 101, agent: "agent-a", messages: 0, instructions: 1, since: ASKED_AT_MS / 1000 + 5 }])
+};
 
+describe("a question that is held up", () => {
+  test("keeps no other from ringing, whether its hearer or its push never ends", async () => {
+    for (const held of [{ ...asked(), addressee: HANGS }, asked({ id: 11 })]) {
+      const { questions, rung } = ringer([[], [held, asked({ id: 8 })], [held, asked({ id: 8 }), asked({ id: 12 })]], {}, { "account-a": 101 });
+
+      await questions.heard();
+      await questions.heard();
+      await settled();
+      expect(rung.map((one) => one.payload.tag)).toEqual(["question:8"]);
+
+      // Nor one that a later reading brings.
+      await questions.heard();
+      await settled();
+      expect(rung.map((one) => one.payload.tag)).toEqual(["question:8", "question:12"]);
+    }
+  });
+
+  test("by its item alone rings with the item's number", async () => {
+    const { questions, ties, rung } = ringer([[], [asked()]], {}, { "account-a": 101 }, HANGS);
+
+    await questions.heard();
+    await questions.heard();
+    // The line about it rings once the question has, which is once its item is given up.
+    await ties.ringLines([line], async () => new Set());
+    expect(rung.map((one) => one.payload.title)).toEqual([wording("push.title.question", { id: 90 })]);
+  });
+});
+
+describe("a question and the agent's line about it", () => {
   test("the line is left out on the devices the question reached, and on none it failed on or did not reach", async () => {
     // The second login's device fails on question 9, and none is reached on question 10.
     for (const id of [9, 10]) {
@@ -289,6 +334,7 @@ describe("a question and the agent's line about it", () => {
     await questions.heard();
     await ties.ringLines([line], async () => new Set(["account-a-phone"]));
     await questions.heard();
+    await settled();
 
     expect(rung.map((one) => [one.login, one.payload.tag, one.payload.quiet])).toEqual([
       ["account-a", "question:7", true],
@@ -296,9 +342,6 @@ describe("a question and the agent's line about it", () => {
     ]);
   });
 });
-
-// Lets a reading a wait started, on answers already at hand, run to its end.
-const settled = async (): Promise<void> => await new Promise((done) => setImmediate(done));
 
 describe("a reading of the questions that failed", () => {
   const away = new Error("the job service is away");
@@ -337,6 +380,22 @@ describe("a reading of the questions that failed", () => {
     waits[0]?.run();
     await settled();
     expect(rung).toHaveLength(1);
+  });
+
+  test("by never ending is given up and made again, that of the logins too", async () => {
+    const { questions, rung, waits, loginReads, failures } = ringer([[], HANGS, [asked()], [asked()]], {}, { "account-a": 101 });
+
+    await questions.heard();
+    await questions.heard();
+    expect(waits.map((one) => one.ms)).toEqual([QUESTION_RETRY_MS]);
+
+    loginReads.push(HANGS);
+    waits[0]?.run();
+    // What comes meanwhile waits for the reading under way, and is made once that one is given up.
+    await questions.heard();
+    await settled();
+    expect(failures).toHaveLength(2);
+    expect(rung.map((one) => one.payload.tag)).toEqual(["question:7"]);
   });
 
   test("waits longer each time up to a most, one wait at a time, and starts over once one succeeds", async () => {

@@ -2,7 +2,7 @@ import { questionPath } from "#shared/paths";
 import { wording } from "#shared/wording";
 import { builtConsole } from "./build";
 import { oneAtATime } from "./note-settling";
-import { clipBody } from "./push";
+import { clipBody, within } from "./push";
 import { itemOfAccount } from "./todo-reach";
 
 import type { JobQuestion, PushPayload } from "#shared/types";
@@ -70,6 +70,9 @@ export interface AskedQuestion {
 export const QUESTION_RETRY_MS = 2_000;
 export const QUESTION_RETRY_MOST_MS = 15_000;
 
+// How long each thing read to ring a question may take.
+const QUESTION_READ_LIMIT_MS = 10_000;
+
 // As much of a question's item as tells its title and whose it is.
 export interface AskedItem {
   title: string;
@@ -93,13 +96,15 @@ export interface QuestionRingerDeps {
   now: () => number;
   later: (run: () => void, ms: number) => () => void;
   failed: (error: unknown) => void;
+  limitMs?: number;
 }
 
 // Rings each question put to a person once, on the devices of each login that may answer it and is not looking at the
 // room it answers in, each at that login's own room (docs/web.md, 「Notifications」). A question put to them before this
 // ringer started listening rings nothing. A question that left the reading is forgotten, so one put to a person again
 // rings again. A device that already rang for an agent's line about the question is sent it without a sound. One reading
-// is made at a time, and one that failed is made again by itself.
+// is made at a time, and one that failed or took too long is made again by itself. The questions are told of side by
+// side, so one held up holds back no other.
 export class QuestionRinger {
   // The questions the last reading held, null until one was made.
   private rung: ReadonlySet<number> | null = null;
@@ -107,11 +112,13 @@ export class QuestionRinger {
   private retryMs = QUESTION_RETRY_MS;
   private stopped = false;
   private readonly reading: () => Promise<void>;
+  private readonly limitMs: number;
 
   constructor(
     private readonly deps: QuestionRingerDeps,
     private readonly since: number = deps.now()
   ) {
+    this.limitMs = deps.limitMs ?? QUESTION_READ_LIMIT_MS;
     this.reading = oneAtATime(() => this.read(), (error) => {
       deps.failed(error);
       this.readLater();
@@ -130,11 +137,11 @@ export class QuestionRinger {
   }
 
   private async read(): Promise<void> {
-    const asked = await this.deps.read();
+    const asked = await within(this.limitMs, this.deps.read());
     const before = this.rung ?? new Set(asked.filter((one) => one.putAt < this.since).map((one) => one.question.id));
     const fresh = new Set(unrungQuestions(asked.map((one) => one.question), before));
     // Read before the new questions are taken as rung, so a failure here leaves them to the next reading.
-    const logins = fresh.size === 0 ? [] : await this.deps.logins();
+    const logins = fresh.size === 0 ? [] : await within(this.limitMs, this.deps.logins());
 
     if (this.stopped) return;
 
@@ -144,7 +151,7 @@ export class QuestionRinger {
     this.retryMs = QUESTION_RETRY_MS;
 
     for (const one of asked) {
-      if (fresh.has(one.question)) await this.tell(one, logins);
+      if (fresh.has(one.question)) void this.tell(one, logins).catch(this.deps.failed);
     }
   }
 
@@ -160,7 +167,7 @@ export class QuestionRinger {
 
   private async tell({ question, addressee, told }: AskedQuestion, logins: readonly string[]): Promise<void> {
     await this.deps.ties.ringQuestion(told, async (heard) => {
-      const item = question.todoId === 0 ? null : await this.deps.item(question.todoId).catch(() => null);
+      const item = question.todoId === 0 ? null : await within(this.limitMs, this.deps.item(question.todoId)).catch(() => null);
       const reached = await Promise.all(logins.map(async (login) => await this.tellLogin({ question, addressee, item, login, heard })));
 
       return new Set(reached.flatMap((endpoints) => [...endpoints]));
@@ -177,7 +184,7 @@ export class QuestionRinger {
     heard: ReadonlySet<string>;
   }): Promise<ReadonlySet<string>> {
     try {
-      const answering = await this.deps.hearer(login, addressee);
+      const answering = await within(this.limitMs, this.deps.hearer(login, addressee));
 
       if (answering === null || (answering.room !== null && this.deps.lookingAt(answering.room).has(login))) return new Set();
 

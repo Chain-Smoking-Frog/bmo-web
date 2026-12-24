@@ -212,7 +212,8 @@ describe("sending a notification", () => {
     neverAnswering((_, body) => JSON.parse(body).tag === "question:1");
 
     const asked: number[] = [];
-    const rings: [string, number][] = [];
+    const rings = new Map<string, number>();
+    const bothRang = Promise.withResolvers<void>();
     const ringer = new QuestionRinger({
       base: "/",
       read: async () => asked.map((id) => ({
@@ -228,7 +229,8 @@ describe("sending a notification", () => {
       ring: async (payloadFor, login, ttl) => {
         const { reached } = await ringEach("question", payloadFor, { hears: async (user) => user === login, ttl, limitMs: 20 });
 
-        rings.push([payloadFor("").tag, reached.size]);
+        rings.set(payloadFor("").tag, reached.size);
+        if (rings.size === 2) bothRang.resolve();
 
         return reached;
       },
@@ -249,7 +251,8 @@ describe("sending a notification", () => {
     await ringer.heard();
     asked.push(2);
     await ringer.heard();
+    await bothRang.promise;
 
-    expect(rings).toEqual([["question:1", 0], ["question:2", 1]]);
+    expect(rings).toEqual(new Map([["question:1", 0], ["question:2", 1]]));
   });
 });
