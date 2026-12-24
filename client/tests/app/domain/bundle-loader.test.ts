@@ -1,5 +1,7 @@
-import { afterAll, beforeAll, expect, mock, spyOn, test } from "bun:test";
+import { beforeAll, expect, mock, test } from "bun:test";
 import { createMemoryHistory, createRouter } from "vue-router";
+
+import { globalsRestoredAfter } from "../../support/globals";
 
 import type { ConsoleScreen } from "../../../apps/web/shared/console-bundles";
 
@@ -10,8 +12,9 @@ mock.module("#console-shared", () => ({ shared: { vue: async () => ({ ref: 1 }) 
 
 const { openScreen, screenUnfit } = await import("../../../apps/web/app/domain/console-screens");
 
-const globals = globalThis as unknown as Record<string, unknown>;
-const held = { window: globals.window, $fetch: globals.$fetch };
+globalsRestoredAfter(["window", "$fetch", "fetch"]);
+
+const globals = globalThis as Record<string, unknown>;
 const reported: unknown[] = [];
 // What each bundle's module answers, by the screen's name; none is a connection that breaks.
 const served: Record<string, Response> = {
@@ -19,23 +22,17 @@ const served: Record<string, Response> = {
   lacking: new Response('import{GONE}from"vue";export default{routes:[],needs:GONE}'),
   unshared: new Response('import"elsewhere";export default{routes:[]}')
 };
-let fetching: { mockRestore: () => void };
 
 beforeAll(() => {
   globals.window = { location: { href: "http://console.invalid/" } };
   globals.$fetch = async (_: string, asked: { body: unknown }) => void reported.push(asked.body);
-  fetching = spyOn(globalThis, "fetch").mockImplementation((async (address: string) => {
+  globals.fetch = async (address: string) => {
     const answer = served[new URL(address).pathname.slice(1)];
 
     if (answer === undefined) throw new TypeError("connection refused");
 
     return answer.clone();
-  }) as unknown as typeof fetch);
-});
-
-afterAll(() => {
-  fetching.mockRestore();
-  Object.assign(globals, held);
+  };
 });
 
 async function unfitAfterFailing(name: string): Promise<boolean> {
