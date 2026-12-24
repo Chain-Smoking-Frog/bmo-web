@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { CONSOLE_MANIFEST_ROUTE, consoleManifest } from "bmo-ui/shared/console-manifest";
 
 import { attachmentsRead, leftOutReason, unitsOf } from "../server/utils/console-manifests";
-import { ACCOUNT_SERVICE_UNIT, CONSOLE_NAMESPACE } from "../server/utils/console-key";
-import { OWNER_KEY_HEADER, OWNER_ROLE_HEADER } from "../server/utils/owner-key";
+import { bundleUsesOf } from "../server/utils/bundle-files";
+import { ACCOUNT_SERVICE_UNIT } from "../server/utils/console-key";
 import { roadFetch } from "../server/utils/road";
 import { unitAt, unitHeaders } from "../server/utils/units";
-import { bundleUses, misfits } from "../shared/bundle-uses";
+import { misfits } from "../shared/bundle-uses";
 
 import type { UnitAddress } from "../server/utils/units";
 import type { ConsoleOffers } from "../shared/bundle-uses";
@@ -64,18 +64,6 @@ async function jsonOf(address: string, headers: Record<string, string>): Promise
   return value;
 }
 
-// The bundle's own files are asked as a reader of the manifest's role asks them, the console standing for the
-// reader where the manifest wants a key.
-async function filesMisfit(unit: UnitAddress, manifest: ConsoleManifest, offers: ConsoleOffers): Promise<string[]> {
-  const headers = {
-    ...unitHeaders(unit),
-    [OWNER_ROLE_HEADER]: manifest.role,
-    ...(manifest.ownerKey ? { [OWNER_KEY_HEADER]: `service:${CONSOLE_NAMESPACE}` } : {})
-  };
-
-  return misfits(await bundleUses(`${unit.address}${manifest.bundle}`, (address) => textOf(address, headers)), offers);
-}
-
 async function judged(unit: UnitAddress, name: string, offers: ConsoleOffers, again = true): Promise<Verdict> {
   let value: object;
 
@@ -103,7 +91,7 @@ async function judged(unit: UnitAddress, name: string, offers: ConsoleOffers, ag
   try {
     await jsonOf(`${unit.address}${manifest.words}`, unitHeaders(unit));
 
-    const lines = (await filesMisfit(unit, manifest, offers)).map((line) => `${manifest.name}: ${line}`);
+    const lines = misfits(await bundleUsesOf(unit, manifest, textOf), offers).map((line) => `${manifest.name}: ${line}`);
 
     return lines.length === 0 ? { kind: "fits" } : { kind: "unfit", lines };
   } catch (error) {

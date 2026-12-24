@@ -11863,7 +11863,7 @@ What a screen or a dialog that keeps settings and records is held to, after the 
   not up the worker wakes and stands the notification.
 - **Four things are notified.** What a job asked, what an agent said in a room, new mail in one of the
   console's mail accounts (the mail unit's documents), and the system's news, a Claude login or its node token that
-  needs signing in. Split because the owner acts differently on each — a question stands a job
+  needs signing in or a unit's screen the console cannot open (「Screens a unit brings」). Split because the owner acts differently on each — a question stands a job
   stopped and goes to the recommendation in a minute, a room message is an agent speaking where they may not be looking,
   mail is someone outside writing in, and a login is signed in by a command on the host. A newly attached device receives all four: since they said they want room notifications by browser, none is quietly excluded; instead what to
   receive is turned off per device in the settings' 알림 section. A phone questions only, a desk all, and so on.
@@ -12214,6 +12214,13 @@ title bar」), its people directory and the members of the reader's company.
   does not, naming the unit and what is lacking, and 2 where it could not judge. A unit that does not answer, or
   whose files cannot be read, is named and passed over by `--live`, and ends 1 asked alone. Only names are held:
   a changed prop or behaviour under the same name is not seen, and neither is an app a person's own machine serves.
+- **A screen that was read and does not open says it does not fit.** Only a bundle's file that did not come, a
+  broken connection or an answer that is no 200, counts as the service not answering; anything else that stops the
+  load is the screen not fitting this console, told apart by no browser's error wording. The page then says so, and
+  its key loads the whole window again, since an open window holds the parts of the console it was loaded from. The
+  window reports the screen's name, and the server holds the bundle to `console-offers.json` itself: where
+  something is lacking, its log names the screen and what, and the platform administrators' devices are rung once
+  for that module; where nothing is, the log alone says it was reported.
 - **The units asked are every unit the settings name.** The server asks each unit whose `<NAME>_ADDRESS` is set
   for its manifest, with that unit's token, when it starts and once a minute after, each ask waiting for its
   unit's answer. A setting whose name begins `NUXT_` is one of Nuxt's runtime settings, the console's own and

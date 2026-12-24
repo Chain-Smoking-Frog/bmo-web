@@ -50,6 +50,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "POST", path: /^\/api\/auth\/(login|logout)$/, scope: "user" },
   { method: "GET", path: /^\/api\/auth\/me$/, scope: "user" },
   { method: "GET", path: /^\/api\/_auth\/session$/, scope: "user" },
+  // What a browser tells the console's log of a screen it drew wrong or could not open.
+  { method: "POST", path: /^\/api\/client-reports$/, scope: "user" },
   // The second factor's code and the pages with no sign-in — a reset asked, a reset link read and used, an email's
   // link used — which a signed-in login may open too (docs/web.md, 「Access」).
   { method: "POST", path: /^\/api\/auth\/(?:second-factor|password-resets)$/, scope: "user" },

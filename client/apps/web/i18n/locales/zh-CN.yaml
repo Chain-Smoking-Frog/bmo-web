@@ -419,7 +419,8 @@ push:
     room: 通知主管发到房间的消息和报告。正在查看该房间时不通知，同一房间的消息合并为一条。
     room_line: "{sender}: {line}"
     question: Job 正停下等待回答，1分钟后将采用推荐答案。可以在控制台暂停计时器。
-    system: Claude 账号的登录或节点令牌即将过期或无法使用时通知。仅通知平台管理员的设备。
+    system: Claude 账号的登录或节点令牌即将过期或无法使用，或服务页面与控制台不匹配而无法打开时通知。仅通知平台管理员的设备。
+    screen_unfit: "控制台无法打开 {screen} 页面。控制台缺少：{missing}"
     test_body: 通知将发送到此设备。
     test_nowhere: 没有设置接收通知的设备，因此未发送。
     test_sent: "已发送到{n}台设备。"
@@ -1410,6 +1411,7 @@ screens:
     nodes_failed: 节点列表获取失败
     rooms_failed: 房间列表获取失败
     screen_unreachable: 服务无响应。
+    screen_unfit: 与控制台版本不匹配，无法打开。
     pc_off: 电脑已关机，无法打开。
     tab_state_too_large: 标签页状态过大。
   aria:

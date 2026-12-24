@@ -1,4 +1,6 @@
-import { BUNDLE_AREA, loadBundle } from "./bundle-loader";
+import { shallowReactive } from "vue";
+
+import { BUNDLE_AREA, BundleUnanswered, loadBundle } from "./bundle-loader";
 import { screenWords } from "./own-screen-names";
 
 import type { ConsoleScreen } from "#shared/console-bundles";
@@ -98,6 +100,14 @@ export function sharePath(screens: readonly ConsoleScreen[], path: string): bool
 const opening = new Map<string, Promise<void>>();
 const opened = new Set<string>();
 
+// The screens whose last load read the bundle and could not open it on this console.
+const unfit = shallowReactive(new Set<string>());
+
+/** Whether a screen did not open for not fitting this console, rather than for its service not answering. */
+export function screenUnfit(screen: Pick<ConsoleScreen, "name">): boolean {
+  return unfit.has(screen.name);
+}
+
 /** Whether a screen's routes already stand. */
 export function screenOpened(screen: ConsoleScreen): boolean {
   return opened.has(screen.module);
@@ -111,7 +121,11 @@ export function pcOff(screen: ConsoleScreen): boolean {
 
 // Loads a screen's bundle and stands its routes, in place of any console page at or below its screen path.
 function standScreen(router: Router, screen: ConsoleScreen): Promise<void> {
-  if (pcOff(screen)) return Promise.reject(new Error(`${screen.name}: its PC is off`));
+  if (pcOff(screen)) {
+    unfit.delete(screen.name);
+
+    return Promise.reject(new Error(`${screen.name}: its PC is off`));
+  }
 
   let held = opening.get(screen.module);
 
@@ -124,10 +138,15 @@ function standScreen(router: Router, screen: ConsoleScreen): Promise<void> {
       for (const route of routes) router.addRoute(route);
 
       opened.add(screen.module);
+      unfit.delete(screen.name);
     });
     opening.set(screen.module, held);
     held.catch((error: unknown) => {
       opening.delete(screen.module);
+
+      if (error instanceof BundleUnanswered) unfit.delete(screen.name);
+      else unfit.add(screen.name);
+
       console.error(`console bundles: ${screen.name} did not load:`, error);
     });
   }

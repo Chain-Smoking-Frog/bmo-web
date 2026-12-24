@@ -75,11 +75,17 @@ export async function bundleUses(entry: string, read: (address: string) => Promi
   return uses;
 }
 
-/** What a bundle takes that a console does not offer, one line each. */
-export function misfits(uses: BundleUses, offers: ConsoleOffers): string[] {
-  return [...uses].flatMap(([path, names]) => {
-    if (!Object.hasOwn(offers, path)) return [`the console shares no ${path}`];
+/** What a bundle takes that a console does not offer: each path it does not share, with no name, and each name a
+ * shared path does not export. */
+export function lacks(uses: BundleUses, offers: ConsoleOffers): [path: string, name: string | null][] {
+  return [...uses].flatMap(([path, names]): [string, string | null][] => {
+    if (!Object.hasOwn(offers, path)) return [[path, null]];
 
-    return [...names].filter((name) => !offers[path]!.includes(name)).map((name) => `${path} offers no ${name}`);
+    return [...names].filter((name) => !offers[path]!.includes(name)).map((name) => [path, name]);
   });
+}
+
+/** The same, one line each, as the fit program says it. */
+export function misfits(uses: BundleUses, offers: ConsoleOffers): string[] {
+  return lacks(uses, offers).map(([path, name]) => (name === null ? `the console shares no ${path}` : `${path} offers no ${name}`));
 }

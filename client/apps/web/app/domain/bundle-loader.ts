@@ -28,8 +28,12 @@ const namespaces = new Map<string, Namespace>();
 const shims = new Map<string, string>();
 const files = new Map<string, Promise<string>>();
 
-/** A bundle that could not be loaded: its module or one of its files refused, or it imports what is not shared. */
+/** A bundle that could not be loaded: it was read and does not open on this console, as one importing what is not
+ * shared does not. */
 export class BundleUnloaded extends Error {}
+
+/** A bundle's file that was not had: its unit did not answer it, or answered it with anything but a 200. */
+export class BundleUnanswered extends BundleUnloaded {}
 
 async function namespaceOf(specifier: string): Promise<Namespace> {
   const held = namespaces.get(specifier);
@@ -63,12 +67,22 @@ async function shimOf(specifier: string): Promise<string> {
   return made;
 }
 
+async function sourceOf(url: string): Promise<string> {
+  let response: Response;
+
+  try {
+    response = await fetch(url, { credentials: "same-origin" });
+
+    if (response.status === 200) return await response.text();
+  } catch (error) {
+    throw new BundleUnanswered(`the bundle's file at ${url} did not answer`, { cause: error });
+  }
+
+  throw new BundleUnanswered(`the bundle's file at ${url} answered ${response.status}`);
+}
+
 async function rewritten(url: string, reading: readonly string[]): Promise<string> {
-  const response = await fetch(url, { credentials: "same-origin" });
-
-  if (!response.ok) throw new BundleUnloaded(`the bundle's file at ${url} answered ${response.status}`);
-
-  const source = await response.text();
+  const source = await sourceOf(url);
   const edits = await editsOf(source, url, async (specifier) => {
     if (bare(specifier)) return shimOf(specifier);
 
@@ -171,8 +185,21 @@ function linkStylesheet(address: string): void {
   void liftVariants(address);
 }
 
-/** A bundle's module loaded, its stylesheet linked; what it exports as its default. */
+/** A bundle's module loaded, its stylesheet linked; what it exports as its default. One that was read and does not
+ * open is reported to the console by its screen's name, which tells the administrators what it lacks. */
 export async function loadBundle(screen: ConsoleScreen): Promise<ConsoleBundleModule> {
+  try {
+    return await moduleOfScreen(screen);
+  } catch (error) {
+    if (!(error instanceof BundleUnanswered)) {
+      void $fetch("/api/client-reports", { method: "POST", body: { kind: "screen-unfit", screen: screen.name } }).catch(() => undefined);
+    }
+
+    throw error;
+  }
+}
+
+async function moduleOfScreen(screen: ConsoleScreen): Promise<ConsoleBundleModule> {
   standPage();
 
   if (screen.stylesheet !== null) linkStylesheet(screen.stylesheet);
