@@ -2607,6 +2607,8 @@ members:
 room_info:
   title:
     sheet: Room info
+  question:
+    unlink: "Unlink this room's session?"
   label:
     avatar_mode_unanswered: "No supervisor answers this room."
     avatar_mode_hint: "When on, supervisors answer this room under the account owner's own name.\nIf none answers here, one belonging to the account that added the room joins.\nWhen off, they answer only through a bot account."

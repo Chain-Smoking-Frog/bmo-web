@@ -26,6 +26,8 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
+import { useConfirm } from "~/domain/confirm";
+
 import type { RoomProgramRoom } from "#shared/types";
 
 interface Props {
@@ -36,6 +38,7 @@ const props = defineProps<Props>();
 const emit = defineEmits<{ unlinked: [] }>();
 
 const { t } = useI18n();
+const confirm = useConfirm();
 
 // Nothing stands until the read lands, and nothing where it fails: a link is only shown as the receiver holds it.
 const held = ref<RoomProgramRoom | null>(null);
@@ -52,6 +55,10 @@ async function read(): Promise<void> {
 
 async function unlink(): Promise<void> {
   if (busy.value) return;
+
+  const asked = { title: t("room_info.question.unlink"), item: held.value?.title ?? undefined, confirm: t("room_info.action.unlink") };
+
+  if (!(await confirm(asked))) return;
 
   busy.value = true;
   failure.value = "";
