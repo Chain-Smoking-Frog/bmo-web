@@ -161,6 +161,10 @@ export interface SoundHandlers {
   paused: () => void;
   // It was asked to play and waits for another tab's voice instead; the desk's `resume` plays it.
   waits: () => void;
+  // It played on, or more of its data came.
+  moved?: () => void;
+  // Enough of its data has come to play.
+  ready?: () => void;
   ended: () => void;
   failed: () => void;
 }
@@ -170,6 +174,8 @@ export interface BriefingSound extends Playing {
   // Whether it plays without a sound, as it does on a device that muted the briefings; a silent sound is no player of
   // the page's, so no other player starting pauses it.
   muted: boolean;
+  // Whether the browser says enough of its data stands to play on.
+  readonly ready: boolean;
   play: () => Promise<void>;
   release: () => void;
   levels: (into: Uint8Array<ArrayBuffer>) => boolean;
@@ -797,6 +803,7 @@ function elementSound(src: string, on: SoundHandlers): BriefingSound {
   const options = { signal: listening.signal };
   let tap: Tap | null = null;
   let tapped = false;
+  let playedTo = 0;
 
   element.dataset.player = "";
   element.dataset.briefing = "";
@@ -808,6 +815,15 @@ function elementSound(src: string, on: SoundHandlers): BriefingSound {
   element.addEventListener("pause", () => {
     if (!element.ended) on.paused();
   }, options);
+  element.addEventListener("timeupdate", () => {
+    if (element.currentTime === playedTo) return;
+
+    playedTo = element.currentTime;
+    on.moved?.();
+  }, options);
+  element.addEventListener("progress", () => on.moved?.(), options);
+  element.addEventListener("canplay", () => on.ready?.(), options);
+  element.addEventListener("canplaythrough", () => on.ready?.(), options);
   element.addEventListener("ended", () => on.ended(), options);
   element.addEventListener("error", () => on.failed(), options);
   document.body.append(element);
@@ -824,6 +840,9 @@ function elementSound(src: string, on: SoundHandlers): BriefingSound {
 
       if (silent) delete element.dataset.player;
       else element.dataset.player = "";
+    },
+    get ready() {
+      return element.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
     },
     play: () => element.play(),
     pause: () => element.pause(),

@@ -1,3 +1,5 @@
+import { BRIEFING_PAUSE_MS } from "./briefing";
+
 import type { BriefingDesk, BriefingSound, DeskDeps, HeardBriefing, SoundHandlers } from "./briefing";
 
 // One voice at a time in one browser, however many tabs it stands open in (docs/web.md, 「Messages」, the briefing's
@@ -13,6 +15,9 @@ export interface SharedBrowser {
 }
 
 const TURN = "bmo-one-voice";
+
+// How long a sound that has the turn may make no progress before it gives the turn up.
+export const STILL_MS = 5_000;
 
 function sharedBrowser(): SharedBrowser | null {
   if (!("locks" in navigator) || typeof BroadcastChannel === "undefined") return null;
@@ -50,7 +55,7 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
     return { desk: alone, close: () => alone.close() };
   }
 
-  const turn = turnOf(browser.locks, deps.pagePlaying, () => desk.resume());
+  const turn = turnOf(browser.locks, deps, () => desk.resume());
   const desk = make({ ...deps, sound: (src, on) => turn.sound((heeded) => deps.sound(src, heeded), on), pagePlaying: turn.pagePlaying });
   const relay = browser.relay((said) => {
     for (const heard of handedOf(said)) void desk.hear(heard, true);
@@ -104,10 +109,23 @@ interface Turn {
 }
 
 // One desk's hold on the browser's turn. `resume` plays the briefing the desk holds back.
-function turnOf(locks: SharedBrowser["locks"], pagePlaying: () => boolean, resume: () => void): Turn {
+function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying" | "now" | "wait">, resume: () => void): Turn {
+  const { pagePlaying, now } = deps;
   let waiting = false;
   // Whether the sound given the turn just now was asked for over the page's own sound, as a press asks.
   let overPage = false;
+  // What gives back the turn of a briefing that is over, kept for a breath; its sound may be gone by then.
+  let resting: (() => void) | null = null;
+
+  async function rest(done: () => void): Promise<void> {
+    resting = done;
+    await deps.wait(BRIEFING_PAUSE_MS);
+
+    if (resting !== done) return;
+
+    resting = null;
+    done();
+  }
 
   function sound(make: (on: SoundHandlers) => BriefingSound, on: SoundHandlers): BriefingSound {
     let request: { abort: AbortController; overPage: boolean } | null = null;
@@ -115,6 +133,11 @@ function turnOf(locks: SharedBrowser["locks"], pagePlaying: () => boolean, resum
     let started = false;
     // Whether the browser refused to start it until a press.
     let refused = false;
+    // Whether it gave its turn up for making no progress, and waits for its data to ask again.
+    let cut = false;
+    // When it last made progress in the turn it has, and whether it has made any.
+    let movedAt = 0;
+    let moved = false;
 
     const inner = make({
       ...on,
@@ -125,17 +148,24 @@ function turnOf(locks: SharedBrowser["locks"], pagePlaying: () => boolean, resum
       },
       // A browser tells a pause a moment after it was made, by when the sound may wait for the turn or play again.
       paused: () => {
-        if (request !== null || !inner.paused) return;
+        if (cut || request !== null || !inner.paused) return;
 
         leave();
         on.paused();
       },
+      moved: () => {
+        movedAt = now();
+        moved = true;
+      },
+      ready: () => {
+        if (cut) comeBack();
+      },
       ended: () => {
-        leave();
+        leaveRested();
         on.ended();
       },
       failed: () => {
-        leave();
+        leaveRested();
         on.failed();
       }
     });
@@ -151,16 +181,27 @@ function turnOf(locks: SharedBrowser["locks"], pagePlaying: () => boolean, resum
       giveBack = null;
     }
 
-    function wait(): void {
-      if (request === null) ask();
-      else request.overPage ||= pagePlaying();
+    // Leaves as a briefing that is over does, with a breath before another tab's.
+    function leaveRested(): void {
+      if (giveBack !== null) void rest(giveBack);
+
+      giveBack = null;
+      leave();
+    }
+
+    // A press asks over the page's own sound; a sound coming back by itself does not.
+    function wait(over = pagePlaying()): void {
+      cut = false;
+
+      if (request === null) ask(over);
+      else request.overPage ||= over;
 
       inner.pause();
       on.waits();
     }
 
-    function ask(): void {
-      const mine = { abort: new AbortController(), overPage: pagePlaying() };
+    function ask(over: boolean): void {
+      const mine = { abort: new AbortController(), overPage: over };
 
       request = mine;
       waiting = true;
@@ -178,11 +219,41 @@ function turnOf(locks: SharedBrowser["locks"], pagePlaying: () => boolean, resum
       waiting = false;
       giveBack = done;
       started = false;
+      movedAt = now();
+      moved = false;
       resume();
       overPage = false;
 
       // The page's own sound came first, and the desk asks again once that stops.
-      if (!started) leave();
+      if (started) void watch(done);
+      else leave();
+    }
+
+    // Cuts the sound off once it has made no progress for a while in the turn that `done` gives back.
+    async function watch(done: () => void): Promise<void> {
+      for (let left = STILL_MS; left > 0; left = movedAt + STILL_MS - now()) {
+        await deps.wait(left);
+
+        if (giveBack !== done) return;
+      }
+
+      cut = true;
+      inner.pause();
+      leave();
+      on.paused();
+
+      // A browser may call a cut sound ready all along and never tell it again.
+      if (cut && moved && inner.ready) comeBack();
+    }
+
+    function comeBack(): void {
+      if (inner.muted) {
+        cut = false;
+        // Refused, it stays paused for a press.
+        void inner.play().catch(() => undefined);
+      } else {
+        wait(false);
+      }
     }
 
     return {
@@ -198,6 +269,9 @@ function turnOf(locks: SharedBrowser["locks"], pagePlaying: () => boolean, resum
         if (silent) leave();
         else if (!inner.paused && giveBack === null) wait();
       },
+      get ready() {
+        return inner.ready;
+      },
       play: async () => {
         if (!inner.muted && giveBack === null) {
           wait();
@@ -212,13 +286,15 @@ function turnOf(locks: SharedBrowser["locks"], pagePlaying: () => boolean, resum
         }
 
         started = true;
+        cut = false;
 
         try {
           await inner.play();
         } catch (error) {
           refused = (error as { name?: unknown } | null)?.name === "NotAllowedError";
 
-          if (inner.paused) leave();
+          // Any other end of it is told by the sound itself; by now it may be asking for a new turn.
+          if (refused) leave();
 
           throw error;
         }
@@ -227,7 +303,8 @@ function turnOf(locks: SharedBrowser["locks"], pagePlaying: () => boolean, resum
       levels: (into) => inner.levels(into),
       position: () => inner.position(),
       release: () => {
-        leave();
+        cut = false;
+        leaveRested();
         inner.release();
       }
     };

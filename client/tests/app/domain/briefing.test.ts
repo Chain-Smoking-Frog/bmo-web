@@ -24,6 +24,7 @@ const ended = (over: Partial<VoiceBriefing> = {}): BotEvent => ({ id: 1, at: NOW
 class StandInSound implements BriefingSound {
   paused = true;
   muted = false;
+  ready = true;
   played = 0;
 
   constructor(readonly src: string, readonly on: SoundHandlers) {}

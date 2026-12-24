@@ -1,24 +1,36 @@
 import { describe, expect, test } from "bun:test";
 
-import { BriefingDesk } from "../../../apps/web/app/domain/briefing";
-import { handedOf, oneVoice } from "../../../apps/web/app/domain/one-voice";
+import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BriefingDesk, CLAIM_MS } from "../../../apps/web/app/domain/briefing";
+import { handedOf, oneVoice, STILL_MS } from "../../../apps/web/app/domain/one-voice";
 
 import type { BriefingShown, BriefingSound, ClaimWord, DeskDeps, HeardBriefing, SoundHandlers } from "../../../apps/web/app/domain/briefing";
 import type { SharedBrowser } from "../../../apps/web/app/domain/one-voice";
 
 // One voice at a time in one browser (docs/web.md, 「Messages」, the briefing's player): real desks stand as the tabs of
-// a stand-in browser that shares the lock, the channels and the heard log, and the test lets each wait pass.
+// a stand-in browser that shares the lock, the channels, the heard log and a clock the test moves.
 
 const NOW = 1_800_000_000_000;
 
-// A sound that tells a pause a moment after it was made, as a browser's element does.
+// How a sound's data comes: `flows` starts it and keeps it moving, `ready` is what the browser says of it meanwhile.
+interface Coming {
+  flows: boolean;
+  ready: boolean;
+}
+
+// A sound that tells a pause a moment after it was made, as a browser's element does, and whose start waits for data.
 class TabSound implements BriefingSound {
   paused = true;
   muted = false;
   started = 0;
+  flows: boolean;
+  ready: boolean;
   private released = false;
+  private begin: (() => void) | null = null;
 
-  constructor(readonly id: string, private readonly on: SoundHandlers, private readonly refuses: () => boolean) {}
+  constructor(readonly id: string, private readonly on: SoundHandlers, private readonly refuses: () => boolean, coming: Coming) {
+    this.flows = coming.flows;
+    this.ready = coming.ready;
+  }
 
   async play(): Promise<void> {
     if (this.refuses()) throw Object.assign(new Error("nobody pressed"), { name: "NotAllowedError" });
@@ -26,6 +38,7 @@ class TabSound implements BriefingSound {
     this.paused = false;
     await Promise.resolve();
 
+    if (!this.paused && !this.flows) await new Promise<void>((begin) => (this.begin = begin));
     if (this.paused) throw Object.assign(new Error("cut short"), { name: "AbortError" });
 
     this.started += 1;
@@ -36,9 +49,28 @@ class TabSound implements BriefingSound {
     if (this.paused) return;
 
     this.paused = true;
+    this.begin?.();
     queueMicrotask(() => {
       if (!this.released) this.on.paused();
     });
+  }
+
+  move(): void {
+    this.on.moved?.();
+  }
+
+  // Its data stops coming.
+  stall(): void {
+    this.flows = false;
+    this.ready = false;
+  }
+
+  // Its data comes.
+  arrive(): void {
+    this.flows = true;
+    this.ready = true;
+    this.on.ready?.();
+    this.begin?.();
   }
 
   end(): void {
@@ -67,7 +99,7 @@ interface Tab {
   desk: BriefingDesk;
   sounds: TabSound[];
   shown: () => BriefingShown | null;
-  at: { rank: number; muted: boolean; page: boolean; refuses: boolean };
+  at: { rank: number; muted: boolean; page: boolean; refuses: boolean; coming: Coming };
   leave: () => void;
 }
 
@@ -76,7 +108,8 @@ function standInBrowser(locked = true) {
   const tabs: Tab[] = [];
   const claims = new Map<number, (word: ClaimWord) => void>();
   const relays = new Map<number, (said: unknown) => void>();
-  let waits: (() => void)[] = [];
+  let clock = NOW;
+  let waits: { at: number; go: () => void }[] = [];
   let last: Promise<unknown> = Promise.resolve();
 
   // Grants the lock to one at a time in the order asked, and never within the asking call.
@@ -102,7 +135,7 @@ function standInBrowser(locked = true) {
 
   function open(): Tab {
     const index = tabs.length;
-    const at = { rank: index, muted: false, page: false, refuses: false };
+    const at = { rank: index, muted: false, page: false, refuses: false, coming: { flows: true, ready: true } };
     const sounds: TabSound[] = [];
     let shown: BriefingShown | null = null;
     let leave = (): void => undefined;
@@ -110,7 +143,7 @@ function standInBrowser(locked = true) {
       t: (key: string) => key,
       shown: { read: () => shown, write: (next) => (shown = next) },
       sound: (src, on) => {
-        const sound = new TabSound(src, on, () => at.refuses);
+        const sound = new TabSound(src, on, () => at.refuses, at.coming);
 
         sounds.push(sound);
         return sound;
@@ -129,8 +162,8 @@ function standInBrowser(locked = true) {
       log: { has: (key) => log.has(key), add: (key) => void log.add(key) },
       tab: `tab-${index}`,
       rank: () => at.rank,
-      now: () => NOW,
-      wait: () => new Promise((resolve) => waits.push(resolve)),
+      now: () => clock,
+      wait: (ms) => new Promise((go) => waits.push({ at: clock + ms, go })),
       failed: (error) => {
         throw error;
       }
@@ -155,12 +188,21 @@ function standInBrowser(locked = true) {
     return tab;
   }
 
-  async function pass(): Promise<void> {
-    const due = waits;
+  // Lets the time pass, each wait ending at its own moment and every sound whose data flows moving on until then.
+  async function pass(ms: number): Promise<void> {
+    const until = clock + ms;
 
-    waits = [];
-    for (const go of due) go();
-    await settled();
+    for (;;) {
+      const next = waits.filter(({ at }) => at <= until).sort((one, two) => one.at - two.at)[0];
+
+      clock = next?.at ?? until;
+      for (const sound of tabs.flatMap((tab) => tab.sounds)) if (!sound.paused && sound.flows) sound.move();
+      if (next === undefined) return;
+
+      waits = waits.filter((wait) => wait !== next);
+      next.go();
+      await settled();
+    }
   }
 
   return {
@@ -170,15 +212,14 @@ function standInBrowser(locked = true) {
     tell: async (id: number, chatId: number) => {
       for (const tab of tabs) if (claims.has(tabs.indexOf(tab))) void tab.desk.hear(heardOf(id, chatId));
 
-      await pass();
+      await pass(CLAIM_MS);
     },
     // What is heard this moment, over every tab.
     aloud: () => tabs.flatMap((tab) => tab.sounds.filter((sound) => !sound.paused && !sound.muted).map((sound) => sound.id)),
     end: async () => {
       tabs.flatMap((tab) => tab.sounds).find((sound) => !sound.paused && !sound.muted)?.end();
       await settled();
-      await pass();
-      await pass();
+      await pass(BRIEFING_SETTLE_MS + BRIEFING_PAUSE_MS);
     },
     starts: (id: number) => tabs.flatMap((tab) => tab.sounds).filter((sound) => sound.id === String(id)).reduce((sum, sound) => sum + sound.started, 0)
   };
@@ -189,9 +230,12 @@ function heardOf(id: number, chatId: number): HeardBriefing {
 }
 
 // Two tabs, the first playing briefing 1 of room 1 and the second holding briefing 2 of room 2.
-async function twoTabs(locked = true) {
+async function twoTabs(locked = true, coming: Coming = { flows: true, ready: true }) {
   const browser = standInBrowser(locked);
   const first = browser.open();
+
+  first.at.coming = coming;
+
   const second = browser.open();
 
   await browser.tell(1, 1);
@@ -283,6 +327,120 @@ describe("briefings in two tabs of one browser", () => {
   });
 });
 
+describe("the turn of a briefing that is over", () => {
+  test.each([
+    ["ends", (tab: Tab) => tab.sounds[0]?.end()],
+    ["is stopped", (tab: Tab) => tab.shown()?.stop()]
+  ])("passes to another tab a breath after it %s", async (_how, over) => {
+    const { browser, first } = await twoTabs();
+
+    over(first);
+    await browser.pass(BRIEFING_PAUSE_MS - 1);
+    expect(browser.aloud()).toEqual([]);
+
+    await browser.pass(1);
+    expect(browser.aloud()).toEqual(["2"]);
+  });
+});
+
+describe("a sound that makes no progress", () => {
+  test("gives its turn up where it never came, and waits its turn again once it comes", async () => {
+    const { browser, first } = await twoTabs(true, { flows: false, ready: false });
+
+    await browser.pass(STILL_MS - CLAIM_MS - 1);
+    expect(browser.aloud()).toEqual(["1"]);
+
+    await browser.pass(1);
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(first.shown()?.phase).toBe("paused");
+
+    first.sounds[0]?.arrive();
+    await settled();
+    expect(browser.aloud()).toEqual(["2"]);
+
+    await browser.end();
+    expect(browser.aloud()).toEqual(["1"]);
+    expect(first.shown()?.phase).toBe("playing");
+  });
+
+  test("gives its turn up where it stops midway, and one started again from outside waits too", async () => {
+    const { browser, first } = await twoTabs();
+    const [sound] = first.sounds;
+
+    sound?.stall();
+    await browser.pass(STILL_MS);
+    expect(browser.aloud()).toEqual(["2"]);
+
+    if (sound !== undefined) sound.flows = true;
+    void sound?.play();
+    await settled();
+    expect(browser.aloud()).toEqual(["2"]);
+
+    await browser.end();
+    expect(browser.aloud()).toEqual(["1"]);
+  });
+
+  test("keeps its turn while it still moves now and then", async () => {
+    const { browser, first } = await twoTabs();
+
+    first.sounds[0]?.stall();
+
+    for (let moves = 0; moves < 3; moves += 1) {
+      await browser.pass(STILL_MS - 1_000);
+      first.sounds[0]?.move();
+      expect(browser.aloud()).toEqual(["1"]);
+    }
+  });
+
+  test("asks again at once where the browser calls it ready, and no more after a turn it never moved in", async () => {
+    const { browser, first } = await twoTabs(true, { flows: false, ready: true });
+
+    first.sounds[0]?.move();
+    await browser.pass(STILL_MS);
+    expect(browser.aloud()).toEqual(["2"]);
+
+    await browser.end();
+    expect(browser.aloud()).toEqual(["1"]);
+
+    await browser.pass(STILL_MS);
+    expect(browser.aloud()).toEqual([]);
+
+    await browser.pass(STILL_MS);
+    expect(browser.aloud()).toEqual([]);
+  });
+
+  test("stays behind the page's own sound when it comes", async () => {
+    const { browser, first } = await twoTabs(true, { flows: false, ready: false });
+
+    await browser.pass(STILL_MS);
+    first.at.page = true;
+    first.sounds[0]?.arrive();
+    await browser.end();
+    expect(browser.aloud()).toEqual([]);
+
+    first.at.page = false;
+    first.desk.resume();
+    await settled();
+    expect(browser.aloud()).toEqual(["1"]);
+  });
+
+  test("goes on without a turn when it comes to a device muted meanwhile", async () => {
+    const { browser, first } = await twoTabs(true, { flows: false, ready: false });
+
+    await browser.pass(STILL_MS);
+    first.at.muted = true;
+    first.desk.followMute();
+    expect(first.shown()?.phase).toBe("paused");
+
+    first.sounds[0]?.arrive();
+    await settled();
+
+    expect(first.sounds[0]?.paused).toBe(false);
+    expect(first.shown()?.phase).toBe("playing");
+    expect(browser.aloud()).toEqual(["2"]);
+  });
+});
+
 describe("a tab that closes", () => {
   test("hands on what nobody has heard, once and in order, and not the one it was playing", async () => {
     const { browser, first, second } = await twoTabs();
@@ -291,7 +449,7 @@ describe("a tab that closes", () => {
     await browser.tell(4, 1);
     first.leave();
     await settled();
-    await browser.pass();
+    await browser.pass(BRIEFING_PAUSE_MS);
 
     expect(second.desk.queued()).toEqual(["briefing:3", "briefing:4"]);
     expect(browser.aloud()).toEqual(["2"]);
@@ -307,7 +465,7 @@ describe("a tab that closes", () => {
 
     second.leave();
     await settled();
-    await browser.pass();
+    await browser.pass(CLAIM_MS);
 
     expect(first.desk.queued()).toEqual(["briefing:2"]);
   });
