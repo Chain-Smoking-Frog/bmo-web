@@ -591,8 +591,8 @@ room:
     no_agent: This room's chat service did not take the request because it names no agent.
     no_caller: This account has no sender to use in this room.
     pin_message_direction: Choose whether to pin or unpin the message.
-    pinned_order_shape: The list of pinned rooms is not in the right shape.
-    pinned_order_too_long: "At most {count} rooms can be pinned."
+    pinned_order_shape: The request to pin a room is not in the right shape.
+    pinned_order_too_long: "At most {count} rooms can be pinned, counting pinned rooms your room list does not show."
     pin_message_failed: "Couldn't pin the message."
     reaction_empty: Choose an emoji to react with.
     reaction_failed: "Couldn't add the reaction."
@@ -1405,6 +1405,7 @@ screens:
     nodes_failed: "Couldn't load nodes"
     rooms_failed: "Couldn't load rooms"
     pin_order_failed: "Couldn't save the pinned order."
+    pinned_rooms_failed: "Couldn't load the pinned rooms."
     screen_unreachable: "The service isn't responding."
     screen_unfit: "This screen and the console are on versions that don't match, so it can't be opened."
     pc_off: "Your PC is off, so this app can't be opened."

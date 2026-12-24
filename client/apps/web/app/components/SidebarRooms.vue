@@ -39,6 +39,21 @@
       <div v-if="headed">
         <UNavigationMenu as="div" :items="[{ label: pinnedHeading, type: 'label' }]" :collapsed="collapsed" orientation="vertical" />
       </div>
+      <!-- A read of the reader's pins that failed says so under their heading, the pins last read standing beneath it.
+           Folded to pictures there is no room for its words, so the refresh stands alone and names them. Where no read
+           ever answered no pinned row stands, so the line that parts the runs stands under what is said. -->
+      <div v-if="failing" :class="pinned.known.value ? 'pb-1' : ['mb-2 border-b-2 border-default', CLOSING_ROW]">
+        <IconButton
+          v-if="collapsed && standingFailure.shown.value"
+          size="sm"
+          color="error"
+          icon="i-material-symbols-refresh"
+          :label="pinsFailed"
+          :loading="pinned.reading.value"
+          @click="pinned.read()"
+        />
+        <ReadFailure v-else-if="!collapsed" :failure="standingFailure" :message="pinsFailed" :reading="pinned.reading.value" @retry="pinned.read()" />
+      </div>
       <!-- One sortable list over both of the reader's runs and the lines that say a run is empty, so a room carried
            across the boundary keeps its own key and slides to its new place rather than folding away and unfolding
            there (「Motion」, 「Changing an order」). A line that says a run is empty is a place a carry lands on and
@@ -90,10 +105,12 @@
 import { carriedChange, pinnedRuns, roomOfAddress, roomRuns } from "#shared/pinned-rooms";
 
 import { useCarryHold } from "~/domain/carry-hold";
+import { useReadFailure } from "~/domain/events";
 import { useLivePinnedRooms, useOwnPinnedRooms } from "~/domain/pinned-rooms";
 import { useHeldRoomList } from "~/domain/room-list";
 
 import type { DropdownMenuItem, NavigationMenuItem } from "@nuxt/ui";
+import type { ReadFailure } from "~/domain/events";
 
 // The line that parts the two runs, in the theme's border colour and twice the hairline's width so the runs read
 // apart. It is the first rest row's own top line, with room under it inside that row, and the last pinned row keeps
@@ -123,6 +140,7 @@ const heading = computed(() => t("common.label.room"));
 const newChat = computed(() => t("room.title.new_chat"));
 const pinnedHeading = computed(() => t("screens.label.pinned_rooms"));
 const pinnedNone = computed(() => t("screens.label.pinned_rooms_none"));
+const pinsFailed = computed(() => t("screens.error.pinned_rooms_failed"));
 const restNone = computed(() => t("screens.label.unpinned_rooms_none"));
 
 // The menu hands the focus back to its button as it closes, which the dialog a choice opens would read as a press
@@ -170,9 +188,28 @@ const pinned = useOwnPinnedRooms();
 
 useLivePinnedRooms(pinned);
 
-// The rooms, those pinned for everyone and the reader's own pins, which every row below is drawn from: all three
-// stand still while a row is in the reader's hand, whatever is read or removed meanwhile.
-const { value: stood, hold } = useCarryHold(() => ({ rooms: props.rooms, shared: sharedNumbers.value, pins: pinned.rooms.value }));
+const pinsFailure = useReadFailure({
+  failed: () => pinned.failure.value !== null,
+  reading: () => pinned.reading.value,
+  reread: () => void pinned.read()
+});
+
+// The rooms, those pinned for everyone and the reader's own pins, which every row below is drawn from, and what is
+// said above them of a read that failed: all of it stands still while a row is in the reader's hand, whatever is read
+// or removed meanwhile.
+const { value: stood, hold } = useCarryHold(() => ({
+  rooms: props.rooms,
+  shared: sharedNumbers.value,
+  pins: pinned.rooms.value,
+  failed: pinsFailure.shown.value,
+  reconnecting: pinsFailure.reconnecting.value && !pinsFailure.saidAround.value
+}));
+const standingFailure: ReadFailure = {
+  shown: computed(() => stood.value.failed),
+  reconnecting: computed(() => stood.value.reconnecting),
+  saidAround: pinsFailure.saidAround
+};
+const failing = computed(() => stood.value.failed || (stood.value.reconnecting && !props.collapsed));
 
 // Each room of the list by its own number, the shared pinned ones apart, and the numbers of the rest in the order
 // the list stands them in.
@@ -203,8 +240,8 @@ const cut = computed(() => pinnedRuns(numbers.value, stood.value.pins));
 const carriable = computed(() => !props.collapsed && pinned.known.value);
 
 const runs = computed(() => roomRuns(cut.value.pinned, cut.value.rest, { collapsed: props.collapsed, reading: !pinned.known.value }));
-// Whether the reader's pinned run stands its heading.
-const headed = computed(() => runs.value.some((row) => row.kind === "head"));
+// Whether the reader's pinned run stands its heading, which what is said of a failed read stands under too.
+const headed = computed(() => failing.value || runs.value.some((row) => row.kind === "head"));
 
 // One row of the sortable list as the screen draws it: a room in one run or the other, or the line that says a run
 // holds no room, each with its own words and its own key. A room's row is keyed by its own address whichever run it

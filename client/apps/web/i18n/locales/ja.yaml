@@ -591,8 +591,8 @@ room:
     no_agent: エージェントが指定されていないリクエストのため、このルームのチャットサービスは受け付けませんでした。
     no_caller: このアカウントには、このルームで使える送信者がいません。
     pin_message_direction: メッセージを固定するか固定を解除するかを選んでください。
-    pinned_order_shape: 固定するルームの一覧の形式が正しくありません。
-    pinned_order_too_long: "固定できるルームは最大 {count} 件です。"
+    pinned_order_shape: ルームの固定リクエストの形式が正しくありません。
+    pinned_order_too_long: "固定できるルームは最大 {count} 件です。ルーム一覧に表示されない固定済みのルームも含みます。"
     pin_message_failed: メッセージを固定できませんでした。
     reaction_empty: リアクションする絵文字を選んでください。
     reaction_failed: リアクションできませんでした。
@@ -1405,6 +1405,7 @@ screens:
     nodes_failed: ノード一覧の取得に失敗
     rooms_failed: ルーム一覧の取得に失敗
     pin_order_failed: 固定の順序を保存できませんでした。
+    pinned_rooms_failed: 固定したルームを読み込めませんでした。
     screen_unreachable: サービスが応答していません。
     screen_unfit: コンソールとバージョンが合わないため開けません。
     pc_off: PCの電源が切れているため開けません。

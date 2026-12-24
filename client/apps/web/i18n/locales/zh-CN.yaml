@@ -591,8 +591,8 @@ room:
     no_agent: 该请求未指定智能体，此房间的聊天服务未予受理。
     no_caller: 此账号在此房间中没有可用的发送者。
     pin_message_direction: 请选择置顶还是取消置顶消息。
-    pinned_order_shape: 置顶房间列表的格式不正确。
-    pinned_order_too_long: "最多可置顶 {count} 个房间。"
+    pinned_order_shape: 房间置顶请求的格式不正确。
+    pinned_order_too_long: "最多可置顶 {count} 个房间，房间列表中未显示的置顶房间也计算在内。"
     pin_message_failed: 无法置顶消息。
     reaction_empty: 请选择要回应的表情。
     reaction_failed: 无法添加回应。
@@ -1405,6 +1405,7 @@ screens:
     nodes_failed: 节点列表获取失败
     rooms_failed: 房间列表获取失败
     pin_order_failed: 无法保存置顶顺序。
+    pinned_rooms_failed: 无法加载置顶的房间。
     screen_unreachable: 服务无响应。
     screen_unfit: 与控制台版本不匹配，无法打开。
     pc_off: 电脑已关机，无法打开。
