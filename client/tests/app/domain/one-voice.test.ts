@@ -112,7 +112,7 @@ interface Tab {
   shown: () => BriefingShown | null;
   // The briefings waiting behind the one standing, as the screens are told of them.
   queued: () => string[];
-  at: { rank: number; muted: boolean; page: boolean; refuses: boolean; needsPress: boolean; pressing: boolean; talk: boolean; deaf: boolean; coming: Coming };
+  at: { rank: number; muted: boolean; page: boolean; refuses: boolean; needsPress: boolean; pressing: boolean; talk: boolean; answersIn: number; deaf: boolean; coming: Coming };
   leave: () => void;
   // The browser freezes the tab: its page is told, and then nothing of it runs until it thaws. A deaf one never hears
   // what the others said meanwhile.
@@ -166,7 +166,7 @@ function standInBrowser(locked = true) {
 
   function open(): Tab {
     const index = tabs.length;
-    const at = { rank: index, muted: false, page: false, refuses: false, needsPress: false, pressing: false, talk: false, deaf: false, coming: { flows: true, ready: true } };
+    const at = { rank: index, muted: false, page: false, refuses: false, needsPress: false, pressing: false, talk: false, answersIn: 0, deaf: false, coming: { flows: true, ready: true } };
     const sounds: TabSound[] = [];
     let shown: BriefingShown | null = null;
     let queued: string[] = [];
@@ -174,6 +174,7 @@ function standInBrowser(locked = true) {
     let freezes = (): void => undefined;
     let thaws = (): void => undefined;
     let shows = (): void => undefined;
+    const wait = (ms: number): Promise<void> => new Promise((go) => waits.push({ tab: index, at: clock + ms, go }));
     const deps: DeskDeps = {
       t: (key: string) => key,
       shown: { read: () => shown, write: (next) => (shown = next) },
@@ -188,7 +189,11 @@ function standInBrowser(locked = true) {
       players: () => [],
       pagePlaying: () => at.page,
       muted: () => at.muted,
-      talkHeld: async () => at.talk,
+      talkHeld: async () => {
+        if (at.answersIn > 0) await wait(at.answersIn);
+
+        return at.talk;
+      },
       sounds: () => undefined,
       channel: (hear) => {
         claims.set(index, hear);
@@ -199,7 +204,7 @@ function standInBrowser(locked = true) {
       tab: `tab-${index}`,
       rank: () => at.rank,
       now: () => clock,
-      wait: (ms) => new Promise((go) => waits.push({ tab: index, at: clock + ms, go })),
+      wait,
       failed: (error) => {
         throw error;
       }
@@ -509,6 +514,26 @@ describe("a tab whose briefing has stopped", () => {
     expect(browser.aloud()).toEqual(["3"]);
     expect(second.queued()).toEqual([]);
     expect(first.queued()).toEqual(["briefing:2"]);
+  });
+
+  test("hands on a spoken line before the summary after it, however late the talk is answered for", async () => {
+    const browser = standInBrowser();
+    const first = browser.open();
+
+    await browser.tell(1, 1);
+    void first.desk.hear({ ...heardOf(2, 1), speech: true });
+    void first.desk.hear(heardOf(3, 1));
+    await browser.pass(CLAIM_MS);
+
+    const second = browser.open();
+
+    second.at.answersIn = 1_000;
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(1_000);
+
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(second.queued()).toEqual(["briefing:3"]);
   });
 
   test("hands on one that was still being claimed for it as it stopped", async () => {

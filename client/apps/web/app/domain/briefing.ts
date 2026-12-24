@@ -480,8 +480,9 @@ export class BriefingDesk {
       return null;
     }
 
-    // Asked beside the claim, so a line of a talk waits no longer than it has to.
-    const held = heard.speech ? this.askHeld(heard.chatId) : null;
+    // Asked beside the claim, so a line of a talk waits no longer than it has to. Any other waits for the lines asked
+    // about before it, so it does not come ahead of them.
+    const held = heard.speech ? this.askHeld(heard.chatId) : this.heldAnswered;
 
     // A stop that came while the tabs agreed which of them plays it reaches it too.
     if (!(await this.claim(claimed, heard.chatId)) || spent() || this.stopped(heard)) {
@@ -491,7 +492,7 @@ export class BriefingDesk {
     this.deps.log.add(claimed, this.deps.now());
     this.channel?.post({ kind: "taken", key: claimed, tab: this.deps.tab });
 
-    const talkLine = held !== null && (await held);
+    const talkLine = (await held) && heard.speech;
 
     // The tab that talks plays its talk's lines itself; one taken here is not played again after the talk.
     if (this.stopped(heard) || (talkLine && this.deps.talking?.() === true)) return null;
