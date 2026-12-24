@@ -167,8 +167,8 @@ export interface SoundHandlers {
   paused: () => void;
   // It was asked to play and waits for another tab's voice instead; the desk's `resume` plays it.
   waits: () => void;
-  // It played on, or more of its data came.
-  moved?: () => void;
+  // It played on, or, where `played` is false, more of its data came.
+  moved?: (played: boolean) => void;
   // Enough of its data has come to play.
   ready?: () => void;
   ended: () => void;
@@ -1074,9 +1074,9 @@ function elementSound(src: string, on: SoundHandlers): BriefingSound {
     if (element.currentTime === playedTo) return;
 
     playedTo = element.currentTime;
-    on.moved?.();
+    on.moved?.(true);
   }, options);
-  element.addEventListener("progress", () => on.moved?.(), options);
+  element.addEventListener("progress", () => on.moved?.(false), options);
   element.addEventListener("canplay", () => on.ready?.(), options);
   element.addEventListener("canplaythrough", () => on.ready?.(), options);
   element.addEventListener("ended", () => on.ended(), options);

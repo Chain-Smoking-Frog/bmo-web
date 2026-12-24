@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BRIEFING_TRIAL_KEY, BriefingDesk, CLAIM_MS, TALK_WAIT_MS } from "../../../apps/web/app/domain/briefing";
-import { offerOf, oneVoice, STILL_MS } from "../../../apps/web/app/domain/one-voice";
+import { offerOf, oneVoice, STILL_MS, UNPLAYED_MS } from "../../../apps/web/app/domain/one-voice";
 
 import { BRIEFING_SHOWN_MS } from "../../../apps/web/shared/config";
 
@@ -62,7 +62,12 @@ class TabSound implements BriefingSound {
   }
 
   move(): void {
-    this.on.moved?.();
+    this.on.moved?.(true);
+  }
+
+  // More of its data comes, and none of it plays.
+  trickle(): void {
+    this.on.moved?.(false);
   }
 
   // Its data stops coming.
@@ -682,6 +687,26 @@ describe("a sound that makes no progress", () => {
       first.sounds[0]?.move();
       expect(browser.aloud()).toEqual(["1"]);
     }
+  });
+
+  test("gives its turn up for good where its data only trickles in and none of it plays", async () => {
+    const { browser, first } = await twoTabs(true, { flows: false, ready: true });
+    const trickle = async (ms: number): Promise<void> => {
+      for (let left = ms; left > 0; left -= 1_000) {
+        first.sounds[0]?.trickle();
+        await browser.pass(Math.min(left, 1_000));
+      }
+    };
+
+    await trickle(UNPLAYED_MS - CLAIM_MS - 1);
+    expect(browser.aloud()).toEqual(["1"]);
+
+    await trickle(1);
+    expect(browser.aloud()).toEqual(["2"]);
+
+    await browser.end();
+    await trickle(UNPLAYED_MS);
+    expect(browser.aloud()).toEqual([]);
   });
 
   test("asks again at once where the browser calls it ready, and no more after a turn it never moved in", async () => {

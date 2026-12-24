@@ -33,6 +33,9 @@ const TURN = "bmo-one-voice";
 // How long a sound that has the turn may make no progress before it gives the turn up.
 export const STILL_MS = 5_000;
 
+// How long it may go without playing on, though its data comes, before it gives the turn up.
+export const UNPLAYED_MS = 30_000;
+
 function sharedBrowser(): SharedBrowser | null {
   if (!("locks" in navigator) || typeof BroadcastChannel === "undefined") return null;
 
@@ -237,9 +240,11 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
     let started = false;
     // Why it gave its turn up to ask again by itself: it made no progress and waits for its data, or the page froze.
     let away: "still" | "frozen" | null = null;
-    // When it last made progress in the turn it has, and whether it has made any.
+    // When it last made progress in the turn it has, when it last played on in it or was given it, and whether it has
+    // played on in it.
     let movedAt = 0;
-    let moved = false;
+    let playedAt = 0;
+    let played = false;
 
     const inner = make({
       ...on,
@@ -255,9 +260,13 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
         leave();
         on.paused();
       },
-      moved: () => {
+      moved: (playedOn) => {
         movedAt = now();
-        moved = true;
+
+        if (!playedOn) return;
+
+        playedAt = movedAt;
+        played = true;
       },
       ready: () => {
         if (away === "still") comeBack();
@@ -322,7 +331,8 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       giveBack = done;
       started = false;
       movedAt = now();
-      moved = false;
+      playedAt = movedAt;
+      played = false;
       resume();
       overPage = false;
 
@@ -331,9 +341,12 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       else leave();
     }
 
-    // Cuts the sound off once it has made no progress for a while in the turn that `done` gives back.
+    // Cuts the sound off once it has stood still for a while, or has not played for longer, in the turn that `done`
+    // gives back.
     async function watch(done: () => void): Promise<void> {
-      for (let left = STILL_MS; left > 0; left = movedAt + STILL_MS - now()) {
+      const untilCut = (): number => Math.min(movedAt + STILL_MS, playedAt + UNPLAYED_MS) - now();
+
+      for (let left = untilCut(); left > 0; left = untilCut()) {
         await deps.wait(left);
 
         if (giveBack !== done) return;
@@ -342,7 +355,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       goAway("still");
 
       // A browser may call such a sound ready all along and never tell it again.
-      if (away !== null && moved && inner.ready) comeBack();
+      if (away !== null && played && inner.ready) comeBack();
     }
 
     function goAway(why: "still" | "frozen"): void {
