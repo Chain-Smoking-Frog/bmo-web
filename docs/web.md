@@ -5010,7 +5010,9 @@ Four bounds keep it from growing forever.
   a room whose talk the account holds (`live-talk`, asked as the line comes) is left to the tab that talks, and every
   other tab plays it as a briefing, one tab of a browser, silent on a device that muted the briefings and stopped by
   the engine's stop. Such a line tells `live-voice` how it stands from when it is first heard. Paused by another sound
-  of the page's it waits that sound out, and paused otherwise, or refused by the browser, it goes, having no press.
+  of the page's it waits that sound out, and paused otherwise, or refused by the browser, it goes, having no press. It
+  overlaps no other tab's briefing: a line whose tab waits for another tab's voice is dropped once it has waited three
+  seconds, since the device that talks has said it already.
 - **A line another device sounds** moves the agent's spectrum on the talking one: at its `live-voice` the talk plays
   the same sound on a second player that is not heard, held and let go as the sounding device tells.
 - **Speaking over the agent** holds the line where it stands. Where no part comes of it, or only ones that left
@@ -9284,10 +9286,11 @@ their own skills alone; whether they may make one is the delegation chain's `per
   - **들어보기** brings the trial voice — about a minute of the chat agent's voice, shipped with the console as a
     file, so nothing is synthesised at the press — to the same player, where it plays as a briefing does, so how it
     comes out, swells with the voice, is dragged and goes can be watched at any time; the button reads **정지** while
-    it stands and takes it down.
+    it stands or waits and takes it down.
   - The trial is this tab's alone: no other tab hears of it and nothing keeps it. Pressed while a briefing plays,
-    it waits behind it as another briefing would, and the player's press during it leads back to the screen it
-    was tried on, with the settings open at 보이스브리핑.
+    in this tab or another, it waits behind it as another briefing would, **재생 순서 대기 중** beside the button
+    meanwhile, and the button then takes the trial alone out of those waiting. The player's press during it leads
+    back to the screen it was tried on, with the settings open at 보이스브리핑.
 
 #### 받아쓰기 교정
 
@@ -11318,7 +11321,8 @@ address is read with no share offered.
   screen draws — its lists, its toolbars, a room's input bar — while a dialog or a drawer opened over the screen
   covers it like the rest.
   - **What it shows:** its press — the visualiser moving with the sound while it plays, a play mark in its place while
-    it waits for a press — then the briefing's title over a thin bar of how far the sound has played, the mute of
+    it waits for a press, an hourglass while it waits for another tab's voice, with **재생 순서 대기 중** before the
+    title — then the briefing's title over a thin bar of how far the sound has played, the mute of
     this device (「Muted on this device」), and **그만듣기**, its close mark. The press pauses a sound playing and
     plays one waiting; the title leads to the
     line the briefing speaks, in its room, and leaves it playing. The player names itself 보이스브리핑 to assistive
@@ -11392,12 +11396,22 @@ address is read with no share offered.
   - **One after another.** A briefing that arrives while another plays waits behind it and plays once it has
     ended, after a short pause. **그만듣기**, the close mark, ends the one playing and every one waiting in this
     tab; a briefing this browser has played or stopped is not played again when the stream hands it back.
-  - **One voice in one browser.** Briefings standing in several tabs are heard one at a time, in the order their
-    tabs asked: each takes the browser's one turn, a Web Lock, before it starts, and gives it back as it ends, is
-    paused, is muted or is refused by the browser. One without the turn stands in its tab's player with its play mark
-    and starts as the turn comes; a press on it keeps it waiting. A muted briefing takes no turn and waits for none.
-    A tab that closes hands the briefings nobody has heard yet to the tabs left, which agree again which of them
-    plays each. A browser without Web Locks, as on a page served without HTTPS, orders each tab's briefings alone.
+  - **One voice in one browser.** Briefings standing in several tabs are heard one at a time, with no exception, in
+    the order their tabs asked: each takes the browser's one turn, a Web Lock, before it starts. One without the turn
+    shows that it waits and starts as the turn comes; a press on it keeps it waiting. A muted briefing takes no turn
+    and waits for none. The page's own sounds and a live talk take no turn, so another tab's briefing may sound over
+    them.
+    - **The turn goes on** 600 milliseconds after a briefing ends, fails or is stopped, the same short pause as between
+      two of one tab, and at once where it is paused, muted or refused by the browser.
+    - **A sound that makes no progress for five seconds gives its turn up.** Playing on is progress, and so is data
+      arriving, so a slow sound keeps its turn. It asks for a turn again once the browser says it can play.
+    - **A tab the browser freezes,** or keeps for the back button, gives its turn or its wait up at once and offers what
+      nobody has heard yet to the other tabs. Once it thaws, the briefing it had begun asks for a turn again and plays
+      on, and what no tab took is played there.
+    - **A tab that closes** offers what nobody has heard yet to the tabs left. An offered briefing plays however long it
+      has waited, past the half hour too, since it came in time.
+    - **Without Web Locks,** as on a page served without HTTPS, each tab orders its own briefings alone, the tabs may
+      sound over each other, and a briefing goes to the tab looked at.
   - **A stop from the engine silences the player.** The voice engine says it stopped a room's briefings, or every
     room's, on its `briefings.stopped` (its `docs/boundary-api.md`, 「Briefings」) — as it does when the whole voice
     briefing is switched off. Every tab hears it and, for that room or for every room, ends the briefing it stands,
@@ -11408,8 +11422,13 @@ address is read with no share offered.
     asked for at a press, so a stop leaves it.
   - **One tab plays.** Several console tabs in one browser agree among themselves which one plays — the tab being
     looked at first, then one merely shown, then a hidden one — so a briefing is heard once per browser. A tab that
-    has a briefing of the same room, playing or waiting, comes before all of these, so a room's briefings keep their
-    order; only the tab holding a live talk comes before it.
+    has a briefing of the same room, playing or waiting for its turn, comes before all of these, so a room's briefings
+    keep their order; only the tab holding a live talk comes before it.
+    - **A stopped briefing keeps no room.** Once the briefing a tab stands is paused, refused by the browser or cut off,
+      the tab comes after every other one, and the briefings waiting behind it are offered to the others, in order. What
+      no tab takes stays where it was. While the page plays a sound of its own they are offered once that ends.
+    - **They are offered again** when a tab opens, and when another tab's stopped briefing goes or plays on. A briefing
+      that stopped and plays on does not take its room back.
   - **While it plays its surface swells a little with the sound,** the surface alone, so a press aimed at it never
     misses; a reader who asked for less movement is given it still. A sound refused by a browser that will not
     start one nobody pressed for waits for the press. Starting a briefing aloud pauses any other sound playing on the
