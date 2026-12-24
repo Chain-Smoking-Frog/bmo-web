@@ -8267,7 +8267,8 @@ that arrives or changes later is followed by a screen that asks as it draws.
     head, kept in this browser, and folds when dragged below the short height. While it stands it covers the input bar; folding it
     gives the bar back.
   - **Folded, it is a pill** in the warning colour with the count of the questions waiting, at the top trailing corner of where the
-    window stood on a wide screen and at first at the leading foot of the conversation above the input bar on a phone. Pressing it
+    window stood on a wide screen and at first at the leading foot of the conversation above the input bar on a phone. With no question
+    waiting, only a notice or a late answer's refusal still to be read, it carries its icon alone and no number. Pressing it
     unfolds the window where it was. 닫기, Esc inside it and the back gesture fold it.
   - **The pill is dragged like a picture-in-picture window,** by a mouse or a finger, as the briefing's player is (bmo-ui's
     `docs/components.md`, 「Dragged like a picture-in-picture window」): a press that travels less than a few pixels unfolds the
@@ -11874,9 +11875,24 @@ What a screen or a dialog that keeps settings and records is held to, after the 
 - **A question's notification is held only while the question waits.** The push service keeps it for a device out of
   reach for the time the question has left, a minute at the least, and a day where no due time runs. Every other
   notification keeps the service's own time.
-- **A question and the agent's word about it ring once.** A login a question has rung within thirty seconds is left out
-  of the next notification of the room it answers in, once, unless the question reached none of its devices. A room's
-  notification that goes before the question's still rings.
+- **A question and the agent's line about it ring once on each device.** A line is about a question where it was said in
+  a round that the question's own instruction alone opened. bmo-job keeps that instruction's number in the question's
+  `toldAs`; the receiver says which round a line was said in and what opened it. Time decides nothing, and every other
+  line of the room rings at once.
+  - **The question first:** the line is left out of the room's notification on the devices the question reached, in its
+    words and in its count. A device the question did not reach, having refused the kind or failed, gets the line.
+  - **The line first:** the question is still sent to the devices the line reached, shown there without a sound
+    (`quiet`), and rings on the others.
+  - **What cannot be told rings.** A question whose `toldAs` names no instruction, a round that a person's words or
+    another instruction also opened, a round the console did not see under way and a reading that fails each leave the
+    line ringing beside the question. The later of the two waits at most fifteen seconds to learn what the earlier
+    reached, the lines gathered with it waiting too. Only what this server has rung since it started is known.
+  - **While a round runs, the receiver does not name its instruction.** Until it ends, a line of another round opened by
+    one instruction, after the question was asked and while the question's own is handed over, is taken for one about
+    the question.
+  - **A question put to a person again** is shown without a sound on a device its line rang before.
+- **One push takes ten seconds at most.** The devices are sent to side by side. A push service that has not finished
+  its answer by then counts as not reached, and its subscription stays.
 - **A login's end rings the platform administrators' devices.** The console is the consumer of the login ends agency
   publishes, `account.changed` from its server and `account-login-notice` from its TypeScript side, both read off its
   `GET /events` by a plugin of the built console alone, resumed after the last event read while this server runs. The
