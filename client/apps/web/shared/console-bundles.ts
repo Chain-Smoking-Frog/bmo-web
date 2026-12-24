@@ -18,6 +18,8 @@ export interface ConsoleScreen {
   // Whether the bundle's manifest names a sidebar count, which the console reads itself (bmo-ui's
   // `docs/console-bundles.md`, the sidebar count; docs/web.md, 「Sidebar」).
   counted: boolean;
+  // Present where the unit's attachment states a kind that asks for a tab of its own.
+  tabbed?: true;
   // The section the bundle's manifest names for its entry for the reader's role: one of the sidebar's two, or the
   // reader's own menu (bmo-ui's `docs/console-bundles.md`, the sidebar section; docs/web.md, 「Sidebar」); `mine`, the
   // sidebar's my-apps section, for a screen of the reader's own.

@@ -310,18 +310,20 @@ test("the relay lets through no path that names a `.` or `..` segment or two sla
   expect(relayedCall(manifest, "POST", "/screen/../readings")).toBe(false);
 });
 
-test("an attached service the settings name is theirs and takes its section; any other is called with the console's key", () => {
+test("an attached service the settings name is theirs and takes its section and tabbed kind; any other is called with the console's key", () => {
   const data = mkdtempSync(join(tmpdir(), "bmo-web-key-"));
 
   mkdirSync(join(data, "env/identity"), { recursive: true });
   writeFileSync(join(data, "env/identity/web.token"), "console-key\n");
 
   const section = { id: "files", default: "read", writes: false } as const;
-  const of = (service: string, address: string) => ({ service, address, name: {}, icon: "i", links: [], section });
-  const units = unitsOf([of("unit-a", "http://a.invalid"), of("other-name", "http://127.0.0.1:9/"), of("new-one", "http://new.invalid")], {
+  const of = (service: string, address: string, ...tabs: boolean[]) => ({ service, address, name: {}, icon: "i", links: tabs.map((tab) => ({ kind: "kind-a", icon: "i", name: {}, tab })), section });
+  const attachments = [of("unit-a", "http://a.invalid", false, true), of("other-name", "http://127.0.0.1:9/", true), of("new-one", "http://new.invalid", true), of("new-two", "http://two.invalid", false), of("unit-c", "http://c.invalid")];
+  const units = unitsOf(attachments, {
     BMO_DATA_DIR: data,
     UNIT_A_ADDRESS: "http://a-setting.invalid",
-    UNIT_B_ADDRESS: "http://localhost:9"
+    UNIT_B_ADDRESS: "http://localhost:9",
+    UNIT_C_ADDRESS: "http://c-setting.invalid"
   });
 
   rmSync(data, { recursive: true, force: true });
@@ -329,10 +331,13 @@ test("an attached service the settings name is theirs and takes its section; any
   expect(units.map(({ name, unit, found }) => [name, unit.address, found])).toEqual([
     ["UNIT_A", "http://a-setting.invalid", false],
     ["UNIT_B", "http://localhost:9", false],
-    ["NEW_ONE", "http://new.invalid", true]
+    ["UNIT_C", "http://c-setting.invalid", false],
+    ["NEW_ONE", "http://new.invalid", true],
+    ["NEW_TWO", "http://two.invalid", true]
   ]);
-  expect(units.map(({ section }) => section?.id)).toEqual(["files", "files", "files"]);
-  expect(units[2]?.unit.token).toBe("console-key");
+  expect(units.map(({ section }) => section?.id)).toEqual(["files", "files", "files", "files", "files"]);
+  expect(units.map(({ tabbed }) => tabbed)).toEqual([true, true, false, true, false]);
+  expect(units[3]?.unit.token).toBe("console-key");
 });
 
 test("a service no setting names brings its screen by its attachment, keeps it while the list does not answer and loses it once the list drops it", async () => {
@@ -352,6 +357,24 @@ test("a service no setting names brings its screen by its attachment, keeps it w
 
   listing = listed([]);
   expect(await names()).toEqual([]);
+});
+
+test("a screen is handed as tabbed where its unit's attachment states a kind with a tab", async () => {
+  answers["/console-manifest"] = () => Response.json(manifestOf());
+  answers["/console/words"] = () => Response.json({ ko: { "unit-a": { title: "a" } } });
+
+  const handed = async (tab: boolean) => {
+    listing = () => Response.json({ attachments: [{ service: "unit-a", address: unit.address, name: {}, icon: "i", links: [{ kind: "kind-a", icon: "i", name: {}, tab }] }] });
+
+    const [bundle] = await readManifests({ WEB_SERVER_ADDRESS: accountService });
+
+    return screenOf(bundle!, "/base/", "member").tabbed;
+  };
+
+  expect([await handed(true), await handed(false)]).toEqual([true, undefined]);
+
+  listing = () => Response.json({ attachments: [] });
+  await readManifests({ WEB_SERVER_ADDRESS: accountService });
 });
 
 test("a service found by its attachment alone takes no name of a unit the settings name", async () => {
