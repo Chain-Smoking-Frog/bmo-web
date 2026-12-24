@@ -115,13 +115,13 @@ function roomActs(chatId: number, acts: RoomActs | null): ContextMenuItem[][] {
     ? []
     : pinOffers(
         { everyone: room.pinned, mine: ownPins.rooms.value.includes(chatId) },
-        { manages: administrator.value && roomWritable, ownRead: !ownPins.reading.value }
+        { manages: administrator.value && roomWritable, ownRead: ownPins.known.value }
       ).map(({ whose, on }) => ({
         label: whose === "mine"
           ? t(on ? "room.action.pin_mine" : "room.action.unpin_mine")
           : t(on ? "room.action.pin_everyone" : "room.action.unpin_everyone"),
         icon: on ? "i-material-symbols-keep-outline" : "i-material-symbols-keep-off-outline",
-        onSelect: () => void (whose === "mine" ? pinMine(chatId, on) : pin(chatId, on))
+        onSelect: () => void (whose === "mine" ? ownPins.change({ room: chatId, pinned: on }) : pin(chatId, on))
       }));
 
   const reading: ContextMenuItem[] = [{ label: t("room.action.info"), icon: "i-material-symbols-info-outline", onSelect: () => void openInfo(chatId) }, ...pinning];
@@ -143,13 +143,6 @@ function roomActs(chatId: number, acts: RoomActs | null): ContextMenuItem[][] {
   }, () => void clearRecord(chatId, title));
 
   return [reading, session, takesAway].filter((group) => group.length > 0);
-}
-
-// The reader's own pin set or let go: the room joins the end of their own order, or leaves it.
-async function pinMine(chatId: number, on: boolean): Promise<void> {
-  const order = ownPins.rooms.value.filter((one) => one !== chatId);
-
-  await ownPins.keep(on ? [...order, chatId] : order);
 }
 
 // The room information opens on the room's own screen, which holds what the sheet reads.

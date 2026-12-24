@@ -30,12 +30,6 @@ export async function readOwnPinnedRooms(event: H3Event, user: string): Promise<
   return renumbered(stored, await newNumbers(event, stored));
 }
 
-/** The account's own order written whole. */
-export async function saveOwnPinnedRooms(user: string, rooms: readonly number[], now: number, userId: number | null): Promise<void> {
-  await useWebSql().run(`INSERT INTO web_pinned_rooms (user_name, user_id, rooms, updated_at) VALUES ($1, $2, $3, $4)
-     ON CONFLICT (user_name) DO UPDATE SET user_id = excluded.user_id, rooms = excluded.rooms, updated_at = excluded.updated_at`, user, userId, JSON.stringify(rooms), now);
-}
-
 /**
  * One change made to the account's own order, answering the order it leaves; a new pin past the ceiling is refused
  * and changes nothing. The receiver is asked outside the write, so a room may be given another number between the

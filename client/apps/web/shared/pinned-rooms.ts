@@ -132,42 +132,10 @@ export function roomRuns(
 }
 
 /**
- * The reader's own order as a carry lands it, or null where the carry changes nothing.
- *
- * The sidebar's rooms are one list cut in two: the pinned run first, then the rest. A row carried
- * from the rest into the pinned run is pinned where it lands, one carried out of the run into the
- * rest is let go, and one carried within the run is reordered. The rest is not an order the reader
- * keeps, so a row carried from one place of the rest to another changes nothing. A run holding no
- * room stands as the one line that says so, which is a place to land on and no room to carry.
- */
-export function carriedPins(pinned: readonly number[], rest: readonly number[], from: number, to: number): number[] | null {
-  // The places a carry may land on, and where the pinned run ends among them.
-  const places = carriedPlaces(pinned, rest);
-  const boundary = pinned.length === 0 ? 1 : pinned.length;
-
-  if (from === to || from < 0 || to < 0 || from >= places.length || to >= places.length || places[from] === null) {
-    return null;
-  }
-
-  const moved = [...places];
-  const [carried] = moved.splice(from, 1);
-
-  moved.splice(to, 0, carried!);
-
-  const ended = from < boundary ? (to < boundary ? boundary : boundary - 1) : to < boundary ? boundary + 1 : boundary;
-  const order = moved.slice(0, ended).filter((room): room is number => room !== null);
-
-  if (order.length === pinned.length && order.every((room, at) => room === pinned[at])) {
-    return null;
-  }
-
-  return order.slice(0, PINNED_ROOMS_MOST);
-}
-
-/**
  * What a carry changes of the reader's pinned rooms, or null where it changes nothing: a row landing in the pinned
  * run is pinned in front of the row it lands above, the last of the run going to the end, and one carried out of the
- * run is let go. The places are `carriedPlaces`' own.
+ * run is let go. The rest is not an order the reader keeps, so a row carried from one place of it to another changes
+ * nothing, and a line that says a run is empty is no room to carry. The places are `carriedPlaces`' own.
  */
 export function carriedChange(pinned: readonly number[], rest: readonly number[], from: number, to: number): PinChange | null {
   const places = carriedPlaces(pinned, rest);

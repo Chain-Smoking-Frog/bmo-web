@@ -29,7 +29,6 @@ globals.signedInUser = async () => {
 };
 
 const get = await routeOf<PinnedRooms>(import("../../../../apps/web/server/api/pinned-rooms.get"));
-const put = await routeOf<PinnedRooms>(import("../../../../apps/web/server/api/pinned-rooms.put"));
 const patch = await routeOf<PinnedRooms>(import("../../../../apps/web/server/api/pinned-rooms.patch"));
 
 // The rooms the reader reads, and the receiver's moves: where each old number leads, those undone since, and what
@@ -120,20 +119,10 @@ describe("an account's own pinned rooms", () => {
     expect(await ownPinnedRooms("account-a")).toEqual(full);
   });
 
-  test("are written whole by the order's own route, refused where it is no list of rooms or too long", async () => {
-    expect((await asked(put, { body: { rooms: [43, 41, 43] } })).answer).toEqual({ rooms: [43, 41] });
-
-    for (const body of [null, {}, { rooms: "41" }, { rooms: [41, "42"] }, { rooms: [4.5] }]) expect((await asked(put, { body })).status).toBe(400);
-
-    expect((await asked(put, { body: { rooms: Array.from({ length: PINNED_ROOMS_MOST + 1 }, (_, at) => at) } })).status).toBe(413);
-    expect(await ownPinnedRooms("account-a")).toEqual([43, 41]);
-  });
-
   test("are neither read nor written with nobody signed in", async () => {
     signed = null;
     expect((await read()).status).toBe(401);
     expect((await change({ room: 41, pinned: true })).status).toBe(401);
-    expect((await asked(put, { body: { rooms: [41] } })).status).toBe(401);
   });
 
   test("are none where the stored text does not read as a list", async () => {

@@ -1,103 +1,64 @@
 import { useIsland } from "bmo-ui/app/domain/island";
-import { useInitialRead } from "bmo-ui/app/domain/loading";
-
-import { readPinnedRooms } from "#shared/pinned-rooms";
 
 import { useLiveRefresh } from "./events";
+import { pinnedRoomsBook } from "./pinned-rooms-book";
 
+import type { PinChange } from "#shared/pinned-rooms";
 import type { PinnedRooms } from "#shared/types";
-import type { ComputedRef, Ref } from "vue";
+import type { PinnedRoomsBook } from "./pinned-rooms-book";
 
 // The rooms the reader stands above the rest of their own sidebar, and in what order (docs/web.md,
 // 「Sidebar」). The order is the reader's own and the console keeps it on the server, so it stands in
 // another browser and on another device; it is a different thing from the pinned order the receiver
 // keeps for the whole deployment, which the room screen's own pin writes.
 
-/**
- * Whether a room of the sidebar is in a reader's hand right now. A carry reads where the rows stand
- * as it moves, so a list that reorders under it would land the row on another room's place: the room
- * list holds its re-read while this stands, and reads again once the row is down.
- */
-export function useRoomCarry(): Ref<boolean> {
-  return useState<boolean>("room-carry", () => false);
+const ADDRESS = "/api/pinned-rooms";
+
+// The book of the account signed in, one for the tab, so the sidebar and every room's menu show and change one list.
+let held: { account: string; book: PinnedRoomsBook } | null = null;
+
+function bookOf(account: string): PinnedRoomsBook {
+  if (held?.account === account) return held.book;
+
+  const book = pinnedRoomsBook({
+    read: async () => (await $fetch<PinnedRooms>(ADDRESS)).rooms,
+    change: async (change) => (await $fetch<PinnedRooms>(ADDRESS, { method: "PATCH", body: change })).rooms
+  });
+
+  // The server renders for many readers in one process, so it keeps none of theirs.
+  if (import.meta.client) held = { account, book };
+
+  return book;
 }
 
-export interface OwnPinnedRooms {
-  // The rooms pinned, first to last.
-  rooms: ComputedRef<number[]>;
-  // Whether the first read is still going. Until it has answered the sidebar knows of no pin, so it stands
-  // neither the run's heading nor a handle: an empty run shown before the pins arrive would say the reader
-  // pinned nothing and then take it back.
-  reading: ComputedRef<boolean>;
-  // Whether an order is on its way to the server; nothing is carried while one is.
-  saving: Ref<boolean>;
-  // The order written whole as a carry or a key-move lands it, standing at once and put back where
-  // it stood if the server refuses it.
-  keep: (rooms: readonly number[]) => Promise<void>;
-}
-
-// The writes of the order every reader of it shares: how many began or ended, and how many are on their way.
-interface PinnedWrites {
-  turns: number;
-  open: number;
-}
-
-/** The reader's own pinned rooms, read once the shell stands and written whole on every change. */
-export function useOwnPinnedRooms(): OwnPinnedRooms {
+/** The reader's own pinned rooms, read once the browser stands them. A change that is refused is told to the reader. */
+export function useOwnPinnedRooms(): PinnedRoomsBook {
   const { t } = useI18n();
   const island = useIsland(t);
-  const writes = useState<PinnedWrites>("pinned-rooms-writes", () => ({ turns: 0, open: 0 }));
-  const shown = useNuxtData<PinnedRooms>("pinned-rooms");
-  // Every row's menu reads the order as the sidebar does, so a read may still be on its way as a write lands. A
-  // read that a write began or ended during, or answering while one is on its way, stands for an order already
-  // replaced: the order shown stays, and the write's own answer settles it.
-  const { data, status } = useAsyncData<PinnedRooms>(
-    "pinned-rooms",
-    async () => {
-      const turns = writes.value.turns;
-      const answered = await $fetch<PinnedRooms>("/api/pinned-rooms");
-      const overtaken = writes.value.turns !== turns || writes.value.open > 0;
+  const book = bookOf(useUserSession().user.value?.name ?? "");
 
-      return overtaken ? (shown.data.value ?? answered) : answered;
-    },
-    { lazy: true, server: false, default: () => ({ rooms: [] }) }
-  );
-  const saving = ref(false);
-  const reading = useInitialRead(status);
-  const rooms = computed<number[]>(() => readPinnedRooms(data.value?.rooms));
+  onMounted(() => {
+    if (!book.known.value && !book.reading.value) void book.read();
+  });
 
-  async function keep(order: readonly number[]): Promise<void> {
-    const stood = rooms.value;
-
-    writes.value = { turns: writes.value.turns + 1, open: writes.value.open + 1 };
-    data.value = { rooms: [...order] };
-    saving.value = true;
-
-    try {
-      const answered = await $fetch<PinnedRooms>("/api/pinned-rooms", { method: "PUT", body: { rooms: [...order] } });
-
-      data.value = { rooms: readPinnedRooms(answered.rooms) };
-    } catch (error) {
-      data.value = { rooms: stood };
-      island.fail(error, t("screens.error.pin_order_failed"));
-    } finally {
-      writes.value = { turns: writes.value.turns + 1, open: writes.value.open - 1 };
-      saving.value = false;
+  return {
+    ...book,
+    change: async (change: PinChange) => {
+      try {
+        await book.change(change);
+      } catch (error) {
+        island.fail(error, t("screens.error.pin_order_failed"));
+      }
     }
-  }
-
-  return { rooms, reading, saving, keep };
+  };
 }
 
 /**
- * Reads the reader's own pins again where a room was given another number, which puts the new one in the old one's
- * place on the server, and where the stream comes back from a drop: an order written from the old number would undo
- * the move. The sidebar alone asks, since it stands as long as the console does.
+ * Reads the reader's own pins again where a room was given another number, which they are answered under from then
+ * on, and where the stream comes back from a drop. The sidebar alone asks, since it stands as long as the console does.
  */
-export function useLivePinnedRooms(): void {
-  const carrying = useRoomCarry();
-
-  useLiveRefresh(() => void refreshNuxtData("pinned-rooms"), { on: ["room-moved"], busy: () => carrying.value });
+export function useLivePinnedRooms(book: PinnedRoomsBook): void {
+  useLiveRefresh(() => void book.read(), { on: ["room-moved"] });
 }
 
 /** One pin a room's menu offers: whose order it writes, and whether it pins the room there or lets it go. */

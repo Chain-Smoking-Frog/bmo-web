@@ -27,7 +27,7 @@
       </div>
     </div>
     <!-- Each row carries its room's number, which a right press or a held finger on it asks the room's menu for. -->
-    <RoomRowMenu v-if="rooms.length > 0">
+    <RoomRowMenu v-if="stood.rooms.length > 0">
       <!-- The rooms the administrator pinned for everyone stand first, in the receiver's own order; no reader carries
            them, so they are a moving list of their own above the reader's runs. -->
       <MovingList v-if="shared.length > 0" tag="div" class="flex flex-col">
@@ -48,13 +48,12 @@
         :item-key="(row: ListRow) => row.key"
         :item-label="(row: ListRow) => row.label"
         :movable="() => carriable"
-        :disabled="pinned.saving.value"
         tag="div"
         item-tag="div"
         filling="unfolds"
         list-class="flex flex-col"
-        @carry="(held: boolean) => (carrying = held)"
-        @move="(from: number, to: number) => { void carried(from, to); }"
+        @carry="hold"
+        @move="carried"
       >
         <template #row="{ item: row, index }">
           <div
@@ -88,9 +87,10 @@
 </template>
 
 <script setup lang="ts">
-import { carriedPins, carriedPlaces, pinnedRuns, roomOfAddress, roomRuns } from "#shared/pinned-rooms";
+import { carriedChange, pinnedRuns, roomOfAddress, roomRuns } from "#shared/pinned-rooms";
 
-import { useLivePinnedRooms, useOwnPinnedRooms, useRoomCarry } from "~/domain/pinned-rooms";
+import { useCarryHold } from "~/domain/carry-hold";
+import { useLivePinnedRooms, useOwnPinnedRooms } from "~/domain/pinned-rooms";
 import { useHeldRoomList } from "~/domain/room-list";
 
 import type { DropdownMenuItem, NavigationMenuItem } from "@nuxt/ui";
@@ -168,39 +168,41 @@ const sharedNumbers = computed(() => new Set((listed.value ?? []).filter((room) 
 // The reader's own pinned rooms, which this group both stands and writes.
 const pinned = useOwnPinnedRooms();
 
-useLivePinnedRooms();
+useLivePinnedRooms(pinned);
+
+// The rooms, those pinned for everyone and the reader's own pins, which every row below is drawn from: all three
+// stand still while a row is in the reader's hand, whatever is read or removed meanwhile.
+const { value: stood, hold } = useCarryHold(() => ({ rooms: props.rooms, shared: sharedNumbers.value, pins: pinned.rooms.value }));
 
 // Each room of the list by its own number, the shared pinned ones apart, and the numbers of the rest in the order
 // the list stands them in.
 const numbered = computed(() => {
   const held = new Map<number, NavigationMenuItem>();
 
-  for (const room of props.rooms) {
+  for (const room of stood.value.rooms) {
     const number = roomOfAddress(room.to);
 
-    if (number !== null && !sharedNumbers.value.has(number)) held.set(number, room);
+    if (number !== null && !stood.value.shared.has(number)) held.set(number, room);
   }
 
   return held;
 });
 const shared = computed(() =>
-  props.rooms.filter((room) => {
+  stood.value.rooms.filter((room) => {
     const number = roomOfAddress(room.to);
 
-    return number !== null && sharedNumbers.value.has(number);
+    return number !== null && stood.value.shared.has(number);
   })
 );
 const numbers = computed(() => [...numbered.value.keys()]);
 // The reader's two runs as room numbers.
-const cut = computed(() => pinnedRuns(numbers.value, pinned.rooms.value));
+const cut = computed(() => pinnedRuns(numbers.value, stood.value.pins));
 // A row is carried only while the sidebar stands open and the reader's own order is known: folded to icons a row is
 // its picture alone, with no room for a handle beside it, and a carry before the order has answered would land a row
 // in a list cut where it is not.
-const carriable = computed(() => !props.collapsed && !pinned.reading.value);
-// Which room each place holds, a line that says a run is empty holding none.
-const places = computed<(number | null)[]>(() => carriedPlaces(cut.value.pinned, cut.value.rest));
+const carriable = computed(() => !props.collapsed && pinned.known.value);
 
-const runs = computed(() => roomRuns(cut.value.pinned, cut.value.rest, { collapsed: props.collapsed, reading: pinned.reading.value }));
+const runs = computed(() => roomRuns(cut.value.pinned, cut.value.rest, { collapsed: props.collapsed, reading: !pinned.known.value }));
 // Whether the reader's pinned run stands its heading.
 const headed = computed(() => runs.value.some((row) => row.kind === "head"));
 
@@ -231,30 +233,23 @@ const listRows = computed<ListRow[]>(() =>
 );
 
 const said = ref("");
-// While a row is in a reader's hand the room list holds its re-read, so the rooms do not reorder under the carry.
-const carrying = useRoomCarry();
 
-// A row set down: the order the carry lands, where it lands one at all, and the word for a room pinned or let go,
-// which a reader of the screen has nothing else to tell it by. A room the reader pinned that now stands among the
-// rooms pinned for everyone keeps its own pin behind the order the run shows.
-async function carried(from: number, to: number): Promise<void> {
-  const order = carriedPins(cut.value.pinned, cut.value.rest, from, to);
-  const room = places.value[from] ?? null;
+// A row set down: the change the carry makes, where it makes one at all, and the word for a room pinned or let go,
+// which a reader of the screen has nothing else to tell it by. The list keeps the order it was set down in until what
+// is answered settles, by when the hold is let go and the pins stand with the change made.
+function carried(from: number, to: number): Promise<void> | undefined {
+  const change = carriedChange(cut.value.pinned, cut.value.rest, from, to);
 
-  if (order === null || room === null) return;
+  if (change === null) return undefined;
 
-  const was = cut.value.pinned.includes(room);
-  const now = order.includes(room);
-  const name = String(numbered.value.get(room)?.label ?? "");
+  if (change.pinned !== cut.value.pinned.includes(change.room)) {
+    const name = String(numbered.value.get(change.room)?.label ?? "");
 
-  if (was !== now) {
-    said.value = t(now ? "screens.status.room_pinned" : "screens.status.room_unpinned", { name });
+    said.value = t(change.pinned ? "screens.status.room_pinned" : "screens.status.room_unpinned", { name });
   }
 
-  await pinned.keep([...order, ...pinned.rooms.value.filter((one) => sharedNumbers.value.has(one) && !order.includes(one))]);
-}
+  void pinned.change(change);
 
-onBeforeUnmount(() => {
-  carrying.value = false;
-});
+  return nextTick();
+}
 </script>
