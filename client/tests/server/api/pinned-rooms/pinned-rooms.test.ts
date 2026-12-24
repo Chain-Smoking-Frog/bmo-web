@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, test } from "bun:test";
 
 import { useWebSql } from "../../../../apps/web/server/utils/db";
 import { ownPinnedRooms } from "../../../../apps/web/server/utils/pinned-rooms";
+import { receiverRooms } from "../../../../apps/web/server/utils/receiver";
+import { forgetLinkedRooms } from "../../../../apps/web/server/utils/room-reach";
 import { PINNED_ROOMS_MOST } from "../../../../apps/web/shared/pinned-rooms";
 import { wording } from "../../../../apps/web/shared/wording";
 import { globalsRestoredAfter } from "../../../support/globals";
@@ -36,11 +38,22 @@ const patch = await routeOf<PinnedRooms>(import("../../../../apps/web/server/api
 let readable: number[] = [];
 let moves: Record<number, number> = {};
 let untold: number[] = [];
+// The old numbers a chat stands under again, which lead nowhere though their moves are listed.
+let taken: number[] = [];
 let undone: number[] = [];
 let listed = 0;
 let onList: (nth: number) => Response | Promise<Response | void> | void = () => {};
 
-standIn("RECEIVER", async (one) => {
+// What the room list is held on, where a test holds it.
+let roomList: Promise<void> | null = null;
+
+const receiver = standIn("RECEIVER", async (one) => {
+  if (one.path === "/rooms") {
+    await roomList;
+
+    return answer({ items: [], more: false });
+  }
+
   if (one.path === "/room-moves") {
     const now = answer({
       items: [
@@ -52,7 +65,8 @@ standIn("RECEIVER", async (one) => {
     return (await onList(++listed)) ?? now;
   }
 
-  let to = moves[Number(/^\/room-moves\/(-?\d+)$/.exec(one.path)?.[1])];
+  const from = Number(/^\/room-moves\/(-?\d+)$/.exec(one.path)?.[1]);
+  let to = taken.includes(from) ? undefined : moves[from];
 
   while (to !== undefined && moves[to] !== undefined) to = moves[to];
 
@@ -76,6 +90,7 @@ beforeEach(async () => {
   readable = [];
   moves = {};
   untold = [];
+  taken = [];
   undone = [];
   listed = 0;
   onList = () => {};
@@ -303,6 +318,38 @@ describe("a pinned room given another number", () => {
 
     expect((await read()).answer).toEqual({ rooms: [OLD, -13] });
     expect((await change({ room: 5, pinned: true })).answer).toEqual({ rooms: [OLD, -13, 5] });
+  });
+
+  // The room list asked for while an earlier read of it is under way shares that read, unless the rooms kept were let go
+  // of in between.
+  test.each([
+    ["not let go of where its number leads nowhere", [OLD], 1, OLD],
+    ["let go of where its new number was found", [], 2, NEW]
+  ])("has the rooms kept of its reader %s", async (_, standing, reads, answered) => {
+    const held = Promise.withResolvers<void>();
+
+    await kept([OLD]);
+    moves = { [OLD]: NEW };
+    taken = standing;
+    readable = [NEW];
+    roomList = held.promise;
+    receiver.asked.length = 0;
+
+    try {
+      const first = receiverRooms();
+
+      expect((await read()).answer).toEqual({ rooms: [answered] });
+
+      const second = receiverRooms();
+
+      held.resolve();
+      await Promise.all([first, second]);
+      expect(receiver.asked.filter((one) => one.path === "/rooms")).toHaveLength(reads);
+    } finally {
+      held.resolve();
+      roomList = null;
+      forgetLinkedRooms();
+    }
   });
 
   test("is a refusal where the receiver cannot say so, the stored rooms left as they stand", async () => {

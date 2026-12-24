@@ -136,20 +136,17 @@ async function newNumbers(event: H3Event, rooms: readonly number[]): Promise<New
   const reached = reachedFrom(named, standing);
   const asked = standing.filter((move) => named.has(move.fromRoomId) || (isUntold(move) && reached.has(move.toRoomId)));
 
-  if (asked.length === 0) return { now: new Map(), untold: new Map() };
+  const led = await Promise.all(asked.map(async (move) => ({ move, to: (await roomMovedTo(move.fromRoomId, null))?.chatId })));
+  const found = led.flatMap(({ move, to }) => (to === undefined ? [] : [{ move, to }]));
+
+  if (found.length === 0) return { now: new Map(), untold: new Map() };
 
   // The rooms kept of the reader's linked identities may be the ones read before the move.
   forgetLinkedRooms();
 
-  const found = await Promise.all(
-    asked.map(async (move) => {
-      const to = (await roomMovedTo(move.fromRoomId, null))?.chatId;
-
-      // A room removed since its move stands nowhere, which its reader is refused as not found.
-      return to !== undefined && (await foundOr(readsRoom(event, to), false)) ? [{ move, to }] : [];
-    })
-  );
-  const moved = found.flat();
+  // A room removed since its move stands nowhere, which its reader is refused as not found.
+  const read = await Promise.all(found.map(async (one) => ((await foundOr(readsRoom(event, one.to), false)) ? [one] : [])));
+  const moved = read.flat();
 
   return {
     now: new Map(moved.map(({ move, to }) => [move.fromRoomId, to])),
