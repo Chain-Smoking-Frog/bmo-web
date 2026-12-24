@@ -11416,20 +11416,22 @@ address is read with no share offered.
       turn again once the browser says it can play. One ready but standing still asks again at once where it had played
       on in that turn, and otherwise once each time its tab is shown, or once in a tab already shown. One that has played
       all its data while its response stayed open gives the turn up the same way, and once the response closes with
-      nothing more it goes as any briefing played to its end does, without starting again.
+      nothing more it goes as any briefing played to its end does. It does not start again, whatever came while it
+      waited for a turn: a sound of the page's own, a live talk, a mute or a press. A press after its end plays it anew.
     - **A briefing whose turn has come reads as loading** until its sound starts, and as waiting only behind another
       tab's.
     - **A tab the browser freezes,** or keeps for the back button, gives its turn or its wait up at once and offers what
       nobody has heard yet to the other tabs. Once it thaws, the briefing it had begun asks for a turn again and plays
       on, and what no tab took is played there, however old. One that thaws with nothing to play on says it is free, as
-      one that is shown does, and takes what waits behind a paused briefing in another tab.
+      one that is shown does, so what waits behind a paused briefing in another tab is offered again.
     - **A tab that closes** offers what nobody has heard yet to the tabs left, and starts nothing more itself.
     - **A briefing that ended more than half an hour before plays by itself in no tab it is handed to.** A tab that stays
       open keeps it in its place and does not offer it. Left by a tab that closes or freezes, it stands paused in the
       player of the tab that takes it until it is pressed, behind every newer one: a new briefing takes its place at
-      once, and it stands again after that. That tab still counts as free, so shown or thawed it takes what waits behind
-      a paused briefing in another. A live talk in the tab leaves it paused, and the player shows it once the talk is
-      over. On a muted device it goes by without a sound, and a live talk's line, having no player, is dropped.
+      once, and it stands again after that. That tab still counts as free, so what waits behind a paused briefing in
+      another is offered again as it is shown or thaws. A live talk in the tab leaves it paused, and the player shows it
+      once the talk is over. On a muted device it goes by without a sound, and a live talk's line, having no player, is
+      dropped.
     - **Without Web Locks,** as on a page served without HTTPS, each tab orders its own briefings alone, the tabs may
       sound over each other, and a briefing goes to the tab looked at.
   - **A stop from the engine silences the player.** The voice engine says it stopped a room's briefings, or every
@@ -11450,9 +11452,10 @@ address is read with no share offered.
       the tab comes after every other that can sound, and the briefings waiting behind it are offered to the others, in
       order, a spoken line before the summary after it. What
       no tab takes stays where it was. While the page plays a sound of its own they are offered once that ends.
-    - **They are offered again** when a tab opens, when one with nothing in its player is shown, and when another tab's
-      stopped briefing goes or plays on. A briefing
-      that stopped and plays on does not take its room back.
+    - **They are offered again** when a tab opens, when a tab with nothing in its player, or with only an old briefing
+      nobody pressed, is shown or thaws, and when another tab's stopped briefing goes or plays on. A tab in a live talk
+      brings no such offer, since it would play them without a sound. A briefing that stopped and plays on does not take
+      its room back.
   - **While it plays its surface swells a little with the sound,** the surface alone, so a press aimed at it never
     misses; a reader who asked for less movement is given it still. A sound refused by a browser that will not
     start one nobody pressed for waits for the press. Starting a briefing aloud pauses any other sound playing on the
