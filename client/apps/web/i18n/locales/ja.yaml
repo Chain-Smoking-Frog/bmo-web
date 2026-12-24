@@ -1582,12 +1582,8 @@ todo:
     wait_come: 満た済み
     wait_come_unknown: 満たされたか不明
     wait_all_come: 条件はすべて満たされ、まだ始まっていません
-    deploy_waits: この Job が終わるとデプロイされます
     detail_description: 指示と履歴
     discussion: 協議
-    field_checkout: チェックアウト
-    field_checkout_reason: "チェックアウト占有の理由: {reason}"
-    field_deploy_waits: デプロイ待ち
     field_id: 番号
     field_instruction: 指示
     field_job_stuck: 停滞
@@ -1600,11 +1596,9 @@ todo:
     field_report: 報告
     field_requester: 依頼
     field_state: 状態
-    field_stopped: 停止理由
     field_title: タイトル
     field_unfinished: 未決事項
     field_question: 質問
-    field_waiting: 待機
     field_worker: リポジトリ
     agent_unnamed: 未指定
     model_unnamed: 未指定
@@ -1671,24 +1665,13 @@ todo:
     background: 背景
     goal: 目標
     new_title: 新しい項目のタイトル
-    no_room: ルームなし
-    notes_count_removed: "{n} 件 · 削除 {removed} 件"
     opened_unattended: 承認なしで開始
     order_english: Job に渡された英語
     owner_note: オーナーの承認コメント
     part_conclusion: 結論
     part_to_do: 何をすべきか
     part_what: どんな作業か
-    phase_finish: 仕上げ
-    phase_ready: 準備
-    phase_run: エージェント実行
-    phase_run_by: "{runner} 実行"
-    phase_wait: 待機
     priority: 優先順位
-    queue_place_held: 保留
-    queue_place_passed: 順番を譲っています
-    queue_place_resume: 再開の順番
-    removed_at: "削除 {time}"
     rejections: "差し戻し {n} 回"
     report_count: "報告 {n} 件"
     report_final: 完了報告
@@ -1696,7 +1679,6 @@ todo:
     report_progress: 進捗報告
     request_text: 依頼の原文
     requested_by: 依頼者
-    requested_room: 依頼したルーム
     resolved_at: "解消 · {time}"
     review_accepted: 受理
     review_answer: 回答
@@ -1714,11 +1696,8 @@ todo:
     review_stage: "{stage} 段階 · {round} 回目"
     progress: 進行
     result: 結果
-    runner: "{worker} · {road}"
     sources: 出典
     strands: 未決事項
-    span_times: "{n} 回"
-    span_tokens: "トークン {tokens}"
     state_awaiting_approval: 承認
     state_awaiting_deploy: デプロイ待ち
     state_checking_live: デプロイ確認中
@@ -1735,7 +1714,6 @@ todo:
     state_stage_kind_at: "{state} · {named}"
     state_starting: 開始中
     state_stopping: 停止中
-    state_stopped: 停止済み
     state_close_wait: クローズ待ち
     state_unread: 状態未確認
     state_waiting: 待機
@@ -1747,7 +1725,6 @@ todo:
     step_waited: "エージェント待ち {time}"
     step_tokens: "新規トークン {tokens}"
     figures_total: 合計
-    stop_failures: "失敗 {n} 回"
     stop_reason: 停止理由
     hold_reason: 保留理由
     drop_reason: 破棄理由
@@ -1766,15 +1743,11 @@ todo:
     task_pending: 待機
     task_running: 実行中
     time_attempts: "{n} 回実行"
-    time_rest: "その他 {n} 件"
     time_total: "合計 {time}"
     unassigned_builtin: 割り当てなし (空の作業フォルダー)
     unfinished_open: 未決事項
     unfinished_remaining: 未決事項あり
     unfinished_resolved: 未決事項解消
-    waiting_overdue: 予定時刻を超過
-    waiting_pid: "待機中: {what} · pid {pid} · {left}"
-    waiting_unit: "待機中: {what} · ユニット {name} · {left}"
     awaiting_question: 回答待ち
   message:
     workspace_merge_question: "この項目のブランチをマージしますか？"
@@ -1785,7 +1758,6 @@ todo:
     discard_effect: 項目は破棄済みに移り、元に戻せません。
     done_all_found: "検索された完了項目 {n} 件をすべて読み込みました。"
     done_all_loaded: "完了項目 {n} 件をすべて読み込みました。"
-    note_delivered: この指示を含むチャットエージェントの修正内容は、実行中の Job にすでに届いているため、その Job にはそのまま残ります。
     queue_all_busy: 待っている作業はすべて、使用中のノードチェックアウトか、エージェント以外の作業の後ろにあります。
     queue_machine_short: マシンに Job をもう1つ実行する余裕がないため、余裕ができたら改めて知らせます。
     queue_nothing_waiting: 待っている作業はありません。
@@ -1811,7 +1783,6 @@ todo:
     section_waiting_empty: 待機中の項目なし
     section_running_empty: 進行中の項目なし
     section_deploying_empty: デプロイ中の項目なし
-    time_inside_note: 同時に実行されたツールは時間が重なるため、合計が実際の時間より長くなることがあります
   placeholder:
     approval_note: 承認コメント (任意)
     more_sources: ほかの未決事項も出典に
@@ -1832,10 +1803,6 @@ todo:
     workspace_overlap: "{repository} で項目 #{item} も同じファイルを変更しています:"
     workspace_clash: "{repository} で項目 #{item} とマージの競合があります:"
     approvals_loading: 承認履歴を読み込み中…
-    change_handed: "{time} に Job へ伝達済み"
-    change_no_job: 実行中の Job なし · 次の Job が読み込みます
-    change_waiting: Job への伝達待ち
-    delivered_suffix: Job へ伝達済み
     deploy_hold_after: "{items} が終わるとデプロイ"
     deploy_hold_jobs: "Job {n} 個が終わるとデプロイ"
     deploy_hold_jobs_unread: Job 一覧を読み込めません
@@ -1866,7 +1833,6 @@ todo:
   title:
     workspace: "作業スペース"
     brief: 整理された指示
-    brief_changes: チャットエージェントが修正した内容
     conversation: やり取りした会話
     coworkers: 作業段階
     instruction_as_said: 指示の原文
@@ -1875,9 +1841,6 @@ todo:
     notes: 追加指示
     questions: Job の質問
     run_log: 実行履歴
-    time_inside: エージェント実行中のツール別時間
-    time_inside_by: "{runner} 実行中のツール別時間"
-    time_phases: 区間
 account:
   title:
     login: ログイン情報
@@ -3898,7 +3861,6 @@ agents:
     umbrella_no_node_checkouts: アンブレラリポジトリはノードチェックアウトを置きません。
     generation_resets: "ルームのセッション {n} 件が、次の発言から新しく始まります。"
     log_of_agent: このエージェントのログ
-    log_of_watch: このウォッチの待機対象と記録
     log_start: ログの先頭です。
     stage_not_started: まだ始まっていない段階です。
     stage_no_report: この段階はまだ報告していません。
@@ -4065,11 +4027,6 @@ live:
     agent_resting: "休憩中"
     agent_resting_until: "休憩中 · {until}まで"
     answering: "回答中 · {rooms}"
-    deadline_passed: 期限切れ
-    last_check_met: "最終確認 {ago}前 · 達成"
-    last_check_timed_out: "最終確認 {ago}前 · タイムアウト"
-    last_check_unmet: "最終確認 {ago}前 · 未達成 (終了 {code})"
-    remaining: "残り{time}"
     run_item: "#{id}"
     slot_source_ask: 依頼
     slot_source_browse: ブラウジング
@@ -4079,25 +4036,12 @@ live:
     slot_source_none: 出所なし
     slot_source_search: 検索
     slot_source_translate: 翻訳
-    timer_left: "タイマー · 残り{time}"
-    timer_passed: タイマー · 時間切れ
-    watch_condition: 条件
-    watch_content: 内容
-    watch_deadline: 期限
-    watch_every: "{interval}ごと · {left}"
-    watch_memory: メモリ
-    watch_memory_id: "#{id}"
-    watch_memory_none: なし
-    watch_no_memory: メモリなし
-    watch_time: 時刻
-    watch_title: "ウォッチ #{id} · {name}"
     work_item: "項目 #{id}"
     space_follows: 依頼したスーパーバイザーに従う
   message:
     stop_confirm_default: 実行を停止しますか？
   status:
     stopping: 停止中
-    unchecked: 未確認
 research:
   aria:
     default_preset_named: "プリセット{name}を既定にする"
@@ -4420,7 +4364,6 @@ tool:
     bash: シェル
     bash_output: シェル出力
     coworker: コワーカー
-    coworker_kind: "コワーカー {kind}"
     edit: 編集
     glob: ファイル検索
     grep: 内容検索

@@ -1594,12 +1594,8 @@ todo:
     wait_come: 이루어짐
     wait_come_unknown: 이루어졌는지 알 수 없음
     wait_all_come: 조건은 모두 이루어졌고 아직 시작되지 않음
-    deploy_waits: 이 Job이 끝나면 배포가 올라감
     detail_description: 지시와 기록
     discussion: 의논
-    field_checkout: 체크아웃
-    field_checkout_reason: "체크아웃 점유 이유: {reason}"
-    field_deploy_waits: 배포 대기
     field_id: 번호
     field_instruction: 지시
     field_job_stuck: 멈춤
@@ -1612,11 +1608,9 @@ todo:
     field_report: 보고
     field_requester: 요청
     field_state: 상태
-    field_stopped: 중지 사유
     field_title: 제목
     field_unfinished: 미결
     field_question: 질문
-    field_waiting: 대기
     field_worker: 저장소
     agent_unnamed: 미지정
     model_unnamed: 미지정
@@ -1681,24 +1675,13 @@ todo:
     background: 배경
     goal: 목표
     new_title: 새 항목 제목
-    no_room: 방 없음
-    notes_count_removed: "{n}건 · 삭제 {removed}건"
     opened_unattended: 결재 없이 열림
     order_english: Job에 전달된 영어
     owner_note: 소유자의 결재 의견
     part_conclusion: 결론
     part_to_do: 무엇을 해야 하는지
     part_what: 무슨 작업인지
-    phase_finish: 마무리
-    phase_ready: 준비
-    phase_run: 에이전트 실행
-    phase_run_by: "{runner} 실행"
-    phase_wait: 대기
     priority: 우선순위
-    queue_place_held: 보류
-    queue_place_passed: 차례를 넘기는 중
-    queue_place_resume: 재개할 차례
-    removed_at: "삭제 {time}"
     rejections: "반려 {n}회"
     report_count: "보고 {n}건"
     report_final: 완료 보고
@@ -1706,7 +1689,6 @@ todo:
     report_progress: 진행 보고
     request_text: 요청 원문
     requested_by: 요청한 사람
-    requested_room: 요청한 방
     resolved_at: "해소 · {time}"
     review_accepted: 수락
     review_answer: 답변
@@ -1724,11 +1706,8 @@ todo:
     review_stage: "{stage}단계 · {round}차"
     progress: 진행
     result: 결과
-    runner: "{worker} · {road}"
     sources: 출처
     strands: 미결 건
-    span_times: "{n}회"
-    span_tokens: "토큰 {tokens}"
     state_awaiting_approval: 결재
     state_awaiting_deploy: 배포 대기
     state_checking_live: 배포 확인 중
@@ -1745,7 +1724,6 @@ todo:
     state_stage_kind_at: "{state} · {named}"
     state_starting: 시작 중
     state_stopping: 멈추는 중
-    state_stopped: 중지됨
     state_close_wait: 마감 대기
     state_unread: 상태 확인 안 됨
     state_waiting: 대기
@@ -1757,7 +1735,6 @@ todo:
     step_waited: "에이전트 대기 {time}"
     step_tokens: "새 토큰 {tokens}"
     figures_total: 전체
-    stop_failures: "실패 {n}번"
     stop_reason: 중지 사유
     hold_reason: 보류 사유
     drop_reason: 폐기 사유
@@ -1776,15 +1753,11 @@ todo:
     task_pending: 대기
     task_running: 실행 중
     time_attempts: "{n}번 실행"
-    time_rest: "기타 {n}가지"
     time_total: "총 {time}"
     unassigned_builtin: 배정 없음 (빈 작업 폴더)
     unfinished_open: 미결
     unfinished_remaining: 미결 남음
     unfinished_resolved: 미결 해소
-    waiting_overdue: 예상 시각 초과
-    waiting_pid: "대기 중: {what} · pid {pid} · {left}"
-    waiting_unit: "대기 중: {what} · 유닛 {name} · {left}"
     awaiting_question: 답변 대기
   message:
     workspace_merge_question: "이 항목의 브랜치를 병합할까요?"
@@ -1795,7 +1768,6 @@ todo:
     discard_effect: 항목이 폐기로 옮겨지고 되돌릴 수 없습니다.
     done_all_found: "검색된 완료 항목 {n}건을 모두 불러왔습니다."
     done_all_loaded: "완료 항목 {n}건을 모두 불러왔습니다."
-    note_delivered: 이 지시를 담은 채팅 에이전트의 수정 내용이 이미 실행 중인 Job에 전달되어 그 Job에는 그대로 남습니다.
     queue_all_busy: 기다리는 일이 모두 작업 중인 노드 체크아웃이나 다른 에이전트의 작업 뒤에 서 있습니다.
     queue_machine_short: 머신에 Job을 하나 더 돌릴 여유가 없어, 여유가 생기면 다시 알립니다.
     queue_nothing_waiting: 기다리는 일이 없습니다.
@@ -1825,7 +1797,6 @@ todo:
     section_waiting_empty: 대기 중인 항목 없음
     section_running_empty: 진행 중인 항목 없음
     section_deploying_empty: 배포 중인 항목 없음
-    time_inside_note: 동시에 실행된 도구는 시간이 겹쳐서 합계가 실제 시간보다 길 수 있습니다
   placeholder:
     approval_note: 결재 의견 (선택)
     more_sources: 다른 미결도 출처로
@@ -1846,10 +1817,6 @@ todo:
     workspace_overlap: "{repository}에서 #{item} 항목도 같은 파일을 수정합니다:"
     workspace_clash: "{repository}에서 #{item} 항목과 병합 충돌이 납니다:"
     approvals_loading: 결재 기록 불러오는 중…
-    change_handed: "{time} Job에 전달됨"
-    change_no_job: 실행 중인 Job 없음 · 다음 Job이 읽음
-    change_waiting: Job에 전달 대기
-    delivered_suffix: Job에 전달됨
     deploy_hold_after: "{items} 끝나면 올라감"
     deploy_hold_jobs: "Job {n}개 끝나면 올라감"
     deploy_hold_jobs_unread: Job 목록을 읽지 못함
@@ -1880,7 +1847,6 @@ todo:
   title:
     workspace: "작업 공간"
     brief: 정리된 지시
-    brief_changes: 채팅 에이전트가 고친 내용
     conversation: 오간 대화
     coworkers: 작업 단계
     instruction_as_said: 지시 원문
@@ -1889,9 +1855,6 @@ todo:
     notes: 추가 지시
     questions: Job의 질문
     run_log: 실행 기록
-    time_inside: 에이전트 실행 중 도구별 시간
-    time_inside_by: "{runner} 실행 중 도구별 시간"
-    time_phases: 구간
 
 account:
   title:
@@ -3900,7 +3863,6 @@ agents:
     umbrella_no_node_checkouts: 우산 저장소는 노드 체크아웃을 두지 않습니다.
     generation_resets: "방 세션 {n}개가 다음 메시지부터 새로 시작됩니다."
     log_of_agent: 이 에이전트의 로그
-    log_of_watch: 이 워치의 대기 대상과 기록
     log_start: 로그의 처음입니다.
     stage_not_started: 아직 시작 전입니다.
     stage_no_report: 이 단계는 아직 보고하지 않았습니다.
@@ -4067,11 +4029,6 @@ live:
     agent_resting: "휴식 중"
     agent_resting_until: "휴식 중 · {until}까지"
     answering: "답변 중 · {rooms}"
-    deadline_passed: 기한 지남
-    last_check_met: "마지막 확인 {ago} 전 · 충족"
-    last_check_timed_out: "마지막 확인 {ago} 전 · 시간 초과"
-    last_check_unmet: "마지막 확인 {ago} 전 · 미충족 (종료 {code})"
-    remaining: "{time} 남음"
     run_item: "#{id}"
     slot_source_ask: 요청
     slot_source_browse: 브라우징
@@ -4081,25 +4038,12 @@ live:
     slot_source_none: 출처 없음
     slot_source_search: 검색
     slot_source_translate: 번역
-    timer_left: "타이머 · {time} 남음"
-    timer_passed: 타이머 · 시간 지남
-    watch_condition: 조건
-    watch_content: 내용
-    watch_deadline: 기한
-    watch_every: "{interval}마다 · {left}"
-    watch_memory: 메모리
-    watch_memory_id: "#{id}"
-    watch_memory_none: 없음
-    watch_no_memory: 메모리 없음
-    watch_time: 시각
-    watch_title: "워치 #{id} · {name}"
     work_item: "항목 #{id}"
     space_follows: 요청한 감독관을 따름
   message:
     stop_confirm_default: 실행을 중지할까요?
   status:
     stopping: 중지 중
-    unchecked: 확인 전
 research:
   aria:
     default_preset_named: "{name} 프리셋을 기본으로 지정"
@@ -4422,7 +4366,6 @@ tool:
     bash: 셸
     bash_output: 셸 출력
     coworker: 코워커
-    coworker_kind: "코워커 {kind}"
     edit: 편집
     glob: 파일 검색
     grep: 내용 검색

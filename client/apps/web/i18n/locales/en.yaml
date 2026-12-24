@@ -1582,12 +1582,8 @@ todo:
     wait_come: met
     wait_come_unknown: unknown whether met
     wait_all_come: the condition is met and the item has not started yet
-    deploy_waits: The deploy goes out when this Job ends
     detail_description: Instructions and history
     discussion: Discussion
-    field_checkout: Checkout
-    field_checkout_reason: "Holding the checkout: {reason}"
-    field_deploy_waits: Waiting to deploy
     field_id: No.
     field_instruction: Instruction
     field_job_stuck: Stalled
@@ -1600,11 +1596,9 @@ todo:
     field_report: Report
     field_requester: Requested
     field_state: State
-    field_stopped: Stop reason
     field_title: Title
     field_unfinished: Open issues
     field_question: Question
-    field_waiting: Waiting
     field_worker: Repository
     agent_unnamed: Unassigned
     model_unnamed: Unassigned
@@ -1671,24 +1665,13 @@ todo:
     background: Background
     goal: Goal
     new_title: New item title
-    no_room: No room
-    notes_count_removed: "{n} · {removed} deleted"
     opened_unattended: Opened without approval
     order_english: English the Job was handed
     owner_note: "Owner's approval note"
     part_conclusion: Conclusion
     part_to_do: What needs to be done
     part_what: What the work is
-    phase_finish: Wrap-up
-    phase_ready: Preparation
-    phase_run: Agent run
-    phase_run_by: "{runner} run"
-    phase_wait: Waiting
     priority: Priority
-    queue_place_held: On hold
-    queue_place_passed: Passing on
-    queue_place_resume: Up to resume
-    removed_at: "Deleted {time}"
     rejections: "Rejected {n} times"
     report_count: "{n} reports"
     report_final: Completion report
@@ -1696,7 +1679,6 @@ todo:
     report_progress: Progress report
     request_text: Original request
     requested_by: Requested by
-    requested_room: Requesting room
     resolved_at: "Resolved · {time}"
     review_accepted: Accepted
     review_answer: Answer
@@ -1714,11 +1696,8 @@ todo:
     review_stage: "Stage {stage} · round {round}"
     progress: Progress
     result: Result
-    runner: "{worker} · {road}"
     sources: Sources
     strands: Open issues
-    span_times: "{n} times"
-    span_tokens: "{tokens} tokens"
     state_awaiting_approval: Approval
     state_awaiting_deploy: Awaiting deploy
     state_checking_live: Checking live
@@ -1735,7 +1714,6 @@ todo:
     state_stage_kind_at: "{state} · {named}"
     state_starting: Starting
     state_stopping: Stopping
-    state_stopped: Stopped
     state_close_wait: Awaiting close
     state_unread: State unread
     state_waiting: Pending
@@ -1747,7 +1725,6 @@ todo:
     step_waited: "Agent wait {time}"
     step_tokens: "{tokens} new tokens"
     figures_total: Total
-    stop_failures: "Failed {n} times"
     stop_reason: Stop reason
     hold_reason: Reason for putting on hold
     drop_reason: Reason for discarding
@@ -1766,15 +1743,11 @@ todo:
     task_pending: Waiting
     task_running: Running
     time_attempts: "Run {n} times"
-    time_rest: "{n} others"
     time_total: "Total {time}"
     unassigned_builtin: Not assigned (empty work folder)
     unfinished_open: Open issues
     unfinished_remaining: Open issues remain
     unfinished_resolved: Open issues resolved
-    waiting_overdue: Past the expected time
-    waiting_pid: "Waiting: {what} · pid {pid} · {left}"
-    waiting_unit: "Waiting: {what} · unit {name} · {left}"
     awaiting_question: Awaiting answer
   message:
     workspace_merge_question: "Merge this item's branch?"
@@ -1785,7 +1758,6 @@ todo:
     discard_effect: "The item moves to Discarded and can't be restored."
     done_all_found: "Loaded all {n} completed items found."
     done_all_loaded: "Loaded all {n} completed items."
-    note_delivered: "The chat agent's edit carrying this instruction has already reached the running Job, so it stays in that Job."
     queue_all_busy: "Everything waiting stands behind a node checkout in use or work that isn't the agent's."
     queue_machine_short: "The machine has no room for another Job; you'll be told again when there is."
     queue_nothing_waiting: Nothing is waiting.
@@ -1807,7 +1779,6 @@ todo:
     section_waiting_empty: No waiting items
     section_running_empty: No items in progress
     section_deploying_empty: No items being deployed
-    time_inside_note: "Tools that ran at the same time overlap, so the total can exceed the actual time"
   placeholder:
     approval_note: Approval note (optional)
     more_sources: Other open issues as sources
@@ -1828,10 +1799,6 @@ todo:
     workspace_overlap: "Item #{item} changes the same files in {repository}:"
     workspace_clash: "Merging with item #{item} conflicts in {repository}:"
     approvals_loading: Loading approval history…
-    change_handed: "Handed to the Job at {time}"
-    change_no_job: No Job running · the next Job reads it
-    change_waiting: Waiting to reach the Job
-    delivered_suffix: Handed to the Job
     deploy_hold_after: "Goes out after {items} end"
     deploy_hold_jobs: "Goes out after {n} Jobs end"
     deploy_hold_jobs_unread: "Couldn't read the Job list"
@@ -1862,7 +1829,6 @@ todo:
   title:
     workspace: "Workspace"
     brief: Brief
-    brief_changes: "Chat agent's edits"
     conversation: Conversation
     coworkers: Work stages
     instruction_as_said: Original instruction
@@ -1871,9 +1837,6 @@ todo:
     notes: Added instructions
     questions: "Job's questions"
     run_log: Run history
-    time_inside: Time per tool during the agent run
-    time_inside_by: "Time per tool during the {runner} run"
-    time_phases: Phases
 account:
   title:
     login: Sign-in details
@@ -3882,7 +3845,6 @@ agents:
     umbrella_no_node_checkouts: An umbrella repository has no node checkouts.
     generation_resets: "{n} room sessions will start fresh from the next message."
     log_of_agent: "This agent's log"
-    log_of_watch: "What this watch is waiting on, and its record"
     log_start: This is the start of the log.
     stage_not_started: The work has not come to this stage yet.
     stage_no_report: This stage has not reported yet.
@@ -4049,11 +4011,6 @@ live:
     agent_resting: "Resting"
     agent_resting_until: "Resting · until {until}"
     answering: "Answering · {rooms}"
-    deadline_passed: Past deadline
-    last_check_met: "Last checked {ago} ago · met"
-    last_check_timed_out: "Last checked {ago} ago · timed out"
-    last_check_unmet: "Last checked {ago} ago · not met (exit {code})"
-    remaining: "{time} left"
     run_item: "#{id}"
     slot_source_ask: Request
     slot_source_browse: Browsing
@@ -4063,25 +4020,12 @@ live:
     slot_source_none: No source
     slot_source_search: Search
     slot_source_translate: Translation
-    timer_left: "Timer · {time} left"
-    timer_passed: "Timer · time's up"
-    watch_condition: Condition
-    watch_content: Content
-    watch_deadline: Deadline
-    watch_every: "Every {interval} · {left}"
-    watch_memory: Memory
-    watch_memory_id: "#{id}"
-    watch_memory_none: None
-    watch_no_memory: No memory
-    watch_time: Time
-    watch_title: "Watch #{id} · {name}"
     work_item: "Item #{id}"
     space_follows: Follows the requesting supervisor
   message:
     stop_confirm_default: Stop the run?
   status:
     stopping: Stopping
-    unchecked: Not checked yet
 research:
   aria:
     default_preset_named: "Make preset {name} the default"
@@ -4404,7 +4348,6 @@ tool:
     bash: Shell
     bash_output: Shell output
     coworker: Coworker
-    coworker_kind: "Coworker {kind}"
     edit: Edit
     glob: File search
     grep: Content search

@@ -1582,12 +1582,8 @@ todo:
     wait_come: 已达成
     wait_come_unknown: 是否达成未知
     wait_all_come: 条件都已达成，尚未开始
-    deploy_waits: 此 Job 结束后即部署
     detail_description: 指示与记录
     discussion: 讨论
-    field_checkout: 检出副本
-    field_checkout_reason: "占用检出副本的原因：{reason}"
-    field_deploy_waits: 等待部署
     field_id: 编号
     field_instruction: 指示
     field_job_stuck: 停滞
@@ -1600,11 +1596,9 @@ todo:
     field_report: 报告
     field_requester: 请求
     field_state: 状态
-    field_stopped: 停止原因
     field_title: 标题
     field_unfinished: 待决事项
     field_question: 问题
-    field_waiting: 等待
     field_worker: 仓库
     agent_unnamed: 未指定
     model_unnamed: 未指定
@@ -1671,24 +1665,13 @@ todo:
     background: 背景
     goal: 目标
     new_title: 新条目标题
-    no_room: 无房间
-    notes_count_removed: "{n} 条 · 已删除 {removed} 条"
     opened_unattended: 未经审批开启
     order_english: 传给 Job 的英文版
     owner_note: 所有者的审批意见
     part_conclusion: 结论
     part_to_do: 需要做什么
     part_what: 是什么工作
-    phase_finish: 收尾
-    phase_ready: 准备
-    phase_run: 智能体运行
-    phase_run_by: "{runner} 运行"
-    phase_wait: 等待
     priority: 优先级
-    queue_place_held: 暂缓
-    queue_place_passed: 正在让出顺序
-    queue_place_resume: 等待恢复
-    removed_at: "删除 {time}"
     rejections: "退回 {n} 次"
     report_count: "报告 {n} 条"
     report_final: 完成报告
@@ -1696,7 +1679,6 @@ todo:
     report_progress: 进度报告
     request_text: 请求原文
     requested_by: 请求人
-    requested_room: 请求的房间
     resolved_at: "已解决 · {time}"
     review_accepted: 接受
     review_answer: 答复
@@ -1714,11 +1696,8 @@ todo:
     review_stage: "第 {stage} 阶段 · 第 {round} 轮"
     progress: 进展
     result: 结果
-    runner: "{worker} · {road}"
     sources: 来源
     strands: 待决事项
-    span_times: "{n} 次"
-    span_tokens: "token {tokens}"
     state_awaiting_approval: 审批
     state_awaiting_deploy: 等待部署
     state_checking_live: 部署确认中
@@ -1735,7 +1714,6 @@ todo:
     state_stage_kind_at: "{state} · {named}"
     state_starting: 正在启动
     state_stopping: 停止中
-    state_stopped: 已停止
     state_close_wait: 等待关闭
     state_unread: 状态未读取
     state_waiting: 等待
@@ -1747,7 +1725,6 @@ todo:
     step_waited: "等待智能体 {time}"
     step_tokens: "新令牌 {tokens}"
     figures_total: 总计
-    stop_failures: "失败 {n} 次"
     stop_reason: 停止原因
     hold_reason: 暂缓原因
     drop_reason: 丢弃原因
@@ -1766,15 +1743,11 @@ todo:
     task_pending: 等待
     task_running: 运行中
     time_attempts: "运行 {n} 次"
-    time_rest: "其他 {n} 项"
     time_total: "共 {time}"
     unassigned_builtin: 未分配（空的工作文件夹）
     unfinished_open: 待决事项
     unfinished_remaining: 仍有待决事项
     unfinished_resolved: 待决事项已解决
-    waiting_overdue: 已超过预计时间
-    waiting_pid: "等待中：{what} · pid {pid} · {left}"
-    waiting_unit: "等待中：{what} · 单元 {name} · {left}"
     awaiting_question: 等待答复
   message:
     workspace_merge_question: "要合并此条目的分支吗？"
@@ -1785,7 +1758,6 @@ todo:
     discard_effect: 该条目将移至已丢弃，且无法恢复。
     done_all_found: "已加载找到的全部 {n} 个已完成条目。"
     done_all_loaded: "已加载全部 {n} 个已完成条目。"
-    note_delivered: 包含此指示的聊天智能体修改已送达正在运行的 Job，因此会保留在该 Job 中。
     queue_all_busy: 所有等待的工作都排在正在使用的节点检出或其他智能体的工作之后。
     queue_machine_short: 机器没有余量再运行一个 Job，有余量时会再次通知。
     queue_nothing_waiting: 没有等待中的工作。
@@ -1811,7 +1783,6 @@ todo:
     section_waiting_empty: 无等待中的条目
     section_running_empty: 无进行中的条目
     section_deploying_empty: 无部署中的条目
-    time_inside_note: 同时运行的工具时间会重叠，因此合计可能比实际时间长
   placeholder:
     approval_note: 审批意见（可选）
     more_sources: 其他待决事项也作为来源
@@ -1832,10 +1803,6 @@ todo:
     workspace_overlap: "条目 #{item} 也在 {repository} 中修改相同的文件："
     workspace_clash: "在 {repository} 中与条目 #{item} 合并会冲突："
     approvals_loading: 正在加载审批记录…
-    change_handed: "{time} 已送达 Job"
-    change_no_job: 无运行中的 Job · 由下一个 Job 读取
-    change_waiting: 等待送达 Job
-    delivered_suffix: 已送达 Job
     deploy_hold_after: "{items} 结束后部署"
     deploy_hold_jobs: "{n} 个 Job 结束后部署"
     deploy_hold_jobs_unread: 无法读取 Job 列表
@@ -1866,7 +1833,6 @@ todo:
   title:
     workspace: "工作区"
     brief: 整理好的指示
-    brief_changes: 聊天智能体修改的内容
     conversation: 往来对话
     coworkers: 工作阶段
     instruction_as_said: 指示原文
@@ -1875,9 +1841,6 @@ todo:
     notes: 追加指示
     questions: Job 的问题
     run_log: 运行记录
-    time_inside: 智能体运行期间各工具用时
-    time_inside_by: "{runner} 运行期间各工具用时"
-    time_phases: 时段
 account:
   title:
     login: 登录信息
@@ -3898,7 +3861,6 @@ agents:
     umbrella_no_node_checkouts: 伞形仓库不设置节点检出。
     generation_resets: "{n} 个房间会话将从下一条消息起重新开始。"
     log_of_agent: 此智能体的日志
-    log_of_watch: 此监视的等待对象和记录
     log_start: 这是日志的开头。
     stage_not_started: 该阶段尚未开始。
     stage_no_report: 该阶段尚未报告。
@@ -4065,11 +4027,6 @@ live:
     agent_resting: "休息中"
     agent_resting_until: "休息中 · 至 {until}"
     answering: "回复中 · {rooms}"
-    deadline_passed: 已过期限
-    last_check_met: "上次检查 {ago}前 · 已满足"
-    last_check_timed_out: "上次检查 {ago}前 · 超时"
-    last_check_unmet: "上次检查 {ago}前 · 未满足（退出码 {code}）"
-    remaining: "剩余 {time}"
     run_item: "#{id}"
     slot_source_ask: 请求
     slot_source_browse: 浏览
@@ -4079,25 +4036,12 @@ live:
     slot_source_none: 无来源
     slot_source_search: 搜索
     slot_source_translate: 翻译
-    timer_left: "计时器 · 剩余 {time}"
-    timer_passed: 计时器 · 时间已到
-    watch_condition: 条件
-    watch_content: 内容
-    watch_deadline: 期限
-    watch_every: "每 {interval} · {left}"
-    watch_memory: 记忆
-    watch_memory_id: "#{id}"
-    watch_memory_none: 无
-    watch_no_memory: 无记忆
-    watch_time: 时间
-    watch_title: "监视 #{id} · {name}"
     work_item: "条目 #{id}"
     space_follows: 跟随发起请求的主管
   message:
     stop_confirm_default: 要停止运行吗？
   status:
     stopping: 正在停止
-    unchecked: 尚未检查
 research:
   aria:
     default_preset_named: "将预设 {name} 设为默认"
@@ -4420,7 +4364,6 @@ tool:
     bash: Shell
     bash_output: Shell 输出
     coworker: 协作者
-    coworker_kind: "协作者 {kind}"
     edit: 编辑
     glob: 文件搜索
     grep: 内容搜索

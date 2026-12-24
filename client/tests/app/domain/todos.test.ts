@@ -79,11 +79,10 @@ import { todoModelPlan } from "../../../apps/web/app/domain/todo-models";
 import { receivedWord } from "../../../apps/web/app/domain/received-word";
 import { placeOf, standingOf } from "../../support/item-place";
 
-import type { ItemPlace, ItemPlaceState, JobChosenBy, JobWait, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport } from "../../../apps/web/shared/types";
+import type { ItemPlace, ItemPlaceState, JobChosenBy, JobWait, TodoApproval, TodoBoard, TodoItem, TodoReport } from "../../../apps/web/shared/types";
 import type { PlaceColour, TodoConditions, TodoFilter, TodoSection } from "../../../apps/web/app/domain/todos";
 
-// The owner's own room and a worker, by neutral names.
-const OWNER_ID = 1001;
+// A worker, by a neutral name.
 const WORKER = "worker-b";
 
 // The app configuration bmo-ui reads its zone and locales from, as the console sets it, which a test of the
@@ -175,10 +174,6 @@ function summary(queue: number, pending = 0): string {
 
   return (pending > 0 ? [...parts, wording("todo.label.summary_pending", { n: String(pending) })] : parts).join(" · ");
 }
-
-const rooms: RoomSummary[] = [
-  { chatId: -1002, title: "Charlie Room", agent: null, messageCount: 3, lastMessageAt: null, pinned: false }
-];
 
 describe("the panel's sections", () => {
   test("the whole list stands one section for every tab, in the tabs' order, under the tabs' names", () => {
