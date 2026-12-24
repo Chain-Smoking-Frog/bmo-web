@@ -219,6 +219,7 @@ function standInBrowser(locked = true) {
 
         return () => undefined;
       },
+      visible: () => at.rank < 2,
       showing: (shown) => {
         shows = shown;
 
@@ -736,6 +737,31 @@ describe("a sound that makes no progress", () => {
     first.show();
     await settled();
     expect(browser.aloud()).toEqual(["1"]);
+  });
+
+  test("asks again once where its tab was shown before it gave the turn up, and once more each time it is shown", async () => {
+    const { browser, first } = await twoTabs(true, { flows: false, ready: true });
+
+    browser.look(first);
+    first.show();
+    await browser.pass(STILL_MS);
+    expect(browser.aloud()).toEqual(["2"]);
+
+    await browser.end();
+    expect(browser.aloud()).toEqual(["1"]);
+
+    await browser.pass(STILL_MS);
+    expect(browser.aloud()).toEqual([]);
+
+    await browser.pass(STILL_MS);
+    expect(browser.aloud()).toEqual([]);
+
+    first.show();
+    await settled();
+    expect(browser.aloud()).toEqual(["1"]);
+
+    await browser.pass(STILL_MS);
+    expect(browser.aloud()).toEqual([]);
   });
 
   test("stays paused as its tab is shown where its reader paused it or its data has not come", async () => {

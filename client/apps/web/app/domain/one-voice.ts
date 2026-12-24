@@ -24,6 +24,8 @@ export interface SharedBrowser {
   /** Calls back as the browser freezes the page or keeps it for the back button, and as it runs again, each maybe more
    * than once; returns what stops it. */
   freezing: (freeze: () => void, thaw: () => void) => () => void;
+  /** Whether the page is shown now. */
+  visible: () => boolean;
   /** Calls back each time the reader comes to look at the page; returns what stops it. */
   showing: (shown: () => void) => () => void;
 }
@@ -38,6 +40,8 @@ export const UNPLAYED_MS = 30_000;
 
 function sharedBrowser(): SharedBrowser | null {
   if (!("locks" in navigator) || typeof BroadcastChannel === "undefined") return null;
+
+  const visible = (): boolean => document.visibilityState === "visible";
 
   return {
     locks: navigator.locks,
@@ -72,9 +76,10 @@ function sharedBrowser(): SharedBrowser | null {
 
       return () => listening.abort();
     },
+    visible,
     showing: (shown) => {
       const changed = (): void => {
-        if (document.visibilityState === "visible") shown();
+        if (visible()) shown();
       };
 
       document.addEventListener("visibilitychange", changed);
@@ -96,7 +101,7 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
     return { desk: alone, close: () => alone.close() };
   }
 
-  const turn = turnOf(browser.locks, deps, () => desk.resume());
+  const turn = turnOf(browser, deps, () => desk.resume());
   let offers = 0;
 
   function offer(left: HeardBriefing[]): string {
@@ -207,12 +212,16 @@ interface Turn {
   freeze: () => void;
   /** Asks again for the sound that gave its turn or its wait up. */
   thaw: () => void;
-  /** Asks again for a sound that made no progress though ready, as one of a hidden page may, now the page is shown. */
+  /** Asks again for a sound that stood still though ready, as one of a hidden page may, now the page is shown. */
   shown: () => void;
 }
 
 // One desk's hold on the browser's turn. `resume` plays the briefing the desk holds back.
-function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying" | "now" | "wait">, resume: () => void): Turn {
+function turnOf(
+  { locks, visible }: Pick<SharedBrowser, "locks" | "visible">,
+  deps: Pick<DeskDeps, "pagePlaying" | "now" | "wait">,
+  resume: () => void
+): Turn {
   const { pagePlaying, now } = deps;
   let askedAt: number | null = null;
   // Whether the sound given the turn just now was asked for over the page's own sound, as a press asks.
@@ -245,6 +254,8 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
     let movedAt = 0;
     let playedAt = 0;
     let played = false;
+    // Whether it has asked again on a shown page without playing on since, which it does once each time it is shown.
+    let askedShown = false;
 
     const inner = make({
       ...on,
@@ -267,6 +278,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
 
         playedAt = movedAt;
         played = true;
+        askedShown = false;
       },
       ready: () => {
         if (away === "still") comeBack();
@@ -355,7 +367,10 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       goAway("still");
 
       // A browser may call such a sound ready all along and never tell it again.
-      if (away !== null && played && inner.ready) comeBack();
+      if (away === null || !inner.ready) return;
+
+      if (played) comeBack();
+      else if (visible() && !askedShown) comeBackShown();
     }
 
     function goAway(why: "still" | "frozen"): void {
@@ -373,9 +388,16 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
         if (away === "frozen") comeBack();
       },
       shown: () => {
-        if (away === "still" && inner.ready) comeBack();
+        askedShown = false;
+
+        if (away === "still" && inner.ready) comeBackShown();
       }
     };
+
+    function comeBackShown(): void {
+      askedShown = true;
+      comeBack();
+    }
 
     function comeBack(): void {
       if (inner.muted) {
