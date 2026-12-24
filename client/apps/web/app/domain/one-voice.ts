@@ -21,6 +21,9 @@ export interface SharedBrowser {
   relay: (receive: (said: unknown) => void) => { post: (word: Said) => void; close: () => void };
   /** Calls back as the page goes for good; returns what stops it. */
   leaving: (gone: () => void) => () => void;
+  /** Calls back as the browser freezes the page or keeps it for the back button, and as it runs again, each maybe more
+   * than once; returns what stops it. */
+  freezing: (freeze: () => void, thaw: () => void) => () => void;
 }
 
 const TURN = "bmo-one-voice";
@@ -48,6 +51,21 @@ function sharedBrowser(): SharedBrowser | null {
       window.addEventListener("pagehide", hidden);
 
       return () => window.removeEventListener("pagehide", hidden);
+    },
+    freezing: (freeze, thaw) => {
+      const listening = new AbortController();
+      const options = { signal: listening.signal };
+
+      document.addEventListener("freeze", freeze, options);
+      document.addEventListener("resume", thaw, options);
+      window.addEventListener("pagehide", (event) => {
+        if (event.persisted) freeze();
+      }, options);
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) thaw();
+      }, options);
+
+      return () => listening.abort();
     }
   };
 }
@@ -93,8 +111,28 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
 
   relay.post({ free: true });
 
+  let frozen = false;
+  const stopFollowingFreeze = browser.freezing(
+    () => {
+      if (frozen) return;
+
+      frozen = true;
+      // Offered first, so the others have what waited here before they take the turn.
+      desk.freeze();
+      turn.freeze();
+    },
+    () => {
+      if (!frozen) return;
+
+      frozen = false;
+      desk.thaw();
+      turn.thaw();
+    }
+  );
+
   function close(): void {
     stay();
+    stopFollowingFreeze();
     desk.close();
     relay.close();
   }
@@ -148,6 +186,10 @@ interface Turn {
   pagePlaying: () => boolean;
   /** Whether this desk waits for the turn. */
   asking: () => boolean;
+  /** Gives up the turn and any wait for it as the page freezes. */
+  freeze: () => void;
+  /** Asks again for the sound that gave its turn or its wait up. */
+  thaw: () => void;
 }
 
 // One desk's hold on the browser's turn. `resume` plays the briefing the desk holds back.
@@ -158,15 +200,19 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
   let overPage = false;
   // What gives back the turn of a briefing that is over, kept for a breath; its sound may be gone by then.
   let resting: (() => void) | null = null;
+  // The sound made last, the only one that may play.
+  let standing: Pick<Turn, "freeze" | "thaw"> | null = null;
 
   async function rest(done: () => void): Promise<void> {
     resting = done;
     await deps.wait(BRIEFING_PAUSE_MS);
 
-    if (resting !== done) return;
+    if (resting === done) endRest();
+  }
 
+  function endRest(): void {
+    resting?.();
     resting = null;
-    done();
   }
 
   function sound(make: (on: SoundHandlers) => BriefingSound, on: SoundHandlers): BriefingSound {
@@ -175,8 +221,8 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
     let started = false;
     // Whether the browser refused to start it until a press.
     let refused = false;
-    // Whether it gave its turn up for making no progress, and waits for its data to ask again.
-    let cut = false;
+    // Why it gave its turn up to ask again by itself: it made no progress and waits for its data, or the page froze.
+    let away: "still" | "frozen" | null = null;
     // When it last made progress in the turn it has, and whether it has made any.
     let movedAt = 0;
     let moved = false;
@@ -190,7 +236,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       },
       // A browser tells a pause a moment after it was made, by when the sound may wait for the turn or play again.
       paused: () => {
-        if (cut || request !== null || !inner.paused) return;
+        if (away !== null || request !== null || !inner.paused) return;
 
         leave();
         on.paused();
@@ -200,7 +246,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
         moved = true;
       },
       ready: () => {
-        if (cut) comeBack();
+        if (away === "still") comeBack();
       },
       ended: () => {
         leaveRested();
@@ -233,7 +279,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
 
     // A press asks over the page's own sound; a sound coming back by itself does not.
     function wait(over = pagePlaying()): void {
-      cut = false;
+      away = null;
 
       if (request === null) ask(over);
       else request.overPage ||= over;
@@ -279,18 +325,31 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
         if (giveBack !== done) return;
       }
 
-      cut = true;
+      goAway("still");
+
+      // A browser may call such a sound ready all along and never tell it again.
+      if (away !== null && moved && inner.ready) comeBack();
+    }
+
+    function goAway(why: "still" | "frozen"): void {
+      away = why;
       inner.pause();
       leave();
       on.paused();
-
-      // A browser may call a cut sound ready all along and never tell it again.
-      if (cut && moved && inner.ready) comeBack();
     }
+
+    standing = {
+      freeze: () => {
+        if (request !== null || !inner.paused) goAway("frozen");
+      },
+      thaw: () => {
+        if (away === "frozen") comeBack();
+      }
+    };
 
     function comeBack(): void {
       if (inner.muted) {
-        cut = false;
+        away = null;
         // Refused, it stays paused for a press.
         void inner.play().catch(() => undefined);
       } else {
@@ -328,7 +387,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
         }
 
         started = true;
-        cut = false;
+        away = null;
 
         try {
           await inner.play();
@@ -345,12 +404,21 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       levels: (into) => inner.levels(into),
       position: () => inner.position(),
       release: () => {
-        cut = false;
+        away = null;
         leaveRested();
         inner.release();
       }
     };
   }
 
-  return { sound, pagePlaying: () => waiting || (!overPage && pagePlaying()), asking: () => waiting };
+  return {
+    sound,
+    pagePlaying: () => waiting || (!overPage && pagePlaying()),
+    asking: () => waiting,
+    freeze: () => {
+      endRest();
+      standing?.freeze();
+    },
+    thaw: () => standing?.thaw()
+  };
 }

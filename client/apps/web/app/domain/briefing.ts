@@ -185,7 +185,11 @@ export interface BriefingSound extends Playing {
 // What the tabs of one browser say to each other to agree which of them plays. Every tab hears the
 // same briefing on its own stream at nearly the same moment, so each says it would play it and
 // waits a moment; the one every tab ranks first plays and says it has, and the rest stand down.
-export type ClaimWord = { kind: "claim"; key: string; tab: string; rank: number } | { kind: "taken"; key: string; tab: string };
+// A tab that closes or freezes says it is gone, which takes back every claim it made.
+export type ClaimWord =
+  | { kind: "claim"; key: string; tab: string; rank: number }
+  | { kind: "taken"; key: string; tab: string }
+  | { kind: "gone"; tab: string };
 
 export interface Claim {
   tab: string;
@@ -197,7 +201,7 @@ export interface Claim {
 // that talks, so a room's briefings stand in one tab and keep their order.
 const SAME_ROOM_RANK = -0.5;
 
-// How far a tab whose briefing has stopped falls back: behind every tab that could play the next one.
+// How far a tab whose briefing has stopped, or that is frozen, falls back: behind every tab that could play the next one.
 const STOPPED_BEHIND = 3;
 
 export interface ClaimChannel {
@@ -232,9 +236,11 @@ export function claimWordOf(data: unknown): ClaimWord | null {
 
   const said = data as Record<string, unknown>;
 
-  if (typeof said.key !== "string" || typeof said.tab !== "string") {
-    return null;
-  }
+  if (typeof said.tab !== "string") return null;
+
+  if (said.kind === "gone") return { kind: "gone", tab: said.tab };
+
+  if (typeof said.key !== "string") return null;
 
   if (said.kind === "taken") {
     return { kind: "taken", key: said.key, tab: said.tab };
@@ -359,6 +365,8 @@ interface Waiting {
 interface Pending {
   claims: Claim[];
   yielded: boolean;
+  // Whether this tab took its claim back, so the claims it holds decide nothing.
+  withdrawn: boolean;
 }
 
 // A browser that would not start a sound nobody pressed for. Any other refusal is a failure.
@@ -390,8 +398,11 @@ export class BriefingDesk {
   private readonly roomStoppedAt = new Map<number, number>();
   // The latest answer of whether a talk is held, which the next one comes after.
   private heldAnswered: Promise<boolean> = Promise.resolve(false);
-  // Whether an offer of this tab's own is being claimed.
-  private offering = false;
+  // How many offers of this tab's own are being claimed.
+  private offering = 0;
+  // Whether the browser runs nothing of the page until it thaws.
+  private frozen = false;
+  private closed = false;
   // How often listening was stopped here, so what was offered before a stop does not come back after it.
   private stops = 0;
 
@@ -512,7 +523,7 @@ export class BriefingDesk {
 
   // Played now, or behind the one playing, those already waiting and those that may come back from an offer.
   private line(playable: Playable, byItself: boolean): void {
-    if (this.current !== null || this.waiting.length > 0 || this.offering) {
+    if (this.current !== null || this.waiting.length > 0 || this.offering > 0) {
       this.waiting.push({ playable, byItself });
 
       return;
@@ -560,7 +571,7 @@ export class BriefingDesk {
   private offerWaiting(): void {
     const { others } = this.deps;
 
-    if (others === undefined || this.current?.stopped !== true || this.current.offered || this.offering || this.deps.pagePlaying()) return;
+    if (others === undefined || this.current?.stopped !== true || this.current.offered || this.offering > 0 || this.deps.pagePlaying()) return;
 
     const left = this.waiting.flatMap(({ playable }) => playable.heard ?? []);
 
@@ -573,13 +584,13 @@ export class BriefingDesk {
   private async offer(others: OtherTabs, left: HeardBriefing[]): Promise<void> {
     const { stops } = this;
 
-    this.offering = true;
+    this.offering += 1;
     this.waiting = this.waiting.filter(({ playable }) => playable.heard === null);
 
     const name = others.offer(left);
     const won = await Promise.all(left.map((heard) => this.win(heard, name)));
 
-    this.offering = false;
+    this.offering -= 1;
 
     if (stops === this.stops) {
       this.waiting.unshift(...won.flatMap((playable) => (playable === null ? [] : [{ playable, byItself: true }])));
@@ -616,7 +627,36 @@ export class BriefingDesk {
     return this.deps.muted() || (byItself && this.deps.talking?.() === true);
   }
 
+  // The browser freezes the page: what nobody has heard yet is for the tabs awake, and comes back here once the page
+  // thaws where none took it. A briefing already begun stays, stopped until then.
+  freeze(): void {
+    const { others } = this.deps;
+
+    if (others === undefined) return;
+
+    const left = this.left();
+
+    this.frozen = true;
+    this.withdraw();
+
+    if (this.current !== null && !this.current.begun && this.current.playable.heard !== null) this.finish(this.current.playable.key);
+    if (left.length > 0) void this.offer(others, left);
+  }
+
+  thaw(): void {
+    this.frozen = false;
+  }
+
+  // Takes back every claim that is not decided yet, which the other tabs then decide without this one.
+  private withdraw(): void {
+    for (const pending of this.pending.values()) pending.withdrawn = true;
+
+    this.channel?.post({ kind: "gone", tab: this.deps.tab });
+  }
+
   close(): void {
+    this.closed = true;
+    this.withdraw();
     this.waiting = [];
     this.stops += 1;
 
@@ -633,13 +673,18 @@ export class BriefingDesk {
     }
 
     const mine: Claim = { tab: this.deps.tab, rank: this.rankFor(chatId) };
-    const pending: Pending = { claims: [mine, ...(this.early.get(key) ?? [])], yielded: false };
+    const pending: Pending = { claims: [mine, ...(this.early.get(key) ?? [])], yielded: false, withdrawn: false };
 
     this.early.delete(key);
     this.pending.set(key, pending);
     this.channel.post({ kind: "claim", key, ...mine });
     await this.deps.wait(CLAIM_MS);
     this.pending.delete(key);
+
+    if (this.closed) return false;
+
+    // Thawed, the tab claims anew what no other took meanwhile.
+    if (pending.withdrawn && !pending.yielded) return await this.claim(key, chatId);
 
     return !pending.yielded && claimWinner(pending.claims) === this.deps.tab;
   }
@@ -650,6 +695,7 @@ export class BriefingDesk {
     const { others } = this.deps;
     const rank = this.deps.rank();
 
+    if (this.frozen) return rank + STOPPED_BEHIND;
     if (others === undefined || rank < 0) return rank;
     if (this.lastInLine()) return rank + STOPPED_BEHIND;
     if (this.current?.stopped === true || (this.current?.held === true && !others.asking())) return rank;
@@ -671,6 +717,12 @@ export class BriefingDesk {
   }
 
   private word(word: ClaimWord): void {
+    if (word.kind === "gone") {
+      this.forgetClaims(word.tab);
+
+      return;
+    }
+
     const pending = this.pending.get(word.key);
 
     if (word.kind === "taken") {
@@ -691,6 +743,13 @@ export class BriefingDesk {
     } else {
       this.keepEarly(word.key, claim);
     }
+  }
+
+  private forgetClaims(tab: string): void {
+    const others = (claims: Claim[]): Claim[] => claims.filter((claim) => claim.tab !== tab);
+
+    for (const pending of this.pending.values()) pending.claims = others(pending.claims);
+    for (const [key, claims] of this.early) this.early.set(key, others(claims));
   }
 
   // Kept for the few that can still be heard: a briefing this tab never hears leaves its claims
