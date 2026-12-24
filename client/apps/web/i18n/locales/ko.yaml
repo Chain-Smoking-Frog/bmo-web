@@ -2625,7 +2625,7 @@ room_info:
     avatar_mode_unanswered: "이 방에 답하는 감독관이 없습니다."
     avatar_mode_hint: "켜면 감독관이 계정 주인의 이름으로 이 방에 답합니다.\n답하는 감독관이 없으면 방을 추가한 계정의 감독관이 들어옵니다.\n끄면 봇 계정으로만 답합니다."
     program_room: 세션 연결
-    program_room_of: "{room} 방의 세션에 연결됨"
+    program_room_of: "{room}의 세션에 연결됨"
     program_room_other: 다른 방의 세션에 연결됨
     avatar_mode: "아바타 모드"
     members: 대화상대
