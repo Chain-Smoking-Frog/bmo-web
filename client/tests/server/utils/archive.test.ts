@@ -578,7 +578,7 @@ describe("a page of a room", () => {
     expect(read.messages[2]!.text).toBe("restarting");
     expect(read.messages[1]).toMatchObject({ answerSeconds: 4, round: "round:-7:1:1" });
     // The page asks the agency for nothing but its agents' labels.
-    expect(agency.asked.filter((one) => one.path !== "/supervisors")).toEqual([]);
+    expect(agency.asked.filter((one) => one.path.split("?")[0] !== "/supervisors")).toEqual([]);
     expect(read.messages.map((one) => one.voicedBy ?? null)).toEqual([null, "agent-a", "agent-a", null]);
     // Where a forwarded message came from, on the row the record marks and no other.
     expect(read.messages.map((one) => one.forwardedFrom ?? null)).toEqual([{ room: -5, messageId: "3", senderName: "person-b" }, null, null, null]);

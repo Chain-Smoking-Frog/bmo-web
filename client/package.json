@@ -11,7 +11,7 @@
     "browser": "bun tests/support/browser-console.ts --run"
   },
   "dependencies": {
-    "bmo-ui": "file:./vendor/bmo-ui-1.1.0-0.nightly.20261223.2.tgz"
+    "bmo-ui": "file:./vendor/bmo-ui-1.1.0-0.nightly.20261224.tgz"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "20.14.5",

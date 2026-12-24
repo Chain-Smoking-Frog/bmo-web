@@ -2,7 +2,7 @@ import { wording } from "#shared/wording";
 
 import { checkUnit, rosterPerson } from "./account-service";
 import { signedInUser } from "./accounts";
-import { agency, agencyCall, agencyRoute } from "./agency";
+import { agency, agencyCall, agencyRoute, everySupervisor } from "./agency";
 import { supervisorOwner } from "./agent-ownership";
 import { callerOf } from "./organization";
 import { receiverRoute } from "./receiver";
@@ -33,9 +33,7 @@ export const HANDOFF_REASON_LIMIT = 200;
 
 /** Every supervisor as an ask on its session reads it, from the agency's list. */
 export async function sessionSupervisors(): Promise<SessionSupervisor[]> {
-  const page = await agencyCall(agency().GET("/supervisors"));
-
-  return page.items.map((supervisor) => ({
+  return (await everySupervisor()).map((supervisor) => ({
     name: supervisor.name,
     owner: supervisorOwner(supervisor),
     scope: supervisor.sessionScope === "room" ? "room" : "agent"

@@ -325,6 +325,6 @@ describe("an account with no chat service's identity", () => {
     // The reader's own room with their BMO: the conversation would be the room they already stand in.
     expect((await asked(overlay, { params: { chatId: String(PRIVATE) } })).answer).toEqual(away);
     // Neither read asks the agency whose supervisors the account owns, since no room holds the entry to open.
-    expect(agency.asked.filter((one) => one.path === "/supervisors")).toEqual([]);
+    expect(agency.asked.filter((one) => one.path.split("?")[0] === "/supervisors")).toEqual([]);
   });
 });

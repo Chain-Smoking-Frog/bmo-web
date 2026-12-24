@@ -11,6 +11,7 @@ import { unitAt, unitHeaders } from "./units";
 import { answered } from "./unit-answer";
 
 import type { AgencyClient, AgencyFetch } from "@agency/client";
+import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { RefusalBody, UnitAnswerCall, UnitResult } from "./unit-answer";
 import { roadFetch } from "./road";
@@ -136,6 +137,18 @@ export function agency(madeFor?: H3Event): AgencyClient {
   // A call made for nobody signed in still travels the road; one made for a person carries the road
   // and the owner's headers.
   return agencyClient(unit.address, unit.token ?? "", madeFor === undefined ? roadFetch : carryingOwnerOf(madeFor));
+}
+
+// The vendored client predates supervisors of one room, which the agency lists only under `bound=all`.
+export type ListedSupervisor = components["schemas"]["Supervisor"] & { boundRoom?: number | null };
+
+/** Every supervisor the agency registers, those of one room among them: what a room's screen reads names, faces and
+ * sessions from. A list a supervisor is chosen or changed from reads the agency's own, which leaves those out. */
+export async function everySupervisor(madeFor?: H3Event): Promise<ListedSupervisor[]> {
+  const query: { ownerAccount?: number; bound: "all" } = { bound: "all" };
+  const page = await agencyCall(agency(madeFor).GET("/supervisors", { params: { query } }));
+
+  return page.items;
 }
 
 /**

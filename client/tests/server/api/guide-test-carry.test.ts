@@ -19,7 +19,7 @@ let tested = true;
 
 const agency = standIn("AGENCY", (one) => {
   if (one.method === "POST" && one.path === "/supply-test") return answer({ ok: tested, reasonCode: tested ? null : "login-needed" });
-  if (one.method === "GET" && one.path === "/supervisors") return answer({ items: [{ name: OWN, label: "Dear", ownerAccount: MEMBER }], more: false });
+  if (one.method === "GET" && one.path.split("?")[0] === "/supervisors") return answer({ items: [{ name: OWN, label: "Dear", ownerAccount: MEMBER }], more: false });
   if (one.method === "GET" && one.path === `/supervisors/${OWN}`) {
     return answer({ name: OWN, ownerAccount: MEMBER, provider: held, model: held === "deepseek" ? "deepseek-flash" : "claude-opus-5-5" });
   }

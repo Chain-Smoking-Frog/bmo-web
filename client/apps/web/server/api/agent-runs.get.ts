@@ -1,5 +1,6 @@
 import { jobRunName } from "#shared/run-name";
 
+import { everySupervisor } from "../utils/agency";
 import { providerLabelOf, slotSourceOf } from "../utils/agency-words";
 import { onOwnPlace, repositorySummary, runPlace, slotRunsOf } from "../utils/agent-list";
 import { agentOwners, listedRuns } from "../utils/agent-ownership";
@@ -64,8 +65,8 @@ async function jobsGoing(event: H3Event): Promise<Map<number, JobGoing>> {
 // nobody else's run is told.
 async function readersRuns(event: H3Event, reader: SignedIn, runs: RoleSlotRun[]): Promise<RoleSlotRun[]> {
   const asked = agency(event);
-  const owners: ReadonlyMap<string, Owner> = await Promise.all([agencyCall(asked.GET("/supervisors")), agencyCall(asked.GET("/roles"))])
-    .then(([supervisors, roles]) => agentOwners(supervisors.items, roles.roles))
+  const owners: ReadonlyMap<string, Owner> = await Promise.all([everySupervisor(event), agencyCall(asked.GET("/roles"))])
+    .then(([supervisors, roles]) => agentOwners(supervisors, roles.roles))
     .catch(() => new Map());
 
   if (reader.administrator) return runs.filter((run) => run.agent === null || (owners.get(run.agent) ?? null) !== null);

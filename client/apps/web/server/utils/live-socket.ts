@@ -151,6 +151,8 @@ interface Talk {
   since: number;
   // The name the receiver holds the talk under.
   talk: string;
+  // The words the hearing stream is told of, the most wanted first.
+  heard: string[];
 }
 
 // Who the hearing stream says a voice is.
@@ -192,6 +194,7 @@ interface KnownVoice {
 interface Opened {
   talk: string;
   voices: KnownVoice[];
+  names: string[];
 }
 
 // What the screen is told of a voice; none where the hearing stream numbered nobody.
@@ -302,7 +305,7 @@ export class LiveSocket {
 
     this.key = key;
     this.learn(opened.voices);
-    this.talk = { chatId, agent, account: speaker.account, name: speaker.name, since: Number(since), talk: opened.talk };
+    this.talk = { chatId, agent, account: speaker.account, name: speaker.name, since: Number(since), talk: opened.talk, heard: opened.names };
 
     // The socket may have closed while the talk was opened, its close having found no talk to let go.
     if (this.over) return await this.release();
@@ -314,7 +317,7 @@ export class LiveSocket {
     for (const { key, name } of voices) this.names.set(key, name);
   }
 
-  private hear({ agent, talk }: Talk, language: string): void {
+  private hear({ agent, talk, heard }: Talk, language: string): void {
     const unit = unitAt("VOICE");
 
     if (unit === null) return this.fail("unreachable", FAILED);
@@ -328,6 +331,7 @@ export class LiveSocket {
       silenceMs: String(agent.waits!.silenceMs),
       patienceMs: String(agent.waits!.patienceMs),
       ...(this.names.size === 0 ? {} : { expected: [...this.names.keys()].join(",") }),
+      ...(heard.length === 0 ? {} : { names: heard.join(",") }),
       ...(agent.hearing === null ? {} : { service: String(agent.hearing) })
     }).toString();
 

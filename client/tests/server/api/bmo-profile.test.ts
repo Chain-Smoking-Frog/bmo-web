@@ -48,7 +48,7 @@ const receiver = standIn("RECEIVER", (call) => {
 });
 
 standIn("AGENCY", (call) => {
-  if (call.method === "GET" && call.path === "/supervisors") return answer({ items: [{ name: "u12", label: "member-d", ownerAccount: 12, roads: [], roadInUse: 0 }], more: false });
+  if (call.method === "GET" && call.path.split("?")[0] === "/supervisors") return answer({ items: [{ name: "u12", label: "member-d", ownerAccount: 12, roads: [], roadInUse: 0 }], more: false });
 
   return answer({ code: "no-route", error: "no route" }, 404);
 });

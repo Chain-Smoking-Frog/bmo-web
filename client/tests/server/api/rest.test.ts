@@ -58,7 +58,7 @@ const agency = standIn("AGENCY", (call) => {
 
     return answer({ ...rest, ended: was });
   }
-  if (call.path === "/supervisors") return answer({ items: [SUPERVISOR, OTHER_ROAD, ANOTHERS, FILED_NOWHERE], more: false });
+  if (call.path.split("?")[0] === "/supervisors") return answer({ items: [SUPERVISOR, OTHER_ROAD, ANOTHERS, FILED_NOWHERE], more: false });
   if (call.path.startsWith("/supervisors/") && call.path.endsWith("/road")) {
     const name = decodeURIComponent(call.path.split("/")[2] ?? "");
     const answers = name === "agent-b" || !rest.resting;

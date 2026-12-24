@@ -1,5 +1,5 @@
 import { signedInUser } from "./accounts";
-import { agency, agencyCall } from "./agency";
+import { agency, agencyCall, everySupervisor } from "./agency";
 import { filedAccount, rowOwner, supervisorOwner } from "./agent-ownership";
 
 import type { components } from "@agency/client/schema";
@@ -28,10 +28,8 @@ function absent(): never {
 
 /** The agency's row of the supervisor of this name, none where it registers none. An agency that cannot be read is
  * refused as it is: the console will not act on a supervisor whose filing it cannot see. */
-async function supervisorRow(name: string, madeFor: H3Event): Promise<Schemas["Supervisor"] | undefined> {
-  const page = await agencyCall(agency(madeFor).GET("/supervisors"));
-
-  return page.items.find((one) => one.name === name);
+async function supervisorRow(name: string, supervisors: Promise<Schemas["Supervisor"][]>): Promise<Schemas["Supervisor"] | undefined> {
+  return (await supervisors).find((one) => one.name === name);
 }
 
 /** The agency's row of the role agent of this name, none where it lists none. An agency that cannot be read is
@@ -47,7 +45,8 @@ async function roleAgentRow(name: string, madeFor: H3Event): Promise<HeldAgent |
  * answering as if it did not stand. */
 export async function requireOwnSupervisor(event: H3Event, name: string): Promise<void> {
   const signed = await signedInUser(event);
-  const row = await supervisorRow(name, event);
+  const listed = agencyCall(agency(event).GET("/supervisors")).then((page) => page.items);
+  const row = await supervisorRow(name, listed);
   const owner = row === undefined ? null : supervisorOwner(row);
 
   if (owner === null) absent();
@@ -60,7 +59,7 @@ export async function requireOwnSupervisor(event: H3Event, name: string): Promis
  * stand; a name the agency lists nowhere is the unit the route asks to say whether it stands. */
 export async function requireReadableAgent(event: H3Event, name: string): Promise<void> {
   const signed = await signedInUser(event);
-  const row = await supervisorRow(name, event);
+  const row = await supervisorRow(name, everySupervisor(event));
 
   if (row !== undefined && supervisorOwner(row) === null) absent();
   const agent = row === undefined ? await roleAgentRow(name, event) : undefined;

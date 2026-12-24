@@ -34,7 +34,7 @@ afterAll(() => {
 const OWN = { name: "u2", label: "member", ownerAccount: 2, provider: "codex", model: "model-a", effort: "high", thinking: "off", answerTokens: null, warming: {} };
 
 const agency = standIn("AGENCY", (call) => {
-  if (call.method === "GET" && call.path === "/supervisors") return answer({ items: [OWN], more: false });
+  if (call.method === "GET" && call.path.split("?")[0] === "/supervisors") return answer({ items: [OWN], more: false });
   if (call.method === "PATCH" && call.path === "/supervisors/u2") return answer({ ...OWN, ...call.body });
 
   return answer({ code: "no-route", error: "no route" }, 404);
