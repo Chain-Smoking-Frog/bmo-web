@@ -1168,7 +1168,7 @@ for it, and no file or table of that unit is read meanwhile.
   verdict's stage, words, time and round alone, then read again whole, with what the gate wrote under each, its
   roads, the offers record of its round and a picker's lines, for a message's verdicts as it is copied, within the
   seconds they were written in; a silent round's reason from its `skipped` verdict's
-  words, read after the page for the marks it shows and translated through the gate's `POST /translations`; The metadata a message arrived with is read for every
+  words, read after the page for the marks it shows and translated through the gate's `POST /translations`. The metadata a message arrived with is read for every
   message whose row may draw words from it — a message whose page names a file, since a custom emoji, a sticker and
   a video's shape each stand on one of its files, and a message that is not an agent's answer and has words, since
   its formatting entities stand in the metadata whatever the message carried. An agent's answer naming no file is
