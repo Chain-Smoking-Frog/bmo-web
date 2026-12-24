@@ -12,11 +12,28 @@ import type { H3Event } from "h3";
 
 // The rooms each account pinned for itself, and in what order (docs/accounts.md, 「A person's own pinned rooms」):
 // one row of `web_pinned_rooms` to a login, holding the room numbers as JSON, first to last. A room given another
-// number is read and written under the number it has now, which the receiver knows before the account service moves
-// the rows it stands in (docs/web.md, 「A room given another number」).
+// number is answered under the number it has now, which the receiver knows before the account service moves the rows it
+// stands in (docs/web.md, 「A room given another number」), and stored under its old one until the account service was
+// told: a move undone before that is never told to it, so nothing would put the old number back.
 
-/** A room's old number, and the number it has now. */
-type NewNumbers = ReadonlyMap<number, number>;
+/** The account service as the receiver names it among the units a move is `owed` to. */
+const ACCOUNT_SERVICE = "web";
+
+/** One of the receiver's moves (its `docs/api.md`, 「Rooms given another number」). */
+interface RoomMove {
+  fromRoomId: number;
+  toRoomId: number;
+  movedAt: number | null;
+  undoneAt: number | null;
+  owed?: string[];
+}
+
+interface NewNumbers {
+  /** A room's old number, and the number it has now. */
+  now: ReadonlyMap<number, number>;
+  /** The number a room has now, and the old one it is stored under while the account service has yet to be told. */
+  untold: ReadonlyMap<number, number>;
+}
 
 /** The account's own order as it is stored, empty where it kept none and where the stored text does not read as one. */
 export async function ownPinnedRooms(user: string): Promise<number[]> {
@@ -27,7 +44,7 @@ export async function ownPinnedRooms(user: string): Promise<number[]> {
 export async function readOwnPinnedRooms(event: H3Event, user: string): Promise<number[]> {
   const stored = await ownPinnedRooms(user);
 
-  return renumbered(stored, await newNumbers(event, stored));
+  return renumbered(stored, (await newNumbers(event, stored)).now);
 }
 
 /**
@@ -37,27 +54,27 @@ export async function readOwnPinnedRooms(event: H3Event, user: string): Promise<
  */
 export async function changeOwnPinnedRooms(event: H3Event, signed: SignedIn, change: PinChange): Promise<number[]> {
   const numbers = await newNumbers(event, [...(await ownPinnedRooms(signed.name)), ...roomsNamed(change)]);
-  const asked = changeRenumbered(change, numbers);
-  const rooms = await writePins(signed, numbers, asked);
+  const stored = await writePins(signed, numbers, change);
   let later: NewNumbers;
 
   try {
-    later = await newNumbers(event, [...rooms, ...roomsNamed(asked)]);
+    later = await newNumbers(event, [...stored, ...roomsNamed(change)]);
   } catch (error) {
     // The change is kept, and the next read asks for the numbers again.
     console.warn(`the pinned rooms of ${signed.name} were kept without asking again which rooms moved: ${String(error)}`);
 
-    return rooms;
+    return renumbered(stored, numbers.now);
   }
 
-  if (later.size === 0) return rooms;
+  // A room the change names was written under a number it has no longer, so the change is made again.
+  const renamed = roomsNamed(change).some((room) => numberNow(room, numbers.now) !== numberNow(room, later.now));
+  const settled = stored.some((room) => later.now.has(room) && !later.untold.has(numberNow(room, later.now)));
 
-  // A room the change itself names was written under its old number, so the change is made again under the new one.
-  return await writePins(signed, later, roomsNamed(asked).some((room) => later.has(room)) ? changeRenumbered(asked, later) : null);
+  return renumbered(renamed || settled ? await writePins(signed, later, renamed ? change : null) : stored, later.now);
 }
 
 /**
- * The account's order as it stands now, put under the new numbers and changed where a change is given, in one commit.
+ * The account's order as it stands now, changed where a change is given, in one commit, answering it as it is stored.
  * The row is inserted before it is locked, so the write waits for a move of the whole table (`POST /room-moves`)
  * before it holds a row that move needs.
  */
@@ -68,15 +85,30 @@ async function writePins(signed: SignedIn, numbers: NewNumbers, change: PinChang
   return await sql.transaction(async () => {
     await sql.run("INSERT INTO web_pinned_rooms (user_name, user_id, rooms, updated_at) VALUES ($1, $2, '[]', $3) ON CONFLICT (user_name) DO NOTHING", signed.name, signed.id, now);
 
-    const standing = renumbered(storedRooms(await sql.get("SELECT rooms FROM web_pinned_rooms WHERE user_name = $1 FOR UPDATE", signed.name)), numbers);
-    const rooms = change === null ? standing : changedPins(standing, change);
+    const before = storedRooms(await sql.get("SELECT rooms FROM web_pinned_rooms WHERE user_name = $1 FOR UPDATE", signed.name));
+    const standing = renumbered(before, numbers.now);
+    const rooms = change === null ? standing : changedPins(standing, changeRenumbered(change, numbers.now));
 
     if (rooms === null) throw fail(413, wording("room.error.pinned_order_too_long", { count: PINNED_ROOMS_MOST }));
 
-    await sql.run("UPDATE web_pinned_rooms SET user_id = $2, rooms = $3, updated_at = $4 WHERE user_name = $1", signed.name, signed.id, JSON.stringify(rooms), now);
+    const stored = rooms.flatMap((room) => storedAs(room, before, numbers));
 
-    return rooms;
+    await sql.run("UPDATE web_pinned_rooms SET user_id = $2, rooms = $3, updated_at = $4 WHERE user_name = $1", signed.name, signed.id, JSON.stringify(stored), now);
+
+    return stored;
   });
+}
+
+/** The numbers a room is stored under: the one it has now, or, until the account service is told of its move, every
+ * number it was already stored under, and its old one where it was stored under none. */
+function storedAs(room: number, before: readonly number[], { now, untold }: NewNumbers): number[] {
+  const old = untold.get(room);
+
+  if (old === undefined) return [room];
+
+  const kept = before.filter((one) => numberNow(one, now) === room);
+
+  return kept.length === 0 ? [old] : kept;
 }
 
 function storedRooms(row: unknown): number[] {
@@ -90,32 +122,60 @@ function storedRooms(row: unknown): number[] {
 }
 
 /**
- * The rooms among these given another number, each with the number it has now. The receiver judges where a number
- * leads, one moved twice and one registered again among them. A room whose new number the reader does not read is left
- * out and keeps its old one until `POST /room-moves` moves every row. A receiver that lists no moves has moved none.
+ * The rooms among these given another number, each with the number it has now, and those named by a new number the
+ * account service has yet to be told of. The receiver judges where a number leads, one moved twice and one registered
+ * again among them. A room whose new number the reader does not read is left out and keeps its old one until
+ * `POST /room-moves` moves every row. A receiver that lists no moves has moved none.
  */
 async function newNumbers(event: H3Event, rooms: readonly number[]): Promise<NewNumbers> {
-  if (rooms.length === 0) return new Map();
+  if (rooms.length === 0) return { now: new Map(), untold: new Map() };
 
   const named = new Set(rooms);
-  const moves = await foundOr(receiverRoute<{ items: { fromRoomId: number; movedAt: number | null; undoneAt: number | null }[] }>("/room-moves"), { items: [] });
-  const old = moves.items.filter((move) => move.movedAt !== null && move.undoneAt === null && named.has(move.fromRoomId)).map((move) => move.fromRoomId);
+  const listed = await foundOr(receiverRoute<{ items: RoomMove[] }>("/room-moves"), { items: [] });
+  const standing = listed.items.filter((move) => move.movedAt !== null && move.undoneAt === null);
+  const reached = reachedFrom(named, standing);
+  const asked = standing.filter((move) => named.has(move.fromRoomId) || (isUntold(move) && reached.has(move.toRoomId)));
 
-  if (old.length === 0) return new Map();
+  if (asked.length === 0) return { now: new Map(), untold: new Map() };
 
   // The rooms kept of the reader's linked identities may be the ones read before the move.
   forgetLinkedRooms();
 
   const found = await Promise.all(
-    old.map(async (from): Promise<[number, number][]> => {
-      const to = (await roomMovedTo(from, null))?.chatId;
+    asked.map(async (move) => {
+      const to = (await roomMovedTo(move.fromRoomId, null))?.chatId;
 
       // A room removed since its move stands nowhere, which its reader is refused as not found.
-      return to !== undefined && (await foundOr(readsRoom(event, to), false)) ? [[from, to]] : [];
+      return to !== undefined && (await foundOr(readsRoom(event, to), false)) ? [{ move, to }] : [];
     })
   );
+  const moved = found.flat();
 
-  return new Map(found.flat());
+  return {
+    now: new Map(moved.map(({ move, to }) => [move.fromRoomId, to])),
+    // Of several moves untold on the way to one number, the first told is the one the account service hears first.
+    untold: new Map(moved.filter(({ move }) => isUntold(move)).map(({ move, to }): [number, number] => [to, move.fromRoomId]).toReversed())
+  };
+}
+
+/** Whether the account service has yet to be told of a move, which a move that does not say is taken to be. */
+function isUntold(move: RoomMove): boolean {
+  return move.owed?.includes(ACCOUNT_SERVICE) ?? true;
+}
+
+/** The rooms, and every number the moves lead them through. */
+function reachedFrom(rooms: Iterable<number>, moves: readonly RoomMove[]): ReadonlySet<number> {
+  const next = new Map(moves.map((move) => [move.fromRoomId, move.toRoomId]));
+  const reached = new Set(rooms);
+
+  // A number added while the set is walked is walked in its turn.
+  for (const room of reached) {
+    const to = next.get(room);
+
+    if (to !== undefined) reached.add(to);
+  }
+
+  return reached;
 }
 
 /** What was asked, or `absent` where the answer is that it does not stand. */
@@ -129,9 +189,14 @@ async function foundOr<T>(asked: Promise<T>, absent: T): Promise<T> {
   }
 }
 
+/** The number a room has now. */
+function numberNow(room: number, now: NewNumbers["now"]): number {
+  return now.get(room) ?? room;
+}
+
 /** The rooms under their new numbers, the earlier place standing where two of them are now one room. */
-function renumbered(rooms: readonly number[], numbers: NewNumbers): number[] {
-  return [...new Set(rooms.map((room) => numbers.get(room) ?? room))];
+function renumbered(rooms: readonly number[], now: NewNumbers["now"]): number[] {
+  return [...new Set(rooms.map((room) => numberNow(room, now)))];
 }
 
 /** The rooms a change names. */
@@ -139,10 +204,10 @@ function roomsNamed(change: PinChange): number[] {
   return change.pinned && typeof change.before === "number" ? [change.room, change.before] : [change.room];
 }
 
-function changeRenumbered(change: PinChange, numbers: NewNumbers): PinChange {
-  const room = numbers.get(change.room) ?? change.room;
+function changeRenumbered(change: PinChange, now: NewNumbers["now"]): PinChange {
+  const room = numberNow(change.room, now);
 
   if (!change.pinned || typeof change.before !== "number") return { ...change, room };
 
-  return { ...change, room, before: numbers.get(change.before) ?? change.before };
+  return { ...change, room, before: numberNow(change.before, now) };
 }

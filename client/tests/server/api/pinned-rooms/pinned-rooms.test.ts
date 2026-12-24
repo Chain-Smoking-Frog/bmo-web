@@ -31,10 +31,11 @@ globals.signedInUser = async () => {
 const get = await routeOf<PinnedRooms>(import("../../../../apps/web/server/api/pinned-rooms.get"));
 const patch = await routeOf<PinnedRooms>(import("../../../../apps/web/server/api/pinned-rooms.patch"));
 
-// The rooms the reader reads, and the receiver's moves: where each old number leads, those undone since, and what
-// happens as the list of them is answered for the nth time.
+// The rooms the reader reads, and the receiver's moves: where each old number leads, those the account service has yet
+// to be told of, those undone since, and what happens as the list of them is answered for the nth time.
 let readable: number[] = [];
 let moves: Record<number, number> = {};
+let untold: number[] = [];
 let undone: number[] = [];
 let listed = 0;
 let onList: (nth: number) => Response | Promise<Response | void> | void = () => {};
@@ -43,15 +44,17 @@ standIn("RECEIVER", async (one) => {
   if (one.path === "/room-moves") {
     const now = answer({
       items: [
-        ...Object.entries(moves).map(([from, to]) => ({ fromRoomId: Number(from), toRoomId: to, movedAt: 1, undoneAt: null })),
-        ...undone.map((from) => ({ fromRoomId: from, toRoomId: 999, movedAt: 1, undoneAt: 2 }))
+        ...Object.entries(moves).map(([from, to]) => ({ fromRoomId: Number(from), toRoomId: to, movedAt: 1, undoneAt: null, owed: untold.includes(Number(from)) ? ["job", "web"] : [] })),
+        ...undone.map((from) => ({ fromRoomId: from, toRoomId: 999, movedAt: 1, undoneAt: 2, owed: ["web"] }))
       ]
     });
 
     return (await onList(++listed)) ?? now;
   }
 
-  const to = moves[Number(/^\/room-moves\/(-?\d+)$/.exec(one.path)?.[1])];
+  let to = moves[Number(/^\/room-moves\/(-?\d+)$/.exec(one.path)?.[1])];
+
+  while (to !== undefined && moves[to] !== undefined) to = moves[to];
 
   return to === undefined ? answer({ code: "not-found", error: "Nothing stands there." }, 404) : answer({ toRoomId: to, messageId: null });
 });
@@ -72,6 +75,7 @@ beforeEach(async () => {
   signed = accountA;
   readable = [];
   moves = {};
+  untold = [];
   undone = [];
   listed = 0;
   onList = () => {};
@@ -135,7 +139,96 @@ describe("a pinned room given another number", () => {
   const OLD = -12;
   const NEW = -1012;
 
-  test("is read under the new one before the account service has moved the row, and stored so by the next change", async () => {
+  // The move undone before the account service was told of it, which is then told nothing.
+  const takenBack = () => {
+    moves = {};
+    untold = [];
+    undone = [OLD];
+    readable = [OLD, NEW];
+  };
+
+  test("is answered under the new one and stored under the old until the account service is told, and so stands where the move is undone", async () => {
+    await kept([3, OLD, 4]);
+    moves = { [OLD]: NEW };
+    untold = [OLD];
+    readable = [NEW];
+
+    expect((await read()).answer).toEqual({ rooms: [3, NEW, 4] });
+    expect((await change({ room: 5, pinned: true })).answer).toEqual({ rooms: [3, NEW, 4, 5] });
+    expect(await ownPinnedRooms("account-a")).toEqual([3, OLD, 4, 5]);
+    expect((await change({ room: NEW, pinned: true, before: 3 })).answer).toEqual({ rooms: [NEW, 3, 4, 5] });
+    expect((await change({ room: 6, pinned: true, before: NEW })).answer).toEqual({ rooms: [6, NEW, 3, 4, 5] });
+
+    takenBack();
+    expect((await read()).answer).toEqual({ rooms: [6, OLD, 3, 4, 5] });
+  });
+
+  test.each([OLD, NEW])("is stored under the old one where it is pinned as %i before the account service is told", async (named) => {
+    moves = { [OLD]: NEW };
+    untold = [OLD];
+    readable = [NEW];
+
+    expect((await change({ room: named, pinned: true })).answer).toEqual({ rooms: [NEW] });
+
+    takenBack();
+    expect((await read()).answer).toEqual({ rooms: [OLD] });
+  });
+
+  test("keeps both numbers side by side where both were pinned, until the account service is told", async () => {
+    await kept([OLD, 3, NEW]);
+    moves = { [OLD]: NEW };
+    untold = [OLD];
+    readable = [NEW];
+
+    expect((await change({ room: 5, pinned: true })).answer).toEqual({ rooms: [NEW, 3, 5] });
+    expect(await ownPinnedRooms("account-a")).toEqual([OLD, NEW, 3, 5]);
+
+    takenBack();
+    expect((await read()).answer).toEqual({ rooms: [OLD, NEW, 3, 5] });
+
+    moves = { [OLD]: NEW };
+    undone = [];
+    expect((await change({ room: 6, pinned: true })).answer).toEqual({ rooms: [NEW, 3, 5, 6] });
+    expect(await ownPinnedRooms("account-a")).toEqual([NEW, 3, 5, 6]);
+  });
+
+  test.each([OLD, NEW])("is let go under both numbers where it is let go as %i before the account service is told", async (named) => {
+    await kept([OLD, 3, NEW]);
+    moves = { [OLD]: NEW };
+    untold = [OLD];
+    readable = [NEW];
+
+    expect((await change({ room: named, pinned: false })).answer).toEqual({ rooms: [3] });
+    expect(await ownPinnedRooms("account-a")).toEqual([3]);
+  });
+
+  test("keeps its stored number where it moved again and the account service is yet to be told of that", async () => {
+    await kept([OLD, 3]);
+    moves = { [OLD]: -512, [-512]: NEW };
+    untold = [-512];
+    readable = [NEW];
+
+    expect((await change({ room: 5, pinned: true })).answer).toEqual({ rooms: [NEW, 3, 5] });
+    expect(await ownPinnedRooms("account-a")).toEqual([OLD, 3, 5]);
+  });
+
+  test("is answered under its own number where its move is undone between the two asks", async () => {
+    moves = { [OLD]: NEW };
+    untold = [OLD];
+    readable = [NEW];
+    onList = (nth) => {
+      if (nth === 2) {
+        takenBack();
+
+        return answer({ items: [] });
+      }
+    };
+
+    expect((await change({ room: OLD, pinned: true })).answer).toEqual({ rooms: [OLD] });
+    expect(await ownPinnedRooms("account-a")).toEqual([OLD]);
+  });
+
+  test("is stored under the new one by the next change once the account service was told", async () => {
     await kept([3, OLD, 4]);
     moves = { [OLD]: NEW };
     readable = [NEW];
@@ -196,7 +289,7 @@ describe("a pinned room given another number", () => {
       await kept([...(await ownPinnedRooms("account-a")), 77]);
       moves = { [OLD]: NEW };
 
-      return answer({ items: [{ fromRoomId: OLD, toRoomId: NEW, movedAt: 1, undoneAt: null }] });
+      return answer({ items: [{ fromRoomId: OLD, toRoomId: NEW, movedAt: 1, undoneAt: null, owed: [] }] });
     };
 
     expect((await change({ room: 5, pinned: true })).answer).toEqual({ rooms: [3, NEW, 5, 77] });
@@ -205,6 +298,7 @@ describe("a pinned room given another number", () => {
   test("is not told to a reader who does not read the room under it, nor followed where the move was undone", async () => {
     await kept([OLD, -13]);
     moves = { [OLD]: NEW };
+    untold = [OLD];
     undone = [-13];
 
     expect((await read()).answer).toEqual({ rooms: [OLD, -13] });
