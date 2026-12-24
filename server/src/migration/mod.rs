@@ -60,7 +60,7 @@ macro_rules! step {
 }
 
 /// The migrations after the baseline, in the order they run.
-pub const LATER: [Step; 21] = [
+pub const LATER: [Step; 22] = [
   step!("m20261201_000004_user_nodes_many", "user_nodes_many"),
   step!("m20261201_000005_user_nodes_co_owned", "user_nodes_co_owned"),
   step!("m20261201_000006_item_talk", "item_talk"),
@@ -82,6 +82,7 @@ pub const LATER: [Step; 21] = [
   step!("m20261223_000022_attach", "attach"),
   step!("m20261223_000023_room_thinking_hidden", "room_thinking_hidden"),
   step!("m20261224_000024_designed_requests", "designed_requests"),
+  step!("m20261224_000025_pinned_rooms", "pinned_rooms"),
 ];
 
 /// What the baseline no longer makes, taken from an install that still holds it.

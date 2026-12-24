@@ -667,6 +667,45 @@ async fn the_accounts_that_left_a_room_have_left_it_under_its_new_number() {
 }
 
 #[tokio::test]
+async fn a_room_an_account_pinned_keeps_its_place_under_its_new_number() {
+  ready();
+  let scratch = moved().await;
+  let app = app(&scratch).await;
+  let (old, new) = (-750, -751);
+
+  for (user, rooms) in [
+    ("both", "[-751,3,-750]"),
+    ("neither", "[3,4]"),
+    ("old", "[3,-750,4]"),
+    ("unread", "-750"),
+  ] {
+    scratch
+      .run(
+        r#"INSERT INTO "web_pinned_rooms" ("user_name", "rooms", "updated_at") VALUES ($1, $2, 1)"#,
+        vec![user.into(), rooms.into()],
+      )
+      .await;
+  }
+
+  for _ in 0..2 {
+    room_moved(&app, old, new, json!([])).await;
+
+    let pins: Vec<String> = bmo_web_server::all(
+      scratch.db(),
+      r#"SELECT concat("user_name", '/', "rooms") AS "pins" FROM "web_pinned_rooms" ORDER BY "user_name""#,
+      vec![],
+    )
+    .await
+    .unwrap()
+    .iter()
+    .map(|row| row.try_get("", "pins").unwrap())
+    .collect();
+
+    assert_eq!(pins, ["both/[-751,3]", "neither/[3,4]", "old/[3,-751,4]", "unread/-750"]);
+  }
+}
+
+#[tokio::test]
 async fn a_room_move_naming_one_room_or_one_message_twice_is_refused_and_a_long_one_is_taken() {
   ready();
   let scratch = moved().await;

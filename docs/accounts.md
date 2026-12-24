@@ -454,6 +454,16 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
 - **The console keeps it,** in its own table `web_room_thinking_hidden`, one row for each account that turned it
   off, by its login, with the user where the sign-in has one. No route of the service carries it.
 
+### A person's own pinned rooms
+
+- **Each account pins rooms for itself, in its own order,** beside the pinned order the receiver keeps for everyone
+  (`docs/web.md`, 「고정」). No other account reads or changes it.
+- **The console keeps it,** in its own table `web_pinned_rooms`, one row for each account that pinned a room, by its
+  login, with the user where the sign-in has one: the room numbers as a list, first to last, at most 200.
+- **The console reads and writes it whole,** through its own `GET` and `PUT /api/pinned-rooms`, as the signed-in
+  account's alone. No route of the service carries it; a room given another number keeps its place in it
+  (`docs/boundary.md`, 「A room given another number」).
+
 ### Whose BMO a supervisor is
 
 - **A supervisor is the BMO of the account the agency files it under** (its `ownerAccount`). An organisation holds
@@ -1217,8 +1227,8 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
   - `profiles` and `own-agents`: the person's profile and their own BMO profile;
   - `user-pictures`: the picture the person registered (「A person's picture」);
   - `console-settings`: the console's own rows of the account — its guide, language, palette, theme, presence switch,
-    own photo switch, thinking line switch, push devices, open tabs, how far it read each room and the rooms it left, and the console login
-    standing under its login;
+    own photo switch, thinking line switch, the rooms it pinned for itself, push devices, open tabs, how far it read
+    each room and the rooms it left, and the console login standing under its login;
   - `sign-ins`: when it last signed in, every sign-in tried naming it and a lock on its login;
   - `supply`: its supply reservations, its settled costs and the supply audit's entries about it;
   - `memberships`: sumida's wallets, subscriptions, purchases and coupons the person owns, with everything kept under
@@ -2178,6 +2188,7 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   the reverse.
   `m20261222_000021_profile_message` adds `user_profiles.message`; its way down drops it.
   `m20261223_000023_room_thinking_hidden` adds `web_room_thinking_hidden`; its way down drops it.
+  `m20261224_000025_pinned_rooms` adds `web_pinned_rooms`; its way down drops it.
 
 Beside sumida's own, the schema holds:
 
@@ -2230,8 +2241,9 @@ Beside sumida's own, the schema holds:
 | `web_presence_hidden` | each account that turned its presence off, by its user, and when; an account showing its presence has no row (「Showing one's presence」) |
 | `web_own_photo_shown` | each account that turned its own photo on, by its login, with the user where the sign-in has one, and when; an account not showing it has no row (「Showing one's own photo」) |
 | `web_room_thinking_hidden` | each account that turned the thinking line off, by its login, with the user where the sign-in has one, and when; an account seeing it has no row (「Showing the thinking line」) |
+| `web_pinned_rooms` | the rooms each account pinned for itself, in its order, by its login, with the user where the sign-in has one, and when the account last wrote it; an account that never pinned one has no row (「A person's own pinned rooms」) |
 | `web_room_reads` | how far each user has read each room (`docs/boundary.md`, 「A room given another number」) |
-| `web_room_leaves` | each room an account left or was taken out of on the console, when, and whether the receiver still owes taking the membership away; the row goes once the account is let in again (`docs/web.md`, 「Access」). With `web_room_reads` the only tables here that name a room |
+| `web_room_leaves` | each room an account left or was taken out of on the console, when, and whether the receiver still owes taking the membership away; the row goes once the account is let in again (`docs/web.md`, 「Access」). With `web_room_reads` and `web_pinned_rooms` the only tables here that name a room |
 | `web_guides` | each account's progress through the start guide, by its user: the flow, the step reached, the supply's need as read when the flow began, whether that supply was put off, the road chosen, and when it was finished or put aside (`docs/web.md`, 「The start guide」) |
 | `document_talk` | the console's threads about a document: each word said over one, by whom, with the passage, heading and version it was said over (`docs/documents-viewer.md`, 「The record」) |
 | `todo_talk` | the console's threads about an item: each word said about one by the item's number at bmo-job, by whom and when (`docs/web.md`, 「Talking about an item」) |

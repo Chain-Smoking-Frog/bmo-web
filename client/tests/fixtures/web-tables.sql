@@ -78,6 +78,13 @@ CREATE TABLE public.web_room_thinking_hidden (
     hidden_at bigint NOT NULL
 );
 
+CREATE TABLE public.web_pinned_rooms (
+    user_name text PRIMARY KEY,
+    user_id bigint,
+    rooms text NOT NULL,
+    updated_at bigint NOT NULL
+);
+
 CREATE TABLE public.web_palettes (
     user_name text NOT NULL,
     palette text NOT NULL,

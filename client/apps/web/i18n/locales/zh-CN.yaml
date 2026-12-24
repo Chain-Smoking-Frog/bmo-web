@@ -591,6 +591,8 @@ room:
     no_agent: 该请求未指定智能体，此房间的聊天服务未予受理。
     no_caller: 此账号在此房间中没有可用的发送者。
     pin_message_direction: 请选择置顶还是取消置顶消息。
+    pinned_order_shape: 置顶房间列表的格式不正确。
+    pinned_order_too_long: "最多可置顶 {count} 个房间。"
     pin_message_failed: 无法置顶消息。
     reaction_empty: 请选择要回应的表情。
     reaction_failed: 无法添加回应。

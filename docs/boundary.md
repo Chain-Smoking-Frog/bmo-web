@@ -416,10 +416,13 @@ falls away after two minutes without one.
   not list keeps its value, and a mark on no message stays on none.
 - **An account that left `fromRoomId` has left `toRoomId`,** its leave there standing where it has one (`docs/web.md`,
   「Access」). `roomReads` counts no leave.
+- **An account that pinned `fromRoomId` for itself has pinned `toRoomId` in its place** (`docs/accounts.md`, 「A
+  person's own pinned rooms」), the earlier place standing where it pinned both. `roomReads` counts no pin.
 - **One mark stands for a user.** Where a user has one in both rooms, the one whose message was sent later stands, and
   `toRoomId`'s own where both were sent at once.
-- **It is one transaction,** and called again it changes nothing and answers zero. Where `toRoomId` had no marks of
-  its own, the call with the rooms changed about and each pair of `messages` turned round puts everything back.
+- **It is one transaction,** and called again it changes nothing and answers zero. Where `toRoomId` had no marks
+  and no pins of its own, the call with the rooms changed about and each pair of `messages` turned round puts
+  everything back.
 - `fromRoomId` and `toRoomId` being one room, or `messages` giving one `from` twice, is 400 `bad-request`. The body
   is at most 16 MiB.
 
