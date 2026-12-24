@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BRIEFING_TRIAL_KEY, BriefingDesk, CLAIM_MS, HEARD_KEPT, HEARD_KEPT_MS, keptHeard, TALK_AWAY_MS, TALK_WAIT_MS } from "../../../apps/web/app/domain/briefing";
-import { offerOf, oneVoice, STILL_MS, UNPLAYED_MS } from "../../../apps/web/app/domain/one-voice";
+import { END_READ_MS, offerOf, oneVoice, STILL_MS, UNPLAYED_MS } from "../../../apps/web/app/domain/one-voice";
 
 import { BRIEFING_SHOWN_MS } from "../../../apps/web/shared/config";
 
@@ -24,6 +24,7 @@ class TabSound implements BriefingSound {
   paused = true;
   muted = false;
   started = 0;
+  atEnd = false;
   flows: boolean;
   ready: boolean;
   private released = false;
@@ -42,6 +43,7 @@ class TabSound implements BriefingSound {
     if (this.at.refuses || (this.at.needsPress && !this.pressed)) throw Object.assign(new Error("nobody pressed"), { name: "NotAllowedError" });
 
     this.paused = false;
+    this.atEnd = false;
     await Promise.resolve();
 
     if (!this.paused && !this.flows) await new Promise<void>((begin) => (this.begin = begin));
@@ -74,6 +76,13 @@ class TabSound implements BriefingSound {
   stall(): void {
     this.flows = false;
     this.ready = false;
+  }
+
+  // Its data, all of it played, is told complete, which a browser may tell as ready again or not at all.
+  complete(told: boolean): void {
+    this.atEnd = true;
+    this.ready = true;
+    if (told) this.on.ready?.();
   }
 
   // Its data comes.
@@ -867,6 +876,45 @@ describe("a sound that makes no progress", () => {
     expect(first.sounds[0]?.paused).toBe(false);
     expect(first.shown()?.phase).toBe("playing");
     expect(browser.aloud()).toEqual(["2"]);
+  });
+});
+
+describe("a sound that has played all its data before its response closes", () => {
+  test.each([
+    ["ready again", true],
+    ["nothing", false]
+  ])("ends without starting over where the browser tells %s, and what waits behind it plays", async (_how, told) => {
+    const { browser, first } = await oneRoom();
+    const [sound] = first.sounds;
+
+    sound?.stall();
+    await browser.pass(STILL_MS + 2_000);
+    expect(first.shown()).toMatchObject({ key: "briefing:1", phase: "paused" });
+
+    sound?.complete(told);
+    await browser.pass(END_READ_MS + BRIEFING_SETTLE_MS + BRIEFING_PAUSE_MS);
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(browser.starts(1)).toBe(1);
+
+    await browser.end();
+    expect(first.shown()).toBeNull();
+  });
+
+  test("ends without starting over where it waited for a turn again meanwhile", async () => {
+    const { browser, first } = await twoTabs();
+    const [sound] = first.sounds;
+
+    sound?.stall();
+    first.freeze();
+    first.thaw();
+    await settled();
+    expect(first.shown()?.phase).toBe("waiting");
+
+    sound?.complete(false);
+    await browser.end();
+    await browser.pass(BRIEFING_SETTLE_MS);
+    expect(first.shown()).toBeNull();
+    expect(browser.starts(1)).toBe(1);
   });
 });
 

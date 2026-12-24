@@ -189,6 +189,8 @@ export interface BriefingSound extends Playing {
   muted: boolean;
   // Whether the browser says enough of its data stands to play on.
   readonly ready: boolean;
+  // Whether it stands at its end with no more of its data to come, where playing it starts it over.
+  readonly atEnd: boolean;
   play: () => Promise<void>;
   release: () => void;
   levels: (into: Uint8Array<ArrayBuffer>) => boolean;
@@ -1016,6 +1018,8 @@ export class BriefingDesk {
   // Played to its end: gone after a moment, whatever paused or moved it while it played, unless it was played again in
   // that moment.
   private async settle(current: Current): Promise<void> {
+    // It may have come to its end as it waited for its turn; only a wait begun from here on plays it again.
+    current.held = false;
     this.move(current, "paused");
 
     await this.deps.wait(BRIEFING_SETTLE_MS);
@@ -1211,6 +1215,9 @@ function elementSound(src: string, on: SoundHandlers): BriefingSound {
     },
     get ready() {
       return element.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
+    },
+    get atEnd() {
+      return element.currentTime >= element.duration;
     },
     play: () => element.play(),
     pause: () => element.pause(),

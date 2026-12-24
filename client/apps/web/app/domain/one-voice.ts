@@ -40,6 +40,9 @@ export const STILL_MS = 5_000;
 // How long it may go without playing on, though its data comes, before it gives the turn up.
 export const UNPLAYED_MS = 30_000;
 
+// How often a sound that gave the turn up is read for its end, which a browser may not tell of a paused one.
+export const END_READ_MS = 500;
+
 function sharedBrowser(): SharedBrowser | null {
   if (!("locks" in navigator) || typeof BroadcastChannel === "undefined") return null;
 
@@ -253,7 +256,8 @@ function turnOf(
   }
 
   function sound(make: (on: SoundHandlers) => BriefingSound, on: SoundHandlers): BriefingSound {
-    let request: { abort: AbortController; overPage: boolean } | null = null;
+    // `comesBack` is one the sound made by itself, with no press since.
+    let request: { abort: AbortController; overPage: boolean; comesBack: boolean } | null = null;
     let giveBack: (() => void) | null = null;
     let started = false;
     // Why it gave its turn up to ask again by itself: it made no progress and waits for its data, or the page froze.
@@ -292,10 +296,7 @@ function turnOf(
       ready: () => {
         if (away === "still") comeBack();
       },
-      ended: () => {
-        leaveRested();
-        on.ended();
-      },
+      ended: end,
       failed: () => {
         leaveRested();
         on.failed();
@@ -313,6 +314,12 @@ function turnOf(
       giveBack = null;
     }
 
+    function end(): void {
+      away = null;
+      leaveRested();
+      on.ended();
+    }
+
     // Leaves as a briefing that is over does, with a breath before another tab's.
     function leaveRested(): void {
       if (giveBack !== null) void rest(giveBack);
@@ -322,18 +329,22 @@ function turnOf(
     }
 
     // A press asks over the page's own sound; a sound coming back by itself does not.
-    function wait(over = pagePlaying()): void {
+    function wait(over = pagePlaying(), comesBack = false): void {
       away = null;
 
-      if (request === null) ask(over);
-      else request.overPage ||= over;
+      if (request === null) {
+        ask(over, comesBack);
+      } else {
+        request.overPage ||= over;
+        request.comesBack &&= comesBack;
+      }
 
       inner.pause();
       on.waits();
     }
 
-    function ask(over: boolean): void {
-      const mine = { abort: new AbortController(), overPage: over };
+    function ask(over: boolean, comesBack: boolean): void {
+      const mine = { abort: new AbortController(), overPage: over, comesBack };
 
       request = mine;
       askedAt = now();
@@ -346,10 +357,19 @@ function turnOf(
     }
 
     function take(done: () => void): void {
+      const toEnd = request?.comesBack === true && inner.atEnd;
+
       overPage = request?.overPage ?? false;
       request = null;
       askedAt = null;
       giveBack = done;
+
+      if (toEnd) {
+        end();
+
+        return;
+      }
+
       started = false;
       movedAt = now();
       playedAt = movedAt;
@@ -374,12 +394,21 @@ function turnOf(
       }
 
       goAway("still");
+      void awaitEnd();
 
       // A browser may call such a sound ready all along and never tell it again.
       if (away === null || !inner.ready) return;
 
       if (played) comeBack();
       else if (visible() && !askedShown) comeBackShown();
+    }
+
+    // All of it may have played while its data was not told complete, which ends it once that is known.
+    async function awaitEnd(): Promise<void> {
+      while (away === "still") {
+        if (inner.atEnd) end();
+        else await deps.wait(END_READ_MS);
+      }
     }
 
     function goAway(why: "still" | "frozen"): void {
@@ -409,12 +438,14 @@ function turnOf(
     }
 
     function comeBack(): void {
-      if (inner.muted) {
+      if (inner.atEnd) {
+        end();
+      } else if (inner.muted) {
         away = null;
         // Refused, it stays paused for a press.
         void inner.play().catch(() => undefined);
       } else {
-        wait(false);
+        wait(false, true);
       }
     }
 
@@ -433,6 +464,9 @@ function turnOf(
       },
       get ready() {
         return inner.ready;
+      },
+      get atEnd() {
+        return inner.atEnd;
       },
       play: async () => {
         if (!inner.muted && giveBack === null) {

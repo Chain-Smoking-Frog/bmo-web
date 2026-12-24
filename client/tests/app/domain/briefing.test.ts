@@ -25,6 +25,7 @@ class StandInSound implements BriefingSound {
   paused = true;
   muted = false;
   ready = true;
+  atEnd = false;
   played = 0;
 
   constructor(readonly src: string, readonly on: SoundHandlers) {}
